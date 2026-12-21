@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-35",
+  "game": "dragon-claw",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "商队归城",
+    "en": "The caravan comes home"
+  }
+}

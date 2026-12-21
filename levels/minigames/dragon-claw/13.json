@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-13",
+  "game": "dragon-claw",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "雾沼夜渡",
+    "en": "Night on the marsh"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-33",
+  "game": "dragon-claw",
+  "order": 33,
+  "scenario": 33,
+  "title": {
+    "zh": "山口伏兵",
+    "en": "Ambush at the pass"
+  }
+}

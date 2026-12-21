@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-23",
+  "game": "dragon-claw",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "獠骑平原",
+    "en": "Plain of tusks"
+  }
+}

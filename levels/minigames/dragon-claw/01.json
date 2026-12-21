@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-01",
+  "game": "dragon-claw",
+  "order": 1,
+  "scenario": 1,
+  "title": {
+    "zh": "大军出营",
+    "en": "March out"
+  }
+}

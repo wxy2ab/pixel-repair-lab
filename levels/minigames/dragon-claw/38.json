@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-38",
+  "game": "dragon-claw",
+  "order": 38,
+  "scenario": 38,
+  "title": {
+    "zh": "沼泽鼓声",
+    "en": "Drums on the marsh"
+  }
+}

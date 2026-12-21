@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-02",
+  "game": "dragon-claw",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "敲敲打打",
+    "en": "Hammer time"
+  }
+}

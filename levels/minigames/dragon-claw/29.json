@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-29",
+  "game": "dragon-claw",
+  "order": 29,
+  "scenario": 29,
+  "title": {
+    "zh": "血月枫谷",
+    "en": "Blood moon in Maple Valley"
+  }
+}

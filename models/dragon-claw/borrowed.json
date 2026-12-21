@@ -1,0 +1,11 @@
+{
+  "hero-towers": [
+    "footman", "elf", "sorceress", "crow", "golem", "wolf", "legionary", "crossbow", "imp", "boarrider", "drummer", "bat", "magmabrute",
+    "wyvern", "dragon", "herodrake",
+    "barracks", "tent", "archer", "outriders", "stable", "shrine", "fountain", "watchtower", "sentinel", "ballista", "palace", "forge", "windmill", "mage",
+    "bomb", "burrow", "quake", "cave", "mine", "volcano", "fire", "boneyard", "cannon", "temple", "citytower", "elemental", "obelisk", "rowhouse", "campfire",
+    "citadel", "fortress", "citywall", "greatgate", "citywalltower", "wallbreach",
+    "oak", "bigoak", "pine", "snowpine", "maple", "palm", "cactus", "deadtree", "rock", "lavarock", "crag", "icepeak", "mountain", "rockmount", "reeds", "boat",
+    "dragonbones", "townhouse", "house", "stall", "hoodoo", "mesa", "mushroom", "stump", "logs", "cart", "haystack", "bush", "statue", "galleon", "coral", "crystal"
+  ]
+}

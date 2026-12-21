@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-34",
+  "game": "dragon-claw",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "雪夜守湖",
+    "en": "Snow night at the lake"
+  }
+}

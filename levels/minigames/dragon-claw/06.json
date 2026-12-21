@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-06",
+  "game": "dragon-claw",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "晨雾拔营",
+    "en": "Breaking camp"
+  }
+}

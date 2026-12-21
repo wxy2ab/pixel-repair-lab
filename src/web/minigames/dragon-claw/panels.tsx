@@ -1,0 +1,312 @@
+// Everything around the battlefield: score, orders, building sheets and cards. These components only read the battle;
+// all commands go through the callbacks of the match.
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import type { Locale } from '../../../shared/types'
+import { ChallengeSoundControl } from '../../ChallengeSoundControl'
+import { Icon } from '../../icons'
+import { aidById, AIDS, BUILDS, CORE_INCOME, coreForLevel, LEVEL_OUTPUT, researchById, SKILLS, skillById, unitById, UNITS } from './content'
+import { BURNING, DECISIVE, HAND_REPAIR_DELAY, SOUND, type Battle, type Refusal, type Struct } from './engine'
+import { AID_GLYPH, Glyph, KIND_GLYPH, SKILL_GLYPH, type GlyphName } from './glyphs'
+import { BANDS, freeBattle, newcomers, TWISTS, type FreeSetup, type LevelSpec } from './levels'
+import { mapById, MAPS } from './maps'
+import { portraitStyle, type Portraits } from './portraits'
+import type { LevelRecord } from './save'
+import { ARMORS, clock, count, KINDS, PREY, REFUSED, SIDES } from './text'
+import type { BuildDef, BuildKind, ResearchDef, Side, Text } from './types'
+
+/** What every panel needs to know. `glow` is the thing the tutorial wants pressed next. */
+export interface Desk { battle: Battle; side: Side; locale: Locale; sheet: Portraits | null; glow: (key: string) => true | undefined }
+const say = (locale: Locale) => (zh: string, en: string) => locale === 'zh' ? zh : en
+
+export function Pic({ sheet, id, fallback = 'flag' }: { sheet: Portraits | null; id: string; fallback?: GlyphName }) {
+  return <i className="dc-pic" aria-hidden="true" style={sheet ? portraitStyle(sheet, id) : undefined}>{!sheet && <Glyph name={fallback} size={26} />}</i>
+}
+const Price = ({ value, short }: { value: number; short?: boolean }) => <span className="dc-price" data-short={short || undefined}><Glyph name="crystal" size={14} />{value}</span>
+
+// ------------------------------------------------------------------ score
+export function Score({ battle, side, locale, sheet, glow }: Desk) {
+  const s = say(locale), [blue, red] = battle.sides, sum = blue.power + red.power
+  const share = sum > 0 ? blue.power / sum * 100 : 50
+  const effects = (who: Side) => {
+    const own = battle.sides[who], list: [GlyphName, number, string][] = [
+      ['horn', own.hasteUntil, s('加速出兵', 'Faster camps')], ['rage', own.rageUntil, s('狂攻', 'Frenzy')], ['shield', own.guardUntil, s('减伤', 'Guarded')],
+      ['shield', own.safeUntil, s('无敌', 'Invincible')], ['halt', own.jamUntil, s('无法出兵', 'Camps halted')], ['drought', own.starveUntil, s('断收', 'No income')]]
+    return <div className="dc-effects">{list.filter(e => e[1] > battle.time).map(([glyph, until, name]) =>
+      <span key={name}><Glyph name={glyph} size={14} />{name} {Math.ceil(until - battle.time)}</span>)}</div>
+  }
+  const army = (who: Side) => {
+    const own = battle.sides[who], life = Math.max(0, own.core.hp / own.core.max)
+    return <div className="dc-army" data-side={who} data-own={who === side || undefined}>
+      <Pic sheet={sheet} id={'core' + who} />
+      <div>
+        <p><b>{count(own.count)}</b>{who === side && <em>{s('你', 'You')}</em>}<span>{SIDES[who][locale]}</span></p>
+        <div className="dc-core-bar" role="meter" aria-label={SIDES[who][locale] + s('核心耐久', ' core durability')} aria-valuenow={Math.round(life * 100)} aria-valuemin={0} aria-valuemax={100}>
+          <i style={{ width: life * 100 + '%' }} /><small>{s('核心 ', 'Core ')}{Math.ceil(life * 100)}%</small></div>
+        {effects(who)}
+      </div>
+    </div>
+  }
+  const stage = battle.time > BURNING ? s('核心燃烧', 'Cores burning') : battle.time > DECISIVE ? s('决战', 'Decisive hour') : battle.moonlit() ? s('血月', 'Blood moon') : ''
+  return <div className="dc-score">
+    {army(0)}
+    <div className="dc-tug" data-glow={glow('tug')} style={{ '--share': share + '%' } as CSSProperties}>
+      <i /><b>{share.toFixed(1)}%</b><time>{clock(battle.time)}{stage && <em>{stage}</em>}</time><b>{(100 - share).toFixed(1)}%</b>
+    </div>
+    {army(1)}
+  </div>
+}
+
+// ------------------------------------------------------------------ orders
+export function Orders({ battle, side, locale, glow, speed, paused, onAuto, onSpeed, onPause, onCodex }: Desk & {
+  speed: number; paused: boolean; onAuto: () => void; onSpeed: () => void; onPause: () => void; onCodex: () => void
+}) {
+  const s = say(locale), { auto } = battle.sides[side]
+  return <div className="dc-orders">
+    <button type="button" className="dc-auto" aria-pressed={auto} data-glow={glow('auto')} onClick={onAuto}
+      title={s('自动维修（A）：花龙晶把磨损的建筑修好', 'Automatic repair (A): spends crystals on worn buildings')}>
+      <Glyph name="hammer" size={18} /><span>{s('自动维修', 'Auto repair')}</span><b>{auto ? s('开', 'On') : s('关', 'Off')}</b></button>
+    <button type="button" onClick={onSpeed} title={s('战斗速度（F）', 'Battle speed (F)')} aria-label={s('战斗速度 ', 'Battle speed ') + speed + '×'}>{speed}×</button>
+    <button type="button" onClick={onPause} aria-pressed={paused} title={s('暂停（空格）。暂停时也能下令', 'Pause (space). You can still give orders')}
+      aria-label={paused ? s('继续', 'Resume') : s('暂停', 'Pause')}><Glyph name={paused ? 'play' : 'pause'} /></button>
+    <button type="button" onClick={onCodex} title={s('科技图鉴（C）', 'Tech guide (C)')} aria-label={s('科技图鉴', 'Tech guide')}><Glyph name="book" /></button>
+    <ChallengeSoundControl locale={locale} className="dc-sound" label={s('游戏音效', 'Game sound')} />
+  </div>
+}
+
+// ------------------------------------------------------------------ dock
+const AID_KEYS = 'qwertyui'
+export function Dock({ battle, side, locale, sheet, glow, aim, onSkill, onAid }: Desk & { aim: string | null; onSkill: (id: string) => void; onAid: (id: string) => void }) {
+  const s = say(locale), own = battle.sides[side], income = battle.income(side)
+  return <div className="dc-dock">
+    <div className="dc-purse">
+      <p title={s('龙晶：建造、升级、研发和维修都用它', 'Crystals pay for building, upgrades, research and repairs')}><Glyph name="crystal" size={22} /><b>{Math.floor(own.gold)}</b>
+        <small data-dry={!income || undefined}>+{income.toFixed(1)}{s('/秒', '/s')}</small></p>
+      {own.aids.length > 0 && <p className="dc-points" data-glow={glow('points')} title={s('战略点数：用一点少一点', 'Strategy points never come back')}><Glyph name="order" size={22} /><b>{own.points}</b><small>/ {own.pointsTotal} {s('点', 'pts')}</small></p>}
+    </div>
+    {own.skills.length > 0 && <div className="dc-row" role="group" aria-label={s('技能', 'Skills')} data-glow={glow('skills')}>
+      {own.skills.map((state, i) => {
+        const def = skillById.get(state.id)!, left = Math.max(0, state.readyAt - battle.time)
+        return <button type="button" key={state.id} className="dc-act dc-skill" data-active={aim === def.id || undefined} disabled={left > 0} onClick={() => onSkill(def.id)}
+          title={def.name[locale] + (i < 9 ? ' (' + (i + 1) + ')' : '') + s('：', ': ') + def.tip[locale]} style={{ '--wait': left / def.cooldown } as CSSProperties}>
+          <Glyph name={SKILL_GLYPH[def.id]} size={24} /><span>{def.name[locale]}</span>{left > 0 && <b>{Math.ceil(left)}</b>}</button>
+      })}</div>}
+    {own.aids.length > 0 && <div className="dc-row dc-aids" role="group" aria-label={s('战略召唤', 'Summons')}>
+      {own.aids.map((id, i) => {
+        const def = aidById.get(id)!, why = battle.aidState(side, id), left = Math.max(0, (own.aidReady[id] ?? 0) - battle.time), amount = battle.aidAmount(side, id)
+        return <button type="button" key={id} className="dc-act dc-aid" data-glow={glow('aid:' + id)} disabled={!!why} onClick={() => onAid(id)}
+          title={def.name[locale] + ' (' + AID_KEYS[i].toUpperCase() + ')' + s('：', ': ') + def.tip[locale] + (amount ? ' +' + amount : '') + (why && why !== 'cooling' ? s('。', '. ') + REFUSED[why][locale] : '')}
+          style={{ '--wait': left / (def.cooldown * own.mods.aid) } as CSSProperties}>
+          {def.unit ? <Pic sheet={sheet} id={'unit:' + def.unit} fallback="swords" /> : <Glyph name={AID_GLYPH[def.effect]} size={24} />}
+          <span>{def.name[locale]}</span><em>{def.points}</em>{left > 0 && <b>{Math.ceil(left)}</b>}</button>
+      })}</div>}
+  </div>
+}
+export const aidKey = (key: string) => AID_KEYS.indexOf(key)
+
+// ------------------------------------------------------------------ sheets
+function Sheet({ title, pic, sub, onClose, children, locale, far }: { far?: boolean; title: string; pic?: ReactNode; sub?: ReactNode; onClose: () => void; children: ReactNode; locale: Locale }) {
+  return <section className="dc-sheet" data-far={far || undefined} aria-label={title}>
+    <header>{pic}<div><h2>{title}</h2>{sub && <p>{sub}</p>}</div>
+      <button type="button" className="dc-close" onClick={onClose} aria-label={locale === 'zh' ? '关闭' : 'Close'}><Icon name="close" size={20} /></button></header>
+    {children}
+  </section>
+}
+/** Why a building cannot go up yet, in words that say what to do. */
+function hurdle(battle: Battle, def: BuildDef, why: Refusal, locale: Locale) {
+  const s = say(locale)
+  if (why === 'core') return s('核心 ' + def.core + ' 级解锁', 'Needs core level ' + def.core)
+  if (why === 'after') { const name = BUILDS.find(b => b.id === def.after)!.name[locale]; return s('先建过' + name, 'Build a ' + name + ' first') }
+  return REFUSED[why][locale]
+}
+function gist(def: BuildDef, locale: Locale) {
+  const s = say(locale)
+  if (def.unit) return s(`每 ${def.period} 秒 ${def.squad} 名`, `${def.squad} every ${def.period} s`)
+  return def.weapon ? PREY[def.weapon.prey][locale] : s(def.research!.length + ' 项研发', def.research!.length + ' projects')
+}
+export function BuildSheet({ battle, side, locale, sheet, glow, index, onBuild, onPeek, onClose }: Desk & {
+  index: number; onBuild: (id: string) => void; onPeek: (id: string | null) => void; onClose: () => void
+}) {
+  const s = say(locale), own = battle.sides[side], slot = battle.slots[side][index]
+  const offers = BUILDS.filter(b => b.side === side && (!own.builds || own.builds.includes(b.id)))
+  const kinds = (['camp', 'battery', 'support'] as const).filter(kind => offers.some(b => b.kind === kind))
+  const wanted = offers.find(b => glow('card:' + b.id))?.kind
+  const [kind, setKind] = useState<BuildKind>(() => wanted ?? (battle.slots[side].filter(p => p.struct?.def?.kind === 'camp').length > 1 ? lastKind : 'camp'))
+  const shown = kinds.includes(kind) ? kind : kinds[0]
+  return <Sheet locale={locale} title={slot.ruin ? s('在废墟上重建', 'Rebuild on the ruin') : s('在这块地上建造', 'Build on this site')} onClose={onClose}
+    sub={s('还剩 ' + battle.slots[side].filter(p => !p.struct).length + ' 块空地', battle.slots[side].filter(p => !p.struct).length + ' free sites left')}>
+    <div className="dc-tabs" role="tablist">{kinds.map(k => <button type="button" role="tab" key={k} aria-selected={shown === k} data-glow={shown !== k && wanted === k || undefined}
+      onClick={() => { lastKind = k; setKind(k) }}><Glyph name={KIND_GLYPH[k]} size={18} />{KINDS[k][locale]}</button>)}</div>
+    <div className="dc-cards" key={shown}>{offers.filter(b => b.kind === shown).map(def => {
+      const why = battle.unlocked(side, def.id), poor = own.gold < def.cost
+      return <button type="button" key={def.id} className="dc-card" disabled={!!why || poor} data-locked={why || undefined} data-glow={glow('card:' + def.id)}
+        onClick={() => onBuild(def.id)} onPointerEnter={() => onPeek(def.id)} onPointerLeave={() => onPeek(null)} onFocus={() => onPeek(def.id)} onBlur={() => onPeek(null)}>
+        <Pic sheet={sheet} id={def.id} fallback={KIND_GLYPH[def.kind]} />
+        <span className="dc-card-text"><strong>{def.name[locale]}</strong><small>{def.tip[locale]}</small><small className="dc-gist">{gist(def, locale)}</small></span>
+        {why ? <span className="dc-why"><Glyph name="lock" size={13} />{hurdle(battle, def, why, locale)}</span> : <Price value={def.cost} short={poor} />}
+      </button>
+    })}</div>
+  </Sheet>
+}
+let lastKind: BuildKind = 'camp'
+
+export function StructSheet({ battle, side, locale, sheet, glow, struct, onUpgrade, onRepair, onDemolish, onResearch, onChange, onClose }: Desk & {
+  struct: Struct; onUpgrade: () => void; onRepair: () => void; onDemolish: () => void; onResearch: (id: string) => void; onChange: () => void; onClose: () => void
+}) {
+  const s = say(locale), own = battle.sides[side], mine = struct.side === side, { def } = struct
+  const [sure, setSure] = useState(false)
+  useEffect(() => { if (!sure) return; const id = setTimeout(() => setSure(false), 3000); return () => clearTimeout(id) }, [sure])
+  const name = def ? def.name[locale] : struct.kind === 'core' ? s('龙爪核心', 'Dragon claw core') : struct.kind === 'gate' ? s('城门', 'Gate') : s('城墙', 'Wall')
+  const share = struct.hp / struct.max, pace = Math.round(battle.efficiency(struct) * 100), price = battle.upgradePrice(struct)
+  const lines: ReactNode[] = []
+  if (def?.unit) {
+    const unit = unitById.get(def.unit)!, seconds = def.period! / (LEVEL_OUTPUT[struct.level - 1] * own.mods.produce) * 100 / pace
+    lines.push(mine ? s(`每 ${seconds.toFixed(1)} 秒派出 ${def.squad} 名${unit.name.zh}`, `${def.squad} × ${unit.name.en} every ${seconds.toFixed(1)} s`) : def.tip[locale], unit.tip[locale])
+  } else if (def?.weapon) lines.push(PREY[def.weapon.prey][locale] + s('，', '. ') + def.tip[locale])
+  else if (struct.kind === 'core') lines.push(mine ? s(`每秒产出 ${battle.income(side).toFixed(1)} 龙晶`, `Earns ${battle.income(side).toFixed(1)} crystals a second`) : s('攻下它就赢了', 'Take it to win'))
+  else if (struct.wall) lines.push(s('地面部队要先打破它，飞行单位直接越过', 'Ground troops have to break it. Fliers pass over'))
+  if (mine && def && pace < 100) lines.push(<em key="slow">{s(`失修，工作速度只有 ${pace}%`, `Worn: working at ${pace}% speed`)}</em>)
+  if (mine && struct.jamUntil > battle.time) lines.push(<em key="jam">{s('被骨龙震慑，暂时停工', 'Halted by a bone dragon')}</em>)
+  const tooHigh = def && own.core.level < coreForLevel(struct.level + 1)
+  const nextLines = struct.kind === 'core' ? s(`产出 ×${(CORE_INCOME[Math.min(4, struct.level)] / CORE_INCOME[struct.level - 1]).toFixed(1)}，回复耐久`, `Income ×${(CORE_INCOME[Math.min(4, struct.level)] / CORE_INCOME[struct.level - 1]).toFixed(1)}, restores durability`)
+    : def?.weapon ? s('伤害和耐久提高', 'More damage and durability') : s('出兵更快，更耐用', 'Faster and sturdier')
+  const hand = battle.repairPrice(struct), waiting = Math.max(0, struct.mendedAt + HAND_REPAIR_DELAY - battle.time)
+  return <Sheet locale={locale} far={!mine} title={name + (struct.wall ? '' : ' · ' + s(struct.level + ' 级', 'level ' + struct.level))} onClose={onClose}
+    pic={<Pic sheet={sheet} id={def?.id ?? (struct.kind === 'core' ? 'core' + struct.side : 'bureau')} />}
+    sub={<>{!mine && <b className="dc-foe">{s('敌方', 'Enemy')}</b>}{lines.map((line, i) => <span key={i}>{line}</span>)}</>}>
+    <div className="dc-hp" data-low={share < SOUND || undefined}><i style={{ width: share * 100 + '%' }} /><span>{s('耐久 ', 'Durability ')}{Math.ceil(struct.hp)} / {Math.round(struct.max)}</span></div>
+    {mine && <div className="dc-tools">
+      {price !== null && <button type="button" className="dc-main" data-glow={glow('upgrade')} disabled={own.gold < price || !!tooHigh} onClick={onUpgrade}><Glyph name="up" />
+        <span><b>{s('升到 ' + (struct.level + 1) + ' 级', 'Upgrade to ' + (struct.level + 1))}</b><small>{tooHigh ? s('先把核心升到 ' + coreForLevel(struct.level + 1) + ' 级', 'Needs core level ' + coreForLevel(struct.level + 1)) : nextLines}</small></span><Price value={price} short={own.gold < price} /></button>}
+      {price === null && struct.kind !== 'support' && !struct.wall && <span className="dc-top-level">{s('已经满级', 'Top level')}</span>}
+      {struct.kind !== 'core' && <>
+        <button type="button" data-glow={glow('hand')} disabled={share >= .995 || waiting > 0 || own.gold < hand} onClick={onRepair}><Glyph name="hammer" />
+          <span><b>{s('手动维修', 'Repair')}</b><small>{share >= .995 ? s('完好无损', 'As good as new') : waiting > 0 ? s(`${Math.ceil(waiting)} 秒后再敲`, `Ready in ${Math.ceil(waiting)} s`) : s('立刻修复四成', 'Restores 40% at once')}</small></span>{share < .995 && <Price value={hand} short={own.gold < hand} />}</button>
+        <button type="button" aria-pressed={struct.auto} disabled={!own.auto} onClick={() => { struct.auto = !struct.auto; onChange() }}
+          title={own.auto ? undefined : s('全军的自动维修已经关闭', 'Automatic repair is switched off for the whole army')}><Glyph name="auto" />
+          <span><b>{s('自动维修这座', 'Auto-repair this')}</b><small>{!own.auto ? s('总开关已关', 'Main switch is off') : struct.auto ? s('开', 'On') : s('关', 'Off')}</small></span></button></>}
+      {struct.slot >= 0 && <button type="button" className="dc-danger" data-glow={glow('demolish')} data-sure={sure || undefined} onClick={() => { if (sure) onDemolish(); else setSure(true) }}><Glyph name="wreck" />
+        <span><b>{sure ? s('再点一次拆除', 'Press again to demolish') : s('拆除', 'Demolish')}</b><small>{s('退回 ' + battle.refund(struct) + ' 龙晶', 'Returns ' + battle.refund(struct) + ' crystals')}</small></span></button>}
+      {def?.unit && battle.field.lanes.length > 1 && <div className="dc-lanes" role="group" aria-label={s('行军路线', 'Marching road')}><Glyph name="route" />
+        {[-1, ...battle.field.lanes.keys()].map(lane => <button type="button" key={lane} aria-pressed={struct.lane === lane} onClick={() => { struct.lane = lane; onChange() }}>
+          {lane < 0 ? s('就近', 'Nearest') : battle.field.lanes[lane].name[locale]}</button>)}</div>}
+    </div>}
+    {mine && def?.research && <Research battle={battle} locale={locale} struct={struct} gold={own.gold} glow={glow} onResearch={onResearch} />}
+  </Sheet>
+}
+function Research({ battle, locale, struct, gold, glow, onResearch }: { battle: Battle; locale: Locale; struct: Struct; gold: number; glow: Desk['glow']; onResearch: (id: string) => void }) {
+  const s = say(locale), { done } = battle.sides[struct.side], running = struct.project
+  const card = (project: ResearchDef) => {
+    const finished = done.has(project.id), active = running?.id === project.id, blocked = project.after && !done.has(project.after)
+    return <button type="button" key={project.id} className="dc-project" data-done={finished || undefined} data-active={active || undefined} data-glow={glow('research:' + project.id)}
+      disabled={finished || !!running || !!blocked || gold < project.cost} onClick={() => onResearch(project.id)} style={active ? { '--done': 1 - running.left / running.total } as CSSProperties : undefined}>
+      <strong>{project.name[locale]}</strong><small>{project.tip[locale]}</small>
+      <span>{finished ? s('✓ 永久有效', '✓ Permanent') : active ? s(`研发中 ${Math.ceil(running.left)} 秒`, `${Math.ceil(running.left)} s left`)
+        : blocked ? s('先研发' + researchById.get(project.after!)!.name.zh, 'After ' + researchById.get(project.after!)!.name.en) : <><Price value={project.cost} short={gold < project.cost} /> {project.seconds}{s(' 秒', ' s')}</>}</span>
+    </button>
+  }
+  const all = struct.def!.research!.map(id => researchById.get(id)!)
+  return <><p className="dc-note">{s('研发完成后永久有效，拆掉这座建筑也不受影响。', 'Finished research is permanent, even after this building is gone.')}</p><div className="dc-projects">{all.map(card)}</div></>
+}
+
+// ------------------------------------------------------------------ cards over the field
+const Stars = ({ n }: { n: number }) => <span className="dc-stars" aria-hidden="true">{[0, 1, 2].map(i => <i key={i} data-on={i < n || undefined}><Glyph name="star" size={30} /></i>)}</span>
+export function StartCard({ level, locale, sheet, best, onStart, children }: { level: LevelSpec; locale: Locale; sheet: Portraits | null; best?: LevelRecord; onStart: () => void; children?: ReactNode }) {
+  const s = say(locale), fresh = newcomers(level), map = mapById.get(level.config.map)!, twist = level.config.twist && TWISTS[level.config.twist]
+  const start = useRef<HTMLButtonElement>(null)
+  useEffect(() => { start.current?.focus({ preventScroll: true }) }, [])
+  const button = <button type="button" ref={start} className="dc-go" onClick={onStart}><Glyph name="swords" size={22} />{s('开战', 'To battle')}</button>
+  return <div className="dc-veil"><section className="dc-card-big" data-side={level.side} aria-label={level.name[locale]}>
+    <p className="dc-kicker"><b>{level.side ? s('红方守城', 'Red holds the city') : s('蓝方攻城', 'Blue storms the city')}</b><span>{BANDS[level.band][locale]}</span>{best && <Stars n={best.stars} />}</p>
+    <h2>{level.name[locale]}</h2><p>{level.story[locale]}</p>
+    {children ?? <ul className="dc-facts">
+      <li><Glyph name="route" size={18} /><span><b>{map.name[locale]}</b>{s('：', ': ')}{map.note[locale]}</span></li>
+      {twist && <li data-twist><Glyph name="bolt" size={18} /><span><b>{twist.name[locale]}</b>{s('：', ': ')}{twist.tip[locale]}</span></li>}
+      {level.n > 0 && <li><Glyph name="star" size={18} /><span>{s(`三星：获胜、核心保住七成、${clock(level.par)} 内结束`, `Stars: win, keep 70% of the core, finish within ${clock(level.par)}`)}{best && best.seconds < Infinity && s(`。最快 ${clock(best.seconds)}`, `. Best ${clock(best.seconds)}`)}</span></li>}
+    </ul>}
+    {(fresh.builds.length > 0 || fresh.aids.length > 0) && <div className="dc-fresh"><h3>{s('这一关新开放', 'New in this battle')}</h3><ul>
+      {fresh.builds.map(id => { const def = BUILDS.find(b => b.id === id)!; return <li key={id}><Pic sheet={sheet} id={id} fallback={KIND_GLYPH[def.kind]} /><span><b>{def.name[locale]}</b>{def.tip[locale]}</span></li> })}
+      {fresh.aids.map(id => { const def = AIDS.find(a => a.id === id)!; return <li key={id}><i className="dc-pic"><Glyph name={AID_GLYPH[def.effect]} size={26} /></i><span><b>{def.name[locale]}</b>{def.tip[locale]}</span></li> })}
+    </ul></div>}
+    {button}
+  </section></div>
+}
+export function FreeForm({ setup, locale, onChange }: { setup: FreeSetup; locale: Locale; onChange: (setup: FreeSetup) => void }) {
+  const s = say(locale)
+  const choice = <T extends string | number>(label: string, value: T, options: readonly (readonly [T, string])[], set: (value: T) => void) =>
+    <div className="dc-choice" role="group" aria-label={label}><span>{label}</span><div>{options.map(([id, name]) => <button type="button" key={id} aria-pressed={id === value} onClick={() => set(id)}>{name}</button>)}</div></div>
+  const pick = (label: string, value: string, options: readonly (readonly [string, string])[], set: (value: string) => void) =>
+    <label className="dc-choice"><span>{label}</span><select value={value} onChange={event => set(event.target.value)}>{options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+  return <div className="dc-free">
+    {choice<Side>(s('阵营', 'Side'), setup.side, [[0, s('蓝方攻城', 'Blue')], [1, s('红方守城', 'Red')]], side => onChange({ ...setup, side }))}
+    {choice(s('对手', 'Opponent'), setup.band, (['easy', 'medium', 'hard', 'expert'] as const).map(id => [id, BANDS[id][locale]] as const), band => onChange({ ...setup, band }))}
+    {pick(s('地图', 'Map'), setup.map + (setup.mirror ? '/m' : ''), MAPS.flatMap(map => [[map.id, map.name[locale]], [map.id + '/m', map.name[locale] + s('（镜像）', ' (mirrored)')]] as const),
+      value => onChange({ ...setup, map: value.replace('/m', ''), mirror: value.endsWith('/m') }))}
+    {pick(s('战场变化', 'Conditions'), setup.twist, [['none', s('晴朗无事', 'None')], ...Object.entries(TWISTS).map(([id, twist]) => [id, twist.name[locale] + s('：', ': ') + twist.tip[locale]] as const)],
+      twist => onChange({ ...setup, twist: twist as FreeSetup['twist'] }))}
+  </div>
+}
+export const freeLevel = (setup: FreeSetup, session: number) => freeBattle(setup, 7001 + session * 131)
+
+export interface Verdict { won: boolean; stars: number; core: boolean; fast: boolean; best?: LevelRecord; record?: boolean }
+export function ResultCard({ battle, side, level, locale, verdict, nextHref, onAgain, onSetup }: Omit<Desk, 'sheet' | 'glow'> & { level: LevelSpec; verdict: Verdict; nextHref?: string; onAgain: () => void; onSetup?: () => void }) {
+  const s = say(locale), own = battle.sides[side], foe = battle.sides[1 - side], { stats } = own
+  const main = useRef<HTMLElement | null>(null)
+  useEffect(() => { main.current?.focus({ preventScroll: true }) }, [])
+  const tips: string[] = []
+  if (!verdict.won) {
+    const lost = stats.ruined
+    if (lost > 2) tips.push(s(`有 ${lost} 座建筑变成了废墟。耐久掉到七成以下就会变慢，记得及时维修。`, `${lost} buildings fell to ruin. Below 70% durability they slow down, so repair in time.`))
+    if (own.aids.length && own.points > 1) tips.push(s(`还剩 ${own.points} 点战略点数没用。顶不住的时候叫一次援军，或者封住敌营。`, `${own.points} strategy points were left. Call for help or halt the enemy camps when the line gives way.`))
+    const camps = battle.structs.filter(b => b.side === side && b.def?.unit)
+    if (!own.stats.made) tips.unshift(s('这一局没有派出一兵一卒。开战先点空地，建一两座兵营。', 'No troops marched this time. Start by tapping a free site and building a camp or two.'))
+    if (camps.length > 2 && new Set(camps.map(b => b.def!.id)).size === 1) tips.unshift(s(`只出${unitById.get(camps[0].def!.unit!)!.name.zh}一种兵，很容易被克制。换两座别的兵营搭配着来。`, `An army of nothing but ${unitById.get(camps[0].def!.unit!)!.name.en}s is easy to counter. Mix in two other camps.`))
+    const room = battle.slots[side].some(p => !p.struct) || battle.structs.some(b => b.side === side && battle.upgradePrice(b) !== null)
+    if (own.gold > 400 && room) tips.push(s(`手里还有 ${Math.floor(own.gold)} 龙晶。空地建满后，把兵营和核心升级。`, `${Math.floor(own.gold)} crystals were unspent. With all sites full, upgrade camps and the core.`))
+    if (own.core.level < 3 && battle.time > 150) tips.push(s('核心等级偏低。早一点升级，后面的龙晶会多很多。', 'The core stayed at a low level. An early upgrade pays off many times over.'))
+    if (!tips.length) tips.push(s('看看敌人最多的是什么兵，再换一种克制它的兵营。', 'Look at what the enemy fields most and pick the camp that counters it.'))
+  }
+  const rows: [string, string][] = [
+    [s('用时', 'Time'), clock(battle.time)], [s('派出兵力', 'Troops sent'), count(stats.made)], [s('击败敌军', 'Enemies defeated'), count(foe.stats.lost)],
+    [s('摧毁建筑', 'Buildings razed'), String(stats.razed)], [s('获得龙晶', 'Crystals earned'), count(stats.earned)], [s('用掉战略点数', 'Strategy points used'), String(own.pointsTotal - own.points)]]
+  return <div className="dc-veil dc-after"><section className="dc-card-big" data-side={side} data-won={verdict.won || undefined} role="status" aria-label={verdict.won ? s('胜利', 'Victory') : s('战败', 'Defeat')}>
+    <h2>{verdict.won ? (side ? s('王城守住了！', 'The city stands!') : s('赤城攻下了！', 'The city has fallen!')) : side ? s('赤城失守', 'The city is lost') : s('军团溃散', 'The legion is broken')}</h2>
+    {verdict.won && <><Stars n={verdict.stars} /><ul className="dc-checks"><li data-on>{s('攻下敌方核心', 'Take the enemy core')}</li><li data-on={verdict.core || undefined}>{s('己方核心保住七成', 'Keep 70% of your core')}</li>
+      <li data-on={verdict.fast || undefined}>{s(clock(level.par) + ' 内结束', 'Finish within ' + clock(level.par))}</li></ul>{verdict.record && <p className="dc-record">{s('新的最快纪录！', 'A new best time!')}</p>}</>}
+    <dl>{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    {tips.length > 0 && <ul className="dc-tips">{tips.slice(0, 2).map(tip => <li key={tip}>{tip}</li>)}</ul>}
+    <div className="dc-ways">
+      {verdict.won && level.n > 0 && <a className="dc-go" ref={node => { main.current = node }} href={nextHref ?? '#minigames'}>{nextHref ? s('下一关', 'Next battle') : s('返回小游戏', 'All mini games')}<Icon name="next" /></a>}
+      <button type="button" ref={node => { if (!verdict.won || level.n === 0) main.current = node }} className={verdict.won && level.n > 0 ? 'dc-plain' : 'dc-go'} onClick={onAgain}><Icon name="refresh" />{s('再战一次', 'Fight again')}</button>
+      {onSetup && <button type="button" className="dc-plain" onClick={onSetup}>{s('更换设置', 'Change settings')}</button>}
+    </div>
+  </section></div>
+}
+
+// ------------------------------------------------------------------ guide
+export function Codex({ battle, side, locale, sheet, onClose }: Omit<Desk, 'glow'> & { onClose: () => void }) {
+  const s = say(locale), dialog = useRef<HTMLDialogElement>(null), [who, setWho] = useState<Side>(side), [page, setPage] = useState<'builds' | 'units' | 'orders'>('builds')
+  useEffect(() => { const node = dialog.current; node?.showModal(); return () => node?.close() }, [])
+  const own = battle.sides[who], open = (id: string) => !own.builds || own.builds.includes(id)
+  const vs = (unit: (typeof UNITS)[number]) => (['light', 'heavy', 'air', 'building'] as const).map(kind => [kind, unit.vs?.[kind] ?? 1] as const)
+  const names: Record<string, Text> = { ...ARMORS, building: { zh: '建筑', en: 'Buildings' } }
+  return <dialog ref={dialog} className="dc-codex" data-side={who} aria-label={s('科技图鉴', 'Tech guide')} onCancel={event => { event.preventDefault(); onClose() }} onKeyDown={event => event.stopPropagation()}>
+    <header><h2>{s('科技图鉴', 'Tech guide')}</h2>
+      <div className="dc-tabs" role="group" aria-label={s('阵营', 'Side')}>{([0, 1] as const).map(id => <button type="button" key={id} aria-pressed={who === id} data-side={id} onClick={() => setWho(id)}>{SIDES[id][locale]}</button>)}</div>
+      <div className="dc-tabs" role="group" aria-label={s('内容', 'Contents')}>{([['builds', s('建筑与研发', 'Buildings')], ['units', s('兵种', 'Troops')], ['orders', s('技能与召唤', 'Skills')]] as const).map(([id, name]) =>
+        <button type="button" key={id} aria-pressed={page === id} onClick={() => setPage(id)}>{name}</button>)}</div>
+      <button type="button" className="dc-close" onClick={onClose} aria-label={s('关闭', 'Close')}><Icon name="close" size={20} /></button></header>
+    <div className="dc-codex-body">
+      {page === 'builds' && (['camp', 'battery', 'support'] as const).map(kind => <section key={kind}><h3><Glyph name={KIND_GLYPH[kind]} />{KINDS[kind][locale]}</h3><ul>
+        {BUILDS.filter(b => b.side === who && b.kind === kind).map(def => <li key={def.id} data-shut={!open(def.id) || undefined}>
+          <Pic sheet={sheet} id={def.id} fallback={KIND_GLYPH[kind]} /><div><p><b>{def.name[locale]}</b><Price value={def.cost} /></p><p>{def.tip[locale]}{s('。', '. ')}{def.research ? '' : gist(def, locale)}</p>
+            <small>{!open(def.id) ? s('这一关没有开放', 'Not in this battle') : [def.core > 1 && s('核心 ' + def.core + ' 级', 'Core level ' + def.core), def.after && s('先建过', 'After ') + BUILDS.find(b => b.id === def.after)!.name[locale], def.limit && s('只能有一座', 'Only one')].filter(Boolean).join(' · ')}</small>
+            {def.research && <ol>{def.research.map(id => { const r = researchById.get(id)!; return <li key={id} data-done={own.done.has(id) || undefined}><b>{r.name[locale]}</b> {r.tip[locale]}<Price value={r.cost} /></li> })}</ol>}</div></li>)}</ul></section>)}
+      {page === 'units' && <section><ul>{UNITS.filter(u => u.side === who).map(unit => <li key={unit.id}><Pic sheet={sheet} id={'unit:' + unit.id} fallback="swords" /><div><p><b>{unit.name[locale]}</b><span>{ARMORS[unit.armor][locale]}</span></p><p>{unit.tip[locale]}</p>
+        <small>{s(`体力 ${unit.hp} · 每秒伤害 ${unit.suicide ? '自爆 ' + unit.blast![0] : unit.dps} · 射程 ${unit.range} · 速度 ${unit.speed}`, `Health ${unit.hp} · damage ${unit.suicide ? 'blast ' + unit.blast![0] : unit.dps + '/s'} · reach ${unit.range} · speed ${unit.speed}`)}</small>
+        <p className="dc-versus">{vs(unit).filter(([, v]) => v !== 1).map(([kind, v]) => <span key={kind} data-good={v > 1 || undefined}>{s('对', 'vs ')}{names[kind][locale]} ×{v}</span>)}</p></div></li>)}</ul></section>}
+      {page === 'orders' && <><section><h3>{s('技能（在祭坛研发）', 'Skills (researched at the altar)')}</h3><ul>{SKILLS.filter(x => x.side === who).map(def => <li key={def.id}><i className="dc-pic"><Glyph name={SKILL_GLYPH[def.id]} size={28} /></i><div><p><b>{def.name[locale]}</b></p><p>{def.tip[locale]}</p><small>{s('冷却 ' + def.cooldown + ' 秒', def.cooldown + ' s recharge')}</small></div></li>)}</ul></section>
+        <section><h3>{s('战略召唤（消耗战略点数）', 'Summons (cost strategy points)')}</h3><ul>{AIDS.filter(x => x.side === who).map(def => <li key={def.id} data-shut={!own.aids.includes(def.id) || undefined}>{def.unit ? <Pic sheet={sheet} id={'unit:' + def.unit} /> : <i className="dc-pic"><Glyph name={AID_GLYPH[def.effect]} size={28} /></i>}
+          <div><p><b>{def.name[locale]}</b><span>{def.points} {s('点', 'pts')}</span></p><p>{def.tip[locale]}</p><small>{s('冷却 ' + def.cooldown + ' 秒', def.cooldown + ' s recharge')}</small></div></li>)}</ul></section></>}
+    </div>
+  </dialog>
+}

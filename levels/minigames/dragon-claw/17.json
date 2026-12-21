@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-17",
+  "game": "dragon-claw",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "外城攻坚",
+    "en": "Storming the outer city"
+  }
+}

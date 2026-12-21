@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-11",
+  "game": "dragon-claw",
+  "order": 11,
+  "scenario": 11,
+  "title": {
+    "zh": "截断商道",
+    "en": "Cutting the trade road"
+  }
+}

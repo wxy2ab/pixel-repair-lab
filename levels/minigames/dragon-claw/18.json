@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-18",
+  "game": "dragon-claw",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "龙骨罡风",
+    "en": "Gale over the bones"
+  }
+}

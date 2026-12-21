@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-40",
+  "game": "dragon-claw",
+  "order": 40,
+  "scenario": 40,
+  "title": {
+    "zh": "断墙死守",
+    "en": "Holding the broken wall"
+  }
+}

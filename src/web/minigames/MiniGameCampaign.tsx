@@ -2,13 +2,23 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Locale } from '../../shared/types'
 import type { MiniGameLevel } from '../../shared/miniGameLevel'
 import { Icon } from '../icons'
+import { stageSections } from './stageSections'
 
 const storagePrefix = 'pixel-repair-lab:mini-campaign:'
 const watchKey = 'pixel-repair-lab:cinderwatch:upgrades'
 
-function readWatchStars(): Record<number, number> {
-  try { return JSON.parse(localStorage.getItem(watchKey) ?? 'null')?.stars ?? {} }
-  catch { return {} }
+const clawKey = 'pixel-repair-lab:dragon-claw'
+
+/** Stars the rated games keep for each level. */
+function readStars(game: string): Record<number, number> {
+  try {
+    if (game === 'cinderwatch') return JSON.parse(localStorage.getItem(watchKey) ?? 'null')?.stars ?? {}
+    if (game === 'dragon-claw') {
+      const levels: Record<string, { stars: number }> = JSON.parse(localStorage.getItem(clawKey) ?? 'null')?.levels ?? {}
+      return Object.fromEntries(Object.entries(levels).map(([n, level]) => [n, level.stars]))
+    }
+  } catch { /* Levels then show plain check marks. */ }
+  return {}
 }
 function readProgress() {
   const cleared = new Set<string>(), recent: Record<string, string> = {}
@@ -87,13 +97,12 @@ type Props = {
   recent?: string; cleared: Set<string>
 }
 export default function MiniGameCampaign({ locale, game, levels, selected, recent, cleared }: Props) {
-  const [stars, setStars] = useState<Record<number, number>>(() => game === 'cinderwatch' ? readWatchStars() : {})
+  const [stars, setStars] = useState(() => readStars(game))
   useEffect(() => {
-    if (game !== 'cinderwatch') return
     // The embedded game can improve an already cleared level without
     // changing the campaign's cleared count.
     const update = (e: StorageEvent) => {
-      if (e.key === watchKey || e.key === null) setStars(readWatchStars())
+      if (e.key === watchKey || e.key === clawKey || e.key === null) setStars(readStars(game))
     }
     window.addEventListener('storage', update)
     return () => window.removeEventListener('storage', update)
@@ -111,6 +120,19 @@ export default function MiniGameCampaign({ locale, game, levels, selected, recen
       ? <><Icon name="previous" />{zh ? '上一关' : 'Previous'}</>
       : <>{zh ? '下一关' : 'Next level'}<Icon name="next" /></>}</a>
   }
+  const sections = stageSections[game]
+  function stageLink(level: MiniGameLevel) {
+    const done = cleared.has(level.id)
+    const n = stars[level.scenario]
+    const rated = done && [1, 2, 3].includes(n)
+    const status = rated ? (zh ? `，已通关，${n} 星` : `, cleared, ${n} of 3 stars`) : done ? (zh ? '，已通关' : ', cleared') : ''
+    return <a key={level.id} href={miniGameLink(game, level)} aria-current={level === selected ? 'step' : undefined}
+      aria-label={level.title[locale] + status} title={sections && level.title[locale]} data-cleared={done || undefined}>
+      {levels.indexOf(level) + 1}{done && <small className={rated ? 'mini-watch-stars' : undefined} aria-hidden="true">
+        {rated ? '★'.repeat(n) + '☆'.repeat(3 - n) : '✓'}
+      </small>}
+    </a>
+  }
   return <section className="mini-campaign" data-won={won || undefined} aria-label={zh ? '小游戏关卡' : 'Game levels'}>
     <div className="mini-stage-bar">
       <strong>{selected ? (zh ? '第 ' + (index + 1) + ' 关' : 'Level ' + (index + 1)) : (zh ? '自由模式' : 'Free play')}</strong>
@@ -120,20 +142,12 @@ export default function MiniGameCampaign({ locale, game, levels, selected, recen
         <a className="mini-free" href={miniGameLink(game)}>{zh ? '自由模式' : 'Free play'}</a></>
         : <a className="mini-stage-step" href={miniGameLink(game, resume)}>{zh ? '进入关卡' : 'Play levels'}<Icon name="next" /></a>}
     </div>
-    <details className="mini-stage-picker">
+    <details className="mini-stage-picker" onToggle={() => setStars(readStars(game))}>
       <summary>{zh ? '选关' : 'Choose level'}{won && <span>{zh ? '本关已通关 ✓' : 'Level cleared ✓'}</span>}</summary>
-      <div className="mini-stage-grid">{levels.map((level, i) => {
-        const done = cleared.has(level.id)
-        const n = stars[level.scenario]
-        const rated = done && game === 'cinderwatch' && [1, 2, 3].includes(n)
-        const status = rated ? (zh ? `，已通关，${n} 星` : `, cleared, ${n} of 3 stars`) : done ? (zh ? '，已通关' : ', cleared') : ''
-        return <a key={level.id} href={miniGameLink(game, level)} aria-current={level === selected ? 'step' : undefined}
-          aria-label={level.title[locale] + status} data-cleared={done || undefined}>
-          {i + 1}{done && <small className={rated ? 'mini-watch-stars' : undefined} aria-hidden="true">
-            {rated ? '★'.repeat(n) + '☆'.repeat(3 - n) : '✓'}
-          </small>}
-        </a>
-      })}</div>
+      {sections ? <div className="mini-stage-sections">{sections.map(section => <section key={section.from}>
+        <h3>{section.name[locale]}</h3>
+        <div className="mini-stage-grid">{levels.filter(({ scenario }) => scenario >= section.from && scenario <= section.to).map(stageLink)}</div>
+      </section>)}</div> : <div className="mini-stage-grid">{levels.map(stageLink)}</div>}
     </details>
     <div className="mini-stage-track" aria-hidden="true">
       {levels.map(level => <i key={level.id} data-cleared={cleared.has(level.id) || undefined} data-active={selected === level || undefined} />)}

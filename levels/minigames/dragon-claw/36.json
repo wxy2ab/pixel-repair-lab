@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-36",
+  "game": "dragon-claw",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "枫谷烽烟",
+    "en": "Smoke over Maple Valley"
+  }
+}

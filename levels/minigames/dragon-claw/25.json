@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-25",
+  "game": "dragon-claw",
+  "order": 25,
+  "scenario": 25,
+  "title": {
+    "zh": "熔岩巨人之路",
+    "en": "Road of the magma giants"
+  }
+}

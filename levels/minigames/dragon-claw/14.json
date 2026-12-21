@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-14",
+  "game": "dragon-claw",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "裂谷火线",
+    "en": "Rift of fire"
+  }
+}

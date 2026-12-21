@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-07",
+  "game": "dragon-claw",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "双桥先锋",
+    "en": "Vanguard of two bridges"
+  }
+}

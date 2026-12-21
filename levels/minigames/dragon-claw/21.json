@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-21",
+  "game": "dragon-claw",
+  "order": 21,
+  "scenario": 21,
+  "title": {
+    "zh": "铁盾方阵",
+    "en": "Wall of shields"
+  }
+}

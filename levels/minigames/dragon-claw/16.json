@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-16",
+  "game": "dragon-claw",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "沧海横渡",
+    "en": "Across the strait"
+  }
+}

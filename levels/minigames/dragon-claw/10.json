@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-10",
+  "game": "dragon-claw",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "绕过镜湖",
+    "en": "Around Mirror Lake"
+  }
+}

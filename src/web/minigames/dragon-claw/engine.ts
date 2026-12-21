@@ -1,0 +1,1034 @@
+// The battle itself: a fixed-step, seeded simulation with no drawing and no DOM, so the screen,
+// the opponent and the level checks all run the same rules.
+import { AIDS, aidById, baseMods, buildById, coreForLevel, CORE_COST, CORE_HP, CORE_INCOME, LEVEL_HP, LEVEL_OUTPUT, MAX_CORE, MAX_LEVEL,
+  researchById, skillById, UNITS, unitIndex, upgradeCost } from './content'
+import { buildField, distanceToSegment, H, W, type Field, type WallPiece } from './maps'
+import type { BattleConfig, BuildDef, Mods, ResearchDef, Side, SideSetup, Weapon } from './types'
+
+export const STEP = 1 / 15
+export const SIDE_CAP = 1300
+const CAPACITY = SIDE_CAP * 2 + 400
+/** From the first time buildings give way ever faster and the home guard fades; from the second both cores burn. */
+export const DECISIVE = 300, BURNING = 540
+const CELL = 2.5, GW = Math.ceil(W / CELL), GH = Math.ceil(H / CELL)
+/** An idle building falls apart in about this many seconds without repairs. */
+const WEAR_SECONDS = 185
+const REPAIR_SHARE = .42, AUTO_MARKUP = 1.25, AUTO_RATE = .07, HAND_REPAIR = .4
+export const HAND_REPAIR_DELAY = 3
+/** Below this durability a building slows down. */
+export const SOUND = .7
+/** Tuned so crowds melt within seconds of meeting. */
+const PACE = 1.2
+/** Within this many metres of the own edge troops take less damage, so a losing side can rally. */
+export const HOME = 27, HOME_GUARD = .74
+
+export type StructKind = 'core' | 'wall' | 'gate' | 'camp' | 'battery' | 'support'
+export interface Struct {
+  id: number; side: Side; kind: StructKind; def?: BuildDef; level: number
+  hp: number; max: number; x: number; y: number; r: number; alive: boolean
+  slot: number; wall?: WallPiece
+  /** Progress towards the next squad or shot, in seconds. */
+  clock: number
+  /** Repairs itself while the side pays for it. */
+  auto: boolean
+  mending: boolean
+  hurtAt: number; mendedAt: number; jamUntil: number; bornAt: number
+  /** Road its troops take, -1 for the nearest one. */
+  lane: number
+  project?: { id: string; left: number; total: number }
+  invested: number
+}
+export interface Slot { side: Side; index: number; x: number; y: number; struct: Struct | null; ruin: boolean }
+export interface SkillState { id: string; readyAt: number }
+export interface SideState {
+  side: Side; gold: number; eco: number; core: Struct; mods: Mods
+  points: number; pointsTotal: number
+  auto: boolean
+  done: Set<string>; built: Set<string>; skills: SkillState[]
+  aidReady: Record<string, number>
+  hasteUntil: number; hasteBy: number; rageUntil: number; rageBy: number; rushBy: number
+  guardUntil: number; safeUntil: number; jamUntil: number; starveUntil: number
+  builds: readonly string[] | null; aids: readonly string[]
+  count: number; power: number
+  stats: { made: number; lost: number; razed: number; ruined: number; earned: number; spent: number; aids: number; skills: number }
+}
+export interface Strike { look: Weapon['look']; side: Side; x0: number; y0: number; x: number; y: number; from: number; launched: number; lands: number
+  damage: number; raze: number; radius: number; target: Struct | null; weapon?: Weapon; sweep?: boolean }
+interface Zone { x: number; y: number; r: number; side: Side; dps: number; until: number }
+export type FxKind = 'die' | 'blast' | 'shot' | 'launch' | 'impact' | 'raze' | 'build' | 'upgrade' | 'mend' | 'cast' | 'aid' | 'meteor' | 'zone'
+  | 'gold' | 'research' | 'turret' | 'muster' | 'moon' | 'heal' | 'ruin' | 'arrive'
+export interface Fx { k: FxKind; x: number; y: number; side: number; a: number; b: number; id: string; n: number }
+
+export type Refusal = 'over' | 'gold' | 'locked' | 'core' | 'after' | 'limit' | 'taken' | 'max' | 'busy' | 'cooling' | 'points' | 'done' | 'whole' | 'unknown'
+export type Outcome = null | Refusal
+
+function mulberry(seed: number) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export class Battle {
+  readonly field: Field
+  readonly config: BattleConfig
+  readonly random: () => number
+  time = 0
+  ticks = 0
+  winner: Side | null = null
+  structs: Struct[] = []
+  slots: [Slot[], Slot[]] = [[], []]
+  sides: [SideState, SideState]
+  strikes: Strike[] = []
+  zones: Zone[] = []
+  /** Things worth drawing since the last look. Off for headless runs. */
+  fx: Fx[] = []
+  drawing = false
+  front = W / 2
+  // ---- troops, one entry per body
+  top = 0
+  readonly x = new Float32Array(CAPACITY); readonly y = new Float32Array(CAPACITY)
+  readonly px = new Float32Array(CAPACITY); readonly py = new Float32Array(CAPACITY)
+  readonly hp = new Float32Array(CAPACITY); readonly max = new Float32Array(CAPACITY)
+  readonly type = new Uint8Array(CAPACITY); readonly side = new Uint8Array(CAPACITY)
+  readonly alive = new Uint8Array(CAPACITY); readonly gen = new Uint16Array(CAPACITY)
+  readonly heading = new Float32Array(CAPACITY); readonly fighting = new Uint8Array(CAPACITY)
+  readonly slow = new Float32Array(CAPACITY); readonly drum = new Float32Array(CAPACITY)
+  private readonly slowBy = new Float32Array(CAPACITY)
+  private readonly target = new Int32Array(CAPACITY); private readonly tgen = new Uint16Array(CAPACITY)
+  private readonly mark = new Int32Array(CAPACITY)
+  private readonly lane = new Uint8Array(CAPACITY); private readonly stage = new Uint8Array(CAPACITY)
+  private readonly beat = new Float32Array(CAPACITY); private readonly commit = new Float32Array(CAPACITY)
+  private free: number[] = []
+  // ---- lookups
+  private readonly heads = [new Int32Array(GW * GH), new Int32Array(GW * GH)] as const
+  readonly crowd = [new Float32Array(GW * GH), new Float32Array(GW * GH)] as const
+  private readonly next = new Int32Array(CAPACITY)
+  private readonly fine = new Int32Array(W * H); private readonly fineNext = new Int32Array(CAPACITY)
+  private readonly stop = [new Uint8Array(W * H), new Uint8Array(W * H)] as const
+  private readonly wallAt = new Int32Array(W * H).fill(-1)
+  /** Per side and road: one flow of directions per stage, the last one leading to the enemy core. */
+  private flows: Float32Array[][][] = [[], []]
+  private readonly roads: [number, number][][][] = [[], []]
+  private turrets = [0, 0]
+  private guard = HOME_GUARD
+  private nextId = 1
+  private readonly speedMod: number; private readonly wearMod: number; private readonly incomeMod: number; private readonly bountyMod: number
+  private readonly rangeMod: number; private readonly dragonMod: number
+
+  constructor(config: BattleConfig, seed: number) {
+    this.config = config
+    this.random = mulberry(seed)
+    const { twist } = config
+    this.speedMod = twist === 'frost' ? .88 : 1
+    this.wearMod = twist === 'frost' ? 1.5 : 1
+    this.incomeMod = twist === 'harvest' ? 1.4 : twist === 'famine' ? .7 : 1
+    this.bountyMod = twist === 'famine' ? 1.8 : 1
+    this.rangeMod = twist === 'gale' ? .75 : 1
+    this.dragonMod = twist === 'gale' ? 1.4 : 1
+    this.field = buildField(config.map, config.mirror, [config.sides[0].slots, config.sides[1].slots])
+    this.sides = [this.enlist(0, config.sides[0]), this.enlist(1, config.sides[1])]
+    this.raiseWalls(twist === 'breach')
+    for (const side of [0, 1] as const) {
+      // Roads as each side walks them.
+      this.roads[side] = this.field.lanes.map(lane => {
+        const way = lane.way.map(p => [p[0], p[1]] as [number, number])
+        return side === 0 ? way : way.reverse()
+      })
+      for (const [i, item] of (config.sides[side].prebuilt ?? []).entries()) this.place(side, item.build, item.slot ?? i, item.level ?? 1)
+    }
+    this.survey()
+  }
+
+  private enlist(side: Side, setup: SideSetup): SideState {
+    const [x, y] = this.field.cores[side], level = setup.core ?? 1
+    const core = this.addStruct({ side, kind: 'core', x, y, r: 3.4, hp: CORE_HP[level - 1], level })
+    this.slots[side] = this.field.slots[side].map((p, index) => ({ side, index, x: p[0], y: p[1], struct: null, ruin: false }))
+    return { side, gold: setup.gold, eco: setup.eco, core, mods: baseMods(), points: setup.points, pointsTotal: setup.points, auto: true,
+      done: new Set(), built: new Set(), skills: [], aidReady: {}, hasteUntil: -1, hasteBy: 0, rageUntil: -1, rageBy: 0, rushBy: 0, guardUntil: -1, safeUntil: -1,
+      jamUntil: -1, starveUntil: -1, builds: setup.builds ?? null, aids: setup.aids ?? AIDS.filter(a => a.side === side).map(a => a.id),
+      count: 0, power: 0, stats: { made: 0, lost: 0, razed: 0, ruined: 0, earned: 0, spent: 0, aids: 0, skills: 0 } }
+  }
+  private addStruct(part: Pick<Struct, 'side' | 'kind' | 'x' | 'y' | 'r' | 'hp'> & Partial<Struct>): Struct {
+    const struct: Struct = { level: 1, slot: -1, clock: 0, auto: true, mending: false, hurtAt: -99, mendedAt: -99, jamUntil: -1, bornAt: this.time, lane: -1,
+      invested: 0, alive: true, max: part.hp, ...part, id: this.nextId++ }
+    this.structs.push(struct)
+    return struct
+  }
+  private raiseWalls(broken: boolean) {
+    const { walls } = this.field
+    const middle = walls.filter(w => w.kind === 'wall' && w.line === 0)
+    // A breached wall lost the piece next to its first gate long ago.
+    const gate = walls.findIndex(w => w.kind === 'gate')
+    const lost = broken && gate >= 0 ? walls[gate + 1] ?? middle[0] : undefined
+    for (const piece of walls) {
+      if (piece === lost) continue
+      const hp = (piece.kind === 'gate' ? 5200 : 8000) * (broken ? .6 : 1)
+      const struct = this.addStruct({ side: 1, kind: piece.kind, x: piece.x, y: piece.y, r: 1.6, hp, wall: piece })
+      const a = [piece.ax, piece.ay] as const, b = [piece.bx, piece.by] as const
+      for (let y = Math.max(0, Math.floor(Math.min(a[1], b[1]) - 1)); y <= Math.min(H - 1, Math.max(a[1], b[1]) + 1); y++) {
+        for (let x = Math.max(0, Math.floor(Math.min(a[0], b[0]) - 2)); x <= Math.min(W - 1, Math.max(a[0], b[0]) + 2); x++) {
+          if (distanceToSegment(x + .5, y + .5, a, b) < .95 && this.wallAt[y * W + x] < 0) this.wallAt[y * W + x] = struct.id
+        }
+      }
+    }
+  }
+  structById(id: number) { return this.structs.find(s => s.id === id) }
+
+  // ---- finding the way -----------------------------------------------------------------
+  private survey() {
+    const byId = new Map(this.structs.map(s => [s.id, s]))
+    for (let i = 0; i < W * H; i++) {
+      const wall = this.wallAt[i] >= 0 ? byId.get(this.wallAt[i]) : undefined
+      const standing = wall?.alive ? wall : undefined
+      this.stop[0][i] = this.field.rock[i] || standing ? 1 : 0
+      this.stop[1][i] = this.field.rock[i] || standing?.kind === 'wall' ? 1 : 0
+    }
+    for (const side of [0, 1] as const) {
+      const cost = new Float32Array(W * H)
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x, wall = this.wallAt[i] >= 0 ? byId.get(this.wallAt[i]) : undefined
+        let c = this.field.rock[i] ? Infinity : 1
+        if (wall?.alive) c = side === 0 ? (wall.kind === 'gate' ? 5 : 26) : wall.kind === 'gate' ? 1 : Infinity
+        // Keep a little clear of rocks and building sites.
+        if (c === 1 && (x < 1 || y < 1 || x >= W - 1 || y >= H - 1 || this.field.rock[i - 1] || this.field.rock[i + 1] || this.field.rock[i - W] || this.field.rock[i + W])) c = 1.6
+        cost[i] = c
+      }
+      for (const slot of [...this.field.slots[0], ...this.field.slots[1]]) {
+        for (let y = Math.max(0, Math.floor(slot[1] - 2)); y <= Math.min(H - 1, slot[1] + 2); y++) {
+          for (let x = Math.max(0, Math.floor(slot[0] - 2)); x <= Math.min(W - 1, slot[0] + 2); x++) cost[y * W + x] += 2.5
+        }
+      }
+      const enemy = this.field.cores[1 - side]
+      const last = this.flowTo(cost, enemy[0], enemy[1])
+      this.flows[side] = this.roads[side].map(way => [...way.map(p => this.flowTo(cost, p[0], p[1])), last])
+    }
+  }
+  /** Shortest ways to one spot, stored as a direction per cell that looks a few steps ahead. */
+  private flowTo(cost: Float32Array, gx: number, gy: number): Float32Array {
+    const dist = new Float32Array(W * H).fill(Infinity), from = new Int32Array(W * H).fill(-1)
+    const start = Math.min(H - 1, Math.floor(gy)) * W + Math.min(W - 1, Math.floor(gx))
+    dist[start] = 0
+    // Costs are small, so a ring of buckets keeps the search linear.
+    const buckets: number[][] = [[start]]
+    for (let b = 0; b < buckets.length; b++) {
+      const list = buckets[b]
+      if (!list) continue
+      for (let k = 0; k < list.length; k++) {
+        const i = list[k]
+        if (Math.floor(dist[i] * 2) !== b) continue
+        const x = i % W, y = (i - x) / W
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy
+          if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= W || ny >= H) continue
+          const j = ny * W + nx
+          if (!Number.isFinite(cost[j])) continue
+          if (dx && dy && (!Number.isFinite(cost[y * W + nx]) || !Number.isFinite(cost[ny * W + x]))) continue
+          const d = dist[i] + (dx && dy ? 1.4142 : 1) * cost[j]
+          if (d >= dist[j] - 1e-4) continue
+          dist[j] = d; from[j] = i
+          const slot = Math.floor(d * 2)
+          ;(buckets[slot] ??= []).push(j)
+        }
+      }
+    }
+    const flow = new Float32Array(W * H * 2)
+    for (let i = 0; i < W * H; i++) {
+      let j = i
+      for (let k = 0; k < 4 && from[j] >= 0; k++) {
+        // Never look past the point where the way turns through a wall or around a rock.
+        if (k > 0 && cost[from[j]] > 1.7) break
+        j = from[j]
+      }
+      if (j === i) j = from[i] >= 0 ? from[i] : i
+      const x = i % W, y = (i - x) / W, dx = j % W - x, dy = Math.floor(j / W) - y, d = Math.hypot(dx, dy) || 1
+      flow[i * 2] = dx / d; flow[i * 2 + 1] = dy / d
+    }
+    return flow
+  }
+  passable(side: number, x: number, y: number) {
+    return x >= 0 && y >= 0 && x < W && y < H && !this.stop[side][Math.floor(y) * W + Math.floor(x)]
+  }
+
+  // ---- troops --------------------------------------------------------------------------
+  spawn(typeId: string, side: Side, x: number, y: number, lane = -1): number {
+    const type = unitIndex.get(typeId)!, def = UNITS[type]
+    const i = this.free.pop() ?? (this.top < CAPACITY ? this.top++ : -1)
+    if (i < 0) return -1
+    x = Math.max(.6, Math.min(W - .6, x)); y = Math.max(.6, Math.min(H - .6, y))
+    this.x[i] = this.px[i] = x; this.y[i] = this.py[i] = y
+    this.max[i] = this.hp[i] = def.hp * this.sides[side].mods.hp
+    this.type[i] = type; this.side[i] = side; this.alive[i] = 1; this.gen[i]++
+    this.heading[i] = side ? Math.PI : 0
+    this.fighting[i] = 0; this.slow[i] = 0; this.drum[i] = 0; this.target[i] = -1; this.mark[i] = -1; this.commit[i] = 0
+    this.beat[i] = this.random() * .5
+    const roads = this.roads[side]
+    let road = lane
+    if (road < 0 || road >= roads.length) {
+      road = 0
+      let best = Infinity
+      for (let l = 0; l < roads.length; l++) {
+        const p = roads[l].find(q => side ? q[0] < x : q[0] > x) ?? roads[l][roads[l].length - 1]
+        const d = Math.hypot(p[0] - x, p[1] - y)
+        if (d < best) { best = d; road = l }
+      }
+    }
+    this.lane[i] = road
+    let stage = 0
+    while (stage < roads[road].length && (side ? roads[road][stage][0] > x : roads[road][stage][0] < x)) stage++
+    this.stage[i] = stage
+    this.sides[side].count++
+    this.sides[side].power += def.bounty
+    return i
+  }
+  private slay(i: number, reward: boolean) {
+    const side = this.side[i] as Side, def = UNITS[this.type[i]], own = this.sides[side]
+    this.alive[i] = 0; this.free.push(i)
+    own.count--; own.power -= def.bounty; own.stats.lost++
+    if (reward) this.earn((1 - side) as Side, def.bounty * this.bountyMod * this.sides[1 - side].mods.bounty)
+    this.note('die', this.x[i], this.y[i], side, this.type[i], this.heading[i])
+    if (def.blast) this.blast(this.x[i], this.y[i], def.blast[1], def.blast[0] * own.mods.blast * own.mods.damage, side, .5)
+  }
+  private earn(side: Side, amount: number) {
+    const state = this.sides[side]
+    if (this.time < state.starveUntil) return
+    amount *= state.eco
+    state.gold += amount
+    state.stats.earned += amount
+  }
+  private note(k: FxKind, x: number, y: number, side: number, a = 0, b = 0, id = '', n = 0) {
+    if (this.drawing && this.fx.length < 1500) this.fx.push({ k, x, y, side, a, b, id, n })
+  }
+  private hurt(i: number, amount: number) {
+    const side = this.sides[this.side[i]]
+    if (this.time < side.safeUntil) return
+    // Troops with their own core at their back hold on longer.
+    if (this.side[i] ? this.x[i] > W - HOME : this.x[i] < HOME) amount *= this.guard
+    this.hp[i] -= this.time < side.guardUntil ? amount * .55 : amount
+  }
+  /** Area damage to everything the given side fights. */
+  private blast(x: number, y: number, r: number, damage: number, side: Side, raze = 0, slow?: readonly [number, number]) {
+    const foe = 1 - side, head = this.heads[foe]
+    const x0 = Math.max(0, Math.floor((x - r) / CELL)), x1 = Math.min(GW - 1, Math.floor((x + r) / CELL))
+    const y0 = Math.max(0, Math.floor((y - r) / CELL)), y1 = Math.min(GH - 1, Math.floor((y + r) / CELL))
+    let hits = 0
+    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
+      for (let j = head[cy * GW + cx]; j >= 0; j = this.next[j]) {
+        if (!this.alive[j]) continue
+        const d = Math.hypot(this.x[j] - x, this.y[j] - y)
+        if (d > r + .3) continue
+        this.hurt(j, damage * (1 - .4 * d / r))
+        if (slow) { this.slow[j] = this.time + slow[1]; this.slowBy[j] = slow[0] }
+        hits++
+      }
+    }
+    if (raze) for (const s of this.structs) {
+      if (s.alive && s.side === foe && this.gap(s, x, y) < r) this.batter(s, damage * raze)
+    }
+    this.note('blast', x, y, side, r, hits)
+    return hits
+  }
+  /** Distance from a point to the edge of a building or wall. */
+  gap(s: Struct, x: number, y: number) {
+    const { wall } = s
+    if (!wall) return Math.sqrt((s.x - x) ** 2 + (s.y - y) ** 2) - s.r
+    const dx = wall.bx - wall.ax, dy = wall.by - wall.ay
+    const k = Math.max(0, Math.min(1, ((x - wall.ax) * dx + (y - wall.ay) * dy) / (dx * dx + dy * dy)))
+    return Math.sqrt((x - wall.ax - dx * k) ** 2 + (y - wall.ay - dy * k) ** 2) - .7
+  }
+
+  // ---- buildings -----------------------------------------------------------------------
+  private batter(s: Struct, amount: number) {
+    const own = this.sides[s.side]
+    if (!s.alive || this.time < own.safeUntil) return
+    if (this.time < own.guardUntil) amount *= .55
+    amount *= 1 + Math.max(0, (this.time - DECISIVE) / 30) * .3
+    s.hp -= amount
+    s.hurtAt = this.time
+    if (s.hp <= 0) this.raze(s, true)
+  }
+  private raze(s: Struct, byEnemy: boolean) {
+    s.alive = false; s.hp = 0
+    const foe = this.sides[1 - s.side]
+    if (s.kind === 'core') {
+      if (this.winner === null) this.winner = (1 - s.side) as Side
+      this.note('raze', s.x, s.y, s.side, 4, 0, 'core', s.id)
+      return
+    }
+    if (s.slot >= 0) {
+      const slot = this.slots[s.side][s.slot]
+      slot.struct = null; slot.ruin = true
+      this.sides[s.side].stats.ruined++
+    }
+    if (byEnemy) {
+      foe.stats.razed++
+      const prize = s.kind === 'gate' ? 80 : s.kind === 'wall' ? 40 : 30 + s.invested * .3
+      const before = foe.gold
+      this.earn((1 - s.side) as Side, prize * foe.mods.bounty)
+      if (foe.gold > before) this.note('gold', s.x, s.y, 1 - s.side, foe.gold - before)
+    }
+    this.note(byEnemy ? 'raze' : 'ruin', s.x, s.y, s.side, s.r, 0, s.def?.id ?? s.kind, s.id)
+    this.structs = this.structs.filter(other => other !== s)
+    if (s.wall) this.survey()
+  }
+  /** Whether a side has met the conditions for a building, apart from its price. */
+  unlocked(side: Side, id: string): Refusal | null {
+    const def = buildById.get(id), own = this.sides[side]
+    if (!def || def.side !== side) return 'unknown'
+    if (own.builds && !own.builds.includes(id)) return 'locked'
+    if (own.core.level < def.core) return 'core'
+    if (def.after && !own.built.has(def.after)) return 'after'
+    if (def.limit && this.slots[side].filter(s => s.struct?.def === def).length >= def.limit) return 'limit'
+    return null
+  }
+  private place(side: Side, id: string, index: number, level = 1): Struct | null {
+    const def = buildById.get(id), slot = this.slots[side][index]
+    if (!def || !slot || slot.struct) return null
+    const max = def.hp * LEVEL_HP[level - 1] * this.sides[side].mods.build
+    let invested = def.cost
+    for (let l = 1; l < level; l++) invested += upgradeCost(def, l)
+    const struct = this.addStruct({ side, kind: def.kind, def, x: slot.x, y: slot.y, r: 2.1, hp: max, level, slot: index, invested })
+    // A new camp sends its first squad quickly; a new nest needs half a breath.
+    struct.clock = def.kind === 'camp' ? def.period! * .6 : def.weapon ? def.weapon.cooldown * .5 : 0
+    slot.struct = struct; slot.ruin = false
+    this.sides[side].built.add(id)
+    return struct
+  }
+  private pay(side: Side, amount: number) {
+    this.sides[side].gold -= amount
+    this.sides[side].stats.spent += amount
+  }
+  build(side: Side, index: number, id: string): Outcome {
+    if (this.winner !== null) return 'over'
+    const slot = this.slots[side][index], def = buildById.get(id)
+    if (!slot || !def) return 'unknown'
+    if (slot.struct) return 'taken'
+    const why = this.unlocked(side, id)
+    if (why) return why
+    if (this.sides[side].gold < def.cost) return 'gold'
+    this.pay(side, def.cost)
+    this.place(side, id, index)
+    this.note('build', slot.x, slot.y, side, 0, 0, id)
+    return null
+  }
+  /** Price of the next level, or null at the top. */
+  upgradePrice(s: Struct): number | null {
+    if (s.kind === 'core') return s.level < MAX_CORE ? CORE_COST[s.level - 1] : null
+    return s.def && s.def.kind !== 'support' && s.level < MAX_LEVEL ? upgradeCost(s.def, s.level) : null
+  }
+  upgrade(s: Struct): Outcome {
+    if (this.winner !== null) return 'over'
+    const price = this.upgradePrice(s), own = this.sides[s.side]
+    if (!s.alive || price === null) return 'max'
+    if (s.kind !== 'core' && own.core.level < coreForLevel(s.level + 1)) return 'core'
+    if (own.gold < price) return 'gold'
+    this.pay(s.side, price)
+    s.level++; s.invested += price
+    const max = s.kind === 'core' ? CORE_HP[s.level - 1] : s.def!.hp * LEVEL_HP[s.level - 1] * own.mods.build
+    // Raising the core also patches it up; it cannot be repaired any other way.
+    s.hp = Math.min(max, s.hp + max - s.max + (s.kind === 'core' ? max * .22 : 0))
+    s.max = max
+    this.note('upgrade', s.x, s.y, s.side, s.level, 0, s.def?.id ?? 'core', s.id)
+    return null
+  }
+  refund(s: Struct) {
+    let value = s.invested * (s.kind === 'support' ? .55 : .45) * (.4 + .6 * s.hp / s.max)
+    if (s.project) value += researchById.get(s.project.id)!.cost * .5
+    return Math.round(value)
+  }
+  demolish(s: Struct): Outcome {
+    if (this.winner !== null) return 'over'
+    if (!s.alive || s.slot < 0) return 'unknown'
+    this.sides[s.side].gold += this.refund(s)
+    s.alive = false
+    this.slots[s.side][s.slot].struct = null
+    this.structs = this.structs.filter(other => other !== s)
+    this.note('mend', s.x, s.y, s.side, 0, 0, 'demolish')
+    return null
+  }
+  /** What the next hammer blow by hand costs. */
+  repairPrice(s: Struct) {
+    const share = Math.min(HAND_REPAIR, 1 - s.hp / s.max)
+    return Math.max(1, Math.round(this.worth(s) * REPAIR_SHARE * share))
+  }
+  private worth(s: Struct) { return s.wall ? 150 : s.invested }
+  repair(s: Struct): Outcome {
+    if (this.winner !== null) return 'over'
+    if (!s.alive || s.kind === 'core') return 'unknown'
+    if (s.hp >= s.max * .995) return 'whole'
+    if (this.time < s.mendedAt + HAND_REPAIR_DELAY) return 'cooling'
+    const price = this.repairPrice(s)
+    if (this.sides[s.side].gold < price) return 'gold'
+    this.pay(s.side, price)
+    s.hp = Math.min(s.max, s.hp + s.max * HAND_REPAIR)
+    s.mendedAt = this.time
+    this.note('mend', s.x, s.y, s.side, 1, 0, 'hand', s.id)
+    return null
+  }
+  /** Research a building offers right now, in order; finished ones are left out. */
+  projects(s: Struct): ResearchDef[] {
+    const done = this.sides[s.side].done
+    return (s.def?.research ?? []).map(id => researchById.get(id)!).filter(r => !done.has(r.id))
+  }
+  research(s: Struct, id: string): Outcome {
+    if (this.winner !== null) return 'over'
+    const own = this.sides[s.side], project = researchById.get(id)
+    if (!s.alive || !project || !s.def?.research?.includes(id)) return 'unknown'
+    if (own.done.has(id)) return 'done'
+    if (s.project || this.structs.some(o => o.side === s.side && o.project?.id === id)) return 'busy'
+    if (project.after && !own.done.has(project.after)) return 'after'
+    if (own.gold < project.cost) return 'gold'
+    this.pay(s.side, project.cost)
+    s.project = { id, left: project.seconds, total: project.seconds }
+    return null
+  }
+  private learn(s: Struct, project: ResearchDef) {
+    const own = this.sides[s.side]
+    own.done.add(project.id)
+    if (project.points) { own.points += project.points; own.pointsTotal += project.points }
+    if (project.skill) own.skills.push({ id: project.skill, readyAt: this.time })
+    for (const [key, value] of Object.entries(project.mods ?? {}) as [keyof Mods, number][]) {
+      own.mods[key] = key === 'cooldown' || key === 'wear' || key === 'aid' ? own.mods[key] * (1 + value) : own.mods[key] + value
+      if (key === 'build') for (const o of this.structs) if (o.side === s.side && o.def) this.stretch(o, o.def.hp * LEVEL_HP[o.level - 1] * own.mods.build)
+      if (key === 'wall') for (const o of this.structs) if (o.wall && o.side === s.side) this.stretch(o, o.max * (1 + value / (own.mods.wall - value)))
+      if (key === 'hp') for (let i = 0; i < this.top; i++) if (this.alive[i] && this.side[i] === s.side) {
+        const max = UNITS[this.type[i]].hp * own.mods.hp
+        this.hp[i] *= max / this.max[i]; this.max[i] = max
+      }
+    }
+    this.note('research', s.x, s.y, s.side, 0, 0, project.id, s.id)
+  }
+  private stretch(s: Struct, max: number) { s.hp *= max / s.max; s.max = max }
+
+  // ---- skills and summons ---------------------------------------------------------------
+  cast(side: Side, id: string, x = 0, y = 0): Outcome {
+    if (this.winner !== null) return 'over'
+    const own = this.sides[side], state = own.skills.find(s => s.id === id), def = skillById.get(id)
+    if (!state || !def) return 'locked'
+    if (this.time < state.readyAt) return 'cooling'
+    state.readyAt = this.time + def.cooldown
+    own.stats.skills++
+    const until = this.time + (def.seconds ?? 0)
+    if (id === 'muster' || id === 'drumroll') { own.hasteUntil = until; own.hasteBy = id === 'muster' ? .8 : .7 }
+    else if (id === 'howl') { own.rageUntil = until; own.rageBy = .45; own.rushBy = .3 }
+    else if (id === 'rage') { own.rageUntil = until; own.rageBy = .65; own.rushBy = 0 }
+    else if (id === 'bulwark') own.guardUntil = until
+    else if (id === 'renewal') {
+      for (let i = 0; i < this.top; i++) if (this.alive[i] && this.side[i] === side) this.hp[i] = Math.min(this.max[i], this.hp[i] + this.max[i] * .6)
+    } else if (id === 'thunder') this.blast(x, y, def.area!, 200, side, 2.6)
+    else if (id === 'firestorm') {
+      this.blast(x, y, def.area!, 50, side, 6)
+      this.zones.push({ x, y, r: def.area!, side, dps: 46, until })
+      this.note('zone', x, y, side, def.area!, def.seconds!)
+    }
+    this.note('cast', def.area ? x : own.core.x, def.area ? y : own.core.y, side, def.area ?? 0, def.seconds ?? 0, id)
+    return null
+  }
+  aidState(side: Side, id: string): Outcome {
+    const def = aidById.get(id), own = this.sides[side]
+    if (!def || def.side !== side) return 'unknown'
+    if (!own.aids.includes(id)) return 'locked'
+    if (own.points < def.points) return 'points'
+    if (this.time < (own.aidReady[id] ?? 0)) return 'cooling'
+    return null
+  }
+  aidAmount(side: Side, id: string) {
+    const def = aidById.get(id)!
+    return def.effect === 'gold' ? Math.round((def.amount! + 45 * this.sides[side].core.level) * (.5 + .5 * this.sides[side].eco)) : 0
+  }
+  summon(side: Side, id: string): Outcome {
+    if (this.winner !== null) return 'over'
+    const why = this.aidState(side, id)
+    if (why) return why
+    const def = aidById.get(id)!, own = this.sides[side], foe = this.sides[1 - side]
+    own.points -= def.points
+    own.aidReady[id] = this.time + def.cooldown * own.mods.aid
+    own.stats.aids++
+    let x = own.core.x, y = own.core.y
+    const until = this.time + (def.seconds ?? 0)
+    if (def.effect === 'gold') own.gold += this.aidAmount(side, id)
+    else if (def.effect === 'shield') own.safeUntil = until
+    else if (def.effect === 'jam') { foe.jamUntil = until; x = foe.core.x; y = foe.core.y }
+    else if (def.effect === 'starve') { foe.starveUntil = until; x = foe.core.x; y = foe.core.y }
+    else if (def.effect === 'mend') {
+      for (const s of this.structs) if (s.side === side && s.kind !== 'core') s.hp = Math.min(s.max, s.hp + s.max * def.amount!)
+    } else if (def.effect === 'troops') {
+      [x, y] = this.muster(side)
+      const size = def.count! > 5 ? 3.4 : 2.6
+      for (let n = 0; n < def.count!; n++) {
+        const a = this.random() * Math.PI * 2, d = Math.sqrt(this.random()) * size
+        const sx = x + Math.cos(a) * d, sy = y + Math.sin(a) * d
+        const ok = this.passable(side, sx, sy)
+        this.spawn(def.unit!, side, ok ? sx : x, ok ? sy : y)
+      }
+      own.stats.made += def.count!
+    } else {
+      const spot = this.densest(side, 0, W) ?? [(foe.core.x + own.core.x) / 2, 23, 0]
+      x = spot[0]; y = spot[1]
+      for (let n = 0; n < 6; n++) {
+        const sy = Math.max(2, Math.min(H - 2, y - 11 + n * 4.4))
+        this.strikes.push({ look: side ? 'emperor' : 'loong', side, x0: own.core.x, y0: own.core.y, x, y: sy, from: own.core.id, launched: this.time,
+          lands: this.time + 1.1 + n * .17, damage: def.amount!, raze: 190, radius: 4, target: null, sweep: true })
+      }
+    }
+    this.note('aid', x, y, side, def.count ?? 0, def.seconds ?? 0, id)
+    return null
+  }
+  /** Where summoned troops appear: behind their own front line on walkable ground. */
+  private muster(side: Side): [number, number] {
+    const own = this.sides[side].core, dir = side ? -1 : 1
+    const wanted = this.front - dir * 9
+    const x = side ? Math.max(wanted, 34) : Math.min(wanted, 50)
+    const cx = side ? Math.min(x, own.x - 6) : Math.max(x, own.x + 6)
+    let sum = 0, n = 0
+    for (let i = 0; i < this.top; i++) if (this.alive[i] && this.side[i] === side && Math.abs(this.x[i] - cx) < 7) { sum += this.y[i]; n++ }
+    const cy = n > 4 ? sum / n : own.y
+    for (let r = 0; r < 24; r += 1.5) for (let a = 0; a < 8; a++) {
+      const px = cx - dir * r * Math.abs(Math.cos(a * Math.PI / 4)), py = cy + r * Math.sin(a * Math.PI / 4)
+      if (this.passable(side, px, py) && this.passable(side, px + 1, py) && this.passable(side, px - 1, py) && this.passable(side, px, py + 1) && this.passable(side, px, py - 1)) return [px, py]
+    }
+    return [own.x + dir * 6, own.y]
+  }
+  /** The thickest crowd of enemies between two x positions, or near a point. */
+  densest(side: Side, fromX: number, toX: number, cx?: number, cy?: number, reach = Infinity): [number, number, number] | null {
+    const crowd = this.crowd[1 - side], own = this.sides[side].core
+    let best = 0, at = -1
+    for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
+      const i = gy * GW + gx
+      if (!crowd[i]) continue
+      const x = (gx + .5) * CELL, y = (gy + .5) * CELL
+      if (x < fromX || x > toX || (cx !== undefined && Math.hypot(x - cx, y - cy!) > reach)) continue
+      let v = crowd[i]
+      if (gx) v += crowd[i - 1] * .5
+      if (gx < GW - 1) v += crowd[i + 1] * .5
+      if (gy) v += crowd[i - GW] * .5
+      if (gy < GH - 1) v += crowd[i + GW] * .5
+      // Trouble close to home comes first.
+      v *= 1 + Math.max(0, 26 - Math.hypot(x - own.x, y - own.y)) * .04
+      if (v > best) { best = v; at = i }
+    }
+    if (at < 0) return null
+    return [(at % GW + .5) * CELL, (Math.floor(at / GW) + .5) * CELL, best]
+  }
+
+  // ---- one step -------------------------------------------------------------------------
+  step() {
+    if (this.winner !== null) return
+    this.time += STEP; this.ticks++
+    this.index()
+    this.economy()
+    this.weather()
+    this.batteries()
+    this.troops()
+    this.sweep()
+  }
+  private index() {
+    for (const s of [0, 1] as const) { this.heads[s].fill(-1); this.crowd[s].fill(0) }
+    this.fine.fill(-1)
+    for (let i = 0; i < this.top; i++) {
+      if (!this.alive[i]) continue
+      const c = Math.min(GH - 1, Math.floor(this.y[i] / CELL)) * GW + Math.min(GW - 1, Math.floor(this.x[i] / CELL)), s = this.side[i] as Side
+      this.next[i] = this.heads[s][c]; this.heads[s][c] = i
+      this.crowd[s][c] += Math.sqrt(UNITS[this.type[i]].bounty)
+      const f = Math.min(H - 1, Math.floor(this.y[i])) * W + Math.min(W - 1, Math.floor(this.x[i]))
+      this.fineNext[i] = this.fine[f]; this.fine[f] = i
+    }
+    if (this.ticks % 8) return
+    // The front is where the foremost tenth of each army stands.
+    const lead = [6, W - 6]
+    for (const s of [0, 1] as const) {
+      const columns = new Float32Array(GW)
+      let total = 0
+      for (let i = 0; i < GW * GH; i++) { columns[i % GW] += this.crowd[s][i]; total += this.crowd[s][i] }
+      let seen = 0
+      for (let k = 0; k < GW; k++) {
+        const gx = s ? k : GW - 1 - k
+        seen += columns[gx]
+        if (total > 0 && seen >= total * .1) { lead[s] = (gx + .5) * CELL; break }
+      }
+    }
+    this.front += ((lead[0] + lead[1]) / 2 - this.front) * .12
+  }
+  /** How fast a building works for its state of repair. */
+  efficiency(s: Struct) {
+    const share = s.hp / s.max
+    return share >= SOUND ? 1 : .3 + .7 * share / SOUND
+  }
+  income(side: Side) {
+    const own = this.sides[side]
+    return this.time < own.starveUntil ? 0 : CORE_INCOME[own.core.level - 1] * own.eco * own.mods.income * this.incomeMod
+  }
+  moonlit() { return this.config.twist === 'bloodmoon' && this.time % 60 > 45 }
+  private economy() {
+    for (const own of this.sides) {
+      const gain = this.income(own.side) * STEP
+      own.gold += gain; own.stats.earned += gain
+    }
+    if (this.time > BURNING) {
+      // The side that has been pushed back burns faster, so a stalemate still finds its winner.
+      const lead = this.front / W
+      for (const own of this.sides) own.core.hp -= own.core.max * .0075 * (own.side ? lead : 1 - lead) * 2 * STEP
+      const [a, b] = this.sides
+      const fallen = a.core.hp / a.core.max <= b.core.hp / b.core.max ? a.core : b.core
+      if (fallen.hp <= 0) { this.raze(fallen, true); return }
+    }
+    this.guard = HOME_GUARD + (1 - HOME_GUARD) * Math.max(0, Math.min(1, (this.time - DECISIVE) / 150))
+    for (const s of [...this.structs]) {
+      if (!s.alive) continue
+      const own = this.sides[s.side]
+      if (s.wall) {
+        if (own.mods.wall > 1 && s.hp < s.max && this.time > s.hurtAt + 6) s.hp = Math.min(s.max, s.hp + s.max * .006 * STEP)
+        if (own.auto && s.auto && this.time > s.hurtAt + 4) this.mend(s, .5)
+        continue
+      }
+      if (!s.def) continue
+      const pace = s.def.kind === 'support' ? .55 : 1
+      s.hp -= s.max / WEAR_SECONDS * this.wearMod * own.mods.wear * pace * STEP
+      if (s.hp <= 0) { this.raze(s, false); continue }
+      if (own.auto && s.auto) this.mend(s, 1)
+      if (s.project) {
+        s.project.left -= STEP * this.efficiency(s)
+        if (s.project.left <= 0) { const project = researchById.get(s.project.id)!; s.project = undefined; this.learn(s, project) }
+      }
+      if (s.def.kind === 'camp') this.train(s, own)
+    }
+  }
+  private mend(s: Struct, rate: number) {
+    const share = s.hp / s.max
+    if (share < .82) s.mending = true
+    if (share >= .995) s.mending = false
+    if (!s.mending) return
+    // Masons can hardly work while the building is under fire.
+    if (this.time < s.hurtAt + 2) rate *= .25
+    const own = this.sides[s.side], part = Math.min(1 - share, AUTO_RATE * rate * STEP)
+    const price = this.worth(s) * REPAIR_SHARE * AUTO_MARKUP * part
+    if (own.gold < price) return
+    this.pay(s.side, price)
+    s.hp += s.max * part
+  }
+  private train(s: Struct, own: SideState) {
+    if (this.time < own.jamUntil || this.time < s.jamUntil) return
+    const def = s.def!
+    let rate = LEVEL_OUTPUT[s.level - 1] * own.mods.produce * this.efficiency(s)
+    if (this.time < own.hasteUntil) rate *= 1 + own.hasteBy
+    if (this.moonlit()) rate *= 1.8
+    s.clock += STEP * rate
+    if (s.clock < def.period! || own.count + def.squad! > SIDE_CAP) { s.clock = Math.min(s.clock, def.period!); return }
+    s.clock -= def.period!
+    const dir = s.side ? -1 : 1
+    for (let n = 0; n < def.squad!; n++) {
+      // Squads step out three abreast.
+      const file = n % 3 - (Math.min(3, def.squad!) - 1) / 2, rank = Math.floor(n / 3)
+      this.spawn(def.unit!, s.side, s.x + dir * (2.4 + rank * .75 + this.random() * .3), s.y + file * .85 + this.random() * .3, s.lane)
+    }
+    own.stats.made += def.squad!
+  }
+  private weather() {
+    this.zones = this.zones.filter(z => z.until > this.time)
+    for (const z of this.zones) this.scorch(z)
+    if (this.config.twist === 'starfall' && this.ticks % 210 === 0) {
+      const x = 28 + this.random() * 28, y = 6 + this.random() * (H - 12)
+      this.note('meteor', x, y, -1, 4)
+      this.strikes.push({ look: 'meteor', side: 0, x0: x + 12, y0: y - 20, x, y, from: -1, launched: this.time, lands: this.time + 1.4, damage: 95, raze: 0, radius: 4, target: null })
+      this.strikes.push({ look: 'meteor', side: 1, x0: x + 12, y0: y - 20, x, y, from: -2, launched: this.time, lands: this.time + 1.4, damage: 95, raze: 0, radius: 4, target: null })
+    }
+    if (this.config.twist === 'bloodmoon' && Math.abs(this.time % 60 - 45) < STEP / 2) this.note('moon', W / 2, H / 2, -1)
+  }
+  private scorch(z: Zone) {
+    const head = this.heads[1 - z.side]
+    const x0 = Math.max(0, Math.floor((z.x - z.r) / CELL)), x1 = Math.min(GW - 1, Math.floor((z.x + z.r) / CELL))
+    const y0 = Math.max(0, Math.floor((z.y - z.r) / CELL)), y1 = Math.min(GH - 1, Math.floor((z.y + z.r) / CELL))
+    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) for (let j = head[cy * GW + cx]; j >= 0; j = this.next[j]) {
+      if (Math.hypot(this.x[j] - z.x, this.y[j] - z.y) < z.r && UNITS[this.type[j]].armor !== 'air') this.hurt(j, z.dps * STEP)
+    }
+  }
+  private batteries() {
+    for (const own of this.sides) {
+      const core = own.core
+      this.turrets[own.side] += STEP
+      if (this.turrets[own.side] >= 1) {
+        const spot = this.densest(own.side, 0, W, core.x, core.y, 13)
+        if (spot) {
+          this.turrets[own.side] = 0
+          this.note('turret', spot[0], spot[1], own.side, core.x, core.y)
+          this.blast(spot[0], spot[1], 2.2, 46 + 12 * core.level, own.side)
+        }
+      }
+    }
+    for (const s of this.structs) {
+      const weapon = s.def?.weapon
+      if (!weapon || !s.alive) continue
+      const own = this.sides[s.side]
+      s.clock += STEP * this.efficiency(s) / own.mods.cooldown / (weapon.look === 'flame' || weapon.look === 'bolt' || weapon.look === 'meteor' ? 1 : this.dragonMod)
+      if (s.clock < weapon.cooldown) continue
+      const aim = this.aim(s, weapon)
+      if (!aim) { s.clock = weapon.cooldown; continue }
+      s.clock = 0
+      const power = LEVEL_OUTPUT[s.level - 1] ** .8 * own.mods.battery
+      this.strikes.push({ look: weapon.look, side: s.side, x0: s.x, y0: s.y, x: aim.x, y: aim.y, from: s.id, launched: this.time, lands: this.time + weapon.flight,
+        damage: weapon.damage * power, raze: (weapon.raze ?? 0) * power, radius: weapon.radius, target: aim.struct, weapon })
+      this.note('launch', s.x, s.y, s.side, aim.x, aim.y, weapon.look, s.id)
+    }
+    if (!this.strikes.length) return
+    const due = this.strikes.filter(strike => strike.lands <= this.time)
+    if (!due.length) return
+    this.strikes = this.strikes.filter(strike => strike.lands > this.time)
+    for (const strike of due) this.land(strike)
+  }
+  private aim(s: Struct, weapon: Weapon): { x: number; y: number; struct: Struct | null } | null {
+    const foes = this.structs.filter(o => o.alive && o.side !== s.side && !o.wall)
+    const pick = (kinds: StructKind[]) => {
+      const list = foes.filter(o => kinds.includes(o.kind) && Math.hypot(o.x - s.x, o.y - s.y) <= weapon.range)
+      if (!list.length) return null
+      // Finish what is already shaken, with a little whim so shots spread out.
+      list.sort((a, b) => a.hp - b.hp)
+      const o = list[Math.min(list.length - 1, Math.floor(this.random() ** 1.6 * list.length))]
+      return { x: o.x, y: o.y, struct: o }
+    }
+    const crowd = (least: number) => {
+      const spot = this.densest(s.side, 0, W, s.x, s.y, weapon.range)
+      return spot && spot[2] >= least ? { x: spot[0], y: spot[1], struct: null } : null
+    }
+    if (weapon.prey === 'units') return crowd(weapon.look === 'flame' ? .1 : 1.4)
+    if (weapon.prey === 'camps') return pick(['camp']) ?? pick(['support', 'battery']) ?? pick(['core']) ?? crowd(1)
+    if (weapon.prey === 'batteries') return pick(['battery']) ?? pick(['camp', 'support']) ?? pick(['core']) ?? crowd(1)
+    return (this.random() < .5 ? crowd(12) : null) ?? pick(['camp', 'battery', 'support']) ?? crowd(1) ?? pick(['core'])
+  }
+  private land(strike: Strike) {
+    const { weapon, side } = strike
+    let { x, y } = strike
+    const s = strike.target
+    if (s?.alive) {
+      this.batter(s, strike.raze * (s.kind === 'core' ? .5 : 1))
+      if (weapon?.jam && s.kind === 'camp') s.jamUntil = this.time + weapon.jam
+      if (weapon?.spread) for (const o of [...this.structs]) {
+        if (o !== s && o.alive && o.side === s.side && !o.wall && o.kind !== 'core' && Math.hypot(o.x - s.x, o.y - s.y) < 8.5) this.batter(o, strike.raze * weapon.spread)
+      }
+    } else if (!s && !strike.sweep && weapon) {
+      // Crowds keep moving while the shot is in the air.
+      const spot = this.densest(side, 0, W, x, y, 6)
+      if (spot) { x = spot[0]; y = spot[1] }
+    }
+    this.note('impact', x, y, side, strike.radius, strike.sweep ? 1 : 0, strike.look, strike.from)
+    this.blast(x, y, strike.radius, strike.damage, side, strike.sweep ? strike.raze / strike.damage : 0, weapon?.slow)
+    if (weapon?.burn) {
+      this.zones.push({ x, y, r: strike.radius, side, dps: weapon.burn[0], until: this.time + weapon.burn[1] })
+      this.note('zone', x, y, side, strike.radius, weapon.burn[1])
+    }
+  }
+
+  private troops() {
+    const { x, y, px, py, side: sides, type: types } = this
+    const buildings = this.structs.filter(s => !s.wall)
+    const targets: [Struct[], Struct[]] = [this.structs.filter(s => s.side === 1), this.structs.filter(s => s.side === 0)]
+    const byId = new Map(this.structs.map(s => [s.id, s]))
+    for (let i = 0; i < this.top; i++) {
+      if (!this.alive[i]) continue
+      const def = UNITS[types[i]], side = sides[i] as Side, own = this.sides[side], air = def.armor === 'air'
+      px[i] = x[i]; py[i] = y[i]
+      const range = def.range > 3 ? def.range * this.rangeMod : def.range
+      let foe = this.target[i], struct = this.mark[i] >= 0 ? byId.get(this.mark[i]) : undefined
+      if (foe >= 0 && (!this.alive[foe] || this.gen[foe] !== this.tgen[i])) foe = this.target[i] = -1
+      if (struct && !struct.alive) struct = undefined
+      if (!struct) this.mark[i] = -1
+      if ((this.ticks + i) % 7 === 0 || (foe < 0 && !struct && (this.ticks + i) % 3 === 0)) {
+        if (this.commit[i] <= this.time) {
+          struct = undefined; this.mark[i] = -1
+          foe = -1
+          if (def.siege || air) struct = this.nearestStruct(i, targets[side], air ? 7 : 9, air)
+          if (!struct) {
+            foe = this.nearestFoe(i, def.siege ? 2 : Math.max(5, range + 1.5), air, range)
+            if (foe < 0 && !def.siege && !air) struct = this.nearestStruct(i, targets[side], Math.max(4.2, range), false)
+          }
+          this.target[i] = foe
+          if (foe >= 0) this.tgen[i] = this.gen[foe]
+          if (struct) this.mark[i] = struct.id
+        }
+      }
+      let speed = def.speed * own.mods.speed * (air ? 1 : this.speedMod)
+      let rate = own.mods.damage * PACE
+      if (this.time < own.rageUntil) { rate *= 1 + own.rageBy; speed *= 1 + own.rushBy }
+      if (this.time < this.drum[i]) rate *= 1.4
+      if (own.mods.home && (side ? x[i] > W / 2 : x[i] < W / 2)) rate *= 1 + own.mods.home
+      if (this.time < this.slow[i]) { speed *= 1 - this.slowBy[i]; rate *= .8 }
+
+      let vx = 0, vy = 0, fighting = 0
+      if (foe >= 0) {
+        const dx = x[foe] - x[i], dy = y[foe] - y[i], d = Math.hypot(dx, dy) || .01, reach = range + def.r + UNITS[types[foe]].r
+        this.heading[i] = Math.atan2(dy, dx)
+        if (d <= reach) {
+          fighting = 1
+          if (def.suicide) { this.hp[i] = 0; continue }
+          const armor = UNITS[types[foe]].armor
+          if (def.splash) {
+            this.beat[i] += STEP
+            if (this.beat[i] >= .5) { this.beat[i] = 0; this.cleave(i, x[foe], y[foe], def.splash, def.dps * .5 * rate, def.vs) }
+          } else this.hurt(foe, def.dps * rate * (def.vs?.[armor] ?? 1) * STEP * (range > 3 ? UNITS[types[foe]].cover ?? 1 : 1))
+          if (range > 3) { this.shoot(i, x[foe], y[foe]); if (d < range * .45) { vx = -dx / d * speed * .5; vy = -dy / d * speed * .5 } }
+        } else { vx = dx / d * speed; vy = dy / d * speed }
+      } else if (struct) {
+        const d = this.gap(struct, x[i], y[i])
+        const dx = struct.x - x[i], dy = struct.y - y[i], far = Math.hypot(dx, dy) || .01
+        this.heading[i] = Math.atan2(dy, dx)
+        if (d <= range + def.r + .35) {
+          fighting = 1
+          if (def.suicide) { this.hp[i] = 0; this.batter(struct, def.blast![0] * 1.3 * own.mods.blast * own.mods.damage); continue }
+          this.batter(struct, def.dps * rate * own.mods.siege * (def.vs?.building ?? 1) * STEP)
+          if (range > 3) this.shoot(i, struct.x, struct.y)
+        } else if (air || struct.wall || this.commit[i] <= this.time) { vx = dx / far * speed; vy = dy / far * speed }
+      } else if (air) {
+        // Straight over everything to the closest building behind the line.
+        const goal = this.nearestStruct(i, targets[side], 200, true) ?? this.sides[1 - side].core
+        const dx = goal.x - x[i], dy = goal.y - y[i], d = Math.hypot(dx, dy) || 1
+        vx = dx / d * speed; vy = dy / d * speed
+      } else {
+        const way = this.roads[side][this.lane[i]], flows = this.flows[side][this.lane[i]]
+        let stage = this.stage[i]
+        while (stage < way.length && ((x[i] - way[stage][0]) ** 2 + (y[i] - way[stage][1]) ** 2 < 14 || (side ? x[i] < way[stage][0] - 1 : x[i] > way[stage][0] + 1))) stage++
+        this.stage[i] = stage
+        const flow = flows[stage], c = (Math.min(H - 1, Math.floor(y[i])) * W + Math.min(W - 1, Math.floor(x[i]))) * 2
+        vx = flow[c] * speed; vy = flow[c + 1] * speed
+      }
+      if (vx || vy) { if (!fighting) this.heading[i] = Math.atan2(vy, vx) }
+      this.fighting[i] = fighting
+      if (def.heal || def.aura) this.support(i, def.heal ?? 0, !!def.aura)
+
+      // Everyone needs elbow room.
+      let sx = 0, sy = 0, near = 0
+      const fx = Math.floor(x[i]), fy = Math.floor(y[i])
+      for (let cy = Math.max(0, fy - 1); cy <= Math.min(H - 1, fy + 1) && near < 9; cy++) {
+        for (let cx = Math.max(0, fx - 1); cx <= Math.min(W - 1, fx + 1) && near < 9; cx++) {
+          for (let j = this.fine[cy * W + cx]; j >= 0 && near < 9; j = this.fineNext[j]) {
+            if (j === i || !this.alive[j]) continue
+            const other = UNITS[types[j]]
+            if ((other.armor === 'air') !== air) continue
+            const dx = x[i] - x[j], dy = y[i] - y[j], gap = def.r + other.r, d2 = dx * dx + dy * dy
+            if (d2 >= gap * gap) continue
+            near++
+            const d = Math.sqrt(d2) || .01, push = (gap - d) / d * (other.r / gap)
+            // Two bodies on the same spot part by index instead of by chance.
+            sx += (d2 > 1e-6 ? dx : i > j ? .01 : -.01) * push; sy += (d2 > 1e-6 ? dy : (i & 1) ? .01 : -.01) * push
+          }
+        }
+      }
+      const limit = .16, sd = Math.hypot(sx, sy)
+      if (sd > limit) { sx *= limit / sd; sy *= limit / sd }
+      let nx = x[i] + vx * STEP + sx, ny = y[i] + vy * STEP + sy
+      if (!air) {
+        for (const s of buildings) {
+          const dx = nx - s.x, dy = ny - s.y, gap = (s.kind === 'core' ? 3 : 1.7) + def.r * .6
+          if (Math.abs(dx) > gap || Math.abs(dy) > gap) continue
+          const d = Math.hypot(dx, dy)
+          if (d < gap && d > .01) {
+            // Slide around the corner that leads onwards.
+            nx = s.x + dx / d * gap; ny = s.y + dy / d * gap
+            const turn = (vx * -dy + vy * dx) >= 0 ? 1 : -1
+            nx += -dy / d * turn * speed * STEP * .7; ny += dx / d * turn * speed * STEP * .7
+          }
+        }
+        if (this.blocked(side, nx, ny)) {
+          const c = Math.max(0, Math.min(H - 1, Math.floor(ny))) * W + Math.max(0, Math.min(W - 1, Math.floor(nx)))
+          const wall = this.wallAt[c] >= 0 ? byId.get(this.wallAt[c]) : undefined
+          if (wall?.alive && !fighting) {
+            if (side === 0) { this.mark[i] = wall.id; this.target[i] = -1; this.commit[i] = this.time + 1.2 }
+            // Defenders cannot climb their own wall; they walk round to a gate.
+            else if (this.commit[i] <= this.time) { this.target[i] = -1; this.mark[i] = -1; this.commit[i] = this.time + 1.5 }
+          }
+          if (!this.blocked(side, nx, y[i])) ny = y[i]
+          else if (!this.blocked(side, x[i], ny)) nx = x[i]
+          else if (this.blocked(side, x[i], y[i])) [nx, ny] = this.unstick(side, x[i], y[i])
+          else { nx = x[i]; ny = y[i] }
+        }
+      } else { nx = Math.max(.5, Math.min(W - .5, nx)); ny = Math.max(.5, Math.min(H - .5, ny)) }
+      x[i] = nx; y[i] = ny
+    }
+  }
+  private blocked(side: number, x: number, y: number) {
+    return x < .4 || y < .4 || x >= W - .4 || y >= H - .4 || this.stop[side][Math.floor(y) * W + Math.floor(x)] === 1
+  }
+  private unstick(side: number, x: number, y: number): [number, number] {
+    for (let r = .7; r < 6; r += .7) for (let a = 0; a < 8; a++) {
+      const nx = x + Math.cos(a * Math.PI / 4) * r, ny = y + Math.sin(a * Math.PI / 4) * r
+      if (this.passable(side, nx, ny)) return [x + (nx - x) * Math.min(1, .5 / r), y + (ny - y) * Math.min(1, .5 / r)]
+    }
+    return [x, y]
+  }
+  private shoot(i: number, tx: number, ty: number) {
+    if (!this.drawing) return
+    this.beat[i] += STEP
+    if (this.beat[i] < .7) return
+    this.beat[i] = this.random() * .15
+    this.note('shot', this.x[i], this.y[i], this.side[i], tx, ty, '', this.type[i])
+  }
+  private cleave(i: number, x: number, y: number, r: number, damage: number, vs: (typeof UNITS)[number]['vs']) {
+    const head = this.heads[1 - this.side[i]]
+    const x0 = Math.max(0, Math.floor((x - r) / CELL)), x1 = Math.min(GW - 1, Math.floor((x + r) / CELL))
+    const y0 = Math.max(0, Math.floor((y - r) / CELL)), y1 = Math.min(GH - 1, Math.floor((y + r) / CELL))
+    let hits = 0
+    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) for (let j = head[cy * GW + cx]; j >= 0; j = this.next[j]) {
+      if (!this.alive[j] || hits > 11) continue
+      if (Math.hypot(this.x[j] - x, this.y[j] - y) > r) continue
+      hits++
+      this.hurt(j, damage * (vs?.[UNITS[this.type[j]].armor] ?? 1))
+    }
+  }
+  private support(i: number, heal: number, aura: boolean) {
+    if ((this.ticks + i) % 8) return
+    const head = this.heads[this.side[i]], gx = Math.floor(this.x[i] / CELL), gy = Math.floor(this.y[i] / CELL)
+    let left = 6
+    for (let cy = Math.max(0, gy - 2); cy <= Math.min(GH - 1, gy + 2); cy++) for (let cx = Math.max(0, gx - 2); cx <= Math.min(GW - 1, gx + 2); cx++) {
+      for (let j = head[cy * GW + cx]; j >= 0; j = this.next[j]) {
+        if (!this.alive[j] || Math.hypot(this.x[j] - this.x[i], this.y[j] - this.y[i]) > 5) continue
+        if (aura) this.drum[j] = this.time + .8
+        if (heal && left > 0 && this.hp[j] < this.max[j] * .92) {
+          this.hp[j] = Math.min(this.max[j], this.hp[j] + heal * 8 * STEP / 6 * 1.6); left--
+          if (left === 5) this.note('heal', this.x[j], this.y[j], this.side[i])
+        }
+      }
+    }
+  }
+  private nearestStruct(i: number, list: readonly Struct[], reach: number, noWalls: boolean) {
+    let best: Struct | undefined, near = reach
+    for (const s of list) {
+      // Plain wall is only worth a blow when it stands in the way; a gate always is.
+      if (!s.alive || s.kind === 'wall' || (noWalls && s.wall)) continue
+      const d = this.gap(s, this.x[i], this.y[i])
+      if (d < near) { near = d; best = s }
+    }
+    return best
+  }
+  private nearestFoe(i: number, sight: number, air: boolean, range: number) {
+    const head = this.heads[1 - this.side[i]], x = this.x[i], y = this.y[i]
+    const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL), rings = Math.ceil(sight / CELL)
+    let best = -1, near = sight * sight
+    for (let ring = 0; ring <= rings; ring++) {
+      // Anything in a closer ring beats what a farther one could offer.
+      if (best >= 0 && near < ((ring - 1) * CELL) ** 2) break
+      for (let cy = Math.max(0, gy - ring); cy <= Math.min(GH - 1, gy + ring); cy++) {
+        const edge = Math.abs(cy - gy) === ring
+        for (let cx = gx - ring; cx <= gx + ring; cx += edge ? 1 : ring * 2 || 1) {
+          if (cx < 0 || cx >= GW) continue
+          for (let j = head[cy * GW + cx]; j >= 0; j = this.next[j]) {
+            if (!this.alive[j]) continue
+            const d = (this.x[j] - x) ** 2 + (this.y[j] - y) ** 2
+            if (d >= near) continue
+            const flier = UNITS[this.type[j]].armor === 'air'
+            // Fliers only fight fliers on the way; swordsmen only swat at what is within reach.
+            if (air ? !flier : flier && range < 3 && d > 2.2) continue
+            near = d; best = j
+          }
+        }
+      }
+    }
+    return best
+  }
+  /** Both sides drain at once, so the fallen are only cleared after everyone has struck. */
+  private sweep() {
+    for (let i = 0; i < this.top; i++) if (this.alive[i] && this.hp[i] <= 0) this.slay(i, true)
+    while (this.top > 0 && !this.alive[this.top - 1]) this.top--
+    if (this.free.length) this.free = this.free.filter(i => i < this.top)
+  }
+}

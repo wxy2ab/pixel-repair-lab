@@ -14,6 +14,7 @@ const targets = {
   arcade: 'src/web/arcade-sculpts.generated.json',
   'hero-towers': 'src/web/minigames/hero-towers/sculpts.generated.json',
   'horde-rush': 'src/web/minigames/horde-rush/sculpts.generated.json',
+  'dragon-claw': 'src/web/minigames/dragon-claw/sculpts.generated.json',
 }
 const [mode, filter] = process.argv.slice(2)
 if (!['build', 'preview', 'check'].includes(mode) || (mode !== 'preview' && filter)) {
@@ -60,6 +61,14 @@ async function pack(bytes) {
   return { groups, triangles }
 }
 
+// A folder may borrow models from another one through its borrowed.json, so
+// two games can share a source without loading each other's whole library.
+const compiled = new Map()
+async function compileOnce(id) {
+  if (!compiled.has(id)) compiled.set(id, await compile(id))
+  return compiled.get(id)
+}
+
 async function compile(id) {
   const session = engine.createSession()
   try {
@@ -99,8 +108,15 @@ for (const [dir, dest] of Object.entries(targets)) {
     const key = file.slice(0, -7), id = dir + '/' + key
     if (filter && filter !== dir && filter !== id) continue
     if (!/^[a-z][a-z0-9-]*$/.test(key)) throw Error('Invalid model name ' + file)
-    models[key] = await compile(id)
+    models[key] = await compileOnce(id)
     count++
+  }
+  if (mode !== 'preview' && files.includes('borrowed.json')) {
+    const lists = JSON.parse(await readFile(resolve(root, 'models', dir, 'borrowed.json'), 'utf8'))
+    for (const [from, names] of Object.entries(lists)) for (const name of [...names].sort()) {
+      if (models[name]) throw Error(`${dir} borrows ${from}/${name} but already has a model of that name`)
+      models[name] = await compileOnce(from + '/' + name)
+    }
   }
   if (mode === 'preview') continue
   const content = JSON.stringify(models).replaceAll('},{', '},\n{')

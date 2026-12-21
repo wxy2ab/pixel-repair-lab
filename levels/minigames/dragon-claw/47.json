@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-47",
+  "game": "dragon-claw",
+  "order": 47,
+  "scenario": 47,
+  "title": {
+    "zh": "霜龙寒夜",
+    "en": "Night of the frost drake"
+  }
+}

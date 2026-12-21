@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-05",
+  "game": "dragon-claw",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "运筹帷幄",
+    "en": "The grand plan"
+  }
+}

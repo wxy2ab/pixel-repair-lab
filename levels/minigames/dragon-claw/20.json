@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-20",
+  "game": "dragon-claw",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "血月冲城",
+    "en": "Charge under a red moon"
+  }
+}

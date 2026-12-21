@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-09",
+  "game": "dragon-claw",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "枫林急行",
+    "en": "Maple march"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-50",
+  "game": "dragon-claw",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "破城车海",
+    "en": "Sea of rams"
+  }
+}

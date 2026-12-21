@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-48",
+  "game": "dragon-claw",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "巨像行军",
+    "en": "March of the colossi"
+  }
+}

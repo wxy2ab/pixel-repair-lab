@@ -10,7 +10,7 @@ test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-s
 
 const tables = ['doudizhu', 'guandan', 'shuangkou', 'big-two', 'tractor']
 const games = ['1024', 'kenken', 'sudoku', 'gomoku', 'chess', 'xiangqi', 'go', 'halma', 'mistvale', 'jump',
-  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers', 'horde-rush',
+  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers', 'horde-rush', 'dragon-claw',
   ...openGameShelf.map(game => game.id)]
 
 async function touchGame(page: Page, game: string, screen: Locator) {
@@ -85,6 +85,11 @@ async function touchGame(page: Page, game: string, screen: Locator) {
     await expect(screen.getByTestId('horde-rush')).toHaveAttribute('data-tool', 'build')
     await screen.locator('[data-act=cancel]').tap()
     await expect(screen.getByTestId('horde-rush')).not.toHaveAttribute('data-tool')
+  } else if (game === 'dragon-claw') {
+    await screen.getByRole('button', { name: '开战' }).tap()
+    await screen.getByRole('button', { name: '空地 1', exact: true }).tap()
+    await screen.getByRole('button', { name: /^龙爪兵营/ }).tap()
+    await expect(screen.getByRole('button', { name: /^龙爪兵营 1 级/ })).toBeVisible()
   } else if (game === 'gate-legion') {
     await screen.getByRole('button', { name: '带队出发' }).tap()
     await screen.getByRole('button', { name: '暂停' }).tap()

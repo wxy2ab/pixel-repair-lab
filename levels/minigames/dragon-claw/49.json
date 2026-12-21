@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-49",
+  "game": "dragon-claw",
+  "order": 49,
+  "scenario": 49,
+  "title": {
+    "zh": "黑龙毁营",
+    "en": "Black dragons at the camps"
+  }
+}

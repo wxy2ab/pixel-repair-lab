@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-24",
+  "game": "dragon-claw",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "骨龙蔽日",
+    "en": "Bone dragons overhead"
+  }
+}

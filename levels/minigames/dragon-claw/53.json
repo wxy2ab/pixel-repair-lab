@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-53",
+  "game": "dragon-claw",
+  "order": 53,
+  "scenario": 53,
+  "title": {
+    "zh": "断桥血战",
+    "en": "Blood at the broken wall"
+  }
+}

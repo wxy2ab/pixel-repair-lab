@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-31",
+  "game": "dragon-claw",
+  "order": 31,
+  "scenario": 31,
+  "title": {
+    "zh": "城门初警",
+    "en": "First alarm at the gate"
+  }
+}

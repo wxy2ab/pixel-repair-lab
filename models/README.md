@@ -106,6 +106,10 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 
 源文件在 [horde-rush](horde-rush/)，输出到 [sculpts.generated.json](../src/web/minigames/horde-rush/sculpts.generated.json)。单位成百上千地出现，[models.ts](../src/web/minigames/horde-rush/models.ts) 把一个模型的全部关节并成一份网格，关节的动作写在顶点着色器里，按关节名取用。法线按 62° 夹角平滑，低面数的模型看起来仍是圆的。建筑分成 `base`、`l2` 至 `l4`，第五级按发展方向加上 `a` 或 `b`。画风、面数上限和关节表见 [酷跑塔防模型约定](horde-rush/README.md)。
 
+### 龙爪军团
+
+源文件在 [dragon-claw](dragon-claw/)：核心 `claw`、神龙 `loong`、破城车 `ram`、龙巢岩座 `perch` 和军旗 `standard`。其余模型借用英雄塔防的，名单写在 [borrowed.json](dragon-claw/borrowed.json)，`models:build` 会把两者一起写进 [sculpts.generated.json](../src/web/minigames/dragon-claw/sculpts.generated.json)。改动英雄塔防的模型后，两个游戏都要看一遍。[kit.ts](../src/web/minigames/dragon-claw/kit.ts) 把多个模型拼成一座建筑，并按 `dye` 染成蓝方或红方的颜色。[sprites.ts](../src/web/minigames/dragon-claw/sprites.ts) 给每种士兵拍五个朝向和四个姿势，另外三个朝向用镜像。
+
 ## 本次场景检查与设计取舍
 
 | 场景 | 新模型与保留项 |
@@ -123,7 +127,7 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 ```sh
 npm run models:build
 npm run models:check
-node --import tsx --test tests/sculta.test.ts tests/enhanced-warehouse-models.test.ts tests/robot-activity.test.ts tests/hero-towers.test.ts tests/horde-rush.test.ts
+node --import tsx --test tests/sculta.test.ts tests/enhanced-warehouse-models.test.ts tests/robot-activity.test.ts tests/hero-towers.test.ts tests/horde-rush.test.ts tests/dragon-claw.test.ts
 npm run test:browser -- cinderwatch-models.browser enhanced-warehouse-walk.browser challenge-scenery.browser
 node scripts/test-cinderwatch.mjs
 npm run build

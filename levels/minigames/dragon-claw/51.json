@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-dragon-claw-51",
+  "game": "dragon-claw",
+  "order": 51,
+  "scenario": 51,
+  "title": {
+    "zh": "孤城七日",
+    "en": "Seven days alone"
+  }
+}
