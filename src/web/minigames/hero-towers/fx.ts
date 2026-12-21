@@ -1,6 +1,6 @@
 // Visual effects for Hero Towers: baked PixelFX sprite strips, pooled particles,
-// shockwave rings, lightning ribbons and floating numbers. Everything is pooled
-// so a busy wave allocates nothing per frame.
+// shockwave rings, rune circles, lightning ribbons and floating numbers. Everything
+// is pooled so a busy wave allocates nothing per frame.
 import * as THREE from 'three'
 import { Line2 } from 'three/addons/lines/Line2.js'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
@@ -224,6 +224,56 @@ class Particles {
 }
 
 interface Ring { mesh: THREE.Mesh; t: number; dur: number; r0: number; r1: number; alpha: number; active: boolean }
+interface Rune { mesh: THREE.Mesh; t: number; dur: number; r: number; spin: number; alpha: number; active: boolean }
+
+/** A spell circle drawn once in white: two rims, a ring of glyphs between them, a six-pointed star and a hub. */
+function runeTexture(): THREE.Texture | null {
+  if (typeof document === 'undefined') return null
+  const size = 256, c = size / 2
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const g = canvas.getContext('2d')
+  if (!g) return null
+  g.strokeStyle = '#fff'
+  g.fillStyle = '#fff'
+  g.lineCap = 'round'
+  const circle = (r: number, w: number) => { g.lineWidth = w; g.beginPath(); g.arc(c, c, r, 0, Math.PI * 2); g.stroke() }
+  circle(122, 5)
+  circle(98, 3)
+  circle(40, 3)
+  // Glyphs between the rims: short strokes, ticks and little triangles in turn.
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2
+    g.save()
+    g.translate(c + Math.cos(a) * 110, c + Math.sin(a) * 110)
+    g.rotate(a + Math.PI / 2)
+    g.lineWidth = 3
+    g.beginPath()
+    if (i % 3 === 0) { g.moveTo(-6, -5); g.lineTo(0, 5); g.lineTo(6, -5) }
+    else if (i % 3 === 1) { g.moveTo(-6, 0); g.lineTo(6, 0); g.moveTo(0, -5); g.lineTo(0, 5) }
+    else { g.moveTo(-5, -5); g.lineTo(5, 5); g.moveTo(-5, 5); g.lineTo(-1, 1) }
+    g.stroke()
+    g.restore()
+  }
+  g.lineWidth = 3
+  for (const turn of [0, Math.PI]) {
+    g.beginPath()
+    for (let k = 0; k <= 3; k++) {
+      const a = turn + k / 3 * Math.PI * 2 - Math.PI / 2
+      const x = c + Math.cos(a) * 96, y = c + Math.sin(a) * 96
+      if (k) g.lineTo(x, y); else g.moveTo(x, y)
+    }
+    g.stroke()
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2
+    g.beginPath(); g.arc(c + Math.cos(a) * 98, c + Math.sin(a) * 98, 6, 0, Math.PI * 2); g.fill()
+  }
+  g.beginPath(); g.arc(c, c, 10, 0, Math.PI * 2); g.fill()
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
 interface Bolt { glow: Line2; core: Line2; t: number; dur: number; active: boolean }
 
 export class Effects {
@@ -232,6 +282,8 @@ export class Effects {
   private glow: Particles
   private dust: Particles
   private rings: Ring[] = []
+  private runes: Rune[] = []
+  private runeMap: THREE.Texture | null
   private bolts: Bolt[] = []
   private texts: { el: HTMLSpanElement; x: number; y: number; z: number; t: number; dur: number; active: boolean }[] = []
   private v = new THREE.Vector3()
@@ -264,6 +316,19 @@ export class Effects {
       mesh.renderOrder = 4
       this.group.add(mesh)
       this.rings.push({ mesh, t: 0, dur: 1, r0: 0, r1: 1, alpha: 1, active: false })
+    }
+    this.runeMap = runeTexture()
+    if (this.runeMap) {
+      const runeGeometry = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2)
+      for (let i = 0; i < 16; i++) {
+        const mesh = new THREE.Mesh(runeGeometry, new THREE.MeshBasicMaterial({
+          map: this.runeMap, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+        }))
+        mesh.visible = false
+        mesh.renderOrder = 4
+        this.group.add(mesh)
+        this.runes.push({ mesh, t: 0, dur: 1, r: 1, spin: 1, alpha: 1, active: false })
+      }
     }
     for (let i = 0; i < 18; i++) {
       const make = (width: number, opacity: number) => {
@@ -324,6 +389,22 @@ export class Effects {
     ring.mesh.position.set(x, y, z)
     ;(ring.mesh.material as THREE.MeshBasicMaterial).color.set(color)
     ring.mesh.visible = true
+  }
+
+  /** A spell circle on the ground that opens, turns and fades: under a caster as the spell goes off. */
+  rune(x: number, z: number, r: number, color: THREE.ColorRepresentation, dur = .9, opts: { spin?: number; alpha?: number; y?: number } = {}) {
+    if (!this.runes.length) return
+    const rune = this.runes.find(q => !q.active) ?? this.runes.reduce((a, b) => (a.t / a.dur > b.t / b.dur ? a : b))
+    rune.active = true
+    rune.t = 0
+    rune.dur = dur
+    rune.r = r
+    rune.spin = opts.spin ?? 1.4
+    rune.alpha = opts.alpha ?? .9
+    rune.mesh.position.set(x, opts.y ?? .075, z)
+    rune.mesh.rotation.y = Math.random() * Math.PI * 2
+    ;(rune.mesh.material as THREE.MeshBasicMaterial).color.set(color)
+    rune.mesh.visible = true
   }
 
   bolt(points: { x: number; y: number; z: number }[], color: THREE.ColorRepresentation, jitter = .28, dur = .22) {
@@ -389,6 +470,18 @@ export class Effects {
       r.mesh.scale.set(radius, 1, radius)
       ;(r.mesh.material as THREE.MeshBasicMaterial).opacity = r.alpha * (1 - k)
     }
+    for (const q of this.runes) {
+      if (!q.active) continue
+      q.t += dt
+      const k = q.t / q.dur
+      if (k >= 1) { q.active = false; q.mesh.visible = false; continue }
+      // Opens quickly, keeps turning, then fades.
+      const open = k < .2 ? Math.sqrt(k / .2) : 1
+      const radius = q.r * (.45 + .55 * open) * (1 + .06 * k)
+      q.mesh.scale.set(radius, 1, radius)
+      q.mesh.rotation.y += q.spin * dt
+      ;(q.mesh.material as THREE.MeshBasicMaterial).opacity = q.alpha * (k < .2 ? k / .2 : 1 - ((k - .2) / .8) ** 2)
+    }
     for (const b of this.bolts) {
       if (!b.active) continue
       b.t += dt
@@ -415,6 +508,7 @@ export class Effects {
     this.glow.clear()
     this.dust.clear()
     for (const r of this.rings) { r.active = false; r.mesh.visible = false }
+    for (const q of this.runes) { q.active = false; q.mesh.visible = false }
     for (const b of this.bolts) { b.active = false; b.glow.visible = false; b.core.visible = false }
     for (const t of this.texts) { t.active = false; t.el.style.display = 'none' }
   }
@@ -432,6 +526,7 @@ export class Effects {
         material.dispose()
       }
     })
+    this.runeMap?.dispose()
     for (const t of this.texts) t.el.remove()
   }
 }

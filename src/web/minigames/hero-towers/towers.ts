@@ -882,6 +882,14 @@ for (const def of Object.values(TOWERS)) for (const sp of def.specs) sp.skills.p
 export const TOWER_ORDER: TowerKind[] = ['archer', 'barracks', 'mage', 'cannon', 'binding', 'bomb', 'lightning', 'ballista',
   'fire', 'quake', 'elves', 'cavalry', 'necro', 'elemental', 'rocket', 'balloon']
 export const NEUTRAL_TOWERS: TowerKind[] = ['sentinel', 'watchtower']
+/** Fewest towers a level can be played with once some are switched off on the start card. */
+export const MIN_TOWERS = 3
+/** A level's towers less the ones the player switched off. A list that would leave fewer than MIN_TOWERS (or fewer than
+ * the level offers, where it offers fewer) is ignored, so a stale save never shrinks a level below the rule. */
+export function keptTowers(offered: readonly TowerKind[], off: readonly TowerKind[] = []): TowerKind[] {
+  const kept = offered.filter(k => !off.includes(k))
+  return kept.length >= Math.min(MIN_TOWERS, offered.length) ? kept : [...offered]
+}
 
 export function computeTowerStats(kind: TowerKind, level: number, specId?: string | null, skillRanks: Record<string, number> = {}): TowerStats {
   const def = TOWERS[kind]

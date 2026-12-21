@@ -29,7 +29,7 @@ const SKILL_PRIORITY: Record<string, number> = { strike: 0, chain: 0, line: 1, n
 export class Bot {
   mode: BotMode = 'all'
   private padOrder: number[]
-  private plan: TowerKind[]
+  private plan: TowerKind[] = []
   private thinkT = 0
   /** Gold put aside for the next wall. */
   private reserve = 0
@@ -50,8 +50,15 @@ export class Bot {
     const flyingBoss = level.waves.some(w => w.groups.some(g => ENEMIES[g.kind].flying && ENEMIES[g.kind].boss))
     this.airShare = Math.min(.7, Math.max(flyingBoss ? .6 : .5, .3 + 1.2 * air / Math.max(1, all)))
     this.padOrder = this.rankPads(level)
-    const unlocked = ROTATION.filter(k => level.towers.includes(k))
-    this.plan = unlocked.length ? unlocked : ['archer']
+    this.plan = this.replan()
+  }
+
+  /** Build rotation from the towers the level offers, after the player switched any off. */
+  replan() {
+    const towers = this.engine.level.towers
+    const unlocked = ROTATION.filter(k => towers.includes(k))
+    this.plan = unlocked.length ? unlocked : towers.length ? [...towers] : ['archer']
+    return this.plan
   }
 
   /** Pads in the order to build on: the ones that see the most road first, but a lane that already has plenty of towers
@@ -279,7 +286,7 @@ export class Bot {
 export interface RunOptions extends EngineOptions { seed?: number; maxTime?: number; difficulty?: Difficulty }
 export function runLevel(levelOrNumber: LevelDef | number, opts: RunOptions = {}): BotResult {
   const level = typeof levelOrNumber === 'number' ? getLevel(levelOrNumber, opts.difficulty) : levelOrNumber
-  const engine = new Engine(level, opts.seed ?? 1, { hero: opts.hero, tech: opts.tech })
+  const engine = new Engine(level, opts.seed ?? 1, { hero: opts.hero, tech: opts.tech, towersOff: opts.towersOff })
   const bot = new Bot(engine)
   const maxTime = opts.maxTime ?? 2400
   while (engine.phase !== 'won' && engine.phase !== 'lost' && engine.time < maxTime) {
