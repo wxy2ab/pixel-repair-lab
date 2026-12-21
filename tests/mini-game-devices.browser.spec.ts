@@ -98,11 +98,17 @@ for (const device of [
       test.setTimeout(180_000)
       if (!device.native) await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }))
       for (const id of games) await test.step(id, async () => {
-        await page.goto('/#minigames/' + id + (id === '1024' || id === 'lantern-hop' ? '' : '/1'))
         const player = page.locator('.mini-game-screen, .open-game-player')
+        await page.goto('/#minigames')
+        await expect(player).toHaveCount(0)
+        await page.goto('/#minigames/' + id + (id === '1024' || id === 'lantern-hop' ? '' : '/1'))
+        // Some games scroll themselves into view as they appear, and a finger already on its way would miss the button.
+        // Without a graphics card a 3D scene takes over five seconds to appear, and the change to fullscreen up to seven.
+        await expect(player).toBeVisible({ timeout: 30_000 })
+        await expect(page.locator('.mini-workbench .loading')).toHaveCount(0, { timeout: 30_000 })
         await player.getByRole('button', { name: '全屏', exact: true }).tap()
         await expect(player).toHaveAttribute('data-fullscreen', 'true')
-        if (device.native) await expect.poll(() => player.evaluate(el => document.fullscreenElement === el)).toBe(true)
+        if (device.native) await expect.poll(() => player.evaluate(el => document.fullscreenElement === el), { timeout: 30_000 }).toBe(true)
         const bounds = await player.evaluate(el => {
           const { width, height } = el.getBoundingClientRect()
           return [Math.abs(innerWidth - width), Math.abs(innerHeight - height), el.scrollWidth - el.clientWidth]
