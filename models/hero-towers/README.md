@@ -204,6 +204,8 @@
 
 ### 首领
 
+首领在画面上的体型不看模型尺寸，由 [bosslook.ts](../../src/web/minigames/hero-towers/bosslook.ts) 按级别放大：小首领和塔一样高（约 4 米），大首领高过塔（约 7 米），最终首领有两座半塔那么高（约 8.6 米），魔王再大两成。`ROOM` 和 `SKY` 写明每级在地面和空中最多占多宽、多高、多长，模型按最先碰到的一边缩放，所以横向过宽的武器或姿势会让整只首领变矮。大首领以上的大块面会在运行时切成不超过 0.75 米的小面，并向内凿出起伏，眼睛和饰物仍留在表面，模型本身不必加面。体型只影响画面，战斗用的 `scale` 和 `height` 仍在 [bosses.ts](../../src/web/minigames/hero-towers/bosses.ts)，改体型不影响难度。
+
 单个 `root`，面数不超过 1500。很多首领复用同一个模型，运行时把 [bosses.ts](../../src/web/minigames/hero-towers/bosses.ts) 里的染色乘到模型的全部颜色上（发光部件也乘），所以模型本身的颜色要偏亮；过暗的染色在 [render.ts](../../src/web/minigames/hero-towers/render.ts) 的 `enemyTint` 里会保留色相并提亮到一半亮度。挨打时的高亮也在染色后的颜色上提亮。
 
 只带染色出场的模型（`yeti`、`scorpion`、`crab`、`tortoise`、`foxspirit`、`krakenspawn`、`slimeking`、`phoenix`）大面积用浅而低饱和的底色，靠同一色相的两三档明度分层，颜色交给染色决定；饱和的底色乘上别的色相会发黑。眼白、牙、爪用近白色（眼白可以略带发光），瞳孔和眉毛用深色，这样在任何染色下都看得清。改这些模型或它们的染色时，按每个首领的染色各看一遍效果。

@@ -116,6 +116,11 @@ void gaitPose(inout vec3 p) {
   }
 }
 `
+/** Light along the edges of a big boss (materials that define HT_RIM), so a dark one stands out from a dark land. */
+const RIM = /* glsl */`
+  float rim = 1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);
+  outgoingLight += (diffuseColor.rgb * 1.2 + vec3(0.08, 0.08, 0.1)) * rim * rim * 0.8;
+`
 const cache = new WeakMap<THREE.Material, Map<string, THREE.Material>>()
 /** A copy of a material that moves its model's legs. The program is shared by every model; only the numbers differ. */
 export function gaitMaterial<T extends THREE.Material>(source: T, model: string): T {
@@ -127,10 +132,12 @@ export function gaitMaterial<T extends THREE.Material>(source: T, model: string)
   const mat = source.clone() as T
   const uGait = { value: new THREE.Vector4(KIND_INDEX[g.kind], g.hem, g.step, g.lift) }
   const uBody = { value: new THREE.Vector4(g.a ?? 0, g.b ?? 1, g.twist ?? 0, Math.max(.12, g.hem * .7)) }
+  const rim = (source as { defines?: Record<string, unknown> }).defines?.HT_RIM !== undefined
   mat.onBeforeCompile = shader => {
     shader.uniforms.uGait = uGait
     shader.uniforms.uBody = uBody
     shader.vertexShader = HEAD + shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3(position);\ngaitPose(transformed);')
+    if (rim) shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', RIM + '#include <opaque_fragment>')
   }
   mat.customProgramCacheKey = () => 'ht-gait'
   all.set(model, mat)

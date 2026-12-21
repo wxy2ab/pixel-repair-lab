@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { Bot, runLevel, type BotMode } from '../src/web/minigames/hero-towers/bot'
 import { CHEAT_GOLD, Engine, ICE_MELT, ICE_TAPS, PREP_HARVEST_CAP, projectOnPath, RUBBLE_TAPS, samplePath, SELF_MENDS, type GameEvent } from '../src/web/minigames/hero-towers/engine'
-import { bossPlanFor, FINAL_BOSSES } from '../src/web/minigames/hero-towers/bosses'
+import * as THREE from 'three'
+import { bossPlanFor, BOSSES, FINAL_BOSSES } from '../src/web/minigames/hero-towers/bosses'
+import { bossBody, chisel, crestAt, extentOf, WING_MOUNT } from '../src/web/minigames/hero-towers/bosslook'
 import { CHAPTERS, chapterLevel, chapterOf } from '../src/web/minigames/hero-towers/chapters'
 import { ENEMIES } from '../src/web/minigames/hero-towers/enemies'
 import { DRESSED, planBackdrop, runOn } from '../src/web/minigames/hero-towers/backdrop'
@@ -12,6 +14,7 @@ import { DIFFICULTIES, DIFFICULTY_ORDER, DIFFICULTY_TUNE, getLevel, groupSpan, L
 import { distanceToPaths, PAD_RADIUS, pathLength, ROAD_HALF } from '../src/web/minigames/hero-towers/maps'
 import { PAVED, planRoads, ROAD_KINDS, ROAD_WIDE, type RoadKind, type RoadReason } from '../src/web/minigames/hero-towers/roads'
 import { CASTLES, GIANTS, WALL } from '../src/web/minigames/hero-towers/scenery'
+import { ModelLibrary, type Shapes } from '../src/web/minigames/hero-towers/models'
 import { TECH, TECH_COSTS, TECH_ORDER, techFor, techSpent } from '../src/web/minigames/hero-towers/tech'
 import { tauntFor } from '../src/web/minigames/hero-towers/text'
 import { keptTowers, MIN_TOWERS, NEUTRAL_TOWERS, TOWER_ORDER, TOWERS } from '../src/web/minigames/hero-towers/towers'
@@ -1458,4 +1461,66 @@ test('the country carries on past every map edge, and nothing beyond it stands o
       assert.ok(d.x > -DRESSED.side - 4 && d.x < map.width + DRESSED.side + 4 && d.z > -DRESSED.far - 4 && d.z < map.height + DRESSED.near + 4)
     }
   }
+})
+
+test('bosses tower over the battlefield by rank, and the last one over all of them', () => {
+  const lib = new ModelLibrary(JSON.parse(readFileSync(new URL('../src/web/minigames/hero-towers/sculpts.generated.json', import.meta.url), 'utf8')) as Shapes)
+  // A tower at its highest level, all its joints up.
+  const tower = Math.max(...lib.joints('archer').map(joint => {
+    const g = lib.get('archer', joint).solid
+    g?.computeBoundingBox()
+    return g?.boundingBox?.max.y ?? 0
+  }))
+  const grunt = extentOf(lib, 'grunt')
+  assert.ok(tower > 2.5 && tower < 4, `an archer tower is ${tower} high`)
+  const bodies = Object.values(BOSSES).map(def => ({ def, body: bossBody(def, extentOf(lib, def.model)) }))
+  const bulk = (b: { w: number; h: number; l: number }) => Math.cbrt(b.w * b.h * b.l)
+  for (const { def, body } of bodies) {
+    const { w, h, l } = body, size = `${def.id}: ${w.toFixed(1)} x ${h.toFixed(1)} x ${l.toFixed(1)}`
+    assert.equal(body.tier, def.boss, def.id)
+    // On the ground its front reaches the spot it fights from, never beyond the soldiers around it.
+    if (!def.flying) assert.ok(body.front - body.back < 2.6 && body.front - body.back > -.2, `${size}, front ${body.front.toFixed(1)}, back ${body.back.toFixed(1)}`)
+    if (def.boss === 1) continue
+    assert.ok(Math.max(w, h, l) >= (def.boss === 3 ? 7 : 6), size)
+    assert.ok(def.flying ? w > tower * 2.5 : Math.max(h, l) > tower * 1.5, size)
+    assert.ok(bulk(body) > bulk(grunt) * 4, size)
+    if (def.flying) {
+      assert.ok(WING_MOUNT[def.model], def.id)
+      assert.ok(body.lift + body.low >= 2.5, `${def.id} flies among the towers`)
+    }
+    // Wherever it faces, its crest is a point of the body, no higher than its top.
+    for (let a = -7; a < 7; a += .5) {
+      const [y, z] = crestAt(body, a)
+      assert.ok(y >= body.low - 1e-6 && y <= h + 1e-6 && Math.abs(z) <= Math.hypot(w, l), `${size}, crest ${y}, ${z}`)
+    }
+  }
+  // The same model is larger at every higher rank.
+  for (const a of bodies) for (const b of bodies) {
+    if (a.def.model === b.def.model && a.def.boss! < b.def.boss!) assert.ok(a.body.scale < b.body.scale, `${a.def.id} is not smaller than ${b.def.id}`)
+  }
+  const king = bodies.find(b => b.def.id === 'demonKing')!
+  for (const b of bodies) if (b !== king && !b.def.flying) assert.ok(b.body.h < king.body.h, `${b.def.id} is taller than the Demon King`)
+})
+
+test('cutting a giant into finer facets leaves its shape closed and inside the original', () => {
+  const box = new THREE.BoxGeometry(2, 3, 1).toNonIndexed()
+  box.setAttribute('color', new THREE.Float32BufferAttribute(new Array(box.getAttribute('position').count * 3).fill(.5), 3))
+  const fine = chisel(box, .5), at = fine.getAttribute('position'), rgb = fine.getAttribute('color')
+  assert.ok(at.count / 3 > 60)
+  const edges = new Map<string, number>(), name = (i: number) => [at.getX(i), at.getY(i), at.getZ(i)].map(v => v.toFixed(3).replace('-0.000', '0.000')).join(',')
+  let volume = 0
+  const p = [0, 1, 2].map(() => new THREE.Vector3())
+  for (let i = 0; i < at.count; i += 3) {
+    for (let k = 0; k < 3; k++) {
+      p[k].fromBufferAttribute(at, i + k)
+      assert.ok(Math.abs(p[k].x) <= 1.0001 && Math.abs(p[k].y) <= 1.5001 && Math.abs(p[k].z) <= .5001, 'a corner sticks out')
+      const id = [name(i + k), name(i + (k + 1) % 3)].sort().join(' ')
+      edges.set(id, (edges.get(id) ?? 0) + 1)
+    }
+    for (let k = 0; k < 3; k++) assert.ok(p[k].distanceTo(p[(k + 1) % 3]) < .62, 'a facet stayed large')
+    volume += p[0].dot(p[1].clone().cross(p[2])) / 6
+  }
+  for (const [id, n] of edges) assert.equal(n, 2, `a gap at ${id}`)
+  assert.ok(volume > 6 * .8 && volume < 6, `volume ${volume}`)
+  for (let i = 0; i < rgb.count * 3; i++) assert.ok(rgb.array[i] > .25 && rgb.array[i] < .75)
 })
