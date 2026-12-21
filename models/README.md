@@ -19,7 +19,7 @@ npm run models:preview
 | 只看一个模型 | `npm run models:preview -- station/cargo` | 打开 `test-results-models/selection.html` |
 | 只看一类模型 | `npm run models:preview -- cinderwatch` | 同上，保留全库的 index.html |
 | 全库预览 | `npm run models:preview` | 重建 index.html 及全部 GLB、PNG |
-| 更新游戏 | `npm run models:build` | 严格编译全部源文件，写入全部游戏网格 |
+| 更新游戏 | `npm run models:build` | 严格编译全部源文件，写入各游戏的网格 |
 | 检查是否漏生成 | `npm run models:check` | 在内存中重新编译，逐字对比已提交的网格 |
 | 查看本地语法 | `npm run models:spec` | 输出当前锁定版本的指令和参数 |
 
@@ -102,6 +102,10 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 
 源文件在 [hero-towers](hero-towers/)，输出到 [sculpts.generated.json](../src/web/minigames/hero-towers/sculpts.generated.json)。[render.ts](../src/web/minigames/hero-towers/render.ts) 按关节名取用部件，正面朝 -Y 的模型在场景里朝向 +Z。防御塔分成 `base`、`trim`、`tier2` 至 `tier4` 和 `master`，等级越高显示的关节越多，`trim` 按专精颜色重新着色。会转动的塔另有 `head`，枢轴高度与 [towers.ts](../src/web/minigames/hero-towers/towers.ts) 的 `headHeight` 一致。飞行敌人拆成 `body` 和 `wing`，左翼由右翼镜像，挂点在 `WING_MOUNT`。各类模型的尺寸、调色板和关节表见 [英雄塔防模型约定](hero-towers/README.md)。
 
+### 酷跑塔防
+
+源文件在 [horde-rush](horde-rush/)，输出到 [sculpts.generated.json](../src/web/minigames/horde-rush/sculpts.generated.json)。单位成百上千地出现，[models.ts](../src/web/minigames/horde-rush/models.ts) 把一个模型的全部关节并成一份网格，关节的动作写在顶点着色器里，按关节名取用。法线按 62° 夹角平滑，低面数的模型看起来仍是圆的。建筑分成 `base`、`l2` 至 `l4`，第五级按发展方向加上 `a` 或 `b`。画风、面数上限和关节表见 [酷跑塔防模型约定](horde-rush/README.md)。
+
 ### 龙爪军团
 
 源文件在 [dragon-claw](dragon-claw/)：核心 `claw`、神龙 `loong`、破城车 `ram`、龙巢岩座 `perch` 和军旗 `standard`。其余模型借用英雄塔防的，名单写在 [borrowed.json](dragon-claw/borrowed.json)，`models:build` 会把两者一起写进 [sculpts.generated.json](../src/web/minigames/dragon-claw/sculpts.generated.json)。改动英雄塔防的模型后，两个游戏都要看一遍。[kit.ts](../src/web/minigames/dragon-claw/kit.ts) 把多个模型拼成一座建筑，并按 `dye` 染成蓝方或红方的颜色。[sprites.ts](../src/web/minigames/dragon-claw/sprites.ts) 给每种士兵拍五个朝向和四个姿势，另外三个朝向用镜像。
@@ -123,7 +127,7 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 ```sh
 npm run models:build
 npm run models:check
-node --import tsx --test tests/sculta.test.ts tests/enhanced-warehouse-models.test.ts tests/robot-activity.test.ts tests/hero-towers.test.ts tests/dragon-claw.test.ts
+node --import tsx --test tests/sculta.test.ts tests/enhanced-warehouse-models.test.ts tests/robot-activity.test.ts tests/hero-towers.test.ts tests/horde-rush.test.ts tests/dragon-claw.test.ts
 npm run test:browser -- cinderwatch-models.browser enhanced-warehouse-walk.browser challenge-scenery.browser
 node scripts/test-cinderwatch.mjs
 npm run build

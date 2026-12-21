@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-37",
+  "game": "horde-rush",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "困难 · 三叉戟",
+    "en": "Hard · The Trident"
+  }
+}

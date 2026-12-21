@@ -1,0 +1,5 @@
+# title 睡莲 / Water lily
+def pad(m) = m | mat("pads", color=(.42,.72,.4), roughness=.9)
+def petal(m) = m | mat("lily", color=(1,.76,.86), roughness=.8)
+root__pads = pad(extrude2d([(.5,0),(.36,.36),(0,.5),(-.36,.36),(-.5,0),(-.36,-.36),(0,-.5),(.1,-.1)],0,.04) | add(extrude2d([(.3,0),(.2,.2),(0,.28),(-.2,.2),(-.28,0),(-.06,-.06),(0,-.28),(.2,-.2)],0,.04) | move(.66,.4,0)))
+root__petals = petal(cone(.06,.2,.16,segs=6) | move(-.1,.1,.11) | add(cone(.03,.1,.14,segs=5) | move(-.1,.1,.2)))

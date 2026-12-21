@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-08",
+  "game": "horde-rush",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "学习 · 长车与冲木",
+    "en": "Lessons · Rams and Wagons"
+  }
+}

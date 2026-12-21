@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-05",
+  "game": "horde-rush",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "学习 · 当心脚下",
+    "en": "Lessons · Mind Your Step"
+  }
+}

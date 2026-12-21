@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-26",
+  "game": "horde-rush",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "中等 · 松林盘山",
+    "en": "Medium · Pinewood Climb"
+  }
+}

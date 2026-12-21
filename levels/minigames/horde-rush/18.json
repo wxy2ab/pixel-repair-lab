@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-18",
+  "game": "horde-rush",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "简单 · 侧风岭",
+    "en": "Easy · Sidewind Ridge"
+  }
+}

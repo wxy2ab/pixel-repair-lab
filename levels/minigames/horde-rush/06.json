@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-06",
+  "game": "horde-rush",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "学习 · 第五级的选择",
+    "en": "Lessons · The Fifth Level"
+  }
+}

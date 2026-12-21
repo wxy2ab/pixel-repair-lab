@@ -1,0 +1,16 @@
+# title 风车 / Windmill
+# sails is a joint of its own and turns about the hub at (0,-1.3,4.3).
+def plaster(m) = m | mat("plaster", color=(1,.96,.88), roughness=.85)
+def roof(m) = m | mat("cap", color=(.36,.62,.95), roughness=.8)
+def beam(m) = m | mat("beam", color=(.62,.42,.28), roughness=.85)
+def cloth(m) = m | mat("sails", color=(1,.98,.92), roughness=.85)
+def stone(m) = m | mat("stone", color=(.82,.82,.86), roughness=.9)
+def lamp(m) = m | mat("window light", color=(1,.88,.5), roughness=.5, emissive=(.9,.75,.35))
+root__foot = stone(revolve([(1.7,0),(1.6,.5)],segs=9))
+root__tower = plaster(revolve([(1.5,.46),(1.02,3.7)],segs=9))
+root__cap = roof(revolve([(1.2,3.66),(1.1,4.3),(.5,4.9),(.06,5.1)],segs=9))
+root__door = beam(box(.7,.14,1.2) | move(0,-1.5,.7))
+root__window = lamp(box(.4,.12,.5) | move(0,-1.2,2.6))
+root__axle = beam(cyl(.14,.7,segs=6) | rot(90,0,0) | move(0,-1.0,4.3))
+sails__spars = beam(box(.14,.1,5.0) | move(0,-1.3,4.3) | add(box(5.0,.1,.14) | move(0,-1.3,4.3)))
+sails__cloth = cloth(box(.62,.06,1.7) | move(.36,-1.36,5.8) | add(box(1.7,.06,.62) | move(1.5,-1.36,3.94)) | add(box(.62,.06,1.7) | move(-.36,-1.36,2.8)) | add(box(1.7,.06,.62) | move(-1.5,-1.36,4.66)))

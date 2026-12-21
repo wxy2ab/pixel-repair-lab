@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-23",
+  "game": "horde-rush",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "中等 · 红岩分水",
+    "en": "Medium · Redrock Divide"
+  }
+}

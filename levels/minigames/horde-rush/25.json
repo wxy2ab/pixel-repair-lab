@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-25",
+  "game": "horde-rush",
+  "order": 25,
+  "scenario": 25,
+  "title": {
+    "zh": "中等 · 百泉荒原",
+    "en": "Medium · Hundred Springs"
+  }
+}

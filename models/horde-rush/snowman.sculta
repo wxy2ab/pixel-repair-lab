@@ -1,0 +1,11 @@
+# title 雪人 / Snowman
+def snow(m) = m | mat("snow", color=(1,1,1), roughness=.9)
+def coal(m) = m | mat("coal", color=(.2,.18,.24), roughness=.8)
+def carrot(m) = m | mat("carrot", color=(1,.6,.24), roughness=.8)
+def scarf(m) = m | mat("scarf", color=(.95,.36,.4), roughness=.85)
+root__body = snow(revolve([(.4,0),(.66,.34),(.56,.84),(.3,1.02)],segs=8))
+root__head = snow(revolve([(.24,.96),(.44,1.24),(.36,1.6),(.12,1.74)],segs=8))
+root__scarf = scarf(cone(.44,.4,.16,segs=8) | move(0,0,1.02))
+root__eyes = coal(box(.08,.06,.08) | move(.14,-.38,1.44) | mirror(x) | add(box(.08,.06,.08) | move(0,-.6,.6)))
+root__nose = carrot(cone(.07,.01,.36,segs=5) | rot(90,0,0) | move(0,-.56,1.32))
+root__hat = coal(cyl(.4,.06,segs=8) | move(0,0,1.7) | add(cone(.28,.26,.36,segs=8) | move(0,0,1.9)))

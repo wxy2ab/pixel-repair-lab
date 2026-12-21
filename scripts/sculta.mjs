@@ -13,6 +13,7 @@ const targets = {
   station: 'src/web/station3d/sculpts.generated.json',
   arcade: 'src/web/arcade-sculpts.generated.json',
   'hero-towers': 'src/web/minigames/hero-towers/sculpts.generated.json',
+  'horde-rush': 'src/web/minigames/horde-rush/sculpts.generated.json',
   'dragon-claw': 'src/web/minigames/dragon-claw/sculpts.generated.json',
 }
 const [mode, filter] = process.argv.slice(2)

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-50",
+  "game": "horde-rush",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "超难 · 秘银黎明",
+    "en": "Extreme · Mithril Dawn"
+  }
+}

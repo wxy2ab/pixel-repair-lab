@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-45",
+  "game": "horde-rush",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "超难 · 星陨群岛",
+    "en": "Extreme · Starfall Isles"
+  }
+}

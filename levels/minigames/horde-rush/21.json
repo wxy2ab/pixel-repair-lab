@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-21",
+  "game": "horde-rush",
+  "order": 21,
+  "scenario": 21,
+  "title": {
+    "zh": "中等 · 沙湾驼道",
+    "en": "Medium · Camel Bend"
+  }
+}

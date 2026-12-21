@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-01",
+  "game": "horde-rush",
+  "order": 1,
+  "scenario": 1,
+  "title": {
+    "zh": "学习 · 第一轮齐射",
+    "en": "Lessons · First Volley"
+  }
+}

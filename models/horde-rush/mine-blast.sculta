@@ -1,0 +1,8 @@
+# title 爆破雷 / Blast mine
+def shell1(m) = m | mat("shell", color=(.98,.38,.34), roughness=.6)
+def iron(m) = m | mat("iron", color=(.3,.3,.42), metallic=.3, roughness=.5)
+def glow(m) = m | mat("lamp", color=(1,.86,.4), roughness=.4, emissive=(1,.8,.3))
+root__rim = iron(revolve([(.56,0),(.62,.08),(.5,.18)],segs=10))
+root__shell = shell1(revolve([(.5,.1),(.42,.26),(.2,.36)],segs=10))
+root__horns = iron(cone(.06,.03,.2,segs=5) | move(.3,.3,.34) | mirror(x) | mirror(y))
+root__lamp = glow(cone(.16,.08,.12,segs=7) | move(0,0,.4))

@@ -1,0 +1,15 @@
+# title 出兵口 / Muster gate
+# Paving and two flag poles on the side of a camp its troops leave by. The camp's middle is the origin and the way out is -Y.
+def slab(m) = m | mat("paving", color=(.93,.9,.82), roughness=.9)
+def slab2(m) = m | mat("paving 2", color=(.84,.82,.78), roughness=.9)
+def pole(m) = m | mat("pole", color=(.62,.42,.27), roughness=.85)
+def blue(m) = m | mat("flag", color=(.24,.52,1), roughness=.7)
+def gold(m) = m | mat("gold", color=(1,.8,.32), metallic=.3, roughness=.45)
+
+root__step = slab(box(3.3,.7,.2) | bevel(vertical,.16) | move(0,-2.62,.1))
+root__path = slab2(box(1.5,.62,.09) | bevel(vertical,.18) | move(-.82,-3.36,.045) | add(box(1.4,.66,.09) | bevel(vertical,.2) | move(.84,-3.4,.045)))
+root__path2 = slab(box(1.2,.5,.07) | bevel(vertical,.18) | move(.1,-4.02,.035))
+root__poles = pole(cone(.075,.055,2.5,segs=6) | move(2.05,-2.56,1.25) | mirror(x))
+root__feet = slab2(cone(.22,.15,.3,segs=7) | move(2.05,-2.56,.15) | mirror(x))
+root__flags = blue(extrude2d([(0,0),(-.86,-.3),(0,-.62)],-.025,.025) | rot(90,0,0) | move(2.03,-2.56,2.4) | add(extrude2d([(0,0),(.86,-.3),(0,-.62)],-.025,.025) | rot(90,0,0) | move(-2.03,-2.56,2.4)))
+root__knobs = gold(revolve([(.03,0),(.11,.1),(.02,.24)],segs=6) | move(2.05,-2.56,2.48) | mirror(x))

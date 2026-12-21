@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-33",
+  "game": "horde-rush",
+  "order": 33,
+  "scenario": 33,
+  "title": {
+    "zh": "困难 · 裂谷两军",
+    "en": "Hard · Rift of Two Armies"
+  }
+}

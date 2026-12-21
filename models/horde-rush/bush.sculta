@@ -1,0 +1,5 @@
+# title 灌木 / Bush
+def leaf(m) = m | mat("leaves", color=(.46,.74,.36), roughness=.95)
+def light(m) = m | mat("sunlit leaves", color=(.62,.86,.42), roughness=.95)
+root__main = leaf(revolve([(.4,0),(.6,.26),(.46,.62),(.12,.78)],segs=7))
+root__side = light(revolve([(.24,0),(.4,.18),(.28,.44),(.08,.54)],segs=6) | move(.48,-.18,0))

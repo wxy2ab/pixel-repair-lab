@@ -1,0 +1,5 @@
+# title 熔晶丛 / Lava crystals
+def rock(m) = m | mat("basalt", color=(.42,.34,.42), roughness=.95)
+def lava(m) = m | mat("lava crystal", color=(1,.52,.3), roughness=.4, emissive=(.9,.32,.12))
+root__foot = rock(revolve([(.9,0),(.76,.3),(.3,.5)],segs=7))
+root__spikes = lava(revolve([(.24,.2),(.3,.9),(.03,2.0)],segs=5) | add(revolve([(.18,0),(.22,.6),(.03,1.3)],segs=5) | rot(0,32,0) | move(.36,0,.2)) | add(revolve([(.18,0),(.2,.5),(.03,1.1)],segs=5) | rot(20,-32,0) | move(-.34,-.1,.2)))

@@ -1,0 +1,13 @@
+# title 农舍 / Cottage
+def plaster(m) = m | mat("plaster", color=(1,.95,.84), roughness=.85)
+def roof(m) = m | mat("roof", color=(.95,.5,.36), roughness=.85)
+def beam(m) = m | mat("beam", color=(.62,.42,.28), roughness=.85)
+def stone(m) = m | mat("stone", color=(.82,.82,.86), roughness=.9)
+def lamp(m) = m | mat("window light", color=(1,.88,.5), roughness=.5, emissive=(.9,.75,.35))
+root__walls = plaster(box(3.0,2.2,1.6) | move(0,0,.8))
+root__roof = roof(extrude2d([(-1.5,-.1),(-1.0,.72),(0,1.3),(1.0,.72),(1.5,-.1)],-1.75,1.75) | rot(90,0,90) | move(0,0,1.64))
+root__ridge = beam(box(3.6,.22,.16) | move(0,0,2.94))
+root__chimney = stone(box(.44,.44,1.0) | move(.9,.4,2.9))
+root__door = beam(box(.6,.1,1.05) | move(-.5,-1.12,.54))
+root__windows = lamp(box(.5,.1,.46) | move(.7,-1.12,.9))
+root__posts = beam(box(.14,.1,1.6) | move(1.44,-1.12,.8) | mirror(x) | add(box(3.0,.1,.12) | move(0,-1.12,1.56)))

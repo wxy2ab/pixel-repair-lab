@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-44",
+  "game": "horde-rush",
+  "order": 44,
+  "scenario": 44,
+  "title": {
+    "zh": "超难 · 最后的隘口",
+    "en": "Extreme · The Last Pass"
+  }
+}

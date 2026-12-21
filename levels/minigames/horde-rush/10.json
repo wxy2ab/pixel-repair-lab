@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-10",
+  "game": "horde-rush",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "学习 · 工坊与大学",
+    "en": "Lessons · Workshop and University"
+  }
+}

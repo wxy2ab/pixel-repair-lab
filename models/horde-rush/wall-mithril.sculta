@@ -1,0 +1,11 @@
+# title 秘银墙 / Mithril wall
+def silver(m) = m | mat("mithril", color=(.8,.95,1), metallic=.3, roughness=.35)
+def deep(m) = m | mat("deep mithril", color=(.42,.66,.92), metallic=.3, roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.82,.36), metallic=.3, roughness=.4)
+def glow(m) = m | mat("glow", color=(.5,1,1), roughness=.3, emissive=(.4,.95,1))
+root__base = deep(box(2.04,1.1,.4) | bevel(top_rim,.1) | move(0,0,.2))
+root__panel = silver(extrude2d([(-1,0),(1,0),(1,1.3),(.55,1.62),(0,1.36),(-.55,1.62),(-1,1.3)],-.3,.3) | rot(90,0,0) | move(0,0,.36))
+root__pillars = deep(box(.3,.8,1.9) | bevel(all,.06) | move(.88,0,.98) | mirror(x))
+root__trim = gold(box(2.04,.72,.1) | move(0,0,.54) | add(box(.36,.88,.12) | move(.86,0,1.84) | mirror(x)))
+root__rune = glow(extrude2d([(0,-.44),(.3,0),(0,.44),(-.3,0)],-.36,.36) | rot(90,0,0) | move(0,0,1.12))
+root__tips = glow(cone(.13,.01,.46,segs=5) | move(.86,0,2.1) | mirror(x))

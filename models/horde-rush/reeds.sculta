@@ -1,0 +1,5 @@
+# title 芦苇 / Reeds
+def leaf(m) = m | mat("reeds", color=(.56,.76,.36), roughness=.95)
+def head(m) = m | mat("heads", color=(.64,.42,.26), roughness=.95)
+root__blades = leaf(cone(.05,.01,1.2,segs=3) | rot(4,6,0) | move(0,0,.6) | add(cone(.05,.01,1.0,segs=3) | rot(-6,-10,0) | move(-.2,.1,.5)) | add(cone(.05,.01,.9,segs=3) | rot(8,12,0) | move(.22,.06,.45)))
+root__heads = head(cyl(.06,.26,segs=5) | rot(4,6,0) | move(.05,-.03,1.1) | add(cyl(.055,.22,segs=5) | rot(-6,-10,0) | move(-.27,.15,.92)))

@@ -1,0 +1,8 @@
+# title 仙人掌 / Cactus
+def green(m) = m | mat("cactus", color=(.38,.72,.46), roughness=.9)
+def light(m) = m | mat("ribs", color=(.56,.86,.54), roughness=.9)
+def bloom(m) = m | mat("bloom", color=(1,.46,.62), roughness=.8)
+root__stem = green(revolve([(.3,0),(.38,.5),(.36,1.9),(.2,2.4),(.05,2.5)],segs=8))
+root__arms = light(revolve([(.18,0),(.22,.4),(.2,.9),(.05,1.14)],segs=7) | move(.8,0,1.0) | add(cyl(.17,.62,segs=7) | rot(0,90,0) | move(.52,0,1.06)))
+root__arm2 = light(revolve([(.16,0),(.2,.3),(.18,.7),(.05,.9)],segs=7) | move(-.74,0,.7) | add(cyl(.15,.56,segs=7) | rot(0,90,0) | move(-.48,0,.76)))
+root__bloom = bloom(cone(.08,.2,.16,segs=6) | move(0,0,2.54) | add(cone(.06,.15,.12,segs=6) | move(.8,0,2.16)))
