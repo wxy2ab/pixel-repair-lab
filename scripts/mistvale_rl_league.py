@@ -24,6 +24,10 @@ command is always on the slate and becomes the target of the imitation loss
 (--bc). --mentor SHARE also lets the prior follow that command except for the
 given share, so the run starts from the play of v13.12. Such a run also learns
 how much weight that command gets in each position (the head T of the network).
+
+--features NAME gives the network the inputs of a named feature set
+(scripts/mistvale-rl-league-features.mjs). `base` is the sealed encoder, the
+only one the browser actor reads. A run keeps the set it started with.
 """
 import argparse
 from datetime import datetime
@@ -64,13 +68,13 @@ SKIPPED = 'Not started: the batch was full'
 # Every option can be given on the first run. On a resume, an option that is
 # given replaces the stored value and the change is written to the log.
 CONFIG = dict(
-    seed=20261219, prior='tempo', cap=128, hidden=128, action=64, init='',
+    seed=20261219, prior='tempo', cap=128, hidden=128, action=64, init='', features='base',
     games=192, mix='self=0.4,past=0.2,v1312=0.4', warm_mix='', salt=1, follow='auto', hint=0, mentor=0.,
     train_maps='', eval_maps=EVAL_MAPS, eval_every=5, eval_seed=7340033, eval_rivals='v1312,initial',
     eval_greedy=0, eval_dice=1, warmup=3, bc=0., bc_decay=0, bc_floor=0., teacher_value=0,
     lam=.9, clip=.2, entropy=.01, vf=.5, epochs=3, steps=16, batch=64, lr=3e-4, max_norm=.65,
     kl_stop=.03, kl_max=.06, memory_gb=4., max_frames=200000, pool_every=5, pool_size=24, keep_rollouts=0)
-FIXED = ('seed', 'hidden', 'action', 'init')
+FIXED = ('seed', 'hidden', 'action', 'init', 'features')
 
 
 def now():
@@ -424,6 +428,17 @@ def merge(counts):
     return dict(sorted(out.items()))
 
 
+def by_kind(tables):
+    """Sum the per-kind counts of followed commands. See `taught.kinds` in the worker for the columns."""
+    out = {}
+    for table in tables:
+        for kind, counts in table.items():
+            row = out.setdefault(kind, [0] * 8)
+            for i, n in enumerate(counts[:8]):
+                row[i] += n
+    return dict(sorted(out.items()))
+
+
 def rollup(rows):
     """Outcome statistics of finished games, per game type."""
     out = {}
@@ -456,7 +471,13 @@ def rollup(rows):
             item['taught'] = dict(commands=taught['commands'], covered=taught['covered'] / taught['commands'],
                                   natural=taught['natural'] / max(1, frames), agree=taught['agree'] / max(1, frames),
                                   nll=taught['nll'] / max(1, frames),
-                                  missed=merge(s['taught'].get('missed', {}) for s in games))
+                                  missed=merge(s['taught'].get('missed', {}) for s in games),
+                                  kinds=by_kind(s['taught'].get('kinds', {}) for s in games))
+        # Forecasts of exchanges that the columns of a feature set asked the engine for, and how many it refused.
+        made = [s.get('features') or {} for s in games]
+        if any(x.get('duels') for x in made):
+            item['forecasts'] = dict(made=sum(x.get('duels', 0) for x in made),
+                                     failed=sum(x.get('failed', 0) for x in made))
         asked = sum(s['hints']['asked'] for s in games)
         if asked:
             # covered: the command of v13.12 could be offered. foreign: it came from outside the learner's menu.
@@ -754,7 +775,11 @@ def first_policy(cfg, run, info):
     path = Path(run) / 'iter-0000' / 'policy.json'
     if path.exists():
         return path, 'existing'
-    shape = dict(s=info['S'], a=info['A'], hidden=cfg['hidden'], action=cfg['action'])
+    # A worker that knows no feature sets has the sealed widths only.
+    widths = (info.get('sets') or {'base': dict(S=info['S'], A=info['A'])}).get(cfg['features'])
+    if not widths:
+        raise ValueError(f"The worker has no feature set {cfg['features']!r}")
+    shape = dict(s=widths['S'], a=widths['A'], hidden=cfg['hidden'], action=cfg['action'])
     def store(model):
         if cfg['mentor'] > 0:
             # With a mentor the network also learns the weight of the adviser's command. It starts at zero.
@@ -764,12 +789,13 @@ def first_policy(cfg, run, info):
     source = Path(cfg['init']) if cfg['init'] else archived if archived.exists() else None
     if source:
         model = read_json(source)
-        if cfg['init'] or all(model.get(k) == v for k, v in shape.items()):
-            if any(model.get(k) != v for k, v in shape.items()):
-                raise ValueError(f'{source} does not have the shape {shape}')
+        same = model.get('features', 'base') == cfg['features'] and all(model.get(k) == v for k, v in shape.items())
+        if cfg['init'] or same:
+            if not same:
+                raise ValueError(f"{source} does not have the feature set {cfg['features']!r} and the shape {shape}")
             store(model)
             return path, str(source)
-    store(learn.export(learn.init(1618, **shape)))
+    store(learn.export(learn.init(1618, **shape), cfg['features']))
     return path, 'init(1618)'
 
 
@@ -795,7 +821,11 @@ def train(args, checkpoint=None):
         done = sorted(int(p.parent.name[5:]) for p in run.glob('iter-*/stats.json'))
         last = done[-1] if done else 0
         current = run / f'iter-{last:04d}' / 'policy.json'
-        weights = learn.unpack(read_json(current))
+        stored = read_json(current)
+        if stored.get('features', 'base') != cfg['features']:
+            raise ValueError(f"{current} has the feature set {stored.get('features', 'base')!r}, "
+                             f"the run has {cfg['features']!r}")
+        weights = learn.unpack(stored)
         opt = learn.load_optimizer(current.with_name('optimizer.npz')) if last else {}
         rivals = [Path(p) for p in read_json(run / 'pool.json')] if (run / 'pool.json').exists() else [initial]
         log(f'initial network from {source}, resuming after iteration {last}' if last else
@@ -853,7 +883,7 @@ def train(args, checkpoint=None):
                 np.random.default_rng([cfg['seed'], it, 1]), log)
             fit_seconds = time.time() - started
             folder_out = run / f'iter-{it:04d}'
-            write_json(folder_out / 'policy.json', learn.export(weights))
+            write_json(folder_out / 'policy.json', learn.export(weights, cfg['features']))
             learn.save_optimizer(folder_out / 'optimizer.npz', opt)
             write_json(folder_out / 'games.json', [dict(type=t['type'], **s) for t, s in rows])
             row = dict(it=it, time=datetime.now().isoformat(), collectSeconds=collect, fitSeconds=fit_seconds,
@@ -875,6 +905,9 @@ def train(args, checkpoint=None):
             for old in sorted((run / 'rollouts').glob('iter-*'))[:-cfg['keep_rollouts'] or None]:
                 shutil.rmtree(old, ignore_errors=True)
             log(describe_iteration(row))
+            refused = sum((g.get('forecasts') or {}).get('failed', 0) for g in row['games'].values())
+            if refused:
+                log(f'{refused} forecasts of the added columns failed: those exchanges have empty columns')
             result = None
             if cfg['eval_every'] and (it % cfg['eval_every'] == 0 or it == args.iterations):
                 started = time.time()
@@ -1324,6 +1357,8 @@ def report_command(args):
                 str(f['policySignal']),
                 f"{r['collectSeconds']:.0f}", f"{r['fitSeconds']:.0f}"]) + ' |')
         lines.append('')
+        lines += kinds_table(rows[-5:])
+        lines += columns_note(rows[-5:], cfg.get('features', 'base'))
         r = rows[-1]
         lines += ['## Last iteration in full', '', '```json', json.dumps(r, indent=1), '```', '']
     errors = read_rows(run / 'errors.jsonl')
@@ -1332,6 +1367,45 @@ def report_command(args):
                   'First error of the last one:', '', '```', errors[-1]['errors'][0][:3000], '```', '']
     (run / 'report.md').write_text('\n'.join(lines), encoding='utf8')
     print(run / 'report.md')
+
+
+def kinds_table(rows):
+    """Where imitation stands for each kind of command, over the given iterations."""
+    kinds = by_kind((g.get('taught') or {}).get('kinds', {}) for r in rows for g in r['games'].values())
+    total = sum(c[0] for c in kinds.values())
+    if not total:
+        return []
+    misses = max(1, total - sum(c[2] for c in kinds.values()))
+    share = lambda a, b: f'{a / b:.3f}' if b else ''
+    lines = ['## Commands of v13.12 by kind', '',
+             f"Followed commands of iterations {rows[0]['it']} to {rows[-1]['it']}, on games played before the update "
+             'of their iteration. on slate = the command was on the sampled slate without being added. agree = it '
+             'was the most likely command. of misses = share of all commands that were not. Then stage by stage: '
+             'kind = the most likely command was of that kind; unit = among the offered commands of that kind, the '
+             'most likely one belonged to the same unit; own = among those of that kind and unit, the most likely '
+             'one was the command; top 3 = at most two commands were more likely.', '',
+             '| kind | commands | share | on slate | agree | of misses | kind | unit | own | top 3 |',
+             '|' + '---|' * 10]
+    every = [sum(c[i] for c in kinds.values()) for i in range(8)]
+    for name, c in [('all', every)] + sorted(kinds.items(), key=lambda item: item[1][2] - item[1][0]):
+        lines.append(f"| {name} | {c[0]} | {share(c[0], total)} | {share(c[1], c[0])} | {share(c[2], c[0])} | "
+                     f"{share(c[0] - c[2], misses)} | {share(c[3], c[0])} | {share(c[5], c[4])} | "
+                     f"{share(c[6], c[0])} | {share(c[7], c[0])} |")
+    return lines + ['']
+
+
+def columns_note(rows, name):
+    """What the added columns of a feature set cost, over the given iterations."""
+    games = [g for r in rows for g in r['games'].values()]
+    made = sum((g.get('forecasts') or {}).get('made', 0) for g in games)
+    if not made:
+        return []
+    failed = sum((g.get('forecasts') or {}).get('failed', 0) for g in games)
+    spent = sum(g['time'].get('features', 0) for g in games)
+    seats = sum(g['time'].get(k, 0) for g in games for k in ('learner', 'followed'))
+    return [f"Feature set `{name}`, iterations {rows[0]['it']} to {rows[-1]['it']}: {made} forecasts of exchanges, "
+            f'{failed} failed. The added columns took {spent:.0f} s of the {seats:.0f} s spent in the seats that '
+            'use them.', '']
 
 
 def bundle_command(args):

@@ -12,14 +12,18 @@ import {readFileSync,writeFileSync,renameSync,mkdirSync} from 'node:fs'
 import {dirname} from 'node:path'
 import {infer} from '../scripts/mistvale-rl-actor.mjs'
 import {random} from '../scripts/mistvale-rl-menu.mjs'
-import {forecast,blend,trust} from '../scripts/mistvale-rl-league-policy.mjs'
+import {forecast,blend,trust,stages} from '../scripts/mistvale-rl-league-policy.mjs'
 import {recorder,POLICY,TEACHER} from '../scripts/mistvale-rl-league-rollout.mjs'
 
 const S=6,A=5
+// A stand-in for the feature sets of the real worker: `plus` appends two columns to the state and to every action.
+const sets={base:{S,A},plus:{S:S+2,A:A+2}}
+const widen=(net,input)=>net?.wide?{...input,state:[...input.state,.5,0],features:input.features.map(f=>[...f,f[1],0])}:
+  input
 function load(path){
-  const m=JSON.parse(readFileSync(path,'utf8'))
-  if(m.s!==S||m.a!==A||m.format!==1)throw Error('Toy schema')
-  const net={H:m.hidden,D:m.action}
+  const m=JSON.parse(readFileSync(path,'utf8')),set=sets[m.features??'base']
+  if(!set||m.s!==set.S||m.a!==set.A||m.format!==1)throw Error('Toy schema')
+  const net={H:m.hidden,D:m.action,...set,wide:set.S>S,features:m.features??'base'}
   for(const k of ['W','R','K','F','V'])net[k]=Float32Array.from(m.weights[k])
   if(m.weights.T)net.T=Float32Array.from(m.weights.T)
   return net
@@ -30,20 +34,21 @@ function game(req){
   if(seats.length!==players)throw Error('Invalid seats')
   const learner=seats.includes('learner')||teach?load(req.learner):null
   const frozen=seats.includes('frozen')?load(req.frozen):null
-  const rec=learner&&out&&(record||teach)?recorder(S,A,learner.H):null
+  const rec=learner&&out&&(record||teach)?recorder(learner.S,learner.A,learner.H):null
   const world=random(seed^Math.imul(j+1,7919)^salt),rounds=6+j%4
   const draws=seats.map((_,k)=>random((seed+Math.imul(k+1,0x9e3779b9))>>>0))
   const advisers=seats.map((_,k)=>random(((seed^0x5eed5)+k)^salt))
   const hints={asked:0,covered:0,natural:0,taken:0,plans:0,foreign:0,outside:{},missed:{}}
   const hidden=seats.map(()=>undefined),score=seats.map(()=>0)
   const frames={policy:0,teacher:0},menus={sum:0,max:0,slate:0}
-  const taught={commands:0,covered:0,natural:0,agree:0,nll:0,missed:{}}
+  const taught={commands:0,covered:0,natural:0,agree:0,nll:0,missed:{},kinds:{}}
   let marked=0
   for(let r=1;r<=rounds;r++)for(let k=0;k<players;k++)for(let step=0;step<2;step++){
     const c=3+Math.floor(world()*3),mark=Math.floor(world()*c)
     const state=[1,r/rounds,k/4,world(),world(),world()]
     const features=Array.from({length:c},(_,i)=>[1,+(i===mark),world(),world(),world()])
-    const input={state,features,bias:features.map(()=>0)}
+    // Each seat is given the inputs of the network that reads them: the learner's on a followed seat.
+    const input=widen(seats[k]==='frozen'?frozen:learner,{state,features,bias:features.map(()=>0)})
     if(seats[k]==='v1312'){
       // The same stream as the adviser of this seat, so a seat that takes every hint repeats this play.
       const pick=advisers[k]()<.9?mark:Math.floor(advisers[k]()*c)
@@ -52,6 +57,10 @@ function game(req){
       const y=forecast(learner,input,hidden[k])
       taught.commands++;taught.covered++;taught.natural++
       taught.agree+=+(y.best===pick);taught.nll-=y.logp[pick]
+      // Every action is one unit of the single kind `mark`, counted as the real worker counts its kinds.
+      const at=stages(features.map((_,id)=>({kind:'mark',id})),y.logp,pick),row=taught.kinds.mark??=[0,0,0,0,0,0,0,0]
+      row[0]++;row[1]++;row[2]+=+(y.best===pick);row[3]+=+at.kind;row[4]++;row[5]+=+!!at.unit;row[6]+=+at.within
+      row[7]+=+at.top3
       frames.teacher++
       rec?.add({k,r,mode:TEACHER,input,pick,logp:y.logp[pick],value:y.value,previous:hidden[k],raw:c})
       hidden[k]=y.h
@@ -85,7 +94,10 @@ function game(req){
   const stats={j,seed,salt,cap:req.cap,prior:req.prior,greedy,hint,mentor,players,seats,winner,rounds,
     reason:'expedition',outAt:seats.map((_,k)=>k===winner?null:rounds),remnantTurns:seats.map(()=>0),
     actions:2*rounds*players,hash:String(seed)+'/'+score.join('-'),frames,forced:0,menus,kinds:{mark:marked},
-    taught,hints,time:{learner:0,frozen:0,v1312:0,followed:0,guide:0},bytes:0,toy:{marked,score},
+    taught,hints,time:{learner:0,frozen:0,v1312:0,followed:0,guide:0,features:0},bytes:0,toy:{marked,score},
+    // As the real worker: what the columns of a feature set asked of the engine. Here one forecast a frame, and
+    // one refused in every game of map 37.
+    features:{set:learner?.features??null,duels:learner?.wide?frames.teacher+frames.policy:0,failed:+(!!learner?.wide&&j===37)},
     rss:Math.round(process.memoryUsage.rss()/1048576)}
   if(rec?.n){
     const file=rec.finish({j,seed,players,seats,winner,reason:stats.reason,rounds})
@@ -100,7 +112,7 @@ function game(req){
 }
 
 const send=x=>process.stdout.write(JSON.stringify(x)+'\n')
-send({ready:true,S,A,pid:process.pid,node:process.version})
+send({ready:true,S,A,sets,pid:process.pid,node:process.version})
 for await(const line of createInterface({input:process.stdin,crlfDelay:Infinity})){
   if(!line.trim())continue
   const req=JSON.parse(line)

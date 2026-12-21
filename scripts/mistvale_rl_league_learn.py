@@ -9,6 +9,10 @@ loads in the browser actor. A run with a mentor adds one head, T: on a learner
 frame with a hint, TRUST_LIMIT * tanh([1, h] @ T / TRUST_LIMIT) is added to
 the score of the hinted command. The browser actor does not know that head.
 
+The widths of the inputs come from the rollouts. A network whose inputs carry
+the columns of a feature set (scripts/mistvale-rl-league-features.mjs) names
+that set in its file, and only the league worker can load it.
+
 This module never imports mistvale_rl_worker, which pins BLAS to one thread.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -50,10 +54,14 @@ def init(seed, s=671, a=171, hidden=128, action=64):
                 V=normal(hidden + 1, 1, .2))
 
 
-def export(w):
-    return dict(format=1, s=w['W'].shape[0], a=w['F'].shape[0],
-                hidden=w['R'].shape[0], action=w['F'].shape[1],
-                weights={k: v.ravel().tolist() for k, v in w.items()})
+def export(w, features='base'):
+    """The policy file of these weights. A sealed network (`base`) carries no name of a feature set."""
+    model = dict(format=1, s=w['W'].shape[0], a=w['F'].shape[0],
+                 hidden=w['R'].shape[0], action=w['F'].shape[1],
+                 weights={k: v.ravel().tolist() for k, v in w.items()})
+    if features != 'base':
+        model['features'] = features
+    return model
 
 
 def unpack(model):

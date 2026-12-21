@@ -10,6 +10,10 @@
 // prior of learner and frozen seats give that command all but this share.
 // A network with the head T adds its own weight for that command.
 //
+// A policy file may name a feature set (mistvale-rl-league-features.mjs). Each
+// seat is given the inputs of its own network, and the rollout has the widths
+// of the learner's set.
+//
 // Training games may salt the combat stream so that a map does not replay
 // the same dice. With salt 0, cap 48 and the Tempo prior, a game equals the
 // archived Tempo rotation with the same seed.
@@ -22,7 +26,8 @@ import {digest} from './mistvale-evolution-inlet-purse-data.mjs'
 import {traceHash} from './mistvale-evolution-rescue.mjs'
 import {open,play} from './mistvale-v138-ffa.mjs'
 import {mapAt} from './mistvale-rl-arena.mjs'
-import {network,S,A} from './mistvale-rl-actor.mjs'
+import {S,A} from './mistvale-rl-actor.mjs'
+import {network,sets,meter} from './mistvale-rl-league-features.mjs'
 import {actor,guided,shadow,priors,imitationTurn} from './mistvale-rl-league-policy.mjs'
 import {recorder,POLICY,TEACHER} from './mistvale-rl-league-rollout.mjs'
 
@@ -71,12 +76,13 @@ export function game(rt,req){
   assert.ok(Array.isArray(seats)&&seats.length===m.players&&seats.every(r=>roles.includes(r)),'Invalid seats')
   const learner=seats.includes('learner')||teach?load(req.learner):null
   const frozen=seats.includes('frozen')?load(req.frozen):null
-  const rec=learner&&out&&(record||teach)?recorder(S,A,learner.H):null
+  const rec=learner&&out&&(record||teach)?recorder(learner.S,learner.A,learner.H):null
   const started=performance.now(),trace=[],kinds={}
   const frames={policy:0,teacher:0},menus={sum:0,max:0,slate:0}
   // commands: issued by followed v13.12 seats. covered: found on the learner's menu. natural: already on the
-  // sampled slate. agree: the learner's most likely action. kinds: [covered, natural, agree] per command kind.
-  // missed: commands that the learner's menu did not list, by name.
+  // sampled slate. agree: the learner's most likely action. missed: commands that the learner's menu did not
+  // list, by name. kinds, per command kind: [covered, natural, agree, most likely command of that kind, commands
+  // with a unit, right unit among that kind, right command among that kind and unit, among the three most likely].
   const taught={commands:0,covered:0,natural:0,agree:0,nll:0,menu:0,kinds:{},missed:{}}
   // asked: learner decisions with v13.12 at hand. covered: its command could be offered. natural: already on
   // the sampled slate. taken: the learner chose it. plans: turn plans v13.12 made for learner seats.
@@ -90,8 +96,10 @@ export function game(rt,req){
   const count=(row,key)=>{row[key]=(row[key]??0)+1}
   const miss=(row,a,n)=>count(row.missed,name(a,n))
   // `followed` and `learner` include the time of the v13.12 they consult. `guide` is that time alone.
-  const time={learner:0,frozen:0,v1312:0,followed:0,guide:0}
+  // `features` is the time of the columns a feature set adds, within the seats that use one.
+  const time={learner:0,frozen:0,v1312:0,followed:0,guide:0,features:0}
   let forced=0
+  Object.assign(meter,{ms:0,duels:0,failed:0})
   // Charge the turn factory and every command of one controller to a clock.
   const timed=(start,key)=>live=>{
     const t=performance.now(),turn=start(live)
@@ -118,8 +126,9 @@ export function game(rt,req){
           onCommand:(hit,n,a)=>{taught.commands++;taught.covered+=+hit;if(!hit)miss(taught,a,n)},
           onFrame:e=>{
             taught.natural+=+e.natural;taught.agree+=+e.agree;taught.nll-=e.logp;taught.menu+=e.raw
-            const row=taught.kinds[e.options[e.chosen].kind]??=[0,0,0]
-            row[0]++;row[1]+=+e.natural;row[2]+=+e.agree
+            const row=taught.kinds[e.options[e.chosen].kind]??=[0,0,0,0,0,0,0,0],at=e.stages
+            row[0]++;row[1]+=+e.natural;row[2]+=+e.agree;row[3]+=+at.kind
+            row[4]+=+(at.unit!==null);row[5]+=+!!at.unit;row[6]+=+at.within;row[7]+=+at.top3
             frames.teacher++
             rec?.add({k,r:e.round,mode:TEACHER,input:e.input,pick:e.chosen,logp:e.logp,value:e.value,
               previous:e.previous,raw:e.raw})
@@ -152,12 +161,14 @@ export function game(rt,req){
       return mask.wrap(timed(guided(M,plan,learning?learner:frozen,{...options,explore:mentor}),role))
     })
     const result=play(g,players,undefined,(v,k,a)=>trace.push([k,v.round,a]))
+    time.features=meter.ms
     // `followed` also holds the v13.12 time of the seats that were followed.
     const stats={j,seed,salt,cap,prior,greedy,hint,mentor,players:m.players,seats,victory:m.config.victory,
       mode:m.config.mode,
       fog:m.config.fog,combat,winner:result.winner,rounds:result.rounds,reason:result.reason,outAt:result.outAt,
       remnantTurns:result.remnantTurns,lordHP:result.lordHP,survivors:result.survivors,actions:trace.length,
       hash:traceHash(trace),frames,forced,menus,kinds,taught,hints,
+      features:{set:learner?.features??null,duels:meter.duels,failed:meter.failed},
       time:Object.fromEntries(Object.entries(time).map(([k,t])=>[k,Math.round(t)])),bytes:0,
       rss:Math.round(process.memoryUsage.rss()/1048576)}
     if(rec?.n){
@@ -180,7 +191,7 @@ if(import.meta.main){
   // The engine may print. Keep stdout for replies only.
   console.log=console.error
   try{
-    send({ready:true,S,A,pid:process.pid,node:process.version})
+    send({ready:true,S,A,sets,pid:process.pid,node:process.version})
     for await(const line of createInterface({input:process.stdin,crlfDelay:Infinity})){
       if(!line.trim())continue
       const req=JSON.parse(line)

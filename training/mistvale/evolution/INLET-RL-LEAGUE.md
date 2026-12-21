@@ -4,6 +4,8 @@
 
 **12 月 20 日审查机更新**　回传包已逐席复算，数字一致。下一轮实验见[联赛训练第二轮](INLET-RL-LEAGUE-ROUND2.md)。
 
+**12 月 21 日审查机更新**　第二轮已复算：放开导师没有好处，单独的网络在 v13.12 自己的局面上也只学到 45%，瓶颈在输入。新增了可选的输入 `--features plus`，见下方「新流水线」末尾和[联赛训练第三轮](INLET-RL-LEAGUE-ROUND3.md)。
+
 2026 年 12 月 19 日。本文写给在训练机上执行的操作者（人或 AI 代理）。只想跑实验的话，直接看「在训练机上怎么跑」和「要回传什么」。
 
 原始审查在另一台机器上完成，当时只核对了网络、梯度和引擎。随后 Windows 训练机完成了两组实验。M 以 v13.12 为起点做强化学习，开发评测中的提升仍在噪声范围内。D 检查网络单独模仿 v13.12 的能力，关闭提示后仍明显落后于对照。
@@ -43,7 +45,8 @@
 | [mistvale-rl-league-worker.mjs](../../../scripts/mistvale-rl-league-worker.mjs) | 常驻对局进程，一行 JSON 请求一局 |
 | [mistvale-rl-league-policy.mjs](../../../scripts/mistvale-rl-league-policy.mjs) | 席位控制器：自己下、带 v13.12 提示下、旁听 v13.12 |
 | [mistvale-rl-league-rollout.mjs](../../../scripts/mistvale-rl-league-rollout.mjs) | 二进制对局记录 |
-| [test_mistvale_rl_league.py](../../../tests/test_mistvale_rl_league.py)、[mistvale-rl-league-rollout.test.mjs](../../../tests/mistvale-rl-league-rollout.test.mjs)、[mistvale-rl-league-toy-worker.mjs](../../../tests/mistvale-rl-league-toy-worker.mjs) | 测试，以及不依赖引擎的玩具对局进程 |
+| [mistvale-rl-league-features.mjs](../../../scripts/mistvale-rl-league-features.mjs) | 可选的输入 `plus`：在封存编码器的输出后面追加列 |
+| [test_mistvale_rl_league.py](../../../tests/test_mistvale_rl_league.py)、[mistvale-rl-league-rollout.test.mjs](../../../tests/mistvale-rl-league-rollout.test.mjs)、[mistvale-rl-league-features.test.mjs](../../../tests/mistvale-rl-league-features.test.mjs)、[mistvale-rl-league-toy-worker.mjs](../../../tests/mistvale-rl-league-toy-worker.mjs) | 测试，以及不依赖引擎的玩具对局进程 |
 
 网络结构与原来相同：671 维局面、171 维指令、128 维隐藏状态、64 维指令投影。检查点仍是 `format: 1` 的 JSON。
 
@@ -53,6 +56,8 @@
 - **模仿**（`--hint 1 --bc 1`）。先验不加成，只把 v13.12 在学习者自己走到的局面上会下的指令记作标签。用来测量这个网络单独能把 v13.12 学到几成。
 
 `--games` 是每轮对局数的上限。已完成的对局攒够 `--max_frames` 个决策后不再开新局，所以对局变长时一轮的耗时不会跟着涨。
+
+`--features plus` 给网络多一组输入，局面 712 维、指令 240 维：上一条指令、发令单位在全军里的位置、落点按直线和按路线的进展、引擎的交战预测、买卖的花费。全部取自该席位自己看得到的局面，路线只走已探明的格子。封存的编码器没有改，不带这个选项时一切照旧。一个实验从头到尾用同一组输入，网络文件里记着 `"features": "plus"`，评测时不用再给。这样的网络目前只有联赛的对局进程能读，浏览器的执行器读不了。采集会慢到约 1.5 倍。带旁观席位的实验，`report.md` 里另有一张按指令种类分步的一致率表。
 
 ## 做过和没做过的核对
 
@@ -107,10 +112,10 @@ git pull
 ```
 
 ```powershell
-node --test tests/mistvale-rl-league-rollout.test.mjs
+node --test tests/mistvale-rl-league-rollout.test.mjs tests/mistvale-rl-league-features.test.mjs
 ```
 
-应看到 `Ran 32 tests` 加 `OK`，以及 `pass 6`、`fail 0`。这些测试不启动游戏引擎。有失败时记下完整输出，仍然继续做预检：预检通过就往下跑，预检也失败就停下回传。
+应看到 `Ran 35 tests` 加 `OK`，以及 `pass 17`、`fail 0`。这些测试不启动游戏引擎。有失败时记下完整输出，仍然继续做预检：预检通过就往下跑，预检也失败就停下回传。
 
 ### 2. 预检，约 3 到 7 分钟
 

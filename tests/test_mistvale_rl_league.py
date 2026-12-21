@@ -143,6 +143,21 @@ class Estimators(unittest.TestCase):
         with self.assertRaises(ValueError):
             league.parse_mix('self=1,cloud=1')
 
+    def test_counts_by_kind_are_summed_column_by_column(self):
+        # A game of an earlier version of the worker has three columns: the others stay empty.
+        tables = [dict(move=[4, 3, 1, 2, 4, 1, 2, 3], end=[1, 1, 1]), dict(move=[2, 2, 1, 2, 2, 2, 1, 2]), {}]
+        self.assertEqual(league.by_kind(tables), dict(end=[1, 1, 1, 0, 0, 0, 0, 0], move=[6, 5, 2, 4, 6, 3, 3, 5]))
+        rows = [dict(it=6, games=dict(teacher=dict(taught=dict(kinds=dict(move=[6, 5, 2, 4, 6, 3, 3, 5],
+                                                                             end=[2, 2, 2, 2, 0, 0, 2, 2]))),
+                                      self=dict()))]
+        table = league.kinds_table(rows)
+        self.assertIn('| all | 8 | 1.000 | 0.875 | 0.500 | 1.000 | 0.750 | 0.500 | 0.625 | 0.875 |', table)
+        # The kind with the most misses comes first. A kind without units has no unit stage.
+        self.assertEqual([line.split('|')[1].strip() for line in table[-4:-1]], ['all', 'move', 'end'])
+        self.assertIn('| move | 6 | 0.750 | 0.833 | 0.333 | 1.000 | 0.667 | 0.500 | 0.500 | 0.833 |', table)
+        self.assertIn('| end | 2 | 0.250 | 1.000 | 1.000 | 0.000 | 1.000 |  | 1.000 | 1.000 |', table)
+        self.assertEqual(league.kinds_table([dict(it=1, games=dict(self=dict()))]), [])
+
     def test_student_t_points(self):
         for df, point in ((1, 12.706), (2, 4.303), (4, 2.776), (5, 2.571), (10, 2.228), (35, 2.030), (10 ** 6, 1.960)):
             self.assertAlmostEqual(league.t975(df), point, delta=.004)
@@ -485,9 +500,10 @@ class Trainer(unittest.TestCase):
             environment = json.loads(z.read('environment.json'))
             self.assertEqual(environment['runs'], ['toy'])
             self.assertEqual(sorted(environment['files']), [
-                'scripts/mistvale-rl-league-policy.mjs', 'scripts/mistvale-rl-league-rollout.mjs',
-                'scripts/mistvale-rl-league-worker.mjs', 'scripts/mistvale_rl_league.py',
-                'scripts/mistvale_rl_league_learn.py', 'scripts/mistvale_rl_league_schedule.py',
+                'scripts/mistvale-rl-league-features.mjs', 'scripts/mistvale-rl-league-policy.mjs',
+                'scripts/mistvale-rl-league-rollout.mjs', 'scripts/mistvale-rl-league-worker.mjs',
+                'scripts/mistvale_rl_league.py', 'scripts/mistvale_rl_league_learn.py',
+                'scripts/mistvale_rl_league_schedule.py', 'tests/mistvale-rl-league-features.test.mjs',
                 'tests/mistvale-rl-league-rollout.test.mjs', 'tests/mistvale-rl-league-toy-worker.mjs',
                 'tests/test_mistvale_rl_league.py', 'tests/test_mistvale_rl_league_schedule.py'])
             self.assertTrue(all(len(x) == 64 for x in environment['files'].values()))
@@ -524,6 +540,60 @@ class Trainer(unittest.TestCase):
                            rows[0]['games']['v1312']['taught']['agree'] + .3)
         self.assertGreater(self.marked(run, 4), self.marked(run, 1) + .25)
         self.assertFalse((run / 'eval.jsonl').exists())
+
+    def test_a_feature_set_gives_the_run_its_widths_and_stays_with_it(self):
+        run, text = self.train('--eval_every', '0', '--warmup', '4', '--bc', '1', '--teacher_value', '1',
+                               '--mix', 'teacher=1', '--features', 'plus', run='wide', iterations=4)
+        # The toy worker's set `plus` has two more columns in the state and in every action.
+        for it in (0, 4):
+            model = league.read_json(run / f'iter-{it:04d}' / 'policy.json')
+            self.assertEqual((model['features'], model['s'], model['a']), ('plus', 8, 7), it)
+            self.assertEqual(len(model['weights']['W']), 8 * 8)
+            self.assertEqual(len(model['weights']['F']), 7 * 6)
+        self.assertIn('initial network from init(1618)', text)
+        rows = [r for r in league.read_rows(run / 'metrics.jsonl') if 'it' in r]
+        taught = [r['games']['teacher']['taught'] for r in rows]
+        self.assertGreater(taught[-1]['agree'], taught[0]['agree'] + .25, text)
+        # Every followed command is counted under its kind, stage by stage.
+        for r, t in zip(rows, taught):
+            count, natural, agree, kind, units, unit, own, top3 = t['kinds']['mark']
+            frames = r['games']['teacher']['teacherFrames']
+            self.assertEqual((count, natural, kind, units, own), (frames,) * 5)
+            self.assertEqual(agree, unit)
+            self.assertAlmostEqual(agree / frames, t['agree'], places=12)
+            self.assertGreaterEqual(top3, agree)
+        with contextlib.redirect_stdout(io.StringIO()):
+            league.main(['report', '--run', 'wide'])
+        report = (run / 'report.md').read_text(encoding='utf8')
+        self.assertIn('## Commands of v13.12 by kind', report)
+        self.assertIn('| mark |', report)
+        # What the added columns asked of the engine is summed, and a refused forecast is reported.
+        forecasts = [r['games']['teacher']['forecasts'] for r in rows]
+        self.assertTrue(all(f['made'] == r['games']['teacher']['teacherFrames'] for f, r in zip(forecasts, rows)))
+        refused = sum(f['failed'] for f in forecasts)
+        self.assertGreater(refused, 0)
+        self.assertIn('forecasts of the added columns failed', text)
+        self.assertIn(f"Feature set `plus`, iterations 1 to 4: {sum(f['made'] for f in forecasts)} forecasts of "
+                      f'exchanges, {refused} failed.', report)
+        self.assertEqual(league.columns_note(rows, 'plus')[1], '')
+        self.assertEqual(league.columns_note([dict(it=1, games=dict(self=dict(time={})))], 'base'), [])
+        # A run keeps the set it started with, and the worker must know the set.
+        with self.assertRaisesRegex(ValueError, 'features'):
+            self.train('--features', 'base', run='wide', iterations=5)
+        with self.assertRaisesRegex(ValueError, "no feature set 'other'"):
+            self.train('--features', 'other', run='unknown', iterations=1)
+        # A sealed network is not given as the start of a run with a feature set.
+        sealed, _ = self.train('--eval_every', '0', run='sealed', iterations=1)
+        model = league.read_json(sealed / 'iter-0001' / 'policy.json')
+        self.assertNotIn('features', model)
+        self.assertEqual((model['s'], model['a']), (6, 5))
+        with self.assertRaisesRegex(ValueError, 'does not have the feature set'):
+            self.train('--features', 'plus', '--init', str(sealed / 'iter-0001' / 'policy.json'), run='mixed',
+                       iterations=1)
+        # The evaluation reads the set from the policy file.
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            league.main(['eval', '--run', 'wide', '--workers', '2', '--eval_rivals', 'v1312', '--eval_greedy', '1'])
+        self.assertIn('vs v1312Greedy:', out.getvalue())
 
     def test_hints_teach_the_learner_on_its_own_positions(self):
         run, text = self.train('--eval_every', '0', '--warmup', '2', '--hint', '1', '--bc', '1', '--mix', 'self=1',
