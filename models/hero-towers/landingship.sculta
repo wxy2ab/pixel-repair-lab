@@ -1,0 +1,77 @@
+# title 登陆战船 / Raider Landing Ship
+# Enemy exit. A black and red raider longship run up on the shore bow first.
+# The bow points towards -Y and stands open: a wooden boarding ramp 1.8 m wide
+# comes down from the deck (Z=0.72 at y=1.35) to the ground at y=-0.2, and the
+# origin is the centre of its foot, for a road running towards -Y. Dragon
+# figureheads flank the ramp, shields line both sides and a lantern hangs from
+# the curled stern post at y=5.7. The hull is 2.7 m wide and buried up to its
+# keel at Z=0. sail is the half-reefed striped sail, modelled with its yard
+# line at the origin: mount it at (0, 2.95, 3.72), where preview__ shows it,
+# and sway it about X.
+def tar(m) = m | mat("tarred hull", color=(.25,.2,.24), roughness=.8)
+def red(m) = m | mat("raider red", color=(.76,.2,.17), roughness=.7)
+def darkred(m) = m | mat("dragon red", color=(.6,.14,.15), roughness=.7)
+def deckwood(m) = m | mat("deck wood", color=(.66,.47,.28), roughness=.85)
+def plank(m) = m | mat("ramp wood", color=(.74,.55,.34), roughness=.85)
+def spar(m) = m | mat("spar wood", color=(.4,.26,.16), roughness=.85)
+def bone(m) = m | mat("horn", color=(.94,.9,.78), roughness=.7)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def yellow(m) = m | mat("shield yellow", color=(.96,.7,.24), roughness=.7)
+def cream(m) = m | mat("sail cream", color=(.95,.88,.74), roughness=.85)
+def lit(m) = m | mat("lantern glow", color=(1,.72,.25), emissive=(1,.62,.15), roughness=.4)
+
+# Hull: cross-sections at stations along Y, each from the -X gunwale round the
+# keel to the +X gunwale (half-width w, gunwale at zt).
+def sec(py, w, zt) = [(-w,py,zt),(-.9*w,py,.5),(0,py,-.12),(.9*w,py,.5),(w,py,zt)]
+root__hull = tar(sheet([sec(1.05,1.08,1.7), sec(1.75,1.24,1.32), sec(2.8,1.34,1.18), sec(3.9,1.26,1.22), sec(4.9,.86,1.5), sec(5.6,.1,2.0)], t=.1))
+# A red wale along each gunwale.
+def wale(py, w, zt) = [(w+.03,py,zt-.3),(w+.06,py,zt+.06)]
+root__wales = red(sheet([wale(1.0,1.07,1.72), wale(1.75,1.24,1.32), wale(2.8,1.34,1.18), wale(3.9,1.26,1.22), wale(4.9,.87,1.5), wale(5.62,.1,2.0)], t=.12)) | mirror(x)
+root__deck = deckwood(extrude2d([(-1.02,1.3),(1.02,1.3),(1.2,2.8),(1.12,3.9),(.75,4.9),(0,5.45),(-.75,4.9),(-1.12,3.9),(-1.2,2.8)], .6, .72))
+
+# Boarding ramp and its cleats.
+def on_ramp(m) = m | rot(24.6,0,0) | move(0,-.2,0)
+root__ramp = plank(on_ramp(box(1.8,1.72,.09, at=(0,.86,.02))))
+root__cleats = spar(on_ramp(box(1.8,.09,.06, at=(0,.32,.09)) | array(4, step=(0,.36,0))))
+
+# Stern post: rises from the keel, curls forward and carries the lantern.
+def square(r) = [(r,r),(-r,r),(-r,-r),(r,-r)]
+root__stern = darkred(sweep(square(.13), [(0,5.45,0),(0,5.68,1.5),(0,5.75,2.6),(0,5.35,3.0),(0,5.0,2.85)], scale_end=.6))
+root__lantern = lit(cone(.12,.16,.28,segs=5) | move(0,5.0,2.52))
+root__lantern_cap = gold(cone(.21,0,.18,segs=5) | move(0,5.0,2.74))
+
+# Dragon figureheads either side of the ramp, turned a little outwards.
+root__necks = darkred(sweep(square(.17), [(1.12,1.2,.3),(1.2,1.0,1.65),(1.26,.62,2.25),(1.28,.2,2.35)], scale_end=.8)) | mirror(x)
+def head(m) = m | rot(16,0,14) | move(1.28,.22,2.34)
+root__heads = darkred(head(extrude2d([(-.1,-.62),(.1,-.62),(.17,-.3),(.27,-.08),(.2,.2),(-.2,.2),(-.27,-.08),(-.17,-.3)],-.14,.17))) | mirror(x)
+root__horns = bone(head(cone(.09,0,.5,segs=4,z0=0) | rot(-58,0,-24) | move(.16,.02,.1) | add(cone(.09,0,.5,segs=4,z0=0) | rot(-58,0,24) | move(-.16,.02,.1)))) | mirror(x)
+root__dragon_eyes = lit(head(cone(.08,0,.07,segs=4) | move(.13,-.16,.18) | add(cone(.08,0,.07,segs=4) | move(-.13,-.16,.18)))) | mirror(x)
+
+# Shields hung along the gunwales, tipped up so they show from above.
+def shield(px, py) = cone(.38,.2,.1,segs=6) | rot(0,0,15) | rot(0,60,0) | move(px,py,1.1)
+root__shields_a = cream(shield(1.42,1.95) | add(shield(1.45,3.45))) | mirror(x)
+root__shields_b = yellow(shield(1.48,2.7) | add(shield(1.33,4.2))) | mirror(x)
+
+# Plunder on deck.
+root__crate = plank(box(.6,.55,.5,z0=.7) | rot(0,0,18) | move(-.62,4.0,0))
+root__barrel = spar(cyl(.25,.62,segs=6,z0=.7) | move(.62,4.05,0))
+
+# Mast, yard, shrouds and pennant.
+root__mast = spar(cone(.13,.08,3.75,segs=6,z0=.65) | move(0,3.15,0))
+root__yard = spar(box(3.5,.13,.13) | move(0,2.98,3.76))
+root__shrouds = spar(box(.05,.05,3.0) | rot(0,-22,0) | move(.62,3.35,2.35)) | mirror(x)
+root__pennant = red(extrude2d([(0,0),(0,-.34),(.85,-.2)],-.02,.02) | rot(90,0,0) | move(.06,3.15,4.38))
+
+# The sail: five striped cloths bellying towards -Y under a reefed roll.
+def belly(px) = 1 - .28*px*px
+def col(px) = [(px,-.05,0),(px,-.06-.5*belly(px),-.7),(px,-.04-.34*belly(px),-1.45)]
+def cloth(xa, xb) = sheet([col(xa), col(xb)], t=.05)
+def stripes_red() = red(cloth(-1.6,-.98) | add(cloth(-.33,.33)) | add(cloth(.98,1.6)))
+def stripes_cream() = cream(cloth(-.98,-.33) | add(cloth(.33,.98)))
+def reef() = cream(cyl(.14,3.2,segs=5,axis=x) | move(0,-.06,-.02))
+sail__red = stripes_red()
+sail__cream = stripes_cream()
+sail__reef = reef()
+preview__red = stripes_red() | move(0,2.95,3.72)
+preview__cream = stripes_cream() | move(0,2.95,3.72)
+preview__reef = reef() | move(0,2.95,3.72)

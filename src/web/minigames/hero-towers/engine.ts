@@ -11,7 +11,8 @@ import { edgeAt } from './geo'
 import { harvestGold, PAD_RADIUS, ROAD_HALF, seeded } from './maps'
 import { computeTowerStats, keptTowers, TOWERS } from './towers'
 import type {
-  Active, AttackStyle, DamageType, EnemyDef, JamMode, LevelDef, MapEvent, Point, ResourceKind, SoldierModel, SoldierStats, TowerKind, TowerStats,
+  Active, AttackStyle, DamageType, EnemyDef, JamMode, LevelDef, MapEvent, Point, ResourceKind, RunnerStats, SoldierModel, SoldierStats, TowerKind,
+  TowerStats,
 } from './types'
 
 /** Who plays: the chosen hero with the experience and ranks it kept from earlier levels, and the star workshop's upgrades. */
@@ -32,12 +33,20 @@ export const ELEMENT_COLORS = ['#ff7a3a', '#7fdbff', '#c39bff', '#d2a46c', '#c45
 
 export type Phase = 'prep' | 'play' | 'won' | 'lost'
 type EnemyAbility = 'heal' | 'summon' | 'disable' | 'stomp' | 'haste' | 'shield' | 'jam' | 'hurl' | 'shoot' | 'charge' | 'dash'
+  | 'selfHeal' | 'fortify' | 'drop'
+/** Seconds a parachute takes to come down, and how long an army's transport circles before the first one jumps. */
+export const DROP_FALL = 2.6
+const DROP_LEAD = 1.6
+/** How far either side of the middle a rank of drilled troops reaches: from kerb to kerb. */
+const RANK_REACH = 1.2
 /** What an ability event shows: the cooldown abilities, plus a boss's rage, revival, and the two ends of a burrow or a blink. */
 type AbilityShow = Exclude<EnemyAbility, 'jam' | 'hurl' | 'shoot' | 'dash'> | 'rage' | 'revive' | 'burrow' | 'blink' | 'surface'
 /** Pads in play, ruined until repaired, still underground, or broken for good. */
 export type PadState = 'open' | 'ruined' | 'hidden' | 'gone'
 /** Gold the hero may harvest before the first wave is called. */
 export const PREP_HARVEST_CAP = 20
+/** How often a boss can cure itself in one fight, each cure half as strong as the last, so a slow defence still wears it down. */
+export const SELF_MENDS = 3
 /** Taps a rubble pile or an ice block needs; ice also melts by itself, one tap every ICE_MELT seconds. */
 export const RUBBLE_TAPS = 10
 export const ICE_TAPS = 8
@@ -59,6 +68,10 @@ export interface Enemy {
   hasteMul: number; hasteT: number; shieldT: number
   /** Damage cut from the strongest guard in reach this step. */
   guard: number
+  /** A boss hardened it: damage cut by ward while wardT runs. mendT is time left in a boss's own healing trance, mends how many it has used. */
+  ward: number; wardT: number; mendT: number; mends: number
+  /** For show: seconds since a real hit, since armour or magic resistance took most of one, and which of them did. */
+  hurtT: number; resistT: number; resist: 'armor' | 'magic' | 'ward'
   /** Bosses stop to roar or hurl debris; roarT counts down to the next roar. */
   pauseT: number; roarT: number
   /** Time left in a charge, and whether this boss has already raged and got back up. */
@@ -106,6 +119,15 @@ export interface NodeState {
 export interface Balloon {
   id: number; tower: number; slot: number; x: number; y: number; z: number; heading: number
   target: number; dropT: number; carpetT: number; dead: boolean
+}
+/** A bomb rat or horse archer a tower sent out along the roads; see RunnerStats. Rats wait by their den until a ground enemy
+ * walks a road. out is how far it has got from the tower's door to the road, 0 to 1. */
+export interface Runner {
+  id: number; tower: number; model: 'bombrat' | 'horsearcher'; tint?: string
+  path: number; dist: number; lateral: number; out: number; slot: number
+  x: number; z: number; heading: number; hp: number; maxHp: number
+  target: number; seekT: number; shotT: number; attackAnim: number; age: number
+  moving: boolean; dead: boolean
 }
 /** A pad buried in rubble (taps) or sealed (gold). */
 export interface PadJam { mode: Exclude<JamMode, 'ice'>; left: number; total: number; cost: number }
@@ -175,12 +197,17 @@ export type GameEvent =
   | { t: 'hit'; x: number; y: number; z: number; crit: boolean; amount: number }
   | { t: 'leak'; lives: number; x: number; z: number }
   | { t: 'tower'; action: 'build' | 'upgrade' | 'spec' | 'skill' | 'sell'; tower: number; x: number; z: number; kind: TowerKind }
-  | { t: 'melee'; x: number; z: number; hero: boolean }
+  | { t: 'melee'; x: number; z: number; hero: boolean; id: number }
   | { t: 'heroLevel'; level: number } | { t: 'heroDeath'; x: number; z: number } | { t: 'heroRespawn'; x: number; z: number }
   | { t: 'skill'; id: HeroSkillId; x: number; z: number }
   | { t: 'wave'; index: number; boss?: 1 | 2 | 3; bonus: number }
   | { t: 'boss'; kind: string; tier: number }
-  | { t: 'ability'; kind: AbilityShow; x: number; z: number; r: number }
+  | { t: 'ability'; kind: AbilityShow; x: number; z: number; r: number; by?: number }
+  /** A transport flies over with paratroops, then each one comes down on its own spot. */
+  | { t: 'dropship'; x: number; z: number; dx: number; dz: number; count: number; boss: boolean }
+  | { t: 'airdrop'; kind: string; x: number; z: number; dur: number }
+  | { t: 'landed'; kind: string; x: number; z: number }
+  | { t: 'runner'; action: 'out' | 'leave' | 'fall'; model: 'bombrat' | 'horsearcher'; x: number; z: number; heading: number }
   | { t: 'barrier'; kind: BarrierKind; x: number; z: number }
   | { t: 'barrierBreak'; x: number; z: number; kind: BarrierKind }
   | { t: 'unitDeath'; x: number; z: number; role: UnitRole }
@@ -197,7 +224,7 @@ export type GameEvent =
   | { t: 'quake'; detour: number; rocks: Point[] }
   | { t: 'roar'; enemy: number; kind: string; tier: number; line: number; x: number; y: number; z: number; cameo?: 'arrive' | 'leave' }
   | { t: 'cameo'; action: 'arrive' | 'leave'; kind: string; x: number; z: number }
-  | { t: 'jamThrow'; mode: JamMode; x: number; y: number; z: number; tx: number; tz: number }
+  | { t: 'jamThrow'; mode: JamMode; x: number; y: number; z: number; tx: number; tz: number; by?: number }
   | { t: 'jam'; mode: JamMode; pad: number }
   | { t: 'chip'; mode: JamMode; pad: number; left: number }
   | { t: 'unjam'; mode: JamMode; pad: number }
@@ -207,7 +234,7 @@ export type GameEvent =
   | { t: 'padWarn'; action: 'rise' | 'collapse'; pads: number[] }
   | { t: 'dismount'; kind: string; x: number; z: number; heading: number }
   | { t: 'fuse'; kind: string; x: number; z: number }
-  | { t: 'hurl'; kind: string; x: number; y: number; z: number; tx: number; tz: number; dur: number }
+  | { t: 'hurl'; kind: string; x: number; y: number; z: number; tx: number; tz: number; dur: number; by?: number }
   | { t: 'enemyShot'; x: number; y: number; z: number; tx: number; ty: number; tz: number }
   | { t: 'mend'; x: number; y: number; z: number; tx: number; ty: number; tz: number }
   | { t: 'harvestCap'; cap: number }
@@ -280,6 +307,7 @@ export class Engine {
   barriers: Barrier[] = []
   nodes: NodeState[]
   balloons: Balloon[] = []
+  runners: Runner[] = []
   padJams: (PadJam | null)[]
   padState: PadState[]
   /** Gold harvested before the first wave, which is capped. */
@@ -308,7 +336,7 @@ export class Engine {
   private xpBoost = 1
   events: GameEvent[] = []
   stats = { kills: 0, leaked: 0, earned: 0, bossKills: 0, heroKills: 0 }
-  private queue: { t: number; kind: string; path: number }[] = []
+  private queue: { t: number; kind: string; path: number; at?: number; lateral?: number }[] = []
   private rng: () => number
   private nextId = 1
   private delayed: { t: number; run: () => void }[] = []
@@ -411,12 +439,40 @@ export class Engine {
     }
     for (const g of def.groups) {
       const path = this.lane[g.path % this.paths.length]
-      for (let i = 0; i < g.count; i++) this.queue.push({ t: this.time + g.delay + i * g.gap, kind: g.kind, path })
+      if (g.drop) {
+        this.sendDrop(g.kind, path, g.count, this.paths[path].length * g.drop[0], this.paths[path].length * g.drop[1], g.delay, g.gap, false)
+        continue
+      }
+      const wide = g.ranks ?? 0
+      for (let i = 0; i < g.count; i++) {
+        if (wide < 2) { this.queue.push({ t: this.time + g.delay + i * g.gap, kind: g.kind, path }); continue }
+        // A rank steps off together, evenly spread across the road; a short last rank closes up in the middle.
+        const rank = Math.floor(i / wide), files = Math.min(wide, g.count - rank * wide)
+        this.queue.push({ t: this.time + g.delay + rank * g.gap, kind: g.kind, path, at: 0,
+          lateral: (i % wide - (files - 1) / 2) * (2 * RANK_REACH / (wide - 1)) })
+      }
     }
     this.queue.sort((a, b) => a.t - b.t)
     if (this.level.cameos.includes(number)) this.later(2.5, () => this.startCameo())
     this.wave++
     this.nextWaveT = -1
+  }
+
+  /** Paratroops: a transport crosses the road, then count of them jump one after another and land at random spots between two
+   * distances along it. They join the queue, so a wave is not over while someone still hangs in the air. */
+  private sendDrop(kind: string, path: number, count: number, from: number, to: number, delay: number, gap: number, boss: boolean) {
+    const road = this.paths[path], mid = samplePath(road, (from + to) / 2, this.tmp)
+    const ship = { t: 'dropship' as const, x: mid.x, z: mid.z, dx: mid.dx, dz: mid.dz, count, boss }
+    this.later(delay, () => this.emit(ship))
+    for (let i = 0; i < count; i++) {
+      const at = lerp(from, to, this.rng()), lateral = (this.rng() - .5) * 1.7
+      const s = samplePath(road, at, this.tmp)
+      const x = s.x - s.dz * lateral, z = s.z + s.dx * lateral
+      const jump = delay + DROP_LEAD + i * gap
+      this.later(jump, () => this.emit({ t: 'airdrop', kind, x, z, dur: DROP_FALL }))
+      this.queue.push({ t: this.time + jump + DROP_FALL, kind, path, at, lateral })
+    }
+    this.queue.sort((a, b) => a.t - b.t)
   }
 
   /** Switches towers off (or back on) from the start card. Only before the first wave, with nothing built yet. */
@@ -459,6 +515,12 @@ export class Engine {
       const rally = this.defaultRally(p, stats.range)
       tower.rallyX = rally.x
       tower.rallyZ = rally.z
+    }
+    // It starts out looking at the road it guards.
+    const road = this.roadFrom(tower)
+    if (road.path >= 0) {
+      const door = samplePath(this.paths[road.path], road.along, this.tmp)
+      tower.aim = Math.atan2(door.x - tower.x, door.z - tower.z)
     }
     this.towers[pad] = tower
     this.refreshTower(tower)
@@ -533,6 +595,7 @@ export class Engine {
     for (const id of tower.units) this.removeUnit(id)
     this.mines = this.mines.filter(m => m.tower !== tower)
     for (const b of this.balloons) if (b.tower === tower.id) this.popBalloon(b)
+    for (const r of this.runners) if (r.tower === tower.id) this.endRunner(r, 'leave')
     this.towers[tower.pad] = null
     this.emit({ t: 'tower', action: 'sell', tower: tower.id, x: tower.x, z: tower.z, kind: tower.kind })
     return true
@@ -917,6 +980,7 @@ export class Engine {
     this.updateUnits(dt)
     this.updateTowers(dt)
     this.updateBalloons(dt)
+    this.updateRunners(dt)
     this.updateProjectiles(dt)
     this.updateZones(dt)
     this.updatePosts(dt)
@@ -938,7 +1002,12 @@ export class Engine {
     if (this.phase !== 'play') return
     while (this.queue.length && this.queue[0].t <= this.time) {
       const next = this.queue.shift()!
-      this.spawnEnemy(next.kind, next.path, 0)
+      const e = this.spawnEnemy(next.kind, next.path, next.at ?? 0, next.lateral)
+      if (next.at) {
+        // A paratrooper needs a moment to get out of its harness.
+        e.stunT = .5
+        this.emit({ t: 'landed', kind: next.kind, x: e.x, z: e.z })
+      }
     }
     if (this.wave < this.waveCount && !this.queue.length) {
       if (this.nextWaveT < 0) this.nextWaveT = WAVE_GAP
@@ -962,8 +1031,9 @@ export class Engine {
       blockUnit: -1, blockBarrier: -1, lead: -1, leadT: 0, attackT: def.interval * rand(), attackAnim: 9,
       cds: { heal: cd(def.heal), summon: cd(def.summon), disable: cd(def.disable), stomp: cd(def.stomp), haste: cd(def.haste), shield: cd(def.shield),
         jam: def.jam ? 6 + def.jam.cd * .3 * rand() : 0, hurl: def.hurl ? 2 + def.hurl.cd * .4 * rand() : 0, shoot: def.ranged ? def.ranged.cd * rand() : 0,
-        charge: cd(def.charge), dash: def.dash ? 5 + def.dash.cd * .4 * rand() : 0 },
-      guard: 0,
+        charge: cd(def.charge), dash: def.dash ? 5 + def.dash.cd * .4 * rand() : 0,
+        selfHeal: def.selfHeal ? 4 : 0, fortify: def.fortify ? 5 + rand() * 3 : 0, drop: def.drop ? 6 + rand() * 4 : 0 },
+      guard: 0, ward: 0, wardT: 0, mendT: 0, mends: 0, hurtT: 9, resistT: 9, resist: 'armor',
       flash: 0, moving: true, dead: false, age: 0, dmgMul: (1 + .025 * (this.n - 1)) * this.level.dmgMul, bounty: def.boss ? Math.round(def.bounty * this.level.bountyMul) : def.bounty * this.level.bountyMul / (this.level.crowd ?? 1),
     }
     this.place(e)
@@ -1004,6 +1074,9 @@ export class Engine {
       if (e.markT > 0 && (e.markT -= dt) <= 0) e.mark = 0
       if (e.hasteT > 0 && (e.hasteT -= dt) <= 0) e.hasteMul = 1
       if (e.shieldT > 0) e.shieldT -= dt
+      if (e.wardT > 0 && (e.wardT -= dt) <= 0) e.ward = 0
+      e.hurtT += dt
+      e.resistT += dt
       if (e.pauseT > 0) e.pauseT -= dt
       if (e.chargeT > 0) e.chargeT -= dt
       if (e.burnT > 0) {
@@ -1016,8 +1089,8 @@ export class Engine {
         this.damage(e, e.poisonDps * dt, 'true', null, 0)
       }
       if (e.dead) continue
-      // A boss regrows its share of the health it was given; others scale with the level.
-      if (e.def.regen) e.hp = Math.min(e.maxHp, e.hp + e.def.regen * (e.def.boss ? e.maxHp / e.def.hp : this.level.hpMul) * dt)
+      // A boss regrows its share of the health it was given; others scale with the level. Fire and poison keep wounds open.
+      if (e.def.regen && e.burnT <= 0 && e.poisonT <= 0) e.hp = Math.min(e.maxHp, e.hp + e.def.regen * (e.def.boss ? e.maxHp / e.def.hp : this.level.hpMul) * dt)
       this.enemyAbilities(e, dt)
       if (e.dead) continue
       if (e.def.boss && (e.roarT -= dt) <= 0 && e.stunT <= 0) this.roar(e)
@@ -1154,7 +1227,7 @@ export class Engine {
         e.cds.heal = def.heal.cd
       } else if (hurt.length) {
         for (const o of hurt) o.hp = Math.min(o.maxHp, o.hp + def.heal.amount * this.level.hpMul)
-        this.emit({ t: 'ability', kind: 'heal', x: e.x, z: e.z, r: def.heal.r })
+        this.emit({ t: 'ability', kind: 'heal', x: e.x, z: e.z, r: def.heal.r, by: e.id })
         e.cds.heal = def.heal.cd
       } else e.cds.heal = .6
     }
@@ -1172,7 +1245,7 @@ export class Engine {
           // The imp leaves from the hurler's raised right fist (model x .44, height 1.92 of its 2.05).
           const hand = .44 * e.def.scale
           this.emit({ t: 'hurl', kind: def.hurl.kind, x: e.x + Math.cos(e.heading) * hand, y: e.def.height * .94, z: e.z - Math.sin(e.heading) * hand,
-            tx: s.x - s.dz * lateral, tz: s.z + s.dx * lateral, dur })
+            tx: s.x - s.dz * lateral, tz: s.z + s.dx * lateral, dur, by: k ? undefined : e.id })
           this.later(dur, () => {
             if (this.phase !== 'play') return
             const imp = this.spawnEnemy(def.hurl!.kind, route, at, lateral)
@@ -1187,7 +1260,7 @@ export class Engine {
         const minion = this.spawnEnemy(def.summon.kind, e.path, Math.max(0, e.dist - .4 - i * .5), (this.rng() - .5) * 1.4)
         minion.bounty *= .5
       }
-      this.emit({ t: 'ability', kind: 'summon', x: e.x, z: e.z, r: 1.6 })
+      this.emit({ t: 'ability', kind: 'summon', x: e.x, z: e.z, r: 1.6, by: e.id })
       e.cds.summon = def.summon.cd
     }
     if (def.disable && (e.cds.disable -= dt) <= 0) {
@@ -1197,9 +1270,43 @@ export class Engine {
         if (t && t.disabledT <= 0 && dist2(t.x, t.z, e.x, e.z) <= r2) { t.disabledT = def.disable.dur; any = true }
       }
       if (any) {
-        this.emit({ t: 'ability', kind: 'disable', x: e.x, z: e.z, r: def.disable.r })
+        this.emit({ t: 'ability', kind: 'disable', x: e.x, z: e.z, r: def.disable.r, by: e.id })
         e.cds.disable = def.disable.cd
       } else e.cds.disable = .6
+    }
+    if (def.selfHeal) {
+      if (e.mendT > 0) {
+        // A stun breaks the trance and costs the boss the rest of the cure.
+        if (e.stunT > 0) { e.mendT = 0; e.pauseT = 0 }
+        else {
+          e.mendT -= dt
+          e.hp = Math.min(e.maxHp, e.hp + e.maxHp * def.selfHeal.pct * .5 ** (e.mends - 1) / def.selfHeal.dur * dt)
+        }
+      } else if (e.mends < SELF_MENDS && (e.cds.selfHeal -= dt) <= 0) {
+        if (e.hp < e.maxHp * .65 && e.stunT <= 0) {
+          e.mendT = def.selfHeal.dur
+          e.mends++
+          e.pauseT = Math.max(e.pauseT, def.selfHeal.dur)
+          this.emit({ t: 'ability', kind: 'selfHeal', x: e.x, z: e.z, r: 2, by: e.id })
+          e.cds.selfHeal = def.selfHeal.cd
+        } else e.cds.selfHeal = .6
+      }
+    }
+    if (def.fortify && (e.cds.fortify -= dt) <= 0) {
+      const allies = near(def.fortify.r)
+      if (allies.length >= 4) {
+        for (const o of allies) { o.ward = Math.max(o.ward, def.fortify.reduce); o.wardT = Math.max(o.wardT, def.fortify.dur) }
+        this.emit({ t: 'ability', kind: 'fortify', x: e.x, z: e.z, r: def.fortify.r, by: e.id })
+        e.cds.fortify = def.fortify.cd
+      } else e.cds.fortify = .8
+    }
+    if (def.drop && (e.cds.drop -= dt) <= 0) {
+      const length = this.paths[e.path].length, from = e.dist + 2, to = Math.min(length - 6, e.dist + 2 + def.drop.spread)
+      if (this.phase === 'play' && e.stunT <= 0 && to > from + 2) {
+        this.sendDrop(def.drop.kind, e.path, def.drop.count, from, to, .3, .22, true)
+        this.emit({ t: 'ability', kind: 'drop', x: e.x, z: e.z, r: 1.8, by: e.id })
+        e.cds.drop = def.drop.cd
+      } else e.cds.drop = 1
     }
     if (def.jam && (e.cds.jam -= dt) <= 0) e.cds.jam = this.hurlJam(e, def.jam) ? def.jam.cd : .8
     if (def.stomp && (e.cds.stomp -= dt) <= 0) {
@@ -1211,18 +1318,18 @@ export class Engine {
           u.stunT = Math.max(u.stunT, def.stomp.stun)
           this.hurtUnit(u, def.stomp.dmg * e.dmgMul, null)
         }
-        this.emit({ t: 'ability', kind: 'stomp', x: e.x, z: e.z, r: def.stomp.r })
+        this.emit({ t: 'ability', kind: 'stomp', x: e.x, z: e.z, r: def.stomp.r, by: e.id })
         e.cds.stomp = def.stomp.cd
       } else e.cds.stomp = .6
     }
     if (def.haste && (e.cds.haste -= dt) <= 0) {
       for (const o of near(def.haste.r)) { o.hasteMul = def.haste.mul; o.hasteT = def.haste.dur }
-      this.emit({ t: 'ability', kind: 'haste', x: e.x, z: e.z, r: def.haste.r })
+      this.emit({ t: 'ability', kind: 'haste', x: e.x, z: e.z, r: def.haste.r, by: e.id })
       e.cds.haste = def.haste.cd
     }
     if (def.shield && (e.cds.shield -= dt) <= 0) {
       e.shieldT = def.shield.dur
-      this.emit({ t: 'ability', kind: 'shield', x: e.x, z: e.z, r: 1.5 })
+      this.emit({ t: 'ability', kind: 'shield', x: e.x, z: e.z, r: 1.5, by: e.id })
       e.cds.shield = def.shield.cd
     }
     const path = this.paths[e.path]
@@ -1231,7 +1338,7 @@ export class Engine {
       if (e.stunT <= 0 && e.pauseT <= 0 && !e.def.flying && e.dist < path.length - 9) {
         this.releaseEnemy(e)
         e.chargeT = def.charge.dur
-        this.emit({ t: 'ability', kind: 'charge', x: e.x, z: e.z, r: 1.6 })
+        this.emit({ t: 'ability', kind: 'charge', x: e.x, z: e.z, r: 1.6, by: e.id })
         e.cds.charge = def.charge.cd
       } else e.cds.charge = .8
     }
@@ -1239,12 +1346,12 @@ export class Engine {
       const to = Math.min(path.length - 7, e.dist + def.dash.dist)
       if (e.stunT <= 0 && to > e.dist + 1) {
         // A burrow goes under soldiers and walls, a blink jumps over them; either way the boss comes up further down its road.
-        this.emit({ t: 'ability', kind: def.dash.style, x: e.x, z: e.z, r: 1.4 })
+        this.emit({ t: 'ability', kind: def.dash.style, x: e.x, z: e.z, r: 1.4, by: e.id })
         this.releaseEnemy(e)
         e.dist = to
         this.place(e)
         e.pauseT = Math.max(e.pauseT, .6)
-        this.emit({ t: 'ability', kind: def.dash.style === 'burrow' ? 'surface' : 'blink', x: e.x, z: e.z, r: 1.6 })
+        this.emit({ t: 'ability', kind: def.dash.style === 'burrow' ? 'surface' : 'blink', x: e.x, z: e.z, r: 1.6, by: e.id })
         e.cds.dash = def.dash.cd
       } else e.cds.dash = 1
     }
@@ -1252,7 +1359,7 @@ export class Engine {
       // Once, when badly hurt: it bellows, then moves and hits harder for the rest of the fight.
       e.raged = true
       e.dmgMul *= def.rage.mul
-      this.emit({ t: 'ability', kind: 'rage', x: e.x, z: e.z, r: 2.2 })
+      this.emit({ t: 'ability', kind: 'rage', x: e.x, z: e.z, r: 2.2, by: e.id })
       this.roar(e)
     }
   }
@@ -1294,9 +1401,15 @@ export class Engine {
     let a = amount
     const shield = e.def.shield
     if (e.shieldT > 0 && shield && (shield.type === 'all' || shield.type === type)) a *= .25
-    if (e.guard > 0 && type !== 'true') a *= 1 - e.guard
+    const cut = Math.max(e.guard, e.ward)
+    if (cut > 0 && type !== 'true') a *= 1 - cut
     if (type === 'physical') a *= 1 - Math.max(0, e.def.armor - e.shred) * (1 - armorPen)
     else if (type === 'magic') a *= 1 - Math.max(0, e.def.mr - e.mrShred)
+    // For show: a hit that armour, magic resistance or a ward mostly swallowed makes the target brace instead of reel.
+    if (amount > 1) {
+      if (a < amount * .62) { e.resistT = 0; e.resist = type === 'magic' ? 'magic' : cut > 0 && e.def.armor < .4 ? 'ward' : 'armor' }
+      else e.hurtT = 0
+    }
     a *= 1 + e.mark
     e.hp -= a
     if (a > 1) e.flash = .1
@@ -1312,7 +1425,7 @@ export class Engine {
       e.hp = e.maxHp * e.def.revive.hp
       e.burnT = 0; e.poisonT = 0; e.boom = null; e.chargeT = 0
       e.pauseT = Math.max(e.pauseT, 2.2)
-      this.emit({ t: 'ability', kind: 'revive', x: e.x, z: e.z, r: 2.4 })
+      this.emit({ t: 'ability', kind: 'revive', x: e.x, z: e.z, r: 2.4, by: e.id })
       return
     }
     e.dead = true
@@ -1833,7 +1946,7 @@ export class Engine {
       }
     }
     if (s?.root && !target.dead && (!s.root.chance || this.rng() < s.root.chance)) this.root(target, s.root.t)
-    this.emit({ t: 'melee', x: target.x, z: target.z, hero })
+    this.emit({ t: 'melee', x: target.x, z: target.z, hero, id: target.id })
   }
 
   private updateUnits(dt: number) {
@@ -1843,7 +1956,7 @@ export class Engine {
         if (u.role === 'soldier' || u.role === 'special') {
           u.respawnT -= dt
           const tower = this.towerById(u.tower)
-          if (u.respawnT <= 0 && tower && !this.jammed(tower)) {
+          if (u.respawnT <= 0 && tower && tower.disabledT <= 0 && !this.jammed(tower)) {
             u.dead = false
             u.hp = u.maxHp
             u.x = tower.x
@@ -1920,6 +2033,7 @@ export class Engine {
       if (!tower) continue
       tower.fireAnim += dt
       if (tower.zoneCd > 0) tower.zoneCd -= dt
+      if (tower.disabledT > 0) tower.disabledT -= dt
       if (tower.buildT > 0) { tower.buildT -= dt; continue }
       if (tower.ice > 0) {
         tower.target = -1
@@ -1934,6 +2048,7 @@ export class Engine {
       if (this.padJams[tower.pad]) { tower.target = -1; continue }
       const s = tower.stats
       if (s.balloons) { this.crewBalloons(tower, s, dt); continue }
+      if (s.runners) { this.sendRunners(tower, s, dt); continue }
       if (s.soldiers) {
         if (s.auraHeal) {
           const r2 = s.auraHeal.r * s.auraHeal.r
@@ -1953,7 +2068,7 @@ export class Engine {
         }
         continue
       }
-      if (tower.disabledT > 0) { tower.disabledT -= dt; continue }
+      if (tower.disabledT > 0) continue
       if (tower.buffT > 0) tower.buffT -= dt
       const rate = (tower.buffT > 0 ? tower.buffSpeed : 1) * (this.rallyT > 0 ? this.rallyMul : 1)
       if (s.auraSlow || s.auraDps) {
@@ -2583,7 +2698,7 @@ export class Engine {
     const from = { x: e.x, y: e.y + e.def.height * Math.min(1.6, e.def.scale) * .7, z: e.z }
     for (let k = 0; k < jam.count && pool.length; k++) {
       const pad = pool.splice(Math.floor(this.rng() * pool.length), 1)[0]
-      this.emit({ t: 'jamThrow', mode: jam.mode, x: from.x, y: from.y, z: from.z, tx: pads[pad].x, tz: pads[pad].z })
+      this.emit({ t: 'jamThrow', mode: jam.mode, x: from.x, y: from.y, z: from.z, tx: pads[pad].x, tz: pads[pad].z, by: k ? undefined : e.id })
       this.later(.9, () => {
         if (this.phase !== 'play' || !free(pad)) return
         if (jam.mode === 'ice') {
@@ -2721,6 +2836,7 @@ export class Engine {
         for (const id of tower.units) this.removeUnit(id)
         this.mines = this.mines.filter(m => m.tower !== tower)
         for (const b of this.balloons) if (b.tower === tower.id) this.popBalloon(b)
+        for (const r of this.runners) if (r.tower === tower.id) this.endRunner(r, 'leave')
         this.towers[pad] = null
       }
       this.padJams[pad] = null
@@ -2785,6 +2901,19 @@ export class Engine {
       for (const e of this.enemies) if (e.path === d.base && e.dist < split - .3) e.path = d.alt
       for (const q of this.queue) if (q.path === d.base) q.path = d.alt
       if (this.cameo?.path === d.base) this.cameo.path = d.alt
+      // Rats and riders keep their place too, before the break and after it; the stretch in between takes down whoever is on it.
+      const joined = this.paths[d.base].cum[d.to], ahead = this.paths[d.alt].cum[d.altTo] - joined
+      for (const r of this.runners) {
+        if (r.path !== d.base || r.dead) continue
+        if (r.dist < split - .3) r.path = d.alt
+        else if (r.dist >= joined) { r.path = d.alt; r.dist += ahead }
+        else if (r.out >= 1) this.endRunner(r, 'fall')
+        else {
+          // Its way down to the road is gone: back inside and out by the new one.
+          const tower = this.towerById(r.tower), road = tower && this.roadFrom(tower)
+          if (road) { r.path = road.path; r.dist = road.along; r.out = 0 }
+        }
+      }
     }
     this.emit({ t: 'quake', detour, rocks })
     if (ev.collapse) this.collapsePads(ev.collapse)
@@ -2880,6 +3009,189 @@ export class Engine {
       }
     }
     if (this.balloons.some(b => b.dead)) this.balloons = this.balloons.filter(b => !b.dead)
+  }
+  // -------------------------------------------------------------- runners
+  /** Where a tower's own units come out of its door, and where they reach each open road. */
+  private roadFrom(tower: Tower, prefer?: (path: number) => boolean) {
+    let best = -1, along = 0, away = Infinity
+    this.paths.forEach((path, i) => {
+      if (!this.live[i]) return
+      const hit = projectOnPath(path, tower.x, tower.z)
+      const score = hit.away - (prefer?.(i) ? 4 : 0)
+      if (score < away) { best = i; along = hit.along; away = score }
+    })
+    return { path: best, along }
+  }
+  private sendRunners(tower: Tower, s: TowerStats, dt: number) {
+    const r = s.runners!
+    if (tower.disabledT > 0) return
+    const mine = this.runners.filter(o => o.tower === tower.id && !o.dead)
+    tower.cooldown -= dt * (this.rallyT > 0 ? this.rallyMul : 1)
+    if (tower.cooldown > 0 || mine.length >= r.count || this.phase !== 'play') return
+    tower.cooldown = s.interval
+    tower.fireAnim = 0
+    let slot = 0
+    while (mine.some(o => o.slot === slot)) slot++
+    const from = this.roadFrom(tower)
+    const door = samplePath(this.paths[from.path], from.along, this.tmp)
+    const heading = Math.atan2(door.x - tower.x, door.z - tower.z)
+    this.runners.push({
+      id: this.id(), tower: tower.id, model: r.model, tint: r.tint, path: from.path, dist: from.along, lateral: (this.rng() - .5) * 1.4, out: 0, slot,
+      x: tower.x, z: tower.z, heading, hp: (r.hp ?? 1) * this.vigor, maxHp: (r.hp ?? 1) * this.vigor,
+      target: -1, seekT: 0, shotT: .4, attackAnim: 9, age: 0, moving: false, dead: false,
+    })
+    tower.aim = heading
+    this.emit({ t: 'runner', action: 'out', model: r.model, x: tower.x, z: tower.z, heading })
+  }
+  private endRunner(r: Runner, action: 'leave' | 'fall') {
+    if (r.dead) return
+    r.dead = true
+    this.emit({ t: 'runner', action, model: r.model, x: r.x, z: r.z, heading: r.heading })
+  }
+  /** The ground enemy a rat goes for: the nearest along its own road, or one on another road that runs past its den while it
+   * waits there, or that shares the stretch it is running on. */
+  private ratTarget(r: Runner, tower: Tower): Enemy | null {
+    let best: Enemy | null = null, bestScore = Infinity
+    const home = r.out <= .6
+    const doors = home || r.out >= 1 ? this.paths.map((path, i) => {
+      if (i === r.path || !this.live[i]) return null
+      const hit = home ? projectOnPath(path, tower.x, tower.z) : projectOnPath(path, r.x, r.z)
+      return hit.away <= (home ? 7 : ROAD_HALF) ? hit : null
+    }) : null
+    // Litter mates spread out over the column instead of all chasing its first soldier.
+    const taken = new Map<number, number>()
+    for (const o of this.runners) if (o !== r && !o.dead && o.target >= 0) taken.set(o.target, (taken.get(o.target) ?? 0) + 1)
+    for (const e of this.enemies) {
+      if (e.dead || e.def.flying) continue
+      let gap: number
+      if (e.path === r.path) gap = Math.abs(e.dist - r.dist)
+      else {
+        const door = doors?.[e.path]
+        if (!door) continue
+        gap = Math.abs(e.dist - door.along) + (home ? door.away : 0)
+      }
+      const score = gap + (taken.get(e.id) ?? 0) * 2.5
+      if (score < bestScore) { best = e; bestScore = score }
+    }
+    return best
+  }
+  private updateRunners(dt: number) {
+    for (const r of this.runners) {
+      if (r.dead) continue
+      const tower = this.towerById(r.tower), s = tower?.stats, stats = s?.runners
+      if (!tower || !s || !stats) { this.endRunner(r, 'leave'); continue }
+      r.age += dt
+      r.attackAnim += dt
+      if (r.model === 'bombrat') this.runRat(r, tower, s, stats, dt)
+      else this.rideOut(r, tower, s, stats, dt)
+    }
+    if (this.runners.some(r => r.dead)) this.runners = this.runners.filter(r => !r.dead)
+  }
+  /** Moves a runner to its place: beside the road from the tower's door while out < 1, then along the road. */
+  private placeRunner(r: Runner, tower: Tower, face: number | null) {
+    const p = samplePath(this.paths[r.path], r.dist, this.tmp)
+    const rx = p.x - p.dz * r.lateral, rz = p.z + p.dx * r.lateral
+    const x = lerp(tower.x, rx, r.out), z = lerp(tower.z, rz, r.out)
+    if (face !== null) r.heading = face
+    else if (Math.hypot(x - r.x, z - r.z) > 1e-4) r.heading = Math.atan2(x - r.x, z - r.z)
+    r.x = x
+    r.z = z
+  }
+  private runRat(r: Runner, tower: Tower, s: TowerStats, stats: RunnerStats, dt: number) {
+    let target = r.target >= 0 ? this.enemyById.get(r.target) : undefined
+    if (target?.dead) target = undefined
+    if ((r.seekT -= dt) <= 0 || !target) {
+      if (r.seekT <= 0) { r.seekT = .4; target = this.ratTarget(r, tower) ?? undefined }
+    }
+    r.target = target?.id ?? -1
+    if (!target) {
+      // Nobody on the road: the litter mills about in front of the den and those already out trot home.
+      if (r.out > .55) { r.out = Math.max(.55, r.out - dt * .8); r.moving = true } else {
+        r.out = Math.min(.55, r.out + dt * .9)
+        r.moving = Math.sin(r.age * 1.3 + r.id) > .55
+      }
+      const mill = Math.sin(r.age * .9 + r.slot * 2.1) * .5
+      r.lateral += (mill + (r.slot - (stats.count - 1) / 2) * .5 - r.lateral) * Math.min(1, dt * 2)
+      this.placeRunner(r, tower, null)
+      return
+    }
+    r.moving = true
+    if (target.path !== r.path && r.out >= 1) {
+      // Both roads run together here: it carries on along the other one from where it stands.
+      r.path = target.path
+      r.dist = projectOnPath(this.paths[r.path], r.x, r.z).along
+      const p = samplePath(this.paths[r.path], r.dist, this.tmp)
+      r.lateral = (r.z - p.z) * p.dx - (r.x - p.x) * p.dz
+    } else if (target.path !== r.path && r.out > .2) {
+      // The way to that road starts at the den's door.
+      r.out = Math.max(.2, r.out - stats.speed * dt / Math.max(.5, projectOnPath(this.paths[r.path], tower.x, tower.z).away))
+      this.placeRunner(r, tower, null)
+      return
+    } else if (target.path !== r.path) {
+      r.path = target.path
+      r.dist = projectOnPath(this.paths[r.path], tower.x, tower.z).along
+    }
+    if (r.out < 1) {
+      const gap = Math.max(.5, projectOnPath(this.paths[r.path], tower.x, tower.z).away)
+      r.out = Math.min(1, r.out + stats.speed * dt / gap)
+    } else {
+      const ahead = target.dist - r.dist
+      r.dist = Math.max(0, Math.min(this.paths[r.path].length - 1, r.dist + Math.sign(ahead) * Math.min(Math.abs(ahead), stats.speed * dt)))
+    }
+    r.lateral += (target.lateral - r.lateral) * Math.min(1, dt * 3)
+    this.placeRunner(r, tower, null)
+    for (const e of this.enemies) {
+      if (e.dead || e.def.flying) continue
+      const reach = .45 + e.def.scale * .2
+      if (dist2(e.x, e.z, r.x, r.z) > reach * reach) continue
+      r.dead = true
+      const bomb = this.projectile('ballistic', 'rat', tower, null, s, r.x, .3, r.z, r.x, 0, r.z, this.roll(s.dmg), s.type)
+      bomb.done = true
+      this.explode(bomb, r.x, r.z, s.splash, bomb.dmg, 'rat')
+      return
+    }
+  }
+  private rideOut(r: Runner, tower: Tower, s: TowerStats, stats: RunnerStats, dt: number) {
+    const reach = stats.reach ?? 5, path = this.paths[r.path]
+    if (r.out < 1) {
+      r.moving = true
+      r.out = Math.min(1, r.out + stats.speed * dt / Math.max(.5, projectOnPath(path, tower.x, tower.z).away))
+      this.placeRunner(r, tower, null)
+      return
+    }
+    // Whatever gets close enough to grab the reins hurts the rider.
+    let near = Infinity
+    for (const e of this.enemies) {
+      if (e.dead || e.def.flying) continue
+      const d = dist2(e.x, e.z, r.x, r.z)
+      near = Math.min(near, d)
+      if (d < .8 && e.blockUnit < 0) r.hp -= (e.def.dmg[0] + e.def.dmg[1]) / 2 / e.def.interval * e.dmgMul * dt
+    }
+    if (r.hp <= 0) { this.endRunner(r, 'fall'); return }
+    const target = this.nearestEnemy(r.x, r.z, reach, true, true)
+    r.target = target?.id ?? -1
+    r.shotT -= dt
+    let step = 0
+    if (target) {
+      // Parthian tactics: hold at bow range, and fall back from anything that comes close, still shooting.
+      if (near < 2.6 * 2.6) step = 1
+      else if (dist2(target.x, target.z, r.x, r.z) > reach * reach * .6) step = -1
+      if (r.shotT <= 0) {
+        r.shotT = stats.reload ?? 1.2
+        r.attackAnim = 0
+        const list = (stats.volley ?? 1) > 1
+          ? this.enemies.filter(e => !e.dead && dist2(e.x, e.z, r.x, r.z) <= reach * reach).sort((a, b) => dist2(a.x, a.z, r.x, r.z) - dist2(b.x, b.z, r.x, r.z)).slice(0, stats.volley)
+          : [target]
+        for (const e of list) this.launchHoming('rider', tower, null, s, r.x, 1.25, r.z, e, 19, this.roll(s.dmg), s.type, 0)
+        this.emit({ t: 'shot', style: 'rider', x: r.x, y: 1.25, z: r.z, tx: target.x, ty: target.y, tz: target.z, color: TOWERS[tower.kind].color })
+      }
+    } else step = -1
+    r.dist = Math.min(path.length - 5, r.dist + step * stats.speed * (step > 0 ? .8 : 1) * dt)
+    r.moving = step !== 0
+    r.lateral += (Math.sin(r.age * .7 + r.id) * .8 - r.lateral) * Math.min(1, dt)
+    // Nobody left to shoot all the way to the enemy's gate: the rider leaves the map there.
+    if (r.dist <= .4) { r.dist = 0; this.placeRunner(r, tower, null); this.endRunner(r, 'leave'); return }
+    this.placeRunner(r, tower, target ? Math.atan2(target.x - r.x, target.z - r.z) : null)
   }
   private dropBomb(tower: Tower, s: TowerStats, b: Balloon, at: Point) {
     const p = this.projectile('ballistic', 'balloon', tower, null, s, b.x, b.y - .5, b.z, at.x, 0, at.z, this.roll(s.dmg), s.type)

@@ -1,0 +1,65 @@
+# title 采药人 / Herbalist
+# Ambient herb gatherer. Metres, Z up, facing -Y, shoes on Z=0, 1.0 m tall.
+# Toy build: a wide conical straw hat tipped back over a round face and bobbed
+# brown hair, a jade robe with a cream sash that flares to the ground, and a big wicker basket on the back heaped with green herbs and
+# pink flowers.
+# body holds everything except the right (+X) arm. arm is modelled with the
+# shoulder joint at the origin, hanging along -Z just outside the socket; a
+# small sickle hangs from the fist, its blade hooking back (+Y), so the edge
+# faces down when the arm reaches forward.
+# The game mounts arm at the shoulder socket (0.17, 0, 0.62).
+def robe(m) = m | mat("jade robe", color=(.2,.66,.5), roughness=.85)
+def dark(m) = m | mat("robe hem", color=(.12,.46,.4), roughness=.85)
+def sash(m) = m | mat("sash", color=(.97,.9,.7), roughness=.85)
+def shoe(m) = m | mat("shoe", color=(.45,.3,.2), roughness=.85)
+def skin(m) = m | mat("skin", color=(1,.8,.64), roughness=.8)
+def eye(m) = m | mat("eye", color=(.13,.12,.16), roughness=.6)
+def hair(m) = m | mat("hair", color=(.45,.26,.2), roughness=.8)
+def straw(m) = m | mat("straw hat", color=(.98,.82,.42), roughness=.9)
+def rim(m) = m | mat("straw rim", color=(.84,.62,.28), roughness=.9)
+def wicker(m) = m | mat("wicker", color=(.74,.49,.25), roughness=.9)
+def herb(m) = m | mat("herbs", color=(.42,.82,.28), roughness=.85)
+def petal(m) = m | mat("pink flower", color=(1,.48,.72), roughness=.7)
+def iron(m) = m | mat("sickle", color=(.76,.8,.88), metallic=.55, roughness=.4)
+def profile(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+# Wide square sleeve flaring to the cuff, shoulder at the origin.
+def sleeve(side) = cone(.095,.06,.27,segs=4) | rot(0,0,45) | move(.05*side,0,-.1)
+# Hat space: tipped back over the head.
+def tip(m) = m | rot(-22,0,0) | move(0,.005,.76)
+# Basket space: leaning back from the shoulders, z=0 at the rim.
+def lean(m) = m | rot(-14,0,0) | move(0,.34,.6)
+# Pointed leaf standing in the basket, leaning (ax, ay) degrees.
+def sprig(px,py,ax,ay) = cone(.085,0,.27,segs=4,z0=-.03) | rot(ax,ay,0) | move(px,py,0)
+
+# Shoes under a robe that flares to the ground.
+body__shoes = shoe(box(.1,.16,.06) | move(.075,-.12,.03) | mirror(x))
+body__hem = dark(cone(.25,.235,.08,segs=6,z0=.03) | scale(1,.85,1))
+body__robe = robe(cone(.232,.15,.55,segs=6,z0=.1) | scale(1,.85,1))
+body__sash = sash(cone(.206,.196,.06,segs=6,z0=.34) | scale(1,.85,1))
+body__sleeve = robe(sleeve(-1) | move(-.17,0,.62))
+body__hand = skin(box(.09,.09,.08,at=(-.22,0,.36)))
+# Round face framed by bobbed hair.
+body__head = skin(cone(.15,.185,.23,segs=6,z0=.55) | move(0,-.02,0))
+body__eyes = eye(box(.045,.03,.065) | move(.08,-.178,.68) | mirror(x))
+body__hair = tip(hair(cone(.175,.17,.17,segs=6,z0=-.175) | scale(1.15,1,1) | move(0,.11,0)))
+# Straw hat.
+body__hat = tip(straw(cone(.285,0,.25,segs=8,z0=.02)))
+body__hat_rim = tip(rim(cyl(.29,.03,segs=8,z0=0)))
+# Basket with herbs and flowers.
+body__basket = lean(wicker(cone(.12,.17,.34,segs=6,z0=-.34)))
+body__basket_rim = lean(rim(cyl(.185,.05,segs=6,z0=-.03)))
+body__herbs = lean(herb(sprig(.1,.03,-22,24) | mirror(x)))
+body__herb = lean(herb(sprig(0,.09,-34,0)))
+body__flowers = lean(petal(cone(.075,0,.09,segs=5,z0=.02,at=[(.09,-.05,0),(-.07,-.07,0),(.0,.03,.05)])))
+
+# Sickle arm. Shoulder joint at the origin, fist near z=-.26.
+arm__sleeve = robe(sleeve(1))
+arm__hand = skin(box(.09,.09,.08,at=(.05,0,-.26)))
+arm__handle = wicker(box(.035,.035,.14,at=(.05,0,-.35)))
+arm__blade = iron(profile([(-.03,-.4),(-.05,-.49),(.03,-.56),(.14,-.54),(.22,-.43),(.08,-.49),(.02,-.4)],.035,.065))
+
+# Preview only: the arm at its shoulder socket.
+preview__sleeve = arm__sleeve | move(.17,0,.62)
+preview__hand = arm__hand | move(.17,0,.62)
+preview__handle = arm__handle | move(.17,0,.62)
+preview__blade = arm__blade | move(.17,0,.62)

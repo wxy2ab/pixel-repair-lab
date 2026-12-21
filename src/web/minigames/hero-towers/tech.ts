@@ -26,9 +26,9 @@ export const TECH: Record<TechId, TechDef> = {
       `Mage, lightning and elemental damage +${pct(.06 * r)}%${r >= 5 ? ', range +8%' : ''}`),
   },
   artillery: {
-    id: 'artillery', name: tx('炮术', 'Artillery'), icon: 'cannon', towers: ['cannon', 'bomb', 'rocket', 'balloon', 'quake'],
-    desc: r => tx(`炮塔、炸弹塔、火箭塔、气球塔、地震塔伤害 +${pct(.06 * r)}%${r >= 5 ? '，溅射范围 +12%' : ''}`,
-      `Cannon, bomb, rocket, balloon and quake damage +${pct(.06 * r)}%${r >= 5 ? ', splash +12%' : ''}`),
+    id: 'artillery', name: tx('炮术', 'Artillery'), icon: 'cannon', towers: ['cannon', 'bomb', 'rocket', 'balloon', 'quake', 'ratnest'],
+    desc: r => tx(`炮塔、炸弹塔、火箭塔、气球塔、地震塔、爆炸鼠巢伤害 +${pct(.06 * r)}%${r >= 5 ? '，溅射范围 +12%' : ''}`,
+      `Cannon, bomb, rocket, balloon, quake and bomb rat damage +${pct(.06 * r)}%${r >= 5 ? ', splash +12%' : ''}`),
   },
   control: {
     id: 'control', name: tx('控场', 'Control'), icon: 'binding', towers: ['binding', 'fire'],
@@ -36,7 +36,7 @@ export const TECH: Record<TechId, TechDef> = {
       `Binding and fire damage +${pct(.06 * r)}%; slows, roots and burns last ${pct(.05 * r)}% longer`),
   },
   garrison: {
-    id: 'garrison', name: tx('兵营', 'Garrison'), icon: 'barracks', towers: ['barracks', 'cavalry', 'necro', 'elves'],
+    id: 'garrison', name: tx('兵营', 'Garrison'), icon: 'barracks', towers: ['barracks', 'cavalry', 'necro', 'elves', 'outriders'],
     desc: r => tx(`各类兵营的士兵生命 +${pct(.08 * r)}%，伤害 +${pct(.05 * r)}%${r >= 5 ? '，复活快 20%' : ''}`,
       `Soldiers from every barracks get ${pct(.08 * r)}% more health and ${pct(.05 * r)}% more damage${r >= 5 ? ', and return 20% sooner' : ''}`),
   },
@@ -91,6 +91,8 @@ export function applyTech(kind: TowerKind, s: TowerStats, tech?: TechLevels) {
         respawn: s.soldiers.respawn * (r >= 5 ? .8 : 1) }
       if (s.soldiers.special) s.soldiers.special = { ...s.soldiers.special, hp: s.soldiers.special.hp * (1 + .08 * r) }
     }
+    if (s.runners?.hp) s.runners = { ...s.runners, hp: s.runners.hp * (1 + .08 * r) }
+    if (s.runners && r >= 5) s.interval *= .8
     s.dmg = [s.dmg[0] * (1 + .05 * r), s.dmg[1] * (1 + .05 * r)]
     return s
   }

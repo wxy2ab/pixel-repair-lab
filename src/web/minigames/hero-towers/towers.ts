@@ -872,15 +872,97 @@ const FURTHER: Partial<Record<string, SkillDef[]>> = {
   ],
 }
 
+// Two towers that send their fighters out along the roads by themselves (see RunnerStats and the engine's runners).
+const run = (s: TowerStats) => s.runners!
+const rats = (count: number, speed: number) => (s: TowerStats) => { s.runners = { model: 'bombrat', count, speed } }
+const ratnest: TowerDef = {
+  kind: 'ratnest', name: tx('爆炸鼠巢', 'Bomb Rat Den'), role: tx('老鼠背着炸弹顺着路冲进敌群自爆，不限射程', 'Rats run bombs down the road into the enemy, at any distance'),
+  style: 'rat', type: 'physical', targets: 'ground', speed: 'medium', area: 'splash', color: '#d98a3d', headHeight: 1.76,
+  levels: [
+    { cost: 120, dmg: [12, 18], interval: 2.6, range: 3, splash: 1.5, extra: rats(4, 4.6) },
+    { cost: 150, dmg: [20, 29], interval: 2.4, range: 3, splash: 1.6, extra: rats(5, 4.8) },
+    { cost: 200, dmg: [32, 45], interval: 2.2, range: 3, splash: 1.7, extra: rats(6, 5) },
+    { cost: 270, dmg: [48, 68], interval: 2, range: 3, splash: 1.8, extra: rats(7, 5.2) },
+  ],
+  specs: [
+    spec('blockbuster', '重磅鼠', 'Blockbusters', '#ff8a3a', 280, '炸药加倍：伤害 +60%，爆炸范围 +0.4。', 'Twice the powder: damage +60%, blast radius +0.4.',
+      s => { scaleDmg(s, 1.6); s.splash += .4 }, [
+        skill('shapedcharge', '聚能装药', 'Shaped Charge', SKILL, r => [`无视 ${pct(at([.25, .4, .55], r))} 护甲`, `Ignores ${pct(at([.25, .4, .55], r))} armor`],
+          (s, r) => { s.armorPen = at([.25, .4, .55], r) }),
+        skill('concussion', '震荡爆破', 'Concussion', SKILL, r => [`${pct(at([.15, .22, .3], r))} 几率击晕 1 秒`, `${pct(at([.15, .22, .3], r))} chance to stun for 1s`],
+          (s, r) => { s.stun = { chance: at([.15, .22, .3], r), t: 1 } }),
+        skill('bossbreaker', '拆楼专家', 'Demolition Experts', SKILL_HI, r => [`对首领伤害 +${pct(at([.25, .45, .7], r))}`, `Damage to bosses +${pct(at([.25, .45, .7], r))}`],
+          (s, r) => { s.bossMul = 1 + at([.25, .45, .7], r) }),
+      ]),
+    spec('plague', '瘟疫鼠', 'Plague Rats', '#8ad14a', 260, '爆炸让敌人中毒，每秒 14 点真实伤害，持续 4 秒，并停止回血。', 'Blasts poison for 14 true damage a second over 4s and stop regrowth.',
+      s => { s.poison = { dps: 14, t: 4 } }, [
+        skill('blight', '恶疫', 'Blight', SKILL, r => [`毒伤提高到每秒 ${at([22, 32, 46], r)}`, `Poison rises to ${at([22, 32, 46], r)} per second`],
+          (s, r) => { s.poison = { dps: at([22, 32, 46], r), t: 4 } }),
+        skill('miasma', '疫雾', 'Miasma', SKILL_HI, r => [`爆炸留下毒雾，每秒 ${at([14, 22, 32], r)} 伤害并减速 25%`, `Blasts leave a cloud dealing ${at([14, 22, 32], r)} per second and slowing 25%`],
+          (s, r) => { s.zoneOnHit = { r: 1.7, dur: 3, dps: at([14, 22, 32], r), type: 'true', slow: .25, cd: 2.4 } }),
+        skill('corrosion', '腐蚀', 'Corrosion', SKILL, r => [`削减 ${pct(at([.1, .16, .24], r))} 护甲和魔抗 5 秒`, `Shreds ${pct(at([.1, .16, .24], r))} armor and magic resistance for 5s`],
+          (s, r) => { const v = at([.1, .16, .24], r); s.shred = { armor: v, t: 5 }; s.mrShred = { mr: v, t: 5 } }),
+      ]),
+    spec('tide', '鼠潮', 'Rat Tide', '#c9a27a', 270, '出鼠快 60%，多养 3 只，单只伤害 -20%。', 'Rats come 60% faster with 3 more out at once, each 20% weaker.',
+      s => { s.interval /= 1.6; run(s).count += 3; scaleDmg(s, .8) }, [
+        skill('litter', '多子多福', 'Big Litters', SKILL, r => [`再多养 ${at([2, 3, 5], r)} 只，出鼠再快 ${at([10, 18, 28], r)}%`, `${at([2, 3, 5], r)} more rats and ${at([10, 18, 28], r)}% faster breeding`],
+          (s, r) => { run(s).count += at([2, 3, 5], r); s.interval /= 1 + at([.1, .18, .28], r) }),
+        skill('firecrackers', '连环炮仗', 'Firecrackers', SKILL_HI, r => [`爆炸后再炸开 ${at([2, 3, 4], r)} 个小炮仗，各造成 35% 伤害`, `Each blast throws ${at([2, 3, 4], r)} crackers for 35% damage`],
+          (s, r) => { s.bomblets = { count: at([2, 3, 4], r), frac: .35, r: .9 } }),
+        skill('quickpaws', '飞毛腿', 'Quick Paws', SKILL_LO, r => [`跑得快 ${at([15, 30, 50], r)}%，伤害 +${at([6, 12, 20], r)}%`, `${at([15, 30, 50], r)}% faster on their feet, damage +${at([6, 12, 20], r)}%`],
+          (s, r) => { run(s).speed *= 1 + at([.15, .3, .5], r); scaleDmg(s, 1 + at([.06, .12, .2], r)) }),
+      ]),
+  ],
+}
+
+const riding = (count: number, hp: number, reload: number, reach: number) => (s: TowerStats) => {
+  s.runners = { model: 'horsearcher', count, speed: 3, hp, reload, reach }
+}
+const outriders: TowerDef = {
+  kind: 'outriders', name: tx('骑射兵营', 'Horse Archer Camp'), role: tx('不断派出骑射手，沿路迎敌骑射，可对空', 'Keeps sending riders up the road, shooting as they go. Hits air'),
+  style: 'rider', type: 'physical', targets: 'both', speed: 'medium', area: 'single', color: '#3fa7a0', headHeight: 1.66,
+  levels: [
+    { cost: 140, dmg: [5, 8], interval: 7, range: 5, extra: riding(2, 90, 1.15, 5) },
+    { cost: 160, dmg: [8, 13], interval: 6.4, range: 5.2, extra: riding(3, 130, 1.1, 5.2) },
+    { cost: 210, dmg: [13, 19], interval: 5.8, range: 5.5, extra: riding(3, 180, 1.05, 5.5) },
+    { cost: 290, dmg: [19, 27], interval: 5.2, range: 5.8, extra: riding(4, 240, 1, 5.8) },
+  ],
+  specs: [
+    spec('steppe', '草原铁骑', 'Steppe Riders', '#5fc7b0', 280, '同时多 2 名骑手，出兵快 25%。', 'Two more riders out at once, sent 25% faster.',
+      s => { run(s).count += 2; s.interval /= 1.25 }, [
+        skill('volleyfire', '连珠箭', 'Volley Fire', SKILL_HI, r => [`每次同时射 ${1 + r} 个目标`, `Looses at ${1 + r} foes at once`], (s, r) => { run(s).volley = 1 + r }),
+        skill('fleet', '快马', 'Fleet Mounts', SKILL_LO, r => [`马速 +${at([12, 22, 35], r)}%，生命 +${at([15, 30, 50], r)}%`, `Mounts ${at([12, 22, 35], r)}% faster, health +${at([15, 30, 50], r)}%`],
+          (s, r) => { run(s).speed *= 1 + at([.12, .22, .35], r); run(s).hp! *= 1 + at([.15, .3, .5], r) }),
+        skill('drawnbow', '满弓', 'Full Draw', SKILL, r => [`射程 +${at([.5, 1, 1.5], r)}，伤害 +${at([10, 20, 30], r)}%`, `Reach +${at([.5, 1, 1.5], r)}, damage +${at([10, 20, 30], r)}%`],
+          (s, r) => { const v = at([.5, 1, 1.5], r); run(s).reach! += v; s.range += v; scaleDmg(s, 1 + at([.1, .2, .3], r)) }),
+      ]),
+    spec('firebow', '火箭骑', 'Fire Bows', '#ff7a3a', 280, '箭矢点燃目标，每秒 12 点伤害，持续 3 秒，灼烧会停止回血。', 'Arrows burn for 12 damage a second over 3s, which stops regrowth.',
+      s => { s.burn = { dps: 12, t: 3 } }, [
+        skill('naphtha', '猛火油', 'Naphtha', SKILL, r => [`灼烧提高到每秒 ${at([20, 30, 44], r)}`, `Burns rise to ${at([20, 30, 44], r)} per second`], (s, r) => { s.burn = { dps: at([20, 30, 44], r), t: 3 } }),
+        skill('wildfire', '野火', 'Wildfire', SKILL_HI, r => [`燃烧的敌人死亡时爆炸，造成 ${at([40, 70, 110], r)} 伤害`, `Burning foes explode on death for ${at([40, 70, 110], r)} damage`],
+          (s, r) => { s.explodeOnKill = { dmg: at([40, 70, 110], r), r: 1.6 } }),
+        skill('burningtips', '火镞', 'Burning Tips', SKILL, r => [`无视 ${pct(at([.15, .28, .4], r))} 护甲`, `Ignores ${pct(at([.15, .28, .4], r))} armor`], (s, r) => { s.armorPen = at([.15, .28, .4], r) }),
+      ]),
+    spec('falconer', '猎鹰骑', 'Falconers', '#f2c14e', 270, '对飞行单位伤害 +50%，命中标记目标：受到的伤害 +10%。', 'Damage to flyers +50%; hits mark the target to take 10% more damage.',
+      s => { s.airMul = 1.5; s.mark = { amp: .1, t: 4 } }, [
+        skill('eagleeye', '鹰眼', 'Eagle Eye', SKILL, r => [`${pct(at([.12, .2, .28], r))} 几率暴击，造成 2.5 倍伤害`, `${pct(at([.12, .2, .28], r))} chance to crit for 2.5×`],
+          (s, r) => { s.crit = { chance: at([.12, .2, .28], r), mult: 2.5 } }),
+        skill('prey', '锁定猎物', 'Marked Prey', SKILL, r => [`标记让目标受到的伤害 +${pct(at([.15, .2, .27], r))}`, `The mark raises damage taken by ${pct(at([.15, .2, .27], r))}`],
+          (s, r) => { s.mark = { amp: at([.15, .2, .27], r), t: 5 } }),
+        skill('swiftdraw', '速射', 'Swift Draw', SKILL, r => [`射速 +${at([15, 30, 50], r)}%`, `Fire rate +${at([15, 30, 50], r)}%`], (s, r) => { run(s).reload! /= 1 + at([.15, .3, .5], r) }),
+      ]),
+  ],
+}
+
 export const TOWERS: Record<TowerKind, TowerDef> = {
   archer, barracks, mage, cannon, binding, bomb, quake, fire, lightning, necro, cavalry, ballista, elves, elemental, rocket, balloon,
-  sentinel, watchtower,
+  ratnest, outriders, sentinel, watchtower,
 }
-/** The sixteen towers the player can build, in build-menu order. Neutral towers are not listed. */
+/** The eighteen towers the player can build, in build-menu order. Neutral towers are not listed. */
 for (const def of Object.values(TOWERS)) for (const sp of def.specs) sp.skills.push(...(FURTHER[def.kind + '/' + sp.id] ?? []))
 
 export const TOWER_ORDER: TowerKind[] = ['archer', 'barracks', 'mage', 'cannon', 'binding', 'bomb', 'lightning', 'ballista',
-  'fire', 'quake', 'elves', 'cavalry', 'necro', 'elemental', 'rocket', 'balloon']
+  'fire', 'quake', 'elves', 'cavalry', 'necro', 'elemental', 'rocket', 'balloon', 'ratnest', 'outriders']
 export const NEUTRAL_TOWERS: TowerKind[] = ['sentinel', 'watchtower']
 /** Fewest towers a level can be played with once some are switched off on the start card. */
 export const MIN_TOWERS = 3

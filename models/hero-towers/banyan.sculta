@@ -1,0 +1,40 @@
+# title 大榕树 / Banyan
+# Monkey tree, 3.4 m. A thick twisted trunk on five buttress roots, a broad
+# flat crown of five faceted clumps (radius about 1.4) pushed back and to
+# the left, and hanging aerial roots. One bare branch, thick as a trunk of
+# its own, reaches to the right below the crown and in front of it, so
+# monkeys on it stay in view of the camera.
+# Branch: straight and level from x=0.45 to x=1.5 at y=-0.20, top surface at
+# z=1.75, radius 0.15 at the inner end and 0.11 at the outer; past that a
+# thin tip curls up to (1.8, -0.24, 1.9).
+def bark(m) = m | mat("banyan bark", color=(.58,.42,.28), roughness=.92)
+def rootbark(m) = m | mat("banyan root", color=(.47,.33,.22), roughness=.92)
+def sun(m) = m | mat("sunlit leaf", color=(.56,.82,.32), roughness=.8)
+def leaf(m) = m | mat("leaf", color=(.36,.68,.3), roughness=.8)
+def deep(m) = m | mat("deep leaf", color=(.22,.52,.28), roughness=.8)
+def vine(m) = m | mat("aerial root", color=(.74,.58,.38), roughness=.9)
+def hep() = [(.5,0),(.34,.37),(-.05,.5),(-.42,.32),(-.51,-.04),(-.28,-.42),(.2,-.46)]
+def hex(r) = [(r,0),(.5*r,.87*r),(-.5*r,.87*r),(-r,0),(-.5*r,-.87*r),(.5*r,-.87*r)]
+def buttress(a,h,bend) = sweep([(-.17,0),(.17,0),(0,-h)],[(.15,0,0),(.62,bend,0),(1.05,-.3*bend,0)],scale_end=.1) | rot(0,0,a)
+def clump(r,h) = revolve([(r*.45,0),(r,h*.4),(r*.64,h*.84),(0,h)],segs=7)
+def drop(x0,y0,z0,z1,b) = sweep([(-.05,-.04),(.05,-.04),(0,.055)],[(x0,y0,z0),(x0+b,y0,.5*(z0+z1)),(x0,y0-.03,z1)],scale_end=.6)
+
+root__trunk = bark(sweep(hep(),[(0,0,0),(-.04,.02,.9),(-.12,.12,2.25)],scale_end=.72,twist=60))
+root__root_a = rootbark(buttress(-65,.7,.12))
+root__root_b = rootbark(buttress(5,.6,-.1))
+root__root_c = rootbark(buttress(80,.6,.1))
+root__root_d = rootbark(buttress(155,.62,-.1))
+root__root_e = rootbark(buttress(232,.72,.12))
+root__branch = bark(sweep(hex(.19),[(0,-.15,1.48),(.45,-.2,1.618),(1.5,-.2,1.651),(1.8,-.24,1.86)],scale_end=.4))
+
+# Crown, clear of the space above the branch.
+root__crown = leaf(clump(1.0,1.25) | rot(0,0,10) | move(-.4,.6,2.1))
+root__crown_left = deep(clump(.78,.95) | rot(0,-6,30) | move(-1.15,.2,1.95))
+root__crown_front = leaf(clump(.68,.85) | rot(6,0,-10) | move(-.72,-.32,2.15))
+root__crown_right = deep(clump(.72,.9) | rot(0,5,20) | move(.38,.95,2.05))
+root__crown_top = sun(clump(.62,.62) | rot(4,-4,5) | move(-.55,.3,2.8))
+
+# Aerial roots.
+root__vine_a = vine(drop(-1.3,-.25,2.3,.7,.07))
+root__vine_b = vine(drop(-.72,-.78,2.5,.95,-.06))
+root__vine_c = vine(drop(.72,.62,2.4,.8,.08))

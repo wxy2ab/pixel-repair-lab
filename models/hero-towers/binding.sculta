@@ -28,6 +28,9 @@ base__runes = rune(faces(box(.04,.07,.78,rot=(0,-3.8,0),at=(.258,0,.98))))
 base__glyphs = rune(faces(box(.04,.2,.05,at=(.262,0,.86))))
 base__shackle = iron(sq(.43,.415,.08,.62))
 base__shackle2 = iron(sq(.345,.335,.08,1.44))
+# Gibbet arm on the +X face; the charm (idle) hangs from its tip.
+base__gibbet = iron(box(.55,.07,.07,at=(.475,0,1.53)))
+base__stay = iron(box(.05,.05,.36) | rot(0,55,0) | move(.36,0,1.4))
 
 # Tintable seals near the capstone and rune tablets on the plinth.
 trim__seals = tint(faces(front(extrude2d([(0,0),(.08,-.1),(0,-.2),(-.08,-.1)],-.015,.015)) | rot(0,0,90) | move(.218,0,1.74)))
@@ -61,7 +64,18 @@ head__core = rune(cone(.13,0,.21,segs=6,z0=0) | mirror(z))
 head__ring = bronze(pipe(.44,.37,.07,segs=8) | rot(0,0,22.5) | rot(24,0,0))
 head__stones = rune(box(.09,.09,.1,at=(.405,0,0)) | radial(4,r=0) | rot(0,0,22.5) | rot(24,0,0))
 
+# Idle: a great rune charm on a chain. Pivot at the hook, mounted at
+# (.705,0,1.5); swings about Y (.36 rad), clear of the chains and vines.
+idle__chain = iron(cone(.035,0,.06,segs=4,z0=0) | mirror(z) | move(0,0,-.06) | array(3,step=(0,0,-.1)))
+idle__cap = gold(cone(.09,.03,.08,segs=6,z0=-.4))
+idle__charm = rune(revolve([(0,-.7),(.12,-.55),(.13,-.46),(.06,-.37),(0,-.37)],segs=6))
+idle__hoop = bronze(pipe(.155,.105,.05,segs=6) | move(0,0,-.53))
+
 # Preview only: the head at its pivot height (the game ignores preview__).
 preview__core = head__core | move(0,0,2.2)
 preview__ring = head__ring | move(0,0,2.2)
 preview__stones = head__stones | move(0,0,2.2)
+preview__idle_chain = idle__chain | move(.705,0,1.5)
+preview__idle_cap = idle__cap | move(.705,0,1.5)
+preview__idle_charm = idle__charm | move(.705,0,1.5)
+preview__idle_hoop = idle__hoop | move(.705,0,1.5)

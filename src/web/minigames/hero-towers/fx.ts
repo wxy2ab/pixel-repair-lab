@@ -125,10 +125,12 @@ attribute float size;
 attribute vec4 tint;
 uniform float scale;
 varying vec4 vTint;
+varying float vPuff;
 void main() {
   vTint = tint;
+  vPuff = size < 0.0 ? 1.0 : 0.0;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  gl_PointSize = max(1.0, size * scale / -mv.z);
+  gl_PointSize = max(1.0, abs(size) * scale / -mv.z);
   gl_Position = projectionMatrix * mv;
 }`
 const softFragment = /* glsl */`
@@ -138,9 +140,16 @@ void main() {
   if (d > 0.5) discard;
   gl_FragColor = vec4(vTint.rgb, vTint.a * smoothstep(0.5, 0.05, d));
 }`
-const squareFragment = /* glsl */`
+/** Chips and crumbs are square; smoke and dust, which swell as they fade, are round and soft. Their size is stored negative. */
+const chipFragment = /* glsl */`
 varying vec4 vTint;
-void main() { gl_FragColor = vTint; }`
+varying float vPuff;
+void main() {
+  float a = vTint.a;
+  if (vPuff > 0.5) a *= smoothstep(0.5, 0.22, length(gl_PointCoord - 0.5));
+  if (a < 0.004) discard;
+  gl_FragColor = vec4(vTint.rgb, a);
+}`
 
 export interface ParticleSpec {
   x: number; y: number; z: number; vx?: number; vy?: number; vz?: number
@@ -155,7 +164,7 @@ class Particles {
   private count = 0
   private geometry: THREE.BufferGeometry
   private color = new THREE.Color()
-  constructor(private capacity: number, additive: boolean) {
+  constructor(private capacity: number, private additive: boolean) {
     this.pos = new Float32Array(capacity * 3); this.vel = new Float32Array(capacity * 3); this.tint = new Float32Array(capacity * 4)
     this.size = new Float32Array(capacity); this.life = new Float32Array(capacity); this.maxLife = new Float32Array(capacity)
     this.size0 = new Float32Array(capacity); this.size1 = new Float32Array(capacity); this.grav = new Float32Array(capacity)
@@ -166,7 +175,7 @@ class Particles {
     this.geometry.setAttribute('size', new THREE.BufferAttribute(this.size, 1).setUsage(THREE.DynamicDrawUsage))
     this.geometry.setDrawRange(0, 0)
     const material = new THREE.ShaderMaterial({
-      uniforms: { scale: { value: 400 } }, vertexShader: particleVertex, fragmentShader: additive ? softFragment : squareFragment,
+      uniforms: { scale: { value: 400 } }, vertexShader: particleVertex, fragmentShader: additive ? softFragment : chipFragment,
       transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
     })
     this.points = new THREE.Points(this.geometry, material)
@@ -185,7 +194,7 @@ class Particles {
     this.alpha0[i] = s.alpha ?? 1
     this.tint[i * 4 + 3] = this.alpha0[i]
     this.life[i] = s.life; this.maxLife[i] = s.life
-    this.size0[i] = s.size; this.size1[i] = s.endSize ?? s.size * .3; this.size[i] = s.size
+    this.size0[i] = s.size; this.size1[i] = s.endSize ?? s.size * .3; this.size[i] = !this.additive && this.size1[i] > s.size ? -s.size : s.size
     this.grav[i] = s.gravity ?? 0; this.drag[i] = s.drag ?? 0
   }
   update(dt: number) {
@@ -205,7 +214,7 @@ class Particles {
       this.pos[i * 3] += this.vel[i * 3] * dt
       this.pos[i * 3 + 1] = Math.max(.02, this.pos[i * 3 + 1] + this.vel[i * 3 + 1] * dt)
       this.pos[i * 3 + 2] += this.vel[i * 3 + 2] * dt
-      this.size[i] = this.size0[i] + (this.size1[i] - this.size0[i]) * k
+      this.size[i] = (this.size0[i] + (this.size1[i] - this.size0[i]) * k) * (!this.additive && this.size1[i] > this.size0[i] ? -1 : 1)
       this.tint[i * 4 + 3] = this.alpha0[i] * (k < .15 ? 1 : 1 - (k - .15) / .85)
     }
     this.count = n

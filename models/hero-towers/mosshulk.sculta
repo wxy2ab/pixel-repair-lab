@@ -1,0 +1,37 @@
+# title 苔背巨人 / Mossback Giant
+# Elite brute of bark and boulders, 1.7 m to the tallest toadstool. Metres,
+# Z up, facing -Y. A great moss dome with red mushrooms covers the back and is
+# what the high camera sees; the stone head hangs low in front and trunk arms
+# rest on boulder fists. Sap glows green in the eyes and cracks. Hips at z .5.
+def bark(m) = m | mat("bark", color=(.6,.4,.25), roughness=.9)
+def deep(m) = m | mat("bark shade", color=(.45,.29,.18), roughness=.9)
+def stone(m) = m | mat("stone", color=(.66,.67,.7), roughness=.9)
+def slate(m) = m | mat("stone shade", color=(.5,.52,.58), roughness=.9)
+def moss(m) = m | mat("moss", color=(.24,.6,.33), roughness=.95)
+def lit(m) = m | mat("moss lit", color=(.58,.84,.32), roughness=.95)
+def cap(m) = m | mat("toadstool", color=(.95,.33,.22), roughness=.7)
+def cream(m) = m | mat("stem", color=(.97,.92,.78), roughness=.8)
+def sap(m) = m | mat("sap glow", color=(.55,1,.3), emissive=(.5,1,.25))
+
+root__legs = deep(cone(.22,.17,.54,segs=5) | move(.23,.08,.27) | mirror(x))
+root__torso = bark(cone(.34,.48,.66,segs=6) | scale(1,.85,1) | rot(20,0,0) | move(0,0,.82))
+# Moss dome tipped onto the back, with a sunlit cap.
+def back(m) = m | rot(-16,0,0) | move(0,.14,.92)
+root__moss = moss(back(revolve([(.52,0),(.57,.16),(.4,.42),(0,.52)],segs=8)))
+root__cushion = lit(back(cone(.31,.25,.28,segs=6) | move(-.05,-.06,.45)))
+root__tuft = lit(back(cone(.21,0,.14,segs=6) | rot(-57,0,0) | move(0,.54,.32) | rot(0,0,38)))
+root__stems = cream(back(cone(.08,.06,.26,segs=3) | move(.2,.08,.52) | add(cone(.06,.05,.2,segs=3) | rot(0,-28,0) | move(-.37,.08,.4)) | add(cone(.055,.045,.2,segs=3) | rot(-36,0,0) | move(.12,.42,.36))))
+root__caps = cap(back(cone(.22,0,.16,segs=6) | move(.2,.08,.71) | add(cone(.17,0,.13,segs=6) | rot(0,-28,0) | move(-.44,.08,.53)) | add(cone(.15,0,.12,segs=6) | rot(-36,0,0) | move(.12,.51,.48))))
+# Stone head slung ahead of the chest under a heavy bark brow.
+root__head = stone(revolve([(.17,0),(.25,.14),(.2,.34)],segs=6) | move(0,-.47,.76))
+root__brow = deep(box(.44,.12,.08) | rot(-16,0,0) | move(0,-.63,1.07))
+root__eyes = sap(box(.1,.06,.08) | move(.1,-.68,.975) | mirror(x))
+root__jaw = slate(box(.36,.22,.12) | move(0,-.61,.8))
+# Boulder shoulders, trunk arms and boulder fists.
+root__shoulders = stone(revolve([(.2,0),(.26,.14),(0,.3)],segs=5) | rot(0,18,0) | move(.5,-.08,1.05) | mirror(x))
+root__arms = bark(cone(.19,.13,.86,segs=6) | rot(-18,-8,0) | move(.6,-.22,.7) | mirror(x))
+root__fists = slate(box(.33,.34,.3) | rot(0,0,8) | move(.66,-.38,.15) | mirror(x))
+# Sap cracks split the front of both boulders and the chest.
+root__veins = sap(extrude2d([(-.03,-.13),(.045,-.01),(.03,.12),(-.05,.03)],-.02,.025) | rot(90,0,0) | rot(-55,0,0) | move(0,-.115,.22)
+  | rot(0,18,0) | move(.5,-.08,1.05) | mirror(x))
+root__crack = sap(extrude2d([(-.03,-.14),(.05,.0),(.02,.14),(-.05,.03)],0,.05) | rot(90,0,0) | rot(20,0,0) | move(0,-.3,.66))

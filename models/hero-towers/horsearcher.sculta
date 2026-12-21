@@ -1,0 +1,65 @@
+# title 骑射手 / Horse Archer
+# Steppe archer at full draw on a galloping cream horse. Metres, Z up, facing
+# -Y, hooves on Z=0. The horse is bare apart from a gold-edged blue saddle
+# blanket, so its four legs show; they are the only parts below the hips at
+# z=.45 and the game swings them. The rider wears a white deel with blue
+# sleeves and a blue pointed hat with a fur brim, and sits twisted with the left
+# shoulder forward. The recurve bow is canted outwards on -X so the high
+# camera sees its curve; quiver on the back.
+def coat(m) = m | mat("cream coat", color=(.96,.84,.6), roughness=.8)
+def legs(m) = m | mat("cream shade", color=(.86,.7,.46), roughness=.8)
+def mane(m) = m | mat("dark mane", color=(.42,.27,.2), roughness=.9)
+def blue(m) = m | mat("steppe blue", color=(.2,.46,.92), roughness=.75)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.38)
+def deel(m) = m | mat("white deel", color=(.97,.95,.92), roughness=.8)
+def fur(m) = m | mat("fur brim", color=(.6,.38,.24), roughness=.95)
+def leather(m) = m | mat("leather", color=(.55,.34,.2), roughness=.85)
+def bowwood(m) = m | mat("horn bow", color=(.86,.36,.2), roughness=.55)
+def pale(m) = m | mat("string", color=(.97,.95,.88), roughness=.6)
+def skin(m) = m | mat("skin", color=(.96,.74,.56), roughness=.8)
+def dark(m) = m | mat("eye", color=(.13,.12,.16), roughness=.6)
+def steel(m) = m | mat("steel", color=(.86,.89,.94), metallic=.6, roughness=.35)
+def side(m) = m | rot(90,0,90)
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+# Cones and boxes running from point a to point b.
+def seg(r0,r1,ax,ay,az,bx,by,bz,n=6) = aim(cone(r0,r1,len(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
+
+# Horse at a gallop: forelegs reach ahead, hind legs push back, flared hooves.
+root__legs = legs(side(extrude2d([(-.38,0),(-.26,0),(-.13,.55),(-.34,.55)],-.062,.062)) | move(.145,0,0) | mirror(x) | add(side(extrude2d([(.32,0),(.44,0),(.4,.58),(.17,.58)],-.065,.065)) | move(.15,0,0) | mirror(x)))
+root__hooves = mane(cone(.12,0,.2,segs=4,z0=0) | rot(0,0,45) | scale(.92,1,1) | move(.145,-.33,0) | mirror(x) | add(cone(.12,0,.2,segs=4,z0=0) | rot(0,0,45) | scale(.92,1,1) | move(.15,.385,0) | mirror(x)))
+root__barrel = coat(revolve([(.15,0),(.215,.34),(.12,.76)],segs=6) | rot(90,0,0) | move(0,.42,.64))
+root__neck = coat(side(extrude2d([(-.14,.58),(-.12,.8),(-.42,1.1),(-.56,.98),(-.35,.56)],-.09,.09)))
+root__head = coat(seg(.145,.09,0,-.39,1.07,0,-.73,.86))
+root__ears = coat(cone(.05,0,.14,segs=4) | move(.08,-.38,1.215) | mirror(x))
+root__horse_eyes = dark(bar(.265,.055,0,-.475,1.065,0,-.515,1.035))
+root__mane = mane(side(extrude2d([(-.1,.76),(-.03,.83),(-.3,1.22),(-.45,1.21),(-.4,1.04)],-.038,.038)))
+root__tail = mane(seg(.05,.1,0,.36,.74,0,.55,.7,4))
+root__tailtip = mane(seg(.1,0,0,.55,.7,0,.7,.54,4))
+
+# Blue saddle blanket with a gold edge hanging just past the barrel.
+def hull(r0,r1,h,pz) = cone(r0,r1,h,segs=4,z0=pz) | rot(0,0,45) | scale(1,.92,1) | move(0,.08,0)
+root__blanket = blue(hull(.335,.24,.31,.54))
+root__edge = gold(hull(.355,.34,.05,.5))
+
+# Rider: leather boots astride, white deel, big head, fur brim, pointed hat.
+root__boots = leather(box(.62,.16,.22) | rot(12,0,0) | move(0,.03,.665))
+root__deel = deel(cone(.2,.16,.27,segs=6) | move(0,.08,.92))
+root__face = skin(cone(.14,.175,.18,segs=6) | move(0,.05,1.12))
+root__hatbrim = fur(cone(.23,.21,.09,segs=6) | move(0,.06,1.22))
+root__hat = blue(cone(.185,0,.26,segs=6) | move(0,.07,1.375))
+root__hatknob = gold(cone(.04,0,.05,segs=4,z0=0) | mirror(z) | move(0,.07,1.485))
+
+# Left arm out to the grip, right arm drawn back past the cheek.
+root__arms = blue(bar(.1,.1,-.08,-.02,.97,-.35,-.35,1.05) | add(bar(.1,.1,-.12,.32,.98,-.33,.05,1.06)))
+# Bow frame: drawn in side view with the grip at the origin, canted outwards.
+def bow(m) = side(m) | rot(0,-36,0) | move(-.36,-.38,1.06)
+root__bow = bowwood(bow(extrude2d([(.03,.44),(.1,.38),(-.02,.19),(-.035,0),(-.02,-.19),(.1,-.38),(.03,-.44),(-.075,-.21),(-.095,0),(-.075,.21)],-.028,.028)))
+root__string = pale(bow(extrude2d([(.08,.38),(.42,.012),(.08,-.38),(.385,0)],-.008,.008)))
+root__arrow = pale(seg(.02,.02,-.36,.03,1.06,-.36,-.54,1.06,3))
+root__point = steel(seg(.05,0,-.36,-.52,1.06,-.36,-.65,1.06,4))
+root__quiver = leather(cone(.055,.08,.32,segs=4) | rot(-25,25,0) | move(.12,.27,.95))
+root__fletch = blue(cone(0,.1,.13,segs=4) | rot(-25,25,0) | move(.19,.35,1.12))

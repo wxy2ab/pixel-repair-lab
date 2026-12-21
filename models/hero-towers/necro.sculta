@@ -11,6 +11,7 @@ def hole(m) = m | mat("shadow", color=(.1,.08,.12), roughness=.9)
 def soul(m) = m | mat("soul fire", color=(.62,.36,.95), emissive=(.55,.3,.9))
 def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
 def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def ghost(m) = m | mat("ghost fire", color=(.55,1,.3), emissive=(.45,.9,.2))
 def front(m) = m | rot(90,0,0)
 def side(m) = m | rot(90,0,90)
 # A skull is a cranium and a jaw (bone) with two glowing sockets (soul).
@@ -59,3 +60,22 @@ master__bowls = bone(cone(.04,.06,.08,segs=6,z0=.9) | move(.24,-.9,0)) | mirror(
 master__flames = soul(cone(.05,0,.2,segs=4,z0=.98) | move(.24,-.9,0)) | mirror(x)
 master__crown = gold(cone(.03,0,.12,segs=4,z0=1.77) | move(.07,-.1,0) | mirror(x) | add(cone(.035,0,.15,segs=4,z0=1.77) | move(0,-.1,0)))
 master__finial = gold(cone(.05,0,.05,segs=6,z0=0) | mirror(z) | move(0,.1,2.33))
+
+# Idle: a floating skull wreathed in green ghost fire, face tipped up to the
+# camera. Pivot at its centre, mounted at (.75,-.4,1.38) over the right eave;
+# bobs along Z (.1 m).
+def tip(m) = m | rot(-42,0,0)
+idle__cranium = bone(tip(revolve([(0,-.05),(.12,-.05),(.165,.05),(.13,.17),(0,.21)],segs=6)))
+idle__jaw = bone(tip(box(.15,.14,.1,at=(0,-.06,-.08))))
+idle__sockets = hole(tip(box(.09,.05,.085,at=(.062,-.13,.045)))) | mirror(x)
+idle__pupils = ghost(tip(box(.04,.02,.04,at=(.062,-.16,.045)))) | mirror(x)
+idle__teeth = hole(tip(box(.12,.02,.025,at=(0,-.13,-.08))))
+idle__fire = ghost(cone(.13,0,.34,segs=5,rot=(-24,0,0),at=(0,.13,.26)) | add(cone(.075,0,.24,segs=4,rot=(-14,30,0),at=(.14,.09,.16)) | mirror(x)))
+
+# Preview only: the idle part at its mount (the game ignores preview__).
+preview__idle_cranium = idle__cranium | move(.75,-.4,1.38)
+preview__idle_jaw = idle__jaw | move(.75,-.4,1.38)
+preview__idle_sockets = idle__sockets | move(.75,-.4,1.38)
+preview__idle_pupils = idle__pupils | move(.75,-.4,1.38)
+preview__idle_teeth = idle__teeth | move(.75,-.4,1.38)
+preview__idle_fire = idle__fire | move(.75,-.4,1.38)

@@ -37,6 +37,7 @@ base__ribs = gun(box(.34,.03,.04,at=(0,-.885,.36)) | add(box(.34,.03,.04,at=(0,-
 base__slits = hole(box(.06,.13,.08,at=(0,.25,0)) | mirror(y) | rot(0,-5.71,0) | move(.594,0,.66)) | mirror(x)
 base__rearslit = hole(box(.36,.06,.08) | rot(5.71,0,0) | move(0,.594,.66))
 base__hatch = iron(box(.26,.16,.05,at=(0,.58,1.3)))
+base__radarpost = iron(box(.14,.08,.5,at=(.755,0,1.48)) | rot(0,0,-135))
 
 # Tintable hazard stripes across the slab front and banners on both flanks.
 def banner(w,h) = extrude2d([(-w/2,0),(w/2,0),(w/2,-h),(0,-h*.8),(-w/2,-h)],-.015,.015)
@@ -96,6 +97,15 @@ head__scope = gun(aim(box(.06,.18,.07,at=(-.19,-.06,.19))))
 head__tubes = gun(aim(grid(cyl(.062,.08,segs=6,axis=y,at=(-.16,-.33,-.075)))))
 head__warheads = red(aim(grid(cone(.048,0,.12,segs=6,z0=0) | rot(90,0,0) | move(-.16,-.36,-.075))))
 
+# Idle: a revolving search radar on the front-left corner. Pivot on its post,
+# mounted at (-.555,-.555,1.73); spins about Z outside the launcher's sweep.
+def lean(m) = m | rot(-28,0,0) | move(0,.03,.05)
+idle__hub = gun(box(.1,.1,.08,at=(0,0,.03)))
+idle__panel = casing(lean(extrude2d([(-.225,-.08),(-.1,-.01),(.1,-.01),(.225,-.08),(.225,-.03),(.1,.045),(-.1,.045),(-.225,-.03)],0,.22)))
+idle__ends = red(lean(box(.06,.075,.225,at=(.2,-.045,.11)))) | mirror(x)
+idle__boom = gun(box(.035,.18,.035,at=(0,-.1,.05)))
+idle__horn = lamp(box(.1,.07,.09,at=(0,-.19,.1)))
+
 # Preview only: the launcher at its pivot height (the game ignores preview__).
 preview__turntable = head__turntable | move(0,0,1.45)
 preview__cradle = head__cradle | move(0,0,1.45)
@@ -107,3 +117,8 @@ preview__exhaust = head__exhaust | move(0,0,1.45)
 preview__scope = head__scope | move(0,0,1.45)
 preview__tubes = head__tubes | move(0,0,1.45)
 preview__warheads = head__warheads | move(0,0,1.45)
+preview__idle_hub = idle__hub | move(-.555,-.555,1.73)
+preview__idle_panel = idle__panel | move(-.555,-.555,1.73)
+preview__idle_ends = idle__ends | move(-.555,-.555,1.73)
+preview__idle_boom = idle__boom | move(-.555,-.555,1.73)
+preview__idle_horn = idle__horn | move(-.555,-.555,1.73)

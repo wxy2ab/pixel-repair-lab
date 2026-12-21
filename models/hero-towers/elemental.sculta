@@ -67,9 +67,21 @@ head__water = water(gem(.1,.14) | move(.38,0,-.02))
 head__earth = earth(gem(.1,.14) | move(0,.38,.02))
 head__air = air(gem(.1,.14) | move(-.38,0,-.02))
 
+# Idle: a ring of element shards drifting round the pillars. Pivot on the tower
+# axis, mounted at (0,0,1.0); spins about Z at r=.93, just outside the pillars.
+def shard(r,h,a,up) = gem(r,h) | rot(0,0,a+45) | move(.93*cos(a*pi/180),.93*sin(a*pi/180),up)
+idle__fire = fire(shard(.125,.23,0,.08) | add(shard(.08,.13,30,-.02)))
+idle__water = water(shard(.125,.23,90,-.08) | add(shard(.08,.13,120,.02)))
+idle__earth = earth(shard(.125,.23,180,.08) | add(shard(.08,.13,210,-.02)))
+idle__air = air(shard(.125,.23,270,-.08) | add(shard(.08,.13,300,.02)))
+
 # Preview only: the head at its pivot height (the game ignores preview__).
 preview__prism = head__prism | move(0,0,2.4)
 preview__fire = head__fire | move(0,0,2.4)
 preview__water = head__water | move(0,0,2.4)
 preview__earth = head__earth | move(0,0,2.4)
 preview__air = head__air | move(0,0,2.4)
+preview__idle_fire = idle__fire | move(0,0,1)
+preview__idle_water = idle__water | move(0,0,1)
+preview__idle_earth = idle__earth | move(0,0,1)
+preview__idle_air = idle__air | move(0,0,1)

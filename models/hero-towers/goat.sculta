@@ -1,0 +1,45 @@
+# title 山羊 / Mountain Goat
+# Ambient mountain goat. Metres, Z up, facing -Y, hooves on Z=0. 1.0 m tall
+# at the horns, 1.0 m nose to tail. Toy build: a chunky white barrel over a
+# shaggy cream skirt with a zigzag hem, a big white head with a tan muzzle,
+# a long beard and thick brown horns that sweep up, back and out, so they
+# stand out against the white back from above; dark hooves.
+# body holds torso, legs and tail. head holds neck, head, ears and horns,
+# modelled with the neck base at the origin, the neck rising forward/up
+# towards -Y. The game mounts head at the neck socket (0, -0.26, 0.56).
+def wool(m) = m | mat("goat wool", color=(.98,.97,.93), roughness=.95)
+def shag(m) = m | mat("goat shag", color=(.88,.84,.74), roughness=.95)
+def beige(m) = m | mat("goat muzzle", color=(.95,.72,.55), roughness=.85)
+def hoof(m) = m | mat("hoof", color=(.3,.25,.28), roughness=.7)
+def dark(m) = m | mat("goat eye", color=(.13,.12,.16), roughness=.5)
+def horn(m) = m | mat("goat horn", color=(.62,.43,.26), roughness=.7)
+# Side profiles drawn in (y, z) and extruded across x.
+def profile(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+
+# Barrel lathed along Y with a flat back, rump at +Y.
+body__torso = wool(revolve([(.15,0),(.235,.14),(.19,.66)],segs=6) | rot(90,0,0) | scale(.92,1,1) | move(0,.36,.5))
+# Shaggy skirt: long tufts hanging over the tops of the legs.
+body__skirt = shag(profile([(-.29,.49),(.33,.49),(.35,.28),(.23,.37),(.12,.23),(.01,.36),(-.1,.23),(-.21,.36),(-.31,.28)],-.215,.215))
+body__tail = wool(cone(.08,0,.17,segs=4) | rot(0,0,45) | rot(-35,0,0) | move(0,.37,.62))
+# Short thick legs with dark hooves.
+body__legs = wool(box(.1,.11,.26,at=[(.12,-.2,.2),(-.12,-.2,.2),(.12,.23,.2),(-.12,.23,.2)]))
+body__hooves = hoof(box(.12,.13,.09,at=[(.12,-.205,.045),(-.12,-.205,.045),(.12,.225,.045),(-.12,.225,.045)]))
+
+# Neck and head. Neck base at the origin, muzzle pointing -Y.
+head__neck = wool(cone(.15,.1,.26,segs=6) | rot(38,0,0) | move(0,-.05,.06))
+head__skull = wool(revolve([(.1,0),(.165,.08),(.1,.22)],segs=6) | move(0,-.15,.07))
+head__muzzle = beige(cone(.1,.07,.17,segs=6) | rot(104,0,0) | move(0,-.31,.13))
+head__eyes = dark(box(.05,.05,.065) | move(.09,-.265,.215) | mirror(x))
+head__beard = shag(cone(0,.065,.22,segs=4) | rot(-8,0,0) | move(0,-.335,-.02))
+head__ears = shag(extrude2d([(0,-.05),(.18,-.01),(0,.055)],-.018,.018) | rot(0,24,0) | move(.12,-.12,.2) | mirror(x))
+head__horns = horn(sweep([(-.05,-.045),(.05,-.045),(.05,.045),(-.05,.045)],
+  [(.06,-.17,.24),(.09,-.1,.385),(.15,.05,.43),(.21,.19,.32)], scale_end=.25) | mirror(x))
+
+# Preview only: the head at its neck socket.
+preview__neck = head__neck | move(0,-.26,.56)
+preview__skull = head__skull | move(0,-.26,.56)
+preview__muzzle = head__muzzle | move(0,-.26,.56)
+preview__eyes = head__eyes | move(0,-.26,.56)
+preview__beard = head__beard | move(0,-.26,.56)
+preview__ears = head__ears | move(0,-.26,.56)
+preview__horns = head__horns | move(0,-.26,.56)

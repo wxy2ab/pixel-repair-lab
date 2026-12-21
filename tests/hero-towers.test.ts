@@ -2,14 +2,15 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { Bot, runLevel, type BotMode } from '../src/web/minigames/hero-towers/bot'
-import { CHEAT_GOLD, Engine, ICE_MELT, ICE_TAPS, PREP_HARVEST_CAP, RUBBLE_TAPS, samplePath, type GameEvent } from '../src/web/minigames/hero-towers/engine'
+import { CHEAT_GOLD, Engine, ICE_MELT, ICE_TAPS, PREP_HARVEST_CAP, projectOnPath, RUBBLE_TAPS, samplePath, SELF_MENDS, type GameEvent } from '../src/web/minigames/hero-towers/engine'
 import { bossPlanFor, FINAL_BOSSES } from '../src/web/minigames/hero-towers/bosses'
 import { CHAPTERS, chapterLevel, chapterOf } from '../src/web/minigames/hero-towers/chapters'
 import { ENEMIES } from '../src/web/minigames/hero-towers/enemies'
+import { DRESSED, planBackdrop, runOn } from '../src/web/minigames/hero-towers/backdrop'
 import { BARRIERS, dragonCost, dragonDuration, HERO_SKILLS, heroLevelFor, HEROES, heroXpFor, type HeroId } from '../src/web/minigames/hero-towers/hero'
-import { DIFFICULTIES, DIFFICULTY_ORDER, DIFFICULTY_TUNE, getLevel, LEVEL_COUNT, LEVEL_TUNE, laneSpread, marchTime, roadFactor, roleOf } from '../src/web/minigames/hero-towers/levels'
+import { DIFFICULTIES, DIFFICULTY_ORDER, DIFFICULTY_TUNE, getLevel, groupSpan, LEVEL_COUNT, LEVEL_TUNE, laneSpread, marchTime, roadFactor, roleOf } from '../src/web/minigames/hero-towers/levels'
 import { distanceToPaths, PAD_RADIUS, pathLength, ROAD_HALF } from '../src/web/minigames/hero-towers/maps'
-import { planRoads, ROAD_KINDS, ROAD_WIDE, type RoadKind } from '../src/web/minigames/hero-towers/roads'
+import { PAVED, planRoads, ROAD_KINDS, ROAD_WIDE, type RoadKind, type RoadReason } from '../src/web/minigames/hero-towers/roads'
 import { CASTLES, GIANTS, WALL } from '../src/web/minigames/hero-towers/scenery'
 import { TECH, TECH_COSTS, TECH_ORDER, techFor, techSpent } from '../src/web/minigames/hero-towers/tech'
 import { tauntFor } from '../src/web/minigames/hero-towers/text'
@@ -80,9 +81,9 @@ test('towers can only stand on fixed pads that keep clear of the roads and of ea
   assert.equal(engine.build(0, 'mage'), false, 'pad already taken')
 })
 
-test('sixteen tower types mix damage, targets and speeds, with four base levels and two to five specializations of three to five skills', () => {
+test('eighteen tower types mix damage, targets and speeds, with four base levels and two to five specializations of three to five skills', () => {
   assert.deepEqual([...TOWER_ORDER].sort(), ['archer', 'ballista', 'balloon', 'barracks', 'binding', 'bomb', 'cannon', 'cavalry', 'elemental',
-    'elves', 'fire', 'lightning', 'mage', 'necro', 'quake', 'rocket'])
+    'elves', 'fire', 'lightning', 'mage', 'necro', 'outriders', 'quake', 'ratnest', 'rocket'])
   const kinds = TOWER_ORDER.map(kind => TOWERS[kind])
   for (const type of ['physical', 'magic']) assert.ok(kinds.some(t => t.type === type), type)
   for (const target of ['ground', 'both']) assert.ok(kinds.some(t => t.targets === target), target)
@@ -103,8 +104,8 @@ test('sixteen tower types mix damage, targets and speeds, with four base levels 
     }
   }
   assert.deepEqual(levels[0].towers, ['archer', 'barracks', 'mage', 'cannon'])
-  assert.equal(levels[59].towers.length, 16)
-  assert.equal(levels[79].towers.length, 16)
+  assert.equal(levels[59].towers.length, 18)
+  assert.equal(levels[79].towers.length, 18)
   // Neutral towers come with the map: they level up but have no specializations and never appear in the build menu.
   for (const kind of NEUTRAL_TOWERS) {
     assert.equal(TOWERS[kind].neutral, true)
@@ -213,7 +214,7 @@ test('maps carry harvestable trees and rocks, little NPC scenes, hidden caves, d
       assert.ok(distanceToPaths(node, map.paths) >= ROAD_HALF + 1.05, `level ${level.number}: a node sits on a road`)
       assert.ok(map.pads.every(p => Math.hypot(p.x - node.x, p.z - node.z) >= PAD_RADIUS + 1.05), `level ${level.number}: a node sits on a pad`)
     }
-    assert.ok(map.vignettes.length >= 2 && map.vignettes.length <= 3, `level ${level.number} has ${map.vignettes.length} scenes`)
+    assert.ok(map.vignettes.length >= 2 && map.vignettes.length <= 4, `level ${level.number} has ${map.vignettes.length} scenes`)
     for (const v of map.vignettes) assert.ok(distanceToPaths(v, map.paths) >= ROAD_HALF + 2.4, `level ${level.number}: ${v.kind} is on a road`)
     // Hidden routes are listed and each one is opened by exactly one event.
     for (const cave of map.caves) {
@@ -239,7 +240,7 @@ test('maps carry harvestable trees and rocks, little NPC scenes, hidden caves, d
   assert.ok(caves >= 15 && detours >= 15 && quakes >= 8 && neutral >= 15, `${caves} caves, ${detours} detours, ${quakes} quakes, ${neutral} neutral maps`)
   assert.ok(cameos >= 60, `${cameos} levels with a final boss visit`)
   const kinds = new Set(levels.flatMap(l => l.map.vignettes.map(v => v.kind)))
-  assert.deepEqual([...kinds].sort(), ['frogs', 'goblins', 'hunter', 'penguins', 'woodcutter'])
+  assert.deepEqual([...kinds].sort(), ['frogs', 'goats', 'goblins', 'herbalist', 'hunter', 'monkeys', 'penguins', 'prospector', 'rockspirits', 'woodcutter'])
 })
 
 test('every level is one composed picture: a story, a landmark, and scenery, water and bridges that keep clear of the game', () => {
@@ -929,14 +930,14 @@ test('waves change size, pour in swarms of fragile units, send heavies ahead and
         const d = ENEMIES[kind]
         assert.ok(count <= (d.disable || d.summon ? 2 + Math.floor(wave / 5) : 3 + Math.floor(wave / 4)), `${where} wave ${wave}: ${count} ${kind}`)
       }
-      // In a vanguard the heavies set off before the main body, so the front towers and the back towers fight at once.
+      // In a vanguard the heavies set off before whoever marches in behind them (paratroops land where they like), so the front towers and the back towers fight at once.
       const army = w.groups.filter(g => !ENEMIES[g.kind].boss)
-      const heavy = army.filter(g => roleOf(g.kind) === 'heavy'), body = army.filter(g => roleOf(g.kind) !== 'heavy' && roleOf(g.kind) !== 'escort')
+      const heavy = army.filter(g => roleOf(g.kind) === 'heavy'), body = army.filter(g => roleOf(g.kind) !== 'heavy' && roleOf(g.kind) !== 'escort' && !g.drop)
       if (w.formation === 'vanguard' && heavy.length && body.length) {
         assert.ok(Math.max(...heavy.map(g => g.delay)) < Math.min(...body.map(g => g.delay)), `${where} wave ${wave}: the vanguard is not in front`)
       }
       // However big, the army marches in within the wave's time: a big crowd comes thick and fast, not as a trickle.
-      const last = Math.max(...army.map(g => g.delay + (g.count - 1) * g.gap))
+      const last = Math.max(...army.map(g => g.delay + groupSpan(g)))
       assert.ok(last <= marchTime(wave) + Math.max(...army.map(g => g.gap)) + 1e-6, `${where} wave ${wave}: the army takes ${last.toFixed(1)}s to march in`)
     })
   }
@@ -1093,22 +1094,18 @@ test('twenty themed chapters shape their maps: winding roads, mountainsides, riv
   for (const [feature, count] of Object.entries(seen)) assert.ok(count >= 6, `only ${count} levels with ${feature}`)
 })
 
-test('roads are drawn wider where there is room, keep off the pads and change surface to suit the land, with planks on every bridge', () => {
-  const byBiome = new Map<string, Set<RoadKind>>()
+test('roads are drawn wider where there is room, keep off the pads, and have planks on every bridge', () => {
   let width = 0, samples = 0
   for (const level of levels) {
     const map = level.map
     const layout = planRoads(map)
     if (level.number % 10 === 1) assert.deepEqual(planRoads(map), layout, `level ${level.number} plans the same roads twice`)
     assert.equal(layout.roads.length, map.paths.length)
-    const kinds = new Set<RoadKind>()
     for (const r of layout.roads) {
       const pts = map.paths[r.path]
       for (let s = r.from; s <= r.to; s++) {
         const half = r.half[s]
         assert.ok(half >= ROAD_HALF - 1e-9 && half <= ROAD_WIDE + 1e-9, `level ${level.number} road ${r.path} half width ${half}`)
-        assert.ok(ROAD_KINDS.includes(r.kind[s]))
-        kinds.add(r.kind[s])
         width += half
         samples++
         // Only the width the game itself uses may come near a pad; anything wider stops short of its rim.
@@ -1119,10 +1116,6 @@ test('roads are drawn wider where there is room, keep off the pads and change su
         }
       }
     }
-    assert.ok(kinds.size >= 3, `level ${level.number} has only ${[...kinds].join(', ')}`)
-    const seen = byBiome.get(map.biome) ?? new Set<RoadKind>()
-    for (const k of kinds) seen.add(k)
-    byBiome.set(map.biome, seen)
     map.scene.bridges.forEach((b, i) => {
       let best = Infinity, kind: RoadKind | null = null, half = 0
       for (const r of layout.roads) {
@@ -1137,11 +1130,39 @@ test('roads are drawn wider where there is room, keep off the pads and change su
     })
   }
   assert.ok(width / samples > ROAD_HALF + .3, `roads average ${(width / samples).toFixed(2)} half width`)
-  const own: Partial<Record<string, RoadKind>> = { snow: 'snow', desert: 'sand', volcano: 'basalt', crystal: 'crystal', shadow: 'slate', swamp: 'mud' }
-  for (const [biome, kinds] of byBiome) {
-    assert.ok(kinds.size >= 5, `${biome} roads use only ${[...kinds].join(', ')}`)
-    if (own[biome]) assert.ok(kinds.has(own[biome]!), `${biome} roads never use ${own[biome]}`)
+})
+
+test('a road changes surface only where the place does: one country road a level, paving in town and before the castle, planks over water and marsh', () => {
+  const used = new Set<RoadKind>()
+  for (const level of levels) {
+    const { map } = level, { scene } = map
+    const surface: Record<RoadReason, RoadKind> = { country: scene.road, town: scene.street, court: scene.street, bridge: 'planks', walkway: 'planks',
+      marsh: 'planks', beach: 'sand', cave: 'rock' }
+    assert.ok(PAVED.has(scene.street), `level ${level.number}: ${scene.street} is no paving`)
+    for (const r of planRoads(map).roads) {
+      const pts = map.paths[r.path], where = `level ${level.number} road ${r.path}`
+      let changes = 0
+      for (let s = r.from; s <= r.to; s++) {
+        const why = r.why[s], p = pts[s]
+        assert.ok(ROAD_KINDS.includes(r.kind[s]))
+        assert.equal(r.kind[s], surface[why], `${where} is ${r.kind[s]} for ${why}`)
+        used.add(r.kind[s])
+        if (s > r.from && r.kind[s] !== r.kind[s - 1] && r.kind[s] !== 'planks' && r.kind[s - 1] !== 'planks') changes++
+        const inTown = !!scene.wall && Math.hypot(p.x - scene.wall.x, p.z - scene.wall.z) < scene.wall.r
+        if (inTown) assert.ok(PAVED.has(r.kind[s]) || r.kind[s] === 'planks', `${where}: ${r.kind[s]} inside the town wall`)
+        if (why === 'town') assert.ok(scene.wall && Math.hypot(p.x - scene.wall.x, p.z - scene.wall.z) < scene.wall.r + 7, `${where}: a street outside any town`)
+        if (why === 'court') assert.ok(map.paths.slice(0, map.lanes).some(l => Math.hypot(p.x - l[l.length - 1].x, p.z - l[l.length - 1].z) < 11), `${where}: a forecourt far from the castle`)
+        if (why === 'bridge') assert.ok(scene.bridges.some(b => Math.hypot(p.x - b.x, p.z - b.z) < b.length / 2 + 2.6), `${where}: a bridge over nothing`)
+        if (why === 'walkway') assert.ok(map.decor.some(d => d.model === 'plankway' && Math.hypot(p.x - d.x, p.z - d.z) < 1.5), `${where}: a walkway without boards`)
+        if (why === 'beach') assert.ok(scene.sea, `${where}: a beach without a sea`)
+        if (why === 'marsh') assert.ok(scene.sea || scene.pools.some(q => q.fluid === 'swamp' || q.fluid === 'toxic'), `${where}: a boardwalk without a marsh`)
+        if (why === 'cave') assert.ok(map.caves.some(c => Math.hypot(p.x - c.x, p.z - c.z) < 14), `${where}: broken rock without a cave`)
+      }
+      assert.ok(changes <= 3, `${where} changes surface ${changes} times apart from its bridges`)
+    }
   }
+  // Different lands still have different roads.
+  assert.ok(used.size >= 10, [...used].join(', '))
 })
 
 test('the player may switch off towers a level offers down to three, and the build menu and autopilot keep to the rest', () => {
@@ -1186,4 +1207,255 @@ test('the player may switch off towers a level offers down to three, and the bui
   const built = auto.towers.filter(Boolean).map(t => t!.kind)
   assert.ok(built.length >= 3, `the autopilot built ${built.length} towers`)
   assert.ok(built.every(k => kept.includes(k)), `the autopilot built ${built.join(', ')}`)
+})
+
+test('drilled troops march in full ranks from kerb to kerb, on many levels, and one shell clears a whole block', () => {
+  const drilled = (kind: string) => ENEMIES[kind].traits.includes('formation')
+  const kinds = Object.keys(ENEMIES).filter(drilled)
+  assert.ok(kinds.length >= 3, 'several kinds march in step')
+  let parades = 0
+  for (const level of levels) {
+    let seen = 0
+    for (const w of level.waves) for (const g of w.groups) {
+      if (!drilled(g.kind) || g.drop) continue
+      seen += g.count
+      assert.ok((g.ranks ?? 0) >= 4, `level ${level.number}: ${g.kind} come out of step`)
+      assert.ok(g.count >= g.ranks! * 2, `level ${level.number}: a block of ${g.count} ${g.kind} is not a block`)
+    }
+    if (seen >= 40) parades++
+  }
+  assert.ok(parades >= 50, `${parades} levels hold a parade`)
+  // They are brittle for how they look: far less health than a plain orc.
+  for (const kind of kinds) assert.ok(ENEMIES[kind].hp * 2 < ENEMIES.orc.hp, `${kind} is brittle`)
+  // A rank steps off together and spreads evenly over the road.
+  const level = levels.find(l => l.waves[0].groups.some(g => g.ranks))!
+  const engine = new Engine(level)
+  engine.callWave()
+  const g = level.waves[0].groups.find(x => x.ranks)!
+  play(engine, 60, () => engine.enemies.filter(e => e.kind === g.kind).length >= g.ranks! * 2)
+  const ranks = new Map<string, number[]>()
+  for (const e of engine.enemies) if (e.kind === g.kind) ranks.set(e.dist.toFixed(2), [...ranks.get(e.dist.toFixed(2)) ?? [], e.lateral])
+  const [front] = [...ranks.values()]
+  assert.equal(front.length, g.ranks)
+  front.sort((a, b) => a - b)
+  const gaps = front.slice(1).map((v, i) => v - front[i])
+  assert.ok(Math.max(...gaps) - Math.min(...gaps) < 1e-6, 'evenly spaced')
+  assert.ok(front[0] < -ROAD_HALF * .6 && front.at(-1)! > ROAD_HALF * .6, 'from kerb to kerb')
+})
+
+test('some strong enemies slowly regrow health until fire or poison stops them', () => {
+  const mending = Object.values(ENEMIES).filter(d => d.regen && !d.boss)
+  assert.ok(mending.length >= 3)
+  for (const id of ['mosshulk', 'bloodlord']) assert.ok(levels.some(l => l.waves.some(w => w.groups.some(g => g.kind === id))), `${id} turns up`)
+  const engine = new Engine(getLevel(40))
+  const hulk = engine.spawnEnemy('mosshulk', 0, engine.paths[0].length * .2)
+  hulk.hp = hulk.maxHp * .5
+  let from = hulk.hp
+  play(engine, 2)
+  const gained = hulk.hp - from
+  assert.ok(gained > 0 && gained < hulk.maxHp * .1, 'slowly')
+  hulk.poisonT = 5
+  from = hulk.hp
+  play(engine, 2)
+  assert.ok(hulk.hp <= from, 'poison keeps the wound open')
+})
+
+test('bosses heal themselves a few times, harden their allies and call in airdrops', () => {
+  const shows = (seen: GameEvent[], kind: string) => seen.filter(ev => ev.t === 'ability' && ev.kind === kind)
+  const bosses = Object.values(ENEMIES).filter(d => d.boss)
+  for (const skill of ['selfHeal', 'fortify', 'drop', 'summon', 'disable', 'hurl'] as const)
+    assert.ok(bosses.filter(d => d[skill]).length >= 5, `at least five bosses know ${skill}`)
+  // The cure works, a stun breaks it, and each one is weaker than the last until none are left.
+  let engine = new Engine(getLevel(30))
+  engine.lives = 1e6
+  engine.callWave()
+  engine.hero.unit.hp = 0
+  const healer = bosses.find(d => d.selfHeal && !d.flying && !d.regen && !d.revive)!
+  const boss = engine.spawnEnemy(healer.id, 0, 4)
+  const cures: number[] = []
+  for (let k = 0; k < SELF_MENDS; k++) {
+    boss.hp = boss.maxHp * .4
+    boss.cds.selfHeal = 0
+    const before = boss.hp
+    play(engine, healer.selfHeal!.dur + .3)
+    cures.push(boss.hp - before)
+  }
+  assert.ok(cures[0] > boss.maxHp * healer.selfHeal!.pct * .8, `the first cure is a big one: ${cures[0]}`)
+  assert.ok(cures[1] < cures[0] * .75 && cures[2] < cures[1] * .75, `each is weaker: ${cures}`)
+  boss.hp = boss.maxHp * .4
+  boss.cds.selfHeal = 0
+  assert.equal(shows(play(engine, 2), 'selfHeal').length, 0, 'then it has none left')
+  // Hardened allies take less damage for a while.
+  engine = new Engine(getLevel(30))
+  const guard = bosses.find(d => d.fortify && !d.flying)!
+  const lord = engine.spawnEnemy(guard.id, 0, 20)
+  const pack = Array.from({ length: 6 }, (_, i) => engine.spawnEnemy('orc', 0, 19 - i * .3))
+  lord.cds.fortify = 0
+  assert.equal(shows(play(engine, .2), 'fortify').length, 1)
+  assert.ok(pack.every(e => e.wardT > 0 && e.ward > 0))
+  const full = pack[0].hp
+  engine.damage(pack[0], 20, 'physical', null, 0)
+  const warded = full - pack[0].hp
+  pack[1].ward = 0
+  const bare = pack[1].hp
+  engine.damage(pack[1], 20, 'physical', null, 0)
+  assert.ok(warded < bare - pack[1].hp, 'the ward takes part of the blow')
+  // A boss's own airdrop lands on the road ahead of it.
+  engine = new Engine(getLevel(30))
+  engine.lives = 1e6
+  engine.callWave()
+  const caller = bosses.find(d => d.drop && !d.flying)!
+  const chief = engine.spawnEnemy(caller.id, 0, 10)
+  chief.cds.drop = 0
+  const seen = play(engine, 6)
+  assert.ok(seen.some(ev => ev.t === 'dropship' && ev.boss))
+  assert.equal(seen.filter(ev => ev.t === 'landed').length, caller.drop!.count)
+})
+
+test('on some levels paratroops drop at random spots along a stretch of road, and the wave waits for them', () => {
+  const dropping = levels.filter(l => l.airdrops)
+  assert.ok(dropping.length >= 15 && dropping.length <= 40, `${dropping.length} levels with airdrops`)
+  for (const l of levels) assert.equal(l.waves.some(w => w.groups.some(g => g.drop)), l.airdrops, `level ${l.number}`)
+  const spots = [1, 2].map(seed => {
+    const level = dropping[2], wave = level.waves.findIndex(w => w.groups.some(g => g.drop))
+    const group = level.waves[wave].groups.find(g => g.drop)!
+    const engine = new Engine(level, seed)
+    reachWave(engine, wave + 1)
+    const falls: { x: number; z: number }[] = [], downs: { x: number; z: number }[] = []
+    for (const ev of play(engine, 40, seen => seen.filter(e => e.t === 'landed').length >= group.count)) {
+      if (ev.t === 'airdrop') falls.push(ev)
+      if (ev.t === 'landed') downs.push(ev)
+    }
+    assert.equal(downs.length, group.count, 'everyone who jumps lands')
+    for (const d of downs) {
+      assert.ok(falls.some(f => Math.hypot(f.x - d.x, f.z - d.z) < .05), 'where the shadow showed')
+      assert.ok(distanceToPaths(d, level.map.paths) <= ROAD_HALF, 'on the road')
+    }
+    return downs.map(d => d.x.toFixed(1) + ',' + d.z.toFixed(1)).join(' ')
+  })
+  assert.notEqual(spots[0], spots[1], 'never the same spots twice')
+})
+
+/** The enemies of the current wave still to march in. */
+const marching = (engine: Engine) => (engine as unknown as { queue: { t: number; kind: string; path: number }[] }).queue
+
+test('bomb rats run down the road into the enemy, and horse archers ride out, shoot on the move and leave at the far end', () => {
+  // A den far from the enemy still reaches it: rats have no range.
+  const engine = new Engine(getLevel(20))
+  engine.gold = 1e5
+  engine.lives = 1e6
+  const path = engine.paths[0]
+  const pads = engine.level.map.pads.map((p, i) => i).filter(i => engine.padState[i] === 'open' && !engine.towers[i])
+  assert.ok(engine.build(pads[0], 'ratnest'))
+  assert.equal(engine.runners.length, 0, 'nobody runs before the battle')
+  engine.callWave()
+  marching(engine).length = 0
+  engine.hero.unit.hp = 0
+  const crowd = Array.from({ length: 8 }, (_, i) => engine.spawnEnemy('orc', 0, 6 - i * .3))
+  for (const e of crowd) { e.stunT = 1e6; e.hp = e.maxHp = 1e5 }
+  const seen = play(engine, 40, ev => ev.some(x => x.t === 'impact' && x.style === 'rat'))
+  assert.ok(seen.some(ev => ev.t === 'runner' && ev.model === 'bombrat' && ev.action === 'out'))
+  const bang = seen.find(ev => ev.t === 'impact' && ev.style === 'rat')
+  assert.ok(bang && bang.t === 'impact' && Math.hypot(bang.x - crowd[0].x, bang.z - crowd[0].z) < 4, 'it goes off among them')
+  assert.ok(crowd.filter(e => e.hp < e.maxHp).length >= 2, 'and hurts several at once')
+  assert.ok(engine.runners.filter(r => !r.dead).length <= engine.towers[pads[0]]!.stats.runners!.count)
+  assert.ok(engine.towers[pads[0]]!.damage > 0, 'the den gets the credit')
+  // Horse archers shoot what they meet; with nobody about they ride to the enemy's gate and are gone.
+  const camp = new Engine(getLevel(20))
+  camp.gold = 1e5
+  camp.lives = 1e6
+  camp.hero.unit.hp = 0
+  assert.ok(camp.build(pads[0], 'outriders'))
+  camp.callWave()
+  marching(camp).length = 0
+  const target = camp.spawnEnemy('orc', 0, path.length * .3)
+  target.stunT = 1e6
+  target.hp = target.maxHp = 1e5
+  const shots = play(camp, 60, ev => ev.filter(x => x.t === 'shot' && x.style === 'rider').length >= 3)
+  assert.ok(shots.filter(ev => ev.t === 'shot' && ev.style === 'rider').length >= 3, 'they shoot')
+  assert.ok(target.hp < target.maxHp)
+  // Keep the battle going with one enemy they cannot reach.
+  target.dist = 0
+  target.hp = 0
+  camp.damage(target, 1e9, 'true', null, 0)
+  marching(camp).push({ t: camp.time + 300, kind: 'orc', path: 0 })
+  const rode = play(camp, 90, ev => ev.some(x => x.t === 'runner' && x.action === 'leave'))
+  assert.ok(rode.some(ev => ev.t === 'runner' && ev.model === 'horsearcher' && ev.action === 'leave'), 'and leave at the end of the road')
+})
+
+test('bomb rats waiting by their den go for enemies on every road that passes it, and an earthquake leaves no runner on the closed road', () => {
+  let dens = 0
+  for (const level of levels.filter(l => l.number >= 14 && l.map.lanes > 1)) {
+    const engine = new Engine(level)
+    const near = (pad: { x: number; z: number }) => Array.from({ length: level.map.lanes }, (_, i) => ({ i, ...projectOnPath(engine.paths[i], pad.x, pad.z) }))
+      .filter(h => h.away <= 6).sort((a, b) => a.away - b.away)
+    // A pad between two roads that are apart from each other there.
+    const pad = level.map.pads.findIndex((p, i) => {
+      const [a, b] = near(p)
+      if (!b || engine.padState[i] !== 'open' || engine.towers[i]) return false
+      const s = samplePath(engine.paths[b.i], b.along)
+      return projectOnPath(engine.paths[a.i], s.x, s.z).away > 3
+    })
+    if (pad < 0) continue
+    const other = near(level.map.pads[pad])[1]
+    engine.gold = 1e5
+    engine.lives = 1e6
+    engine.build(pad, 'ratnest')
+    engine.callWave()
+    marching(engine).length = 0
+    marching(engine).push({ t: engine.time + 300, kind: 'orc', path: 0 })
+    engine.hero.unit.hp = 0
+    play(engine, 6)
+    assert.ok(engine.runners.length > 0 && engine.runners.every(r => r.path !== other.i && r.out < .6), `level ${level.number}: the litter waits by the den`)
+    const orc = engine.spawnEnemy('orc', other.i, other.along)
+    orc.stunT = 1e6
+    orc.hp = orc.maxHp = 1e5
+    play(engine, 8, ev => ev.some(x => x.t === 'impact' && x.style === 'rat'))
+    assert.ok(orc.hp < orc.maxHp, `level ${level.number}: the rats ignore the other road`)
+    if (++dens >= 3) break
+  }
+  assert.ok(dens >= 2, `${dens} dens between two roads`)
+
+  const level = levels.find(l => l.number >= 15 && l.map.detours.length)!
+  const d = level.map.detours[0], quake = level.events.find(ev => ev.kind === 'quake' && ev.detour === 0)!
+  const engine = new Engine(level)
+  engine.gold = 1e6
+  engine.lives = 1e6
+  level.map.pads.forEach((_, i) => engine.build(i, i % 2 ? 'outriders' : 'ratnest'))
+  reachWave(engine, quake.wave - 1)
+  for (let t = 0; t < 40 && !engine.runners.some(r => r.path === d.base && r.out >= 1); t++) play(engine, .5)
+  assert.ok(engine.runners.some(r => r.path === d.base), 'some are out on the road that will close')
+  reachWave(engine, quake.wave)
+  assert.equal(engine.live[d.base], false)
+  assert.ok(engine.runners.length > 0 && engine.runners.every(r => r.dead || engine.live[r.path]), 'nobody runs on over the gap')
+})
+
+test('armies come out of caves, burrows, hollow trees, crypts, lakes, ships, airships and portals', () => {
+  const count = new Map<string, number>()
+  for (const level of levels) {
+    const { entrances, paths, lanes } = level.map
+    // Every road that is open from the start has its way in, right where the road begins.
+    const roads = entrances.flatMap(e => e.paths).sort((a, b) => a - b)
+    assert.deepEqual(roads, Array.from({ length: lanes }, (_, i) => i), `level ${level.number}`)
+    for (const e of entrances) {
+      count.set(e.kind, (count.get(e.kind) ?? 0) + 1)
+      for (const p of e.paths) assert.ok(Math.hypot(paths[p][0].x - e.x, paths[p][0].z - e.z) < 1.2, `level ${level.number}: the ${e.kind} is off its road`)
+    }
+    assert.equal(new Set(entrances.map(e => e.kind)).size, entrances.length, `level ${level.number} repeats a kind of entrance`)
+  }
+  assert.deepEqual([...count.keys()].sort(), ['burrow', 'cave', 'crypt', 'lake', 'portal', 'ship', 'sky', 'tree'])
+  for (const [kind, n] of count) assert.ok(n >= 4, `only ${n} ${kind}`)
+})
+
+test('the country carries on past every map edge, and nothing beyond it stands on the battlefield', () => {
+  for (const level of levels) {
+    const { map } = level
+    const { scene } = runOn(map)
+    const far = planBackdrop(map, scene, () => 2)
+    assert.ok(far.length >= 40 || scene.sea, `level ${level.number} has bare surroundings: ${far.length}`)
+    for (const d of far) {
+      assert.ok(d.x < 0 || d.z < 0 || d.x > map.width || d.z > map.height, `level ${level.number}: ${d.model} stands inside the map`)
+      assert.ok(d.x > -DRESSED.side - 4 && d.x < map.width + DRESSED.side + 4 && d.z > -DRESSED.far - 4 && d.z < map.height + DRESSED.near + 4)
+    }
+  }
 })

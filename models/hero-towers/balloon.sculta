@@ -22,6 +22,8 @@ def sock(m) = m | mat("sock white", color=(.9,.86,.74), roughness=.8)
 def flame(m) = m | mat("burner flame", color=(1,.5,.12), emissive=(.95,.4,.06))
 def tint(m) = m | mat("trim", color=(.93,.93,.93), roughness=.65)
 def shade(m) = m | mat("trim dark", color=(.6,.6,.6), roughness=.65)
+def yellow(m) = m | mat("vane yellow", color=(1,.8,.2), roughness=.6)
+def wheelred(m) = m | mat("vane red", color=(.9,.28,.22), roughness=.6)
 def front(m) = m | rot(90,0,0)
 def side(m) = m | rot(90,0,90)
 # Balloon envelope: mouth at z=.3, crown at z=.88. The gores are a second
@@ -44,6 +46,7 @@ base__mast = dwood(cone(.075,.05,1.06,segs=4,z0=1.24) | rot(0,0,45))
 base__struts = dwood(box(.04,.04,.46) | rot(0,-34,0) | move(.2,0,1.5) | radial(4,r=0))
 base__gallery = wood(cyl(.24,.05,segs=8,z0=1.88) | rot(0,0,22.5))
 base__cap = iron(cyl(.07,.08,segs=8,z0=2.22))
+base__vanepost = dwood(box(.05,.05,.6,at=(.52,-.59,1.32)))
 
 # Tintable sign over the doors, pennants on two front poles and a swallowtail
 # streamer on the mast.
@@ -95,6 +98,13 @@ head__burner = flame(cone(.045,0,.08,segs=4,z0=.24))
 head__envelope = cream(envelope(1))
 head__gores = red(gores(1))
 
+# Idle: a wind wheel on the front of the roof. Pivot on its hub, mounted at
+# (.52,-.65,1.58); spins about Y clear of the sign and the weathervane.
+def blade(a) = front(extrude2d([(.03,.005),(.28,0),(.24,.155),(.05,.1)],-.014,.014)) | rot(0,a,0)
+idle__sails = wheelred(blade(0) | add(blade(180)))
+idle__sails2 = yellow(blade(90) | add(blade(270)))
+idle__boss = blue(cone(.055,0,.07,segs=5) | rot(90,0,0) | move(0,-.03,0))
+
 # Preview only: the balloon at its pivot height (the game ignores preview__).
 preview__tether = head__tether | move(0,0,2.3)
 preview__basket = head__basket | move(0,0,2.3)
@@ -103,3 +113,6 @@ preview__ropes = head__ropes | move(0,0,2.3)
 preview__burner = head__burner | move(0,0,2.3)
 preview__envelope = head__envelope | move(0,0,2.3)
 preview__gores = head__gores | move(0,0,2.3)
+preview__idle_sails = idle__sails | move(.52,-.65,1.58)
+preview__idle_sails2 = idle__sails2 | move(.52,-.65,1.58)
+preview__idle_boss = idle__boss | move(.52,-.65,1.58)

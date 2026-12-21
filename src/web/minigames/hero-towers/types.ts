@@ -10,9 +10,10 @@ export type Point = { x: number; z: number }
 
 /** Towers the player builds, plus the two neutral towers that some maps place in advance. */
 export type TowerKind = 'archer' | 'barracks' | 'mage' | 'cannon' | 'binding' | 'bomb' | 'quake' | 'fire'
-  | 'lightning' | 'necro' | 'cavalry' | 'ballista' | 'elves' | 'elemental' | 'rocket' | 'balloon' | 'sentinel' | 'watchtower'
+  | 'lightning' | 'necro' | 'cavalry' | 'ballista' | 'elves' | 'elemental' | 'rocket' | 'balloon' | 'ratnest' | 'outriders'
+  | 'sentinel' | 'watchtower'
 export type AttackStyle = 'arrow' | 'magic' | 'cannon' | 'bomb' | 'chain' | 'pulse' | 'flame' | 'bind' | 'bolt' | 'element' | 'barracks'
-  | 'rocket' | 'balloon'
+  | 'rocket' | 'balloon' | 'rat' | 'rider'
 export type SoldierModel = 'footman' | 'skeleton' | 'cavalry' | 'elf' | 'treant' | 'wolf' | 'bear' | 'angel'
 export type EnemyModel = 'grunt' | 'wolf' | 'orc' | 'knight' | 'shaman' | 'golem' | 'wraith' | 'warlock' | 'troll'
   | 'spider' | 'skeleton' | 'bat' | 'gargoyle' | 'wyvern' | 'ogre' | 'lich' | 'hydra' | 'demon' | 'dragon'
@@ -20,6 +21,7 @@ export type EnemyModel = 'grunt' | 'wolf' | 'orc' | 'knight' | 'shaman' | 'golem
   | 'rat' | 'scarab' | 'gremlin' | 'crow' | 'slime' | 'drummer'
   | 'ratking' | 'warlord' | 'treantking' | 'yeti' | 'minotaur' | 'scorpion' | 'crab'
   | 'piratecaptain' | 'tortoise' | 'phoenix' | 'foxspirit' | 'krakenspawn' | 'demonking' | 'slimeking'
+  | 'legionary' | 'pikeling' | 'terracotta' | 'mosshulk' | 'bloodlord'
 /** Easy, normal, hard and expert: enemy strength and numbers, starting gold, lives and elite waves. */
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'expert'
 
@@ -77,6 +79,23 @@ export interface TowerStats {
   actives: Active[]
   soldiers?: SoldierStats
   balloons?: BalloonStats
+  runners?: RunnerStats
+}
+
+/** Units a tower keeps sending out along the roads by themselves: bomb rats that run into the enemy and blow up, and horse
+ * archers that ride towards the enemy's gate, shooting, and leave the map where the road begins. */
+export interface RunnerStats {
+  model: 'bombrat' | 'horsearcher'
+  /** Most of them out at once; the tower sends a new one every interval while there is room. */
+  count: number
+  speed: number
+  /** Riders only: health, seconds between shots and reach. */
+  hp?: number
+  reload?: number
+  reach?: number
+  /** Arrows a rider looses at once, each at another foe. */
+  volley?: number
+  tint?: string
 }
 
 /** Bomber balloons drift slowly anywhere on the map and drop bombs on what passes below. */
@@ -164,6 +183,7 @@ export interface TowerDef {
 export type EnemyTrait = 'air' | 'armored' | 'magicResist' | 'fast' | 'tank' | 'regen' | 'ethereal' | 'healer' | 'summoner'
   | 'disabler' | 'swarm' | 'boss' | 'shield' | 'haste' | 'splitter' | 'rubble' | 'seal' | 'freeze'
   | 'mounted' | 'fusion' | 'thrower' | 'guardian' | 'ranged' | 'charge' | 'rage' | 'revive' | 'burrow' | 'blink' | 'stomp'
+  | 'formation' | 'mending' | 'fortify' | 'paratroops'
 /** How a boss jams the defence: rubble and ice need taps, a seal costs gold. */
 export type JamMode = 'rubble' | 'seal' | 'ice'
 export interface EnemyDef {
@@ -182,6 +202,7 @@ export interface EnemyDef {
   interval: number
   flying?: boolean
   ethereal?: boolean
+  /** Health a second it grows back by itself; burning or poison stops it. */
   regen?: number
   slowResist?: number
   /** Heals allies in range; with beam it pours the whole amount into the most wounded one. */
@@ -206,6 +227,12 @@ export interface EnemyDef {
   stomp?: { r: number; stun: number; dmg: number; cd: number }
   haste?: { r: number; mul: number; dur: number; cd: number }
   shield?: { type: DamageType | 'all'; dur: number; cd: number }
+  /** Stops to knit its own wounds: this share of its full health over dur seconds, once it is hurt enough. */
+  selfHeal?: { pct: number; dur: number; cd: number }
+  /** Hardens every ally in reach: they take this much less damage for a while. */
+  fortify?: { r: number; reduce: number; dur: number; cd: number }
+  /** Calls minions down by parachute at random spots along its road, up to spread metres ahead. */
+  drop?: { kind: string; count: number; cd: number; spread: number }
   jam?: { mode: JamMode; cd: number; count: number }
   /** Bursts forward through soldiers now and then. */
   charge?: { cd: number; dur: number; mul: number }
@@ -271,6 +298,9 @@ export interface SceneDef {
   rivers: River[]
   bridges: Bridge[]
   patches: Patch[]
+  /** What the roads are made of across open country, and what the town's streets and the castle's forecourt are paved with. */
+  road: RoadKind
+  street: RoadKind
   /** Height of the hills that ring the battlefield, the noise seed, and circles kept flat for water. */
   relief: number
   seed: number
@@ -283,13 +313,21 @@ export interface SceneDef {
   wall?: TownWall
 }
 export type ResourceKind = 'wood' | 'stone' | 'crystal'
+/** Road surfaces. Planks are bridge decks and boardwalks. */
+export type RoadKind = 'dirt' | 'gravel' | 'flagstone' | 'cobble' | 'mud' | 'rock' | 'planks' | 'sand' | 'snow'
+  | 'basalt' | 'crystal' | 'slate'
 /** A tree, rock or crystal inside the map that the hero can harvest for gold. */
 export interface ResourceNode { decor: number; kind: ResourceKind; x: number; z: number; r: number; h: number; hits: number; gold: number }
-export type VignetteKind = 'woodcutter' | 'hunter' | 'penguins' | 'goblins' | 'frogs'
-/** A small looping scene of villagers or animals at the edge of the battlefield. */
-export interface Vignette { kind: VignetteKind; x: number; z: number; rot: number }
+export type VignetteKind = 'woodcutter' | 'hunter' | 'penguins' | 'goblins' | 'frogs' | 'goats' | 'monkeys' | 'rockspirits' | 'prospector' | 'herbalist'
+/** A small looping scene of villagers or animals beside the road; size is how much larger than its own metres there is room to draw it. */
+export interface Vignette { kind: VignetteKind; x: number; z: number; rot: number; size: number }
 /** A sealed cave whose route (paths[path]) opens during the level. The route joins a road at index join. */
 export interface Cave { x: number; z: number; rot: number; path: number; join: number }
+/** Where an army comes from at the start of a road: through a portal, out of a cave, a burrow, a hollow tree or a crypt, up from a
+ * lake or the sea, down the ramp of a landing ship, or down ropes from an airship. */
+export type EntranceKind = 'portal' | 'cave' | 'burrow' | 'tree' | 'crypt' | 'lake' | 'ship' | 'sky'
+/** The way in at the start of one or more roads. rot faces along the road. */
+export interface Entrance extends Point { rot: number; kind: EntranceKind; fluid?: Fluid; paths: number[] }
 /** An earthquake closes paths[base] between indices from and to; paths[alt] takes over (its new stretch ends at altTo). */
 export interface Detour { base: number; alt: number; from: number; to: number; altTo: number
   /** Pads that rise beside the new stretch, and pads along the old stretch that break, when the quake strikes. */
@@ -308,6 +346,8 @@ export interface MapDef {
   biome: Biome
   nodes: ResourceNode[]
   vignettes: Vignette[]
+  /** The way in of every road that is open from the start. */
+  entrances: Entrance[]
   caves: Cave[]
   detours: Detour[]
   neutral: { pad: number; kind: TowerKind }[]
@@ -331,13 +371,17 @@ export type MapEvent =
   | { kind: 'rise'; wave: number; pads: number[] }
   /** The ground gives way under some pads; towers on them are refunded in full. */
   | { kind: 'collapse'; wave: number; pads: number[] }
-export interface SpawnGroup { kind: string; count: number; gap: number; delay: number; path: number }
+export interface SpawnGroup { kind: string; count: number; gap: number; delay: number; path: number
+  /** Marches in ranks this many abreast across the road; gap is then the time between two ranks. */
+  ranks?: number
+  /** Comes down by parachute instead of marching in: each lands at a random spot between these shares of the road. */
+  drop?: [number, number] }
 export interface WaveDef { groups: SpawnGroup[]; boss?: 1 | 2 | 3
   /** Several mini bosses march together. */
   elite?: boolean
   /** What kind of wave it is: rush, swarm, armored, air, siege and so on. */
   theme?: string
-  /** How it marches: column, vanguard (heavies first), escort (squads) or flood (swarm pulses). */
+  /** How it marches: column, vanguard (heavies first), escort (squads), flood (swarm pulses) or ranks (blocks in step). */
   formation?: string
   /** Health of this wave's enemies on top of the level's, which eases a harder difficulty in over the first waves. */
   hp?: number }
@@ -370,4 +414,6 @@ export interface LevelDef {
   events: MapEvent[]
   /** Waves on which the final boss briefly shows up, summons minions and retreats. */
   cameos: number[]
+  /** Some waves bring paratroops that land along the roads. */
+  airdrops: boolean
 }

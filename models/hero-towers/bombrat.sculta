@@ -1,0 +1,32 @@
+# title 爆炸鼠 / Bomb Rat
+# Friendly rat running towards -Y with a round black bomb strapped to its
+# back. Metres, Z up, feet on Z=0. Nose tip at y=-.4, tail tip at y=+.4.
+# Warm brown fur, big round pink ears, cyan flying goggles and a blue
+# neckerchief keep it apart from the enemy rats; the short fuse ends in a
+# glowing spark. Four separate wedge feet reach up into the body, and nothing
+# else comes below the hips at z=.12, so the game can swing the legs.
+def fur(m) = m | mat("warm fur", color=(.8,.5,.26), roughness=.85)
+def pink(m) = m | mat("rat pink", color=(1,.66,.66), roughness=.7)
+def blue(m) = m | mat("neckerchief", color=(.2,.48,.95), roughness=.7)
+def lens(m) = m | mat("goggles", color=(.6,.94,1), roughness=.25)
+def leather(m) = m | mat("strap", color=(.98,.8,.4), roughness=.8)
+def black(m) = m | mat("bomb", color=(.15,.15,.19), metallic=.4, roughness=.45)
+def cord(m) = m | mat("fuse", color=(.9,.84,.7), roughness=.9)
+def spark(m) = m | mat("spark", color=(1,.55,.12), emissive=(1,.45,.08))
+def lie(m) = m | rot(90,0,0)
+
+# Plump body, a big head and a pink nose.
+root__body = fur(lie(revolve([(0,0),(.12,.09),(.11,.26),(0,.36)],segs=6)) | scale(1.12,1,.95) | move(0,.25,.215))
+root__head = fur(lie(revolve([(0,0),(.12,.06),(.105,.15),(0,.27)],segs=6)) | scale(1.08,1,.95) | move(0,-.1,.245))
+root__nose = pink(lie(cone(.035,0,.05,segs=4)) | move(0,-.365,.245))
+root__ears = pink(lie(extrude2d([(-.03,0),(.05,.01),(.1,.12),(-.03,.14)],-.01,.01)) | rot(-25,0,0) | rot(0,0,25) | move(.065,-.13,.315) | mirror(x))
+root__goggles = lens(box(.08,.05,.08) | rot(-32,0,20) | move(.056,-.232,.34) | mirror(x))
+root__scarf = blue(lie(cone(.12,.15,.06,segs=6)) | scale(1.05,1,.9) | move(0,-.085,.24))
+root__legs = pink(cone(.068,0,.25,segs=4,z0=0) | rot(0,0,45) | scale(.8,1.3,1) | move(.095,-.095,0) | mirror(x) | add(cone(.074,0,.27,segs=4,z0=0) | rot(0,0,45) | scale(.8,1.5,1) | move(.105,.135,0) | mirror(x)))
+root__tail = pink(cone(.032,0,.25,segs=4) | rot(-68,0,0) | move(0,.3,.245))
+
+# The bomb sits in the small of the back under a strap.
+root__bomb = black(revolve([(0,-.145),(.13,-.075),(.13,.075),(0,.145)],segs=8) | move(0,.09,.365))
+root__strap = leather(lie(extrude2d([(-.13,-.17),(.13,-.17),(.139,.08),(0,.159),(-.139,.08)],-.022,.022)) | move(0,.115,.365))
+root__fuse = cord(cone(.03,.022,.07,segs=3) | move(0,.055,.512))
+root__spark = spark(cone(.045,0,.055,segs=4,z0=0) | mirror(z) | move(0,.055,.565))
