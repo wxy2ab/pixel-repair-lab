@@ -15,7 +15,9 @@ description: "为 Three.js / ThreeJS WebGL 游戏开发、接入、调优实时�
 
 ## 在项目里使用
 
-本仓库的飞行射击和雷霆飞机大战共用 [flightVfx.ts](../../../src/web/flightVfx.ts)，直接引用本技能的 `assets/runtime/vfx-kit.js`。这里无需再次安装。在项目根目录运行 `node .agents/skills/gamefactory-vfx/scripts/smoke.mjs .agents/skills/gamefactory-vfx/assets/runtime` 即可离线自检。发布构建由 Vite 同步复制许可证和来源。
+本仓库直接引用本技能的 `assets/runtime/vfx-kit.js`，无需再次安装。飞行射击和雷霆飞机大战共用 [flightVfx.ts](../../../src/web/flightVfx.ts)。机潮生存的 [survivalVfx.ts](../../../src/web/survivalVfx.ts) 展示了如何让大量敌机共享粒子池，并将地面预警和雷达保留在上层 Canvas。
+
+在项目根目录运行 `node .agents/skills/gamefactory-vfx/scripts/smoke.mjs .agents/skills/gamefactory-vfx/assets/runtime` 即可离线自检。发布构建由 Vite 同步复制许可证和来源。
 
 ### 其他项目
 

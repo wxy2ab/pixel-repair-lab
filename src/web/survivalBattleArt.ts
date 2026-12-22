@@ -1,4 +1,4 @@
-import { SURVIVAL_STEP_MS, type SurvivalEnemy, type SurvivalEnemyKind, type SurvivalShot, type SurvivalState } from '../shared/survival'
+import { SURVIVAL_EFFECT_TICKS, SURVIVAL_STEP_MS, type SurvivalEnemy, type SurvivalEnemyKind, type SurvivalShot, type SurvivalState } from '../shared/survival'
 
 type Pen = CanvasRenderingContext2D
 type Turret = SurvivalState['turrets'][number]
@@ -89,7 +89,59 @@ export function drawTurret(p: Pen, tower: Turret) {
   p.restore()
 }
 
-export function drawHostileAttacks(p: Pen, state: SurvivalState, layer?: 'warning' | 'active') {
+function burst(p: Pen, x: number, y: number, radius: number, age: number) {
+  p.save()
+  p.translate(x,y)
+  p.globalAlpha = 1-age
+  const size = radius*(.8+age)
+  const glow = p.createRadialGradient(0,0,0,0,0,size)
+  glow.addColorStop(0,'#fffacd')
+  glow.addColorStop(.48,'#ffab43e6')
+  glow.addColorStop(1,'#ff491900')
+  p.fillStyle = glow
+  p.fillRect(-size,-size,size*2,size*2)
+  p.rotate(x+y)
+  const reach = radius*(.5+age*(2-age)*1.7)
+  for (let i=0;i<10;i++) {
+    p.rotate(tau/10)
+    p.fillStyle = i%2 ? '#fff0a5' : '#ff984a'
+    const tip = reach*(1-.13*(i%3))
+    const length = radius*(.58-.4*age)
+    p.fillRect(tip-length,-1,length,2)
+  }
+  p.restore()
+}
+
+export function drawSurvivalBursts(p: Pen, state: SurvivalState) {
+  for (const effect of state.effects) {
+    const age = (state.tick-effect.tick)/SURVIVAL_EFFECT_TICKS
+    if (effect.kind === 'burst') {
+      burst(p,effect.x,effect.y-effect.radius*.75,effect.radius,age)
+      continue
+    }
+    if (effect.kind !== 'loot') continue
+    p.save()
+    p.globalAlpha = 1-age
+    for (const side of [-1,1]) {
+      if (side < 0 ? !effect.parts : !effect.coins) continue
+      p.fillStyle = side < 0 ? '#8affd3' : '#ffe181'
+      for (let i=0;i<3;i++) {
+        const x = effect.x+side*(20+6*Math.sin(i*2+age*3)), y = effect.y-5-i*8-age*30
+        const r = i === 1 ? 4 : 2
+        p.fillRect(x-r,y-1,r*2,2)
+        p.fillRect(x-1,y-r,2,r*2)
+      }
+    }
+    p.restore()
+  }
+  for (const hazard of state.threats) {
+    if (hazard.phase !== 'active' || (hazard.kind !== 'blast' && hazard.kind !== 'artillery')) continue
+    const age = (state.tick-hazard.fireTick)/(hazard.endTick-hazard.fireTick+1)
+    burst(p,hazard.to.x,hazard.to.y,hazard.radius*.38,age)
+  }
+}
+
+export function drawHostileAttacks(p: Pen, state: SurvivalState, layer?: 'warning' | 'active', quiet = false) {
   for (const hazard of state.threats) {
     // Artillery can originate beyond the camera. Keep its landing site above the actors.
     if (layer && (hazard.kind === 'artillery' ? layer !== 'active' : hazard.phase !== layer)) continue
@@ -146,6 +198,16 @@ export function drawHostileAttacks(p: Pen, state: SurvivalState, layer?: 'warnin
     } else {
       const angle = Math.atan2(to.y-from.y,to.x-from.x)
       p.translate(hazard.x,hazard.y); p.rotate(angle)
+      if (!quiet) {
+        const length = Math.min(radius*8,Math.hypot(hazard.x-from.x,hazard.y-from.y))
+        if (length > radius*2.3) {
+          const wake = p.createLinearGradient(-length,0,0,0)
+          wake.addColorStop(0,ink+'00')
+          wake.addColorStop(1,ink)
+          p.fillStyle = wake
+          p.beginPath(); p.moveTo(-length,0); p.lineTo(0,-radius*.8); p.lineTo(0,radius*.8); p.fill()
+        }
+      }
       p.fillStyle = '#381e31'; p.strokeStyle = ink
       p.beginPath(); p.moveTo(radius+1,0); p.lineTo(0,-radius); p.lineTo(-radius*2.3,0); p.lineTo(0,radius); p.closePath(); p.fill(); p.stroke()
       p.fillStyle = '#ffe6c0'
@@ -155,12 +217,13 @@ export function drawHostileAttacks(p: Pen, state: SurvivalState, layer?: 'warnin
   }
 }
 
-export function drawArsenalShot(p: Pen, shot: SurvivalShot, quiet: boolean) {
+export function drawArsenalShot(p: Pen, shot: SurvivalShot, quiet: boolean, spatial = false) {
   const { kind, from, to } = shot
   if (kind !== 'rail' && kind !== 'seeker' && kind !== 'blade' && kind !== 'turret') return false
   const dx = to.x-from.x, dy = to.y-from.y, length = Math.hypot(dx,dy)
   p.save()
-  p.translate(from.x,from.y-(kind === 'turret' ? 16 : 11)); p.rotate(Math.atan2(dy,dx))
+  const lift = spatial ? 0 : kind === 'turret' ? 16 : 11
+  p.translate(from.x,from.y-lift); p.rotate(Math.atan2(dy,dx))
   if (kind === 'blade') {
     const r = length
     p.fillStyle = '#90f5e12e'; p.strokeStyle = '#bafde8'; p.lineWidth = 2
@@ -178,6 +241,7 @@ export function drawArsenalShot(p: Pen, shot: SurvivalShot, quiet: boolean) {
       p.beginPath(); p.moveTo(length,0); p.lineTo(length-13,-4); p.lineTo(length-10,0)
       p.lineTo(length-13,4); p.closePath(); p.fill()
     }
+    if (spatial) { p.restore(); return true }
     p.setLineDash([])
     const size = kind === 'turret' ? 8 : kind === 'rail' ? 10 : 5
     const muzzle = Math.min(length,kind === 'turret' ? 24 : 19)

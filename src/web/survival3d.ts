@@ -5,6 +5,7 @@ import { createStationModels } from './station3d/models'
 import { sculptGeometry } from './sculptGeometry'
 import { survivalView } from './survivalSceneArt'
 import { createSurvivalTerrain } from './survivalTerrain'
+import { createSurvivalVfx } from './survivalVfx'
 import { enemyBearing } from './survivalBattleArt'
 import { supplyColors } from './survivalFieldArt'
 import type { SurvivalSupply } from '../shared/survivalSupplies'
@@ -371,6 +372,7 @@ function createDeck(gl: THREE.WebGLRenderer, config: SurvivalConfig, deck: HTMLI
   }
   fixtures.upload()
   const parts = instances(scene)
+  const vfx = createSurvivalVfx(scene,camera)
   let width = 1, height = 1
   let lastX = -1, lastY = -1, moving = false, lastTick = -1
   return {
@@ -385,7 +387,7 @@ function createDeck(gl: THREE.WebGLRenderer, config: SurvivalConfig, deck: HTMLI
       const halfHeight = height / view.scale / 2
       camera.left = -view.width/2; camera.right = view.width/2; camera.top = halfHeight; camera.bottom = -halfHeight
       camera.position.set(cx,cameraRise,cz+cameraOffset)
-      camera.lookAt(cx,0,cz); camera.updateProjectionMatrix()
+      camera.lookAt(cx,0,cz); camera.updateProjectionMatrix(); camera.updateMatrixWorld()
       const visible = (p: {x:number;y:number}) => p.x > view.x-80 && p.x < view.x+view.width+80 && p.y > view.y-80 && p.y < view.y+view.height+100
       const time = state?.elapsed ?? 0, tick = state?.tick ?? 0
       if (tick !== lastTick) {
@@ -445,10 +447,12 @@ function createDeck(gl: THREE.WebGLRenderer, config: SurvivalConfig, deck: HTMLI
       }
       parts.upload()
       drones.upload()
+      vfx.paint(state,reduced,visible)
       gl.render(scene,camera)
       return view
     },
     dispose() {
+      vfx.dispose()
       parts.dispose(); fixtures.dispose(); drones.dispose(); models.dispose(); box.dispose(); plane.dispose()
       slab.material.dispose(); groundMaterial.dispose(); map.dispose()
       gl.dispose(); gl.forceContextLoss()
