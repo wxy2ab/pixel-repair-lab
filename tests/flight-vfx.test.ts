@@ -10,7 +10,7 @@ const config: FlightConfig = {
 }
 const idle = { x: 0, y: 0 }
 
-test('arcade impacts use the swept hull contact, including nonlethal shots, without spending a combat ID', () => {
+test('both flight routes use swept hull contact for nonlethal hits and missile kills without spending a combat ID', () => {
   for (const variant of [undefined, 'plane-fight-arcade'] as const) {
     const run = createFlightState({ ...config, variant, waves: [
       { at: 0, enemy: 'gunship', formation: 'line', count: 1, lane: 2 },
@@ -27,10 +27,6 @@ test('arcade impacts use the swept hull contact, including nonlethal shots, with
     assert.equal(enemy.hp, enemy.maxHp - 1)
     assert.equal(run.shots.length, 0)
     const event = run.effects[0]
-    if (!variant) {
-      assert.equal(event, undefined)
-      continue
-    }
     assert.equal(event.kind, 'impact')
     assert.equal(event.id, id)
     assert.equal(event.x, enemy.x)
@@ -45,6 +41,38 @@ test('arcade impacts use the swept hull contact, including nonlethal shots, with
     assert.equal(run.kills, 1)
     assert.equal(run.pickups.length, 1)
   }
+})
+
+test('pilot thrust follows banking without advancing on pause, and a pulse emits once per charge', () => {
+  const scene = new Scene()
+  const fx = createFlightVfx(scene, new OrthographicCamera(), (point, x, y, lift) => point.set(x, -y, lift ?? 0))
+  const run = createFlightState({ ...config, variant: undefined })
+  fx.paint(run)
+  const exhaust = (scene.getObjectByName('thruster') as Mesh<InstancedBufferGeometry>).geometry
+  const sparks = (scene.getObjectByName('spark') as Mesh<InstancedBufferGeometry>).geometry
+  assert.equal(exhaust.instanceCount, 0)
+  stepFlight(run, { x: 1, y: 0, pulse: true })
+  fx.paint(run)
+  const count = exhaust.instanceCount
+  assert.ok(count > 0)
+  const offsets = exhaust.getAttribute('aOffset')
+  assert.ok(offsets.getX(0) < run.player.x)
+  assert.ok(offsets.getY(0) < -run.player.y)
+  assert.ok(offsets.getZ(0) < 0)
+  const burst = sparks.instanceCount
+  assert.ok(burst > 0)
+  fx.paint(run)
+  assert.equal(exhaust.instanceCount, count)
+  assert.equal(sparks.instanceCount, burst)
+  stepFlight(run, { ...idle, pulse: true })
+  fx.paint(run)
+  assert.equal(sparks.instanceCount, burst)
+  for (let i = 0; i < 20; i++) stepFlight(run, idle)
+  fx.paint(run)
+  assert.equal(sparks.instanceCount, 0)
+  assert.ok(exhaust.instanceCount > 0)
+  fx.dispose()
+  assert.equal(scene.children.length, 0)
 })
 
 test('3D salvos isolate trails, reuse spent slots and clear particles on restart', () => {

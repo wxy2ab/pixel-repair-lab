@@ -35,7 +35,7 @@ export function paintMissileWake(p: Pen, shot: FlightShot, tick: number) {
   p.restore()
 }
 
-export function paintArcadeImpact(p: Pen, event: Extract<FlightEffect, { kind: 'impact' | 'burst' }>) {
+export function paintFlightImpact(p: Pen, event: Extract<FlightEffect, { kind: 'impact' | 'burst' }>) {
   const burst = event.kind === 'burst'
   const size = burst ? Math.min(94, event.radius * 4) : event.missile ? 40 : 22
   const t = event.age / (burst ? .4 : .23)

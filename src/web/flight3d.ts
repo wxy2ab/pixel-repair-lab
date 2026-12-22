@@ -150,8 +150,8 @@ export function createFlight3D(canvas: HTMLCanvasElement, setting: FlightConfig[
           batch.instanceMatrix.needsUpdate = true
           if (batch.instanceColor) batch.instanceColor.needsUpdate = true
         }
-        if (arcade && !quiet) {
-          effects ??= createFlightVfx(scene, camera, (out, x, y) => project(out, x, y, cruisingHeight + 22))
+        if (!quiet) {
+          effects ??= createFlightVfx(scene, camera, (out, x, y, lift = 22) => project(out, x, y, cruisingHeight + lift))
           effects.paint(state)
         } else if (effects) {
           effects.dispose()

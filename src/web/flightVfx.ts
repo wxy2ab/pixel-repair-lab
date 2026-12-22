@@ -3,11 +3,16 @@ import { A3GameTrailRibbon, A3GameVfxPreset as preset, createVfxDirector } from 
 import { FLIGHT_HZ } from '../shared/flightConstants'
 import type { FlightEffect, FlightShot, FlightState } from '../shared/flight'
 
-type Project = (out: Vector3, x: number, y: number) => Vector3
+type Project = (out: Vector3, x: number, y: number, lift?: number) => Vector3
 
 /** The transparent WebGL layer sits under projectiles, pickups and the cockpit indicators. */
 export function createFlightVfx(scene: Scene, camera: Camera, project: Project) {
   const fx = createVfxDirector({ presets: {
+    thruster: {
+      ...preset.BOOST_FLAME, maxParticles: 48, lifetime: [.12, .23], size: [8, 15],
+      colorStart: ['#b2ffec', '#4cffe5'], colorEnd: '#00a6c9', intensity: 1.15,
+      speed: [140, 225], drag: 1.6, sizeOverLife: [1, .25], opacityOverLife: [.68, 0],
+    },
     exhaust: {
       ...preset.BOOST_FLAME, maxParticles: 140, lifetime: [.14, .26], size: [16, 23],
       colorStart: ['#58eaff', '#409eff'], colorEnd: '#3235ed', intensity: 1.1,
@@ -49,6 +54,19 @@ export function createFlightVfx(scene: Scene, camera: Camera, project: Project) 
     free.push(trail)
   }
 
+  function thrust(state: FlightState) {
+    const { x, y, bank } = state.player
+    const boosted = state.loadout.overdriveUntil > state.tick
+    // Leave the wake below the hull, even when the pilot dives back through it.
+    direction.set(-bank * .24, -1, 0)
+    fx.play('thruster', { position: project(point, x - bank * 2, y + 15, -8),
+      direction, spread: .12, count: boosted ? 4 : 3, scale: boosted ? 1.45 : 1 })
+    for (const side of [-1, 1]) {
+      fx.play('thruster', { position: project(point, x - bank * 2 + side * 10, y + 14, -8),
+        direction, spread: .08, count: 1, scale: boosted ? .85 : .62 })
+    }
+  }
+
   function missile(shot: FlightShot, ticks: number) {
     const speed = Math.hypot(shot.vx, shot.vy) || 1
     const dx = shot.vx / speed, dy = shot.vy / speed
@@ -85,6 +103,9 @@ export function createFlightVfx(scene: Scene, camera: Camera, project: Project) 
       fx.play('spark', { position, count: 16, scale, speed: [155, 318] })
     } else if (event.kind === 'hit') {
       fx.play('spark', { position, count: 10, colorStart: '#ff9669', speed: [95, 180] })
+    } else if (event.kind === 'pulse') {
+      fx.play('spark', { position, count: 34, colorStart: '#a1ffff', colorEnd: '#2f99df',
+        speed: [290, 460], lifetime: [.2, .36] })
     } else if (event.kind === 'bomb') {
       // The existing full-screen wave remains the range cue.
       fx.play('spark', { position, count: 26, colorStart: '#fff5bd', speed: [170, 320] })
@@ -115,6 +136,7 @@ export function createFlightVfx(scene: Scene, camera: Camera, project: Project) 
         emit(event)
       }
       if (remaining > 1) fx.update((remaining - 1) / FLIGHT_HZ, camera)
+      if (state.tick > 0 && state.player.hp > 0) thrust(state)
       for (const shot of state.shots) {
         if (shot.kind === 'missile') missile(shot, ticks)
       }

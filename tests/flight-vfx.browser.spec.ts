@@ -1,11 +1,11 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 test.use({
   reducedMotion: 'no-preference',
   launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
 })
 
-test('Thunder Dock renders a missile salvo and its impacts on the 3D layer', async ({ page }) => {
+async function launchFirstSalvo(page: Page, route: string, title: string) {
   test.slow()
   await page.addInitScript(() => {
     // Keep the last rendered frame readable between simulated clock steps.
@@ -18,8 +18,8 @@ test('Thunder Dock renders a missile salvo and its impacts on the 3D layer', asy
   await page.goto('/#challenge-zone')
   test.skip(!await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2'))), 'WebGL 2 unavailable')
   const routes = page.getByRole('region', { name: '闯关路线', exact: true })
-  await routes.locator('[data-challenge-route="plane-fight-arcade"]').click()
-  await routes.getByRole('button', { name: '雷港起飞', exact: true }).click()
+  await routes.locator(`[data-challenge-route="${route}"]`).click()
+  await routes.getByRole('button', { name: title, exact: true }).click()
   const game = page.getByTestId('flight-game')
   const canvas = game.getByTestId('flight-3d-canvas')
   await expect(game.getByTestId('flight-scene')).toHaveAttribute('data-view', '3d', { timeout: 30_000 })
@@ -32,7 +32,7 @@ test('Thunder Dock renders a missile salvo and its impacts on the 3D layer', asy
   await shop.getByRole('button', { name: '返回战场' }).click()
   await expect(game.locator('.flight-equipped')).toContainText('导弹齐射 ×3')
 
-  // These regions exclude the ships and landmarks. The backdrop, missile bodies and HUD are separate canvases.
+  // Read only the WebGL layer. The backdrop, missile bodies and HUD are separate canvases.
   const litPixels = (x: number, y: number, width: number, height: number) =>
     canvas.evaluate((mesh: HTMLCanvasElement, box) => {
       const gl = mesh.getContext('webgl2')!
@@ -50,8 +50,13 @@ test('Thunder Dock renders a missile salvo and its impacts on the 3D layer', asy
   await game.getByRole('button', { name: '起飞', exact: true }).click()
   await page.clock.fastForward(1400)
   await page.clock.fastForward(850)
-  await page.clock.runFor(600) // First salvo at 2.4 s. Sample the wake behind the missiles.
+  await page.clock.runFor(600) // First salvo at 2.4 s in Thunder Dock, 2.6 s in Harbor First Light.
   expect(await litPixels(160, 375, 95, 80)).toBeGreaterThan(10)
+  return { game, canvas, litPixels }
+}
+
+test('Thunder Dock renders a missile salvo and its impacts on the 3D layer', async ({ page }) => {
+  const { game, canvas, litPixels } = await launchFirstSalvo(page, 'plane-fight-arcade', '雷港起飞')
   await page.clock.runFor(800) // Three scouts have just been destroyed on the left.
   const explosions = () => litPixels(68, 180, 135, 125)
   expect(await explosions()).toBeGreaterThan(10)
@@ -63,4 +68,17 @@ test('Thunder Dock renders a missile salvo and its impacts on the 3D layer', asy
   await game.getByRole('button', { name: '3D', exact: true }).click()
   await expect(game.getByTestId('flight-scene')).toHaveAttribute('data-view', '3d')
   expect(await explosions()).toBe(0)
+})
+
+test('Harbor First Light renders missile impacts and a clearing pulse around the pilot', async ({ page }) => {
+  const { game, litPixels } = await launchFirstSalvo(page, 'flight', '晨港试飞')
+  await page.clock.runFor(800) // The left scout was destroyed at (208, 216) and the other missiles have turned away.
+  expect(await litPixels(166, 216, 85, 65)).toBeGreaterThan(10)
+
+  // Sample above the stationary pilot, clear of the engine wake and before the next salvo.
+  const pulse = () => litPixels(176, 432, 128, 47)
+  const before = await pulse()
+  await game.getByRole('button', { name: /清弹脉冲/ }).click()
+  await page.clock.runFor(150)
+  expect(await pulse()).toBeGreaterThan(before + 10)
 })

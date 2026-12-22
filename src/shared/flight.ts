@@ -202,7 +202,7 @@ function advanceShots(state: FlightState) {
     if (shot.owner === 'player') {
       const enemy = state.enemies.find(candidate => candidate.hp > 0 && candidate.y >= 0 && touches(candidate, candidate.radius))
       if (enemy) {
-        if (state.config.variant === 'plane-fight-arcade') impact(state, shot, enemy)
+        impact(state, shot, enemy)
         hitEnemy(state, enemy, shot.damage ?? 1)
         return false
       }
