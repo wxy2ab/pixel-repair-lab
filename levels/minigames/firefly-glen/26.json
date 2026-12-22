@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-26",
+  "game": "firefly-glen",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "成家",
+    "en": "Sharing a Home"
+  }
+}

@@ -1,7 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { CHAPTERS, freeSetup } from '../src/web/minigames/firefly-glen/chapters'
-import { createGlen, festive, hourOf, step, type Glen } from '../src/web/minigames/firefly-glen/glen'
+import { act, createGlen, FEATURES, festive, hourOf, step, type Glen } from '../src/web/minigames/firefly-glen/glen'
 import { help } from '../src/web/minigames/firefly-glen/helper'
+import { NAMES } from '../src/web/minigames/firefly-glen/people'
 
 test.use({ viewport: { width: 1000, height: 700 }, launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
 // Without a graphics card the valley takes several seconds to appear and then shows a few pictures a second,
@@ -15,6 +16,8 @@ function until(g: Glen, done: (g: Glen) => boolean, helped = false) {
   if (!done(g)) throw Error('that moment never came')
   g.events = []; return g
 }
+/** The town of the last chapter without its goals: every land is open and every part of the game is in use. */
+const city = () => createGlen({ ...CHAPTERS[49].setup, chapter: 0, goals: [], extra: [], allow: undefined, plan: [], can: FEATURES, food: 900, wood: 900, crafts: 900, glow: 90 })
 type Options = { locale?: 'zh' | 'en'; saved?: Glen; known?: boolean }
 async function open(page: Page, chapter: number, { locale = 'zh', saved, known = true }: Options = {}) {
   await page.addInitScript(([locale, slot, valley, own, seen]) => {
@@ -58,7 +61,7 @@ test('the first morning: a bubble opens the wish, one tap grants it, and the chr
   await game.getByRole('button', { name: '小镇手册' }).click()
   const book = game.getByRole('dialog', { name: '小镇手册' })
   await expect(book.locator('.fg-notes li[data-kind=wish]')).toHaveCount(1)
-  await book.getByRole('tab', { name: '居民' }).click()
+  await book.getByRole('tab', { name: '人物志' }).click()
   await expect(book.locator('.fg-folk li')).toHaveCount(4)
   expect(errors).toEqual([])
 })
@@ -79,17 +82,19 @@ test('the last goal ends the chapter: stars, the next chapter, and the same star
   await ending.getByRole('link', { name: '下一章' }).click()
   await expect(page).toHaveURL(/firefly-glen\/2$/)
   await expect(page.getByTestId('firefly-glen').getByRole('dialog', { name: '风和风筝' })).toBeVisible({ timeout: 60_000 })
-  await expect(page.locator('.mini-campaign')).toContainText('已通关 1 / 12')
+  await expect(page.locator('.mini-campaign')).toContainText('已通关 1 / 50')
   await page.locator('.mini-stage-picker summary').click()
   const sections = page.locator('.mini-stage-sections')
-  await expect(sections.getByRole('heading')).toHaveText(['春', '夏', '秋', '冬'])
-  await expect(sections.getByRole('link')).toHaveCount(12)
+  await expect(sections.getByRole('heading')).toHaveText(['第一年 · 萤谷', '第二年 · 听愿岛', '第三年 · 百草岛', '第四年 · 四季峰', '第五年 · 云港', '第六年 · 星屿'])
+  await expect(sections.getByRole('link')).toHaveCount(50)
   await expect(sections.getByRole('link', { name: `已通关，${stars} 星` })).toHaveCount(1)
 })
 
 test('English, the keyboard, a picture for the album, and the valley as it was after a reload', async ({ page }) => {
   const game = await open(page, 0, { locale: 'en', saved: until(createGlen(freeSetup(12)), q => q.t % 1440 === 900) })
-  await expect(game.getByRole('dialog', { name: 'Firefly Glen' })).toContainText('No deadline and nothing you have to do')
+  const letter = game.getByRole('dialog', { name: 'Firefly Glen' })
+  await expect(letter).toContainText('Endless town')
+  await expect(letter).toContainText('No deadline and no last page')
   await game.getByRole('button', { name: 'Carry on' }).click()
   await expect.poll(() => clock(game), { timeout: 40_000 }).toBeGreaterThan(903)
   await page.keyboard.press('Space')
@@ -120,6 +125,57 @@ test('English, the keyboard, a picture for the album, and the valley as it was a
   await game.getByRole('button', { name: 'Carry on' }).click()
   expect(await clock(game)).toBeGreaterThanOrEqual(time)
   expect(await clock(game)).toBeLessThan(time + 60)
+})
+
+test('the town book leads to every house: a colour is tried, paid for and kept, and the tower gets its carving', async ({ page }) => {
+  const g = city(); act(g, { type: 'build', work: 'tower' }); until(g, q => q.tower.length > 0)
+  const game = await open(page, 0, { saved: g })
+  await game.getByRole('button', { name: '接着上次' }).click()
+  await page.keyboard.press('Space')
+  await page.keyboard.press('b')
+  const book = game.getByRole('dialog', { name: '小镇手册' }), card = game.locator('.fg-card[data-kind=house]')
+  await book.getByRole('tab', { name: '建设' }).click()
+  await book.getByRole('button', { name: /^面包房/ }).click()
+  await expect(card).toContainText('面包房')
+  // Trying costs nothing. Only the button below the colours paints.
+  await card.getByRole('button', { name: '樱粉', exact: true }).click()
+  await expect(card.getByRole('button', { name: '樱粉', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await card.getByRole('button', { name: '刷成樱粉' }).click()
+  await expect(card.getByRole('button', { name: '刷成樱粉' })).toHaveCount(0)
+  await expect(card.getByRole('heading', { name: '换个颜色 · 樱粉' })).toBeVisible()
+  await card.getByRole('button', { name: '原来的样子' }).click()
+  await expect(card.getByRole('button', { name: '刷成原来的样子' })).toBeVisible()
+  await game.getByRole('button', { name: '关闭', exact: true }).click()
+  await page.keyboard.press('b')
+  await book.getByRole('tab', { name: '建设' }).click()
+  await book.getByRole('button', { name: /^岁月塔/ }).click()
+  await expect(card).toContainText('砌了 1 圈')
+  const words = card.locator('.fg-memo').first(), chosen = (await words.locator('b').textContent())!
+  await words.click()
+  await expect(card.locator('.fg-memo')).toHaveCount(0)
+  await expect(card.locator('.fg-rings li')).toHaveCount(1)
+  await expect(card.locator('.fg-rings li').first()).toContainText(chosen)
+})
+
+test('every person has a page with a family, a way so far, and links to the people they know', async ({ page }) => {
+  const g = city(); for (let i = 0; i < 1440 * 14; i++) { step(g); if (g.t % 60 === 0) help(g) } g.events = []
+  // Somebody who was born here and somebody who has set out.
+  const child = g.folk.find(f => f.came === f.born && f.up.some(id => g.folk.some(q => q.id === id)))!, parent = g.folk.find(f => child.up.includes(f.id))!
+  const game = await open(page, 0, { saved: g, locale: 'en' })
+  await game.getByRole('button', { name: 'Carry on' }).click()
+  await page.keyboard.press('Space')
+  await page.keyboard.press('b')
+  const book = game.getByRole('dialog', { name: 'Town book' }), name = (n: number) => NAMES[n].en
+  await book.getByRole('tab', { name: 'Lives' }).click()
+  await expect(book.locator('.fg-folk').first().getByRole('listitem')).toHaveCount(g.folk.length)
+  await book.locator('.fg-folk').getByRole('button', { name: new RegExp(`^${name(child.name)}\\b`) }).first().click()
+  await expect(book.getByRole('heading', { name: name(child.name), exact: true })).toBeVisible()
+  await expect(book.locator('.fg-path li').first()).toContainText(name(child.name))
+  await book.locator('.fg-people').first().getByRole('button', { name: new RegExp(name(parent.name)) }).click()
+  await expect(book.getByRole('heading', { name: name(parent.name), exact: true })).toBeVisible()
+  await expect(book.locator('.fg-people').first()).toContainText(name(child.name))
+  await book.getByRole('button', { name: 'Back to the list' }).click()
+  await expect(book.locator('.fg-folk').first()).toBeVisible()
 })
 
 test('the page says so when the device cannot draw in 3D', async ({ page }) => {
@@ -165,8 +221,8 @@ test.describe('with a finger', () => {
 for (const [name, width, height] of [['a small phone', 360, 640], ['a phone on its side', 844, 390], ['a tablet', 820, 1180]] as const) test.describe(name, () => {
   test.use({ viewport: { width, height }, isMobile: true, hasTouch: true })
   test(`every button is inside the screen and wide enough for a finger on ${name}`, async ({ page }) => {
-    // The richest screen there is: all six miracles, the halls below and a card on top.
-    const game = await open(page, 11, { saved: until(createGlen({ ...CHAPTERS[10].setup, level: 5 }), q => q.wishes.some(w => w.open)), locale: 'en' })
+    // The richest screen there is: a city with six lands, all eight miracles, the halls below and a card on top.
+    const game = await open(page, 0, { saved: until(city(), q => q.wishes.some(w => w.open)), locale: 'en' })
     await page.getByRole('button', { name: 'Full screen' }).tap()
     const small = async () => { await settled(game); return game.evaluate(root => [...root.querySelectorAll<HTMLElement>('button, a')].filter(b => b.checkVisibility() && !b.closest('.fg-marks')).flatMap(b => {
       const r = b.getBoundingClientRect(), scroller = b.closest('.fg-letter-body, .fg-card-body, .fg-page'), inside = !!scroller || r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1
@@ -174,15 +230,18 @@ for (const [name, width, height] of [['a small phone', 360, 640], ['a phone on i
     })) }
     expect(await small()).toEqual([])
     await game.getByRole('button', { name: 'Carry on' }).tap()
-    await expect(game.locator('.fg-miracles button')).toHaveCount(6)
+    await expect(game.locator('.fg-miracles button')).toHaveCount(8)
     expect(await small()).toEqual([])
     await game.locator('.fg-aims').tap()
     await expect(game.locator('.fg-card')).toBeVisible()
     expect(await small()).toEqual([])
     await game.getByRole('button', { name: 'Close' }).tap()
-    await game.getByRole('button', { name: 'Town book' }).tap()
-    await expect(game.getByRole('dialog', { name: 'Town book' })).toBeVisible()
-    expect(await small()).toEqual([])
+    const book = game.getByRole('dialog', { name: 'Town book' })
+    for (const tab of ['Story', 'Lives', 'Works', 'Settings']) {
+      if (tab === 'Story') await game.getByRole('button', { name: 'Town book' }).tap()
+      await book.getByRole('tab', { name: tab }).tap()
+      expect(await small(), tab).toEqual([])
+    }
     if (width >= 620) { // The valley lives on beside the open book, so its pace stays in reach.
       const pace = game.locator('.fg-pace button').nth(1)
       await pace.tap()

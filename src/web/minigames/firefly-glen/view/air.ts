@@ -2,16 +2,17 @@
 // Small things live on the processor as one list of little pictures; rain and snow fall entirely on the graphics card.
 import * as THREE from 'three'
 import { isBuilt, REACH, type Cast, type Fly, type Folk, type Glen } from '../glen'
+import { isleById } from '../isles'
 import type { MiracleId } from '../tales'
-import { BOX, dice, ease, FALL, mix, plotById, river, SPILL, TREE, type XZ } from '../world'
+import { BOX, dice, ease, FALL, landOfPlot, mix, plotById, river, SPILL, TREE, type XZ } from '../world'
 import type { Kit } from './kit'
 import { solidMaterial, TONE, UNIFORMS, type Look } from './look'
-import type { Lamp, Relief } from './maps'
+import type { Area, Lamp, Relief } from './maps'
 import type { Town } from './town'
 
 const D = Math.PI / 180
 /** The way of a paper boat once it has left the river: round the western corner of the valley and off over the clouds. */
-const VOYAGE = new THREE.CatmullRomCurve3([[-7.8, .03, 22.9], [-10, -.9, 26.4], [-18, -3.8, 29.6], [-30, -8, 29.4], [-43, -11, 21], [-54, -11.8, 2], [-62, -12, -26], [-66, -12, -62]].map(([x, y, z]) => new THREE.Vector3(x, y, z)))
+const VOYAGE = new THREE.CatmullRomCurve3([[-7.8, .03, 22.9], [-10, -.9, 26.4], [-18, -3.2, 29], [-29, -6.4, 27.4], [-36.6, -8, 17], [-37.6, -8.4, 0], [-36.6, -9, -20], [-32, -10, -44], [-31, -11.5, -74], [-38, -12, -112]].map(([x, y, z]) => new THREE.Vector3(x, y, z)))
 /** Light may be added or laid over; the blur stored in the alpha channel is never touched. */
 const OVER = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } as const
 const HEAD = `${UNIFORMS}\n${TONE}\n vec4 nz(vec2 p) { return texture2D(uNoise, p); }\n`, SHOW = /* glsl */`
@@ -27,7 +28,7 @@ const loose = (look: Look, options: { vertex: string; fragment: string; extra?: 
 // ---- Little pictures -------------------------------------------------------------------------------------------------
 export const MOTE = { glow: 0, puff: 1, petal: 2, flake: 3, star: 4, ring: 5 } as const
 type Mote = { x: number; y: number; z: number; vx: number; vy: number; vz: number; age: number; life: number; from: number; to: number; r: number; g: number; b: number; solid: number; kind: number; spin: number; turn: number; sway: number; drag: number; aim: 0 | 1 | 2; fade: number }
-const MAX = 760
+const MAX = 1300
 class Motes {
   readonly mesh: THREE.Mesh; readonly list: Mote[] = []; private readonly a: THREE.InstancedBufferAttribute; private readonly b: THREE.InstancedBufferAttribute; private readonly c: THREE.InstancedBufferAttribute; private readonly g: THREE.InstancedBufferGeometry; n = 0
   /** Fireflies never look smaller than this many metres for each metre of distance. */
@@ -57,7 +58,7 @@ class Motes {
         }` })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 60
   }
   add(m: Partial<Mote> & XZ & { y: number; life: number; from: number; kind: number }) {
-    if (this.list.length >= MAX) this.list.splice(0, 40)
+    if (this.list.length >= MAX) this.list.splice(0, 60)
     const one: Mote = { vx: 0, vy: 0, vz: 0, age: 0, to: m.from, r: 1, g: 1, b: 1, solid: 0, spin: 0, turn: Math.random() * 6.3, sway: 0, drag: 0, aim: 0, fade: .25, ...m }; this.list.push(one); return one
   }
   begin() { this.n = 0 }
@@ -65,7 +66,7 @@ class Motes {
   move(dt: number, now: number, wind: THREE.Vector3, targets: { meter: THREE.Vector3; tree: THREE.Vector3 }) {
     let keep = 0; const list = this.list
     for (const m of list) {
-      m.age += dt; if (m.age >= m.life) continue
+      m.age += dt; if (m.age >= m.life) continue; if (m.age < 0) { list[keep++] = m; continue }
       const t = m.age / m.life
       if (m.aim) { const to = m.aim === 1 ? targets.meter : targets.tree, k = Math.min(1, dt * (m.aim === 1 ? 3 + t * 16 : .6 + t * 5)); m.x += (to.x - m.x) * k + m.vx * dt * (1 - t); m.y += (to.y - m.y) * k + m.vy * dt * (1 - t); m.z += (to.z - m.z) * k + m.vz * dt * (1 - t) }
       else { const w = m.sway ? Math.sin(now * 1.7 + m.turn * 5) * m.sway : 0; m.x += (m.vx + wind.x * wind.z * m.drag + w) * dt; m.y += m.vy * dt; m.z += (m.vz + wind.y * wind.z * m.drag + w * .5) * dt; if (m.kind === MOTE.star || m.kind === MOTE.glow) { m.vx *= 1 - dt * 1.6; m.vz *= 1 - dt * 1.6; m.vy -= dt * m.fade } }
@@ -129,10 +130,21 @@ const GOLD: StrandLook = { color: new THREE.Color(2.6, 1.7, .5), wide: .05, sag:
 
 const TAILS = [new THREE.Color(1, 1, 1), new THREE.Color(.35, 1.6, 2.6), new THREE.Color(.95, 2.6, .7), new THREE.Color(.75, .8, 3.4)]
 /** Colours of the six miracles in linear light. */
-export const HUES: Readonly<Record<MiracleId, readonly [number, number, number]>> = { rain: [.35, .8, 1.5], sun: [1.7, 1.1, .35], breeze: [.6, 1.4, 1.05], spark: [1.8, 1.35, .3], thread: [1.7, .6, .7], lamp: [1.7, .9, .3] }
+export const HUES: Readonly<Record<MiracleId, readonly [number, number, number]>> = { rain: [.35, .8, 1.5], sun: [1.7, 1.1, .35], breeze: [.6, 1.4, 1.05], spark: [1.8, 1.35, .3], thread: [1.7, .6, .7], lamp: [1.7, .9, .3], song: [1.25, .95, 1.9], bloom: [1.75, .75, 1.05] }
 type Bug = { x: number; y: number; z: number; gold: boolean; n: number; born: number; ox: number; oy: number; oz: number; cx: number; cz: number; high: number }
 type Shower = { cast: Cast; x: number; z: number; power: number; drops: Downpour }
 type Beam = { cast: Cast; mesh: THREE.Mesh; power: { value: number } }
+
+/** One of the two long rays of the lighthouse: it widens and fades on its way out. */
+class Ray {
+  readonly mesh: THREE.Mesh; private readonly a = { value: new THREE.Vector3() }; private readonly b = { value: new THREE.Vector3() }; private readonly power = { value: 0 }
+  constructor(look: Look, g: THREE.BufferGeometry, direct: boolean) {
+    this.mesh = new THREE.Mesh(g, loose(look, { direct, extra: { uA: this.a, uB: this.b, uPower: this.power },
+      vertex: 'uniform vec3 uA, uB; varying vec2 vP; void main() { vP = position.xy; vec3 p = mix(uA, uB, position.x), s = normalize(cross(uB - uA, cameraPosition - p)); p += s * position.y * mix(.24, 3.4, position.x); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }',
+      fragment: 'varying vec2 vP; uniform float uPower; void main() { float side = 1. - vP.y * vP.y, a = side * side * pow(max(1. - vP.x, 0.), 1.5) * uPower * (.75 + .5 * nz(vec2(vP.x * .9 - uTime * .02, vP.y * .1)).r); show(vec3(1.5, 1.12, .62) * a, 0.); }' })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 63; this.mesh.visible = false
+  }
+  lay(a: THREE.Vector3Like, b: THREE.Vector3Like, power: number) { this.a.value.copy(a); this.b.value.copy(b); this.power.value = power; this.mesh.visible = power > .01 }
+}
 
 export class Air {
   readonly group = new THREE.Group()
@@ -142,7 +154,7 @@ export class Air {
   private readonly motes: Motes; private readonly sky: Downpour; private readonly pours: Downpour[]; private readonly showers: Shower[] = []; private readonly beams: Beam[] = []; private readonly strands: Strand[] = []; private readonly strandShape = Strand.geometry()
   private readonly cone: THREE.BufferGeometry; private readonly bow: THREE.Mesh; private readonly bowPower = { value: 0 }; private bowFor = 0
   private readonly kites: THREE.InstancedMesh; private readonly lanterns: THREE.InstancedMesh; private readonly boats: THREE.InstancedMesh; private readonly afloat: { wish: number; at: number; pace: number; to: number; side: number; past: number }[] = []; private readonly stuff: THREE.ShaderMaterial; private readonly risen: { x: number; y: number; z: number; age: number; own: number }[] = []
-  private readonly taken = new Set<number>(); private readonly gusts: { cast: Cast; age: number; petals: boolean; tint: readonly [number, number, number] }[] = []; private readonly debts = new Map<string, number>(); private readonly aimRing: THREE.Mesh; private readonly aimLook = { uHue: { value: new THREE.Color() }, uPower: { value: 0 } }; private readonly aimStrand: Strand
+  private readonly taken = new Set<number>(); private readonly gusts: { cast: Cast; age: number; petals: boolean; tint: readonly [number, number, number] }[] = []; private readonly debts = new Map<string, number>(); private readonly aimRing: THREE.Mesh; private readonly aimLook = { uHue: { value: new THREE.Color() }, uPower: { value: 0 } }; private readonly aimStrand: Strand; private readonly rays: Ray[]; private readonly balloons: THREE.InstancedMesh; private readonly away: { x: number; y: number; z: number; age: number; own: number }[] = []
   private readonly targets = { meter: new THREE.Vector3(), tree: new THREE.Vector3() }; private readonly m = new THREE.Matrix4(); private readonly q = new THREE.Quaternion(); private readonly e = new THREE.Euler(); private readonly v = new THREE.Vector3(); private readonly s = new THREE.Vector3()
   constructor(private readonly look: Look, kit: Kit, private readonly relief: Relief, private readonly direct: boolean, private readonly rich: number) {
     this.motes = new Motes(look, direct); this.sky = new Downpour(look, Math.round(3000 * rich), false, 17, direct, 5); this.pours = [0, 1, 2].map(i => new Downpour(look, 420, true, 7, direct, 40 + i)); this.group.add(this.motes.mesh, this.sky.mesh, ...this.pours.map(p => p.mesh))
@@ -150,9 +162,9 @@ export class Air {
     const bow = new THREE.RingGeometry(12.2, 15, 72, 8, 0, Math.PI); this.bow = new THREE.Mesh(bow, loose(look, { direct, extra: { uPower: this.bowPower }, vertex: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
       fragment: 'varying vec2 vP; uniform float uPower; void main() { float r = (length(vP) - 12.2) / 2.8, h = r * 5.4; vec3 c = clamp(vec3(abs(h - 5.) < 1.8 ? 1. - abs(h - 5.) / 1.8 : 0., 1. - abs(h - 2.7) / 1.9, 1. - abs(h - .9) / 1.7), 0., 1.) + vec3(.35, 0., .5) * smoothstep(.9, 0., h); c = mix(vec3(dot(c, vec3(.4))), c, .5); float a = sin(clamp(r, 0., 1.) * 3.1416) * uPower * smoothstep(0., 4., vP.y); show(c * a * (uSunCol * .15 + uSky * .3), a * .3); }' })); this.bow.visible = false; this.bow.renderOrder = 58; this.bow.frustumCulled = false; this.group.add(this.bow)
     this.stuff = solidMaterial(look, { direct, snow: false }); const paper = kit.build([{ m: 'lampion' }], { shelter: false, key: 'lampion' })
-    this.kites = new THREE.InstancedMesh(kit.build([{ m: 'kite' }], { shelter: false, split: 9, key: 'kite' }), this.stuff, 6); this.lanterns = new THREE.InstancedMesh(paper, this.stuff, 48); this.boats = new THREE.InstancedMesh(kit.build([{ m: 'paperboat' }], { shelter: false, key: 'paperboat' }), this.stuff, 4); for (const m of [this.kites, this.lanterns, this.boats]) { m.count = 0; m.frustumCulled = false; this.group.add(m) } this.kites.castShadow = true
+    this.kites = new THREE.InstancedMesh(kit.build([{ m: 'kite' }], { shelter: false, split: 9, key: 'kite' }), this.stuff, 6); this.lanterns = new THREE.InstancedMesh(paper, this.stuff, 48); this.boats = new THREE.InstancedMesh(kit.build([{ m: 'paperboat' }], { shelter: false, key: 'paperboat' }), this.stuff, 4); this.balloons = new THREE.InstancedMesh(kit.build([{ m: 'balloon' }], { shelter: false, split: 3, key: 'balloon' }), this.stuff, 3); for (const m of [this.kites, this.lanterns, this.boats, this.balloons]) { m.count = 0; m.frustumCulled = false; this.group.add(m) } this.kites.castShadow = true
     for (let i = 0; i < 16; i++) { const s = new Strand(look, this.strandShape, direct); this.strands.push(s); this.group.add(s.mesh) }
-    this.aimStrand = new Strand(look, this.strandShape, direct); this.group.add(this.aimStrand.mesh)
+    this.aimStrand = new Strand(look, this.strandShape, direct); this.rays = [0, 1].map(() => new Ray(look, this.strandShape, direct)); this.group.add(this.aimStrand.mesh, ...this.rays.map(q => q.mesh))
     // A ring on the ground shows where a miracle would fall.
     const ring = new THREE.RingGeometry(.0, 1, 72, 14).rotateX(-Math.PI / 2); this.aimRing = new THREE.Mesh(ring, loose(look, { direct, extra: this.aimLook, vertex: 'varying vec2 vP; void main() { vP = position.xz; vec4 w = modelMatrix * vec4(position, 1.); float y = texture2D(uAo, (w.xz - uBox.xy) * uBox.zw).g * 14. - 2.; w.y = max(y, .02) + .14; gl_Position = projectionMatrix * viewMatrix * w; gl_Position.z -= .0008 * gl_Position.w; }',
       fragment: 'varying vec2 vP; uniform vec3 uHue; uniform float uPower; void main() { float d = length(vP), a = atan(vP.y, vP.x), dash = smoothstep(-.25, .1, sin(a * 18. + uTime * 1.6)); float ring = smoothstep(.055, .015, abs(d - .955)) * mix(.35, 1., dash) + .1 * smoothstep(.2, 1., d) * step(d, .955) + .5 * smoothstep(.04, 0., abs(d - fract(uTime * .45) * .95)) * (1. - fract(uTime * .45)); float c = ring * uPower; show(uHue * c, c * .25); }' })); this.aimRing.visible = false; this.aimRing.renderOrder = 57; this.aimRing.frustumCulled = false; this.group.add(this.aimRing)
@@ -179,39 +191,62 @@ export class Air {
   petals(autumn: boolean) { const g = this.gusts.at(-1); if (g) { g.petals = true; g.tint = autumn ? [.9, .42, .1] : [1, .66, .75] } }
   rainbow(x: number, z: number) { this.bow.position.set(x, this.ground(x, z) - 1.4, z - 5); this.bowFor = 15; this.bow.visible = true }
   lantern(x: number, z: number) { if (this.risen.length >= 48) this.risen.shift(); this.risen.push({ x, y: this.ground(x, z) + .7, z, age: 0, own: Math.random() * 10 }) }
+  /** Somebody sets out to see the world. */
+  leave(x: number, z: number) { if (this.away.length < 3) this.away.push({ x, y: this.ground(x, z), z, age: 0, own: Math.random() * 9 }) }
   /** One spark of the thread of light behind a finger. */
   spark(x: number, y: number, z: number, size: number) { this.motes.add({ x, y, z, vy: -.2, life: .55, from: size, to: size * .3, kind: MOTE.glow, r: 1.9, g: 1.6, b: .5, fade: 0 }) }
   gather(ids: readonly number[]) { for (const id of ids) this.taken.add(id) }
-  burst(kind: 'granted' | 'spark' | 'built' | 'level' | 'hall' | 'lamp' | 'dust' | 'splash', x: number, y: number, z: number, size = 1) {
+  burst(kind: 'granted' | 'spark' | 'built' | 'fresh' | 'level' | 'hall' | 'lamp' | 'dust' | 'splash' | 'song' | 'bloom' | 'star', x: number, y: number, z: number, size = 1) {
     const add = this.motes.add.bind(this.motes), r = Math.random, round = (n: number, make: (a: number) => void) => { for (let i = 0; i < n; i++) make(r() * 6.283) }
     if (kind === 'granted') { round(20, a => add({ x, y: y + .9, z, vx: Math.cos(a) * (.6 + r() * 1.5), vz: Math.sin(a) * (.6 + r() * 1.5), vy: 1.4 + r() * 2.2, life: 1.1 + r() * .8, from: .2 + r() * .12, to: .05, kind: MOTE.star, r: 2.6, g: 1.7, b: .55, fade: 1.7, spin: 1.5 })); add({ x, y: y + .12, z, life: 1, from: .3, to: 3.2, kind: MOTE.ring, r: 1.6, g: 1.05, b: .4, solid: .1 }) }
     if (kind === 'spark') { round(18, a => add({ x: x + Math.cos(a) * .3, y: y + r() * .5, z: z + Math.sin(a) * .3, vx: Math.cos(a) * (.4 + r()), vz: Math.sin(a) * (.4 + r()), vy: .6 + r() * 1.6, life: .8 + r() * .9, from: .24, to: .04, kind: MOTE.star, r: 2.8, g: 2, b: .5, fade: .9, spin: 3 })) }
     if (kind === 'lamp' || kind === 'hall') round(12, a => add({ x: x + Math.cos(a) * .5, y: y + r() * .6 - .3, z: z + Math.sin(a) * .3, vx: Math.cos(a) * .5, vy: .3 + r() * .7, vz: Math.sin(a) * .3, life: 1 + r(), from: .22, to: .05, kind: MOTE.glow, r: 2, g: 1.2, b: .4, fade: .2 }))
-    if (kind === 'built') { round(26, a => add({ x: x + Math.cos(a) * 2.4, y: y + .3, z: z + Math.sin(a) * 2.4, vx: Math.cos(a) * 1.4, vz: Math.sin(a) * 1.4, vy: .4 + r() * .5, life: 1.2 + r() * .9, from: .5, to: 1.5, kind: MOTE.puff, r: .9, g: .82, b: .7, solid: .8 })); round(34, a => add({ x: x + Math.cos(a) * r() * 2, y: y + 3 + r() * 2, z: z + Math.sin(a) * r() * 2, vx: Math.cos(a) * (.5 + r() * 1.6), vz: Math.sin(a) * (.5 + r() * 1.6), vy: 1 + r() * 2, life: 1.7 + r() * 1.2, from: .24, to: .05, kind: MOTE.star, r: 2.6, g: 1.8, b: .6, fade: 1.7, spin: 2 })) }
-    if (kind === 'level') { round(90, a => add({ x: x + Math.cos(a) * (1 + r() * 4), y: y + r() * 10, z: z + Math.sin(a) * (1 + r() * 4), vx: Math.cos(a) * .6, vz: Math.sin(a) * .6, vy: .8 + r() * 1.6, life: 2 + r() * 2, from: .3, to: .06, kind: r() < .5 ? MOTE.glow : MOTE.star, r: 2.4, g: 1.9, b: .6, fade: -.1, spin: 1 })); for (let i = 0; i < 3; i++) add({ x, y: y + .2, z, age: -i * .35, life: 2.4 + i * .35, from: 1, to: 17, kind: MOTE.ring, r: 1.6, g: 1.25, b: .45, solid: .1 }) }
+    if (kind === 'built') round(26, a => add({ x: x + Math.cos(a) * 2.4, y: y + .3, z: z + Math.sin(a) * 2.4, vx: Math.cos(a) * 1.4, vz: Math.sin(a) * 1.4, vy: .4 + r() * .5, life: 1.2 + r() * .9, from: .5, to: 1.5, kind: MOTE.puff, r: .9, g: .82, b: .7, solid: .8 }))
+    if (kind === 'built' || kind === 'fresh') round(34, a => add({ x: x + Math.cos(a) * r() * 2, y: y + 3 + r() * 2, z: z + Math.sin(a) * r() * 2, vx: Math.cos(a) * (.5 + r() * 1.6), vz: Math.sin(a) * (.5 + r() * 1.6), vy: 1 + r() * 2, life: 1.7 + r() * 1.2, from: .24, to: .05, kind: MOTE.star, r: 2.6, g: 1.8, b: .6, fade: 1.7, spin: 2 }))
+    if (kind === 'star') { round(16, a => add({ x: x + Math.cos(a) * r() * .5, y, z: z + Math.sin(a) * r() * .5, vx: Math.cos(a) * .7, vz: Math.sin(a) * .7, vy: 3 + r() * 5, life: 2 + r() * 1.4, from: .3, to: .06, kind: MOTE.star, r: 1.7, g: 2, b: 2.8, fade: -.3, spin: 1.4 })) }
+    // Three soft rings and small lights that climb round each other, like a tune.
+    if (kind === 'song') { for (let i = 0; i < 4; i++) add({ x, y: y + .2, z, age: -i * .45, life: 2 + i * .45, from: .5, to: 7.5, kind: MOTE.ring, r: 1, g: .8, b: 1.6, solid: .08 }); round(30, a => add({ x: x + Math.cos(a) * (.6 + r() * 4), y: y + .4 + r(), z: z + Math.sin(a) * (.6 + r() * 4), vx: -Math.sin(a) * 1.5, vz: Math.cos(a) * 1.5, vy: .9 + r() * 1.3, life: 2.2 + r() * 1.6, from: .22, to: .06, kind: MOTE.star, ...(r() < .5 ? { r: 1.7, g: 1.2, b: 2.6 } : { r: 2.6, g: 1.9, b: .8 }), fade: -.2, spin: 1 })) }
+    if (kind === 'bloom') { add({ x, y: y + .12, z, life: 1.6, from: .4, to: 5.4, kind: MOTE.ring, r: 1.2, g: .6, b: .75, solid: .1 }); round(64, a => { const d = Math.sqrt(r()) * 4.4, h = r(); add({ x: x + Math.cos(a) * d, y: y + .15, z: z + Math.sin(a) * d, age: -d * .16, vy: .5 + r() * 1.1, vx: Math.cos(a) * .3, vz: Math.sin(a) * .3, life: 2.4 + r() * 1.8, from: .15, to: .1, kind: MOTE.petal, r: 1, g: h < .5 ? .55 : h < .8 ? .85 : .95, b: h < .5 ? .68 : h < .8 ? .42 : .9, solid: 1, sway: .5, spin: 2 + r() * 2 }) }) }
+    if (kind === 'level') { round(90, a => add({ x: x + Math.cos(a) * (1 + r() * 4) * size, y: y + r() * 10 * size, z: z + Math.sin(a) * (1 + r() * 4) * size, vx: Math.cos(a) * .6, vz: Math.sin(a) * .6, vy: .8 + r() * 1.6, life: 2 + r() * 2, from: .3, to: .06, kind: r() < .5 ? MOTE.glow : MOTE.star, r: 2.4, g: 1.9, b: .6, fade: -.1, spin: 1 })); for (let i = 0; i < 3; i++) add({ x, y: y + .2, z, age: -i * .35, life: 2.4 + i * .35, from: 1, to: 17 * size, kind: MOTE.ring, r: 1.6, g: 1.25, b: .45, solid: .1 }) }
     if (kind === 'dust') round(5, a => add({ x: x + Math.cos(a) * .4, y: y + .1, z: z + Math.sin(a) * .4, vx: Math.cos(a) * .5, vz: Math.sin(a) * .5, vy: .2, life: .9, from: .15, to: .5, kind: MOTE.puff, r: .85, g: .78, b: .66, solid: .55 }))
     if (kind === 'splash') { add({ x, y: .04, z, life: 1.1, from: .1, to: .75 * size, kind: MOTE.ring, r: .5, g: .62, b: .7, solid: .2 }); round(Math.round(5 * size), a => add({ x, y: .1, z, vx: Math.cos(a) * .5, vz: Math.sin(a) * .5, vy: 1 + r(), life: .5, from: .07, to: .03, kind: MOTE.flake, r: 1, g: 1.05, b: 1.1, solid: .6 })) }
   }
   /** Pays out `rate` things per second however uneven the frames are. */
   private due(key: string, rate: number, dt: number) { const v = (this.debts.get(key) ?? Math.random()) + rate * dt, n = Math.min(4, Math.floor(v)); this.debts.set(key, v - Math.floor(v)); return n }
 
-  update(g: Glen, s: { now: number; dt: number; dark: number; year: number; wind: THREE.Vector3; rain: number; snow: number; town: Town; folk: readonly Folk[]; place: (id: number) => { x: number; y: number; z: number; shown: boolean } | undefined; meter: THREE.Vector3 }) {
-    const { now, dt, dark, wind } = s, motes = this.motes, r = Math.random, season = Math.floor(s.year) % 4; this.lamps.length = 0; motes.begin()
+  update(g: Glen, s: { now: number; dt: number; dark: number; year: number; wind: THREE.Vector3; rain: number; snow: number; town: Town; folk: readonly Folk[]; place: (id: number) => { x: number; y: number; z: number; shown: boolean } | undefined; meter: THREE.Vector3; /** The part of the sky the picture shows. */ over: Area }) {
+    const { now, dt, dark, wind, over } = s, motes = this.motes, r = Math.random, season = Math.floor(s.year) % 4; this.lamps.length = 0; motes.begin()
     this.targets.meter.copy(s.meter); this.targets.tree.set(TREE.x, this.relief.at(TREE.x, TREE.z) + 8, TREE.z)
-    this.sky.fall(0, -2, BOX.x1 - BOX.x0 + 6, BOX.z1 - BOX.z0 + 6, Math.max(s.rain, s.snow), s.snow > s.rain)
+    this.sky.fall((over.x0 + over.x1) / 2, (over.z0 + over.z1) / 2, over.x1 - over.x0 + 6, over.z1 - over.z0 + 6, Math.max(s.rain, s.snow), s.snow > s.rain)
     // Smoke where somebody keeps a fire, steam over the bath, spray under the falls.
-    for (const c of s.town.smoke) { const busy = s.folk.some(f => f.inside === c.plot && (dark > .1 || s.year > 3 || f.act === 'eat' || f.act === 'bake' || f.act === 'pot')) || c.plot === 'smithy' && s.folk.some(f => f.act === 'forge') || c.plot === 'bakery' && g.t % 1440 < 1080 && g.t % 1440 > 300; if (busy) for (let i = this.due('c' + c.plot, 1.15 * (.5 + .5 * this.rich), dt); i > 0; i--) motes.add({ x: c.x, y: c.y, z: c.z, vx: (r() - .5) * .15, vy: .75 + r() * .25, vz: (r() - .5) * .15, life: 4.4 + r() * 1.6, from: .2, to: 1.15 + r() * .4, kind: MOTE.puff, r: .92, g: .9, b: .9, solid: .62, drag: 1.5, spin: .25 }) }
+    for (const c of s.town.smoke) { const busy = s.folk.some(f => f.inside === c.plot && (dark > .1 || s.year > 3 || f.act === 'eat' || f.act === 'bake' || f.act === 'pot')) || c.plot === 'smithy' && s.folk.some(f => f.act === 'forge') || c.plot === 'bakery' && g.t % 1440 < 1080 && g.t % 1440 > 300 || c.plot[0] !== 'h' && s.folk.some(f => f.job === c.plot && !f.way.length && (f.inside === c.plot || f.act === 'stir' || f.act === 'blow')); if (busy) for (let i = this.due('c' + c.plot, 1.15 * (.5 + .5 * this.rich), dt); i > 0; i--) motes.add({ x: c.x, y: c.y, z: c.z, vx: (r() - .5) * .15, vy: .75 + r() * .25, vz: (r() - .5) * .15, life: 4.4 + r() * 1.6, from: .2, to: 1.15 + r() * .4, kind: MOTE.puff, r: .92, g: .9, b: .9, solid: .62, drag: 1.5, spin: .25 }) }
     if (s.town.houses.has('bath')) for (let i = this.due('bath', 1.6, dt); i > 0; i--) { const p = plotById.get('bath')!; motes.add({ x: p.x + (r() - .5) * 2.4, y: this.ground(p.x, p.z) + .6, z: p.z + (r() - .5) * 2.4, vy: .35 + r() * .2, life: 3 + r(), from: .35, to: 1.1, kind: MOTE.puff, r: 1, g: 1, b: 1, solid: .35, drag: .5 }) }
     for (let i = this.due('fall', 5 * this.rich, dt); i > 0; i--) motes.add({ x: FALL.x + (r() - .5) * 2.6, y: .1, z: FALL.z + 1.6 + r(), vx: (r() - .5) * .5, vy: .5 + r() * .5, vz: .4 + r() * .4, life: 1.6 + r(), from: .35, to: 1.3, kind: MOTE.puff, r: .95, g: 1.02, b: 1.06, solid: .4, drag: .3 })
     for (let i = this.due('spill', 4 * this.rich, dt); i > 0; i--) motes.add({ x: SPILL.x + (r() - .5) * 4.6, y: BOX.floor + 1.6 + r() * 2, z: BOX.z1 + 1 + r(), vx: (r() - .5) * .6, vy: .1 + r() * .3, vz: .3, life: 2.4 + r(), from: .8, to: 2.4, kind: MOTE.puff, r: .95, g: 1, b: 1.04, solid: .42 })
     // Blossom in late spring, leaves in autumn, drifting down from real trees.
-    if (season === 0 || season === 2) for (let i = this.due('leaf', (season ? 5 : 3.6) * this.rich * (.4 + wind.z), dt); i > 0; i--) { const list = s.town.shedding(season), t = list[Math.floor(r() * list.length)]; if (t) motes.add({ x: t.x + (r() - .5) * 2 * t.s, y: this.ground(t.x, t.z) + 2 * t.s + r(), z: t.z + (r() - .5) * 2 * t.s, vy: -.42 - r() * .2, life: 5 + r() * 2, from: .085, to: .085, kind: MOTE.petal, ...(season ? { r: .85, g: .3 + r() * .25, b: .06 } : { r: .95, g: .58, b: .66 }), solid: 1, sway: .7, drag: 2.2, spin: 2 + r() * 2 }) }
-    this.fireflies(g, now, dt, dark); this.miracles(g, s)
+    if (season === 0 || season === 2) for (let i = this.due('leaf', (season ? 5 : 3.6) * this.rich * (.4 + wind.z), dt); i > 0; i--) { const list = s.town.shedding(season), t = list[Math.floor(r() * list.length)]; if (t) motes.add({ x: t.x + (r() - .5) * 2 * t.s, y: this.ground(t.x, t.z) + 2 * t.s + r(), z: t.z + (r() - .5) * 2 * t.s, vy: -.42 - r() * .2, life: 5 + r() * 2, from: .085, to: .085, kind: MOTE.petal, ...(season ? { r: .85, g: .3 + r() * .25, b: .06 } : t.kind === 'violet' ? { r: .62, g: .5, b: .95 } : { r: .95, g: .58, b: .66 }), solid: 1, sway: .7, drag: 2.2, spin: 2 + r() * 2 }) }
+    this.fireflies(g, now, dt, dark); this.miracles(g, s); this.wonders(g, s)
     // Halos of standing lamps.
     if (dark > .06) for (const [i, h] of s.town.heads.entries()) motes.put(h.x, h.y, h.z, .95 * h.soft * (1 + .05 * Math.sin(now * 3 + i)), 1.25, .72, .28, 0, MOTE.glow, 0, dark * .75, 0)
     for (const f of s.folk) if (f.held === 'lamp' && !f.inside) { const p = s.place(f.id); if (p?.shown) { if (f.deep < -90) this.lamps.push({ x: p.x, z: p.z, r: 3.6, color: [1, .7, .34], power: .8 * dark }); motes.put(p.x, p.y + .5, p.z, .7, 1.4, .85, .34, 0, MOTE.glow, 0, .4 + .5 * dark, 0) } }
-    this.lanternsUp(now, dt, dark, wind); this.boatsOut(g, now, dt); this.kitesUp(s.folk, s.place, now, wind)
+    this.lanternsUp(now, dt, dark, wind); this.boatsOut(g, now, dt); this.leaving(now, dt, wind); this.kitesUp(s.folk, s.place, now, wind)
     motes.move(dt, now, wind, this.targets); motes.end()
+  }
+  /** Every main building breathes a little light of its own into the evening. */
+  private wonders(g: Glen, s: { now: number; dt: number; dark: number; year: number; town: Town }) {
+    const { dt, dark, now } = s, r = Math.random, motes = this.motes, at = (id: string) => { const p = plotById.get(id)!; return { x: p.x, y: this.ground(p.x, p.z), z: p.z } }, level = (id: 'shrine' | 'healtree' | 'temple' | 'dome') => s.town.houses.has(id) ? g.mains[id] ?? 0 : 0
+    // Wishes rise from their house like small paper lights.
+    const a = level('shrine'); if (a && dark > .1) for (let i = this.due('shrine', (.5 + .4 * a) * this.rich, dt); i > 0; i--) { const p = at('shrine'); motes.add({ x: p.x + (r() - .5) * 5, y: p.y + 1 + r() * 2, z: p.z + 2.6 + r() * 1.4, vy: .5 + r() * .4, life: 5 + r() * 3, from: .2, to: .1, kind: MOTE.glow, r: 1.9, g: .95, b: .7, fade: -.02, sway: .3 }) }
+    const b = level('healtree'); if (b) for (let i = this.due('healtree', (.7 + .5 * b) * this.rich * (.5 + dark), dt); i > 0; i--) { const p = at('healtree'), t = r() * 6.28, d = 1 + r() * 2.4; motes.add({ x: p.x + Math.cos(t) * d, y: p.y + 3 + r() * 4.4, z: p.z + Math.sin(t) * d, vy: -.16, life: 3.4 + r() * 2, from: .17, to: .05, kind: r() < .3 ? MOTE.star : MOTE.glow, r: .7, g: 1.9, b: 1.15, fade: 0, spin: .6 }) }
+    // Petals, seeds, leaves or snow drift out of whichever door of the temple stands open.
+    const c = level('temple'); if (c) for (let i = this.due('temple', (.8 + .5 * c) * this.rich, dt); i > 0; i--) { const p = at('temple'), k = Math.floor(s.year) % 4, tint = [[1, .62, .74], [.62, .9, .4], [.95, .45, .12], [.95, .98, 1.05]][k]; motes.add({ x: p.x + (r() - .5) * 5.4, y: p.y + 2 + r() * 1.6, z: p.z + 3 + r() * .5, vx: (r() - .5) * .5, vz: .35 + r() * .5, vy: .15 - r() * .3, life: 4 + r() * 2, from: .1, to: .08, kind: k > 2 ? MOTE.flake : MOTE.petal, r: tint[0], g: tint[1], b: tint[2], solid: 1, sway: .5, drag: 1.4, spin: 1.6 + r() }) }
+    const d = level('dome'); if (d && dark > .3) for (let i = this.due('dome', (.4 + .4 * d) * this.rich, dt); i > 0; i--) { const p = at('dome'), t = r() * 6.28, q = 1.5 + r() * 3.4; motes.add({ x: p.x + Math.cos(t) * q, y: p.y + 6.4 + r() * 4.5, z: p.z + Math.sin(t) * q, vy: .12, life: 2 + r() * 1.6, from: .06, to: .24, kind: MOTE.star, r: 1.3, g: 1.6, b: 2.7, fade: 0, spin: .4 }) }
+    const beam = s.town.beam, power = beam ? Math.min(1, beam.power) * dark : 0; for (const [i, ray] of this.rays.entries()) { if (!beam || power < .02) { ray.mesh.visible = false; continue } const t = beam.turn + i * Math.PI, far = 24 + 5 * (g.mains.beacon ?? 1); ray.lay(beam, { x: beam.x + Math.sin(t) * far, y: beam.y - 1.6, z: beam.z + Math.cos(t) * far }, power * .5) }
+    if (beam && power > .02) motes.put(beam.x, beam.y, beam.z, 2 + .12 * Math.sin(now * 5), 1.7, 1.2, .6, 0, MOTE.glow, 0, power, 0)
+  }
+  private leaving(now: number, dt: number, wind: THREE.Vector3) {
+    let n = 0; for (let i = this.away.length - 1; i >= 0; i--) { const b = this.away[i]; b.age += dt; if (b.age > 34) { this.away.splice(i, 1); continue } const up = Math.min(1, b.age / 7); b.y += dt * 1.9 * up; b.x += dt * (1.2 + wind.z) * up; b.z -= dt * 1.5 * up; const k = Math.min(1, b.age * 1.6) * Math.min(1, (34 - b.age) / 6); this.balloons.setMatrixAt(n++, this.m.compose(this.v.set(b.x, b.y, b.z), this.q.setFromEuler(this.e.set(.04 * Math.sin(now * .9 + b.own), b.own, .05 * Math.sin(now * .7 + b.own))), this.s.setScalar(k))) }
+    this.balloons.count = n; if (n) this.balloons.instanceMatrix.needsUpdate = true
   }
   private fireflies(g: Glen, now: number, dt: number, dark: number) {
     const live = new Set<number>()
@@ -230,7 +265,7 @@ export class Air {
   }
   private hatch(f: Fly, now: number): Bug {
     const p = plotById.get(f.home) ?? { x: TREE.x, z: TREE.z }, a = f.n * 2.39996, r = 1.8 + (f.n % 97) / 97 * 5.4, y = this.ground(p.x, p.z) + 3.4; let cx = p.x + Math.cos(a) * r, cz = p.z + Math.sin(a) * r * .9
-    cx = Math.max(BOX.x0 + 2, Math.min(BOX.x1 - 2, cx)); cz = Math.max(BOX.z0 + 4, Math.min(BOX.z1 - 1.4, cz))
+    const isle = isleById.get(landOfPlot(f.home) as 'wish'); if (isle) { const d = Math.max(1, Math.hypot((cx - isle.x) / isle.rx, (cz - isle.z) / isle.rz) / .86); cx = isle.x + (cx - isle.x) / d; cz = isle.z + (cz - isle.z) / d } else { cx = Math.max(BOX.x0 + 2, Math.min(BOX.x1 - 2, cx)); cz = Math.max(BOX.z0 + 4, Math.min(BOX.z1 - 1.4, cz)) }
     return { x: p.x, y, z: p.z, gold: f.gold, n: f.n, born: now, ox: p.x, oy: y, oz: p.z, cx, cz, high: 2 + (f.n % 11) * .27 }
   }
   private miracles(g: Glen, s: { now: number; dt: number; dark: number; place: (id: number) => { x: number; y: number; z: number; shown: boolean } | undefined; year: number }) {
@@ -296,5 +331,5 @@ export class Air {
     this.kites.count = n; if (n) { this.kites.instanceMatrix.needsUpdate = true; if (this.kites.instanceColor) this.kites.instanceColor.needsUpdate = true }
     for (let i = this.used; i < this.strands.length; i++) this.strands[i].mesh.visible = false
   }
-  dispose() { this.motes.dispose(); for (const p of [this.sky, ...this.pours]) p.dispose(); this.strandShape.dispose(); this.cone.dispose(); for (const s of [...this.strands, this.aimStrand]) (s.mesh.material as THREE.Material).dispose(); for (const m of [this.bow, this.aimRing]) { m.geometry.dispose(); (m.material as THREE.Material).dispose() } this.kites.dispose(); this.lanterns.dispose(); this.boats.dispose(); this.stuff.dispose() }
+  dispose() { this.motes.dispose(); for (const p of [this.sky, ...this.pours]) p.dispose(); this.strandShape.dispose(); this.cone.dispose(); for (const s of [...this.strands, this.aimStrand, ...this.rays]) (s.mesh.material as THREE.Material).dispose(); for (const m of [this.bow, this.aimRing]) { m.geometry.dispose(); (m.material as THREE.Material).dispose() } this.kites.dispose(); this.lanterns.dispose(); this.boats.dispose(); this.balloons.dispose(); this.stuff.dispose() }
 }

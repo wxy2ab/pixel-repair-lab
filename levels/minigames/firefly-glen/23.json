@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-23",
+  "game": "firefly-glen",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "花开的声音",
+    "en": "The Sound of Flowers Opening"
+  }
+}

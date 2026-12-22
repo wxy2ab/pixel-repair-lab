@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-24",
+  "game": "firefly-glen",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "出师",
+    "en": "No Longer an Apprentice"
+  }
+}

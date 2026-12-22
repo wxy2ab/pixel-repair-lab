@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-45",
+  "game": "firefly-glen",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "星穹台",
+    "en": "The Star Dome"
+  }
+}

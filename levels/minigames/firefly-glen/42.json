@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-42",
+  "game": "firefly-glen",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "远行",
+    "en": "Setting Out"
+  }
+}

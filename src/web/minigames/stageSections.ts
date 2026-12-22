@@ -11,8 +11,11 @@ function dragonClaw(): StageSection[] {
   }
   return sections
 }
-/** Twelve chapters, three to a season. */
-const seasons = [['春', 'Spring'], ['夏', 'Summer'], ['秋', 'Autumn'], ['冬', 'Winter']]
-  .map(([zh, en], i): StageSection => ({ from: i * 3 + 1, to: i * 3 + 3, name: { zh, en } }))
+/** One year in the valley, and one for every isle that drifts in after it. */
+function fireflyGlen(): StageSection[] {
+  let to = 0
+  return ([['第一年 · 萤谷', 'Year one · Firefly Glen', 12], ['第二年 · 听愿岛', 'Year two · Wishing Isle', 8], ['第三年 · 百草岛', 'Year three · Herb Isle', 8], ['第四年 · 四季峰', 'Year four · Season Peak', 8], ['第五年 · 云港', 'Year five · Cloud Haven', 7], ['第六年 · 星屿', 'Year six · Star Isle', 7]] as const)
+    .map(([zh, en, size]) => ({ from: to + 1, to: to += size, name: { zh, en } }))
+}
 /** Headings in the level picker, by scenario number. Games without an entry show one plain grid. */
-export const stageSections: Readonly<Record<string, readonly StageSection[]>> = { 'dragon-claw': dragonClaw(), 'firefly-glen': seasons }
+export const stageSections: Readonly<Record<string, readonly StageSection[]>> = { 'dragon-claw': dragonClaw(), 'firefly-glen': fireflyGlen() }

@@ -1,0 +1,23 @@
+# title 云桥门 / Bridge gate
+# Two posts with lamps at the end of a cloud bridge, 2.1 wide, 2.4 tall, facing along Y.
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def tile(m) = m | mat("tile", color=(.741,.361,.251), roughness=.81)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def blue(m) = m | mat("blue", color=(.34,.49,.68), roughness=.41)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.41)
+def brass(m) = m | mat("brass", color=(.86,.66,.3), metallic=.6, roughness=.4)
+def ember(m) = m | mat("ember", color=(1,.5,.18), emissive=(1,.5,.15), roughness=.5)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def bulb(r,h) = revolve([(0,-h),(r*.8,-h*.6),(r,h*.1),(r*.6,h*.85),(0,h)],segs=7)
+def side(p,a,b) = extrude2d(p,a,b) | rot(90,0,0) | rot(0,0,90)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__feet = stone(slab(.36,.36,.3,.05) | move(-.95,0,.15) | add(slab(.36,.36,.3,.05), at=[(.95,0,.15)]))
+root__posts = red(cyl(.085,2.0,segs=9) | move(-.95,0,1.2) | add(cyl(.085,2.0,segs=9), at=[(.95,0,1.2)]))
+root__beam = beam(slab(2.5,.17,.16,.05) | move(0,0,2.2) | add(slab(2.0,.1,.1,.03), at=(0,0,1.94)))
+root__tiles = tile(side([(-.24,2.28),(0,2.46),(.24,2.28),(.2,2.22),(0,2.38),(-.2,2.22)],-1.36,1.36))
+root__board = blue(slab(.62,.07,.3,.02) | move(0,-.06,2.07))
+root__boardmark = cream(orb(.07,8) | scale(1.6,.3,1) | move(-.07,-.1,2.06) | add(orb(.07,8) | scale(1.4,.3,1.2), at=(.08,-.1,2.08)))
+glow__lamps = ember(bulb(.13,.149) | move(-1.18,0,1.86) | add(bulb(.13,.149), at=[(1.18,0,1.86)]))
+glow__caps = brass(cyl(.059,.05,segs=7) | move(-1.18,0,2.01) | add(cyl(.059,.05,segs=7), at=[(1.18,0,2.01)]) | add(cyl(.012,.14,segs=4) | move(-1.18,0,2.079) | add(cyl(.012,.14,segs=4), at=[(1.18,0,2.079)])))

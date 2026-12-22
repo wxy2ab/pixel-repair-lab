@@ -1,0 +1,20 @@
+# title 花推车 / Flower cart
+# A cart full of flowers, 1.5 long, 1 tall.
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def pale(m) = m | mat("pale", color=(.78,.62,.42), roughness=.71)
+def leaf(m) = m | mat("leaf", color=(.33,.5,.2), roughness=.95)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def rose(m) = m | mat("rose", color=(.93,.47,.53), roughness=.95)
+def butter(m) = m | mat("butter", color=(.98,.83,.42), roughness=.95)
+def violet(m) = m | mat("violet", color=(.62,.5,.8), roughness=.95)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__bed = wood(slab(1.05,.6,.08,.02) | move(0,0,.42) | add(slab(1.05,.05,.26,.01), at=[(0,-.28,.56),(0,.28,.56)]) | add(slab(.05,.6,.26,.01), at=[(-.5,0,.56),(.5,0,.56)]) | add(slab(.6,.05,.05,.01), at=[(.78,-.2,.44),(.78,.2,.44)]) | add(slab(.06,.06,.4,.01), at=(.45,0,.2)))
+root__wheels = red(ring(.27,.035,14) | rot(90,0,0) | move(-.2,-.36,.3) | add(ring(.27,.035,14) | rot(90,0,0), at=(-.2,.36,.3)))
+root__spokes = pale(box(.03,.03,.5) | rot(0,0,0) | move(-.2,-0.36,.3) | add(box(.03,.03,.5) | rot(0,60,0) | move(-.2,-0.36,.3)) | add(box(.03,.03,.5) | rot(0,120,0) | move(-.2,-0.36,.3)) | add(box(.03,.03,.5) | rot(0,0,0) | move(-.2,0.36,.3)) | add(box(.03,.03,.5) | rot(0,60,0) | move(-.2,0.36,.3)) | add(box(.03,.03,.5) | rot(0,120,0) | move(-.2,0.36,.3)) | add(cyl(.03,.8,segs=6,axis=y), at=(-.2,0,.3)))
+root__leaves = leaf(bead(.16) | move(-.38,.14,.72) | add(bead(.16), at=[(-.19,-.14,.76),(0,.14,.8),(.19,-.14,.72),(.38,.14,.76),(-.28,-.16,.7),(-.09,.16,.7),(.1,-.16,.7),(.29,.16,.7)]))
+root__buds0 = rose(bead(.1) | move(-.43,.04,.8) | add(bead(.1), at=[(.24,-.24,.8),(-.14,.06,.78)]))
+root__buds1 = butter(bead(.1) | move(-.14,-.24,.84) | add(bead(.1), at=[(.33,.04,.84),(.15,-.26,.78)]))
+root__buds2 = violet(bead(.1) | move(-.05,.04,.88) | add(bead(.1), at=[(-.23,-.26,.78),(.24,.06,.78)]))

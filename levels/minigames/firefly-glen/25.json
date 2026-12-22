@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-25",
+  "game": "firefly-glen",
+  "order": 25,
+  "scenario": 25,
+  "title": {
+    "zh": "果园",
+    "en": "The Orchard"
+  }
+}

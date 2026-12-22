@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-19",
+  "game": "firefly-glen",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "一个人的梦想",
+    "en": "One Person's Dream"
+  }
+}

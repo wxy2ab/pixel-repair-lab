@@ -91,10 +91,15 @@ export const LIGHT = /* glsl */`
     float ao = occlusion * mix(1., mix(g.r, 1., clamp(above * .5, 0., 1.)), inside);
     vec3 sun = uSunCol * k * sunShade() * cloudShade(vWorld.xz + uSun.xz * vWorld.y);
     vec3 sky = mix(uBounce, uSky, n.y * .5 + .5) * ao;
-    vec3 lamp = texture2D(uLamp, uv).rgb * inside * exp(-max(above - .3, 0.) * .34) * (.72 + .28 * n.y) * mix(.75, 1., occlusion);
+    #ifdef NO_LAMPS
+      vec3 lamp = vec3(0.);
+    #else
+      vec3 lamp = texture2D(uLamp, uv).rgb * inside * exp(-max(above - .3, 0.) * .34) * (.72 + .28 * n.y) * mix(.75, 1., occlusion);
+    #endif
     return albedo * (sun + sky + lamp * lamp * vec3(3.9, 3.4, 2.9) + lamp * .4);
   }
-  float blurFor(float depth) { return clamp((abs(depth - uFocus.x) - uFocus.y) * uFocus.z, 0., 1.); }
+  // From far off even an isle that is still on its way keeps an outline.
+  float blurFor(float depth) { return clamp((abs(depth - uFocus.x) - uFocus.y) * uFocus.z, 0., mix(1., .5, smoothstep(60., 100., uFocus.x))); }
   vec3 hazed(vec3 c) { return mix(c, uHaze.rgb, clamp((vDepth - uFocus.x + 8.) * min(.013, 1.1 / uFocus.x), 0., 1.) * uHaze.w); }
   void finish(vec3 c) {
     c = hazed(c);
@@ -244,7 +249,8 @@ export function solidMaterial(look: Look, options: { direct?: boolean; snow?: bo
         float ao = vKind.z;
         #ifdef SNOWY
           float s = smoothstep(.02, .3, uSnow * 1.2 * smoothstep(.25, .75, keep.y) - nz(vWorld.xz * .13).r * .42 * (1.3 - uSnow)) * step(.3, ao);
-          c = mix(c, SNOW, s * (1. - step(.5, vKind.y))); n = normalize(mix(n, keep, s));
+          // Nothing that shines keeps snow, and winter greens keep only a little.
+          s *= vKind.y > .5 ? 0. : 1. - 2.4 * vKind.y; c = mix(c, SNOW, s); n = normalize(mix(n, keep, s));
         #endif
         c *= 1. - .28 * uWet * smoothstep(-.2, .7, keep.y);
         vec3 light = lit(c, n, .22, ao);
@@ -262,7 +268,7 @@ export function solidMaterial(look: Look, options: { direct?: boolean; snow?: bo
           light += c * vec3(1.25, .72, .34) * uFlame * 1.25 * (.35 + .65 * ao);
         #endif
         // A soft rim from the sky keeps small shapes readable.
-        vec3 eye = normalize(cameraPosition - vWorld); float rim = pow(1. - max(dot(eye, keep), 0.), 3.);
+        vec3 eye = normalize(cameraPosition - vWorld); float rim = pow(1. - clamp(dot(eye, keep), 0., 1.), 3.);
         light += uSky * rim * .22 * ao * (.4 + .6 * keep.y);
         if (vKind.x > 6.5 && vKind.x < 7.5) light += (uSky * .5 + uSunCol * .5 * pow(max(dot(reflect(-eye, n), uSun), 0.), 60.)) * (.3 + .7 * rim);
         light = mix(light, vCol * (.34 + 3.1 * uFlame), step(.5, vKind.y) * vKind.y);

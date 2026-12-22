@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-31",
+  "game": "firefly-glen",
+  "order": 31,
+  "scenario": 31,
+  "title": {
+    "zh": "茶山",
+    "en": "The Tea Hill"
+  }
+}

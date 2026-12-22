@@ -1,0 +1,18 @@
+# title 小火炉 / Street stove
+# A round iron stove with a kettle and three stools, 1.9 tall.
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def iron(m) = m | mat("iron", color=(.3,.31,.35), metallic=.5, roughness=.5)
+def copper(m) = m | mat("copper", color=(.78,.45,.3), metallic=.6, roughness=.4)
+def ember(m) = m | mat("ember", color=(1,.5,.18), emissive=(1,.5,.15), roughness=.5)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+
+root__plate = stone(cyl(.5,.1,segs=14) | move(0,.05,.05))
+root__stove = iron(revolve([(0,.16),(.24,.16),(.32,.36),(.32,.6),(.24,.78),(0,.8)],segs=14) | move(0,.05,0) | add(cyl(.03,.14,segs=6), at=[(.127,.177,.1),(-.127,.177,.1),(-.127,-.077,.1),(.127,-.077,.1)]) | add(cyl(.075,1.0,segs=9), at=(0,.2,1.24)) | add(cone(.16,.03,.12,segs=9), at=(0,.2,1.82)))
+glow__fire = ember(box(.24,.06,.2) | move(0,-.27,.46))
+root__bars = iron(box(.02,.04,.22) | move(-.07,-.3,.46) | add(box(.02,.04,.22), at=[(0,-.3,.46),(.07,-.3,.46)]))
+root__kettle = copper(orb(.11,9) | scale(1,1,.8) | move(0,-.06,.88) | add(tube([(.08,-.06,.88),(.18,-.06,.94)],r=.02,segs=5)) | add(ring(.07,.012,9) | rot(90,0,0), at=(0,-.06,.98)))
+root__stools = wood(cyl(.16,.3,segs=10) | move(-.62,-.28,.15) | add(cyl(.16,.3,segs=10), at=[(.62,-.28,.15),(-.1,-.72,.15)]))
+root__cushions = red(cyl(.15,.05,segs=10) | move(-.62,-.28,.32) | add(cyl(.15,.05,segs=10), at=[(.62,-.28,.32),(-.1,-.72,.32)]))

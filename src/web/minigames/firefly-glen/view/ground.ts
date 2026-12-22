@@ -2,10 +2,17 @@
 import * as THREE from 'three'
 import { BOX, BROOK_Y, brook, FALL, noise, river, ROOMS, SPILL, TUNNELS } from '../world'
 import { glenMaterial, type Look, HALL_LIGHT } from './look'
-import type { Relief } from './maps'
+import type { Grid, Relief, RoadMap } from './maps'
 
 export type GroundTints = { grassA: THREE.Color; grassB: THREE.Color; grassC: THREE.Color; flowers: THREE.Color; soil: THREE.Color; crops: THREE.Color }
-const geometry = (xyz: number[], index: number[], extra: Record<string, [number[], number]> = {}, normals?: number[]) => {
+/** What makes the ground of one land its own. */
+export type Turf = {
+  road: RoadMap; tints: GroundTints
+  /** Height of the meadow, level of the water beside it, and how sandy it is. */ base: THREE.Vector3
+  /** A hue laid over the grass and how much of it, then how much its flowers glow at night. */ theme: THREE.Vector4; glint: number
+  /** Where the land is while it drifts, measured from its own place. */ shift: THREE.Vector3
+}
+export const geometry = (xyz: number[], index: number[], extra: Record<string, [number[], number]> = {}, normals?: number[]) => {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3)); g.setIndex(index)
   for (const [name, [data, size]] of Object.entries(extra)) g.setAttribute(name, new THREE.Float32BufferAttribute(data, size))
   if (normals) g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3)); else g.computeVertexNormals()
@@ -13,17 +20,11 @@ const geometry = (xyz: number[], index: number[], extra: Record<string, [number[
 }
 
 // ---- Meadow, roads and tilled land -----------------------------------------------------------------------------------
-export function terrain(look: Look, relief: Relief, roads: THREE.Texture, tints: GroundTints, direct: boolean) {
-  const { nx, nz } = relief, xyz: number[] = [], normals: number[] = [], index: number[] = []
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const x = BOX.x0 + i / 2, z = BOX.z0 + j / 2, n = relief.slope(x, z); xyz.push(x, relief.y[j * nx + i], z); normals.push(n.x, n.y, n.z)
-    if (i && j) { const k = j * nx + i, flip = Math.abs(relief.y[k] - relief.y[k - nx - 1]) > Math.abs(relief.y[k - 1] - relief.y[k - nx]); index.push(...(flip ? [k - nx - 1, k - 1, k - nx, k - nx, k - 1, k] : [k - nx - 1, k - 1, k, k - nx - 1, k, k - nx])) }
-  }
-  const material = glenMaterial(look, {
-    direct, extra: { uRoad: { value: roads }, uGrassA: { value: tints.grassA }, uGrassB: { value: tints.grassB }, uGrassC: { value: tints.grassC }, uFlowers: { value: tints.flowers }, uSoil: { value: tints.soil } },
+export const turfMaterial = (look: Look, turf: Turf, direct: boolean) => glenMaterial(look, {
+    direct, extra: { uRoad: { value: turf.road.texture }, uPlace: { value: turf.road.frame }, uBase: { value: turf.base }, uTheme: { value: turf.theme }, uGlint: { value: turf.glint }, uShift: { value: turf.shift }, uGrassA: { value: turf.tints.grassA }, uGrassB: { value: turf.tints.grassB }, uGrassC: { value: turf.tints.grassC }, uFlowers: { value: turf.tints.flowers }, uSoil: { value: turf.tints.soil } },
     vertex: 'void main() { place(modelMatrix * vec4(position, 1.), normal); }',
     fragment: /* glsl */`
-      uniform sampler2D uRoad; uniform vec3 uGrassA, uGrassB, uGrassC, uFlowers, uSoil;
+      uniform sampler2D uRoad; uniform vec4 uPlace, uTheme; uniform float uGlint; uniform vec3 uGrassA, uGrassB, uGrassC, uFlowers, uSoil, uBase, uShift;
       vec3 cobbles(vec2 p, vec3 base, inout vec3 n, float near) {
         vec2 q = p * 2.1, i = floor(q), f = fract(q); float a = 9., b = 9.; vec2 id = i, to = vec2(0.);
         for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(x, y), h = vec2(rnd(i + g), rnd(i + g + 31.)) * .66 + .17, r = g + h - f; float d = dot(r, r); if (d < a) { b = a; a = d; id = i + g; to = r; } else if (d < b) b = d; }
@@ -33,12 +34,13 @@ export function terrain(look: Look, relief: Relief, roads: THREE.Texture, tints:
         return mix(base, stone * (.82 + .2 * joint), mix(.82, joint, near));
       }
       void main() {
-        vec2 p = vWorld.xz, uv = (p - uBox.xy) * uBox.zw; vec3 n = normalize(vN), keep = n;
+        vec3 w = vWorld - uShift; vec2 p = w.xz, uv = (p - uBox.xy) * uBox.zw; vec3 n = normalize(vN), keep = n;
         float px = length(fwidth(p)), near = 1. - smoothstep(.05, .2, px);
-        vec4 a = nz(p * .017), b = nz(p * .083), c = nz(p * .39 + .3); vec4 g = texture2D(uAo, uv); vec3 road = texture2D(uRoad, uv).rgb;
+        vec4 a = nz(p * .017), b = nz(p * .083), c = nz(p * .39 + .3); vec4 g = texture2D(uAo, uv); vec3 road = texture2D(uRoad, (p - uPlace.xy) * uPlace.zw).rgb;
         // Grass in broad patches: lush by the water, thin on the heights.
-        float lush = smoothstep(2.4, .5, vWorld.y) * .35 + a.r * .55 + b.r * .3;
+        float lush = smoothstep(2.4, .5, w.y - uBase.x) * .35 + a.r * .55 + b.r * .3;
         vec3 col = mix(uGrassC, uGrassA, smoothstep(.12, .5, lush)); col = mix(col, uGrassB, smoothstep(.5, .92, lush));
+        col = mix(col, uTheme.rgb * dot(col, vec3(.3, .6, .1)), uTheme.a);
         col *= .8 + .24 * c.r + .2 * mix(.5, c.g, near) - .06 * b.g; n = normalize(n + vec3(c.r - .5, 0., b.g - .5) * .24);
         // Woodland floor under the trees.
         col = mix(col, mix(vec3(.2, .17, .09), uGrassA * .62, c.r), smoothstep(.2, .85, g.b + (b.r - .5) * .5) * .62);
@@ -46,12 +48,12 @@ export function terrain(look: Look, relief: Relief, roads: THREE.Texture, tints:
         vec2 cell = floor(p * 5.); float bloom = step(.965, rnd(cell)) * smoothstep(.5, .72, b.r) * near * (1. - step(.3, road.r + road.b)); vec2 f = fract(p * 5.) - .5;
         col = mix(col, uFlowers * (.7 + .5 * rnd(cell + 9.)), bloom * smoothstep(.3, .16, length(f)));
         // Bare rock where it is steep.
-        float steep = smoothstep(.8, .56, keep.y + (b.r - .5) * .22); vec3 rock = mix(vec3(.3, .28, .29), vec3(.52, .47, .42), b.r) * (.62 + .55 * nz(vec2(p.x + p.y, vWorld.y * 1.4) * .13).r + .25 * nz(vec2(p.x - p.y, vWorld.y * 2.2) * .31).a);
+        float steep = smoothstep(.8, .56, keep.y + (b.r - .5) * .22); vec3 rock = mix(vec3(.3, .28, .29), vec3(.52, .47, .42), b.r) * (.62 + .55 * nz(vec2(p.x + p.y, w.y * 1.4) * .13).r + .25 * nz(vec2(p.x - p.y, w.y * 2.2) * .31).a);
         col = mix(col, rock, steep);
         // Sand and pebbles by the river.
-        float bank = smoothstep(.62, .16, vWorld.y + (b.r - .5) * .5) * step(-3., vWorld.y), pebble = smoothstep(.34, .16, nz(p * .19).b);
+        float wade = w.y - uBase.y, bank = max(smoothstep(.62, .16, wade + (b.r - .5) * .5) * step(-3., wade), step(.01, uBase.z) * smoothstep(1. - uBase.z, 1.3 - uBase.z, b.r * .7 + a.g * .6)), pebble = smoothstep(.34, .16, nz(p * .19).b);
         vec3 sand = mix(vec3(.56, .46, .31), vec3(.42, .36, .27), c.r); sand = mix(sand, vec3(.55, .53, .5) * (.7 + .5 * rnd(floor(p * 3.))), pebble * near * .8);
-        sand *= mix(.5, 1., smoothstep(-.35, .12, vWorld.y)); col = mix(col, sand, bank * (1. - steep));
+        sand *= mix(.5, 1., smoothstep(-.35, .12, wade)); col = mix(col, sand, bank * (1. - steep));
         // Trodden earth, then paving in the grown town.
         float path = smoothstep(.3, .62, road.r + (b.r - .5) * .34 + (c.g - .5) * .3);
         vec3 earth = mix(vec3(.43, .315, .2), vec3(.55, .43, .29), b.r) * (.84 + .3 * c.r); earth = mix(earth, vec3(.62, .57, .5), smoothstep(.2, .1, nz(p * .27 + .4).b) * near * .7);
@@ -63,17 +65,24 @@ export function terrain(look: Look, relief: Relief, roads: THREE.Texture, tints:
         float shelter = 1.;
         // Snow settles last on trodden ways. Rain leaves puddles on them.
         float snow = smoothstep(.0, .34, uSnow * 1.32 * smoothstep(.45, .8, keep.y) - b.r * .4 - a.g * .12 - path * (.44 + .3 * c.g) - (1. - g.r) * .5 * step(vWorld.y, 9.));
-        col = mix(col, SNOW * (.86 + .16 * c.r + .1 * a.r), snow * step(-.02, vWorld.y)); n = normalize(mix(n, normalize(keep + vec3(b.r - .5, 0., a.r - .5) * .2), snow));
+        col = mix(col, SNOW * (.86 + .16 * c.r + .1 * a.r), snow * step(-.02, wade)); n = normalize(mix(n, normalize(keep + vec3(b.r - .5, 0., a.r - .5) * .2), snow));
         float puddle = uWet * path * smoothstep(.44, .36, nz(p * .06 + .2).r) * (1. - snow);
         col *= 1. - uWet * .3 * (1. - snow);
         vec3 light = lit(col, n, .12, shelter);
         vec3 eye = normalize(cameraPosition - vWorld);
-        light = mix(light, uSky * (.55 + .5 * pow(1. - eye.y, 2.)) + uSunCol * .6 * pow(max(dot(reflect(-eye, vec3(0., 1., 0.)), uSun), 0.), 90.), puddle * .75);
+        light = mix(light, uSky * (.55 + .5 * pow(max(1. - eye.y, 0.), 2.)) + uSunCol * .6 * pow(max(dot(reflect(-eye, vec3(0., 1., 0.)), uSun), 0.), 90.), puddle * .75);
         light += snow * uSunCol * step(.985, rnd(floor(p * 22.))) * near * .5 * max(0., dot(n, uSun));
+        light += mix(uFlowers, vec3(.5, .8, 1.2), .6) * bloom * smoothstep(.4, .1, length(f)) * uGlint * uNight * (1. - snow) * 1.7;
         finish(light);
       }`,
   })
-  const mesh = new THREE.Mesh(geometry(xyz, index, {}, normals), material); mesh.receiveShadow = true
+export function terrain(look: Look, relief: Relief, turf: Turf, direct: boolean) {
+  const { glen } = relief, { nx, nz, y } = glen, xyz: number[] = [], normals: number[] = [], index: number[] = []
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const x = BOX.x0 + i / 2, z = BOX.z0 + j / 2, n = relief.slope(x, z, glen); xyz.push(x, y[j * nx + i], z); normals.push(n.x, n.y, n.z)
+    if (i && j) { const k = j * nx + i, flip = Math.abs(y[k] - y[k - nx - 1]) > Math.abs(y[k - 1] - y[k - nx]); index.push(...(flip ? [k - nx - 1, k - 1, k - nx, k - nx, k - 1, k] : [k - nx - 1, k - 1, k, k - nx - 1, k, k - nx])) }
+  }
+  const mesh = new THREE.Mesh(geometry(xyz, index, {}, normals), turfMaterial(look, turf, direct)); mesh.receiveShadow = true
   return mesh
 }
 
@@ -121,8 +130,44 @@ function outlines(): THREE.Vector2[][] {
 export const hallLights = () => ({ value: ROOMS.map(r => new THREE.Vector4(r.x, r.y + r.h * .66, BOX.z1 - 1.9, 0)) })
 export type HallLights = ReturnType<typeof hallLights>
 
+/** Turf, clay, loam and rock below it, for the sides of the valley and the undersides of the isles. */
+export const earthMaterial = (look: Look, grass: { value: THREE.Color }, direct: boolean, shift?: THREE.Vector3) => glenMaterial(look, {
+    direct, defines: { NO_LAMPS: 1, ...(shift ? {} : { SLAB: 1 }) }, extra: { uGrassA: grass, uShift: { value: shift ?? new THREE.Vector3() } },
+    vertex: 'void main() { place(modelMatrix * vec4(position, 1.), normal); }',
+    fragment: /* glsl */`
+      uniform vec3 uGrassA, uShift;
+      void main() {
+        vec3 at3 = vWorld - uShift, n = normalize(vN); bool front = n.z > .5; float s = at3.x + at3.z * .97; vec2 p = vec2(s, at3.y);
+        vec2 at = (at3.xz - n.xz * .45 - uBox.xy) * uBox.zw; float topY = texture2D(uAo, at).g * 14. - 2., deep = topY - at3.y;
+        float px = length(fwidth(p)), near = 1. - smoothstep(.05, .22, px);
+        vec4 a = nz(p * vec2(.018, .05)), b = nz(p * vec2(.09, .13)), c = nz(p * .37);
+        float d = deep + (a.r - .5) * 2.4 + (b.r - .5) * .7;
+        vec3 turf = vec3(.21, .14, .08), clay = vec3(.52, .33, .19), loam = vec3(.4, .235, .16), rock = vec3(.31, .29, .33), base = vec3(.2, .2, .27);
+        vec3 col = mix(turf, clay, smoothstep(.75, 1.25, d)); col = mix(col, loam, smoothstep(3., 3.5, d)); col = mix(col, rock, smoothstep(6., 6.8, d)); col = mix(col, base, smoothstep(10.4, 11.6, d));
+        // Thin bands inside every layer.
+        float band = sin(d * 5.2 + b.r * 3.); col *= .9 + .1 * band + .26 * (c.r - .5) + .2 * (b.g - .5);
+        // Stones held in the earth, cracks in the rock.
+        vec4 k = nz(p * vec2(.085, .11) + .2); float pebble = smoothstep(.34, .25, k.b + (c.r - .5) * .22) * (1. - smoothstep(7., 9., d)) * smoothstep(.9, 1.3, d) * smoothstep(.5, .62, nz(p * .037 + .6).r); vec3 stone = mix(vec3(.4, .33, .27), vec3(.36, .34, .36), k.r) * (.72 + .5 * c.r + .3 * k.b);
+        col = mix(col, stone, pebble * .55); float crack = smoothstep(.05, .0, abs(nz(p * vec2(.045, .07) + .5).r - .5)) * smoothstep(6., 8., d); col *= 1. - .45 * crack;
+        // Fine roots reach down from the turf.
+        float roots = smoothstep(.07, .0, abs(nz(vec2(p.x * .16 + b.r * .05, p.y * .035)).r - .5)) * smoothstep(3.4, .6, deep); col = mix(col, vec3(.5, .37, .24), roots * .55 * near);
+        // Veins that shimmer once it is dark.
+        float vein = smoothstep(.045, .0, abs(nz(p * vec2(.03, .052) + .13).r - .52)) * smoothstep(8.4, 11., d) * smoothstep(.4, .7, a.r);
+        col = mix(col, vec3(.2, .56, .62), vein * .6);
+        n = normalize(n + (front ? vec3((b.r - .5) * 1.1 + (c.r - .5) * .6 * near, (b.g - .5) * .9 + band * .1, 0.) : vec3((b.g - .5) * .3, (b.r - .5) * .7, 0.)));
+        col = mix(col, uGrassA * .75, smoothstep(.34, .2, deep + (c.r - .5) * .4)); 
+        col = mix(col, vec3(.16, .24, .1), smoothstep(.6, .85, b.r) * smoothstep(3.6, .5, deep) * .5);
+        // Spray keeps the rock by the fall dark.
+        #ifdef SLAB
+        if (front) { float wet = smoothstep(4.6, 1.8, abs(vWorld.x - ${SPILL.x.toFixed(1)}) + (c.r - .5) * 1.4); col *= 1. - .45 * wet; col = mix(col, vec3(.12, .2, .12), wet * smoothstep(.55, .7, b.r) * .6); }
+        #endif
+        vec3 light = lit(col, n, .35, 1.) * mix(.62, 1., smoothstep(${BOX.floor.toFixed(1)}, -4., vWorld.y));
+        light += vec3(.1, .7, .8) * vein * uNight * .9;
+        finish(light);
+      }`,
+  })
 
-export function cutFaces(look: Look, relief: Relief, lights: HallLights, grass: { value: THREE.Color }, direct: boolean) {
+export function cutFaces(look: Look, relief: Grid, lights: HallLights, grass: { value: THREE.Color }, direct: boolean) {
   const group = new THREE.Group(), loops = outlines(), area = (l: THREE.Vector2[]) => THREE.ShapeUtils.area(l)
   // Hollows wind one way, islands of rock between two tunnels the other way.
   const big = loops.filter(l => Math.sign(area(l)) === Math.sign(area(loops.reduce((a, b) => Math.abs(area(a)) > Math.abs(area(b)) ? a : b)))), islands = loops.filter(l => !big.includes(l))
@@ -143,39 +188,7 @@ export function cutFaces(look: Look, relief: Relief, lights: HallLights, grass: 
   }
   const { nx, nz } = relief
   curtain(nz - 1, i => [BOX.x0, relief.y[i * nx], BOX.z0 + i / 2], [-1, 0]); curtain(nz - 1, i => [BOX.x1, relief.y[(nz - 1 - i) * nx + nx - 1], BOX.z1 - i / 2], [1, 0]); curtain(nx - 1, i => [BOX.x1 - i / 2, relief.y[nx - 1 - i], BOX.z0], [0, -1])
-  const earth = glenMaterial(look, {
-    direct, extra: { uGrassA: grass },
-    vertex: 'void main() { place(modelMatrix * vec4(position, 1.), normal); }',
-    fragment: /* glsl */`
-      uniform vec3 uGrassA;
-      void main() {
-        vec3 n = normalize(vN); bool front = n.z > .5; float s = vWorld.x + vWorld.z * .97; vec2 p = vec2(s, vWorld.y);
-        vec2 at = (vWorld.xz - n.xz * .35 - uBox.xy) * uBox.zw; float topY = texture2D(uAo, at).g * 14. - 2., deep = topY - vWorld.y;
-        float px = length(fwidth(p)), near = 1. - smoothstep(.05, .22, px);
-        vec4 a = nz(p * vec2(.018, .05)), b = nz(p * vec2(.09, .13)), c = nz(p * .37);
-        float d = deep + (a.r - .5) * 2.4 + (b.r - .5) * .7;
-        vec3 turf = vec3(.21, .14, .08), clay = vec3(.52, .33, .19), loam = vec3(.4, .235, .16), rock = vec3(.31, .29, .33), base = vec3(.2, .2, .27);
-        vec3 col = mix(turf, clay, smoothstep(.75, 1.25, d)); col = mix(col, loam, smoothstep(3., 3.5, d)); col = mix(col, rock, smoothstep(6., 6.8, d)); col = mix(col, base, smoothstep(10.4, 11.6, d));
-        // Thin bands inside every layer.
-        float band = sin(d * 5.2 + b.r * 3.); col *= .9 + .1 * band + .26 * (c.r - .5) + .2 * (b.g - .5);
-        // Stones held in the earth, cracks in the rock.
-        vec4 k = nz(p * vec2(.085, .11) + .2); float pebble = smoothstep(.34, .25, k.b + (c.r - .5) * .22) * (1. - smoothstep(7., 9., d)) * smoothstep(.9, 1.3, d) * smoothstep(.5, .62, nz(p * .037 + .6).r); vec3 stone = mix(vec3(.4, .33, .27), vec3(.36, .34, .36), k.r) * (.72 + .5 * c.r + .3 * k.b);
-        col = mix(col, stone, pebble * .55); float crack = smoothstep(.05, .0, abs(nz(p * vec2(.045, .07) + .5).r - .5)) * smoothstep(6., 8., d); col *= 1. - .45 * crack;
-        // Fine roots reach down from the turf.
-        float roots = smoothstep(.07, .0, abs(nz(vec2(p.x * .16 + b.r * .05, p.y * .035)).r - .5)) * smoothstep(3.4, .6, deep); col = mix(col, vec3(.5, .37, .24), roots * .55 * near);
-        // Veins that shimmer once it is dark.
-        float vein = smoothstep(.045, .0, abs(nz(p * vec2(.03, .052) + .13).r - .52)) * smoothstep(8.4, 11., d) * smoothstep(.4, .7, a.r);
-        col = mix(col, vec3(.2, .56, .62), vein * .6);
-        n = normalize(n + (front ? vec3((b.r - .5) * 1.1 + (c.r - .5) * .6 * near, (b.g - .5) * .9 + band * .1, 0.) : vec3((b.g - .5) * .3, (b.r - .5) * .7, 0.)));
-        col = mix(col, uGrassA * .75, smoothstep(.34, .2, deep + (c.r - .5) * .4)); 
-        col = mix(col, vec3(.16, .24, .1), smoothstep(.6, .85, b.r) * smoothstep(3.6, .5, deep) * .5);
-        // Spray keeps the rock by the fall dark.
-        if (front) { float wet = smoothstep(4.6, 1.8, abs(vWorld.x - ${SPILL.x.toFixed(1)}) + (c.r - .5) * 1.4); col *= 1. - .45 * wet; col = mix(col, vec3(.12, .2, .12), wet * smoothstep(.55, .7, b.r) * .6); }
-        vec3 light = lit(col, n, .35, 1.) * mix(.62, 1., smoothstep(${BOX.floor.toFixed(1)}, -4., vWorld.y));
-        light += vec3(.1, .7, .8) * vein * uNight * .9;
-        finish(light);
-      }`,
-  })
+  const earth = earthMaterial(look, grass, direct)
   const slab = new THREE.Mesh(geometry(xyz, index, {}, normals), earth); slab.receiveShadow = true; group.add(slab)
 
   // Walls, floors and ceilings of the hollows: rings that lean in a little, then an uneven back wall.
@@ -218,7 +231,7 @@ const WATER = /* glsl */`
     vec3 n = normalize(vec3((a.r - .5) * .42 + (b.r - .5) * .4, 1., (a.g - .5) * .34 + (b.g - .5) * .4 + (c.g - .5) * .2));
     // Rings of rain.
     if (uRain.x > .01) { vec2 q = vWorld.xz * 1.7, i = floor(q), r = fract(q) - .5; float age = fract(t * 1.1 + rnd(i)), d = length(r); float ring = smoothstep(.07, 0., abs(d - age * .5)) * (1. - age) * step(rnd(i + floor(t * 1.1 + rnd(i))), uRain.x); n = normalize(n + vec3(r.x, 0., r.y) * ring * 6.); }
-    vec3 eye = normalize(cameraPosition - vWorld), h = reflect(-eye, n); float fres = .045 + .955 * pow(1. - max(dot(eye, n), 0.), 5.);
+    vec3 eye = normalize(cameraPosition - vWorld), h = reflect(-eye, n); float fres = .045 + .955 * pow(1. - clamp(dot(eye, n), 0., 1.), 5.);
     float shade = sunShade() * cloudShade(vWorld.xz);
     vec3 body = mix(vec3(.14, .5, .47), vec3(.018, .17, .235), smoothstep(.1, 1.05, deep)); body = mix(vec3(.5, .47, .33), body, smoothstep(0., .32, deep));
     vec3 light = body * (uSunCol * (.22 + .6 * max(uSun.y, 0.)) * mix(.5, 1., shade) + uSky * .75);
@@ -233,7 +246,7 @@ const WATER = /* glsl */`
     if (uIce > .01) { float sheet = smoothstep(.0, .12, uIce * 1.1 - smoothstep(.1, 1.3, deep) * .75 - (c.r - .4) * .35); vec4 k = nz(vWorld.xz * .07); vec3 ice = lit(mix(vec3(.24, .39, .48), vec3(.46, .56, .66), smoothstep(.25, .8, c.r * .5 + k.g * .3 + a.r * .3)) * (1. + .5 * smoothstep(.022, 0., abs(k.r - .5))), vec3(0., 1., 0.), .2, 1.); light = mix(light, ice + uSunCol * pow(max(dot(reflect(-eye, vec3(0., 1., 0.)), uSun), 0.), 120.) * .8, sheet); }
     finish(light);
   }`
-export type WaterWays = { group: THREE.Group; rain: { value: THREE.Vector2 }; ice: { value: number }; /** How far the lower fall has parted to show what lies behind it. */ part: { value: number } }
+export type WaterWays = { group: THREE.Group; /** The surface of river, brook and pond. */ surface: THREE.Material; rain: { value: THREE.Vector2 }; ice: { value: number }; /** How far the lower fall has parted to show what lies behind it. */ part: { value: number } }
 export function water(look: Look, direct: boolean): WaterWays {
   const group = new THREE.Group(), rain = { value: new THREE.Vector2() }, ice = { value: 0 }, part = { value: 0 }
   const ribbon = (line: readonly { x: number; z: number; half: number }[], y: (i: number) => number, spread: number, end = 1e9) => {
@@ -276,5 +289,5 @@ export function water(look: Look, direct: boolean): WaterWays {
   const far = new THREE.Mesh(sheet(t => { const [y, r] = a(t); return [FALL.x - .15 + r * .1, y, FALL.z - .7 + r] }, t => FALL.half + t * .35, [1, 0]), fall)
   const near = new THREE.Mesh(sheet(t => { const [y, r] = b(t); return [SPILL.x, y, BOX.z1 - .1 + r] }, t => SPILL.half + .1 + t * .5, [1, 0], 34), fall)
   group.add(far, near)
-  return { group, rain, ice, part }
+  return { group, surface: material, rain, ice, part }
 }

@@ -1,0 +1,15 @@
+# title 鸟浴盆 / Birdbath
+# A stone bowl on a stem with two bathers, 1.1 tall.
+def marble(m) = m | mat("marble", color=(.87,.85,.8), roughness=.61)
+def moss(m) = m | mat("moss", color=(.42,.5,.24), roughness=.95)
+def orange(m) = m | mat("orange", color=(.9,.54,.27), roughness=.41)
+def azure(m) = m | mat("azure", color=(.45,.62,.86), roughness=.95)
+def water(m) = m | mat("water", color=(.42,.68,.72), roughness=.31)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+
+root__stone = marble(revolve([(0,0),(.32,0),(.32,.08),(.14,.18),(.1,.6),(.16,.72),(.5,.82),(.56,.94),(.5,.94),(.44,.86),(0,.84)],segs=16))
+root__water = water(cyl(.46,.03,segs=16) | move(0,0,.9))
+root__birds = azure((orb(.108,8) | scale(1.5,.85,.9) | add(orb(.068,8), at=(.135,0,.099)) | add(cone(.063,.018,.198,segs=5) | rot(0,-100,0), at=(-.18,0,.018))) | rot(0,0,20) | move(-.3,-.1,1) | add((orb(.108,8) | scale(1.5,.85,.9) | add(orb(.068,8), at=(.135,0,.099)) | add(cone(.063,.018,.198,segs=5) | rot(0,-100,0), at=(-.18,0,.018))) | rot(0,0,200) | move(.42,.12,1.05)))
+root__beaks = orange(cone(.022,.004,.063,segs=5) | rot(0,90,0) | move(.225,0,.099) | rot(0,0,20) | move(-.3,-.1,1) | add(cone(.022,.004,.063,segs=5) | rot(0,90,0) | move(.225,0,.099) | rot(0,0,200) | move(.42,.12,1.05)))
+root__moss = moss(bead(.13) | move(.3,-.16,.04) | add(bead(.1), at=[(-.34,.1,.04),(.1,.34,.04)]))

@@ -1,27 +1,15 @@
 // The valley itself: one hand-laid map shared by the simulation and the picture. Metres, x to the east, z towards the viewer.
-import type { Text } from './words'
+import { ISLE_NODES, ISLE_PLOTS, ISLE_ROADS, ISLE_SLOTS, ISLE_SPOTS, ISLES, isleAt, isleById, isleY, type LandId } from './isles'
+import { clamp, ease, mix, noise } from './maths'
+import { T, type Text } from './words'
+export { dice, ease, mix, noise } from './maths'
+export { isleAt, isleById, ISLES, POND, rimOf, rimShare, type Isle, type LandId } from './isles'
 
 export type XZ = { x: number; z: number }
 export const BOX = { x0: -34, x1: 34, z0: -27, z1: 23, floor: -15.5 } as const
 /** The heart of the valley: the great firefly tree. */
 export const TREE = { x: 1.5, z: -14.8 } as const
 export const SQUARE = { x: 4.5, z: 2, r: 4.6 } as const
-
-const clamp = (v: number, a = 0, b = 1) => v < a ? a : v > b ? b : v
-/** Smooth step from `a` to `b`; the two may be given in either order. */
-export const ease = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t) }
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t
-
-/** Repeatable random numbers. */
-export function dice(seed: number) {
-  let s = seed >>> 0 || 1
-  return () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
-}
-const hash = (x: number, y: number) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296 }
-export function noise(x: number, y: number) {
-  const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v)
-  return mix(mix(hash(i, j), hash(i + 1, j), a), mix(hash(i, j + 1), hash(i + 1, j + 1), a), b)
-}
 
 // ---- Water -----------------------------------------------------------------------------------------------------------
 type Bank = { x: number; z: number; half: number }
@@ -58,7 +46,14 @@ export const SPILL = { x: -7, half: 1.9 } as const
 export const BROOK_Y = 6.55
 
 // ---- Building ground -------------------------------------------------------------------------------------------------
-export type WorkId = 'cottage' | 'field2' | 'field3' | 'mill' | 'bakery' | 'teahouse' | 'school' | 'smithy' | 'kiln' | 'library' | 'sawmill' | 'greenhouse' | 'apiary' | 'market' | 'dock' | 'bath' | 'stage' | 'footbridge' | 'lamps'
+/** The main buildings, one for every stage of the town after the first. */
+export type MainId = 'shrine' | 'healtree' | 'temple' | 'beacon' | 'dome'
+/** The bridges to the isles. */
+export type SpanId = 'spanwish' | 'spanherb' | 'spanmount' | 'spanhaven' | 'spanstar'
+/** Things the whole town shares and that have no plot of their own. */
+export type CivicId = 'footbridge' | 'lamps' | 'paving' | 'avenue' | 'plaza'
+export type WorkId = 'cottage' | 'field2' | 'field3' | 'mill' | 'bakery' | 'teahouse' | 'school' | 'smithy' | 'kiln' | 'library' | 'sawmill' | 'greenhouse' | 'apiary' | 'market' | 'dock' | 'bath' | 'stage' | CivicId | SpanId | MainId
+  | 'loom' | 'lanterns' | 'inn' | 'post' | 'herbalist' | 'orchard' | 'jam' | 'dairy' | 'teagarden' | 'mason' | 'music' | 'museum' | 'boatyard' | 'glass' | 'bazaar' | 'noodle' | 'clock' | 'theatre' | 'academy' | 'moongarden' | 'tower'
 export type Plot = {
   id: string; x: number; z: number
   /** Where the front door looks: 0 is towards the viewer, 90 to the east. */
@@ -85,7 +80,9 @@ export function approach(p: Plot): XZ[] {
 }
 
 const plot = (id: string, work: Plot['work'], x: number, z: number, face: number, w: number, d: number, gate: string): Plot => ({ id, work, x, z, face, w, d, gate })
-export const PLOTS: readonly Plot[] = [
+/** Where the Tower of Years goes up, course by course. */
+export const TOWER = { x: 19.6, z: -18.4, face: 20 } as const
+const HERE: readonly Plot[] = [
   // Homes, in the order the valley fills up. Most doors look towards the viewer, so there is something to see.
   plot('h1', 'home', -2.2, 8.2, 24, 4.4, 4, 'bank'),
   plot('h2', 'home', 19.4, -2.4, -20, 4.4, 4, 'east'),
@@ -112,7 +109,10 @@ export const PLOTS: readonly Plot[] = [
   plot('stage', 'stage', -5.4, -11, 50, 4.4, 3.6, 'grove'),
   plot('dock', 'dock', -4.8, 14.6, 84, 3.4, 3, 'pier'),
   plot('market', 'market', .9, -1.1, 44, 3, 2, 'west'),
+  // A ring of old stones on the hill, until somebody finds out what it was for.
+  plot('tower', 'tower', TOWER.x, TOWER.z, TOWER.face, 4.4, 4.4, 'pass'),
 ]
+export const PLOTS: readonly Plot[] = [...HERE, ...ISLE_PLOTS]
 export const plotById = new Map(PLOTS.map(p => [p.id, p]))
 
 /** Tilled land: a rectangle turned a little so that it follows the river. */
@@ -132,6 +132,7 @@ export const NODES: Readonly<Record<string, XZ>> = {
   north: { x: 4.2, z: -3.8 }, stair: { x: 2.8, z: -9 }, grove: { x: -2.4, z: -9.2 }, foot: { x: -8.2, z: -6.4 }, slope: { x: 12.4, z: -7.6 }, hill: { x: 18.6, z: -7.4 }, ridge: { x: 24, z: -7.2 }, crest: { x: 25.4, z: -15.2 }, pass: { x: 21.8, z: -12.6 },
   corner: { x: 11.4, z: 5 }, east: { x: 17.4, z: 2 }, orchard: { x: 24.6, z: 1.2 }, gardens: { x: 26.4, z: 4.2 }, lane: { x: 18.6, z: 5.4 },
   bank: { x: -.2, z: 11.6 }, south: { x: 3.6, z: 13.4 }, pier: { x: -2.4, z: 14 }, southeast: { x: 10.4, z: 10.8 }, glass: { x: 13.8, z: 15.2 }, gate: { x: 20.2, z: 15.2 }, spring: { x: 25.6, z: 12.6 },
+  westend: { x: -32.2, z: 3.5 }, eastend: { x: 32.2, z: 2.6 }, behind: { x: 9, z: -14.4 }, northend: { x: 8, z: -25.2 }, ...ISLE_NODES,
 }
 /** Which crossings are joined. The third entry is the width of the road; `plot` keeps a road shut until that is built. */
 export const ROADS: readonly { a: string; b: string; wide: number; plot?: WorkId; bend?: number }[] = [
@@ -144,6 +145,8 @@ export const ROADS: readonly { a: string; b: string; wide: number; plot?: WorkId
   { a: 'corner', b: 'southeast', wide: 1.8, bend: .3 }, { a: 'plaza', b: 'south', wide: 1.9, bend: .7 }, { a: 'west', b: 'bank', wide: 1.5, bend: -1.2 }, { a: 'bank', b: 'south', wide: 1.5 }, { a: 'bank', b: 'pier', wide: 1.5 },
   { a: 'south', b: 'southeast', wide: 1.6, bend: .5 }, { a: 'southeast', b: 'glass', wide: 1.5, bend: .3 }, { a: 'glass', b: 'gate', wide: 1.5, bend: -.4 }, { a: 'gate', b: 'spring', wide: 1.5, bend: .5 }, { a: 'spring', b: 'gardens', wide: 1.4, bend: -.8 }, { a: 'lane', b: 'gate', wide: 1.3, bend: 1 },
   { a: 'grove', b: 'foot', wide: 1.2, plot: 'footbridge', bend: -.4 }, { a: 'foot', b: 'yard', wide: 1.2, plot: 'footbridge' },
+  { a: 'millhill', b: 'westend', wide: 1.4, plot: 'spanwish', bend: .5 }, { a: 'gardens', b: 'eastend', wide: 1.4, plot: 'spanherb', bend: .4 }, { a: 'stair', b: 'behind', wide: 1.3, plot: 'spanmount', bend: -.5 }, { a: 'behind', b: 'northend', wide: 1.3, plot: 'spanmount', bend: .5 },
+  ...ISLE_ROADS,
 ]
 /** A road as a gently bent line of points. */
 export function roadLine(road: { a: string; b: string; bend?: number }): XZ[] {
@@ -153,8 +156,9 @@ export function roadLine(road: { a: string; b: string; bend?: number }): XZ[] {
 }
 
 /** Places without a building where folk like to be. `kind` says what for. */
-export type SpotKind = 'kite' | 'fish' | 'picnic' | 'forest' | 'view' | 'well' | 'play' | 'tree' | 'stall' | 'paint' | 'swim' | 'pasture' | 'bench'
-export const SPOTS: readonly (XZ & { id: string; kind: SpotKind; gate: string })[] = [
+export type SpotKind = 'kite' | 'fish' | 'picnic' | 'forest' | 'view' | 'well' | 'play' | 'tree' | 'stall' | 'paint' | 'swim' | 'pasture' | 'bench' | 'garden' | 'main' | 'tower'
+export type Spot = XZ & { id: string; kind: SpotKind; gate: string; /** Which way people look there, when it matters. */ face?: number }
+export const SPOTS: readonly Spot[] = [
   { id: 'kites', kind: 'kite', x: -20.6, z: -2.2, gate: 'timber' }, { id: 'kites2', kind: 'kite', x: 22.6, z: 12, gate: 'spring' },
   { id: 'angler', kind: 'fish', x: -12.9, z: 6.2, gate: 'cross' }, { id: 'angler2', kind: 'fish', x: -5.6, z: 10.4, gate: 'bank' }, { id: 'angler3', kind: 'fish', x: -4.6, z: 19.2, gate: 'pier' },
   { id: 'picnic', kind: 'picnic', x: -6.4, z: -3.2, gate: 'bridgeE' }, { id: 'picnic2', kind: 'picnic', x: 16.4, z: 11.8, gate: 'southeast' },
@@ -164,6 +168,7 @@ export const SPOTS: readonly (XZ & { id: string; kind: SpotKind; gate: string })
   { id: 'roots', kind: 'tree', x: 3.4, z: -10.6, gate: 'stair' }, { id: 'roots2', kind: 'tree', x: -1, z: -11.2, gate: 'grove' },
   { id: 'easel', kind: 'paint', x: -5.9, z: 5.6, gate: 'west' }, { id: 'easel2', kind: 'paint', x: 29.8, z: -13.2, gate: 'crest' },
   { id: 'pasture', kind: 'pasture', x: -30.8, z: -11.4, gate: 'wood' }, { id: 'bench', kind: 'bench', x: 14.8, z: 3.9, gate: 'corner' },
+  { id: 'beds', kind: 'garden', x: 22, z: 1.6, gate: 'orchard' }, { id: 'beds2', kind: 'garden', x: -3.6, z: 5.4, gate: 'west' }, { id: 'years', kind: 'tower', x: 20.4, z: -14.6, gate: 'pass', face: 190 }, ...ISLE_SPOTS,
 ]
 export const spotById = new Map(SPOTS.map(s => [s.id, s]))
 /** Things that belong to the square from the first day. */
@@ -173,7 +178,18 @@ export const WELL = { x: 8.3, z: 6.3, face: -20 } as const, BOARD = { x: 7.8, z:
 export const LANDMARKS: Readonly<Record<string, XZ & { face: number }>> = {
   bench: { x: -6.6, z: 5.6, face: -90 }, chimes: { x: 5.6, z: -7.6, face: 10 }, lamb: { x: -30.6, z: -12.4, face: 40 }, postbox: { x: 8.8, z: 3.4, face: -20 },
   sunring: { x: 7.4, z: 10.4, face: 0 }, spyglass: { x: 31.6, z: -17.6, face: -20 }, redsail: { x: -9.2, z: 9.6, face: 0 }, snowlamp: { x: 1.8, z: 5.4, face: 20 },
+  scarecrow: { x: -17.6, z: 11.9, face: 20 }, twinlamps: { x: -70.8, z: 12.4, face: 20 }, teapot: { x: 54.8, z: 5.8, face: -20 }, stonepair: { x: -2.6, z: -45.9, face: 10 }, anchor: { x: 62.8, z: -30, face: -20 }, moonswing: { x: -68.2, z: -41.8, face: 30 },
 }
+
+/** Corners along the roads that are kept free for something pretty. `big` ones have room for a fountain or a tree. */
+export type Slot = XZ & { id: string; face: number; big?: boolean; gate: string }
+export const SLOTS: readonly Slot[] = [
+  { id: 'v1', x: -1.6, z: 4.2, face: 30, gate: 'west' }, { id: 'v2', x: 5.6, z: 7.4, face: 0, gate: 'plaza' }, { id: 'v3', x: 2, z: -4, face: 20, gate: 'north' }, { id: 'v4', x: -6.8, z: 0, face: 40, gate: 'bridgeE' }, { id: 'v5', x: 22, z: 4.4, face: -20, gate: 'lane' }, { id: 'v6', x: 15.8, z: 5.6, face: -30, gate: 'lane' },
+  { id: 'v7', x: 20.6, z: 12.6, face: 0, gate: 'gate' }, { id: 'v8', x: 14.6, z: 12.4, face: 20, gate: 'glass' }, { id: 'v9', x: -14.6, z: 12, face: 40, gate: 'brae' }, { id: 'v10', x: -25, z: 4.4, face: 0, gate: 'fields' }, { id: 'v11', x: -14.6, z: -1, face: -20, gate: 'timber' }, { id: 'v12', x: 16, z: -5, face: 0, gate: 'hill' },
+  { id: 'v13', x: -2.4, z: -7.4, face: 20, gate: 'grove' }, { id: 'v14', x: 28.6, z: 12, face: -40, gate: 'spring' }, { id: 'v15', x: -22.2, z: -3, face: 30, gate: 'wood' }, { id: 'v16', x: 28.8, z: 1.8, face: -30, big: true, gate: 'gardens' }, { id: 'v17', x: 8.2, z: -10.6, face: -20, big: true, gate: 'stair' }, { id: 'v18', x: 12, z: -15.4, face: 0, big: true, gate: 'behind' },
+  ...ISLE_SLOTS,
+]
+export const slotById = new Map(SLOTS.map(s => [s.id, s]))
 
 // ---- Ground ----------------------------------------------------------------------------------------------------------
 const bump = (x: number, z: number, cx: number, cz: number, rx: number, rz: number) => { const d = Math.hypot((x - cx) / rx, (z - cz) / rz); return d >= 1 ? 0 : (1 - d * d) ** 2 }
@@ -191,13 +207,14 @@ function rough(x: number, z: number) {
 }
 const flat: { x: number; z: number; r: number; soft: number; y: number }[] = []
 const level = (x: number, z: number, r: number, soft: number, y?: number) => flat.push({ x, z, r, soft, y: y ?? rough(x, z) })
-for (const p of PLOTS) if (p.id !== 'dock') level(p.x, p.z, Math.max(p.w, p.d) * .62, 1.6)
+for (const p of HERE) if (p.id !== 'dock') level(p.x, p.z, Math.max(p.w, p.d) * .62, 1.6)
 level(SQUARE.x, SQUARE.z, SQUARE.r, 2.4, .95)
 level(20.2, 17.8, 1.5, 1.4)
 for (const f of FIELDS) for (const s of [-.27, .27]) level(f.x + f.w * s, f.z, f.d * .55, 1.8, rough(f.x, f.z))
 
-/** Ground height, river bed included. */
+/** Ground height, river bed included. Out over the clouds it is the height of the nearest isle's meadow, or the valley's. */
 export function groundY(x: number, z: number) {
+  if (x < BOX.x0 || x > BOX.x1 || z < BOX.z0) { const isle = isleAt(x, z, 1.1); if (isle) return isleY(isle, x, z) }
   let h = rough(x, z)
   for (const f of flat) { const d = Math.hypot(x - f.x, z - f.z); if (d < f.r + f.soft) h = mix(f.y, h, ease(f.r, f.r + f.soft, d)) }
   const gap = riverGap(x, z)
@@ -209,6 +226,7 @@ export function groundY(x: number, z: number) {
 const span = (ax: number, az: number, bx: number, bz: number) => ({ a: { x: ax, z: az, y: groundY(ax, az) }, b: { x: bx, z: bz, y: groundY(bx, bz) } })
 type Bridge = ReturnType<typeof span> & { id: string; wide: number; rise: number; plot?: WorkId }
 export const BRIDGES: Bridge[] = []
+for (const i of ISLES) BRIDGES.push({ id: i.span, ...span(i.from.x, i.from.z, i.to.x, i.to.z), wide: .85, rise: .7, plot: i.span })
 BRIDGES.push({ id: 'arch', ...span(-7.4, 2.6, -13, 2.8), wide: 1.1, rise: .95 }, { id: 'footbridge', ...span(-8.9, -6.2, -13.5, -5.2), wide: .7, rise: .45, plot: 'footbridge' })
 
 // ---- Under the roots -------------------------------------------------------------------------------------------------
@@ -225,6 +243,21 @@ export const ROOMS: readonly Room[] = [
   { id: 'heart', x: -7, y: -12.6, w: 10.4, h: 5, name: { zh: '根心', en: 'Root Heart' } },
 ]
 export const roomById = new Map(ROOMS.map(r => [r.id, r]))
+
+// ---- Lands -----------------------------------------------------------------------------------------------------------
+export const LANDS: readonly LandId[] = ['glen', ...ISLES.map(i => i.id)]
+export const LAND_NAMES: Readonly<Record<LandId, Text>> = { glen: T('山谷', 'The valley'), ...Object.fromEntries(ISLES.map(i => [i.id, i.name])) as Record<Exclude<LandId, 'glen'>, Text> }
+/** Which land a place belongs to; the bridges count as part of the nearer end. */
+export function landAt(x: number, z: number): LandId {
+  if (x > BOX.x0 && x < BOX.x1 && z > BOX.z0) return 'glen'
+  const near = (i: typeof ISLES[number]) => Math.hypot((x - i.x) / i.rx, (z - i.z) / i.rz), best = ISLES.reduce((a, b) => near(a) < near(b) ? a : b); return near(best) < 1.3 ? best.id : 'glen'
+}
+const NODE_LANDS = new Map(Object.entries(NODES).map(([name, p]) => [name, landAt(p.x, p.z)]))
+export const landOf = (node: string): LandId => NODE_LANDS.get(node) ?? 'glen'
+export const landOfPlot = (id: string): LandId => { const p = plotById.get(id); return p ? landOf(p.gate) : 'glen' }
+/** Where the people of a land come together. */
+export const COURTS: Readonly<Record<LandId, XZ & { r: number; node: string }>> = { glen: { ...SQUARE, node: 'plaza' }, ...Object.fromEntries(ISLES.map(i => [i.id, i.court])) as Record<Exclude<LandId, 'glen'>, XZ & { r: number; node: string }> }
+export const spanOf = (land: LandId): SpanId | '' => land === 'glen' ? '' : isleById.get(land)!.span as SpanId
 /** The way down begins at the root gate; every tunnel is a line of points on the cut face. */
 export const SHAFT = { x: 19.4, y: 1 } as const
 export const TUNNELS: readonly { a: RoomId | 'gate'; b: RoomId; via: readonly (readonly [number, number])[] }[] = [

@@ -2,17 +2,26 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import test, { beforeEach } from 'node:test'
 import { CHAPTERS, freeSetup } from '../src/web/minigames/firefly-glen/chapters'
-import { act, bondOf, costOf, createGlen, DAY, dayOf, festive, folkById, glowCap, hallNeeds, hallOpen, HOUR, hourOf, lookOf, nextLevel, run, SEASON_DAYS, seasonOf, starsOf, step, tellEntry, warmth, type Glen } from '../src/web/minigames/firefly-glen/glen'
+import { act, askOf, banquetPrice, blessed, blessRoom, bondOf, call, canCast, canPaint, canRaise, carvings, costOf, courtFor, createGlen, crowdOn, DAY, dayOf, decoPrice, FEATURES, festive, folkById, freeSlots, glowCap, guestKey, hallNeeds, hallOpen, homeLand, homesIn, HOUR, hourOf, lookOf, mainNeeds, makeWish, nextLevel, opens, priceOf, prosperity, rankOf, revive, run, SEASON_DAYS, seasonOf, seasonsOf, starPrice, starsOf, step, storeys, tellEntry, textOf, tierOf, towerLight, uncarved, warmth, YEAR_DAYS, type Glen } from '../src/web/minigames/firefly-glen/glen'
 import { help } from '../src/web/minigames/firefly-glen/helper'
-import { looksOf } from '../src/web/minigames/firefly-glen/people'
+import { HOPES } from '../src/web/minigames/firefly-glen/hopes'
+import isles from '../src/web/minigames/firefly-glen/isles.generated.json'
+import { bio, childrenOf, farewell, kin } from '../src/web/minigames/firefly-glen/life'
+import { closest } from '../src/web/minigames/firefly-glen/lives'
+import { looksOf, NAMES } from '../src/web/minigames/firefly-glen/people'
 import { SEATS } from '../src/web/minigames/firefly-glen/places'
 import { captionOf } from '../src/web/minigames/firefly-glen/postcard'
 import { dropPhoto, dropValley, keep, keepPhoto, keepValley, readAlbum, readKept, readValley, record } from '../src/web/minigames/firefly-glen/save'
 import sculpts from '../src/web/minigames/firefly-glen/sculpts.generated.json'
 import { hatFor, modelOf, personLimbs } from '../src/web/minigames/firefly-glen/view/folk'
 import { Kit, type Shapes } from '../src/web/minigames/firefly-glen/view/kit'
-import type { Text } from '../src/web/minigames/firefly-glen/words'
-import { BOX, FIELDS, NODES, PLOTS, roadMap, ROOMS, SQUARE } from '../src/web/minigames/firefly-glen/world'
+import { paintOf, roofOf } from '../src/web/minigames/firefly-glen/view/paints'
+import { courseAt, layers } from '../src/web/minigames/firefly-glen/view/tower'
+import { LETTERS, PAIRS, SOLO, storyById } from '../src/web/minigames/firefly-glen/tales'
+import { AGAIN, wishById, WISHES } from '../src/web/minigames/firefly-glen/wishes'
+import { fill, UI, type Text } from '../src/web/minigames/firefly-glen/words'
+import { BLESSINGS, BOUGHS, COATS, DECOS, FLOOR, MAIN_IDS, ORDER, PAINT_PRICE, PORTS, ringLight, SPAN_IDS, STAGES } from '../src/web/minigames/firefly-glen/works'
+import { BOX, BRIDGES, COURTS, FIELDS, isleAt, ISLES, landOfPlot, NODES, PLOTS, roadMap, ROOMS, slotById, SLOTS, SQUARE } from '../src/web/minigames/firefly-glen/world'
 import { stageSections } from '../src/web/minigames/stageSections'
 
 const home = new URL('../src/web/minigames/firefly-glen/', import.meta.url)
@@ -30,17 +39,30 @@ beforeEach(() => {
   Object.assign(globalThis, { localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { if (v.length > 60_000) throw Error('full'); kept.set(k, v) }, removeItem: (k: string) => { kept.delete(k) } } })
 })
 
-test('twelve chapters go once around the year and match the level files', () => {
-  assert.deepEqual(CHAPTERS.map(c => c.n), Array.from({ length: 12 }, (_, i) => i + 1))
-  assert.deepEqual(CHAPTERS.map(c => c.season), [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3])
+/** Over the clouds there is only the bridge to stand on. */
+const onBridge = (x: number, z: number) => BRIDGES.some(({ a, b }) => { const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < 1.2 })
+/** Every number in a town has to be a real one, however deep it is hidden. */
+const sound = (value: unknown, where = 'town'): void => {
+  if (typeof value === 'number') assert.ok(Number.isFinite(value), where); else assert.notEqual(value, undefined, where)
+  if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) sound(item, `${where}.${key}`)
+}
+
+test('fifty chapters tell six years and match the level files', () => {
+  assert.deepEqual(CHAPTERS.map(c => c.n), Array.from({ length: 50 }, (_, i) => i + 1))
+  assert.deepEqual(CHAPTERS.slice(0, 12).map(c => c.season), [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3])
   const folder = new URL('../levels/minigames/firefly-glen/', import.meta.url), files = readdirSync(folder).map(name => JSON.parse(readFileSync(new URL(name, folder), 'utf8'))).sort((a, b) => a.scenario - b.scenario)
-  assert.deepEqual(files.map(f => [f.game, f.scenario, f.title]), CHAPTERS.map(c => ['firefly-glen', c.n, c.title]))
+  assert.deepEqual(files.map(f => [f.game, f.scenario, f.title]), CHAPTERS.map(c => ['firefly-glen', c.n, c.title])); assert.equal(new Set(CHAPTERS.map(c => c.title.zh)).size, 50); assert.equal(new Set(CHAPTERS.map(c => c.title.en)).size, 50)
   for (const c of CHAPTERS) {
     assert.ok(c.setup.goals!.length > 1 && c.setup.extra!.length === 1, c.title.en)
-    const g = createGlen(c.setup); assert.equal(seasonOf(g), c.season); assert.ok(!g.reached.some(Boolean) && [...g.goals, ...g.extra].every(goal => goal.n > 0))
+    const g = createGlen(c.setup); assert.equal(seasonOf(g), c.season); assert.ok([...g.goals, ...g.extra].every(goal => goal.n > 0)); sound(g); run(g, 10); assert.ok(!g.reached.some(Boolean), `${c.title.en} begins with something already done`)
+    // Whatever a chapter starts with can be reached from the square.
+    for (const f of g.folk) assert.ok(opens(g, homeLand(f)), `${c.title.en}: nobody can get to ${f.home}`); for (const slot of Object.keys(c.setup.decos ?? {})) assert.ok(slotById.has(slot), slot)
   }
-  // The level picker groups them by season.
-  assert.deepEqual(stageSections['firefly-glen'].map(s => [s.from, s.to, s.name.en]), [[1, 3, 'Spring'], [4, 6, 'Summer'], [7, 9, 'Autumn'], [10, 12, 'Winter']])
+  // Seasons only ever move on within a year, and the level picker groups the chapters by year.
+  const years = stageSections['firefly-glen']; assert.deepEqual(years.map(s => [s.from, s.to]), [[1, 12], [13, 20], [21, 28], [29, 36], [37, 43], [44, 50]])
+  for (const { from, to } of years) { const seasons = CHAPTERS.slice(from - 1, to).map(c => c.season); assert.deepEqual(seasons, [...seasons].sort()); assert.equal(new Set(seasons).size, 4) }
+  // Every isle, main building and part of the game has a chapter of its own.
+  const asked = new Set(CHAPTERS.flatMap(c => [...c.setup.goals!, ...c.setup.extra!].map(q => q.id))); for (const id of [...SPAN_IDS, ...MAIN_IDS]) assert.ok(asked.has(id), id)
 })
 
 test('a steady player earns three stars in every chapter, and an unhurried one still finishes', () => {
@@ -63,24 +85,35 @@ test('two years go by without anybody getting lost, stuck or hungry below nothin
     for (let i = 0; i < DAY * SEASON_DAYS * 8; i++) {
       step(g); g.events.length = 0; if (g.t % 60 === 0) help(g)
       if (g.t % 15) continue
-      assert.ok(g.food >= 0 && g.wood >= 0 && g.glow >= 0 && g.glow <= glowCap(g), `stores at ${g.t}`)
+      assert.ok(g.food >= 0 && g.wood >= 0 && g.crafts >= 0 && g.glow >= 0 && g.glow <= glowCap(g), `stores at ${g.t}`)
       for (const f of g.folk) {
-        assert.ok([f.x, f.z, f.y, f.deep, f.joy].every(Number.isFinite) && f.x > BOX.x0 && f.x < BOX.x1 && f.z > BOX.z0 && f.z <= BOX.z1 && f.joy >= 0 && f.joy <= 100, `${tellEntry({ key: 'life:begin', who: [] }, 'en')} ${f.id} at ${f.x}, ${f.z}`)
-        // Whoever is under way keeps getting somewhere.
-        if (f.act === 'walk') { const was = still.get(f.id); assert.ok(!was || was[0] !== f.x || was[1] !== f.z, `${f.id} stands still on the way at ${g.t}`); still.set(f.id, [f.x, f.z]) } else still.delete(f.id)
+        assert.ok([f.x, f.z, f.y, f.deep, f.joy].every(Number.isFinite) && f.joy >= 0 && f.joy <= 100 && opens(g, homeLand(f)), `${f.id} at ${f.x}, ${f.z}`)
+        // Whoever is under way keeps getting somewhere; whoever is not stands on solid ground.
+        if (f.act === 'walk') { const was = still.get(f.id); assert.ok(!was || was[0] !== f.x || was[1] !== f.z, `${f.id} stands still on the way at ${g.t}`); still.set(f.id, [f.x, f.z]) } else { still.delete(f.id); assert.ok(f.x > BOX.x0 && f.x < BOX.x1 && f.z > BOX.z0 && f.z <= BOX.z1 || isleAt(f.x, f.z, 1) || onBridge(f.x, f.z), `${f.act} in mid-air at ${f.x}, ${f.z}`) }
       }
       most = Math.max(most, g.folk.length)
     }
-    assert.ok(most > 14, `only ${most} people came`); assert.equal(new Set(g.folk.map(f => f.id)).size, g.folk.length); assert.equal(new Set(g.folk.map(f => f.name)).size, g.folk.length)
-    assert.ok(JSON.stringify(g).length < 180_000, 'the save grows too large')
-    assert.ok(warmth(g) > 60)
+    assert.ok(most > 16, `only ${most} people came`); assert.equal(new Set(g.folk.map(f => f.id)).size, g.folk.length); assert.equal(new Set(g.folk.map(f => f.name)).size, g.folk.length)
+    assert.ok(g.stage > 1 && g.works.includes('spanwish'), 'the first isle has been reached'); assert.ok(warmth(g) > 60)
   }
+})
+
+test('a town that is kept going for five years becomes a city and still has something to look forward to', () => {
+  const g = createGlen(freeSetup(12)), grown: number[] = []
+  for (let i = 0; i < DAY * YEAR_DAYS * 5; i++) { step(g); g.events.length = 0; if (g.t % 30 === 0) help(g); if (g.t % (DAY * YEAR_DAYS) === 0) { sound(g); grown.push(prosperity(g)) } }
+  assert.ok(grown.every((n, i) => !i || n > grown[i - 1]), `it stopped growing: ${grown}`); assert.equal(g.stage, STAGES.length); assert.ok(g.folk.length > 55 && homesIn(g).length > 20 && ISLES.every(i => crowdOn(g, i.id) > 3))
+  // People grow up, marry, leave and write home; the wishes hardly ever repeat, and the yearbook has a page for every year.
+  assert.ok(g.tally.child > 5 && g.tally.wed > 2 && g.tally.leave > 2 && g.tally.letter > 3 && g.dreamt.length > 6); assert.ok(Object.keys(g.seen).length > 95, `${Object.keys(g.seen).length} kinds of wishes`); assert.ok(Math.max(...Object.values(g.seen)) < 14); assert.equal(g.years.length, 5)
+  assert.ok(g.folk.every(f => f.life.length < 34 && f.memories.length < 10 && (f.life.length > 1 || g.t - f.came < DAY * 5)) && g.gone.every(t => t.life.length > 1 && t.letters.length < 13)); assert.ok(g.hopes.length > 1)
+  const saved = JSON.stringify(g); assert.ok(saved.length < 420_000, `the save has ${saved.length} characters`); assert.deepEqual(revive(JSON.parse(saved)), JSON.parse(saved))
 })
 
 test('roads lead from everywhere to everywhere, and every house stands clear of its neighbours', () => {
   const way = roadMap(() => true)
   for (const a of Object.keys(NODES)) for (const b of Object.keys(NODES)) assert.ok(a === b || way(a, b).length > 0, `${a} to ${b}`)
-  PLOTS.forEach((p, i) => { assert.ok(p.x > BOX.x0 + 2 && p.x < BOX.x1 - 2 && p.z > BOX.z0 + 2 && p.z < BOX.z1 - 1, p.id); for (const q of PLOTS.slice(0, i)) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > (Math.min(p.w, p.d) + Math.min(q.w, q.d)) / 2 - .4, `${p.id} and ${q.id}`) })
+  // Without its bridge an isle cannot be reached, and nothing else depends on one.
+  for (const span of SPAN_IDS) { const cut = roadMap(w => w !== span), isle = STAGES.find(q => q.span === span)!.land, to = Object.keys(NODES).find(n => landOfPlot(PLOTS.find(p => landOfPlot(p.id) === isle)!.id) === isle && PLOTS.some(p => p.gate === n && landOfPlot(p.id) === isle))!; assert.throws(() => cut('plaza', to), /No way/, span) }
+  PLOTS.forEach((p, i) => { assert.ok(p.x > BOX.x0 + 2 && p.x < BOX.x1 - 2 && p.z > BOX.z0 + 2 && p.z < BOX.z1 - 1 || isleAt(p.x, p.z, .93), p.id); for (const q of PLOTS.slice(0, i)) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > (Math.min(p.w, p.d) + Math.min(q.w, q.d)) / 2 - .4, `${p.id} and ${q.id}`) })
 })
 
 test('miracles cost light and answer each other: rain waters, wind moves the shower, sun makes a rainbow', () => {
@@ -100,11 +133,143 @@ test('a wish waits for its miracle, gives light back and is written down', () =>
   assert.ok(act(g, { type: 'cast', kind: 'breeze', x: w.x, z: w.z })); run(g, 3); assert.equal(g.tally.grant, 1); assert.ok(g.glow > glow - costOf(g, 'rain') - costOf(g, 'breeze')); assert.ok(g.log.some(e => e.key === 'wish:kite')); assert.ok(folkById(g, w.who)!.memories.some(m => m.key === 'wish:kite'))
 })
 
+test('the same wish comes back with other words and another ending, and a guest remembers what was said last time', () => {
+  const g = quiet({ plan: [{ day: 0, hour: 7.5, wish: 'kite' }, { day: 1, hour: 7.5, wish: 'kite' }], level: 1 }), asks: Text[] = []
+  for (let day = 0; day < 2; day++) { until(g, q => q.wishes.some(w => w.open)); const w = g.wishes[0]; asks.push(askOf(w)); g.glow = 30; assert.ok(act(g, { type: 'cast', kind: 'breeze', x: w.x, z: w.z })); run(g, 3) }
+  assert.notEqual(asks[0].zh, asks[1].zh); assert.deepEqual(g.log.map(e => e.key).filter(k => k.startsWith('wish:')).sort(), ['wish:kite', 'wish:kite:1']); assert.notEqual(textOf('wish:kite').zh, textOf('wish:kite:1').zh)
+  const said: string[] = [], hear = () => said.push(textOf(guestKey(g.guest!)).zh)
+  for (let visit = 0; visit < 3; visit++) { call(g, 'stag'); hear(); assert.ok(act(g, { type: 'answer', pick: 'a' })); hear(); until(g, q => !q.guest) }
+  assert.equal(new Set(said.slice(0, 4)).size, 4, 'a second visit goes another way'); assert.equal(said[4], said[2]); assert.equal(said[5], said[1])
+  call(g, 'stag'); act(g, { type: 'answer', pick: 'b' }); until(g, q => !q.guest); call(g, 'stag'); hear(); assert.ok(!said.slice(0, 6).includes(said[6]), 'and it remembers the latest answer')
+})
+
+test('whoever is still on the way to a shared wish gets there first, and nobody waits for a wish that is gone', () => {
+  let met = 0
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const g = quiet({ seed, plan: [{ day: 0, hour: 8, story: 'postbox' }] }); until(g, q => q.wishes.some(w => w.story && w.open)); const w = g.wishes.find(q => q.story)!, late = [w.who, w.other].map(id => folkById(g, id)!).find(f => f.way.length); if (!late) continue
+    for (const kind of w.needs) { g.glow = 60; assert.ok(act(g, { type: 'cast', kind, x: w.x, z: w.z, who: w.who, other: w.other })) } run(g, 2); assert.ok(!g.wishes.includes(w)); assert.equal(late.wish, 0); if (late.way.length) { met++; assert.equal(late.act, 'walk') }
+    until(g, () => !late.way.length, HOUR * 6); assert.equal(late.act, storyById.get('postbox')!.steps[0].act); until(g, () => late.act === 'walk', HOUR * 6)
+    // Valleys saved by an older version may still have somebody standing there.
+    g.wishes = []; late.way = []; late.next = null; late.act = 'wish'; late.wish = 0; late.until = 1e9; const back = revive(JSON.parse(JSON.stringify(g)))!; run(back, 5); assert.notEqual(folkById(back, late.id)!.act, 'wish'); sound(back)
+  }
+  assert.ok(met > 2, `only ${met} came late`)
+})
+
 test('fireflies come at night, one long sweep pays more, and the light feeds the tree', () => {
   const g = quiet({ glow: 0, level: 1 }); assert.equal(g.flies.length, 0); until(g, q => q.flies.length > 11); g.glow = 0
   assert.ok(hourOf(g) > 18 || hourOf(g) < 6); const ids = g.flies.slice(0, 12).map(f => f.id), worth = g.flies.slice(0, 12).reduce((n, f) => n + (f.gold ? 3 : 1), 0)
   assert.ok(act(g, { type: 'gather', ids })); assert.equal(g.glow, worth + 2); assert.ok(!act(g, { type: 'gather', ids }), 'nobody gathers a firefly twice')
   g.glow = 20; assert.equal(nextLevel(g), 20); assert.ok(act(g, { type: 'offer' })); assert.equal(g.level, 2); assert.ok(g.known.includes('spark')); assert.equal(g.glow, 0)
+})
+
+/** A big, well-stocked town in which every part of the game is open. */
+const city = (change: Partial<Parameters<typeof createGlen>[0]> = {}) => createGlen({ ...CHAPTERS[49].setup, chapter: 0, goals: [], extra: [], allow: undefined, plan: [], can: FEATURES, calm: true, season: 1, day: 0, hour: 9, food: 900, wood: 900, crafts: 900, glow: 90, ...change })
+
+test('homes and workshops are made better twice, and a new home goes to the isle it was asked for', () => {
+  const g = city({ tiers: {} }), wood = g.wood; assert.equal(tierOf(g, 'h1'), 1); assert.ok(act(g, { type: 'raise', id: 'h1' })); assert.equal(g.wood, wood - priceOf('home', 2).wood); assert.ok(!act(g, { type: 'raise', id: 'h1' }), 'not twice at the same time')
+  until(g, q => tierOf(q, 'h1') === 2, DAY * 4); assert.ok(act(g, { type: 'raise', id: 'h1' })); until(g, q => tierOf(q, 'h1') === 3, DAY * 4); assert.ok(!act(g, { type: 'raise', id: 'h1' }), 'three is the best there is')
+  assert.ok(!act(g, { type: 'raise', id: 'spanwish' }) && !act(g, { type: 'raise', id: 'shrine' })); const small = createGlen(freeSetup(4)); small.wood = small.food = small.crafts = 900; assert.ok(!act(small, { type: 'raise', id: 'mill' }), 'what has not been built cannot be improved')
+  const before = crowdOn(g, 'star'); assert.ok(act(g, { type: 'build', work: 'cottage', land: 'star' })); const plot = g.sites.at(-1)!.plot; assert.equal(landOfPlot(plot), 'star'); until(g, q => q.built.includes(plot), DAY * 4); until(g, q => crowdOn(q, 'star') > before, DAY * 2)
+})
+
+test('pretty corners can be filled, changed and cleared, and half the makings come back', () => {
+  const g = city({ decos: {} }), small = freeSlots(g, false)[0], big = freeSlots(g, true)[0], charm = prosperity(g), wood = g.wood
+  assert.ok(!act(g, { type: 'deco', slot: small.id, id: 'fountain' }), 'too large for that corner'); assert.ok(act(g, { type: 'deco', slot: small.id, id: 'seat' })); assert.equal(g.wood, wood - decoPrice(g, 'seat').wood); assert.ok(act(g, { type: 'deco', slot: big.id, id: 'fountain' })); assert.ok(prosperity(g) > charm)
+  assert.ok(act(g, { type: 'deco', slot: small.id, id: 'lamppost' })); assert.equal(g.decos[small.id], 'lamppost'); const crafts = g.crafts; assert.ok(act(g, { type: 'deco', slot: big.id, id: '' })); assert.equal(g.crafts, crafts + Math.floor(decoPrice(g, 'fountain').crafts / 2)); assert.ok(!(big.id in g.decos))
+  assert.ok(!act(g, { type: 'deco', slot: small.id, id: 'whalebell' }), 'nobody has brought one yet'); g.gifts.push('whalebell'); assert.ok(act(g, { type: 'deco', slot: big.id, id: 'whalebell' })); assert.equal(new Set(SLOTS.map(s => s.id)).size, SLOTS.length)
+})
+
+test('light makes main buildings, boughs and rings grow without end', () => {
+  const g = city({ mains: { shrine: 1, healtree: 4, temple: 4, beacon: 4, dome: 4 }, boughs: {} }); g.glow = 30; assert.equal(mainNeeds(g, 'shrine'), 50); assert.ok(act(g, { type: 'lift', id: 'shrine' })); assert.equal(g.glow, 0); assert.equal(mainNeeds(g, 'shrine'), 50); assert.equal(g.given.shrine, 30); g.glow = 60; act(g, { type: 'lift', id: 'shrine' }); assert.equal(g.mains.shrine, 2); assert.equal(g.glow, 40)
+  assert.ok(!act(g, { type: 'lift', id: 'dome' }), 'four is the top'); assert.ok(!act(g, { type: 'ring' }), 'rings come after the boughs')
+  for (let i = 0; i < 2; i++) for (const b of BOUGHS) for (let n = 0; n < 9 && (g.boughs[b.id] ?? 0) <= i; n++) { g.glow = 60; assert.ok(act(g, { type: 'grow', id: b.id }), b.id) }
+  assert.ok(!act(g, { type: 'grow', id: 'nest' })); const cap = glowCap(g); for (let n = 0; n < 40 && g.rings < 3; n++) { g.glow = 90; assert.ok(act(g, { type: 'ring' })) } assert.equal(g.rings, 3); assert.equal(glowCap(g), cap + 9)
+  // Every ring makes room for more light, and asks for more than the one before.
+  g.rings = 80; assert.equal(glowCap(g), cap + 240); for (let n = 0; n < 80; n++) assert.ok(ringLight(n + 1) > ringLight(n)); g.rings = 3
+  // The Wishing House and the Healing Tree each teach a miracle, and only they do.
+  assert.ok(canCast({ ...g, glow: 90 }, 'song') && canCast({ ...g, glow: 90 }, 'bloom')); assert.ok(!createGlen(CHAPTERS[12].setup).known.includes('song') && !createGlen(CHAPTERS[20].setup).known.includes('bloom'))
+})
+
+test('the temple blesses each season once, later twice, and the dome lights star after star', () => {
+  const g = city({ mains: { shrine: 4, healtree: 4, temple: 2, beacon: 4, dome: 1 }, stars: 0 }), [one, two] = BLESSINGS.filter(b => b.season === 1); assert.equal(blessRoom(g), 1); assert.ok(!act(g, { type: 'bless', id: BLESSINGS.find(b => b.season === 3)!.id }), 'wrong season')
+  assert.ok(act(g, { type: 'bless', id: one.id }) && blessed(g, one.id)); assert.ok(!act(g, { type: 'bless', id: two.id })); g.mains.temple = 4; assert.ok(act(g, { type: 'bless', id: two.id })); until(g, q => seasonOf(q) === 2, DAY * 5); assert.ok(!blessed(g, one.id)); assert.equal(blessRoom(g), 2)
+  while (g.stars < 7) { g.glow = 200; const price = starPrice(g), glow = g.glow; assert.ok(act(g, { type: 'star' })); assert.equal(g.glow, glow - price) } assert.equal(g.tally.sign, 1)
+  // After the constellations everybody knows, new ones are named after people of the town.
+  while (g.stars < 7 * 10) { g.glow = 200; act(g, { type: 'star' }) } assert.equal(g.signs.length, 2); assert.equal(new Set(g.signs).size, 2)
+})
+
+test('skyboats trade fairly, bring rare things and carry stars; the long table is set once in a season', () => {
+  const g = city({ stars: 3, plan: [{ day: 0, hour: 9.1, boat: true }] }); until(g, q => !!q.boat); const star = g.boat!.deals.findIndex(d => d.get.k === 'star'); assert.ok(star >= 0); const { give, get } = g.boat!.deals[star], had = g[give.k]; assert.ok(act(g, { type: 'deal', i: star })); assert.equal(g[give.k], had - give.n); assert.equal(g.stars, 3 + get.n); assert.ok(!act(g, { type: 'deal', i: star }), 'once only')
+  const poor = city({ food: 0, wood: 0, crafts: 0, plan: [{ day: 0, hour: 9.1, boat: true }] }); until(poor, q => !!q.boat); assert.ok(poor.boat!.deals.length > 1 && poor.boat!.deals.every((d, i) => d.give.n > 0 && (poor[d.give.k] >= d.give.n || !act(poor, { type: 'deal', i })))); until(poor, q => !q.boat, DAY)
+  const food = g.food, price = banquetPrice(g); assert.ok(act(g, { type: 'banquet' })); assert.equal(g.food, food - price); assert.ok(!act(g, { type: 'banquet' })); until(g, q => hourOf(q) > 19); const free = g.folk.filter(f => !f.wish), there = free.filter(f => { const court = COURTS[courtFor(g, f)]; return f.next?.gate === court.node || Math.hypot(f.x - court.x, f.z - court.z) < 7 }); assert.ok(there.length > free.length * .85, `only ${there.length} of ${free.length} spend the evening together`); assert.ok(g.folk.filter(f => f.sit && f.act === 'eat').length > 4, 'and at the long table'); run(g, DAY * 4); if (seasonOf(g) < 4) { while (hourOf(g) < 9 || hourOf(g) > 15) step(g); g.food = 900; assert.ok(act(g, { type: 'banquet' })) }
+})
+
+test('some wishes are granted from the stores or with something pretty, and some people set out and write home', () => {
+  const g = city({ decos: {}, elders: 6.5 }), wish = (id: string, one?: Glen['folk'][number]) => { for (let i = 0; i < 40; i++) { const w = makeWish(g, wishById.get(id)!, one); if (w) return w; run(g, 10) } throw Error(id) }
+  let w = wish('fence'); assert.ok(!act(g, { type: 'give', id: w.id }), 'the bubble is not up yet'); until(g, () => w.open, DAY); const wood = g.wood; assert.ok(act(g, { type: 'give', id: w.id })); assert.equal(g.wood, wood - 4); assert.equal(g.tally.gift, 1); assert.ok(g.log.some(e => e.key === 'wish:fence'))
+  w = wish('wantseat'); until(g, () => w.open, DAY); assert.ok(w.slot); assert.ok(act(g, { type: 'deco', slot: w.slot, id: 'seat' })); assert.ok(g.log.some(e => e.key === 'wish:wantseat'))
+  const elder = g.folk.find(f => f.age === 'old' && !f.wish)!, name = elder.name; w = wish('travel', elder); until(g, () => w.open, DAY); for (const kind of w.needs) { g.glow = 60; act(g, { type: 'cast', kind, x: w.x, z: w.z }) } assert.ok(!g.folk.some(f => f.id === elder.id)); assert.ok(g.gone.some(t => t.name === name)); assert.ok(g.folk.every(f => !(elder.id in f.bonds) && f.love !== elder.id))
+  until(g, q => q.gone.some(t => t.letters.length > 0), DAY * 4); sound(g)
+})
+
+test('a valley saved before the isles were found is brought up to date and grows on', () => {
+  const fresh = createGlen(freeSetup(21)); run(fresh, DAY * 2); const old = JSON.parse(JSON.stringify(fresh))
+  for (const key of ['sites', 'crafts', 'can', 'stage', 'tiers', 'mains', 'given', 'boughs', 'rings', 'decos', 'gifts', 'bless', 'boat', 'boatDay', 'stars', 'signs', 'hopes', 'hopeDay', 'years', 'dream', 'dreamDay', 'dreamt', 'gone', 'near', 'seen', 'tower', 'coats']) delete old[key]
+  for (const f of old.folk) for (const key of ['task', 'born', 'came', 'skill', 'up', 'life', 'granted', 'title']) delete f[key]; for (const w of old.wishes) { delete w.dream; delete w.slot }
+  Object.assign(old, { v: 1, site: { work: 'cottage', plot: 'h9', done: 3, need: 13 } }); const g = revive(old)!; assert.equal(g.v, 2); assert.deepEqual(Object.keys(g).sort(), [...Object.keys(fresh), 'events'].filter((k, i, all) => all.indexOf(k) === i).sort()); assert.deepEqual(Object.keys(g.folk[0]).sort(), Object.keys(fresh.folk[0]).sort()); assert.deepEqual(g.sites, [{ work: 'cottage', plot: 'h9', done: 3, need: 13, tier: 1 }]); assert.deepEqual(g.can, FEATURES); sound(g)
+  const spring = JSON.parse(JSON.stringify(fresh)); delete spring.tower; delete spring.coats; assert.deepEqual(revive(spring), { ...JSON.parse(JSON.stringify(fresh)), events: [] }, 'a valley from before the tower')
+  play(g, 20, 30); assert.ok(g.built.includes('h9') && g.folk.length > 8); sound(g); assert.equal(revive({ v: 3, folk: [1] }), null); assert.equal(revive(null), null); assert.equal(revive('nonsense'), null)
+})
+
+/** A free town in which everything that can be finished is finished. */
+const grownTown = () => city({ works: ORDER.filter(w => ['footbridge', 'lamps', 'paving', 'avenue', 'plaza'].includes(w)).concat(SPAN_IDS), tiers: {} })
+
+test('the Tower of Years grows course by course, keeps a season and a memory in each, and never gets a last one', () => {
+  const g = grownTown(), lay = (season: number) => { g.wood = g.food = g.crafts = 900; const n = g.tower.length; if (n) assert.ok(act(g, { type: 'raise', id: 'tower' })); else assert.ok(act(g, { type: 'build', work: 'tower' })); until(g, q => q.tower.length > n, DAY * 6); g.tower[n].s = season }
+  g.told.tower = 0; lay(0); assert.equal(tierOf(g, 'tower'), 1); assert.ok(uncarved(g)); const list = carvings(g); assert.ok(list.length > 0 && list.length < 5)
+  const pick = list.at(-1)!; assert.ok(!act(g, { type: 'carve', id: -5 })); assert.ok(act(g, { type: 'carve', id: pick.id })); assert.equal(g.tower[0].note.key, pick.key); assert.ok(!uncarved(g) && !act(g, { type: 'carve', id: pick.id }), 'carved is carved')
+  // If nobody chooses, the town does, and work goes on all the same.
+  lay(1); run(g, DAY * 2 + HOUR); assert.ok(!uncarved(g)); lay(2); assert.ok(uncarved(g)); lay(3); assert.equal(g.told.carved, 3); assert.equal(seasonsOf(g), '0123')
+  assert.deepEqual(storeys(g), [{ n: 1, year: true }]); assert.equal(towerLight(g), 3); for (let i = 0; i < FLOOR; i++) lay(0); assert.deepEqual(storeys(g).map(f => f.year), [true, false]); assert.equal(towerLight(g), 4)
+  assert.ok(canRaise(g, 'tower')); const price = (n: number) => { const { wood, food, crafts, hours } = priceOf('tower', n); return wood + food + crafts + hours }; assert.ok(price(5) > price(2) && price(61) - price(60) < 6 && price(200) < price(20) * 4, 'it gets dearer, but never out of reach')
+  // The model: every course sits above the one before, every fourth has a gallery, and a floor with a whole year in it a garland.
+  for (let i = 1; i < 400; i++) assert.ok(courseAt(i).y > courseAt(i - 1).y && courseAt(i).s <= courseAt(i - 1).s); assert.ok(courseAt(4000).y < 20, 'it stays inside the valley')
+  const parts = (s: string, j: string) => layers(s).filter(l => l.j === j).length; assert.deepEqual([parts('0123', 'deck'), parts('0123', 'gala'), parts('00000123', 'gala'), parts('012', 'deck')], [1, 1, 1, 0]); sound(layers('0123012301'))
+})
+
+test('houses can be painted again and again, and a wish for a colour is granted by painting', () => {
+  const g = city(), wood = g.wood, crafts = g.crafts; assert.ok(canPaint(g, 'h1') && !canPaint(g, 'tower') && !canPaint(g, 'shrine') && !canPaint(g, 'nowhere'))
+  assert.ok(act(g, { type: 'paint', id: 'h1', coat: 3 })); assert.equal(g.coats.h1, 3); assert.deepEqual([g.wood, g.crafts], [wood - PAINT_PRICE.wood, crafts - PAINT_PRICE.crafts])
+  for (const coat of [3, -1, 1.5, COATS.length + 1]) assert.ok(!act(g, { type: 'paint', id: 'h1', coat }), `coat ${coat}`); assert.ok(act(g, { type: 'paint', id: 'h1', coat: 0 })); assert.ok(!g.coats.h1, 'as it was built'); g.crafts = 0; assert.ok(!act(g, { type: 'paint', id: 'h1', coat: 2 }))
+  const wanted = wishById.get('pinkhouse')!; g.crafts = 90; let w = makeWish(g, wanted); for (let i = 0; i < 40 && !w; i++) { run(g, 10); w = makeWish(g, wanted) } until(g, () => w!.open, DAY); const at = folkById(g, w!.who)!.home; assert.ok(act(g, { type: 'paint', id: at, coat: wanted.coat! })); assert.ok(!g.wishes.includes(w!) && g.log.some(e => e.key === 'wish:pinkhouse'))
+  // Every coat looks different on every kind of building.
+  for (const id of ['h1', 'market', 'bazaar', 'apiary', 'greenhouse', 'bakery']) assert.equal(new Set(COATS.map((_, i) => JSON.stringify(paintOf(id, i + 1)))).size, COATS.length, id); assert.equal(new Set(COATS.map((_, i) => roofOf('h1', i + 1).roof)).size, COATS.length)
+})
+
+test('everybody has a page of their own: a childhood, a trade, a family, and the way so far', () => {
+  const g = createGlen(freeSetup(27)); for (let i = 0; i < DAY * 75; i++) { step(g); for (const e of g.events) if (e.type === 'log') assert.ok(!/^life:(word|steps|school|count|tooth|helper|taller|trade|mentor|anniversary|elder)/.test(e.entry.key), 'the small steps stay out of the chronicle'); g.events.length = 0; if (g.t % 30 === 0) help(g) }
+  const has = (life: Glen['folk'][number]['life'], id: string) => life.some(m => m.key.startsWith('life:' + id)), born = g.folk.filter(f => f.came === f.born && g.t - f.born > DAY * 12); assert.ok(born.length > 5)
+  for (const f of born) assert.ok(has(f.life, 'child') && has(f.life, 'steps') && (has(f.life, 'school') || has(f.life, 'count')) && has(f.life, 'tooth'), `${NAMES[f.name].en}: ${f.life.map(m => m.key)}`)
+  const pupils = g.folk.filter(f => has(f.life, 'mentor')); assert.ok(pupils.length > 2); for (const f of g.folk) { assert.ok(f.life.every((m, i) => !i || m.t >= f.life[i - 1].t), 'in the right order'); assert.ok(f.life.filter(m => /^life:(trade|mentor)/.test(m.key)).length < 2) }
+  for (const f of g.folk) for (const locale of ['zh', 'en'] as const) for (const line of [...bio(g, f, locale), ...f.life.map(m => tellEntry(m, locale))]) assert.ok(line.length > 1 && !/[{}]|undefined|NaN/.test(line), line)
+  // Families know each other from both sides, and whoever has left still has a page.
+  const child = born.find(f => f.up.some(id => folkById(g, id)))!, parent = folkById(g, child.up.find(id => folkById(g, id))!)!; assert.ok(childrenOf(g, parent.id).includes(child.id)); assert.equal(kin(g, child).find(q => q.f === parent)!.tie, 'parent'); assert.equal(kin(g, parent).find(q => q.f === child)!.tie, 'child'); assert.ok(g.folk.some(f => closest(g, f)))
+  assert.ok(g.gone.length > 3); for (const t of g.gone) for (const locale of ['zh', 'en'] as const) assert.ok(!/[{}]|undefined/.test(farewell(g, t, locale)))
+})
+
+test('a town with every home built keeps its children, its elders and its size, year after year', () => {
+  const g = grownTown(), share = (age: string) => g.folk.filter(f => f.age === age).length / g.folk.length; for (const id of ORDER) if (id !== 'cottage' && !g.built.includes(id) && !g.works.includes(id) && PLOTS.some(p => p.id === id) && id !== 'tower') g.built.push(id)
+  for (const p of PLOTS) if (p.work === 'home' && !g.built.includes(p.id)) g.built.push(p.id); g.calm = false
+  // In a town like that a wish does not come up again before many others have had their turn.
+  const asked = new Map<string, number>(); let soon = 0, count = 0, ids = new Set<number>()
+  for (let day = 1; day <= YEAR_DAYS * 9; day++) { for (let i = 0; i < DAY; i++) { step(g); g.events.length = 0; if (g.t % 60 === 0) help(g); if (g.t % 10) continue; for (const w of g.wishes) if (w.def && w.def !== 'travel' && !ids.has(w.id)) { if (day > YEAR_DAYS) { count++; if (g.t - (asked.get(w.def) ?? -1e9) < DAY * 5) soon++ } asked.set(w.def, g.t) } ids = new Set(g.wishes.map(w => w.id)) } if (day > YEAR_DAYS * 4 && day % 8 === 0) { assert.ok(g.folk.length > 70 && g.folk.length < 112, `day ${day}: ${g.folk.length} people`); assert.ok(share('kid') > .05 && share('kid') < .25 && share('old') < .36, `day ${day}: ${share('kid')} children, ${share('old')} elders`) } }
+  assert.ok(g.folk.some(f => rankOf(f.skill) > 2)); assert.ok(g.gone.slice(0, -60).every(t => t.life.length < 9 && t.letters.length < 5)); assert.ok(JSON.stringify(g).length < 640_000); assert.ok(count > YEAR_DAYS * 8 * 6 && asked.size > 110, `${count} wishes of ${asked.size} kinds`); assert.ok(soon < count * .02, `${soon} of ${count} came back within five days`)
+})
+
+test('the chronicle of a free town seldom tells the same thing twice within four days', () => {
+  const g = createGlen(freeSetup(8)), last = new Map<string, number>(), repeat: string[] = []; let lines = 0
+  for (let i = 0; i < DAY * 48; i++) { step(g); for (const e of g.events) if (e.type === 'log') { const { key, t } = e.entry; lines++; if (t - (last.get(key) ?? -1e9) < DAY * 4) repeat.push(key); last.set(key, t) } g.events.length = 0; if (g.t % 30 === 0) help(g) }
+  assert.ok(lines > 600, `${lines} lines`); assert.ok(repeat.length < lines * .05, `${repeat.length} of ${lines}: ${repeat.join(' ')}`)
 })
 
 test('lanterns fly on the last evening of a season only', () => {
@@ -135,7 +300,7 @@ test('the halls open one after the other, and the heart waits for all the rest',
 test('a hall that wakes in the middle of the night is explored once somebody is up', () => {
   const g = quiet({ gate: true }); until(g, q => hourOf(q) === 3 && q.folk.every(f => f.act === 'sleep'))
   for (const kind of ['lamp', 'rain'] as const) { g.glow = 60; assert.ok(act(g, { type: 'cast', kind, x: 0, z: 21, hall: 'well' })) }
-  assert.equal(g.scout, null); assert.equal(g.halls.well, 2); until(g, q => q.halls.well === 3, DAY); assert.ok(g.log.some(e => e.key === 'life:hallFound'))
+  assert.equal(g.scout, null); assert.equal(g.halls.well, 2); until(g, q => q.halls.well === 3, DAY); assert.ok(g.log.some(e => e.key.startsWith('life:hallFound')))
   // Somebody who is called away on the way there is replaced.
   g.glow = 60; act(g, { type: 'cast', kind: 'lamp', x: 0, z: 21, hall: 'seeds' }); g.glow = 60; act(g, { type: 'cast', kind: 'sun', x: 0, z: 21, hall: 'seeds' }); until(g, q => !!q.scout, DAY)
   const lost = folkById(g, g.scout!.who)!; lost.next = null; lost.way = []; lost.act = 'rest'; until(g, q => q.halls.seeds === 3, DAY * 2)
@@ -146,20 +311,29 @@ test('every line exists in both languages, fills all its gaps and never guesses 
     if (!value || typeof value !== 'object' || seen.has(value as Text)) return
     seen.add(value as Text); const { zh, en } = value as Partial<Text>
     if (typeof zh === 'string' && typeof en === 'string') {
-      const gaps = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join()
+      const gaps = (s: string) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]))].sort().join()
       assert.ok(zh.trim() && en.trim(), where); assert.equal(gaps(zh), gaps(en), `${where}: ${zh} / ${en}`); assert.ok(!/[a-z]{3}/i.test(zh.replace(/\{\w+\}/g, '')) || /3D/.test(zh), zh); assert.ok(!/[\u4e00-\u9fff，。！？；：「」]/.test(en), en)
       assert.ok(!/[他她]/.test(zh), zh); assert.ok(!/\b(he|she|him|her|his|hers)\b/i.test(en), en)
     } else for (const [key, item] of Object.entries(value)) walk(item, `${where}.${key}`)
   }
-  for (const name of ['words', 'people', 'tales', 'world', 'chapters', 'places']) for (const [key, value] of Object.entries(await import(new URL(name + '.ts', home).href))) walk(value instanceof Map ? [...value.values()] : value, `${name}.${key}`)
+  for (const name of ['words', 'people', 'tales', 'world', 'chapters', 'places', 'wishes', 'dreams', 'hopes', 'works', 'isles']) for (const [key, value] of Object.entries(await import(new URL(name + '.ts', home).href))) walk(value instanceof Map ? [...value.values()] : value, `${name}.${key}`)
   assert.ok(seen.size > 500)
-  const g = createGlen(freeSetup(5)); for (let i = 0; i < DAY * 24; i++) { step(g); for (const e of g.events) if (e.type === 'log') for (const locale of ['zh', 'en'] as const) { const line = tellEntry(e.entry, locale); assert.ok(line.length > 1 && !/[{}]|undefined|\bThe [Tt]he\b/.test(line), line) } g.events.length = 0; if (g.t % 40 === 0) help(g) }
+  // One day, two days: the word after a number suits it.
+  assert.deepEqual([1, 2].map(n => fill(UI.larder, 'en', { n })), ['Food for 1 day', 'Food for 2 days']); const young = createGlen(freeSetup(5))
+  for (const line of [...Object.values(UI).map(text => fill(text, 'en', { n: 1, d: 1, homes: 1 })), ...HOPES.map(h => fill(h.text, 'en', { n: h.n(young) }))]) assert.ok(!/\b1 (more |new )?(?!is\b)[a-z]+s\b|[[\]|]/.test(line), line)
+  // Every wish has a second version, and only shared ones speak of somebody else.
+  for (const w of WISHES) for (const text of [w.ask, w.done, ...AGAIN[w.id] ?? []]) assert.ok(w.pair || !text.zh.includes('{b}'), w.id); assert.deepEqual(WISHES.map(w => w.id).filter(id => !AGAIN[id]), ['travel']); assert.equal(Object.keys(AGAIN).length, WISHES.length - 1)
+  for (const list of [SOLO, PAIRS]) assert.equal(new Set(list.map(h => h.id)).size, list.length); for (let port = 0; port < PORTS.length; port++) assert.ok(LETTERS.some(l => l.port === port))
+  const g = createGlen(freeSetup(5)); for (let i = 0; i < DAY * 40; i++) { step(g); for (const e of g.events) if (e.type === 'log') for (const locale of ['zh', 'en'] as const) { const line = tellEntry(e.entry, locale); assert.ok(line.length > 1 && !/[{}]|undefined|\bThe [Tt]he\b/.test(line), line) } g.events.length = 0; if (g.t % 40 === 0) help(g) }
+  const late = city(); for (let i = 0; i < DAY * 12; i++) { step(late); for (const e of late.events) if (e.type === 'log') for (const locale of ['zh', 'en'] as const) { const line = tellEntry(e.entry, locale); assert.ok(line.length > 1 && !/[{}]|undefined|\bThe [Tt]he\b/.test(line), line) } late.events.length = 0; if (late.t % 30 === 0) help(late) }
 })
 
 test('people come in all looks, and every house, hat and tool has its model', () => {
-  const shapes = sculpts as unknown as Shapes, kit = new Kit(shapes), code = readdirSync(new URL('view/', home)).map(name => readFileSync(new URL('view/' + name, home), 'utf8')).join('\n')
-  for (const p of PLOTS) assert.ok(kit.has(modelOf(p.id), 'root') && kit.has(modelOf(p.id), 'roof') || p.work === 'greenhouse' || p.work === 'market', p.id)
+  const shapes = { ...sculpts, ...isles } as unknown as Shapes, kit = new Kit(shapes), code = readdirSync(new URL('view/', home)).map(name => readFileSync(new URL('view/' + name, home), 'utf8')).join('\n')
+  for (const p of PLOTS) assert.ok(kit.has(modelOf(p.id), 'root') && kit.has(modelOf(p.id), 'roof') || p.work === 'greenhouse' || p.work === 'market' || p.work === 'tower' && ['foot', 'spring', 'summer', 'autumn', 'winter', 'deck', 'gala', 'cap'].every(j => kit.has('tower', j)), p.id)
   for (const [, name] of code.matchAll(/\bm: '([a-z0-9-]*[a-z0-9])'/g)) assert.ok(kit.has(name), name)
+  for (const d of DECOS) assert.ok(kit.has(d.id === 'balloon' ? 'patchwork' : d.id), d.id); for (const b of BOUGHS) assert.ok(kit.has('bough-' + b.id), b.id)
+  assert.deepEqual(Object.keys(sculpts).filter(name => name in isles), [], 'every model is loaded once')
   const looks = Array.from({ length: 90 }, (_, i) => looksOf(i * 7919, (['kid', 'grown', 'old'] as const)[i % 3])); assert.ok(new Set(looks.map(l => l.hair + l.hat + l.wear)).size > 20)
   for (const [i, look] of looks.entries()) { const limbs = personLimbs(kit, look, hatFor(look, i % 4 ? '' : 'bakery', i % 5 === 0), i % 5 === 0); assert.equal(limbs.length, 6); assert.ok(limbs.every(l => l.g.attributes.position.count > 8)) }
   const g = createGlen(freeSetup(1)); assert.deepEqual(lookOf(g.folk[0]), lookOf(g.folk[0]))

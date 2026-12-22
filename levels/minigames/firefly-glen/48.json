@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-48",
+  "game": "firefly-glen",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "云上学院",
+    "en": "The Academy in the Clouds"
+  }
+}

@@ -11,6 +11,13 @@ export const NAMES: readonly Text[] = [
   T('云朵', 'Puff'), T('核桃', 'Walnut'), T('柚子', 'Pomelo'), T('薄荷', 'Minty'), T('蒲公', 'Dandy'), T('艾草', 'Sage'), T('冬青', 'Holly'), T('杏儿', 'Apricot'), T('芦花', 'Plume'), T('铃兰', 'Lily'), T('山药', 'Yam'), T('桂圆', 'Bramble'),
   T('荞麦', 'Bucky'), T('竹叶', 'Bamboo'), T('小雪', 'Flurry'), T('橙皮', 'Zest'), T('莲子', 'Lotus'), T('榛子', 'Hazel'), T('紫苏', 'Perry'), T('青梅', 'Plum'), T('芝麻', 'Sesame'), T('谷雨', 'Dewey'), T('枫糖', 'Maple'), T('银杏', 'Ginkgo'),
   T('山楂', 'Haw'), T('花生', 'Peanut'), T('糯米', 'Mochi'), T('海棠', 'Begonia'), T('木耳', 'Truffle'), T('豌豆', 'Pea'), T('丁香', 'Clove'), T('甘草', 'Licorice'),
+  T('露珠', 'Dewdrop'), T('菱角', 'Caltrop'), T('苔苔', 'Mossy'), T('枇杷', 'Loquat'), T('野莓', 'Berry'), T('南星', 'Aster'), T('小暑', 'Balmy'), T('稻花', 'Rice'), T('芋头', 'Taro'), T('蚕豆', 'Bean'), T('葱花', 'Chive'), T('桑葚', 'Mulberry'),
+  T('阿橘', 'Tangy'), T('白术', 'Atlas'), T('木棉', 'Kapok'), T('榆钱', 'Elm'), T('茉莉', 'Jasmine'), T('小寒', 'Frosty'), T('豆花', 'Tofu'), T('麻糖', 'Toffee'), T('蜜枣', 'Date'), T('椰丝', 'Coco'), T('姜花', 'Ginger'), T('茶籽', 'Teaseed'),
+  T('石竹', 'Pinks'), T('半夏', 'Midsummer'), T('荷叶', 'Lilypad'), T('松子', 'Pinenut'), T('雪梨', 'Pear'), T('金橘', 'Kumquat'), T('百合', 'Lilith'), T('远志', 'Farley'), T('杜衡', 'Wilder'), T('小麦', 'Wheatley'), T('秋葵', 'Okra'), T('菠萝', 'Piney'),
+  T('蒜苗', 'Sprig'), T('花椒', 'Pepper'), T('红豆', 'Adzuki'), T('绿萝', 'Ivy'), T('车前', 'Plantain'), T('连翘', 'Forsyth'), T('杉杉', 'Cedar'), T('桦皮', 'Birch'), T('瓜子', 'Pip'), T('冰糖', 'Candy'), T('奶皮', 'Creamy'), T('米粒', 'Grain'),
+  T('毛桃', 'Fuzzy'), T('夏枯', 'Selfheal'), T('朝颜', 'Glory'), T('满天', 'Breath'), T('风信', 'Hyacinth'), T('水仙', 'Daffy'), T('鸢尾', 'Iris'), T('雏菊', 'Daisy'), T('芍药', 'Peony'), T('木槿', 'Marsh'), T('珍珠', 'Pearl'), T('琥珀', 'Amber'),
+  T('星砂', 'Sandy'), T('小舟', 'Skiff'), T('归归', 'Homer'), T('晚晴', 'Clearie'), T('微微', 'Whit'), T('叮当', 'Tinker'), T('团团', 'Dumpling'), T('圆圆', 'Roundy'), T('毛豆', 'Edamame'), T('汤圆', 'Tangle'), T('年糕', 'Sticky'), T('小鹿', 'Fawn'),
+  T('泡泡', 'Bubbles'), T('棉花', 'Cotton'), T('松鼠', 'Squirrel'), T('萝卜', 'Radish'), T('蘑菇', 'Button Cap'), T('包子', 'Bao'), T('麦冬', 'Lilyturf'), T('南风', 'Zephyr'), T('小雾', 'Misty'), T('秋千', 'Swing'), T('贝壳', 'Shelly'), T('灯花', 'Wick'),
 ]
 /** One small habit each, shown on the person's card. */
 export const QUIRKS: readonly Text[] = [
@@ -18,6 +25,9 @@ export const QUIRKS: readonly Text[] = [
   T('下雨前膝盖会痒', 'Knees itch before it rains'), T('从来不走同一条路回家', 'Never walks home the same way'), T('和影子打招呼', 'Says hello to shadows'), T('喜欢闻旧书', 'Loves the smell of old books'), T('把好消息写在叶子上', 'Writes good news on leaves'), T('睡前要跟月亮说晚安', 'Says good night to the moon'),
   T('会学七种鸟叫', 'Can do seven bird calls'), T('总把伞借给别人', 'Is forever lending out umbrellas'), T('泡茶一定要等水安静', 'Waits for the water to go quiet before making tea'), T('记得每个人的生日', 'Remembers every birthday'), T('把面包边留给鸭子', 'Saves the crusts for the ducks'), T('坚持说见过会飞的鱼', 'Insists on having seen a fish fly'),
   T('怕黑，但喜欢星星', 'Afraid of the dark but fond of stars'), T('织的围巾都太长', 'Knits scarves that are far too long'), T('一紧张就打嗝', 'Gets hiccups when nervous'), T('会补任何破掉的东西', 'Can mend anything that is broken'), T('种什么都长歪', 'Everything they plant grows crooked'), T('梦话比白天的话多', 'Talks more asleep than awake'),
+  T('吃面从来不咬断', 'Never bites through a noodle'), T('出门前要跟屋子说一声', 'Tells the house before going out'), T('认得每一朵云', 'Is on first-name terms with the clouds'), T('写字越写越小', 'Writing gets smaller towards the end of the line'), T('打喷嚏一次要打三个', 'Sneezes in threes'), T('走到哪里都有猫跟着', 'Is followed everywhere by cats'),
+  T('唱歌只记得副歌', 'Only ever remembers the chorus'), T('给每颗种子都起名字', 'Names every seed before planting it'), T('下雪天要倒着走', 'Walks backwards in the snow'), T('把最好吃的留到最后，然后忘了', 'Saves the best bite for last and then forgets it'), T('能听出是谁在敲门', 'Can tell who it is by the knock'), T('口哨吹得比说话好', 'Whistles better than they talk'),
+  T('看见水坑就绕不开', 'Cannot walk past a puddle'), T('总觉得今天是星期三', 'Is always sure that it is Wednesday'), T('讲笑话先把自己笑倒', 'Laughs before getting to the end of the joke'), T('每件衣服都有九个口袋', 'Has nine pockets in every coat'),
 ]
 
 export type Hair = 'bob' | 'bun' | 'tails' | 'long' | 'curls' | 'tuft' | 'beard'

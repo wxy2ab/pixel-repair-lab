@@ -2,6 +2,7 @@
 # Round-shouldered home, 4.2 wide, 3.7 deep, 4.7 tall. Metres, Z up, front to -Y, on Z=0.
 # root = plinth, hollow walls, door, frames. glow = panes and door lamp. roof = thatch, dormer and
 # chimney, lifted off as one piece. inside = floor and furniture. grown = porch and flower box, added later.
+# l2 = a second brow, roses and a weather hen, l3 = a round thatched tower, lamps and flags.
 def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
 def plaster(m) = m | mat("plaster", color=(.95,.885,.755), roughness=.51)
 def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
@@ -29,6 +30,11 @@ def arch(w,h) = [(-w,0),(w,0),(w,h-w),(w*.87,h-w*.5),(w*.5,h-w*.13),(0,h),(-w*.5
 def archring(w,h,t) = [(-w-t,0),(-w,0),(-w,h-w),(-w*.87,h-w*.5),(-w*.5,h-w*.13),(0,h),(w*.5,h-w*.13),(w*.87,h-w*.5),(w,h-w),(w,0),(w+t,0),(w+t,h-w),(w*.87+t*.87,h-w*.5+t*.5),(w*.5+t*.5,h-w*.13+t*.87),(0,h+t),(-w*.5-t*.5,h-w*.13+t*.87),(-w*.87-t*.87,h-w*.5+t*.5),(-w-t,h-w)]
 def sash(w,h) = box(w+.2,.12,h+.2) | bevel(all,.03) | cut(box(w,.4,h)) | add(box(.055,.09,h+.04)) | add(box(w+.04,.09,.055))
 def sill(w) = box(w+.36,.24,.09) | bevel(all,.025)
+def straw(m) = m | mat("straw", color=(.87,.71,.37), roughness=.91)
+def rose(m) = m | mat("rose", color=(.93,.47,.53), roughness=.95)
+def petal(m) = m | mat("petal", color=(.97,.75,.8), roughness=.95)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
 
 root__plinth = stone(box(4.3,3.8,.42) | bevel(vertical,.34,segs=2) | bevel(top_rim,.07) | move(0,0,.2))
 root__walls = plaster(box(4,3.5,1.9) | bevel(vertical,.32,segs=3) | cut(box(3.56,3.06,2.4)) | move(0,0,1.3))
@@ -81,3 +87,28 @@ grown__porchroof = thatch(along([(-1.2,0),(1.2,0),(1.02,.34),(.5,.62),(0,.7),(-.
 grown__box = wood(slab(1,.26,.24) | move(1.32,-1.98,.8))
 grown__plants = leaf(slab(.92,.2,.2,.08) | move(1.32,-2,.98))
 grown__blooms = pink(ball(.08) | move(.96,-2.08,1.08) | add(ball(.08), at=(1.2,-2.1,1.1)) | add(ball(.09), at=(1.44,-2.09,1.11)) | add(ball(.07), at=(1.68,-2.07,1.08)))
+
+l2__brow = thatch(along([(-.74,-.42),(.74,-.42),(.68,.1),(.44,.42),(0,.54),(-.44,.42),(-.68,.1)],-.62,.62) | bevel(sharp,.05) | move(1.08,-1.32,2.7))
+l2__browface = plaster(along([(-.5,-.36),(.5,-.36),(.46,.06),(.3,.28),(0,.36),(-.3,.28),(-.46,.06)],-.05,.05) | move(1.08,-1.94,2.66))
+l2__browframe = trim(ring(.25,.05) | rot(90,0,0) | move(1.08,-2.0,2.62) | add(box(.045,.05,.46), at=(1.08,-2.02,2.62)) | add(box(.46,.05,.045), at=(1.08,-2.02,2.62)))
+l2__browpane = pane(cyl(.25,.05,segs=14,axis=y) | move(1.08,-1.985,2.62))
+l2__vinea = leaf(orb(.2,7) | move(-2.03,-1.81,.3) | add(orb(.2,7), at=[(-2.03,-1.91,.62),(-2.03,-1.86,.94),(-2.03,-1.81,1.26),(-2.03,-1.91,1.56)]))
+l2__vinebudsa = rose(bead(.075) | move(-2.1,-1.98,.35) | add(bead(.075), at=[(-1.96,-2.08,.67),(-2.1,-2.03,.99),(-1.96,-1.98,1.31),(-2.1,-2.08,1.61),(-2.19,-1.97,.52),(-2.19,-1.87,1.16)]))
+l2__tuba = clay(revolve([(0,0),(.158,0),(.22,.242),(.238,.275),(0,.268)],segs=10) | move(-1.72,-2.62,0))
+l2__busha = leaf(orb(.253,8) | move(-1.72,-2.62,.462))
+l2__budsa = petal(bead(.08) | move(-1.544,-2.73,.484) | add(bead(.08), at=[(-1.874,-2.774,.418),(-1.7,-2.829,.55),(-1.797,-2.697,.664),(-1.621,-2.576,.66),(-1.94,-2.598,.506)]))
+l2__hen = brass(along([(-.3,.04),(-.12,-.04),(.1,-.02),(.22,.12),(.3,.12),(.24,.24),(.12,.26),(.06,.12),(-.12,.12),(-.24,.3),(-.36,.26)],-.025,.025) | move(-.1,0,4.98))
+l2__henrod = iron(cyl(.028,.6,segs=6) | move(-.1,0,4.7))
+l3__tur = plaster(cyl(.72,2.45,segs=16) | move(-1.62,.95,2.925))
+l3__turfoot = stone(cone(.252,.763,.648,segs=16) | move(-1.62,.95,1.416))
+l3__turpane = pane(along(arch(.17,.62),-.05,.05) | move(-1.62,.23,3.15) | add(along(arch(.17,.62),-.05,.05) | rot(0,0,65), at=(-.968,.646,3.15)) | add(along(arch(.17,.62),-.05,.05) | rot(0,0,-65), at=(-2.272,.646,3.15)))
+l3__turrim = beam(ring(.74,.05,16) | move(-1.62,.95,3.03) | add(ring(.74,.05,16), at=(-1.62,.95,4.09)))
+l3__turroof = thatch(revolve([(0,4.17),(.92,4.05),(1.022,4.15),(.675,4.646),(.307,5.297),(.102,5.623),(0,5.7)],segs=16) | move(-1.62,.95,0))
+l3__turtop = brass(ball(.1) | move(-1.62,.95,5.76) | add(cyl(.024,.36,segs=5), at=(-1.62,.95,5.94)) | add(ball(.05), at=(-1.62,.95,6.15)))
+l3__lampposts = beam(cyl(.05,1.35,segs=7) | move(-1.2,-3.25,.675) | mirror(x))
+l3__lamplight = ember(cyl(.12,.22,segs=8) | move(-1.2,-3.25,1.48) | mirror(x))
+l3__lamphats = iron(cone(.18,.03,.14,segs=8) | move(-1.2,-3.25,1.66) | mirror(x) | add(cyl(.13,.04,segs=8), at=[(-1.2,-3.25,1.35),(1.2,-3.25,1.35)]))
+l3__line = straw(tube([(-2.2,-2,1.96),(-1.65,-2,1.883),(-1.1,-2,1.819),(-.55,-2,1.775),(0,-2,1.76),(.55,-2,1.775),(1.1,-2,1.819),(1.65,-2,1.883),(2.2,-2,1.96)],r=.014,segs=4))
+l3__flagsa = red(extrude2d([(-.077,0),(.077,0),(0,-.17)],-.012,.012) | rot(90,0,0) | move(-2,-2,1.932) | add(extrude2d([(-.077,0),(.077,0),(0,-.17)],-.012,.012) | rot(90,0,0) | move(-.8,-2,1.792)) | add(extrude2d([(-.077,0),(.077,0),(0,-.17)],-.012,.012) | rot(90,0,0) | move(.4,-2,1.768)) | add(extrude2d([(-.077,0),(.077,0),(0,-.17)],-.012,.012) | rot(90,0,0) | move(1.6,-2,1.877)))
+l3__flagsb = cream(extrude2d([(-.077,0),(.077,0),(0,-.17)],-.012,.012) | rot(90,0,0) | move(-1.6,-2,1.877) | add(extrude2d([(-.077,0),(.077,0),(0,-.17)],-.012,.012) | rot(90,0,0) | move(-.4,-2,1.768)) | add(extrude2d([(-.077,0),(.077,0),(0,-.17)],-.012,.012) | rot(90,0,0) | move(.8,-2,1.792)) | add(extrude2d([(-.077,0),(.077,0),(0,-.17)],-.012,.012) | rot(90,0,0) | move(2,-2,1.932)))
+l3__flagsc = blue(extrude2d([(-.077,0),(.077,0),(0,-.17)],-.012,.012) | rot(90,0,0) | move(-1.2,-2,1.829) | add(extrude2d([(-.077,0),(.077,0),(0,-.17)],-.012,.012) | rot(90,0,0) | move(0,-2,1.76)) | add(extrude2d([(-.077,0),(.077,0),(0,-.17)],-.012,.012) | rot(90,0,0) | move(1.2,-2,1.829)))

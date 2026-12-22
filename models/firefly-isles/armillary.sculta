@@ -1,0 +1,18 @@
+# title 星环仪 / Star rings
+# Brass rings about a star on a stone foot, 1.9 tall. spin turns about the upright axis.
+def marble(m) = m | mat("marble", color=(.87,.85,.8), roughness=.61)
+def glassblue(m) = m | mat("glassblue", color=(.42,.66,.86), roughness=.31)
+def brass(m) = m | mat("brass", color=(.86,.66,.3), metallic=.6, roughness=.4)
+def silver(m) = m | mat("silver", color=(.78,.81,.86), metallic=.6, roughness=.4)
+def gleam(m) = m | mat("gleam", color=(1,.9,.55), emissive=(1,.9,.5), roughness=.5)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+
+root__foot = marble(revolve([(0,0),(.46,0),(.46,.1),(.22,.2),(.16,.52),(.28,.64),(.28,.7),(0,.7)],segs=12))
+root__cradle = brass(tube([(-.62,0,1.32),(-.583,0,1.108),(-.475,0,.921),(-.31,0,.783),(-.108,0,.709),(.108,0,.709),(.31,0,.783),(.475,0,.921),(.583,0,1.108),(.62,0,1.32)],r=.035,segs=6) | add(cyl(.04,.1,segs=6), at=(0,0,.72)))
+spin__outer = brass(ring(.56,.03,26) | move(0,0,1.32))
+spin__middle = silver(ring(.5,.028,24) | rot(66,0,0) | move(0,0,1.32))
+spin__inner = brass(ring(.42,.026,22) | rot(20,58,0) | move(0,0,1.32))
+spin__pole = brass(cyl(.016,1.2,segs=5) | rot(23,0,0) | move(0,0,1.32))
+glow__star = gleam(orb(.13,10) | move(0,0,1.32))
+spin__planets = glassblue(orb(.06,7) | move(.56,0,1.32) | add(orb(.05,7), at=(-.4,.3,1.32)))

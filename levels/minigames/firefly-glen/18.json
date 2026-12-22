@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-18",
+  "game": "firefly-glen",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "客栈的第一位客人",
+    "en": "The First Guest at the Inn"
+  }
+}

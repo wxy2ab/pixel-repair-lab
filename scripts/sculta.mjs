@@ -16,6 +16,7 @@ const targets = {
   'horde-rush': 'src/web/minigames/horde-rush/sculpts.generated.json',
   'dragon-claw': 'src/web/minigames/dragon-claw/sculpts.generated.json',
   'firefly-glen': 'src/web/minigames/firefly-glen/sculpts.generated.json',
+  'firefly-isles': 'src/web/minigames/firefly-glen/isles.generated.json',
 }
 const [mode, filter] = process.argv.slice(2)
 if (!['build', 'preview', 'check'].includes(mode) || (mode !== 'preview' && filter)) {

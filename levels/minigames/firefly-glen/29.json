@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-29",
+  "game": "firefly-glen",
+  "order": 29,
+  "scenario": 29,
+  "title": {
+    "zh": "石阶通天",
+    "en": "Stairs into the Clouds"
+  }
+}

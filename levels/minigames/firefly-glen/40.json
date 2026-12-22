@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-40",
+  "game": "firefly-glen",
+  "order": 40,
+  "scenario": 40,
+  "title": {
+    "zh": "玻璃与火",
+    "en": "Glass and Fire"
+  }
+}

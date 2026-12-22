@@ -1,6 +1,6 @@
 # 萤谷小镇模型约定
 
-本目录的 `.sculta` 文件由 `npm run models:build` 编译到 [sculpts.generated.json](../../src/web/minigames/firefly-glen/sculpts.generated.json)，只由萤谷小镇的 3D 场景加载。通用语法、预览和校验流程见 [Sculta 本地建模手册](../README.md)。
+本目录放山谷里从第一天就看得到的东西，由 `npm run models:build` 编译到 [sculpts.generated.json](../../src/web/minigames/firefly-glen/sculpts.generated.json)。后来才出现的岛屿建筑、小装饰和客人放在 [firefly-isles](../firefly-isles/README.md)，编译成另一个文件，用到时才下载。两个目录里的模型不能重名，本文的画风和规则对两边都适用。通用语法、预览和校验流程见 [Sculta 本地建模手册](../README.md)。
 
 ## 画风
 
@@ -27,7 +27,7 @@
 
 其他数值按素面处理。对应关系写在 [kit.ts](../../src/web/minigames/firefly-glen/view/kit.ts) 的 `STUFFS`。
 
-- 下面这几种颜色会按房子或人物重新上色，要换色的部件必须一字不差地用它们。换色表是 [town.ts](../../src/web/minigames/firefly-glen/view/town.ts) 的 `PAINTS` 和 [people.ts](../../src/web/minigames/firefly-glen/people.ts) 的 `looksOf`。
+- 下面这几种颜色会按房子或人物重新上色，要换色的部件必须一字不差地用它们。换色表是 [paints.ts](../../src/web/minigames/firefly-glen/view/paints.ts) 的 `PAINTS` 和 [people.ts](../../src/web/minigames/firefly-glen/people.ts) 的 `looksOf`。玩家重新粉刷时用的八种颜色写在 [works.ts](../../src/web/minigames/firefly-glen/works.ts) 的 `COATS`。没有瓦和灰泥的房子（集市、大市集、蜂房、花房）刷哪些部件，写在 `paints.ts` 的 `TAKES`。
 
 | 用途 | 颜色 | 用途 | 颜色 |
 | --- | --- | --- | --- |
@@ -46,9 +46,10 @@
 | `glow` | 窗玻璃和灯，家里有人醒着时亮起 |
 | `roof` | 屋顶。掀开屋顶看屋里时抬起并淡出 |
 | `inside` | 地板和家具，掀开屋顶时才显示。座位和床位写在 [places.ts](../../src/web/minigames/firefly-glen/places.ts) 的 `INDOORS`，挪动家具后要一起改 |
+| `l2`、`l3` | 翻修到第二、第三级后加上的部件，例如老虎窗、花藤、塔楼、门灯和彩旗。加上之后，房子的轮廓要明显变样 |
 | `grown` | 只用于三种小屋：门廊和花箱，一家人的平均暖意到 70 后出现 |
 
-占地尺寸写在 [world.ts](../../src/web/minigames/firefly-glen/world.ts) 的 `PLOTS`。会转的部件和它们的转轴写在 [town.ts](../../src/web/minigames/firefly-glen/view/town.ts) 的 `TURNS`：磨坊的 `sails`、锯木坊的 `wheel`、小学堂的 `bell` 和书楼的 `scope`。移动这些部件或烟囱后，同时改 `TURNS` 或 `CHIMNEYS`。每栋房子控制在 4200 面以内。
+占地尺寸写在 [world.ts](../../src/web/minigames/firefly-glen/world.ts) 的 `PLOTS`。会转的部件和它们的转轴写在 [paints.ts](../../src/web/minigames/firefly-glen/view/paints.ts) 的 `TURNS`：磨坊的 `sails`、锯木坊的 `wheel`、小学堂的 `bell` 和书楼的 `scope`。移动这些部件或烟囱后，同时改 `TURNS` 或 `CHIMNEYS`。每栋房子连同两次翻修控制在 7000 面以内。
 
 ## 人物的关节
 
@@ -71,6 +72,7 @@
 | 走兽和飞鸟 | `body`、`head`、`tail`，会飞的另有 `wingL`、`wingR` |
 | `stag`、`koi` | 分别是 `front`、`back` 和 `front`、`middle`、`tail`，由前往后依次摆动 |
 | `chimes`、`laundry` | `bells`、`cloths` 随风摆动 |
+| `greens` | 冬天田里的菜。雪在它上面只积薄薄一层，叶子保持绿色 |
 | `rowboat`、`redsail` | `hull` 随水面起伏 |
 
 `feast` 是丰收宴的长桌，三张连着摆在广场边。`a`、`b`、`c` 是三套吃的，每张桌子用一套。桌子和座位的位置写在 [places.ts](../../src/web/minigames/firefly-glen/places.ts) 的 `TABLES` 和 `SEATS`。

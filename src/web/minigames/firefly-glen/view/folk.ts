@@ -1,4 +1,4 @@
-// The people of the valley: built from a few parts, painted one by one, and moved by small poses for everything they do.
+// The people of the town: built from a few parts, painted one by one, and moved by small poses for everything they do.
 import * as THREE from 'three'
 import { lookOf, type Folk, type Held } from '../glen'
 import { INDOORS } from '../places'
@@ -60,6 +60,18 @@ function posed(act: Act, t: number, own: number, sitting: boolean, kid: boolean,
     case 'wish': { const up = Math.sin(w * .55) > -.2 ? 1 : 0; set(-3 * up, up ? -24 : 10, 26 + 14 * up, 26 + 14 * up, 16 * up, 16 * up); out[P.turn] = 10 * slow; break }
     case 'explore': set(6, -4 + 8 * slow, 14, 78, 8, 4); out[P.turn] = 30 * slow; break
     case 'picnic': set(-4, 5 * slow, 18, 34 + 44 * Math.max(0, Math.sin(w * .8)), 14, 10); break
+    case 'weave': { const k = Math.sin(w * 2.4); set(8, 8, 56 + 12 * k, 56 - 12 * k, 10 + 14 * k, 10 - 14 * k); out[P.turn] = 9 * k; break }
+    case 'fold': { const k = Math.max(0, Math.sin(w * 1.3)); set(10, 14, 52 + 6 * s, 52 + 6 * s, 4 + 20 * k, 4 + 20 * k); break }
+    case 'sort': set(4, -4 + 8 * slow, 30, 62 + 44 * Math.sin(w * .9), 8, 6 + 14 * Math.sin(w * .63)); out[P.turn] = 16 * Math.sin(w * .45); break
+    case 'grind': { const k = w * 3; set(14, 12, 44 + 10 * Math.cos(k), 44 + 10 * Math.cos(k), 6 + 9 * Math.sin(k), 6 - 9 * Math.sin(k)); out[P.sway] = 3 * Math.sin(k); break }
+    case 'pick': { const k = Math.max(0, Math.sin(w * .9)), m = Math.max(0, Math.sin(w * .9 + .7)); set(6 - 10 * k, 8 - 24 * k, 26 + 84 * k, 36 + 92 * m, 10, 10); break }
+    case 'stir': { const k = w * 2.1; set(8, 14, 20, 56 + 12 * Math.cos(k), 10, 4 + 16 * Math.sin(k)); out[P.sway] = 2.5 * Math.sin(k); break }
+    case 'churn': { const k = Math.sin(w * 3.4); set(8 - 4 * k, 8, 60 + 22 * k, 60 + 22 * k, -4, -4); break }
+    case 'carve': set(12, 14, 56, 48 + 16 * Math.abs(Math.sin(w * 6)) * (Math.sin(w * .8) > -.3 ? 1 : 0), 12, 0); out[P.tip] = 7 * slow; break
+    case 'blow': { const k = Math.max(0, Math.sin(w * .7)); set(-6 + 8 * k, -6, 80 - 10 * k, 92 - 10 * k, 4, 4 + 8 * Math.sin(w * 3)); out[P.turn] = 10 * slow; break }
+    case 'mend': set(10, 16, 50 + 4 * Math.sin(w * 3.1), 56 + 18 * Math.max(0, Math.sin(w * 1.9)), 10, 8); break
+    case 'guide': set(0, -4 + 4 * slow, 14 + 20 * Math.max(0, -slow), 74 + 18 * slow, 8, 18 + 18 * Math.sin(w * .7)); out[P.turn] = 22 * Math.sin(w * .5); break
+    case 'light': { const k = Math.max(0, Math.sin(w * .6)); set(-2, -12 * k, 20, 58 + 62 * k, 8, 4); break }
     default: set(breath, 3 * slow, 6 + breath, 6 - breath, 6, 6); out[P.turn] = 14 * Math.sin(w * .4)
   }
   if (sitting) { sit(act === 'bathe' ? .1 : .17); out[P.lean] *= .5 } else if (act === 'picnic') sit(.21)
@@ -98,8 +110,8 @@ export class People {
   }
   /** Remembers where everybody was before the next step of the simulation. */
   before(folk: readonly Folk[]) { for (const f of folk) { const w = this.actors.get(f.id); if (w) { w.px = f.x; w.pz = f.z; w.pd = f.deep } } }
-  update(folk: readonly Folk[], options: { now: number; dt: number; part: number; cold: boolean; raining: boolean; peek: string }) {
-    const { now, dt, part, cold, raining, peek } = options, used = new Set<number>(), counts = new Map<Held, number>(), ease = 1 - Math.exp(-dt * 9), inside = new Map<string, number>()
+  update(folk: readonly Folk[], options: { now: number; dt: number; part: number; cold: boolean; raining: boolean; peek: string; /** Whether a place is in the picture; people elsewhere are not drawn. */ sees(x: number, y: number, z: number): boolean; /** Too far away for anybody's shadow to show. */ far: boolean }) {
+    const { now, dt, part, cold, raining, peek, sees, far } = options, used = new Set<number>(), counts = new Map<Held, number>(), ease = 1 - Math.exp(-dt * 9), inside = new Map<string, number>()
     for (const f of folk) {
       used.add(f.id); let w = this.actors.get(f.id); const look = w?.look ?? lookOf(f), dress = `${hatFor(look, f.job, cold)}|${cold}|${f.age}`
       if (!w || w.dress !== dress) {
@@ -125,13 +137,15 @@ export class People {
       else posed(act, now, f.id, sitting, f.age === 'kid', f.held)
       const umbrella = raining && !cold && !within && !below && (walking || act === 'view' || act === 'stroll') && (!f.held || f.held === 'pick') && !(f.act === 'play'); if (umbrella) { out[P.rp] = 74; out[P.rr] = 6 }
       const pose = w.pose, k = jump ? 1 : walking ? Math.min(1, ease * 1.8) : ease; for (let i = 0; i < P.N; i++) pose[i] += (out[i] - pose[i]) * (i === P.up || act === 'dance' || act === 'cheer' ? Math.min(1, k * 2.5) : k)
-      this.apply(w, pose, x, w.y, z, place)
+      this.apply(w, pose, x, w.y, z, place); if (!sees(x, w.y, z)) w.puppet.visible = false; w.puppet.mesh.castShadow = this.puppets.cast && !far
       const s = w.seen; s.x = x; s.y = w.y; s.z = z; s.face = w.yaw; s.size = w.look.size; s.below = below
       const item: Held = umbrella ? 'leaf' : act === 'sleep' ? '' : f.held; if (item && (!within || item !== 'can')) this.carry(item, pose[P.rp] + pose[P.lean], counts)
     }
     for (const [id, w] of this.actors) if (!used.has(id)) { w.puppet.remove(); this.actors.delete(id); this.seen.delete(id) }
     for (const [h, mesh] of this.held) { mesh.count = counts.get(h) ?? 0; if (mesh.count) mesh.instanceMatrix.needsUpdate = true }
   }
+  /** Draws everybody again who is outdoors, for a picture taken from somewhere else. */
+  reveal() { for (const w of this.actors.values()) w.puppet.visible = w.seen.shown }
   private readonly hand = new THREE.Matrix4()
   private apply(w: Actor, p: Pose, x: number, y: number, z: number, place: number) {
     const s = w.look.size, u = w.puppet

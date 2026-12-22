@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-30",
+  "game": "firefly-glen",
+  "order": 30,
+  "scenario": 30,
+  "title": {
+    "zh": "四季神庙",
+    "en": "Temple of the Seasons"
+  }
+}

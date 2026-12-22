@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-14",
+  "game": "firefly-glen",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "祈愿所",
+    "en": "The Wishing House"
+  }
+}

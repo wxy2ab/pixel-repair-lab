@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-15",
+  "game": "firefly-glen",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "纸灯笼",
+    "en": "Paper Lanterns"
+  }
+}

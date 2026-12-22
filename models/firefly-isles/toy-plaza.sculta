@@ -1,0 +1,23 @@
+# title 大广场小样 / Grand square, for its picture
+# A round of paving with a star in the middle and strings of flags. Only drawn on cards.
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def pale(m) = m | mat("pale", color=(.83,.79,.71), roughness=.61)
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def brass(m) = m | mat("brass", color=(.86,.66,.3), roughness=.5)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.7)
+def teal(m) = m | mat("teal", color=(.28,.55,.52), roughness=.7)
+def butter(m) = m | mat("butter", color=(.98,.83,.42), roughness=.7)
+def glowamber(m) = m | mat("glowamber", color=(1,.72,.32), emissive=(1,.62,.2), roughness=.5)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__step = stone(cyl(1.7,.14,segs=24) | move(0,0,.07))
+root__floor = pale(cyl(1.5,.14,segs=24) | move(0,0,.16))
+root__ring = stone(cyl(1.0,.05,segs=24) | cut(cyl(.86,1,segs=24), at=(0,0,0)) | move(0,0,.25))
+root__star = brass(slab(1.2,.2,.05,.012) | move(0,0,.26) | add(slab(.2,1.2,.05,.012), at=(0,0,.26)))
+root__posts = beam(cyl(.05,1.9,segs=7) | move(-1.3,.35,1.1) | add(cyl(.05,1.9,segs=7), at=[(1.3,.35,1.1),(0,1.3,1.1)]))
+root__strings = beam(tube([(-1.3,.35,1.98),(-.7,.86,1.72),(0,1.3,1.98)],r=.02,segs=5) | add(tube([(1.3,.35,1.98),(.7,.86,1.72),(0,1.3,1.98)],r=.02,segs=5)))
+root__flags = red(cone(.02,.13,.26,segs=4) | move(-1.02,.6,1.68) | add(cone(.02,.13,.26,segs=4), at=[(.72,.85,1.58)]))
+root__flagsb = teal(cone(.02,.13,.26,segs=4) | move(-.68,.87,1.58) | add(cone(.02,.13,.26,segs=4), at=[(.36,1.1,1.68)]))
+root__flagsc = butter(cone(.02,.13,.26,segs=4) | move(-.34,1.1,1.68) | add(cone(.02,.13,.26,segs=4), at=[(1.04,.6,1.68)]))
+glow__lamps = glowamber(orb(.13,9) | move(-1.3,.35,2.16) | add(orb(.13,9), at=[(1.3,.35,2.16),(0,1.3,2.16)]))

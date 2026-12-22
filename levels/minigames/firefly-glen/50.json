@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-50",
+  "game": "firefly-glen",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "星光城",
+    "en": "Starlight Town"
+  }
+}

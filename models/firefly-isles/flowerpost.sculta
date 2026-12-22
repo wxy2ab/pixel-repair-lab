@@ -1,0 +1,23 @@
+# title 花篮灯柱 / Flower lamp
+# A post with two hanging baskets for the grand square, 2.4 tall.
+def marble(m) = m | mat("marble", color=(.87,.85,.8), roughness=.61)
+def straw(m) = m | mat("straw", color=(.87,.71,.37), roughness=.91)
+def leaf(m) = m | mat("leaf", color=(.33,.5,.2), roughness=.95)
+def rose(m) = m | mat("rose", color=(.93,.47,.53), roughness=.95)
+def petal(m) = m | mat("petal", color=(.97,.75,.8), roughness=.95)
+def butter(m) = m | mat("butter", color=(.98,.83,.42), roughness=.95)
+def iron(m) = m | mat("iron", color=(.3,.31,.35), metallic=.5, roughness=.5)
+def ember(m) = m | mat("ember", color=(1,.5,.18), emissive=(1,.5,.15), roughness=.5)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+def pod(r,h) = revolve([(0,-h),(r*.55,-h*.9),(r,-h*.32),(r,h*.32),(r*.55,h*.9),(0,h)],segs=9)
+
+root__foot = marble(cyl(.24,.2,segs=10) | move(0,0,.1))
+root__post = iron(cyl(.045,2.0,segs=8) | move(0,0,1.1) | add(tube([(0,0,1.7),(-.2,0,1.86),(-.42,0,1.78)],r=.025,segs=5)) | add(tube([(0,0,1.7),(.2,0,1.86),(.42,0,1.78)],r=.025,segs=5)) | add(box(.012,.012,.2), at=[(-.42,0,1.68),(.42,0,1.68)]))
+glow__lamp = ember(pod(.15,.19) | move(0,0,2.26))
+root__cap = iron(cone(.17,.03,.12,segs=8) | move(0,0,2.48))
+root__leaves = leaf(bead(.13) | move(-.52,-.06,1.54) | add(bead(.13), at=[(-.32,-.04,1.54),(-.42,.1,1.54),(.32,-.06,1.54),(.52,-.04,1.54),(.42,.1,1.54)]))
+root__buds0 = rose(bead(.08) | move(-.57,-.16,1.62) | add(bead(.08), at=[(.37,-.16,1.62)]))
+root__buds1 = butter(bead(.08) | move(-.27,-.14,1.62) | add(bead(.08), at=[(.47,-.14,1.62)]))
+root__buds2 = petal(bead(.08) | move(-.47,0,1.62) | add(bead(.08), at=[(.47,0,1.62)]))
+root__baskets = straw(orb(.17,8) | scale(1,1,.7) | move(-.42,0,1.46) | add(orb(.17,8) | scale(1,1,.7), at=[(.42,0,1.46)]))

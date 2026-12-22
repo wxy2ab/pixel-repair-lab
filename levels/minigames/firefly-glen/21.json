@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-21",
+  "game": "firefly-glen",
+  "order": 21,
+  "scenario": 21,
+  "title": {
+    "zh": "东边的岛",
+    "en": "The Isle in the East"
+  }
+}

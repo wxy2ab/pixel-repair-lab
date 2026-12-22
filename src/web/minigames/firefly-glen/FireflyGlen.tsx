@@ -2,10 +2,12 @@ import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties, t
 import type { Locale } from '../../../shared/types'
 import { gameSoundEnabled, subscribeChallengeSound, toggleChallengeSound } from '../../challengeSound'
 import { chapterBy, freeSetup } from './chapters'
-import { act, canCast, costOf, createGlen, DAY, dayOf, festive, folkById, glowCap, hallReady, hourOf, nameOf, nextLevel, seasonOf, starsOf, STEP, step, tellEntry, yearAt, type Entry, type Folk, type Glen } from './glen'
+import { act, affords, blessRoom, canCast, canGrow, canRaise, costOf, createGlen, DAY, dayOf, festive, folkById, freeSlots, glowCap, hallReady, hourOf, isBuilt, mainNeeds, nameOf, nextLevel, pays, seasonOf, siteRoom, stands, starsOf, STEP, step, tellEntry, tierOf, uncarved, workAt, yearAt, type Entry, type Folk, type Glen } from './glen'
+import { Book } from './book'
+import { BoardCard, BoatCard, HouseCard, LAND_ICONS, LandsCard, MainCard, news, SlotCard, SpanCard, step as stageStep, TowerCard, TownCard, TreeCard } from './grand'
 import { Hands, within } from './hands'
 import { drawing, Icon } from './icons'
-import { BoardCard, Book, doing, Ending, FieldCard, FolkCard, GoalsCard, GuestCard, HallCard, HouseCard, Jar, MarkCard, Opening, SkyCard, Stats, TreeCard, WishCard, type Card, type Desk, type Tab } from './panels'
+import { doing, Ending, FieldCard, FolkCard, giftWords, GoalsCard, GuestCard, HallCard, Jar, MarkCard, Opening, SkyCard, Stats, WishCard, type Card, type Desk, type Tab } from './panels'
 import { clock, download, postcard } from './postcard'
 import { dropPhoto, dropValley, keep, keepPhoto, keepValley, readAlbum, readKept, readValley, record, type Finish, type Photo } from './save'
 import sculpts from './sculpts.generated.json'
@@ -14,18 +16,23 @@ import type { MiracleId, StoryId } from './tales'
 import type { Shapes } from './view/kit'
 import { Marks, missing, type Tap } from './view/marks'
 import { guessQuality, openStage, type Quality, type Stage } from './view/stage'
-import { fill, MIRACLE_WORDS, SEASONS, UI, type Text } from './words'
-import { LANDMARKS, plotById, FIELDS, roomById, SQUARE, TREE, type RoomId, type XZ } from './world'
+import { siteSpot } from './view/town'
+import { fill, MIRACLE_WORDS, SEASONS, UI, WORK_WORDS, type Text } from './words'
+import { BOUGHS, FLOOR, isMain, isSpan, MAIN_IDS, PAINT_PRICE, stageOf, STAGES } from './works'
+import { LAND_NAMES, LANDMARKS, plotById, roomById, slotById, SQUARE, TOWER, TREE, type LandId, type RoomId, type SpanId, type XZ } from './world'
 import './firefly-glen.css'
 
 const shapes = sculpts as unknown as Shapes
+/** Models of the isles, the boughs and everything pretty: they come on their own, so that a young valley can begin without them. */
+let later: Promise<Shapes> | undefined
+const laterShapes = () => later ??= import('./isles.generated.json').then(m => m.default as unknown as Shapes, error => { later = undefined; throw error })
 type Aim = { kind: MiracleId; first: number }
 type Snap = { wait: number; at: XZ & { y?: number }; d: number; tilt: number; entry: Entry }
 type Props = { locale: Locale; level?: number; onComplete?: () => void; nextHref?: string }
 /** Pictures for the album and for keeping, three to two. */
 const SMALL = [540, 360] as const, FINE = [1440, 960] as const
 /** Cards that belong to a spot in the valley: the picture keeps that spot beside the card. */
-const PLACED = new Set<Card['kind']>(['wish', 'folk', 'house', 'guest', 'hall', 'field', 'mark'])
+const PLACED = new Set<Card['kind']>(['wish', 'folk', 'house', 'guest', 'hall', 'field', 'mark', 'main', 'slot', 'boat', 'span'])
 
 export default function FireflyGlen({ locale, level, onComplete, nextHref }: Props) {
   const [round, setRound] = useState(0), [sounds] = useState(() => new Sounds())
@@ -43,9 +50,10 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
   const [finish, setFinish] = useState<Finish>(prefs.finish), [settled, setSettled] = useState<Quality | ''>(prefs.settled)
   const [speed, setSpeed] = useState(prefs.speed), [paused, setPaused] = useState(false), [asleep, setAsleep] = useState(false)
   const [card, setCard] = useState<Card | null>(null), [tab, setTab] = useState<Tab | null>(null), [aim, setAim] = useState<Aim | null>(null)
-  const [watch, setWatch] = useState(false), [gathering, setGathering] = useState(true), [below, setBelow] = useState(false)
-  const [line, setLine] = useState<{ entry: Entry; until: number } | null>(null), [note, setNote] = useState<{ id: number; text: Text } | null>(null)
-  const [photos, setPhotos] = useState<Photo[]>(readAlbum), [fresh, setFresh] = useState(false), [flash, setFlash] = useState(0)
+  const [watch, setWatch] = useState(false), [gathering, setGathering] = useState(true), [below, setBelow] = useState(false), [corners, setCorners] = useState(false), [who, setWho] = useState(0)
+  const [line, setLine] = useState<{ entry: Entry; until: number } | null>(null), [note, setNote] = useState<{ id: number; text: Text; good?: boolean } | null>(null)
+  const [photos, setPhotos] = useState<Photo[]>(readAlbum), [fresh, setFresh] = useState<Tab | ''>(''), [flash, setFlash] = useState(0)
+  const [banner, setBanner] = useState<{ id: number; title: Text; sub: Text } | null>(null), [got, setGot] = useState<{ id: number; list: Partial<Record<'food' | 'wood' | 'crafts' | 'glow', number>> } | null>(null)
   const [sound, setSound] = useState(gameSoundEnabled)
   const root = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), view = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null)
   const stage = useRef<Stage | null>(null), marks = useRef<Marks | null>(null)
@@ -55,29 +63,51 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
 
   /** Remembers that something has been tried, so its hint stays away from then on. */
   const learn = (what: string) => { if (!seen.current.has(what)) { seen.current.add(what); keep({ seen: [...seen.current] }) } }
-  const remark = (text: Text, cue: Cue | '' = 'no') => { const id = ++noteId.current; setNote({ id, text }); if (cue) sounds.play(cue); setTimeout(() => setNote(n => n?.id === id ? null : n), 2600) }
+  const remark = (text: Text, cue: Cue | '' = 'no', good = false) => { const id = ++noteId.current; setNote({ id, text, good }); if (cue) sounds.play(cue); setTimeout(() => setNote(n => n?.id === id ? null : n), good ? 4200 : 2600) }
+  /** A sentence with gaps, filled in both languages at once. */
+  const both = (text: Text, gaps: (locale: Locale) => Record<string, string | number>): Text => ({ zh: fill(text, 'zh', gaps('zh')), en: fill(text, 'en', gaps('en')) })
+  const herald = (title: Text, sub: Text) => { const id = ++noteId.current; setBanner({ id, title, sub }); setTimeout(() => setBanner(b => b?.id === id ? null : b), 6200) }
 
   // ---- What the valley reports ---------------------------------------------------------------------------------------
-  const ending = useRef(0), remeasure = useRef(() => {})
+  const ending = useRef(0), remeasure = useRef(() => {}), calling = useRef<LandId | ''>('')
   function notice() {
     const s = stage.current, m = marks.current, list = g.events.splice(0); let entry: Entry | null = null
     const snap = (at: Snap['at'], d: number, tilt = 34, wait = 1) => { if (entry && s && !s.soft && snaps.current.length < 3) snaps.current.push({ wait, at, d, tilt, entry }) }
     for (const e of list) {
       s?.tell(e, g)
-      if (e.type === 'log') { entry = e.entry; if (e.entry.big || e.entry.kind !== 'day' || !lines.current.length) lines.current.push(e.entry); if (e.entry.key === 'life:love') { const f = g.folk.find(q => q.name === e.entry.who[0]); if (f && !f.inside) snap(f, 15) } }
+      if (e.type === 'log') { entry = e.entry; if (e.entry.big || e.entry.kind !== 'day' || !lines.current.length) lines.current.push(e.entry); if (e.entry.key.startsWith('life:love')) { const f = g.folk.find(q => q.name === e.entry.who[0]); if (f && !f.inside) snap(f, 15) } }
       else if (e.type === 'cast') sounds.play(e.cast.kind)
       else if (e.type === 'granted') { const f = folkById(g, e.who), y = s ? Math.max(0, s.heightAt(e.x, e.z)) + 2 : 2; m?.float({ x: f?.x ?? e.x, y, z: f?.z ?? e.z }, `+${e.glow}${drawing('glow', 18)}`); setTimeout(() => sounds.play('grant'), 260) }
       else if (e.type === 'feel') m?.feel(e.who, e.icon)
       else if (e.type === 'gather') { sounds.play('gather'); const at = sweeping.current; if (at && e.bonus) m?.float(at, `+${e.bonus}${drawing('star', 16)}`) }
       else if (e.type === 'site') sounds.play('build')
-      else if (e.type === 'built') { sounds.play('built'); const p = plotById.get(e.plot) ?? FIELDS.find(f => f.id === e.plot); if (p) snap(p, 24, 36) }
+      else if (e.type === 'built') { sounds.play(e.tier > 1 ? 'raise' : 'built'); const main = isMain(e.work), tall = s?.town.tall(e.plot) ?? 4; if (e.work === 'tower') { if (s && (e.tier === 1 || e.tier % FLOOR === 0)) snap({ x: TOWER.x, z: TOWER.z, y: s!.heightAt(TOWER.x, TOWER.z) + tall * .5 }, 18 + tall * 1.5, 16, 1.4) } else if (e.tier === 1 || e.tier === 3 && e.work !== 'home') snap(siteSpot(e), main ? 34 : 24, main ? 26 : 36) }
       else if (e.type === 'level') { sounds.play('level'); snap(TREE, 38, 26, 1.3) }
       else if (e.type === 'mark') { sounds.play('built'); snap(LANDMARKS[e.id], 15, 32) }
       else if (e.type === 'hall') { sounds.play('hall'); const r = roomById.get(e.room)!; if (e.state === 3) snap({ x: r.x, y: r.y + r.h * .45, z: 20 }, 11, 8) }
       else if (e.type === 'guest') { sounds.play('open'); if (e.answer && s?.visitor.r) snap({ x: s.visitor.x, z: s.visitor.z }, 24, 32) }
-      else if (e.type === 'rainbow') { if (entry?.key === 'life:rainbow') snap(e, 40, 24, 2.2) }
+      else if (e.type === 'rainbow') { if (entry?.key.startsWith('life:rainbow')) snap(e, 40, 24, 2.2) }
       else if (e.type === 'arrive') sounds.play('open')
-      else if (e.type === 'dawn') { setAsleep(false); store() }
+      else if (e.type === 'main') { sounds.play('level'); const p = plotById.get(e.id)!; snap(p, 32, 24, 1.3) }
+      else if (e.type === 'bough' || e.type === 'ring') { sounds.play('level'); if (e.type === 'bough') snap(TREE, 36, 22, 1.3) }
+      else if (e.type === 'stage') { sounds.play('stage'); const now = stageOf(e.n); herald(now.name, both(UI.stage, () => ({ n: e.n }))) }
+      else if (e.type === 'land') { sounds.play('level'); calling.current = e.id; herald(LAND_NAMES[e.id], WORK_WORDS[STAGES.find(q => q.land === e.id)!.span!].name) }
+      else if (e.type === 'near') { sounds.play('boat'); setFresh('works') }
+      else if (e.type === 'deco') { if (e.id) sounds.play('raise') }
+      else if (e.type === 'paint') sounds.play('paint')
+      else if (e.type === 'carve') sounds.play('carve')
+      else if (e.type === 'bless') sounds.play('bell')
+      else if (e.type === 'boat') { if (e.here) sounds.play('boat') }
+      else if (e.type === 'deal') sounds.play('grant')
+      else if (e.type === 'star') sounds.play('star')
+      else if (e.type === 'sign') { sounds.play('level'); snap(plotById.get('dome')!, 40, 14, 1.4) }
+      else if (e.type === 'hope') remark(both(UI.hopeDone, l => ({ n: giftWords(e.gift, l) })), 'grant', true)
+      else if (e.type === 'year') { sounds.play('bell'); setFresh('story') }
+      else if (e.type === 'skill') m?.feel(e.who, 'star')
+      else if (e.type === 'dream') { sounds.play(e.end ? 'level' : 'open'); const f = folkById(g, e.who); if (e.end && f && !f.inside) snap(f, 16) }
+      else if (e.type === 'leave') { sounds.play('bell'); snap(e, 22, 22, 1.5) }
+      else if (e.type === 'banquet') sounds.play('bell')
+      else if (e.type === 'dawn') { setAsleep(false); store(); if (Object.keys(e.got).length) { const id = ++noteId.current; setGot({ id, list: e.got }); setTimeout(() => setGot(q => q?.id === id ? null : q), 7000) } }
       else if (e.type === 'goal') { if (!g.won) sounds.play('level'); else score() }
       else if (e.type === 'won') { sounds.play('won'); score(); ending.current = 2.8; store() }
     }
@@ -89,15 +119,21 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
   // ---- What the player does ------------------------------------------------------------------------------------------
   const sweeping = useRef<{ x: number; y: number; z: number } | null>(null), brimmed = useRef(-9000)
   function open(next: Card | null) {
-    const s = stage.current; setAim(null); setCard(next); if (next && tab && narrow()) setTab(null)
+    const s = stage.current; setAim(null); setCard(next); if (next && tab && (narrow() || snug())) setTab(null)
     if (s && s.peeking !== (next?.kind === 'house' ? next.id : '')) s.peek(next?.kind === 'house' ? next.id : '')
     if (next) sounds.play('open')
     if (!s || !next) return
     if (next.kind === 'wish') { learn('wish'); const w = g.wishes.find(q => q.id === +next.id); if (w && !centred(w)) s.look(w, { d: Math.min(s.distance, 40) }) }
-    if (next.kind === 'board') learn('board'); if (next.kind === 'guest') { learn('guest'); if (s.visitor.r && !centred(s.visitor)) s.look(s.visitor, { d: Math.min(s.distance, 46) }) }
+    // Buildings, corners, boats and bridges on another isle: the picture goes there first.
+    const to = next.kind === 'main' || next.kind === 'house' && next.id !== 'tower' && !s.peeking ? plotById.get(next.id) : next.kind === 'slot' ? slotById.get(next.id) : next.kind === 'boat' ? s.town.crossings.moored : undefined; if (to && !centred(to)) s.look(to, { d: Math.min(s.distance, next.kind === 'slot' ? 30 : next.kind === 'house' ? 36 : 52) })
+    if (next.kind === 'house' && next.id === 'tower') s.behold(next.id)
+    if (next.kind === 'span') { const land = STAGES.find(q => q.span === next.id)?.land; if (land && (g.near === land || s.lands.includes(land))) s.goTo(land) } if (next.kind === 'tree' && s.land !== 'glen') s.goTo('glen')
+    if (next.kind === 'board' || next.kind === 'main' || next.kind === 'span' || next.kind === 'boat' || next.kind === 'tree') learn(next.kind === 'tree' ? 'canopy' : next.kind); if (next.kind === 'guest') { learn('guest'); if (s.visitor.r && !centred(s.visitor)) s.look(s.visitor, { d: Math.min(s.distance, 46) }) }
     if (next.kind === 'hall') { learn('hall'); if (!s.isBelow) s.under(true, next.id as RoomId) } if (next.kind === 'folk' && tab) { const f = folkById(g, +next.id); if (f) s.follow(f.id) }
   }
   const narrow = () => (root.current?.clientWidth ?? 999) < 620
+  /** Whether a card and the open book would cover the whole picture between them. */
+  const snug = () => (root.current?.clientWidth ?? 999) < 1000
   /** Whether a place is already in plain view, so the camera can stay. */
   const centred = (p: XZ) => { const s = stage.current!, q = s.project(p.x, Math.max(0, s.heightAt(p.x, p.z)) + 1, p.z), r = s.room; return q.on && !s.isBelow && s.distance < 62 && q.x > r.x0 + 40 && q.x < r.x1 - 40 && q.y > r.y0 + 60 && q.y < r.y1 - (narrow() ? 200 : 40) }
   function cast(kind: MiracleId, at: { x: number; z: number; x2?: number; z2?: number; who?: number; other?: number; hall?: RoomId }): boolean {
@@ -109,9 +145,18 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
     g, locale, open, followed: stage.current?.followed ?? 0, face: f => stage.current?.face(f, winter) ?? '',
     cast: (kind, at) => { if (cast(kind, at) && !at.hall && !centred(at)) stage.current?.look(at, { d: Math.min(stage.current.distance, 40) }) },
     offer: () => { learn('tree'); const n = g.level; if (act(g, { type: 'offer' })) { sounds.play(g.level > n ? 'level' : 'lamp'); stage.current?.gathered([]); notice(); refresh() } },
-    build: work => { if (act(g, { type: 'build', work })) { notice(); open(null); refresh() } }, answer: pick => { if (act(g, { type: 'answer', pick })) { notice(); refresh() } },
+    ask: what => {
+      const light = g.glow; if (!act(g, what)) { remark(UI.short); return } learn(what.type); if (g.glow < light && what.type !== 'star') { sounds.play('lamp'); stage.current?.gathered([]) }
+      if (what.type === 'build' && !tab || what.type === 'banquet' || what.type === 'deco' && what.id && corners) open(null); notice(); refresh()
+    },
+    answer: pick => { if (act(g, { type: 'answer', pick })) { notice(); refresh() } }, picture: key => stage.current?.picture(key) ?? '',
     follow: id => { stage.current?.follow(id); sounds.play('tap'); refresh() }, visit: ({ room }) => { learn('gate'); stage.current?.under(true, room); if (narrow()) setTab(null) },
+    lands: stage.current?.lands ?? ['glen'], land: stage.current?.whole ? 'all' : stage.current?.land ?? 'glen', go: to => { const s = stage.current; if (!s) return; learn('lands'); s.goTo(to); setBelow(false); sounds.play('page'); if (narrow() || s.size.h < 480) open(null); refresh() },
+    tryCoat: trial => stage.current?.tryCoat(trial),
+    read: id => { setCard(null); stage.current?.peek(''); setWho(id); setTab('people'); sounds.play('page') },
   }
+  /** The card that belongs to something in the picture. */
+  const cardOf = (kind: Tap['kind'] | 'house' | 'field' | 'mark', id: string): Card => kind === 'house' && isMain(id) ? { kind: 'main', id } : kind === 'site' ? g.sites.some(s => s.plot === id && s.tier > 1) ? { kind: 'house', id } : { kind: 'board', id: '' } : { kind, id } as Card
   function place(a: Aim, x: number, y: number, touch: boolean) {
     const s = stage.current!
     if (s.isBelow) { const hit = s.pick(x, y, g, touch); if (hit?.kind !== 'hall') return; setAim(null); if (hallReady(g, hit.id as RoomId, a.kind)) cast(a.kind, { x: hit.x, z: hit.z, hall: hit.id as RoomId }); open({ kind: 'hall', id: hit.id }); return }
@@ -147,8 +192,8 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
     if (!hit || hit.kind === 'ground') { if (card) open(null); else if (s.followed) { s.follow(0); refresh() } return }
     if (hit.kind === 'fly') sweep(x, y, x, y, touch)
     else if (hit.kind === 'folk') { const w = g.wishes.find(q => q.open && (q.who === hit.n || q.story && q.other === hit.n)); open(w ? { kind: 'wish', id: String(w.id) } : { kind: 'folk', id: String(hit.n) }) }
-    else if (hit.kind === 'guest') open({ kind: 'guest', id: '' }); else if (hit.kind === 'tree') open({ kind: 'tree', id: '' }); else if (hit.kind === 'board' || hit.kind === 'site') open({ kind: 'board', id: '' })
-    else if (hit.kind === 'gate') { if (g.gate) below$(true); else remark(UI.gateShut, 'tap') } else open({ kind: hit.kind, id: hit.id })
+    else if (hit.kind === 'isle') { const span = STAGES.find(q => q.land === hit.id)?.span; open(g.near === hit.id && span ? { kind: 'span', id: span } : { kind: 'town', id: '' }) }
+    else if (hit.kind === 'gate') { if (g.gate) below$(true); else remark(UI.gateShut, 'tap') } else open(cardOf(hit.kind, hit.id))
   }
   function release(x: number, y: number) {
     const s = stage.current!, at = s.ground(x, y) ?? { x: SQUARE.x + (Math.random() - .5) * 6, z: SQUARE.z + (Math.random() - .5) * 5 }; if (!act(g, { type: 'lantern' })) return
@@ -163,18 +208,18 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
 
   // ---- The picture and the clock -------------------------------------------------------------------------------------
   // The loop outlives renders, so it reads the current state through one box.
-  const live = useRef({ phase, moving: false, speed, asleep, aim, card, book: false, watch, gathering, locale, line, finish, quiet: false, notice, store, tap, sweep, grant, cast, open, below$, hint: false })
-  useEffect(() => { live.current = { phase, moving: phase === 'play' && !paused && !(tab && narrow()), speed, asleep, aim, card, book: !!tab, watch, gathering, locale, line, finish, quiet: phase !== 'play' || watch || !!(tab && narrow()) || card?.kind === 'house', notice, store, tap, sweep, grant, cast, open, below$, hint: !seen.current.has('gate') } })
+  const live = useRef({ phase, moving: false, speed, asleep, aim, card, book: false, watch, gathering, corners, locale, line, finish, quiet: false, notice, store, tap, sweep, grant, cast, open, cardOf, below$, hint: false })
+  useEffect(() => { live.current = { phase, moving: phase === 'play' && !paused && !(tab && narrow()), speed, asleep, aim, card, book: !!tab, watch, gathering, corners, locale, line, finish, quiet: phase !== 'play' || watch || !!(tab && narrow()) || card?.kind === 'house' && !!stage.current?.peeking, notice, store, tap, sweep, grant, cast, open, cardOf, below$, hint: !seen.current.has('gate') } })
   useEffect(() => {
     const node = canvas.current!, guess = guessQuality(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let gone = false, made: Stage | null = null
     setShare(0); const lost = (e: Event) => { e.preventDefault(); if (!gone) setTimeout(() => { if (!gone) setEpoch(n => n + 1) }, 400) }; node.addEventListener('webglcontextlost', lost)
-    openStage(node, g, shapes, { quality: quality || guess.quality, soft: guess.soft, calm, progress: n => { if (!gone) setShare(Math.min(.98, n)) }, stopped: () => gone }).then(s => { if (!s) return; if (gone) { s.dispose(); return } made = stage.current = s; if (import.meta.env.DEV) Object.assign(window, { fireflyGlen: { g, stage: s } }); setShare(1) }, error => { if (!gone) { console.warn(error); setBroken(true) } })
+    openStage(node, g, shapes, laterShapes(), { quality: quality || guess.quality, soft: guess.soft, calm, progress: n => { if (!gone) setShare(Math.min(.98, n)) }, stopped: () => gone }).then(s => { if (!s) return; if (gone) { s.dispose(); return } made = stage.current = s; if (import.meta.env.DEV) Object.assign(window, { fireflyGlen: { g, stage: s } }); setShare(1) }, error => { if (!gone) { console.warn(error); setBroken(true) } })
     return () => { gone = true; node.removeEventListener('webglcontextlost', lost); stage.current = null; made?.dispose() }
   }, [g, quality, epoch])
   const ready = share >= 1
   useEffect(() => {
     const s = stage.current, node = canvas.current!; if (!ready || !s) return
-    const m = marks.current = new Marks(host.current!, s, (t: Tap) => { const at = live.current; if (at.aim && t.kind === 'wish') at.grant(+t.id); else if (t.kind === 'gate') at.below$(true); else if (t.kind === 'site') at.open({ kind: 'board', id: '' }); else at.open({ kind: t.kind, id: String(t.id) } as Card) })
+    const m = marks.current = new Marks(host.current!, s, (t: Tap) => { const at = live.current; if (at.aim && t.kind === 'wish') at.grant(+t.id); else if (t.kind === 'gate') at.below$(true); else at.open(at.cardOf(t.kind, String(t.id))) })
     const spot = (x: number, y: number) => { const { aim } = live.current; if (!aim) return; const who = aim.kind === 'spark' || aim.kind === 'thread' ? s.nearestFolk(x, y, g, 48, aim.first) : 0; s.aim(aim.kind, s.ground(x, y), null, who || undefined) }
     let looked = 0; const hands = new Hands(view.current!, {
       stage: () => stage.current, grip: () => { const at = live.current; return at.phase !== 'play' || at.watch || s.isBelow ? 'look' : at.aim ? at.aim.kind === 'breeze' ? 'draw' : 'look' : at.gathering && g.flies.length ? 'sweep' : 'look' },
@@ -206,12 +251,14 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
       s.drift(at.phase === 'title' || at.watch && !s.followed && !hands.busy)
       if (at.watch && !hands.busy) { subject.current -= dt; if (subject.current <= 0) { subject.current = 15 + Math.random() * 8; const out = g.folk.filter(f => !f.inside && f.deep < -90 && f.id !== s.followed && f.act !== 'sleep'), f = out[Math.floor(Math.random() * out.length)]; if (f && Math.random() < .8) s.follow(f.id); else s.home() } }
       s.frame(g, dt, rest, !at.moving); m.place(dt)
-      const next = snaps.current[0]; if (next && (next.wait -= dt) < 0 && !hands.busy) { snaps.current.shift(); const src = s.snap(next.at, next.d, next.tilt, ...SMALL), { key, who, more } = next.entry; setPhotos(keepPhoto({ day: dayOf(g), season: seasonOf(g), hour: hourOf(g), words: { key, who, more }, src }).list); setFresh(true) }
+      const next = snaps.current[0]; if (next && (next.wait -= dt) < 0 && !hands.busy) { snaps.current.shift(); const src = s.snap(next.at, next.d, next.tilt, ...SMALL), { key, who, more } = next.entry; setPhotos(keepPhoto({ day: dayOf(g), season: seasonOf(g), hour: hourOf(g), words: { key, who, more }, src }).list); setFresh('album') }
+      // A new isle calls: the picture goes there as soon as the player has a hand free.
+      if (calling.current && idle > 1.4 && at.phase === 'play' && !at.card && !at.aim && !at.book && !at.watch && !s.isBelow && s.lands.includes(calling.current)) { s.goTo(calling.current); calling.current = '' }
       if (ending.current > 0 && (ending.current -= dt) <= 0) { setCard(null); setAim(null); setTab(null); setWatch(false); s.peek(''); setPhase('end') }
       if (s.struggling && at.finish === 'auto' && s.quality !== 'low') { const lower: Quality = s.quality === 'high' ? 'mid' : 'low'; keep({ settled: lower }); setSettled(lower); s.struggling = false }
       if (now - told > (s.soft ? 400 : 190)) {
         told = now; measure(); setBelow(s.isBelow); if (!at.aim) s.aim(null); else if (at.aim.first) s.aim('thread', null, null, at.aim.first)
-        m.sync(g, { locale: at.locale, chosen: at.card?.kind === 'folk' ? +at.card.id : s.followed, wish: at.card?.kind === 'wish' ? +at.card.id : 0, quiet: at.quiet, hints: at.hint })
+        m.sync(g, { locale: at.locale, chosen: at.card?.kind === 'folk' ? +at.card.id : s.followed, wish: at.card?.kind === 'wish' ? +at.card.id : 0, quiet: at.quiet, hints: at.hint, corners: at.corners })
         // One line of the chronicle at a time; big news waits for its turn, small news does not.
         const queue = lines.current; if (queue.length > 4) { const i = queue.findIndex(e => !e.big); queue.splice(Math.max(0, i), 1) }
         if (queue.length && (!at.line || now > at.line.until - (queue[0].big && !at.line.entry.big ? 2600 : 0))) { const entry = queue.shift()!; setLine({ entry, until: now + (entry.big ? 6500 : 5000) }) } else if (at.line && now > at.line.until) setLine(null)
@@ -243,20 +290,22 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
   function drop(e: PointerEvent) { const p = press.current, s = stage.current; press.current = null; if (!p?.on || !s) return; const q = carried(e), on = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('.fg-wish'); s.aim(null); if (on) grant(+on.dataset.id!); else if (q.on && q.y < s.room.y1) place({ kind: p.kind, first: 0 }, q.x, q.y, e.pointerType !== 'mouse'); else setAim(null) }
   const begin = () => { sounds.start(); setPhase('play'); setTimeout(() => sounds.play('hall'), 120); root.current?.focus({ preventScroll: true }); root.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }
   const pace = () => { const next = speed >= 4 ? 1 : speed * 2; setSpeed(next); setPaused(false); keep({ speed: next }); sounds.play('tap') }
-  const look = (on: boolean) => { open(null); setTab(null); setWatch(on); setAim(null); if (on) setPaused(false); subject.current = on ? 6 : 0; if (!on) { stage.current?.drift(false); stage.current?.home() } }
+  /** Shows every corner that can be decorated, or puts the signs away again. */
+  const pretty = g.can.includes('deco') && (freeSlots(g).length > 0 || Object.keys(g.decos).length > 0), decorate = () => { open(null); setCorners(!corners); if (!corners) { learn('deco'); if (stage.current?.isBelow) below$(false) } sounds.play('page') }
+  const look = (on: boolean) => { open(null); setTab(null); setCorners(false); setWatch(on); setAim(null); if (on) setPaused(false); subject.current = on ? 6 : 0; if (!on) { stage.current?.drift(false); stage.current?.home() } }
   function photograph() {
-    const s = stage.current; if (!s) return; const big = s.shot(...FINE), kept = keepPhoto({ day: dayOf(g), season: seasonOf(g), hour: hourOf(g), words: null, src: s.shot(...SMALL) }); fine.current.set(kept.id, big); setPhotos(kept.list); setFresh(true); setFlash(n => n + 1); remark(UI.photoTaken, 'page')
+    const s = stage.current; if (!s) return; const big = s.shot(...FINE), kept = keepPhoto({ day: dayOf(g), season: seasonOf(g), hour: hourOf(g), words: null, src: s.shot(...SMALL) }); fine.current.set(kept.id, big); setPhotos(kept.list); setFresh('album'); setFlash(n => n + 1); remark(UI.photoTaken, 'page')
   }
   const savePhoto = (p: Photo) => { void postcard(p, fine.current.get(p.id) ?? p.src, locale).then(src => download(src, `firefly-glen-${p.season + 1}-${p.day}-${p.id}.jpg`)).catch(() => {}) }
   function keys(e: KeyboardEvent) {
     if (e.altKey || e.ctrlKey || e.metaKey || phase !== 'play') return
     const s = stage.current, key = e.key.toLowerCase(), at = e.target as HTMLElement, onButton = at.tagName === 'BUTTON' || at.tagName === 'A'; if (!s) return
     const way = { arrowleft: [1, 0], a: [1, 0], arrowright: [-1, 0], d: [-1, 0], arrowup: [0, 1], w: [0, 1], arrowdown: [0, -1], s: [0, -1] }[key]; let used = true
-    if (key === 'escape') { if (aim) setAim(null); else if (tab) setTab(null); else if (watch) look(false); else if (card) open(null); else used = false }
+    if (key === 'escape') { if (aim) setAim(null); else if (tab) setTab(null); else if (watch) look(false); else if (card) open(null); else if (corners) setCorners(false); else used = false }
     else if (tab) used = false
     else if (way) s.pan(way[0] * 60, way[1] * 60, false); else if (key === '+' || key === '=') s.zoom(.84); else if (key === '-') s.zoom(1.19); else if (key === 'q') s.turn(-12, 0); else if (key === 'e') s.turn(12, 0)
-    else if (key === ' ' && !onButton) setPaused(p => !p); else if (key === 'h') { s.home(); refresh() } else if (key === 'b') { open(null); setTab('story') } else if (key === 'p') photograph(); else if (key === 'v') look(!watch); else if (key === 'u' && g.gate) below$(!s.isBelow)
-    else if (/^[1-6]$/.test(key) && g.known[+key - 1]) choose(g.known[+key - 1]); else used = false
+    else if (key === ' ' && !onButton) setPaused(p => !p); else if (key === 'h') { s.home(); refresh() } else if (key === 'b') { open(null); setTab('story') } else if (key === 'p') photograph(); else if (key === 'v') look(!watch); else if (key === 'u' && g.gate) below$(!s.isBelow); else if (key === 'm' && s.lands.length > 1) open(card?.kind === 'lands' ? null : { kind: 'lands', id: '' }); else if (key === 'c' && pretty) decorate()
+    else if (/^[1-8]$/.test(key) && g.known[+key - 1]) choose(g.known[+key - 1]); else used = false
     if (used) { e.preventDefault(); e.stopPropagation() }
   }
   /** After a tap the keyboard belongs to the valley again, so space pauses instead of pressing the same button twice. */
@@ -264,18 +313,29 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
 
   // ---- What there is to say ------------------------------------------------------------------------------------------
   const hour = hourOf(g), late = hour >= 20.9 || hour < 5, flies = g.flies.length > 0, need = nextLevel(g), knows = (what: string) => seen.current.has(what)
+  /** The next new thing worth pointing out, once the player knows the way round. */
+  function advice(): Text | null {
+    if (g.near && !knows('span')) return UI.hintNear; if (g.boat && !knows('boat')) return UI.hintBoat; if (blessRoom(g) > 0 && !knows('bless')) return UI.hintBless
+    if (!knows('lift') && MAIN_IDS.some(id => stands(g, id) && mainNeeds(g, id) > 0) && g.glow >= 15) return UI.hintMain
+    if (!knows('grow') && g.glow >= 15 && BOUGHS.some(b => canGrow(g, b.id))) return UI.hintBough
+    const room = g.sites.length < siteRoom(g); if (room && !knows('raise') && g.crafts >= 5 && [...g.built, ...g.works].some(id => canRaise(g, id) && affords(g, workAt(id), tierOf(g, id) + 1))) return UI.hintTier
+    if (!knows('carve') && stands(g, 'tower') && uncarved(g)) return UI.hintCarve
+    return !knows('deco') && g.wood > 24 && freeSlots(g).length > 0 ? UI.hintDeco : !knows('paint') && !chapter && g.stage > 1 && hour > 9 && hour < 11 && g.crafts > 14 && pays(g, PAINT_PRICE) ? UI.hintPaint : null
+  }
   const hint: Text | null = note ? note.text : aim ? aim.kind === 'breeze' ? UI.drawWind : aim.kind === 'thread' && aim.first ? UI.pickSecond : aim.kind === 'spark' || aim.kind === 'thread' ? UI.pickFolk : UI.pickPlace
     : asleep ? UI.sleeping : paused && !card && !tab ? UI.paused : card || tab ? card?.kind === 'wish' && !knows('cast') ? UI.hintCast : null : below ? knows('hall') ? null : UI.hintHall : festive(g) ? UI.festival : flies && !knows('sweep') ? UI.sweep : g.wishes.some(w => w.open) && !knows('wish') ? UI.tapWish
-      : g.offers.length && !g.site && !knows('board') ? UI.hintBoard : need && g.glow >= need - g.fed && !knows('tree') ? UI.hintTree : g.guest && !g.guest.answer && !knows('guest') ? UI.hintGuest : g.gate && !knows('gate') ? UI.hintGate : chapter?.n === 1 && !flies && hour > 15 && hour < 20.5 && !knows('sweep') ? UI.hintWait : null
+      : corners ? UI.cornerTip : g.offers.length && g.sites.length < siteRoom(g) && !knows('board') ? UI.hintBoard : need && g.glow >= need - g.fed && !knows('tree') ? UI.hintTree : g.guest && !g.guest.answer && !knows('guest') ? UI.hintGuest : g.gate && !knows('gate') ? UI.hintGate : chapter?.n === 1 && !flies && hour > 15 && hour < 20.5 && !knows('sweep') ? UI.hintWait : advice()
   const star = stage.current?.followed ? folkById(g, stage.current.followed) : undefined
   const wish = card?.kind === 'wish' ? g.wishes.find(w => w.id === +card.id && w.open) : undefined, person: Folk | undefined = card?.kind === 'folk' ? folkById(g, +card.id) : undefined
-  const sheet = !card || !ready ? null : card.kind === 'wish' ? wish && <WishCard desk={desk} w={wish} /> : card.kind === 'folk' ? person && <FolkCard desk={desk} f={person} /> : card.kind === 'house' ? <HouseCard desk={desk} id={card.id} /> : card.kind === 'tree' ? <TreeCard desk={desk} /> : card.kind === 'board' ? <BoardCard desk={desk} />
-    : card.kind === 'guest' ? g.guest && <GuestCard desk={desk} guest={g.guest} /> : card.kind === 'hall' ? <HallCard desk={desk} id={card.id as RoomId} /> : card.kind === 'field' ? <FieldCard desk={desk} id={card.id} /> : card.kind === 'mark' ? <MarkCard desk={desk} id={card.id as StoryId} /> : card.kind === 'sky' ? <SkyCard desk={desk} /> : chapter && <GoalsCard desk={desk} chapter={chapter} />
+  const sheet = !card || !ready ? null : card.kind === 'wish' ? wish && <WishCard desk={desk} w={wish} /> : card.kind === 'folk' ? person && <FolkCard desk={desk} f={person} /> : card.kind === 'house' ? card.id === 'tower' ? isBuilt(g, 'tower') && <TowerCard desk={desk} /> : <HouseCard desk={desk} id={card.id} /> : card.kind === 'tree' ? <TreeCard desk={desk} /> : card.kind === 'board' ? <BoardCard desk={desk} />
+    : card.kind === 'guest' ? g.guest && <GuestCard desk={desk} guest={g.guest} /> : card.kind === 'hall' ? <HallCard desk={desk} id={card.id as RoomId} /> : card.kind === 'field' ? <FieldCard desk={desk} id={card.id} /> : card.kind === 'mark' ? <MarkCard desk={desk} id={card.id as StoryId} /> : card.kind === 'sky' ? <SkyCard desk={desk} /> : card.kind === 'main' ? stands(g, card.id) && isMain(card.id) && <MainCard desk={desk} id={card.id} /> : card.kind === 'span' ? <SpanCard desk={desk} id={card.id as SpanId} />
+      : card.kind === 'slot' ? <SlotCard key={card.id} desk={desk} id={card.id} /> : card.kind === 'boat' ? g.boat && <BoatCard desk={desk} /> : card.kind === 'lands' ? <LandsCard desk={desk} /> : card.kind === 'town' ? <TownCard desk={desk} /> : chapter && <GoalsCard desk={desk} chapter={chapter} />
   // A wish that came true or a guest who left takes the card along.
   const empty = !!card && ready && !sheet; useEffect(() => { if (empty) setCard(null) }, [empty])
+  const lands = desk.lands, calls = lands.reduce((n, l) => n + news(g, l), 0), now = stageStep(g)
   const reached = chapter ? [...g.goals, ...g.extra].filter((_, i) => g.reached[i]).length : 0, total = g.goals.length + g.extra.length, sun = hour >= 6 && hour < 18.5, turn = (sun ? (hour - 6) / 12.5 : ((hour + 24 - 18.5) % 24) / 11.5) * Math.PI
 
-  return <section className="firefly-glen" ref={root} data-testid="firefly-glen" tabIndex={-1} aria-label={say(UI.title)} data-phase={phase} data-ready={ready || undefined} data-card={sheet ? card!.kind : undefined} data-book={tab ? true : undefined} data-watch={watch || undefined} data-night={!sun || undefined} data-below={below || undefined} data-aim={aim?.kind} onKeyDown={keys} onClickCapture={() => sounds.start()} onClick={released}>
+  return <section className="firefly-glen" ref={root} data-testid="firefly-glen" tabIndex={-1} aria-label={say(UI.title)} data-phase={phase} data-ready={ready || undefined} data-card={sheet ? card!.kind : undefined} data-book={tab ? true : undefined} data-watch={watch || undefined} data-night={!sun || undefined} data-below={below || undefined} data-many={g.known.length > 6 || undefined} data-aim={aim?.kind} onKeyDown={keys} onClickCapture={() => sounds.start()} onClick={released}>
     <div className="fg-view" ref={view}><canvas key={`${quality}:${epoch}`} className="fg-canvas" ref={canvas} role="img" aria-label={say(UI.title)} /><div className="fg-marks" ref={host} /></div>
     {broken && <p className="fg-broken" role="alert">{say(UI.offline)}</p>}
     {phase === 'play' && !broken && !watch && <>
@@ -283,19 +343,24 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
         <button type="button" className="fg-clock" onClick={() => open(card?.kind === 'sky' ? null : { kind: 'sky', id: '' })} aria-label={`${say(SEASONS[seasonOf(g)])} · ${say(UI.day, { n: dayOf(g) })} · ${clock(hour)}`}>
           <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="17" fill={sun ? hour < 7.5 || hour > 17 ? '#f6b98a' : '#9ad7f7' : '#2b3672'} />{!sun && <path d="M9 11h.1M26 8h.1M15 6h.1M28 15h.1" stroke="#fff6c9" strokeWidth="1.7" strokeLinecap="round" />}<circle cx={18 - Math.cos(turn) * 11} cy={21 - Math.sin(turn) * 12} r="4.2" fill={sun ? '#ffd34d' : '#f4f1df'} /><path d="M1.5 21.5C9 17.5 25 17.5 34.5 21.5A17 17 0 0 1 1.5 21.5z" fill={sun ? '#7db45b' : '#3d6a55'} /></svg>
           <span><b>{clock(hour)}</b><small>{say(SEASONS[seasonOf(g)])} · {say(UI.day, { n: dayOf(g) })}</small></span></button>
-        <button type="button" className="fg-stats" onClick={() => { open(null); setTab('people'); sounds.play('page') }} aria-label={say(UI.people)}><Stats g={g} locale={locale} /></button>
-        {chapter && <button type="button" className="fg-aims" onClick={() => open(card?.kind === 'goals' ? null : { kind: 'goals', id: '' })} aria-label={`${say(UI.goals)} ${reached} / ${total}`}><Icon name="goal" size={19} /><b>{reached}/{total}</b></button>}
+        <button type="button" className="fg-stats" onClick={() => { open(null); setWho(0); setTab('people'); sounds.play('page') }} aria-label={say(UI.people)}><Stats g={g} locale={locale} /></button>
+        {chapter ? <button type="button" className="fg-aims" onClick={() => open(card?.kind === 'goals' ? null : { kind: 'goals', id: '' })} aria-label={`${say(UI.goals)} ${reached} / ${total}`}><Icon name="goal" size={19} /><b>{reached}/{total}</b></button>
+          : <button type="button" className="fg-aims" data-call={now.kind === 'near' && !g.sites.some(s => isSpan(s.work)) || now.kind === 'main' && !now.share || undefined} style={{ '--share': now.share } as CSSProperties} onClick={() => open(card?.kind === 'town' ? null : { kind: 'town', id: '' })} aria-label={`${say(stageOf(g.stage).name)} · ${say(UI.stage, { n: g.stage })} · ${Math.round(now.share * 100)}%`}><Icon name={LAND_ICONS[stageOf(g.stage).land]} size={19} /><b>{say(stageOf(g.stage).name)}</b><u /></button>}
         <div className="fg-pace"><button type="button" aria-pressed={paused} aria-label={say(paused ? UI.play : UI.pause)} title={say(paused ? UI.play : UI.pause)} onClick={() => setPaused(!paused)}><Icon name={paused ? 'play' : 'pause'} size={20} /></button><button type="button" aria-label={say(UI.speed, { n: speed })} title={say(UI.speed, { n: speed })} onClick={pace}>{speed}×</button></div>
-        <button type="button" className="fg-booked" aria-label={say(UI.book)} title={say(UI.book)} aria-expanded={!!tab} data-fresh={fresh || undefined} onClick={() => { open(null); setTab(tab ? null : fresh ? 'album' : 'story'); setFresh(false); sounds.play('page') }}><Icon name="book" size={24} /></button>
+        <button type="button" className="fg-booked" aria-label={say(UI.book)} title={say(UI.book)} aria-expanded={!!tab} data-fresh={fresh || undefined} onClick={() => { open(null); setTab(tab ? null : fresh || 'story'); setWho(0); setFresh(''); sounds.play('page') }}><Icon name="book" size={24} /></button>
       </div>
       <div className="fg-side">
-        <button type="button" aria-label={say(UI.home)} title={say(UI.home)} onClick={() => { open(null); stage.current?.home(); setBelow(false) }}><Icon name="home" size={23} /></button>
+        <button type="button" aria-label={say(UI.home)} title={say(UI.home)} onClick={() => { const s = stage.current; open(null); if (s) if (s.lands.length > 1 && s.atHome && !s.whole) s.goTo('all'); else s.home(); setBelow(false) }}><Icon name="home" size={23} /></button>
+        {lands.length > 1 && <button type="button" aria-label={say(UI.lands)} title={say(UI.lands)} aria-pressed={card?.kind === 'lands'} data-n={calls || undefined} onClick={() => open(card?.kind === 'lands' ? null : { kind: 'lands', id: '' })}><Icon name="map" size={23} /></button>}
+        {pretty && <button type="button" aria-label={say(UI.corners)} title={say(UI.corners)} aria-pressed={corners} onClick={decorate}><Icon name="deco" size={23} /></button>}
         {g.gate && <button type="button" aria-label={say(below ? UI.over : UI.under)} title={say(below ? UI.over : UI.under)} aria-pressed={below} data-glow={!knows('gate') || undefined} onClick={() => below$(!below)}><Icon name={below ? 'over' : 'under'} size={23} /></button>}
         <button type="button" aria-label={say(UI.watch)} title={say(UI.watch)} onClick={() => look(true)}><Icon name="watch" size={23} /></button>
       </div>
-      {line && <p className="fg-line" key={line.entry.id} role="status" data-big={line.entry.big || undefined}>{tellEntry(line.entry, locale)}</p>}
+      {got && <ul className="fg-got" key={got.id} role="status" aria-label={say(UI.morning)}>{(['food', 'wood', 'crafts', 'glow'] as const).filter(k => got.list[k]).map(k => <li key={k}><Icon name={k} size={18} />+{got.list[k]}</li>)}</ul>}
+      {banner && <p className="fg-banner" key={banner.id} role="status"><b>{say(banner.title)}</b><small>{say(banner.sub)}</small></p>}
+      {line && !banner && <p className="fg-line" key={line.entry.id} role="status" data-big={line.entry.big || undefined}>{tellEntry(line.entry, locale)}</p>}
       <div className="fg-bar" data-edge="bottom">
-        {hint && <p className="fg-hint" data-note={note ? true : undefined} role="status">{aim && !note && <Icon name={aim.kind} size={19} />}<span>{say(hint)}</span>{aim && <button type="button" onClick={() => setAim(null)}>{say(UI.cancel)}</button>}</p>}
+        {hint && <p className="fg-hint" data-note={note ? note.good ? 'good' : 'no' : undefined} role="status">{aim && !note && <Icon name={aim.kind} size={19} />}<span>{say(hint)}</span>{aim ? <button type="button" onClick={() => setAim(null)}>{say(UI.cancel)}</button> : corners && !note && !card ? <button type="button" onClick={() => setCorners(false)}>{say(UI.finishedCorners)}</button> : null}</p>}
         <div className="fg-tools"><Jar g={g} locale={locale} onOpen={() => open({ kind: 'tree', id: '' })} />
           <div className="fg-miracles" role="group" aria-label={say(UI.miracles)}>{g.known.map(kind => <button type="button" key={kind} data-kind={kind} data-short={!canCast(g, kind) || undefined} data-glow={wish && missing(wish).includes(kind) || undefined} aria-pressed={aim?.kind === kind} aria-label={`${say(MIRACLE_WORDS[kind].name)} · ${UI.glow[locale]} ${costOf(g, kind)}`} title={`${say(MIRACLE_WORDS[kind].name)}${locale === 'zh' ? '：' : ': '}${say(MIRACLE_WORDS[kind].how)}`}
             onPointerDown={e => lift(e, kind)} onPointerMove={drag} onPointerUp={drop} onPointerCancel={() => { press.current = null; stage.current?.aim(null) }} onClick={() => { if (!dragged.current) choose(kind); dragged.current = false }}><Icon name={kind} size={27} /><small>{costOf(g, kind)}</small><span>{say(MIRACLE_WORDS[kind].name)}</span></button>)}</div>
@@ -308,7 +373,7 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
       {asleep && <div className="fg-sleep" />}
     </>}
     {phase === 'play' && !watch && sheet && <div className="fg-cards" data-edge={PLACED.has(card!.kind) ? 'auto' : undefined} key={card!.kind + card!.id}>{sheet}</div>}
-    {phase === 'play' && tab && <div className="fg-books" data-edge="auto"><Book desk={desk} tab={tab} onTab={t => { setTab(t); sounds.play('page') }} onClose={() => setTab(null)} photos={photos} onSave={savePhoto} onRemove={id => setPhotos(dropPhoto(id))} finish={finish} onFinish={f => { setFinish(f); setSettled(''); keep({ finish: f, settled: '' }) }} sound={sound} onSound={toggleChallengeSound} onRestart={again} /></div>}
+    {phase === 'play' && tab && <div className="fg-books" data-edge="auto"><Book desk={desk} tab={tab} who={who} onWho={setWho} onTab={t => { setTab(t); sounds.play('page') }} onClose={() => setTab(null)} photos={photos} onSave={savePhoto} onRemove={id => setPhotos(dropPhoto(id))} finish={finish} onFinish={f => { setFinish(f); setSettled(''); keep({ finish: f, settled: '' }) }} sound={sound} onSound={toggleChallengeSound} onRestart={again} /></div>}
     {phase === 'title' && !broken && <div className="fg-pages" data-edge="auto"><Opening g={g} chapter={chapter} locale={locale} kept={kept} share={share} best={chapter ? prefs.levels[chapter.n]?.stars ?? 0 : 0} onBegin={begin} onFresh={again} /></div>}
     {phase === 'end' && chapter && <div className="fg-pages" data-edge="auto"><Ending g={g} chapter={chapter} locale={locale} stars={starsOf(g, chapter.days)} nextHref={nextHref} onStay={() => setPhase('play')} onAgain={again} /></div>}
     {watch && <div className="fg-watch"><p key={star?.id ?? 0}>{star ? <><b>{nameOf(star, locale)}</b>{doing(star, locale)}</> : say(UI.wander)}</p><div><button type="button" aria-label={say(UI.back)} title={say(UI.back)} onClick={() => look(false)}><Icon name="close" size={24} /></button><button type="button" className="fg-shutter" aria-label={say(UI.photo)} title={say(UI.photo)} onClick={photograph}><Icon name="photo" size={28} /></button><button type="button" aria-label={say(UI.follow)} title={say(UI.follow)} onClick={() => { subject.current = 0 }}><Icon name="next" size={24} /></button></div></div>}

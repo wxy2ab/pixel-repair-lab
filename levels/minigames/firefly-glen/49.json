@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-49",
+  "game": "firefly-glen",
+  "order": 49,
+  "scenario": 49,
+  "title": {
+    "zh": "诸岛同庆",
+    "en": "A Feast on Every Isle"
+  }
+}

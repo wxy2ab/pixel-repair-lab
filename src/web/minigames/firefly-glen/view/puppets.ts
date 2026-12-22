@@ -33,7 +33,7 @@ export class Puppets {
   cast = true
   readonly material: THREE.ShaderMaterial; private readonly depth: THREE.ShaderMaterial
   private readonly data: Float32Array<ArrayBuffer>; private readonly texture: THREE.DataTexture; private readonly spare = new Map<number, number[]>(); private top = 0
-  constructor(look: Look, halls: THREE.IUniform, direct: boolean, rows = 5) {
+  constructor(look: Look, halls: THREE.IUniform, direct: boolean, rows = 10) {
     this.data = new Float32Array(ROW * 4 * rows * 4); this.texture = new THREE.DataTexture(this.data, ROW * 4, rows, THREE.RGBAFormat, THREE.FloatType); this.texture.minFilter = this.texture.magFilter = THREE.NearestFilter; this.texture.needsUpdate = true
     const bones = { value: this.texture as THREE.Texture }
     this.material = solidMaterial(look, { direct, snow: false, bones, halls })

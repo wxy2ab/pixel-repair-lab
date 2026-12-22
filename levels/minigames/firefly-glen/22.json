@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-22",
+  "game": "firefly-glen",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "健康树",
+    "en": "The Healing Tree"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-13",
+  "game": "firefly-glen",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "桥那头的岛",
+    "en": "The Isle across the Bridge"
+  }
+}

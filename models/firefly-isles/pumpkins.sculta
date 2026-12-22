@@ -1,0 +1,21 @@
+# title 南瓜堆 / Pumpkin pile
+# Seven pumpkins on straw; the biggest smiles. 1 tall.
+def straw(m) = m | mat("straw", color=(.87,.71,.37), roughness=.91)
+def moss(m) = m | mat("moss", color=(.42,.5,.24), roughness=.95)
+def orange(m) = m | mat("orange", color=(.9,.54,.27), roughness=.41)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.41)
+def amberfruit(m) = m | mat("amberfruit", color=(.95,.62,.2), roughness=.45)
+def ember(m) = m | mat("ember", color=(1,.5,.18), emissive=(1,.5,.15), roughness=.5)
+def along(p,a,b) = extrude2d(p,-b,-a) | rot(90,0,0)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__straw = straw(slab(1.3,1.0,.12,.05) | move(0,.05,.06))
+root__pump0 = orange(revolve([(0,-.273),(.264,-.29),(.44,-.11),(.431,.11),(.242,.273),(0,.22)],segs=10) | move(0,.12,.42))
+root__pump1 = amberfruit(revolve([(0,-.161),(.156,-.172),(.26,-.065),(.255,.065),(.143,.161),(0,.13)],segs=10) | move(-.52,-.02,.28))
+root__pump2 = orange(revolve([(0,-.167),(.162,-.178),(.27,-.068),(.265,.068),(.149,.167),(0,.135)],segs=10) | move(.52,.02,.29))
+root__pump3 = amberfruit(revolve([(0,-.112),(.108,-.119),(.18,-.045),(.176,.045),(.099,.112),(0,.09)],segs=10) | move(.3,-.36,.22))
+root__pump4 = orange(revolve([(0,-.099),(.096,-.106),(.16,-.04),(.157,.04),(.088,.099),(0,.08)],segs=10) | move(-.3,-.36,.2))
+root__pump5 = amberfruit(revolve([(0,-.149),(.144,-.158),(.24,-.06),(.235,.06),(.132,.149),(0,.12)],segs=10) | move(.36,.4,.26))
+root__small = cream(revolve([(0,-.093),(.09,-.099),(.15,-.037),(.147,.037),(.083,.093),(0,.075)],segs=10) | move(.02,.1,.8))
+root__stalks = moss(cone(.045,.025,.14,segs=5) | move(-.52,-.02,.47) | add(cone(.045,.025,.14,segs=5), at=[(.52,.02,.48),(.3,-.36,.36),(-.3,-.36,.32),(.02,.1,.94),(.36,.4,.43)]))
+glow__eyes = ember(along([(-.07,0),(.07,0),(0,.12)],-.03,.03) | move(-.15,-.29,.46) | mirror(x) | add(along([(-.22,.04),(-.1,-.03),(.1,-.03),(.22,.04),(.12,-.11),(-.12,-.11)],-.03,.03), at=(0,-.3,.33)))

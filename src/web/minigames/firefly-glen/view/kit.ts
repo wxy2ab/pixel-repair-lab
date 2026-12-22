@@ -16,7 +16,11 @@ const RAYS = Array.from({ length: 14 }, (_, i) => { const y = 1 - (i + .5) / 14 
 
 export class Kit {
   private readonly cache = new Map<string, THREE.BufferGeometry>()
-  constructor(readonly shapes: Shapes) {}
+  readonly shapes: Shapes
+  /** How many models there are so far: the ones for the isles come a little later. */
+  size: number
+  constructor(shapes: Shapes) { this.shapes = { ...shapes }; this.size = Object.keys(shapes).length }
+  add(more: Shapes) { Object.assign(this.shapes, more); this.size = Object.keys(this.shapes).length }
   has(model: string, joint?: string) { return !!this.shapes[model] && (!joint || !!this.shapes[model][joint]) }
 
   /** `split` is the longest edge left whole; `ground` counts the floor as something that keeps light away. */

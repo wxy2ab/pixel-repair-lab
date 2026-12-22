@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-34",
+  "game": "firefly-glen",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "时间博物馆",
+    "en": "Museum of Time"
+  }
+}

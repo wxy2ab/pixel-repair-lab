@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-47",
+  "game": "firefly-glen",
+  "order": 47,
+  "scenario": 47,
+  "title": {
+    "zh": "钟楼",
+    "en": "The Clock Tower"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-20",
+  "game": "firefly-glen",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "千盏愿灯",
+    "en": "A Thousand Lights"
+  }
+}

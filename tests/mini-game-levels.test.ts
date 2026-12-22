@@ -15,10 +15,9 @@ test('each finite game has a complete ordered catalog of independent levels', as
   const { catalog, issues } = await library
   assert.deepEqual(issues, [])
   assert.deepEqual(Object.keys(catalog).sort(), [...schema.$defs['mini-game'].properties.game.enum].sort())
-  // Story campaigns are told in chapters: twelve long ones instead of fifty short levels.
-  const stories = ['mistvale', 'firefly-glen']
+  // The Mistvale campaign is told in chapters: twelve long ones instead of fifty short levels.
   for (const [game, levels] of Object.entries(catalog)) {
-    assert.ok(levels.length >= (stories.includes(game) ? 12 : 50), game)
+    assert.ok(levels.length >= (game === 'mistvale' ? 12 : 50), game)
     assert.equal(new Set(levels.map(level => level.scenario)).size, levels.length)
   }
 })
