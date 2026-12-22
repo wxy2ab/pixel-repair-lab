@@ -630,12 +630,16 @@ class Trainer(unittest.TestCase):
             environment = json.loads(z.read('environment.json'))
             self.assertEqual(environment['runs'], ['toy'])
             self.assertEqual(sorted(environment['files']), [
-                'scripts/mistvale-rl-league-features.mjs', 'scripts/mistvale-rl-league-policy.mjs',
+                'scripts/mistvale-rl-league-features.mjs', 'scripts/mistvale-rl-league-ledger.mjs',
+                'scripts/mistvale-rl-league-playout-worker.mjs', 'scripts/mistvale-rl-league-policy.mjs',
                 'scripts/mistvale-rl-league-rollout.mjs', 'scripts/mistvale-rl-league-worker.mjs',
                 'scripts/mistvale_rl_league.py', 'scripts/mistvale_rl_league_learn.py',
-                'scripts/mistvale_rl_league_schedule.py', 'tests/mistvale-rl-league-features.test.mjs',
-                'tests/mistvale-rl-league-rollout.test.mjs', 'tests/mistvale-rl-league-toy-worker.mjs',
-                'tests/test_mistvale_rl_league.py', 'tests/test_mistvale_rl_league_schedule.py'])
+                'scripts/mistvale_rl_league_playouts.py', 'scripts/mistvale_rl_league_schedule.py',
+                'scripts/mistvale_rl_league_value.py', 'tests/mistvale-rl-league-features.test.mjs',
+                'tests/mistvale-rl-league-playouts.test.mjs', 'tests/mistvale-rl-league-rollout.test.mjs',
+                'tests/mistvale-rl-league-toy-playouts.mjs', 'tests/mistvale-rl-league-toy-worker.mjs',
+                'tests/test_mistvale_rl_league.py', 'tests/test_mistvale_rl_league_playouts.py',
+                'tests/test_mistvale_rl_league_schedule.py'])
             self.assertTrue(all(len(x) == 64 for x in environment['files'].values()))
             self.assertIn('iter 13', z.read('toy/train.log').decode() + 'iter 13')
             self.assertEqual(len(z.read('toy/metrics.jsonl').splitlines()), len(league.read_rows(run / 'metrics.jsonl')))

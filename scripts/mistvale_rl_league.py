@@ -98,8 +98,8 @@ def now():
     return datetime.now().strftime('%H:%M:%S')
 
 
-def memory_gb():
-    """Installed memory in GB, or None where it cannot be read."""
+def memory_gb(free=False):
+    """Installed memory in GB, or the part that is free now. None where it cannot be read."""
     try:
         if os.name == 'nt':
             import ctypes
@@ -110,8 +110,8 @@ def memory_gb():
             status = Status()
             status.length = ctypes.sizeof(Status)
             ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
-            return status.total / 2 ** 30
-        return os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / 2 ** 30
+            return (status.free if free else status.total) / 2 ** 30
+        return os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_AVPHYS_PAGES' if free else 'SC_PHYS_PAGES') / 2 ** 30
     except (AttributeError, OSError, ValueError):
         return None
 
@@ -636,9 +636,10 @@ def t975(df):
 def paired(rows):
     """Difference in win rate between a candidate and its control, with a 95% interval over maps.
 
-    rows: (map, candidate won, control won), one per seat-game. The seat-games of a map share the terrain
-    and those of a dice stream share the control game, so a map is the unit: the variance comes from the
-    sums per map, and the interval uses Student's t for the number of maps.
+    rows: (map, candidate won, control won), one per seat-game. A row can also hold two win rates, each over
+    several games. The seat-games of a map share the terrain and those of a dice stream share the control
+    game, so a map is the unit: the variance comes from the sums per map, and the interval uses Student's t
+    for the number of maps.
 
     resolves: the true difference that an evaluation of this size finds four times in five.
     need: seat-games, with as many per map as here, that would find a true difference of 5 or 2 points.
@@ -646,7 +647,7 @@ def paired(rows):
     n, sums = len(rows), {}
     for j, mine, theirs in rows:
         cell = sums.setdefault(j, [0, 0])
-        cell[0] += int(mine) - int(theirs)
+        cell[0] += float(mine) - float(theirs)
         cell[1] += 1
     out = dict(n=n, maps=len(sums), diff=sum(s for s, _ in sums.values()) / n if n else None,
                se=None, ci=None, resolves=None, need=None)
@@ -1633,6 +1634,33 @@ def columns_note(rows, name):
             'use them.', '']
 
 
+def tail(path, lines):
+    text = Path(path).read_text(encoding='utf8', errors='replace').splitlines()
+    return '\n'.join(text[-lines:]) + '\n'
+
+
+def shell(*command):
+    try:
+        done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding='utf-8',
+                              errors='replace', timeout=120)
+        return (done.stdout + done.stderr)[-200000:]
+    except Exception as error:
+        return f'{type(error).__name__}: {error}'
+
+
+def environment(names):
+    """The machine, the commit and the league code as it ran here, for a bundle of the given runs."""
+    code = sorted(p for folder in ('scripts', 'tests') for p in (ROOT / folder).iterdir()
+                  if p.is_file() and ('mistvale-rl-league' in p.name or 'mistvale_rl_league' in p.name))
+    # Line endings are set aside, so that a local change shows.
+    files = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+             for p in code}
+    return dict(time=datetime.now().isoformat(), python=sys.version, numpy=np.__version__, platform=platform.platform(),
+                processor=platform.processor(), cpus=os.cpu_count(), memoryGb=memory_gb(), runs=names, files=files,
+                node=shell(WORKER[0], '--version').strip(), commit=shell('git', 'rev-parse', 'HEAD').strip(),
+                status=shell('git', 'status', '--short'))
+
+
 def bundle_command(args):
     """One zip with what a reviewer needs from the preflight and the runs: tables, logs and game statistics.
 
@@ -1644,28 +1672,9 @@ def bundle_command(args):
     while target.exists():
         extra += 1
         target = HOME / f'feedback-{stamp}-{extra}.zip'
-    def tail(path, lines):
-        text = Path(path).read_text(encoding='utf8', errors='replace').splitlines()
-        return '\n'.join(text[-lines:]) + '\n'
-    def shell(*command):
-        try:
-            done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding='utf-8',
-                                  errors='replace', timeout=120)
-            return (done.stdout + done.stderr)[-200000:]
-        except Exception as error:
-            return f'{type(error).__name__}: {error}'
     HOME.mkdir(parents=True, exist_ok=True)
-    # The league code as it ran here, with line endings set aside, so that a local change shows.
-    code = sorted(p for folder in ('scripts', 'tests') for p in (ROOT / folder).iterdir()
-                  if p.is_file() and ('mistvale-rl-league' in p.name or 'mistvale_rl_league' in p.name))
-    files = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
-             for p in code}
     with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as z:
-        z.writestr('environment.json', dumps(dict(
-            time=datetime.now().isoformat(), python=sys.version, numpy=np.__version__, platform=platform.platform(),
-            processor=platform.processor(), cpus=os.cpu_count(), memoryGb=memory_gb(), runs=names, files=files,
-            node=shell(WORKER[0], '--version').strip(), commit=shell('git', 'rev-parse', 'HEAD').strip(),
-            status=shell('git', 'status', '--short'))))
+        z.writestr('environment.json', dumps(environment(names)))
         # Any change the operator had to make to the league code.
         z.writestr('code.diff', shell('git', 'diff', 'HEAD', '--', 'scripts', 'tests'))
         # The dice alone, the games behind that table, and every look at the confirmation maps.
