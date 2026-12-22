@@ -26,8 +26,10 @@ export const RELIEF_SHARE = .1
 const RELIEF_FOES = 7, RELIEF_EVERY = 6
 /** A core that sends no help fights for itself instead: harder blows, further out, and it takes less damage. */
 export const STAND = { power: 2.4, pace: .6, reach: 17, hurt: .45 } as const
-/** Last resorts open once the battle has lasted this long and fewer than this share of all troops are left. They stay
- *  open a little longer, so a button does not vanish under the finger. */
+/** What is meant for a crisis has to charge first, which takes `after` seconds: help from the core, its stand and the last
+ *  resorts. Without that a player could open with defences only and live off the free troops of the core.
+ *  Last resorts also need fewer than this share of all troops to be left. They stay open a little longer, so a button
+ *  does not vanish under the finger. */
 export const PERIL = { after: 180, share: .2, foes: 10, linger: 6 } as const
 /** Seconds a soldier flies after a charge, and how long nobody can throw it again. */
 export const FLING = .36
@@ -69,7 +71,8 @@ export interface SideState {
   aidReady: Record<string, number>
   hasteUntil: number; hasteBy: number; rageUntil: number; rageBy: number; rushBy: number
   guardUntil: number; safeUntil: number; jamUntil: number; starveUntil: number
-  /** The core sends troops when the army is nearly gone; switched off, it makes a stand of its own. */
+  /** The core sends troops when the army is nearly gone; switched off, it makes a stand of its own. The choice can be
+   *  made at any time, but both have to charge first, see `PERIL.after`. */
   relief: boolean
   /** No further help before this moment. */
   reliefAt: number
@@ -416,7 +419,7 @@ export class Battle {
     const own = this.sides[s.side]
     if (!s.alive || this.time < own.safeUntil) return
     if (this.time < own.guardUntil) amount *= .55
-    if (s.kind === 'core' && !own.relief) amount *= STAND.hurt
+    if (s.kind === 'core' && this.stands(own.side)) amount *= STAND.hurt
     amount *= 1 + Math.max(0, (this.time - DECISIVE) / 30) * .3
     s.hp -= amount
     s.hurtAt = this.time
@@ -857,12 +860,18 @@ export class Battle {
       if (s.def.kind === 'camp') this.train(s, own)
     }
   }
+  /** Whether everything meant for a crisis has charged, and how far along it is, from 0 to 1. */
+  get charged() { return this.time >= PERIL.after }
+  get charge() { return this.charged ? 1 : this.time / PERIL.after }
+  /** Whether the core fights for itself instead of sending help. */
+  stands(side: Side) { return this.charged && !this.sides[side].relief }
   /** Sends help from the core while the army is nearly gone. */
   private rally(own: SideState) {
+    if (!this.charged) return
     const foe = this.sides[1 - own.side]
     const share = foe.power >= RELIEF_FOES ? own.power / (own.power + foe.power) : 1, short = share < RELIEF_SHARE
     // Heads are counted here, not strength: a handful of giants is still a handful.
-    if (this.time >= PERIL.after && foe.count >= PERIL.foes && own.count < (own.count + foe.count) * PERIL.share) own.perilUntil = this.time + PERIL.linger
+    if (foe.count >= PERIL.foes && own.count < (own.count + foe.count) * PERIL.share) own.perilUntil = this.time + PERIL.linger
     if (!own.relief || !short || this.time < own.reliefAt || this.time < own.jamUntil) return
     own.reliefAt = this.time + RELIEF_EVERY
     const { core } = own, dir = own.side ? -1 : 1
@@ -931,7 +940,7 @@ export class Battle {
   }
   private batteries() {
     for (const own of this.sides) {
-      const core = own.core, stand = !own.relief
+      const core = own.core, stand = this.stands(own.side)
       this.turrets[own.side] += STEP
       if (this.turrets[own.side] >= (stand ? STAND.pace : 1)) {
         const spot = this.densest(own.side, 0, W, core.x, core.y, stand ? STAND.reach : 13)

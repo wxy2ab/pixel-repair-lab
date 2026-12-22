@@ -17,6 +17,8 @@ import type { BuildDef, BuildKind, ResearchDef, Side, Text } from './types'
 
 /** What every panel needs to know. `glow` is the thing the tutorial wants pressed next. */
 export interface Desk { battle: Battle; side: Side; locale: Locale; sheet: Portraits | null; glow: (key: string) => true | undefined }
+/** How far the crisis abilities have charged; 100% only once they work. */
+const charge = (battle: Battle) => Math.floor(battle.charge * 100) + '%'
 const say = (locale: Locale) => (zh: string, en: string) => locale === 'zh' ? zh : en
 
 export function Pic({ sheet, id, fallback = 'flag' }: { sheet: Portraits | null; id: string; fallback?: GlyphName }) {
@@ -34,7 +36,7 @@ export function Score({ battle, side, locale, sheet, glow, onKnock }: Desk & { o
       ['shield', own.safeUntil, s('无敌', 'Invincible')], ['halt', own.jamUntil, s('无法出兵', 'Camps halted')], ['drought', own.starveUntil, s('断收', 'No income')]]
     return <div className="dc-effects">{list.filter(e => e[1] > battle.time).map(([glyph, until, name]) =>
       <span key={name}><Glyph name={glyph} size={14} />{name} {Math.ceil(until - battle.time)}</span>)}
-      {own.relief ? battle.time < own.reliefAt && <span><Glyph name="flag" size={14} />{s('核心援兵', 'Core relief')}</span> : <span><Glyph name="tower" size={14} />{s('核心死守', 'Last stand')}</span>}</div>
+      {own.relief ? battle.time < own.reliefAt && <span><Glyph name="flag" size={14} />{s('核心援兵', 'Core relief')}</span> : <span><Glyph name="tower" size={14} />{s('核心死守', 'Last stand')}{!battle.charged && s(`，充能 ${charge(battle)}`, `, charging ${charge(battle)}`)}</span>}</div>
   }
   const army = (who: Side) => {
     const own = battle.sides[who], life = Math.max(0, own.core.hp / own.core.max)
@@ -233,9 +235,9 @@ export function StructSheet({ battle, side, locale, sheet, glow, struct, onUpgra
       {price !== null && <button type="button" className="dc-main" data-glow={glow('upgrade')} disabled={own.gold < price || !!tooHigh} onClick={onUpgrade}><Glyph name="up" />
         <span><b>{s('升到 ' + (struct.level + 1) + ' 级', 'Upgrade to ' + (struct.level + 1))}</b><small>{tooHigh ? s('先把核心升到 ' + coreForLevel(struct.level + 1) + ' 级', 'Needs core level ' + coreForLevel(struct.level + 1)) : nextLines}</small></span><Price value={price} short={own.gold < price} /></button>}
       {price === null && struct.kind !== 'support' && struct.kind !== 'bastion' && !struct.wall && <span className="dc-top-level">{s('已经满级', 'Top level')}</span>}
-      {struct.kind === 'core' && <button type="button" className="dc-relief" aria-pressed={own.relief} onClick={() => { own.relief = !own.relief; onChange() }}><Glyph name={own.relief ? 'flag' : 'tower'} />
+      {struct.kind === 'core' && <button type="button" className="dc-relief" aria-pressed={own.relief} data-charging={!battle.charged || undefined} style={{ '--done': battle.charge } as CSSProperties} onClick={() => { own.relief = !own.relief; onChange() }}><Glyph name={own.relief ? 'flag' : 'tower'} />
         <span><b>{s('核心援兵：', 'Core relief: ')}{own.relief ? s('开', 'on') : s('关，核心死守', 'off, last stand')}</b>
-          <small>{own.relief ? s(`兵力占比低于 ${RELIEF_SHARE * 100}% 时，核心自动出兵。关掉它，核心改为死守`, `Below ${RELIEF_SHARE * 100}% of all troops the core sends help. Switch it off and the core fights for itself`)
+          <small>{!battle.charged && s(`充能 ${charge(battle)}，最少需要 ${PERIL.after / 60} 分钟。`, `Charging, ${charge(battle)}. It takes at least ${PERIL.after / 60} minutes. `)}{own.relief ? s(`兵力占比低于 ${RELIEF_SHARE * 100}% 时，核心自动出兵。关掉它，核心改为死守`, `Below ${RELIEF_SHARE * 100}% of all troops the core sends help. Switch it off and the core fights for itself`)
             : s(`反击伤害 ×${STAND.power}、更快更远，核心受伤 −${Math.round((1 - STAND.hurt) * 100)}%，但不再派援兵`, `Strikes ×${STAND.power}, faster and further. Takes ${Math.round((1 - STAND.hurt) * 100)}% less damage, but sends no help`)}</small></span></button>}
       {struct.kind !== 'core' && <>
         <button type="button" data-glow={glow('hand')} disabled={share >= .995 || waiting > 0 || own.gold < hand} onClick={onRepair}><Glyph name="hammer" />
@@ -377,7 +379,7 @@ export function Codex({ battle, side, locale, sheet, onClose }: Omit<Desk, 'glow
         {unit.charge && <p className="dc-charge">{s(`${unit.charge.level} 级兵营起：撞击，第一下弹开周围敌军`, `From level ${unit.charge.level} camps: a charge that throws a crowd back`)}</p>}
         <p className="dc-ranks">{[['', s('1 级', 'Level 1')], ['1', s('2 级起', 'From 2')], ['2', s('4 级', 'Level 4')]].map(([look, name]) => <span key={look}><Pic sheet={sheet} id={'unit:' + unit.id + look} fallback="swords" />{name}</span>)}</p>
         <p className="dc-versus">{vs(unit).filter(([, v]) => v !== 1).map(([kind, v]) => <span key={kind} data-good={v > 1 || undefined}>{s('对', 'vs ')}{names[kind][locale]} ×{v}</span>)}</p></div></li>)}</ul></section>}
-      {page === 'orders' && <><section><h3>{s(`绝境技能（开战 ${PERIL.after / 60} 分钟后，己方人数低于全场 ${PERIL.share * 100}% 时开放）`, `Last resorts (after ${PERIL.after / 60} minutes, with under ${PERIL.share * 100}% of all soldiers)`)}</h3><ul>{RESORTS.filter(x => x.side === who).map(def => <li key={def.id}><i className="dc-pic"><Glyph name={RESORT_GLYPH[def.effect]} size={28} /></i>
+      {page === 'orders' && <><section><h3>{s(`绝境技能（需要充能，最少 ${PERIL.after / 60} 分钟。充满后，己方人数低于全场 ${PERIL.share * 100}% 时开放）`, `Last resorts (they charge for at least ${PERIL.after / 60} minutes, then open with under ${PERIL.share * 100}% of all soldiers)`)}</h3><ul>{RESORTS.filter(x => x.side === who).map(def => <li key={def.id}><i className="dc-pic"><Glyph name={RESORT_GLYPH[def.effect]} size={28} /></i>
           <div><p><b>{def.name[locale]}</b><Price value={def.cost} /></p><p>{def.tip[locale]}</p><small>{def.cooldown ? s('冷却 ' + def.cooldown + ' 秒', def.cooldown + ' s recharge') : s('一局只能用一次', 'Once per battle')}</small></div></li>)}</ul></section><section><h3>{s('技能（在祭坛研发）', 'Skills (researched at the altar)')}</h3><ul>{SKILLS.filter(x => x.side === who).map(def => <li key={def.id}><i className="dc-pic"><Glyph name={SKILL_GLYPH[def.id]} size={28} /></i><div><p><b>{def.name[locale]}</b></p><p>{def.tip[locale]}</p><small>{s('冷却 ' + def.cooldown + ' 秒', def.cooldown + ' s recharge')}</small></div></li>)}</ul></section>
         <section><h3>{s('战略召唤（消耗战略点数）', 'Summons (cost strategy points)')}</h3><ul>{AIDS.filter(x => x.side === who).map(def => <li key={def.id} data-shut={!own.aids.includes(def.id) || undefined}>{def.unit ? <Pic sheet={sheet} id={'unit:' + def.unit} /> : <i className="dc-pic"><Glyph name={AID_GLYPH[def.effect]} size={28} /></i>}
           <div><p><b>{def.name[locale]}</b><span>{def.points} {s('点', 'pts')}</span></p><p>{def.tip[locale]}</p><small>{s('冷却 ' + def.cooldown + ' 秒', def.cooldown + ' s recharge')}</small></div></li>)}</ul></section></>}
