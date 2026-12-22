@@ -600,7 +600,7 @@ export class BattleView {
   }
   /** Crystals circle the orb and shed light; around a core that makes its stand they race. */
   private adrift({ struct, halo }: Look, now: number, step: number) {
-    const { fx } = this, stand = !this.battle.sides[struct.side].relief, turn = this.calm ? 0 : this.halo[struct.side] += step * (stand ? 1.9 : .5)
+    const { fx } = this, stand = this.battle.stands(struct.side), turn = this.calm ? 0 : this.halo[struct.side] += step * (stand ? 1.9 : .5)
     const tone: RGB = struct.side ? [1, .5, .2] : [.45, .82, 1]
     halo!.forEach((mesh, i) => {
       const { n, r, y } = HALO[i ? 'crown' : 'ring'](struct.level), spin = i ? -turn * 1.5 : turn

@@ -155,9 +155,10 @@ test('the AI pilot builds for the player, and the core can stop sending help', a
   await game.getByRole('button', { name: /^龙爪核心|^核心/ }).first().click()
   const relief = game.locator('.dc-relief')
   await expect(relief).toHaveAttribute('aria-pressed', 'true')
+  await expect(relief).toContainText(/充能 \d{1,2}%，最少需要 3 分钟。兵力占比低于 10%/)
   await relief.click()
   await expect(relief).toContainText('核心死守')
-  await expect(game.locator('.dc-army[data-own]')).toContainText('核心死守')
+  await expect(game.locator('.dc-army[data-own]')).toContainText(/核心死守，充能 \d{1,2}%/)
 })
 
 test('the core grows to level 6 and raises its own towers from level 4 on', async ({ page }) => {

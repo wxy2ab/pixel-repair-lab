@@ -362,6 +362,7 @@ test('the core sends help when the army is nearly gone, and makes a stand when t
   const crisis = (relief: boolean) => {
     const battle = field()
     battle.sides[0].relief = relief
+    battle.time = PERIL.after
     for (let k = 0; k < 40; k++) battle.spawn('warden', 1, 90, 12 + k * .5)
     battle.spawn('talon', 0, 40, 20)
     battle.step(); battle.step()
@@ -374,6 +375,7 @@ test('the core sends help when the army is nearly gone, and makes a stand when t
   assert.equal(alone.sides[0].count, 1)
   // One tenth is the border: with more troops than that nobody is sent.
   const calm = field()
+  calm.time = PERIL.after
   for (let k = 0; k < 40; k++) calm.spawn('warden', 1, 90, 12 + k * .5)
   for (let k = 0; k < 8; k++) calm.spawn('talon', 0, 40, 20 + k)
   calm.step(); calm.step()
@@ -382,6 +384,7 @@ test('the core sends help when the army is nearly gone, and makes a stand when t
   const siege = (relief: boolean) => {
     const battle = field(), { core } = battle.sides[0]
     battle.sides[0].relief = relief
+    battle.time = PERIL.after
     // Enough own troops in the far corner that the core has no reason to send any.
     for (let k = 0; k < 30; k++) battle.spawn('colossus', 0, core.x + 40, 3 + k * .2)
     for (let k = 0; k < 24; k++) battle.spawn('warden', 1, core.x + 5 + k % 4, core.y - 4 + k * .35)
@@ -394,6 +397,40 @@ test('the core sends help when the army is nearly gone, and makes a stand when t
   const soft = siege(true), hard = siege(false)
   assert.ok(hard.fell > soft.fell, JSON.stringify([soft, hard]))
   assert.ok(hard.hurt < soft.hurt * (STAND.hurt + .05), JSON.stringify([soft, hard]))
+})
+
+test('help from the core and its stand charge for three minutes at least, so camps cannot be skipped', () => {
+  assert.ok(PERIL.after >= 180 && PERIL.after <= 300)
+  for (const side of [0, 1] as const) {
+    const foe = (1 - side) as Side
+    // An opening without a single camp, against an enemy that has soldiers.
+    const opening = (relief: boolean, time: number) => {
+      const battle = field(), { core } = battle.sides[side]
+      battle.sides[side].relief = relief
+      battle.time = time
+      for (let k = 0; k < 24; k++) battle.spawn(foe ? 'warden' : 'talon', foe, core.x + (side ? -5 - k % 4 : 5 + k % 4), core.y - 4 + k * .35)
+      run(battle, 4)
+      return { made: battle.sides[side].stats.made, hurt: core.max - core.hp, fell: battle.sides[foe].stats.lost }
+    }
+    const early = opening(true, 0), late = opening(true, PERIL.after)
+    assert.equal(early.made, 0, 'no free troops')
+    assert.ok(late.made > 0)
+    assert.deepEqual(opening(false, 0), early, 'switching the help off early buys nothing')
+    assert.ok(opening(false, PERIL.after).hurt < early.hurt * .7)
+  }
+  // It is ready by itself once charged, and the choice made before counts.
+  const battle = field()
+  battle.sides[1].relief = false
+  assert.equal(battle.charge, 0)
+  battle.time = PERIL.after / 2
+  assert.deepEqual([battle.charge, battle.charged], [.5, false])
+  battle.time = PERIL.after - .5
+  for (const side of [0, 1] as const) for (let k = 0; k < 12; k++) battle.spawn(side ? 'warden' : 'talon', side, 60 + k * .3, 20)
+  battle.step()
+  assert.deepEqual([battle.stands(0), battle.stands(1)], [false, false])
+  run(battle, 1)
+  assert.deepEqual([battle.stands(0), battle.stands(1)], [false, true])
+  assert.deepEqual([battle.charge, battle.charged], [1, true])
 })
 
 test('from level 4 on the core raises towers that reach the whole field and spare only the enemy core', () => {
@@ -414,6 +451,8 @@ test('from level 4 on the core raises towers that reach the whole field and spar
   }
   for (const side of [0, 1] as const) {
     const battle = field({ gold: 99999 }, { gold: 99999 }), foe = (1 - side) as Side, enemy = battle.sides[foe].core
+    // Late enough for the core to send help, which clears away the giants further down.
+    battle.time = PERIL.after
     // One enemy building far away, and enemies that stand right against their own core.
     const camp = put(battle, foe, foe ? 'wardens' : 'talons')
     for (let level = 2; level <= 4; level++) battle.upgrade(battle.sides[side].core)
@@ -467,7 +506,7 @@ test('charges: from a set camp level the first blow, and only that one, throws t
   }
 })
 
-test('last resorts open only after three minutes to an army under a fifth of all troops', () => {
+test('last resorts charge for three minutes, then open to an army under a fifth of all troops', () => {
   const brink = (side: Side, after = true, own = 4) => {
     const battle = field({ gold: 500 }, { gold: 500 }), foe = (1 - side) as Side
     battle.sides[0].relief = battle.sides[1].relief = false

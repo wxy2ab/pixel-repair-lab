@@ -196,6 +196,7 @@
 .dc-tools > button[aria-pressed='true'] { border-color: #7be08a88; }
 .dc-tools .dc-danger[data-sure] { background: #8a2f28; border-color: #ff9a8f; } .dc-danger[data-sure] small { color: #ffd9d4; }
 .dc-tools .dc-relief { flex-basis: 100%; } .dc-tools .dc-relief[aria-pressed='false'] { border-color: #ffb35c; background: #3d2f22; } .dc-relief[aria-pressed='false'] svg { color: #ffb35c; }
+.dc-relief[data-charging] { position: relative; overflow: hidden; } .dc-relief[data-charging]::after { content: ''; position: absolute; left: 0; bottom: 0; height: 5px; width: calc(var(--done) * 100%); background: #8fe9ff; }
 .dc-top-level { align-self: center; padding: 0 12px; color: var(--dc-gold); font-weight: 750; }
 .dc-lanes { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .dc-lanes button { min-height: 38px; padding: 0 15px; border-radius: 9px; border: 1px solid var(--dc-line); background: #ffffff10; font-weight: 700; }
