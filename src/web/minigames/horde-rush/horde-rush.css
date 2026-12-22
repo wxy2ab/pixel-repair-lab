@@ -109,12 +109,19 @@
 .hr-hero b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 26px; font-weight: 900; text-shadow: 0 2px 4px #000; }
 .hr-hero small { position: absolute; top: 0; right: 0; min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: 11px; background: var(--hr-gold); color: #3a2205; font-weight: 900; }
 .hr-dock { min-width: 0; max-width: 100%; }
-.hr-tabs { display: flex; gap: 4px; padding-left: 10px; }
-.hr-tabs button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; border: 1.5px solid var(--hr-line); border-bottom: 0; border-radius: 12px 12px 0 0; background: #0e1830d0; color: var(--hr-dim); font-weight: 800; font-size: 13px; white-space: nowrap; }
+.hr-rail { display: flex; align-items: flex-end; gap: 4px; padding: 0 10px; }
+.hr-tabs { display: flex; gap: 4px; min-width: 0; }
+.hr-tabs button, .hr-fold { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; border: 1.5px solid var(--hr-line); border-bottom: 0; border-radius: 12px 12px 0 0; background: #0e1830d0; color: var(--hr-dim); font-weight: 800; font-size: 13px; white-space: nowrap; }
 .hr-tabs button[aria-selected=true] { background: var(--hr-deep); color: #fff; border-color: #8fb0ff70; }
 .hr-tabs button[aria-selected=true] svg { color: var(--hr-gold); }
 .hr-wares { display: flex; gap: 6px; padding: 7px; border-radius: 16px; background: var(--hr-deep); border: 1.5px solid #8fb0ff70; box-shadow: 0 4px 0 #0a112299; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .hr-wares::-webkit-scrollbar { display: none; }
+/* The arrow at the end of the tabs folds the shop away. What stays is a button in the same place that brings it back. */
+.hr-fold { flex: none; justify-content: center; width: 40px; margin-left: auto; padding: 0; color: #fff; }
+.horde-rush[data-folded] .hr-rail { padding: 0; }
+.horde-rush[data-folded] .hr-fold { width: auto; min-height: 42px; margin: 0; padding: 0 13px 0 14px; gap: 7px; border: 1.5px solid #8fb0ff70; border-radius: 14px; background: var(--hr-glass); color: #fff; font-size: 15px; box-shadow: 0 3px 0 #0a112299; }
+.horde-rush[data-folded] .hr-fold svg:first-child { color: var(--hr-gold); }
+.horde-rush[data-folded] .hr-fold svg:last-child { margin-left: 1px; transform: rotate(180deg); }
 .hr-ware { position: relative; flex: none; display: grid; justify-items: center; align-content: end; width: 80px; height: 94px; padding: 0 2px 5px; border-radius: 13px; border: 2px solid #ffffff2e; background: radial-gradient(circle at 50% 30%, var(--tint, #5a7bd0) -40%, #22325c 72%); box-shadow: 0 3px 0 #060b18; font-size: 12px; overflow: hidden; }
 .hr-ware .hr-face { width: 51px; height: 51px; }
 .hr-ware > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; line-height: 1.2; }
@@ -332,8 +339,10 @@
   .hr-deck { display: block; width: 100%; }
   .hr-hero { position: absolute; left: 0; bottom: 156px; width: 60px; height: 60px; }
   .hr-hero .hr-face { width: 48px; height: 48px; }
-  .hr-tabs { padding: 0 5px; }
-  .hr-tabs button { flex: 1; justify-content: center; min-height: 38px; padding: 0 2px; gap: 4px; font-size: 12.5px; }
+  .hr-rail { padding: 0 5px; }
+  .hr-tabs { flex: 1; }
+  .hr-tabs button, .hr-fold { min-height: 38px; }
+  .hr-tabs button { flex: 1 1 auto; justify-content: center; padding: 0 2px; gap: 4px; font-size: 12.5px; }
   .hr-ware { width: 74px; }
   .hr-ware kbd { display: none; }
   .hr-side { display: contents; }
@@ -358,6 +367,8 @@
   .hr-forces b { min-width: 3.2ch; font-size: 13.5px; }
   .hr-forces b svg { width: 14px; }
 }
+/* English names leave no room for the signs beside them. */
+@container horde-rush (max-width: 400px) { .hr-tabs button:lang(en) svg { display: none; } }
 /* Five buttons between the hero and the small map only just fit on a phone. */
 @container horde-rush (max-width: 374px) { .hr-looks { left: 70px; gap: 3px; } }
 @container horde-rush (max-width: 356px) {
@@ -369,6 +380,7 @@
   .hr-forces { padding: 0 6px; }
 }
 @container horde-rush (max-width: 316px) {
+  .hr-fold { width: 36px; } .hr-tabs button { min-width: 32px; }
   .hr-looks { grid-template-columns: repeat(3, 38px); }
   .hr-looks .hr-auto { grid-column: 1 / -1; display: flex; gap: 5px; width: auto; }
   .hr-auto span { display: inline; }
@@ -394,7 +406,7 @@
   .hr-ware .hr-face { width: 34px; height: 34px; }
   .hr-ware kbd { display: none; }
   .hr-wares { padding: 5px; gap: 5px; }
-  .hr-tabs button { min-height: 34px; }
+  .hr-tabs button, .hr-fold { min-height: 34px; }
   .hr-hero { width: 60px; height: 60px; } .hr-hero .hr-face { width: 48px; height: 48px; }
   .hr-side { display: contents; }
   .hr-map { position: absolute; left: 6px; bottom: 8px; width: 66px; }
@@ -429,11 +441,42 @@
   .hr-bottom { left: 6px; }
   .horde-rush:not([data-tool]) .hr-bottom > :has(+ .hr-deck) { margin-left: 66px; }
   .hr-hero { left: 0; bottom: 126px; }
+  .hr-fold { width: 32px; }
 }
 @container horde-rush (max-width: 500px) and (max-height: 460px) {
-  .hr-tabs { gap: 2px; padding-left: 3px; }
-  .hr-tabs button { padding: 0 3px; font-size: 12px; }
+  .hr-rail { gap: 2px; padding: 0 3px; }
+  .hr-tabs { gap: 2px; }
+  .hr-tabs button { padding: 0 2px; font-size: 12px; }
   .hr-tabs button svg { display: none; }
+}
+@container horde-rush (max-width: 350px) and (max-height: 460px) { .hr-tabs button:lang(en) { font-size: 11px; } }
+/* ------------------------------------------------------------- with the shop folded away everything else moves down to the edge */
+@container horde-rush (min-width: 640.1px) and (max-width: 1080px) and (min-height: 530.1px) {
+  .horde-rush[data-folded] .hr-side { bottom: 8px; }
+}
+@container horde-rush ((min-width: 640.1px) and (min-height: 530.1px)) or ((min-width: 1080.1px) and (min-height: 460.1px)) {
+  .horde-rush[data-folded] .hr-panel:not([data-kind=auto]) { max-height: calc(100% - 146px); }
+}
+/* A phone held upright: the hero and the small map in the corners, between them the buttons and under those the one for the shop.
+   With something in hand the line that says where it may go takes the whole width, so the map stays above it. */
+@container horde-rush (max-width: 640px) and (min-height: 460.1px) {
+  .horde-rush[data-folded] .hr-hero { bottom: 0; }
+  .horde-rush[data-folded]:not([data-tool]) .hr-map { bottom: 9px; }
+  .horde-rush[data-folded] .hr-looks { bottom: 55px; }
+  .horde-rush[data-folded] .hr-dock { width: 210px; margin-left: 68px; }
+  .horde-rush[data-folded] .hr-fold { flex: 1; min-height: 40px; }
+  .horde-rush[data-folded]:not([data-tool]) .hr-bottom > :has(+ .hr-deck) { margin-bottom: 66px; }
+}
+@container horde-rush (max-width: 374px) and (min-height: 460.1px) { .horde-rush[data-folded] .hr-dock { width: 202px; margin-left: 64px; } }
+@container horde-rush (max-width: 356px) and (min-height: 460.1px) { .horde-rush[data-folded] .hr-dock { width: 161px; } }
+@container horde-rush (max-width: 316px) and (min-height: 460.1px) {
+  .horde-rush[data-folded] .hr-dock { width: 124px; }
+  .horde-rush[data-folded]:not([data-tool]) .hr-bottom > :has(+ .hr-deck) { margin-bottom: 94px; }
+}
+@container horde-rush (max-width: 420px) and (max-height: 460px) {
+  .horde-rush[data-folded] .hr-hero { bottom: 0; }
+  .horde-rush[data-folded] .hr-dock { margin-left: 66px; }
+  .horde-rush[data-folded] .hr-fold { flex: 1; }
 }
 /* With something in hand a small screen shows the field instead of the shop. */
 @container horde-rush (max-width: 640px) or (max-height: 460px) {

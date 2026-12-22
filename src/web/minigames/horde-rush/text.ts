@@ -15,7 +15,7 @@ export const TEXT = {
   front: T('看最前线', 'Look at the front'), roads: T('显示敌军路线', 'Show the horde\'s road'), follow: T('镜头跟随英雄', 'Camera follows the hero'), zoomIn: T('放大', 'Zoom in'), zoomOut: T('缩小', 'Zoom out'), map: T('小地图', 'Map'),
   hero: T('英雄', 'Hero'), heroAway: T('英雄复活中', 'The hero is recovering'), seconds: T('秒', 's'),
   tabs: { towers: T('防御塔', 'Towers'), camps: T('兵营', 'Camps'), sky: T('空军', 'Air'), labs: T('研究', 'Labs'), hero: T('英雄', 'Hero') },
-  build: T('建造', 'Build'), order: T('开工', 'Go'), locked: T('去大学解锁', 'Study it at the university'),
+  build: T('建造', 'Build'), fold: T('收起建造栏', 'Fold the build bar away'), unfold: T('展开建造栏', 'Open the build bar'), order: T('开工', 'Go'), locked: T('去大学解锁', 'Study it at the university'),
   aimWall: T('点一下堵住整条路，或拖出一段城墙', 'Tap to wall off the road, or drag a line'), aimMine: T('点路面埋雷，英雄会跑过去', 'Tap the road and the hero will lay a mine there'), aimBuild: T('点空地放下', 'Tap open ground to place it'),
   noGold: T('金币不够', 'Not enough gold'), poor: T('金币用完了，英雄停下了', 'Out of gold, so the hero stopped'),
   wallLimit: T('城墙段数到上限了，可以去大学加筑墙队', 'No more wall segments. The university can add crews'), mineLimit: T('地雷到上限了', 'No more mines for now'), mineBad: T('这里埋不了雷', 'No mine can go here'), wallBad: T('这里筑不了墙', 'No wall can go here'),
@@ -78,9 +78,9 @@ export const HOW: Text[] = [
   T('工坊和大学的研究可以排队。点下去就付钱，撤回全额退款。', 'Studies line up in the workshop and the university. You pay at once and get all of it back when you call one off.'),
 ]
 /** Shown instead of the keys where there is only a finger to play with. */
-export const FINGERS = T('单指拖动地图，双指缩放。选好建筑后点地面放下轮廓，可以拖着挪，再点一下或按对勾就开工。', 'Drag to move the map and pinch to zoom. With a building picked, tap the ground to set its outline down, drag it about, then tap it again or press the tick to build.')
+export const FINGERS = T('单指拖动地图，双指缩放。选好建筑后点地面放下轮廓，可以拖着挪，再点一下或按对勾就开工。建造栏挡住视线时，点它右上角的箭头收起来。', 'Drag to move the map and pinch to zoom. With a building picked, tap the ground to set its outline down, drag it about, then tap it again or press the tick to build. The arrow at the corner of the build bar folds it out of your way.')
 export const KEYS: [string, Text][] = [
-  ['WASD', T('英雄移动', 'Move the hero')], ['← ↑ ↓ →', T('移动镜头', 'Move the camera')], ['Q / E', T('切换建造栏', 'Switch build tab')], ['1–9', T('选建筑', 'Pick a building')],
+  ['WASD', T('英雄移动', 'Move the hero')], ['← ↑ ↓ →', T('移动镜头', 'Move the camera')], ['Q / E', T('切换建造栏', 'Switch build tab')], ['1–9', T('选建筑', 'Pick a building')], ['B', T('收起 / 展开建造栏', 'Fold / open the build bar')],
   ['Space', T('提前来袭', 'Call the next wave')], ['F / H', T('看前线 / 看英雄', 'Find the front / the hero')], ['U / X', T('升级 / 拆除', 'Upgrade / sell')], ['T', T('AI 托管', 'Autoplay')], ['P', T('暂停', 'Pause')],
 ]
 

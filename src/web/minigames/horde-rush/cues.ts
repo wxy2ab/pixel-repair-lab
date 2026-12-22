@@ -1,0 +1,128 @@
+// Which sounds belong to what happens in the battle. HordeRush.tsx asks about every event and din.ts plays the answer.
+import type { Fx } from './engine'
+import { clamp } from './rng'
+import type { Noise } from './sounds'
+import type { UnitKind } from './types'
+import { UNITS } from './units'
+
+/** A sound; how loud it is beside its usual loudness; its pitch, below 1 for anything large; and after how many seconds it comes. */
+export type Cue = readonly [noise: Noise, loud?: number, pitch?: number, wait?: number]
+
+/** What a wall sounds like when it is struck and when it falls, by its grade. */
+export const STRUCK: readonly Noise[] = ['wood', 'stone', 'iron', 'mithril']
+const FALLEN: readonly Noise[] = ['splinter', 'crumble', 'crash', 'glass']
+/** Seconds until a giant that has been struck down lies on the ground, as in crowdview.ts, and between two fireworks, as in blasts.ts. */
+const THUD = .5, FIREWORKS = 16, APART = .22
+const NONE: readonly Cue[] = []
+
+/**
+ * Events that make no sound of their own here. The buttons' clicks of this app go with some of them; clashes, burning runners and walls
+ * that are being hacked at are far too many, so HordeRush.tsx turns each lot of them into one sound.
+ */
+export const QUIET = ['spark', 'mend', 'poor', 'study', 'mine'] as const
+
+/** What the player should hear wherever they are looking. */
+export const NEWS: ReadonlySet<string> = new Set(['build', 'ready', 'upgrade', 'learnt', 'ruin', 'herofall', 'heroback', 'corehit', 'wave', 'won', 'lost'])
+
+export function cues(e: Fx): readonly Cue[] {
+  const r = e.r ?? 1, n = e.n ?? 0
+  switch (e.k) {
+    // ---- who falls ----
+    case 'die': {
+      const kind = e.kind as UnitKind
+      // The end of a ram or a wagon is reported as a wreck.
+      if (!UNITS[kind]?.big || kind === 'ram' || kind === 'wagon') return NONE
+      if (kind === 'catapult') return [['splinter', 1.1, .9]]
+      if (kind === 'airship') return [['burst', 1], ['splinter', .9, .8, .1]]
+      if (kind === 'mech') return [['crash', .6, 1.05]]
+      const deep = clamp(1.3 - r * .22, .8, 1.15)
+      return kind === 'griffin' ? [['fall', .5, 1.2]] : [['roar', .8, deep * 1.15], ['fall', clamp(.45 + r * .3, .6, 1.1), deep, THUD]]
+    }
+    case 'herofall': return [['fall', .8, 1.3, .2]]
+    case 'heroback': return [['bless', 1.3]]
+    case 'burst': return [e.kind === 'balloon' ? ['burst', .9, 1.15] : e.kind === 'mech' ? ['boom', .8, 1.1] : e.kind === 'griffin' ? ['zap', 1] : ['pop', 1.1]]
+    case 'wreck': return [['splinter', 1.4, .85], ['fall', .7, 1.1, .25]]
+
+    // ---- what the defenders shoot ----
+    case 'shoot':
+      switch (e.kind) {
+        case 'arrow': return [['arrow', Math.min(1.2, .7 + n * .08)]]
+        case 'heavy': return [['bow']]
+        case 'ball': return [['gun']]
+        case 'bomb': return [['mortar']]
+        case 'pot': return [['toss']]
+        default: return [['pew']]
+      }
+    case 'grape': return [['grape']]
+    case 'bolt': return [[e.kind === 'core' ? 'surge' : 'zap']]
+    case 'beam': return [['beam']]
+    case 'nova': return [[e.kind === 'frost' ? 'frost' : 'bless']]
+    case 'strike': return [['thunder']]
+    case 'boom':
+      switch (e.kind) {
+        case 'ball': return [['burst', 1, clamp(1.35 - r * .15, .85, 1.2)]]
+        case 'shard': return [['pop']]
+        case 'shell': return [['boom', .8, 1.15]]
+        case 'quake': return [['quake']]
+        case 'pot': return [['fireball', .8, 1.1]]
+        case 'mine-fire': return [['fireball', 1.3, .85], ['boom', .6, 1.1]]
+        case 'mine-frost': return [['freeze']]
+        case 'mine-storm': return [['zap', 1.3, .8]]
+        default: return [['boom']]
+      }
+
+    // ---- shields, walls and the horde's giants ----
+    case 'shieldhit': return [['clang']]
+    case 'wardhit': return [['ping']]
+    case 'shieldbreak': return [['crash']]
+    case 'wardbreak': return [['glass', .9, 1.1]]
+    case 'slam': return [['slam'], [STRUCK[n], 1.2, .9]]
+    case 'smite': return [[STRUCK[n], 1.5, .8]]
+    case 'wallfall': return [[FALLEN[n]]]
+    case 'crack': return [['crack']]
+    case 'windup': {
+      if (e.kind === 'blaze' || e.kind === 'meteor' || e.kind === 'breath') return [['charge']]
+      return e.kind === 'slam' || e.kind === 'stomp' ? [['roar', .75, clamp(1.4 - r * .27, .8, 1.1)]] : NONE
+    }
+    case 'hurl':
+      switch (e.kind) {
+        case 'bomb': return [['whistle']]
+        case 'meteor': return [['comet']]
+        case 'pot': return [['toss', 1, .9]]
+        default: return [['whoosh', 1, e.kind === 'boulder' ? .85 : 1]]
+      }
+    case 'blow':
+      switch (e.kind) {
+        case 'sweep': return [['swing']]
+        case 'butt': return [['butt']]
+        case 'slam': return [['stomp', .7, 1.15]]
+        case 'stomp': return [['stomp', 1.1, .9]]
+        case 'blaze': return [['fireball', 1.4, .75], ['boom', .8, .9]]
+        case 'breath': return [['breath']]
+        case 'meteor': return [['boom', .9, .95], ['fireball', 1, .85]]
+        case 'boulder': return [['rock', 1.1, .85]]
+        case 'stone': case 'rock': return [['rock', .85, 1.05]]
+        case 'powder': return [['burst', .9, 1.1]]
+        case 'pot': return [['fireball', .8, 1.1]]
+        default: return [['boom', .85, 1.1]]
+      }
+    case 'drum': return [['drum']]
+    case 'exhume': return [['grave']]
+
+    // ---- the player's own works ----
+    case 'build': return [['hammer']]
+    case 'ready': return [['done']]
+    case 'upgrade': return n >= 5 ? [['crown']] : [['rise', 1, 1 + (n - 2) * .125]]
+    case 'sell': return [['crumble', .5, 1.2]]
+    case 'wall': return [[STRUCK[n], 1.4]]
+    case 'learnt': return [['learnt']]
+    case 'ruin': return [['ruin']]
+
+    // ---- the course of the battle ----
+    case 'corehit': return [['crystal', clamp(.5 + r * .4, .6, 1.2), clamp(1.2 - r * .15, .85, 1.15)]]
+    case 'wave': return [['horn'], ['cry', 1, 1, .9]]
+    case 'won': return Array.from({ length: FIREWORKS }, (_, i) => ['cracker', .8 + i % 3 * .12, 1, i * APART] as const)
+    case 'lost': return [['downfall']]
+  }
+  return NONE
+}

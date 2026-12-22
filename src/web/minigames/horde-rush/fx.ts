@@ -50,7 +50,8 @@ void main() {
   else { a = step(min(abs(vUv.x), abs(vUv.y)), 0.26) * step(max(abs(vUv.x), abs(vUv.y)), 0.9); }
   a *= vTint.a;
   if (a < 0.004) discard;
-  gl_FragColor = vec4(c * a, a * (1.0 - vKind.w));
+  // Light has to hide a part of what lies behind it, or it would lose its colour on snow and pale stone.
+  gl_FragColor = vec4(c * a, a * (1.0 - vKind.w * 0.45));
 }`
 
 const MARK_VERT = /* glsl */`
@@ -109,28 +110,28 @@ void main() {
   }
   a *= vTint.a;
   if (a < 0.004) discard;
-  gl_FragColor = vec4(c * a, a * (1.0 - add));
+  gl_FragColor = vec4(c * a, a * (1.0 - add * 0.5));
 }`
 
 const RIBBON_VERT = /* glsl */`
-attribute vec4 iA; attribute vec4 iB; attribute vec4 iC;
-varying vec2 vUv; varying vec4 vTint; varying float vHot;
+attribute vec4 iA; attribute vec4 iB; attribute vec4 iC; attribute vec4 iD;
+varying vec2 vUv; varying vec4 vTint; varying vec3 vHot;
 void main() {
   vec4 a = viewMatrix * vec4(iA.xyz, 1.0), b = viewMatrix * vec4(iB.xyz, 1.0);
   vec3 dir = b.xyz - a.xyz; float len = max(length(dir), 1e-4); dir /= len;
   vec3 side = normalize(cross(dir, normalize(a.xyz + b.xyz)));
-  float w = abs(iA.w);
-  vec3 p = mix(a.xyz, b.xyz, position.x * 0.5 + 0.5) + dir * position.x * w * 0.6 + side * position.y * w;
-  vUv = position.xy; vTint = iC; vHot = iB.w;
+  // Full ends are rounded off; where the ribbon goes on in a thinner piece nothing may stick out.
+  float s = position.x * 0.5 + 0.5, full = mix(iD.x, iD.y, s), w = iA.w * full;
+  vec3 p = mix(a.xyz, b.xyz, s) + dir * position.x * w * 0.6 * step(0.999, full) + side * position.y * w;
+  vUv = position.xy; vTint = iC; vHot = vec3(iB.w, full, iD.z);
   gl_Position = projectionMatrix * vec4(p, 1.0);
 }`
 const RIBBON_FRAG = /* glsl */`
-varying vec2 vUv; varying vec4 vTint; varying float vHot;
+varying vec2 vUv; varying vec4 vTint; varying vec3 vHot;
 void main() {
-  float e = abs(vUv.y), tail = mix(1.0, vUv.x * 0.5 + 0.5, step(vHot, 0.0));
-  float glow = (1.0 - e) * (1.0 - e), core = smoothstep(0.42, 0.16, e) * abs(vHot);
-  float a = (glow * 0.7 + core) * vTint.a * tail;
-  gl_FragColor = vec4(mix(vTint.rgb, vec3(1.0), core) * a, 0.0);
+  float e = abs(vUv.y), glow = (1.0 - e) * (1.0 - e), core = smoothstep(0.42, 0.16, e) * vHot.x;
+  float a = min(1.0, glow * 0.7 + core) * vTint.a * vHot.y;
+  gl_FragColor = vec4(mix(vTint.rgb, vec3(1.0), core) * a, a * vHot.z);
 }`
 
 const BAR_VERT = /* glsl */`
@@ -180,6 +181,8 @@ export class Fx {
   private sprites: Batch
   private marks: Batch
   private over: Batch
+  /** Warnings of blows. They lie on the ground too, but no smoke may hide them. */
+  private alarms: Batch
   private ribbons: Batch
   private barsBatch: Batch
   private n = 0
@@ -202,10 +205,11 @@ export class Fx {
     this.marks = new Batch(this.quad, make(MARK_VERT, MARK_FRAG, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), three, 256)
     this.over = new Batch(this.quad, make(MARK_VERT, MARK_FRAG, { depthTest: false }), three, 32)
     this.sprites = new Batch(this.quad, make(SPRITE_VERT, SPRITE_FRAG), three, 2048)
-    this.ribbons = new Batch(this.quad, make(RIBBON_VERT, RIBBON_FRAG), three, 256)
+    this.alarms = new Batch(this.quad, this.marks.mesh.material, three, 32)
+    this.ribbons = new Batch(this.quad, make(RIBBON_VERT, RIBBON_FRAG), [...three, ['iD', 4]], 256)
     this.barsBatch = new Batch(this.quad, make(BAR_VERT, BAR_FRAG, { depthTest: false, blending: THREE.NormalBlending }), [['iA', 4], ['iB', 4]], 64)
-    this.marks.mesh.renderOrder = 2; this.over.mesh.renderOrder = 3; this.ribbons.mesh.renderOrder = 6; this.sprites.mesh.renderOrder = 7; this.barsBatch.mesh.renderOrder = 9
-    this.group.add(this.marks.mesh, this.over.mesh, this.ribbons.mesh, this.sprites.mesh, this.barsBatch.mesh)
+    this.marks.mesh.renderOrder = 2; this.over.mesh.renderOrder = 3; this.alarms.mesh.renderOrder = 5.5; this.ribbons.mesh.renderOrder = 6; this.sprites.mesh.renderOrder = 7; this.barsBatch.mesh.renderOrder = 9
+    this.group.add(this.marks.mesh, this.over.mesh, this.alarms.mesh, this.ribbons.mesh, this.sprites.mesh, this.barsBatch.mesh)
     this.open()
   }
 
@@ -230,8 +234,8 @@ export class Fx {
   line(pts: number[], w: number, c: readonly number[], life: number, hot = 1) { if (this.lines.length < 220) this.lines.push({ a: pts, w, c, t: 0, life, hot }) }
 
   /** Marks and bars are set out anew every frame, between `open` and `close`. */
-  open() { this.marks.begin(); this.over.begin(); this.barsBatch.begin(); this.ribbons.begin() }
-  mark(kind: number, x: number, z: number, r: number, c: readonly number[], a = 1, add = 0, t = 0, rot = 0, y = .06) { this.put(this.marks, kind, x, y, z, r, c, a, add, t, rot) }
+  open() { this.marks.begin(); this.over.begin(); this.alarms.begin(); this.barsBatch.begin(); this.ribbons.begin() }
+  mark(kind: number, x: number, z: number, r: number, c: readonly number[], a = 1, add = 0, t = 0, rot = 0, y = .06) { this.put(kind === DANGER ? this.alarms : this.marks, kind, x, y, z, r, c, a, add, t, rot) }
   /** Like a mark, but never hidden behind anything. */
   hint(kind: number, x: number, z: number, r: number, c: readonly number[], a = 1, t = 0, rot = 0) { this.put(this.over, kind, x, .08, z, r, c, a, 0, t, rot) }
   private put(b: Batch, kind: number, x: number, y: number, z: number, r: number, c: readonly number[], a: number, add: number, t: number, rot: number) {
@@ -244,12 +248,26 @@ export class Fx {
     const k = this.barsBatch.next() * 4, [A, B] = this.barsBatch.data
     A[k] = x; A[k + 1] = y; A[k + 2] = z; A[k + 3] = w; B[k] = clamp(share, 0, 1); B[k + 1] = c[0]; B[k + 2] = c[1]; B[k + 3] = c[2]
   }
-  /** One frame of a beam or a trail. A trail fades towards its first end. */
-  beam(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, w: number, c: readonly number[], a: number, hot = 1, trail = false) {
-    const k = this.ribbons.next() * 4, [A, B, C] = this.ribbons.data
+  /**
+   * One frame of a beam or a trail. A trail runs out towards its first end: `from` and `to` say how much is left of it at either
+   * end. `cover` is how much it hides what lies behind: light has little, but needs some to keep its colour on snow and stone.
+   */
+  beam(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, w: number, c: readonly number[], a: number, hot = 1, from = 1, to = 1, cover = .85) {
+    const k = this.ribbons.next() * 4, [A, B, C, D] = this.ribbons.data
     A[k] = x0; A[k + 1] = y0; A[k + 2] = z0; A[k + 3] = w
-    B[k] = x1; B[k + 1] = y1; B[k + 2] = z1; B[k + 3] = trail ? -Math.max(.01, hot) : Math.max(.01, hot)
+    B[k] = x1; B[k + 1] = y1; B[k + 2] = z1; B[k + 3] = hot
     C[k] = c[0]; C[k + 1] = c[1]; C[k + 2] = c[2]; C[k + 3] = a
+    D[k] = from; D[k + 1] = to; D[k + 2] = cover
+  }
+  /** The tail of something in flight, bent the way it flew: `at` tells where it was at each moment, from `u0` until now, `u1`. */
+  tail(at: (u: number) => readonly [number, number, number], u0: number, u1: number, w: number, hot: readonly number[], cool: readonly number[], a = 1, core = .6, cover = .85) {
+    const n = 7
+    let p = at(u0)
+    for (let i = 0; i < n; i++) {
+      const q = at(u0 + (u1 - u0) * (i + 1) / n), k = (i + .5) / n
+      this.beam(p[0], p[1], p[2], q[0], q[1], q[2], w, [cool[0] + (hot[0] - cool[0]) * k, cool[1] + (hot[1] - cool[1]) * k, cool[2] + (hot[2] - cool[2]) * k], a, core * k, i / n, (i + 1) / n, cover)
+      p = q
+    }
   }
 
   close(dt: number) {
@@ -268,7 +286,7 @@ export class Fx {
       const u = l.t / l.life, a = l.a
       for (let k = 0; k + 5 < a.length; k += 3) this.beam(a[k], a[k + 1], a[k + 2], a[k + 3], a[k + 4], a[k + 5], l.w * (1 - u * .5), l.c, 1 - u * u, l.hot)
     }
-    this.marks.end(); this.over.end(); this.ribbons.end(); this.barsBatch.end()
+    this.marks.end(); this.over.end(); this.alarms.end(); this.ribbons.end(); this.barsBatch.end()
     this.drift(dt)
   }
 
@@ -301,5 +319,5 @@ export class Fx {
   }
   get count() { return this.n }
   clear() { this.n = 0; this.lines = []; this.rings = [] }
-  dispose() { for (const b of [this.marks, this.over, this.ribbons, this.sprites, this.barsBatch]) b.dispose(); for (const m of this.mats) m.dispose(); this.quad.dispose() }
+  dispose() { for (const b of [this.marks, this.over, this.alarms, this.ribbons, this.sprites, this.barsBatch]) b.dispose(); for (const m of this.mats) m.dispose(); this.quad.dispose() }
 }

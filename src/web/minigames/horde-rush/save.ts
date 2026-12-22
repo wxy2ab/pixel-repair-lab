@@ -48,6 +48,6 @@ export function writeAuto(mode: AutoMode) {
 }
 
 /** Small choices that should still hold next time. */
-export interface Prefs { speed: number; map: boolean; field: number }
-export const readPrefs = (): Prefs => ({ speed: 1, map: true, field: 1, ...read<Partial<Prefs>>('prefs', {}) })
+export interface Prefs { speed: number; map: boolean; field: number; /** The shop is folded away. */ fold: boolean }
+export const readPrefs = (): Prefs => ({ speed: 1, map: true, field: 1, fold: false, ...read<Partial<Prefs>>('prefs', {}) })
 export const writePrefs = (p: Partial<Prefs>) => write('prefs', { ...readPrefs(), ...p })
