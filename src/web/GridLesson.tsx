@@ -300,7 +300,8 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
       before={displayedAction ? mapRun?.frames[shownFrame - 1]?.state ?? initialSnapshot(scenario) : snapshot} frame={displayedAction}
       submitted={mapRun?.frames.slice(0, shownFrame + 1).findLast(item => item.action === 'submit')?.value}
       onStep={hasCommands && !observation.active && phase !== 'running' && phase !== 'done' ? pulseClock : undefined} />}
-    <Board level={scenario} locale={locale} snapshot={snapshot} activity={gridStepActivity(currentStep)} showHardware={!bench} warehouseArrival={warehouseArrival} ambientPaused={phase === 'paused' || phase === 'done'}
+    <Board level={scenario} locale={locale} snapshot={snapshot} showHardware={!bench} warehouseArrival={warehouseArrival} ambientPaused={phase === 'paused' || phase === 'done'}
+      activity={scenario.warehouse && (observation.active || frameIndex !== playbackIndex) ? undefined : gridStepActivity(currentStep)}
       victoryAt={!observation.active && phase === 'done' && result?.won ? victoryAt : undefined}
       exitLabel={ferry ? t('登船点', 'Ferry dock') : undefined}
       trail={trail.visible && !observation.active ? gridTrailAt(scenario, mapRun, shownFrame) : undefined} />
