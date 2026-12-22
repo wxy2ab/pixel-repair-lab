@@ -301,6 +301,7 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
       submitted={mapRun?.frames.slice(0, shownFrame + 1).findLast(item => item.action === 'submit')?.value}
       onStep={hasCommands && !observation.active && phase !== 'running' && phase !== 'done' ? pulseClock : undefined} />}
     <Board level={scenario} locale={locale} snapshot={snapshot} showHardware={!bench} warehouseArrival={warehouseArrival} ambientPaused={phase === 'paused' || phase === 'done'}
+      laserTrial={laser ? { mode: 'crossing', paused: phase === 'paused' || phase === 'done', hit: frame?.issue?.code === 'laserHit' } : undefined}
       activity={scenario.warehouse && (observation.active || frameIndex !== playbackIndex) ? undefined : gridStepActivity(currentStep)}
       victoryAt={!observation.active && phase === 'done' && result?.won ? victoryAt : undefined}
       exitLabel={ferry ? t('登船点', 'Ferry dock') : undefined}

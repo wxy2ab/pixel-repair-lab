@@ -23,8 +23,9 @@ const directionsOnly = (id: string): id is Direction => Object.hasOwn(gridOffset
 const at = (p: Position, q: Position) => p.x === q.x && p.y === q.y
 const address = (p: Position) => p.x + ',' + p.y
 
-function MirrorBoard({ scene, snapshot, trail, rival, hit, locale, cellControl }: {
+function MirrorBoard({ scene, snapshot, trail, rival, hit, locale, cellControl, turn, playing }: {
   scene: GridLevel; snapshot: GridSnapshot; trail: Position[]; rival?: boolean; hit?: boolean; locale: Locale
+  turn?: number; playing?: boolean
   cellControl?: (position: Position) => ReactNode
 }) {
   const state = snapshot.devices
@@ -32,6 +33,7 @@ function MirrorBoard({ scene, snapshot, trail, rival, hit, locale, cellControl }
     <FlatMap locale={locale} cellControl={cellControl} frame={{
       tiles: scene.tiles, exit: scene.objectives.find(goal => goal.type === 'exit'), items: snapshot.items,
       playerPosition: snapshot.player, playerDown: rival, opponents: rival ? [snapshot.player] : [], ambientPaused: !cellControl,
+      gridTurn: turn ?? 0, laserTrial: { mode: cellControl ? 'edit' : 'race', paused: !cellControl && !playing, hit },
       devices: state && scene.devices?.map(device => boardDevice(device, state, snapshot.turn)),
       hazards: state?.hazards, trailEdges: visibleTrailEdges(trail),
     }} />
@@ -212,6 +214,7 @@ export function MirrorRace({ level, locale, initialDraft, onDraftChange, onCompl
         data-position={address(state.player)} data-turn={frame.turn} data-outcome={kind}>
         <h3>{rival ? t('最短路机器人', 'Shortest-path bot') : t('芽芽', 'Sprout')}</h3>
         <MirrorBoard scene={scene} locale={locale} snapshot={state} rival={rival} hit={kind === 'laser'}
+          turn={frame.turn} playing={cursor.playing}
           trail={race.frames.slice(0, cursor.step + 1).map(f => f[which].player)} />
         <p className="ferry-status" data-met-goal={metGoal || undefined}>
           {metGoal && <span className="race-goal-check"><span aria-hidden="true">✓</span><span className="sr-only">{t('本项目标已达成', 'Objective met')}</span></span>}
