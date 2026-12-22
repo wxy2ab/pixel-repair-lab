@@ -1,0 +1,58 @@
+P0NIC v1.4.0 — W-Mai
+Source: https://github.com/W-Mai/P0NIC
+Release: https://github.com/W-Mai/P0NIC/releases/tag/v1.4.0
+Tag commit: d610234784b5aad3053ed026eb68746f2fbe4454
+Official P0NIC-web-wasm.zip SHA-256: de8a13dc78f2915c37ee95b03dac1e8124e31d7202df8e9ff309dda90353c57a
+
+The icons are from the official release archive, whose checksum was verified.
+The JavaScript and WebAssembly were rebuilt from the tagged source with
+games/p0nic/station-locale.patch using Rust 1.100.1 and wasm-bindgen 0.2.130.
+The embedded HTML adds the locale bridge and removes standalone PWA
+registration and origin-wide cache clearing. See games/p0nic/README.md for
+rebuild steps. The upstream README and Cargo.toml
+state MIT License © W-Mai; the complete MIT text is included in MIT.txt.
+
+The packaged font atlases use Ark Pixel and Fusion Pixel. Their OFL 1.1
+notices and upstream provenance are included here. Third-party Rust dependency
+license audit is pending; the upstream release does not include a complete
+transitive dependency notice bundle. Do not treat this notice as a completed
+distribution license audit.
+
+Dependency inventory: Cargo.lock is the upstream tagged source lockfile. Every
+one of its 336 crates.io archives was retrieved by name and exact version and
+SHA-256 verified against that lockfile. crate-inventory.json records license
+expressions and archive URLs. crate-notices.txt contains deduplicated root-level
+license/notice files from those archives, keyed by their original file SHA-256;
+the inventory maps each crate to those texts. This is a conservative inventory
+of all lockfile packages, including non-web and build-time dependencies, not an
+attestation of what was linked to the released WebAssembly binary.
+
+65 crate archives lack a root-level license or notice file. For five mirui
+crates, the MIT notice from upstream tag v0.62.0 is included separately in
+mirui-MIT.txt and linked in the inventory. The xrune v1.11.1 crates declare
+MIT, but their archives and matching upstream tag contain no license notice;
+other missing notices, any nested notices or assets and exact WASM dependency
+selection still need review. No claim of a completed legal or copyright audit
+is made.
+
+Targeted Web dependency resolution (2026-12-22): The tagged source was
+resolved offline with Cargo using `cargo tree --locked --target
+wasm32-unknown-unknown --no-default-features --edges normal,build`. All 60
+unique registry packages in this target tree are in crate-inventory.json and
+marked `web_tree: true`; the preserved tree includes host build dependencies.
+This dependency tree includes host build dependencies and is not a list of
+what is linked into the WebAssembly binary. The only four target-tree packages without a root-level
+license notice after the mirui upstream notice was recovered are xrune,
+xrune-incant, xrune-nexus and xrune-sigil, all version 1.11.1. Each package
+metadata declares `license = "MIT"` and `authors = ["Benign X ..."]`.
+Neither their registry archives nor the matching upstream tag v1.11.1 includes
+an MIT notice or copyright line. The standard MIT license is included in
+MIT.txt, but the missing original copyright notice remains unverified. Review
+of nested notices and non-code resources remains outstanding.
+
+A second resolution with `--edges normal` returned 52 packages reachable only
+through normal dependency edges; the remaining eight appear only when build
+edges are included. They are marked by `web_normal_edges` in the inventory.
+Normal edges are not proof of runtime linkage: they can include procedural
+macros compiled for the host. Cargo resolution here used a Windows host, so
+its build dependencies may differ from the Linux host used by upstream CI.
