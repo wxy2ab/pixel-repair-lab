@@ -1,4 +1,7 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect as strict, test, type Locator, type Page } from '@playwright/test'
+
+// Software rendering on a busy machine takes seconds for a picture, and what a tap does is only seen two pictures later.
+const expect = strict.configure({ timeout: 30_000 })
 
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
 
@@ -42,14 +45,14 @@ async function settle(page: Page, game: Locator) {
 const covered = (game: Locator) => game.evaluate(el => {
   // Without waiting for it to rise: on a slow machine it would be gone by then.
   for (const a of el.querySelector('.hr-toast')?.getAnimations() ?? []) a.finish()
-  const parts = [...el.querySelectorAll('.hr-toast, .hr-hero, .hr-looks button, .hr-map, .hr-tabs button, .hr-wares')].map(e => ({ name: e.className || e.id || e.tagName, r: e.getBoundingClientRect() })).filter(p => p.r.width && p.r.height), found: string[] = []
+  const parts = [...el.querySelectorAll('.hr-toast, .hr-aim, .hr-hero, .hr-looks button, .hr-map, .hr-tabs button, .hr-fold, .hr-wares')].map(e => ({ name: e.className || e.id || e.tagName, r: e.getBoundingClientRect() })).filter(p => p.r.width && p.r.height), found: string[] = []
   if (!el.querySelector('.hr-toast')) found.push('no message')
   parts.forEach((a, i) => parts.slice(i + 1).forEach(b => { if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2) found.push(`${a.name} and ${b.name}`) }))
   return found
 })
 
 test('mouse and keys: follow the first lesson, build where it points, call the horde and upgrade', async ({ page }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(300_000)
   const game = await open(page, 1)
   await expect(game.getByRole('heading', { level: 2 })).toHaveText('第一轮齐射')
   await game.getByRole('button', { name: '开战' }).click()
@@ -100,7 +103,7 @@ test('mouse and keys: follow the first lesson, build where it points, call the h
 })
 
 test('a battle is kept over a reload, and another language changes nothing but the words', async ({ page }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(300_000)
   let game = await open(page, 12)
   await game.locator('[data-act=begin]').click()
   await page.keyboard.press('1')
@@ -127,7 +130,7 @@ test('a battle is kept over a reload, and another language changes nothing but t
 })
 
 test('a workshop takes a line of studies, pays back what is called off, and keeps the line over a reload', async ({ page }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(300_000)
   await page.setViewportSize({ width: 960, height: 640 })
   let game = await open(page, 14)
   await game.locator('[data-act=begin]').click()
@@ -172,7 +175,7 @@ test('a workshop takes a line of studies, pays back what is called off, and keep
 })
 
 test('a building on the only way turns red before it is placed, and a leaner spot beside the road is green', async ({ page }) => {
-  test.setTimeout(120_000)
+  test.setTimeout(240_000)
   const game = await open(page, 3)
   await game.locator('[data-act=begin]').click()
   const at = await marked(game)
@@ -188,7 +191,7 @@ test('a building on the only way turns red before it is placed, and a leaner spo
 
 test('everything in the shop can be held over the ground and put back', async ({ page }) => {
   // Twenty-five things to pick up, each drawn for the first time.
-  test.setTimeout(270_000)
+  test.setTimeout(540_000)
   // A smaller window is drawn faster without a graphics card.
   await page.setViewportSize({ width: 960, height: 640 })
   const game = await open(page)
@@ -215,7 +218,7 @@ test('everything in the shop can be held over the ground and put back', async ({
 })
 
 test('every eleventh tap on the crystal in the corner gives 999999 gold, to a mouse and to a finger', async ({ page, browser, baseURL }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(300_000)
   await page.setViewportSize({ width: 960, height: 640 })
   const game = await open(page, 12), crystal = game.locator('.hr-crystal')
   await game.locator('[data-act=begin]').click()
@@ -252,7 +255,7 @@ test('every eleventh tap on the crystal in the corner gives 999999 gold, to a mo
 })
 
 test('the AI takes over everything, the building or the hero, chosen by mouse, key and finger', async ({ page, browser, baseURL }) => {
-  test.setTimeout(180_000)
+  test.setTimeout(360_000)
   let game = await open(page, 14)
   const button = () => game.locator('[data-act=auto]'), choice = () => game.getByRole('dialog', { name: 'AI 托管' }), blur = () => page.evaluate(() => { window.dispatchEvent(new Event('blur')) })
   await game.locator('[data-act=begin]').click()
@@ -305,7 +308,7 @@ test('the AI takes over everything, the building or the hero, chosen by mouse, k
 })
 
 test('a small phone held sideways keeps the shop clear of the map and the buttons', async ({ browser, baseURL }) => {
-  test.setTimeout(120_000)
+  test.setTimeout(240_000)
   const context = await browser.newContext({ baseURL, viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true })
   try {
     const page = await context.newPage(), game = await open(page, 12)
@@ -325,8 +328,69 @@ test('a small phone held sideways keeps the shop clear of the map and the button
   } finally { await context.close() }
 })
 
+test('the build bar folds away and leaves more of the field to see, until it is needed again', async ({ browser, baseURL }) => {
+  test.setTimeout(480_000)
+  const context = await browser.newContext({ baseURL, viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })
+  try {
+    const page = await context.newPage()
+    let game = await open(page, 14)
+    const fold = () => game.locator('[data-act=fold]')
+    /** The share of the stage where a finger would meet the field and nothing else. */
+    const free = () => game.evaluate(el => {
+      const r = el.getBoundingClientRect(), field = el.querySelector('.hr-field'), across = 24, down = 40
+      let n = 0
+      for (let i = 0; i < across; i++) for (let k = 0; k < down; k++) if (document.elementFromPoint(r.x + (i + .5) / across * r.width, r.y + (k + .5) / down * r.height) === field) n++
+      return n / across / down
+    })
+    await game.locator('[data-act=begin]').tap()
+    for (const [width, height, more] of [[700, 720, .08], [667, 375, .1], [320, 568, .2], [360, 740, .15]]) {
+      await page.setViewportSize({ width, height })
+      await expect(fold()).toHaveAttribute('aria-expanded', 'true')
+      await game.evaluate(el => el.scrollIntoView({ block: 'end' }))
+      const before = await free()
+      await fold().tap()
+      await expect(fold()).toHaveAttribute('aria-expanded', 'false')
+      await expect(game.locator('[data-ware], [data-tab]')).toHaveCount(0)
+      expect(await free(), `${width}×${height}`).toBeGreaterThan(before + more)
+      // Everything that is left has moved together, and a message still finds its place above it.
+      await game.locator('.hr-next button').first().tap()
+      expect(await covered(game), `${width}×${height}`).toEqual([])
+      if (width !== 360) await fold().tap()
+    }
+
+    // The digits still pick from the bar, and what is picked can be set down and confirmed with a finger.
+    await page.keyboard.press('1')
+    await expect(game).toHaveAttribute('data-tool', 'build')
+    const box = (await game.locator('.hr-field').boundingBox())!
+    for (let k = 0; k < 12 && !await number(game, 'buildings'); k++) {
+      await page.touchscreen.tap(box.x + box.width * (.16 + .68 * (k * .37 % 1)), box.y + box.height * (.4 + .24 * (k * .61 % 1)))
+      if (await game.locator('.hr-aim[data-tone=clear]').count()) await game.locator('[data-act=place]').tap()
+    }
+    await expect(game).toHaveAttribute('data-buildings', '1')
+    await expect(fold()).toHaveAttribute('aria-expanded', 'false')
+    // Looking for another tab opens it, and its own key folds it again.
+    await page.keyboard.press('e')
+    await expect(game.locator('[data-tab=camps]')).toHaveAttribute('aria-selected', 'true')
+    await page.keyboard.press('b')
+    await expect(fold()).toHaveAttribute('aria-expanded', 'false')
+
+    // The choice is kept for the next visit. A lesson opens the bar to show what it talks about, and points at the button if it is folded again.
+    await page.reload()
+    game = await open(page, 14)
+    await game.locator('[data-act=begin]').tap()
+    await expect(fold()).toHaveAttribute('aria-expanded', 'false')
+    game = await open(page, 2)
+    await game.locator('[data-act=begin]').tap()
+    await expect(game.locator('[data-ware=barracks]')).toHaveAttribute('data-point', 'true')
+    await fold().tap()
+    await expect(fold()).toHaveAttribute('data-point', 'true')
+    await fold().tap()
+    await expect(game.locator('[data-ware=barracks]')).toBeInViewport({ ratio: 1 })
+  } finally { await context.close() }
+})
+
 test('fingers on a phone: walk the hero, draw a wall across the road and reach every button', async ({ browser, baseURL }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(300_000)
   const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
   try {
     const page = await context.newPage(), game = await open(page, 4)
@@ -352,7 +416,7 @@ test('fingers on a phone: walk the hero, draw a wall across the road and reach e
 })
 
 test('a phone that cannot turn its screen gets a turned picture, and builds where the finger is', async ({ browser, baseURL }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(300_000)
   const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
   try {
     const page = await context.newPage()

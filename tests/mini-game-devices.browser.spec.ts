@@ -114,7 +114,8 @@ for (const device of [
   test.describe(device.name, () => {
     test.use({ viewport: device.viewport, isMobile: true, hasTouch: true })
     test(`all ${games.length} games accept touch in fullscreen and return to the current game`, async ({ page }) => {
-      test.setTimeout(180_000)
+      // The 3D games take up to thirty seconds each without a graphics card, most others three.
+      test.setTimeout(games.length * 10_000)
       if (!device.native) await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }))
       for (const id of games) await test.step(id, async () => {
         const player = page.locator('.mini-game-screen, .open-game-player')

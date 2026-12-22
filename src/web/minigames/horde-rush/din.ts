@@ -1,130 +1,185 @@
-// The noise of the battlefield: the rumble of thousands of feet under everything else, and short bursts for clashes, shots
-// and blasts. All of it is synthesized, and it follows the shared sound switch of the games.
+// Plays the noise of the battlefield: marching feet, wings, fire and fighting under everything else, and on top of it a sound for
+// each thing that happens. sounds.ts works them out, cues.ts says which belongs to what. It follows the shared sound switch of the games.
 import { gameSoundEnabled } from '../../challengeSound'
 import { clamp } from './rng'
+import { LOOPS, NOISES, RATE, SOUNDS, make, type Cast, type Loop, type Noise, type Piece, type Sound } from './sounds'
+import type { Made } from './sounds.worker'
 
-type Wave = OscillatorType | 'noise'
-type Voice = [wave: Wave, from: number, to: number, seconds: number, gain: number, delay?: number]
-const VOICES = {
-  clash: [['noise', 2600, 700, .05, .05], ['triangle', 1500, 900, .05, .016]],
-  thud: [['noise', 900, 140, .12, .1], ['sine', 120, 52, .16, .12]],
-  arrow: [['noise', 4200, 1200, .09, .045]],
-  heavy: [['noise', 3000, 500, .13, .06], ['triangle', 420, 120, .1, .03]],
-  bolt: [['sawtooth', 1500, 260, .1, .022], ['noise', 5200, 1500, .09, .04]],
-  gun: [['noise', 1100, 90, .26, .16], ['sine', 128, 38, .28, .17]],
-  boom: [['noise', 800, 45, .5, .2], ['sine', 88, 28, .5, .22]],
-  flame: [['noise', 900, 420, .3, .035]],
-  frost: [['noise', 5200, 1800, .26, .045], ['sine', 1700, 900, .2, .012]],
-  light: [['sine', 760, 1180, .16, .028], ['sine', 1520, 1900, .12, .014, .03]],
-  smash: [['noise', 1900, 220, .22, .14], ['triangle', 210, 70, .18, .09]],
-  slam: [['noise', 1300, 80, .24, .2], ['sine', 104, 34, .32, .24]],
-  stomp: [['noise', 700, 38, .55, .26], ['sine', 74, 23, .62, .32], ['noise', 2200, 300, .14, .06, .02]],
-  swing: [['noise', 2600, 420, .2, .08], ['sine', 150, 60, .14, .08, .05]],
-  whoosh: [['noise', 420, 2200, .32, .05]],
-  drum: [['sine', 128, 58, .2, .15], ['noise', 420, 120, .09, .05], ['sine', 128, 58, .16, .1, .17]],
-  grave: [['sawtooth', 210, 92, .5, .018], ['noise', 700, 180, .5, .05]],
-  hack: [['noise', 1500, 340, .06, .07], ['triangle', 230, 105, .07, .06]],
-  glass: [['noise', 6200, 1400, .3, .07], ['sine', 2300, 1250, .26, .03], ['sine', 3100, 1700, .22, .02, .05]],
-  roar: [['sawtooth', 96, 44, .7, .045], ['noise', 520, 90, .7, .07]],
-} satisfies Record<string, Voice[]>
-export type Noise = keyof typeof VOICES
-/** Shortest pause between two of the same sound. */
-const REST: Partial<Record<Noise, number>> = { slam: .16, hack: .12, clash: .055, arrow: .09, heavy: .12, bolt: .11, flame: .24, thud: .09, boom: .1, gun: .1, roar: 1.6, stomp: .16, swing: .14, whoosh: .16, drum: .7, grave: .5, light: .12, frost: .2 }
+/** How many sounds of a cast may be heard at once. */
+export const STAGE: Record<Cast, number> = { crowd: 5, shot: 9, blast: 8, beast: 7, call: 6 }
+/** Loudness of the loops when there is as much to hear as there can be. */
+const BED: Record<Loop, number> = { feet: .62, wings: .6, fire: .5, fray: .8 }
+/** Loudness of everything. The limiter that follows makes quiet sounds twice as loud, and `LIMITER.after` is what is left of that. */
+const OUT = .9, LIMITER = { threshold: -15, knee: 10, ratio: 8, attack: .003, release: .16, after: .7 }
+/** Milliseconds a picture that the page spends on working out sounds if nobody does it for it: on a panel, and in the middle of a battle. */
+const AHEAD = 7, ASIDE = 1
+
+/** The sounds are the same in every battle, so they are worked out once a visit, and are copied for the loudspeaker when they are first heard. */
+const shelf = new Map<string, Float32Array | AudioBuffer>()
+/** What is still to be worked out: the loops, one version of each sound, and then the other versions. */
+let ahead: Piece[] | null = null
+/** Works it out beside the page. Together the sounds take a phone some seconds, and the first pictures of a battle would falter. */
+let helper: Worker | null = null
+
+function prepare() {
+  const list: Piece[] = [...LOOPS.map((k): Piece => [k, 0]), ...[0, 1, 2, 3, 4].flatMap(v => NOISES.filter(n => v < SOUNDS[n].many).map((n): Piece => [n, v]))]
+  try {
+    const worker = helper = new Worker(new URL('./sounds.worker.ts', import.meta.url), { type: 'module' }), end = () => { worker.terminate(); helper = null }
+    // The answers come in the order of the list, so what is left of it is what the page has to do if the helper fails.
+    worker.onmessage = ({ data: { piece, sound } }: MessageEvent<Made>) => {
+      const key = piece.join('')
+      if (!shelf.has(key)) shelf.set(key, sound)
+      list.shift()
+      if (!list.length) end()
+    }
+    worker.onerror = end
+    worker.postMessage(list)
+  } catch { helper = null }
+  return list
+}
+
+interface Player { source: AudioBufferSourceNode; gain: GainNode; /** How loud it is, beside the others of its cast. */ force: number }
+interface Later { at: number; noise: Noise; loud: number; side: number; pitch: number }
 
 export class Din {
   private audio?: AudioContext
-  private out?: GainNode
-  private feet?: GainNode
-  private wind?: GainNode
-  private hiss?: AudioBuffer
-  private last = new Map<string, number>()
-  private busy = 0
+  private out!: GainNode
+  /** Loops and small sounds go through here. A giant's blow holds them down for a moment, which makes it larger. */
+  private low!: GainNode
+  private loops: Partial<Record<Loop, GainNode>> = {}
+  private stage: Record<Cast, Player[]> = { crowd: [], shot: [], blast: [], beast: [], call: [] }
+  /** When each sound may be heard again. */
+  private free = new Map<Noise, number>()
+  private turn = new Map<Noise, number>()
+  private later: Later[] = []
+  private hush = 0
+  private hushed = 0
+  private held = 0
+  private woken = false
+  private asked = -1e9
 
   /** Browsers only let sound start from a tap or a key. */
   wake() {
-    if (!gameSoundEnabled() || this.audio) { if (this.audio?.state === 'suspended' && gameSoundEnabled()) void this.audio.resume().catch(() => {}); return }
+    this.woken = true
+    if (!gameSoundEnabled()) return
+    if (this.audio) { this.resume(this.audio); return }
     try {
       const Audio = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
       if (!Audio) return
-      const a = this.audio = new Audio(), out = this.out = a.createGain()
-      out.gain.value = .9
-      out.connect(a.destination)
-      const rate = a.sampleRate, hiss = this.hiss = a.createBuffer(1, rate, rate), h = hiss.getChannelData(0)
-      for (let i = 0; i < h.length; i++) h[i] = Math.random() * 2 - 1
-      this.feet = this.loop(tramp(a), 1200)
-      this.wind = this.loop(hiss, 700)
-      void a.resume().catch(() => {})
+      const a = this.audio = new Audio(), out = this.out = a.createGain(), low = this.low = a.createGain(), limit = a.createDynamicsCompressor(), after = a.createGain()
+      for (const k of ['threshold', 'knee', 'ratio', 'attack', 'release'] as const) limit[k].value = LIMITER[k]
+      out.gain.value = OUT
+      after.gain.value = LIMITER.after
+      low.connect(out)
+      out.connect(limit).connect(after).connect(a.destination)
+      this.hushed = a.currentTime
+      this.resume(a)
     } catch { this.audio = undefined }
   }
-  private loop(buffer: AudioBuffer, cut: number) {
-    const a = this.audio!, source = a.createBufferSource(), filter = a.createBiquadFilter(), gain = a.createGain()
-    source.buffer = buffer; source.loop = true
-    filter.type = 'lowpass'; filter.frequency.value = cut
+  /** A phone call interrupts the sound as well, so it is asked to go on again and again, but not with every picture. */
+  private resume(a: AudioContext) {
+    if (a.state === 'running' || performance.now() - this.asked < 400) return
+    this.asked = performance.now()
+    void a.resume().catch(() => {})
+  }
+
+  /** Has the sounds worked out before they are heard. Without a helper it does so itself, until `ms` milliseconds are over. */
+  private rehearse(ms: number) {
+    ahead ??= prepare()
+    if (!helper) for (const end = performance.now() + ms; ahead.length && performance.now() < end;) this.shelve(ahead.shift()!)
+  }
+  private shelve(piece: Piece) {
+    const key = piece.join('')
+    let d = shelf.get(key)
+    if (!d) shelf.set(key, d = make(piece))
+    return d
+  }
+  private take(...piece: Piece) {
+    const d = this.shelve(piece)
+    if (!(d instanceof Float32Array)) return d
+    const buffer = this.audio!.createBuffer(1, d.length, RATE)
+    buffer.getChannelData(0).set(d)
+    shelf.set(piece.join(''), buffer)
+    return buffer
+  }
+
+  /**
+   * Call this for every picture. `on` is false while the battle is held: then nothing is heard. The levels, from 0 to 1, say how much of
+   * each loop there is.
+   */
+  frame(on: boolean, levels: Partial<Record<Loop, number>> = {}) {
+    if (gameSoundEnabled()) this.rehearse(on ? ASIDE : AHEAD)
+    // The sound was switched on in the middle of the battle.
+    if (on && !this.audio && this.woken) this.wake()
+    const a = this.audio
+    if (!a) return
+    if (!on || !gameSoundEnabled() || document.hidden) {
+      if (a.state !== 'running') return
+      // It fades for a moment, because a sound that is cut off clicks.
+      this.out.gain.setTargetAtTime(0, a.currentTime, .012)
+      this.held ||= window.setTimeout(() => { this.held = 0; this.asked = -1e9; void a.suspend().catch(() => {}) }, 70)
+      return
+    }
+    if (this.held) { clearTimeout(this.held); this.held = 0 }
+    this.resume(a)
+    const now = a.currentTime
+    this.out.gain.setTargetAtTime(OUT, now, .02)
+    this.hush *= Math.exp((this.hushed - now) * 3.4)
+    this.hushed = now
+    this.low.gain.setTargetAtTime(1 - .6 * this.hush, now, .03)
+    for (const k of LOOPS) {
+      const level = clamp(levels[k] ?? 0, 0, 1)
+      // Loops take longest to work out, and nobody misses one for a moment.
+      if (!this.loops[k] && (!level || helper && !shelf.has(k + 0))) continue
+      const heard = this.loops[k] ??= this.run(k)
+      heard.gain.setTargetAtTime(level * BED[k], now, .25)
+    }
+    for (let i = this.later.length - 1; i >= 0; i--) if (this.later[i].at <= now) { const [s] = this.later.splice(i, 1); this.play(s.noise, s.loud, s.side, s.pitch) }
+  }
+  private run(kind: Loop) {
+    const a = this.audio!, source = a.createBufferSource(), gain = a.createGain()
+    source.buffer = this.take(kind, 0)
+    source.loop = true
     gain.gain.value = 0
-    source.connect(filter).connect(gain).connect(this.out!)
+    source.connect(gain).connect(this.low)
     source.start()
     return gain
   }
-  /** `ground` and `air` are how many runners are on the screen; nothing is heard while the battle stands still. */
-  frame(running: boolean, ground: number, air: number) {
-    const a = this.audio
-    if (!a) return
-    const on = running && gameSoundEnabled() && !document.hidden
-    if (!on && a.state === 'running') { this.feet!.gain.value = this.wind!.gain.value = 0; void a.suspend().catch(() => {}); return }
-    if (on && a.state === 'suspended') void a.resume().catch(() => {})
-    if (!on) return
-    this.feet!.gain.setTargetAtTime(.62 * clamp(ground / 700, 0, 1) ** .6, a.currentTime, .25)
-    this.wind!.gain.setTargetAtTime(.02 * clamp(air / 120, 0, 1), a.currentTime, .4)
-  }
-  play(noise: Noise, loud = 1) {
-    const a = this.audio
-    if (!a || a.state !== 'running' || !gameSoundEnabled() || loud < .06) return
-    const last = this.last.get(noise)
-    if (last !== undefined && a.currentTime - last < (REST[noise] ?? .06) || this.busy > 26) return
-    this.last.set(noise, a.currentTime)
-    const pitch = .88 + Math.random() * .24
-    for (const [wave, from, to, seconds, gain, delay = 0] of VOICES[noise] as Voice[]) {
-      const at = a.currentTime + delay, env = a.createGain(), end = at + seconds
-      env.gain.setValueAtTime(.0001, at)
-      env.gain.exponentialRampToValueAtTime(gain * loud, at + Math.min(.012, seconds * .2))
-      env.gain.exponentialRampToValueAtTime(.0001, end)
-      env.connect(this.out!)
-      let source: AudioScheduledSourceNode
-      if (wave === 'noise') {
-        const s = a.createBufferSource(), f = a.createBiquadFilter()
-        s.buffer = this.hiss!; s.loop = true
-        f.type = 'lowpass'
-        f.frequency.setValueAtTime(from * pitch, at)
-        f.frequency.exponentialRampToValueAtTime(to * pitch, end)
-        s.connect(f).connect(env)
-        source = s
-      } else {
-        const o = a.createOscillator()
-        o.type = wave
-        o.frequency.setValueAtTime(from * pitch, at)
-        o.frequency.exponentialRampToValueAtTime(to * pitch, end)
-        o.connect(env)
-        source = o
-      }
-      this.busy++
-      source.onended = () => { this.busy--; env.disconnect() }
-      if (source instanceof AudioBufferSourceNode) source.start(at, Math.random() * .5)
-      else source.start(at)
-      source.stop(end + .02)
-    }
-  }
-  dispose() { void this.audio?.close().catch(() => {}); this.audio = undefined }
-}
 
-/** Four seconds of footfalls, no two alike, that run on without a seam. */
-function tramp(a: AudioContext) {
-  const rate = Math.min(24000, a.sampleRate), n = rate * 4, buffer = a.createBuffer(1, n, rate), d = buffer.getChannelData(0)
-  for (let k = 0; k < 340; k++) {
-    const at = Math.floor(Math.random() * n), f = 48 + Math.random() * 70, loud = .05 + Math.random() ** 3 * .2, long = rate * (.05 + Math.random() * .06), grit = Math.random() * .5
-    for (let i = 0; i < long * 3; i++) {
-      const fade = Math.exp(-i / long * 2.6) * Math.min(1, i / 60)
-      d[(at + i) % n] += loud * fade * (Math.sin(i / rate * f * 6.2832) + (Math.random() - .5) * grit * Math.exp(-i / long * 5))
+  /** `side` is -1 at the left edge of the picture and 1 at the right one; `pitch` below 1 makes a sound deeper and slower; `wait` is in seconds. */
+  play(noise: Noise, loud = 1, side = 0, pitch = 1, wait = 0) {
+    const a = this.audio, s: Sound = SOUNDS[noise]
+    if (!a || a.state !== 'running' || !gameSoundEnabled() || loud < .05) return
+    const now = a.currentTime
+    if (wait > 0) { if (this.later.length < 40) this.later.push({ at: now + wait, noise, loud, side, pitch }); return }
+    if (now < (this.free.get(noise) ?? 0)) return
+    const cast = this.stage[s.cast], force = loud * 10 ** (s.db / 20)
+    if (cast.length >= STAGE[s.cast]) {
+      // A full stage takes somebody new only in place of somebody quieter.
+      let meek = cast[0]
+      for (const p of cast) if (p.force < meek.force) meek = p
+      if (meek.force >= force) return
+      cast.splice(cast.indexOf(meek), 1)
+      meek.gain.gain.setTargetAtTime(0, now, .015)
+      meek.source.stop(now + .08)
     }
+    // Blows that fall in step sound like a machine, so the pause is never quite the same.
+    this.free.set(noise, now + s.rest * (.75 + Math.random() * .9))
+    // Never the same version twice in a row, unless the others are still being worked out.
+    let turn = ((this.turn.get(noise) ?? Math.floor(Math.random() * s.many)) + 1 + Math.floor(Math.random() * Math.max(1, s.many - 1))) % s.many
+    if (helper && !shelf.has(noise + turn)) turn = 0
+    this.turn.set(noise, turn)
+    const source = a.createBufferSource(), gain = a.createGain(), pan = side && a.createStereoPanner?.(), player = { source, gain, force }, bus = s.cast === 'crowd' || s.cast === 'shot' ? this.low : this.out
+    source.buffer = this.take(noise, turn)
+    source.playbackRate.value = pitch * (s.cast === 'call' ? 1 : .94 + Math.random() * .12)
+    source.connect(gain)
+    if (pan) { pan.pan.value = side; gain.gain.value = loud * Math.SQRT2; gain.connect(pan).connect(bus) } else { gain.gain.value = loud; gain.connect(bus) }
+    cast.push(player)
+    source.onended = () => { const i = cast.indexOf(player); if (i >= 0) cast.splice(i, 1); gain.disconnect(); if (pan) pan.disconnect() }
+    source.start()
+    this.hush = Math.max(this.hush, clamp((s.db + 24) / 7, 0, 1) * Math.min(1, loud))
   }
-  return buffer
+  /** How many sounds can be heard at the moment, without the loops. */
+  get busy() { return Object.values(this.stage).reduce((n, cast) => n + cast.length, 0) }
+  dispose() { if (this.held) clearTimeout(this.held); void this.audio?.close().catch(() => {}); this.audio = undefined }
 }
