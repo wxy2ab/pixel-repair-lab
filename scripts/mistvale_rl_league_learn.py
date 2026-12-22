@@ -41,7 +41,8 @@ DEFAULTS = dict(
     trust=True,           # stop and verify the update by its KL divergence
     epochs=3, steps=16, batch=64, lr=3e-4, max_norm=.65,
     kl_stop=.03, kl_window=4, kl_max=.06, retries=2,
-    adv_floor=.05, drift_max=1e-3, memory=4e9, threads=4, probe=256)
+    adv_floor=.05, drift_max=1e-3, memory=4e9, threads=4, probe=256,
+    rows=262144)          # option rows of one padded batch: a batch with more takes its options in parts
 
 
 def init(seed, s=671, a=171, hidden=128, action=64):
@@ -193,12 +194,13 @@ def windows(games, ids, steps, teacher=True):
     return out
 
 
-def make_batch(games, arrays, wins, hidden, dtype=np.float32):
+def make_batch(games, arrays, wins, hidden, dtype=np.float32, options=True):
+    """Padded arrays of a group of windows. Without `options` the offered commands are left out."""
     b, l = len(wins), max(len(idx) for _, idx in wins)
-    c = max(int(games[i]['count'][idx].max()) for i, idx in wins)
+    c = max(int(games[i]['count'][idx].max()) for i, idx in wins) if options else 0
     first = games[wins[0][0]]
     z = lambda *shape: np.zeros(shape, dtype)
-    d = dict(h=z(b, hidden), x=z(b, l, first['S']), f=z(b, l, c, first['A']),
+    d = dict(h=z(b, hidden), x=z(b, l, first['S']), f=z(b, l, c, first['A'] if options else 0),
              bias=np.full((b, l, c), -1e9, dtype), action=np.zeros((b, l), np.int64),
              active=z(b, l), old=z(b, l), v0=z(b, l), adv=z(b, l), target=z(b, l), ppo=z(b, l), bc=z(b, l),
              label=np.zeros((b, l), np.int64), shown=z(b, l))
@@ -217,7 +219,7 @@ def make_batch(games, arrays, wins, hidden, dtype=np.float32):
         hint = g['hint'][idx]
         d['shown'][row, :n] = hint != NONE
         d['label'][row, :n] = np.where(hint != NONE, hint, 0)
-        for col, t in enumerate(idx):
+        for col, t in enumerate(idx) if options else ():
             o, k = g['offset'][t], g['count'][t]
             d['f'][row, col, :k] = a['feat'][o:o + k]
             d['bias'][row, col, :k] = a['bias'][o:o + k]
@@ -318,6 +320,119 @@ def gradient(w, batch, clip=.2, entropy=.01, vf=.5, bc=0., policy=True, teacher_
     grads.update(R=prev.reshape(n, -1).T @ ds.reshape(n, -1),
                  W=batch['x'].reshape(n, -1).T @ ds.reshape(n, -1))
     return stats, grads
+
+
+def wide(w, games, arrays, wins, hidden, rows, clip=.2, entropy=.01, vf=.5, bc=0., policy=True,
+         teacher_value=False, dtype=np.float32):
+    """The loss and gradient of gradient(), for windows whose options do not fit one padded batch.
+
+    The recurrent pass runs once over all windows. The frames then go through the option tower in order of
+    slate size, in parts of at most `rows` option rows, so each part is padded to its own widest slate only
+    (a single frame with more options is a part of its own). Returns the statistics, the gradient, and how far
+    the recorded log probabilities and forecasts are from those of `w`.
+    """
+    d = make_batch(games, arrays, wins, hidden, dtype, options=False)
+    x, h = d['x'], d['h']
+    b, l, _ = x.shape
+    n = b * l
+    state = np.empty((b, l, 1 + h.shape[1]), x.dtype)
+    state[:, :, 0] = 1
+    wx = x @ w['W']
+    for j in range(l):
+        h = np.tanh(wx[:, j] + h @ w['R'])
+        state[:, j, 1:] = h
+    flat = state.reshape(n, -1)
+    query = flat @ w['K']
+    value = 1 / (1 + np.exp(-np.clip((flat @ w['V']).reshape(n), -60, 60)))
+    one = lambda key: d[key].reshape(n)
+    active, learner, teacher, shown = one('active'), one('ppo'), one('bc'), one('shown')
+    pick, label, adv, old = one('action'), one('label'), one('adv'), one('old')
+    wt = active / max(1., float(active.sum()))
+    on = 1. if policy else 0.
+    if 'T' in w:
+        raw = (flat @ w['T']).reshape(n)
+        lift = shown * learner * TRUST_LIMIT * np.tanh(raw / TRUST_LIMIT)
+    # (frame of the batch, game, frame of the game), the narrowest slate first.
+    frames = sorted(((row * l + col, i, int(t)) for row, (i, idx) in enumerate(wins) for col, t in enumerate(idx)),
+                    key=lambda item: games[item[1]]['count'][item[2]])
+    width = lambda item: int(games[item[1]]['count'][item[2]])
+    dq = np.zeros_like(query)
+    marked = np.zeros(n, query.dtype)   # the gradient at the score of the command of v13.12
+    grad_f = np.zeros(w['F'].shape, query.dtype)
+    acc = dict.fromkeys(('loss', 'surrogate', 'kl', 'clipped', 'entropy', 'nll', 'agree'), 0.)
+    far = 0.
+    at = 0
+    while at < len(frames):
+        end = at + 1
+        while end < len(frames) and (end + 1 - at) * width(frames[end]) <= rows:
+            end += 1
+        part, at = frames[at:end], end
+        m, c = len(part), width(part[-1])
+        ids = np.fromiter((item[0] for item in part), np.int64, m)
+        f = np.zeros((m, c, w['F'].shape[0]), dtype)
+        bias = np.full((m, c), -1e9, dtype)
+        for r, (_, i, t) in enumerate(part):
+            o, k = games[i]['offset'][t], games[i]['count'][t]
+            f[r, :k] = arrays[i]['feat'][o:o + k]
+            bias[r, :k] = arrays[i]['bias'][o:o + k]
+        q, own = query[ids], np.arange(m)
+        code = np.tanh(f.reshape(m * c, -1) @ w['F']).reshape(m, c, -1)
+        logits = (code @ q[:, :, None])[:, :, 0] + bias
+        if 'T' in w:
+            logits[own, label[ids]] += lift[ids]
+        logits -= logits.max(axis=1, keepdims=True)
+        logp = logits - np.log(np.exp(logits).sum(axis=1, keepdims=True))
+        p = np.exp(logp)
+        ent = -(p * logp).sum(axis=1)
+        sel, ref = logp[own, pick[ids]], logp[own, label[ids]]
+        mine, known, weight, gain = learner[ids], shown[ids], wt[ids], adv[ids]
+        diff = np.where(mine > 0, sel - old[ids], 0.)
+        ratio = np.exp(np.clip(diff, -20, 20))
+        surrogate = -np.minimum(gain * ratio, gain * np.clip(ratio, 1 - clip, 1 + clip))
+        use = ((gain > 0) & (ratio <= 1 + clip)) | ((gain < 0) & (ratio >= 1 - clip))
+        dsel = -weight * (on * mine * gain * ratio * use)
+        dref = -weight * (bc * known)
+        bonus = weight * mine * (on * entropy)
+        dz = -(dsel + dref)[:, None] * p + bonus[:, None] * p * (logp + ent[:, None])
+        dz[own, pick[ids]] += dsel
+        dz[own, label[ids]] += dref
+        dc = dz[:, :, None] * q[:, None, :] * (1 - code ** 2)
+        dq[ids] = (dz[:, None, :] @ code)[:, 0, :]
+        marked[ids] = dz[own, label[ids]]
+        grad_f += f.reshape(m * c, -1).T @ dc.reshape(m * c, -1)
+        acc['loss'] += float((weight * (on * mine * surrogate + bc * known * -ref - on * entropy * mine * ent)).sum())
+        acc['surrogate'] += float((mine * surrogate).sum())
+        acc['kl'] += float((mine * (ratio - 1 - diff)).sum())
+        acc['clipped'] += float((mine * (np.abs(ratio - 1) > clip)).sum())
+        acc['entropy'] += float((mine * ent).sum())
+        acc['nll'] += float((known * -ref).sum())
+        acc['agree'] += float((known * (logp.argmax(axis=1) == label[ids])).sum())
+        far = max(far, float(np.abs(sel - old[ids]).max()))
+    target = one('target')
+    fit = learner + teacher if teacher_value else learner
+    bounded = np.clip(value, 1e-7, 1 - 1e-7)
+    bce = -(target * np.log(bounded) + (1 - target) * np.log(1 - bounded))
+    count = lambda mask: float(mask.sum())
+    stats = dict(acc, loss=acc['loss'] + float((wt * vf * fit * bce).sum()), frames=count(active),
+                 learner=count(learner), teacher=count(teacher), shown=count(shown), fit=count(fit),
+                 bce=float((fit * bce).sum()), brier=float((fit * (value - target) ** 2).sum()))
+    dv = (wt * vf * fit * (value - target)).reshape(n, 1)
+    grads = {'K': flat.T @ dq, 'V': flat.T @ dv, 'F': grad_f}
+    dh = dq @ w['K'][1:].T + dv @ w['V'][1:].T
+    if 'T' in w:
+        dt = (marked * (shown * learner * (1 - np.tanh(raw / TRUST_LIMIT) ** 2))).reshape(n, 1)
+        grads['T'] = flat.T @ dt
+        dh = dh + dt @ w['T'][1:].T
+    dh = dh.reshape(b, l, -1)
+    ds = np.empty_like(dh)
+    carry = np.zeros_like(d['h'])
+    for j in reversed(range(l)):
+        ds[:, j] = (dh[:, j] + carry) * (1 - state[:, j, 1:] ** 2)
+        carry = ds[:, j] @ w['R'].T
+    prev = np.concatenate((d['h'][:, None], state[:, :-1, 1:]), axis=1)
+    grads.update(R=prev.reshape(n, -1).T @ ds.reshape(n, -1), W=x.reshape(n, -1).T @ ds.reshape(n, -1))
+    real = active > 0
+    return stats, grads, (far, float(np.abs(value - one('v0'))[real].max()))
 
 
 def adam(weights, opt, grads, lr, norm=.65):
@@ -452,18 +567,32 @@ def fit(weights, opt, paths, config=None, rng=None, log=None):
     if len(probe) > cfg['probe']:
         probe = [probe[i] for i in np.linspace(0, len(probe) - 1, cfg['probe']).astype(int)]
 
+    taken = dict(padded=0, parts=0)
+
+    def step(w, data, group, check=False):
+        """Statistics and gradient of a group of windows. check: also how far the recorded frames are from w."""
+        frames = len(group) * max(len(idx) for _, idx in group)
+        if frames * max(int(games[i]['count'][idx].max()) for i, idx in group) > cfg['rows']:
+            taken['parts'] += not check
+            return wide(w, games, data, group, hidden, cfg['rows'], **terms)
+        taken['padded'] += not check
+        batch = make_batch(games, data, group, hidden)
+        stats, grads = gradient(w, batch, **terms)
+        if not check:
+            return stats, grads, None
+        _, _, _, logp, value = forward(w, batch)
+        sel = np.take_along_axis(logp, batch['action'][..., None], axis=2)[..., 0]
+        real = batch['active'] > 0
+        return stats, grads, (float(np.abs(sel - batch['old'])[real].max()),
+                              float(np.abs(value - batch['v0'])[real].max()))
+
     def measure(w):
         data, acc, drift = arrays(probe_ids), {}, [0., 0.]
         for pos in range(0, len(probe), cfg['batch']):
-            batch = make_batch(games, data, probe[pos:pos + cfg['batch']], hidden)
-            stats, _ = gradient(w, batch, **terms)
+            stats, _, far = step(w, data, probe[pos:pos + cfg['batch']], True)
             for k, v in stats.items():
                 acc[k] = acc.get(k, 0.) + v
-            _, _, _, logp, value = forward(w, batch)
-            sel = np.take_along_axis(logp, batch['action'][..., None], axis=2)[..., 0]
-            real = batch['active'] > 0
-            drift[0] = max(drift[0], float(np.abs(sel - batch['old'])[real].max()))
-            drift[1] = max(drift[1], float(np.abs(value - batch['v0'])[real].max()))
+            drift = [max(a, b) for a, b in zip(drift, far)]
         return dict(kl=_rate(acc['kl'], acc['learner']), entropy=_rate(acc['entropy'], acc['learner']),
                     bce=_rate(acc['bce'], acc['fit']), brier=_rate(acc['brier'], acc['fit']),
                     nll=_rate(acc['nll'], acc['shown']), agree=_rate(acc['agree'], acc['shown']),
@@ -485,8 +614,7 @@ def fit(weights, opt, paths, config=None, rng=None, log=None):
                 wins = windows(games, plan[s], cfg['steps'], taught)
                 order = rng.permutation(len(wins))
                 for pos in range(0, len(order), cfg['batch']):
-                    batch = make_batch(games, data, [wins[k] for k in order[pos:pos + cfg['batch']]], hidden)
-                    stats, grads = gradient(weights, batch, **terms)
+                    stats, grads, _ = step(weights, data, [wins[k] for k in order[pos:pos + cfg['batch']]])
                     if stats['learner']:
                         recent.append(stats['kl'] / stats['learner'])
                     # Each estimate is taken on unseen frames, before its own step.
@@ -525,7 +653,8 @@ def fit(weights, opt, paths, config=None, rng=None, log=None):
             weights[k][...] = parent[k]
         opt.clear()
         opt.update(_copy(parent_opt))
+    # batches: how many took their options in one padded batch, and how many in parts.
     report.update(accepted=accepted, attempts=attempts, history=history if accepted else [],
-                  after=after if accepted else before, shards=len(plan),
+                  after=after if accepted else before, shards=len(plan), batches=taken,
                   optimizerSteps=int(opt.get('t', 0)), lr=attempts[-1]['lr'] if accepted else None)
     return report
