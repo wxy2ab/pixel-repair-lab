@@ -1,25 +1,21 @@
 // Visual effects for Hero Towers: baked PixelFX sprite strips, pooled particles,
-// shockwave rings, rune circles, lightning ribbons and floating numbers. Everything
-// is pooled so a busy wave allocates nothing per frame.
+// shockwave rings, rune circles, lightning ribbons and floating numbers. Fire, smoke,
+// sparks, rubble and the ribbons behind shots come from the GameFactory kit in vfx.ts.
+// Everything is pooled so a busy wave stays within a fixed number of draw calls.
 import * as THREE from 'three'
 import { Line2 } from 'three/addons/lines/Line2.js'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
+import { BattleVfx } from './vfx'
 
 const FRAMES = 16
 const sheetUrls = import.meta.glob('./pixelfx/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 
-/** Playback length (seconds) and anchor of each baked strip. Ground strips put
+/** Playback length (seconds) and anchor of each baked strip in use; a strip not listed here is never loaded. Ground strips put
  * the floor point 13/16 down the tile; fireworks are centred on the burst. */
 export const SPRITES: Record<string, { duration: number; anchor: 'ground' | 'center' }> = {
-  explosion: { duration: .7, anchor: 'ground' },
-  blast: { duration: 1, anchor: 'ground' },
   flamepillar: { duration: 1, anchor: 'ground' },
-  meteor: { duration: 1, anchor: 'ground' },
-  fireburst: { duration: .75, anchor: 'ground' },
-  lightning: { duration: .6, anchor: 'ground' },
   thunder: { duration: .5, anchor: 'ground' },
-  frostnova: { duration: .8, anchor: 'ground' },
   shatter: { duration: .6, anchor: 'ground' },
   quake: { duration: .8, anchor: 'ground' },
   earthspike: { duration: .8, anchor: 'ground' },
@@ -65,6 +61,7 @@ void main() {
   vec4 color = texture2D(map, vUv);
   if (color.a < 0.04) discard;
   gl_FragColor = vec4(color.rgb, color.a * vOpacity);
+  #include <colorspace_fragment>
 }`
 
 interface SpriteItem { x: number; y: number; z: number; t: number; dur: number; size: number; rot: number; delay: number }
@@ -139,6 +136,7 @@ void main() {
   float d = length(gl_PointCoord - 0.5);
   if (d > 0.5) discard;
   gl_FragColor = vec4(vTint.rgb, vTint.a * smoothstep(0.5, 0.05, d));
+  #include <colorspace_fragment>
 }`
 /** Chips and crumbs are square; smoke and dust, which swell as they fade, are round and soft. Their size is stored negative. */
 const chipFragment = /* glsl */`
@@ -149,6 +147,7 @@ void main() {
   if (vPuff > 0.5) a *= smoothstep(0.5, 0.22, length(gl_PointCoord - 0.5));
   if (a < 0.004) discard;
   gl_FragColor = vec4(vTint.rgb, a);
+  #include <colorspace_fragment>
 }`
 
 export interface ParticleSpec {
@@ -287,6 +286,7 @@ interface Bolt { glow: Line2; core: Line2; t: number; dur: number; active: boole
 
 export class Effects {
   readonly group = new THREE.Group()
+  readonly vfx = new BattleVfx()
   private sheets = new Map<string, SpriteSheet>()
   private glow: Particles
   private dust: Particles
@@ -297,13 +297,15 @@ export class Effects {
   private texts: { el: HTMLSpanElement; x: number; y: number; z: number; t: number; dur: number; active: boolean }[] = []
   private v = new THREE.Vector3()
   private c = new THREE.Color()
-  reduced = false
+  get reduced() { return this.vfx.reduced }
+  set reduced(on: boolean) { this.vfx.reduced = on }
 
   constructor(private overlay: HTMLElement | null) {
     const loader = new THREE.TextureLoader()
     for (const [path, url] of Object.entries(sheetUrls)) {
       const name = path.split('/').pop()!.replace('.webp', '')
-      const info = SPRITES[name] ?? { duration: .6, anchor: 'ground' as const }
+      const info = SPRITES[name]
+      if (!info) continue
       const texture = loader.load(url)
       texture.colorSpace = THREE.SRGBColorSpace
       texture.magFilter = THREE.NearestFilter
@@ -315,7 +317,7 @@ export class Effects {
     }
     this.glow = new Particles(1400, true)
     this.dust = new Particles(1000, false)
-    this.group.add(this.glow.points, this.dust.points)
+    this.group.add(this.glow.points, this.dust.points, this.vfx.group)
     const ringGeometry = new THREE.RingGeometry(.86, 1, 48).rotateX(-Math.PI / 2)
     for (let i = 0; i < 28; i++) {
       const mesh = new THREE.Mesh(ringGeometry, new THREE.MeshBasicMaterial({
@@ -469,6 +471,7 @@ export class Effects {
     for (const sheet of this.sheets.values()) sheet.update(dt)
     this.glow.update(dt)
     this.dust.update(dt)
+    this.vfx.update(dt, camera)
     for (const r of this.rings) {
       if (!r.active) continue
       r.t += dt
@@ -516,6 +519,7 @@ export class Effects {
     for (const sheet of this.sheets.values()) sheet.clear()
     this.glow.clear()
     this.dust.clear()
+    this.vfx.clear()
     for (const r of this.rings) { r.active = false; r.mesh.visible = false }
     for (const q of this.runes) { q.active = false; q.mesh.visible = false }
     for (const b of this.bolts) { b.active = false; b.glow.visible = false; b.core.visible = false }
@@ -524,6 +528,7 @@ export class Effects {
 
   dispose() {
     this.clear()
+    this.vfx.dispose()
     this.group.traverse(o => {
       const mesh = o as THREE.Mesh
       mesh.geometry?.dispose()

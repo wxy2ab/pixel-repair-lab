@@ -14,10 +14,11 @@ import { TECH, TECH_COSTS, TECH_MAX, TECH_ORDER, techNextCost, techRank, techSpe
 import { GameIcon } from './icons'
 import { DIFFICULTIES, DIFFICULTY_ORDER, freePlayLevel, getLevel, LEVEL_COUNT, towerUnlockLevel } from './levels'
 import { CHAPTERS } from './chapters'
+import { NextWave } from './NextWave'
 import type { Shapes } from './models'
 import { HeroTowersRenderer, type Selection } from './render'
 import shapes from './sculpts.generated.json'
-import { ABILITY_TEXT, AREA_TEXT, DAMAGE_TEXT, SPEED_TEXT, T, TARGET_TEXT, tauntFor, THEME_TEXT } from './text'
+import { ABILITY_TEXT, AREA_TEXT, DAMAGE_TEXT, SPEED_TEXT, T, TARGET_TEXT, tauntFor } from './text'
 import { keptTowers, MIN_TOWERS, TOWER_ORDER, TOWERS } from './towers'
 import type { Difficulty, JamMode, Point, Text, TowerKind } from './types'
 import './hero-towers.css'
@@ -965,16 +966,6 @@ export default function HeroTowers({ locale, level, onComplete, nextHref }: { lo
       <i><b style={{ width: Math.max(0, ui.boss.hp / ui.boss.maxHp * 100) + '%' }} /></i>
     </div>}
 
-    {upcoming && ui && overlay === null && <aside className="ht-next" aria-label={L(T.incoming)}>
-      <span className="ht-next-title">{L(T.incoming)} {upcoming.index + 1}{upcoming.theme && THEME_TEXT[upcoming.theme] ? ' · ' + L(THEME_TEXT[upcoming.theme]) : ''}
-        {upcoming.boss ? ' · ' + L(upcoming.elite ? T.eliteWave : upcoming.boss === 3 ? T.bossFinal : upcoming.boss === 2 ? T.bossBig : T.bossMini) : ''}</span>
-      <div>{upcoming.groups.map(g => {
-        const en = ENEMIES[g.kind]
-        return <span key={g.kind} className="ht-chip" data-boss={en.boss ? true : undefined} title={L(en.name) + ' · ' + en.traits.map(t => L(TRAIT_TEXT[t])).join(' · ')}>
-          {L(en.name)}<b>×{g.count}</b>{en.flying && <em>{zh ? '飞' : 'air'}</em>}</span>
-      })}</div>
-    </aside>}
-
     {banner && <div className="ht-banner" key={banner.id} data-tone={banner.tone} role="status"><strong>{banner.text}</strong>{banner.sub && <span>{banner.sub}</span>}</div>}
     {toast && <div className="ht-toast" key={toast.id} role="status">{toast.text}</div>}
     {aimText && <div className="ht-aim" role="status"><span>{aimText}</span><button type="button" onClick={() => setAim(null)}>{L(T.cancel)}</button></div>}
@@ -982,6 +973,9 @@ export default function HeroTowers({ locale, level, onComplete, nextHref }: { lo
     {ui && overlay === null && <HeroBar ui={ui} L={L} zh={zh} aim={aim} onCast={castSkill} onLearn={learn}
       onWalls={() => { setWallMenu(m => !m); setSel({ kind: 'none' }); setAim(null) }} wallMenu={wallMenu}
       onFocus={() => { const e = engineRef.current; if (e) viewRef.current?.focus(e.hero.unit.x, e.hero.unit.z) }} />}
+
+    {/* After the hero bar, so its title bar can always be reached; before the panels, which cover it. */}
+    {upcoming && ui && overlay === null && <NextWave wave={upcoming} locale={locale} />}
 
     {ui && overlay === null && wallMenu && <div className="ht-panel ht-walls" role="dialog" aria-label={L(T.walls)}>
       <header><strong>{L(T.walls)}</strong><small>{L(T.wallsLeft)} {MAX_BARRIERS - ui.barriers}/{MAX_BARRIERS}</small>
