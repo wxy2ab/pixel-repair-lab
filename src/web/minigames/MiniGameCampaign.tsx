@@ -6,15 +6,18 @@ import { stageSections } from './stageSections'
 
 const storagePrefix = 'pixel-repair-lab:mini-campaign:'
 const watchKey = 'pixel-repair-lab:cinderwatch:upgrades'
-
-const clawKey = 'pixel-repair-lab:dragon-claw'
+/** Games that keep `levels: { 1: { stars } }` in a save of their own. */
+const ratedKeys: Readonly<Record<string, string>> = {
+  'dragon-claw': 'pixel-repair-lab:dragon-claw',
+  'firefly-glen': 'pixel-repair-lab:firefly-glen',
+}
 
 /** Stars the rated games keep for each level. */
 function readStars(game: string): Record<number, number> {
   try {
     if (game === 'cinderwatch') return JSON.parse(localStorage.getItem(watchKey) ?? 'null')?.stars ?? {}
-    if (game === 'dragon-claw') {
-      const levels: Record<string, { stars: number }> = JSON.parse(localStorage.getItem(clawKey) ?? 'null')?.levels ?? {}
+    if (ratedKeys[game]) {
+      const levels: Record<string, { stars: number }> = JSON.parse(localStorage.getItem(ratedKeys[game]) ?? 'null')?.levels ?? {}
       return Object.fromEntries(Object.entries(levels).map(([n, level]) => [n, level.stars]))
     }
   } catch { /* Levels then show plain check marks. */ }
@@ -102,7 +105,7 @@ export default function MiniGameCampaign({ locale, game, levels, selected, recen
     // The embedded game can improve an already cleared level without
     // changing the campaign's cleared count.
     const update = (e: StorageEvent) => {
-      if (e.key === watchKey || e.key === clawKey || e.key === null) setStars(readStars(game))
+      if (e.key === watchKey || e.key === ratedKeys[game] || e.key === null) setStars(readStars(game))
     }
     window.addEventListener('storage', update)
     return () => window.removeEventListener('storage', update)

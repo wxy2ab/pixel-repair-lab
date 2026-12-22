@@ -1,0 +1,90 @@
+# 萤谷小镇模型约定
+
+本目录的 `.sculta` 文件由 `npm run models:build` 编译到 [sculpts.generated.json](../../src/web/minigames/firefly-glen/sculpts.generated.json)，只由萤谷小镇的 3D 场景加载。通用语法、预览和校验流程见 [Sculta 本地建模手册](../README.md)。
+
+## 画风
+
+整座山谷是一件摆在桌上的微缩模型：木头、茅草、石头和布，边角都稍稍磨圆。镜头能一直推进到窗前，所以每栋房子从屋顶到屋里的茶杯都要经得起近看。
+
+- 房子胖而矮，屋檐厚、门窗大。人物身高约 1 米，屋门高约 1.4 米。
+- 不用贴图。材质的纹理、屋檐下和墙角的暗处都由程序根据形状生成。
+- 春夏秋冬共用一套模型。积雪、落叶和窗里的灯光由着色器加上去，模型里不要画。
+- 树冠和草由 [flora.ts](../../src/web/minigames/firefly-glen/view/flora.ts) 生成。`greattree` 只包含树干、树根和灯，`l2` 到 `l5` 随大树的等级依次出现。
+
+## 通用规则
+
+- 单位为米，Z 轴向上，正面朝 **-Y**，底面落在 Z=0。
+- 第一行写双语标题 `# title 中文 / English`。
+- 可见部件命名为 `关节__部件`，关节名只能用下面几张表里的。
+- 粗糙度的末尾两位表示材质，写进 `roughness`，程序据此选纹理：
+
+| 粗糙度末尾 | 材质 | 粗糙度末尾 | 材质 |
+| --- | --- | --- | --- |
+| `.91` | 茅草 | `.51` | 灰泥 |
+| `.81` | 瓦 | `.41` | 布 |
+| `.71` | 木头 | `.31` | 玻璃 |
+| `.61` | 石头 | `.21` | 树皮 |
+
+其他数值按素面处理。对应关系写在 [kit.ts](../../src/web/minigames/firefly-glen/view/kit.ts) 的 `STUFFS`。
+
+- 下面这几种颜色会按房子或人物重新上色，要换色的部件必须一字不差地用它们。换色表是 [town.ts](../../src/web/minigames/firefly-glen/view/town.ts) 的 `PAINTS` 和 [people.ts](../../src/web/minigames/firefly-glen/people.ts) 的 `looksOf`。
+
+| 用途 | 颜色 | 用途 | 颜色 |
+| --- | --- | --- | --- |
+| 屋顶 | `bd5c40` | 皮肤 | `f2c9a0` |
+| 门窗木作、衣服镶边 | `4f8f8b` | 头发 | `6b4630` |
+| 衣服 | `f2e9e4` | 帽带（随镶边换色） | `c9544a` |
+
+- 法线在 52° 以内自动平滑，长于 0.85 米的面会自动切开，低面数的圆柱和球看起来是圆的。需要硬边的地方，夹角做到 52° 以上。
+- 用 `npm run models:preview -- firefly-glen/cottage-a` 预览。
+
+## 房屋的关节
+
+| 关节 | 作用 |
+| --- | --- |
+| `root` | 墙、地基、门。始终显示 |
+| `glow` | 窗玻璃和灯，家里有人醒着时亮起 |
+| `roof` | 屋顶。掀开屋顶看屋里时抬起并淡出 |
+| `inside` | 地板和家具，掀开屋顶时才显示。座位和床位写在 [places.ts](../../src/web/minigames/firefly-glen/places.ts) 的 `INDOORS`，挪动家具后要一起改 |
+| `grown` | 只用于三种小屋：门廊和花箱，一家人的平均暖意到 70 后出现 |
+
+占地尺寸写在 [world.ts](../../src/web/minigames/firefly-glen/world.ts) 的 `PLOTS`。会转的部件和它们的转轴写在 [town.ts](../../src/web/minigames/firefly-glen/view/town.ts) 的 `TURNS`：磨坊的 `sails`、锯木坊的 `wheel`、小学堂的 `bell` 和书楼的 `scope`。移动这些部件或烟囱后，同时改 `TURNS` 或 `CHIMNEYS`。每栋房子控制在 4200 面以内。
+
+## 人物的关节
+
+人物由身体、头发、帽子和手里的东西拼成，动作写在 [folk.ts](../../src/web/minigames/firefly-glen/view/folk.ts)。
+
+| 模型 | 关节 |
+| --- | --- |
+| `folk` | `torso`、`head`、`armL`、`armR`、`legL`、`legR` |
+| `folk-dress`、`folk-coat` | 只有 `torso`，替换 `folk` 的身体 |
+| `hair-*`、`hat-*` | 只有 `head`，和 `folk` 的头共用一个原点 |
+| `wear-scarf` | 只有 `torso`，冬天戴上 |
+| `held-*` | `root`，握把放在原点，向 -Y 伸出 |
+
+身体控制在 1000 面以内，发型和帽子各在 450 面以内（只有卷发到 840 面），手里的东西不超过 220 面。
+
+## 动物、访客和其他会动的东西
+
+| 模型 | 关节 |
+| --- | --- |
+| 走兽和飞鸟 | `body`、`head`、`tail`，会飞的另有 `wingL`、`wingR` |
+| `stag`、`koi` | 分别是 `front`、`back` 和 `front`、`middle`、`tail`，由前往后依次摆动 |
+| `chimes`、`laundry` | `bells`、`cloths` 随风摆动 |
+| `rowboat`、`redsail` | `hull` 随水面起伏 |
+
+`feast` 是丰收宴的长桌，三张连着摆在广场边。`a`、`b`、`c` 是三套吃的，每张桌子用一套。桌子和座位的位置写在 [places.ts](../../src/web/minigames/firefly-glen/places.ts) 的 `TABLES` 和 `SEATS`。
+
+`paperboat` 只在有孩子许下「纸船」心愿时出现。清风吹过后，它沿 [air.ts](../../src/web/minigames/firefly-glen/view/air.ts) 的 `VOYAGE` 绕过山谷西角，驶向云海深处。
+
+## 地下大厅
+
+`hall-*` 直接嵌在山谷正面的剖面里，深度约 2 米，只从 -Y 一侧看得到。
+
+| 关节 | 显示时机 |
+| --- | --- |
+| `root` | 始终显示，点亮之前只看得到一点轮廓 |
+| `woken` | 用对了奇迹、大厅醒来之后 |
+| `prize` | 点亮之后，到居民把旧物带回地面为止 |
+
+大厅的位置和净空写在 [world.ts](../../src/web/minigames/firefly-glen/world.ts) 的 `ROOMS`。

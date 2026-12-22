@@ -1,0 +1,16 @@
+# title 狗 / Dog
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def black(m) = m | mat("black", color=(.15,.13,.16), roughness=.6)
+def fawn(m) = m | mat("fawn", color=(.72,.52,.35), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+body__body = fawn(orb(.13) | scale(1,1.7,1) | move(0,0,.23))
+body__legs = fawn(cyl(.035,.18,segs=6) | move(-.075,-.13,.09) | mirror(x) | add(cyl(.035,.18,segs=6), at=[(-.075,.13,.09),(.075,.13,.09)]))
+body__collar = red(cyl(.095,.04,segs=9) | rot(40,0,0) | move(0,-.19,.29))
+head__head = fawn(orb(.12) | move(0,-.26,.36) | add(orb(.065) | scale(1,1.2,.9), at=(0,-.36,.32)))
+head__ears = beam(slab(.05,.07,.13,.02) | rot(0,14,0) | move(-.115,-.25,.35) | mirror(x))
+head__eyes = black(cyl(.015,.02,segs=6,axis=y) | move(-.045,-.37,.39) | mirror(x) | add(ball(.022), at=(0,-.435,.335)))
+tail__tail = fawn(tube([(0,.2,.28),(0,.3,.38),(0,.31,.46)],r=.028,segs=6))

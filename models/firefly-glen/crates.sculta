@@ -1,0 +1,5 @@
+# title 木箱 / Crates
+def pale(m) = m | mat("pale", color=(.78,.62,.42), roughness=.71)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__crates = pale(slab(.46,.46,.4,.03) | move(-.22,0,.2) | add(slab(.4,.4,.34,.03) | rot(0,0,14), at=(.27,.05,.17)) | add(slab(.36,.36,.32,.03) | rot(0,0,-10), at=(-.12,.02,.57)))

@@ -1,0 +1,7 @@
+# title 小鱼 / Fish
+def orange(m) = m | mat("orange", color=(.92,.5,.18), roughness=.6)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+body__body = orange(orb(.06) | scale(.6,1.8,1))
+tail__tail = orange(slab(.014,.08,.1,.005) | move(0,.14,0))

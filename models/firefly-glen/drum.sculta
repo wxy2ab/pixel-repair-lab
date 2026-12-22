@@ -1,0 +1,6 @@
+# title 小鼓 / Drum
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.41)
+
+root__shell = red(cyl(.17,.22,segs=11) | move(0,-.27,.24))
+root__skin = cream(cyl(.16,.24,segs=11) | move(0,-.27,.24))

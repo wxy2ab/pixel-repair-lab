@@ -1,0 +1,16 @@
+# title 刺猬 / Hedgehog
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def black(m) = m | mat("black", color=(.15,.13,.16), roughness=.6)
+def green(m) = m | mat("green", color=(.4,.62,.28), roughness=.6)
+def fawn(m) = m | mat("fawn", color=(.72,.52,.35), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+body__spines = beam(orb(.2) | scale(1,1.05,1) | move(0,.03,.27) | add(cone(.05,.004,.14,segs=5) | rot(-30,0,0), at=(0,.13,.46)) | add(cone(.05,.004,.14,segs=5) | rot(-60,0,0), at=(0,.23,.33)))
+body__belly = fawn(orb(.14) | move(0,-.09,.23))
+body__feet = fawn(slab(.07,.12,.05,.02) | move(-.08,-.08,.025) | mirror(x))
+head__head = fawn(orb(.12) | scale(1,1.1,.95) | move(0,-.16,.42) | add(cone(.05,.02,.1,segs=7) | rot(90,0,0), at=(0,-.31,.4)))
+head__nose = black(ball(.026) | move(0,-.365,.4))
+head__eyes = black(ball(.018) | move(-.06,-.262,.45) | mirror(x))
+head__hat = green(cyl(.1,.1,segs=9) | move(0,-.12,.58) | add(cyl(.16,.025,segs=9), at=(0,-.12,.535)))

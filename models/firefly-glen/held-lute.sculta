@@ -1,0 +1,10 @@
+# title 小琴 / Held: lute
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def black(m) = m | mat("black", color=(.15,.13,.16), roughness=.6)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__body = wood(orb(.1) | scale(1,.5,1.15) | move(-.12,-.12,.1))
+root__neck = beam(slab(.035,.03,.32,.01) | rot(0,38,0) | move(.05,-.13,.29))
+root__hole = black(cyl(.03,.02,segs=8,axis=y) | move(-.12,-.172,.12))

@@ -1,0 +1,22 @@
+# title 云鲤 / Cloud koi
+# Swims through the air. 3 long, head to -Y, middle at 0. Joints: front, middle, tail.
+def pink(m) = m | mat("pink", color=(.93,.6,.64), roughness=.41)
+def black(m) = m | mat("black", color=(.15,.13,.16), roughness=.6)
+def white(m) = m | mat("white", color=(.96,.95,.92), roughness=.6)
+def orange(m) = m | mat("orange", color=(.92,.5,.18), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+def side(p,a,b) = extrude2d(p,a,b) | rot(90,0,0) | rot(0,0,90)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+front__head = white(orb(.42) | scale(.75,1.3,.85) | move(0,-.8,0))
+front__patch = orange(orb(.3) | scale(.75,1.1,.7) | move(0,-.86,.16))
+front__eyes = black(ball(.05) | move(-.28,-1.06,.08) | mirror(x))
+front__fins = pink(slab(.5,.3,.02,.008) | rot(0,-24,0) | move(-.5,-.62,-.14) | mirror(x))
+front__beards = white(cyl(.012,.3,segs=4,axis=y) | rot(20,0,20) | move(-.14,-1.44,-.1) | mirror(x))
+middle__body = white(orb(.4) | scale(.7,1.4,.85) | move(0,-.1,0))
+middle__patch = orange(orb(.3) | scale(.72,1.1,.6) | move(0,.1,.17))
+middle__fin = pink(side([(-.3,.26),(.4,.28),(.3,.62),(0,.6)],-.012,.012))
+tail__body = white(orb(.27) | scale(.65,1.7,.8) | move(0,.56,0))
+tail__patch = orange(orb(.18) | scale(.7,1.2,.6) | move(0,.6,.12))
+tail__fan = pink(side([(.9,-.04),(1.6,-.44),(1.45,0),(1.6,.5),(.9,.06)],-.014,.014))

@@ -1,0 +1,7 @@
+# title 锤子 / Held: hammer
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def iron(m) = m | mat("iron", color=(.3,.31,.35), metallic=.5, roughness=.5)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__shaft = wood(cyl(.018,.32,segs=6) | move(0,0,.1))
+root__head = iron(slab(.08,.17,.08,.015) | move(0,-.02,.26))

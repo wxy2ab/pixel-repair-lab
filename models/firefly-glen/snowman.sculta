@@ -1,0 +1,15 @@
+# title 雪人 / Snowman
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def blue(m) = m | mat("blue", color=(.34,.49,.68), roughness=.41)
+def black(m) = m | mat("black", color=(.15,.13,.16), roughness=.6)
+def snow(m) = m | mat("snow", color=(.93,.95,.98), roughness=.6)
+def orange(m) = m | mat("orange", color=(.92,.5,.18), roughness=.6)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__balls = snow(orb(.34) | move(0,0,.28) | add(orb(.24), at=(0,0,.74)) | add(orb(.17), at=(0,0,1.08)))
+root__face = black(cyl(.02,.03,segs=6,axis=y) | move(-.055,-.155,1.12) | mirror(x) | add(cyl(.022,.03,segs=6,axis=y), at=[(0,-.235,.8),(0,-.24,.7)]))
+root__nose = orange(cone(.03,.005,.18,segs=6) | rot(90,0,0) | move(0,-.24,1.07))
+root__scarf = red(ring(.16,.045,10) | move(0,0,.94) | add(slab(.08,.05,.24,.015), at=(.1,-.17,.82)))
+root__hat = blue(cyl(.12,.18,segs=9) | move(0,0,1.3) | add(cyl(.19,.03,segs=9), at=(0,0,1.22)))

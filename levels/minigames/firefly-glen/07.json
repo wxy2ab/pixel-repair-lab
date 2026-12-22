@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-07",
+  "game": "firefly-glen",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "晴雨之间",
+    "en": "Between Rain and Sun"
+  }
+}

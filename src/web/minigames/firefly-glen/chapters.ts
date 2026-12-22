@@ -1,0 +1,75 @@
+// Twelve chapters through one year. Each begins in its own state, so any of them can be played alone.
+import type { Goal, Setup } from './glen'
+import { T, type Text } from './words'
+
+export type Chapter = { n: number; title: Text; season: number; /** Days for the third star. */ days: number; open: readonly Text[]; close: Text; setup: Setup }
+const goal = (kind: Goal['kind'], n: number, zh: string, en: string, id?: string): Goal => ({ kind, n, text: T(zh, en), ...(id ? { id } : {}) })
+const two = ['grown', 'grown'] as const, pair = ['grown', 'old'] as const, trio = ['grown', 'grown', 'kid'] as const, duo = ['grown', 'kid'] as const
+
+export const CHAPTERS: readonly Chapter[] = [
+  { n: 1, title: T('第一盏光', 'First Light'), season: 0, days: 3,
+    open: [T('云海上面有一座小山谷。住在这里的人不多，愿望也都很小。', 'Above the clouds there is a small valley. Only a few people live here, and their wishes are small.'), T('你是守谷的精灵。没有人看得见你，不过风起的时候，大家都会抬头。', 'You are the spirit who keeps it. Nobody can see you, though everyone looks up when the wind rises.'), T('先去看看，谁的头顶冒出了气泡？', 'Look around first. Who has a bubble over their head?')],
+    close: T('夜里，大树多亮了一盏灯。有人在窗边说：今天的风，来得真巧。', 'That night the great tree had one more lamp. Somebody at a window said: the wind came at just the right time today.'),
+    setup: { seed: 41, chapter: 1, season: 0, day: 0, hour: 7.4, homes: [['h1', pair], ['h2', duo]], food: 20, wood: 8, glow: 12, level: 1, sky: 'clear', next: ['clear', 'cloud', 'clear', 'clear'], calm: true, joy: 52, allow: [],
+      plan: [{ day: 0, hour: 7.7, wish: 'kite' }, { day: 0, hour: 10.2, wish: 'thirst' }, { day: 0, hour: 14.5, wish: 'boat' }, { day: 1, hour: 7.6, wish: 'laundry' }, { day: 1, hour: 11, wish: 'petals' }, { day: 2, hour: 8, wish: 'rainbow' }, { day: 2, hour: 12, wish: 'kite' }, { day: 3, hour: 8, wish: 'snails' }],
+      goals: [goal('grant', 2, '实现 2 个心愿', 'Grant 2 wishes'), goal('gather', 10, '夜里收集 10 只萤火虫', 'Gather 10 fireflies at night'), goal('level', 2, '献上光，让大树长到第 2 级', 'Give light to the tree until it reaches level 2')], extra: [goal('grant', 4, '实现 4 个心愿', 'Grant 4 wishes')] } },
+  { n: 2, title: T('风和风筝', 'Wind and Kites'), season: 0, days: 3,
+    open: [T('春天正长。孩子们整天抬着头，大人们整天低着头，说缺一家面包房。', 'Spring is long. The children look up all day. The grown-ups look down and say the town could use a bakery.'), T('镇上的人会自己盖房子。你只要点头，再时不时送来一点好运气。', 'The people here do their own building. All you have to do is agree, and send a little luck now and then.')],
+    close: T('第一炉面包分给了所有人，最焦的那一个归了鸭子。', 'The first loaves went round to everybody. The most burnt one went to the ducks.'),
+    setup: { seed: 23, chapter: 2, season: 0, day: 0, hour: 7, homes: [['h1', pair], ['h2', trio], ['h3', two]], food: 26, wood: 14, glow: 14, level: 2, sky: 'clear', next: ['clear', 'cloud', 'clear', 'rain'], allow: ['bakery', 'cottage', 'field2'], plan: [{ day: 0, hour: 7.8, wish: 'idea' }, { day: 0, hour: 9.5, wish: 'kite' }, { day: 1, hour: 9, wish: 'rainbow' }],
+      goals: [goal('build', 1, '建成面包房', 'Build the bakery', 'bakery'), goal('grant', 5, '实现 5 个心愿', 'Grant 5 wishes')], extra: [goal('rainbow', 1, '让细雨遇上暖阳，架起彩虹', 'Make a rainbow with soft rain and warm sun')] } },
+  { n: 3, title: T('花灯夜', 'Lantern Night'), season: 0, days: 2,
+    open: [T('春天的最后一晚，全镇会到广场上放灯。每盏灯里都装着一句没说出口的话。', 'On the last night of spring the whole town lets lanterns go from the square. Each one carries something nobody quite managed to say.'), T('那天夜里，萤火虫也会多得数不过来。', 'There will be more fireflies that night than anyone can count.')],
+    close: T('灯漂过了云海。有一盏绕了回来，好像忘了什么东西。', 'The lanterns drifted out over the clouds. One of them turned back, as if it had forgotten something.'),
+    setup: { seed: 37, chapter: 3, season: 0, day: 2, hour: 12, homes: [['h1', pair], ['h2', trio], ['h3', two], ['h4', duo]], built: ['bakery'], food: 26, wood: 12, glow: 12, level: 2, sky: 'cloud', next: ['clear', 'clear', 'clear', 'cloud'], allow: ['teahouse', 'cottage', 'field2', 'lamps'], plan: [{ day: 0, hour: 12.6, wish: 'petals' }],
+      goals: [goal('lantern', 12, '在花灯夜放 12 盏灯', 'Let 12 lanterns go on Lantern Night'), goal('gather', 40, '收集 40 只萤火虫', 'Gather 40 fireflies')], extra: [goal('level', 3, '大树长到第 3 级', 'Grow the tree to level 3')] } },
+  { n: 4, title: T('磨坊转起来', 'The Mill Turns'), season: 1, days: 4,
+    open: [T('夏天一到，麦子长得比孩子还快。山坡上缺一座风车。', 'Now that it is summer, the wheat is growing faster than the children. The hill could use a windmill.'), T('下雨的地方，庄稼会长得快一些。想一想，雨该落在哪里？', 'Crops grow faster where it rains. Where would you like the rain to fall?')],
+    close: T('风车转了起来，影子从每家窗前走过去，像在挨个打招呼。', 'The mill began to turn, and its shadow passed every window in turn, as if to say hello.'),
+    setup: { seed: 12, chapter: 4, season: 1, day: 0, hour: 6.5, homes: [['h1', pair], ['h2', trio], ['h3', two], ['h4', two]], built: ['bakery'], food: 24, wood: 15, glow: 18, level: 2, ripe: .34, sky: 'clear', next: ['clear', 'clear', 'cloud', 'clear'], allow: ['mill', 'field2', 'sawmill', 'cottage'],
+      goals: [goal('build', 1, '建成风车磨坊', 'Build the windmill', 'mill'), goal('harvest', 20, '收获 20 份粮食', 'Harvest 20 food')], extra: [goal('build', 2, '一共建成 2 样东西', 'Finish 2 building projects')] } },
+  { n: 5, title: T('牵线', 'The Red Thread'), season: 1, days: 3,
+    open: [T('有两个人每天都到河边坐一会儿，隔着十步远。谁也没有先开口。', 'Two people sit by the river every day, ten steps apart. Neither of them has spoken first.'), T('大树教了你一件新本事：把一根线，轻轻系在两个人中间。', 'The great tree has taught you something new: how to tie a thread, very lightly, between two people.')],
+    close: T('椅子做得有点窄，坐两个人刚刚好。', 'The bench came out a little narrow. It is exactly right for two.'),
+    setup: { seed: 58, chapter: 5, season: 1, day: 0, hour: 7, homes: [['h1', two], ['h2', trio], ['h3', two], ['h4', pair], ['h5', duo]], built: ['bakery', 'mill'], food: 30, wood: 14, glow: 22, level: 4, sky: 'clear', next: ['clear', 'cloud', 'clear', 'clear'], allow: ['teahouse', 'field2', 'lamps', 'cottage'], plan: [{ day: 0, hour: 7.6, story: 'bench' }, { day: 0, hour: 9.5, wish: 'shy' }],
+      goals: [goal('story', 1, '走完约定“听水长椅”', 'See the promise "A bench for two" through', 'bench'), goal('friends', 4, '镇上有 4 对朋友', 'Have 4 pairs of friends in town')], extra: [goal('dear', 1, '有 1 对挚友', 'Have 1 pair of dear friends')] } },
+  { n: 6, title: T('崖下的门', 'The Door in the Cliff'), season: 1, days: 3,
+    open: [T('南崖上露出一扇门，门框是大树的根。老人们说，山谷下面还有一座山谷。', 'A door has come to light in the south cliff, framed by the roots of the great tree. The old people say there is another valley below this one.'), T('拖动画面到崖边往下看。萤灯能照亮大厅，每间大厅还在等另一样东西。', 'Move the view past the cliff edge and look down. A glowlamp lights a hall, and each hall waits for one thing more.')],
+    close: T('井里重新有了水声。镇上的人睡觉时，都把窗户留了一条缝。', 'There is water in the old well again. Everyone in town now sleeps with the window open a crack.'),
+    setup: { seed: 64, chapter: 6, season: 1, day: 1, hour: 7, homes: [['h1', pair], ['h2', trio], ['h3', two], ['h4', two], ['h5', duo]], built: ['bakery', 'mill'], food: 32, wood: 12, glow: 34, level: 4, gate: true, sky: 'clear', next: ['clear', 'clear', 'cloud', 'clear'], allow: ['teahouse', 'school', 'lamps', 'cottage'],
+      goals: [goal('lit', 3, '点亮 3 间地下大厅', 'Light 3 halls below'), goal('keep', 3, '带回 3 件旧物', 'Bring back 3 keepsakes')], extra: [goal('lit', 5, '点亮 5 间地下大厅', 'Light 5 halls below')] } },
+  { n: 7, title: T('晴雨之间', 'Between Rain and Sun'), season: 2, days: 4,
+    open: [T('秋天的天气三心二意。有人翻出一包外婆留下的种子，问这个季节还来不来得及。', 'Autumn cannot make up its mind about the weather. Somebody has found a packet of a grandmother\'s seeds and wonders whether it is too late in the year.'), T('来得及。只是要一点雨，一点太阳，再加一点风。', 'It is not too late. All it takes is some rain, some sun and a little wind.')],
+    close: T('七朵向日葵围成一圈，第八朵长在圈外，负责放哨。', 'Seven sunflowers stand in a ring. An eighth came up outside it to keep watch.'),
+    setup: { seed: 73, chapter: 7, season: 2, day: 0, hour: 6.8, homes: [['h1', pair], ['h2', trio], ['h3', two], ['h4', pair], ['h5', two]], built: ['bakery', 'mill', 'teahouse'], fields: ['field2'], food: 30, wood: 14, glow: 26, level: 4, sky: 'clear', next: ['cloud', 'clear', 'rain', 'clear'], allow: ['sawmill', 'school', 'kiln', 'cottage', 'lamps'], plan: [{ day: 0, hour: 7.4, story: 'sunring' }],
+      goals: [goal('story', 1, '走完约定“外婆的种子”', 'See the promise "Grandmother\'s seeds" through', 'sunring'), goal('harvest', 40, '收获 40 份粮食', 'Harvest 40 food')], extra: [goal('rainbow', 2, '架起 2 道彩虹', 'Make 2 rainbows')] } },
+  { n: 8, title: T('访客', 'Visitors'), season: 2, days: 4,
+    open: [T('叶子红了，路上的脚印也多了起来。有些脚印很大，有些只有三个脚趾。', 'The leaves have turned, and there are more footprints on the paths. Some are very large. Some have only three toes.'), T('访客来的时候会停一停，听听你的主意。两个回答都是好回答。', 'Visitors stop for a while to hear what you think. Both answers are good ones.')],
+    close: T('客人走的时候，口袋里都多了一片红叶。没有人记得是谁放的。', 'Every guest left with a red leaf in one pocket. Nobody remembers putting it there.'),
+    setup: { seed: 81, chapter: 8, season: 2, day: 0, hour: 7, homes: [['h1', pair], ['h2', trio], ['h3', two], ['h4', duo], ['h5', two]], built: ['bakery', 'mill', 'teahouse'], fields: ['field2'], food: 36, wood: 22, glow: 26, level: 4, sky: 'clear', next: ['clear', 'mist', 'clear', 'clear'], allow: ['stage', 'sawmill', 'market', 'cottage', 'school'], plan: [{ day: 0, hour: 9, guest: 'giant' }, { day: 1, hour: 8, guest: 'band' }, { day: 2, hour: 8, guest: 'stag' }],
+      goals: [goal('guest', 3, '答复 3 位访客', 'Answer 3 visitors'), goal('friends', 6, '镇上有 6 对朋友', 'Have 6 pairs of friends in town')], extra: [goal('build', 1, '建成月牙戏台', 'Build the moon stage', 'stage')] } },
+  { n: 9, title: T('丰收宴', 'Harvest Feast'), season: 2, days: 4,
+    open: [T('南瓜一天比一天圆。再过两晚就是丰收宴，长桌要从广场这头摆到那头。', 'The pumpkins grow rounder every day. The Harvest Feast is two nights away, and the table has to reach from one end of the square to the other.'), T('桌子越长，越要有人坐。', 'The longer the table, the more people it needs.')],
+    close: T('最后一块南瓜派剩在盘子里，谁也不好意思拿。第二天早上，它不见了。', 'The last piece of pumpkin pie stayed on its plate because nobody liked to take it. By morning it was gone.'),
+    setup: { seed: 95, chapter: 9, season: 2, day: 1, hour: 6.8, homes: [['h1', pair], ['h2', trio], ['h3', two], ['h4', duo], ['h5', two]], built: ['bakery', 'mill', 'teahouse', 'sawmill'], fields: ['field2'], food: 32, wood: 20, glow: 26, level: 4, ripe: .55, sky: 'clear', next: ['cloud', 'clear', 'clear', 'clear'], allow: ['cottage', 'field3', 'market', 'school', 'apiary'], guests: 2,
+      goals: [goal('harvest', 40, '收获 40 份粮食', 'Harvest 40 food'), goal('lantern', 15, '在丰收宴上放 15 盏灯', 'Let 15 lanterns go at the Harvest Feast')], extra: [goal('folk', 14, '镇上住进 14 位居民', 'Have 14 people living in town')] } },
+  { n: 10, title: T('初雪', 'First Snow'), season: 3, days: 3,
+    open: [T('下雪了，屋顶一夜之间全白了。孩子们说，要用雪堆一盏灯。', 'It has snowed, and every roof turned white overnight. The children say they are going to build a lamp out of snow.'), T('冬天的细雨会变成雪。暖阳照得到冻僵的手，萤灯照得到回家的路。', 'In winter soft rain falls as snow. Warm sun finds frozen fingers, and a glowlamp finds the way home.')],
+    close: T('雪灯亮了一整夜。守灯的人说不困，说完就睡着了。', 'The snow lamp burned all night. Its keepers said they were not tired and then fell asleep.'),
+    setup: { seed: 104, chapter: 10, season: 3, day: 0, hour: 7.2, homes: [['h1', pair], ['h2', trio], ['h3', duo], ['h4', two], ['h5', pair], ['h6', two]], built: ['bakery', 'mill', 'teahouse', 'sawmill', 'school'], fields: ['field2'], works: ['lamps'], food: 56, wood: 18, glow: 30, level: 4, sky: 'snow', next: ['clear', 'cloud', 'snow', 'clear'], allow: ['greenhouse', 'bath', 'kiln', 'smithy', 'cottage'], plan: [{ day: 0, hour: 8, story: 'snowlamp' }, { day: 0, hour: 9, wish: 'cold' }],
+      goals: [goal('story', 1, '走完约定“雪灯”', 'See the promise "A lamp of snow" through', 'snowlamp'), goal('grant', 9, '实现 9 个心愿', 'Grant 9 wishes')], extra: [goal('joy', 78, '小镇的暖意达到 78', 'Bring the town\'s warmth to 78')] } },
+  { n: 11, title: T('根心', 'The Root Heart'), season: 3, days: 3,
+    open: [T('大树的根在最深的地方握成一只手。手心里的东西，睡了很久很久。', 'In the deepest place the roots of the great tree close like a hand. What lies in its palm has been asleep for a very long time.'), T('它需要六种奇迹，一样一次。还剩两间大厅没有亮，先去那里。', 'It needs all six miracles, one of each. Two halls are still dark. Begin there.')],
+    close: T('根心跳了一下，又跳了一下。镇上所有的钟都慢了一秒，然后一起走了起来。', 'The heart beat once, and then again. Every clock in town lost a second, and then they all went on together.'),
+    setup: { seed: 118, chapter: 11, season: 3, day: 0, hour: 7, homes: [['h1', pair], ['h2', trio], ['h3', two], ['h4', two], ['h5', trio], ['h6', two]], built: ['bakery', 'mill', 'teahouse', 'sawmill', 'school', 'library'], fields: ['field2'], works: ['lamps'], marks: ['bench'], food: 60, wood: 20, glow: 40, level: 4, gate: true, halls: ['well', 'seeds', 'flutes', 'moths'], sky: 'cloud', next: ['clear', 'snow', 'clear', 'clear'], allow: ['greenhouse', 'bath', 'kiln', 'smithy', 'cottage', 'stage'], stories: 2,
+      goals: [goal('keep', 2, '走完双生门和镜湖', 'Finish the Hall of Twins and Mirror Lake'), goal('wake', 1, '用六种奇迹唤醒根心', 'Wake the Root Heart with all six miracles', 'heart')], extra: [goal('level', 5, '大树长到第 5 级', 'Grow the tree to level 5')] } },
+  { n: 12, title: T('万家灯火', 'A Light in Every Window'), season: 3, days: 5,
+    open: [T('一年快走完了。从云海那边看过来，山谷像一只装满光的碗。', 'The year is nearly over. Seen from beyond the clouds, the valley looks like a bowl full of light.'), T('还有几扇窗是黑的。把它们也点亮吧。', 'A few windows are still dark. Light those as well.')],
+    close: T('新的一年从一声风铃开始。守谷的精灵哪儿也没去。', 'The new year began with a single chime. The spirit of the valley has not gone anywhere.'),
+    setup: { seed: 126, chapter: 12, season: 3, day: 0, hour: 6.8, homes: [['h1', pair], ['h2', trio], ['h3', two], ['h4', duo], ['h5', trio], ['h6', two], ['h7', pair]], built: ['bakery', 'mill', 'teahouse', 'sawmill', 'school', 'smithy', 'greenhouse', 'market'], fields: ['field2', 'field3'], works: ['lamps', 'footbridge'], marks: ['bench', 'chimes'], food: 74, wood: 34, glow: 40, level: 4, gate: true, halls: ['well', 'seeds', 'flutes'], sky: 'clear', next: ['snow', 'clear', 'cloud', 'clear'], allow: ['cottage', 'bath', 'stage', 'library', 'kiln'], stories: 1, guests: 2,
+      goals: [goal('homes', 9, '镇上有 9 座屋子', 'Have 9 homes in town'), goal('folk', 20, '镇上住进 20 位居民', 'Have 20 people living in town'), goal('lantern', 20, '在雪灯节放 20 盏灯', 'Let 20 lanterns go at Snowlight')], extra: [goal('joy', 80, '小镇的暖意达到 80', 'Bring the town\'s warmth to 80')] } },
+]
+export const chapterBy = (n: number) => CHAPTERS.find(c => c.n === n)
+
+/** The free valley starts small and never ends. */
+export const freeSetup = (seed: number): Setup => ({ seed, chapter: 0, season: 0, day: 0, hour: 7, homes: [['h1', pair], ['h2', trio]], food: 24, wood: 14, glow: 14, level: 1, sky: 'clear', stories: 3, guests: 3 })

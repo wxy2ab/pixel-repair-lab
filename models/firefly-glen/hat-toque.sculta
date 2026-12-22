@@ -1,0 +1,4 @@
+# title 厨师帽 / Hat: toque
+def white(m) = m | mat("white", color=(.96,.95,.92), roughness=.6)
+
+head__hat = white(revolve([(0,.9),(.18,.9),(.18,1.0),(.24,1.07),(.22,1.17),(.1,1.22),(0,1.22)],segs=11))

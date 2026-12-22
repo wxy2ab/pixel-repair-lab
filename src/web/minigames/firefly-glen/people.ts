@@ -1,0 +1,34 @@
+// The people of the valley: names, tempers, small habits and how they look.
+import { T, type Text } from './words'
+
+export type Trait = 'shy' | 'curious' | 'slow' | 'worrier' | 'hungry' | 'dreamer' | 'stubborn' | 'warm'
+export type Age = 'kid' | 'grown' | 'old'
+export const TRAITS: Readonly<Record<Trait, Text>> = { shy: T('害羞', 'Shy'), curious: T('好奇', 'Curious'), slow: T('慢性子', 'Unhurried'), worrier: T('爱操心', 'A worrier'), hungry: T('贪吃', 'Always hungry'), dreamer: T('爱做梦', 'A dreamer'), stubborn: T('倔强', 'Stubborn'), warm: T('热心', 'Warm-hearted') }
+export const TRAIT_IDS = Object.keys(TRAITS) as Trait[]
+export const AGES: Readonly<Record<Age, Text>> = { kid: T('孩子', 'Child'), grown: T('大人', 'Grown-up'), old: T('老人', 'Elder') }
+export const NAMES: readonly Text[] = [
+  T('扣子', 'Button'), T('小满', 'Brim'), T('豆蔻', 'Cardy'), T('青禾', 'Reed'), T('葵仔', 'Sunny'), T('松果', 'Pinny'), T('麦穗', 'Barley'), T('雨点', 'Pitter'), T('栗子', 'Conker'), T('桃枝', 'Peach'), T('石榴', 'Garnet'), T('茴香', 'Fennel'),
+  T('云朵', 'Puff'), T('核桃', 'Walnut'), T('柚子', 'Pomelo'), T('薄荷', 'Minty'), T('蒲公', 'Dandy'), T('艾草', 'Sage'), T('冬青', 'Holly'), T('杏儿', 'Apricot'), T('芦花', 'Plume'), T('铃兰', 'Lily'), T('山药', 'Yam'), T('桂圆', 'Bramble'),
+  T('荞麦', 'Bucky'), T('竹叶', 'Bamboo'), T('小雪', 'Flurry'), T('橙皮', 'Zest'), T('莲子', 'Lotus'), T('榛子', 'Hazel'), T('紫苏', 'Perry'), T('青梅', 'Plum'), T('芝麻', 'Sesame'), T('谷雨', 'Dewey'), T('枫糖', 'Maple'), T('银杏', 'Ginkgo'),
+  T('山楂', 'Haw'), T('花生', 'Peanut'), T('糯米', 'Mochi'), T('海棠', 'Begonia'), T('木耳', 'Truffle'), T('豌豆', 'Pea'), T('丁香', 'Clove'), T('甘草', 'Licorice'),
+]
+/** One small habit each, shown on the person's card. */
+export const QUIRKS: readonly Text[] = [
+  T('口袋里总有一颗圆石头', 'Always has a round stone in one pocket'), T('怕鹅，不承认', 'Afraid of geese, will not admit it'), T('会用草叶吹曲子', 'Can play a tune on a blade of grass'), T('走路时数台阶', 'Counts steps when walking'), T('给每把椅子起名字', 'Gives every chair a name'), T('收集掉下来的扣子', 'Collects lost buttons'),
+  T('下雨前膝盖会痒', 'Knees itch before it rains'), T('从来不走同一条路回家', 'Never walks home the same way'), T('和影子打招呼', 'Says hello to shadows'), T('喜欢闻旧书', 'Loves the smell of old books'), T('把好消息写在叶子上', 'Writes good news on leaves'), T('睡前要跟月亮说晚安', 'Says good night to the moon'),
+  T('会学七种鸟叫', 'Can do seven bird calls'), T('总把伞借给别人', 'Is forever lending out umbrellas'), T('泡茶一定要等水安静', 'Waits for the water to go quiet before making tea'), T('记得每个人的生日', 'Remembers every birthday'), T('把面包边留给鸭子', 'Saves the crusts for the ducks'), T('坚持说见过会飞的鱼', 'Insists on having seen a fish fly'),
+  T('怕黑，但喜欢星星', 'Afraid of the dark but fond of stars'), T('织的围巾都太长', 'Knits scarves that are far too long'), T('一紧张就打嗝', 'Gets hiccups when nervous'), T('会补任何破掉的东西', 'Can mend anything that is broken'), T('种什么都长歪', 'Everything they plant grows crooked'), T('梦话比白天的话多', 'Talks more asleep than awake'),
+]
+
+export type Hair = 'bob' | 'bun' | 'tails' | 'long' | 'curls' | 'tuft' | 'beard'
+export type Hat = '' | 'straw' | 'toque' | 'cap' | 'felt' | 'kerchief' | 'crown'
+export type Wear = 'tunic' | 'dress' | 'coat'
+type RGB = readonly [number, number, number]
+export type Looks = { hair: Hair; hat: Hat; wear: Wear; skin: RGB; hairColor: RGB; cloth: RGB; trim: RGB; size: number }
+const SKIN: readonly RGB[] = [[.97, .82, .68], [.95, .76, .6], [.86, .64, .46], [.7, .48, .33], [.52, .34, .24]], HAIR: readonly RGB[] = [[.2, .14, .12], [.36, .22, .14], [.55, .33, .17], [.78, .55, .28], [.72, .3, .16], [.14, .15, .2], [.45, .26, .3]], GREY: readonly RGB[] = [[.86, .85, .84], [.72, .72, .74], [.93, .9, .84]]
+const CLOTH: readonly RGB[] = [[.82, .36, .3], [.93, .62, .3], [.95, .78, .38], [.5, .66, .36], [.3, .56, .52], [.36, .54, .74], [.52, .44, .7], [.86, .52, .6], [.92, .87, .76], [.62, .42, .3], [.4, .62, .68], [.74, .3, .42]]
+export function looksOf(seed: number, age: Age): Looks {
+  const roll = (n: number) => { let h = Math.imul(seed + n * 101 + 7, 0x9e3779b1) >>> 0; h = Math.imul(h ^ (h >>> 15), 0x85ebca6b) >>> 0; return ((h ^ (h >>> 13)) >>> 0) / 4294967296 }, pick = <V,>(list: readonly V[], n: number) => list[Math.floor(roll(n) * list.length)]
+  const cloth = pick(CLOTH, 4), trims = CLOTH.filter(c => c !== cloth), hair = age === 'old' ? pick(['bun', 'beard', 'tuft', 'beard', 'bun', 'curls'] as const, 1) : age === 'kid' ? pick(['bob', 'tails', 'tuft', 'curls', 'tails', 'tuft'] as const, 1) : pick(['bob', 'bun', 'long', 'curls', 'tuft', 'tuft', 'long'] as const, 1)
+  return { hair, hat: hair === 'bun' || hair === 'curls' ? pick(['', '', 'crown'] as const, 6) : pick(['', '', 'cap', 'felt', 'kerchief', ''] as const, 6), wear: pick(['tunic', 'dress', 'coat', 'tunic'] as const, 2), skin: pick(SKIN, 3), hairColor: age === 'old' ? pick(GREY, 5) : pick(HAIR, 5), cloth, trim: trims[Math.floor(roll(8) * trims.length)], size: age === 'kid' ? .72 : age === 'old' ? .94 : .97 + roll(9) * .12 }
+}

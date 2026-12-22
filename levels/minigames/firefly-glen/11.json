@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-11",
+  "game": "firefly-glen",
+  "order": 11,
+  "scenario": 11,
+  "title": {
+    "zh": "根心",
+    "en": "The Root Heart"
+  }
+}

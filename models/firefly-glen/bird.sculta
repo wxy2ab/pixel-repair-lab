@@ -1,0 +1,14 @@
+# title 小鸟 / Bird
+def blue(m) = m | mat("blue", color=(.34,.49,.68), roughness=.41)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.41)
+def orange(m) = m | mat("orange", color=(.92,.5,.18), roughness=.6)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+body__body = blue(orb(.06) | scale(.9,1.5,.95) | move(0,0,.06))
+body__belly = cream(orb(.045) | scale(.9,1.3,.9) | move(0,-.015,.045))
+body__head = blue(orb(.045) | move(0,-.09,.11))
+body__beak = orange(cone(.012,.002,.035,segs=5) | rot(90,0,0) | move(0,-.145,.105))
+body__tail = blue(slab(.05,.1,.015,.006) | move(0,.12,.07))
+wingL__wing = blue(slab(.17,.09,.014,.006) | move(-.12,.01,.08))
+wingR__wing = blue(slab(.17,.09,.014,.006) | move(.12,.01,.08))

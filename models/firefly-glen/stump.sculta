@@ -1,0 +1,6 @@
+# title 树桩 / Stump
+def pale(m) = m | mat("pale", color=(.78,.62,.42), roughness=.71)
+def bark(m) = m | mat("bark", color=(.38,.27,.18), roughness=.21)
+
+root__wood = bark(cone(.3,.24,.34,segs=10) | move(0,0,.17))
+root__top = pale(cyl(.215,.03,segs=10) | move(0,0,.345))

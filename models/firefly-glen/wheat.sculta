@@ -1,0 +1,7 @@
+# title 麦子 / Crop: wheat
+def yellow(m) = m | mat("yellow", color=(.93,.73,.32), roughness=.41)
+def straw(m) = m | mat("straw", color=(.87,.71,.37), roughness=.91)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+
+root__stalks = straw(cone(.05,.02,.46,segs=5) | rot(0,7,0) | move(.05,0,.23) | add(cone(.05,.02,.5,segs=5) | rot(0,-8,0), at=(-.05,.03,.25)) | add(cone(.045,.02,.44,segs=5) | rot(8,0,0), at=(0,-.05,.22)))
+root__ears = yellow(ball(.055) | scale(1,1,1.7) | move(.085,0,.52) | add(ball(.055) | scale(1,1,1.7), at=(-.09,.03,.56)) | add(ball(.05) | scale(1,1,1.7), at=(0,-.085,.5)))

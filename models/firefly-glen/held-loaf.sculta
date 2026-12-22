@@ -1,0 +1,5 @@
+# title 面包 / Held: loaf
+def bread(m) = m | mat("bread", color=(.8,.54,.27), roughness=.6)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__loaf = bread(slab(.09,.26,.08,.035) | move(-.06,-.05,.02))

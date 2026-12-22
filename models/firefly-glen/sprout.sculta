@@ -1,0 +1,5 @@
+# title 菜苗 / Crop: young
+def green(m) = m | mat("green", color=(.4,.62,.28), roughness=.6)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__leaves = green(slab(.16,.05,.02,.008) | rot(0,-38,0) | move(.06,0,.08) | add(slab(.16,.05,.02,.008) | rot(0,38,0), at=(-.06,0,.08)))

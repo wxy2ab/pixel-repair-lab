@@ -1,0 +1,8 @@
+# title 毛线帽 / Hat: woolly
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.41)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+
+head__hat = red(revolve([(0,.86),(.232,.86),(.238,.92),(.2,1.0),(.11,1.05),(0,1.06)],segs=12) | move(0,.015,0))
+head__rim = cream(revolve([(.15,.845),(.25,.845),(.25,.905),(.15,.905)],segs=12) | move(0,.015,0))
+head__pom = cream(ball(.06) | move(0,.015,1.09))

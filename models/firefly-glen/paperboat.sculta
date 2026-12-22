@@ -1,0 +1,8 @@
+# title 纸船 / Paper boat
+# folded from one sheet: raised ends and a sharp fold standing up in the middle; the hull floats at the ground
+def paper(m) = m | mat("paper", color=(.86,.83,.76), roughness=.6)
+def fold(m) = m | mat("fold", color=(.78,.79,.8), roughness=.6)
+
+root__hull = paper(loft([(0,[(-.07,0),(0,-.17),(.07,0),(0,.17)]),(.11,[(-.14,0),(0,-.29),(.14,0),(0,.29)])]))
+root__ends = paper(loft([(.05,[(-.055,-.16),(0,-.25),(.055,-.16)]),(.21,[(-.006,-.34),(0,-.36),(.006,-.34)])]) | mirror(y))
+root__peak = fold(loft([(.04,[(-.06,0),(0,-.17),(.06,0),(0,.17)]),(.3,[(-.004,0),(0,-.014),(.004,0),(0,.014)])]))

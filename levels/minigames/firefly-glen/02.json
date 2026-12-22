@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-02",
+  "game": "firefly-glen",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "风和风筝",
+    "en": "Wind and Kites"
+  }
+}

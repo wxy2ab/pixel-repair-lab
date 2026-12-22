@@ -1,0 +1,5 @@
+# title 叶子伞 / Held: leaf umbrella
+def green(m) = m | mat("green", color=(.4,.62,.28), roughness=.6)
+
+root__stem = green(cyl(.013,.62,segs=5) | move(0,0,.3))
+root__leaf = green(revolve([(0,.63),(.2,.59),(.33,.51),(.34,.53),(.2,.63),(0,.67)],segs=11) | move(-.1,0,0))
