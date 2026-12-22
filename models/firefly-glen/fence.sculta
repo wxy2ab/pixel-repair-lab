@@ -1,0 +1,8 @@
+# title 栅栏 / Fence
+# One rail between two posts, 1.5 along X. On Z=0.
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__posts = beam(slab(.1,.1,.6,.02) | move(-.72,0,.3) | mirror(x))
+root__rails = wood(slab(1.5,.05,.08,.015) | move(0,-.04,.26) | add(slab(1.5,.05,.08,.015), at=(0,-.04,.46)))

@@ -1,0 +1,8 @@
+# title 丸子头 / Hair: bun
+def trim(m) = m | mat("trim", color=(.31,.561,.545), roughness=.5)
+def hair(m) = m | mat("hair", color=(.42,.275,.188), roughness=.6)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+
+head__hair = hair(orb(.22) | scale(1.05,1.03,.98) | move(0,.02,.797) | cut(box(.7,.36,.4), at=(0,-.17,.64)))
+head__bun = hair(orb(.085) | move(0,.05,1.05))
+head__tie = trim(cyl(.06,.03,segs=8) | move(0,.045,.99))

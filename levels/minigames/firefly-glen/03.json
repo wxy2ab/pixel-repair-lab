@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-03",
+  "game": "firefly-glen",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "花灯夜",
+    "en": "Lantern Night"
+  }
+}

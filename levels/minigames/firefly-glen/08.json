@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-08",
+  "game": "firefly-glen",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "访客",
+    "en": "Visitors"
+  }
+}

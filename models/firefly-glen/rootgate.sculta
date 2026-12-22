@@ -1,0 +1,26 @@
+# title 树根门 / Root gate
+# Way down to the seven halls: a mossy arch gripped by roots. 2.6 wide, 1.5 deep, 2.5 tall. Front to -Y, on Z=0.
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def bark(m) = m | mat("bark", color=(.38,.27,.18), roughness=.21)
+def crystal(m) = m | mat("crystal", color=(.42,.92,.95), emissive=(.4,.9,.95), roughness=.5)
+def gleam(m) = m | mat("gleam", color=(1,.9,.55), emissive=(1,.9,.5), roughness=.5)
+def iron(m) = m | mat("iron", color=(.3,.31,.35), metallic=.5, roughness=.5)
+def moss(m) = m | mat("moss", color=(.42,.5,.24), roughness=.95)
+def black(m) = m | mat("black", color=(.15,.13,.16), roughness=.6)
+def green(m) = m | mat("green", color=(.4,.62,.28), roughness=.6)
+def along(p,a,b) = extrude2d(p,-b,-a) | rot(90,0,0)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+def arch(w,h) = [(-w,0),(w,0),(w,h-w),(w*.87,h-w*.5),(w*.5,h-w*.13),(0,h),(-w*.5,h-w*.13),(-w*.87,h-w*.5),(-w,h-w)]
+def archring(w,h,t) = [(-w-t,0),(-w,0),(-w,h-w),(-w*.87,h-w*.5),(-w*.5,h-w*.13),(0,h),(w*.5,h-w*.13),(w*.87,h-w*.5),(w,h-w),(w,0),(w+t,0),(w+t,h-w),(w*.87+t*.87,h-w*.5+t*.5),(w*.5+t*.5,h-w*.13+t*.87),(0,h+t),(-w*.5-t*.5,h-w*.13+t*.87),(-w*.87-t*.87,h-w*.5+t*.5),(-w-t,h-w)]
+
+root__arch = stone(along(archring(.62,1.7,.34),-.45,.45) | bevel(sharp,.05))
+root__dark = black(along(arch(.63,1.7),.1,.3))
+root__steps = stone(slab(1.2,.34,.14,.03) | move(0,-.56,.03) | add(slab(1.06,.42,.1,.02), at=(0,-.16,-.06)))
+root__roots = bark(tube([(-1.35,.1,-.1),(-1.15,-.1,.7),(-1.0,-.1,1.5),(-.5,-.1,2.06),(.2,-.15,2.16),(.8,-.3,1.8),(1.1,-.5,1.1),(1.2,-.55,-.1)],r=.12,segs=7))
+root__rootsb = bark(tube([(1.4,.2,-.1),(1.12,.2,.9),(.95,.2,1.7),(.3,.2,2.3),(-.5,.2,2.2),(-1.2,.3,1.4),(-1.5,.4,-.1)],r=.15,segs=7))
+root__rootsc = bark(tube([(-.3,.3,2.2),(-.1,.2,2.6),(.1,.25,2.9)],r=.08,segs=6))
+root__sprout = green(slab(.3,.12,.05,.02) | rot(0,-24,0) | move(.24,.25,2.96) | add(slab(.26,.12,.05,.02) | rot(0,24,0), at=(-.03,.25,2.96)))
+root__moss = moss(slab(1.0,.5,.12,.05) | move(-.2,.05,2.1) | add(slab(.4,.4,.1,.04), at=(1.05,.1,1.0)))
+glow__lantern = gleam(cyl(.09,.18,segs=6) | move(-.98,-.62,1.3))
+root__lampcap = iron(cone(.13,.02,.1,segs=6) | move(-.98,-.62,1.44) | add(box(.04,.36,.04), at=(-.98,-.48,1.52)))
+glow__rune = crystal(cyl(.13,.06,segs=8,axis=y) | move(0,-.46,1.86))

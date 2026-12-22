@@ -1,0 +1,8 @@
+# title 蝴蝶 / Butterfly
+def yellow(m) = m | mat("yellow", color=(.93,.73,.32), roughness=.41)
+def black(m) = m | mat("black", color=(.15,.13,.16), roughness=.6)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+body__body = black(cyl(.008,.09,segs=5,axis=y))
+wingL__wing = yellow(slab(.07,.08,.006,.002) | move(-.042,-.012,0) | add(slab(.05,.055,.006,.002), at=(-.034,.05,0)))
+wingR__wing = yellow(slab(.07,.08,.006,.002) | move(.042,-.012,0) | add(slab(.05,.055,.006,.002), at=(.034,.05,0)))

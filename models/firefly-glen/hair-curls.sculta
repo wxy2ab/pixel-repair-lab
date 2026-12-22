@@ -1,0 +1,11 @@
+# title 卷发 / Hair: curls
+def hair(m) = m | mat("hair", color=(.42,.275,.188), roughness=.6)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+
+head__curls = hair(orb(.12) | move(0,.1,.93))
+head__curlsb = hair(orb(.1) | move(-.14,-.04,.93))
+head__curlsc = hair(orb(.1) | move(.13,-.05,.94))
+head__curlsd = hair(orb(.105) | move(-.18,.09,.82))
+head__curlse = hair(orb(.105) | move(.18,.09,.83))
+head__curlsf = hair(orb(.1) | move(0,-.08,.97))
+head__curlsg = hair(orb(.12) | move(0,.14,.78))

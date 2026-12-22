@@ -1,0 +1,17 @@
+# title 热气球 / Balloon
+# Patchwork balloon of the hedgehog pedlar. 5.4 tall, basket floor at Z=0.
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def ember(m) = m | mat("ember", color=(1,.5,.18), emissive=(1,.5,.15), roughness=.5)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def blue(m) = m | mat("blue", color=(.34,.49,.68), roughness=.41)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.41)
+def straw(m) = m | mat("straw", color=(.87,.71,.37), roughness=.91)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__silk = red(revolve([(.34,1.6),(.8,2.2),(1.24,3.0),(1.36,3.8),(1.1,4.7),(.55,5.24),(0,5.36)],segs=14))
+root__bands = cream(revolve([(1.2,2.8),(1.26,2.96),(1.36,3.5),(1.39,3.74),(1.37,3.9),(1.25,3.9),(1.25,2.96)],segs=14))
+root__ropes = straw(cyl(.018,1.5,segs=4) | rot(0,-3,0) | move(-.36,-.36,1.0) | mirror(x) | mirror(y))
+root__basket = straw(slab(.95,.95,.6,.07) | cut(box(.76,.76,.6), at=(0,0,.12)) | move(0,0,.3))
+root__rim = beam(box(1.02,1.02,.08) | cut(box(.8,.8,.3)) | move(0,0,.6))
+root__wares = blue(slab(.24,.18,.24,.05) | move(-.58,0,.3) | add(slab(.2,.18,.2,.05), at=(0,-.58,.28)))
+glow__flame = ember(cone(.12,.02,.36,segs=7) | move(0,0,1.62))

@@ -50,7 +50,7 @@ test('a pinned game keeps its level, record and place in the campaign across vis
   await page.goto('/#minigames')
   const group = page.getByRole('group', { name: '游戏分类' })
   const cards = page.locator('.mini-card')
-  await expect(cards).toHaveCount(36)
+  await expect(cards).toHaveCount(37)
   await group.getByRole('button', { name: '牌类' }).click()
   await expect(cards).toHaveCount(10)
   for (const id of ['bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem']) {
@@ -61,7 +61,7 @@ test('a pinned game keeps its level, record and place in the campaign across vis
   await expect(cinderwatch).toHaveAttribute('href', '#minigames/cinderwatch/1')
   await expect(cinderwatch).toContainText('已通关 0 / 50')
   await group.getByRole('button', { name: '益智' }).click()
-  await expect(cards).toHaveCount(6)
+  await expect(cards).toHaveCount(7)
   await page.getByRole('button', { name: '收藏 色环归位', exact: true }).click()
   await group.getByRole('button', { name: '收藏' }).click()
   await expect(cards).toHaveCount(1)

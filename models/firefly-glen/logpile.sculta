@@ -1,0 +1,6 @@
+# title 柴堆 / Log pile
+def pale(m) = m | mat("pale", color=(.78,.62,.42), roughness=.71)
+def bark(m) = m | mat("bark", color=(.38,.27,.18), roughness=.21)
+
+root__logs = bark(cyl(.13,.9,segs=8,axis=y) | move(-.27,0,.13) | add(cyl(.13,.9,segs=8,axis=y), at=[(0,.03,.13),(.27,-.02,.13),(-.135,.02,.355),(.135,-.03,.355),(0,0,.58)]))
+root__ends = pale(cyl(.105,.94,segs=8,axis=y) | move(-.27,0,.13) | add(cyl(.105,.94,segs=8,axis=y), at=[(0,.03,.13),(.27,-.02,.13),(-.135,.02,.355),(.135,-.03,.355),(0,0,.58)]))

@@ -1,0 +1,4 @@
+# title 茶杯 / Held: cup
+def white(m) = m | mat("white", color=(.96,.95,.92), roughness=.6)
+
+root__cup = white(cyl(.04,.07,segs=8) | move(0,-.03,.03))

@@ -1,0 +1,6 @@
+# title 草垛 / Haystack
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def straw(m) = m | mat("straw", color=(.87,.71,.37), roughness=.91)
+
+root__hay = straw(revolve([(0,0),(.62,0),(.68,.2),(.6,.6),(.36,.95),(.1,1.16),(0,1.18)],segs=12))
+root__pole = beam(cyl(.03,.5,segs=5) | move(0,0,1.3))

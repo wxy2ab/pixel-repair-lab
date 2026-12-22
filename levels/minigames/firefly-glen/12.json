@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-12",
+  "game": "firefly-glen",
+  "order": 12,
+  "scenario": 12,
+  "title": {
+    "zh": "万家灯火",
+    "en": "A Light in Every Window"
+  }
+}

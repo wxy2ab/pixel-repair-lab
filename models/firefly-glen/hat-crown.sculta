@@ -1,0 +1,10 @@
+# title 花环 / Hat: flower crown
+def yellow(m) = m | mat("yellow", color=(.93,.73,.32), roughness=.41)
+def pink(m) = m | mat("pink", color=(.93,.6,.64), roughness=.41)
+def green(m) = m | mat("green", color=(.4,.62,.28), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+
+head__leaves = green(ring(.2,.03,12) | move(0,.01,.925))
+head__blooms = pink(ball(.045) | move(0,-.21,.945) | add(ball(.04), at=[(.17,-.11,.945),(-.17,-.11,.945)]))
+head__bloomsb = yellow(ball(.04) | move(.1,-.18,.95) | add(ball(.04), at=[(-.1,-.18,.95),(.21,.02,.945),(-.21,.02,.945)]))

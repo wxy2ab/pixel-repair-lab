@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-09",
+  "game": "firefly-glen",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "丰收宴",
+    "en": "Harvest Feast"
+  }
+}

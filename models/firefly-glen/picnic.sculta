@@ -1,0 +1,13 @@
+# title 野餐毯 / Picnic
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.41)
+def straw(m) = m | mat("straw", color=(.87,.71,.37), roughness=.91)
+def bread(m) = m | mat("bread", color=(.8,.54,.27), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__blanket = red(slab(1.5,1.2,.03,.01) | move(0,0,.02))
+root__stripes = cream(slab(.16,1.2,.034,.01) | move(-.45,0,.022) | add(slab(.16,1.2,.034,.01), at=[(0,0,.022),(.45,0,.022)]))
+root__basket = straw(slab(.34,.26,.2,.05) | move(.3,.25,.14))
+root__food = bread(ball(.09) | move(-.2,.1,.1) | add(ball(.08), at=(-.05,-.05,.1)))
+root__fruit = red(ball(.06) | move(-.4,-.15,.08) | add(ball(.06), at=(-.3,-.28,.08)))

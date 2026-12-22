@@ -1,0 +1,11 @@
+# title 画架 / Easel
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.41)
+def teal(m) = m | mat("teal", color=(.27,.55,.55), roughness=.41)
+def orange(m) = m | mat("orange", color=(.92,.5,.18), roughness=.6)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__legs = beam(slab(.05,.05,1.2,.012) | rot(0,9,0) | move(-.2,0,.58) | mirror(x) | add(slab(.05,.05,1.2,.012) | rot(-16,0,0), at=(0,.24,.56)))
+root__canvas = cream(slab(.62,.05,.5,.012) | move(0,-.05,.82))
+root__paint = teal(box(.54,.02,.16) | move(0,-.085,.68) | add(box(.2,.02,.14), at=(.14,-.085,.9)))
+root__paintb = orange(cyl(.06,.02,segs=8,axis=y) | move(-.14,-.085,.95))

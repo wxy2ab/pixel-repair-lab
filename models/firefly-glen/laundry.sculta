@@ -1,0 +1,14 @@
+# title 晾衣绳 / Washing line
+# Two poles 2.4 apart along X; cloths = sway joint.
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def blue(m) = m | mat("blue", color=(.34,.49,.68), roughness=.41)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.41)
+def yellow(m) = m | mat("yellow", color=(.93,.73,.32), roughness=.41)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__poles = beam(slab(.07,.07,1.45,.02) | move(-1.2,0,.72) | mirror(x) | add(cyl(.012,2.4,segs=4,axis=x), at=(0,0,1.38)))
+cloths__white = cream(slab(.5,.03,.62,.01) | move(-.75,0,1.06))
+cloths__blue = blue(slab(.4,.03,.5,.01) | move(-.18,0,1.12))
+cloths__red = red(slab(.34,.03,.42,.01) | move(.34,0,1.16))
+cloths__yellow = yellow(slab(.42,.03,.6,.01) | move(.84,0,1.07))

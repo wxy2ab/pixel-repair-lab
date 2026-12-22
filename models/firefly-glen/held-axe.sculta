@@ -1,0 +1,7 @@
+# title 斧头 / Held: axe
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def iron(m) = m | mat("iron", color=(.3,.31,.35), metallic=.5, roughness=.5)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__shaft = wood(cyl(.018,.46,segs=6) | move(0,0,.14))
+root__blade = iron(slab(.03,.15,.13,.01) | move(0,-.07,.32))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-10",
+  "game": "firefly-glen",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "初雪",
+    "en": "First Snow"
+  }
+}

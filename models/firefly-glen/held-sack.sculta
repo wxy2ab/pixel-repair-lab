@@ -1,0 +1,7 @@
+# title 粮袋 / Held: sack
+def straw(m) = m | mat("straw", color=(.87,.71,.37), roughness=.91)
+def paper(m) = m | mat("paper", color=(.93,.87,.73), roughness=.6)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__sack = paper(slab(.24,.2,.28,.07) | move(-.17,.06,.36))
+root__tie = straw(cyl(.05,.05,segs=7) | move(-.17,.06,.52))

@@ -1,0 +1,6 @@
+# title 草帽 / Hat: straw
+def trim(m) = m | mat("trim", color=(.31,.561,.545), roughness=.5)
+def straw(m) = m | mat("straw", color=(.87,.71,.37), roughness=.91)
+
+head__hat = straw(revolve([(0,.9),(.36,.88),(.37,.905),(.19,.94),(.16,1.05),(.08,1.09),(0,1.09)],segs=14))
+head__band = trim(revolve([(.12,.93),(.196,.93),(.182,.975),(.12,.975)],segs=14))
