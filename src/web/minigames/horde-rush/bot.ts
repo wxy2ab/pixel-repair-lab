@@ -5,8 +5,11 @@ import type { Battle, Building } from './engine'
 import { nearestOn, type Point, type Route } from './ground'
 import { SKILL_RANKS, WALLS, isCamp, isLab, isTower, labNeed, planOf, researchCost, skillCost, topLevel, type BuildKind, type Research } from './tech'
 import { UNITS } from './units'
+import { escape } from './wrath'
 
 interface Site extends Point { cover: number; mid: number; road: number }
+/** A line across the road for a wall, and where it meets the road. */
+export interface Dam { a: Point; b: Point; x: number; z: number }
 const TOWER_ORDER: BuildKind[] = ['arrow', 'cannon', 'magic', 'arrow', 'flame', 'bomb', 'holy', 'cannon', 'magic', 'arrow', 'bomb', 'holy']
 const CAMP_ORDER: BuildKind[] = ['barracks', 'warriors', 'barracks', 'knights', 'spellblades', 'warriors', 'mechs', 'arcknights', 'knights', 'barracks', 'arcknights']
 const STUDY_ORDER = ['weapon', 'armour', 'open-cannon', 'shot', 'open-knights', 'core-hp', 'runes', 'wall-stone', 'open-holy', 'supply', 'core-power', 'open-bomb', 'open-spellblades', 'way-barracks', 'core-guard', 'mine-power', 'gears', 'open-mechs', 'mine-fire', 'masonry', 'open-eagles', 'way-warriors', 'open-arcknights', 'way-knights', 'sights', 'wall-iron', 'hero-power', 'open-griffins', 'way-arcknights', 'hero-life', 'way-spellblades', 'wings', 'mine-count', 'wall-count', 'wall-mithril', 'mine-storm', 'way-mechs', 'way-eagles', 'way-griffins']
@@ -14,7 +17,7 @@ const STUDY_ORDER = ['weapon', 'armour', 'open-cannon', 'shot', 'open-knights', 
 export class Bot {
   private sites: Site[] = []
   private yards: Point[] = []
-  protected wallAt: { a: Point; b: Point; x: number; z: number } | null = null
+  protected wallAt: Dam | null = null
   protected t = 0
   private wallT = 0
   /** Gold spent on walls and on studies so far. */
@@ -145,10 +148,10 @@ export class Bot {
   }
   private hero() {
     const { b } = this, w = this.wallAt
-    // Round a lake a wall only sends the horde along the other shore, where nothing stands to meet it. The game says so before a wall is built.
-    if (this.o.walls === false || !w || b.hero.i < 0 || b.level.map.topology === 'ring') return
+    if (this.o.walls === false || !w || b.hero.i < 0) return
     const grade = WALLS.reduce((g, k, i) => (b.hasWall(k) && b.gold > b.wallPrice(i) * 14 ? i : g), 0)
-    const c = b.crowd, x = c.x[b.hero.i], z = c.z[b.hero.i]
+    const c = b.crowd, x = c.x[b.hero.i], z = c.z[b.hero.i], out = escape(b, x, z)
+    if (out) { b.moveHero(out.x, out.z); return }
     // Stand behind the wall, towards the core and a little off the road.
     const road = b.roads.reduce<Route>((m, r) => (nearestOn(r, w.x, w.z).distance < nearestOn(m, w.x, w.z).distance ? r : m), b.roads[0]), at = nearestOn(road, w.x, w.z).index
     const i = Math.min(road.n - 1, at + 7)
@@ -157,7 +160,7 @@ export class Bot {
     this.wallT -= this.o.skill ? .5 / this.o.skill : .5
     if (this.wallT > 0 || b.gold < b.wallPrice(grade) * 5 + 60 || b.hero.work.length) return
     this.wallT = 6
-    // On open ground a wall is worn down as fast as it is mended, so it only ever gets a small share of the purse.
+    // Every wall is torn down sooner or later, so it only ever gets a small share of the purse.
     if (this.walled < b.tally.spent * .14 + 60) this.walled += b.orderWall(w.a, w.b, grade) * b.wallPrice(grade)
     if (b.level.mines.length && b.mines.length < b.mineLimit && b.gold > 160) {
       const k = Math.max(4, at - 6 - b.mines.length * 4)

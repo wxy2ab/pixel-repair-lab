@@ -7,7 +7,7 @@ export interface Box { id: number; x: number; z: number; hx: number; hz: number 
 export interface Plank { id: number; x: number; z: number; c: number; s: number; half: number; thick: number }
 export interface Point { x: number; z: number }
 /** A smooth way to run, one point per metre. */
-export interface Route { x: Float32Array; z: Float32Array; n: number; /** Buildings the route has to break through. */ through: number[]; /** Walls it runs into. */ walls: number[] }
+export interface Route { x: Float32Array; z: Float32Array; n: number; /** Buildings the route has to break through. */ through: number[] }
 
 export const BLOCKED = 1e9
 /** Bodies keep their middle this far from water and rock. */
@@ -21,10 +21,10 @@ const BUILDING_COST = 7
 export const SQUEEZE = 2.4
 /** What a metre of open ground costs the horde: tight spots a little more, for runners like the middle of a passage. */
 const tight = (room: number) => (room < 1.5 ? 1.6 : room < 2.5 ? .7 : room < 3.5 ? .3 : room < 5 ? .1 : 0)
+/** How far from a road that is felt: a building further off changes nothing about it. */
+export const SWAY = 5
 /** The same for ground that is taken by a building or squeezed in beside one. Straight through it is the shortest. */
 const trample = (inside: boolean) => BUILDING_COST * (inside ? 1 : 1.15)
-/** The same for each metre of a wall, by how strong the wall is. */
-export const WALL_COST = [16, 24, 34, 48]
 
 export class Ground {
   readonly cells: number
@@ -36,15 +36,16 @@ export class Ground {
   readonly occ: Int16Array
   /** Cells close enough to a wall that bodies there must check it. */
   readonly nearWall: Uint8Array
-  /** Room around each cell's middle, counting terrain, buildings and walls. */
+  /** Room around each cell's middle, counting terrain and buildings. */
   readonly room: Float32Array
   /** Room counting terrain only. */
   readonly natural: Float32Array
   private costFoe: Float32Array
   private costAlly: Float32Array
   boxes = new Map<number, Box>()
-  planks: (Plank & { grade: number })[] = []
-  /** Changes whenever something is built or destroyed. */
+  /** The hero's walls. No way ever leads round them: the horde keeps to its road, runs into them and tears them down. */
+  planks: Plank[] = []
+  /** Changes whenever a building goes up or down. */
   version = 0
 
   constructor(readonly w: number, readonly h: number, sample: (x: number, z: number) => number) {
@@ -78,12 +79,21 @@ export class Ground {
 
   addBox(box: Box) { this.boxes.set(box.id, box); this.refresh() }
   removeBox(id: number) { if (this.boxes.delete(id)) this.refresh() }
-  setPlanks(planks: (Plank & { grade: number })[]) { this.planks = planks; this.refresh() }
+  setPlanks(planks: Plank[]) {
+    const { w, h, nearWall } = this
+    this.planks = planks
+    nearWall.fill(0)
+    for (const p of planks) {
+      const reach = p.half + 3
+      const x0 = Math.max(0, Math.floor(p.x - reach)), x1 = Math.min(w - 1, Math.ceil(p.x + reach))
+      const z0 = Math.max(0, Math.floor(p.z - reach)), z1 = Math.min(h - 1, Math.ceil(p.z + reach))
+      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (plankDistance(p, x + .5, z + .5) < 2.6) nearWall[z * w + x] = 1
+    }
+  }
 
   private refresh() {
-    const { w, h, occ, room, natural, nearWall } = this
+    const { w, h, occ, room, natural } = this
     occ.fill(0)
-    nearWall.fill(0)
     room.set(natural)
     for (const b of this.boxes.values()) {
       const x0 = Math.max(0, Math.floor(b.x - b.hx - 5)), x1 = Math.min(w - 1, Math.ceil(b.x + b.hx + 5))
@@ -96,12 +106,6 @@ export class Ground {
         if (d < room[c]) room[c] = d
       }
     }
-    for (const p of this.planks) {
-      const reach = p.half + 3
-      const x0 = Math.max(0, Math.floor(p.x - reach)), x1 = Math.min(w - 1, Math.ceil(p.x + reach))
-      const z0 = Math.max(0, Math.floor(p.z - reach)), z1 = Math.min(h - 1, Math.ceil(p.z + reach))
-      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (plankDistance(p, x + .5, z + .5) < 2.6) nearWall[z * w + x] = 1
-    }
     for (let c = 0; c < this.cells; c++) {
       const n = natural[c], r = room[c]
       if (n < MIN_CLEAR) { this.costFoe[c] = this.costAlly[c] = BLOCKED; continue }
@@ -109,22 +113,7 @@ export class Ground {
       this.costFoe[c] = 1 + pen + (occ[c] || (r < SQUEEZE && r < n - .01) ? trample(!!occ[c]) : 0)
       this.costAlly[c] = 1 + pen + (occ[c] ? 24 : r < .5 ? 4 : 0)
     }
-    this.fence(this.costFoe, this.planks)
     this.version++
-  }
-  private fence(cost: Float32Array, planks: (Plank & { grade: number })[]) {
-    const { w, h } = this
-    for (const p of planks) {
-      const reach = p.half + 1.5
-      const x0 = Math.max(0, Math.floor(p.x - reach)), x1 = Math.min(w - 1, Math.ceil(p.x + reach))
-      const z0 = Math.max(0, Math.floor(p.z - reach)), z1 = Math.min(h - 1, Math.ceil(p.z + reach))
-      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
-        const c = z * w + x
-        if (cost[c] >= BLOCKED || plankDistance(p, x + .5, z + .5) > .45) continue
-        cost[c] = Math.max(cost[c], 1 + WALL_COST[p.grade])
-      }
-    }
-    return cost
   }
 
   cost(side: 0 | 1) { return side ? this.costAlly : this.costFoe }
@@ -144,13 +133,12 @@ export class Ground {
     }
     return out
   }
-  /** The same with one more wall. */
-  costBehind(wall: Plank & { grade: number }) { return this.fence(Float32Array.from(this.costFoe), [wall]) }
   /** Whether a cell is taken or squeezed in by a box, so that running there means trampling it. */
-  under(box: Box, c: number) {
+  under(box: Box, c: number) { const d = this.apart(box, c); return d < SQUEEZE && d < this.natural[c] - .01 }
+  /** How far a cell is from a box, or less than nothing inside it. */
+  apart(box: Box, c: number) {
     const dx = Math.abs(c % this.w + .5 - box.x) - box.hx, dz = Math.abs(Math.floor(c / this.w) + .5 - box.z) - box.hz
-    const d = dx > 0 || dz > 0 ? Math.hypot(Math.max(0, dx), Math.max(0, dz)) : Math.max(dx, dz)
-    return d < SQUEEZE && d < this.natural[c] - .01
+    return dx > 0 || dz > 0 ? Math.hypot(Math.max(0, dx), Math.max(0, dz)) : Math.max(dx, dz)
   }
   roomAt(x: number, z: number) {
     const fx = clamp(x - .5, 0, this.w - 1.001), fz = clamp(z - .5, 0, this.h - 1.001)
@@ -226,6 +214,12 @@ export class FlowField {
       }
     }
   }
+  /** The cells that lead from a point to the goal. */
+  path(x: number, z: number) {
+    const out: number[] = []
+    for (let c = this.nearest(x, z); c >= 0 && out.length < 900; c = this.next[c]) { out.push(c); if (this.next[c] === c) break }
+    return out
+  }
   /** Distance to the goal, smooth between cells. */
   at(x: number, z: number) {
     const fx = clamp(x - .5, 0, this.w - 1.001), fz = clamp(z - .5, 0, this.h - 1.001)
@@ -252,7 +246,7 @@ export class FlowField {
   }
 }
 
-const EMPTY: Route = { x: new Float32Array(1), z: new Float32Array(1), n: 1, through: [], walls: [] }
+const EMPTY: Route = { x: new Float32Array(1), z: new Float32Array(1), n: 1, through: [] }
 
 /** Follows a flow field from a point to its goal and rounds the way off into something a marching block can follow. */
 export function layRoute(ground: Ground, field: FlowField, x: number, z: number, side: 0 | 1, options: { passes?: number; end?: Point } = {}): Route {
@@ -260,7 +254,7 @@ export function layRoute(ground: Ground, field: FlowField, x: number, z: number,
   const start = field.nearest(x, z)
   if (start < 0) return { ...EMPTY, x: Float32Array.of(x), z: Float32Array.of(z) }
   const px: number[] = [x], pz: number[] = [z]
-  const through = new Set<number>(), walls = new Set<number>()
+  const through = new Set<number>()
   let c = start
   for (let guard = 0; guard < 900; guard++) {
     px.push((c % w) + .5)
@@ -270,7 +264,6 @@ export function layRoute(ground: Ground, field: FlowField, x: number, z: number,
       else if (ground.room[c] < SQUEEZE && ground.room[c] < ground.natural[c] - .01) {
         for (const b of ground.boxes.values()) if (ground.under(b, c)) through.add(b.id)
       }
-      if (ground.nearWall[c]) for (const p of ground.planks) if (plankDistance(p, px[px.length - 1], pz[pz.length - 1]) < .8) walls.add(p.id)
     }
     const m = field.next[c]
     if (m < 0 || m === c) break
@@ -294,10 +287,10 @@ export function layRoute(ground: Ground, field: FlowField, x: number, z: number,
       if (l > .05) { px[i] += gx / l * (keep[i] - r) * .8; pz[i] += gz / l * (keep[i] - r) * .8 }
     }
   }
-  return resample(px, pz, through, walls)
+  return resample(px, pz, through)
 }
 
-function resample(px: number[], pz: number[], through: Iterable<number>, walls: Iterable<number>): Route {
+function resample(px: number[], pz: number[], through: Iterable<number>): Route {
   const ox: number[] = [px[0]], oz: number[] = [pz[0]]
   let left = 1
   for (let i = 1; i < px.length; i++) {
@@ -314,12 +307,12 @@ function resample(px: number[], pz: number[], through: Iterable<number>, walls: 
   }
   const last = px.length - 1
   if (Math.hypot(px[last] - ox[ox.length - 1], pz[last] - oz[oz.length - 1]) > .3 || ox.length < 2) { ox.push(px[last]); oz.push(pz[last]) }
-  return { x: Float32Array.from(ox), z: Float32Array.from(oz), n: ox.length, through: [...through], walls: [...walls] }
+  return { x: Float32Array.from(ox), z: Float32Array.from(oz), n: ox.length, through: [...through] }
 }
 
 /** A straight way through the air. */
 export function straightRoute(x: number, z: number, tx: number, tz: number): Route {
-  return resample([x, tx], [z, tz], [], [])
+  return resample([x, tx], [z, tz], [])
 }
 /** Index of the route point nearest to a position, searched around a hint. */
 export function nearestOn(route: Route, x: number, z: number, from = 0, to = route.n - 1) {

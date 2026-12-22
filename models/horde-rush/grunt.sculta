@@ -20,6 +20,6 @@ leg__foot = cloth(cone(.1,.06,.09,segs=6) | scale(1,1.45,1) | move(.115,-.04,.04
 leg__pivot = pivot() | move(.115,0,.26)
 arml__limb = skin(revolve([(.045,0),(.08,.07),(.03,.26)],segs=5) | rot(0,24,0) | move(-.36,-.03,.34))
 arml__pivot = pivot() | move(-.25,0,.57)
-armr__limb = skin(revolve([(.045,0),(.08,.07),(.03,.26)],segs=5) | rot(38,-24,0) | move(.36,-.19,.4))
+armr__limb = skin(revolve([(.045,0),(.08,.07),(.03,.26)],segs=5) | rot(-43,-33,0) | move(.36,-.19,.4))
 armr__club = wood(revolve([(.035,0),(.045,.16),(.1,.36),(.05,.48)],segs=6) | rot(24,8,0) | move(.35,-.21,.4))
 armr__pivot = pivot() | move(.25,0,.57)

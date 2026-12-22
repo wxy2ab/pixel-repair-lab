@@ -1,0 +1,21 @@
+# title 企鹅 / Penguin
+# A small gentleman of the ice: it waddles in file and holds its wings out to keep its balance.
+def white(m) = m | mat("fur", color=(1,.99,.96), roughness=.9)
+def dark(m) = m | mat("eye", color=(.13,.11,.16), roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(1,0,1))
+def coat(m) = m | mat("tail coat", color=(.2,.24,.36), roughness=.85)
+def beak(m) = m | mat("beak", color=(1,.66,.2), roughness=.85)
+def blush(m) = m | mat("cheek", color=(1,.82,.36), roughness=.85)
+
+body__coat = coat(revolve([(.12,.05),(.23,.16),(.22,.4),(.13,.58)],segs=8) | rot(0,0,22.5))
+body__shirt = white(revolve([(.09,.08),(.18,.18),(.17,.4),(.08,.54)],segs=8) | rot(0,0,22.5) | move(0,-.065,0))
+head__cap = coat(revolve([(.1,.5),(.165,.6),(.15,.74),(.05,.83)],segs=8) | rot(0,0,22.5))
+head__face = white(revolve([(.05,.55),(.11,.61),(.1,.7),(.03,.74)],segs=7) | move(0,-.075,0))
+head__cheeks = blush(box(.03,.08,.08) | move(.15,-.05,.6) | mirror(x))
+head__beak = beak(cone(.045,.008,.14,segs=4) | rot(94,0,0) | move(0,-.24,.64))
+head__eyes = dark(box(.032,.03,.05) | move(.06,-.17,.71) | mirror(x))
+head__pivot = pivot() | move(0,0,.54)
+wing__flipper = coat(extrude2d([(.2,-.07),(.44,-.05),(.5,.02),(.42,.08),(.2,.08)],-.02,.02) | move(0,0,.46) | mirror(x))
+wing__pivot = pivot() | move(.2,0,.46)
+leg__foot = beak(box(.12,.18,.05) | move(.09,-.05,.025) | mirror(x))
+leg__pivot = pivot() | move(.09,0,.14)

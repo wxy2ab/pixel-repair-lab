@@ -15,7 +15,7 @@ import { FIELDS, TIERS, endlessDef, headcount, lasts, levelDef } from './levels'
 import { MiniMap } from './minimap'
 import type { Shapes } from './models'
 import { AutoButton, AutoPanel, BuildingPanel, Dock, Face, Forces, TABS, WallPanel, clock, look, sameTool, wares, type Acts, type Tab, type Tool, type Ui, type Ware } from './panels'
-import { COLUMNS, ROWS } from './portraits'
+import { COLUMNS, ROWS, lookOf } from './portraits'
 import { View } from './render'
 import { clamp } from './rng'
 import { dropBattle, keepBattle, keptBattle, noteRecord, readAuto, readPrefs, readRecords, writeAuto, writePrefs, type Best } from './save'
@@ -24,6 +24,7 @@ import { MINE_PLANS, RESEARCH_BY_ID, WALLS, WALL_PLANS, isTower, planOf, towerSt
 import { COUNTER, FINGERS, HOW, KEYS, SAY, TEXT } from './text'
 import type { FoeKind, Text } from './types'
 import { UNITS, worth } from './units'
+import { doomed } from './wrath'
 import './horde-rush.css'
 
 type Overlay = 'start' | 'pause' | 'won' | 'lost' | null
@@ -72,7 +73,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
   // ---- one battle ------------------------------------------------------------------------------------------------------
 
   useEffect(() => {
-    const canvas = canvasRef.current!, kept = lesson ? null : keptBattle(place, def.waves.length)
+    const canvas = canvasRef.current!, kept = lesson ? null : keptBattle(place, def)
     let battle: Battle, view: View, map: MiniMap | null = null
     try { battle = kept ? Battle.unpack(def, kept) : new Battle(def) } catch { dropBattle(place); battle = new Battle(def) }
     const din = dinRef.current = new Din()
@@ -99,13 +100,13 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
     const { core, gates } = battle.map, tall = canvas.clientHeight > canvas.clientWidth
     view.jump(core.x, core.z - (tall ? 12 : 9), tall ? 66 : 54)
 
-    let raf = 0, last = performance.now(), acc = 0, told = 0, mapped = 0, pinned = 0, ended = 0, entered = 0, pin: Point | null = null, hurtAt = 0, walkX = 0, walkZ = 0
+    let raf = 0, last = performance.now(), acc = 0, told = 0, mapped = 0, pinned = 0, ended = 0, entered = 0, pin: Point | null = null, hurtAt = 0, warnedAt = -1e9, walkX = 0, walkZ = 0
     const keep = () => { if (!lesson && battle.phase === 'playing' && battle.wave > 0) keepBattle(place, battle) }
 
     /** Turns what has just happened into sound, banners and messages, before the picture takes the events. */
     const hear = (now: number) => {
       const { centre } = view, near = (x: number, z: number) => clamp(1.3 - Math.hypot(x - centre.x, z - centre.z) / (centre.dist * .85), .1, 1)
-      let clash = 0, fire = 0
+      let clash = 0, fire = 0, hack = 0
       for (const e of battle.fx) {
         const loud = near(e.x, e.z)
         switch (e.k) {
@@ -123,6 +124,8 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
           case 'wardbreak': din.play('glass', 1); break
           case 'wreck': din.play('smash', 1); break
           case 'wallfall': din.play('smash', loud); break
+          case 'slam': din.play('slam', loud); break
+          case 'smite': din.play('thud', loud * 1.2); break
           case 'build': playGameSound('build'); break
           case 'upgrade': playGameSound('upgrade'); break
           case 'sell': playGameSound('coin'); break
@@ -130,7 +133,13 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
           case 'wall': playGameSound('push'); break
           case 'mine': playGameSound('activate'); break
           case 'learnt': { const r = RESEARCH_BY_ID.get(e.kind ?? ''); if (r) say(r.unlocks ? SAY.opened(r.name) : SAY.learnt(r.name)); playGameSound('upgrade'); break }
-          case 'ruin': say(SAY.ruin(planOf(e.kind as never).name)); din.play('boom', 1); break
+          case 'ruin': { const { name } = planOf(e.kind as never); say(e.by ? SAY.razed(name, UNITS[e.by].name) : SAY.ruin(name)); din.play('boom', 1); break }
+          case 'blow': din.play(e.kind === 'slam' || e.kind === 'stomp' ? 'stomp' : e.kind === 'sweep' || e.kind === 'butt' ? 'swing' : e.kind === 'breath' ? 'flame' : e.kind === 'powder' || e.kind === 'pot' ? 'thud' : 'boom', loud * (e.kind === 'breath' ? 1.6 : 1)); break
+          case 'windup': if (e.kind === 'slam' || e.kind === 'stomp' || e.kind === 'blaze' || e.kind === 'meteor' || e.kind === 'breath') din.play('roar', loud * .7); break
+          case 'hurl': din.play('whoosh', loud); break
+          case 'crack': din.play('smash', loud * .7); break
+          case 'drum': din.play('drum', loud); break
+          case 'exhume': din.play('grave', loud); break
           case 'herofall': say(TEXT.heroFell); playGameSound('lose'); break
           case 'heroback': if (battle.clock > 1) { say(TEXT.heroBack); playGameSound('guard') } break
           case 'poor': if (!pilot.leadsHero) { say(TEXT.poor); playGameSound('blocked') } break
@@ -157,7 +166,10 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
         }
         if (e.k !== 'die' && e.k !== 'shoot') seenRef.current.events.add(e.k)
       }
+      // Not while the game is held: then nobody strikes.
+      if (overlayRef.current === null && battle.phase === 'playing') for (const w of battle.walls) if (w.hurt < .1) hack = Math.max(hack, near(w.x, w.z))
       if (clash) din.play('clash', clash)
+      if (hack) din.play('hack', hack)
       if (fire) din.play('flame', fire * .8)
     }
 
@@ -181,10 +193,10 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
         next = { text: TEXT.aimWall, tone: 'idle', ok: false, set: false }
         if (h) {
           const [a, b] = h.a && h.b ? [h.a, h.b] : battle.spanWall(h.x, h.z), work = battle.planWall(a, b, grade)
-          const ways = work.length ? battle.foreseeWall(a, b, grade) : null
-          w.planned = work.map((p, i) => ({ ...(p as { x: number; z: number; c: number; s: number }), state: battle.gold < price * (i + 1) ? 'no' : ways ? 'clear' : 'detour' }))
+          const dam = battle.dams(a, b), tone = dam.ways && !dam.gaps ? 'clear' : 'detour'
+          w.planned = work.map((p, i) => ({ ...(p as { x: number; z: number; c: number; s: number }), state: battle.gold < price * (i + 1) ? 'no' : tone }))
           w.plannedGrade = grade
-          next = work.length ? { text: SAY.pieces(work.length, work.length * price), extra: SAY.dams(ways, battle.map.gates.length), tone: battle.gold < price ? 'no' : ways ? 'clear' : 'detour', ok: battle.gold >= price && battle.hero.i >= 0, set: h.set } : { text: battle.walls.length >= battle.wallLimit ? TEXT.wallLimit : TEXT.wallBad, tone: 'no', ok: false, set: h.set }
+          next = work.length ? { text: SAY.pieces(work.length, work.length * price), extra: SAY.dams(dam, battle.roads.length), tone: battle.gold < price ? 'no' : tone, ok: battle.gold >= price && battle.hero.i >= 0, set: h.set } : { text: battle.walls.length >= battle.wallLimit ? TEXT.wallLimit : TEXT.wallBad, tone: 'no', ok: false, set: h.set }
           if (battle.gold < price) next.extra = TEXT.noGold
           if (battle.hero.i < 0) next.extra = TEXT.heroAway
         }
@@ -255,8 +267,9 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
         if (acc >= DT) acc = 0
         const i = battle.hero.i
         if (i >= 0) { const x = battle.crowd.x[i], z = battle.crowd.z[i]; if (walkX) seenRef.current.walked += Math.min(1, Math.hypot(x - walkX, z - walkZ)); walkX = x; walkZ = z }
+        if (i >= 0 && !pilot.leadsHero && now - warnedAt > 12_000 && doomed(battle, battle.crowd.x[i], battle.crowd.z[i], 0)) { warnedAt = now; say(TEXT.duck) }
       }
-      if (battle.fx.length) hear(now)
+      hear(now)
       hold()
       const p = pickRef.current, t = toolRef.current
       if (p?.do === 'building' && !battle.byId(p.id) || p?.do === 'wall' && !battle.walls.some(w => w.id === p.id)) setPick(null)
@@ -404,6 +417,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
     train: (id, skill) => { const b = battleRef.current; if (b && !b.train(id, skill)) deny(TEXT.noGold); refresh() },
     sell: id => { const b = battleRef.current, o = b?.byId(id); if (o) pilotRef.current?.clear(o); b?.sell(id); setPick(null); refresh() },
     study: (id, topic) => { const b = battleRef.current; if (b && !b.study(id, topic)) deny(TEXT.noGold); refresh() },
+    callOff: (id, place) => { const back = battleRef.current?.callOff(id, place); if (back) { say(SAY.calledOff(back)); playGameSound('coin') } refresh() },
     raze: id => { const b = battleRef.current, w = b?.walls.find(o => o.id === id); if (w) pilotRef.current?.clear(w); b?.razeWall(id); setPick(null); playGameSound('push'); refresh() },
     close: () => setPick(null),
   }
@@ -587,7 +601,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
       {shownHint && <div className="hr-hint"><strong>{L(shownHint.name)}</strong>{L(shownHint.about)}{!shownHint.open && <em>{L(TEXT.locked)}</em>}{shownHint.left !== undefined && <em>{shownHint.tool.do === 'wall' ? `${ui.walls} / ${battle!.wallLimit}` : `${ui.mines} / ${battle!.mineLimit}`}</em>}</div>}
       <div className="hr-deck">
         <button type="button" className="hr-hero" data-auto={auto === 'all' || auto === 'hero' || undefined} data-away={ui.hero.away > 0 && !ui.hero.hp || undefined} onClick={seeHero} aria-label={`${L(TEXT.hero)} ${Math.ceil(ui.hero.hp / ui.hero.max * 100)}%`} title={L(TEXT.hero) + ' (H)'} style={{ '--hp': clamp(ui.hero.hp / ui.hero.max, 0, 1) } as CSSProperties}>
-          <Face name="hero" />{!ui.hero.hp && <b>{Math.ceil(ui.hero.away)}</b>}{ui.hero.busy > 0 && <small>{ui.hero.busy}</small>}</button>
+          <Face name={lookOf('hero', ui.hero.kit)} />{!ui.hero.hp && <b>{Math.ceil(ui.hero.away)}</b>}{ui.hero.busy > 0 && <small>{ui.hero.busy}</small>}</button>
         {battle && <Dock battle={battle} ui={ui} tab={tab} tool={tool} point={point} L={L} onTab={setTab} onTool={takeWare} onHint={setHint} />}
       </div>
     </div>}

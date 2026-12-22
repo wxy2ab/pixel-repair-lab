@@ -1,0 +1,23 @@
+# title 小猫 / Cat
+# Slim, with a big round head and a tail held up like a question mark. Pale, for tinting.
+def white(m) = m | mat("fur", color=(1,.99,.96), roughness=.9)
+def dark(m) = m | mat("eye", color=(.13,.11,.16), roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(1,0,1))
+def coat(m) = m | mat("coat", color=(1,.86,.7), roughness=.85)
+def pink(m) = m | mat("nose", color=(1,.6,.62), roughness=.85)
+def green(m) = m | mat("cat eye", color=(.3,.72,.36), roughness=.85)
+
+body__trunk = coat(revolve([(.07,-.32),(.13,-.22),(.14,.0),(.15,.16),(.07,.28)],segs=7) | rot(90,0,0) | move(0,.06,.32))
+body__stripes = white(revolve([(.145,-.04),(.155,.0),(.145,.05)],segs=7) | rot(90,0,0) | move(0,.06,.325))
+head__skull = coat(revolve([(.09,.36),(.18,.46),(.18,.58),(.08,.68)],segs=8) | rot(0,0,22.5) | scale(1.06,.92,1) | move(0,-.3,0))
+head__cheeks = white(revolve([(.09,0),(.08,.06),(.03,.09)],segs=6) | rot(92,0,0) | move(0,-.43,.46))
+head__nose = pink(box(.035,.03,.03) | move(0,-.53,.48))
+head__ears = coat(extrude2d([(-.07,0),(.07,0),(.02,.16)],-.025,.025) | rot(90,0,0) | rot(0,14,0) | move(.11,-.29,.61) | mirror(x))
+head__eyes = green(box(.05,.03,.055) | move(.085,-.455,.56) | mirror(x))
+head__pivot = pivot() | move(0,-.2,.4)
+fleg__leg = coat(cone(.035,.05,.22,segs=5) | move(.075,-.14,.11) | mirror(x))
+fleg__pivot = pivot() | move(.075,-.14,.25)
+hleg__leg = coat(cone(.035,.055,.22,segs=5) | move(.075,.24,.11) | mirror(x))
+hleg__pivot = pivot() | move(.075,.24,.25)
+tail__hook = coat(extrude2d([(-.03,0),(.04,0),(.07,.2),(.05,.38),(.15,.5),(.09,.55),(-.03,.44),(0,.22)],-.032,.032) | rot(90,0,90) | move(0,.33,.36))
+tail__pivot = pivot() | move(0,.32,.38)

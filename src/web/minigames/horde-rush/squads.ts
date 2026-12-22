@@ -1,7 +1,7 @@
 // Marching blocks. A block follows a route with its front rank's middle; every other rank follows the track the front left
 // behind, so ranks and files bend round corners like a train. Whatever scatters a block, its slots pull it straight again.
 import { TOUCH_BOX, TOUCH_WALL, type Crowd } from './crowd'
-import { nearestOn, plankDistance, type FlowField, type Ground, type Route } from './ground'
+import { nearestOn, type FlowField, type Ground, type Route } from './ground'
 import { clamp } from './rng'
 import type { Cover, Side, UnitDef } from './types'
 
@@ -19,8 +19,9 @@ export interface Squad {
   files: number
   rows: number
   count: number
-  /** Files it takes when there is room for them. */
+  /** Files it takes when there is room for them, and how many of those it leaves out to stand beside others at a wall. */
   full: number
+  slim: number
   gapF: number
   gapR: number
   /** Half its width, and its depth from the front rank to the last. */
@@ -48,10 +49,13 @@ export interface Squad {
   /** The sideways shift the passage ahead will force on it, and whether it is dropping back to let a neighbour through first. */
   aimOff: number
   yields: boolean
-  /** Front-rank bodies leaning on a wall, and that wall's direction. */
+  /** Front-rank bodies up against a wall, how far behind its place the most caught one is, and the way to look to face the wall. */
   leaning: number
+  caught: number
   faceX: number
   faceZ: number
+  /** All of its bodies that touch a wall right now. The rest push from behind. */
+  atWall: number
   wait: number
   wide: number
   cover: Cover | null
@@ -63,7 +67,7 @@ export interface Squad {
   /** Distance left to its goal. */
   rem: number
   mode: SquadMode
-  /** Heavies on their way to a wall push through the blocks in front. */
+  /** Heavies on their way to a wall that holds the others up push through the blocks in front. */
   barge: boolean
   /** Its way is worked out again when the ground has changed. */
   version: number
@@ -108,9 +112,9 @@ export class Squads {
   make(def: UnitDef, x: number, z: number, dx: number, dz: number, route: Route, files: number, o: Partial<Squad> = {}): Squad {
     const l = Math.hypot(dx, dz) || 1
     const q: Squad = {
-      id: this.seq++, side: def.side, air: !!def.air, layer: def.side + (def.air ? 2 : 0), def, slots: [], files, rows: 0, count: 0, full: files,
+      id: this.seq++, side: def.side, air: !!def.air, layer: def.side + (def.air ? 2 : 0), def, slots: [], files, rows: 0, count: 0, full: files, slim: 0,
       gapF: def.gapF, gapR: def.gapR, hw: 0, len: 0, x, z, dx: dx / l, dz: dz / l, v: 0, speed: def.speed, slow: 1, route, ri: 0,
-      trail: new Float32Array(TRAIL * 2), head: 0, acc: 0, lane: 0, off: 0, left: 6, right: 6, lag: 0, limit: 1e9, aimOff: 0, yields: false, leaning: 0, faceX: 0, faceZ: 0, wait: 0, wide: 0,
+      trail: new Float32Array(TRAIL * 2), head: 0, acc: 0, lane: 0, off: 0, left: 6, right: 6, lag: 0, limit: 1e9, aimOff: 0, yields: false, leaning: 0, caught: 0, faceX: 0, faceZ: 0, atWall: 0, wait: 0, wide: 0,
       cover: null, vehicle: -1, vehicleGen: 0, split: 0, lead: 0, rem: 1e6, mode: 'march', barge: false, version: this.ground.version, entry: 0,
       dirty: false, engaged: false, wave: 0, home: -1, age: 0, back: 0, rush: false, goalX: 0, goalZ: 0, stuck: 0, target: 0, think: 0, near: false, hitD: 0, hitL: 0, over: 0, enter: false, held: 0, lost: 0, ...o,
     }
@@ -337,14 +341,14 @@ export class Squads {
       if ((this.tick + q.id) % 6 === 0) this.fit(q, dt * 6)
       q.aimOff = clamp(q.lane, Math.min(0, q.hw - q.left), Math.max(0, q.right - q.hw))
       if (!q.yields) q.off += clamp(q.aimOff - q.off, -2 * dt, 2 * dt)
-      if (q.leaning > 1) this.squareUp(q, dt)
+      if (q.leaning) this.squareUp(q, dt)
       this.steer(q, dt, fields[q.side])
     }
   }
 
   private advance(q: Squad, dt: number) {
-    // The front waits for its rank, and for whoever is ahead.
-    const keep = clamp(1.35 - q.lag / .85, 0, 1)
+    // The front waits for its rank, for whoever is ahead, and for anybody who is held up by a wall: a block passes whole or not at all.
+    const keep = clamp(1.35 - Math.max(q.lag, q.caught) / .85, 0, 1)
     const want = Math.max(0, Math.min(q.speed * q.slow * keep, q.limit))
     q.v += clamp(want - q.v, -16 * dt, 7 * dt)
     const { route } = q
@@ -398,10 +402,8 @@ export class Squads {
       if (px < .5 || px > g.w - .5) break
       if (g.clearAt(px, pz) < q.def.r + .05) break
       if (pz > 0 && pz < g.h) {
-        const c = g.cell(px, pz), id = g.occ[c]
+        const id = g.occ[g.cell(px, pz)]
         if (id && !q.route.through.includes(id - 1)) break
-        // A wall counts as an edge as long as the way leads round it.
-        if (g.nearWall[c] && !q.route.walls.length && q.side === 0 && g.planks.some(p => plankDistance(p, px, pz) < q.def.r + .15)) break
       }
     }
     return d
@@ -414,9 +416,12 @@ export class Squads {
     const g = this.ground
     let left = 10, right = 10
     if (q.x > .5 && q.x < g.w - .5 && q.z > 0) { left = this.reach(q.x, q.z, -q.dz, q.dx, q); right = this.reach(q.x, q.z, q.dz, -q.dx, q) }
+    // How narrow the road gets behind a wall is no concern of theirs before it is down.
+    const wall = q.side ? Infinity : this.toWall(q)
+    if (wall === Infinity) q.slim = 0
     for (const ahead of [3, 6, 10]) {
       const i = Math.round(q.ri + ahead)
-      if (i < 1 || i >= route.n - 1) continue
+      if (i < 1 || i >= route.n - 1 || ahead > wall + 1) continue
       let dx = route.x[i + 1] - route.x[i - 1], dz = route.z[i + 1] - route.z[i - 1]
       const l = Math.hypot(dx, dz)
       if (l < .1 || !g.inside(route.x[i], route.z[i])) continue
@@ -426,7 +431,7 @@ export class Squads {
     }
     q.left = left; q.right = right
     if (q.vehicle >= 0) return
-    const fit = clamp(Math.floor((left + right - q.def.r * 2) / q.gapF) + 1, 2, q.full)
+    const fit = clamp(Math.floor((left + right - q.def.r * 2) / q.gapF) + 1, 2, q.full - q.slim)
     if (fit < q.files) { q.wide = 0; this.reform(q, fit) }
     else if (fit > q.files && q.count > q.files) {
       q.wide += dt
@@ -448,7 +453,7 @@ export class Squads {
       if (q.barge || q.mode === 'muster') { q.held = 0; continue }
       const fx = q.x + q.dz * q.off, fz = q.z - q.dx * q.off
       const look = 1.1 + q.def.r + q.v * .45
-      let blocker: Squad | null = null
+      let blocker: Squad | null = null, stuck: Squad | null = null, first: Squad | null = null, room = 1e9
       for (const o of list) {
         if (o === q || o.layer !== q.layer || o.mode === 'muster') continue
         // Those with further to go give way when two are in each other's way; otherwise nobody pushes into anybody's ranks.
@@ -470,18 +475,25 @@ export class Squads {
           if (along < (later ? -.7 : -1.6) || along > look) continue
           if (Math.abs(rx * q.dz - rz * q.dx) > wide) continue
           const cap = Math.max(0, along * 2.4) + Math.max(0, o.v * (o.dx * q.dx + o.dz * q.dz)) * .97
-          if (cap < q.limit) { q.limit = cap; blocker = o }
+          if (cap < room) { room = cap; blocker = o }
         }
         // Side by side with no room for both ahead: the one further back lets the other through first.
         if (parallel && o.held !== q.id && beside < 5 && tail < .6 && Math.abs(track + o.aimOff - q.aimOff) < wide - .1) {
           q.yields = true
-          q.limit = Math.min(q.limit, o.v * .3)
+          if (o.v * .3 < q.limit) { q.limit = o.v * .3; first = o }
+          if (o.leaning) stuck = o
         }
       }
-      q.held = blocker && q.limit < 1 ? blocker.id : 0
+      // Whoever gives way waits as well: that is how a ring of blocks which all wait for one another is found out.
+      q.held = room < 1 ? blocker!.id : q.limit < 1 ? first!.id : 0
+      q.limit = Math.min(q.limit, room)
       if (blocker && blocker.v < q.speed * .75) {
         q.wait += dt
-        if (q.wait > .6) { q.wait = 0; this.overtake(q, blocker) }
+        if (blocker.leaning) stuck = blocker
+        if (q.wait > .6) { q.wait = 0; if (!this.overtake(q, blocker) && stuck) this.flank(q, stuck) }
+      } else if (stuck) {
+        q.wait += dt
+        if (q.wait > .6) { q.wait = 0; this.flank(q, stuck) }
       } else q.wait = 0
     }
   }
@@ -526,10 +538,36 @@ export class Squads {
     }
     return true
   }
-  private overtake(q: Squad, slow: Squad) {
-    const gap = q.hw + slow.hw + .35
+  /** Where a spot lies as seen from a block's road: how far ahead of the block, and how far to one side of the road. Nothing if it is beside no part of the road ahead. */
+  seenFrom(q: Squad, x: number, z: number) {
+    const { route: r } = q, i = nearestOn(r, x, z, q.ri - 1, q.ri + 40).index, a = Math.max(0, i - 1), b = Math.min(r.n - 1, i + 1)
+    const dx = r.x[b] - r.x[a], dz = r.z[b] - r.z[a], l = Math.hypot(dx, dz) || 1, rx = x - r.x[i], rz = z - r.z[i]
+    const along = (rx * dx + rz * dz) / l
+    return Math.abs(along) > 1.5 ? null : { ahead: i + along - q.ri, lat: (rx * dz - rz * dx) / l, dx: dx / l, dz: dz / l }
+  }
+  /** The parts of the road ahead that walls bar: how far ahead, and from where to where across the road. */
+  private bars(q: Squad) {
+    const out: { ahead: number; from: number; to: number }[] = []
+    for (const p of this.ground.planks) {
+      const s = this.seenFrom(q, p.x, p.z)
+      if (!s || s.ahead < 0) continue
+      const half = Math.abs(p.c * s.dz - p.s * s.dx) * p.half + p.thick
+      out.push({ ahead: s.ahead, from: s.lat - half, to: s.lat + half })
+    }
+    return out
+  }
+  /** How far ahead of a block the first wall stands that it will run into. */
+  toWall(q: Squad) {
+    let d = Infinity
+    if (this.ground.planks.length) for (const b of this.bars(q)) if (b.ahead < d && b.from < q.off + q.hw && b.to > q.off - q.hw) d = b.ahead
+    return d
+  }
+  private overtake(q: Squad, slow: Squad): boolean {
+    const gap = q.hw + slow.hw + .35, bars = this.ground.planks.length ? this.bars(q) : []
     const options = [slow.off - gap, slow.off + gap].filter(o => o >= q.hw - q.left && o <= q.right - q.hw).sort((a, b) => Math.abs(a - q.off) - Math.abs(b - q.off))
     for (const lane of options) {
+      // While a wall holds up the road nobody slips past its end: only a lane that it bars as well is free to take.
+      if (bars.length && !bars.some(b => b.from < lane + q.hw && b.to > lane - q.hw)) continue
       const fx = q.x + q.dz * lane, fz = q.z - q.dx * lane
       const free = this.list.every(o => {
         if (o === q || o.layer !== q.layer) return true
@@ -541,15 +579,43 @@ export class Squads {
         }
         return true
       })
-      if (free) { q.lane = lane; return }
+      if (free) { q.lane = lane; return true }
     }
+    return false
+  }
+  /** A block that waits for one that is held up by a wall comes up beside it, as narrow as it must be, wherever the wall has nobody at it yet. */
+  private flank(q: Squad, held: Squad) {
+    const s = this.seenFrom(q, held.x + held.dz * held.off, held.z - held.dx * held.off), bars = this.bars(q)
+    if (!s || !bars.length) return
+    const x = q.route.x[Math.min(q.route.n - 1, Math.round(q.ri + s.ahead))], z = q.route.z[Math.min(q.route.n - 1, Math.round(q.ri + s.ahead))]
+    const lo = Math.max(-this.reach(x, z, -s.dz, s.dx, q), Math.min(...bars.map(b => b.from))), hi = Math.min(this.reach(x, z, s.dz, -s.dx, q), Math.max(...bars.map(b => b.to)))
+    // What the others take up of the ground between here and the wall.
+    const taken: [number, number][] = [[hi, 99]]
+    for (const o of this.list) {
+      if (o === q || o.layer !== q.layer || o.barge || Math.abs(o.x - q.x) > o.len + s.ahead + 14 || Math.abs(o.z - q.z) > o.len + s.ahead + 14) continue
+      let a = 99, b = -99
+      for (let d = 0; d <= o.len + 1.3; d += 1.4) {
+        this.at(o, Math.min(d, o.len))
+        const e = this.seenFrom(q, this.ox + o.dz * o.off, this.oz - o.dx * o.off)
+        if (e && e.ahead > -.5 && e.ahead < s.ahead + 4) { a = Math.min(a, e.lat - o.hw); b = Math.max(b, e.lat + o.hw) }
+      }
+      if (a < b) taken.push([a, b])
+    }
+    taken.sort((a, b) => a[0] - b[0])
+    let from = lo, best = 0, at = 0
+    for (const [a, b] of taken) { if (a - from > best) { best = a - from; at = (a + from) / 2 } from = Math.max(from, b) }
+    const files = Math.min(q.full, Math.floor((best - .3 - q.def.r * 2) / q.gapF) + 1)
+    if (files < 3) return
+    q.slim = q.full - files
+    if (files < q.files) this.reform(q, files)
+    q.lane = at
   }
 
   private steer(q: Squad, dt: number, field: FlowField | null) {
     const c = this.crowd, g = this.ground
-    const { x, z, vx, vz, speed, slowT, slowK, stunT, foe, press, aim, big, barge, touch, touchId, hd, pace } = c
-    let lag = 0, lagN = 0, slow = 0, slowN = 0, leaning = 0, wall = -1
-    const still = q.mode === 'muster'
+    const { x, z, vx, vz, speed, slowT, slowK, stunT, foe, press, aim, big, barge, touch, touchId, hd, pace, stare } = c
+    let lag = 0, lagN = 0, slow = 0, slowN = 0, leaning = 0, caught = 0, wall = -1
+    const still = q.mode === 'muster' || q.v < .3
     const { files, rows, slots, gapR, off, v } = q
     if (q.vehicle >= 0) {
       const i = q.vehicle
@@ -557,9 +623,13 @@ export class Squads {
       const sx = this.ox + q.dz * off, sz = this.oz - q.dx * off
       const k = stunT[i] > 0 ? 0 : slowT[i] > 0 ? slowK[i] : 1
       barge[i] = q.barge ? 1 : 0
+      stare[i] = 0
+      if (q.leaning) look(i, q.dx, q.dz)
       lag = (sx - x[i]) * q.dx + (sz - z[i]) * q.dz
       lagN = 1; slow = k; slowN = 1
-      drive(i, q.dx * v + (sx - x[i]) * 3, q.dz * v + (sz - z[i]) * 3, speed[i] * k * 1.5, 9)
+      if (touch[i] === TOUCH_WALL) { leaning = 1; caught = lag; wall = touchId[i] }
+      if (q.rush) storm(i, speed[i] * k, 9)
+      else drive(i, q.dx * v + (sx - x[i]) * 3, q.dz * v + (sz - z[i]) * 3, speed[i] * k * 1.5, 9)
     }
     for (let r = 0; r < rows; r++) {
       const d = q.lead + r * gapR
@@ -574,6 +644,7 @@ export class Squads {
       for (let f = 0; f < files; f++) {
         const i = slots[r * files + f]
         if (i < 0) continue
+        stare[i] = 0
         const lat = off + this.side(q, f)
         const ex = mx + tz * lat - x[i], ez = mz - tx * lat - z[i]
         const k = stunT[i] > 0 ? 0 : slowT[i] > 0 ? slowK[i] : 1
@@ -581,22 +652,12 @@ export class Squads {
         if (r < 2) {
           slow += k; slowN++
           if (q.vehicle < 0) { lag += Math.min(3, along); lagN++ }
-          if (touch[i] === TOUCH_WALL) { leaning++; wall = touchId[i] }
+          if (touch[i] === TOUCH_WALL) { leaning++; if (along >= caught) { caught = along; wall = touchId[i] } }
         }
         barge[i] = q.barge && big[i] ? 1 : 0
         const top = speed[i] * k
         if (foe[i] >= 0 && press[i] > 0) { const s = big[i] ? .45 : .25; drive(i, tx * top * s, tz * top * s, top, 40); continue }
-        if (q.rush) {
-          // Straight at the core, or along the way everyone runs when that is still far.
-          let dx = q.goalX - x[i], dz = q.goalZ - z[i]
-          if (dx * dx + dz * dz > 120 && field && !q.air) {
-            const n1 = field.next[g.cell(x[i], z[i])], n2 = n1 >= 0 ? field.next[n1] : -1
-            if (n2 >= 0) { dx = (n2 % g.w) + .5 - x[i]; dz = Math.floor(n2 / g.w) + .5 - z[i] }
-          }
-          const m = Math.hypot(dx, dz) || 1
-          drive(i, dx / m * top, dz / m * top, top, 20)
-          continue
-        }
+        if (q.rush) { storm(i, top, 20); continue }
         const a = aim[i]
         if (a >= 0) {
           const dx = x[a] - x[i], dz = z[a] - z[i], m = Math.hypot(dx, dz) || 1
@@ -604,17 +665,14 @@ export class Squads {
           continue
         }
         const e2 = ex * ex + ez * ez
-        if (still && e2 < .3 && pace[i] < .8) {
-          // Standing in the ranks, everybody looks the same way.
-          let a = Math.atan2(tx, tz) - hd[i]
-          if (a > Math.PI) a -= Math.PI * 2
-          else if (a < -Math.PI) a += Math.PI * 2
-          hd[i] += a * Math.min(1, dt * 6)
+        if (e2 < 5 && (q.leaning || still && pace[i] < .8)) {
+          // Standing in the ranks, on parade or up against a wall, everybody looks the same way.
+          look(i, tx, tz)
         }
         if ((e2 > 22 || (e2 > 1.2 && touch[i] === TOUCH_BOX)) && along > 0 && field && !q.air && z[i] > .5) {
           // Far from its place: it runs along the way everyone runs instead of straight at a rock.
           let n1 = field.next[g.cell(x[i], z[i])]
-          // Squeezed in between a wall and the water there is no way marked: first back to where one is.
+          // Pushed right up against the water there is no way marked: first back to where one is.
           if (n1 < 0) n1 = field.nearest(x[i], z[i])
           const n2 = n1 >= 0 ? field.next[n1] : -1, n3 = n2 >= 0 ? field.next[n2] : -1
           if (n3 >= 0) {
@@ -626,14 +684,35 @@ export class Squads {
       }
     }
     q.leaning = leaning
-    if (leaning > 1) {
-      const p = g.planks.find(k => k.id === wall)
-      if (p) { const s = -p.s * q.dx + p.c * q.dz < 0 ? -1 : 1; q.faceX = -p.s * s; q.faceZ = p.c * s }
-      else q.leaning = 0
+    q.caught = caught
+    if (leaning) {
+      const p = g.planks.find(k => k.id === wall), s = p ? -p.s * q.dx + p.c * q.dz : 0
+      // Whoever only runs into the end of one that lies along the road does not turn to it.
+      if (p && Math.abs(s) > .5) { q.faceX = -p.s * Math.sign(s); q.faceZ = p.c * Math.sign(s) }
+      else { q.faceX = q.dx; q.faceZ = q.dz }
     }
     q.lag = lagN ? lag / lagN : 0
     q.slow = slowN ? slow / slowN : 1
 
+    /** Straight at the core, or along the way everyone runs when that is still far. */
+    function storm(i: number, top: number, grip: number) {
+      let dx = q.goalX - x[i], dz = q.goalZ - z[i]
+      if (dx * dx + dz * dz > 120 && field && !q.air) {
+        const n1 = field.next[g.cell(x[i], z[i])]
+        // Where rock and water leave no way under its feet it first goes back to where there is one.
+        const to = n1 >= 0 ? field.next[n1] : field.nearest(x[i], z[i])
+        if (to >= 0) { dx = (to % g.w) + .5 - x[i]; dz = Math.floor(to / g.w) + .5 - z[i] }
+      }
+      const m = Math.hypot(dx, dz) || 1
+      drive(i, dx / m * top, dz / m * top, top, grip)
+    }
+    function look(i: number, dx: number, dz: number) {
+      let a = Math.atan2(dx, dz) - hd[i]
+      if (a > Math.PI) a -= Math.PI * 2
+      else if (a < -Math.PI) a += Math.PI * 2
+      hd[i] += a * Math.min(1, dt * 6)
+      stare[i] = 1
+    }
     function drive(i: number, wx: number, wz: number, top: number, grip: number) {
       const m = Math.hypot(wx, wz)
       if (m > top) { const k = top / m; wx *= k; wz *= k }

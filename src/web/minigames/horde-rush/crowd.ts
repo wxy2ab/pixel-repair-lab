@@ -27,6 +27,8 @@ export class Crowd {
   readonly alive = new Uint8Array(CAP)
   readonly layer = new Uint8Array(CAP)
   readonly big = new Uint8Array(CAP)
+  /** How far a long body reaches ahead of its middle, or 0. */
+  readonly nose = new Float32Array(CAP)
   /** Heavy bodies shouldering through their own ranks. */
   readonly barge = new Uint8Array(CAP)
   readonly gen = new Uint16Array(CAP)
@@ -62,6 +64,12 @@ export class Crowd {
   /** Extra damage taken while a tower's mark lasts. */
   readonly weakT = new Float32Array(CAP)
   readonly swing = new Float32Array(CAP)
+  /** For those who strike on their own account (see wrath.ts): seconds until they may again, and how far one has wound up, from 0 to 1. After the blow it climbs back from -1 to 0. */
+  readonly wild = new Uint8Array(CAP)
+  readonly rest = new Float32Array(CAP)
+  readonly raise = new Float32Array(CAP)
+  /** Looks where its block looks, whichever way it is pushed. */
+  readonly stare = new Uint8Array(CAP)
   readonly touch = new Uint8Array(CAP)
   readonly touchId = new Int32Array(CAP)
   /** Kind-specific flags the engine keeps (see engine.ts). */
@@ -88,6 +96,8 @@ export class Crowd {
     this.def[i] = def
     this.layer[i] = def.side + (def.air ? 2 : 0)
     this.big[i] = def.big ? 1 : 0
+    this.nose[i] = def.nose ?? 0
+    this.wild[i] = def.wild ? 1 : 0
     this.barge[i] = 0
     this.x[i] = this.px[i] = x
     this.z[i] = this.pz[i] = z
@@ -101,7 +111,7 @@ export class Crowd {
     this.squad[i] = squad
     this.home[i] = -1
     this.foe[i] = this.aim[i] = -1
-    this.press[i] = this.slowT[i] = this.stunT[i] = this.burnT[i] = this.burnD[i] = this.weakT[i] = this.swing[i] = 0
+    this.press[i] = this.slowT[i] = this.stunT[i] = this.burnT[i] = this.burnD[i] = this.weakT[i] = this.swing[i] = this.stare[i] = this.raise[i] = this.rest[i] = 0
     this.slowK[i] = 1
     this.touch[i] = 0
     this.mark[i] = 0
@@ -117,11 +127,13 @@ export class Crowd {
 
   /** Advances every body by its own velocity, then keeps the bodies apart. */
   move(dt: number) {
-    const { n, alive, x, z, px, pz, vx, vz, stunT } = this
+    const { n, alive, x, z, px, pz, vx, vz, stunT, raise, layer } = this
     for (let i = 0; i < n; i++) {
       if (!alive[i]) continue
       px[i] = x[i]; pz[i] = z[i]
       if (stunT[i] > 0) { vx[i] *= .8; vz[i] *= .8 }
+      // Nobody swings a tree trunk at a run.
+      else if (raise[i] > 0 && layer[i] < FOE_AIR) { vx[i] *= .72; vz[i] *= .72 }
       x[i] += vx[i] * dt
       z[i] += vz[i] * dt
     }
@@ -132,13 +144,13 @@ export class Crowd {
     }
     this.meet()
     this.hold()
-    const { hd, pace } = this
+    const { hd, pace, stare } = this
     for (let i = 0; i < n; i++) {
       if (!alive[i]) continue
       const dx = x[i] - px[i], dz = z[i] - pz[i]
       const v = Math.hypot(dx, dz) / dt
       pace[i] += (v - pace[i]) * .35
-      if (v > .7) {
+      if (v > .7 && !stare[i]) {
         let a = Math.atan2(dx, dz) - hd[i]
         if (a > Math.PI) a -= Math.PI * 2
         else if (a < -Math.PI) a += Math.PI * 2
@@ -291,7 +303,7 @@ export class Crowd {
 
   /** Keeps bodies out of rock, water, buildings and walls, and notes what the horde is pushing against. */
   private hold() {
-    const { n, alive, layer, x, z, pz, px, r, touch, touchId, ground } = this
+    const { n, alive, layer, x, z, pz, px, r, touch, touchId, nose, ground } = this
     const { sdf, sw, sh, w, h, occ, nearWall, boxes, planks } = ground
     for (let i = 0; i < n; i++) {
       if (!alive[i] || layer[i] > 1) continue
@@ -363,6 +375,23 @@ export class Crowd {
           touchId[i] = p.id
         }
       }
+      if (nose[i] && planks.length) this.bump(i)
+    }
+  }
+  /** A ram or a wagon stops with its front at a wall, long before its middle gets there. */
+  private bump(i: number) {
+    const { x, z, hd, nose, touch, touchId, ground } = this, { nearWall, planks } = ground
+    const fx = x[i] + Math.sin(hd[i]) * nose[i], fz = z[i] + Math.cos(hd[i]) * nose[i]
+    if (!ground.inside(fx, fz) || !nearWall[ground.cell(fx, fz)]) return
+    for (const p of planks) {
+      if (Math.abs((fx - p.x) * p.c + (fz - p.z) * p.s) > p.half) continue
+      const side = (z[i] - p.z) * p.c - (x[i] - p.x) * p.s < 0 ? -1 : 1, deep = p.thick - side * ((fz - p.z) * p.c - (fx - p.x) * p.s)
+      if (deep <= 0) continue
+      // Softly, for a wall may go up right in front of it.
+      const m = Math.min(deep, .12) * side
+      x[i] -= p.s * m; z[i] += p.c * m
+      touch[i] = TOUCH_WALL
+      touchId[i] = p.id
     }
   }
 

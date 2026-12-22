@@ -48,7 +48,7 @@ const onRoad = (b: Battle, along: number): Point => { const r = b.roads[0], i = 
 export const LESSONS: Lesson[] = [
   { aim: T('用箭塔守住路口', 'Hold the road with arrow towers'), steps: [
     { say: T('敌军会从远处的传送门涌出来，沿着地上的箭头冲向魔法核心。拖动画面，看看他们要走的路。', 'The horde pours out of a far portal and follows the arrows on the ground to your magic core. Drag the view to see its road.'), look: 'gate', roads: true, hold: true, until: (_, s) => s.panned },
-    { say: T('选「箭塔」，放在路边闪光的位置。绿色轮廓表示不挡路，敌军不会理它。', 'Pick the arrow tower and place it at the bright spot by the road. A green outline is off the road, and the horde will ignore it.'), point: 'arrow', pin: b => siteFor(b, 'arrow'), look: 'pin', roads: true, hold: true, until: b => count(b, 'arrow') >= 1 },
+    { say: T('选「箭塔」，放在路边闪光的位置。绿色轮廓表示不挡路，小兵不会理它。', 'Pick the arrow tower and place it at the bright spot by the road. A green outline is off the road, and small foes will ignore it.'), point: 'arrow', pin: b => siteFor(b, 'arrow'), look: 'pin', roads: true, hold: true, until: b => count(b, 'arrow') >= 1 },
     { say: T('再造一座，让两座塔的射程盖住同一段路。', 'Add another one so that both cover the same stretch of road.'), point: 'arrow', pin: b => siteFor(b, 'arrow', .7), roads: true, hold: true, until: b => count(b, 'arrow') >= 2 },
     { say: T('敌军马上就到。击倒敌人会得到金币。', 'They are coming. Every runner you stop brings gold.'), until: b => b.tally.slain >= 12 },
     { say: T('点一座箭塔，把它升到 2 级，一轮就能射更多支箭。', 'Tap an arrow tower and raise it to level 2 for more arrows in every volley.'), pin: b => first(b, 'arrow'), until: b => highest(b, 'arrow') >= 2 },
@@ -65,15 +65,16 @@ export const LESSONS: Lesson[] = [
     { say: T('先选「兵营」，把它移到桥上看看。轮廓变红，说明它挡住了必经之路，敌军会把它冲垮。', 'Pick the barracks and hold it over the bridge. Red means it blocks the only way, and the horde will trample it.'), point: 'barracks', pin: b => b.map.crossings[0] ?? null, look: 'pin', roads: true, hold: true, until: (_, s) => s.ghosts.has('crushed') },
     { say: T('现在把它放到路边。绿色最安全，黄色会让敌军绕着它跑。', 'Now place it beside the road. Green is safest. Yellow makes the horde run around it.'), point: 'barracks', pin: b => siteFor(b, 'barracks', .75), roads: true, hold: true, until: b => b.buildings.some(o => o.kind === 'barracks' && !b.roads.some(r => r.through.includes(o.id))) },
     { say: T('「火焰塔」够不远，但一喷就是一片。放在桥头，敌军非得从火里过。', 'The flame tower is short but wide. By the end of the bridge everyone has to run through its fire.'), point: 'flame', pin: b => siteFor(b, 'flame', .58), hold: true, until: b => count(b, 'flame') >= 1 },
-    { say: T('敌军只想跑到核心，路边的建筑他们看都不看。', 'The horde only wants the core. It does not even look at buildings beside the road.'), until: b => b.tally.slain >= 60 },
+    { say: T('小兵只想跑到核心，路边的建筑看都不看。以后遇到的巨怪不一样，路过就会砸。', 'Small foes only want the core and do not even look at buildings beside the road. The giants you will meet later are different: they strike at whatever they pass.'), until: b => b.tally.slain >= 60 },
     { say: T('继续补塔、补兵营，守住 5 波。', 'Add more towers and camps and hold out for five waves.') },
   ] },
   { aim: T('指挥英雄筑墙堵路', 'Send the hero to wall off the road'), steps: [
     { say: T('点地面，英雄就会跑过去；键盘上按 WASD 也行。先让他走几步。', 'Tap the ground and the hero runs there. WASD works too. Take a few steps.'), look: 'hero', hold: true, until: (_, s) => s.walked > 5 },
-    { say: T('打开「英雄」栏，选木墙，在路中间点一下，英雄会去把路堵上。绿色轮廓挡得住，黄色说明敌军会绕开。', 'Open the hero tab, pick the wooden wall and tap the middle of the road. A green outline will hold. Yellow means the horde would run around it.'), point: 'wall-wood', pin: b => onRoad(b, .52), look: 'pin', roads: true, hold: true, until: b => b.walls.length >= 2 },
+    { say: T('打开「英雄」栏，选木墙，在路中间点一下，英雄会去把路堵上。敌军不会绕开，会整队撞上来。', 'Open the hero tab, pick the wooden wall and tap the middle of the road. The horde does not go around it. It runs straight into it.'), point: 'wall-wood', pin: b => onRoad(b, .52), look: 'pin', roads: true, hold: true, until: b => b.walls.length >= 2 },
     { say: T('城墙伤不了敌人，却能让他们挤在原地挨打。在墙后造箭塔或兵营。', 'A wall does no harm, but it keeps the horde standing in the open. Put arrow towers or a camp behind it.'), point: 'arrow', hold: true, until: b => count(b, 'arrow', 'barracks', 'flame') >= 1 },
-    { say: T('敌军一碰到墙，墙就会磨损。食人魔会挤到最前面使劲砸，其他人会给他让路。', 'Walls wear down as soon as they are touched. Ogres shoulder their way to the front to smash them, and the others make room.'), until: (_, s) => s.events.has('wallfall') },
-    { say: T('墙塌了就再补一段，石墙更结实。英雄也要躲开冲锋，被撞倒了要等一会儿才能回来。', 'Put up a new one when it falls. Stone is sturdier. Keep the hero out of the charge as well: once he is run over it takes a while to come back.'), point: 'wall-stone' },
+    { say: T('敌军来了。别急，让他们撞上去，塔正好趁机射个够。', 'Here they come. Let them run into it: that is when the tower gets its shots in.'), until: (_, s) => s.events.has('slam') },
+    { say: T('撞上了！前排砸墙，后排往前顶，人越多墙塌得越快。食人魔会挤到最前面砸，别人都给他让路。', 'Impact! The front rank hacks at it and those behind push: the more of them, the sooner it falls. Ogres shoulder their way to the front, and the others make room.'), until: (_, s) => s.events.has('wallfall') },
+    { say: T('墙塌了就再补一段，石墙更结实。食人魔抬手时地上会亮红圈，英雄在圈里就赶紧跑，被打倒要等一会儿才能回来。', 'Put up a new one when it falls. Stone is sturdier. When an ogre raises its club a red circle shows where it will land: get the hero out, for once he is down it takes a while to come back.'), point: 'wall-stone' },
   ] },
   { aim: T('在路上埋地雷', 'Lay mines on the road'), steps: [
     { say: T('打开「英雄」栏，选爆破雷，点在路中间。', 'Open the hero tab, pick the blast mine and tap the middle of the road.'), point: 'mine-blast', pin: b => onRoad(b, .5), look: 'pin', roads: true, hold: true, until: b => b.mines.length >= 1 },
@@ -115,7 +116,7 @@ export const LESSONS: Lesson[] = [
     { say: T('先造点箭塔和兵营，再盖「大学」。大学研究核心、新建筑、地雷、城墙和各营的战法。', 'Start with arrow towers and a camp, then build the university. It studies the core, new buildings, mines, walls and doctrines.'), point: 'university', pin: b => siteFor(b, 'university', .85), look: 'pin', hold: true, until: b => count(b, 'university') >= 1 },
     { say: T('点大学，挑一项来研究，比如「核心耐久」，或者解锁炮塔。', 'Tap the university and pick a topic, such as core endurance or the cannon.'), pin: b => first(b, 'university'), until: b => b.buildings.some(o => o.kind === 'university' && o.study) || Object.keys(b.studies).length > 0 },
     { say: T('「工坊」升级兵器、护甲和塔的弹药，所有士兵和塔一起变强。', 'The workshop forges weapons, armour and ammunition, for all troops and towers at once.'), point: 'workshop', until: b => count(b, 'workshop') >= 1 },
-    { say: T('在工坊里研究「锋利兵器」。研究室升级后，能学更深的课题。', 'Study sharper weapons there. A higher lab level opens deeper topics.'), pin: b => first(b, 'workshop'), until: b => b.buildings.some(o => o.kind === 'workshop' && o.study) || (b.studies.weapon ?? 0) + (b.studies.armour ?? 0) > 0 },
+    { say: T('在工坊里研究「锋利兵器」。金币够就多点几项，它们会排队，一项接一项研究。', 'Study sharper weapons there. With gold to spare tap more topics: they wait in line and follow one after another.'), pin: b => first(b, 'workshop'), until: b => b.buildings.some(o => o.kind === 'workshop' && o.study) || (b.studies.weapon ?? 0) + (b.studies.armour ?? 0) > 0 },
     { say: T('学会了全部本领！守住这 5 波，真正的大军在等你。', 'That is everything. Hold these five waves, and the real hordes await.') },
   ] },
 ]

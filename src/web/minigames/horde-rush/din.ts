@@ -17,12 +17,19 @@ const VOICES = {
   frost: [['noise', 5200, 1800, .26, .045], ['sine', 1700, 900, .2, .012]],
   light: [['sine', 760, 1180, .16, .028], ['sine', 1520, 1900, .12, .014, .03]],
   smash: [['noise', 1900, 220, .22, .14], ['triangle', 210, 70, .18, .09]],
+  slam: [['noise', 1300, 80, .24, .2], ['sine', 104, 34, .32, .24]],
+  stomp: [['noise', 700, 38, .55, .26], ['sine', 74, 23, .62, .32], ['noise', 2200, 300, .14, .06, .02]],
+  swing: [['noise', 2600, 420, .2, .08], ['sine', 150, 60, .14, .08, .05]],
+  whoosh: [['noise', 420, 2200, .32, .05]],
+  drum: [['sine', 128, 58, .2, .15], ['noise', 420, 120, .09, .05], ['sine', 128, 58, .16, .1, .17]],
+  grave: [['sawtooth', 210, 92, .5, .018], ['noise', 700, 180, .5, .05]],
+  hack: [['noise', 1500, 340, .06, .07], ['triangle', 230, 105, .07, .06]],
   glass: [['noise', 6200, 1400, .3, .07], ['sine', 2300, 1250, .26, .03], ['sine', 3100, 1700, .22, .02, .05]],
   roar: [['sawtooth', 96, 44, .7, .045], ['noise', 520, 90, .7, .07]],
 } satisfies Record<string, Voice[]>
 export type Noise = keyof typeof VOICES
 /** Shortest pause between two of the same sound. */
-const REST: Partial<Record<Noise, number>> = { clash: .055, arrow: .09, heavy: .12, bolt: .11, flame: .24, thud: .09, boom: .1, gun: .1, roar: 1.6, light: .12, frost: .2 }
+const REST: Partial<Record<Noise, number>> = { slam: .16, hack: .12, clash: .055, arrow: .09, heavy: .12, bolt: .11, flame: .24, thud: .09, boom: .1, gun: .1, roar: 1.6, stomp: .16, swing: .14, whoosh: .16, drum: .7, grave: .5, light: .12, frost: .2 }
 
 export class Din {
   private audio?: AudioContext
