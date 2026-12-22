@@ -1,6 +1,67 @@
-import type { FlightShot } from '../shared/flight'
+import type { FlightEffect, FlightShot } from '../shared/flight'
+import type { Position } from '../shared/types'
+import { drawPixelEffect } from './pixelEffectSprites'
 
 type Pen = CanvasRenderingContext2D
+
+// The 2D fallback keeps just the last few nozzle positions. A spent shot owns no persistent slot.
+const wakes = new WeakMap<FlightShot, { tick: number; points: Position[] }>()
+
+export function paintMissileWake(p: Pen, shot: FlightShot, tick: number) {
+  let wake = wakes.get(shot)
+  if (!wake || tick - wake.tick > 4) {
+    wake = { tick: -1, points: [] }
+    wakes.set(shot, wake)
+  }
+  const path = wake.points
+  if (tick !== wake.tick) {
+    wake.tick = tick
+    const offset = 5 / (Math.hypot(shot.vx, shot.vy) || 1)
+    path.push({ x: shot.x - shot.vx * offset, y: shot.y - shot.vy * offset })
+    if (path.length > 10) path.shift()
+  }
+  p.save()
+  p.lineCap = 'round'
+  for (let i = 1; i < path.length; i++) {
+    const strength = 1 - (path.length - i - 1) / 9
+    p.globalAlpha = strength * .85
+    p.strokeStyle = strength > .8 ? '#bafaff' : '#5dbaff'
+    p.lineWidth = 4.5 * strength
+    p.beginPath()
+    p.moveTo(path[i - 1].x, path[i - 1].y)
+    p.lineTo(path[i].x, path[i].y)
+    p.stroke()
+  }
+  p.restore()
+}
+
+export function paintArcadeImpact(p: Pen, event: Extract<FlightEffect, { kind: 'impact' | 'burst' }>) {
+  const burst = event.kind === 'burst'
+  const size = burst ? Math.min(94, event.radius * 4) : event.missile ? 40 : 22
+  const t = event.age / (burst ? .4 : .23)
+  if (t >= 1) return
+  p.save()
+  p.translate(event.x, event.y)
+  drawPixelEffect(p, burst ? 'impact' : 'spark', t, 0, 0, size)
+  p.globalAlpha = 1 - t
+  p.strokeStyle = '#ffca7b'
+  p.lineWidth = 1.5
+  p.beginPath()
+  if (burst || event.missile) {
+    p.arc(0, 0, size * (.08 + t * .54), 0, 2 * Math.PI)
+  }
+  if (!burst) {
+    p.rotate(Math.atan2(event.ny, event.nx))
+    for (const angle of [-1, -.4, .3, .95]) {
+      const length = size * (.12 + t * .52)
+      const x = Math.cos(angle) * length, y = Math.sin(angle) * length
+      p.moveTo(.55 * x, .55 * y)
+      p.lineTo(x, y)
+    }
+  }
+  p.stroke()
+  p.restore()
+}
 
 /** Local coordinates point the nose upwards, both in the hangar and while steering. */
 export function paintMissile(p: Pen) {

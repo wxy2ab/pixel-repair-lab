@@ -11,7 +11,7 @@ import { flightWingmen, type FlightShopItemId } from '../shared/flightShop'
 import { drawPixelEffect } from './pixelEffectSprites'
 import { allyHull, flightHulls, type Aircraft } from './flightAircraft'
 import { drawFlightBackdrop } from './flightBackdrop'
-import { paintFlightShot, paintMissile } from './flightOrdnance'
+import { paintArcadeImpact, paintFlightShot, paintMissile, paintMissileWake } from './flightOrdnance'
 
 type Pen = CanvasRenderingContext2D
 export type FlightFrame = { x: number; y: number; scale: number; width: number; height: number; dpr: number }
@@ -521,6 +521,14 @@ export function paintFlightObjects(
   p.rect(0, 0, FLIGHT_WIDTH, FLIGHT_HEIGHT)
   p.clip()
   const arcade = state.config.variant === 'plane-fight-arcade'
+  if (arcade && !quiet) {
+    if (!spatial) {
+      for (const shot of state.shots) if (shot.kind === 'missile') paintMissileWake(p, shot, state.tick)
+    }
+    for (const event of state.effects) {
+      if (event.kind === 'burst' || (!spatial && event.kind === 'impact')) paintArcadeImpact(p, event)
+    }
+  }
   for (const cell of state.pickups) pickup(p, cell.x, cell.y, cell.kind)
   for (const enemy of state.enemies) {
     const mothership = arcade && enemy.kind === 'commander'
@@ -589,6 +597,7 @@ export function paintFlightObjects(
   for (const shot of state.shots) paintFlightShot(p, shot, arcade, state.tick, quiet)
   p.lineCap = 'butt'
   for (const effect of state.effects) {
+    if (effect.kind === 'impact' || (arcade && !quiet && effect.kind === 'burst')) continue
     if (effect.kind === 'shield') {
       // Separate arcs break away on impact; reduced motion keeps them on the hull.
       const t = Math.min(1, effect.age / 0.4)

@@ -31,7 +31,12 @@ export type FlightShot = Position & {
   sourceKind?: FlightEnemyKind; detonateAt?: number
 }
 export type FlightPickup = Position & { id: number; kind: 'core' | 'repair' | 'power' | 'bomb' | 'shield' | 'overdrive' }
-export type FlightEffect = Position & { id: number; kind: 'burst' | 'hit' | 'pulse' | 'bomb' | 'collect' | 'shield'; age: number }
+type FlightSignal = 'hit' | 'pulse' | 'bomb' | 'collect' | 'shield'
+export type FlightEffect = Position & { id: number; age: number } & (
+  | { kind: FlightSignal }
+  | { kind: 'burst'; radius: number }
+  | { kind: 'impact'; missile: boolean; nx: number; ny: number }
+)
 export type FlightState = {
   config: FlightConfig; tick: number; elapsed: number; wave: number; score: number; kills: number; cores: number; commanderKills: number
   status: 'running' | 'won' | 'lost'; reason?: 'hull' | 'time'
@@ -88,8 +93,24 @@ function launchWave(state: FlightState, wave: FlightWave) {
   }
 }
 
-function effect(state: FlightState, kind: FlightEffect['kind'], at: Position) {
+function effect(state: FlightState, kind: FlightSignal, at: Position) {
   state.effects.push({ id: state.nextId++, x: at.x, y: at.y, kind, age: 0 })
+}
+
+// The swept collision has already succeeded. Locate first contact on the hull for the spark.
+function impact(state: FlightState, shot: FlightShot, enemy: FlightEnemy) {
+  const speed = Math.hypot(shot.vx, shot.vy) || 1
+  const ux = shot.vx / speed, uy = shot.vy / speed
+  const x = shot.x - enemy.x, y = shot.y - enemy.y
+  const radius = enemy.radius + shot.radius
+  const offset = x * uy - y * ux
+  const travel = Math.max(0, -(x * ux + y * uy) - Math.sqrt(Math.max(0, radius * radius - offset * offset)))
+  const dx = x + travel * ux, dy = y + travel * uy
+  const length = Math.hypot(dx, dy)
+  const nx = length ? dx / length : -ux, ny = length ? dy / length : -uy
+  // Reuse the spent shot's ID so visual feedback cannot change subsequent combat IDs.
+  state.effects.push({ id: shot.id, kind: 'impact', age: 0, missile: shot.kind === 'missile',
+    x: enemy.x + nx * enemy.radius, y: enemy.y + ny * enemy.radius, nx, ny })
 }
 
 function hitEnemy(state: FlightState, enemy: FlightEnemy, damage: number) {
@@ -100,7 +121,7 @@ function hitEnemy(state: FlightState, enemy: FlightEnemy, damage: number) {
   if (isFlightBoss(enemy.kind)) state.commanderKills++
   state.score += specs[enemy.kind].points
   awardFlightBounty(state, specs[enemy.kind].points)
-  effect(state, 'burst', enemy)
+  state.effects.push({ id: state.nextId++, kind: 'burst', age: 0, x: enemy.x, y: enemy.y, radius: enemy.radius })
   state.pickups.push({ id: state.nextId++, x: enemy.x, y: enemy.y, kind: 'core' })
   const bonus = state.kills % 5 === 0 ? 'repair' : state.kills % 3 === 0 ? 'power' : undefined
   if (bonus) state.pickups.push({ id: state.nextId++, x: clamp(enemy.x + 22, 12, FLIGHT_WIDTH - 12), y: enemy.y - 9, kind: bonus })
@@ -180,7 +201,11 @@ function advanceShots(state: FlightState) {
     }
     if (shot.owner === 'player') {
       const enemy = state.enemies.find(candidate => candidate.hp > 0 && candidate.y >= 0 && touches(candidate, candidate.radius))
-      if (enemy) { hitEnemy(state, enemy, shot.damage ?? 1); return false }
+      if (enemy) {
+        if (state.config.variant === 'plane-fight-arcade') impact(state, shot, enemy)
+        hitEnemy(state, enemy, shot.damage ?? 1)
+        return false
+      }
     } else if (touches(state.player, FLIGHT_HULL_RADIUS)) {
       hitPilot(state)
       return false

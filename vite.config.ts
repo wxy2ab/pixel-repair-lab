@@ -48,8 +48,23 @@ function mistvaleAssets(): Plugin {
   }
 }
 
+// Vite's license report only scans node_modules. The vendored adapter ships with its own notices.
+function gameFactoryNotices(): Plugin {
+  return {
+    name: 'gamefactory-notices',
+    apply: 'build',
+    async buildStart() {
+      for (const name of ['LICENSE', 'SOURCE.md']) {
+        const path = resolve(this.environment.config.root, '.agents/skills/gamefactory-vfx/assets/runtime', name)
+        this.addWatchFile(path)
+        this.emitFile({ type: 'asset', fileName: 'licenses/gamefactory/' + name, source: await readFile(path) })
+      }
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), miniGameLevels(), mistvaleAssets(), mode === 'standalone' && {
+  plugins: [react(), miniGameLevels(), mistvaleAssets(), gameFactoryNotices(), mode === 'standalone' && {
     name: 'standalone-app-entry',
     transformIndexHtml: {
       order: 'pre',
