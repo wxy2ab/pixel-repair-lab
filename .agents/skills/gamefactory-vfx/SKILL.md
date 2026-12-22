@@ -22,6 +22,7 @@ description: "为 Three.js / ThreeJS WebGL 游戏开发、接入、调优实时�
 - 机器人对抗的 [arenaVfx.ts](../../../src/web/station3d/arenaVfx.ts) 让粒子和脉冲共用回合时钟。回放时从出手位置沿真实弹道采样，按每次命中的时间播放反馈。
 - 机器人跑酷的 [runnerVfx.ts](../../../src/web/runnerVfx.ts) 从实际跑过的固定步采样跳跃、滑铲和换道轨迹。粒子随赛道时钟暂停，开启探头或复盘时隐藏。
 - 塔防的 [towerDefenseVfx.ts](../../../src/web/towerDefenseVfx.ts) 与 2D 画面共用 [弹道和命中时刻](../../../src/web/towerDefenseVolley.ts)。连锁塔逐段接力，溅射从主弹落点扩散，兵营在士兵接触敌人时触发。
+- 英雄塔防的 [vfx.ts](../../../src/web/minigames/hero-towers/vfx.ts) 用十一个粒子批次承担全场的爆炸、烟火、碎石和法术，池子快满时自动减量。草地很亮，火焰和烟用普通混合，只有闪光和拖尾用叠加。
 
 在项目根目录运行 `node .agents/skills/gamefactory-vfx/scripts/smoke.mjs .agents/skills/gamefactory-vfx/assets/runtime` 即可离线自检。发布构建由 Vite 同步复制许可证和来源。
 

@@ -51,9 +51,20 @@
 .ht-boss b { display: block; height: 100%; background: linear-gradient(90deg, #ff4d6d, #ff9f5a); transition: width .2s; }
 .ht-boss[data-tier="3"] { background: #2b0b2ff0; border-color: #e08cff88; }
 .ht-boss[data-tier="3"] b { background: linear-gradient(90deg, #b44dff, #ff5aa8); }
-.ht-next { position: absolute; top: 56px; left: 8px; max-width: min(300px, 38%); display: grid; gap: 5px; padding: 7px 9px; border-radius: 10px;
+.ht-next { --ht-next-top: 52px; --ht-next-foot: 0px; position: absolute; top: 56px; left: 8px; width: max-content; max-width: min(300px, 38%); display: grid; border-radius: 10px;
   background: var(--ht-glass); border: 1px solid var(--ht-line); font-size: .82rem; pointer-events: none; }
-.ht-next-title { color: var(--ht-dim); font-weight: 700; }
+.ht-next > div { padding: 0 9px 8px; }
+/* Moved by the player: --x and --y are shares of the room left over, so no size of window or panel pushes it off screen. */
+.hero-towers .ht-next[data-placed] { right: auto; bottom: auto; left: calc(var(--x) * 100%); top: calc(var(--ht-next-top) + var(--y) * (100% - var(--ht-next-top) - var(--ht-next-foot)));
+  transform: translate(calc(var(--x) * -100%), calc(var(--y) * -100%)); }
+.ht-next[data-dragging] { box-shadow: 0 6px 22px #000a; border-color: var(--ht-mint); }
+.hero-towers .ht-next-bar { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 34px; padding: 4px 8px; border: 0; border-radius: 9px; background: none;
+  color: var(--ht-dim); font-weight: 700; text-align: start; pointer-events: auto; touch-action: none; cursor: grab; }
+.hero-towers .ht-next-bar:hover { background: #ffffff12; color: var(--ht-ink); }
+.hero-towers .ht-next[data-dragging] .ht-next-bar { cursor: grabbing; }
+.ht-next-bar span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ht-next-bar b { color: var(--ht-gold); }
+.ht-next-bar svg { flex: none; }
 .ht-next > div, .ht-roster > div { display: flex; flex-wrap: wrap; gap: 4px; }
 .ht-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; background: #ffffff14; border: 1px solid #ffffff1f; white-space: nowrap; }
 .ht-chip b { color: var(--ht-gold); }
@@ -67,10 +78,10 @@
 .ht-banner[data-tone=boss] strong { color: #ffe1e6; text-shadow: 0 2px 0 #7a0f24, 0 0 22px #ff3d5e, 0 0 2px #000; }
 @keyframes ht-banner { 0% { opacity: 0; transform: translate(-50%, 14px) scale(.85); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
   20% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -10px); } }
-.ht-toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); max-width: 86%; padding: 7px 14px; border-radius: 999px; pointer-events: none;
+.ht-toast { position: absolute; z-index: 1; left: 50%; bottom: 96px; transform: translateX(-50%); max-width: 86%; padding: 7px 14px; border-radius: 999px; pointer-events: none;
   background: #1b1320f0; border: 1px solid #ffb4c066; font-weight: 700; font-size: .9rem; text-align: center; animation: ht-toast .2s ease-out; }
 @keyframes ht-toast { from { opacity: 0; transform: translate(-50%, 8px); } }
-.ht-aim { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px;
+.ht-aim { position: absolute; z-index: 1; top: 56px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px;
   border-radius: 999px; background: #0d2a33ee; border: 1px solid #7ce3ff88; font-weight: 700; font-size: .9rem; white-space: nowrap; }
 .ht-aim button { min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #ffffff44; background: #ffffff1a; }
 
@@ -267,8 +278,9 @@ button.ht-stat:active { transform: scale(.95); }
   /* Once waves are running, the countdown and bonus say enough on a phone. */
   .ht-call[data-timer] .ht-call-label { display: none; }
   .ht-panel { left: 8px; right: 8px; top: auto; bottom: 80px; width: auto; max-height: min(56%, calc(100% - 150px)); }
-  .ht-next { top: auto; bottom: 80px; left: auto; right: 8px; max-width: 48%; }
-  .hero-towers:has(.ht-panel) .ht-next { display: none; }
+  .ht-next { --ht-next-top: 90px; --ht-next-foot: 78px; top: auto; bottom: 80px; left: auto; right: 8px; max-width: 64%; }
+  .hero-towers .ht-next-bar { min-height: 40px; }
+  .hero-towers:has(.ht-panel) .ht-next, .hero-towers[data-aiming] .ht-next { display: none; }
   .ht-boss { top: 92px; width: min(440px, 80%); }
   .ht-aim { top: auto; bottom: 80px; }
   .ht-toast { bottom: 140px; }
