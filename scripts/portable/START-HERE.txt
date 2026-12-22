@@ -17,7 +17,7 @@ Mac 提示 Start.command 已损坏时，先按上述方法核对原包。若校�
 如需在线 AI 或更换端口，可将 .env.example 复制为 .env，填写后重启。内置 AI 模拟器和本地实验可离线运行。
 自编关卡可以放进 levels/。前端和服务端许可证分别在 dist/third-party-licenses.md 和 server/third-party-licenses.txt，实验来源见 labs/README.md。
 Boxoban 仓库的地图来源、作者与许可证见 dist/licenses/boxoban.txt。
-飞行射击、雷霆飞机大战、机潮生存、机器人对抗、机器人跑酷、塔防、熔金拔针、英雄塔防、推箱子和激光短挑战使用的 GameFactory VFX 特效模块来源与许可证见 dist/licenses/gamefactory/。
+飞行射击、雷霆飞机大战、机潮生存、机器人对抗、机器人跑酷、塔防、熔金拔针、英雄塔防、推箱子、激光短挑战和渡口短挑战使用的 GameFactory VFX 特效模块来源与许可证见 dist/licenses/gamefactory/。
 
 Place the checksum file from the publisher beside the archive. In that directory run
 
@@ -32,4 +32,4 @@ If Finder reports that Start.command is damaged, verify the original archive as 
 Node, Python, lab libraries, fixtures and the YOLOX model are included. The first launch prepares the labs locally and may take a few minutes. Keep the folder together when moving it. Use the local URL printed in the terminal and press Ctrl+C to stop. The --no-open option starts without launching a browser.
 Progress and saved games belong to the browser and local address, including the port. The built-in AI simulator works offline. For a real AI provider or a different port, copy .env.example to .env, fill it in locally, and restart the game.
 See dist/licenses/boxoban.txt for the Boxoban map source, authors, and license.
-See dist/licenses/gamefactory/ for the source and license of the GameFactory VFX module used in both flight games, Survival Run, the robot arena, the robot runner, Tower Defense, Pin Rescue, Hero Towers, Sokoban and the laser challenges.
+See dist/licenses/gamefactory/ for the source and license of the GameFactory VFX module used in both flight games, Survival Run, the robot arena, the robot runner, Tower Defense, Pin Rescue, Hero Towers, Sokoban, the laser challenges and the ferry challenges.

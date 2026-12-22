@@ -1,4 +1,14 @@
 .station-viewport { position: relative; min-width: 0; }
+/* Show the bridge or reflected beam above the fixed play controls on phones. */
+@media (max-width: 700px) {
+  .board-panel:has(.laser-status-strip, .ferry-clock) .station-viewport:not([data-map-navigation]) {
+    display: flex;
+    flex-direction: column;
+  }
+  .board-panel:has(.laser-status-strip, .ferry-clock) .station-viewport:not([data-map-navigation]) > :is(.station-stage, .station-flat-board) {
+    order: -1;
+  }
+}
 .station-tools {
   display: flex;
   justify-content: space-between;

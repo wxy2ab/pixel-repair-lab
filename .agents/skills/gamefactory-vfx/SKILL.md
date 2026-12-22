@@ -26,6 +26,7 @@ description: "为 Three.js / ThreeJS WebGL 游戏开发、接入、调优实时�
 - 英雄塔防的 [vfx.ts](../../../src/web/minigames/hero-towers/vfx.ts) 用十一个粒子批次承担全场的爆炸、烟火、碎石和法术，池子快满时自动减量。草地很亮，火焰和烟用普通混合，只有闪光和拖尾用叠加。
 - 推箱子的 [warehouseVfx.ts](../../../src/web/station3d/warehouseVfx.ts) 和 [2D 画布](../../../src/web/WarehouseTurnEffects.tsx) 根据[相邻画面的变化](../../../src/web/warehouseFx.ts)播放推箱火星和入位星光。增强型传送只在出入口发光，撤销、重置和查看地面时清除余效。
 - 激光短挑战的 [laserVfx.ts](../../../src/web/station3d/laserVfx.ts) 和 [2D 画布](../../../src/web/LaserTurnEffects.tsx) 按引擎记录的危险格生成[反射光路](../../../src/web/laserFx.ts)。流光沿镜面转弯，断电立即清除光束。摆镜竞赛按各自的命中回合触发火花。
+- 渡口短挑战的 [ferryVfx.ts](../../../src/web/station3d/ferryVfx.ts) 和 [2D 画布](../../../src/web/ferryCanvas.ts) 共用[回合时间线](../../../src/web/ferryFx.ts)。过桥时按实际危险格播放炮击，双路线竞赛按各自的剩余电池和到达回合播放拾取、登船或误船效果。回退和跳转时清空瞬时效果。
 
 在项目根目录运行 `node .agents/skills/gamefactory-vfx/scripts/smoke.mjs .agents/skills/gamefactory-vfx/assets/runtime` 即可离线自检。发布构建由 Vite 同步复制许可证和来源。
 

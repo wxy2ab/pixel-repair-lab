@@ -14,6 +14,9 @@ import { RaceRouteEditor } from './RaceRouteEditor'
 import { playGameSound } from './challengeSound'
 import { useRaceMoveSound } from './useRaceMoveSound'
 import { ActionRobot } from './ActionRobot'
+import { TurnEffectCanvas } from './TurnEffectCanvas'
+import { createFerryTimeline, type FerryFrame } from './ferryFx'
+import { drawFerryEffects } from './ferryCanvas'
 import { tr } from './text'
 import './ferry-race.css'
 
@@ -33,9 +36,10 @@ type Placement = {
   place: (piece: Piece, to: Position) => void
 }
 
-function FerryBoard({ level, locale, layout, state, trail, rival, placement }: {
+function FerryBoard({ level, locale, layout, state, trail, rival, placement, replay }: {
   level: GridLevel; locale: Locale; layout: FerryRaceLayout; state?: GridSnapshot
   trail: Position[]; rival?: boolean; placement?: Placement
+  replay?: Pick<FerryFrame, 'turn' | 'paused' | 'outcome' | 'waiting'>
 }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const board = useRef<HTMLDivElement>(null)
@@ -83,7 +87,7 @@ function FerryBoard({ level, locale, layout, state, trail, rival, placement }: {
     }
   }
 
-  return <div className="ferry-board" ref={board} style={{ '--ferry-cols': width } as CSSProperties}
+  return <div className="ferry-board" ref={board} style={{ '--cols': width, '--rows': level.tiles.length } as CSSProperties}
     role="group" aria-label={placement ? t('布置渡口', 'Arrange the ferry map') : t('渡口地图', 'Ferry map')}
     onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={() => { drag.current = undefined; setHover(undefined) }}>
     {level.tiles.flatMap((row, y) => Array.from(row, (tile, x) => {
@@ -119,6 +123,9 @@ function FerryBoard({ level, locale, layout, state, trail, rival, placement }: {
         }}>{content}</button>
         : <span key={key} {...props}>{content}</span>
     }))}
+    <TurnEffectCanvas board={board} className="ferry-turn-effects" create={createFerryTimeline} paint={drawFerryEffects}
+      frame={{ mode: placement ? 'edit' : 'race', dock, player: position, layout, items: state?.items, rival,
+        turn: 0, paused: false, ...replay }} />
   </div>
 }
 
@@ -250,10 +257,16 @@ export function FerryRace({ level, locale, onComplete, onMistake, challenge, ini
       <span className="ferry-race-clock">{t('回合', 'Turn')} {frame.turn} / {race.deadline}</span></header>
     <div className="ferry-runners">{(['player', 'bot'] as const).map(which => {
       const state = frame[which]
+      const arrival = which === 'player' ? race.playerArrival : race.botArrival
+      const blocked = which === 'player' && frame.turn === race.playerStop?.turn && race.playerStop.issue.code === 'blocked'
+      const boarded = arrival !== undefined && frame.turn >= arrival
       const metGoal = which === 'player' ? playerOnTime && frame.turn >= race.playerArrival! : ended && !botOnTime
       return <div key={which} data-ferry-racer={which} data-position={address(state.player)} data-turn={frame.turn} className="ferry-racer">
         <h3>{which === 'player' ? t('芽芽', 'Sprout') : t('就近机器人', 'Nearest-first bot')}</h3>
         <FerryBoard level={level} locale={locale} layout={layout} state={state} rival={which === 'bot'}
+          replay={{ turn: frame.turn, paused: !cursor.playing,
+            outcome: boarded ? 'board' : frame.turn === race.deadline ? 'miss' : blocked ? 'blocked' : undefined,
+            waiting: which === 'player' && state.turn === frame.turn && commands[frame.turn - 1] === 'wait' }}
           trail={race.frames.slice(0, cursor.step + 1).map(f => f[which].player)} />
         <p className="ferry-status" data-met-goal={metGoal || undefined}>
           {metGoal && <span className="race-goal-check"><span aria-hidden="true">✓</span><span className="sr-only">{t('本项目标已达成', 'Objective met')}</span></span>}

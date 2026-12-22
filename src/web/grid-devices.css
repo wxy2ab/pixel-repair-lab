@@ -45,8 +45,8 @@
 .mechanism-glyph[data-symbol="bomb"] > i { inset: 20% 17% 12%; width: auto; height: auto; display: grid; place-items: center; color: #fff3d2; font: 800 clamp(9px, 1.2vw, 16px)/1 var(--mono); }
 .mechanism-glyph[data-symbol="bomb"][data-status="spent"] { opacity: .35; filter: grayscale(1); }
 .device-ray, .device-burst { position: absolute; pointer-events: none; }
-.tilemap:has(.laser-turn-effects) { position: relative; }
-.tilemap:has(.laser-turn-effects) .tile:has(> .pixel-bot, > .action-robot) { z-index: 1; }
+.tilemap:has(.laser-turn-effects, .ferry-turn-effects) { position: relative; }
+.tilemap:has(.laser-turn-effects, .ferry-turn-effects) .tile:has(> .pixel-bot, > .action-robot) { z-index: 1; }
 .device-ray { width: 54%; height: 0; left: 50%; top: 50%; transform-origin: left; border-top: 3px solid #ff6ea7; box-shadow: 0 0 5px #fc598d; }
 .device-ray[data-kind="cannon"] { border-top: 4px dashed #ffbd64; box-shadow: none; }
 .device-ray[data-arm="up"] { transform: rotate(-90deg); }
