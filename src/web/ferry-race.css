@@ -10,9 +10,10 @@
 }
 .ferry-runners { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ferry-board {
+  position: relative;
   --tile-gap: 3px;
   display: grid;
-  grid-template-columns: repeat(var(--ferry-cols), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   gap: var(--tile-gap);
   max-width: 38rem;
   margin-inline: auto;
@@ -45,6 +46,7 @@
 .ferry-tile[data-selected], .ferry-tile[data-hover] { outline: 2px solid var(--mint); outline-offset: -2px; }
 .ferry-tile[data-selected] { background: #325f58; }
 .ferry-tile .pixel-bot { position: absolute; width: 86%; max-width: 60px; pointer-events: none; }
+.ferry-tile:has(.pixel-bot) { z-index: 1; }
 .ferry-battery, .ferry-block, .ferry-tile .ferry-dock-icon { grid-area: 1/1; pointer-events: none; }
 .ferry-battery {
   display: grid; place-items: center;

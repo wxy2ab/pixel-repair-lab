@@ -100,15 +100,16 @@ export function BriefBody({ text, names = [], className = 'mission-brief__goal' 
  * so the goal leads and each rule gets its own line. The brief can stay in view while coding.
  */
 export function ChallengeBrief({ level, locale }: { level: Level; locale: Locale }) {
-  const laser = level.kind === 'grid' && Boolean(level.laserTrial)
+  const [smallAtEntry] = useState(() => window.matchMedia('(max-width: 700px)').matches)
+  const goalFirst = level.kind === 'grid' && Boolean(level.laserTrial || (smallAtEntry && level.ferry?.kind === 'crossing'))
   const [pinned, setPinned] = useState(() => readChoice(pinKey) ?? false)
-  const [open, setOpen] = useState(() => readChoice(openKey) ?? (pinned || !laser || !window.matchMedia('(max-width: 700px)').matches))
+  const [open, setOpen] = useState(() => readChoice(openKey) ?? (pinned || !goalFirst || !smallAtEntry))
   const [entryPulse, setEntryPulse] = useState(() => open && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const difficulty = level.difficulty ?? 'intermediate'
   // In Chinese text a Latin name can only be an identifier. English prose shares too many of these words.
   const names = locale === 'zh' && 'starterCode' in level && typeof level.starterCode === 'string' ? declaredNames(level.starterCode) : []
-  const [laserGoal, ...laserRules] = laser ? briefSentences(level.brief[locale]) : []
+  const [goal, ...rules] = goalFirst ? briefSentences(level.brief[locale]) : []
 
   function changeOpen(next: boolean) {
     setEntryPulse(false)
@@ -123,13 +124,13 @@ export function ChallengeBrief({ level, locale }: { level: Level; locale: Locale
     if (next && readChoice(openKey) === undefined) setOpen(true)
   }
 
-  return <section className="mission-brief" data-laser={laser || undefined} data-pinned={pinned || undefined} data-open={open || undefined}
+  return <section className="mission-brief" data-goal-first={goalFirst || undefined} data-pinned={pinned || undefined} data-open={open || undefined}
     data-entry-pulse={entryPulse || undefined} onAnimationEnd={event => {
       if (event.target === event.currentTarget) setEntryPulse(false)
     }}
     data-testid="mission-brief" aria-label={t('任务简报', 'Mission brief')}>
     <div className="mission-brief__bar">
-      {laser ? <p className="mission-brief__goal">{laserGoal}</p> : <>
+      {goalFirst ? <p className="mission-brief__goal">{goal}</p> : <>
         <span className="mission-brief__title" aria-hidden="true">{t('任务简报', 'Mission brief')}</span>
         <ul className="mission-brief__facts" aria-label={t('规则速览', 'Rules at a glance')}>
           <li data-difficulty={difficulty}>{challengeDifficultyLabels[difficulty][locale]}</li>
@@ -143,13 +144,13 @@ export function ChallengeBrief({ level, locale }: { level: Level; locale: Locale
           <span aria-hidden="true">{pinned ? '◆' : '◇'}</span> {pinned ? t('取消固定', 'Unpin') : t('固定简报', 'Pin brief')}
         </button>
         <button type="button" className="text-button" aria-expanded={open} onClick={() => changeOpen(!open)}>
-          {laser ? (open ? t('收起规则', 'Hide rules') : t('查看规则', 'Show rules'))
+          {goalFirst ? (open ? t('收起规则', 'Hide rules') : t('查看规则', 'Show rules'))
             : (open ? t('收起', 'Collapse') : t('展开', 'Expand'))}
         </button>
       </div>
     </div>
-    {open && <div className="mission-brief__body">{laser ? <ul className="mission-brief__rules">
-      {laserRules.map((rule, i) => <li key={i}>{rule}</li>)}
+    {open && <div className="mission-brief__body">{goalFirst ? <ul className="mission-brief__rules">
+      {rules.map((rule, i) => <li key={i}>{rule}</li>)}
     </ul> : <BriefBody text={level.brief[locale]} names={names} />}</div>}
   </section>
 }

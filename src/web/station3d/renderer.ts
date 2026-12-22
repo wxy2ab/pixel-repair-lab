@@ -12,6 +12,7 @@ import { makeCargoArrival } from './cargoArrival'
 import { warehouseDocked } from '../warehouseFx'
 import { createWarehouseVfx } from './warehouseVfx'
 import { createLaserVfx } from './laserVfx'
+import { createFerryVfx } from './ferryVfx'
 import { createArenaPulses } from './arenaPulses'
 import { arenaTravel, fadeDisabledRobot, poseArenaRobot } from './arenaRobotMotion'
 import { arenaElapsed } from '../arenaTurnMotion'
@@ -182,7 +183,9 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
   let arenaMotion: StationFrame['arenaMotion']
   let deliverySeal: ReturnType<typeof makeCargoArrival> | undefined
   let warehouseFx: ReturnType<typeof createWarehouseVfx> | undefined
-  let laserFx: ReturnType<typeof createLaserVfx> | undefined
+  type TrialFactory = typeof createLaserVfx | typeof createFerryVfx
+  let trialFactory: TrialFactory | undefined
+  let trialFx: ReturnType<TrialFactory> | undefined
   let delivering: WarehouseArrival | undefined
   let deliveryTimer: number | undefined
   let terrainKey = ''
@@ -681,16 +684,22 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     if (trailMesh.instanceColor) trailMesh.instanceColor.needsUpdate = true
   }
 
-  function updateLaser(now: number) {
-    if (!frame.laserTrial || reducedMotion || !visible || document.hidden) {
-      laserFx?.clear()
+  function updateTrial(now: number) {
+    const create = frame.ferry ? createFerryVfx : frame.laserTrial ? createLaserVfx : undefined
+    if (create !== trialFactory) {
+      trialFx?.dispose()
+      trialFx = undefined
+      trialFactory = create
+    }
+    if (!create || reducedMotion || !visible || document.hidden) {
+      trialFx?.clear()
       return
     }
-    if (!laserFx) {
-      laserFx = createLaserVfx(camera, moveDuration)
-      scene.add(laserFx.container)
+    if (!trialFx) {
+      trialFx = create(camera, moveDuration)
+      scene.add(trialFx.container)
     }
-    laserFx.prepare(frame, now)
+    trialFx.prepare(frame, now)
   }
 
   function update(next: StationFrame) {
@@ -699,7 +708,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     frame = next
     if (next.warehouseEffect) projectWarehouseEffect()
     const now = performance.now()
-    updateLaser(now)
+    updateTrial(now)
     if (!next.warehouse || next.enhanced?.peek || reducedMotion || !visible || document.hidden) {
       warehouseFx?.clear()
     } else if (previous !== next) {
@@ -1053,13 +1062,13 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     scenerySeconds += elapsed
     environment?.update(scenerySeconds)
     let moving = scenery?.update(now, reducedMotion, elapsed, scenerySeconds) ?? false
-    const laserMoving = frame.laserTrial && !reducedMotion && laserFx?.draw(now)
+    const trialMoving = !reducedMotion && trialFx?.draw(now)
     if (idleFrame) {
       for (const entry of entities.values()) {
         if (entry.resting && mapFrustum.containsPoint(entry.to)) models.pose(entry.object, 'idle', scenerySeconds + entry.cell.x * .43)
       }
       // Small joint motions can reuse the board's cached shadow map.
-      if (render(false)) scheduleIdle(laserMoving)
+      if (render(false)) scheduleIdle(trialMoving)
       return
     }
     const touchProgress = touch ? Math.max(0, (now - touch.at) / touchDuration) : 1
@@ -1223,7 +1232,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     if (warehouseFx?.draw(now)) moving = true
     if (!render(true)) return
     if (moving) redraw()
-    else scheduleIdle(laserMoving)
+    else scheduleIdle(trialMoving)
   }
   function render(updateShadows: boolean) {
     try {
@@ -1236,15 +1245,15 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
       return false
     }
   }
-  function scheduleIdle(laserMoving = false) {
-    if (reducedMotion || (!laserMoving && frame.ambientPaused)) return
-    if (!laserMoving && !sceneryInView && ![...entities.values()].some(entry => entry.resting && mapFrustum.containsPoint(entry.to))) return
+  function scheduleIdle(trialMoving = false) {
+    if (reducedMotion || (!trialMoving && frame.ambientPaused)) return
+    if (!trialMoving && !sceneryInView && ![...entities.values()].some(entry => entry.resting && mapFrustum.containsPoint(entry.to))) return
     idleTimer = window.setTimeout(() => {
       if (!request && visible && !document.hidden && !disposed) {
         idleFrame = true
         request = requestAnimationFrame(draw)
       }
-    }, laserMoving ? 26 : 80)
+    }, trialMoving ? 26 : 80)
   }
   function redraw() {
     idleFrame = false
@@ -1369,7 +1378,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     update(frame)
   }
   function visibilityChanged() {
-    updateLaser(performance.now())
+    updateTrial(performance.now())
     if (visible && !document.hidden) redraw()
     else {
       warehouseFx?.clear()
@@ -1421,7 +1430,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     window.clearTimeout(deliveryTimer)
     deliverySeal?.dispose()
     warehouseFx?.dispose()
-    laserFx?.dispose()
+    trialFx?.dispose()
     delete canvas.dataset.cargoArrival
     delete canvas.dataset.robotAction
     delete canvas.dataset.robotPickup

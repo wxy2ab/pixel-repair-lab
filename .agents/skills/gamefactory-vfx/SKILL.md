@@ -28,6 +28,7 @@ description: "为 Three.js / ThreeJS WebGL 游戏开发、接入、调优实时�
 - 激光短挑战的 [laserVfx.ts](../../../src/web/station3d/laserVfx.ts) 和 [2D 画布](../../../src/web/LaserTurnEffects.tsx) 按引擎记录的危险格生成[反射光路](../../../src/web/laserFx.ts)。流光沿镜面转弯，断电立即清除光束。摆镜竞赛按各自的命中回合触发火花。
 - 龙爪军团的 [vfx.ts](../../../src/web/minigames/dragon-claw/vfx.ts) 按火、雷、霜、暗、魂、金六种元素配色，用六组共享粒子池覆盖龙息、命中、技能和倒塌，拖尾带循环使用。上千小兵的阵亡、箭矢和地面标记留在 [fx.ts](../../../src/web/minigames/dragon-claw/fx.ts) 的显卡环形缓冲里。
 - 酷跑塔防的 [vfx.ts](../../../src/web/minigames/horde-rush/vfx.ts) 适合明亮的地图和成群的单位。火焰和烟雾用遮挡混合，不会叠成一片白。首帧先隐形播放每种粒子，免得第一次爆炸时编译着色器而卡顿。
+- 渡口短挑战的 [ferryVfx.ts](../../../src/web/station3d/ferryVfx.ts) 和 [2D 画布](../../../src/web/ferryCanvas.ts) 共用[回合时间线](../../../src/web/ferryFx.ts)。过桥时按实际危险格播放炮击，双路线竞赛按各自的剩余电池和到达回合播放拾取、登船或误船效果。回退和跳转时清空瞬时效果。
 
 在项目根目录运行 `node .agents/skills/gamefactory-vfx/scripts/smoke.mjs .agents/skills/gamefactory-vfx/assets/runtime` 即可离线自检。发布构建由 Vite 同步复制许可证和来源。
 

@@ -32,6 +32,7 @@ import { InlineExecutionSource } from './InlineExecutionSource'
 import { actionViewingDelay, gridPlayback, gridStepActivity } from './gridExecution'
 import { HintSteps } from './HintSteps'
 import { FerryPulseClock, ferryCrossingResult } from './FerryCrossing'
+import { crossingOutcome } from './ferryFx'
 import { carriedCrossingProgram, saveCrossingProgram } from './shortChallengeProgram'
 import { shortCrossing } from '../shared/shortChallenges'
 import { LaserStatus, laserCrossingResult } from './LaserCrossing'
@@ -288,6 +289,8 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
 
   const crossingFeedback = crossing && result ? (ferry ? ferryCrossingResult : laserCrossingResult)(locale, result) : undefined
   const crossingResult = !observation.active && phase === 'done' ? crossingFeedback : undefined
+  const dock = ferry && scenario.objectives.find(goal => goal.type === 'exit')
+  const paused = phase === 'paused' || phase === 'done'
   const board = <section className={'panel board-panel' + (tutorialStep?.target === 'board' ? ' guided' : '')}>
     <div className="panel-heading">
       <h2><span className="bracket-icon" aria-hidden="true">⌗</span>{ferry ? t('渡口', 'Ferry landing') : laser ? t('光廊', 'Light hall') : t('维修区', 'Workshop')}</h2>
@@ -300,8 +303,13 @@ export function GridProgram({ level, locale, onWin, onMistake, personal = {}, co
       before={displayedAction ? mapRun?.frames[shownFrame - 1]?.state ?? initialSnapshot(scenario) : snapshot} frame={displayedAction}
       submitted={mapRun?.frames.slice(0, shownFrame + 1).findLast(item => item.action === 'submit')?.value}
       onStep={hasCommands && !observation.active && phase !== 'running' && phase !== 'done' ? pulseClock : undefined} />}
-    <Board level={scenario} locale={locale} snapshot={snapshot} showHardware={!bench} warehouseArrival={warehouseArrival} ambientPaused={phase === 'paused' || phase === 'done'}
-      laserTrial={laser ? { mode: 'crossing', paused: phase === 'paused' || phase === 'done', hit: frame?.issue?.code === 'laserHit' } : undefined}
+    <Board level={scenario} locale={locale} snapshot={snapshot} showHardware={!bench} warehouseArrival={warehouseArrival} ambientPaused={paused}
+      laserTrial={laser ? { mode: 'crossing', paused, hit: frame?.issue?.code === 'laserHit' } : undefined}
+      ferry={dock ? {
+        dock, player: snapshot.player, turn: snapshot.turn, hazards: snapshot.devices?.hazards,
+        mode: observation.active ? 'observe' : 'crossing', paused: observation.active ? !observation.playing : paused,
+        waiting: displayedAction?.action === 'wait', outcome: crossingOutcome(mapRun, shownFrame),
+      } : undefined}
       activity={scenario.warehouse && (observation.active || frameIndex !== playbackIndex) ? undefined : gridStepActivity(currentStep)}
       victoryAt={!observation.active && phase === 'done' && result?.won ? victoryAt : undefined}
       exitLabel={ferry ? t('登船点', 'Ferry dock') : undefined}

@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, type RefObject } from 'react'
-import { flatCellStride } from './flatBoardGeometry'
+import type { RefObject } from 'react'
+import { TurnEffectCanvas } from './TurnEffectCanvas'
 import { createLaserTimeline, laserPulse, type LaserBurst, type LaserPath } from './laserFx'
 import type { StationFrame } from './station3d/types'
 
@@ -90,63 +90,11 @@ function burst(p: Pen, { x, y, age, kind, color }: LaserBurst) {
   p.restore()
 }
 
+function drawLaserEffects(p: Pen, { paths, seconds, bursts }: { paths: LaserPath[]; seconds: number; bursts: LaserBurst[] }) {
+  for (const path of paths) beam(p, path, seconds)
+  for (const event of bursts) burst(p, event)
+}
+
 export function LaserTurnEffects({ board, frame }: { board: RefObject<HTMLDivElement | null>; frame: StationFrame }) {
-  const layer = useRef<HTMLCanvasElement>(null)
-  const play = useRef<(frame: StationFrame) => void>(undefined)
-  useLayoutEffect(() => {
-    const canvas = layer.current!, p = canvas.getContext('2d')
-    if (!p) return
-    // A child's layout effect can run before React attaches the tilemap ref.
-    const map = board.current ?? canvas.parentElement!
-    const timeline = createLaserTimeline(Number(getComputedStyle(map).getPropertyValue('--grid-step-ms')))
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    let current: StationFrame, visible = true, pending = 0
-    const erase = () => {
-      p.save(); p.resetTransform(); p.clearRect(0, 0, canvas.width, canvas.height); p.restore()
-    }
-    const draw = (now: number) => {
-      erase()
-      const { paths, bursts, seconds, moving } = timeline.sample(now)
-      for (const path of paths) beam(p, path, seconds)
-      for (const event of bursts) burst(p, event)
-      pending = moving ? requestAnimationFrame(draw) : 0
-    }
-    const refresh = () => {
-      cancelAnimationFrame(pending)
-      if (!visible || reduced.matches || document.hidden || !map.clientWidth || !map.clientHeight) {
-        timeline.clear()
-        erase()
-        return
-      }
-      const stride = flatCellStride(map), gap = parseFloat(stride.gap)
-      const ratio = Math.min(devicePixelRatio, 2, 1920 / Math.max(map.clientWidth, map.clientHeight))
-      const width = Math.round(map.clientWidth * ratio), height = Math.round(map.clientHeight * ratio)
-      if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
-      p.setTransform(stride.width * ratio, 0, 0, stride.height * ratio,
-        (stride.width - gap) * ratio / 2, (stride.height - gap) * ratio / 2)
-      p.lineCap = p.lineJoin = 'round'
-      const now = performance.now()
-      timeline.prepare(current, now)
-      draw(now)
-    }
-    play.current = next => { current = next; refresh() }
-    const bounds = new ResizeObserver(refresh)
-    const viewport = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; refresh() })
-    bounds.observe(map)
-    viewport.observe(map)
-    reduced.addEventListener('change', refresh)
-    document.addEventListener('visibilitychange', refresh)
-    return () => {
-      cancelAnimationFrame(pending)
-      timeline.clear()
-      bounds.disconnect()
-      viewport.disconnect()
-      reduced.removeEventListener('change', refresh)
-      document.removeEventListener('visibilitychange', refresh)
-      play.current = undefined
-    }
-  }, [board])
-  useLayoutEffect(() => play.current?.(frame), [frame])
-  return <canvas ref={layer} className="laser-turn-effects" width={1} height={1} aria-hidden="true"
-    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 0 }} />
+  return <TurnEffectCanvas board={board} frame={frame} create={createLaserTimeline} paint={drawLaserEffects} className="laser-turn-effects" />
 }

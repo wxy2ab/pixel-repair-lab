@@ -3,6 +3,7 @@ import type { BoardDevice } from '../gridDeviceDisplay'
 import type { TrailEdge } from '../boardTrail'
 import type { ArenaActor, ArenaScenario, ArenaEvent } from '../../shared/advanced'
 import type { ArenaTurnMotion } from '../arenaTurnMotion'
+import type { FerryFrame } from '../ferryFx'
 import type { EnhancedEvent, EnhancedState } from '../../shared/enhancedWarehouse'
 
 export type ArenaCellChange = { position: Position; state: 'opened' | 'closed' | 'blocked' | 'relocated' }
@@ -33,6 +34,7 @@ export type StationFrame = {
   tiles: readonly string[]
   exit?: Position
   ferryDock?: boolean
+  ferry?: FerryFrame
   gates?: readonly Position[]
   playerPosition: Position
   /** A handoff moves the camera and controls while each worker keeps their own model. */

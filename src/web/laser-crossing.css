@@ -1,14 +1,3 @@
 .laser-status-strip { display: flex; flex-wrap: wrap; gap: 5px 16px; align-items: center; padding: 7px 14px; font-size: .84rem; color: var(--muted); }
 .laser-status-strip b { margin-inline-start: 3px; color: var(--mint); }
 .laser-status-strip [data-active="true"] b { color: #ffb79e; }
-
-/* Leave the reflected leg above the fixed run bar on narrow screens. */
-@media (max-width: 700px) {
-  .board-panel:has(.laser-status-strip) .station-viewport:not([data-map-navigation]) {
-    display: flex;
-    flex-direction: column;
-  }
-  .board-panel:has(.laser-status-strip) .station-viewport:not([data-map-navigation]) > :is(.station-stage, .station-flat-board) {
-    order: -1;
-  }
-}
