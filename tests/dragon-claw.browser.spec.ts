@@ -76,7 +76,7 @@ test('orders by keyboard: build, manual repair mode, speed, pause, summon and th
   expect(await crystals(game)).toBeLessThan(purse - 150)
 
   await page.keyboard.press('a')
-  await expect(game.locator('.dc-auto')).toHaveAttribute('aria-pressed', 'false')
+  await expect(game.getByRole('button', { name: /^自动维修/ })).toHaveAttribute('aria-pressed', 'false')
   await expect(game.locator('.dc-points b')).toHaveText('10')
   await page.keyboard.press('q')
   await expect(game.locator('.dc-points b')).toHaveText('8')
@@ -85,7 +85,7 @@ test('orders by keyboard: build, manual repair mode, speed, pause, summon and th
   await expect(game.locator('.dc-points b')).toHaveText('8')
 
   await page.keyboard.press('Space')
-  const paused = game.getByRole('button', { name: /已暂停/ })
+  const paused = game.getByRole('group', { name: '已暂停' })
   await expect(paused).toBeVisible()
   const time = await clock(game)
   await page.waitForTimeout(1500)
@@ -100,6 +100,106 @@ test('orders by keyboard: build, manual repair mode, speed, pause, summon and th
   await expect(guide).toContainText('炎帝龙庭')
   await page.keyboard.press('Escape')
   await expect(guide).toBeHidden()
+})
+
+test('a paused battle can be started over after a second press', async ({ page }) => {
+  const game = await open(page, 6)
+  await game.getByRole('button', { name: '开战' }).click()
+  await game.getByRole('button', { name: '空地 1', exact: true }).click()
+  await game.getByRole('button', { name: /^龙爪兵营/ }).click()
+  await expect(game.getByRole('button', { name: /^龙爪兵营 1 级/ })).toBeVisible()
+  // The mouse has just pressed a button in the top bar: the space bar still means pause, not that button again.
+  await game.getByRole('button', { name: /^战斗速度/ }).click()
+  await page.keyboard.press('Space')
+  await expect(game.getByRole('button', { name: '战斗速度 2×' })).toBeVisible()
+  const paused = game.getByRole('group', { name: '已暂停' })
+  await paused.getByRole('button', { name: '重新开始' }).click()
+  await expect(game.getByRole('button', { name: /^龙爪兵营 1 级/ })).toBeVisible()
+  await paused.getByRole('button', { name: /再点一次/ }).click()
+  // The same level from the top: no buildings, no pause, the clock at the start.
+  await expect(paused).toBeHidden()
+  const again = game.getByRole('button', { name: '开战' })
+  if (await again.isVisible()) await again.click()
+  await expect(game.locator('.dc-site[data-empty]').first()).toBeVisible()
+  await expect(game.getByRole('button', { name: /^龙爪兵营 1 级/ })).toHaveCount(0)
+  expect(await clock(game)).toBeLessThan(10)
+})
+
+test('eleven taps on the core in the top left corner open the chest', async ({ page }) => {
+  const game = await open(page, 30)
+  await game.getByRole('button', { name: '开战' }).click()
+  await page.keyboard.press('Space')
+  const core = game.locator('.dc-army[data-side="0"]'), before = await crystals(game), points = Number(await game.locator('.dc-points b').textContent())
+  for (let i = 0; i < 10; i++) await core.click()
+  expect(await crystals(game)).toBe(before)
+  await core.click()
+  await expect.poll(() => crystals(game)).toBe(before + 99999)
+  await expect(game.locator('.dc-points b')).toHaveText(String(points + 9999))
+  await expect(game.locator('.dc-toasts')).toContainText('龙晶 +99999，战略点 +9999')
+})
+
+test('the AI pilot builds for the player, and the core can stop sending help', async ({ page }) => {
+  const game = await open(page, 6)
+  await game.getByRole('button', { name: '开战' }).click()
+  const pilot = game.getByRole('button', { name: /^AI 托管/ })
+  await expect(pilot).toHaveAttribute('aria-pressed', 'false')
+  await page.keyboard.press('g')
+  await expect(pilot).toHaveAttribute('aria-pressed', 'true')
+  await expect(game.locator('.dc-deed')).toContainText('AI 托管中')
+  await expect(game.locator('.dc-deed')).toContainText('建了', { timeout: 30_000 })
+  await expect(game.getByRole('button', { name: / 1 级/ }).first()).toBeVisible()
+  await pilot.click()
+  await expect(game.locator('.dc-deed')).toBeHidden()
+  await game.getByRole('button', { name: /^龙爪核心|^核心/ }).first().click()
+  const relief = game.locator('.dc-relief')
+  await expect(relief).toHaveAttribute('aria-pressed', 'true')
+  await relief.click()
+  await expect(relief).toContainText('核心死守')
+  await expect(game.locator('.dc-army[data-own]')).toContainText('核心死守')
+})
+
+test('the core grows to level 6 and raises its own towers from level 4 on', async ({ page }) => {
+  const game = await open(page, 6)
+  await game.getByRole('button', { name: '开战' }).click()
+  const corner = game.locator('.dc-army').first(), core = game.locator('.dc-site-core'), sheet = game.locator('.dc-sheet')
+  for (let i = 0; i < 11; i++) await corner.click()
+  await core.click()
+  const main = sheet.locator('.dc-main')
+  for (let level = 1; level < 6; level++) {
+    await expect(core).toHaveAttribute('aria-label', `龙爪核心 ${level} 级`)
+    await expect(main).toContainText(`升到 ${level + 1} 级`)
+    if (level < 3) await expect(main).not.toContainText('龙晶雷塔'); else await expect(main).toContainText(`自动升起 ${[2, 4, 6][level - 3]} 座龙晶雷塔`)
+    await main.click()
+  }
+  await expect(game.locator('.dc-toasts')).toContainText('核心升起了护核塔')
+  await expect(sheet).toContainText('已经满级')
+})
+
+test('an army on the brink gets three last resorts, by click and by key', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  // Every army counts as on the brink from the first second.
+  await page.route('**/dragon-claw/engine.ts*', async route => {
+    const response = await route.fetch(), body = (await response.text()).replace(/after: 180,\s*share: 0?\.2,\s*foes: 10/, 'after: 0, share: 2, foes: 0')
+    expect(body).toContain('after: 0, share: 2, foes: 0')
+    await route.fulfill({ response, body })
+  })
+  const game = await open(page, 6)
+  await game.getByRole('button', { name: '开战' }).click()
+  const brink = game.getByRole('group', { name: '绝境反击' }), army = async () => Number(await game.locator('.dc-army b').first().textContent())
+  // It opens as soon as the enemy has soldiers.
+  await expect(brink.getByRole('button')).toHaveCount(3, { timeout: 45_000 })
+  for (let i = 0; i < 11; i++) await game.locator('.dc-army').first().click()
+  await brink.getByRole('button', { name: /背水征召/ }).click()
+  // The message only stays for three seconds, so it comes first.
+  await expect(game.locator('.dc-toasts')).toContainText('绝境反击：背水征召')
+  await expect.poll(army).toBeGreaterThan(70)
+  await expect(brink.getByRole('button', { name: /背水征召/ })).toBeDisabled()
+  await page.keyboard.press('x')
+  await expect(brink.getByRole('button', { name: /万雷天罚/ })).toContainText('已用过')
+  await page.keyboard.press('v')
+  await expect(brink.getByRole('button', { name: /龙魂附体/ })).toBeDisabled()
+  expect(errors).toEqual([])
 })
 
 test('the level list groups the 55 battles and shows the stars earned on this device', async ({ page }) => {

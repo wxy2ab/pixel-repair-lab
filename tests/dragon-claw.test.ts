@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { Commander, playOut } from '../src/web/minigames/dragon-claw/commander'
-import { AIDS, BUILDS, buildById, CORE_INCOME, RESEARCH, researchById, SKILLS, skillById, unitById, UNITS } from '../src/web/minigames/dragon-claw/content'
-import { Battle, STEP, type Struct } from '../src/web/minigames/dragon-claw/engine'
+import { AIDS, baseMods, BASTION, BASTIONS, BUILDS, buildById, CORE_INCOME, MAX_CORE, RELIEF, RESEARCH, researchById, RESORTS, resortsOf, SKILLS, skillById, unitById, UNITS, WRATH } from '../src/web/minigames/dragon-claw/content'
+import { Battle, PERIL, STAND, STEP, towerX, type Struct } from '../src/web/minigames/dragon-claw/engine'
 import { LESSON_STEPS, prepareLesson } from '../src/web/minigames/dragon-claw/lessons'
 import { freeBattle, getLevel, LESSONS, LEVEL_COUNT, TWISTS } from '../src/web/minigames/dragon-claw/levels'
 import { buildField, distanceToSegment, H, MAPS, W } from '../src/web/minigames/dragon-claw/maps'
@@ -186,7 +186,8 @@ test('sites are limited by the map and the core opens stronger buildings and pay
   battle.demolish(battle.slots[0][0].struct!)
   assert.equal(battle.build(0, 0, 'wolves') ?? battle.unlocked(0, 'rams'), 'core')
   const income = battle.income(0)
-  for (let level = 2; level <= 5; level++) {
+  assert.equal(MAX_CORE, 6)
+  for (let level = 2; level <= MAX_CORE; level++) {
     assert.equal(battle.upgrade(battle.sides[0].core), null)
     assert.ok(battle.income(0) > income && Math.abs(battle.income(0) - CORE_INCOME[level - 1]) < 1e-6)
   }
@@ -230,6 +231,335 @@ test('summons can shield an army, halt enemy camps and cut the enemy income', ()
   assert.equal(battle.summon(0, 'aegis'), null)
   run(battle, 4)
   assert.equal(battle.hp[i], hp, 'nobody is hurt under the aegis')
+})
+
+/** Hands an army finished projects without the halls, the price and the wait. */
+const learn = (battle: Battle, side: Side, ...ids: string[]) => {
+  const { gold, eco } = battle.sides[side], level = battle.sides[side].core.level, core = battle.sides[side].core
+  core.level = 5
+  for (const id of ids) {
+    const hall = put(battle, side, BUILDS.find(b => b.research?.includes(id))!.id)
+    battle.sides[side].gold = 1e6
+    assert.equal(battle.research(hall, id), null, id)
+    hall.project!.left = 0
+    battle.step()
+    assert.ok(battle.sides[side].done.has(id), id)
+    battle.demolish(hall); battle.step()
+  }
+  core.level = level
+  Object.assign(battle.sides[side], { gold, eco })
+}
+
+test('ten per cent more troops means one extra soldier in every tenth squad', () => {
+  for (const [side, camp, order] of [[0, 'titans', 'levy1'], [1, 'magmas', 'draft1']] as const) {
+    const battle = field({ gold: 9999 }, { gold: 9999 })
+    learn(battle, side, order)
+    battle.sides[side].core.level = 5
+    assert.equal(buildById.get(camp)!.squad, 1)
+    const slot = battle.slots[side].findIndex(s => !s.struct), struct = put(battle, side, camp, slot), squads: number[] = []
+    let made = battle.sides[side].stats.made
+    while (squads.length < 20) {
+      // Nobody defends the other side; keep the battle going.
+      struct.hp = struct.max; battle.sides[1 - side].core.hp = battle.sides[1 - side].core.max
+      assert.equal(battle.winner, null)
+      battle.step()
+      if (battle.sides[side].stats.made > made) { squads.push(battle.sides[side].stats.made - made); made = battle.sides[side].stats.made }
+    }
+    assert.deepEqual(squads, [1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2])
+  }
+})
+
+test('armour against attack buildings and skills works for troops and buildings, and leaves close combat alone', () => {
+  const bolt = (...armour: string[]) => {
+    const battle = field({ gold: 9999 }, { gold: 9999 })
+    learn(battle, 0, 'thunder')
+    learn(battle, 1, ...armour)
+    const camp = put(battle, 1, 'wardens'), i = battle.spawn('magma', 1, camp.x, camp.y + 2)
+    battle.step()
+    const was = [battle.hp[i], camp.hp]
+    assert.equal(battle.cast(0, 'thunder', camp.x, camp.y), null)
+    return { troops: was[0] - battle.hp[i], camp: was[1] - camp.hp, mods: battle.sides[1].mods }
+  }
+  const plain = bolt(), ward = bolt('ember1'), dome = bolt('vault1'), near = (a: number, b: number) => assert.ok(Math.abs(a - b) < .03, `${a} is not ${b}`)
+  assert.ok(plain.troops > 50 && plain.camp > 50)
+  assert.ok(ward.mods.ward < 1 && dome.mods.dome < 1)
+  near(ward.troops / plain.troops, ward.mods.ward); near(ward.camp / plain.camp, 1)
+  near(dome.troops / plain.troops, 1); near(dome.camp / plain.camp, dome.mods.dome)
+  // The same blow from a neighbour with a sword hurts just as much as before.
+  const duel = (...armour: string[]) => {
+    const battle = field({}, { gold: 9999 })
+    learn(battle, 1, ...armour)
+    const i = battle.spawn('magma', 1, 40, 20)
+    battle.spawn('talon', 0, 39, 20)
+    // Damage per second of fighting: when they meet differs a little from battle to battle.
+    let hits = 0
+    for (let k = 0, hp = battle.hp[i]; k < 3 / STEP; k++, hp = battle.hp[i]) { battle.step(); if (battle.hp[i] < hp) hits++ }
+    return (battle.max[i] - battle.hp[i]) / hits
+  }
+  assert.ok(duel() > 0); near(duel('ember1') / duel(), 1)
+})
+
+test('every project changes something the battle reads, and the strong ones wait for a grown core', () => {
+  const plain = baseMods()
+  for (const r of RESEARCH) {
+    assert.ok(r.skill || r.points || r.tower || Object.keys(r.mods ?? {}).length, r.id)
+    for (const key of Object.keys(r.mods ?? {})) assert.ok(key in plain, `${r.id}: ${key}`)
+    // A later step never asks for less than the one before it.
+    if (r.after) assert.ok((r.core ?? 1) >= (researchById.get(r.after)!.core ?? 1), r.id)
+  }
+  const deep = RESEARCH.find(r => r.core === 3 && !r.after)!, hall = BUILDS.find(b => b.research?.includes(deep.id))!
+  const battle = field({ gold: 9999 }, { gold: 9999 }), { core } = battle.sides[hall.side]
+  core.level = 2
+  const struct = put(battle, hall.side, hall.id)
+  assert.equal(battle.research(struct, deep.id), 'core')
+  core.level = 3
+  assert.equal(battle.research(struct, deep.id), null)
+})
+
+test('richer spoils pay more for every enemy that falls, and thrift lowers every price', () => {
+  const earned = [false, true].map(rich => {
+    const battle = field({ gold: 9999 })
+    if (rich) learn(battle, 0, 'hunt1')
+    battle.sides[0].eco = 1
+    const i = battle.spawn('warden', 1, 40, 20), { stats } = battle.sides[0]
+    battle.spawn('colossus', 0, 41, 20)
+    let before = 0
+    for (let k = 0; k < 20 / STEP && battle.alive[i]; k++) { before = stats.earned; battle.step() }
+    assert.ok(!battle.alive[i])
+    return stats.earned - before - battle.income(0) * STEP
+  })
+  assert.ok(Math.abs(earned[0] - unitById.get('warden')!.bounty) < 1e-6, 'without research a kill pays what the unit is worth')
+  assert.ok(Math.abs(earned[1] / earned[0] - 1 - researchById.get('hunt1')!.mods!.bounty!) < .02, earned.join())
+  const battle = field({ gold: 99999 }), camp = put(battle, 0, 'talons'), core = battle.sides[0].core
+  const prices = () => [battle.buildPrice(0, buildById.get('talons')!), battle.upgradePrice(camp)!, battle.upgradePrice(core)!]
+  const before = prices()
+  learn(battle, 0, 'ledger')
+  prices().forEach((p, i) => assert.equal(p, Math.round(before[i] * battle.sides[0].mods.thrift)))
+  assert.ok(battle.sides[0].mods.thrift < 1)
+})
+
+test('researched towers beside the buildings shoot at whoever comes near', () => {
+  for (const [side, order] of [[0, 'sentry1'], [1, 'pyres1']] as const) {
+    const battle = field({ gold: 9999 }, { gold: 9999 }), foe = (1 - side) as Side
+    // The site furthest from the core, so that the core does not do the work.
+    const { core } = battle.sides[side], far = [...battle.slots[side]].sort((a, b) => Math.hypot(b.x - core.x, b.y - core.y) - Math.hypot(a.x - core.x, a.y - core.y))[0]
+    const camp = put(battle, side, side ? 'wardens' : 'talons', far.index)
+    camp.jamUntil = 1e9
+    const send = () => { for (let k = 0; k < 6; k++) battle.spawn(foe ? 'warden' : 'talon', foe, towerX(camp) + (side ? -5 : 5), camp.y + k * .3) }
+    battle.drawing = true
+    const shots = () => { battle.fx.length = 0; send(); for (let k = 0; k < 6 / STEP; k++) { camp.hp = camp.max; battle.step() } return battle.fx.filter(e => e.k === 'tower').length }
+    assert.equal(shots(), 0, 'a building without a tower is defenceless')
+    battle.sides[side].gold = 9999
+    learn(battle, side, order)
+    assert.ok(battle.sides[side].towers)
+    const was = battle.sides[foe].stats.lost
+    assert.ok(shots() > 2)
+    assert.ok(battle.sides[foe].stats.lost > was)
+  }
+})
+
+test('the core sends help when the army is nearly gone, and makes a stand when that is switched off', () => {
+  const crisis = (relief: boolean) => {
+    const battle = field()
+    battle.sides[0].relief = relief
+    for (let k = 0; k < 40; k++) battle.spawn('warden', 1, 90, 12 + k * .5)
+    battle.spawn('talon', 0, 40, 20)
+    battle.step(); battle.step()
+    return battle
+  }
+  const helped = crisis(true)
+  assert.equal(helped.sides[0].count, 1 + RELIEF[0][0].reduce((sum, [, n]) => sum + n, 0))
+  assert.ok(helped.sides[0].reliefAt > helped.time)
+  const alone = crisis(false)
+  assert.equal(alone.sides[0].count, 1)
+  // One tenth is the border: with more troops than that nobody is sent.
+  const calm = field()
+  for (let k = 0; k < 40; k++) calm.spawn('warden', 1, 90, 12 + k * .5)
+  for (let k = 0; k < 8; k++) calm.spawn('talon', 0, 40, 20 + k)
+  calm.step(); calm.step()
+  assert.equal(calm.sides[0].count, 8)
+  // The stand: the same siege costs less than half, and the besiegers fall faster.
+  const siege = (relief: boolean) => {
+    const battle = field(), { core } = battle.sides[0]
+    battle.sides[0].relief = relief
+    // Enough own troops in the far corner that the core has no reason to send any.
+    for (let k = 0; k < 30; k++) battle.spawn('colossus', 0, core.x + 40, 3 + k * .2)
+    for (let k = 0; k < 24; k++) battle.spawn('warden', 1, core.x + 5 + k % 4, core.y - 4 + k * .35)
+    const own = battle.sides[1].stats
+    run(battle, 1.5)
+    const fell = own.lost
+    run(battle, 3.5)
+    return { hurt: core.max - core.hp, fell }
+  }
+  const soft = siege(true), hard = siege(false)
+  assert.ok(hard.fell > soft.fell, JSON.stringify([soft, hard]))
+  assert.ok(hard.hurt < soft.hurt * (STAND.hurt + .05), JSON.stringify([soft, hard]))
+})
+
+test('from level 4 on the core raises towers that reach the whole field and spare only the enemy core', () => {
+  const towers = (battle: Battle, side: Side) => battle.structs.filter(s => s.kind === 'bastion' && s.side === side)
+  for (const map of MAPS) for (const mirror of [false, true]) {
+    const battle = field({ gold: 99999, eco: 1 }, { gold: 99999, eco: 1 }, { map: map.id, mirror })
+    for (const side of [0, 1] as const) for (let level = 2; level <= MAX_CORE; level++) {
+      assert.equal(battle.upgrade(battle.sides[side].core), null)
+      const own = towers(battle, side)
+      assert.equal(own.length, BASTIONS[level - 1], `${map.id}: side ${side} at level ${level}`)
+      assert.equal(own.length > 0, level >= 4)
+      for (const tower of own) {
+        assert.equal(tower.level, level - 3)
+        for (const other of battle.structs) if (other !== tower) assert.ok(battle.gap(other, tower.x, tower.y) > .9, `${map.id}: a tower stands in ${other.def?.id ?? other.kind}`)
+        for (const slot of battle.slots[side]) assert.ok(Math.hypot(slot.x - tower.x, slot.y - tower.y) > 3.6, `${map.id}: a tower stands on site ${slot.index}`)
+      }
+    }
+  }
+  for (const side of [0, 1] as const) {
+    const battle = field({ gold: 99999 }, { gold: 99999 }), foe = (1 - side) as Side, enemy = battle.sides[foe].core
+    // One enemy building far away, and enemies that stand right against their own core.
+    const camp = put(battle, foe, foe ? 'wardens' : 'talons')
+    for (let level = 2; level <= 4; level++) battle.upgrade(battle.sides[side].core)
+    for (let k = 0; k < 12; k++) battle.spawn(foe ? 'warden' : 'talon', foe, enemy.x + (foe ? -3 : 3), enemy.y - 1 + k * .2)
+    const before = battle.sides[foe].stats.lost
+    run(battle, 30)
+    assert.ok(battle.sides[foe].stats.lost > before, 'the towers hit troops')
+    assert.ok(!camp.alive || camp.hp < camp.max, 'the towers hit buildings')
+    assert.equal(enemy.hp, enemy.max, 'the towers never touch the core')
+    // A tower that falls comes back by itself, free of charge.
+    const [tower] = towers(battle, side), gold = battle.sides[side].gold
+    tower.hp = 1
+    battle.sides[foe].core.level = 1
+    for (let k = 0; k < 3; k++) battle.spawn(foe ? 'magma' : 'colossus', foe, tower.x + (side ? -2.6 : 2.6), tower.y - 1 + k)
+    for (let i = 0; i < 20 / STEP && tower.alive; i++) { tower.hp = Math.min(tower.hp, 1); battle.step() }
+    assert.ok(!tower.alive)
+    const fell = battle.time
+    run(battle, BASTION.again - 3)
+    assert.equal(towers(battle, side).length, 1, `still down ${battle.time - fell} s later`)
+    run(battle, 5)
+    assert.equal(towers(battle, side).length, 2)
+    assert.equal(battle.sides[side].gold, gold)
+  }
+})
+
+test('charges: from a set camp level the first blow, and only that one, throws the enemy back and hurts everyone near', () => {
+  const chargers = UNITS.filter(u => u.charge)
+  assert.ok([0, 1].every(side => chargers.filter(u => u.side === side).length >= 3))
+  for (const unit of chargers) {
+    const { level, radius } = unit.charge!, side = unit.side, foe = (1 - side) as Side, dir = side ? -1 : 1
+    const clash = (rank: number) => {
+      const battle = field(), victim = foe ? 'warden' : 'talon'
+      battle.drawing = true; battle.sides[0].relief = battle.sides[1].relief = false
+      battle.spawn(unit.id, side, 40, 30, -1, rank)
+      for (let k = 0; k < 5; k++) battle.spawn(victim, foe, 40 + dir * (unit.r + 1.4), 29.4 + k * .3)
+      const others = Array.from({ length: battle.top }, (_, i) => i).filter(i => battle.side[i] === foe), from: number[] = []
+      let slams = 0, thrown = 0
+      for (let i = 0; i < 6 / STEP; i++) {
+        battle.step()
+        for (const fx of battle.fx) if (fx.k === 'slam') slams++
+        battle.fx.length = 0
+        others.forEach((j, k) => { if (battle.flung[j] > battle.time) thrown = Math.max(thrown, (battle.x[j] - (from[k] ??= battle.x[j])) * dir) })
+      }
+      return { slams, thrown, hurt: others.filter(i => !battle.alive[i] || battle.hp[i] < battle.max[i]).length }
+    }
+    assert.equal(clash(level - 1).slams, 0, unit.id + ' must not charge below level ' + level)
+    const hit = clash(level)
+    assert.equal(hit.slams, 1, unit.id)
+    assert.ok(hit.thrown > .4, unit.id + ' ' + JSON.stringify(hit))
+    if (radius > 1) assert.ok(hit.hurt >= 2, unit.id + ' ' + JSON.stringify(hit))
+  }
+})
+
+test('last resorts open only after three minutes to an army under a fifth of all troops', () => {
+  const brink = (side: Side, after = true, own = 4) => {
+    const battle = field({ gold: 500 }, { gold: 500 }), foe = (1 - side) as Side
+    battle.sides[0].relief = battle.sides[1].relief = false
+    if (after) battle.time = PERIL.after
+    for (let k = 0; k < 40; k++) battle.spawn(foe ? 'warden' : 'talon', foe, foe ? 110 : 18, 12 + k * .8)
+    for (let k = 0; k < own; k++) battle.spawn(side ? 'magma' : 'colossus', side, side ? 110 : 18, 20 + k * 3)
+    battle.step()
+    return battle
+  }
+  for (const side of [0, 1] as const) {
+    const foe = (1 - side) as Side, id = (effect: string) => resortsOf(side).find(r => r.effect === effect)!.id
+    assert.deepEqual(resortsOf(side).map(r => r.effect), ['horde', 'wrath', 'soul'])
+    for (const def of RESORTS) if (def.side === side) {
+      assert.equal(brink(side, false).resort(side, def.id), 'calm', 'too early')
+      assert.equal(brink(side, true, 20).resort(side, def.id), 'calm', 'too many troops')
+      assert.equal(brink(foe).resort(foe, def.id), 'unknown', 'it belongs to the other army')
+    }
+    // A cheap crowd.
+    const crowd = brink(side), many = resortsOf(side)[0].troops!.reduce((sum, [, n]) => sum + n, 0), count = crowd.sides[side].count
+    assert.equal(crowd.resort(side, id('horde')), null)
+    assert.ok(crowd.sides[side].count === count + many && many >= 70)
+    assert.equal(crowd.sides[side].gold, 500 - resortsOf(side)[0].cost)
+    assert.equal(crowd.resort(side, id('horde')), 'cooling')
+    // A strike on every enemy soldier, and on nothing else.
+    const storm = brink(side), camp = storm.build(foe, 0, foe ? 'wardens' : 'talons')
+    assert.equal(camp, null)
+    const giant = storm.spawn(foe ? 'magma' : 'colossus', foe, 44, 30), built = storm.structs.map(s => s.hp), mine = storm.sides[side].count
+    assert.equal(storm.resort(side, id('wrath')), null)
+    assert.equal(storm.sides[side].count, mine)
+    assert.deepEqual(storm.structs.map(s => s.hp), built)
+    assert.ok(giant === undefined || Math.abs(storm.max[giant] * (1 - WRATH.share) - WRATH.flat - storm.hp[giant]) < 1, `${storm.max[giant]} -> ${storm.hp[giant]}`)
+    assert.equal(storm.resort(side, id('wrath')), 'spent')
+    storm.step()
+    assert.ok(storm.sides[foe].count <= 2, 'foot soldiers do not survive it')
+    // Fresh strength for whoever is left.
+    const soul = brink(side)
+    for (let i = 0; i < soul.top; i++) if (soul.side[i] === side) soul.hp[i] = 5
+    assert.equal(soul.resort(side, id('soul')), null)
+    for (let i = 0; i < soul.top; i++) if (soul.alive[i] && soul.side[i] === side) assert.equal(soul.hp[i], soul.max[i])
+    assert.ok(soul.sides[side].rageUntil > soul.time && soul.sides[side].guardUntil > soul.time)
+  }
+})
+
+test('a sharp general uses the last resorts, a clumsy one forgets them', () => {
+  const tries = (wit: number) => {
+    const battle = field({ gold: 0 }, { gold: 400 })
+    battle.drawing = true
+    battle.time = PERIL.after
+    for (let k = 0; k < 60; k++) battle.spawn('talon', 0, 40, 12 + k * .5)
+    const general = new Commander(battle, 1, { wit, seed: 2 })
+    let used = 0
+    for (let i = 0; i < 40 / STEP; i++) { general.update(); battle.step(); used += battle.fx.filter(fx => fx.k === 'resort').length; battle.fx.length = 0 }
+    return used
+  }
+  assert.ok(tries(1) > 0)
+  assert.equal(tries(.1), 0)
+})
+
+test('a chest adds crystals and strategy points at once', () => {
+  const battle = field({ gold: 10, points: 3 })
+  battle.gift(0, 99999, 9999)
+  assert.deepEqual([battle.sides[0].gold, battle.sides[0].points, battle.sides[0].pointsTotal, battle.sides[1].gold], [100009, 10002, 10002, 0])
+  assert.equal(battle.summon(0, 'wolfpack'), null)
+})
+
+test('the AI pilot runs the army, reports what it did and leaves the switches of the player alone', () => {
+  const level = getLevel(8), battle = new Battle(level.config, 5), own = battle.sides[level.side]
+  // Switched on in the middle of a battle, it starts at once.
+  run(battle, 20)
+  own.auto = false; own.relief = false
+  const aide = new Commander(battle, level.side, { wit: 1, seed: 9, steward: true }), built = battle.structs.filter(s => s.side === level.side && s.def).length
+  assert.equal(aide.deed, null)
+  for (let i = 0; i < 60 / STEP; i++) { aide.update(); battle.step() }
+  assert.ok(battle.structs.filter(s => s.side === level.side && s.def).length > built)
+  assert.ok(aide.deed)
+  assert.deepEqual([own.auto, own.relief], [false, false])
+})
+
+test('a general never tears down a hall only to build it again', () => {
+  for (const side of [0, 1] as const) {
+    const battle = field({ gold: 1e6, points: 0, slots: 10 }, { gold: 1e6, points: 0, slots: 10 })
+    battle.sides[side].core.level = 3
+    const general = new Commander(battle, side, { wit: 1, seed: 4 }), halls = new Map<number, string>(), raised: Record<string, number> = {}
+    for (let i = 0; i < 300 / STEP; i++) {
+      battle.sides[side].gold = 1e6
+      for (const { core } of battle.sides) core.hp = core.max
+      general.update(); battle.step()
+      for (const s of battle.structs) if (s.side === side && s.def?.research && !halls.has(s.id)) { halls.set(s.id, s.def.id); raised[s.def.id] = (raised[s.def.id] ?? 0) + 1 }
+    }
+    assert.ok(Object.values(raised).length > 0 && Object.values(raised).every(n => n <= 4), JSON.stringify(raised))
+    assert.ok(battle.sides[side].done.size > 12, 'with money to burn it researches the dear projects too')
+  }
 })
 
 test('the same seed and orders always give the same battle', () => {

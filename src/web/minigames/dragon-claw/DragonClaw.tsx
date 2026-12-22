@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import type { Locale } from '../../../shared/types'
 import { playGameSound, type GameSoundCue } from '../../challengeSound'
 import { Commander } from './commander'
-import { aidById, buildById, researchById, skillById } from './content'
+import { aidById, buildById, researchById, resortById, resortsOf, skillById } from './content'
 import { Battle, BURNING, DECISIVE, SOUND, STEP, type Fx, type Outcome, type Struct } from './engine'
 import { Glyph } from './glyphs'
 import type { Shapes } from './kit'
 import { LESSON_STEPS, prepareLesson } from './lessons'
 import { getLevel, type FreeSetup, type LevelSpec } from './levels'
-import { aidKey, BuildSheet, Codex, Dock, FreeForm, freeLevel, Orders, ResultCard, Score, StartCard, StructSheet, type Desk, type Verdict } from './panels'
+import { aidKey, Brink, BuildSheet, Codex, deedText, Dock, FreeForm, freeLevel, Orders, PauseBar, resortKey, ResultCard, Score, StartCard, StructSheet, type Desk, type Verdict } from './panels'
 import { portraits, type Portraits } from './portraits'
 import { BattleView, weaponReach } from './render'
 import { readSave, record, writeSave } from './save'
@@ -18,6 +18,8 @@ import './dragon-claw.css'
 
 const shapes = sculpts as unknown as Shapes
 type Pick = { kind: 'site'; index: number } | { kind: 'struct'; id: number } | null
+/** The secret of the core in the top left corner. */
+const KNOCKS = 11, CHEST = { gold: 99999, points: 9999 }
 interface Toast { id: number; text: string; tone: 'good' | 'bad' | 'plain' }
 
 export default function DragonClaw({ locale, level, onComplete, nextHref }: { locale: Locale; level?: number; onComplete?: () => void; nextHref?: string }) {
@@ -38,6 +40,9 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
   const zh = locale === 'zh', { side } = spec, foe = (1 - side) as 0 | 1
   const [battle] = useState(() => { const made = new Battle(spec.config, seed); prepareLesson(spec.n, made); return made })
   const [general] = useState(() => new Commander(battle, foe, { wit: spec.wit, doctrine: spec.doctrine, seed }))
+  /** Leads the player's own army while the AI pilot is on. */
+  const [aide] = useState(() => new Commander(battle, side, { wit: 1, seed: seed + 17, steward: true }))
+  const [piloted, setPiloted] = useState(false)
   const [best] = useState(() => readSave().levels[spec.n])
   const [sheet, setSheet] = useState<Portraits | null>(null)
   const [, refresh] = useReducer((n: number) => n + 1, 0)
@@ -56,7 +61,9 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
   const view = useRef<BattleView | null>(null)
   /** Where a skill is being aimed, in metres. */
   const spot = useRef<[number, number] | null>(null)
-  const linger = useRef(0), toastId = useRef(0)
+  /** Turns what happened in the battle into words and sounds. */
+  const heard = useRef<(events: readonly Fx[]) => void>(() => {})
+  const linger = useRef(0), toastId = useRef(0), knocks = useRef(0)
 
   const steps = LESSON_STEPS[spec.n], lesson = steps?.[Math.min(step, steps.length - 1)]
   const holding = !!lesson?.hold
@@ -71,9 +78,9 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
 
   // ---------------------------------------------------------------- game loop
   // The loop outlives renders, so it reads the current state through one box.
-  const live = useRef({ moving: false, speed, aim, peek, struct, site, locale, nextStep: () => {}, finish: (_: boolean) => {} })
+  const live = useRef({ moving: false, piloted, speed, aim, peek, struct, site, locale, nextStep: () => {}, finish: (_: boolean) => {} })
   useEffect(() => {
-    live.current = { moving: started && !paused && !holding && !codex && !verdict, speed, aim, peek, struct, site, locale,
+    live.current = { moving: started && !paused && !holding && !codex && !verdict, piloted, speed, aim, peek, struct, site, locale,
       nextStep: () => { if (lesson?.done?.(battle, side) && step < steps!.length - 1) { setStep(step + 1); playGameSound('scan') } },
       finish: won => {
         const share = battle.sides[side].core.hp / battle.sides[side].core.max, core = share >= .7, fast = battle.time <= spec.par
@@ -120,7 +127,7 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
       label.addEventListener('animationend', () => label.remove())
       box.append(label)
     }
-    let clash = 0
+    let clash = 0, helped = -99, warned = -99
     const notice = (events: readonly Fx[]) => {
       const { locale } = live.current, zh = locale === 'zh'
       let fallen = 0
@@ -130,7 +137,13 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
         else if (e.k === 'gold') { if (own) { float(e.x, e.y, '+' + Math.round(e.a)); cue('coin') } }
         else if (e.k === 'launch') { if (e.id === 'black' || e.id === 'bone' || e.id === 'loong' || e.id === 'emperor') cue('roar'); else if (e.id !== 'flame') cue('slide') }
         else if (e.k === 'impact') cue(e.id === 'frost' ? 'frost' : e.id === 'bolt' ? 'zap' : 'boom')
-        else if (e.k === 'blast') { if (e.a > 1.7) cue('burst') }
+        else if (e.k === 'slam') { if (e.a > 2 || e.b > 4) cue('push') }
+        else if (e.k === 'bastion') { if (own) { say(zh ? '核心升起了护核塔' : 'The core has raised a tower of its own', 'good'); cue('build') } }
+        else if (e.k === 'resort') {
+          const def = resortById.get(e.id)!
+          cue(def.effect === 'wrath' ? 'boom' : def.effect === 'soul' ? 'roar' : 'horn')
+          say((own ? (zh ? '绝境反击：' : 'Last resort: ') : zh ? '敌方绝境反击：' : 'The enemy fights back: ') + def.name[locale], own ? 'good' : 'bad')
+        } else if (e.k === 'blast') { if (e.a > 1.7) cue('burst') }
         else if (e.k === 'build') { if (own) cue('build') }
         else if (e.k === 'upgrade') { if (own) cue('upgrade') }
         else if (e.k === 'mend') { if (own) cue(e.id === 'demolish' ? 'push' : 'towerMove') }
@@ -144,6 +157,10 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
           else if (def.effect === 'gold') float(e.x, e.y, '+' + battle.aidAmount(side, e.id))
         } else if ((e.k as string) === 'research') {
           if (own) { say(researchById.get(e.id)!.name[locale] + (zh ? '研发完成，永久有效' : ' is finished and permanent'), 'good'); cue('scan') }
+        } else if (e.k === 'relief') {
+          // One word per crisis, not one per squad.
+          if (own && battle.time > helped + 15) say(zh ? '兵力不足一成，核心派出援兵' : 'The army is nearly gone. The core sends help', 'good')
+          if (own) { helped = battle.time; cue('horn') }
         } else if ((e.k as string) === 'moon') say(zh ? '血月升起，双方出兵加快' : 'Blood moon: camps on both sides surge')
         else if (e.k === 'raze' || (e.k as string) === 'ruin') {
           cue('boom')
@@ -155,25 +172,32 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
       if (fallen > 3 && battle.time > clash + .45) { clash = battle.time; cue('slash') }
     }
 
+    heard.current = notice
     let raf = 0, last = performance.now(), acc = 0, drawn = 0, seen = -1, over = 0, told = 0
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
-      const dt = Math.min(.1, Math.max(0, (now - last) / 1000)), at = live.current
+      // Without a graphics card a picture can take half a second; the battle should not crawl along with it.
+      const dt = Math.min(.4, Math.max(0, (now - last) / 1000)), at = live.current
       last = now
       const moving = at.moving && battle.winner === null
       if (moving) {
         acc += dt * at.speed
         for (let n = 0; acc >= STEP && battle.winner === null; n++) {
           if (n > 5) { acc = 0; break }
-          general.update(); battle.step(); notice(battle.fx); made.stepped(); acc -= STEP
+          general.update(); if (at.piloted) aide.update(); battle.step(); notice(battle.fx); made.stepped(); acc -= STEP
         }
         if (battle.time > DECISIVE && told < 1) { told = 1; say(at.locale === 'zh' ? '进入决战：建筑越来越脆，核心附近的守护正在消退' : 'Decisive hour: buildings grow brittle and home ground protects less') }
         if (battle.time > BURNING && told < 2) { told = 2; say(at.locale === 'zh' ? '两座核心烧起来了，战线靠后的一方烧得更快' : 'Both cores burn, faster for the side that was pushed back', 'bad') }
       }
+      if (battle.time < battle.sides[side].perilUntil) {
+        // One word per crisis.
+        if (battle.time > warned + 25) { cue('horn'); say(at.locale === 'zh' ? '陷入绝境！绝境技能已经开放' : 'On the brink! The last resorts are open', 'bad') }
+        warned = battle.time
+      }
       at.nextStep()
       if (battle.winner !== null && !over) over = now
       const chosen = at.struct ?? (at.site !== null ? battle.slots[side][at.site] : null)
-      made.showChosen(chosen ? { x: chosen.x, y: chosen.y, r: at.struct?.kind === 'core' ? 5 : at.struct?.wall ? 3.4 : 3.3 } : null)
+      made.showChosen(chosen ? { x: chosen.x, y: chosen.y, r: at.struct?.kind === 'core' ? 5 : at.struct?.kind === 'bastion' ? 2.4 : at.struct?.wall ? 3.4 : 3.3 } : null)
       const reach = at.struct?.def?.weapon?.range ?? (at.peek ? weaponReach(at.peek) : 0)
       made.showReach(chosen && reach ? { x: chosen.x, y: chosen.y, r: reach } : null)
       made.showTarget(at.aim && spot.current ? { x: spot.current[0], y: spot.current[1], r: skillById.get(at.aim)!.area! } : null)
@@ -204,7 +228,7 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
       document.removeEventListener('visibilitychange', away); quiet.removeEventListener('change', calm)
       made.dispose(); view.current = null
     }
-  }, [battle, general, side, seed, say])
+  }, [battle, general, aide, side, seed, say])
   const won = verdict?.won
   const told = useRef(onComplete)
   useEffect(() => { told.current = onComplete }, [onComplete])
@@ -214,9 +238,8 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
   /** Reports a refused order, or shows an accepted one even while the armies stand still. */
   function order(outcome: Outcome): boolean {
     if (outcome) { say(REFUSED[outcome][locale]); playGameSound('blocked'); refresh(); return false }
-    // Sounds of paused orders come from the same events the loop would have read.
-    for (const e of battle.fx) if (e.side === side && (e.k === 'build' || e.k === 'upgrade')) playGameSound(e.k)
-    view.current?.stepped(); linger.current = .8
+    // The words and sounds the loop would have given it; the picture takes the events away.
+    heard.current(battle.fx); view.current?.stepped(); linger.current = .8
     refresh()
     return true
   }
@@ -236,7 +259,16 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
     if (order(battle.cast(side, aim, spot.current[0], spot.current[1]))) setAim(null)
   }
   const summon = (id: string) => { order(battle.summon(side, id)) }
+  const resort = (id: string) => { if (order(battle.resort(side, id))) { linger.current = 1.6; root.current?.focus({ preventScroll: true }) } }
   const toggleAuto = () => { const own = battle.sides[side]; own.auto = !own.auto; playGameSound('activate'); refresh() }
+  const togglePilot = () => { setPiloted(!piloted); playGameSound(piloted ? 'activate' : 'horn') }
+  function knock() {
+    if (!started || verdict || ++knocks.current % KNOCKS) return
+    battle.gift(side, CHEST.gold, CHEST.points)
+    order(null); linger.current = 2
+    say(zh ? `藏宝打开了：龙晶 +${CHEST.gold}，战略点 +${CHEST.points}` : `A hidden chest: +${CHEST.gold} crystals, +${CHEST.points} strategy points`, 'good')
+    playGameSound('coin')
+  }
   const cycleSpeed = () => { const next = speed >= 3 ? 1 : speed + 1; setSpeed(next); writeSave({ speed: next }) }
   const begin = () => { onStart(); root.current?.focus({ preventScroll: true }); playGameSound('horn') }
 
@@ -280,6 +312,10 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
     if (had && !drag.current.moved && !pointers.current.size && started && !verdict) tap(event)
     if (pointers.current.size < 2) drag.current.pinch = 0
   }
+  /** After a mouse or a finger the keyboard belongs to the battle again, so space pauses instead of pressing the same button twice. */
+  function released(event: MouseEvent) {
+    if (event.detail && (event.target as HTMLElement).closest('.dc-orders button, .dc-dock button')) root.current?.focus({ preventScroll: true })
+  }
   function keys(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey || !started || verdict) return
     const target = event.target as HTMLElement, key = event.key.toLowerCase(), press = target.tagName === 'BUTTON' || target.tagName === 'A'
@@ -299,7 +335,9 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
     else if (event.repeat) used = false
     else if (key >= '1' && key <= '9' && own.skills[Number(key) - 1]) skill(own.skills[Number(key) - 1].id)
     else if (key.length === 1 && own.aids[aidKey(key)]) summon(own.aids[aidKey(key)])
+    else if (key.length === 1 && resortKey(key) >= 0 && battle.time <= own.perilUntil) resort(resortsOf(side)[resortKey(key)].id)
     else if (key === 'a') toggleAuto()
+    else if (key === 'g') togglePilot()
     else if (key === 'f') cycleSpeed()
     else if (key === 'c') setCodex(true)
     else used = false
@@ -314,7 +352,7 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
   const desk: Desk = { battle, side, locale, sheet, glow }
   const own = battle.sides[side], sending = started && !verdict
 
-  return <section ref={root} className="dragon-claw" data-testid="dragon-claw" tabIndex={-1} data-side={side} data-aiming={aim ? true : undefined} aria-label={zh ? '龙爪军团战场' : 'Dragon Claw Legion battlefield'} onKeyDown={keys}>
+  return <section ref={root} className="dragon-claw" data-testid="dragon-claw" tabIndex={-1} data-side={side} data-aiming={aim ? true : undefined} aria-label={zh ? '龙爪军团战场' : 'Dragon Claw Legion battlefield'} onKeyDown={keys} onClick={released}>
     <canvas ref={canvas} className="dc-canvas" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={event => { pointers.current.delete(event.pointerId); drag.current.pinch = 0 }} aria-hidden="true" />
     {broken && <p className="dc-broken" role="alert">{zh ? '此设备无法启动 3D 画面' : 'This device could not start 3D graphics'}</p>}
     <div className="dc-floats" ref={floats} aria-hidden="true" />
@@ -336,14 +374,16 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
         aria-label={(zh ? '龙爪核心 ' : 'Dragon claw core, level ') + own.core.level + (zh ? ' 级' : '')} onClick={() => select({ kind: 'struct', id: own.core.id })}>
         {battle.upgradePrice(own.core) !== null && own.gold >= battle.upgradePrice(own.core)! && <em className="dc-able"><Glyph name="up" size={16} /></em>}</button>
     </div>
-    <div className="dc-top"><Score {...desk} /><Orders {...desk} speed={speed} paused={paused} onAuto={toggleAuto} onSpeed={cycleSpeed} onPause={() => setPaused(p => !p)} onCodex={() => setCodex(true)} /></div>
+    <div className="dc-top"><Score {...desk} onKnock={knock} /><Orders {...desk} speed={speed} paused={paused} piloted={piloted} onAuto={toggleAuto} onPilot={togglePilot} onSpeed={cycleSpeed} onPause={() => setPaused(p => !p)} onCodex={() => setCodex(true)} /></div>
+    {sending && !aim && <Brink battle={battle} side={side} locale={locale} onResort={resort} />}
     <Dock {...desk} aim={aim} onSkill={skill} onAid={summon} />
     <div className="dc-side">
       {sending && lesson && <div className="dc-coach" role="status"><small>{zh ? `第 ${step + 1} 步，共 ${steps.length} 步` : `Step ${step + 1} of ${steps.length}`}</small><p>{lesson.text[locale]}</p>
         {lesson.read && <button type="button" onClick={() => { setStep(step + 1); root.current?.focus({ preventScroll: true }) }}>{zh ? '知道了' : 'Got it'}</button>}</div>}
-      <div className="dc-toasts" role="status">{toasts.map(t => <p key={t.id} data-tone={t.tone}>{t.text}</p>)}</div>
+      <div className="dc-toasts" role="status">{sending && piloted && <p className="dc-deed" aria-live="off"><Glyph name="robot" size={16} /><b>{zh ? 'AI 托管中' : 'AI pilot'}</b>{deedText(aide.deed, locale)}</p>}
+        {toasts.map(t => <p key={t.id} data-tone={t.tone}>{t.text}</p>)}</div>
     </div>
-    {sending && paused && !codex && <button type="button" className="dc-paused" onClick={() => setPaused(false)}><Glyph name="play" />{zh ? '已暂停，仍可下令。点这里继续' : 'Paused. You can still give orders. Tap to resume'}</button>}
+    {sending && paused && !codex && <PauseBar locale={locale} onResume={() => { setPaused(false); root.current?.focus({ preventScroll: true }) }} onAgain={onAgain} onSetup={setup?.reopen} />}
     {aim && <div className="dc-aim"><span>{zh ? '点选「' + skillById.get(aim)!.name.zh + '」的落点' : 'Pick a spot for ' + skillById.get(aim)!.name.en}</span><button type="button" onClick={() => setAim(null)}>{zh ? '取消' : 'Cancel'}</button></div>}
     {zoomed && <button type="button" className="dc-wide" onClick={() => view.current?.zoomTo(1)}>{zh ? '看全图' : 'Whole field'}</button>}
     {sending && site !== null && <BuildSheet key={'site' + site} {...desk} index={site} onPeek={setPeek} onClose={close} onBuild={id => { if (order(battle.build(side, site, id))) { close(); root.current?.focus({ preventScroll: true }) } }} />}

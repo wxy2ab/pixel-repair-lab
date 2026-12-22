@@ -3,7 +3,8 @@
 // photographs match the real 3D buildings around them.
 import * as THREE from 'three'
 import { UNITS } from './content'
-import type { Battle } from './engine'
+import { figure } from './buildings'
+import { FLING, type Battle } from './engine'
 import type { Dye, Kit, Part } from './kit'
 
 /** How far the camera looks down, in radians. */
@@ -11,8 +12,8 @@ export const TILT = 54 * Math.PI / 180
 const DIRS = 5, POSES = 4, COLS = 17, SIZE = 2048, CELL = Math.floor(SIZE / COLS)
 
 export interface Pose {
-  /** Metres one photograph covers, and how high above the feet its centre lies. */
-  size: number; lift: number
+  /** Rough size in metres, for the bounce of the step and the shadow. */
+  size: number
   /** Below this height legs swing; `beast` legs swing diagonally. */
   hem: number; swing: number; beast?: boolean
   parts: (flap: number) => Part[]
@@ -23,22 +24,63 @@ const wings = (m: string, dye: Dye, s: number, mount: readonly [number, number, 
   return [{ m, j: ['body'], s, dye }, { m, j: ['wing'], s, dye, at: [x, y, z], tilt: [0, flap] }, { m, j: ['wing'], s: [-s, s, s], dye, at: [-x, y, z], tilt: [0, -flap] }]
 }
 export const LOOKS: Record<string, Pose> = {
-  talon: { size: 1.75, lift: .6, hem: .26, swing: .17, parts: still([{ m: 'footman', s: 1.12, dye: 'bluetroop' }]) },
-  galer: { size: 1.75, lift: .6, hem: .3, swing: .16, parts: still([{ m: 'elf', s: 1.12, dye: 'bluetroop' }]) },
-  wolf: { size: 2.5, lift: .75, hem: .42, swing: .3, beast: true,
+  talon: { size: 1.75, hem: .26, swing: .17, parts: still([{ m: 'footman', s: 1.12, dye: 'bluetroop' }]) },
+  galer: { size: 1.75, hem: .3, swing: .16, parts: still([{ m: 'elf', s: 1.12, dye: 'bluetroop' }]) },
+  wolf: { size: 2.5, hem: .42, swing: .3, beast: true,
     parts: still([{ m: 'wolf', s: 1.75, dye: 'bluetroop' }, { m: 'footman', s: .92, at: [0, .52, -.02], dye: 'bluetroop' }]) },
-  ram: { size: 3.1, lift: .7, hem: 0, swing: 0, parts: still([{ m: 'ram', s: 1.18, dye: 'blue' }]) },
-  tide: { size: 2.1, lift: .8, hem: .2, swing: .1, parts: still([{ m: 'sorceress', j: ['body'], s: .98 }, { m: 'sorceress', j: ['arm'], s: .98, at: [.3, .74, .05] }]) },
-  falcon: { size: 2.6, lift: 0, hem: 0, swing: 0, parts: wings('crow', 'bluetroop', 3.1, [.06, .03, 0]) },
-  colossus: { size: 3.6, lift: 1.25, hem: .62, swing: .34, parts: still([{ m: 'golem', s: 1.65, dye: 'bluetroop' }]) },
-  warden: { size: 1.8, lift: .6, hem: .28, swing: .16, parts: still([{ m: 'legionary', s: 1.1, dye: 'redtroop' }]) },
-  gunner: { size: 1.9, lift: .6, hem: .28, swing: .16, parts: still([{ m: 'crossbow', s: 1.12, dye: 'redtroop' }]) },
-  bomber: { size: 1.3, lift: .4, hem: .16, swing: .16, parts: still([{ m: 'imp', s: 1.3, dye: 'redtroop' }]) },
-  boar: { size: 2.5, lift: .75, hem: .34, swing: .26, beast: true, parts: still([{ m: 'boarrider', s: 1.22, dye: 'redtroop' }]) },
-  drummer: { size: 2.0, lift: .65, hem: .28, swing: .16, parts: still([{ m: 'drummer', s: 1.14, dye: 'redtroop' }]) },
-  bat: { size: 2.1, lift: 0, hem: 0, swing: 0, parts: wings('bat', 'redtroop', 1.75, [.1, .04, 0]) },
-  magma: { size: 3.7, lift: 1.3, hem: .6, swing: .34, parts: still([{ m: 'magmabrute', s: 1.6 }]) },
+  ram: { size: 3.1, hem: 0, swing: 0, parts: still([{ m: 'ram', s: 1.18, dye: 'blue' }]) },
+  tide: { size: 2.1, hem: .2, swing: .1, parts: still([{ m: 'sorceress', j: ['body'], s: .98 }, { m: 'sorceress', j: ['arm'], s: .98, at: [.3, .74, .05] }]) },
+  falcon: { size: 2.6, hem: 0, swing: 0, parts: wings('crow', 'bluetroop', 3.1, [.06, .03, 0]) },
+  colossus: { size: 3.6, hem: .62, swing: .34, parts: still([{ m: 'golem', s: 1.65, dye: 'bluetroop' }]) },
+  warden: { size: 1.8, hem: .28, swing: .16, parts: still([{ m: 'legionary', s: 1.1, dye: 'redtroop' }]) },
+  gunner: { size: 1.9, hem: .28, swing: .16, parts: still([{ m: 'crossbow', s: 1.12, dye: 'redtroop' }]) },
+  bomber: { size: 1.3, hem: .16, swing: .16, parts: still([{ m: 'imp', s: 1.3, dye: 'redtroop' }]) },
+  boar: { size: 2.5, hem: .34, swing: .26, beast: true, parts: still([{ m: 'boarrider', s: 1.22, dye: 'redtroop' }]) },
+  drummer: { size: 2.0, hem: .28, swing: .16, parts: still([{ m: 'drummer', s: 1.14, dye: 'redtroop' }]) },
+  bat: { size: 2.1, hem: 0, swing: 0, parts: wings('bat', 'redtroop', 1.75, [.1, .04, 0]) },
+  magma: { size: 3.7, hem: .6, swing: .34, parts: still([{ m: 'magmabrute', s: 1.6 }]) },
 }
+
+/** Flags, shoulder plates, golden wings and a halo that go on top of a soldier. */
+const marks = (dye: Dye, s: number, wear: readonly ('flags' | 'plate' | 'halo' | 'wings')[], at: readonly [number, number, number] = [0, 0, 0]): Part[] => [
+  { m: 'honor', j: wear, s, dye, at }, ...(wear.includes('wings') ? [{ m: 'honor', j: ['wings'], s: [-s, s, s], dye, at } as Part] : [])]
+const shard = (x: number, y: number, z: number, s: number, dye: Dye = 'none'): Part => ({ m: 'shard', s, at: [x, y, z], dye })
+/** How the same troops look once their camp has reached level 2, and at level 4. */
+export const VETERANS: Record<string, readonly [Pose, Pose]> = {
+  talon: [{ size: 1.95, hem: .28, swing: .17, parts: still(figure('hero', 1.02, 'bluetroop')) },
+    { size: 2.5, hem: .3, swing: .18, parts: still([...figure('hero', 1.14, 'bluetroop'), ...marks('bluetroop', 1.2, ['flags', 'wings', 'halo'])]) }],
+  galer: [{ size: 1.95, hem: .3, swing: .16, parts: still(figure('ranger', 1.04, 'bluetroop')) },
+    { size: 2.45, hem: .32, swing: .17, parts: still([...figure('ranger', 1.14, 'bluetroop'), ...marks('bluetroop', 1.15, ['wings', 'halo'])]) }],
+  wolf: [{ size: 2.9, hem: .46, swing: .32, beast: true, parts: still([{ m: 'wolf', s: 1.95, dye: 'bluetroop' }, { m: 'knight', s: .92, at: [0, .56, -.02], dye: 'bluetroop' }]) },
+    { size: 3.4, hem: .5, swing: .34, beast: true, parts: still([{ m: 'wolf', s: 2.2, dye: 'ice' }, { m: 'aegis', s: .95, at: [0, .64, -.02], dye: 'bluetroop' }, ...marks('bluetroop', 1.05, ['flags', 'wings'], [0, .64, -.02])]) }],
+  ram: [{ size: 3.5, hem: 0, swing: 0, parts: still([{ m: 'ram', s: 1.28, dye: 'blue', grade: 3 }, { m: 'standard', s: .62, dye: 'blue', at: [.62, .75, -.7] }, { m: 'standard', s: .62, dye: 'blue', at: [-.62, .75, -.7] }]) },
+    { size: 3.9, hem: 0, swing: 0, parts: still([{ m: 'ram', s: 1.4, dye: 'blue', grade: 4 }, { m: 'standard', s: .72, dye: 'blue', at: [.68, .8, -.8] }, { m: 'standard', s: .72, dye: 'blue', at: [-.68, .8, -.8] }, shard(0, 1.95, 0, .8), shard(.5, 1.6, .4, .5), shard(-.5, 1.6, .4, .5)]) }],
+  tide: [{ size: 2.2, hem: .2, swing: .1, parts: still(figure('priestess', 1.02, 'bluetroop')) },
+    { size: 2.6, hem: .2, swing: .1, parts: still([{ m: 'angel', s: 1.3, dye: 'bluetroop' }, shard(.72, 1.1, .1, .4), shard(-.72, 1.1, .1, .4)]) }],
+  falcon: [{ size: 3.1, hem: 0, swing: 0, parts: wings('crow', 'ice', 3.7, [.06, .03, 0]) },
+    { size: 3.7, hem: 0, swing: 0, parts: wings('phoenix', 'bluetroop', 1.15, [.14, .08, 0]) }],
+  colossus: [{ size: 4.2, hem: .66, swing: .36, parts: still([{ m: 'golem', s: 1.82, dye: 'bluetroop', grade: 3 }, shard(1.05, 2.75, 0, .75), shard(-1.05, 2.75, 0, .75)]) },
+    { size: 4.9, hem: .72, swing: .38, parts: still([{ m: 'golem', s: 2.02, dye: 'ice' }, shard(1.15, 3.05, 0, 1), shard(-1.15, 3.05, 0, 1), shard(0, 3.6, -.3, .9), ...marks('bluetroop', 2, ['halo'], [0, .55, 0])]) }],
+  warden: [{ size: 1.95, hem: .3, swing: .17, parts: still([{ m: 'knight', s: 1.08, dye: 'redtroop' }]) },
+    { size: 2.5, hem: .32, swing: .18, parts: still([{ m: 'aegis', s: 1.22, dye: 'redtroop' }, ...marks('redtroop', 1.22, ['flags', 'plate'])]) }],
+  gunner: [{ size: 2.2, hem: .3, swing: .17, parts: still([{ m: 'crossbow', s: 1.2, dye: 'redtroop' }, ...marks('redtroop', 1.1, ['flags'])]) },
+    { size: 2.6, hem: .32, swing: .17, parts: still([...figure('engineer', 1.16, 'redtroop'), ...marks('redtroop', 1.16, ['plate', 'halo'])]) }],
+  bomber: [{ size: 1.6, hem: .18, swing: .17, parts: still([{ m: 'emberling', s: 1.75, dye: 'redtroop' }]) },
+    { size: 2.1, hem: .2, swing: .18, parts: still([{ m: 'emberling', s: 2.05, dye: 'redtroop' }, { m: 'lavarock', s: .42, at: [0, 1.2, 0] }]) }],
+  boar: [{ size: 2.9, hem: .38, swing: .28, beast: true, parts: still([{ m: 'boarrider', s: 1.36, dye: 'redtroop' }, ...marks('redtroop', 1.15, ['flags', 'plate'], [0, .5, -.12])]) },
+    { size: 3.7, hem: .5, swing: .32, beast: true, parts: still([{ m: 'warlord', s: 1.02, dye: 'redtroop' }, ...marks('redtroop', 1.2, ['wings'], [0, 1.1, -.2])]) }],
+  drummer: [{ size: 2.4, hem: .3, swing: .17, parts: still([{ m: 'drummer', s: 1.24, dye: 'redtroop' }, ...marks('redtroop', 1.2, ['flags'])]) },
+    { size: 2.7, hem: .32, swing: .18, parts: still([{ m: 'drummer', s: 1.36, dye: 'redtroop' }, ...marks('redtroop', 1.3, ['flags', 'wings', 'halo'])]) }],
+  bat: [{ size: 2.8, hem: 0, swing: 0, parts: wings('gargoyle', 'redtroop', 1.8, [.12, .16, 0]) },
+    { size: 3.5, hem: 0, swing: 0, parts: wings('wyvern', 'crimson', 1.3, [.18, .18, 0]) }],
+  magma: [{ size: 4.2, hem: .66, swing: .36, parts: still([{ m: 'magmabrute', s: 1.78 }, { m: 'lavarock', s: .55, at: [1.05, 2.1, 0] }, { m: 'lavarock', s: .55, at: [-1.05, 2.1, 0] }]) },
+    { size: 5.1, hem: .75, swing: .38, parts: still([{ m: 'demon', s: 1.2 }, ...marks('redtroop', 2.1, ['halo'], [0, .8, 0])]) }],
+}
+/** Three looks: recruits from level 1 camps, veterans from levels 2 and 3, the elite from level 4. */
+export const LOOK_AT = [0, 1, 1, 2] as const
+export const lookOf = (id: string, look: number) => look ? VETERANS[id][look - 1] : LOOKS[id]
+/** Soldiers of every level also stand a little taller. */
+const STATURE = [1, 1, 1.08, 1.06] as const
 
 /** Bends the legs of a standing model into a step and leans it into a blow. */
 function pose(geometry: THREE.BufferGeometry, look: Pose, frame: number) {
@@ -72,8 +114,27 @@ export function facing(heading: number, turn: number): { dir: number; flip: numb
   return { dir: Math.round(Math.atan2(s, Math.abs(c)) / (Math.PI / 4)) + 2, flip: c < -.05 ? -1 : 1 }
 }
 
-/** Photographs every troop type. Returns a ready texture in display colours with a dark army-coloured outline. */
-export function bakeAtlas(renderer: THREE.WebGLRenderer, kit: Kit): THREE.WebGLRenderTarget {
+/** How many metres one photograph has to cover so that no pose, seen from any side, is cut off, and how high its middle lies. */
+function frame(poses: readonly THREE.BufferGeometry[]): [size: number, lift: number] {
+  let wide = 0, low = Infinity, high = -Infinity
+  const up = Math.cos(TILT), away = Math.sin(TILT)
+  for (let dir = 0; dir < DIRS; dir++) {
+    const turn = Math.PI / 2 - (dir - 2) * Math.PI / 4, cos = Math.cos(turn), sin = Math.sin(turn)
+    for (const { attributes: { position } } of poses) {
+      const v = position.array
+      for (let k = 0; k < v.length; k += 3) {
+        const x = Math.abs(v[k] * cos + v[k + 2] * sin), y = v[k + 1] * up - (v[k + 2] * cos - v[k] * sin) * away
+        if (x > wide) wide = x
+        if (y < low) low = y
+        if (y > high) high = y
+      }
+    }
+  }
+  return [Math.max(wide * 2, high - low), (high + low) / 2 / up]
+}
+export interface Sheet { target: THREE.WebGLRenderTarget; frames: [size: number, lift: number][] }
+/** Photographs every troop type in one of its three looks. Returns a ready texture in display colours with a dark army-coloured outline. */
+export function bakeAtlas(renderer: THREE.WebGLRenderer, kit: Kit, rank = 0): Sheet {
   const raw = new THREE.WebGLRenderTarget(SIZE, SIZE, { samples: 4, depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })
   const material = new THREE.ShaderMaterial({
     vertexColors: true, uniforms: { cell: { value: new THREE.Vector4() } },
@@ -92,20 +153,22 @@ export function bakeAtlas(renderer: THREE.WebGLRenderer, kit: Kit): THREE.WebGLR
       }` })
   const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 40), poses: THREE.BufferGeometry[] = []
   camera.position.set(0, Math.sin(TILT) * 12, Math.cos(TILT) * 12); camera.lookAt(0, 0, 0)
-  UNITS.forEach((unit, type) => {
-    const look = LOOKS[unit.id], half = look.size / 2 * (CELL / (CELL - 4))
-    for (let frame = 0; frame < POSES; frame++) {
-      const geometry = kit.build(look.parts([38, 4, -34, 20][frame]))
-      pose(geometry, look, frame); poses.push(geometry)
+  const frames = UNITS.map((unit, type): [number, number] => {
+    const look = lookOf(unit.id, rank), own = [38, 4, -34, 20].map((flap, step) => { const geometry = kit.build(look.parts(flap)).toNonIndexed(); pose(geometry, look, step); return geometry })
+    poses.push(...own)
+    // Six pixels of air all round leave room for the outline and keep the smaller copies of the sheet clean.
+    const [size, lift] = frame(own), whole = size * CELL / (CELL - 12), half = whole / 2
+    for (const [step, geometry] of own.entries()) {
       for (let dir = 0; dir < DIRS; dir++) {
-        const n = type * DIRS * POSES + dir * POSES + frame, mesh = new THREE.Mesh(geometry, material)
-        const cell = new THREE.Vector4((n % COLS + .5) * CELL / SIZE * 2 - 1, (Math.floor(n / COLS) + .5) * CELL / SIZE * 2 - 1, half, look.lift)
+        const n = type * DIRS * POSES + dir * POSES + step, mesh = new THREE.Mesh(geometry, material)
+        const cell = new THREE.Vector4((n % COLS + .5) * CELL / SIZE * 2 - 1, (Math.floor(n / COLS) + .5) * CELL / SIZE * 2 - 1, half, lift)
         mesh.rotation.y = Math.PI / 2 - (dir - 2) * Math.PI / 4
         mesh.frustumCulled = false
         mesh.onBeforeRender = () => { material.uniforms.cell.value.copy(cell); material.uniformsNeedUpdate = true }
         scene.add(mesh)
       }
     }
+    return [whole, lift]
   })
   const before = { target: renderer.getRenderTarget(), auto: renderer.autoClear, color: renderer.getClearColor(new THREE.Color()).clone(), alpha: renderer.getClearAlpha() }
   // One render for all of them: the renderer resolves the whole atlas after each, which takes seconds without a graphics card.
@@ -137,7 +200,7 @@ export function bakeAtlas(renderer: THREE.WebGLRenderer, kit: Kit): THREE.WebGLR
   renderer.setRenderTarget(out); renderer.clear(); renderer.render(stage, camera)
   renderer.setRenderTarget(before.target); renderer.autoClear = before.auto; renderer.setClearColor(before.color, before.alpha)
   raw.dispose(); material.dispose(); flat.dispose(); quad.geometry.dispose()
-  return out
+  return { target: out, frames }
 }
 
 const LIMIT = 3000
@@ -148,18 +211,18 @@ export class Army {
   private readonly path = new THREE.InstancedBufferAttribute(new Float32Array(LIMIT * 4), 4).setUsage(THREE.DynamicDrawUsage)
   private readonly look = new THREE.InstancedBufferAttribute(new Float32Array(LIMIT * 4), 4).setUsage(THREE.DynamicDrawUsage)
   private readonly tint = new THREE.InstancedBufferAttribute(new Float32Array(LIMIT * 4), 4).setUsage(THREE.DynamicDrawUsage)
-  private readonly bulk = new THREE.InstancedBufferAttribute(new Float32Array(LIMIT * 2), 2).setUsage(THREE.DynamicDrawUsage)
-  private readonly uniforms = { atlas: { value: null as THREE.Texture | null }, mixing: { value: 1 }, enlarge: { value: 1 }, sway: { value: 0 } }
+  private readonly bulk = new THREE.InstancedBufferAttribute(new Float32Array(LIMIT * 3), 3).setUsage(THREE.DynamicDrawUsage)
+  private readonly uniforms = { atlas: { value: null as THREE.Texture | null }, atlas1: { value: null as THREE.Texture | null }, atlas2: { value: null as THREE.Texture | null }, mixing: { value: 1 }, enlarge: { value: 1 }, sway: { value: 0 } }
   private readonly gaze = new Float32Array(8192)
   private readonly materials: THREE.ShaderMaterial[] = []
   private readonly quads: THREE.BufferGeometry[] = []
-  private atlas: THREE.WebGLRenderTarget
+  /** One sheet of photographs per look; the later ones follow when there is a quiet moment. */
+  private readonly sheets: (Sheet | null)[] = [null, null, null]
   /** Turn of the camera around the vertical axis. */
   turn = 0
 
   constructor(private readonly renderer: THREE.WebGLRenderer, private readonly kit: Kit) {
-    this.atlas = bakeAtlas(renderer, kit)
-    this.uniforms.atlas.value = this.atlas.texture
+    this.bake(0)
     const quad = new THREE.PlaneGeometry(1, 1)
     this.quads.push(quad)
     this.geometry.index = quad.index
@@ -167,12 +230,12 @@ export class Army {
     this.geometry.setAttribute('uv', quad.attributes.uv)
     this.geometry.setAttribute('path', this.path); this.geometry.setAttribute('look', this.look); this.geometry.setAttribute('tint', this.tint); this.geometry.setAttribute('bulk', this.bulk)
     this.geometry.instanceCount = 0
-    const place = `attribute vec4 path; attribute vec4 look; attribute vec4 tint; attribute vec2 bulk;
+    const place = `attribute vec4 path; attribute vec4 look; attribute vec4 tint; attribute vec3 bulk;
       uniform float mixing; uniform float enlarge;
       vec3 spot() { vec2 p = mix(path.xy, path.zw, mixing); return vec3(p.x, look.w, p.y); }`
     // Both faces: a soldier walking left is the mirrored picture, and mirroring turns the quad's back to the camera.
     const body = new THREE.ShaderMaterial({ uniforms: this.uniforms, side: THREE.DoubleSide,
-      vertexShader: `${place} varying vec2 vUv; varying vec4 vTint;
+      vertexShader: `${place} varying vec2 vUv; varying vec4 vTint; varying float vLook;
         void main() {
           vec4 at = viewMatrix * vec4(spot(), 1.);
           at.xy += position.xy * vec2(look.y, 1.) * bulk.x * enlarge + vec2(0., bulk.y * ${Math.cos(TILT).toFixed(4)} * enlarge);
@@ -180,11 +243,11 @@ export class Army {
           gl_Position = projectionMatrix * at;
           float cell = look.x, col = mod(cell, ${COLS}.), row = floor(cell / ${COLS}.);
           vUv = (vec2(col, row) + uv) * ${(CELL / SIZE).toFixed(8)};
-          vTint = tint;
+          vTint = tint; vLook = look.z;
         }`,
-      fragmentShader: `uniform sampler2D atlas; varying vec2 vUv; varying vec4 vTint;
+      fragmentShader: `uniform sampler2D atlas; uniform sampler2D atlas1; uniform sampler2D atlas2; varying vec2 vUv; varying vec4 vTint; varying float vLook;
         void main() {
-          vec4 c = texture2D(atlas, vUv);
+          vec4 c = vLook < .5 ? texture2D(atlas, vUv) : vLook < 1.5 ? texture2D(atlas1, vUv) : texture2D(atlas2, vUv);
           if (c.a < .5) discard;
           gl_FragColor = vec4(mix(c.rgb, vTint.rgb, vTint.a), 1.);
         }` })
@@ -192,7 +255,7 @@ export class Army {
       vertexShader: `${place} varying vec2 vUv; varying float vDim;
         void main() {
           vec3 p = spot(); float high = p.y;
-          vec2 r = position.xy * bulk.x * enlarge * (high > 1. ? .5 : .56);
+          vec2 r = position.xy * bulk.z * enlarge * (high > 1. ? .5 : .56);
           gl_Position = projectionMatrix * viewMatrix * vec4(p.x + r.x * 1.1 + .1 + high * .35, .05, p.z + r.y * .82 + .04 + high * .2, 1.);
           vUv = uv - .5; vDim = high > 1. ? .24 : .4;
         }`,
@@ -204,21 +267,30 @@ export class Army {
     this.group.add(shadows, bodies)
   }
   /** The graphics context came back empty, so take the photographs again. */
-  rebake() {
-    this.atlas.dispose()
-    this.atlas = bakeAtlas(this.renderer, this.kit)
-    this.uniforms.atlas.value = this.atlas.texture
+  rebake() { this.sheets.forEach((sheet, look) => { if (sheet) this.bake(look) }) }
+  private bake(look: number) {
+    this.sheets[look]?.target.dispose()
+    const sheet = this.sheets[look] = bakeAtlas(this.renderer, this.kit, look)
+    this.uniforms[(['atlas', 'atlas1', 'atlas2'] as const)[look]].value = sheet.target.texture
+  }
+  /** Photographs one more look. Returns whether there is anything left to do. */
+  prepare() {
+    const next = this.sheets.indexOf(null)
+    if (next >= 0) this.bake(next)
+    return this.sheets.includes(null)
   }
   set enlarge(value: number) { this.uniforms.enlarge.value = value }
 
   /** Copies the state of the battle after a step. */
   sync(battle: Battle) {
-    const { x, y, px, py, type, side, alive, heading, fighting, slow, drum, gen, time, sides } = battle
+    const { x, y, px, py, type, side, alive, heading, fighting, slow, drum, gen, time, sides, rank, primed, flung } = battle
     const path = this.path.array as Float32Array, look = this.look.array as Float32Array, tint = this.tint.array as Float32Array, bulk = this.bulk.array as Float32Array
     let n = 0
     for (let i = 0; i < battle.top && n < LIMIT; i++) {
       if (!alive[i]) continue
-      const def = UNITS[type[i]], pose = LOOKS[def.id], air = def.armor === 'air', own = sides[side[i]]
+      let which: number = LOOK_AT[rank[i] - 1]
+      while (!this.sheets[which]) which--
+      const def = UNITS[type[i]], pose = lookOf(def.id, which), stature = STATURE[rank[i] - 1], air = def.armor === 'air', own = sides[side[i]]
       let turn = heading[i] - this.gaze[i]
       turn -= Math.round(turn / (Math.PI * 2)) * Math.PI * 2
       this.gaze[i] += turn * .4
@@ -229,8 +301,10 @@ export class Army {
       const frame = strike ? 3 : air || moved || fighting[i] ? [0, 1, 2, 1][Math.floor(beat * 2) % 4] : 1
       const k = n * 4
       path[k] = px[i]; path[k + 1] = py[i]; path[k + 2] = x[i]; path[k + 3] = y[i]
-      look[k] = type[i] * DIRS * POSES + dir * POSES + frame; look[k + 1] = flip; look[k + 2] = 0
-      look[k + 3] = air ? FLY + Math.sin(time * 3 + i) * .18 : 0
+      look[k] = type[i] * DIRS * POSES + dir * POSES + frame; look[k + 1] = flip; look[k + 2] = which
+      // Whoever was hit by a charge sails through the air.
+      const left = (flung[i] - time) / FLING
+      look[k + 3] = air ? FLY + Math.sin(time * 3 + i) * .18 : left > 0 ? Math.sin(left * Math.PI) * 1.1 : 0
       // Tints: invincible, frenzied, frozen, drummed on.
       let r = 1, g = 1, b = 1, a = 0
       if (time < own.safeUntil) { r = 1; g = .88; b = .45; a = .34 + .14 * Math.sin(time * 12 + i) }
@@ -238,8 +312,11 @@ export class Army {
       else if (time < own.rageUntil) { if (side[i]) { r = 1; g = .3; b = .1 } else { r = .4; g = 1; b = 1 } a = .26 + .12 * Math.sin(time * 10 + i) }
       else if (time < own.guardUntil) { r = 1; g = .75; b = .5; a = .22 }
       else if (time < drum[i]) { r = 1; g = .85; b = .5; a = .1 }
+      // A charge that is still to come shimmers.
+      else if (primed[i]) { r = 1; g = .95; b = .7; a = .1 + .1 * Math.sin(time * 7 + i) }
       tint[k] = r; tint[k + 1] = g; tint[k + 2] = b; tint[k + 3] = a
-      bulk[n * 2] = pose.size; bulk[n * 2 + 1] = pose.lift
+      const [size, lift] = this.sheets[which]!.frames[type[i]]
+      bulk[n * 3] = size * stature; bulk[n * 3 + 1] = lift * stature; bulk[n * 3 + 2] = pose.size * stature
       n++
     }
     this.geometry.instanceCount = n
@@ -250,7 +327,7 @@ export class Army {
   /** `mix` runs from 0 to 1 between two steps of the simulation. */
   blend(mix: number) { this.uniforms.mixing.value = mix }
   dispose() {
-    this.atlas.dispose(); this.geometry.dispose()
+    this.sheets.forEach(sheet => sheet?.target.dispose()); this.geometry.dispose()
     this.quads.forEach(q => q.dispose()); this.materials.forEach(m => m.dispose())
   }
 }

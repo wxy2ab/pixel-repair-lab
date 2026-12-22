@@ -1,17 +1,21 @@
 // Small pictures of every building and soldier for buttons and panels, photographed once from the real models.
 import * as THREE from 'three'
-import { coreParts, ORB, orbHeight, PREFABS, RIDERS } from './buildings'
+import { bastionParts, coreParts, dressed, ORB, orbHeight, PREFABS, RIDERS, STEP_UP } from './buildings'
+import { buildById, MAX_CORE, MAX_LEVEL } from './content'
 import { Kit, paintMaterial, type Dye, type Part, type Shapes } from './kit'
-import { LOOKS } from './sprites'
+import { LOOKS, VETERANS } from './sprites'
 
 const COLS = 10, CELL = 128
 export interface Portraits { url: string; at: ReadonlyMap<string, number>; rows: number }
 let ready: Promise<Portraits | null> | undefined
 
-function nest(id: string): Part[] {
-  const parts = PREFABS[id](1), rider = RIDERS[id]
+/** Name of the picture that shows a building at its level. */
+export const atLevel = (id: string, level: number) => level > 1 ? id + '@' + level : id
+
+function nest(id: string, level = 1): Part[] {
+  const parts = [...dressed(id, buildById.get(id)!.side, level)], rider = RIDERS[id], lift = STEP_UP(level)
   if (rider) {
-    const { m, dye, s, seat, wing } = rider, [x, y, z] = seat
+    const { m, dye, s, seat, wing } = rider, [x, , z] = seat, y = seat[1] + lift
     parts.push({ m, dye, s, at: [x, y, z], j: ['body'] },
       { m, dye, s, at: [x + wing[0] * s, y + wing[1] * s, z + wing[2] * s], j: ['wing'], tilt: [0, 14] },
       { m, dye, s: [-s, s, s], at: [x - wing[0] * s, y + wing[1] * s, z + wing[2] * s], j: ['wing'], tilt: [0, -14] })
@@ -21,9 +25,9 @@ function nest(id: string): Part[] {
     // The loong coils above its palace, head to the front.
     for (let i = 0; i < 9; i++) {
       const a = 1.2 + i * .42
-      parts.push({ m: 'loong', dye, j: ['seg'], s: 1.05 - i * .05, at: [Math.sin(a) * 2.3, 4.4 + Math.sin(i * .8) * .35 + i * .08, Math.cos(a) * 2], r: a * 180 / Math.PI - 90 })
+      parts.push({ m: 'loong', dye, j: ['seg'], s: 1.05 - i * .05, at: [Math.sin(a) * 2.3, 4.4 + lift + Math.sin(i * .8) * .35 + i * .08, Math.cos(a) * 2], r: a * 180 / Math.PI - 90 })
     }
-    parts.push({ m: 'loong', dye, j: ['head'], s: 1.25, at: [Math.sin(.8) * 2.3, 4.5, Math.cos(.8) * 2 + .2], r: -30 })
+    parts.push({ m: 'loong', dye, j: ['head'], s: 1.25, at: [Math.sin(.8) * 2.3, 4.5 + lift, Math.cos(.8) * 2 + .2], r: -30 })
   }
   if (id === 'guild') parts.push({ m: 'windmill', j: ['sails'], dye: 'blue', s: .82, at: [Math.sin(.35) * .86, 3.03, Math.cos(.35) * .86], r: 20, tilt: [0, 30] })
   return parts
@@ -37,7 +41,10 @@ async function shoot(shapes: Shapes): Promise<Portraits> {
   const jobs: [string, Part[]][] = [
     ...Object.keys(PREFABS).map((id): [string, Part[]] => [id, nest(id)]),
     ...Object.entries(LOOKS).map(([id, look]): [string, Part[]] => ['unit:' + id, look.parts(12)]),
-    ...[0, 1].map((side): [string, Part[]] => ['core' + side, [...coreParts(side, 3), { ...ORB(side, 3)[0], at: [0, orbHeight(3), 0] }]]),
+    ...Object.entries(VETERANS).flatMap(([id, looks]) => looks.map((look, i): [string, Part[]] => ['unit:' + id + (i + 1), look.parts(12)])),
+    ...[0, 1].map((side): [string, Part[]] => ['bastion' + side, bastionParts(side, 2)]),
+    ...Object.keys(PREFABS).filter(id => buildById.get(id)!.kind !== 'support').flatMap(id => Array.from({ length: MAX_LEVEL - 1 }, (_, i): [string, Part[]] => [atLevel(id, i + 2), nest(id, i + 2)])),
+    ...[0, 1].flatMap(side => Array.from({ length: MAX_CORE }, (_, i): [string, Part[]] => [atLevel('core' + side, i + 1), [...coreParts(side, i + 1), { ...ORB(side, i + 1)[0], at: [0, orbHeight(i + 1), 0] }]])),
   ]
   const rows = Math.ceil(jobs.length / COLS), canvas = document.createElement('canvas')
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true })
@@ -48,7 +55,9 @@ async function shoot(shapes: Shapes): Promise<Portraits> {
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -40, 80), at = new Map<string, number>()
   const turn = .42, down = .55, right = new THREE.Vector3(Math.cos(turn), 0, -Math.sin(turn)), back = new THREE.Vector3(Math.sin(turn) * Math.cos(down), Math.sin(down), Math.cos(turn) * Math.cos(down))
   const up = new THREE.Vector3().crossVectors(back, right), v = new THREE.Vector3()
-  jobs.forEach(([id, parts], n) => {
+  for (const [n, [id, parts]] of jobs.entries()) {
+    // In small batches, so the game underneath keeps moving.
+    if (n % 8 === 7) await new Promise(next => setTimeout(next))
     const geometry = kit.build(parts), mesh = new THREE.Mesh(geometry, material), points = geometry.attributes.position
     let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity]
     for (let i = 0; i < points.count; i++) {
@@ -64,7 +73,7 @@ async function shoot(shapes: Shapes): Promise<Portraits> {
     renderer.setViewport(x, y, CELL, CELL); renderer.setScissor(x, y, CELL, CELL)
     scene.add(mesh); renderer.render(scene, camera); scene.remove(mesh)
     geometry.dispose(); at.set(id, n)
-  })
+  }
   const blob = await new Promise<Blob | null>(done => canvas.toBlob(done))
   material.dispose(); renderer.dispose(); renderer.forceContextLoss()
   if (!blob) throw Error('No picture')

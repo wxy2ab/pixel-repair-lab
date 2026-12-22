@@ -1,0 +1,13 @@
+# title 漂浮水晶 / Floating crystal
+# One long cut crystal that circles the core. Metres, Z up, centred on its own
+# origin so it can spin and bob in the air, 1.5 m tall. `root` is the cut body,
+# shining a little yet still shaded so its faces read, `lit` the glowing girdle and tips.
+def ice(m) = m | mat("crystal", color=(.5,.84,1), emissive=(.2,.34,.42), roughness=.25)
+def deep(m) = m | mat("crystal shade", color=(.24,.58,1), emissive=(.1,.2,.32), roughness=.3)
+def lit(m) = m | mat("crystal light", color=(.82,.97,1), emissive=(.7,.95,1))
+root__crown = ice(cone(.3,.03,.78,segs=6,at=(0,0,.45)))
+root__foot = deep(cone(.03,.3,.6,segs=6,at=(0,0,-.36)))
+lit__girdle = lit(cyl(.31,.05,segs=6))
+lit__tip = lit(cone(.05,0,.14,segs=6,at=(0,0,.9)))
+lit__chipA = lit(cone(0,.07,.2,segs=4,at=(.42,.1,-.28)))
+lit__chipB = lit(cone(.06,0,.18,segs=4,at=(-.4,-.14,.34)))
