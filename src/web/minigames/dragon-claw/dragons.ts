@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import type { Effects } from './fx'
 import type { Dye, Kit } from './kit'
+import { ELEMENT, type Spectacle } from './vfx'
 
 type RGB = readonly [number, number, number]
 export const BREATH: Record<string, RGB> = { wyvern: [.42, .72, 1], frost: [.72, .95, 1], black: [.72, .3, 1], drake: [1, .5, .14], bone: [.45, 1, .4], loong: [.5, .85, 1], emperor: [1, .45, .12],
@@ -58,12 +59,12 @@ export class Flyer {
     this.home.set(x + ux * 11, 9.5, z + uz * 11)
     this.turn.set(this.seat.x + dx * .45 + uz * 11, 9, this.seat.z + dz * .45 - ux * 11)
   }
-  update(now: number, dt: number, fx: Effects) {
+  update(now: number, dt: number, fx: Effects, vfx: Spectacle) {
     const t = now - this.launched
     let flying = true
     if (t < this.flight) {
       bezier(this.at, this.from, this.b, this.c, this.aim, (t / this.flight) ** .85)
-      if (t > this.flight - .3) this.breathe(fx, dt)
+      if (t > this.flight - .3) this.breathe(fx, vfx, dt)
     } else if (t < this.flight + this.away) bezier(this.at, this.aim, this.home, this.turn, this.seat, (t - this.flight) / this.away)
     else { this.at.copy(this.seat); flying = false }
     _a.subVectors(this.at, this.last)
@@ -87,9 +88,9 @@ export class Flyer {
     this.shade.scale.set(wide * 1.3, 1, wide * .7); this.shade.rotation.y = this.yaw
     this.last.copy(this.at)
   }
-  private breathe(fx: Effects, dt: number) {
-    const tone = BREATH[this.look], sin = Math.sin(this.yaw), cos = Math.cos(this.yaw)
-    fx.stream(this.at.x + sin * 1.3, this.at.y + .1, this.at.z + cos * 1.3, this.aim.x + sin * 2.6, .4, this.aim.z + cos * 2.6, dt * 170, tone, 1.5, .28, 1.2)
+  private breathe(fx: Effects, vfx: Spectacle, dt: number) {
+    const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw), x = this.at.x + sin * 1.3, y = this.at.y + .1, z = this.at.z + cos * 1.3, tx = this.aim.x + sin * 2.6, tz = this.aim.z + cos * 2.6
+    if (vfx.calm) fx.stream(x, y, z, tx, .4, tz, dt * 170, BREATH[this.look], 1.5, .28, 1.2); else vfx.breath(x, y, z, tx, .4, tz, ELEMENT[this.look], dt * 190, 1, .16)
   }
   dispose() { this.shade.material.dispose() }
 }
@@ -113,6 +114,8 @@ export class Loong {
     this.links = new THREE.InstancedMesh(kit.build([{ m: 'loong', j: ['seg'], dye }], key + 'seg'), material, LINKS)
     this.legs = new THREE.InstancedMesh(kit.build([{ m: 'loong', j: ['leg'], dye }], key + 'leg'), material, LINKS)
     this.shade = new THREE.InstancedMesh(shadeGeometry, shadeMaterial(), LINKS); this.shade.renderOrder = 3
+    // Links lie over each other: the first one to darken a spot keeps the rest from darkening it again.
+    Object.assign(this.shade.material, { depthWrite: true, depthFunc: THREE.LessDepth })
     for (const mesh of [this.head, this.tail, this.links, this.legs]) { mesh.castShadow = true; mesh.frustumCulled = false }
     this.shade.frustumCulled = false
     this.group.add(this.head, this.tail, this.links, this.legs, this.shade)
@@ -141,17 +144,20 @@ export class Loong {
     this.orbit(now + flight + this.away, _b)
     this.turn.set(_b.x + dx * .3 + uz * 12, 9, _b.z + dz * .3 - ux * 12)
   }
-  update(now: number, dt: number, fx: Effects) {
+  update(now: number, dt: number, fx: Effects, vfx: Spectacle) {
     const t = now - this.launched, tone = BREATH[this.look]
+    const breathe = (x: number, y: number, z: number, tx: number, tz: number, n: number, wide: number) => {
+      if (vfx.calm) fx.stream(x, y, z, tx, .3, tz, dt * n, tone, 2, .3, wide); else vfx.breath(x, y, z, tx, .3, tz, ELEMENT[this.look], dt * n, 1.5, wide * .1)
+    }
     if (this.sweep) {
       const k = t / this.sweep.seconds
       if (k >= 1) { this.over = true; this.group.visible = false; return }
       const z = this.sweep.from + 26 * Math.min(t, 9)
       this.at.set(this.sweep.x + Math.sin(z * .18) * 2.2, 5.6 + Math.sin(t * 5) * .5, z)
-      if (z > -6 && z < 54) fx.stream(this.at.x, this.at.y - .4, this.at.z + 2.6, this.sweep.x, .2, this.at.z + 5.5, dt * 420, tone, 2.1, .3, 3)
+      if (z > -6 && z < 54) breathe(this.at.x, this.at.y - .4, this.at.z + 2.6, this.sweep.x, this.at.z + 5.5, vfx.calm ? 420 : 210, 3)
     } else if (t < this.flight) {
       bezier(this.at, this.from, this.b, this.c, this.aim, (t / this.flight) ** .9)
-      if (t > this.flight - .4) fx.stream(this.at.x, this.at.y - .2, this.at.z, this.aim.x + (this.aim.x - this.c.x) * .22, .3, this.aim.z + (this.aim.z - this.c.z) * .22, dt * 300, tone, 1.9, .3, 2.2)
+      if (t > this.flight - .4) breathe(this.at.x, this.at.y - .2, this.at.z, this.aim.x + (this.aim.x - this.c.x) * .22, this.aim.z + (this.aim.z - this.c.z) * .22, vfx.calm ? 300 : 200, 2.2)
     } else if (t < this.flight + this.away) { this.orbit(this.launched + this.flight + this.away, _b); bezier(this.at, this.aim, this.home, this.turn, _b, (t - this.flight) / this.away) }
     else this.orbit(now, this.at)
     const front = this.trail[this.trail.length - 1]
