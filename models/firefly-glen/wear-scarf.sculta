@@ -1,0 +1,5 @@
+# title 围巾 / Scarf
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+torso__scarf = red(cyl(.135,.085,segs=11) | move(0,0,.585) | add(slab(.075,.04,.22,.012), at=(-.06,-.14,.47)))

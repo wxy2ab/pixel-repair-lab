@@ -1,0 +1,7 @@
+# title 花灯 / Festival lantern
+# Floating lamp let go on festival nights.
+def pane(m) = m | mat("pane", color=(1,.76,.4), emissive=(1,.7,.3), roughness=.5)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+
+glow__paper = pane(revolve([(0,0),(.1,.01),(.15,.12),(.15,.24),(.1,.34),(0,.36)],segs=9))
+root__ring = red(cyl(.105,.03,segs=9) | move(0,0,.005) | add(cyl(.105,.03,segs=9), at=(0,0,.35)))

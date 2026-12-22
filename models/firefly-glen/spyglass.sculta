@@ -1,0 +1,12 @@
+# title 看远方的望远镜 / Far-seeing glass
+# 1.5 tall, looks to -Y. On Z=0.
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def brass(m) = m | mat("brass", color=(.86,.66,.3), metallic=.6, roughness=.4)
+def iron(m) = m | mat("iron", color=(.3,.31,.35), metallic=.5, roughness=.5)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+
+root__legs = beam(cyl(.035,1.1,segs=6) | rot(0,18,0) | move(-.2,0,.5) | add(cyl(.035,1.1,segs=6) | rot(0,-18,0), at=(.2,0,.5)) | add(cyl(.035,1.1,segs=6) | rot(18,0,0), at=(0,.2,.5)))
+root__head = iron(ball(.1) | move(0,0,1.04))
+root__tube = brass(cyl(.09,.6,segs=10,axis=y) | rot(-16,0,0) | move(0,-.1,1.2) | add(cyl(.12,.3,segs=10,axis=y) | rot(-16,0,0), at=(0,-.5,1.315)) | add(cyl(.06,.2,segs=8,axis=y) | rot(-16,0,0), at=(0,.27,1.094)))
+root__stool = wood(cyl(.2,.08,segs=9) | move(.5,.5,.36) | add(cyl(.05,.34,segs=6), at=(.5,.5,.18)))

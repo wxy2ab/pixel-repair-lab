@@ -1,0 +1,8 @@
+# title 木梯 / Ladder
+# One metre of ladder, rungs every 0.25. On Z=0.
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def pale(m) = m | mat("pale", color=(.78,.62,.42), roughness=.71)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__rails = pale(slab(.05,.05,1,.012) | move(-.17,0,.5) | mirror(x))
+root__rungs = wood(cyl(.02,.34,segs=5,axis=x) | move(0,0,.12) | add(cyl(.02,.34,segs=5,axis=x), at=[(0,0,.37),(0,0,.62),(0,0,.87)]))

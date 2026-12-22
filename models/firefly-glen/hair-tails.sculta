@@ -1,0 +1,9 @@
+# title 双马尾 / Hair: tails
+def trim(m) = m | mat("trim", color=(.31,.561,.545), roughness=.5)
+def hair(m) = m | mat("hair", color=(.42,.275,.188), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+
+head__hair = hair(orb(.222) | scale(1.05,1.03,.98) | move(0,.02,.797) | cut(box(.7,.36,.38), at=(0,-.18,.65)))
+head__tails = hair(ball(.085) | scale(.9,.9,1.5) | rot(0,18,0) | move(-.27,.04,.74) | mirror(x))
+head__ties = trim(ball(.035) | move(-.235,.04,.86) | mirror(x))

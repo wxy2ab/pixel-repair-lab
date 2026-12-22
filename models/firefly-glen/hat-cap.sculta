@@ -1,0 +1,6 @@
+# title 鸭舌帽 / Hat: cap
+def trim(m) = m | mat("trim", color=(.31,.561,.545), roughness=.5)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+head__hat = trim(revolve([(0,.88),(.225,.88),(.25,.94),(.19,1.01),(0,1.03)],segs=12))
+head__brim = trim(slab(.26,.2,.035,.014) | move(0,-.24,.895))

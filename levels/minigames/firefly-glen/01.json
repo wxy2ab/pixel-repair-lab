@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-01",
+  "game": "firefly-glen",
+  "order": 1,
+  "scenario": 1,
+  "title": {
+    "zh": "第一盏光",
+    "en": "First Light"
+  }
+}

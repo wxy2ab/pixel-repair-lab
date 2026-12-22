@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-04",
+  "game": "firefly-glen",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "磨坊转起来",
+    "en": "The Mill Turns"
+  }
+}

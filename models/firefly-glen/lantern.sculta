@@ -1,0 +1,13 @@
+# title 路灯 / Lantern post
+# 1.9 tall, arm to -Y. On Z=0.
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def pane(m) = m | mat("pane", color=(1,.76,.4), emissive=(1,.7,.3), roughness=.5)
+def iron(m) = m | mat("iron", color=(.3,.31,.35), metallic=.5, roughness=.5)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__post = beam(slab(.11,.11,1.8,.025) | move(0,0,.9) | add(slab(.09,.5,.09,.02), at=(0,-.2,1.72)))
+root__foot = stone(cyl(.17,.16,segs=8) | bevel(top_rim,.03) | move(0,0,.08))
+root__brace = beam(box(.06,.06,.34) | rot(45,0,0) | move(0,-.13,1.56))
+glow__light = pane(cyl(.1,.2,segs=6) | move(0,-.4,1.46))
+root__cap = iron(cone(.15,.02,.12,segs=6) | move(0,-.4,1.62) | add(cyl(.12,.04,segs=6), at=(0,-.4,1.34)) | add(cyl(.015,.1,segs=4), at=(0,-.4,1.7)))

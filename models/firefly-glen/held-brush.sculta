@@ -1,0 +1,7 @@
+# title 画笔 / Held: brush
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def orange(m) = m | mat("orange", color=(.92,.5,.18), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+
+root__brush = beam(cyl(.01,.24,segs=5) | rot(40,0,0) | move(0,-.05,.05))
+root__tip = orange(ball(.02) | move(0,-.14,.15))

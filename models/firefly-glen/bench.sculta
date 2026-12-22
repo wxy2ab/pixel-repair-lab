@@ -1,0 +1,11 @@
+# title 听水长椅 / Riverside bench
+# Two seats and a carved heart. 1.5 wide. Front to -Y, on Z=0.
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def iron(m) = m | mat("iron", color=(.3,.31,.35), metallic=.5, roughness=.5)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__seat = wood(slab(1.5,.42,.07,.02) | move(0,0,.36) | add(slab(1.5,.06,.16,.02), at=[(0,.22,.56),(0,.24,.78)]))
+root__legs = iron(slab(.07,.4,.34,.02) | move(-.6,0,.17) | mirror(x) | add(slab(.06,.06,.56,.02), at=[(-.6,.25,.6),(.6,.25,.6)]))
+root__heart = red(ball(.07) | scale(1,.5,1) | move(-.04,.19,.8) | add(ball(.07) | scale(1,.5,1), at=(.04,.19,.8)) | add(cone(.09,.01,.12,segs=8) | rot(180,0,0) | scale(1,.45,1), at=(0,.19,.72)))

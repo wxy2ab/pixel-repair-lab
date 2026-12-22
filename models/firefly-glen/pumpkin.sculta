@@ -1,0 +1,8 @@
+# title 南瓜 / Crop: pumpkin
+def orange(m) = m | mat("orange", color=(.92,.5,.18), roughness=.6)
+def green(m) = m | mat("green", color=(.4,.62,.28), roughness=.6)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__fruit = orange(orb(.2) | scale(1.1,1.1,.8) | move(0,0,.15))
+root__stem = green(cone(.035,.02,.1,segs=6) | rot(0,14,0) | move(.01,0,.34) | add(slab(.22,.16,.02,.008) | rot(0,-16,0), at=(.2,.08,.06)))

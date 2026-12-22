@@ -1,0 +1,54 @@
+// The sound of the valley, made on the spot: water, rain, birds, crickets and a music box that never plays the same tune twice.
+import { gameSoundEnabled, subscribeChallengeSound } from '../../challengeSound'
+
+export type Air = { night: number; rain: number; wind: number; winter: boolean; below: boolean; moving: boolean }
+/** Steps of a five-note scale; every little signal in the game is a phrase of it. */
+const CUES = { tap: [4], open: [2, 5], cast: [0, 2, 4, 7], rain: [7, 5, 4, 2, 0], sun: [0, 2, 4, 5, 7], breeze: [2, 4, 7, 9], spark: [5, 9, 12], thread: [0, 4, 2, 5], lamp: [0, 5, 7], grant: [2, 4, 5, 7, 9], gather: [7], build: [0, 0, 2, 4], built: [0, 2, 4, 7, 9, 12], level: [0, 4, 7, 9, 12, 14], hall: [-5, -3, 0, 2, 5], won: [0, 2, 4, 5, 7, 9, 12, 14], no: [0, -3], lantern: [4, 9], page: [4, 2] } as const
+export type Cue = keyof typeof CUES
+const SCALE = [0, 2, 4, 7, 9], hz = (step: number, root: number) => root * 2 ** ((Math.floor(step / 5) * 12 + SCALE[((step % 5) + 5) % 5]) / 12)
+
+export class Sounds {
+  private audio: AudioContext | null = null; private out!: GainNode; private echo!: DelayNode; private river!: GainNode; private rain!: GainNode; private breeze!: BiquadFilterNode; private next = 0; private chirp = 0; private step = 4; private left = 0; private pitch = 0
+  /** Follows the sound switch of the site until the returned function is called. */
+  attach() { const quit = subscribeChallengeSound(() => { if (gameSoundEnabled()) this.start(); else this.stop() }); return () => { quit(); this.stop() } }
+  /** Call from a tap or a key: browsers keep quiet until then. */
+  start() {
+    if (!gameSoundEnabled()) return
+    if (this.audio) { void this.audio.resume().catch(() => {}); return }
+    try {
+      const Kind = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; if (!Kind) return
+      const a = this.audio = new Kind(), out = this.out = a.createGain(); out.gain.value = 0; out.gain.linearRampToValueAtTime(.8, a.currentTime + 2.5); out.connect(a.destination)
+      this.echo = a.createDelay(1); this.echo.delayTime.value = .34; const back = a.createGain(); back.gain.value = .36; const soft = a.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 1900; this.echo.connect(soft); soft.connect(back); back.connect(this.echo); soft.connect(out)
+      const hiss = a.createBuffer(1, a.sampleRate * 3, a.sampleRate), d = hiss.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = b * .96 + (Math.random() * 2 - 1) * .04; d[i] = b * 6 * Math.min(1, i / 4000, (d.length - i) / 4000) }
+      const bed = (kind: BiquadFilterType, f: number, q: number) => { const s = a.createBufferSource(), filter = a.createBiquadFilter(), gain = a.createGain(); s.buffer = hiss; s.loop = true; s.playbackRate.value = .8 + Math.random() * .4; filter.type = kind; filter.frequency.value = f; filter.Q.value = q; gain.gain.value = 0; s.connect(filter).connect(gain).connect(out); s.start(); return { gain, filter } }
+      const river = bed('bandpass', 620, .5), rain = bed('highpass', 2600, .3); this.river = river.gain; this.breeze = river.filter; this.rain = rain.gain; this.next = a.currentTime + 2; this.chirp = a.currentTime + 3
+    } catch { this.audio = null }
+  }
+  stop() { const a = this.audio; this.audio = null; void a?.close().catch(() => {}) }
+  /** One note of the music box. */
+  private note(f: number, at: number, loud: number, long = 1.5) {
+    const a = this.audio!; for (const [k, v, t] of [[1, 1, 1], [3.01, .22, .3], [5.4, .07, .12]] as const) { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(loud * v, at + .006); g.gain.exponentialRampToValueAtTime(.0001, at + long * t); o.connect(g); g.connect(this.out); if (k === 1) g.connect(this.echo); o.start(at); o.stop(at + long * t + .05); o.onended = () => { o.disconnect(); g.disconnect() } }
+  }
+  play(cue: Cue) {
+    const a = this.audio; if (!a || a.state !== 'running') return; const steps = CUES[cue], quick = cue === 'gather' || cue === 'tap'; if (cue === 'gather') { this.pitch = a.currentTime - this.left < .8 ? Math.min(9, this.pitch + 1) : 0; if (a.currentTime - this.left < .05) return; this.left = a.currentTime }
+    steps.forEach((s, i) => this.note(hz(s + (cue === 'gather' ? this.pitch - 5 : 0), 523), a.currentTime + .01 + i * .085, quick ? .035 : .055, quick ? .5 : 1.3))
+  }
+  /** Follows the hour and the weather; call it a few times a second. */
+  update(s: Air) {
+    const a = this.audio; if (!a || a.state !== 'running') return; const t = a.currentTime, to = (p: AudioParam, v: number) => p.setTargetAtTime(v, t, .9)
+    to(this.river.gain, (s.winter ? .02 : .05) + s.wind * .05); to(this.breeze.frequency, s.below ? 260 : 520 + s.wind * 500); to(this.rain.gain, s.rain * (s.below ? .02 : .11) * (s.winter ? .15 : 1)); to(this.out.gain, s.moving ? .8 : .45)
+    if (!s.moving) { this.next = Math.max(this.next, t + 1); return }
+    if (t > this.chirp - .3) {
+      if (s.night > .6 && !s.winter && s.rain < .3) { for (let i = 0; i < 4; i++) this.peep(4300 + Math.random() * 160, 4300, this.chirp + i * .062, .03, .006); this.chirp = t + 1 + Math.random() * 2.4 }
+      else if (s.night < .3 && s.rain < .3) { const f = 2300 + Math.random() * 1700; for (let i = 0, n = 2 + Math.floor(Math.random() * 4); i < n; i++) this.peep(f * (1 + Math.random() * .2), f * (.8 + Math.random() * .5), this.chirp + i * .13, .08, .009); this.chirp = t + (s.winter ? 7 : 2.5) + Math.random() * 6 } else this.chirp = t + 2
+    }
+    // The tune wanders up and down the scale and rests between phrases.
+    if (t > this.next - .4) {
+      const root = s.below ? 196 : s.night > .5 ? 220 : s.winter ? 247 : 262, n = 3 + Math.floor(Math.random() * 5), beat = s.night > .5 ? .52 : .4; let at = this.next
+      for (let i = 0; i < n; i++) { this.step = Math.max(0, Math.min(11, this.step + [-2, -1, -1, 1, 1, 2, 3][Math.floor(Math.random() * 7)])); this.note(hz(this.step, root), at, .03, 2.4); if (!i || Math.random() < .2) this.note(hz(this.step - 5, root), at, .018, 3); at += beat * (Math.random() < .3 ? 2 : 1) }
+      this.next = at + 3 + Math.random() * 6
+    }
+  }
+  private peep(from: number, to: number, at: number, long: number, loud: number) { const a = this.audio!, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(from, at); o.frequency.exponentialRampToValueAtTime(to, at + long); g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(loud, at + long * .3); g.gain.exponentialRampToValueAtTime(.0001, at + long); o.connect(g).connect(this.out); o.start(at); o.stop(at + long + .02); o.onended = () => { o.disconnect(); g.disconnect() } }
+  sleep(on: boolean) { const a = this.audio; if (a) void (on ? a.suspend() : a.resume()).catch(() => {}) }
+}

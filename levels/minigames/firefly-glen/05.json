@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-05",
+  "game": "firefly-glen",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "牵线",
+    "en": "The Red Thread"
+  }
+}

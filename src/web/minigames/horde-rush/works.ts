@@ -4,13 +4,14 @@ import * as THREE from 'three'
 import { Batch } from './batch'
 import { muzzleOf } from './combat'
 import type { Battle, Building } from './engine'
-import { CHIP, DOT, FLAME, GLOW, PLOT, PUFF, RANGE, SPOT, rgb, type Fx } from './fx'
+import { CHIP, DOT, GLOW, PLOT, PUFF, RANGE, SPOT, rgb, type Fx } from './fx'
 import type { Land } from './land'
 import { courtOf, partsOf, type ModelLibrary } from './models'
 import { clamp } from './rng'
 import { PROP, propDepth, propMaterial, stillMaterial } from './style'
 import { CAMPS, CAMP_PLANS, MINES, MINE_PLANS, WALLS, isCamp, isTower, planOf, type BuildKind, type Mine } from './tech'
 import { UNITS } from './units'
+import { TONES, type Vfx } from './vfx'
 
 interface View {
   root: THREE.Group; base: THREE.Mesh; head: THREE.Mesh | null; porch: THREE.Mesh | null; stage: string; grow: number; pop: number; age: number; turn: number; kick: number
@@ -62,10 +63,8 @@ export class Works {
   private coreRoot = new THREE.Group()
   /** Stones that circle a building, one for every rank of a skill. */
   private gems: Batch
-  private fire = 0
-  private smoke = 0
 
-  constructor(private battle: Battle, private lib: ModelLibrary, private land: Land, private fx: Fx, rim: { value: THREE.Color }) {
+  constructor(private battle: Battle, private lib: ModelLibrary, private land: Land, private fx: Fx, private vfx: Vfx, rim: { value: THREE.Color }) {
     this.solid = this.keep(stillMaterial(rim))
     const struck = stillMaterial(rim)
     struck.emissive.set('#ff8a6a'); struck.emissiveIntensity = .55
@@ -124,7 +123,6 @@ export class Works {
   draw(dt: number) {
     const { battle: b, fx, views } = this, t = fx.time.value
     for (const [id, v] of views) if (!b.byId(id)) { this.group.remove(v.root); views.delete(id); this.moved = true }
-    this.fire += dt
     this.gems.begin()
     for (const o of b.buildings) {
       let v = views.get(o.id)
@@ -165,6 +163,7 @@ export class Works {
         if (o.tower?.style === 'cone' && o.fired < .3) this.breathe(o, v.turn, dt)
       }
       if (o.hp < o.max - .5) fx.bar(o.x, v.top + .45, o.z, .9, o.hp / o.max, HURT)
+      if (o.hp < o.max * .5 && o.raise <= 0) this.smoulder(o, v.top, 1 - o.hp / (o.max * .5), dt)
       if (o.study) { this.work(o, v.top, dt); if (o.raise <= 0) fx.bar(o.x, v.top + 1, o.z, .9, 1 - o.study.left / o.study.total, VIOLET) }
       if (o.spec) this.adorn(o, v, t)
       if (o.id === this.selected) {
@@ -195,20 +194,28 @@ export class Works {
 
   /** The tongue of a flame tower, drawn as long as it keeps firing. */
   private breathe(o: Building, turn: number, dt: number) {
-    const s = o.tower!, { fx } = this, y = muzzleOf(o)
-    for (let n = dt * (46 + s.range * 5) + Math.random(); n >= 1; n--) {
-      const a = turn + (Math.random() - .5) * s.arc * 1.7, v = s.range / .52 * (.75 + Math.random() * .35), x = o.x + Math.sin(turn) * .9, z = o.z + Math.cos(turn) * .9
-      fx.puff(FLAME, x, y, z, Math.random() < .3 ? YOLK : BLAZE, { life: .5, size: .2, grow: .95, vx: Math.sin(a) * v, vy: (.8 - y) * 2 + Math.random() * 1.6, vz: Math.cos(a) * v, drag: .9, add: 1, a: .75, rot: (Math.random() - .5) * 1.2 })
-      if (Math.random() < .1) fx.puff(PUFF, x + Math.sin(a) * s.range * .7, .8, z + Math.cos(a) * s.range * .7, SOOT, { life: .8, size: .3, grow: .6, vy: 1.8, a: .35 })
+    const s = o.tower!, { vfx } = this, y = muzzleOf(o), x = o.x + Math.sin(turn) * .9, z = o.z + Math.cos(turn) * .9
+    for (let n = dt * (52 + s.range * 6) + Math.random(); n >= 1; n--) {
+      const a = turn + (Math.random() - .5) * s.arc * 1.7, v = s.range / .44 * (.8 + Math.random() * .35)
+      vfx.spray('jet', 1, x, y, z, TONES.fire, { direction: [Math.sin(a), (.7 - y) / s.range * 1.1, Math.cos(a)], spread: .07, speed: [v, v], size: [.9, 1.35] })
+      if (Math.random() < .09) vfx.spray('smoke', 1, x + Math.sin(a) * s.range * .75, 1, z + Math.cos(a) * s.range * .75, TONES.fire, { size: [.7, 1.2] })
+      if (Math.random() < .06) vfx.spray('ember', 1, x + Math.sin(a) * s.range * .6, 1, z + Math.cos(a) * s.range * .6, TONES.fire)
     }
+  }
+  /** A building in distress: smoke first, and flames as well when it will not stand for much longer. `bad` goes from 0 to 1. */
+  private smoulder(o: Building, top: number, bad: number, dt: number) {
+    const a = Math.random() * 6.28, d = Math.random() * o.half * .7, x = o.x + Math.sin(a) * d, z = o.z + Math.cos(a) * d + o.half * .3, y = top * (.35 + Math.random() * .5)
+    this.vfx.spray('smoke', dt * (3 + bad * 10), x, y, z, TONES.fire, { direction: [.15, 1, 0], spread: .25, speed: [.8, 1.8], size: [.6 + bad * .3, 1 + bad * .6] })
+    if (bad > .4) { this.vfx.spray('flame', dt * (bad - .3) * 40, x, y, z, TONES.fire, { size: [.7, 1.2 + bad * .4] }); this.vfx.spray('ember', dt * (bad - .3) * 5, x, y, z, TONES.fire) }
   }
   /** A lab at work: the forge smokes, the observatory glitters. */
   private work(o: Building, top: number, dt: number) {
-    if (Math.random() > dt * (7 + o.level * 2)) return
+    const rate = dt * (7 + o.level * 2)
     if (o.kind === 'workshop') {
       const list = CHIMNEYS[Math.min(4, o.level) - 1], [x, y, z] = list[Math.floor(Math.random() * list.length)]
-      this.fx.puff(PUFF, o.x + x, y, o.z + z, Math.random() < .3 ? BLAZE : SOOT, { life: 1.3, size: .2 + o.level * .03, grow: .6, vx: .4, vy: 1.7, a: .55 })
-    } else this.fx.puff(DOT, o.x + (Math.random() - .5) * 3, top * (.6 + Math.random() * .5), o.z + (Math.random() - .5) * 3, Math.random() < .5 ? VIOLET : SELECT, { life: .9, size: .13, grow: .06, vy: .8, add: 1 })
+      this.vfx.spray('smoke', rate * .8, o.x + x, y, o.z + z, TONES.fire, { direction: [.25, 1, 0], spread: .16, speed: [1.2, 2.2], size: [.45 + o.level * .05, .8 + o.level * .08] })
+      this.vfx.spray('ember', rate * .3, o.x + x, y, o.z + z, TONES.fire, { direction: [.1, 1, 0], spread: .3, speed: [1.5, 3.5] })
+    } else this.vfx.spray('mote', rate, o.x + (Math.random() - .5) * 3, top * (.6 + Math.random() * .5), o.z + (Math.random() - .5) * 3, Math.random() < .6 ? TONES.arcane : TONES.core, { direction: [0, 1, 0], spread: .3, speed: [.6, 1.6], size: [.25, .5], lifetime: [.6, 1.1] })
   }
 
   private piece(batch: Batch, x: number, y: number, z: number, yaw: number, pitch: number, roll: number, tall: number, tint: readonly number[], hot = 0) {
@@ -286,7 +293,11 @@ export class Works {
     const tone = share > .5 ? CORE_LIGHT : share > .25 ? YOLK : ALARM
     fx.mark(GLOW, x, z, 5.6 + Math.sin(t * 1.7) * .3, tone, .34 + (core.fired < .3 ? .35 : 0), 1)
     if (Math.random() < dt * 7) { const a = Math.random() * 6.28, r = .8 + Math.random() * 1.8; fx.puff(DOT, x + Math.sin(a) * r, .8 + Math.random() * 2, z + Math.cos(a) * r, tone, { life: 1.3, size: .13, vy: 1.4, add: 1, a: .8 }) }
-    if (share < .4) { this.smoke += dt * (3 + (1 - share) * 9); for (; this.smoke > 1; this.smoke--) fx.puff(PUFF, x + (Math.random() - .5) * 2, 2 + Math.random() * 2, z + (Math.random() - .5) * 2, SOOT, { life: 1.4, size: .3, grow: .8, vy: 1.7, a: .5 }) }
+    if (share < .5) {
+      const bad = 1 - share * 2, a = Math.random() * 6.28, r = 1 + Math.random() * 1.6, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r
+      this.vfx.spray('smoke', dt * (3 + bad * 9), px, .8 + Math.random() * 2, pz, TONES.fire, { direction: [.1, 1, 0], spread: .3, speed: [1, 2.2], size: [.8, 1.5] })
+      if (bad > .3) { this.vfx.spray('flame', dt * (bad - .2) * 34, px, .5, pz, TONES.wrath, { size: [.9, 1.7] }); this.vfx.spray('spark', dt * bad * 12, x, 2.4, z, TONES.core, { direction: [0, .6, 0], spread: 1.2, speed: [3, 8] }) }
+    }
   }
 
   private preview() {
@@ -333,7 +344,7 @@ export class Works {
 const DROP = .42, LIE = 3.2, SINK = [.06, .34, .2, .3]
 /** Splinters of wood, stone, iron and mithril. */
 export const WALL_TONES = [rgb('#c98a4e'), rgb('#c9ccd6'), rgb('#93a1b8'), rgb('#a6fff2')]
-const HURT = rgb('#ffb347'), ALARM = rgb('#ff5a5a'), SELECT = rgb('#a9f0ff'), BLAZE = rgb('#ff8a2b'), YOLK = rgb('#ffd257'), SOOT = rgb('#5a525c'), VIOLET = rgb('#c79bff'), CORE_LIGHT = rgb('#59d7ff')
+const HURT = rgb('#ffb347'), ALARM = rgb('#ff5a5a'), SELECT = rgb('#a9f0ff'), YOLK = rgb('#ffd257'), VIOLET = rgb('#c79bff'), CORE_LIGHT = rgb('#59d7ff')
 /** One colour for each skill of a calling. */
 const GEMS = [[1, .82, .28], [.4, .95, 1], [1, .5, .72], [.6, 1, .5], [.8, .66, 1]]
 const MINE_LIGHT = [rgb('#ff6a4a'), rgb('#8fe4ff'), rgb('#ffa53d'), rgb('#c48bff')]

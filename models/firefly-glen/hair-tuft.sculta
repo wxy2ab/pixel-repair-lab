@@ -1,0 +1,7 @@
+# title 小平头 / Hair: tuft
+def hair(m) = m | mat("hair", color=(.42,.275,.188), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+
+head__hair = hair(orb(.218) | scale(1.04,1.03,.98) | move(0,.022,.798) | cut(box(.8,.8,.5), at=(0,-.36,.62)) | cut(box(.8,.8,.4), at=(0,0,.52)))
+head__quiff = hair(ball(.075) | scale(1.5,1,.8) | rot(0,-14,0) | move(.03,-.13,.985))

@@ -1,0 +1,16 @@
+# title 不寄的信箱 / Box for unsent letters
+# 1.25 tall. Front to -Y, on Z=0.
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def blue(m) = m | mat("blue", color=(.34,.49,.68), roughness=.41)
+def yellow(m) = m | mat("yellow", color=(.93,.73,.32), roughness=.41)
+def black(m) = m | mat("black", color=(.15,.13,.16), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def along(p,a,b) = extrude2d(p,-b,-a) | rot(90,0,0)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__post = beam(slab(.12,.12,.7,.02) | move(0,0,.35))
+root__box = red(along([(-.24,0),(.24,0),(.24,.26),(.17,.4),(0,.46),(-.17,.4),(-.24,.26)],-.3,.3) | bevel(sharp,.02) | move(0,0,.68))
+root__slot = black(box(.26,.04,.05) | move(0,-.3,.94))
+root__flag = yellow(slab(.03,.2,.13,.01) | move(.27,.05,1.12) | add(slab(.03,.03,.3,.01), at=(.27,.14,1.0)))
+root__bird = blue(ball(.08) | move(0,0,1.21) | add(ball(.055), at=(0,-.07,1.28)))

@@ -1,0 +1,9 @@
+# title 鱼竿 / Held: rod
+def pale(m) = m | mat("pale", color=(.78,.62,.42), roughness=.71)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def white(m) = m | mat("white", color=(.96,.95,.92), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+
+root__rod = pale(cyl(.014,1.3,segs=5,axis=y) | rot(-34,0,0) | move(0,-.5,.34))
+root__line = white(cyl(.006,1.0,segs=4) | move(0,-1.03,.2))
+root__float = red(ball(.035) | move(0,-1.03,-.3))

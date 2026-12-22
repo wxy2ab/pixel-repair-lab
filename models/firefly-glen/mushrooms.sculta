@@ -1,0 +1,6 @@
+# title 蘑菇 / Mushrooms
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.41)
+
+root__stems = cream(cone(.05,.035,.16,segs=7) | move(0,0,.08) | add(cone(.035,.025,.1,segs=6), at=(.14,.05,.05)) | add(cone(.03,.02,.08,segs=6), at=(-.1,.1,.04)))
+root__caps = red(revolve([(0,.12),(.13,.13),(.12,.18),(.06,.24),(0,.25)],segs=9) | add(revolve([(0,.08),(.09,.085),(.08,.12),(.04,.16),(0,.165)],segs=8), at=(.14,.05,0)) | add(revolve([(0,.06),(.07,.065),(.06,.1),(.03,.125),(0,.13)],segs=8), at=(-.1,.1,0)))

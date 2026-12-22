@@ -1,0 +1,7 @@
+# title 木桶 / Barrel
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def iron(m) = m | mat("iron", color=(.3,.31,.35), metallic=.5, roughness=.5)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+
+root__staves = wood(revolve([(0,0),(.2,0),(.25,.2),(.25,.32),(.2,.52),(0,.52)],segs=10))
+root__hoops = iron(ring(.24,.02,10) | move(0,0,.14) | add(ring(.24,.02,10), at=(0,0,.38)))

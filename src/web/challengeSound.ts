@@ -134,6 +134,18 @@ export function subscribeChallengeSound(update: () => void) {
   }
 }
 
+/** The shared output, for a game that mixes its own sounds; null while muted, hidden or before the first press. */
+export function gameAudio(): { audio: AudioContext; output: GainNode } | null {
+  return enabled && context?.state === 'running' && output && !document.hidden ? { audio: context, output } : null
+}
+
+/** Runs now, or as soon as the press that wakes the sound has taken effect. */
+export function whenAudible(run: () => void) {
+  const asked = performance.now()
+  if (context?.state === 'running') run()
+  else if (resuming) void resuming.then(() => { if (performance.now() - asked < 400) run() })
+}
+
 function playVoice(audio: AudioContext, bus: GainNode, [wave, from, to, duration, volume, delay = 0]: Voice) {
   const at = audio.currentTime + delay
   const envelope = audio.createGain()
@@ -151,6 +163,7 @@ function playVoice(audio: AudioContext, bus: GainNode, [wave, from, to, duration
     }
     source = audio.createBufferSource()
     source.buffer = noise
+    source.loop = true // Booms and roars outlast the sample.
     filter = audio.createBiquadFilter()
     filter.type = 'lowpass'
     filter.frequency.setValueAtTime(from, at)

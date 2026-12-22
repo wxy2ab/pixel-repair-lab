@@ -10,7 +10,7 @@ test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-s
 
 const tables = ['doudizhu', 'guandan', 'shuangkou', 'big-two', 'tractor']
 const games = ['1024', 'kenken', 'sudoku', 'gomoku', 'chess', 'xiangqi', 'go', 'halma', 'mistvale', 'jump',
-  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers', 'horde-rush', 'dragon-claw',
+  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers', 'horde-rush', 'dragon-claw', 'firefly-glen',
   ...openGameShelf.map(game => game.id)]
 
 async function touchGame(page: Page, game: string, screen: Locator) {
@@ -90,6 +90,12 @@ async function touchGame(page: Page, game: string, screen: Locator) {
     await screen.getByRole('button', { name: '空地 1', exact: true }).tap()
     await screen.getByRole('button', { name: /^龙爪兵营/ }).tap()
     await expect(screen.getByRole('button', { name: /^龙爪兵营 1 级/ })).toBeVisible()
+  } else if (game === 'firefly-glen') {
+    await screen.getByRole('button', { name: '开始', exact: true }).tap()
+    await screen.getByRole('button', { name: /^清风/ }).tap()
+    await expect(screen.getByTestId('firefly-glen')).toHaveAttribute('data-aim', 'breeze')
+    await screen.getByRole('button', { name: '取消' }).tap()
+    await expect(screen.getByTestId('firefly-glen')).not.toHaveAttribute('data-aim')
   } else if (game === 'gate-legion') {
     await screen.getByRole('button', { name: '带队出发' }).tap()
     await screen.getByRole('button', { name: '暂停' }).tap()
@@ -108,7 +114,8 @@ for (const device of [
   test.describe(device.name, () => {
     test.use({ viewport: device.viewport, isMobile: true, hasTouch: true })
     test(`all ${games.length} games accept touch in fullscreen and return to the current game`, async ({ page }) => {
-      test.setTimeout(180_000)
+      // The 3D games take up to thirty seconds each without a graphics card, most others three.
+      test.setTimeout(games.length * 10_000)
       if (!device.native) await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }))
       for (const id of games) await test.step(id, async () => {
         const player = page.locator('.mini-game-screen, .open-game-player')

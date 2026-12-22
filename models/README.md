@@ -110,6 +110,10 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 
 源文件在 [dragon-claw](dragon-claw/)：核心 `claw`、神龙 `loong`、破城车 `ram`、龙巢岩座 `perch`、军旗 `standard`、环绕核心的漂浮水晶 `shard`、升级后的台基 `terrace`、士兵和建筑的荣誉装饰 `honor`（旗、甲片、翅膀和光环），以及工坊的齿轮 `gear`。其余模型借用英雄塔防的，名单写在 [borrowed.json](dragon-claw/borrowed.json)，`models:build` 会把两者一起写进 [sculpts.generated.json](../src/web/minigames/dragon-claw/sculpts.generated.json)。改动英雄塔防的模型后，两个游戏都要看一遍。[kit.ts](../src/web/minigames/dragon-claw/kit.ts) 把多个模型拼成一座建筑，并按 `dye` 染成蓝方或红方的颜色。网格的相邻面共用顶点，平面法线在像素着色器里计算，要改顶点数据时先调用 `toNonIndexed()`。待机动作按模型名写在同一文件的 `IDLE` 里，也可以在部件上用 `idle` 指定。每座建筑的活动部件写在 [buildings.ts](../src/web/minigames/dragon-claw/buildings.ts) 的 `LIFE` 表里。[sprites.ts](../src/web/minigames/dragon-claw/sprites.ts) 给每种士兵拍五个朝向和四个姿势，另外三个朝向用镜像。升级后的两套外观写在 `VETERANS`，画面大小自动适配，换模型后不会被裁掉。
 
+### 萤谷小镇
+
+源文件在 [firefly-glen](firefly-glen/)，关节、换色规则和尺寸见 [萤谷小镇模型约定](firefly-glen/README.md)。[kit.ts](../src/web/minigames/firefly-glen/view/kit.ts) 把网格变成最终的几何体：切开过长的面、平滑边角，再按周围的遮挡算出屋檐下和墙角的暗处，整座山谷不用一张贴图。材质由粗糙度的末尾两位决定。房子和人物按固定的几种颜色重新上色，所以三种小屋和一个人形就能组成各不相同的邻居。
+
 ## 本次场景检查与设计取舍
 
 | 场景 | 新模型与保留项 |
@@ -127,7 +131,7 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 ```sh
 npm run models:build
 npm run models:check
-node --import tsx --test tests/sculta.test.ts tests/enhanced-warehouse-models.test.ts tests/robot-activity.test.ts tests/hero-towers.test.ts tests/horde-rush.test.ts tests/dragon-claw.test.ts
+node --import tsx --test tests/sculta.test.ts tests/enhanced-warehouse-models.test.ts tests/robot-activity.test.ts tests/hero-towers.test.ts tests/horde-rush.test.ts tests/dragon-claw.test.ts tests/firefly-glen.test.ts
 npm run test:browser -- cinderwatch-models.browser enhanced-warehouse-walk.browser challenge-scenery.browser
 node scripts/test-cinderwatch.mjs
 npm run build

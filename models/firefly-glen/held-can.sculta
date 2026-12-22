@@ -1,0 +1,8 @@
+# title 浇水壶 / Held: watering can
+# Held things: the grip is at 0, -Y is forward.
+def iron(m) = m | mat("iron", color=(.3,.31,.35), metallic=.5, roughness=.5)
+def teal(m) = m | mat("teal", color=(.27,.55,.55), roughness=.41)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+
+root__can = teal(cyl(.08,.14,segs=9) | move(0,-.02,-.12) | add(cone(.03,.015,.2,segs=6) | rot(62,0,0), at=(0,-.16,-.1)))
+root__grip = iron(ring(.06,.015,8) | rot(0,90,0) | move(0,0,-.03))

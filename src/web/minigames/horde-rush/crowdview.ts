@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { Batch, square } from './batch'
 import { ALLY, CAP, FOE, FOE_AIR } from './crowd'
 import type { Battle, Fx as Event } from './engine'
-import { CHIP, DOT, PUFF, SHOCK, STAR, rgb, type Fx } from './fx'
+import { CHIP, PUFF, SHOCK, STAR, rgb, type Fx } from './fx'
 import type { Land } from './land'
 import { liftGrid } from './maps'
 import type { ModelLibrary } from './models'
@@ -14,6 +14,7 @@ import { crowdMaterial, GAITS, PROP, propMaterial } from './style'
 import { heroKit } from './tech'
 import type { UnitKind } from './types'
 import { UNITS } from './units'
+import { TONES, stuff, type Vfx } from './vfx'
 
 const KINDS = Object.keys(UNITS) as UnitKind[], TAU = Math.PI * 2
 /** How the giants strike: how high the arms go, where they come to rest after the blow, how far the body turns into it, and how high it leaps before it lands. */
@@ -125,7 +126,7 @@ export class CrowdView {
   private walk = 0
   private clashes = 0
 
-  constructor(private battle: Battle, lib: ModelLibrary, private land: Land, private fx: Fx, rim: { value: THREE.Color }) {
+  constructor(private battle: Battle, lib: ModelLibrary, private land: Land, private fx: Fx, private vfx: Vfx, rim: { value: THREE.Color }) {
     for (const kind of KINDS) {
       const def = UNITS[kind], mat = this.keep(crowdMaterial(GAITS[kind], def.height, rim))
       const near = new Batch(lib.body(kind), mat, RUNNER, 64), far = new Batch(lib.body(kind, def.height * .15), mat, RUNNER, 128)
@@ -234,10 +235,10 @@ export class CrowdView {
     if (height < 2.5) return
     const now = Math.floor(phase / Math.PI), before = Math.floor((phase - dt * pace / GAITS[KINDS[this.code[i]]].stride * TAU) / Math.PI)
     if (now === before) return
-    const c = rgb(this.land.palette.dirt), s = height * .11, a = this.ang[i], side = now & 1 ? 1 : -1, r = this.battle.crowd.r[i] * .55
+    const c = rgb(this.land.palette.dirt), a = this.ang[i], side = now & 1 ? 1 : -1, r = this.battle.crowd.r[i] * .55
     const px = x + Math.cos(a) * r * side, pz = z - Math.sin(a) * r * side
-    for (let k = 0; k < 3; k++) this.fx.puff(PUFF, px, .15, pz, c, { life: .6, size: s, grow: s * 1.6, vx: (Math.random() - .5) * 2.4, vy: .5, vz: (Math.random() - .5) * 2.4, drag: 2, a: .6 })
-    if (height > 3) this.fx.ring(SHOCK, px, pz, .3, height * .5, c, .35, .4, 0)
+    this.vfx.roll(3, px, pz, height * .06, height * .5, height * .24, stuff(c))
+    if (height > 3) { this.fx.ring(SHOCK, px, pz, .3, height * .5, c, .35, .4, 0); this.vfx.spray('chunk', 2, px, .1, pz, stuff(c), { direction: [0, 1, 0], spread: .6, speed: [3, 6], size: [.12, .26] }) }
   }
 
   /** The tortoise of shields, the dome of a ward, and what is left of either. */
@@ -307,21 +308,24 @@ export class CrowdView {
   fell(e: Event) {
     const kind = KINDS.indexOf(e.kind as UnitKind), def = UNITS[e.kind as UnitKind], how = e.n ?? 3, y = e.y ?? 0, foe = e.side === FOE || e.side === FOE_AIR
     if (kind < 0) return
-    const colour = foe ? EMBER : AZURE, h = def.height
+    const colour = foe ? EMBER : AZURE, tone = foe ? TONES.wrath : TONES.core, h = def.height, { vfx } = this
     if (how === 0) {
       // Two bodies meet and both are gone in a flash.
       this.clashes++
       const calm = this.clashes > 70 ? .35 : 1
       if (Math.random() < calm) this.fx.puff(STAR, e.x, y + h * .6, e.z, foe ? WARM : PALE, { life: .16, size: .5 + h * .32, grow: .35, add: 1, a: .95 })
       if (Math.random() < calm) this.fx.puff(PUFF, e.x, y + h * .4, e.z, WHITE, { life: .34, size: .2 + h * .1, grow: .3, vy: 1.4, a: .8 })
-      for (let k = 0; k < 2 * calm; k++) this.fx.puff(CHIP, e.x, y + h * .6, e.z, colour, { life: .5, size: .09 + h * .03, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 3, vz: (Math.random() - .5) * 6, g: 16, spin: 9 })
-    } else if (how === 2) this.fx.puff(PUFF, e.x, y + h * .5, e.z, SMOKE, { life: .7, size: .2 + h * .1, grow: .5, vy: 1.8, a: .7 })
+      vfx.spray('spark', 2.5 * calm, e.x, y + h * .6, e.z, tone, { direction: [0, .7, 0], spread: 1, speed: [4, 9] })
+      vfx.spray('mote', .7 * calm, e.x, y + h * .6, e.z, tone, { size: [.3, .55], speed: [1, 3.5] })
+      if (Math.random() < calm) this.fx.puff(CHIP, e.x, y + h * .6, e.z, colour, { life: .5, size: .09 + h * .03, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 3, vz: (Math.random() - .5) * 6, g: 16, spin: 9 })
+    } else if (how === 2) { vfx.spray('flame', 1, e.x, y + h * .4, e.z, TONES.fire, { size: [.5 + h * .3, .8 + h * .4] }); vfx.spray('smoke', .5, e.x, y + h * .7, e.z, TONES.fire, { size: [.4 + h * .15, .7 + h * .2] }) }
     else if (Math.random() < .5) this.fx.puff(PUFF, e.x, y + h * .4, e.z, WHITE, { life: .3, size: .16 + h * .08, grow: .24, vy: 1, a: .65 })
     if (def.big) {
-      const c = rgb(this.land.palette.dirt)
       this.fx.ring(SHOCK, e.x, e.z, .5, h * 1.3, foe ? WARM : PALE, .5)
-      for (let k = 0; k < 12; k++) this.fx.puff(PUFF, e.x, y + .3, e.z, k & 1 ? c : WHITE, { life: .9, size: h * .14, grow: h * .22, vx: (Math.random() - .5) * 7, vy: 1 + Math.random() * 3, vz: (Math.random() - .5) * 7, drag: 2.4, a: .85 })
-      for (let k = 0; k < 14; k++) this.fx.puff(CHIP, e.x, y + h * .5, e.z, colour, { life: .9, size: .12 + h * .05, vx: (Math.random() - .5) * 11, vy: 4 + Math.random() * 7, vz: (Math.random() - .5) * 11, g: 18, spin: 8 })
+      vfx.flash(e.x, y + h * .5, e.z, h * 1.5, tone)
+      vfx.spray('spark', 8 + h * 3, e.x, y + h * .5, e.z, tone, { direction: [0, .5, 0], spread: 1.2, speed: [5, 12] })
+      vfx.spray('chunk', 5 + h * 2, e.x, y + h * .5, e.z, stuff(colour), { direction: [0, .8, 0], spread: 1, speed: [4, 9], size: [.08 + h * .04, .16 + h * .09] })
+      vfx.spray('smoke', 2 + h, e.x, y + h * .4, e.z, tone, { size: [h * .25, h * .42], speed: [1, 3] })
     }
     if (this.bodies.length > 620) return
     const speed = Math.hypot(e.vx ?? 0, e.vz ?? 0), a = e.a ?? 0, light = 1 / Math.sqrt(def.mass)
@@ -339,6 +343,9 @@ export class CrowdView {
       const o = bodies[i], def = UNITS[KINDS[o.kind]]
       if ((o.t += dt) >= o.life) { bodies[i] = bodies[bodies.length - 1]; bodies.pop(); continue }
       const u = o.t / o.life
+      // A giant hits the ground with a thud, and a cloud of dust hides how it is gone.
+      if (def.big && !(def.y ?? 0) && o.t - dt < THUD && o.t >= THUD) { const c = stuff(rgb(this.land.palette.dirt)); this.vfx.roll(9 + def.height * 2, o.x, o.z, def.height * .2, def.height * 1.3, def.height * .34, c); this.vfx.spray('dust', 3 + def.height, o.x, .5, o.z, c, { size: [def.height * .3, def.height * .5], speed: [.4, 1.6] }) }
+      if (def.big && dt > 0) { const at = def.height * (.2 + Math.random() * .6), tone = o.kit ? TONES.core : TONES.wrath; this.vfx.spray('spark', dt * 40, o.x, o.y + at, o.z, tone, { direction: [0, .6, 0], spread: 1.2, speed: [3, 8] }); this.vfx.spray('smoke', dt * 14, o.x, o.y + at, o.z, tone, { size: [def.height * .16, def.height * .3] }) }
       o.x += o.vx * dt; o.z += o.vz * dt
       if (o.vy > 0 || o.y > 0) { o.vy -= 21 * dt; o.y = Math.max(0, o.y + o.vy * dt); if (!o.y) { o.vx *= .4; o.vz *= .4; o.spin *= .3 } }
       o.turn = o.how === 1 || o.life === .85 ? o.turn + o.spin * dt : Math.max(-1.45, o.turn + o.spin * dt)
@@ -371,18 +378,15 @@ export class CrowdView {
       for (let i = this.walk; i < c.n; i += 12) if (c.alive[i] && c.layer[i] <= ALLY && c.pace[i] > .8) land.tramp(c.x[i], c.z[i], Math.min(.12, .011 * c.def[i].mass * dt * 60))
     }
   }
-  /** Sparks where a blow meets something hard. */
-  spark(x: number, y: number, z: number, c: readonly number[], n: number) {
-    for (let k = 0; k < n; k++) this.fx.puff(DOT, x, y, z, c, { life: .3, size: .16, vx: (Math.random() - .5) * 7, vy: 2 + Math.random() * 4, vz: (Math.random() - .5) * 7, g: 14, add: 1 })
-  }
-
   dispose() {
     for (const b of [...this.near, ...this.far, this.shields, this.domes, this.blobs]) b.dispose()
     for (const t of this.trash) t.dispose()
   }
 }
 const BLUE = rgb('#4cc3ff'), RED = rgb('#ff5a5a'), VIOLET = rgb('#c07bff'), GOLD = rgb('#ffc94d'), WOOD = rgb('#e09a55')
-const WARM = rgb('#ffd27a'), PALE = rgb('#cfeaff'), WHITE = rgb('#ffffff'), SMOKE = rgb('#4b4450'), EMBER = rgb('#ff6f4e'), AZURE = rgb('#5bb8ff')
+const WARM = rgb('#ffb648'), PALE = rgb('#86d0ff'), WHITE = rgb('#ffffff'), EMBER = rgb('#ff6f4e'), AZURE = rgb('#5bb8ff')
+/** Seconds until a giant that has been struck down lies on the ground. */
+const THUD = .5
 
 /** A round-cornered dome that fits over a block of runners. */
 function dome() {

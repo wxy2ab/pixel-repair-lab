@@ -1,0 +1,16 @@
+# title 雪灯 / Snow lantern
+# A lantern built of snowballs that never melts. 1 tall. On Z=0.
+def pane(m) = m | mat("pane", color=(1,.76,.4), emissive=(1,.7,.3), roughness=.5)
+def snow(m) = m | mat("snow", color=(.93,.95,.98), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+
+root__balls = snow(orb(.2) | move(.31,.02,.16))
+root__ballsb = snow(orb(.2) | move(-.31,.01,.16))
+root__ballsc = snow(orb(.19) | move(.02,.31,.16))
+root__ballsd = snow(orb(.19) | move(-.01,-.31,.16))
+root__balls2 = snow(orb(.17) | move(.18,.17,.42))
+root__balls2b = snow(orb(.17) | move(-.17,-.16,.42))
+root__balls2c = snow(orb(.16) | move(-.17,.18,.42))
+root__top = snow(orb(.17) | move(.01,0,.68))
+glow__light = pane(ball(.15) | move(.1,-.1,.36))

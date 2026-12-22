@@ -1,0 +1,7 @@
+# title 花束 / Held: flowers
+def pink(m) = m | mat("pink", color=(.93,.6,.64), roughness=.41)
+def green(m) = m | mat("green", color=(.4,.62,.28), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+
+root__stems = green(cone(.012,.04,.16,segs=6) | move(0,-.02,.04))
+root__blooms = pink(ball(.035) | move(-.03,-.03,.14) | add(ball(.035), at=[(.03,-.02,.15),(0,-.05,.17)]))

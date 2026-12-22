@@ -1,0 +1,16 @@
+# title 告示牌 / Notice board
+# Where works are proposed. 1.7 wide, 1.9 tall. Front to -Y, on Z=0.
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def tile(m) = m | mat("tile", color=(.741,.361,.251), roughness=.81)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def paper(m) = m | mat("paper", color=(.93,.87,.73), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def side(p,a,b) = extrude2d(p,a,b) | rot(90,0,0) | rot(0,0,90)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__posts = beam(slab(.12,.12,1.6,.02) | move(-.72,0,.8) | mirror(x))
+root__panel = wood(slab(1.5,.08,.9,.02) | move(0,0,1.05))
+root__roof = tile(side([(-.34,1.58),(0,1.84),(.34,1.58),(.3,1.5),(0,1.72),(-.3,1.5)],-.95,.95))
+root__notes = paper(box(.34,.03,.42) | move(-.44,-.05,1.12) | add(box(.3,.03,.34), at=(.06,-.05,1.0)) | add(box(.26,.03,.36), at=(.48,-.05,1.14)))
+root__pins = red(ball(.035) | move(-.44,-.075,1.29) | add(ball(.035), at=[(.06,-.075,1.13),(.48,-.075,1.28)]))

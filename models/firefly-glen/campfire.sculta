@@ -1,0 +1,11 @@
+# title 篝火 / Campfire
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def bark(m) = m | mat("bark", color=(.38,.27,.18), roughness=.21)
+def ember(m) = m | mat("ember", color=(1,.5,.18), emissive=(1,.5,.15), roughness=.5)
+def gleam(m) = m | mat("gleam", color=(1,.9,.55), emissive=(1,.9,.5), roughness=.5)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+
+root__stones = stone(ball(.1) | move(.36,0,.05) | add(ball(.1), at=[(.18,.31,.05),(-.18,.31,.05),(-.36,0,.05),(-.18,-.31,.05),(.18,-.31,.05)]))
+root__logs = bark(cyl(.05,.5,segs=6,axis=x) | rot(0,16,0) | move(0,0,.13) | add(cyl(.05,.5,segs=6,axis=y) | rot(16,0,0), at=(0,0,.17)))
+glow__fire = ember(cone(.14,.01,.44,segs=7) | move(0,0,.36))
+glow__inner = gleam(cone(.08,.01,.26,segs=6) | move(.06,-.08,.3))

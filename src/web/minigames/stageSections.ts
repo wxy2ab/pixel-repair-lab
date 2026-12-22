@@ -11,5 +11,8 @@ function dragonClaw(): StageSection[] {
   }
   return sections
 }
+/** Twelve chapters, three to a season. */
+const seasons = [['春', 'Spring'], ['夏', 'Summer'], ['秋', 'Autumn'], ['冬', 'Winter']]
+  .map(([zh, en], i): StageSection => ({ from: i * 3 + 1, to: i * 3 + 3, name: { zh, en } }))
 /** Headings in the level picker, by scenario number. Games without an entry show one plain grid. */
-export const stageSections: Readonly<Record<string, readonly StageSection[]>> = { 'dragon-claw': dragonClaw() }
+export const stageSections: Readonly<Record<string, readonly StageSection[]>> = { 'dragon-claw': dragonClaw(), 'firefly-glen': seasons }

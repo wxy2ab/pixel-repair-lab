@@ -1,0 +1,8 @@
+# title 尖毡帽 / Hat: felt
+def trim(m) = m | mat("trim", color=(.31,.561,.545), roughness=.5)
+def yellow(m) = m | mat("yellow", color=(.93,.73,.32), roughness=.41)
+def disc(r,n=12,dx=0,dy=0) = [(r*cos(i*2*pi/n)+dx, r*sin(i*2*pi/n)+dy) for i in range(n)]
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+head__hat = trim(loft([(.86,disc(.29,12)),(.89,disc(.285,12)),(.93,disc(.2,12)),(1.06,disc(.14,12)),(1.18,disc(.08,12,.03,.02)),(1.27,disc(.03,12,.08,.04))]))
+head__feather = yellow(slab(.03,.1,.22,.01) | rot(-18,0,14) | move(.19,.02,1.02))

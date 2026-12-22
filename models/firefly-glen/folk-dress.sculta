@@ -1,0 +1,11 @@
+# title 裙装 / Dress
+def trim(m) = m | mat("trim", color=(.31,.561,.545), roughness=.5)
+def cloth(m) = m | mat("cloth", color=(.949,.914,.894), roughness=.41)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.41)
+def skin(m) = m | mat("skin", color=(.949,.788,.627), roughness=.6)
+def along(p,a,b) = extrude2d(p,-b,-a) | rot(90,0,0)
+
+torso__dress = cloth(revolve([(0,.09),(.2,.09),(.21,.14),(.165,.3),(.115,.43),(.105,.555),(.05,.6),(0,.6)],segs=12))
+torso__apron = cream(along([(-.09,.13),(.09,.13),(.07,.4),(.06,.5),(-.06,.5),(-.07,.4)],-.2,-.06) | intersect(revolve([(0,.09),(.218,.09),(.226,.14),(.18,.3),(.13,.43),(.12,.555),(0,.6)],segs=12)))
+torso__sash = trim(revolve([(.09,.41),(.132,.41),(.128,.45),(.09,.45)],segs=12))
+torso__neck = skin(cyl(.055,.1,segs=7) | move(0,0,.6))

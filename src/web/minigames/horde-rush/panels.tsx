@@ -81,24 +81,28 @@ export function wares(b: Battle, tab: Tab): Ware[] {
   }
 }
 
-export function Dock({ battle, ui, tab, tool, point, L, onTab, onTool, onHint }: {
-  battle: Battle; ui: Ui; tab: Tab; tool: Tool | null; /** The button the lesson is talking about. */ point?: string; L: Say
-  onTab(t: Tab): void; onTool(w: Ware): void; onHint(w: Ware | null): void
+/** The shop. Folded away it is a single button, which is also the one that folds it. */
+export function Dock({ battle, ui, tab, tool, point, folded, L, onTab, onTool, onHint, onFold }: {
+  battle: Battle; ui: Ui; tab: Tab; tool: Tool | null; /** The button the lesson is talking about. */ point?: string; folded: boolean; L: Say
+  onTab(t: Tab): void; onTool(w: Ware): void; onHint(w: Ware | null): void; onFold(): void
 }) {
   const shown = TABS.map(t => ({ t, list: wares(battle, t) })).filter(s => s.list.length), now = shown.find(s => s.t === tab) ?? shown[0]
   if (!now) return null
   return <nav className="hr-dock" aria-label={L(TEXT.build)}>
-    {shown.length > 1 && <div className="hr-tabs" role="tablist">{shown.map(({ t, list }) => <button key={t} type="button" role="tab" data-tab={t} aria-selected={t === now.t}
+    <div className="hr-rail">{!folded && shown.length > 1 && <div className="hr-tabs" role="tablist">{shown.map(({ t, list }) => <button key={t} type="button" role="tab" data-tab={t} aria-selected={t === now.t}
       data-point={(t !== now.t && !!point && list.some(w => w.id === point)) || undefined} onClick={() => onTab(t)}>
       <Glyph name={TAB_ICONS[t]} size={18} /><span>{L(TEXT.tabs[t])}</span></button>)}</div>}
-    <div className="hr-wares">{now.list.map((w, i) => <button key={w.id} type="button" className="hr-ware" data-ware={w.id} style={tinted(w.tint)} data-locked={!w.open || undefined}
+      <button type="button" className="hr-fold" data-act="fold" aria-expanded={!folded} aria-controls="hr-wares" aria-label={L(folded ? TEXT.unfold : TEXT.fold)} title={L(folded ? TEXT.unfold : TEXT.fold) + ' (B)'}
+        data-point={(folded && !tool && shown.some(s => s.list.some(w => w.id === point))) || undefined} onClick={onFold}>
+        {folded && <><Glyph name="hammer" size={18} /><span>{L(TEXT.build)}</span></>}<Glyph name="chevron" size={18} /></button></div>
+    {!folded && <div className="hr-wares" id="hr-wares">{now.list.map((w, i) => <button key={w.id} type="button" className="hr-ware" data-ware={w.id} style={tinted(w.tint)} data-locked={!w.open || undefined}
       data-poor={(w.open && ui.gold < w.cost) || undefined} data-point={(point === w.id && !tool) || undefined} aria-pressed={sameTool(tool, w.tool)}
       aria-label={`${L(w.name)} · ${w.open ? `${w.cost} ${L(TEXT.gold)}` : L(TEXT.locked)}`} onClick={() => onTool(w)}
       onPointerEnter={e => { if (e.pointerType === 'mouse') onHint(w) }} onPointerLeave={() => onHint(null)}>
       <Face name={w.id} /><span>{L(brief(w.name))}</span>
       {w.open ? <Cost gold={w.cost} poor={ui.gold < w.cost} /> : <b className="hr-cost"><Glyph name="lock" size={14} /></b>}
       {i < 9 && <kbd>{i + 1}</kbd>}
-    </button>)}</div>
+    </button>)}</div>}
   </nav>
 }
 

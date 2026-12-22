@@ -1,0 +1,7 @@
+# title 路牌 / Signpost
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def pale(m) = m | mat("pale", color=(.78,.62,.42), roughness=.71)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__post = beam(slab(.1,.1,1.5,.02) | move(0,0,.75))
+root__boards = pale(slab(.74,.05,.18,.02) | move(.22,-.06,1.32) | add(slab(.66,.05,.17,.02) | rot(0,5,0), at=(-.18,-.06,1.08)))

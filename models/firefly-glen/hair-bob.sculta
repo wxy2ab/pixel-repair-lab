@@ -1,0 +1,5 @@
+# title 齐耳短发 / Hair: bob
+def hair(m) = m | mat("hair", color=(.42,.275,.188), roughness=.6)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+
+head__hair = hair(orb(.225) | scale(1.07,1.03,1) | move(0,.015,.795) | cut(box(.7,.34,.36), at=(0,-.2,.66)))

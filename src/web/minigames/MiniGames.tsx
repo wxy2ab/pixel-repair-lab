@@ -24,6 +24,7 @@ const SkyRunner = lazy(() => import('./SkyRunner'))
 const HeroTowers = lazy(() => import('./hero-towers/HeroTowers'))
 const HordeRush = lazy(() => import('./horde-rush/HordeRush'))
 const DragonClaw = lazy(() => import('./dragon-claw/DragonClaw'))
+const FireflyGlen = lazy(() => import('./firefly-glen/FireflyGlen'))
 const P0nicGame = lazy(() => import('./P0nicGame'))
 const OpenGamePlayer = lazy(() => import('./OpenGamePlayer'))
 
@@ -54,6 +55,7 @@ const games = [
   { id: 'hero-towers', zh: '英雄塔防', en: 'Hero Towers', rule: ['指挥英雄守卫城堡，在塔位上建造 16 种防御塔并选择专精，采集资源、变身飞龙，击退首领大军。', 'Lead a hero, build 16 kinds of towers on fixed pads, choose specializations, harvest resources, ride a dragon and stop the boss armies.'] },
   { id: 'horde-rush', zh: '酷跑塔防', en: 'Horde Rush', rule: ['成千上万的敌军列队狂奔，冲向魔法核心。随处建塔、开兵营，让自家大军迎头对撞，再派英雄筑墙埋雷。', 'Thousands of runners charge the magic core in step. Build anywhere, train an army that charges back, and send the hero to wall roads and lay mines.'] },
   { id: 'dragon-claw', zh: '龙爪军团', en: 'Dragon Claw Legion', rule: ['率领蓝方攻城或红方守城，建兵营、养飞龙，用千军万马的兵海攻下敌方核心。', 'Storm the city in blue or hold it in red. Raise camps and dragons and flood the enemy core.'] },
+  { id: 'firefly-glen', zh: '萤谷小镇', en: 'Firefly Glen', rule: ['守护云海上的一座微缩小镇。收集萤火虫的光，用细雨、暖阳和清风实现居民的心愿，看着小镇在四季里慢慢长大。', 'Look after a tiny town above the clouds. Gather firefly light, grant wishes with rain, sun and wind, and watch it grow through the seasons.'] },
   { id: 'p0nic', zh: '公司修罗场生存', en: 'P0NIC', rule: ['在办公室中抵御一波波敌人，搭配武器与道具生存下去。', 'Survive waves of enemies in the office with weapons and upgrades.'] },
   ...openGameShelf,
 ] as const
@@ -64,7 +66,7 @@ const groups = {
 } as const
 type Group = keyof typeof groups
 const categories: Record<MiniGameId, Exclude<Group, 'all' | 'favorites'>> = {
-  '1024': 'puzzle', sudoku: 'puzzle', kenken: 'puzzle', 'glyph-garden': 'puzzle', 'sort-stack': 'puzzle', 'merge-bakery': 'puzzle',
+  '1024': 'puzzle', sudoku: 'puzzle', kenken: 'puzzle', 'glyph-garden': 'puzzle', 'sort-stack': 'puzzle', 'merge-bakery': 'puzzle', 'firefly-glen': 'puzzle',
   gomoku: 'board', go: 'board', chess: 'board', xiangqi: 'board', halma: 'board', mistvale: 'board',
   doudizhu: 'cards', guandan: 'cards', shuangkou: 'cards', 'big-two': 'cards', tractor: 'cards',
   bridge: 'cards', spider: 'cards', 'three-kingdoms': 'cards', freecell: 'cards', holdem: 'cards',
@@ -79,7 +81,7 @@ function cover(game: typeof games[number]) {
     src={import.meta.env.BASE_URL + 'games/mistvale/art/valley.png'} alt="" />
   if (game.id === 'cinderwatch') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={import.meta.env.BASE_URL + 'minigames/cinderwatch/cover.svg'} alt="" />
-  if (game.id === 'hero-towers' || game.id === 'horde-rush' || game.id === 'dragon-claw') return <img className="mini-cover mini-cover-art" loading="lazy"
+  if (game.id === 'hero-towers' || game.id === 'horde-rush' || game.id === 'dragon-claw' || game.id === 'firefly-glen') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={import.meta.env.BASE_URL + 'minigames/' + game.id + '/cover.webp'} alt="" />
   return 'layout' in game || game.id === 'glyph-garden' || game.id === 'gate-legion' || game.id === 'sky-runner'
     ? <img className="mini-cover mini-cover-art" loading="lazy" src={import.meta.env.BASE_URL + 'minigames/opengame/' + game.id + '.webp'} alt="" />
@@ -157,7 +159,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
       <h1>{current[locale]}</h1>{campaign}
       <Suspense fallback={loading}><OpenGamePlayer game={current} locale={locale} stage={stage} nextHref={nextHref} onComplete={mode.onComplete} /></Suspense>
     </> : <MiniGameScreen title={current[locale]} locale={locale} level={stage?.scenario} campaign={campaign} cardWins={cardTable ? cardWins : undefined}
-      supportsLandscape={cardTable || categories[current.id] === 'board' || current.id === 'hero-towers' || current.id === 'horde-rush' || current.id === 'dragon-claw' || current.id === 'p0nic'}
+      supportsLandscape={cardTable || categories[current.id] === 'board' || current.id === 'hero-towers' || current.id === 'horde-rush' || current.id === 'dragon-claw' || current.id === 'firefly-glen' || current.id === 'p0nic'}
       cleared={Boolean(stage && cleared.has(stage.id))} nextHref={nextHref}>
       <Suspense fallback={loading}><ClassicGame id={current.id} locale={locale} seed={stage?.seed} nextHref={nextHref} {...mode} /></Suspense>
     </MiniGameScreen>}
@@ -175,6 +177,7 @@ function ClassicGame({ id, seed, nextHref, ...props }: {
   if (id === 'hero-towers') return <HeroTowers {...props} nextHref={nextHref} />
   if (id === 'horde-rush') return <HordeRush {...props} nextHref={nextHref} />
   if (id === 'dragon-claw') return <DragonClaw {...props} nextHref={nextHref} />
+  if (id === 'firefly-glen') return <FireflyGlen {...props} nextHref={nextHref} />
   if (id === 'p0nic') return <P0nicGame {...props} />
   if (id === 'chess' || id === 'xiangqi') return <RoyalGames game={id} {...props} />
   if (id === 'three-kingdoms') return <AllianceGame {...props} seed={seed} nextHref={nextHref} />

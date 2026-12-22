@@ -1,0 +1,8 @@
+# title 白胡子 / Hair: beard
+def hair(m) = m | mat("hair", color=(.42,.275,.188), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+
+head__beard = hair(orb(.15) | scale(1.05,.75,1.1) | move(0,-.1,.63))
+head__tash = hair(ball(.045) | scale(1.4,.7,.7) | move(-.045,-.2,.71) | mirror(x))
+head__sides = hair(orb(.216) | scale(1.05,1.02,.7) | move(0,.03,.77) | cut(box(.8,.4,.8), at=(0,-.17,.75)))

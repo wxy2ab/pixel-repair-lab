@@ -1,0 +1,16 @@
+# title 母鸡 / Hen
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def black(m) = m | mat("black", color=(.15,.13,.16), roughness=.6)
+def white(m) = m | mat("white", color=(.96,.95,.92), roughness=.6)
+def orange(m) = m | mat("orange", color=(.92,.5,.18), roughness=.6)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def orb(r) = revolve([(0,-r),(r*.5,-r*.866),(r*.866,-r*.5),(r,0),(r*.866,r*.5),(r*.5,r*.866),(0,r)],segs=12)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+body__body = white(orb(.12) | scale(.9,1.2,1) | move(0,.01,.17))
+body__tail = white(cone(.07,.02,.14,segs=6) | rot(-46,0,0) | move(0,.15,.25))
+body__legs = orange(cyl(.012,.09,segs=4) | move(-.04,0,.04) | mirror(x))
+head__head = white(orb(.06) | move(0,-.13,.3) | add(cyl(.045,.12,segs=7) | rot(24,0,0), at=(0,-.1,.23)))
+head__comb = red(slab(.02,.08,.05,.008) | move(0,-.12,.365) | add(ball(.018), at=(0,-.175,.26)))
+head__beak = orange(cone(.02,.003,.05,segs=5) | rot(90,0,0) | move(0,-.205,.295))
+head__eyes = black(ball(.01) | move(-.045,-.16,.315) | mirror(x))

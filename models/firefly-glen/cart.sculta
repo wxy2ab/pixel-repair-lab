@@ -1,0 +1,17 @@
+# title 手推车 / Cart
+# 1.6 long, handles to +Y.
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def clay(m) = m | mat("clay", color=(.74,.42,.28), roughness=.8)
+def blue(m) = m | mat("blue", color=(.34,.49,.68), roughness=.41)
+def yellow(m) = m | mat("yellow", color=(.93,.73,.32), roughness=.41)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__bed = wood(slab(.8,1.1,.08,.02) | move(0,0,.42) | add(slab(.05,1.1,.24,.015), at=[(-.38,0,.56),(.38,0,.56)]) | add(slab(.7,.05,.24,.015), at=(0,-.52,.56)))
+root__shafts = beam(slab(.06,.9,.06,.015) | rot(8,0,0) | move(-.3,.9,.48) | mirror(x) | add(slab(.06,.06,.4,.015), at=[(-.3,.6,.2),(.3,.6,.2)]))
+root__wheels = beam(ring(.3,.05,12) | rot(0,90,0) | move(-.46,-.15,.31) | mirror(x))
+root__spokes = wood(box(.05,.05,.56) | move(-.46,-.15,.31) | add(box(.05,.56,.05), at=(-.46,-.15,.31)) | mirror(x))
+load__bundles = blue(slab(.34,.4,.26,.07) | move(-.15,-.24,.6))
+load__bundlesb = yellow(slab(.3,.34,.24,.07) | move(.18,.1,.6))
+load__pot = clay(cyl(.13,.24,segs=9) | move(-.18,.28,.6))

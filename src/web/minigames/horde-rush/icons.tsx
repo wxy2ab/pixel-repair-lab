@@ -34,6 +34,8 @@ const SHAPES = {
   map: <><path d="m3.5 6 5.5-2 6 2 5.5-2v14l-5.5 2-6-2-5.5 2Z" /><path d="M9 4v14m6-12v14" /></>,
   robot: <><path d="M12 8V4.6M2.6 12.2v3.2m18.8-3.2v3.2M9 12.6v1.2m6-1.2v1.2M9.6 16.6h4.8" /><rect x="5" y="8" width="14" height="11.5" rx="3.6" /><circle cx="12" cy="3.4" r="1.1" /></>,
   back: <path d="M9 6 4 11l5 5M4 11h10a6 6 0 0 1 6 6v1" />,
+  hammer: <><path d="m12.6 4.2 7.2 7.2-3 3-7.2-7.2Z" /><path d="M12 9.6 4 17.6a1.7 1.7 0 0 0 2.4 2.4l8-8" /></>,
+  chevron: <path d="m5.5 9 6.5 6.5L18.5 9" />,
 } satisfies { [name: string]: ReactNode }
 export type GlyphName = keyof typeof SHAPES
 

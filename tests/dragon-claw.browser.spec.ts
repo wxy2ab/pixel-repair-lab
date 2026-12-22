@@ -27,7 +27,8 @@ test('the first lesson waits for the player, lights up what to press and moves o
   await expect(game.locator('.dc-site[data-glow]')).toHaveCount(4)
   await game.locator('.dc-site[data-glow]').first().click()
   await game.locator('.dc-card[data-glow]').click()
-  await expect(coach).toContainText('风弩营')
+  // Drawn in software on a busy machine, one press can take several seconds to show.
+  await expect(coach).toContainText('风弩营', { timeout: 30_000 })
   await game.locator('.dc-site[data-glow]').first().click()
   await game.locator('.dc-card[data-glow]').click()
   await coach.getByRole('button', { name: '知道了' }).click()
@@ -115,9 +116,10 @@ test('a paused battle can be started over after a second press', async ({ page }
   const paused = game.getByRole('group', { name: '已暂停' })
   await paused.getByRole('button', { name: '重新开始' }).click()
   await expect(game.getByRole('button', { name: /^龙爪兵营 1 级/ })).toBeVisible()
-  await paused.getByRole('button', { name: /再点一次/ }).click()
+  // The question is withdrawn after 3.5 s. A mouse press waits for two still frames, which can take longer than that in software.
+  await paused.getByRole('button', { name: /再点一次/ }).press('Enter')
   // The same level from the top: no buildings, no pause, the clock at the start.
-  await expect(paused).toBeHidden()
+  await expect(paused).toBeHidden({ timeout: 30_000 })
   const again = game.getByRole('button', { name: '开战' })
   if (await again.isVisible()) await again.click()
   await expect(game.locator('.dc-site[data-empty]').first()).toBeVisible()

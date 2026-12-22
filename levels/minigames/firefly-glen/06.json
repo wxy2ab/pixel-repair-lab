@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-06",
+  "game": "firefly-glen",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "崖下的门",
+    "en": "The Door in the Cliff"
+  }
+}

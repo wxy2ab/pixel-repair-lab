@@ -12,6 +12,7 @@ import { ModelLibrary, type Shapes } from './models'
 import { portraits, Studio } from './portraits'
 import { clamp } from './rng'
 import { Scenery } from './scenery'
+import { Vfx } from './vfx'
 import { Works } from './works'
 
 const FOV = 34, NEAREST = 17, FARTHEST = 96
@@ -23,6 +24,7 @@ export class View {
   readonly works: Works
   readonly land: Land
   readonly fx = new Fx()
+  readonly vfx = new Vfx()
   /** How strongly the horde's road is marked on the ground. */
   showRoads = 0
   /** Where the hero has been sent. */
@@ -59,6 +61,8 @@ export class View {
   private tried: { pace: number; at: number } | null = null
   private settled = false
   private ray = new THREE.Raycaster()
+  /** Whether the player's system asks for less motion. */
+  private still = window.matchMedia('(prefers-reduced-motion: reduce)')
 
   constructor(readonly canvas: HTMLCanvasElement, readonly battle: Battle, shapes: Shapes, o: { grade?: number } = {}) {
     const renderer = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
@@ -78,11 +82,13 @@ export class View {
     const homes = homesOn(map, this.land)
     this.scenery = new Scenery(map, this.land, this.lib, this.rim, homes)
     this.critters = new CritterView(battle, this.lib, this.land, this.fx, homes, this.scenery.cover, this.rim)
-    this.crowd = new CrowdView(battle, this.lib, this.land, this.fx, this.rim)
-    this.works = new Works(battle, this.lib, this.land, this.fx, this.rim)
-    this.blasts = new Blasts(battle, this.fx, this.crowd, this.works, this.land, this.rim)
+    this.crowd = new CrowdView(battle, this.lib, this.land, this.fx, this.vfx, this.rim)
+    this.works = new Works(battle, this.lib, this.land, this.fx, this.vfx, this.rim)
+    this.blasts = new Blasts(battle, this.fx, this.vfx, this.crowd, this.works, this.land, this.rim)
     this.blasts.shake = (k, x, z) => { this.tremor = Math.min(1.5, this.tremor + k * clamp(1.25 - Math.hypot(x - this.tx, z - this.tz) / (this.dist * .75), 0, 1)) }
-    this.scene.add(this.land.group, this.scenery.group, this.critters.group, this.crowd.group, this.works.group, this.blasts.group, this.fx.group)
+    this.blasts.gaze = () => { const h = Math.tan(this.camera.fov * Math.PI / 360) * this.dist; return { x: this.tx, z: this.tz, w: h * this.camera.aspect, h } }
+    this.scene.add(this.land.group, this.scenery.group, this.critters.group, this.crowd.group, this.works.group, this.blasts.group, this.fx.group, this.vfx.group)
+    this.vfx.sees = (x, y, z, r) => this.eye.sees(x, y, z, r)
     this.tx = this.gx = map.core.x
     this.tz = this.gz = map.core.z - 13
     this.setGrade(o.grade ?? 0)
@@ -91,7 +97,7 @@ export class View {
   /** A phone may take the graphics card away while the page is out of sight. Everything is sent there again but the shadows. */
   private restored = () => { this.works.moved = true }
   /** Readies what has not been on the screen yet, so that the first shot or blast does not make the picture stutter. */
-  warm() { this.renderer.compile(this.scene, this.camera); this.studio.warm() }
+  warm() { this.renderer.compile(this.scene, this.camera); this.vfx.warm(this.renderer, this.camera); this.studio.warm() }
 
   private light() {
     const { w, h } = this.battle.map, p = this.land.palette, sun = new THREE.DirectionalLight(p.sun, p.sunK)
@@ -119,7 +125,7 @@ export class View {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, g.ratio))
     this.renderer.setSize(this.width, this.height, false)
     this.eye.fine = g.fine
-    this.fx.thrift = g.thrift
+    this.fx.thrift = this.vfx.thrift = g.thrift
   }
   /** The sheet of small pictures for the buttons. Drawn on this canvas, so it has to be asked for before the first frame. */
   portraits() {
@@ -227,9 +233,11 @@ export class View {
 
   /** `dt` is real time, `speed` how fast the battle runs (0 while paused), `alpha` how far it is between two steps. */
   frame(dt: number, speed: number, alpha: number, step: number) {
-    const { battle: b, fx } = this, game = dt * speed, live = speed > 0 || b.phase === 'won' || b.phase === 'lost' ? Math.max(game, b.phase === 'playing' || b.phase === 'ready' ? game : dt) : 0
+    const { battle: b, fx, vfx } = this, game = dt * speed, live = speed > 0 || b.phase === 'won' || b.phase === 'lost' ? Math.max(game, b.phase === 'playing' || b.phase === 'ready' ? game : dt) : 0
     this.land.time.value += live || dt * .4
     fx.open()
+    vfx.calm = this.still.matches
+    vfx.age(live, this.camera)
     if (b.fx.length) {
       for (const e of b.fx) { this.blasts.event(e); this.critters.hear(e) }
       b.fx.length = 0
@@ -237,7 +245,7 @@ export class View {
     if (this.follow && b.hero.i >= 0) { const i = b.hero.i; this.gx += (b.crowd.x[i] - this.gx) * Math.min(1, dt * 4); this.gz += (b.crowd.z[i] - 2 - this.gz) * Math.min(1, dt * 4); this.confine() }
     const glide = 1 - Math.exp(-dt * 11)
     this.tx += (this.gx - this.tx) * glide; this.tz += (this.gz - this.tz) * glide; this.dist += (this.goalDist - this.dist) * glide
-    this.tremor = Math.max(0, this.tremor - dt * (1.6 + this.tremor * 2.4))
+    this.tremor = vfx.calm ? 0 : Math.max(0, this.tremor - dt * (1.6 + this.tremor * 2.4))
     this.aim()
 
     this.scenery.rush = b.phase === 'playing' && b.queue.length ? 1 : 0
@@ -250,6 +258,7 @@ export class View {
     if (this.roads > .02) this.signs()
     this.heroMarks(dt)
     fx.close(live)
+    vfx.frame(live, this.camera)
 
     if ((this.wearT += live) > .2) { this.land.settle(this.wearT); this.wearT = 0 }
     if (b.map.ground.version !== this.built) { this.built = b.map.ground.version; this.scenery.clear([...b.map.ground.boxes.values()]); this.works.moved = true }
@@ -257,6 +266,7 @@ export class View {
     // Shadows of buildings and trees change rarely; turning towers get by with a few updates a second.
     if (this.works.moved && (this.shadowT -= dt) <= 0) { this.renderer.shadowMap.needsUpdate = true; this.works.moved = false; this.shadowT = .1 }
     this.renderer.render(this.scene, this.camera)
+    vfx.drawn()
     this.watch(dt)
   }
 
@@ -297,10 +307,10 @@ export class View {
     if (this.grade === GRADES.length - 1) this.settled = true
     else this.setGrade(this.grade + 1)
   }
-  get stats() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, seen: this.crowd.seen, sprites: this.fx.count, grade: this.grade, ms: this.pace } }
+  get stats() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, seen: this.crowd.seen, sprites: this.fx.count + this.vfx.count, grade: this.grade, ms: this.pace } }
 
   dispose() {
-    this.blasts.dispose(); this.works.dispose(); this.crowd.dispose(); this.critters.dispose(); this.scenery.dispose(); this.land.dispose(); this.fx.dispose(); this.studio.dispose(); this.lib.dispose()
+    this.blasts.dispose(); this.works.dispose(); this.crowd.dispose(); this.critters.dispose(); this.scenery.dispose(); this.land.dispose(); this.fx.dispose(); this.vfx.dispose(); this.studio.dispose(); this.lib.dispose()
     this.sun.shadow.dispose()
     this.canvas.removeEventListener('webglcontextrestored', this.restored)
     // Every battle gets a canvas of its own, so the old one gives its memory back at once.
