@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import type { Locale } from '../../../shared/types'
-import { playGameSound, type GameSoundCue } from '../../challengeSound'
+import { playGameSound, whenAudible } from '../../challengeSound'
 import { Commander } from './commander'
 import { aidById, buildById, researchById, resortById, resortsOf, skillById } from './content'
 import { Battle, BURNING, DECISIVE, SOUND, STEP, type Fx, type Outcome, type Struct } from './engine'
@@ -13,6 +13,7 @@ import { portraits, type Portraits } from './portraits'
 import { BattleView, weaponReach } from './render'
 import { readSave, record, writeSave } from './save'
 import sculpts from './sculpts.generated.json'
+import { placeOn, Soundscape } from './sound'
 import { REFUSED } from './text'
 import './dragon-claw.css'
 
@@ -61,6 +62,7 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
   const view = useRef<BattleView | null>(null)
   /** Where a skill is being aimed, in metres. */
   const spot = useRef<[number, number] | null>(null)
+  const ear = useRef<Soundscape | null>(null)
   /** Turns what happened in the battle into words and sounds. */
   const heard = useRef<(events: readonly Fx[]) => void>(() => {})
   const linger = useRef(0), toastId = useRef(0), knocks = useRef(0)
@@ -87,7 +89,7 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
         const stars = won ? 1 + Number(core) + Number(fast) : 0
         const kept = won && spec.n ? record(spec.n, stars, battle.time) : undefined
         setVerdict({ won, stars, core, fast, best: kept?.best, record: !!kept?.before && battle.time < kept.before.seconds })
-        playGameSound(won ? 'win' : 'lose')
+        ear.current?.play(won ? 'victory' : 'defeat')
       } }
   })
   useEffect(() => {
@@ -95,6 +97,7 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
     let made: BattleView
     try { made = new BattleView(node, battle, shapes, side, seed) } catch { setBroken(true); return }
     view.current = made
+    const sound = ear.current = new Soundscape(battle, side, (x, y) => { const [sx, sy] = made.project(x, y); return placeOn(sx, sy, node.clientWidth || 1, node.clientHeight || 1) })
     const quiet = matchMedia('(prefers-reduced-motion: reduce)')
     made.calm = quiet.matches
     const calm = () => { made.calm = quiet.matches }
@@ -118,7 +121,6 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
     for (const bar of root.current!.querySelectorAll('.dc-top, .dc-dock')) observer.observe(bar)
     resize()
 
-    const cue = (name: GameSoundCue) => playGameSound(name)
     const float = (x: number, y: number, text: string) => {
       const box = floats.current
       if (!box || box.childElementCount > 14) return
@@ -127,49 +129,36 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
       label.addEventListener('animationend', () => label.remove())
       box.append(label)
     }
-    let clash = 0, helped = -99, warned = -99
+    let helped = -99, warned = -99
     const notice = (events: readonly Fx[]) => {
       const { locale } = live.current, zh = locale === 'zh'
-      let fallen = 0
+      sound.hear(events, live.current.speed)
       for (const e of events) {
         const own = e.side === side
-        if (e.k === 'die') fallen++
-        else if (e.k === 'gold') { if (own) { float(e.x, e.y, '+' + Math.round(e.a)); cue('coin') } }
-        else if (e.k === 'launch') { if (e.id === 'black' || e.id === 'bone' || e.id === 'loong' || e.id === 'emperor') cue('roar'); else if (e.id !== 'flame') cue('slide') }
-        else if (e.k === 'impact') cue(e.id === 'frost' ? 'frost' : e.id === 'bolt' ? 'zap' : 'boom')
-        else if (e.k === 'slam') { if (e.a > 2 || e.b > 4) cue('push') }
-        else if (e.k === 'bastion') { if (own) { say(zh ? '核心升起了护核塔' : 'The core has raised a tower of its own', 'good'); cue('build') } }
+        if (e.k === 'gold') { if (own) float(e.x, e.y, '+' + Math.round(e.a)) }
+        else if (e.k === 'bastion') { if (own) say(zh ? '核心升起了护核塔' : 'The core has raised a tower of its own', 'good') }
         else if (e.k === 'resort') {
           const def = resortById.get(e.id)!
-          cue(def.effect === 'wrath' ? 'boom' : def.effect === 'soul' ? 'roar' : 'horn')
           say((own ? (zh ? '绝境反击：' : 'Last resort: ') : zh ? '敌方绝境反击：' : 'The enemy fights back: ') + def.name[locale], own ? 'good' : 'bad')
-        } else if (e.k === 'blast') { if (e.a > 1.7) cue('burst') }
-        else if (e.k === 'build') { if (own) cue('build') }
-        else if (e.k === 'upgrade') { if (own) cue('upgrade') }
-        else if (e.k === 'mend') { if (own) cue(e.id === 'demolish' ? 'push' : 'towerMove') }
-        else if (e.k === 'cast') {
-          cue(e.id === 'thunder' ? 'zap' : e.id === 'firestorm' ? 'boom' : 'horn')
+        } else if (e.k === 'cast') {
           if (!own) say((zh ? '敌方施放' : 'The enemy casts ') + skillById.get(e.id)!.name[locale], 'bad')
         } else if (e.k === 'aid') {
           const def = aidById.get(e.id)!
-          cue(def.effect === 'strike' ? 'roar' : def.effect === 'gold' ? 'coin' : def.effect === 'shield' ? 'guard' : 'horn')
           if (!own) say((zh ? '敌方召唤' : 'The enemy calls ') + def.name[locale], 'bad')
           else if (def.effect === 'gold') float(e.x, e.y, '+' + battle.aidAmount(side, e.id))
         } else if ((e.k as string) === 'research') {
-          if (own) { say(researchById.get(e.id)!.name[locale] + (zh ? '研发完成，永久有效' : ' is finished and permanent'), 'good'); cue('scan') }
+          if (own) say(researchById.get(e.id)!.name[locale] + (zh ? '研发完成，永久有效' : ' is finished and permanent'), 'good')
         } else if (e.k === 'relief') {
           // One word per crisis, not one per squad.
           if (own && battle.time > helped + 15) say(zh ? '兵力不足一成，核心派出援兵' : 'The army is nearly gone. The core sends help', 'good')
-          if (own) { helped = battle.time; cue('horn') }
+          if (own) helped = battle.time
         } else if ((e.k as string) === 'moon') say(zh ? '血月升起，双方出兵加快' : 'Blood moon: camps on both sides surge')
         else if (e.k === 'raze' || (e.k as string) === 'ruin') {
-          cue('boom')
           const name = buildById.get(e.id)?.name[locale]
           if (e.id === 'gate') say(own ? (zh ? '城门被攻破了！' : 'A gate has fallen!') : zh ? '城门撞开了！' : 'The gate is open!', own ? 'bad' : 'good')
           else if (own && name) say(name + (e.k === 'raze' ? (zh ? '被摧毁了' : ' was destroyed') : zh ? '年久失修，垮成了废墟' : ' fell to ruin from wear'), 'bad')
         }
       }
-      if (fallen > 3 && battle.time > clash + .45) { clash = battle.time; cue('slash') }
     }
 
     heard.current = notice
@@ -191,7 +180,7 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
       }
       if (battle.time < battle.sides[side].perilUntil) {
         // One word per crisis.
-        if (battle.time > warned + 25) { cue('horn'); say(at.locale === 'zh' ? '陷入绝境！绝境技能已经开放' : 'On the brink! The last resorts are open', 'bad') }
+        if (battle.time > warned + 25) { sound.play('alarm'); say(at.locale === 'zh' ? '陷入绝境！绝境技能已经开放' : 'On the brink! The last resorts are open', 'bad') }
         warned = battle.time
       }
       at.nextStep()
@@ -202,6 +191,7 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
       made.showReach(chosen && reach ? { x: chosen.x, y: chosen.y, r: reach } : null)
       made.showTarget(at.aim && spot.current ? { x: spot.current[0], y: spot.current[1], r: skillById.get(at.aim)!.area! } : null)
       linger.current = Math.max(0, linger.current - dt)
+      sound.tick(dt, moving)
       made.frame(moving ? dt * at.speed : over ? dt * .5 : linger.current ? dt : 0, Math.min(1, acc / STEP))
       if (seen !== made.revision) {
         seen = made.revision
@@ -221,11 +211,12 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
     raf = requestAnimationFrame(frame)
     const wheel = (event: WheelEvent) => { event.preventDefault(); made.zoomTo(made.zoomed * Math.exp(-event.deltaY * (event.deltaMode === 1 ? .05 : .0016)), event.offsetX, event.offsetY) }
     node.addEventListener('wheel', wheel, { passive: false })
-    const away = () => { if (document.hidden) setPaused(true) }
+    const away = () => { if (document.hidden) { sound.dispose(); setPaused(true) } }
     document.addEventListener('visibilitychange', away)
     return () => {
       cancelAnimationFrame(raf); observer.disconnect(); node.removeEventListener('wheel', wheel)
       document.removeEventListener('visibilitychange', away); quiet.removeEventListener('change', calm)
+      sound.dispose(); ear.current = null
       made.dispose(); view.current = null
     }
   }, [battle, general, aide, side, seed, say])
@@ -267,10 +258,9 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
     battle.gift(side, CHEST.gold, CHEST.points)
     order(null); linger.current = 2
     say(zh ? `藏宝打开了：龙晶 +${CHEST.gold}，战略点 +${CHEST.points}` : `A hidden chest: +${CHEST.gold} crystals, +${CHEST.points} strategy points`, 'good')
-    playGameSound('coin')
   }
   const cycleSpeed = () => { const next = speed >= 3 ? 1 : speed + 1; setSpeed(next); writeSave({ speed: next }) }
-  const begin = () => { onStart(); root.current?.focus({ preventScroll: true }); playGameSound('horn') }
+  const begin = () => { onStart(); root.current?.focus({ preventScroll: true }); whenAudible(() => ear.current?.play('start')) }
 
   // ---------------------------------------------------------------- canvas input
   const pointers = useRef(new Map<number, { x: number; y: number }>()), drag = useRef({ moved: false, pinch: 0, zoom: 1 })
@@ -388,7 +378,7 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
     {zoomed && <button type="button" className="dc-wide" onClick={() => view.current?.zoomTo(1)}>{zh ? '看全图' : 'Whole field'}</button>}
     {sending && site !== null && <BuildSheet key={'site' + site} {...desk} index={site} onPeek={setPeek} onClose={close} onBuild={id => { if (order(battle.build(side, site, id))) { close(); root.current?.focus({ preventScroll: true }) } }} />}
     {sending && struct && <StructSheet key={struct.id} {...desk} struct={struct} onClose={close} onChange={() => { playGameSound('activate'); refresh() }} onUpgrade={() => { order(battle.upgrade(struct)) }} onRepair={() => { order(battle.repair(struct)) }}
-      onResearch={id => { if (order(battle.research(struct, id))) playGameSound('activate') }} onDemolish={() => { if (order(battle.demolish(struct))) { playGameSound('push'); close() } }} />}
+      onResearch={id => { if (order(battle.research(struct, id))) playGameSound('activate') }} onDemolish={() => { if (order(battle.demolish(struct))) close() }} />}
     {!started && <StartCard key={spec.config.map} level={spec} locale={locale} sheet={sheet} best={best} onStart={begin}>{setup && <FreeForm setup={setup.value} locale={locale} onChange={setup.change} />}</StartCard>}
     {verdict && <ResultCard battle={battle} side={side} level={spec} locale={locale} verdict={verdict} nextHref={nextHref} onAgain={onAgain} onSetup={setup?.reopen} />}
     {codex && <Codex battle={battle} side={side} locale={locale} sheet={sheet} onClose={() => setCodex(false)} />}

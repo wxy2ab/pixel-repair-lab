@@ -126,6 +126,9 @@ npm run test:browser -- cinderwatch
 - **战略点数**：每局有限，只能靠研发增加 5 点。召唤除了点数还要等冷却。
 - **收尾**：开战 5 分钟后建筑越来越容易被攻破。9 分钟后双方核心开始燃烧，被压制的一方烧得更快，所以每局都有结果。
 
+- **特效**：分两层。[fx.ts](src/web/minigames/dragon-claw/fx.ts) 在显卡上画数量很大的东西：箭矢、阵亡、地面标记、闪电、光柱和碎块。[vfx.ts](src/web/minigames/dragon-claw/vfx.ts) 用 GameFactory VFX 画龙息、拖尾、爆炸和倒塌，按火、雷、霜、暗、魂、金配色。系统开启“减少动态效果”时只保留第一层，并且不抛碎块，命中和技能范围照常显示。
+- **音效**：全部在 [sound.ts](src/web/minigames/dragon-claw/sound.ts) 里实时合成。每种龙、炮、技能和召唤都有自己的声音，左右位置跟着画面走。小兵的射击、倒地和兵器声合成一片人群声，人越多越响，大招和倒塌优先播放。新增武器时，在 `CUES` 里补上 `launch:` 和 `impact:` 两个声音，并在 `TRIM` 里调到与同类相近的响度。
+
 左上角的核心头像藏着一个宝箱：每点满 11 次，玩家得到 99999 龙晶和 9999 战略点数。用宝箱打赢的一局照常记录成绩。
 
 所有数值在 [content.ts](src/web/minigames/dragon-claw/content.ts)，规则在 [engine.ts](src/web/minigames/dragon-claw/engine.ts)，对手的指挥在 [commander.ts](src/web/minigames/dragon-claw/commander.ts)。`LEVEL_TUNE` 记录每关对手的经济倍率和三星时限，由调参脚本写入。脚本让水平相当的 AI 代替玩家反复对战，把胜率调到目标：简单关 95% 到 85%（替身是每三秒下一道命令、不研发也不召唤的新手，拖到核心燃烧才赢不算），中等 80% 到 70%，困难 66% 到 55%，超难 50% 到 35%。修改数值、地图或规则后，用 `check` 在调参没用过的种子上复查：
