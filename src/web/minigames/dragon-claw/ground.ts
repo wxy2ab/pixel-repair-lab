@@ -433,9 +433,9 @@ function dress(field: Field, land: Land, seed: number): Part[] {
     if (x < wallX(y) + 3 || taken.some(t => Math.hypot(t[0] - x, t[1] - y) < 3) || field.slots[1].some(p => Math.hypot(p[0] - x, p[1] - y) < 4.2) || field.walls.some(w => Math.hypot(w.x - x, w.y - y) < 3.4)) continue
     taken.push([x, y, 3]); put(([['stall', 1.3], ['cart', 1.5], ['logs', 1.2], ['stall', 1.2], ['statue', 1.1, 'red']] as const)[k % 5], x, y, 1, k % 5 === 1 ? 60 : 0); k++
   }
-  // A camp fire and supplies beside the blue core.
+  // A camp fire and supplies behind the blue core, clear of the towers it raises later.
   const [cx, cy] = field.cores[0]
-  put(['campfire', 1.1], cx + .3, cy + 5.2); put(['logs', 1.2], cx - 2.6, cy + 5); put(['cart', 1.5], cx - 3.4, cy - 4.8)
-  put(['haystack', 1.1], cx - 4.8, cy - 3.2); put(['haystack', 1], cx - 5.4, cy - 4.6); put(['haystack', .9], cx - 4.2, cy - 5.6)
+  put(['campfire', 1.1], cx - 3.2, cy + 8.6); put(['logs', 1.2], cx - 5, cy + 8.2); put(['cart', 1.5], cx - 4.2, cy - 8.4)
+  put(['haystack', 1.1], cx - 7, cy - 1.7); put(['haystack', 1], cx - 7.5, cy - .2); put(['haystack', .9], cx - 6.9, cy + 1.3)
   return parts
 }

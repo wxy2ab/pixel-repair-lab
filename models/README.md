@@ -108,7 +108,7 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 
 ### 龙爪军团
 
-源文件在 [dragon-claw](dragon-claw/)：核心 `claw`、神龙 `loong`、破城车 `ram`、龙巢岩座 `perch` 和军旗 `standard`。其余模型借用英雄塔防的，名单写在 [borrowed.json](dragon-claw/borrowed.json)，`models:build` 会把两者一起写进 [sculpts.generated.json](../src/web/minigames/dragon-claw/sculpts.generated.json)。改动英雄塔防的模型后，两个游戏都要看一遍。[kit.ts](../src/web/minigames/dragon-claw/kit.ts) 把多个模型拼成一座建筑，并按 `dye` 染成蓝方或红方的颜色。[sprites.ts](../src/web/minigames/dragon-claw/sprites.ts) 给每种士兵拍五个朝向和四个姿势，另外三个朝向用镜像。
+源文件在 [dragon-claw](dragon-claw/)：核心 `claw`、神龙 `loong`、破城车 `ram`、龙巢岩座 `perch`、军旗 `standard`、环绕核心的漂浮水晶 `shard`、升级后的台基 `terrace`、士兵和建筑的荣誉装饰 `honor`（旗、甲片、翅膀和光环），以及工坊的齿轮 `gear`。其余模型借用英雄塔防的，名单写在 [borrowed.json](dragon-claw/borrowed.json)，`models:build` 会把两者一起写进 [sculpts.generated.json](../src/web/minigames/dragon-claw/sculpts.generated.json)。改动英雄塔防的模型后，两个游戏都要看一遍。[kit.ts](../src/web/minigames/dragon-claw/kit.ts) 把多个模型拼成一座建筑，并按 `dye` 染成蓝方或红方的颜色。网格的相邻面共用顶点，平面法线在像素着色器里计算，要改顶点数据时先调用 `toNonIndexed()`。待机动作按模型名写在同一文件的 `IDLE` 里，也可以在部件上用 `idle` 指定。每座建筑的活动部件写在 [buildings.ts](../src/web/minigames/dragon-claw/buildings.ts) 的 `LIFE` 表里。[sprites.ts](../src/web/minigames/dragon-claw/sprites.ts) 给每种士兵拍五个朝向和四个姿势，另外三个朝向用镜像。升级后的两套外观写在 `VETERANS`，画面大小自动适配，换模型后不会被裁掉。
 
 ## 本次场景检查与设计取舍
 

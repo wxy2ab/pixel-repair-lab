@@ -2,6 +2,7 @@
   "hero-towers": [
     "footman", "elf", "sorceress", "crow", "golem", "wolf", "legionary", "crossbow", "imp", "boarrider", "drummer", "bat", "magmabrute",
     "wyvern", "dragon", "herodrake",
+    "knight", "hero", "aegis", "ranger", "priestess", "angel", "phoenix", "engineer", "emberling", "warlord", "gargoyle", "demon", "worker", "lightning",
     "barracks", "tent", "archer", "outriders", "stable", "shrine", "fountain", "watchtower", "sentinel", "ballista", "palace", "forge", "windmill", "mage",
     "bomb", "burrow", "quake", "cave", "mine", "volcano", "fire", "boneyard", "cannon", "temple", "citytower", "elemental", "obelisk", "rowhouse", "campfire",
     "citadel", "fortress", "citywall", "greatgate", "citywalltower", "wallbreach",

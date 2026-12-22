@@ -6,7 +6,7 @@ import type { Dye, Kit } from './kit'
 
 type RGB = readonly [number, number, number]
 export const BREATH: Record<string, RGB> = { wyvern: [.42, .72, 1], frost: [.72, .95, 1], black: [.72, .3, 1], drake: [1, .5, .14], bone: [.45, 1, .4], loong: [.5, .85, 1], emperor: [1, .45, .12],
-  bolt: [.55, .85, 1], flame: [1, .5, .15], meteor: [1, .5, .15] }
+  spark: [.5, .82, 1], ember: [1, .5, .15], bolt: [.55, .85, 1], flame: [1, .5, .15], meteor: [1, .5, .15] }
 const V = () => new THREE.Vector3()
 const _a = V(), _b = V(), _m = new THREE.Matrix4(), _up = new THREE.Vector3(0, 1, 0), _zero = V(), _q = new THREE.Quaternion(), _s = V()
 
@@ -28,7 +28,7 @@ export class Flyer {
   private readonly phase = Math.random() * 9
   private readonly look: string
 
-  constructor(kit: Kit, spec: { m: string; dye: Dye; s: number; seat: readonly [number, number, number]; wing: readonly [number, number, number] }, x: number, z: number, side: number, look: string, material: THREE.Material) {
+  constructor(kit: Kit, private readonly spec: { m: string; dye: Dye; s: number; seat: readonly [number, number, number]; wing: readonly [number, number, number] }, private readonly x: number, private readonly z: number, side: number, look: string, material: THREE.Material) {
     this.look = look
     const key = spec.m + spec.dye
     this.body = new THREE.Mesh(kit.build([{ m: spec.m, j: ['body'], dye: spec.dye }], key + 'body'), material)
@@ -41,6 +41,12 @@ export class Flyer {
     this.group.add(this.body, this.shade)
     this.seat.set(x + spec.seat[0], spec.seat[1], z + spec.seat[2]); this.at.copy(this.seat); this.last.copy(this.seat)
     this.rest = side ? -.7 : .7; this.yaw = this.rest
+  }
+  /** A higher nest carries a bigger dragon. */
+  grow(k: number, lift: number) {
+    const { s, seat } = this.spec
+    this.body.scale.setScalar(s * (1 + (k - 1) * 1.6))
+    this.seat.set(this.x + seat[0] * k, seat[1] * k + lift, this.z + seat[2] * k)
   }
   launch(now: number, x: number, z: number, flight: number, cooldown: number) {
     this.launched = now; this.flight = flight; this.away = Math.min(3.4, Math.max(1.8, cooldown * .5))

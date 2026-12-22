@@ -2,9 +2,9 @@
 // fire in between. It only reads the simulation, never changes it.
 import * as THREE from 'three'
 import { BREATH, Flyer, Loong } from './dragons'
-import { aidById, buildById, UNITS } from './content'
-import { coreParts, MUZZLE, ORB, orbHeight, PREFABS, RIDERS } from './buildings'
-import type { Battle, Fx, Struct } from './engine'
+import { aidById, buildById, resortById, UNITS } from './content'
+import { bastionParts, coreParts, dressed, DRIFTS, GROWTH, GUARD_AT, guardParts, HALO, haloParts, LIFE, MUZZLE, ORB, orbHeight, RIDERS, STEP_UP } from './buildings'
+import { towerX, type Battle, type Fx, type Struct } from './engine'
 import { Effects, TEAM } from './fx'
 import { buildGround, shore, type Ground } from './ground'
 import { Kit, paintMaterial, type Shapes } from './kit'
@@ -13,7 +13,17 @@ import { Army, TILT } from './sprites'
 
 type RGB = readonly [number, number, number]
 export interface Insets { top: number; right: number; bottom: number; left: number }
-interface Look { id: number; struct: Struct; group: THREE.Group; level: number; born: number; hit: number; heat: { value: number }; material: THREE.MeshLambertMaterial; flyer?: Flyer; loong?: Loong; orb?: THREE.Mesh; smoke: number; hp: number; own: THREE.BufferGeometry[] }
+interface Look { id: number; struct: Struct; group: THREE.Group; level: number; born: number; hit: number; heat: { value: number }; material: THREE.MeshLambertMaterial; flyer?: Flyer; loong?: Loong; orb?: THREE.Mesh; smoke: number; hp: number
+  /** Runs a little differently for every building, so no two move in step. */
+  time: { value: number }; phase: number
+  /** Crystals adrift around a core. */
+  halo?: [THREE.Mesh, THREE.Mesh]
+  /** How much bigger than a fresh building it stands. */
+  size: number
+  /** Grade of the tower beside it, 0 for none. */
+  tower: number
+  /** Counts down after a squad has left or a shot was fired. */
+  pop: number }
 interface Missile { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; arc: number; born: number; life: number; tone: RGB; look: string }
 const GOLD: RGB = [1, .8, .3], DUST: RGB = [.55, .5, .44], DARK: RGB = [.2, .18, .2], FIRE: RGB = [1, .5, .12], ICE: RGB = [.7, .93, 1]
 const BARS = 64
@@ -42,6 +52,9 @@ export class BattleView {
   private turn = 0
   private zoom = 1; private panX = 0; private panY = 0
   private shake = 0; private night = 0
+  private pending = true; private frames = 0
+  /** How far the crystals of each core have turned. */
+  private readonly halo = [0, 1]
   private shadowsDirty = true
   private slowFrames = 0; private ratio: number
   /** Changes whenever the projection does, so overlays know when to move. */
@@ -169,7 +182,7 @@ export class BattleView {
       seen.add(struct.id)
       const look = this.looks.get(struct.id)
       if (!look) this.erect(struct)
-      else if (look.level !== struct.level) { this.shape(look); look.born = this.fx.now - .18 }
+      else if (look.level !== struct.level || look.tower !== this.towerOf(struct)) { this.shape(look); look.born = this.fx.now - .18 }
     }
     for (const [id, look] of this.looks) if (!seen.has(id) || !look.struct.alive) this.clear(look)
     for (const side of [0, 1] as const) for (const slot of battle.slots[side]) {
@@ -182,13 +195,18 @@ export class BattleView {
     }
   }
   private erect(struct: Struct) {
-    const heat = { value: 0 }, look: Look = { id: struct.id, struct, group: new THREE.Group(), level: struct.level, born: this.fx.now - (this.battle.time < .2 ? 9 : 0), hit: 0, heat, material: paintMaterial({ heat }), smoke: 0, hp: struct.hp, own: [] }
+    const heat = { value: 0 }, time = { value: 0 }, look: Look = { id: struct.id, struct, group: new THREE.Group(), level: struct.level, born: this.fx.now - (this.battle.time < .2 ? 9 : 0), hit: 0, heat, material: paintMaterial({ heat, time }), smoke: 0, hp: struct.hp,
+      time, phase: 5 + struct.id * 2.39 % 9, size: 1, tower: 0, pop: 0 }
     look.group.position.set(struct.x, 0, struct.y)
     this.looks.set(struct.id, look); this.scene.add(look.group)
-    this.shape(look)
     const rider = struct.def && RIDERS[struct.def.id], weapon = struct.def?.weapon
     if (rider) { look.flyer = new Flyer(this.kit, rider, struct.x, struct.y, struct.side, weapon!.look, this.paint); this.scene.add(look.flyer.group) }
+    this.shape(look)
     if (weapon?.look === 'loong' || weapon?.look === 'emperor') { look.loong = new Loong(this.kit, struct.side ? 'crimson' : 'none', .95, { x: struct.x, z: struct.y }, weapon.look, this.paint); this.scene.add(look.loong.group) }
+  }
+  private towerOf(struct: Struct) {
+    const own = this.battle.sides[struct.side]
+    return struct.def && own.towers ? own.mods.guard > 2.3 ? 3 : own.mods.guard > 1.5 ? 2 : 1 : 0
   }
   /** Builds or rebuilds the mesh for the current level. */
   private shape(look: Look) {
@@ -200,6 +218,11 @@ export class BattleView {
       mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh)
       return mesh
     }
+    // Shadows are only drawn anew when something is built, so whoever walks about casts none.
+    const enliven = (id: string) => {
+      const parts = LIFE[id]?.(struct.level)
+      if (parts?.length) add(this.kit.build(parts, 'life' + id + struct.level)).castShadow = false
+    }
     if (struct.wall) {
       const { ax, ay, bx, by, kind } = struct.wall, dx = bx - ax, dy = by - ay, length = Math.hypot(dx, dy)
       const mesh = kind === 'gate' ? add(this.kit.build([{ m: 'greatgate', s: [1, .66, .72], dye: 'red' }], 'gate')) : add(this.kit.build([{ m: 'citywall', s: [1, 1.05, 1.25], dye: 'red' }, { m: 'citywalltower', s: [.78, .95, .95], dye: 'red', at: [-2, 0, 0] }], 'wall'))
@@ -208,9 +231,29 @@ export class BattleView {
       add(this.kit.build(coreParts(struct.side, struct.level), 'core' + struct.side + struct.level))
       look.orb = new THREE.Mesh(this.kit.build(ORB(struct.side, struct.level), 'orb' + struct.side + struct.level), look.material)
       look.orb.position.y = orbHeight(struct.level); group.add(look.orb)
+      const crystals = (name: 'ring' | 'crown') => {
+        const spec = HALO[name](struct.level), mesh = new THREE.Mesh(this.kit.build(haloParts(struct.side, spec), name + struct.side + struct.level), look.material)
+        mesh.position.y = spec.y; group.add(mesh)
+        return mesh
+      }
+      look.halo = [crystals('ring'), crystals('crown')]
+      enliven('core' + struct.side)
+    } else if (struct.kind === 'bastion') {
+      look.size = GROWTH[struct.level - 1]
+      add(this.kit.build(bastionParts(struct.side, struct.level), 'bastion' + struct.side + struct.level))
     } else {
-      add(this.kit.build(PREFABS[struct.def!.id](struct.level), struct.def!.id + struct.level))
+      look.size = GROWTH[struct.level - 1]
+      const lift = STEP_UP(struct.level)
+      add(this.kit.build(dressed(struct.def!.id, struct.side, struct.level), struct.def!.id + struct.level))
+      enliven(struct.def!.id)
+      look.flyer?.grow(look.size, lift * look.size)
       if (struct.def!.id === 'guild') { const sails = add(this.kit.build([{ m: 'windmill', j: ['sails'], dye: 'blue', s: .82 }], 'sails')); sails.position.set(Math.sin(.35) * .86, 3.03, Math.cos(.35) * .86); sails.rotation.y = .35; look.orb = sails }
+      look.tower = this.towerOf(struct)
+      if (look.tower) {
+        const guard = add(this.kit.build(guardParts(struct.side, look.tower), 'guard' + struct.side + look.tower))
+        // It keeps its own size and stands clear of the base.
+        guard.position.set((towerX(struct) - struct.x) / look.size, 0, GUARD_AT.z / look.size); guard.scale.setScalar(1 / look.size)
+      }
     }
     this.shadowsDirty = true
   }
@@ -256,9 +299,28 @@ export class BattleView {
       else if (k === 'impact') this.impact(event)
       else if (k === 'turret') {
         const core = battle.sides[side].core
+        // A core that makes its stand strikes harder.
+        if (n) { fx.mark('ring', x, y, 3.6, side ? FIRE : [.5, .8, 1], .35); fx.shards(x, .5, y, 6, side ? FIRE : [.6, .85, 1], 4, .3) }
         if (side) { fx.stream(a, orbHeight(core.level), b, x, .4, y, 16, FIRE, 1.1, .16, .5); fx.mark('flash', x, y, 2.4, FIRE, .3) }
         else { fx.lightning(a, orbHeight(core.level), b, x, .3, y, .18, .11); fx.mark('flash', x, y, 2.4, [.5, .8, 1], .3) }
-      } else if (k === 'raze' || k === 'ruin') {
+      } else if (k === 'tower') {
+        const tone: RGB = side ? FIRE : [.62, .86, 1]
+        if (side) fx.stream(a, GUARD_AT.y, b + GUARD_AT.z, x, .4, y, 9, FIRE, .8, .2, .3)
+        else for (let i = 0; i < 3; i++) fx.dart(a, GUARD_AT.y, b + GUARD_AT.z, x + Math.random() - .5, .5, y + Math.random() - .5, tone, .2 + i * .04, .4)
+        fx.mark('flash', x, y, 1.4, tone, .24)
+      } else if (k === 'slam') {
+        const tone: RGB = side ? [1, .66, .3] : [.62, .86, 1], big = a > 2
+        if (big || Math.random() < crowded) {
+          fx.mark('ring', x, y, a * 1.7, tone, .34); fx.mark('flash', x, y, a * 1.1, tone, .18)
+          fx.shards(x, .5, y, (big ? 16 : 5) * crowded, DUST, big ? 6 : 4.4, .3, .55); fx.smoke(x, .3, y, big ? 7 : 1.6, DUST, a * .8, 1.7, .7)
+        }
+        if (big) this.shake = Math.max(this.shake, .16)
+      } else if (k === 'bastion') { fx.smoke(x, .3, y, 9, DUST, 2.2, 2, 1); fx.motes(x, y, 2, 30, GOLD, .8, 1.4); fx.mark('rune', x, y, 3, GOLD, 1.6); fx.mark('ring', x, y, 4, team, .6) }
+      else if (k === 'resort') this.resort(event)
+      else if (k === 'squad') { const look = this.looks.get(n); if (look) look.pop = 1 }
+      else if (k === 'relief') { fx.mark('rune', x, y, 6, team, 1.6); fx.mark('ring', x, y, 9, team, .7); fx.motes(x, y, 4.5, 60, team, 1, 1.5); fx.glow(x, orbHeight(battle.sides[side].core.level), y, 20, team, 5, 2.4, .8) }
+      else if (k === 'gift') { fx.mark('rune', x, y, 6, GOLD, 2); for (let i = 0; i < 4; i++) fx.mark('ring', x, y, 7 + i * 5, GOLD, .7 + i * .25); fx.motes(x, y, 5, 160, GOLD, 1, 2); fx.shards(x, orbHeight(battle.sides[side].core.level), y, 60, GOLD, 8, .4, 1.4) }
+      else if (k === 'raze' || k === 'ruin') {
         rubble = Math.max(rubble, a)
         const heavy = k === 'raze'
         fx.shards(x, 1.8, y, heavy ? 34 : 14, [.6, .55, .52], 6, .55, 1); fx.shards(x, 1.8, y, 14, team, 5, .42, .9); fx.smoke(x, .8, y, heavy ? 16 : 10, DUST, 3, 3.4, 2)
@@ -307,18 +369,26 @@ export class BattleView {
     if (Math.random() < .5 * force) this.scar('scorch', x, y, r * .9, [.07, .06, .07], 14)
   }
   private launch({ x, y, a, b, id, n, side }: Fx) {
-    const look = this.looks.get(n), { fx } = this, def = look?.struct.def, weapon = def?.weapon
+    const look = this.looks.get(n), { fx } = this, weapon = look?.struct.def?.weapon ?? look?.struct.arms
     if (!look || !weapon) return
+    const k = look.size
     if (look.flyer) look.flyer.launch(fx.now, a, b, weapon.flight, weapon.cooldown)
     else if (look.loong) look.loong.launch(fx.now, a, b, weapon.flight)
-    else if (id === 'flame') fx.stream(x, MUZZLE.flames, y, a, .4, b, 34, FIRE, 1.35, weapon.flight * .8, .8)
+    else if (id === 'flame') fx.stream(x, MUZZLE.flames * k, y, a, .4, b, 34, FIRE, 1.35, weapon.flight * .8, .8)
+    else if (id === 'spark') { fx.glow(x, MUZZLE.bastion * k, y, 12, BREATH.spark, 1.4, 1.7, weapon.flight); fx.motes(x, y, 1.2, 8, BREATH.spark, .6, .7) }
+    else if (id === 'ember') { this.throwRock('meteor', x, MUZZLE.bastion * k, y, a, b, weapon.flight, 6, .5, FIRE); fx.glow(x, MUZZLE.bastion * k, y, 9, FIRE, 1.8, 1.4, .3) }
     else if (id === 'bolt') { this.throwRock('bolt', x, MUZZLE.storms, y, a, b, weapon.flight, 7, 1.2, BREATH.bolt); fx.glow(x, MUZZLE.storms, y, 9, BREATH.bolt, 2, 1.2, .3) }
     else { this.throwRock('meteor', x, MUZZLE.meteors, y, a, b, weapon.flight, 13, 1.1, FIRE); fx.smoke(x, MUZZLE.meteors, y, 6, [.5, .46, .46], 1.6, 1.7, 1); fx.glow(x, MUZZLE.meteors, y, 10, FIRE, 2.4, 1.4, .3) }
-    look.hit = Math.max(look.hit, side >= 0 && !look.flyer && !look.loong ? .35 : 0)
+    if (!look.flyer && !look.loong) { look.hit = Math.max(look.hit, side >= 0 ? .35 : 0); look.pop = 1 }
   }
-  private impact({ x, y, a: r, b: sweep, id }: Fx) {
+  private impact({ x, y, a: r, b: sweep, id, n }: Fx) {
     const { fx } = this, tone = BREATH[id] ?? FIRE
-    this.explode(x, y, r, tone, id === 'flame' ? .4 : 1.2)
+    this.explode(x, y, r, tone, id === 'flame' ? .4 : id === 'spark' || id === 'ember' ? .7 : 1.2)
+    if (id === 'spark') {
+      // The arc jumps straight from the spire, or from the sky once the spire has fallen.
+      const from = this.looks.get(n)
+      if (from) fx.lightning(from.struct.x, MUZZLE.bastion * from.size, from.struct.y, x, .3, y, .24, .17); else fx.lightning(x + 1, 10, y - 2, x, .3, y, .24, .17)
+    }
     if (id === 'frost') { fx.mark('frost', x, y, r * 1.15, ICE, 4); fx.shards(x, .5, y, 14, ICE, 4, .34, .8) }
     else if (id === 'bolt') { fx.lightning(x + 1, 11, y - 2, x, .2, y); fx.shards(x, .8, y, 10, [.6, .85, 1], 5, .28) }
     else if (id === 'meteor') { fx.shards(x, .6, y, 20, [.42, .34, .33], 6, .45, .9); this.scar('scorch', x, y, r * 1.3, [.05, .04, .05], 20); this.shake = Math.max(this.shake, .1) }
@@ -344,6 +414,27 @@ export class BattleView {
       if (id !== 'muster' && id !== 'drumroll') for (let i = 0; i < battle.top && left > 0; i++) if (battle.alive[i] && battle.side[i] === side) { left--; fx.glow(battle.x[i], .8, battle.y[i], 1, tone, .8, 1, .7) }
     }
   }
+  private resort({ x, y, side, a: seconds, id }: Fx) {
+    const { fx, battle } = this, { effect } = resortById.get(id)!, team = TEAM[side]
+    // Wide rings are drawn faint: they may not hide the battle they are meant to turn.
+    const faint = (tone: RGB, k: number): RGB => [tone[0] * k, tone[1] * k, tone[2] * k]
+    fx.mark('rune', x, y, 7, faint(GOLD, .8), 2)
+    for (let i = 0; i < 3; i++) fx.mark('ring', x, y, 9 + i * 9, faint(i % 2 ? GOLD : team, .34 - i * .08), .7 + i * .25)
+    fx.motes(x, y, 7, 130, GOLD, 1, 2); this.shake = Math.max(this.shake, effect === 'wrath' ? .8 : .35)
+    const struck: number[] = []
+    for (let i = 0; i < battle.top; i++) if (battle.alive[i] && (battle.side[i] === side) !== (effect === 'wrath')) struck.push(i)
+    const some = (most: number) => struck.filter((_, k) => k % Math.max(1, Math.ceil(struck.length / most)) === 0)
+    if (effect === 'wrath') {
+      for (const i of some(70)) {
+        const ex = battle.x[i], ey = battle.y[i], tone: RGB = side ? FIRE : [.6, .85, 1]
+        if (side) this.throwRock('meteor', ex + 6, 17 + Math.random() * 5, ey - 8, ex, ey, .22 + Math.random() * .5, 0, .5, FIRE)
+        else fx.lightning(ex + Math.random() * 3 - 1, 15, ey - 4, ex, .2, ey, .28 + Math.random() * .35, .2)
+        fx.mark('flash', ex, ey, 2.6, tone, .4); fx.glow(ex, .6, ey, 3, tone, 1.4, 1.5, .5)
+        if (Math.random() < .4) this.scar('scorch', ex, ey, 1.4, [.07, .06, .08], 12)
+      }
+    } else if (effect === 'soul') for (const i of some(240)) { fx.glow(battle.x[i], .9, battle.y[i], 2, i % 2 ? GOLD : team, 1, 1.2, 1); if (i % 5 === 0) fx.mark('ring', battle.x[i], battle.y[i], 1.4, GOLD, Math.min(1, seconds)) }
+    else fx.smoke(x, .4, y, 26, DUST, 6, 2.6, 1.3)
+  }
   private aid({ x, y, side, id }: Fx) {
     const { fx, battle } = this, def = aidById.get(id), team = TEAM[side]
     if (!def) return
@@ -367,11 +458,18 @@ export class BattleView {
     const now = fx.now
     this.ground.tick(now)
     this.army.blend(mix)
+    // The upgraded soldiers are photographed behind the briefing, one look at a time.
+    if (this.pending && ++this.frames % 6 === 0) this.pending = this.army.prepare()
     // Buildings pop up, flinch, darken and flicker.
     for (const look of this.looks.values()) {
       const { struct } = look, age = now - look.born, share = struct.hp / struct.max
       const grow = age > .45 ? 1 : 1 - Math.pow(1 - age / .45, 3) * .7 + Math.sin(age / .45 * Math.PI) * .12
-      look.group.scale.setScalar(grow)
+      // A squad marching out or a shot squashes the building for a moment.
+      look.pop = Math.max(0, look.pop - step * 3.4)
+      const squash = this.calm ? 0 : Math.sin(look.pop * Math.PI * 2) * look.pop * .055
+      const k = grow * look.size
+      look.group.scale.set(k * (1 - squash * .6), k * (1 + squash), k * (1 - squash * .6))
+      look.time.value = this.calm ? 0 : now + look.phase
       look.hit = Math.max(0, look.hit - step * 5)
       look.heat.value = look.hit * .05
       const worn = Math.max(0, .62 - share) / .62
@@ -379,6 +477,13 @@ export class BattleView {
       if (look.orb) {
         if (struct.kind === 'core') { look.orb.rotation.y = now * .8; look.orb.position.y = orbHeight(struct.level) + Math.sin(now * 1.6) * .1; look.orb.scale.setScalar(.8 + .2 * Math.max(.2, share) + Math.sin(now * 3) * .02) }
         else look.orb.rotation.z = now * .9 * (struct.project ? 2.4 : 1)
+      }
+      if (look.halo) this.adrift(look, now, step)
+      if (struct.def) for (const drift of DRIFTS[struct.def.id] ?? []) {
+        const [dx, dy, dz] = drift.at.map(v => v * look.size), { tone, size } = drift, n = step * drift.rate * (this.calm ? .4 : 1)
+        if (drift.k === 'smoke') fx.smoke(struct.x + dx, dy, struct.y + dz, n, tone, .35, size, 1.9)
+        else if (drift.k === 'glow') fx.glow(struct.x + dx, dy, struct.y + dz, n, tone, .9, size, .9)
+        else fx.motes(struct.x + dx, struct.y + dz, drift.r!, n, tone, size, 1.6)
       }
       look.flyer?.update(now, step, fx); look.loong?.update(now, step, fx)
       if (struct.project && Math.random() < step * 7) fx.motes(struct.x, struct.y, 1.6, 1, struct.side ? [1, .7, .35] : [.5, .85, 1], .6, 1.2)
@@ -412,21 +517,37 @@ export class BattleView {
     if (this.shadowsDirty) { this.renderer.shadowMap.needsUpdate = true; this.shadowsDirty = [...this.looks.values()].some(l => now - l.born < .5) }
     this.renderer.render(this.scene, camera)
     // Give way when the machine cannot keep up.
-    this.slowFrames = Math.max(0, this.slowFrames + (dt > .03 && dt < .25 ? 1 : -.5))
+    this.slowFrames = Math.max(0, this.slowFrames + (dt > .03 && dt < .5 ? 1 : -.5))
     if (this.slowFrames > 90 && this.ratio > 1) { this.ratio = Math.max(1, this.ratio - .5); this.slowFrames = 0; this.fx.richness = .6; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(this.width, this.height, false) }
+  }
+  /** Crystals circle the orb and shed light; around a core that makes its stand they race. */
+  private adrift({ struct, halo }: Look, now: number, step: number) {
+    const { fx } = this, stand = !this.battle.sides[struct.side].relief, turn = this.calm ? 0 : this.halo[struct.side] += step * (stand ? 1.9 : .5)
+    const tone: RGB = struct.side ? [1, .5, .2] : [.45, .82, 1]
+    halo!.forEach((mesh, i) => {
+      const { n, r, y } = HALO[i ? 'crown' : 'ring'](struct.level), spin = i ? -turn * 1.5 : turn
+      mesh.rotation.y = -spin
+      mesh.position.y = y + (this.calm ? 0 : Math.sin(now * (i ? 1.3 : .9)) * .14)
+      const k = Math.floor(Math.random() * n), a = spin + k / n * Math.PI * 2
+      fx.glow(struct.x + Math.cos(a) * r, mesh.position.y, struct.y + Math.sin(a) * r, step * (stand ? 26 : 13), tone, .5, i ? .7 : 1, .8)
+    })
+    fx.motes(struct.x, struct.y, 2.6, step * 6, tone, .5, 1.7)
+    // A slow pulse runs out from the plinth.
+    const beat = stand ? 1.6 : 3.4
+    if (step && Math.floor(now / beat) !== Math.floor((now - step) / beat)) fx.mark('ring', struct.x, struct.y, stand ? 6.4 : 5, [tone[0] * .6, tone[1] * .6, tone[2] * .6], 1.5)
   }
   private drawBars() {
     const { mesh, info, tone } = this.bars, matrix = new THREE.Matrix4()
     let n = 0
-    for (const { struct } of this.looks.values()) {
-      const share = struct.hp / struct.max, core = struct.kind === 'core'
+    for (const { struct, size } of this.looks.values()) {
+      const share = struct.hp / struct.max, core = struct.kind === 'core', bastion = struct.kind === 'bastion'
       if (n >= BARS || !struct.alive || (struct.wall && share > .97)) continue
-      if (!core && share > .97 && struct.level < 2) continue
-      const wide = (core ? 6.4 : struct.wall ? 2.8 : 3.4) * Math.max(1, 9 / this.scale), tall = Math.max(core ? 1.3 : 1, 11 / this.scale)
-      const high = core ? 6.4 : struct.wall ? 4 : 4.9
+      if (!core && share > .97 && (struct.level < 2 || bastion)) continue
+      const wide = (core ? 6.4 : struct.wall || bastion ? 2.8 : 3.4) * Math.max(1, 9 / this.scale), tall = Math.max(core ? 1.3 : 1, 11 / this.scale)
+      const high = core ? orbHeight(struct.level) + 3.7 : struct.wall ? 4 : bastion ? 5.2 : 4.9 * size
       info.setXYZW(n, struct.x, high, struct.y, share)
       const c = share < .3 ? [1, .3, .2] : share < .7 ? [1, .74, .25] : struct.side ? [1, .42, .34] : [.38, .72, 1]
-      tone.setXYZW(n, c[0], c[1], c[2], core ? 0 : struct.wall ? 0 : struct.level)
+      tone.setXYZW(n, c[0], c[1], c[2], core || struct.wall || bastion ? 0 : struct.level)
       mesh.setMatrixAt(n, matrix.makeScale(wide, tall, 1)); n++
     }
     mesh.count = n; info.needsUpdate = tone.needsUpdate = true; mesh.instanceMatrix.needsUpdate = true

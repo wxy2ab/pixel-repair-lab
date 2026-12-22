@@ -52,7 +52,8 @@ if (!isMainThread) {
     const sides = level.config.sides.map((side, i) => i === foe && eco ? { ...side, eco } : side)
     const battle = new Battle({ ...level.config, sides }, seed)
     const result = playOut(battle, [wit ? new Commander(battle, level.side, { wit, seed: seed + 17 }) : new Novice(battle, level.side),
-      new Commander(battle, foe, { wit: level.wit, doctrine: level.doctrine, seed })])
+      // A novice who has not won by then has lost, so the rest need not be played.
+      new Commander(battle, foe, { wit: level.wit, doctrine: level.doctrine, seed })], wit ? undefined : BURNING)
     parentPort.postMessage({ n, seed, eco, won: result.winner === level.side && (wit > 0 || result.time < BURNING), time: result.time, core: result.core[level.side], peak: result.peak })
   })
   parentPort.postMessage(null)
@@ -92,7 +93,8 @@ if (!isMainThread) {
     const rows = await Promise.all(Array.from({ length: to - from + 1 }, async (_, i) => {
       const level = getLevel(from + i)
       const run = wit => Promise.all(Array.from({ length: battles }, (_, k) => play({ n: level.n, seed: 90001 + k * 37 + level.n, wit })))
-      const [own, sharp] = await Promise.all([run(PLAYER[level.band]), run(1)])
+      // On expert the stand-in is the sharpest general, and the same seeds give the same battles.
+      const skill = PLAYER[level.band], [own, sharp] = await Promise.all([run(skill), skill < 1 && run(1)]).then(([a, b]) => [a, b || a])
       const wins = list => list.filter(r => r.won).length
       const times = [...own, ...sharp].map(r => r.time).sort((a, b) => a - b)
       return { level, own: wins(own), sharp: wins(sharp), time: times[times.length >> 1], peak: Math.max(...own.map(r => r.peak), ...sharp.map(r => r.peak)) }

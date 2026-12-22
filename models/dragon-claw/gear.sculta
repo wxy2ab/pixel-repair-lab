@@ -1,0 +1,23 @@
+# title 齿轮 / Cog wheel
+# A big wooden cog with iron teeth that turns on the side of a workshop. Metres,
+# Z up, centred on its own axle, which points along -Y, 1.2 m across.
+def oak(m) = m | mat("wood", color=(.62,.42,.24), roughness=.85)
+def iron(m) = m | mat("iron", color=(.36,.38,.45), metallic=.5, roughness=.5)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
+def disc(r,h,n) = cyl(r,h,segs=n) | rot(90,0,0)
+def tooth(a) = box(.16,.16,.2,at=(0,0,.52)) | rot(0,a,0)
+def spoke(a) = box(.1,.2,.8) | rot(0,a,0)
+root__disc = oak(disc(.46,.12,12))
+root__ring = iron(disc(.36,.15,12))
+root__face = oak(disc(.28,.17,10))
+root__hub = gold(disc(.12,.26,6))
+root__spokeA = iron(spoke(0))
+root__spokeB = iron(spoke(90))
+root__t0 = iron(tooth(0))
+root__t1 = iron(tooth(45))
+root__t2 = iron(tooth(90))
+root__t3 = iron(tooth(135))
+root__t4 = iron(tooth(180))
+root__t5 = iron(tooth(225))
+root__t6 = iron(tooth(270))
+root__t7 = iron(tooth(315))

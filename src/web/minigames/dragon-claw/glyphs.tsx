@@ -27,6 +27,8 @@ const paths = {
   clock: <><circle cx="12" cy="12" r="8.500" /><path d="M12 7v5l3.500 2" /></>,
   star: <><path d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8Z" /></>,
   route: <><circle cx="5.500" cy="18" r="2.500" /><circle cx="18.500" cy="6" r="2.500" /><path d="M8 18h7a3.500 3.500 0 0 0 0-7H9.500a3 3 0 0 1 0-5H16" /></>,
+  robot: <><rect x="4.500" y="8" width="15" height="11.500" rx="3" /><path d="M12 8V4.500M10.500 3.500h3M2.500 12.500v3M21.500 12.500v3M9 12.500v1.500M15 12.500v1.500M9.500 16.800h5" /></>,
+  tower: <><path d="M7 21 8.500 9h7L17 21ZM7 9V4h2.500v2h5V4H17v5ZM11 21v-4h2v4" /></>,
   lock: <><rect x="5" y="10.500" width="14" height="10" rx="2" /><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500" /></>,
 } as const
 export type GlyphName = keyof typeof paths
@@ -36,4 +38,5 @@ export function Glyph({ name, size = 20 }: { name: GlyphName; size?: number }) {
 }
 export const SKILL_GLYPH: Record<string, GlyphName> = { muster: 'horn', drumroll: 'horn', howl: 'rage', rage: 'rage', thunder: 'bolt', firestorm: 'fire', renewal: 'heart', bulwark: 'shield' }
 export const AID_GLYPH: Record<string, GlyphName> = { gold: 'crystal', shield: 'shield', jam: 'halt', starve: 'drought', mend: 'hammer', strike: 'sweep', troops: 'swords' }
+export const RESORT_GLYPH: Record<string, GlyphName> = { horde: 'horn', wrath: 'bolt', soul: 'dragon' }
 export const KIND_GLYPH: Record<string, GlyphName> = { camp: 'tent', battery: 'dragon', support: 'flask' }

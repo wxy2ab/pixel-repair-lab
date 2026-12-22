@@ -32,14 +32,16 @@ export interface UnitDef {
   suicide?: boolean
   /** Damage and radius of the blast it leaves when it dies. */
   blast?: [damage: number, radius: number]
+  /** Soldiers of camps at this level or higher throw a crowd back with their first blow. */
+  charge?: { level: number; damage: number; radius: number; push: number }
   /** Heads for buildings before troops. */
   siege?: boolean
   bounty: number
 }
 
 export type BuildKind = 'camp' | 'battery' | 'support'
-/** What an attack building shoots at. */
-export type Prey = 'units' | 'camps' | 'batteries' | 'all'
+/** What an attack building shoots at. `field` is everything except the enemy core. */
+export type Prey = 'units' | 'camps' | 'batteries' | 'all' | 'field'
 export interface Weapon {
   prey: Prey
   damage: number
@@ -56,7 +58,7 @@ export interface Weapon {
   jam?: number
   /** Chance to hurt buildings next to the target too. */
   spread?: number
-  look: 'wyvern' | 'frost' | 'black' | 'bolt' | 'loong' | 'drake' | 'flame' | 'bone' | 'meteor' | 'emperor'
+  look: 'wyvern' | 'frost' | 'black' | 'bolt' | 'loong' | 'drake' | 'flame' | 'bone' | 'meteor' | 'emperor' | 'spark' | 'ember'
 }
 export interface BuildDef {
   id: string
@@ -83,6 +85,17 @@ export interface Mods {
   damage: number; hp: number; speed: number; siege: number; home: number; blast: number
   build: number; wear: number; produce: number; cooldown: number; battery: number; wall: number
   income: number; bounty: number; aid: number
+  /** Damage against heavy troops and fliers, reach of ranged troops. */
+  pierce: number; flak: number; reach: number
+  /** Share of dealt damage that heals the attacker, or strikes back at whoever hits in melee. */
+  leech: number; thorns: number
+  /** What gets through to troops and to buildings from attack buildings, skills and strikes. */
+  ward: number; dome: number
+  /** Squad size, may be a fraction: camps save up the rest for the next squad. */
+  squad: number
+  /** Damage of the towers beside buildings. */
+  guard: number
+  core: number; thrift: number; study: number; area: number
 }
 export interface ResearchDef {
   id: string
@@ -92,6 +105,10 @@ export interface ResearchDef {
   seconds: number
   /** Another project that has to be finished first. */
   after?: string
+  /** Core level it needs. */
+  core?: number
+  /** Puts a tower beside every building. */
+  tower?: boolean
   mods?: Partial<Mods>
   skill?: string
   points?: number
@@ -105,6 +122,20 @@ export interface SkillDef {
   seconds?: number
   /** Needs a spot on the battlefield. */
   area?: number
+}
+/** Open only while the army is close to being wiped out. */
+export interface ResortDef {
+  id: string
+  side: Side
+  name: Text
+  tip: Text
+  effect: 'horde' | 'wrath' | 'soul'
+  /** Price in crystals. */
+  cost: number
+  /** Seconds until it can be used again, 0 for once in a battle. */
+  cooldown: number
+  seconds?: number
+  troops?: readonly (readonly [unit: string, count: number])[]
 }
 export type AidEffect = 'troops' | 'gold' | 'shield' | 'jam' | 'starve' | 'mend' | 'strike'
 export interface AidDef {

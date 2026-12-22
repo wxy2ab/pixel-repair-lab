@@ -1,13 +1,18 @@
-// The opposing general. It plays by the player's rules through the same commands. The level checks
-// also use it to play the human side, so `wit` runs from a beginner (0) to a sharp general (1).
-import { aidById, BUILDS, coreForLevel, CORE_COST, researchById, skillById, UNITS } from './content'
+// The opposing general. It plays by the player's rules through the same commands. The player can hand their own army to
+// one, and the level checks use it to play the human side, so `wit` runs from a beginner (0) to a sharp general (1).
+import { aidById, BUILDS, coreForLevel, CORE_COST, researchById, resortsOf, skillById, UNITS } from './content'
 import { HAND_REPAIR_DELAY, type Battle, type SideState, type Struct } from './engine'
 import { W } from './maps'
 import type { BuildDef, Side } from './types'
 
 /** Preferences on top of the plain plan: a weight per building, 1 when left out. */
 export type Doctrine = Readonly<Record<string, number>>
-export interface CommanderOptions { wit?: number; doctrine?: Doctrine; seed?: number }
+export interface CommanderOptions {
+  wit?: number; doctrine?: Doctrine; seed?: number
+  /** Works for the player: leaves the switches the player set alone. */
+  steward?: boolean
+}
+export type Deed = { k: 'build' | 'upgrade' | 'research' | 'demolish' | 'cast' | 'aid' | 'resort'; id: string }
 
 const RESEARCH_VALUE: Record<string, number> = {
   edge1: 1.25, edge2: 1.1, edge3: .9, scale1: 1.2, scale2: 1.05, scale3: .9, march: .5, breaker: 1,
@@ -16,7 +21,14 @@ const RESEARCH_VALUE: Record<string, number> = {
   blade1: 1.25, blade2: 1.1, blade3: .9, shield1: 1.25, shield2: 1.1, shield3: .9, powder: .5, homeland: .9,
   rampart1: .7, rampart2: .5, brick1: .5, brick2: .4, cast1: 1.15, cast2: 1.05, cast3: .9, bellows1: .6, bellows2: .5,
   drumroll: 1, rage: 1.1, firestorm: 1, bulwark: .9, decree1: .7, decree2: .5, beacon: .25, tax1: 1.2, tax2: 1, reward: .8,
+  // ---- the dear ones
+  pierce: .5, skybow: .4, reach: .75, thirst: .85, ward1: .65, ward2: .5, ward3: .4, hunt1: .8, hunt2: .7, hunt3: .55,
+  levy1: .8, levy2: .75, levy3: .7, sentry1: .65, sentry2: .45, sentry3: .35, dome1: .5, dome2: .4, heart1: .5, heart2: .4, ledger: .65, shifts: .4, surge: .5,
+  anvil: .5, quarrel: .45, longbow: .75, thorns: .85, ember1: .65, ember2: .5, ember3: .4, booty1: .8, booty2: .7, booty3: .55,
+  draft1: .8, draft2: .75, draft3: .7, pyres1: .65, pyres2: .45, pyres3: .35, vault1: .5, vault2: .4, keep1: .5, keep2: .4, quota: .65, nightwork: .4, blaze: .5,
 }
+/** A hall is kept, or built again, only for projects worth at least this much. */
+const WORTHWHILE = .6
 /** How soon a general wants a first building of each kind; siege craft and dragons follow the first camps. */
 const BUILD_VALUE: Record<string, number> = {
   talons: 1.15, galers: 1.05, wolves: 1.1, rams: .85, tides: .75, falcons: .8, titans: 1.05,
@@ -25,7 +37,7 @@ const BUILD_VALUE: Record<string, number> = {
   flames: .8, drakes: 1, bones: .85, meteors: .6, emperors: 1.2,
   smith: .85, guild: .75, altar: .9, council: .8, furnace: .85, bureau: .75, pyre: .9, court: .8,
 }
-interface Plan { score: number; price: number; run: () => void }
+interface Plan { score: number; price: number; run: () => unknown }
 
 export class Commander {
   private readonly own: SideState
@@ -36,13 +48,17 @@ export class Commander {
   private wake: number
   /** What the general is saving up for, and until when. */
   private saving = 0
+  private readonly steward: boolean
+  /** The latest order that was carried out. */
+  deed: Deed | null = null
   constructor(private readonly battle: Battle, readonly side: Side, options: CommanderOptions = {}) {
     this.own = battle.sides[side]
     this.foe = battle.sides[1 - side]
     this.wit = options.wit ?? 1
     this.doctrine = options.doctrine ?? {}
+    this.steward = options.steward ?? false
     this.seed = (options.seed ?? 1) * 7919 + side * 31
-    this.wake = .5 + this.random() * .5
+    this.wake = battle.time + .5 + this.random() * .5
   }
   // Its own dice, so its whims never change the battle's.
   private random() {
@@ -52,6 +68,7 @@ export class Commander {
   update() {
     if (this.battle.winner !== null || this.battle.time < this.wake) return
     this.wake = this.battle.time + 4.2 - 3.4 * this.wit + this.random() * (1.6 - this.wit)
+    this.desperate()
     this.emergencies()
     this.skills()
     this.summons()
@@ -70,10 +87,24 @@ export class Commander {
     }
     return { foes, friends }
   }
-  private summon(id: string) { return this.battle.summon(this.side, id) === null }
+  private did(k: Deed['k'], id: string, refused: string | null) {
+    if (refused === null) this.deed = { k, id }
+    return refused === null
+  }
+  private summon(id: string) { return this.did('aid', id, this.battle.summon(this.side, id)) }
+  private cast(id: string, x?: number, y?: number) { return this.did('cast', id, this.battle.cast(this.side, id, x, y)) }
   /** The summon with the given effect, whatever this side calls it. */
   private aid(effect: string, unit?: string) {
     return this.own.aids.find(id => { const def = aidById.get(id)!; return def.effect === effect && (!unit || def.unit === unit) })
+  }
+  /** On the brink a general who knows the last resorts uses them, the most telling one first. */
+  private desperate() {
+    const { battle, own, foe, side } = this
+    if (this.wit < .45 || battle.time > own.perilUntil || this.random() > .3 + this.wit * .5) return
+    for (const { id, effect } of resortsOf(side)) {
+      if (effect === 'wrath' && foe.count < 70 || effect === 'soul' && own.count < 30) continue
+      if (this.did('resort', id, battle.resort(side, id))) return
+    }
   }
   private emergencies() {
     if (this.random() > .35 + this.wit * .65) return
@@ -89,15 +120,15 @@ export class Commander {
       const def = skillById.get(skill.id)!
       if (def.area) {
         const spot = battle.densest(side, 0, W)
-        if (spot && spot[2] > 9 + this.wit * 5) battle.cast(side, skill.id, spot[0], spot[1])
-      } else if (skill.id === 'muster' || skill.id === 'drumroll') { if (this.camps.length >= 3) battle.cast(side, skill.id) }
+        if (spot && spot[2] > 9 + this.wit * 5) this.cast(skill.id, spot[0], spot[1])
+      } else if (skill.id === 'muster' || skill.id === 'drumroll') { if (this.camps.length >= 3) this.cast(skill.id) }
       else {
         let engaged = 0, hurt = 0
         for (let i = 0; i < battle.top; i++) if (battle.alive[i] && battle.side[i] === side) {
           if (battle.fighting[i]) engaged++
           if (battle.hp[i] < battle.max[i] * .6) hurt++
         }
-        if (skill.id === 'renewal' ? hurt > 25 : engaged > 24) battle.cast(side, skill.id)
+        if (skill.id === 'renewal' ? hurt > 25 : engaged > 24) this.cast(skill.id)
       }
     }
   }
@@ -126,13 +157,17 @@ export class Commander {
   }
   private upkeep() {
     const { battle, own, side } = this
-    own.auto = this.wit > .15 || battle.time < 60
+    if (!this.steward) own.auto = this.wit > .15 || battle.time < 60
     if (this.wit < .5) return
     // A hammer blow is cheaper than automatic repairs, so shaken buildings get one.
     for (const s of battle.structs) {
       if (s.side !== side || !s.def || s.hp > s.max * .6 || battle.time < s.mendedAt + HAND_REPAIR_DELAY) continue
       if (own.gold > battle.repairPrice(s) * 1.5) battle.repair(s)
     }
+  }
+  /** Projects of a hall that are open now and worth keeping it for. */
+  private wanted(def: BuildDef) {
+    return def.research!.filter(id => !this.own.done.has(id) && this.own.core.level >= (researchById.get(id)!.core ?? 1) && (RESEARCH_VALUE[id] ?? .5) >= WORTHWHILE).length
   }
   private taste(id: string) { return (BUILD_VALUE[id] ?? .8) * (this.doctrine[id] ?? 1) }
   private spend() {
@@ -159,9 +194,9 @@ export class Commander {
     const { foes, friends } = this.siege(), pressed = foes > friends * .8 + 5
     // ---- the core pays for everything else
     if (own.core.level <= CORE_COST.length) {
-      const price = CORE_COST[own.core.level - 1]
+      const price = battle.upgradePrice(own.core)!
       const ready = camps >= Math.min(slots.length - 1, 1 + own.core.level)
-      plans.push({ price, score: (ready ? 2.3 : .9) * (pressed ? .6 : 1) * (.45 + .55 * this.wit), run: () => battle.upgrade(own.core) })
+      plans.push({ price, score: (ready ? 2.3 : .9) * (pressed ? .6 : 1) * (.45 + .55 * this.wit), run: () => this.did('upgrade', 'core', battle.upgrade(own.core)) })
     }
     // ---- empty sites
     const open = slots.filter(slot => !slot.struct)
@@ -175,16 +210,15 @@ export class Commander {
           score *= camps < 2 ? .3 : batteries < slots.length * .25 ? 1.15 : .55
           if (def.weapon!.prey === 'batteries' && !battle.structs.some(s => s.side !== side && s.kind === 'battery')) score *= .15
         } else {
-          const todo = def.research!.filter(id => !own.done.has(id)).length
-          if (!todo || same) continue
+          if (same || !this.wanted(def)) continue
           // One hall while the first camps go up, a second one once the line holds.
           const wanted = camps < 3 ? 0 : slots.length > 6 && camps > 3 ? 2 : 1
           score *= supports < wanted ? 1.9 : .3
         }
         if (def.kind === 'camp' && def.unit) score *= this.counter(def)
         const slot = this.site(def, open)
-        plans.push({ price: def.cost, score, run: () => {
-          battle.build(side, slot.index, def.id)
+        plans.push({ price: battle.buildPrice(side, def), score, run: () => {
+          this.did('build', def.id, battle.build(side, slot.index, def.id))
           if (slot.struct) this.route(slot.struct)
         } })
       }
@@ -194,15 +228,15 @@ export class Commander {
       const price = battle.upgradePrice(s)
       if (price !== null && own.core.level >= coreForLevel(s.level + 1)) {
         const worth = this.taste(s.def!.id) * (s.kind === 'camp' ? 1.05 : .8) * (open.length ? .62 : 1.25)
-        plans.push({ price, score: worth * (1.15 - s.level * .12), run: () => battle.upgrade(s) })
+        plans.push({ price, score: worth * (1.15 - s.level * .12), run: () => this.did('upgrade', s.def!.id, battle.upgrade(s)) })
       }
       if (s.kind === 'support' && !s.project) {
         for (const project of battle.projects(s)) {
-          if (project.after && !own.done.has(project.after)) continue
-          plans.push({ price: project.cost, score: (RESEARCH_VALUE[project.id] ?? .5) * (camps >= 3 ? 1.35 : .5), run: () => battle.research(s, project.id) })
+          if (project.after && !own.done.has(project.after) || own.core.level < (project.core ?? 1)) continue
+          plans.push({ price: project.cost, score: (RESEARCH_VALUE[project.id] ?? .5) * (camps >= 3 ? 1.35 : .5), run: () => this.did('research', project.id, battle.research(s, project.id)) })
         }
         // Finished halls make room for more troops; what they taught stays.
-        if (!battle.projects(s).length && !open.length) plans.push({ price: 0, score: .9 * this.wit + .2, run: () => battle.demolish(s) })
+        if (!this.wanted(s.def!) && !open.length) plans.push({ price: 0, score: .9 * this.wit + .2, run: () => this.did('demolish', s.def!.id, battle.demolish(s)) })
       }
     }
     return plans
