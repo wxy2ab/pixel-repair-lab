@@ -39,7 +39,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
   const idleDraw = useRef<(time: number) => void>(undefined)
   useSceneIdle(host, idle && view === '3d' && ready === config, idleDraw)
   const fallback = useRef(onViewFallback)
-  const picture = useRef({ state, previous: state, config, selected, start: 0, duration: 0 })
+  const picture = useRef({ state, previous: state, config, selected, start: 0, duration: 0, moving: false })
   const sounds = useRef<ReturnType<typeof towerTurnSounds>>([])
   const bursts = useRef<(ReturnType<typeof towerTurnBursts>[number] & { startedAt: number })[]>([])
 
@@ -102,7 +102,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
         ...bursts.current.filter(burst => burst.startedAt <= now && now < burst.startedAt + pixelEffectSprites[burst.effect].duration),
         ...towerTurnBursts(config, old.state, state).map(burst => ({ ...burst, startedAt: now + burst.start * Math.max(0, stepMs) })),
       ].slice(-5) : []
-      picture.current = { config, state, previous: sequential ? old.state : state, selected,
+      picture.current = { config, state, previous: sequential ? old.state : state, selected, moving,
         start: now, duration: sequential ? Math.max(0, stepMs) : 0 }
     } else {
       picture.current.state = state
@@ -161,19 +161,29 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
       fallback.current()
     }
     function lost(event: Event) { event.preventDefault(); unavailable() }
-    function clearHidden() { if (document.hidden) { sounds.current = []; bursts.current = [] } }
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    function stopEffects() {
+      if (document.hidden) sounds.current = []
+      if (document.hidden || motion.matches) {
+        bursts.current = []
+        picture.current.moving = false
+        paint()
+      }
+    }
     function paint() {
       cancelAnimationFrame(pending)
       if (!active || picture.current.config !== config) return
-      const { state, previous, selected, start, duration } = picture.current
+      const { state, previous, selected, start, duration, moving } = picture.current
       const now = performance.now()
       const amount = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1
       const frame: TowerFrame = { state, previous, selected, amount }
+      if (moving && duration > 0) frame.effects = { now, start, duration }
+      let particles = false
       if (engine) {
-        try { engine.paint(frame) } catch { unavailable(); return }
+        try { particles = engine.paint(frame) } catch { unavailable(); return }
       } else if (pen) {
         pen.setTransform(ratio, 0, 0, ratio, 0, 0)
-        paintTowerMap(pen, width, height, config, frame)
+        particles = paintTowerMap(pen, width, height, config, frame)
       }
       if (engine && overlayPen && (overlayDirty || bursts.current.length)) {
         overlayPen.setTransform(ratio, 0, 0, ratio, 0, 0)
@@ -192,7 +202,7 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
       }
       if (!surface.isConnected || document.hidden || !gameSoundEnabled()) sounds.current = []
       while (sounds.current.length && sounds.current[0].at <= amount) playGameSound(sounds.current.shift()!.cue)
-      if (amount < 1 || bursts.current.length) pending = requestAnimationFrame(paint)
+      if (amount < 1 || bursts.current.length || particles) pending = requestAnimationFrame(paint)
     }
     function resize() {
       width = Math.max(1, surface.clientWidth)
@@ -210,7 +220,8 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
     resize()
     const observer = new ResizeObserver(resize)
     observer.observe(surface)
-    document.addEventListener('visibilitychange', clearHidden)
+    document.addEventListener('visibilitychange', stopEffects)
+    motion.addEventListener('change', stopEffects)
     if (view === '3d' && webgl) {
       webgl.addEventListener('webglcontextlost', lost)
       void import('./towerDefense3d').then(({ createTowerMap3D }) => {
@@ -230,7 +241,8 @@ export function TowerDefenseScene({ config, state, view, selected, onSelect, pad
       idleDraw.current = undefined
       cancelAnimationFrame(pending)
       observer.disconnect()
-      document.removeEventListener('visibilitychange', clearHidden)
+      document.removeEventListener('visibilitychange', stopEffects)
+      motion.removeEventListener('change', stopEffects)
       webgl?.removeEventListener('webglcontextlost', lost)
       engine?.dispose()
       webgl?.remove()

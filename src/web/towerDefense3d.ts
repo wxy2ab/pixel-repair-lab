@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { towerRange, type TowerDefenseConfig, type TowerEnemy, type TowerKind } from '../shared/towerDefense'
 import type { Position } from '../shared/types'
 import { sculptGeometry } from './sculptGeometry'
+import { createTowerDefenseVfx } from './towerDefenseVfx'
 import { robotShell, towerLamps, towerFireEffects, towerRoadNetwork, towerRobots, towerSoldierPictures, towerSurfaces, towerVolley, type TowerFrame } from './towerDefenseArt'
 
 export function createTowerMap3D(canvas: HTMLCanvasElement, config: TowerDefenseConfig) {
@@ -393,6 +394,8 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
     return { root, hp }
   }
   const soldiers = new Map<string, ReturnType<typeof buildSoldier>>()
+  const fx = createTowerDefenseVfx(config, camera)
+  world.add(fx.container)
   const effects: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[] = []
   const up = new THREE.Vector3(0, 1, 0), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3()
   function paint(frame: TowerFrame) {
@@ -503,7 +506,9 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
         mesh.scale.setScalar(mark.radius * 2)
       }
     }
+    const particles = fx.paint(frame, volley)
     gl.render(world, camera)
+    return particles
   }
   let width = 1, height = 1
   function resize(w: number, h: number, ratio: number) {
@@ -539,6 +544,7 @@ function workshop(gl: THREE.WebGLRenderer, config: TowerDefenseConfig) {
       return { x: (v.x + 1) * width / 2, y: (1 - v.y) * height / 2 }
     },
     dispose() {
+      fx.dispose()
       rangeMaterial.dispose()
       rangeGeometry.dispose()
       effects.forEach(mesh => mesh.material.dispose())

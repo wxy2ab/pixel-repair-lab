@@ -1,5 +1,9 @@
-import { TOWER_BURST_RADIUS, TOWER_SLOW_TURNS, towerDamage, towerEnemyPosition, towerRange, towerRoutes, towerSpawnEnemy, towerSplashRadius, towerWaveSpawnsAt, type Tower, type TowerDefenseConfig, type TowerKind, type TowerShot, type TowerSoldier, type TowerState } from '../shared/towerDefense'
+import { TOWER_SLOW_TURNS, towerDamage, towerEnemyPosition, towerRange, towerRoutes, towerSpawnEnemy, towerWaveSpawnsAt, type TowerDefenseConfig, type TowerKind, type TowerSoldier, type TowerState } from '../shared/towerDefense'
 import type { Position } from '../shared/types'
+import { paintTowerFx } from './towerDefenseCanvasFx'
+import { arcKnots, towerLamps, towerShotPoint, towerVolley, type Volley } from './towerDefenseVolley'
+
+export { towerLamps, towerVolley }
 
 type Pen = CanvasRenderingContext2D
 type Enemy = TowerState['enemies'][number]
@@ -22,15 +26,10 @@ export type TowerFrame = {
   previous: TowerState
   selected: string | null | undefined
   amount: number
+  effects?: { now: number; start: number; duration: number }
 }
 
 type RobotPicture = { enemy: Enemy; pos: Position; angle: number; scale: number; hit: boolean }
-const impactTime = 1 / 1.7
-
-export const towerLamps: Record<TowerKind, string> = {
-  pulse: '#ffe18c', frost: '#a3faff', burst: '#ff9874', arc: '#c4aaff', prism: '#c6f889',
-  barracks: '#96ffd0', flak: '#aff0ff', cannon: '#ffbb80', rune: '#ffb9ed',
-}
 
 function buildRoadNetwork(config: TowerDefenseConfig) {
   const tiles = new Map<string, Position>()
@@ -74,39 +73,6 @@ export function towerRoadNetwork(config: TowerDefenseConfig) {
   return network
 }
 
-// Both views use the same launch and impact times, including each hop of one discharge.
-export function towerVolley(shots: TowerShot[], towers: Tower[] = []) {
-  let lastPad = '', hop = 0
-  return shots.map(shot => {
-    hop = shot.pad === lastPad ? hop + 1 : 0
-    lastPad = shot.pad
-    let launch = 0, impact = impactTime
-    const source = towers.find(tower => tower.pad === shot.pad)
-    const splash = source ? towerSplashRadius(source) : shot.kind === 'burst' ? TOWER_BURST_RADIUS : 0
-    if (shot.kind === 'arc') {
-      launch = .06 + .48 * (1 - .7 ** hop)
-      impact = launch + .15
-    } else if (splash) {
-      impact = .46
-      if (shot.from) {
-        launch = impact
-        impact += Math.min(.42, .42 * Math.hypot(shot.from.x - shot.at.x, shot.from.y - shot.at.y) / splash)
-      }
-    } else if (shot.kind === 'prism') {
-      launch = .2
-      impact = .35
-    } else if (shot.kind === 'barracks') {
-      launch = .89
-      impact = .94
-    } else if (shot.kind === 'rune') {
-      launch = .12
-      impact = .44
-    }
-    return { shot, launch, impact, splash }
-  })
-}
-
-type Volley = ReturnType<typeof towerVolley>
 type TowerBurst = {
   effect: 'lock' | 'spark' | 'pickup' | 'impact' | 'frost'
   at: Position
@@ -114,7 +80,7 @@ type TowerBurst = {
   start: number
 }
 
-export function towerTurnBursts(config: TowerDefenseConfig, previous: TowerState, state: TowerState): TowerBurst[] {
+export function towerPadBursts(config: TowerDefenseConfig, previous: TowerState, state: TowerState): TowerBurst[] {
   if (previous.status !== 'playing' || state.turn !== previous.turn + 1) return []
   const bursts: TowerBurst[] = []
   for (const pad of config.pads) {
@@ -126,6 +92,12 @@ export function towerTurnBursts(config: TowerDefenseConfig, previous: TowerState
       bursts.push({ effect: 'spark', at: pad, height: .72, start: 0 })
     }
   }
+  return bursts
+}
+
+export function towerTurnBursts(config: TowerDefenseConfig, previous: TowerState, state: TowerState): TowerBurst[] {
+  if (previous.status !== 'playing' || state.turn !== previous.turn + 1) return []
+  const bursts = towerPadBursts(config, previous, state)
   // The projectiles already show every shot. Accent up to two different impact sites per volley.
   const targets = new Set<string>()
   for (const { shot, impact } of towerVolley(state.shots, state.towers).sort((a, b) => a.impact - b.impact)) {
@@ -149,13 +121,10 @@ type LightMark = { color: string; opacity: number } & (
 export function towerFireEffects(config: TowerDefenseConfig, volley: Volley, amount: number): LightMark[] {
   const marks: LightMark[] = []
   if (amount >= 1) return marks
-  for (const { shot, launch, impact, splash } of volley) {
-    const origin = shot.from ?? config.pads.find(p => p.id === shot.pad)!
+  for (const hit of volley) {
+    const { shot, launch, impact, splash } = hit
     const color = towerLamps[shot.kind]
-    const height = shot.from ? .36 : shot.kind === 'arc' || shot.kind === 'prism' || shot.kind === 'rune' ? .91 : .6
-    const targetHeight = shot.airborne ? .94 : .36
-    const point = (s: number): LightPoint => ({ x: origin.x + (shot.at.x - origin.x) * s,
-      y: origin.y + (shot.at.y - origin.y) * s, height: height + (targetHeight - height) * s })
+    const point = (progress: number) => towerShotPoint(config, hit, progress)
     const target = point(1)
     if (shot.kind === 'prism' && amount < launch) {
       marks.push({ kind: 'orb', at: point(0), radius: .035 + .095 * amount / launch, opacity: .95, color })
@@ -166,7 +135,6 @@ export function towerFireEffects(config: TowerDefenseConfig, volley: Volley, amo
     if (splash) {
       if (!shot.from && amount < impact) {
         const orb = point(travel)
-        orb.height += .64 * Math.sin(travel * Math.PI)
         marks.push({ kind: 'orb', at: orb, radius: .13, color, opacity: 1 })
       } else if (!shot.from) {
         const radius = Math.min(1, after / .42) * splash
@@ -175,23 +143,12 @@ export function towerFireEffects(config: TowerDefenseConfig, volley: Volley, amo
           opacity: Math.min(1, (1 - amount) * 4) * part, color: part === 1 ? color : '#ffe4be' })
       }
     } else if (shot.kind === 'arc') {
-      const knots = 5, dx = target.x - origin.x, dy = target.y - origin.y
-      const length = Math.hypot(dx, dy)
       const pulse = Math.max(0, 1 - after / .29)
-      if (pulse > 0 && length > 0) {
-        let a = point(0)
-        for (let k = 1; k <= knots; k++) {
-          const b = point(k / knots)
-          const zig = k === knots ? 0 : ((k + shot.target) % 2 ? 1 : -1) * Math.min(.13, length * .095)
-          b.x -= zig * dy / length
-          b.y += zig * dx / length
-          b.height += Math.abs(zig) * .45
-          const fraction = Math.min(1, travel * knots - k + 1)
-          if (fraction <= 0) break
-          const end = { x: a.x + (b.x - a.x) * fraction, y: a.y + (b.y - a.y) * fraction, height: a.height + (b.height - a.height) * fraction }
-          marks.push({ kind: 'beam', a, b: end, width: .077, color, opacity: pulse })
-          a = b
-        }
+      let a = point(0)
+      for (let k = 0; pulse > 0 && k < travel * arcKnots; k++) {
+        const b = point(Math.min(travel, (k + 1) / arcKnots))
+        marks.push({ kind: 'beam', a, b, width: .077, color, opacity: pulse })
+        a = b
       }
     } else if (shot.kind === 'barracks') {
       marks.push({ kind: 'ring', at: target, radius: .11 + .14 * travel, color, opacity: Math.max(0, 1 - after * 16) })
@@ -229,6 +186,23 @@ export function towerEnemiesBeforeVolley(config: TowerDefenseConfig, previous: T
     })
   }
   return enemies
+}
+
+// An exit and a kill both remove an enemy. Use resolved damage in visual arrival order,
+// including robots that spawned this turn and the guard's late contact at the checkpoint.
+export function towerInterceptions(config: TowerDefenseConfig, previous: TowerState, state: TowerState, volley: Volley) {
+  const stopped = new Set<Volley[number]>()
+  if (state.kills <= previous.kills) return stopped
+  const hp = new Map(towerEnemiesBeforeVolley(config, previous, state).map(enemy => [enemy.id, enemy.hp]))
+  const damage = new Map(state.towers.map(tower => [tower.pad, towerDamage(tower)]))
+  for (const hit of [...volley].sort((a, b) => a.impact - b.impact)) {
+    const { shot } = hit
+    const before = hp.get(shot.target) ?? 0
+    const after = before - (shot.damage ?? damage.get(shot.pad)!)
+    if (before > 0 && after <= 0) stopped.add(hit)
+    hp.set(shot.target, after)
+  }
+  return stopped
 }
 
 export function towerRobots(config: TowerDefenseConfig, frame: TowerFrame, volley: Volley): RobotPicture[] {
@@ -639,6 +613,7 @@ export function paintTowerMap(p: Pen, width: number, height: number, config: Tow
   for (const { soldier, pos, scale } of towerSoldierPictures(config, frame)) defender(p, soldier, pos, scale)
   for (const robot of robots) if (robot.enemy.kind === 'flier') unit(p, robot)
   const project = (point: LightPoint) => ({ x: point.x, y: point.y - point.height * .22 })
+  const settling = !!frame.effects && paintTowerFx(p, config, frame, volley)
   for (const mark of towerFireEffects(config, volley, amount)) {
     p.globalAlpha = mark.opacity
     if (mark.kind === 'beam') {
@@ -656,4 +631,5 @@ export function paintTowerMap(p: Pen, width: number, height: number, config: Tow
     }
   }
   p.restore()
+  return settling
 }
