@@ -1,0 +1,18 @@
+# title 林荫道小样 / Avenue, for its picture
+# Two blossoming trees beside a road. Only drawn on cards.
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def moss(m) = m | mat("moss", color=(.45,.6,.27), roughness=.95)
+def sand(m) = m | mat("sand", color=(.82,.74,.58), roughness=.95)
+def petal(m) = m | mat("petal", color=(.97,.75,.8), roughness=.95)
+def rose(m) = m | mat("rose", color=(.94,.6,.67), roughness=.95)
+def leaf(m) = m | mat("leaf", color=(.5,.66,.3), roughness=.95)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__ground = moss(slab(3.4,2.4,.2,.09) | move(0,0,.1))
+root__road = sand(box(1.0,2.3,.06) | move(0,0,.2))
+root__trunks = beam(cone(.13,.08,1.1,segs=7) | move(-1.08,-.25,.7) | add(cone(.12,.075,.95,segs=7), at=[(1.1,.35,.64)]))
+root__crowns = petal(orb(.56,11) | scale(1,1,.86) | move(-1.08,-.25,1.6) | add(orb(.5,11) | scale(1,1,.86), at=[(1.1,.35,1.42)]))
+root__crownsb = rose(orb(.34,9) | move(-1.42,-.5,1.42) | add(orb(.3,9), at=[(1.4,.1,1.26)]))
+root__crownsc = leaf(orb(.3,9) | move(-.74,-.42,1.3) | add(orb(.26,9), at=[(.78,.16,1.16)]))
+root__fallen = rose(slab(.12,.09,.02,.006) | move(-.2,-.5,.245) | add(slab(.12,.09,.02,.006), at=[(.18,.1,.245),(-.28,.6,.245),(.3,-.8,.245)]))

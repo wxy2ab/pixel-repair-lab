@@ -1,0 +1,9 @@
+# title 冬芽菜 / Crop: winter greens
+# A low rosette of dark, curled leaves with frost on their tips.
+def dark(m) = m | mat("dark", color=(.2,.4,.27), roughness=.7)
+def frost(m) = m | mat("frost", color=(.74,.87,.74), roughness=.7)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__leaves = dark(slab(.2,.13,.035,.012) | rot(0,-34,0) | move(.12,0,.1) | add(slab(.2,.13,.035,.012) | rot(0,-34,0) | move(.12,0,.1) | rot(0,0,72)) | add(slab(.2,.13,.035,.012) | rot(0,-34,0) | move(.12,0,.1) | rot(0,0,144)) | add(slab(.2,.13,.035,.012) | rot(0,-34,0) | move(.12,0,.1) | rot(0,0,216)) | add(slab(.2,.13,.035,.012) | rot(0,-34,0) | move(.12,0,.1) | rot(0,0,288)))
+root__tips = frost(slab(.07,.12,.045,.014) | rot(0,-34,0) | move(.215,0,.168) | add(slab(.07,.12,.045,.014) | rot(0,-34,0) | move(.215,0,.168) | rot(0,0,72)) | add(slab(.07,.12,.045,.014) | rot(0,-34,0) | move(.215,0,.168) | rot(0,0,144)) | add(slab(.07,.12,.045,.014) | rot(0,-34,0) | move(.215,0,.168) | rot(0,0,216)) | add(slab(.07,.12,.045,.014) | rot(0,-34,0) | move(.215,0,.168) | rot(0,0,288)))
+root__heart = frost(revolve([(0,-.06),(.06,-.03),(.07,.04),(0,.09)],segs=7) | move(0,0,.14))

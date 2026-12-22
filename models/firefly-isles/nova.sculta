@@ -1,0 +1,27 @@
+# title 迷路的小星星 / A little lost star
+# A plump star with boots, .95 tall. Joints: body, armL, armR, legL, legR.
+def dark(m) = m | mat("dark", color=(.2,.17,.17), roughness=.9)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def blue(m) = m | mat("blue", color=(.34,.49,.68), roughness=.41)
+def rose(m) = m | mat("rose", color=(.93,.47,.53), roughness=.95)
+def water(m) = m | mat("water", color=(.42,.68,.72), roughness=.31)
+def gleam(m) = m | mat("gleam", color=(1,.9,.55), emissive=(1,.9,.5), roughness=.5)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+def star(R,r,n=5) = [(((R+r)/2+(R-r)/2*cos(i*pi))*sin(i*pi/n), ((R+r)/2+(R-r)/2*cos(i*pi))*cos(i*pi/n)) for i in range(2*n)]
+def along(p,a,b) = extrude2d(p,-b,-a) | rot(90,0,0)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+body__star = gleam(along(star(.44,.27),-.13,.13) | bevel(all,.05) | move(0,0,.56))
+body__glow = gleam(orb(.27,12) | scale(1,.62,1) | move(0,0,.54))
+body__eyes = dark(bead(.034) | scale(1,.6,1.3) | move(-.085,-.17,.6) | mirror(x))
+body__mouth = dark(tube([(-.045,-.175,.485),(0,-.18,.5),(.045,-.175,.485)],r=.011,segs=4))
+body__cheeks = rose(bead(.036) | scale(1,.5,.8) | move(-.155,-.15,.525) | mirror(x))
+body__tear = water(bead(.026) | scale(1,.7,1.4) | move(.12,-.18,.545))
+body__scarf = red(ring(.17,.04,11) | scale(1,.9,1) | move(0,0,.36) | add(slab(.08,.03,.24,.012) | rot(0,-14,0), at=(.1,-.16,.25)))
+armL__mitt = red(bead(.055) | move(-.44,0,.68))
+armR__mitt = red(bead(.055) | move(.44,0,.68))
+legL__boot = blue(orb(.075,8) | scale(.9,1.3,.8) | move(-.17,-.03,.07) | add(cyl(.05,.16,segs=7), at=(-.17,0,.16)))
+legR__boot = blue(orb(.075,8) | scale(.9,1.3,.8) | move(.17,-.03,.07) | add(cyl(.05,.16,segs=7), at=(.17,0,.16)))
+tail__dust = gleam(bead(.045) | move(.1,.3,.62) | add(bead(.045), at=[(-.12,.46,.7),(.06,.62,.8)]) | add(bead(.03) | move(.2,.44,.78) | add(bead(.03), at=[(-.05,.76,.92),(.16,.86,1)])))

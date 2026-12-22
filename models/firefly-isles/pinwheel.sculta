@@ -1,0 +1,16 @@
+# title 大风车 / Giant pinwheel
+# A painted wheel on a pole. spin turns about (0, 0, 1.75), front to back.
+def white(m) = m | mat("white", color=(.96,.95,.92), roughness=.6)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def teal(m) = m | mat("teal", color=(.27,.55,.55), roughness=.41)
+def pink(m) = m | mat("pink", color=(.93,.6,.64), roughness=.41)
+def yellow(m) = m | mat("yellow", color=(.93,.73,.32), roughness=.41)
+def brass(m) = m | mat("brass", color=(.86,.66,.3), metallic=.6, roughness=.4)
+
+root__pole = white(cyl(.045,1.8,segs=8) | move(0,.08,.9) | add(cyl(.2,.1,segs=10), at=(0,.08,.05)))
+root__hub = brass(cyl(.06,.2,segs=8,axis=y) | move(0,.02,1.75))
+spin__bladesred = red(extrude2d([(-.02,.07),(.02,.07),(.16,.2),(.3,.62),(.04,.66)],-.012,.012) | rot(90,0,0) | rot(0,0,0) | move(0,-.1,1.75) | add(extrude2d([(-.02,.07),(.02,.07),(.16,.2),(.3,.62),(.04,.66)],-.012,.012) | rot(90,0,0) | rot(0,180,0) | move(0,-.1,1.75)))
+spin__bladesyellow = yellow(extrude2d([(-.02,.07),(.02,.07),(.16,.2),(.3,.62),(.04,.66)],-.012,.012) | rot(90,0,0) | rot(0,45,0) | move(0,-.1,1.75) | add(extrude2d([(-.02,.07),(.02,.07),(.16,.2),(.3,.62),(.04,.66)],-.012,.012) | rot(90,0,0) | rot(0,225,0) | move(0,-.1,1.75)))
+spin__bladesteal = teal(extrude2d([(-.02,.07),(.02,.07),(.16,.2),(.3,.62),(.04,.66)],-.012,.012) | rot(90,0,0) | rot(0,90,0) | move(0,-.1,1.75) | add(extrude2d([(-.02,.07),(.02,.07),(.16,.2),(.3,.62),(.04,.66)],-.012,.012) | rot(90,0,0) | rot(0,270,0) | move(0,-.1,1.75)))
+spin__bladespink = pink(extrude2d([(-.02,.07),(.02,.07),(.16,.2),(.3,.62),(.04,.66)],-.012,.012) | rot(90,0,0) | rot(0,135,0) | move(0,-.1,1.75) | add(extrude2d([(-.02,.07),(.02,.07),(.16,.2),(.3,.62),(.04,.66)],-.012,.012) | rot(90,0,0) | rot(0,315,0) | move(0,-.1,1.75)))
+spin__heart = brass(cyl(.08,.06,segs=10,axis=y) | move(0,-.13,1.75))

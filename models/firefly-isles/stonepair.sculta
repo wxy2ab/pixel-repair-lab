@@ -1,0 +1,20 @@
+# title 两块石头 / Two stones
+# Two stones that lean together and smile, 1.1 tall.
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def slate(m) = m | mat("slate", color=(.42,.45,.5), roughness=.61)
+def moss(m) = m | mat("moss", color=(.42,.5,.24), roughness=.95)
+def leaf(m) = m | mat("leaf", color=(.33,.5,.2), roughness=.95)
+def dark(m) = m | mat("dark", color=(.2,.17,.17), roughness=.9)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def petal(m) = m | mat("petal", color=(.97,.75,.8), roughness=.95)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+
+root__big = stone(orb(.5,9) | scale(1,.85,1.05) | rot(0,8,0) | move(-.34,.05,.48))
+root__small = slate(orb(.38,9) | scale(1,.9,1) | rot(0,-10,0) | move(.4,-.02,.35))
+root__faces = dark(bead(.035) | move(-.46,-.38,.6) | add(bead(.035), at=[(-.22,-.4,.6),(.34,-.36,.44),(.54,-.34,.43)]) | add(tube([(-.42,-.41,.48),(-.34,-.43,.45),(-.26,-.42,.48)],r=.014,segs=4)) | add(tube([(.39,-.38,.34),(.45,-.385,.32),(.51,-.37,.34)],r=.013,segs=4)))
+root__moss = moss(orb(.34,8) | scale(1,.9,.4) | move(-.36,.08,.94) | add(orb(.24,8) | scale(1,.9,.4), at=(.42,0,.68)))
+root__flower = petal(revolve([(0,0),(.05,.02),(.13,.1),(.11,.13),(0,.08)],segs=7) | move(-.26,-.06,1.04) | add(revolve([(0,0),(.05,.02),(.13,.1),(.11,.13),(0,.08)],segs=7), at=[(.36,-.04,.76)]))
+root__scarf = red(ring(.44,.05,14) | scale(1,.86,1) | rot(0,8,0) | move(-.35,.05,.32))
+root__bed = leaf(bead(.13) | move(-.8,-.2,.06) | add(bead(.13), at=[(.05,-.36,.05),(.78,.12,.06),(-.1,.4,.06)]))

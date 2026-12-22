@@ -1,0 +1,16 @@
+# title 蘑菇灯 / Mushroom lamps
+# Four mushrooms that light at dusk, up to .95 tall.
+def leaf(m) = m | mat("leaf", color=(.33,.5,.2), roughness=.95)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.41)
+def glowrose(m) = m | mat("glowrose", color=(1,.62,.68), emissive=(1,.5,.58), roughness=.5)
+def glowgreen(m) = m | mat("glowgreen", color=(.62,.95,.6), emissive=(.5,.95,.5), roughness=.5)
+def glowamber(m) = m | mat("glowamber", color=(1,.72,.32), emissive=(1,.62,.2), roughness=.5)
+def glowblue(m) = m | mat("glowblue", color=(.6,.84,1), emissive=(.5,.8,1), roughness=.5)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+
+root__stems = cream(cone(.09,.063,.78,segs=9) | move(0,.1,.39) | add(cone(.07,.049,.5,segs=9) | move(-.38,-.1,.25)) | add(cone(.075,.052,.6,segs=9) | move(.36,-.05,.3)) | add(cone(.06,.042,.34,segs=9) | move(.1,-.4,.17)))
+glow__cap0 = glowamber(revolve([(0,-.02),(.324,-.05),(.36,.02),(.252,.198),(0,.288)],segs=13) | move(0,.1,.76))
+glow__cap1 = glowrose(revolve([(0,-.02),(.225,-.05),(.25,.02),(.175,.138),(0,.2)],segs=13) | move(-.38,-.1,.48))
+glow__cap2 = glowblue(revolve([(0,-.02),(.252,-.05),(.28,.02),(.196,.154),(0,.224)],segs=13) | move(.36,-.05,.58))
+glow__cap3 = glowgreen(revolve([(0,-.02),(.171,-.05),(.19,.02),(.133,.105),(0,.152)],segs=13) | move(.1,-.4,.32))
+root__grass = leaf(bead(.1) | move(.2,.3,.05) | add(bead(.1), at=[(-.2,.26,.05),(-.12,-.3,.05),(.42,-.32,.05)]))

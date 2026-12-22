@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-32",
+  "game": "firefly-glen",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "石匠与雕像",
+    "en": "The Stonemason"
+  }
+}

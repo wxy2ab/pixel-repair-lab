@@ -1,0 +1,17 @@
+# title 石板路小样 / Paved path, for its picture
+# A turn of the paved road between two strips of grass. Only drawn on cards.
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def pale(m) = m | mat("pale", color=(.79,.76,.69), roughness=.61)
+def sand(m) = m | mat("sand", color=(.72,.6,.42), roughness=.95)
+def moss(m) = m | mat("moss", color=(.45,.6,.27), roughness=.95)
+def rose(m) = m | mat("rose", color=(.93,.47,.53), roughness=.95)
+def butter(m) = m | mat("butter", color=(.98,.83,.42), roughness=.95)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__ground = moss(slab(2.6,2.6,.2,.09) | move(0,0,.1))
+root__bed = sand(box(1.42,2.5,.06) | move(0,0,.22))
+root__flags = stone(slab(.62,.5,.1) | move(-.34,-.94,.28) | add(slab(.6,.62,.1), at=[(.35,-.26,.28)]) | add(slab(.62,.46,.1), at=[(-.34,.24,.28)]) | add(slab(.5,.5,.1), at=[(.3,.96,.28)]))
+root__flagsb = pale(slab(.56,.5,.1) | move(.36,-.92,.29) | add(slab(.6,.58,.1), at=[(-.34,-.34,.29)]) | add(slab(.58,.46,.1), at=[(.35,.36,.29)]) | add(slab(.72,.54,.1), at=[(-.36,.84,.29)]))
+root__buds = rose(bead(.07) | move(-1.0,-.7,.27) | add(bead(.07), at=[(-1.08,.5,.27),(1.02,.1,.27)]))
+root__budsb = butter(bead(.06) | move(1.0,-.9,.26) | add(bead(.06), at=[(-.95,-.1,.26),(1.05,.8,.26)]))

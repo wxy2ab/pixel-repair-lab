@@ -1,0 +1,13 @@
+# title 日晷 / Sundial
+# A dial on a column in a ring of stones, 1 tall.
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def marble(m) = m | mat("marble", color=(.87,.85,.8), roughness=.61)
+def brass(m) = m | mat("brass", color=(.86,.66,.3), metallic=.6, roughness=.4)
+def side(p,a,b) = extrude2d(p,a,b) | rot(90,0,0) | rot(0,0,90)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__column = marble(revolve([(0,0),(.3,0),(.3,.1),(.16,.18),(.13,.6),(.24,.72),(.24,.78),(0,.78)],segs=8))
+root__dial = marble(cyl(.42,.08,segs=20) | rot(18,0,0) | move(0,0,.86))
+root__marks = brass(box(.03,.1,.02) | move(0,-.33,.05) | rot(0,0,0) | rot(18,0,0) | move(0,0,.86) | add(box(.03,.1,.02) | move(0,-.33,.05) | rot(0,0,30) | rot(18,0,0) | move(0,0,.86)) | add(box(.03,.1,.02) | move(0,-.33,.05) | rot(0,0,60) | rot(18,0,0) | move(0,0,.86)) | add(box(.03,.1,.02) | move(0,-.33,.05) | rot(0,0,90) | rot(18,0,0) | move(0,0,.86)) | add(box(.03,.1,.02) | move(0,-.33,.05) | rot(0,0,120) | rot(18,0,0) | move(0,0,.86)) | add(box(.03,.1,.02) | move(0,-.33,.05) | rot(0,0,150) | rot(18,0,0) | move(0,0,.86)) | add(box(.03,.1,.02) | move(0,-.33,.05) | rot(0,0,180) | rot(18,0,0) | move(0,0,.86)) | add(box(.03,.1,.02) | move(0,-.33,.05) | rot(0,0,210) | rot(18,0,0) | move(0,0,.86)) | add(box(.03,.1,.02) | move(0,-.33,.05) | rot(0,0,240) | rot(18,0,0) | move(0,0,.86)) | add(box(.03,.1,.02) | move(0,-.33,.05) | rot(0,0,270) | rot(18,0,0) | move(0,0,.86)) | add(box(.03,.1,.02) | move(0,-.33,.05) | rot(0,0,300) | rot(18,0,0) | move(0,0,.86)) | add(box(.03,.1,.02) | move(0,-.33,.05) | rot(0,0,330) | rot(18,0,0) | move(0,0,.86)))
+root__gnomon = brass(side([(-.2,0),(.2,0),(.2,.3)],-.015,.015) | rot(18,0,0) | move(0,0,.89))
+root__ring = stone(slab(.16,.16,.12,.04) | move(.676,.181,.05) | add(slab(.16,.16,.12,.04), at=[(.495,.495,.05),(.181,.676,.05),(-.181,.676,.05),(-.495,.495,.05),(-.676,.181,.05),(-.676,-.181,.05),(-.495,-.495,.05),(-.181,-.676,.05),(.181,-.676,.05),(.495,-.495,.05),(.676,-.181,.05)]))

@@ -1,0 +1,11 @@
+# title 云桥板 / Bridge planks
+# One metre of cloud bridge along Y with rails, 1.9 wide; the game sets many in a row.
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def straw(m) = m | mat("straw", color=(.87,.71,.37), roughness=.91)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__planks = wood(slab(1.72,.21,.07,.015) | move(0,-.375,0) | add(slab(1.72,.21,.07,.015), at=[(0,-.125,0),(0,.125,0),(0,.375,0)]))
+root__beams = beam(box(.09,1.0,.1) | move(-.7,0,-.08) | add(box(.09,1.0,.1), at=[(.7,0,-.08)]))
+root__posts = beam(cyl(.035,.62,segs=6) | move(-.86,0,.3) | add(cyl(.035,.62,segs=6), at=[(.86,0,.3)]))
+root__ropes = straw(cyl(.022,1.0,segs=5,axis=y) | move(-.86,0,.58) | add(cyl(.022,1.0,segs=5,axis=y), at=[(.86,0,.58),(-.86,0,.32),(.86,0,.32)]))

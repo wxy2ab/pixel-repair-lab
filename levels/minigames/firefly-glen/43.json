@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-43",
+  "game": "firefly-glen",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "风暴之后",
+    "en": "After the Storm"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-27",
+  "game": "firefly-glen",
+  "order": 27,
+  "scenario": 27,
+  "title": {
+    "zh": "打喷嚏的冬天",
+    "en": "The Winter of Sneezes"
+  }
+}

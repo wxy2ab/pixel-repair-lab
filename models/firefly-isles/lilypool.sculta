@@ -1,0 +1,21 @@
+# title 睡莲池 / Lily pool
+# A pool with lilies and two frogs, 3.1 across.
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def moss(m) = m | mat("moss", color=(.42,.5,.24), roughness=.95)
+def sage(m) = m | mat("sage", color=(.47,.6,.36), roughness=.95)
+def green(m) = m | mat("green", color=(.45,.6,.34), roughness=.41)
+def petal(m) = m | mat("petal", color=(.97,.75,.8), roughness=.95)
+def snowy(m) = m | mat("snowy", color=(.97,.96,.94), roughness=.95)
+def water(m) = m | mat("water", color=(.42,.68,.72), roughness=.31)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+
+root__water = water(cyl(1.34,.08,segs=20) | scale(1,.82,1) | move(0,0,.06))
+root__rim = stone(orb(.2,7) | scale(1.2,1,.7) | move(1.42,0,.07) | add(orb(.25,7) | scale(1.2,1,.7) | move(1.297,.48,.07)) | add(orb(.3,7) | scale(1.2,1,.7) | move(.95,.877,.07)) | add(orb(.2,7) | scale(1.2,1,.7) | move(.439,1.122,.07)) | add(orb(.25,7) | scale(1.2,1,.7) | move(-.148,1.174,.07)) | add(orb(.3,7) | scale(1.2,1,.7) | move(-.71,1.022,.07)) | add(orb(.2,7) | scale(1.2,1,.7) | move(-1.149,.694,.07)) | add(orb(.25,7) | scale(1.2,1,.7) | move(-1.389,.245,.07)) | add(orb(.3,7) | scale(1.2,1,.7) | move(-1.389,-.245,.07)) | add(orb(.2,7) | scale(1.2,1,.7) | move(-1.149,-.694,.07)) | add(orb(.25,7) | scale(1.2,1,.7) | move(-.71,-1.022,.07)) | add(orb(.3,7) | scale(1.2,1,.7) | move(-.148,-1.174,.07)) | add(orb(.2,7) | scale(1.2,1,.7) | move(.439,-1.122,.07)) | add(orb(.25,7) | scale(1.2,1,.7) | move(.95,-.877,.07)) | add(orb(.3,7) | scale(1.2,1,.7) | move(1.297,-.48,.07)))
+root__pads = sage(cyl(.2,.025,segs=10) | cut(extrude2d([(0,0),(.4,-.12),(.4,.12)],-1,1)) | move(-.6,-.35,.115) | add(cyl(.2,.025,segs=10) | cut(extrude2d([(0,0),(.4,-.12),(.4,.12)],-1,1)), at=[(.2,-.6,.115),(.7,.15,.115),(-.15,.45,.115),(-.85,.2,.115),(.35,.62,.115)]))
+root__lilies = snowy(revolve([(0,0),(.05,.02),(.13,.1),(.11,.13),(0,.08)],segs=7) | move(-.6,-.35,.13) | add(revolve([(0,0),(.05,.02),(.13,.1),(.11,.13),(0,.08)],segs=7), at=[(.7,.15,.13)]))
+root__liliesb = petal(revolve([(0,0),(.05,.02),(.13,.1),(.11,.13),(0,.08)],segs=7) | move(.2,-.6,.13) | add(revolve([(0,0),(.05,.02),(.13,.1),(.11,.13),(0,.08)],segs=7), at=[(-.15,.45,.13)]))
+root__frogs = green(orb(.11,8) | scale(1,1.1,.8) | move(-.85,.2,.2) | add(bead(.04), at=[(-.9,.13,.29),(-.8,.13,.29)]) | add(orb(.12,8) | scale(1,1.1,.8), at=(1.0,-.82,.3)) | add(bead(.045), at=[(.95,-.9,.4),(1.06,-.9,.4)]))
+root__reeds = moss(cone(.03,.012,.9,segs=5) | move(1.1,.75,.5) | add(cone(.03,.012,.9,segs=5), at=[(1.24,.66,.42),(.98,.86,.4)]))
+root__cattails = beam(cyl(.045,.2,segs=6) | move(1.1,.75,1) | add(cyl(.045,.2,segs=6), at=[(1.24,.66,.9)]))

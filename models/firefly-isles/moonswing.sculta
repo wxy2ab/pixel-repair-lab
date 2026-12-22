@@ -1,0 +1,20 @@
+# title 挂在月亮上的秋千 / A swing on the moon
+# A crescent moon on a curved post with a swing below, 3 tall. sway swings about (.1, 0, 2.2).
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def straw(m) = m | mat("straw", color=(.87,.71,.37), roughness=.91)
+def petal(m) = m | mat("petal", color=(.97,.75,.8), roughness=.95)
+def silver(m) = m | mat("silver", color=(.78,.81,.86), metallic=.6, roughness=.4)
+def gleam(m) = m | mat("gleam", color=(1,.9,.55), emissive=(1,.9,.5), roughness=.5)
+def moonlit(m) = m | mat("moonlit", color=(.8,.9,1), emissive=(.7,.85,1), roughness=.5)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+def star(R,r,n=5) = [(((R+r)/2+(R-r)/2*cos(i*pi))*sin(i*pi/n), ((R+r)/2+(R-r)/2*cos(i*pi))*cos(i*pi/n)) for i in range(2*n)]
+def along(p,a,b) = extrude2d(p,-b,-a) | rot(90,0,0)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__post = silver(tube([(-.95,.1,0),(-1.0,.1,1.2),(-.9,.1,2.3),(-.5,.1,2.95),(-.1,.1,2.98)],r=.06,segs=7) | add(cyl(.3,.12,segs=12), at=(-.95,.1,.06)))
+glow__moon = moonlit(cyl(.62,.16,segs=24,axis=y) | cut(cyl(.54,1,segs=22,axis=y), at=(.1,0,.3)) | move(.1,.02,2.5))
+sway__ropes = straw(cyl(.018,1.62,segs=5) | move(-.2,0,1.36) | add(cyl(.018,1.62,segs=5), at=(.4,0,1.36)))
+sway__seat = wood(slab(.78,.3,.06,.02) | move(.1,0,.54))
+sway__bows = petal(bead(.07) | move(-.2,-.02,.76) | add(bead(.07), at=[(.4,-.02,.76),(-.2,-.02,1.9),(.4,-.02,1.9)]))
+glow__stars = gleam(along(star(.1,.045),-.02,.02) | move(.72,.0,2.3) | add(along(star(.08,.035),-.02,.02), at=[(.6,0,1.9),(-.5,.06,2.5)]))
+root__starcords = silver(cyl(.008,.3,segs=4) | move(.6,.0,2.12) | add(cyl(.008,.3,segs=4), at=(.72,0,2.54)))

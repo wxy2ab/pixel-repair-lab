@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-46",
+  "game": "firefly-glen",
+  "order": 46,
+  "scenario": 46,
+  "title": {
+    "zh": "第一个星座",
+    "en": "The First Constellation"
+  }
+}

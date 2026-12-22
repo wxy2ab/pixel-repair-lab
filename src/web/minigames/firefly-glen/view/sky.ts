@@ -30,7 +30,7 @@ export function skyDome(look: Look, sky: SkyLook, direct: boolean) {
           // Ranges fading into the distance.
           float az = atan(r.x, -r.z);
           for (int k = 0; k < 3; k++) { float q = float(k), h = .1 - q * .03 + (nz(vec2(az * (.09 + q * .05) + q * .37, q * .21)).r - .5) * (.17 - q * .02) + (nz(vec2(az * .6 + q, .5)).r - .5) * .025; col = mix(col, mix(mix(uCloudDark, uTop, .45) * .78, uEdge, .74 - q * .2), smoothstep(.0035, -.0035, r.y - h) * (.86 + q * .05)); }
-          vec2 cp = r.xz / (r.y + .12); float cirrus = smoothstep(.5, .85, nz(cp * .06 + uTime * .0004).r * .7 + nz(cp * vec2(.24, .1)).r * .36); col = mix(col, uCloudLit * .95, cirrus * .55 * smoothstep(.02, .3, r.y));
+          vec2 cp = r.xz / (max(r.y, 0.) + .12); float cirrus = smoothstep(.5, .85, nz(cp * .06 + uTime * .0004).r * .7 + nz(cp * vec2(.24, .1)).r * .36); col = mix(col, uCloudLit * .95, cirrus * .55 * smoothstep(.02, .3, r.y));
           col = mix(col, uEdge, smoothstep(.09, -.01, r.y) * .8);
         } else {
           // Looking down on the clouds: height from noise, lit from the side of the sun.

@@ -1,0 +1,15 @@
+# title 兔子树 / Rabbit topiary
+# A clipped rabbit in a tub, 1.8 tall.
+def sage(m) = m | mat("sage", color=(.47,.6,.36), roughness=.95)
+def clay(m) = m | mat("clay", color=(.74,.42,.28), roughness=.8)
+def dark(m) = m | mat("dark", color=(.2,.17,.17), roughness=.9)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def rose(m) = m | mat("rose", color=(.93,.47,.53), roughness=.95)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+
+root__tub = clay(revolve([(0,0),(.32,0),(.42,.36),(.46,.42),(0,.4)],segs=12))
+root__rabbit = sage(orb(.4,11) | scale(1,.95,1.05) | move(0,.02,.78) | add(orb(.28,11), at=(0,-.08,1.26)) | add(orb(.1,8) | scale(.8,.6,2.7), at=[(-.12,0,1.68),(.13,.02,1.7)]) | add(orb(.13,8), at=[(-.22,-.28,.62),(.22,-.28,.62),(0,.42,.7)]))
+root__eyes = dark(bead(.035) | move(-.1,-.33,1.32) | mirror(x))
+root__nose = rose(bead(.04) | move(0,-.36,1.23))
+root__bow = red(cone(.09,.02,.16,segs=6) | rot(0,90,0) | move(-.08,-.27,1.04) | mirror(x))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-39",
+  "game": "firefly-glen",
+  "order": 39,
+  "scenario": 39,
+  "title": {
+    "zh": "自己的云船",
+    "en": "A Skyboat of Our Own"
+  }
+}

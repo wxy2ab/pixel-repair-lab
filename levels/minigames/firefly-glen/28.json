@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-28",
+  "game": "firefly-glen",
+  "order": 28,
+  "scenario": 28,
+  "title": {
+    "zh": "百草宴",
+    "en": "The Herb Feast"
+  }
+}

@@ -1,0 +1,29 @@
+# title 树桩滑梯 / Stump slide
+# A hollow stump with steps behind and a slide in front, 2.6 long, 2.3 tall.
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def pale(m) = m | mat("pale", color=(.78,.62,.42), roughness=.71)
+def bark(m) = m | mat("bark", color=(.38,.27,.18), roughness=.21)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def blue(m) = m | mat("blue", color=(.34,.49,.68), roughness=.41)
+def yellow(m) = m | mat("yellow", color=(.93,.73,.32), roughness=.41)
+def butter(m) = m | mat("butter", color=(.98,.83,.42), roughness=.95)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+def disc(r,n=12,dx=0,dy=0) = [(r*cos(i*2*pi/n)+dx, r*sin(i*2*pi/n)+dy) for i in range(n)]
+def along(p,a,b) = extrude2d(p,-b,-a) | rot(90,0,0)
+def side(p,a,b) = extrude2d(p,a,b) | rot(90,0,0) | rot(0,0,90)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+def arch(w,h) = [(-w,0),(w,0),(w,h-w),(w*.87,h-w*.5),(w*.5,h-w*.13),(0,h),(-w*.5,h-w*.13),(-w*.87,h-w*.5),(-w,h-w)]
+
+root__stump = bark(loft([(-.05,disc(.92,13,-.25,.35)),(.3,disc(.74,13,-.25,.35)),(1.5,disc(.68,13,-.25,.35))]) | add(tube([(.2,.0,.4),(.8,.5,.1),(1.2,.9,-.05)],r=.16,segs=6)) | add(tube([(-.8,.0,.4),(-1.2,-.2,.1),(-1.4,-.4,-.05)],r=.15,segs=6)))
+root__top = pale(cyl(.66,.06,segs=13) | move(-.25,.35,1.52))
+root__rings = wood(ring(.4,.02,12) | move(-.25,.35,1.55) | add(ring(.2,.02,10), at=(-.25,.35,1.55)))
+root__rail = beam(cyl(.04,.55,segs=6) | move(.314,.555,1.8) | add(cyl(.04,.55,segs=6), at=[(.004,.894,1.8),(-.455,.914,1.8),(-.794,.604,1.8),(-.814,.145,1.8)]) | add(tube([(.335,.485,2.08),(.253,.677,2.08),(.111,.829,2.08),(-.075,.924,2.08),(-.281,.949,2.08),(-.484,.902,2.08),(-.659,.789,2.08),(-.785,.622,2.08),(-.846,.423,2.08),(-.835,.215,2.08),(-.753,.023,2.08)],r=.045,segs=6)))
+root__slide = red(tube([(-.28,0,1.6),(-.28,-.3,1.5),(-.28,-.85,.92),(-.28,-1.35,.42),(-.28,-1.75,.24),(-.28,-2.05,.22)],r=.05,segs=6) | add(tube([(.28,0,1.6),(.28,-.3,1.5),(.28,-.85,.92),(.28,-1.35,.42),(.28,-1.75,.24),(.28,-2.05,.22)],r=.05,segs=6)) | rot(0,0,24) | move(-.32,-.06,0))
+root__chute = yellow(side([(.1,1.56),(-.3,1.45),(-.85,.86),(-1.35,.36),(-1.75,.18),(-2.05,.16),(-2.05,.1),(-1.72,.1),(-1.3,.26),(-.8,.76),(-.27,1.36),(.1,1.46)],-.27,.27) | rot(0,0,24) | move(-.32,-.06,0))
+root__legs = beam(cyl(.045,.7,segs=6) | move(0,-.92,.38) | rot(0,0,24) | move(-.32,-.06,0))
+root__steps = wood(slab(.5,.24,.08,.02) | move(-.95,.0,0) | rot(0,0,60) | move(-.25,.35,.2) | add(slab(.5,.24,.08,.02) | move(-.95,.0,0) | rot(0,0,30) | move(-.25,.35,.5)) | add(slab(.5,.24,.08,.02) | move(-.95,.0,0) | rot(0,0,0) | move(-.25,.35,.8)) | add(slab(.5,.24,.08,.02) | move(-.95,.0,0) | rot(0,0,-30) | move(-.25,.35,1.1)) | add(slab(.5,.24,.08,.02) | move(-.95,.0,0) | rot(0,0,-62) | move(-.25,.35,1.36)))
+root__door = wood(along(arch(.17,.5),-.05,.05) | rot(0,0,-20) | move(-.62,-.32,.1))
+root__shelf = butter(cyl(.2,.05,segs=10) | move(.42,.62,.9) | add(cyl(.16,.05,segs=10), at=(.46,.5,1.14)))
+root__flag = blue(along([(0,0),(.4,-.1),(0,-.26)],-.012,.012) | move(-.8,.6,2.6))
+root__flagpole = beam(cyl(.025,.9,segs=6) | move(-.82,.6,2.2))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-38",
+  "game": "firefly-glen",
+  "order": 38,
+  "scenario": 38,
+  "title": {
+    "zh": "灯塔",
+    "en": "The Lighthouse"
+  }
+}

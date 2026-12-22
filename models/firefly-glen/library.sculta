@@ -1,6 +1,7 @@
 # title 观星书楼 / Stargazers' library
 # Stone tower with a copper dome and a long spyglass, 4.4 across, 6.6 tall. Front to -Y, on Z=0.
 # scope turns about the vertical axis through the dome.
+# l2 = a reading bay with a dome, l3 = a gallery under the stars and a small tower.
 def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
 def warmstone(m) = m | mat("warmstone", color=(.72,.62,.5), roughness=.61)
 def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
@@ -21,6 +22,11 @@ def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
 def arch(w,h) = [(-w,0),(w,0),(w,h-w),(w*.87,h-w*.5),(w*.5,h-w*.13),(0,h),(-w*.5,h-w*.13),(-w*.87,h-w*.5),(-w,h-w)]
 def archring(w,h,t) = [(-w-t,0),(-w,0),(-w,h-w),(-w*.87,h-w*.5),(-w*.5,h-w*.13),(0,h),(w*.5,h-w*.13),(w*.87,h-w*.5),(w,h-w),(w,0),(w+t,0),(w+t,h-w),(w*.87+t*.87,h-w*.5+t*.5),(w*.5+t*.5,h-w*.13+t*.87),(0,h+t),(-w*.5-t*.5,h-w*.13+t*.87),(-w*.87-t*.87,h-w*.5+t*.5),(-w-t,h-w)]
 def sash(w,h) = box(w+.2,.12,h+.2) | bevel(all,.03) | cut(box(w,.4,h)) | add(box(.055,.09,h+.04)) | add(box(w+.04,.09,.055))
+def plaster(m) = m | mat("plaster", color=(.95,.885,.755), roughness=.51)
+def gleam(m) = m | mat("gleam", color=(1,.9,.55), emissive=(1,.9,.5), roughness=.5)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+def star(R,r,n=5) = [(((R+r)/2+(R-r)/2*cos(i*pi))*sin(i*pi/n), ((R+r)/2+(R-r)/2*cos(i*pi))*cos(i*pi/n)) for i in range(2*n)]
 
 root__plinth = stone(cyl(2.4,.36,segs=16) | bevel(top_rim,.06) | move(0,0,.18))
 root__tower = warmstone(revolve([(1.7,.34),(2.02,.34),(1.92,1.6),(1.84,3.2),(1.84,3.9),(1.5,3.9),(1.52,1.6)],segs=16))
@@ -43,3 +49,21 @@ inside__desk = wood(slab(1.0,.5,.07,.02) | move(.2,.75,4.0) | add(slab(.08,.42,.
 inside__maps = paper(box(.6,.36,.02) | move(.2,.72,4.05))
 inside__stack = blue(box(.3,.22,.1) | move(-.7,-.5,3.72) | add(box(.28,.2,.09), at=(-.7,-.5,3.82)))
 inside__stackb = red(box(.3,.22,.1) | move(-.35,-.8,3.72) | add(box(.26,.2,.09), at=(-.36,-.8,3.82)))
+
+l2__foot = stone(cyl(1.15,.34,segs=16) | move(-1.95,1.1,.17))
+l2__bay = plaster(cyl(1.0,2.4,segs=16) | move(-1.95,1.1,1.5))
+l2__baydome = tile(revolve([(0,2.72),(1.12,2.72),(1.065,3.014),(.906,3.278),(.658,3.489),(.346,3.624),(0,3.67)],segs=16) | move(-1.95,1.1,0))
+l2__bayrim = brass(ring(1.08,.05,16) | move(-1.95,1.1,2.72) | add(orb(.12,8), at=(-1.95,1.1,3.76)))
+l2__baypane = pane(along(arch(.17,1.0),-.05,.05) | move(0,-1.0,1.0) | rot(0,0,-68) | move(-1.95,1.1,0) | add(along(arch(.17,1.0),-.05,.05) | move(0,-1.0,1.0) | rot(0,0,-22) | move(-1.95,1.1,0)) | add(along(arch(.17,1.0),-.05,.05) | move(0,-1.0,1.0) | rot(0,0,22) | move(-1.95,1.1,0)))
+l2__books = red(slab(.4,.3,.09,.015) | move(1.6,-2.2,.05) | add(slab(.36,.28,.08,.015) | rot(0,0,16), at=(1.6,-2.2,.22)))
+l2__booksb = blue(slab(.38,.3,.09,.015) | rot(0,0,-8) | move(1.6,-2.2,.135))
+l3__deck = wood(cyl(2.5,.12,segs=24) | cut(cyl(1.7,1,segs=24)) | move(0,0,3.8))
+l3__brackets = beam(box(.7,.09,.09) | rot(0,36,0) | move(2.05,0,3.54) | rot(0,0,0) | add(box(.7,.09,.09) | rot(0,36,0) | move(2.05,0,3.54) | rot(0,0,45)) | add(box(.7,.09,.09) | rot(0,36,0) | move(2.05,0,3.54) | rot(0,0,90)) | add(box(.7,.09,.09) | rot(0,36,0) | move(2.05,0,3.54) | rot(0,0,135)) | add(box(.7,.09,.09) | rot(0,36,0) | move(2.05,0,3.54) | rot(0,0,180)) | add(box(.7,.09,.09) | rot(0,36,0) | move(2.05,0,3.54) | rot(0,0,225)) | add(box(.7,.09,.09) | rot(0,36,0) | move(2.05,0,3.54) | rot(0,0,270)) | add(box(.7,.09,.09) | rot(0,36,0) | move(2.05,0,3.54) | rot(0,0,315)))
+l3__rails = trim(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,0) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,20)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,40)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,60)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,80)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,100)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,120)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,140)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,160)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,180)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,200)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,220)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,240)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,260)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,280)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,300)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,320)) | add(cyl(.04,.44,segs=6) | move(2.42,0,4.06) | rot(0,0,340)) | add(ring(2.42,.04,24), at=(0,0,4.3)))
+l3__stars = gleam(along(star(.13,.055),-.03,.03) | move(1.21,-2.096,4.5) | add(along(star(.13,.055),-.03,.03), at=[(-1.21,-2.096,4.5),(2.274,-.828,4.5),(-2.274,-.828,4.5)]))
+l3__tur = plaster(cyl(.62,2.1,segs=16) | move(1.95,1.2,3.25))
+l3__turfoot = stone(cone(.217,.657,.558,segs=16) | move(1.95,1.2,1.961))
+l3__turpane = pane(along(arch(.17,.62),-.05,.05) | move(1.95,.58,3.3) | add(along(arch(.17,.62),-.05,.05) | rot(0,0,65), at=(2.512,.938,3.3)) | add(along(arch(.17,.62),-.05,.05) | rot(0,0,-65), at=(1.388,.938,3.3)))
+l3__turrim = beam(ring(.64,.05,16) | move(1.95,1.2,3.18) | add(ring(.64,.05,16), at=(1.95,1.2,4.24)))
+l3__turroof = tile(revolve([(0,4.32),(.792,4.2),(.88,4.3),(.581,4.748),(.264,5.336),(.088,5.63),(0,5.7)],segs=16) | move(1.95,1.2,0))
+l3__turtop = brass(ball(.1) | move(1.95,1.2,5.76) | add(cyl(.024,.36,segs=5), at=(1.95,1.2,5.94)) | add(ball(.05), at=(1.95,1.2,6.15)))

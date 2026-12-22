@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-33",
+  "game": "firefly-glen",
+  "order": 33,
+  "scenario": 33,
+  "title": {
+    "zh": "山谷音乐会",
+    "en": "A Concert for the Valley"
+  }
+}

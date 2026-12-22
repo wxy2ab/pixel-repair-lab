@@ -1,0 +1,16 @@
+# title 隔水的两盏灯 / Two lamps
+# Two stone lamps leaning towards each other, joined by a cord, 1.5 tall.
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def marble(m) = m | mat("marble", color=(.87,.85,.8), roughness=.61)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def glowamber(m) = m | mat("glowamber", color=(1,.72,.32), emissive=(1,.62,.2), roughness=.5)
+def glowblue(m) = m | mat("glowblue", color=(.6,.84,1), emissive=(.5,.8,1), roughness=.5)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+
+root__feet = stone(cyl(.24,.16,segs=8) | move(-.45,0,.08) | add(cyl(.24,.16,segs=8), at=[(.45,0,.08)]))
+root__stems = marble(cyl(.09,.7,segs=8) | rot(0,5,0) | move(-.42,0,.5) | mirror(x) | add(cyl(.21,.08,segs=8), at=[(-.38,0,.88),(.38,0,.88)]))
+glow__a = glowamber(cyl(.14,.26,segs=8) | move(-.37,0,1.05))
+glow__b = glowblue(cyl(.14,.26,segs=8) | move(.37,0,1.05))
+root__caps = marble(cone(.27,.05,.22,segs=8) | move(-.36,0,1.29) | mirror(x) | add(bead(.05), at=[(-.36,0,1.43),(.36,0,1.43)]))
+root__cord = red(tube([(-.36,-.02,1.44),(-.18,-.04,1.3),(0,-.05,1.26),(.18,-.04,1.3),(.36,-.02,1.44)],r=.016,segs=5) | add(orb(.05,7), at=(0,-.052,1.213)) | add(cone(.012,.041,.16,segs=6), at=(0,-.051,1.1)))

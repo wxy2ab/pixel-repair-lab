@@ -1,5 +1,5 @@
 // What this device remembers: stars, settings, the valleys in progress and the photo album.
-import type { Entry, Glen } from './glen'
+import { revive, type Entry, type Glen } from './glen'
 import type { Quality } from './view/stage'
 
 const KEY = 'pixel-repair-lab:firefly-glen', ALBUM = 12
@@ -18,7 +18,7 @@ export function record(n: number, stars: number, days: number) { const { levels 
 
 /** The free valley is kept apart from the chapter somebody is in the middle of. */
 const slot = (chapter: number) => KEY + (chapter ? ':chapter' : ':valley')
-export function readValley(chapter: number): Glen | null { const g = read(slot(chapter)) as Glen | null; return g && g.v === 1 && g.chapter === chapter && Array.isArray(g.folk) && g.folk.length ? { ...g, events: [] } : null }
+export function readValley(chapter: number): Glen | null { const g = revive(read(slot(chapter))); return g && g.chapter === chapter ? g : null }
 export function keepValley(g: Glen) { write(slot(g.chapter), { ...g, events: [] }) }
 export function dropValley(chapter: number) { try { localStorage.removeItem(slot(chapter)) } catch { /* Nothing was kept. */ } }
 

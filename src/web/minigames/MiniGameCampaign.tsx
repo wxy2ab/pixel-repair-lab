@@ -12,6 +12,9 @@ const ratedKeys: Readonly<Record<string, string>> = {
   'firefly-glen': 'pixel-repair-lab:firefly-glen',
 }
 
+/** What a game calls playing on without a level. */
+export const freeName = (game: string, zh: boolean) => game === 'firefly-glen' ? (zh ? '无尽小镇' : 'Endless town') : zh ? '自由模式' : 'Free play'
+
 /** Stars the rated games keep for each level. */
 function readStars(game: string): Record<number, number> {
   try {
@@ -138,11 +141,11 @@ export default function MiniGameCampaign({ locale, game, levels, selected, recen
   }
   return <section className="mini-campaign" data-won={won || undefined} aria-label={zh ? '小游戏关卡' : 'Game levels'}>
     <div className="mini-stage-bar">
-      <strong>{selected ? (zh ? '第 ' + (index + 1) + ' 关' : 'Level ' + (index + 1)) : (zh ? '自由模式' : 'Free play')}</strong>
+      <strong>{selected ? (zh ? '第 ' + (index + 1) + ' 关' : 'Level ' + (index + 1)) : freeName(game, zh)}</strong>
       <span className="mini-stage-count" aria-live="polite">{zh ? '已通关 ' : 'Cleared '}{clearedCount} / {levels.length}</span>
       {selected ? <>{adjacent(-1)}{adjacent(1)}{won && !allClear && resume !== levels[index + 1] &&
         <a className="mini-stage-step" href={miniGameLink(game, resume)}>{zh ? '挑战第 ' + (levels.indexOf(resume) + 1) + ' 关' : 'Try level ' + (levels.indexOf(resume) + 1)}</a>}
-        <a className="mini-free" href={miniGameLink(game)}>{zh ? '自由模式' : 'Free play'}</a></>
+        <a className="mini-free" href={miniGameLink(game)}>{freeName(game, zh)}</a></>
         : <a className="mini-stage-step" href={miniGameLink(game, resume)}>{zh ? '进入关卡' : 'Play levels'}<Icon name="next" /></a>}
     </div>
     <details className="mini-stage-picker" onToggle={() => setStars(readStars(game))}>

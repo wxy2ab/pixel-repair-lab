@@ -1,0 +1,25 @@
+# title 蘑菇小屋 / Mushroom house
+# A house for somebody very small, 1.2 tall.
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def white(m) = m | mat("white", color=(.96,.95,.92), roughness=.6)
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def pale(m) = m | mat("pale", color=(.78,.62,.42), roughness=.71)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.41)
+def pane(m) = m | mat("pane", color=(1,.76,.4), emissive=(1,.7,.3), roughness=.5)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+def along(p,a,b) = extrude2d(p,-b,-a) | rot(90,0,0)
+def arch(w,h) = [(-w,0),(w,0),(w,h-w),(w*.87,h-w*.5),(w*.5,h-w*.13),(0,h),(-w*.5,h-w*.13),(-w*.87,h-w*.5),(-w,h-w)]
+def archring(w,h,t) = [(-w-t,0),(-w,0),(-w,h-w),(-w*.87,h-w*.5),(-w*.5,h-w*.13),(0,h),(w*.5,h-w*.13),(w*.87,h-w*.5),(w,h-w),(w,0),(w+t,0),(w+t,h-w),(w*.87+t*.87,h-w*.5+t*.5),(w*.5+t*.5,h-w*.13+t*.87),(0,h+t),(-w*.5-t*.5,h-w*.13+t*.87),(-w*.87-t*.87,h-w*.5+t*.5),(-w-t,h-w)]
+
+root__stem = cream(revolve([(0,0),(.36,0),(.38,.16),(.3,.5),(.26,.72),(0,.74)],segs=14))
+root__cap = red(revolve([(0,.62),(.44,.6),(.6,.66),(.56,.84),(.36,1.06),(.14,1.16),(0,1.18)],segs=16))
+root__spots = white(bead(.075) | scale(1,1,.6) | move(-.063,-.355,1.06) | add(bead(.075) | scale(1,1,.6), at=[(.338,-.123,1.06),(.18,.312,1.06),(-.276,.231,1.06),(-.312,-.18,1.06),(.232,-.498,.82),(-.354,-.421,.82),(.55,0,.82),(-.096,.542,.82),(-.542,.096,.82),(0,0,1.18)]))
+root__door = wood(along(arch(.11,.34),-.04,.04) | move(-.06,-.36,.02))
+root__doorrim = pale(along(archring(.11,.34,.04),-.05,.05) | move(-.06,-.35,.02))
+glow__window = pane(cyl(.07,.05,segs=9,axis=y) | move(.2,-.27,.44))
+root__windowrim = pale(ring(.08,.02,9) | rot(90,0,0) | move(.2,-.28,.44))
+root__fence = white(box(.05,.03,.2) | move(-.537,-.31,.1) | add(box(.05,.03,.2), at=[(-.438,-.438,.1),(-.31,-.537,.1),(.31,-.537,.1),(.438,-.438,.1),(.537,-.31,.1)]))
+root__steps = stone(cyl(.07,.04,segs=7) | move(-.06,-.52,.02) | add(cyl(.07,.04,segs=7), at=[(-.12,-.7,.02),(-.02,-.86,.02)]))
+root__chimney = stone(cyl(.05,.2,segs=7) | move(.24,.14,1.08))

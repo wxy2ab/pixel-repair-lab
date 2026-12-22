@@ -1,23 +1,28 @@
-// The picture of the valley: how it is put together, the camera, light and weather, what lies under a finger, and how
-// much of it this device can draw.
+// The picture of the town: how it is put together, the camera, light and weather, what lies under a finger, and how much
+// of it this device can draw.
 import * as THREE from 'three'
-import { DAY, folkById, gathering, hourOf, seasonOf, STEP, yearAt, type Folk, type Glen, type GlenEvent } from '../glen'
+import { DAY, folkById, gathering, hourOf, isBuilt, opens, seasonOf, seated, STEP, yearAt, type Folk, type Glen, type GlenEvent } from '../glen'
+import { isleById, rimShare } from '../isles'
 import type { MiracleId } from '../tales'
-import { BOARD, BOX, FIELDS, LANDMARKS, plotById, ROOMS, ROOT_GATE, TREE, type RoomId, type XZ } from '../world'
+import { isSpan } from '../works'
+import { BOARD, BOX, BRIDGES, FIELDS, LANDMARKS, landOfPlot, LANDS, plotById, ROOMS, ROOT_GATE, slotById, SLOTS, SQUARE, TREE, type LandId, type RoomId, type XZ } from '../world'
 import { Air } from './air'
 import { Critters, Visitors } from './critters'
 import { seasonLook, setDaylight, setSeason, type SeasonLook } from './daylight'
-import { flora, type Flora } from './flora'
+import { Plants } from './flora'
 import { People } from './folk'
-import { cutFaces, hallLights, terrain, water, type WaterWays } from './ground'
+import { hallLights, water, type WaterWays } from './ground'
 import { Kit, type Shapes } from './kit'
+import { Lands } from './lands'
 import { Lens } from './lens'
 import { sharedLook, solidMaterial, type Look } from './look'
-import { LampMap, Relief, RoadMap, ShelterMap } from './maps'
-import { Faces } from './portraits'
+import { areaOf, LampMap, Relief, ShelterMap } from './maps'
+import { Faces, type Sitter } from './portraits'
 import { Puppets } from './puppets'
 import { skyDome, skyLook, type SkyLook } from './sky'
-import { Town } from './town'
+import { courseAt } from './tower'
+import { siteSpot, Town } from './town'
+import { decoReach } from './yards'
 
 const D = Math.PI / 180, FOV = 28
 export type Quality = 'high' | 'mid' | 'low'
@@ -36,15 +41,17 @@ export function guessQuality(): { quality: Quality; soft: boolean } {
   return { quality: matchMedia('(pointer: coarse)').matches || /intel.*(hd|uhd) graphics/i.test(name) ? 'mid' : 'high', soft: false }
 }
 
-export type Hit = { kind: 'folk' | 'fly' | 'guest' | 'house' | 'hall' | 'tree' | 'board' | 'site' | 'gate' | 'field' | 'mark' | 'ground'; id: string; n: number; x: number; z: number }
+export type Hit = { kind: 'folk' | 'fly' | 'guest' | 'house' | 'hall' | 'tree' | 'board' | 'site' | 'gate' | 'field' | 'mark' | 'ground' | 'boat' | 'slot' | 'isle'; id: string; n: number; x: number; z: number }
 export type Eye = { x: number; y: number; z: number; d: number; tilt: number; az: number }
 export type Edges = { top: number; right: number; bottom: number; left: number }
-type Parts = { renderer: THREE.WebGLRenderer; look: Look; sky: SkyLook; scene: THREE.Scene; relief: Relief; lampMap: LampMap; tints: SeasonLook; streams: WaterWays; plants: Flora; town: Town; puppets: Puppets; people: People; critters: Critters; visitors: Visitors; air: Air; kit: Kit; trash: (() => void)[] }
+type Parts = { renderer: THREE.WebGLRenderer; look: Look; sky: SkyLook; scene: THREE.Scene; relief: Relief; lampMap: LampMap; tints: SeasonLook; streams: WaterWays; plants: Plants; lands: Lands; town: Town; puppets: Puppets; people: People; critters: Critters; visitors: Visitors; air: Air; kit: Kit; trash: (() => void)[] }
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 
-/** Builds the valley in short slices, so the page stays alive and can show how far it is. */
-export async function openStage(canvas: HTMLCanvasElement, g: Glen, shapes: Shapes, options: { quality: Quality; soft: boolean; calm: boolean; progress(share: number): void; stopped(): boolean }): Promise<Stage | null> {
+/** Models of the isles, of decorations and boughs come in a file of their own. A young town can begin without it. */
+const wantsMore = (g: Glen) => g.stage > 1 || !!g.near || g.sites.some(s => isSpan(s.work)) || g.works.some(isSpan) || Object.keys(g.decos).length > 0 || Object.keys(g.boughs).length > 0 || Object.keys(g.tiers).length > 0 || g.guest !== null
+/** Builds the town in short slices, so the page stays alive and can show how far it is. */
+export async function openStage(canvas: HTMLCanvasElement, g: Glen, shapes: Shapes, more: Promise<Shapes>, options: { quality: Quality; soft: boolean; calm: boolean; progress(share: number): void; stopped(): boolean }): Promise<Stage | null> {
   const plan = PLAN[options.quality], { direct } = plan, rich = options.soft ? .16 : plan.rich, trash: (() => void)[] = []
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: direct && !options.soft, alpha: false, stencil: false, powerPreference: options.quality === 'low' ? 'default' : 'high-performance' })
   trash.push(() => { renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss() })
@@ -54,25 +61,25 @@ export async function openStage(canvas: HTMLCanvasElement, g: Glen, shapes: Shap
   const quit = () => { for (const f of trash.reverse()) f(); return null }
   const look = sharedLook(), sky = skyLook(), scene = new THREE.Scene(); trash.push(() => { for (const u of [look.uNoise, look.uAo, look.uLamp]) u.value.dispose() }); if (await breathe()) return quit()
   const relief = new Relief(); if (await breathe()) return quit()
-  const shelter = new ShelterMap(relief), roads = new RoadMap(), lampMap = new LampMap(); look.uAo.value = shelter.texture; look.uLamp.value = lampMap.texture; trash.push(() => roads.texture.dispose()); if (await breathe()) return quit()
+  const shelter = new ShelterMap(relief), lampMap = new LampMap(); look.uBox.value.copy(shelter.frame); look.uAo.value = shelter.texture; look.uLamp.value = lampMap.texture; if (await breathe()) return quit()
   const tints = seasonLook(), halls = hallLights(); setSeason(tints, yearAt(g))
   const sweep = (o: THREE.Object3D) => trash.push(() => o.traverse(c => { const m = c as THREE.Mesh; m.geometry?.dispose(); for (const one of [m.material, m.customDepthMaterial].flat()) one?.dispose() }))
   const add = (o: THREE.Object3D) => { scene.add(o); sweep(o); return o }
-  add(terrain(look, relief, roads.texture, tints, direct)); if (await breathe()) return quit()
-  add(cutFaces(look, relief, halls, { value: tints.grassA }, direct)); add(skyDome(look, sky, direct)); if (await breathe()) return quit()
-  const streams = water(look, direct); add(streams.group); if (await breathe()) return quit()
-  const bark = solidMaterial(look, { direct }), plants = flora(look, relief, tints, bark, { direct, rich }); add(plants.group); trash.push(() => plants.atlas.dispose()); if (await breathe()) return quit()
-  const kit = new Kit(shapes), town = new Town({ look, kit, relief, shelter, roads, lampMap, trees: plants.trees, atlas: plants.atlas, tints, halls, direct, rich }); scene.add(town.group); trash.push(() => { town.dispose(); kit.dispose() }); if (await breathe()) return quit()
+  add(skyDome(look, sky, direct)); const streams = water(look, direct), night = { value: 0 }, bark = solidMaterial(look, { direct }), plants = new Plants(look, tints, bark, night, { direct, rich }); trash.push(() => { plants.dispose(); bark.dispose() }); if (await breathe()) return quit()
+  const lands = new Lands({ look, relief, shelter, tints, plants, streams, halls, direct, soft: options.soft }); scene.add(lands.group); trash.push(() => lands.dispose())
+  const kit = new Kit(shapes), first = lands.wanted(g).filter(l => l === 'glen' || opens(g, l) || l === g.near).flatMap(l => lands.slices(l)); all.n = done + first.length + 40; for (const s of first) { s(); if (await breathe()) return quit() } lands.settle(g)
+  let town: Town | null = null; const whole = more.then(m => { kit.add(m); town?.touch() }, () => {}); if (wantsMore(g)) { await whole; if (await breathe()) return quit() }
+  town = new Town({ look, kit, relief, shelter, lampMap, plants, lands: lands.all, tints, halls, night, direct, rich }); scene.add(town.group); trash.push(() => { town!.dispose(); kit.dispose() }); if (await breathe()) return quit()
   const slices = town.slices(g); all.n = done + slices.length + 4; for (const s of slices) { s(); if (await breathe()) return quit() }
   const puppets = new Puppets(look, halls, direct); puppets.cast = !options.soft; const people = new People(look, kit, puppets, relief, direct), critters = new Critters(kit, puppets, relief), visitors = new Visitors(kit, puppets, relief); scene.add(people.group); trash.push(() => { people.dispose(); puppets.dispose() }); if (await breathe()) return quit()
   const air = new Air(look, kit, relief, direct, rich); scene.add(air.group); trash.push(() => air.dispose()); if (await breathe()) return quit()
-  const stage = new Stage({ renderer, look, sky, scene, relief, lampMap, tints, streams, plants, town, puppets, people, critters, visitors, air, kit, trash }, options, g)
+  const stage = new Stage({ renderer, look, sky, scene, relief, lampMap, tints, streams, plants, lands, town, puppets, people, critters, visitors, air, kit, trash }, options, g)
   await renderer.compileAsync(scene, stage.camera).catch(() => {}); if (options.stopped()) { stage.dispose(); return null }
   options.progress(1); return stage
 }
 
 export class Stage {
-  readonly camera = new THREE.PerspectiveCamera(FOV, 1, 1, 700)
+  readonly camera = new THREE.PerspectiveCamera(FOV, 1, 1, 1100)
   readonly quality: Quality; readonly soft: boolean
   /** Set when even the smallest picture stutters: the caller may open a simpler stage. */
   struggling = false
@@ -80,12 +87,14 @@ export class Stage {
   now = 3
   private readonly sun = new THREE.DirectionalLight(0xffffff, 1); private readonly lens: Lens | null; private readonly faces: Faces
   private w = 1; private h = 1; private edges: Edges = { top: 0, right: 0, bottom: 0, left: 0 }; private readonly shift = { x: 0, y: 0 }; private scale = 1; private earlier = 0; private capped = false; private drifting = false; private readonly eye: Eye = { x: 0, y: 0, z: 0, d: 90, tilt: 38, az: 0 }; private readonly goal: Eye = { ...this.eye }; private quick = 0
+  /** Lands with a road to them, lands the camera may look at, and what the camera calls home. */
+  private trod: readonly LandId[] = ['glen']; private open: readonly LandId[] = ['glen']; private at: LandId | 'all' = 'glen'
   private below = false; private following = 0; private touched = false; private readonly fling = { x: 0, z: 0, y: 0 }
   private readonly air = { grey: 0, mist: 0, rain: 0, snow: 0, cover: 0, wet: 0, wind: .3 }; private fresh = true; private year = -1; private frames = 0; private lampClock = 1; private lampsOut = false
   private readonly ray = new THREE.Ray(); private readonly v = new THREE.Vector3(); private readonly u = new THREE.Vector3(); private readonly meter = new THREE.Vector3(); private meterAt: [number, number] = [40, 40]; private readonly pace: number[] = []; private cooled = 0
   constructor(private readonly p: Parts, private readonly options: { quality: Quality; soft: boolean; calm: boolean }, g: Glen) {
     this.quality = options.quality; this.soft = options.soft; const plan = PLAN[options.quality]
-    const size = options.soft ? 768 : plan.shadow; this.sun.castShadow = true; this.sun.shadow.mapSize.set(size, size); this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .06; this.sun.shadow.radius = 2; Object.assign(this.sun.shadow.camera, { near: 1, far: 170 }); p.scene.add(this.sun, this.sun.target); p.trash.push(() => this.sun.shadow.dispose())
+    const size = options.soft ? 768 : plan.shadow; this.sun.castShadow = true; this.sun.shadow.mapSize.set(size, size); this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .06; this.sun.shadow.radius = 2; this.sun.shadow.camera.near = 1; p.scene.add(this.sun, this.sun.target); p.trash.push(() => this.sun.shadow.dispose())
     this.lens = plan.direct ? null : new Lens(p.renderer, p.look, plan.samples); if (this.lens) p.trash.push(() => this.lens!.dispose())
     this.faces = new Faces(p.renderer, p.look, p.kit); p.trash.push(() => this.faces.dispose())
     this.weather(g, 0); this.light(g); this.live(g, 0, 1); p.puppets.flush()
@@ -99,7 +108,12 @@ export class Stage {
   get distance() { return this.eye.d }
   /** For the ears: how dark, wet and windy it is. */
   get nightfall() { return { night: this.p.look.uNight.value, rain: this.air.rain, wind: this.air.wind } }
-  heightAt(x: number, z: number) { return this.p.relief.at(x, z) }
+  /** The ground under a place, bridges included. */
+  heightAt(x: number, z: number) { return this.p.people.footing(x, z) }
+  /** Lands that can be visited, the one in the middle of the picture, and whether the picture shows all of them. */
+  get lands() { return this.trod }
+  get land(): LandId { const { x, z } = this.goal; let best: LandId = 'glen', least = 1e9; for (const l of this.open) { const a = areaOf(l), far = Math.hypot(Math.max(a.x0 - x, 0, x - a.x1), Math.max(a.z0 - z, 0, z - a.z1)); if (far < least) { least = far; best = l } } return best }
+  get whole() { return !this.below && this.open.length > 1 && this.goal.d > this.homeEye(this.land).d * 1.4 }
   awayFromCentre(id: number) { const s = this.p.people.seen.get(id); return s ? Math.hypot(s.x - this.eye.x, s.z - this.eye.z) : 999 }
 
   // ---- Size and camera ---------------------------------------------------------------------------------------------
@@ -109,7 +123,7 @@ export class Stage {
     const first = this.w === 1, home = !first && this.atHome, same = w === this.w && h === this.h; this.w = w; this.h = h; this.edges = edges; if (!same) this.fit()
     if (first) { Object.assign(this.goal, this.homeEye()); Object.assign(this.eye, this.goal, { d: this.goal.d * 1.22, tilt: 30, az: -16 }); this.shift.x = (edges.right - edges.left) / 2; this.shift.y = (edges.bottom - edges.top) / 2 } else if (home && !same) Object.assign(this.goal, this.homeEye()); this.limit()
   }
-  /** Whether the whole valley is in view. */
+  /** Whether the land the camera calls home is in view from end to end. */
   get atHome() { const e = this.homeEye(); return !this.below && !this.following && Math.abs(this.goal.d - e.d) < 2 && Math.hypot(this.goal.x - e.x, this.goal.z - e.z) < 3 }
   private fit() {
     const plan = PLAN[this.quality], ratio = Math.min(devicePixelRatio || 1, plan.dpr, Math.sqrt(plan.pixels * 1e6 / (this.w * this.h))) * this.scale * (this.soft ? .62 : 1)
@@ -119,18 +133,45 @@ export class Stage {
   private get focal() { return this.h / 2 / Math.tan(FOV / 2 * D) }
   /** What is left between the bars. A page that covers most of the picture does not make the valley tiny. */
   private get free() { const e = this.edges; return { w: Math.max(this.w * .5, this.w - e.left - e.right), h: Math.max(this.h * .5, this.h - e.top - e.bottom) } }
+  /** A rectangle round every land the camera may look at. */
+  private get bounds() { const b: { x0: number; x1: number; z0: number; z1: number } = { ...BOX }; for (const l of this.open) { const i = isleById.get(l as 'wish'); if (i) { b.x0 = Math.min(b.x0, i.x - i.rx); b.x1 = Math.max(b.x1, i.x + i.rx); b.z0 = Math.min(b.z0, i.z - i.rz); b.z1 = Math.max(b.z1, i.z + i.rz) } } return b }
+  private homeEye(at = this.at): Eye {
+    const isle = isleById.get(at as 'wish'), f = this.free, k = this.focal, tall = f.h > f.w
+    if (isle) { const wide = (isle.rx * 2 + 5) * k / f.w, high = 37 * k / f.h; return { x: isle.x, y: isle.y, z: isle.z + 1, d: clamp(tall ? Math.min(wide, high) : Math.max(wide, high), 42, 190), tilt: 38, az: 0 } }
+    if (at === 'glen') return this.valleyEye()
+    return this.allEye()
+  }
+  private broad = { key: '', eye: { x: 0, y: 1, z: 0, d: 100, tilt: 42, az: 0 } }
+  /** An eye that has every open land in view. Near lands look larger than far ones, so it tries, looks at what sticks out and moves. */
+  private allEye(): Eye {
+    const f = this.free, k = this.focal, key = [...this.open, Math.round(f.w), Math.round(f.h)].join(); if (this.broad.key === key) return { ...this.broad.eye }
+    const dots: [number, number, number][] = [[BOX.x0, 9, BOX.z0], [BOX.x1, 9, BOX.z0], [BOX.x0, 0, BOX.z1], [BOX.x1, 0, BOX.z1], [BOX.x0, -9, BOX.z1], [BOX.x1, -9, BOX.z1]], tilt = f.h > f.w * 1.3 ? 54 : 42, up = Math.sin(tilt * D), flat = Math.cos(tilt * D), e = { x: 0, z: 0, d: 150 }
+    for (const l of this.open) { const i = isleById.get(l as 'wish'); if (i) for (let n = 0; n < 12; n++) { const a = n * Math.PI / 6; dots.push([i.x + Math.cos(a) * (i.rx + 1.5), i.y + (Math.sin(a) < 0 ? 6 : 0), i.z + Math.sin(a) * (i.rz + 1.5)]) } }
+    for (let n = 0; n < 14; n++) {
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [px, py, pz] of dots) { const dy = py - 1, dz = pz - e.z, far = Math.max(8, e.d - dy * up - dz * flat), x = (px - e.x) * k / far, y = (dy * flat - dz * up) * k / far; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
+      const grow = Math.max((x1 - x0) / (f.w * .97), (y1 - y0) / (f.h * .96)); e.x += (x0 + x1) / 2 * e.d / k; e.z -= (y0 + y1) / 2 * e.d / k / up; e.d = clamp(e.d * grow ** .9, 60, 860)
+    }
+    this.broad = { key, eye: { x: e.x, y: 1, z: e.z, d: e.d, tilt, az: 0 } }; return { ...this.broad.eye }
+  }
   // On a phone held sideways the halls stay below the picture, so that the valley keeps its size.
-  private homeEye(): Eye { const f = this.free, wide = 60 * this.focal / f.w, high = (this.h < 430 ? 30 : 45) * this.focal / f.h, tall = f.h > f.w; return { x: tall ? 3.6 : 1, y: 0, z: tall ? -1 : .6, d: clamp(tall ? Math.min(wide, 47 * this.focal / f.h) : Math.max(wide, high), 46, 190), tilt: 38, az: 0 } }
-  private get farthest() { return Math.max(this.homeEye().d * 1.3, 58 * this.focal / this.free.w) }
+  private valleyEye(): Eye { const f = this.free, wide = 60 * this.focal / f.w, high = (this.h < 430 ? 30 : 45) * this.focal / f.h, tall = f.h > f.w; return { x: tall ? 3.6 : 1, y: 0, z: tall ? -1 : .6, d: clamp(tall ? Math.min(wide, 47 * this.focal / f.h) : Math.max(wide, high), 46, 190), tilt: 38, az: 0 } }
+  private get farthest() { return Math.max(this.valleyEye().d * 1.3, 58 * this.focal / this.free.w, this.open.length > 1 ? this.homeEye('all').d * 1.06 : 0) }
+  /** The nearest place to look at: a land, or the air round a bridge. */
+  private within(x: number, z: number): XZ {
+    let best: XZ = { x: clamp(x, -31, 31), z: clamp(z, -21, 20) }, least = Math.hypot(best.x - x, best.z - z); const offer = (px: number, pz: number) => { const far = Math.hypot(px - x, pz - z); if (far < least) { least = far; best = { x: px, z: pz } } }
+    for (const l of this.open) { const i = isleById.get(l as 'wish'); if (!i) continue; const r = Math.max(1, Math.hypot((x - i.x) / i.rx, (z - i.z) / i.rz) / .9); offer(i.x + (x - i.x) / r, i.z + (z - i.z) / r) }
+    for (const b of BRIDGES) { if (!isSpan(b.id) || !this.open.some(l => isleById.get(l as 'wish')?.span === b.id)) continue; const dx = b.b.x - b.a.x, dz = b.b.z - b.a.z, t = clamp(((x - b.a.x) * dx + (z - b.a.z) * dz) / (dx * dx + dz * dz), 0, 1), px = b.a.x + dx * t, pz = b.a.z + dz * t, k = Math.min(1, 12 / Math.max(.01, Math.hypot(x - px, z - pz))); offer(px + (x - px) * k, pz + (z - pz) * k) }
+    return best
+  }
   private limit() {
     const e = this.goal, roomy = clamp(1.15 - e.d / this.farthest, .2, 1); e.d = clamp(e.d, 11, this.farthest); e.az = clamp(e.az, -80, 80)
-    if (this.below) { e.tilt = clamp(e.tilt, 2, 30); e.y = clamp(e.y, BOX.floor + 1, 1); e.z = 20; e.x = clamp(e.x, -29, 29) } else { e.tilt = clamp(e.tilt, 15, 74); e.y = clamp(e.y, -3, 12); e.x = clamp(e.x, -31 * roomy, 31 * roomy); e.z = clamp(e.z, -21 * roomy, 20 * roomy) }
+    if (this.below) { e.tilt = clamp(e.tilt, 2, 30); e.y = clamp(e.y, BOX.floor + 1, 1); e.z = 20; e.x = clamp(e.x, -29, 29) } else { const c = this.open.length > 1 ? this.homeEye('all') : { x: 0, z: 0 }, p = this.within(c.x + (e.x - c.x) / roomy, c.z + (e.z - c.z) / roomy); e.tilt = clamp(e.tilt, 15, 74); e.y = clamp(e.y, -3, 14); e.x = c.x + (p.x - c.x) * roomy; e.z = c.z + (p.z - c.z) * roomy }
   }
   private get step() { return this.eye.d / this.focal }
   /** Moves the ground with a finger. */
   pan(dx: number, dy: number, held = true) {
     this.following = 0; const s = this.step, a = this.goal.az * D, c = Math.cos(a), n = Math.sin(a), e = this.goal
-    if (this.below) { e.x -= dx * s * c; e.y += dy * s } else { const up = dy * s / Math.max(.4, Math.sin(this.goal.tilt * D)); e.x += -dx * s * c - up * n; e.z += dx * s * n - up * c }
+    if (this.below) { e.x -= dx * s * c; e.y += dy * s } else { const up = dy * s / Math.max(.4, Math.sin(this.goal.tilt * D)); e.x += -dx * s * c - up * n; e.z += dx * s * n - up * c; const isle = isleById.get(this.land as 'wish'); e.y += ((isle?.y ?? 0) - e.y) * .06 }
     this.limit(); this.quick = 26; this.touched = true; if (held) { this.fling.x = dx; this.fling.y = dy }
   }
   /** Lets the ground glide on after a quick swipe. */
@@ -143,17 +184,25 @@ export class Stage {
   }
   turn(az: number, tilt: number) { this.goal.az += az; this.goal.tilt += tilt; this.limit(); this.quick = 16 }
   private fly(to: Partial<Eye>) { Object.assign(this.goal, to); this.fling.x = this.fling.y = 0; this.limit(); this.quick = 0 }
-  home() { this.below = false; this.following = 0; this.fly(this.homeEye()) }
+  home() { this.goTo(this.land) }
+  /** Shows one land from end to end, or all of them. */
+  goTo(at: LandId | 'all') { this.below = false; this.following = 0; this.at = at === 'all' && this.open.length < 2 || at !== 'all' && !this.open.includes(at) ? 'glen' : at; this.fly(this.homeEye()) }
   /** Goes down to the halls, or comes back up. */
   under(on: boolean, room?: RoomId) {
-    this.below = on; this.following = 0; if (!on) { this.home(); return }
+    this.below = on; this.following = 0; this.at = 'glen'; if (!on) { this.home(); return }
     const r = room && ROOMS.find(q => q.id === room), f = this.free, all = 60 * this.focal / f.w, high = 21 * this.focal / f.h; this.fly({ x: r ? r.x : f.h > f.w ? 8 : 1, y: r ? r.y + r.h * .42 : f.h > f.w ? -5 : -6.6, z: 20, d: r ? clamp(r.w * 1.9 * this.focal / f.w, 24, 70) : clamp(f.h > f.w ? high * 1.25 : Math.max(all, high), 26, this.farthest), tilt: 9, az: 0 })
   }
-  look(at: XZ & { y?: number }, options: { d?: number; tilt?: number; az?: number } = {}) { this.following = 0; this.below = false; this.fly({ x: at.x, z: at.z, y: at.y ?? this.p.relief.at(at.x, at.z) + .6, d: options.d ?? Math.min(this.goal.d, 34), ...(options.tilt ? { tilt: options.tilt } : { tilt: clamp(this.goal.tilt, 30, 50) }), ...(options.az === undefined ? {} : { az: options.az }) }) }
+  look(at: XZ & { y?: number }, options: { d?: number; tilt?: number; az?: number } = {}) { this.following = 0; this.below = false; this.fly({ x: at.x, z: at.z, y: at.y ?? Math.max(0, this.heightAt(at.x, at.z)) + .6, d: options.d ?? Math.min(this.goal.d, 34), ...(options.tilt ? { tilt: options.tilt } : { tilt: clamp(this.goal.tilt, 30, 50) }), ...(options.az === undefined ? {} : { az: options.az }) }) }
   follow(id: number) { this.following = id; if (id) { this.goal.d = clamp(this.goal.d, 13, 24); this.goal.tilt = clamp(this.goal.tilt, 24, 40); this.quick = 0 } }
   /** Lifts a roof and moves close enough to look inside. */
   peek(id: string) { this.p.town.peek(id); const p = this.p.town.open ? plotById.get(id) : undefined; if (p) this.look({ x: p.x, z: p.z, y: this.p.relief.at(p.x, p.z) + 1.5 }, { d: clamp(this.focal * 9 / Math.min(this.free.w, this.free.h), 17, 30), tilt: 46, az: clamp(p.face, -28, 28) }) }
   get peeking() { return this.p.town.open }
+  /** Something tall from its foot to its top. On a phone its card will cover the lower half of the picture. */
+  behold(id: string) { const p = plotById.get(id)!, tall = this.p.town.tall(id); this.look({ x: p.x, z: p.z, y: this.p.relief.at(p.x, p.z) + tall * .5 }, { d: clamp(this.focal * (tall + 2.5) / (this.w < 620 ? this.h * .36 : this.free.h), 20, 86), tilt: 22 }) }
+  /** Shows a building in another colour for as long as somebody is choosing one. */
+  tryCoat(trial: { id: string; coat: number } | null) {
+    if (this.p.town.tryCoat(trial) && trial) { const p = plotById.get(trial.id)!; this.look({ x: p.x, z: p.z, y: this.p.relief.at(p.x, p.z) + 2.2 }, { d: clamp(this.focal * 11.5 / (this.w < 620 ? Math.min(this.w, this.h * .42) : Math.min(this.free.w, this.free.h)), 24, 48), tilt: 36, az: clamp(p.face, -28, 28) }) }
+  }
 
   /** A slow turn while nobody holds the camera. */
   drift(on: boolean) { if (this.drifting && !on) this.goal.az = clamp(this.goal.az, -20, 20); this.drifting = on }
@@ -180,10 +229,14 @@ export class Stage {
   private aimRay(px: number, py: number) { const v = this.v.set(px / this.w * 2 - 1, 1 - py / this.h * 2, .5).unproject(this.camera); this.ray.origin.copy(this.camera.position); this.ray.direction.copy(v.sub(this.camera.position).normalize()); return this.ray }
   /** The place on the ground under a pixel. */
   ground(px: number, py: number): THREE.Vector3 | null {
-    const r = this.aimRay(px, py), o = r.origin, d = r.direction; if (d.y > -.02) return null
-    let t = -o.y / d.y; for (let i = 0; i < 7; i++) t = (clamp(this.p.relief.at(o.x + d.x * t, o.z + d.z * t), 0, 12) - o.y) / d.y
-    const x = o.x + d.x * t, z = o.z + d.z * t; if (x < BOX.x0 - 1 || x > BOX.x1 + 1 || z < BOX.z0 - 1 || z > BOX.z1 + 1) return null
-    return new THREE.Vector3(clamp(x, BOX.x0 + .5, BOX.x1 - .5), clamp(this.p.relief.at(x, z), 0, 12), clamp(z, BOX.z0 + .5, BOX.z1 - .5))
+    const { relief } = this.p, r = this.aimRay(px, py), o = r.origin, d = r.direction; if (d.y > -.02) return null
+    let best: THREE.Vector3 | null = null, least = 1e9
+    for (const l of this.trod) {
+      const isle = isleById.get(l as 'wish'), grid = relief.of(l), low = isle ? isle.y - 1 : 0; let t = ((isle?.y ?? 0) - o.y) / d.y; for (let i = 0; i < 7; i++) t = (clamp(grid.at(o.x + d.x * t, o.z + d.z * t), low, 12) - o.y) / d.y
+      const x = o.x + d.x * t, z = o.z + d.z * t; if (t > least || (isle ? rimShare(isle, x, z) > 1 : x < BOX.x0 - 1 || x > BOX.x1 + 1 || z < BOX.z0 - 1 || z > BOX.z1 + 1)) continue
+      least = t; best = isle ? new THREE.Vector3(x, grid.at(x, z), z) : new THREE.Vector3(clamp(x, BOX.x0 + .5, BOX.x1 - .5), clamp(grid.at(x, z), 0, 12), clamp(z, BOX.z0 + .5, BOX.z1 - .5))
+    }
+    return best
   }
   /** Fireflies within `r` pixels of a line drawn by the finger. */
   flies(x0: number, y0: number, x1: number, y1: number, r: number): number[] {
@@ -209,14 +262,16 @@ export class Stage {
     if (who) { const s = this.p.people.seen.get(who)!, far = this.u.set(s.x, s.y, s.z).distanceTo(this.camera.position); if (!house || house.far > far - 1.2 || s.room === house.id) return { ...none, kind: 'folk', n: who, x: s.x, z: s.z } }
     const v = this.p.visitors.spot
     if (v.r && g.guest) { const p = this.project(v.x, v.y, v.z); if (p.on && Math.hypot(p.x - px, p.y - py) < Math.max(reach + 6, v.r / this.step)) return { ...none, kind: 'guest', id: g.guest.id, x: v.x, z: v.z } }
+    const boat = this.p.town.crossings.moored; if (boat) { const p = this.project(boat.x, boat.y, boat.z); if (p.on && Math.hypot(p.x - px, p.y - py) < Math.max(reach, 2.6 / this.step)) return { ...none, kind: 'boat', x: boat.x, z: boat.z } }
     if (house && house.far < away + .5) { const p = plotById.get(house.id)!; return { ...none, kind: 'house', id: house.id, x: p.x, z: p.z } }
     // The trunk and crown of the great tree.
     const base = this.p.relief.at(TREE.x, TREE.z); this.v.set(TREE.x, base + 9, TREE.z); if (ray.distanceToPoint(this.v) < 4.4 || spot && Math.hypot(spot.x - TREE.x, spot.z - TREE.z) < 3) return { ...none, kind: 'tree', x: TREE.x, z: TREE.z }
-    if (!spot) return null
+    if (!spot) { const isle = this.p.lands.passing(ray); return isle && !this.trod.includes(isle.land) ? { ...none, kind: 'isle', id: isle.land, ...isleById.get(isle.land as 'wish')!.court } : null }
     const at = (p: XZ, r: number) => Math.hypot(spot.x - p.x, spot.z - p.z) < Math.max(r, reach * this.step * .8), here = { x: spot.x, z: spot.z }
     if (at(BOARD, 1.5)) return { ...none, kind: 'board', ...here }
     if (at(ROOT_GATE, 1.9)) return { ...none, kind: 'gate', ...here }
-    if (g.site) { const p = plotById.get(g.site.plot) ?? FIELDS.find(f => f.id === g.site!.plot); if (p && at(p, 3)) return { ...none, kind: 'site', ...here } }
+    for (const s of g.sites) if (at(siteSpot(s), plotById.has(s.plot) ? 3 : 2)) return { ...none, kind: 'site', id: s.plot, ...here }
+    for (const s of SLOTS) { const id = g.decos[s.id]; if (id && at(s, decoReach(id))) return { ...none, kind: 'slot', id: s.id, ...here } }
     for (const id of g.marks) if (at(LANDMARKS[id], 1.1)) return { ...none, kind: 'mark', id, ...here }
     for (const f of g.fields) { const q = FIELDS.find(k => k.id === f.id)!; if (Math.abs(spot.x - q.x) < q.w / 2 && Math.abs(spot.z - q.z) < q.d / 2) return { ...none, kind: 'field', id: f.id, ...here } }
     return { ...none, kind: 'ground', ...here }
@@ -235,15 +290,26 @@ export class Stage {
 
   // ---- What happens ------------------------------------------------------------------------------------------------
   tell(e: GlenEvent, g: Glen) {
-    const { air, relief, people } = this.p, up = (x: number, z: number) => Math.max(0, relief.at(x, z))
+    const { air, people, town } = this.p, up = (x: number, z: number) => Math.max(0, this.heightAt(x, z)), over = (p: XZ | undefined, kind: Parameters<Air['burst']>[0], high = 0, size = 1) => { if (p) air.burst(kind, p.x, up(p.x, p.z) + high, p.z, size) }
+    town.touch()
     if (e.type === 'cast') air.cast(e.cast)
     else if (e.type === 'petals') air.petals(seasonOf(g) === 2)
     else if (e.type === 'rainbow') air.rainbow(e.x, e.z)
     else if (e.type === 'granted') { const s = people.seen.get(e.who); air.burst('granted', s?.x ?? e.x, s?.y ?? up(e.x, e.z), s?.z ?? e.z) }
-    else if (e.type === 'built') { const p = plotById.get(e.plot) ?? FIELDS.find(f => f.id === e.plot); if (p) air.burst('built', p.x, up(p.x, p.z), p.z) }
-    else if (e.type === 'level') air.burst('level', TREE.x, up(TREE.x, TREE.z), TREE.z)
+    else if (e.type === 'built') { const span = BRIDGES.find(b => b.id === e.work); if (span) for (let i = 0; i < 4; i++) over({ x: span.a.x + (span.b.x - span.a.x) * (i + .5) / 4, z: span.a.z + (span.b.z - span.a.z) * (i + .5) / 4 }, 'built'); else over(siteSpot(e), 'built') }
+    else if (e.type === 'level' || e.type === 'bough' || e.type === 'ring') over(TREE, 'level')
+    else if (e.type === 'main') over(plotById.get(e.id), 'level', 0, .55)
+    else if (e.type === 'stage') over(plotById.get(e.n === 2 ? 'shrine' : e.n === 3 ? 'healtree' : e.n === 4 ? 'temple' : e.n === 5 ? 'beacon' : 'dome'), 'level', 0, .8)
+    else if (e.type === 'deco') { if (e.id) over(slotById.get(e.slot), 'lamp', .8) }
+    else if (e.type === 'paint') over(plotById.get(e.plot), 'fresh', .6)
+    else if (e.type === 'carve') over(plotById.get('tower'), 'star', courseAt(e.n - 1).y, .5)
+    else if (e.type === 'star' || e.type === 'sign') over(plotById.get('dome'), e.type === 'sign' ? 'level' : 'star', e.type === 'sign' ? 0 : 7, .6)
+    else if (e.type === 'song') air.burst('song', e.x, up(e.x, e.z), e.z)
+    else if (e.type === 'bloom') air.burst('bloom', e.x, up(e.x, e.z), e.z)
+    else if (e.type === 'leave') air.leave(e.x, e.z)
+    else if (e.type === 'banquet') over(SQUARE, 'built')
     else if (e.type === 'hall') { const r = ROOMS.find(q => q.id === e.room)!; air.burst('hall', r.x, r.y + r.h * .5, 20.8) }
-    else if (e.type === 'mark') { const p = LANDMARKS[e.id]; air.burst('built', p.x, up(p.x, p.z), p.z) }
+    else if (e.type === 'mark') { over(LANDMARKS[e.id], 'built') }
   }
   gathered(ids: readonly number[]) { this.p.air.gather(ids) }
   lantern(at: XZ) { this.p.air.lantern(at.x, at.z) }
@@ -261,14 +327,18 @@ export class Stage {
     const heart = g.halls.heart > 0 || this.below && this.eye.x < 1 ? 1 : 0; p.streams.part.value += (heart - p.streams.part.value) * (this.fresh ? 1 : Math.min(1, dt * 1.1)); this.fresh = false
   }
   private light(g: Glen) { const a = this.air, day = Math.floor(g.t / DAY); setDaylight(this.p.look, this.p.sky, hourOf(g), { grey: a.grey, mist: a.mist, snow: a.cover, wet: a.wet, aurora: seasonOf(g) === 3 && day % 2 === 0 ? 1 - a.grey : 0 }) }
+  private readonly view = new THREE.Frustum(); private readonly ball = new THREE.Sphere(new THREE.Vector3(), 3)
+  private readonly sees = (x: number, y: number, z: number) => { this.ball.center.set(x, y, z); return this.view.intersectsSphere(this.ball) }
   /** Everything that moves by itself. `part` is how far the clock has gone into the next step. */
   private live(g: Glen, dt: number, part: number) {
-    const p = this.p, { now } = this, a = this.air, year = yearAt(g), dark = p.look.uNight.value, hour = hourOf(g), winter = year >= 3, kids = g.folk.filter(f => f.age === 'kid' && !f.inside && f.deep < -90), site = g.site ? plotById.get(g.site.plot) ?? null : null
-    p.town.sync(g); p.people.update(g.folk, { now, dt, part, cold: winter, raining: g.sky.now === 'rain', peek: p.town.open })
-    p.critters.update({ now, dt, hour, season: Math.floor(year), wet: a.rain > .4, ice: p.streams.ice.value, sheep: g.marks.includes('lamb'), kids, perches: p.town.perches, splash: (x, z, big) => p.air.burst('splash', x, 0, z, big) }); p.visitors.update(g.guest, { now, dt, site, kids })
-    p.town.update(g, { now, dt, dark, snow: a.cover, wind: a.wind, party: gathering(g) || g.dance > g.t, feast: gathering(g) && seasonOf(g) === 2, folk: g.folk as readonly Folk[] })
+    const p = this.p, { now } = this, a = this.air, year = yearAt(g), dark = p.look.uNight.value, hour = hourOf(g), winter = year >= 3, kids = g.folk.filter(f => f.age === 'kid' && !f.inside && f.deep < -90), site = g.sites.map(s => plotById.get(s.plot)).find(q => q && landOfPlot(q.id) === 'glen') ?? null
+    this.trod = LANDS.filter(l => p.lands.all.has(l) && opens(g, l)); this.open = LANDS.filter(l => this.trod.includes(l) || l === g.near && (p.lands.all.get(l)?.away ?? 1) < .1)
+    this.view.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse))
+    p.lands.update(g, { now, dt, eye: this.eye, d: this.eye.d, calm: this.options.calm }); p.town.sync(g); p.people.update(g.folk, { now, dt, part, cold: winter, raining: g.sky.now === 'rain', peek: p.town.open, sees: this.sees, far: this.eye.d > 118 })
+    p.critters.update({ now, dt, hour, season: Math.floor(year), wet: a.rain > .4, ice: p.streams.ice.value, sheep: g.marks.includes('lamb'), lands: this.trod, kids, perches: p.town.perches, splash: (x, z, big) => p.air.burst('splash', x, 0, z, big) }); p.visitors.update(g.guest, { now, dt, dark, site, kids, puff: (kind, x, y, z) => p.air.burst(kind, x, y, z) })
+    p.town.update(g, { now, dt, dark, snow: a.cover, wind: a.wind, party: gathering(g) || g.dance > g.t, feast: seated(g), folk: g.folk as readonly Folk[], boats: this.trod.includes('haven') && isBuilt(g, 'beacon') })
     const m = this.aimRay(...this.meterAt); this.meter.copy(m.origin).addScaledVector(m.direction, Math.min(24, this.eye.d * .4))
-    p.air.update(g, { now, dt, dark, year, wind: p.look.uWind.value, rain: a.rain, snow: a.snow, town: p.town, folk: g.folk, place: id => p.people.seen.get(id), meter: this.meter })
+    p.air.update(g, { now, dt, dark, year, wind: p.look.uWind.value, rain: a.rain, snow: a.snow, town: p.town, folk: g.folk, place: id => p.people.seen.get(id), meter: this.meter, over: this.whole ? this.bounds : areaOf(this.land) })
     // Lamps that move are painted afresh only as often as this device can bear.
     this.lampClock += dt; const lit = dark > .02 || p.air.lamps.length > 0; if (lit ? this.lampClock > (this.quality === 'low' ? .3 : .06) || !dt : !this.lampsOut) { this.lampClock = 0; this.lampsOut = !lit; p.lampMap.refresh(p.air.lamps, smooth(0, .7, dark)) }
   }
@@ -277,11 +347,11 @@ export class Stage {
     this.now += dt; this.frames++; this.p.look.uTime.value = this.now; this.weather(g, dt); this.light(g); this.live(g, dt, paused ? 1 : clamp(rest / STEP, 0, 1)); this.p.puppets.flush(); this.moveCamera(dt, g); this.likeness(); this.draw(); this.tune(dt)
   }
   private shade(now = false) {
-    const every = this.soft ? 90 : PLAN[this.quality].every; if (!now && this.frames % every && this.frames > 3) return
+    const e = this.eye, far = e.d > 128, every = (this.soft ? 90 : PLAN[this.quality].every) * (far ? 3 : 1); if (!now && this.frames % every && this.frames > 3) return
     // The shadow picture covers what the camera sees; it moves in whole pixels, so edges do not swim.
-    const e = this.eye, near = e.d < 46, half = near ? clamp(e.d * .62 + 6, 15, 42) : 42, s = this.sun, c = s.shadow.camera, size = s.shadow.mapSize.x, texel = half * 2 / size, sun = this.p.look.uSun.value, x = near ? clamp(e.x, -26, 26) : 0, z = near ? clamp(e.z, -18, 16) : 0
-    s.target.position.set(Math.round(x / texel / 8) * texel * 8, 0, Math.round(z / texel / 8) * texel * 8); s.position.copy(sun).multiplyScalar(85).add(s.target.position); s.target.updateMatrixWorld(); s.updateMatrixWorld()
-    if (c.right !== half) { c.left = c.bottom = -half; c.right = c.top = half; c.updateProjectionMatrix() }
+    const half = e.d < 46 ? clamp(e.d * .62 + 6, 15, 42) : Math.round(clamp(e.d * .5, 42, 108) / 6) * 6, s = this.sun, c = s.shadow.camera, size = s.shadow.mapSize.x, texel = half * 2 / size, sun = this.p.look.uSun.value, valley = this.open.length < 2, x = valley ? clamp(e.x, -26, 26) * (e.d < 46 ? 1 : 0) : e.x, z = valley ? clamp(e.z, -18, 16) * (e.d < 46 ? 1 : 0) : e.z
+    s.target.position.set(Math.round(x / texel / 8) * texel * 8, 0, Math.round(z / texel / 8) * texel * 8); s.position.copy(sun).multiplyScalar(half * 2.05).add(s.target.position); s.target.updateMatrixWorld(); s.updateMatrixWorld()
+    if (c.right !== half) { c.left = c.bottom = -half; c.right = c.top = half; c.far = half * 4.1; c.updateProjectionMatrix() }
     this.p.renderer.shadowMap.needsUpdate = true
   }
   private draw(now = false) { this.shade(now); this.p.renderer.info.reset(); if (this.lens) this.lens.render(this.p.scene, this.camera); else this.p.renderer.render(this.p.scene, this.camera) }
@@ -295,14 +365,17 @@ export class Stage {
   }
 
   // ---- Pictures ----------------------------------------------------------------------------------------------------
-  private readonly wanted = new Map<number, [Folk, boolean]>()
+  private readonly wanted = new Map<number, [Sitter, boolean]>()
   /** A likeness of somebody for cards and lists; empty until it has been painted, a moment later. */
-  face(f: Folk, cold: boolean): string { const known = this.faces.known(f, cold); if (!known) this.wanted.set(f.id, [f, cold]); return known ?? '' }
-  private likeness() { let n = 0; for (const [id, [f, cold]] of this.wanted) { this.wanted.delete(id); this.faces.make(f, cold); if (++n > 2) break } if (n) this.p.renderer.setViewport(0, 0, this.w, this.h) }
+  face(f: Sitter, cold: boolean): string { const known = this.faces.known(f, cold); if (!known) this.wanted.set(f.id, [f, cold]); return known ?? '' }
+  /** The same for a thing: `deco:fountain`, `work:bakery:2`, `bough:nest`. */
+  picture(key: string): string { const known = this.faces.knownThing(key); if (!known) this.things.add(key); return known ?? '' }
+  private readonly things = new Set<string>()
+  private likeness() { let n = 0; for (const [id, [f, cold]] of this.wanted) { this.wanted.delete(id); this.faces.make(f, cold); if (++n > 2) break } if (!n) for (const key of this.things) { this.things.delete(key); if (this.faces.thing(key)) { n++; break } } if (n) this.p.renderer.setViewport(0, 0, this.w, this.h) }
   /** A picture of another place, taken without moving the player's own view. */
   snap(at: XZ & { y?: number }, d: number, tilt: number, w: number, h: number): string {
-    const e = this.eye, was = { ...e }, shift = { ...this.shift }, focus = this.p.look.uFocus.value.clone(), k = this.h / Math.min(this.h, this.w / w * h); Object.assign(e, { x: at.x, z: at.z, y: at.y ?? this.p.relief.at(at.x, at.z) + 1, d: d * k, tilt, az: at.y !== undefined && at.y < 0 ? 0 : 14 }); this.camera.setViewOffset(this.w, this.h, 0, 0, this.w, this.h); this.place(); this.p.look.uFocus.value.set(e.d, e.d * .16, 1 / (e.d * .6))
-    this.draw(true); const src = this.cut(w, h, this.w / 2, this.h / 2, 'image/jpeg', .74); Object.assign(e, was); Object.assign(this.shift, shift); this.camera.setViewOffset(this.w, this.h, shift.x, shift.y, this.w, this.h); this.place(); this.p.look.uFocus.value.copy(focus); this.draw(true); return src
+    const e = this.eye, was = { ...e }, shift = { ...this.shift }, focus = this.p.look.uFocus.value.clone(), k = this.h / Math.min(this.h, this.w / w * h); Object.assign(e, { x: at.x, z: at.z, y: at.y ?? Math.max(0, this.heightAt(at.x, at.z)) + 1, d: d * k, tilt, az: at.y !== undefined && at.y < 0 ? 0 : 14 }); this.camera.setViewOffset(this.w, this.h, 0, 0, this.w, this.h); this.place(); this.p.look.uFocus.value.set(e.d, e.d * .16, 1 / (e.d * .6))
+    for (const c of this.p.lands.all.values()) c.detail.visible = true; this.p.people.reveal(); this.draw(true); const src = this.cut(w, h, this.w / 2, this.h / 2, 'image/jpeg', .74); Object.assign(e, was); Object.assign(this.shift, shift); this.camera.setViewOffset(this.w, this.h, shift.x, shift.y, this.w, this.h); this.place(); this.p.look.uFocus.value.copy(focus); this.draw(true); return src
   }
   /** What the camera sees right now, cut to the wanted shape. */
   shot(w: number, h: number): string { this.draw(); const e = this.edges; return this.cut(w, h, (e.left + this.w - e.right) / 2, (e.top + this.h - e.bottom) / 2, 'image/jpeg', .86) }

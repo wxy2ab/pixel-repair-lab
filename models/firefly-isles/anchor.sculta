@@ -1,0 +1,20 @@
+# title 不走了的锚 / The anchor that stayed
+# An old anchor covered in flowers, 1.8 tall.
+def straw(m) = m | mat("straw", color=(.87,.71,.37), roughness=.91)
+def moss(m) = m | mat("moss", color=(.42,.5,.24), roughness=.95)
+def leaf(m) = m | mat("leaf", color=(.33,.5,.2), roughness=.95)
+def rose(m) = m | mat("rose", color=(.93,.47,.53), roughness=.95)
+def butter(m) = m | mat("butter", color=(.98,.83,.42), roughness=.95)
+def snowy(m) = m | mat("snowy", color=(.97,.96,.94), roughness=.95)
+def iron(m) = m | mat("iron", color=(.3,.31,.35), metallic=.5, roughness=.5)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+
+root__anchor = iron(cyl(.075,1.35,segs=8) | move(0,0,.92) | add(ring(.14,.04,10) | rot(90,0,0), at=(0,0,1.72)) | add(cyl(.05,.8,segs=7,axis=x), at=(0,0,1.42)) | add(tube([(-.62,0,.72),(-.5,0,.4),(-.2,0,.22),(0,0,.18),(.2,0,.22),(.5,0,.4),(.62,0,.72)],r=.08,segs=7)) | add(cone(.13,.02,.24,segs=5), at=[(-.64,0,.84),(.64,0,.84)]) | rot(0,10,0))
+root__mound = moss(orb(.7,10) | scale(1,.8,.3) | move(0,.03,.06))
+root__rope = straw(tube([(.3,.0,1.7),(.2,-.1,1.4),(.26,-.12,1.0),(.05,-.12,.7),(.5,-.3,.2),(.9,-.4,.1)],r=.03,segs=5))
+root__leaves = leaf(bead(.13) | move(.02,-.08,.5) | add(bead(.13), at=[(-.02,-.09,.75),(.06,-.08,1),(-.32,-.09,.36),(.3,-.08,.36),(-.5,-.07,.56),(.52,-.07,.5),(-.16,-.07,1.42),(.2,-.07,1.4),(.12,-.07,1.2)]))
+root__buds0 = rose(bead(.09) | move(-.03,-.18,.58) | add(bead(.09), at=[(-.27,-.19,.44),(.47,-.17,.58),(.17,-.17,1.28)]))
+root__buds1 = butter(bead(.09) | move(.03,-.19,.83) | add(bead(.09), at=[(.25,-.18,.44),(-.11,-.17,1.5)]))
+root__buds2 = snowy(bead(.09) | move(.01,-.18,1.08) | add(bead(.09), at=[(-.45,-.17,.64),(.15,-.17,1.48)]))

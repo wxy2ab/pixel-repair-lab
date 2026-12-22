@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-17",
+  "game": "firefly-glen",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "织云的人",
+    "en": "Cloud Weavers"
+  }
+}

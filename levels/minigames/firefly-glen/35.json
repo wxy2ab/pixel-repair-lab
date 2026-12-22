@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-35",
+  "game": "firefly-glen",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "长大以后",
+    "en": "When They Are Grown"
+  }
+}

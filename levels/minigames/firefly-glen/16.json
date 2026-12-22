@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-16",
+  "game": "firefly-glen",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "会唱歌的风",
+    "en": "The Wind That Sings"
+  }
+}

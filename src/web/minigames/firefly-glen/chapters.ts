@@ -1,10 +1,10 @@
-// Twelve chapters through one year. Each begins in its own state, so any of them can be played alone.
-import type { Goal, Setup } from './glen'
-import { T, type Text } from './words'
-
-export type Chapter = { n: number; title: Text; season: number; /** Days for the third star. */ days: number; open: readonly Text[]; close: Text; setup: Setup }
-const goal = (kind: Goal['kind'], n: number, zh: string, en: string, id?: string): Goal => ({ kind, n, text: T(zh, en), ...(id ? { id } : {}) })
-const two = ['grown', 'grown'] as const, pair = ['grown', 'old'] as const, trio = ['grown', 'grown', 'kid'] as const, duo = ['grown', 'kid'] as const
+// The chapters of the story. The first twelve are written out here and lead through one year; the years after that are in
+// `later`. Each begins in its own state, so any of them can be played alone.
+import { FEATURES, type Setup } from './glen'
+import { LATER } from './later'
+import { duo, goal, pair, trio, two, type Chapter } from './pages'
+import { T } from './words'
+export type { Chapter } from './pages'
 
 export const CHAPTERS: readonly Chapter[] = [
   { n: 1, title: T('第一盏光', 'First Light'), season: 0, days: 3,
@@ -68,8 +68,9 @@ export const CHAPTERS: readonly Chapter[] = [
     close: T('新的一年从一声风铃开始。守谷的精灵哪儿也没去。', 'The new year began with a single chime. The spirit of the valley has not gone anywhere.'),
     setup: { seed: 126, chapter: 12, season: 3, day: 0, hour: 6.8, homes: [['h1', pair], ['h2', trio], ['h3', two], ['h4', duo], ['h5', trio], ['h6', two], ['h7', pair]], built: ['bakery', 'mill', 'teahouse', 'sawmill', 'school', 'smithy', 'greenhouse', 'market'], fields: ['field2', 'field3'], works: ['lamps', 'footbridge'], marks: ['bench', 'chimes'], food: 74, wood: 34, glow: 40, level: 4, gate: true, halls: ['well', 'seeds', 'flutes'], sky: 'clear', next: ['snow', 'clear', 'cloud', 'clear'], allow: ['cottage', 'bath', 'stage', 'library', 'kiln'], stories: 1, guests: 2,
       goals: [goal('homes', 9, '镇上有 9 座屋子', 'Have 9 homes in town'), goal('folk', 20, '镇上住进 20 位居民', 'Have 20 people living in town'), goal('lantern', 20, '在雪灯节放 20 盏灯', 'Let 20 lanterns go at Snowlight')], extra: [goal('joy', 80, '小镇的暖意达到 80', 'Bring the town\'s warmth to 80')] } },
+  ...LATER,
 ]
 export const chapterBy = (n: number) => CHAPTERS.find(c => c.n === n)
 
 /** The free valley starts small and never ends. */
-export const freeSetup = (seed: number): Setup => ({ seed, chapter: 0, season: 0, day: 0, hour: 7, homes: [['h1', pair], ['h2', trio]], food: 24, wood: 14, glow: 14, level: 1, sky: 'clear', stories: 3, guests: 3 })
+export const freeSetup = (seed: number): Setup => ({ seed, chapter: 0, season: 0, day: 0, hour: 7, homes: [['h1', pair], ['h2', trio]], food: 24, wood: 14, glow: 14, level: 1, sky: 'clear', stories: 3, guests: 3, can: FEATURES, dreams: 5, couples: 1 })

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-36",
+  "game": "firefly-glen",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "四季同在",
+    "en": "All Four Seasons at Once"
+  }
+}

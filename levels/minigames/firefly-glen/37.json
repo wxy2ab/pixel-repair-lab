@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-firefly-glen-37",
+  "game": "firefly-glen",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "云上有船",
+    "en": "Boats on the Clouds"
+  }
+}

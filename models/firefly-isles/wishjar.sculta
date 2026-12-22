@@ -1,0 +1,20 @@
+# title 许愿瓶 / Wishing jar
+# A great jar half full of starlight, 1.5 tall.
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def pale(m) = m | mat("pale", color=(.78,.62,.42), roughness=.71)
+def paper(m) = m | mat("paper", color=(.93,.87,.73), roughness=.6)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.41)
+def glassclear(m) = m | mat("glassclear", color=(.82,.92,.94), roughness=.31)
+def gleam(m) = m | mat("gleam", color=(1,.9,.55), emissive=(1,.9,.5), roughness=.5)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+def star(R,r,n=5) = [(((R+r)/2+(R-r)/2*cos(i*pi))*sin(i*pi/n), ((R+r)/2+(R-r)/2*cos(i*pi))*cos(i*pi/n)) for i in range(2*n)]
+def along(p,a,b) = extrude2d(p,-b,-a) | rot(90,0,0)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+
+root__foot = wood(cyl(.46,.12,segs=14) | move(0,0,.06))
+root__jar = glassclear(revolve([(0,.12),(.36,.12),(.46,.26),(.46,.9),(.3,1.12),(.26,1.24),(.32,1.28),(0,1.28)],segs=16))
+glow__light = gleam(revolve([(0,.15),(.35,.15),(.43,.27),(.468,.3),(.468,.56),(.3,.62),(0,.58)],segs=16))
+glow__stars = gleam(along(star(.075,.034),-.02,.02) | move(-.2,-.44,.78) | add(along(star(.075,.034),-.02,.02), at=[(.16,-.46,.9),(.02,-.47,.7)]))
+root__cork = pale(cyl(.24,.2,segs=12) | move(0,0,1.36))
+root__string = red(ring(.31,.025,14) | move(0,0,1.18))
+root__tag = paper(slab(.2,.03,.28,.01) | rot(0,8,0) | move(.24,-.36,1.02))

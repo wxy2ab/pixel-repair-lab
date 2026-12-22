@@ -6,6 +6,8 @@ const ART = {
   spark: '<path d="M11 3.2c.7 4.8 3 7.1 7.8 7.8-4.8.7-7.1 3-7.8 7.8-.7-4.8-3-7.1-7.8-7.8 4.8-.7 7.1-3 7.8-7.8z"/><path d="M19 16.2v4.6M16.7 18.5h4.6"/>',
   thread: '<circle cx="5" cy="17" r="2.4"/><circle cx="19" cy="17" r="2.4"/><path d="M6.9 15.4C9.4 13 10 10 12 10s2.6 3 5.1 5.4"/><path d="M12 10C9.6 9.8 7 8.2 7.6 6.2 8.3 4 11.4 5.8 12 10zM12 10c2.4-.2 5-1.8 4.4-3.8C15.7 4 12.6 5.8 12 10z"/>',
   lamp: '<path d="M9.2 7.2h5.6l2.2 3.4v5.2l-2.2 3.4H9.2L7 15.8v-5.2z"/><path d="M12 7.2V4.4M9.8 4.4h4.4M10.4 21.6h3.2M12 10.2c1.7 1.7 1.9 3.2 0 5-1.9-1.8-1.7-3.3 0-5z"/>',
+  song: '<path d="M9.2 16.8V6.2l9.6-2.2v10.6M9.2 9.6l9.6-2.2"/><circle cx="6.6" cy="16.9" r="2.6"/><circle cx="16.2" cy="14.7" r="2.6"/><path d="M4.4 4.2c-1.2 1.4-1.2 3.2 0 4.6"/>',
+  bloom: '<ellipse cx="12" cy="4.7" rx="2.1" ry="2.6"/><ellipse cx="12" cy="4.7" rx="2.1" ry="2.6" transform="rotate(72 12 9.3)"/><ellipse cx="12" cy="4.7" rx="2.1" ry="2.6" transform="rotate(144 12 9.3)"/><ellipse cx="12" cy="4.7" rx="2.1" ry="2.6" transform="rotate(216 12 9.3)"/><ellipse cx="12" cy="4.7" rx="2.1" ry="2.6" transform="rotate(288 12 9.3)"/><path d="M12 14.6V21.8M12 20c-2.6.2-4.2-1-4.8-3.2M12 20.6c2.2.1 3.7-.9 4.3-2.8"/>',
   folk: '<circle cx="9" cy="8" r="3.3"/><path d="M3 19.5c.3-4 2.6-6 6-6s5.7 2 6 6z"/><path d="M15.3 5.2a3 3 0 0 1 0 5.7M17.3 13.9c2.2.7 3.4 2.5 3.7 5.6"/>',
   food: '<path d="M12 21.5V9M12 9c-2.3-.7-3-2.7-2-5.5C12.8 4.2 13.5 6.5 12 9zM12 13.5c-3 .3-4.8-1-5-3.7 3-.4 4.7 1 5 3.7zM12 13.5c3 .3 4.8-1 5-3.7-3-.4-4.7 1-5 3.7zM12 18.2c-3 .3-4.8-1-5-3.7 3-.4 4.7 1 5 3.7zM12 18.2c3 .3 4.8-1 5-3.7-3-.4-4.7 1-5 3.7z"/>',
   wood: '<path d="M6.5 7.5h11.2c1.6 0 2.8 2 2.8 4.5s-1.2 4.5-2.8 4.5H6.5"/><ellipse cx="6.5" cy="12" rx="3" ry="4.5"/><path d="M6.5 10.6c.9.7.9 2.1 0 2.8M12 10.5h3.5M11 13.7h5"/>',
@@ -36,6 +38,21 @@ const ART = {
   move: '<path d="M12 3v18M3 12h18M9.5 5.5 12 3l2.5 2.5M9.5 18.5 12 21l2.5-2.5M5.5 9.5 3 12l2.5 2.5M18.5 9.5 21 12l-2.5 2.5"/>',
   promise: '<rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="m4 7.5 8 6 8-6"/>', help: '<path d="M8.8 9a3.3 3.3 0 1 1 4.7 3c-1 .5-1.5 1.2-1.5 2.5M12 18.5v.1" stroke-width="2.3"/>', gear: '<path d="M4 7h8.5M16.5 7H20M4 12h3M11 12h9M4 17h10M18 17h2"/><circle cx="14.5" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="17" r="2"/>',
   save: '<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4.5 19.5h15"/>', bin: '<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7"/>', gate: '<path d="M5 20.5V11a7 7 0 0 1 14 0v9.5M9 20.5V12a3 3 0 0 1 6 0v8.5M3 20.5h18"/>',
+  span: '<path d="M2.5 15.5c3.2-7.6 15.8-7.6 19 0M2.5 15.5h19M2.5 19.5h2.8M18.7 19.5h2.8M6.6 11.3v4.2M12 9.8v5.7M17.4 11.3v4.2"/>',
+  boat: '<path d="M3.2 14.5h17.6l-2.6 5H5.8zM12 14.5V3.2M12 4.4c3.4 1.6 5.4 4 6 7.2h-6M12 6.4C9.6 7.6 8 9.4 7.4 11.6H12"/>',
+  ribbon: '<path d="M9 3.2h6v9.6l3.6 7.6L12 16l-6.6 4.4L9 12.8z"/><path d="M9 7.6h6"/>',
+  temple: '<path d="M3 9.2 12 3.6l9 5.6M5 9.2h14M6.6 9.2v9.4M10.2 9.2v9.4M13.8 9.2v9.4M17.4 9.2v9.4M3.8 20h16.4"/>',
+  up: '<path d="m5.5 12.5 6.5-6.5 6.5 6.5M5.5 19l6.5-6.5 6.5 6.5"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  bough: '<path d="M4 20.5C9.5 19.6 14 15.6 16 8.6M11.8 15c3.4 1 6.2 0 7.6-2.8M8.8 17.8c-1-3 0-5.4 2.6-6.8"/><circle cx="16.4" cy="5.8" r="2.5"/>',
+  ring: '<circle cx="12" cy="12" r="9"/><circle cx="12.4" cy="12.3" r="5.6"/><circle cx="12.8" cy="12.6" r="2.1"/>',
+  paint: '<path d="M20.4 3.6c-4.3 1.5-8.5 4.7-10.9 8.3l2.6 2.6c3.6-2.4 6.8-6.6 8.3-10.9z"/><path d="M9.5 11.9c-2.4-.1-4.1 1.4-4.3 3.7-.1 1.6-.8 2.8-2.2 3.6 3.9 1.3 9.2.4 9.1-4.7"/>',
+  carve: '<path d="M3.6 20.4l1.9-5.2 6.6-6.6 3.3 3.3-6.6 6.6z"/><path d="M12.1 8.6l3.9-3.9a2.35 2.35 0 0 1 3.3 3.3l-3.9 3.9M13.6 20.4h6.8M5.5 15.2l3.3 3.3"/>',
+  deco: '<path d="M6.5 14h11l-1.5 6.5H8zM12 14V9.6M12 9.6c-3 0-4.4-1.9-4.4-4.6 2.7 0 4.4 1.6 4.4 4.6zM12 10.6c2.6 0 4-1.5 4-3.9-2.4 0-4 1.4-4 3.9z"/>',
+  crafts: '<path d="M7.5 4h9M7.5 20h9M9 4v16M15 4v16M9 8.2l6-1.4M9 11.7l6-1.4M9 15.2l6-1.4M9 18.4l6-1.4"/>',
+  gift: '<path d="M4.8 11.5h14.4v8.7H4.8zM3.4 7.8h17.2v3.7H3.4zM12 7.8v12.4M12 7.8c-3.2 0-5-1.2-4.6-2.9.5-1.7 3.8-1 4.6 2.9zM12 7.8c3.2 0 5-1.2 4.6-2.9-.5-1.7-3.8-1-4.6 2.9z"/>',
+  feast: '<path d="M3 11.5h18c-.2 5-3.6 8.4-9 8.4s-8.8-3.4-9-8.4zM8.6 8.6c-1-1.1.9-2 0-3.6M12.2 8.6c-1-1.1.9-2 0-3.6M15.8 8.6c-1-1.1.9-2 0-3.6"/>',
+  map: '<path d="M3.5 6.6 9 4.2l6 2.4 5.5-2.4v13.2L15 19.8l-6-2.4-5.5 2.4zM9 4.2v13.2M15 6.6v13.2"/>',
+  years: '<path d="M8.6 4H19v13.4a2.6 2.6 0 0 1-2.6 2.6H6.6a2.6 2.6 0 0 0 2.6-2.6V6.4a2.1 2.1 0 1 0-4.2 0v2.2h4.2M12.4 8.6h3.4M12.4 12.2h3.4"/>',
   walk: '<circle cx="13" cy="4.8" r="1.9"/><path d="m9 21 2.5-6 -1-3.5 1.5-4 3 2.5h3M11.5 15l3.5 2 .5 4M12 7.5 8.5 9.5 8 12.5"/>',
   heart: '<path d="M12 20C5.5 15.8 3 12.6 3 9.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 9 2.2c0 3.4-2.5 6.6-9 10.8z" fill="currentColor"/>', note: '<path d="M9 17.5V6l9-2v11.5" /><circle cx="6.8" cy="17.7" r="2.5" fill="currentColor"/><circle cx="15.8" cy="15.7" r="2.5" fill="currentColor"/>',
   idea: '<path d="M9 16.5c0-2-3-3.2-3-6.8a6 6 0 0 1 12 0c0 3.6-3 4.8-3 6.8zM9.5 20h5"/>', sweat: '<path d="M12 4c3.5 5 5 7.6 5 10a5 5 0 0 1-10 0c0-2.4 1.5-5 5-10z" fill="currentColor"/>',
@@ -45,5 +62,5 @@ export type IconName = keyof typeof ART
 /** The same drawing for nodes made without React. */
 export const drawing = (name: IconName, size = 24) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART[name]}</svg>`
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
-  return <svg className="fg-icon" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ART[name] }} />
+  return <svg className="fg-icon" data-icon={name} viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ART[name] }} />
 }
