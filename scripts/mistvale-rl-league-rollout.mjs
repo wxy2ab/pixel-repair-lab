@@ -22,30 +22,33 @@ function finite(a){
   for(let i=0;i<a.length;i++)if(!Number.isFinite(a[i]))return false
   return true
 }
-function flat(chunks,size){
-  const out=new Float32Array(size)
-  let at=0
-  for(const c of chunks){out.set(c,at);at+=c.length}
-  if(at!==size)throw Error('Rollout size mismatch')
-  return out
-}
+// The wide arrays of a game, in bytes. With whole menus a long game comes near 3 GB, and the gzip call
+// takes one buffer of less than 4 GB.
+export const LIMIT=3.5e9
 
-export function recorder(S,A,H){
+// `limit` is the size the wide arrays may reach. A frame that does not fit is refused, and so is every later
+// one, so that each seat keeps an unbroken run of decisions from its first one on.
+export function recorder(S,A,H,limit=LIMIT){
   for(const n of [S,A,H])if(!Number.isInteger(n)||n<1)throw Error('Invalid rollout shape')
+  if(!(limit>0))throw Error('Invalid rollout limit')
   const seat=[],round=[],kind=[],count=[],chosen=[],shown=[],legal=[],logp=[],value=[]
   const state=[],memory=[],bias=[],feat=[]
-  let m=0
+  let m=0,bytes=0,full=false
   return {
     get n(){return seat.length},
     get m(){return m},
+    get full(){return full},
     // `previous` is the recurrent state before this decision (absent on a
     // seat's first one). `raw` is the size of the full legal menu.
+    // Returns whether the frame was stored.
     add({k,r,mode,input,pick,logp:lp,value:v,previous,raw,hint=null}){
       const {state:x,features,bias:b}=input,c=features.length
       if(x.length!==S||b.length!==c||c<2||c>=NONE||!Number.isInteger(pick)||pick<0||pick>=c||
         !Number.isInteger(k)||k<0||k>3||!Number.isInteger(r)||r<1||r>32767||(mode!==POLICY&&mode!==TEACHER)||
         (hint!==null&&(!Number.isInteger(hint)||hint<0||hint>=c||(mode===TEACHER&&hint!==pick))))
         throw Error('Invalid rollout frame')
+      const size=4*(S+H+c*(A+1))
+      if(full||bytes+size>limit){full=true;return false}
       const xs=Float32Array.from(x),bs=Float32Array.from(b),fs=new Float32Array(c*A),hs=new Float32Array(H)
       for(let i=0;i<c;i++){
         if(features[i].length!==A)throw Error('Invalid action width')
@@ -61,7 +64,8 @@ export function recorder(S,A,H){
       shown.push(mode===TEACHER?pick:hint??NONE)
       legal.push(Math.min(raw??c,65535));logp.push(lp);value.push(v)
       state.push(xs);memory.push(hs);bias.push(bs);feat.push(fs)
-      m+=c
+      m+=c;bytes+=size
+      return true
     },
     finish(meta={}){
       const n=seat.length
@@ -75,19 +79,26 @@ export function recorder(S,A,H){
         ['raw','<u2',Uint16Array.from(legal),[n]],
         ['logp','<f4',Float32Array.from(logp),[n]],
         ['value','<f4',Float32Array.from(value),[n]],
-        ['state','<f4',flat(state,n*S),[n,S]],
-        ['h0','<f4',flat(memory,n*H),[n,H]],
-        ['bias','<f4',flat(bias,m),[m]],
-        ['feat','<f4',flat(feat,m*A),[m,A]]
+        ['state','<f4',state,[n,S]],
+        ['h0','<f4',memory,[n,H]],
+        ['bias','<f4',bias,[m]],
+        ['feat','<f4',feat,[m,A]]
       ]
       const arrays={},parts=[]
       let offset=0
       for(const [name,dtype,data,shape] of list){
         const pad=(8-offset%8)%8
         if(pad){parts.push(Buffer.alloc(pad));offset+=pad}
-        arrays[name]={dtype,shape,offset,bytes:data.byteLength}
-        parts.push(Buffer.from(data.buffer,data.byteOffset,data.byteLength))
-        offset+=data.byteLength
+        // A wide array stays in the pieces of its frames: they are joined once, with everything else.
+        const pieces=Array.isArray(data)?data:[data]
+        let size=0
+        for(const piece of pieces){
+          parts.push(Buffer.from(piece.buffer,piece.byteOffset,piece.byteLength))
+          size+=piece.byteLength
+        }
+        if(size!==4*shape.reduce((a,b)=>a*b,1)&&Array.isArray(data))throw Error('Rollout size mismatch')
+        arrays[name]={dtype,shape,offset,bytes:size}
+        offset+=size
       }
       const header=Buffer.from(JSON.stringify({format:FORMAT,version:1,S,A,H,n,m,arrays,meta}),'utf8')
       const head=Buffer.alloc(8+header.length+(8-(8+header.length)%8)%8)

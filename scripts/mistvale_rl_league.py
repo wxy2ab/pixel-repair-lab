@@ -28,6 +28,17 @@ how much weight that command gets in each position (the head T of the network).
 --features NAME gives the network the inputs of a named feature set
 (scripts/mistvale-rl-league-features.mjs). `base` is the sealed encoder, the
 only one the browser actor reads. A run keeps the set it started with.
+
+--cap is the number of commands offered at a decision. From 2048 on almost
+every decision offers the whole menu. A batch with more than --rows offered
+commands goes through the learner in parts. --choose kind lets a seat that
+does not draw take the most likely kind of command first and then the most
+likely command of that kind. --collect_greedy 1 makes the learner seats of
+training games such seats (imitation only). --follow teacher follows v13.12
+in the games it plays alone, whatever the other games carry. --eval_alone 1
+evaluates the learner without the command of v13.12 at hand. Every game
+reports what each seat did in its first rounds, and an evaluation compares
+that with v13.12 in the same seat.
 """
 import argparse
 from datetime import datetime
@@ -70,11 +81,17 @@ SKIPPED = 'Not started: the batch was full'
 CONFIG = dict(
     seed=20261219, prior='tempo', cap=128, hidden=128, action=64, init='', features='base',
     games=192, mix='self=0.4,past=0.2,v1312=0.4', warm_mix='', salt=1, follow='auto', hint=0, mentor=0.,
+    choose='flat', collect_greedy=0,
     train_maps='', eval_maps=EVAL_MAPS, eval_every=5, eval_seed=7340033, eval_rivals='v1312,initial',
-    eval_greedy=0, eval_dice=1, warmup=3, bc=0., bc_decay=0, bc_floor=0., teacher_value=0,
+    eval_greedy=0, eval_dice=1, eval_alone=0, warmup=3, bc=0., bc_decay=0, bc_floor=0., teacher_value=0,
     lam=.9, clip=.2, entropy=.01, vf=.5, epochs=3, steps=16, batch=64, lr=3e-4, max_norm=.65,
-    kl_stop=.03, kl_max=.06, memory_gb=4., max_frames=200000, pool_every=5, pool_size=24, keep_rollouts=0)
+    kl_stop=.03, kl_max=.06, memory_gb=4., rows=262144, max_frames=200000, pool_every=5, pool_size=24,
+    keep_rollouts=0)
 FIXED = ('seed', 'hidden', 'action', 'init', 'features')
+WAYS = ('flat', 'kind')  # how a seat that does not draw takes its command, see choose() in the policy module
+# The first rounds of a seat that the own-play figures describe: its units and gold when round AFTER + 1 begins,
+# and its moves, recruits and commands until then.
+AFTER = 11
 
 
 def now():
@@ -370,11 +387,11 @@ class Pool:
 
 
 def play_request(j, seed, seats, learner, cap, prior, salt=0, frozen=None, teach=False, record=False, out=None,
-                 greedy=False, hint=False, mentor=0.):
+                 greedy=False, hint=False, mentor=0., choose='flat'):
     return dict(op='play', j=int(j), seed=int(seed), salt=int(salt), cap=int(cap), prior=prior, seats=seats,
                 learner=str(learner) if learner else None, frozen=str(frozen) if frozen else None,
                 teach=bool(teach), record=bool(record), greedy=bool(greedy), hint=bool(hint), mentor=float(mentor),
-                out=str(out) if out else None)
+                choose=choose, out=str(out) if out else None)
 
 
 def bc_weight(cfg, it):
@@ -412,10 +429,12 @@ def schedule(cfg, it, maps, learner, rivals, out, teach):
                     seats[int(k)] = 'learner'
                 if kind == 'past':
                     frozen = rivals[int(rng.integers(len(rivals)))]
-            follow = teach and 'v1312' in seats
+            # follow teacher: only the games that v13.12 plays alone are followed.
+            follow = teach and 'v1312' in seats and (cfg['follow'] != 'teacher' or kind == 'teacher')
             tasks.append(dict(type=kind, request=play_request(
                 j, seed, seats, learner, cfg['cap'], cfg['prior'], salt, frozen, follow, True,
-                Path(out) / f'{len(tasks):05d}.mvlg', hint=bool(cfg['hint']), mentor=cfg['mentor'])))
+                Path(out) / f'{len(tasks):05d}.mvlg', greedy=bool(cfg['collect_greedy']), hint=bool(cfg['hint']),
+                mentor=cfg['mentor'], choose=cfg['choose'])))
     return tasks
 
 
@@ -429,14 +448,79 @@ def merge(counts):
 
 
 def by_kind(tables):
-    """Sum the per-kind counts of followed commands. See `taught.kinds` in the worker for the columns."""
+    """Sum the per-kind counts of followed commands. See `taught.kinds` in the worker for the columns.
+
+    Games of an earlier version have the first eight columns only: the others then stay at zero.
+    """
     out = {}
     for table in tables:
         for kind, counts in table.items():
-            row = out.setdefault(kind, [0] * 8)
-            for i, n in enumerate(counts[:8]):
+            row = out.setdefault(kind, [0] * 12)
+            for i, n in enumerate(counts[:12]):
                 row[i] += n
     return dict(sorted(out.items()))
+
+
+def early(game, k):
+    """What seat k did in the first AFTER rounds of a game, from the `growth` rows of the worker.
+
+    army / gold: its units and gold when round AFTER + 1 began, 0 for a seat that was out by then. moves,
+    recruits, commands: those of the rounds before. None when the game does not say, or when the seat had won
+    before that round.
+    """
+    turns = game.get('growth') or []
+    if k >= len(turns):
+        return None
+    at = next((r for r in turns[k] if r[0] == AFTER + 1), None)
+    if at is None and game['rounds'] <= AFTER and game['winner'] == k:
+        return None
+    first = [r for r in turns[k] if r[0] <= AFTER]
+    return dict(army=at[1] if at else 0, gold=at[2] if at else 0, moves=sum(r[3] for r in first),
+                recruits=sum(r[4] for r in first), commands=sum(r[5] for r in first), out=int(at is None))
+
+
+FIRST = ('army', 'gold', 'moves', 'recruits', 'commands', 'out')
+
+
+def first_rounds(seats):
+    """Means over seats of what early() returns."""
+    seats = [x for x in seats if x]
+    if not seats:
+        return None
+    return dict(seats=len(seats), after=AFTER, **{key: sum(x[key] for x in seats) / len(seats) for key in FIRST})
+
+
+def gap(rows):
+    """Mean of mine - theirs with a 95% interval that takes each map as one unit. rows: (map, mine, theirs)."""
+    n, sums = len(rows), {}
+    for j, mine, theirs in rows:
+        cell = sums.setdefault(j, [0., 0])
+        cell[0] += mine - theirs
+        cell[1] += 1
+    if not n:
+        return None, None
+    diff = sum(x for x, _ in sums.values()) / n
+    if len(sums) < 2:
+        return diff, None
+    var = len(sums) / (len(sums) - 1) * sum((x - diff * m) ** 2 for x, m in sums.values()) / n ** 2
+    half = t975(len(sums) - 1) * math.sqrt(var)
+    return diff, [diff - half, diff + half]
+
+
+def own_play(pairs):
+    """The first rounds of a candidate next to those of v13.12 in the same seat, map and dice.
+
+    pairs: (map, candidate, control) from early(). Each figure is [candidate, control]. armyDiff: the mean
+    difference in units with its interval over maps.
+    """
+    both = [(j, a, b) for j, a, b in pairs if a and b]
+    if not both:
+        return None
+    out = dict(pairs=len(both), after=AFTER)
+    for key in FIRST:
+        out[key] = [sum(a[key] for _, a, _ in both) / len(both), sum(b[key] for _, _, b in both) / len(both)]
+    out['armyDiff'], out['armyCi'] = gap([(j, a['army'], b['army']) for j, a, b in both])
+    return out
 
 
 def rollup(rows):
@@ -466,13 +550,27 @@ def rollup(rows):
         # `par` is the number of wins expected if every seat were equally strong.
         item.update(learnerSeats=seats, learnerWins=wins, par=par, byPlayers=by)
         taught = {k: sum(s['taught'][k] for s in games) for k in ('commands', 'covered', 'natural', 'agree', 'nll')}
-        frames = item['teacherFrames']
+        # Counted by frame, whether or not a full rollout kept the frame.
+        frames = sum(c[0] for s in games for c in s['taught'].get('kinds', {}).values()) or item['teacherFrames']
         if taught['commands']:
             item['taught'] = dict(commands=taught['commands'], covered=taught['covered'] / taught['commands'],
                                   natural=taught['natural'] / max(1, frames), agree=taught['agree'] / max(1, frames),
                                   nll=taught['nll'] / max(1, frames),
                                   missed=merge(s['taught'].get('missed', {}) for s in games),
                                   kinds=by_kind(s['taught'].get('kinds', {}) for s in games))
+            turns = sum(s['taught'].get('turns', 0) for s in games)
+            if turns:
+                # The command a seat of the learner would issue at each step of v13.12, read without regard to
+                # the order of a turn. See `taught` in the worker.
+                kinds = item['taught']['kinds'].values()
+                total = lambda key: [sum(x) for x in zip(*(s['taught'][key] for s in games if key in s['taught']))]
+                item['taught'].update(
+                    turns=turns, issued=sum(c[8] for c in kinds) / max(1, frames),
+                    next=sum(c[9] for c in kinds) / max(1, frames), later=sum(c[10] for c in kinds) / max(1, frames),
+                    starts=total('starts'), ends=total('ends'))
+        dropped = sum(s['frames'].get('dropped', 0) for s in games)
+        if dropped:
+            item['dropped'] = dropped
         # Forecasts of exchanges that the columns of a feature set asked the engine for, and how many it refused.
         made = [s.get('features') or {} for s in games]
         if any(x.get('duels') for x in made):
@@ -490,6 +588,20 @@ def rollup(rows):
                                  plans=sum(s['hints']['plans'] for s in games) / asked,
                                  outside=merge(s['hints'].get('outside', {}) for s in games),
                                  missed=merge(s['hints'].get('missed', {}) for s in games))
+            if any('repeat' in s['hints'] for s in games):
+                # repeat: advice the learner had just declined in the same turn. kinds: [offered, taken].
+                # ends: [turns the learner chose to end, those where the advice was another command], and
+                # early: the second as a share of the first.
+                kinds = {}
+                for s in games:
+                    for k, (offered, taken) in s['hints'].get('kinds', {}).items():
+                        cell = kinds.setdefault(k, [0, 0])
+                        cell[0] += offered
+                        cell[1] += taken
+                ends = [sum(s['hints'].get('ends', [0, 0])[i] for s in games) for i in range(2)]
+                item['hints'].update(repeat=sum(s['hints'].get('repeat', 0) for s in games) / shown,
+                                     kinds=dict(sorted(kinds.items())), ends=ends,
+                                     early=ends[1] / ends[0] if ends[0] else None)
         decisions = sum(s['frames']['policy'] for s in games)
         if decisions:
             kinds = {}
@@ -501,6 +613,11 @@ def rollup(rows):
                         slate=sum(s['menus']['slate'] for s in games) / decisions,
                         kinds={k: n / decisions for k, n in sorted(kinds.items())})
         item['time'] = {k: sum(s['time'][k] for s in games) / 1000 for k in games[0]['time']}
+        # The first rounds of the learner's seats, and of the seats of v13.12 in the same games.
+        for key, role in (('growth', 'learner'), ('reference', 'v1312')):
+            seats = first_rounds(early(s, k) for s in games for k, r in enumerate(s['seats']) if r == role)
+            if seats:
+                item[key] = seats
         out[kind] = item
     return out
 
@@ -586,20 +703,28 @@ def dice_only(base, maps, streams):
                                     for k, row in sorted(out.items())})
 
 
-def control(pool, cfg, run, maps, streams=1):
-    """v13.12 on every seat, under each dice stream. Cached: this game does not depend on the policy."""
+def control(pool, cfg, run, maps, streams=1, growth=False):
+    """v13.12 on every seat, under each dice stream. Cached: this game does not depend on the policy.
+
+    growth: a game cached without the first rounds of its seats is played again, and must repeat itself.
+    """
     path = Path(run) / 'eval-control.json'
     cache = read_json(path) if path.exists() else {}
     key = lambda j, d: f"{j}/{cfg['eval_seed']}" + (f'/{d}' if d else '')
-    missing = [(j, d) for j in maps for d in range(streams) if key(j, d) not in cache]
+    missing = [(j, d) for j in maps for d in range(streams)
+               if key(j, d) not in cache or (growth and 'growth' not in cache[key(j, d)])]
     for at in range(0, len(missing), 256):
         part = missing[at:at + 256]
         tasks = [dict(request=play_request(j, dice(cfg, j, d)[0], ['v1312'] * (2 + j % 3), None, cfg['cap'],
                                            cfg['prior'], dice(cfg, j, d)[1])) for j, d in part]
         for (j, d), (stats, error) in zip(part, pool.run(tasks, 'control')):
             if stats:
+                before = cache.get(key(j, d))
+                if before and before['hash'] != stats['hash']:
+                    print(f'[{now()}] WARNING: control game {j} of dice stream {d} no longer repeats itself: the '
+                          'engine, the maps or v13.12 have changed since it was first played', flush=True)
                 cache[key(j, d)] = dict(winner=stats['winner'], reason=stats['reason'], rounds=stats['rounds'],
-                                        hash=stats['hash'])
+                                        hash=stats['hash'], **({'growth': stats['growth']} if 'growth' in stats else {}))
             else:
                 print(f'[{now()}] control game {j} of dice stream {d} failed: {error}', flush=True)
         # Saved part by part, so that a stopped run keeps the games it has played.
@@ -611,16 +736,20 @@ def evaluate(pool, cfg, run, policy, initial, maps=None, rivals=None):
     """One learner seat against the same rival on every other seat, for each seat of each map.
 
     The learner is given what it has in training: with hint or mentor the command of v13.12 is on its slate.
-    eval_greedy 0 samples the learner's commands as in training, 1 takes its most likely command, 2 does both.
+    eval_alone 1 takes that away, so the learner plays as it would without v13.12 at hand.
+    eval_greedy 0 samples the learner's commands as in training, 1 takes its command without drawing (in the
+    way `choose` names), 2 does both.
     A result is stored under the rival's name, with `Greedy` appended for the second kind.
     eval_dice plays every seat of every map under that many dice streams.
+    growth: the first rounds of the learner next to those of v13.12 in the same seat, see own_play().
     """
     maps = maps if maps is not None else ranges(cfg['eval_maps'])
     rivals = rivals or [r for r in cfg['eval_rivals'].split(',') if r]
     modes = {0: (False,), 1: (True,), 2: (False, True)}[cfg['eval_greedy']]
     streams = cfg['eval_dice']
+    hint, mentor = (False, 0.) if cfg['eval_alone'] else (bool(cfg['hint']), cfg['mentor'])
     # v13.12 against itself is played under at least two streams: the second one shows what dice alone do.
-    base = control(pool, cfg, run, maps, max(2, streams)) if 'v1312' in rivals else {}
+    base = control(pool, cfg, run, maps, max(2, streams), growth=True) if 'v1312' in rivals else {}
     noise = dice_only(base, maps, max(2, streams)) if base else None
     tasks = []
     for greedy in modes:
@@ -638,7 +767,7 @@ def evaluate(pool, cfg, run, policy, initial, maps=None, rivals=None):
                                           request=play_request(
                                               j, seed, seats, policy, cfg['cap'], cfg['prior'], salt,
                                               frozen=initial if rival == 'initial' else None, greedy=greedy,
-                                              hint=bool(cfg['hint']), mentor=cfg['mentor'])))
+                                              hint=hint, mentor=mentor, choose=cfg['choose'])))
     results = pool.run(tasks, 'eval')
     won = lambda t, s: s['winner'] == t['k']
     # The same seat, map and dice with v13.12 in the learner's place.
@@ -671,9 +800,18 @@ def evaluate(pool, cfg, run, policy, initial, maps=None, rivals=None):
             asked = sum(s['hints']['covered'] for _, s in done)
             if asked:
                 item['taken'] = sum(s['hints']['taken'] for _, s in done) / asked
-            # One row per seat-game: map, seat, won, v13.12 won in that seat, rounds, how the game ended, dice.
+            # The first rounds of the learner's seat, and of v13.12 in that seat of the control game.
+            mine = lambda t, s: early(s, t['k'])
+            other = lambda t: early(base[t['j'], t['d']], t['k']) if (t['j'], t['d']) in base else None
+            growth = own_play([(t['j'], mine(t, s), other(t)) for t, s in both])
+            if growth:
+                item['growth'] = growth
+            # One row per seat-game: map, seat, won, v13.12 won in that seat, rounds, how the game ended, dice,
+            # then units when round AFTER + 1 began and moves before it, each for the learner and for v13.12.
+            field = lambda x, key: x[key] if x else None
             item['detail'] = [[t['j'], t['k'], int(won(t, s)), int(theirs(t)) if (t['j'], t['d']) in base else None,
-                               s['rounds'], s['reason'], t['d']] for t, s in done]
+                               s['rounds'], s['reason'], t['d'], field(mine(t, s), 'army'), field(other(t), 'army'),
+                               field(mine(t, s), 'moves'), field(other(t), 'moves')] for t, s in done]
             errors = [e for _, s, e in rows if not s]
             if errors:
                 item['error'] = errors[0][:2000]
@@ -707,6 +845,10 @@ def describe_eval(result):
         if r.get('resolves'):
             extra += f" resolves {r['resolves']:.3f}"
         extra += f" follows {r['taken']:.3f}" if 'taken' in r else ''
+        if r.get('growth'):
+            g = r['growth']
+            extra += (f" | after {g['after']} rounds: units {g['army'][0]:.1f} of {g['army'][1]:.1f}, "
+                      f"moves {g['moves'][0]:.1f} of {g['moves'][1]:.1f}")
         parts.append(f"vs {rival}: {r['wins']}/{r['n']} = {r['rate']:.3f} "
                      f"[{r['ci'][0]:.3f}, {r['ci'][1]:.3f}] ({by}){extra}")
     return '; '.join(parts)
@@ -725,14 +867,17 @@ def settle(run, args, save=True):
     parse_mix(cfg['mix'])
     if cfg['warm_mix']:
         parse_mix(cfg['warm_mix'])
-    if cfg['prior'] not in ('tempo', 'muster', 'none') or cfg['follow'] not in ('auto', 'always', 'never'):
+    if cfg['prior'] not in ('tempo', 'muster', 'none') or \
+            cfg['follow'] not in ('auto', 'always', 'never', 'teacher'):
         raise ValueError('Invalid prior or follow option')
-    if not 16 <= cfg['cap'] <= 1024 or cfg['games'] < 1 or cfg['pool_size'] < 2:
-        raise ValueError('Expected 16 <= cap <= 1024, games >= 1 and pool_size >= 2')
+    if cfg['choose'] not in WAYS or cfg['collect_greedy'] not in (0, 1) or cfg['eval_alone'] not in (0, 1):
+        raise ValueError(f'Expected choose in {WAYS}, collect_greedy 0 or 1 and eval_alone 0 or 1')
+    if not 16 <= cfg['cap'] <= 4096 or cfg['games'] < 1 or cfg['pool_size'] < 2:
+        raise ValueError('Expected 16 <= cap <= 4096, games >= 1 and pool_size >= 2')
     if not 0 <= cfg['mentor'] < 1 or not 0 < cfg['lam'] <= 1 or cfg['eval_greedy'] not in (0, 1, 2):
         raise ValueError('Expected 0 <= mentor < 1, 0 < lam <= 1 and eval_greedy 0, 1 or 2')
-    if cfg['max_frames'] < 0 or cfg['memory_gb'] <= 0:
-        raise ValueError('Expected max_frames >= 0 and memory_gb > 0')
+    if cfg['max_frames'] < 0 or cfg['memory_gb'] <= 0 or cfg['rows'] < 1:
+        raise ValueError('Expected max_frames >= 0, memory_gb > 0 and rows >= 1')
     if not 1 <= cfg['eval_dice'] <= 64:
         raise ValueError('Expected 1 <= eval_dice <= 64')
     if any(j >= CONFIRM_FROM for j in ranges(cfg['eval_maps']) + ranges(cfg['train_maps'])):
@@ -810,6 +955,9 @@ def train(args, checkpoint=None):
             file.write(line + '\n')
     workers = args.workers or max(1, min(16, (os.cpu_count() or 2) - 1))
     maps, held = train_maps(cfg), ranges(cfg['eval_maps'])
+    if cfg['collect_greedy'] and args.iterations > cfg['warmup']:
+        # The policy gradient needs commands that were drawn, with the probability they were drawn with.
+        raise ValueError('collect_greedy 1 is for imitation alone: set warmup to at least the number of iterations')
     log(f'run {run}')
     log(f'{len(maps)} training maps, {len(held)} held-out maps, {workers} workers, config {json.dumps(cfg)}')
     if changed:
@@ -843,8 +991,8 @@ def train(args, checkpoint=None):
             bc = bc_weight(cfg, it)
             warm = it <= cfg['warmup']
             # With hints the learner's own positions carry the command of v13.12. Following is then optional.
-            teach = cfg['follow'] == 'always' or (cfg['follow'] == 'auto' and bc > 0 and
-                                                  not cfg['hint'] and not cfg['mentor'])
+            teach = cfg['follow'] in ('always', 'teacher') or (cfg['follow'] == 'auto' and bc > 0 and
+                                                               not cfg['hint'] and not cfg['mentor'])
             folder = run / 'rollouts' / f'iter-{it:04d}'
             if folder.exists():
                 shutil.rmtree(folder, ignore_errors=True)
@@ -879,7 +1027,7 @@ def train(args, checkpoint=None):
                 teacher_value=bool(cfg['teacher_value']), policy=not warm, trust=not (warm and bc > 0),
                 epochs=cfg['epochs'], steps=cfg['steps'], batch=cfg['batch'], lr=cfg['lr'],
                 max_norm=cfg['max_norm'], kl_stop=cfg['kl_stop'], kl_max=cfg['kl_max'],
-                memory=cfg['memory_gb'] * 1e9, threads=min(8, workers)),
+                memory=cfg['memory_gb'] * 1e9, rows=cfg['rows'], threads=min(8, workers)),
                 np.random.default_rng([cfg['seed'], it, 1]), log)
             fit_seconds = time.time() - started
             folder_out = run / f'iter-{it:04d}'
@@ -922,6 +1070,14 @@ def train(args, checkpoint=None):
         pool.close()
 
 
+def own_rounds(games):
+    """The first rounds of the learner in the training games of an iteration, and those of v13.12 to set them
+    against: its seats in the games it plays alone, otherwise its seats in the learner's games."""
+    mine = next((games[k]['growth'] for k in ('v1312', 'past', 'self') if 'growth' in games.get(k, {})), None)
+    other = next((games[k]['reference'] for k in ('teacher', 'v1312') if 'reference' in games.get(k, {})), None)
+    return mine, other
+
+
 def describe_iteration(row):
     fit, parts = row['fit'], []
     for kind, g in row['games'].items():
@@ -933,12 +1089,18 @@ def describe_iteration(row):
         parts.append(text)
     last = fit['history'][-1] if fit['history'] else {}
     number = lambda x, digits=3: 'n/a' if x is None else f'{x:.{digits}f}'
+    mine, other = own_rounds(row['games'])
+    own = ''
+    if mine:
+        versus = lambda key: f" (v13.12 {other[key]:.1f})" if other else ''
+        own = (f" | own play after {mine['after']} rounds: units {mine['army']:.1f}{versus('army')} "
+               f"moves {mine['moves']:.1f}{versus('moves')}")
     return (f"iter {row['it']}: {' | '.join(parts)} | frames {fit['learnerFrames']}+{fit['teacherFrames']} "
             f"| explained {number(fit.get('explained'))} entropy {number(fit['before']['entropy'])} "
             f"kl {number(fit['after']['kl'], 4)} clip {number(last.get('clipFraction'))} "
             f"nll {number(fit['after']['nll'])} agree {number(fit['after']['agree'])} "
             f"follows {number(fit.get('followed'))} | accepted {fit['accepted']} signal {fit['policySignal']} "
-            f"| collect {row['collectSeconds']:.0f} s fit {row['fitSeconds']:.0f} s")
+            f"| collect {row['collectSeconds']:.0f} s fit {row['fitSeconds']:.0f} s{own}")
 
 
 def evaluate_command(args):
@@ -964,10 +1126,11 @@ def evaluate_command(args):
             print(f'[{now()}] {len(confirming)} confirmation maps, looked at {len(read_rows(ledger))} times before',
                   flush=True)
         result = evaluate(pool, cfg, run, policy, initial, maps, args.rivals.split(',') if args.rivals else None)
+        alone = bool(cfg['eval_alone'])
         row = dict(policy=str(policy), sha256=hashlib.sha256(policy.read_bytes()).hexdigest(),
-                   time=datetime.now().isoformat(), cap=cfg['cap'], prior=cfg['prior'], hint=cfg['hint'],
-                   mentor=cfg['mentor'], maps=args.maps or cfg['eval_maps'], dice=cfg['eval_dice'],
-                   overlap=len(overlap), **result)
+                   time=datetime.now().isoformat(), cap=cfg['cap'], prior=cfg['prior'],
+                   hint=0 if alone else cfg['hint'], mentor=0. if alone else cfg['mentor'], choose=cfg['choose'],
+                   maps=args.maps or cfg['eval_maps'], dice=cfg['eval_dice'], overlap=len(overlap), **result)
         append_json(run / 'eval-manual.jsonl', row)
         if confirming:
             # Every look at the confirmation maps is kept: a candidate chosen among many looks is chosen on luck.
@@ -1245,6 +1408,8 @@ def report_command(args):
     cfg = read_json(run / 'config.json')
     rows = [r for r in read_rows(run / 'metrics.jsonl') if 'it' in r]
     number = lambda x, digits=3: '' if x is None else f'{x:.{digits}f}'
+    # A figure of a candidate next to the same figure of v13.12.
+    of = lambda pair: f'{pair[0]:.1f} of {pair[1]:.1f}' + (f' = {pair[0] / pair[1]:.2f}' if pair[1] else '')
     lines = [f'# League run {args.run}', '', f'Written {datetime.now().isoformat(timespec="seconds")}', '',
              '## Configuration', '', '```json', json.dumps(cfg, indent=1), '```', '']
     preflight_file = HOME / 'preflight' / 'preflight.json'
@@ -1296,8 +1461,9 @@ def report_command(args):
     evals, manual = read_rows(run / 'eval.jsonl'), read_rows(run / 'eval-manual.jsonl')
     def table(rows, first):
         out = ['| ' + ' | '.join(first) + ' | rival | dice | wins | rate | 95% CI | 2p | 3p | 4p | base | gain | drop '
-               '| dice alone | diff | 95% CI over maps | resolves | verdict | same | follows | timeouts |',
-               '|' + '---|' * (len(first) + 19)]
+               '| dice alone | diff | 95% CI over maps | resolves | verdict | same | follows | timeouts | units '
+               '| moves |',
+               '|' + '---|' * (len(first) + 21)]
         for head, e in rows:
             for key in ('v1312', 'v1312Greedy', 'initial', 'initialGreedy'):
                 v = e.get(key)
@@ -1312,7 +1478,8 @@ def report_command(args):
                     str(v.get('drops', '')), f"{v['paired'] * each['each']:.1f}" if each.get('pairs') else '',
                     '' if v.get('diff') is None else f"{v['diff']:+.3f}",
                     f'{ci[0]:+.3f} to {ci[1]:+.3f}' if ci else '', number(v.get('resolves')), verdict(v),
-                    str(v.get('same', '')), number(v.get('taken')), str(v['timeouts'])]) + ' |')
+                    str(v.get('same', '')), number(v.get('taken')), str(v['timeouts']),
+                    *(of(v['growth'][k]) if v.get('growth') else '' for k in ('army', 'moves'))]) + ' |')
         return out + ['']
     legend = ('Greedy = the most likely command, otherwise sampled as in training. dice = dice streams per map. '
               'base = wins of v13.12 itself in the same seats, maps and dice. gain / drop = seats won or lost '
@@ -1320,7 +1487,9 @@ def report_command(args):
               'of this size. diff = (gain - drop) / seat-games, with an interval that takes each map as one unit. '
               'resolves = the true difference this evaluation finds four times in five. verdict = where that '
               'interval lies; among twenty looks one is above or below by chance. same = games identical to the '
-              'game of v13.12. follows = share of hints taken.')
+              f'game of v13.12. follows = share of hints taken. units / moves = the units of the seat when round '
+              f'{AFTER + 1} began and its moves in the rounds before, next to those of v13.12 in the same seat, map '
+              'and dice, and the first as a share of the second.')
     if evals:
         lines += ['## Held-out evaluation', '', legend, '']
         lines += table([([str(e['it'])], e) for e in evals], ['it'])
@@ -1357,6 +1526,7 @@ def report_command(args):
                 str(f['policySignal']),
                 f"{r['collectSeconds']:.0f}", f"{r['fitSeconds']:.0f}"]) + ' |')
         lines.append('')
+        lines += own_table(rows)
         lines += kinds_table(rows[-5:])
         lines += columns_note(rows[-5:], cfg.get('features', 'base'))
         r = rows[-1]
@@ -1369,29 +1539,84 @@ def report_command(args):
     print(run / 'report.md')
 
 
+def own_table(rows):
+    """The learner's own play in the training games of each iteration, next to v13.12."""
+    out = []
+    for r in rows:
+        mine, other = own_rounds(r['games'])
+        if not mine:
+            continue
+        pair = lambda key: f'{mine[key]:.1f}' + (f' of {other[key]:.1f}' if other else '') + \
+            (f' = {mine[key] / other[key]:.2f}' if other and other[key] else '')
+        hints = next((g['hints'] for g in r['games'].values() if 'hints' in g), {})
+        number = lambda x: '' if x is None else f'{x:.3f}'
+        wins = [(g['learnerWins'], g['learnerSeats']) for k, g in r['games'].items() if k == 'v1312']
+        limit = sum(g['forced'] for k, g in r['games'].items() if k != 'teacher')
+        out.append(f"| {r['it']} | {mine['seats']} | {'%d/%d' % wins[0] if wins else ''} | {pair('army')} | "
+                   f"{pair('moves')} | {pair('recruits')} | {pair('commands')} | {pair('gold')} | "
+                   f"{mine['out']:.2f} | {number(hints.get('covered'))} | {number(hints.get('taken'))} | "
+                   f"{number(hints.get('repeat'))} | {number(hints.get('early'))} | {limit} |")
+    if not out:
+        return []
+    return ['## Own play in training games', '',
+            f'The seats the learner played itself: its units and gold when round {AFTER + 1} began (0 for a seat '
+            f'that was out by then, which `out` counts), and its moves, recruits and commands in the {AFTER} rounds '
+            'before. Each next to the same figure of v13.12, in the games it plays alone if the iteration has such '
+            'games, otherwise in its seats of these games. Then, where the learner had the command of v13.12 for '
+            'its own position at hand (the figures of one kind of game): advice = share of its decisions at which '
+            'that command was on its menu; taken = share of those at which it issued the command; again = share at '
+            'which the advice was the one it had just declined in the same turn; ended early = share of the turns '
+            'it chose to end at which the advice was another command. at limit = turns that ran into the limit of '
+            'commands.', '',
+            '| it | seats | vs v13.12 | units | moves | recruits | commands | gold | out | advice | taken | again '
+            '| ended early | at limit |',
+            '|' + '---|' * 14, *out, '']
+
+
 def kinds_table(rows):
     """Where imitation stands for each kind of command, over the given iterations."""
-    kinds = by_kind((g.get('taught') or {}).get('kinds', {}) for r in rows for g in r['games'].values())
+    games = [g for r in rows for g in r['games'].values()]
+    kinds = by_kind((g.get('taught') or {}).get('kinds', {}) for g in games)
     total = sum(c[0] for c in kinds.values())
     if not total:
         return []
     misses = max(1, total - sum(c[2] for c in kinds.values()))
     share = lambda a, b: f'{a / b:.3f}' if b else ''
+    # Games of an earlier version do not say what a seat of the learner would have issued.
+    order = by_kind(g['taught']['kinds'] for g in games if (g.get('taught') or {}).get('turns'))
     lines = ['## Commands of v13.12 by kind', '',
              f"Followed commands of iterations {rows[0]['it']} to {rows[-1]['it']}, on games played before the update "
              'of their iteration. on slate = the command was on the sampled slate without being added. agree = it '
              'was the most likely command. of misses = share of all commands that were not. Then stage by stage: '
              'kind = the most likely command was of that kind; unit = among the offered commands of that kind, the '
              'most likely one belonged to the same unit; own = among those of that kind and unit, the most likely '
-             'one was the command; top 3 = at most two commands were more likely.', '',
-             '| kind | commands | share | on slate | agree | of misses | kind | unit | own | top 3 |',
-             '|' + '---|' * 10]
-    every = [sum(c[i] for c in kinds.values()) for i in range(8)]
-    for name, c in [('all', every)] + sorted(kinds.items(), key=lambda item: item[1][2] - item[1][0]):
+             'one was the command; top 3 = at most two commands were more likely.']
+    if order:
+        lines[-1] += (' Then the command a seat of the learner would issue in its place (`choose`): issued = it is '
+                      'the command; next = or the one its unit gives next in that turn; later = or one given later '
+                      'in that turn; its kind = it is of the same kind.')
+    lines += ['', '| kind | commands | share | on slate | agree | of misses | kind | unit | own | top 3 |'
+              + (' issued | next | later | its kind |' if order else ''), '|' + '---|' * (14 if order else 10)]
+    every = lambda table: [sum(c[i] for c in table.values()) for i in range(12)]
+    order = dict(order, all=every(order)) if order else {}
+    for name, c in [('all', every(kinds))] + sorted(kinds.items(), key=lambda item: item[1][2] - item[1][0]):
+        f = order.get(name, [0] * 12)
         lines.append(f"| {name} | {c[0]} | {share(c[0], total)} | {share(c[1], c[0])} | {share(c[2], c[0])} | "
                      f"{share(c[0] - c[2], misses)} | {share(c[3], c[0])} | {share(c[5], c[4])} | "
-                     f"{share(c[6], c[0])} | {share(c[7], c[0])} |")
-    return lines + ['']
+                     f"{share(c[6], c[0])} | {share(c[7], c[0])} |"
+                     + (f" {share(f[8], f[0])} | {share(f[9], f[0])} | {share(f[10], f[0])} | {share(f[11], f[0])} |"
+                        if order else ''))
+    lines.append('')
+    taught = [g['taught'] for g in games if (g.get('taught') or {}).get('turns')]
+    if taught:
+        turns, commands = sum(t['turns'] for t in taught), sum(t['commands'] for t in taught)
+        starts = [sum(t['starts'][i] for t in taught) for i in range(2)]
+        ends = [sum(t['ends'][i] for t in taught) for i in range(3)]
+        lines += [f"Turn by turn: v13.12 moved in {starts[0]} of the {turns} followed turns, and at its first move "
+                  f"the learner's command was a move in {starts[1]} = {share(starts[1], starts[0])}. In {ends[1]} "
+                  f"turns = {share(ends[1], turns)} the learner would have ended the turn while v13.12 went on; "
+                  f"v13.12 gave {ends[2]} commands from those points on, {share(ends[2], commands)} of all.", '']
+    return lines
 
 
 def columns_note(rows, name):

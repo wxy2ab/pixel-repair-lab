@@ -146,7 +146,10 @@ class Estimators(unittest.TestCase):
     def test_counts_by_kind_are_summed_column_by_column(self):
         # A game of an earlier version of the worker has three columns: the others stay empty.
         tables = [dict(move=[4, 3, 1, 2, 4, 1, 2, 3], end=[1, 1, 1]), dict(move=[2, 2, 1, 2, 2, 2, 1, 2]), {}]
-        self.assertEqual(league.by_kind(tables), dict(end=[1, 1, 1, 0, 0, 0, 0, 0], move=[6, 5, 2, 4, 6, 3, 3, 5]))
+        self.assertEqual(league.by_kind(tables), dict(end=[1, 1, 1] + [0] * 9, move=[6, 5, 2, 4, 6, 3, 3, 5] + [0] * 4))
+        # The present worker adds four columns for the command a seat of the learner would issue.
+        self.assertEqual(league.by_kind([dict(move=[4, 3, 1, 2, 4, 1, 2, 3, 2, 3, 3, 4]), dict(move=[1] * 12)]),
+                         dict(move=[5, 4, 2, 3, 5, 2, 3, 4, 3, 4, 4, 5]))
         rows = [dict(it=6, games=dict(teacher=dict(taught=dict(kinds=dict(move=[6, 5, 2, 4, 6, 3, 3, 5],
                                                                              end=[2, 2, 2, 2, 0, 0, 2, 2]))),
                                       self=dict()))]
@@ -157,6 +160,64 @@ class Estimators(unittest.TestCase):
         self.assertIn('| move | 6 | 0.750 | 0.833 | 0.333 | 1.000 | 0.667 | 0.500 | 0.500 | 0.833 |', table)
         self.assertIn('| end | 2 | 0.250 | 1.000 | 1.000 | 0.000 | 1.000 |  | 1.000 | 1.000 |', table)
         self.assertEqual(league.kinds_table([dict(it=1, games=dict(self=dict()))]), [])
+        # Games that say what the learner would issue add four columns and a line on the turns. An iteration of
+        # an earlier version in the same table does not dilute them.
+        new = dict(it=7, games=dict(teacher=dict(taught=dict(
+            commands=12, turns=4, starts=[3, 1], ends=[5, 2, 6],
+            kinds=dict(move=[6, 6, 2, 4, 6, 3, 3, 5, 3, 4, 5, 6], end=[4, 4, 4, 4, 0, 0, 4, 4, 2, 2, 2, 2])))))
+        table = league.kinds_table(rows + [new])
+        self.assertIn('| kind | commands | share | on slate | agree | of misses | kind | unit | own | top 3 | '
+                      'issued | next | later | its kind |', table)
+        self.assertIn('| move | 12 | 0.667 | 0.917 | 0.333 | 1.000 | 0.667 | 0.500 | 0.500 | 0.833 | '
+                      '0.500 | 0.667 | 0.833 | 1.000 |', table)
+        self.assertIn('| all | 18 | 1.000 | 0.944 | 0.556 | 1.000 | 0.778 | 0.500 | 0.667 | 0.889 | '
+                      '0.500 | 0.600 | 0.700 | 0.800 |', table)
+        self.assertEqual(table[-1], '')
+        self.assertIn('v13.12 moved in 3 of the 4 followed turns', table[-2])
+        self.assertIn("the learner's command was a move in 1 = 0.333", table[-2])
+        self.assertIn('In 2 turns = 0.500 the learner would have ended the turn while v13.12 went on', table[-2])
+        self.assertIn('v13.12 gave 6 commands from those points on, 0.500 of all', table[-2])
+
+    def test_the_first_rounds_of_a_seat_are_read_from_its_turns(self):
+        # [round, units, gold, moves, recruits, commands] per turn. Seat 1 is out after round 11, seat 2 after 3.
+        turns = lambda units, last=14: [[r, units + r, 10 * r, r % 3, r % 2, 5] for r in range(1, last + 1)]
+        game = dict(rounds=14, winner=0, growth=[turns(5), turns(2, 11), turns(1, 3)])
+        self.assertEqual(league.AFTER, 11)
+        self.assertEqual(league.early(game, 0), dict(army=17, gold=120, moves=12, recruits=6, commands=55, out=0))
+        self.assertEqual(league.early(game, 1), dict(army=0, gold=0, moves=12, recruits=6, commands=55, out=1))
+        self.assertEqual(league.early(game, 2), dict(army=0, gold=0, moves=3, recruits=2, commands=15, out=1))
+        # A game without these rows, a seat it does not have, and a seat that had won before that round.
+        self.assertIsNone(league.early(dict(rounds=14, winner=0), 0))
+        self.assertIsNone(league.early(game, 3))
+        short = dict(rounds=9, winner=1, growth=[turns(5, 9), turns(5, 9)])
+        self.assertIsNone(league.early(short, 1))
+        self.assertEqual(league.early(short, 0)['out'], 1)
+        seats = league.first_rounds([league.early(game, k) for k in range(4)])
+        self.assertEqual((seats['seats'], seats['after']), (3, 11))
+        self.assertAlmostEqual(seats['army'], 17 / 3)
+        self.assertAlmostEqual(seats['moves'], 27 / 3)
+        self.assertAlmostEqual(seats['out'], 2 / 3)
+        self.assertIsNone(league.first_rounds([None, None]))
+
+    def test_own_play_is_set_against_the_same_seat_of_the_control(self):
+        seat = lambda army, moves: dict(army=army, gold=30, moves=moves, recruits=4, commands=60, out=int(not army))
+        # (map, candidate, control). Sums of the difference in units per map: -12 of 2, -2 of 2, -9 of 1.
+        pairs = [(0, seat(4, 10), seat(12, 40)), (0, seat(8, 20), seat(12, 40)), (1, seat(10, 30), seat(9, 20)),
+                 (1, seat(9, 30), seat(12, 40)), (2, seat(0, 2), seat(9, 30)), (2, None, seat(9, 30)),
+                 (3, seat(5, 5), None)]
+        own = league.own_play(pairs)
+        self.assertEqual((own['pairs'], own['after']), (5, 11))
+        np.testing.assert_allclose(own['army'], [31 / 5, 54 / 5])
+        np.testing.assert_allclose(own['moves'], [92 / 5, 170 / 5])
+        np.testing.assert_allclose(own['out'], [1 / 5, 0])
+        self.assertAlmostEqual(own['armyDiff'], -23 / 5)
+        residuals = [-12 + 2 * 23 / 5, -2 + 2 * 23 / 5, -9 + 23 / 5]
+        half = 4.303 * math.sqrt(3 / 2 * sum(r * r for r in residuals)) / 5
+        np.testing.assert_allclose(own['armyCi'], [-23 / 5 - half, -23 / 5 + half], rtol=1e-4)
+        self.assertIsNone(league.own_play([(0, None, seat(1, 1)), (1, seat(1, 1), None)]))
+        # One map gives a difference without an interval, and nothing gives nothing.
+        self.assertEqual(league.gap([(4, 3., 1.), (4, 1., 2.)]), (.5, None))
+        self.assertEqual(league.gap([]), (None, None))
 
     def test_student_t_points(self):
         for df, point in ((1, 12.706), (2, 4.303), (4, 2.776), (5, 2.571), (10, 2.228), (35, 2.030), (10 ** 6, 1.960)):
@@ -262,10 +323,20 @@ class Estimators(unittest.TestCase):
                 self.assertEqual(sorted(set(seats)), ['frozen', 'learner'])
                 self.assertIn(r['frozen'], ('a.json', 'b.json'))
             self.assertEqual(r['teach'], 'v1312' in seats)
+            self.assertEqual((r['greedy'], r['choose']), (False, 'flat'))
         # Without imitation no v13.12 seat is followed and teacher-only games are dropped.
         quiet = plan(False)
         self.assertEqual({t['type'] for t in quiet}, {'self', 'past', 'v1312'})
         self.assertFalse(any(t['request']['teach'] for t in quiet))
+        # follow teacher: v13.12 is followed in the games it plays alone, and nowhere else. The games are the same.
+        cfg = dict(cfg, follow='teacher', hint=1, collect_greedy=1, choose='kind')
+        mixed = plan(True)
+        self.assertEqual([t['request']['seats'] for t in mixed], [t['request']['seats'] for t in tasks])
+        self.assertEqual([t['request']['seed'] for t in mixed], [t['request']['seed'] for t in tasks])
+        for t in mixed:
+            r = t['request']
+            self.assertEqual(r['teach'], t['type'] == 'teacher')
+            self.assertEqual((r['greedy'], r['choose'], r['hint']), (True, 'kind', True))
         self.assertNotEqual(json.dumps(tasks, default=str),
                             json.dumps(league.schedule(cfg, 8, maps, 'now.json', ['a.json'], 'out', True), default=str))
 
@@ -296,6 +367,65 @@ class Gradient(unittest.TestCase):
                         matrix[index] = keep
                         numeric[index] = (high - low) / (2 * eps)
                     np.testing.assert_allclose(grads[key], numeric, rtol=2e-6, atol=2e-8, err_msg=key)
+
+    def test_options_taken_in_parts_give_the_loss_and_gradient_of_one_padded_batch(self):
+        rng = np.random.default_rng(404)
+        S, A, H, D = 5, 4, 3, 2
+        def game(seats):
+            # seats: (frames, kind of the seat). Slates of two to twelve commands, a hint on half the frames.
+            n = sum(length for length, _ in seats)
+            count = rng.integers(2, 13, n)
+            kind = np.concatenate([np.full(length, mode, np.uint8) for length, mode in seats])
+            chosen = rng.integers(0, count)
+            hint = np.where((kind == learn.TEACHER) | (rng.random(n) < .5), rng.integers(0, count), learn.NONE)
+            hint = np.where(kind == learn.TEACHER, chosen, hint)
+            start, tracks = 0, []
+            for length, _ in seats:
+                tracks.append(np.arange(start, start + length))
+                start += length
+            g = dict(S=S, A=A, kind=kind, count=count, offset=np.concatenate(([0], np.cumsum(count)[:-1])),
+                     hint=hint, z=(rng.random(n) < .5).astype(float), norm=rng.normal(size=n), tracks=tracks)
+            a = dict(state=rng.normal(size=(n, S)), h0=rng.normal(size=(n, H)) * .3, chosen=chosen,
+                     logp=-rng.random(n) * 2 - .1, value=rng.random(n), feat=rng.normal(size=(int(count.sum()), A)),
+                     bias=rng.normal(size=int(count.sum())) * .3)
+            return g, a
+        made = [game([(7, learn.POLICY), (9, learn.TEACHER)]), game([(11, learn.TEACHER)]),
+                game([(4, learn.POLICY), (6, learn.POLICY), (5, learn.TEACHER)])]
+        games, arrays = [g for g, _ in made], {i: a for i, (_, a) in enumerate(made)}
+        wins = learn.windows(games, [0, 1, 2], 4)
+        self.assertEqual(sorted(len(idx) for _, idx in wins), [1, 1, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4])
+        frames = sum(len(idx) for _, idx in wins)
+        cases = [dict(clip=.15, entropy=.07, vf=.5, bc=.8, policy=True, teacher_value=False),
+                 dict(clip=.15, entropy=.07, vf=.3, bc=1.3, policy=False, teacher_value=True),
+                 dict(clip=.3, entropy=0., vf=.5, bc=0., policy=True, teacher_value=True)]
+        for trust, terms in [(t, c) for t in (False, True) for c in cases]:
+            w = {k: v.astype(float) for k, v in learn.init(41, s=S, a=A, hidden=H, action=D).items()}
+            w['K'] *= 6
+            if trust:
+                w['T'] = np.array([[1.9], [-2.6], [1.4], [3.1]])
+            batch = learn.make_batch(games, arrays, wins, H, np.float64)
+            stats, grads = learn.gradient(w, batch, **terms)
+            _, _, _, logp, value = learn.forward(w, batch)
+            sel = np.take_along_axis(logp, batch['action'][..., None], axis=2)[..., 0]
+            real = batch['active'] > 0
+            far = (np.abs(sel - batch['old'])[real].max(), np.abs(value - batch['v0'])[real].max())
+            # One frame a part, a few frames a part, everything in one part.
+            for rows in (1, 30, 10 ** 6):
+                with self.subTest(trust=trust, rows=rows, **terms):
+                    parts, part_grads, drift = learn.wide(w, games, arrays, wins, H, rows, dtype=np.float64, **terms)
+                    self.assertEqual(parts.keys(), stats.keys())
+                    self.assertEqual(parts['frames'], frames)
+                    for key in stats:
+                        self.assertAlmostEqual(parts[key], stats[key], delta=1e-10, msg=key)
+                    self.assertEqual(part_grads.keys(), grads.keys())
+                    for key in grads:
+                        np.testing.assert_allclose(part_grads[key], grads[key], rtol=1e-9, atol=1e-12, err_msg=key)
+                    np.testing.assert_allclose(drift, far, rtol=1e-12)
+        # The windows alone, without their options, for the recurrent pass.
+        bare = learn.make_batch(games, arrays, wins, H, np.float64, options=False)
+        self.assertEqual((bare['f'].size, bare['bias'].size), (0, 0))
+        np.testing.assert_array_equal(bare['x'], batch['x'])
+        np.testing.assert_array_equal(bare['label'], batch['label'])
 
     def test_the_weight_of_the_hint_touches_only_learner_frames_with_a_hint(self):
         w, b = fixture(True)
@@ -535,6 +665,8 @@ class Trainer(unittest.TestCase):
         rows = [r for r in league.read_rows(run / 'metrics.jsonl') if 'it' in r]
         self.assertTrue(all(r['fit']['teacherFrames'] > r['fit']['learnerFrames'] > 0 for r in rows))
         self.assertTrue(all(r['games']['teacher']['learnerSeats'] == 0 for r in rows))
+        # Slates of this width go through the learner in one padded batch.
+        self.assertTrue(all(r['fit']['batches']['parts'] == 0 < r['fit']['batches']['padded'] for r in rows))
         self.assertLess(rows[-1]['fit']['before']['nll'], rows[0]['fit']['before']['nll'] - .3, text)
         self.assertGreater(rows[-1]['games']['v1312']['taught']['agree'],
                            rows[0]['games']['v1312']['taught']['agree'] + .3)
@@ -556,12 +688,18 @@ class Trainer(unittest.TestCase):
         self.assertGreater(taught[-1]['agree'], taught[0]['agree'] + .25, text)
         # Every followed command is counted under its kind, stage by stage.
         for r, t in zip(rows, taught):
-            count, natural, agree, kind, units, unit, own, top3 = t['kinds']['mark']
+            count, natural, agree, kind, units, unit, own, top3, issued, following, later, same = t['kinds']['mark']
             frames = r['games']['teacher']['teacherFrames']
             self.assertEqual((count, natural, kind, units, own), (frames,) * 5)
             self.assertEqual(agree, unit)
             self.assertAlmostEqual(agree / frames, t['agree'], places=12)
             self.assertGreaterEqual(top3, agree)
+            # A seat that takes the most likely command would issue the command wherever the two agree, and
+            # a command of the same kind (marked or not) more often than that.
+            self.assertEqual((issued, following, later), (agree,) * 3)
+            self.assertTrue(issued <= same <= frames)
+            self.assertEqual((t['issued'], t['next'], t['later']), (t['agree'],) * 3)
+            self.assertEqual(t['turns'] * 2, frames)
         with contextlib.redirect_stdout(io.StringIO()):
             league.main(['report', '--run', 'wide'])
         report = (run / 'report.md').read_text(encoding='utf8')
@@ -609,6 +747,118 @@ class Trainer(unittest.TestCase):
         self.assertTrue(all(g['hint'] and g['mentor'] == 0 for g in games))
         # Without a mentor the network has no separate weight for the hint: it must learn the command itself.
         self.assertNotIn('T', league.read_json(run / 'iter-0005' / 'policy.json')['weights'])
+
+    def test_a_seat_that_does_not_draw_is_corrected_on_its_own_positions(self):
+        # The toy games last six to nine rounds: read the seats when round 4 begins.
+        after, league.AFTER = league.AFTER, 3
+        self.addCleanup(setattr, league, 'AFTER', after)
+        options = ['--mix', 'teacher=0.5,v1312=0.5', '--follow', 'teacher', '--hint', '1', '--collect_greedy', '1',
+                   '--choose', 'kind', '--eval_alone', '1', '--bc', '1', '--teacher_value', '1', '--warmup', '4',
+                   '--cap', '4096', '--rows', '40', '--eval_every', '2', '--eval_greedy', '1', '--eval_rivals', 'v1312']
+        run, text = self.train(*options, run='own', iterations=4)
+        rows = [r for r in league.read_rows(run / 'metrics.jsonl') if 'it' in r]
+        games = league.read_json(run / 'iter-0001' / 'games.json')
+        self.assertEqual({g['type'] for g in games}, {'teacher', 'v1312'})
+        for g in games:
+            self.assertEqual((g['greedy'], g['choose'], g['hint'], g['cap']), (True, 'kind', True, 4096))
+            # v13.12 is followed in the games it plays alone. In the others its command for the learner's own
+            # position is the label, at every decision of the learner.
+            followed, mine = g['type'] == 'teacher', g['frames']['policy']
+            self.assertEqual(g['taught']['commands'] > 0, followed)
+            self.assertEqual(g['frames']['teacher'] > 0, followed)
+            self.assertEqual((g['hints']['asked'], g['hints']['covered']), (0, 0) if followed else (mine, mine))
+            self.assertEqual(len(g['growth']), g['players'])
+        for r in rows:
+            fit, mine, alone = r['fit'], r['games']['v1312'], r['games']['teacher']
+            self.assertTrue(fit['accepted'] and not fit['policySignal'] and fit['hinted'] == 1)
+            self.assertTrue(fit['learnerFrames'] > 0 and fit['teacherFrames'] > 0)
+            # A batch has up to 8 windows of 8 frames with 3 to 5 commands each: more than 40 rows.
+            self.assertGreater(fit['batches']['parts'], 0)
+            self.assertLess(fit['before']['logpDrift'], 2e-5)
+            self.assertLess(fit['before']['valueDrift'], 2e-5)
+            self.assertEqual((mine['growth']['after'], mine['growth']['moves'], mine['growth']['commands']), (3, 6, 6))
+            self.assertEqual(mine['growth']['seats'], mine['learnerSeats'])
+            self.assertEqual(alone['reference']['seats'], sum(2 + g['j'] % 3 for g in league.read_json(
+                run / f"iter-{r['it']:04d}" / 'games.json') if g['type'] == 'teacher'))
+            self.assertNotIn('growth', alone)
+            self.assertEqual((mine['hints']['repeat'], mine['hints']['ends'], mine['hints']['early']), (0, [0, 0], None))
+            self.assertEqual(sum(offered for offered, _ in mine['hints']['kinds'].values()), mine['frames'])
+            self.assertEqual(alone['taught']['turns'] * 2, alone['teacherFrames'])
+        # A fresh network gives the marked command a third of the weight at most, so a seat that takes the
+        # most likely kind never marks, and has the five units it started with. v13.12 gains one for nine
+        # commands in ten.
+        first, last = rows[0]['games']['v1312'], rows[-1]['games']['v1312']
+        self.assertEqual((self.marked(run, 1), first['growth']['army']), (0, 5))
+        self.assertTrue(10 < rows[0]['games']['teacher']['reference']['army'] < 11)
+        self.assertLess(first['hints']['taken'], .1)
+        self.assertGreater(self.marked(run, 4), .8, text)
+        self.assertGreater(last['growth']['army'], 9.5)
+        self.assertGreater(last['hints']['taken'], .8)
+        self.assertGreater(rows[-1]['fit']['followed'], .8)
+        self.assertLess(rows[-1]['fit']['before']['nll'], rows[0]['fit']['before']['nll'] - .3)
+        self.assertIn('own play after 3 rounds: units 5.0 (v13.12 10.', text)
+        # The evaluation plays without the command of v13.12 at hand, and sets the learner's first rounds
+        # against those of v13.12 in the same seat, map and dice.
+        evals = league.read_rows(run / 'eval.jsonl')
+        self.assertEqual([e['it'] for e in evals], [0, 2, 4])
+        for e in evals:
+            v = e['v1312Greedy']
+            self.assertNotIn('taken', v)
+            self.assertEqual((v['paired'], v['growth']['pairs'], v['growth']['after']), (18, 18, 3))
+            self.assertEqual(v['growth']['moves'], [6, 6])
+            self.assertEqual([len(row) for row in v['detail']], [11] * 18)
+            np.testing.assert_allclose([np.mean([row[i] for row in v['detail']]) for i in (7, 8)], v['growth']['army'])
+            self.assertTrue(v['growth']['armyCi'][0] <= v['growth']['armyDiff'] <= v['growth']['armyCi'][1])
+            self.assertAlmostEqual(v['growth']['armyDiff'], v['growth']['army'][0] - v['growth']['army'][1])
+        before, after = evals[0]['v1312Greedy'], evals[-1]['v1312Greedy']
+        self.assertEqual((before['growth']['army'][0], before['wins']), (5, 0))
+        self.assertLess(before['growth']['armyCi'][1], 0)
+        self.assertGreater(after['growth']['army'][0], 9.5)
+        self.assertGreater(after['wins'], 3)
+        self.assertIn('| after 3 rounds: units 5.0 of 10.', text)
+        cached = league.read_json(run / 'eval-control.json')
+        self.assertTrue(all(len(game['growth']) == 2 + int(key.split('/')[0]) % 3 for key, game in cached.items()))
+        with contextlib.redirect_stdout(io.StringIO()):
+            league.main(['report', '--run', 'own'])
+        report = (run / 'report.md').read_text(encoding='utf8')
+        self.assertIn('## Own play in training games', report)
+        self.assertIn('| it | seats | vs v13.12 | units | moves | recruits | commands | gold | out | advice | taken | '
+                      'again | ended early | at limit |', report)
+        self.assertRegex(report, r'\| 1 \| \d+ \| 0/\d+ \| 5\.0 of 10\.\d = 0\.4\d \| 6\.0 of 6\.0 = 1\.00 \|')
+        self.assertRegex(report, r'\| 0 \| v1312Greedy \|.*\| 5\.0 of 10\.\d = 0\.4\d \| 6\.0 of 6\.0 = 1\.00 \|')
+        self.assertIn('| issued | next | later | its kind |', report)
+        self.assertIn('Turn by turn: v13.12 moved in 0 of the', report)
+        # An evaluation by hand takes its own options and leaves those of the run alone. A control game cached
+        # without the first rounds is played again, and a game that no longer repeats itself is reported.
+        for game in cached.values():
+            del game['growth']
+        league.write_json(run / 'eval-control.json', cached)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            league.main(['eval', '--run', 'own', '--workers', '2', '--choose', 'flat', '--eval_alone', '0'])
+        self.assertNotIn('WARNING', out.getvalue())
+        self.assertIn('follows', out.getvalue())
+        manual = league.read_rows(run / 'eval-manual.jsonl')[-1]
+        self.assertEqual((manual['choose'], manual['hint'], manual['v1312Greedy']['growth']['pairs']), ('flat', 1, 18))
+        self.assertIn('taken', manual['v1312Greedy'])
+        self.assertEqual(league.read_json(run / 'config.json')['choose'], 'kind')
+        again = league.read_json(run / 'eval-control.json')
+        self.assertEqual({k: v['hash'] for k, v in again.items()}, {k: v['hash'] for k, v in cached.items()})
+        self.assertTrue(all('growth' in game for game in again.values()))
+        key = sorted(again)[0]
+        del again[key]['growth']
+        again[key]['hash'] = 'another game'
+        league.write_json(run / 'eval-control.json', again)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            league.main(['eval', '--run', 'own', '--workers', '2'])
+        self.assertEqual(out.getvalue().count('WARNING: control game'), 1)
+        self.assertEqual(league.read_rows(run / 'eval-manual.jsonl')[-1]['hint'], 0)
+        # A seat that does not draw gives no gradient of the policy: the run must stay imitation.
+        with self.assertRaisesRegex(ValueError, 'collect_greedy 1 is for imitation alone'):
+            self.train(*options, run='own', iterations=5)
+        for bad in (['--choose', 'unit'], ['--cap', '4097'], ['--rows', '0'], ['--collect_greedy', '2'],
+                    ['--eval_alone', '2'], ['--follow', 'learner']):
+            with self.assertRaises(ValueError, msg=bad), contextlib.redirect_stdout(io.StringIO()):
+                league.main(['train', '--run', 'bad', *bad])
 
     def test_a_mentor_starts_from_the_play_of_the_adviser(self):
         run, text = self.train('--eval_every', '2', '--mentor', '0.1', '--eval_greedy', '2', '--eval_rivals', 'v1312',
