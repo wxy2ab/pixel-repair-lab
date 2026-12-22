@@ -11,7 +11,7 @@ import { flightWingmen, type FlightShopItemId } from '../shared/flightShop'
 import { drawPixelEffect } from './pixelEffectSprites'
 import { allyHull, flightHulls, type Aircraft } from './flightAircraft'
 import { drawFlightBackdrop } from './flightBackdrop'
-import { paintFlightShot, paintMissile } from './flightOrdnance'
+import { paintFlightImpact, paintFlightShot, paintMissile, paintMissileWake } from './flightOrdnance'
 
 type Pen = CanvasRenderingContext2D
 export type FlightFrame = { x: number; y: number; scale: number; width: number; height: number; dpr: number }
@@ -282,6 +282,22 @@ export function paintFlightFloor(
   }
   const ship = state.player
   airShadow(p, ship.x, ship.y, 19)
+  if (!quiet && state.tick && ship.hp > 0) {
+    const length = (state.loadout.overdriveUntil > state.tick ? 56 : 36) * flame
+    p.save()
+    p.transform(1, 0, -ship.bank * .28, 1, ship.x - ship.bank * 2, ship.y + 15)
+    const plume = p.createLinearGradient(0, 0, 0, length)
+    plume.addColorStop(0, '#dbfff5')
+    plume.addColorStop(.38, '#53ffe8aa')
+    plume.addColorStop(1, '#02b9fc00')
+    p.fillStyle = plume
+    p.beginPath()
+    p.moveTo(-4, 0)
+    p.lineTo(0, length)
+    p.lineTo(4, 0)
+    p.fill()
+    p.restore()
+  }
   if (state.loadout.overdriveUntil > state.tick) {
     engineGlow(p, ship.x, ship.y + 15, 5, 28 * flame, true)
     for (const side of [-1, 1]) {
@@ -521,6 +537,14 @@ export function paintFlightObjects(
   p.rect(0, 0, FLIGHT_WIDTH, FLIGHT_HEIGHT)
   p.clip()
   const arcade = state.config.variant === 'plane-fight-arcade'
+  if (!quiet) {
+    if (!spatial) {
+      for (const shot of state.shots) if (shot.kind === 'missile') paintMissileWake(p, shot, state.tick)
+    }
+    for (const event of state.effects) {
+      if (event.kind === 'burst' || (!spatial && event.kind === 'impact')) paintFlightImpact(p, event)
+    }
+  }
   for (const cell of state.pickups) pickup(p, cell.x, cell.y, cell.kind)
   for (const enemy of state.enemies) {
     const mothership = arcade && enemy.kind === 'commander'
@@ -589,6 +613,7 @@ export function paintFlightObjects(
   for (const shot of state.shots) paintFlightShot(p, shot, arcade, state.tick, quiet)
   p.lineCap = 'butt'
   for (const effect of state.effects) {
+    if (effect.kind === 'impact' || (!quiet && effect.kind === 'burst')) continue
     if (effect.kind === 'shield') {
       // Separate arcs break away on impact; reduced motion keeps them on the hull.
       const t = Math.min(1, effect.age / 0.4)
@@ -632,6 +657,16 @@ export function paintFlightObjects(
       p.beginPath()
       p.arc(effect.x, effect.y, rad, 0, Math.PI * 2)
       p.stroke()
+      if (!quiet) {
+        p.lineWidth = 1.5
+        p.strokeStyle = '#73e4ff'
+        for (let i = 0; i < 8; i++) {
+          const start = i * Math.PI / 4 + t * .45
+          p.beginPath()
+          p.arc(effect.x, effect.y, rad * .86, start, start + .53)
+          p.stroke()
+        }
+      }
       p.globalAlpha = 1
     } else {
       const t = effect.age / 0.4,

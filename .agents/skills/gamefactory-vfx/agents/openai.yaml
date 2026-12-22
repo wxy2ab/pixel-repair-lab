@@ -1,0 +1,4 @@
+interface:
+  display_name: "GameFactory VFX · 像素维修站"
+  short_description: "为 Three.js 游戏添加实时粒子、爆炸、拖尾和光束特效"
+  default_prompt: "用 $gamefactory-vfx 给现有 Three.js 游戏的导弹加拖尾和命中火花，保留原有碰撞和伤害判定，并验证效果。"

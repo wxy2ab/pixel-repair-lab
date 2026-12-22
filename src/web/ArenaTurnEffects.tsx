@@ -132,6 +132,12 @@ export function ArenaTurnEffects({ motion, board, integrity, maxHealth }: {
         { backgroundPosition: '0% 0%', opacity: 1 }, { backgroundPosition: '100% 0%', opacity: 1 },
       ], { delay: cue.start, duration: cue.duration, easing: `steps(${pixelEffectFrames}, jump-none)` })
       releaseAnimations.push(syncArenaAnimation(animation, motion))
+      // Pickups resolve at turn start. Their glints rise together with the pixel cue.
+      animate(sprites[i].parentElement?.querySelector('.arena-loot-sparks'), [
+        { opacity: 0, translate: pixels(0, .12), scale: '.65' },
+        { opacity: 1, translate: pixels(0, -.08), scale: '1', offset: .36 },
+        { opacity: 0, translate: pixels(0, -.50), scale: '.76' },
+      ], cue.start, cue.duration)
     }
     function animate(node: Element | null | undefined, frames: Keyframe[], start: number, duration: number) {
       if (!node || elapsed >= start + duration) return
@@ -162,6 +168,11 @@ export function ArenaTurnEffects({ motion, board, integrity, maxHealth }: {
       const finalDirection = hits.find(shot => arenaShotImpactMs(motion, shot) === lastHit)?.direction
       if (!finalDirection) continue
       const direction = gridOffsets[finalDirection]
+      // One discharge per chassis, including when several pulses land in the same volley.
+      animate(wreck.querySelector('.arena-shutdown-flare'), [
+        { opacity: 0, scale: '.28' }, { opacity: .95, scale: '.84', offset: .19 },
+        { opacity: .56, scale: '1', offset: .5 }, { opacity: 0, scale: '1.21' },
+      ], lastHit + .07 * motion.shutdownMs, .76 * motion.shutdownMs)
       for (const [i, chip] of wreck.querySelectorAll('.arena-wreck-chip').entries()) {
         const angle = ((i + .4) / 5) * Math.PI * 2
         const dx = Math.cos(angle) * .45 + direction.x * .16
@@ -250,6 +261,7 @@ export function ArenaTurnEffects({ motion, board, integrity, maxHealth }: {
       const before = from.find(entry => entry.id === actor.id)
       const damaged = visible?.hp === 0 || isArenaDamaged(visible ?? before, maxHealth)
       return <div key={actor.id} className="arena-fx-cell" data-fallen={actor.id} style={cellStyle(actor)}>
+        <span className="arena-shutdown-flare" />
         <span className="arena-fallen-art" style={arenaPortraitStyle(index, damaged)}><i className={'pixel-bot' + (index ? ' pixel-bot--enemy' : '')} />
           {!!index && <small className="arena-fallen-label" style={{ '--rival-index': index - 1 } as CSSProperties}>{index}</small>}
         </span>
@@ -289,6 +301,7 @@ export function ArenaTurnEffects({ motion, board, integrity, maxHealth }: {
       <span className="arena-pixel-effect" data-arena-effect={cue.effect} style={{
         backgroundImage: `url("${pixelEffectSprites[cue.effect].url}")`, backgroundSize: `${pixelEffectFrames * 100}% 100%`,
       }} />
+      {cue.start === 0 && <span className="arena-loot-sparks" />}
     </span>)}
   </div>
 }

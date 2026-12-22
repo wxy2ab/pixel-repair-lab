@@ -3,6 +3,8 @@
 /Start.command text eol=lf
 /Setup.cmd text eol=crlf
 /Start.cmd text eol=crlf
+# Preserve the vendored GameFactory adapter and license byte-for-byte across machines.
+/.agents/skills/gamefactory-vfx/assets/runtime/** text eol=lf
 # Mistvale experiment IDs can depend on the source bytes.
 /scripts/*mistvale-evolution* text eol=lf
 /scripts/mistvale-rl-* text eol=lf

@@ -26,6 +26,10 @@ export type SurvivalEnemy = Position & {
 }
 export type SurvivalDrop = Position & { id: number; kind: 'part' | 'coin'; value: number }
 export type SurvivalShot = { id: number; from: Position; to: Position; age: number; kind: SurvivalWeapon | 'coil' | 'nova' | 'turret'; radius?: number }
+// Keep actual contacts between draws without allocating gameplay IDs or consuming combat RNG.
+export type SurvivalEffect = Position & { tick: number } & (
+  { kind: 'hit' | 'burst'; radius: number } | { kind: 'hurt'; blocked: boolean } | { kind: 'loot'; coins: boolean; parts: boolean }
+)
 export type SurvivalTask = {
   kind: 'repel' | 'salvage' | 'relay' | 'intercept' | 'hold'; difficulty: SurvivalDifficulty
   goal: number; progress: number; reward: number; target?: Position
@@ -36,6 +40,7 @@ export type SurvivalState = SurvivalInventory & SurvivalSupplyState & {
   tick: number; elapsed: number; wave: number; status: 'running' | 'won' | 'lost'; reason?: 'damage' | 'tasks'
   player: Position & { hp: number; maxHp: number; angle: number; hitAt: number }
   enemies: SurvivalEnemy[]; drops: SurvivalDrop[]; shots: SurvivalShot[]; threats: SurvivalThreat[]
+  effects: SurvivalEffect[]
   kills: number; spawned: number; parts: number; completedTasks: number; task?: SurvivalTask
   upgrades: Record<SurvivalUpgrade, number>; upgradePoints: number; xp: number; xpGoal: number; level: number
   eliteKills: number
@@ -44,6 +49,7 @@ export type SurvivalState = SurvivalInventory & SurvivalSupplyState & {
 }
 
 export const SURVIVAL_STEP_MS = 50
+export const SURVIVAL_EFFECT_TICKS = 7
 export const SURVIVAL_HOLD_RADIUS = 82
 const dt = SURVIVAL_STEP_MS / 1000
 const sentinelWindupTicks = 18
@@ -116,7 +122,7 @@ export function createSurvivalState(config: SurvivalConfig, difficulty: Survival
   const state: SurvivalState = { config, difficulty, seed: seed >>> 0, random: seed >>> 0,
     status: 'running', elapsed: 0, wave: 1, tick: 0, kills: 0, parts: 0, spawned: 0, completedTasks: 0,
     player: { x: config.width / 2, y: config.height / 2, hp: 65, maxHp: 65, angle: 0, hitAt: -10 },
-    enemies: [], drops: [], shots: [], threats: [], upgrades: { pulse: 0, coil: 0, hull: 0, magnet: 0, nova: 0 },
+    enemies: [], drops: [], shots: [], threats: [], effects: [], upgrades: { pulse: 0, coil: 0, hull: 0, magnet: 0, nova: 0 },
     ...createSurvivalInventory(), ...createSurvivalSupplies(seed), level: 1, eliteKills: 0,
     nextAttack: { scatter: 0, mortar: 0, rail: 0, blade: 0, seeker: 0, nova: 0 }, upgradePoints: 0, xp: 0, xpGoal: 12,
     nextId: 0, nextSpawn: ticksPerSecond * 2, nextFire: 0 }
@@ -353,6 +359,7 @@ function collectLoot(state: SurvivalState) {
   const { player, upgrades } = state
   const { pickupRange } = survivalGearStats(state)
   let collected = 0
+  let coins = false
   state.drops = state.drops.filter(part => {
     const dx = player.x - part.x, dy = player.y - part.y, d = Math.hypot(dx, dy)
     if (d > pickupRange) return true
@@ -362,10 +369,13 @@ function collectLoot(state: SurvivalState) {
       part.y += dy / d * travel
       return true
     }
-    if (part.kind === 'coin') collectSurvivalCoins(state, part.value)
-    else collected += part.value
+    if (part.kind === 'coin') {
+      collectSurvivalCoins(state, part.value)
+      coins = true
+    } else collected += part.value
     return false
   })
+  if (coins || collected) state.effects.push({ kind: 'loot', tick: state.tick, x: player.x, y: player.y, coins, parts: collected > 0 })
   if (collected) {
     state.parts += collected
     advanceTask(state, 'salvage', collected)
@@ -377,6 +387,7 @@ export function stepSurvival(state: SurvivalState, input: Position): SurvivalSta
   if (state.status !== 'running') return state
   const { config, player } = state
   state.tick++
+  if (state.effects.length) state.effects = state.effects.filter(effect => state.tick - effect.tick < SURVIVAL_EFFECT_TICKS)
   if (state.buffs.barrier <= state.tick) state.shield = 0
   state.elapsed = state.tick / ticksPerSecond
   state.wave = Math.ceil(state.elapsed / waveSeconds)
@@ -412,7 +423,13 @@ export function stepSurvival(state: SurvivalState, input: Position): SurvivalSta
   }
   advanceSurvivalItems(state, strike, traceShot)
   triggerNova(state)
-  state.enemies = state.enemies.filter(enemy => enemy.hp > 0)
+  state.enemies = state.enemies.filter(enemy => {
+    // Resolve a whole volley to one hit or one destruction per target.
+    if (enemy.hitAt === state.elapsed) state.effects.push({
+      kind: enemy.hp > 0 ? 'hit' : 'burst', tick: state.tick, x: enemy.x, y: enemy.y, radius: enemy.radius,
+    })
+    return enemy.hp > 0
+  })
   collectLoot(state)
   stepSurvivalSupplies(state)
   const task = state.task

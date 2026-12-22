@@ -79,6 +79,7 @@ export function takeSurvivalHit(state: SurvivalState, damage: number) {
   if (absorbed && state.shield === 0) state.buffs.barrier = 0
   pilot.hp = Math.max(0, pilot.hp - (incoming - absorbed))
   pilot.hitAt = state.elapsed
+  state.effects.push({ kind: 'hurt', tick: state.tick, x: pilot.x, y: pilot.y, blocked: absorbed === incoming })
   return true
 }
 

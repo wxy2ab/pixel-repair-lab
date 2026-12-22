@@ -264,6 +264,14 @@ export default function SurvivalGame({ level, locale, initialMode = 'easy', chal
   const rules = survivalDifficultyRules[state.difficulty]
   const choosing = phase === 'setup' || phase === 'contracts'
   const inLoadout = phase === 'skills' || phase === 'shop' || phase === 'supplies'
+  useLayoutEffect(() => {
+    // Spending the last point or coin can disable or remove the focused button. Keep Esc in the game.
+    if (!inLoadout) return
+    const focused = document.activeElement
+    if (focused === document.body || (focused?.matches(':disabled') && panel.current?.contains(focused))) {
+      panel.current?.focus({ preventScroll: true })
+    }
+  }, [inLoadout, state.coins, state.upgradePoints])
   const stock = Object.values(state.consumables).reduce((sum, n) => sum + n, 0)
   const fullField = (fullscreen || touchLayout) && (phase === 'playing' || phase === 'placing')
   const rest = phase === 'playing' && state.elapsed % 60 >= 52

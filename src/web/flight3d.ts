@@ -3,6 +3,7 @@ import { FLIGHT_HEIGHT, FLIGHT_WIDTH, type FlightConfig, type FlightState } from
 import { flightWingmen } from '../shared/flightShop'
 import { allyHull, flightHulls, type Aircraft, type AircraftPart } from './flightAircraft'
 import { createFlightLandmarks } from './flightLandmarks'
+import { createFlightVfx } from './flightVfx'
 
 /** A single flat-shaded mesh per hull holds all of its beveled deck plates. */
 function hullGeometry(parts: AircraftPart[]) {
@@ -50,7 +51,9 @@ export function createFlight3D(canvas: HTMLCanvasElement, setting: FlightConfig[
   const geometries = new Map<Aircraft, THREE.BufferGeometry>()
   const batches = new Map<Aircraft, THREE.InstancedMesh>()
   let landmarks: ReturnType<typeof createFlightLandmarks> | undefined
+  let effects: ReturnType<typeof createFlightVfx> | undefined
   function dispose() {
+    effects?.dispose()
     landmarks?.dispose()
     for (const mesh of batches.values()) mesh.dispose()
     for (const geo of geometries.values()) geo.dispose()
@@ -73,6 +76,11 @@ export function createFlight3D(canvas: HTMLCanvasElement, setting: FlightConfig[
     const cruisingHeight = 75
     camera.position.set(0, -900 * slope, 900)
     camera.lookAt(0, 0, 0)
+    camera.updateMatrixWorld()
+    // Keep hulls and effects on the same screen coordinates at different altitudes.
+    function project(out: THREE.Vector3, x: number, y: number, altitude: number) {
+      return out.set(x - FLIGHT_WIDTH / 2, (FLIGHT_HEIGHT / 2 - y) / verticalScale - altitude * slope, altitude)
+    }
     scene.add(new THREE.HemisphereLight(0xf3fff9, 0x6c808c, 1.55))
     const sun = new THREE.DirectionalLight(0xffe8bd, 1.95)
     sun.position.set(-140, 190, 250)
@@ -114,12 +122,7 @@ export function createFlight3D(canvas: HTMLCanvasElement, setting: FlightConfig[
         batches.set(kind, next)
         batch = next
       }
-      // Compensate the oblique projection so the cockpit center follows the collision plane.
-      pose.position.set(
-        x - FLIGHT_WIDTH / 2,
-        (FLIGHT_HEIGHT / 2 - y) / verticalScale - cruisingHeight * slope,
-        cruisingHeight,
-      )
+      project(pose.position, x, y, cruisingHeight)
       pose.rotation.set(0, -bank * 0.34, allyHull(kind) ? -0.1 * bank : Math.PI + 0.08 * bank, 'ZYX')
       pose.updateMatrix()
       batch.setMatrixAt(batch.count, pose.matrix)
@@ -146,6 +149,13 @@ export function createFlight3D(canvas: HTMLCanvasElement, setting: FlightConfig[
         for (const batch of batches.values()) {
           batch.instanceMatrix.needsUpdate = true
           if (batch.instanceColor) batch.instanceColor.needsUpdate = true
+        }
+        if (!quiet) {
+          effects ??= createFlightVfx(scene, camera, (out, x, y, lift = 22) => project(out, x, y, cruisingHeight + lift))
+          effects.paint(state)
+        } else if (effects) {
+          effects.dispose()
+          effects = undefined
         }
         renderer.render(scene, camera)
       },

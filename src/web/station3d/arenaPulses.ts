@@ -4,6 +4,7 @@ import { arenaPulseFlightMs, arenaPulseTravel, arenaShotImpactMs, type ArenaTurn
 import { arenaPixelCues, type ArenaPixelCue } from '../arenaPixelCues'
 import { pixelEffectFrames, pixelEffectSprites, pixelMotionReduced } from '../pixelEffectSprites'
 import type { ArenaStrike } from './arenaRobotMotion'
+import { createArenaVfx, type ArenaPulsePath } from './arenaVfx'
 
 const smooth = THREE.MathUtils.smoothstep
 const forward = new THREE.Vector3(0, 0, 1)
@@ -27,8 +28,9 @@ function muzzleCorona() {
   return geometry
 }
 
-export function createArenaPulses() {
+export function createArenaPulses(camera: THREE.Camera) {
   const group = new THREE.Group()
+  const vfx = createArenaVfx(camera)
   const bead = new THREE.SphereGeometry(1, 12, 8)
   const ring = new THREE.RingGeometry(.79, 1, 36)
   ring.rotateX(-Math.PI / 2)
@@ -38,7 +40,6 @@ export function createArenaPulses() {
   const paints = { solid: [] as THREE.MeshBasicMaterial[], glow: [] as THREE.MeshBasicMaterial[] }
   const nextPaint = { solid: 0, glow: 0 }
   const scratch = new THREE.Vector3()
-  const particle = new THREE.Object3D()
   function ink(color: number, luminous = false) {
     const kind = luminous ? 'glow' : 'solid'
     const index = nextPaint[kind]++
@@ -49,11 +50,11 @@ export function createArenaPulses() {
     return material
   }
 
-  type Shot = {
-    actorId: string; start: THREE.Vector3; wrist: THREE.Vector3; end: THREE.Vector3; locked: boolean; flight: number
+  type Shot = ArenaPulsePath & {
+    wrist: THREE.Vector3; locked: boolean
     collar: LightMesh; flash: LightMesh; head: LightMesh; glow: LightMesh; tail: LightMesh
     wake: LightMesh; contact: LightMesh; ripple: LightMesh
-    sparks?: THREE.InstancedMesh; lethal: boolean; hit: boolean; blocked: boolean; dx: number; dz: number
+    hit: boolean; blocked: boolean
   }
   const shots: Shot[] = []
   const guards: LightMesh[] = []
@@ -86,11 +87,12 @@ export function createArenaPulses() {
     group.clear()
     impacts.clear()
     shutdowns.clear()
-    for (const shot of shots) shot.sparks?.dispose()
+    vfx.clear()
     nextPaint.solid = nextPaint.glow = 0
     shots.length = guards.length = 0
     activeCues.length = 0
     if (!turn) return
+    group.add(vfx.container)
     if (!pixelMotionReduced()) arenaPixelCues(turn).forEach(placeCue)
     for (const event of turn.events) {
       const source = turn.to.find(actor => actor.id === event.actorId)
@@ -112,7 +114,7 @@ export function createArenaPulses() {
         if (lethal && event.damage) shutdowns.set(event.targetId, Math.max(at, shutdowns.get(event.targetId) ?? 0))
       }
       const player = event.actorId === 'player'
-      const tint = player ? 0x54ffdf : 0xff739b
+      const tint = player ? 0x26ffd6 : 0xff427e
       const hitColor = event.absorbed && !event.damage ? 0x92deff : 0xffd392
       const endpoint = event.path?.at(-1)
       const blocked = !endpoint
@@ -136,6 +138,7 @@ export function createArenaPulses() {
       const glow = new THREE.Mesh(bead, ink(tint, true))
       const tail = new THREE.Mesh(bead, ink(tint, true))
       tail.name = 'arena-pulse-tail'
+      tail.material.opacity = .32
       const wake = new THREE.Mesh(bead, ink(tint, true))
       wake.name = 'arena-pulse-wake'
       const contact = new THREE.Mesh(bead, ink(event.targetId ? hitColor : tint, true))
@@ -144,23 +147,17 @@ export function createArenaPulses() {
       ripple.position.set(end.x, .041, end.z)
       contact.position.copy(end)
       group.add(collar, flash, head, glow, tail, wake, contact, ripple)
-      let sparks: THREE.InstancedMesh | undefined
-      if (event.targetId || blocked) {
-        sparks = new THREE.InstancedMesh(shard, ink(event.targetId ? hitColor : tint, true), lethal ? 7 : 4)
-        sparks.frustumCulled = false
-        group.add(sparks)
-      }
-      shots.push({ actorId: event.actorId, start, wrist: start.clone(), end, locked: false,
-        flight: arenaPulseFlightMs(event, turn.attackSpeed), collar, flash, head, glow, tail, wake, contact, ripple, sparks,
-        lethal, hit: !!event.targetId, blocked, dx: d.x, dz: d.y })
+      shots.push({ event, tint, start, wrist: start.clone(), end, locked: false,
+        flight: arenaPulseFlightMs(event, turn.attackSpeed), collar, flash, head, glow, tail, wake, contact, ripple,
+        hit: !!event.targetId, blocked })
     }
   }
 
-  function draw(turn: ArenaTurnMotion, elapsed: number, getMuzzle: (id: string, out: THREE.Vector3) => void) {
+  function draw(turn: ArenaTurnMotion, elapsed: number, getMuzzle: (id: string, out: THREE.Vector3) => void, reduced: boolean) {
     let flying = false, landing = false
     for (const { cue, sprite } of activeCues) {
       const progress = (elapsed - cue.start) / cue.duration
-      sprite.visible = progress >= 0 && progress < 1 && !pixelMotionReduced()
+      sprite.visible = progress >= 0 && progress < 1 && !reduced
       if (sprite.visible) sprite.material.map!.offset.x = Math.floor(progress * pixelEffectFrames) / pixelEffectFrames
     }
     for (const guard of guards) {
@@ -174,7 +171,7 @@ export function createArenaPulses() {
       const recoil = age / turn.recoilMs
       const impact = (age - shot.flight) / turn.impactMs
       // The very same bead charges on the wrist and becomes the moving head. Freeze its origin on release.
-      getMuzzle(shot.actorId, shot.wrist)
+      getMuzzle(shot.event.actorId, shot.wrist)
       if (!shot.locked) shot.start.copy(shot.wrist)
       if (age >= 0) shot.locked = true
       const charge = smooth(age / turn.windupMs, -1, -.12)
@@ -203,14 +200,14 @@ export function createArenaPulses() {
       shot.glow.position.copy(shot.head.position)
       shot.glow.scale.copy(shot.head.scale).multiplyScalar(1.42)
       shot.glow.quaternion.copy(shot.head.quaternion)
-      shot.glow.material.opacity = .26 * headPower
+      shot.glow.material.opacity = .17 * headPower
       // The rear of the streak continues into the contact point after its tip arrives.
       const length = (u - rear) * distance
       shot.tail.visible = length > .002
       if (shot.tail.visible) {
         shot.tail.position.lerpVectors(shot.start, shot.end, (u + rear) / 2)
         shot.tail.quaternion.copy(shot.head.quaternion)
-        const width = .108 * smooth(length, 0, .30)
+        const width = .078 * smooth(length, 0, .30)
         shot.tail.scale.set(width, width, length / 2)
       }
       // The thinner ion track grows behind the passing pulse and briefly connects
@@ -221,43 +218,21 @@ export function createArenaPulses() {
       if (shot.wake.visible) {
         shot.wake.position.lerpVectors(shot.start, shot.head.position, .5)
         shot.wake.quaternion.copy(shot.head.quaternion)
-        shot.wake.scale.set(.042, .042, trace / 2)
-        shot.wake.material.opacity = .74 * afterglow
+        shot.wake.scale.set(.023, .023, trace / 2)
+        shot.wake.material.opacity = .34 * afterglow
       }
       flying ||= travel >= 0 && travel < 1
       const contactPower = smooth(impact, 0, .14) * (1 - smooth(impact, .40, .82))
       shot.contact.visible = contactPower > .002
-      shot.contact.scale.setScalar((shot.hit ? .36 : shot.blocked ? .26 : .17) * smooth(impact, 0, .28))
-      shot.contact.material.opacity = .86 * contactPower
+      shot.contact.scale.setScalar((shot.hit ? .23 : shot.blocked ? .18 : .12) * smooth(impact, 0, .28))
+      shot.contact.material.opacity = .26 * contactPower
       const ringProgress = THREE.MathUtils.clamp(impact, 0, 1)
       shot.ripple.visible = ringProgress > 0 && ringProgress < 1
       shot.ripple.scale.setScalar((shot.hit ? .62 : .31) * (1 - (1 - ringProgress) ** 2))
-      shot.ripple.material.opacity = .80 * smooth(ringProgress, 0, .12) * (1 - smooth(ringProgress, .52, 1))
-      if (shot.sparks) {
-        const life = shot.lethal ? turn.shutdownMs * .95 : turn.impactMs
-        const sparkPhase = (age - shot.flight) / life
-        shot.sparks.visible = sparkPhase > 0 && sparkPhase < 1
-        if (shot.sparks.visible) {
-          for (let i = 0; i < shot.sparks.count; i++) {
-            const delay = (i % 3) * .06
-            const t = THREE.MathUtils.clamp((sparkPhase - delay) / (1 - delay), 0, 1)
-            const angle = i * 2.39996
-            const reach = (.22 + .065 * (i % 4)) * t
-            particle.position.copy(shot.end)
-            particle.position.x += Math.cos(angle) * reach + .13 * shot.dx * t
-            particle.position.z += Math.sin(angle) * reach + .13 * shot.dz * t
-            particle.position.y += (.3 + .15 * (i % 3)) * Math.sin(t * Math.PI) - .36 * t * t
-            const size = (.043 + .01 * (i % 3)) * smooth(t, 0, .12) * (1 - smooth(t, .30, 1))
-            particle.scale.set(size, size * 1.55, size)
-            particle.rotation.set(angle + t * 3, t * 4, angle)
-            particle.updateMatrix()
-            shot.sparks.setMatrixAt(i, particle.matrix)
-          }
-          shot.sparks.instanceMatrix.needsUpdate = true
-        }
-      }
+      shot.ripple.material.opacity = .55 * smooth(ringProgress, 0, .12) * (1 - smooth(ringProgress, .52, 1))
       landing ||= impact >= 0 && impact < 1
     }
+    vfx.draw(turn, elapsed, shots, shutdowns, reduced)
     if (flying) return 'flight'
     if (landing) return 'impact'
     for (const at of shutdowns.values()) if (elapsed >= at) return 'shutdown'
@@ -266,6 +241,7 @@ export function createArenaPulses() {
   function dispose() {
     group.removeFromParent()
     prepare()
+    vfx.dispose()
     for (const material of [...paints.solid, ...paints.glow]) material.dispose()
     for (const sprite of sprites.values()) {
       sprite.material.map?.dispose()

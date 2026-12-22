@@ -1,10 +1,10 @@
-import type { SurvivalConfig, SurvivalState } from '../shared/survival'
+import type { SurvivalConfig, SurvivalShot, SurvivalState } from '../shared/survival'
 import { SURVIVAL_CHARGE_DISTANCE, SURVIVAL_HOLD_RADIUS, SURVIVAL_STEP_MS } from '../shared/survival'
 import { drawPixelEffect } from './pixelEffectSprites'
 import { createSurvivalTerrain } from './survivalTerrain'
 import { batteryMarker, drawDroneRig, drawEnemyBattery, drawFieldSupply, drawPatrolChassis, supplyGlyph } from './survivalFieldArt'
 import type { Locale } from '../shared/types'
-import { drawArsenalShot, drawExpiry, drawHostileAttacks, drawLauncher, drawTurret, enemyBearing, rangedLivery } from './survivalBattleArt'
+import { drawArsenalShot, drawExpiry, drawHostileAttacks, drawLauncher, drawSurvivalBursts, drawTurret, enemyBearing, rangedLivery } from './survivalBattleArt'
 
 type Pen = CanvasRenderingContext2D
 type Point = { x: number; y: number }
@@ -191,14 +191,29 @@ function drawBot(p: Pen, atlas: HTMLImageElement, bot: Bot, elapsed: number, qui
   p.restore()
 }
 
-function beam(p: Pen, shot: SurvivalState['shots'][number], quiet: boolean) {
+// Match the offset tool on Sprout and the centered turret barrel in survival3d.
+export function survivalMuzzle({ kind, from, to }: SurvivalShot) {
+  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1
+  const dx = (to.x - from.x) / length, dy = (to.y - from.y) / length
+  const turret = kind === 'turret'
+  const reach = Math.min(length, turret ? 24 : 25), side = turret ? 0 : 8
+  return { x: from.x + reach * dx + side * dy, y: from.y + reach * dy - side * dx, height: turret ? 19 : 22, dx, dy }
+}
+
+function beam(p: Pen, shot: SurvivalShot, quiet: boolean, lift = 0) {
   const fade = Math.max(0,1 - shot.age / .2)
   const coil = shot.kind === 'coil'
-  const {from,to} = shot
+  let {from,to} = shot
+  if (lift && shot.kind !== 'nova') {
+    const start = coil || shot.kind === 'blade' ? { ...from, height: 11 } : survivalMuzzle(shot)
+    from = { x: start.x, y: start.y - start.height * lift }
+    if (shot.kind !== 'mortar') to = { x: to.x, y: to.y - 11 * lift }
+  }
+  const startY = from.y - (lift ? 0 : 11), endY = to.y - (lift ? 0 : 10)
   p.save()
   p.globalAlpha = quiet ? .65 : .95 * fade
   p.lineCap = 'round'
-  if (drawArsenalShot(p,shot,quiet)) { p.restore(); return }
+  if (drawArsenalShot(p,lift ? { ...shot, from, to } : shot,quiet,!!lift)) { p.restore(); return }
   if (shot.kind === 'nova' || shot.kind === 'mortar') {
     const center = shot.kind === 'nova' ? from : to
     const radius = Math.max(1,shot.radius ?? 30)
@@ -219,14 +234,14 @@ function beam(p: Pen, shot: SurvivalState['shots'][number], quiet: boolean) {
     }
     if (shot.kind === 'mortar') {
       p.setLineDash([6,5]); p.lineWidth = 1.6
-      p.beginPath(); p.moveTo(from.x, from.y - 11)
+      p.beginPath(); p.moveTo(from.x, startY)
       p.quadraticCurveTo((from.x + to.x)/2,(from.y + to.y)/2 - 36,to.x,to.y); p.stroke()
-      if (!quiet) drawPixelEffect(p,'impact', shot.age / .2,to.x,to.y-4,52)
+      if (!quiet && !lift) drawPixelEffect(p,'impact', shot.age / .2,to.x,to.y-4,52)
     }
     p.restore()
     return
   }
-  if (shot.kind === 'scatter') {
+  if (shot.kind === 'scatter' && !lift) {
     const angle = Math.atan2(to.y-from.y,to.x-from.x)
     const muzzle = Math.min(32,Math.hypot(to.x-from.x,to.y-from.y))
     p.fillStyle = '#ffca7350'
@@ -238,15 +253,15 @@ function beam(p: Pen, shot: SurvivalState['shots'][number], quiet: boolean) {
     p.restore()
   }
   p.beginPath()
-  p.moveTo(from.x,from.y-11)
+  p.moveTo(from.x,startY)
   if (coil) {
-    const dx = to.x-from.x, dy = to.y-from.y, len = Math.hypot(dx,dy) || 1
+    const dx = to.x-from.x, dy = endY-startY, len = Math.hypot(dx,dy) || 1
     for (let step = 1; step < 6; step++) {
       const bend = Math.sin(shot.id * 2.4 + step * 2.2) * 6
-      p.lineTo(from.x + dx*step/6 - dy/len*bend, from.y - 11 + dy*step/6 + dx/len*bend)
+      p.lineTo(from.x + dx*step/6 - dy/len*bend, startY + dy*step/6 + dx/len*bend)
     }
   }
-  p.lineTo(to.x,to.y-10)
+  p.lineTo(to.x,endY)
   p.strokeStyle = coil ? '#bd99e3' : shot.kind === 'scatter' ? '#ffd58c' : '#79ffe1'
   p.lineWidth = quiet ? 1.6 : coil ? 4 : shot.kind === 'scatter' ? 2.1 : 3
   p.stroke()
@@ -254,11 +269,11 @@ function beam(p: Pen, shot: SurvivalState['shots'][number], quiet: boolean) {
     p.strokeStyle = '#fff3cd'; p.lineWidth = 1.2; p.stroke()
     if (coil) {
       p.strokeStyle = '#ead6ff'; p.lineWidth = 1.7
-      p.beginPath(); p.arc(to.x,to.y-10,4+shot.age*34,0,tau); p.stroke()
+      p.beginPath(); p.arc(to.x,endY,4+shot.age*34,0,tau); p.stroke()
     }
   }
   p.restore()
-  if (!quiet) drawPixelEffect(p, 'spark', shot.age / .2, to.x, to.y - 10, coil ? 39 : 30)
+  if (!quiet && !lift) drawPixelEffect(p, 'spark', shot.age / .2, to.x, endY, coil ? 39 : 30)
 }
 
 export type SurvivalView = { x: number; y: number; width: number; height: number; scale: number; verticalScale: number }
@@ -388,18 +403,11 @@ export function drawSpatialEffects(p: Pen, state: SurvivalState, view: SurvivalV
   p.translate(-view.x,-view.y)
   for (const enemy of state.enemies) drawChargeWarning(p,enemy)
   for (const tower of state.turrets) drawExpiry(p,tower,state.tick)
-  if (!quiet) {
-    supplyPickupEffect(p,state)
-    for (const e of state.enemies) if (e.hitAt >= 0 && state.elapsed-e.hitAt < .22)
-      drawPixelEffect(p,'spark',(state.elapsed-e.hitAt)/.22,e.x,e.y-e.radius,e.radius*2.4)
-    const player = state.player
-    if (player.hitAt >= 0 && state.elapsed-player.hitAt < .22)
-      drawPixelEffect(p,'impact',(state.elapsed-player.hitAt)/.22,player.x,player.y-14,54)
-  }
+  const tilt = view.verticalScale/view.scale
+  const lift = Math.sqrt(1-tilt*tilt)/tilt
   for (const supply of state.supplies) if (supply.kind === 'buff') {
-    const tilt = view.verticalScale/view.scale
     const h = quiet ? 12 : 12+Math.sin(state.elapsed*2.4+supply.id)*1.2
-    p.save(); p.translate(supply.x,supply.y-(h+7)*Math.sqrt(1-tilt*tilt)/tilt)
+    p.save(); p.translate(supply.x,supply.y-(h+7)*lift)
     p.scale(.92,.92/tilt); supplyGlyph(p,supply.buff); p.restore()
   }
   const task = state.task
@@ -407,8 +415,8 @@ export function drawSpatialEffects(p: Pen, state: SurvivalState, view: SurvivalV
     p.strokeStyle = '#aaf2cd'; p.lineWidth = 4
     p.beginPath(); p.arc(task.target.x,task.target.y,35,-Math.PI/2,-Math.PI/2+tau*task.progress/task.goal); p.stroke()
   }
-  for (const shot of state.shots) beam(p,shot,quiet)
-  drawHostileAttacks(p,state)
+  for (const shot of state.shots) beam(p,shot,quiet,lift)
+  drawHostileAttacks(p,state,undefined,quiet)
   p.restore()
 }
 
@@ -423,6 +431,7 @@ export function createSurvivalPainter(p: Pen, config: SurvivalConfig, atlas: HTM
     p.translate(-view.x,-view.y)
     const visible=(at:Point)=>at.x > view.x-65 && at.x < view.x+vw+65 && at.y > view.y-45 && at.y < view.y+vh+80
     terrain({left:view.x,top:view.y,right:view.x+vw,bottom:view.y+vh})
+    if (state && !quiet) drawSurvivalBursts(p,state)
     const elapsed = state?.elapsed ?? 0
     const task = state?.task
     const target = task?.target
@@ -434,7 +443,7 @@ export function createSurvivalPainter(p: Pen, config: SurvivalConfig, atlas: HTM
     for (const supply of state?.supplies ?? []) if (visible(supply)) drawFieldSupply(p,supply,elapsed,quiet)
     for (const e of state?.enemies ?? []) drawChargeWarning(p,e)
     if (state) {
-      drawHostileAttacks(p,state,'warning')
+      drawHostileAttacks(p,state,'warning',quiet)
       if (state.shield > 0) {
         p.strokeStyle = '#9bcfff'; p.lineWidth = 2
         p.beginPath(); p.ellipse(player.x,player.y,27,16,0,0,tau); p.stroke()
@@ -461,7 +470,7 @@ export function createSurvivalPainter(p: Pen, config: SurvivalConfig, atlas: HTM
     if (!playerDrawn) drawPlayer()
     if (state && !quiet) supplyPickupEffect(p,state)
     for (const shot of state?.shots ?? []) beam(p,shot,quiet)
-    if (state) drawHostileAttacks(p,state,'active')
+    if (state) drawHostileAttacks(p,state,'active',quiet)
     p.restore()
     survivalRadar(p,config,state,view,w,h,locale)
     return view
