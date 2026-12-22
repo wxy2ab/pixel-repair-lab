@@ -39,8 +39,9 @@ export function pullPin(vault: Vault, id: PinId) {
   return true
 }
 
-// Both the browser and the reference player advance the same fixed-step simulation.
-export function stepVault(v: Vault) {
+// A frame can cover several steps. Report the exact contact before a drop disappears.
+export type VaultContact = (event: 'quench' | 'deposit' | 'melt', x: number, y: number) => void
+export function stepVault(v: Vault, contact?: VaultContact) {
   if (v.status !== 'playing') return
   v.tick++
   const stops: Record<Material, number[]> = { water: [], lava: [], gold: [] }
@@ -59,13 +60,23 @@ export function stepVault(v: Vault) {
   }
   for (const lava of v.drops) if (lava.kind === 'lava') {
     const water = v.drops.find(d => d.kind === 'water' && !d.done && Math.hypot(d.x - lava.x, d.y - lava.y) < 20)
-    if (water) { water.done = true; lava.kind = 'stone'; v.cooled++ }
+    if (water) {
+      water.done = true; lava.kind = 'stone'; v.cooled++
+      contact?.('quench', lava.x, lava.y)
+    }
   }
   for (const gold of v.drops) if (gold.kind === 'gold' && !gold.done) {
     const touchedLava = v.drops.some(d => d.kind === 'lava' && Math.hypot(d.x - gold.x, d.y - gold.y) < 15)
     // The collector glows while the furnace is hot. Gold reaching it too early melts.
-    if (touchedLava || (gold.y >= 376 && v.cooled < v.config.lava)) { v.status = 'burned'; return }
-    if (gold.y >= 376) { gold.done = true; v.delivered++ }
+    if (touchedLava || (gold.y >= 376 && v.cooled < v.config.lava)) {
+      v.status = 'burned'
+      contact?.('melt', gold.x, gold.y)
+      return
+    }
+    if (gold.y >= 376) {
+      gold.done = true; v.delivered++
+      contact?.('deposit', gold.x, 376)
+    }
   }
   if (v.delivered === v.config.gold) v.status = 'won'
   else if (v.tick >= v.config.seconds * vaultHz) v.status = 'timeout'
