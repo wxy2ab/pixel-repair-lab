@@ -1,0 +1,108 @@
+// The panel naming the enemies of the next wave. Its title bar folds it to one line when pressed and moves it when
+// dragged; both choices are kept. Only the bar takes the pointer, so the battlefield under the list stays playable.
+import { useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import type { Locale } from '../../../shared/types'
+import { ENEMIES, TRAIT_TEXT } from './enemies'
+import type { Engine } from './engine'
+import { GameIcon } from './icons'
+import { T, THEME_TEXT } from './text'
+import type { Point, Text } from './types'
+
+const key = 'pixel-repair-lab:minigames:hero-towers:next-wave'
+/** `at` is a share of the free room, 0 to 1 each way, so the panel stays on screen whatever its size or the window's. */
+interface Layout { folded: boolean; at: Point | null }
+/** The panel leaves the screen while the game is paused, so the choice also lives here for browsers that store nothing. */
+let held: Layout | null = null
+const share = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : null)
+function readLayout(): Layout {
+  if (held) return held
+  // A phone has no room to spare: it starts folded.
+  const folded = typeof matchMedia === 'function' && matchMedia('(max-width: 700px)').matches
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
+    const x = share(saved?.at?.x), z = share(saved?.at?.z)
+    return { folded: typeof saved?.folded === 'boolean' ? saved.folded : folded, at: x === null || z === null ? null : { x, z } }
+  } catch { return { folded, at: null } }
+}
+const STEPS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+
+export function NextWave({ wave, locale }: { wave: NonNullable<ReturnType<Engine['upcoming']>>; locale: Locale }) {
+  const L = (text: Text) => text[locale]
+  const [layout, setLayout] = useState(readLayout)
+  const [dragging, setDragging] = useState(false)
+  const panel = useRef<HTMLElement>(null)
+  const grab = useRef<{ id: number; x: number; y: number; dx: number; dy: number; moved: boolean } | null>(null)
+  const dragged = useRef(false)
+  const latest = useRef(layout)
+  const change = (next: Layout, keep = true) => {
+    latest.current = held = next
+    setLayout(next)
+    if (keep) try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* Kept in `held`. */ }
+  }
+  /** Puts the panel's top left corner at a point of the window, as far as the game's edges allow. */
+  const place = (left: number, top: number, keep: boolean) => {
+    const el = panel.current, box = el?.offsetParent?.getBoundingClientRect()
+    if (!el || !box) return
+    const own = el.getBoundingClientRect(), css = getComputedStyle(el)
+    // Room the style sheet keeps free for the buttons along the top and bottom.
+    const under = parseFloat(css.getPropertyValue('--ht-next-top')) || 0, foot = parseFloat(css.getPropertyValue('--ht-next-foot')) || 0
+    const part = (v: number, room: number) => (room > 0 ? Math.max(0, Math.min(1, v / room)) : 0)
+    change({ ...latest.current, at: { x: part(left - box.left, box.width - own.width), z: part(top - box.top - under, box.height - under - foot - own.height) } }, keep)
+  }
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    dragged.current = false
+    if (event.button !== 0 || !panel.current || grab.current) return
+    const own = panel.current.getBoundingClientRect()
+    grab.current = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: event.clientX - own.left, dy: event.clientY - own.top, moved: false }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  const onPointerMove = (event: ReactPointerEvent) => {
+    const g = grab.current
+    if (!g || g.id !== event.pointerId) return
+    // A press that wobbles a little still folds the panel.
+    if (!g.moved && Math.hypot(event.clientX - g.x, event.clientY - g.y) < 6) return
+    if (!g.moved) { g.moved = true; setDragging(true) }
+    place(event.clientX - g.dx, event.clientY - g.dy, false)
+  }
+  const release = (event: ReactPointerEvent) => {
+    const g = grab.current
+    if (!g || g.id !== event.pointerId) return
+    grab.current = null
+    if (!g.moved) return
+    dragged.current = event.type === 'pointerup'
+    setDragging(false)
+    change(latest.current)
+  }
+  const onKeyDown = (event: ReactKeyboardEvent) => {
+    const step = STEPS[event.key], own = panel.current?.getBoundingClientRect()
+    if (!step || !own || event.altKey || event.metaKey || event.ctrlKey) return
+    // While the bar has the focus the arrows move the panel, not the hero.
+    event.preventDefault()
+    event.stopPropagation()
+    place(own.left + step[0] * 24, own.top + step[1] * 24, true)
+  }
+
+  const { folded, at } = layout
+  const total = wave.groups.reduce((n, g) => n + g.count, 0)
+  const boss = wave.boss ? L(wave.elite ? T.eliteWave : wave.boss === 3 ? T.bossFinal : wave.boss === 2 ? T.bossBig : T.bossMini) : ''
+  const title = [L(T.incoming) + ' ' + (wave.index + 1), wave.theme && THEME_TEXT[wave.theme] ? L(THEME_TEXT[wave.theme]) : '', boss].filter(Boolean).join(' · ')
+  return <aside className="ht-next" ref={panel} aria-label={L(T.incoming)} data-folded={folded || undefined} data-placed={at ? true : undefined} data-dragging={dragging || undefined}
+    style={at ? { '--x': at.x, '--y': at.z } as CSSProperties : undefined}>
+    <button type="button" className="ht-next-bar" aria-expanded={!folded} title={L(folded ? T.nextUnfold : T.nextFold)}
+      aria-label={`${title} · ${L(T.nextTotal(total))}`} aria-describedby="ht-next-hint"
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onKeyDown={onKeyDown}
+      onClick={event => {
+        // Letting go after a drag also counts as a click; a key press never does.
+        if (event.detail > 0 && dragged.current) { dragged.current = false; return }
+        change({ ...latest.current, folded: !folded })
+      }}>
+      <GameIcon name="grip" size={14} /><span>{title}</span><b>×{total}</b><GameIcon name={folded ? 'unfold' : 'fold'} size={16} /></button>
+    <span id="ht-next-hint" hidden>{L(folded ? T.nextUnfold : T.nextFold)}</span>
+    {!folded && <div>{wave.groups.map(g => {
+      const en = ENEMIES[g.kind]
+      return <span key={g.kind} className="ht-chip" data-boss={en.boss ? true : undefined} title={L(en.name) + ' · ' + en.traits.map(t => L(TRAIT_TEXT[t])).join(' · ')}>
+        {L(en.name)}<b>×{g.count}</b>{en.flying && <em>{locale === 'zh' ? '飞' : 'air'}</em>}</span>
+    })}</div>}
+  </aside>
+}

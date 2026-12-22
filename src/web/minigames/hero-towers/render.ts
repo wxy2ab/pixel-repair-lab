@@ -201,7 +201,7 @@ export class HeroTowersRenderer {
   private unitDeaths: Point[] = []
   /** Seconds left of the hero's casting pose. */
   private castT = 0
-  private prevProjectile = new Map<number, { at: THREE.Vector3; style: Projectile['style']; element: number; motion: Projectile['motion']; lead?: THREE.Vector3 }>()
+  private prevProjectile = new Map<number, { at: THREE.Vector3; style: Projectile['style']; element: number; motion: Projectile['motion']; lead?: THREE.Vector3; pierced?: number }>()
   private rangeRing: THREE.Mesh
   private rangeDisc: THREE.Mesh
   private padRing: THREE.Mesh
@@ -537,8 +537,7 @@ export class HeroTowersRenderer {
       if (st === 'open') {
         this.padAnim.set(i, { kind: prev === 'hidden' ? 'rise' : 'repair', t: 0 })
         if (prev === 'hidden') {
-          fx.sprite('quake', p.x, 0, p.z, 2.6)
-          fx.burst(p.x, .3, p.z, '#8a7358', 18, 3.5, { size: .35, additive: false, gravity: 9, life: .8 })
+          fx.vfx.quake(p.x, p.z, 1.5)
           fx.ring(p.x, p.z, .4, 2.2, '#9ff2ff', .6)
         } else {
           fx.sprite('levelup', p.x, .2, p.z, 2.4)
@@ -546,9 +545,8 @@ export class HeroTowersRenderer {
         }
       } else if (st === 'gone') {
         this.padAnim.set(i, { kind: 'sink', t: 0 })
-        fx.sprite('quake', p.x, 0, p.z, 3.4)
+        fx.vfx.quake(p.x, p.z, 1.9, 1.3)
         fx.ring(p.x, p.z, .3, 2.6, '#7d6448', .7, .8)
-        fx.burst(p.x, .4, p.z, '#7d6448', 26, 4.5, { size: .4, additive: false, gravity: 11, life: .9 })
         this.shake(.22)
       } else if (st === 'ruined') this.addRuin(i)
       this.refreshShadows()
@@ -1062,7 +1060,7 @@ export class HeroTowersRenderer {
 
   // ------------------------------------------------------------------ events
   handle(events: GameEvent[]) {
-    const fx = this.fx
+    const fx = this.fx, vfx = fx.vfx
     for (const ev of events) {
       switch (ev.t) {
         case 'dropship': case 'airdrop': case 'landed':
@@ -1077,24 +1075,15 @@ export class HeroTowersRenderer {
           }
           break
         case 'shot':
-          if (ev.style === 'cannon' || ev.style === 'bomb') {
-            fx.burst(ev.x, ev.y, ev.z, '#ffd27a', 5, 2.5, { size: .35, life: .25, gravity: 0 })
-            fx.burst(ev.x, ev.y, ev.z, '#8c8a86', 4, 1.2, { size: .5, life: .6, additive: false, gravity: -1 })
-          } else if (ev.style === 'flame') {
-            const at = this.onBody({ x: ev.tx, y: ev.ty, z: ev.tz }, ev.x, ev.z)
-            for (let i = 0; i < 9; i++) {
-              const k = .8 + Math.random() * .5
-              fx.particle({ x: ev.x, y: ev.y, z: ev.z, vx: (at.x - ev.x) * k * 1.8, vy: (at.y - ev.y) * k * 1.8 + 1, vz: (at.z - ev.z) * k * 1.8,
-                life: .45 + Math.random() * .15, size: .5, endSize: 1.1, color: Math.random() < .5 ? '#ff9a2f' : '#ffd24a', drag: 1.2 })
-            }
-          } else if (ev.style === 'magic' || ev.style === 'element') {
-            fx.burst(ev.x, ev.y, ev.z, ev.color, 6, 1.6, { size: .22, life: .35, gravity: 0 })
-          } else if (ev.style === 'rocket') {
-            fx.burst(ev.x, ev.y, ev.z, '#ffb347', 6, 2, { size: .3, life: .25, gravity: 0 })
-            fx.burst(ev.x, ev.y, ev.z, '#9a958e', 6, 1.4, { size: .45, life: .7, additive: false, gravity: -1 })
-          } else if (ev.style === 'gun') {
+          if (ev.style === 'cannon') vfx.muzzle(ev, { x: ev.tx, y: ev.ty, z: ev.tz }, 1.15)
+          else if (ev.style === 'bomb') vfx.muzzle(ev, { x: ev.tx, y: ev.ty + 4, z: ev.tz }, 1)
+          else if (ev.style === 'flame') vfx.jet(ev, this.onBody({ x: ev.tx, y: ev.ty, z: ev.tz }, ev.x, ev.z))
+          else if (ev.style === 'magic' || ev.style === 'element') vfx.spell(ev.x, ev.y, ev.z, ev.color, .75)
+          else if (ev.style === 'rocket') vfx.muzzle(ev, { x: ev.tx, y: ev.ty + 2, z: ev.tz }, .85)
+          else if (ev.style === 'bolt') vfx.strike(ev.x, ev.y, ev.z, ev.tx, ev.tz, 6, '#d6e8ff')
+          else if (ev.style === 'gun') {
             // The engineer's turret: a muzzle flash and a quick tracer.
-            fx.burst(ev.x, ev.y, ev.z, ev.color, 3, 1.5, { size: .2, life: .1, gravity: 0 })
+            vfx.muzzle(ev, { x: ev.tx, y: ev.ty - 1, z: ev.tz }, .4, false)
             for (let i = 0; i < 2; i++) fx.particle({ x: ev.x, y: ev.y, z: ev.z, vx: (ev.tx - ev.x) * 7, vy: (ev.ty - ev.y) * 7, vz: (ev.tz - ev.z) * 7,
               life: .14, size: .14, endSize: .1, color: '#fff2b0', gravity: 0 })
           }
@@ -1103,53 +1092,52 @@ export class HeroTowersRenderer {
           const big = ev.style === 'bomb' || ev.style === 'blast'
           if (ev.style === 'rat') {
             // A small sharp blast: straw, splinters and a scorched ring.
-            fx.sprite('explosion', ev.x, 0, ev.z, ev.r * 1.9)
+            vfx.blast(ev.x, 0, ev.z, ev.r)
             fx.ring(ev.x, ev.z, .25, ev.r * 1.15, '#ffb15a', .32, .9)
-            fx.burst(ev.x, .35, ev.z, '#ffd27a', 7, 4.5, { size: .16, life: .35, gravity: 6 })
-            fx.burst(ev.x, .3, ev.z, '#8a6a48', 8, 4, { size: .18, additive: false, gravity: 11, life: .65 })
+            fx.burst(ev.x, .3, ev.z, '#c9a25c', 8, 4, { size: .14, additive: false, gravity: 11, life: .65 })
             this.shake(.05)
             break
           }
           if (ev.style === 'cannon' || ev.style === 'bomb' || ev.style === 'mine' || ev.style === 'bomblet' || ev.style === 'blast') {
-            fx.sprite(big ? 'blast' : 'explosion', ev.x, 0, ev.z, ev.r * (big ? 2.4 : 2))
+            vfx.blast(ev.x, 0, ev.z, ev.r, { big })
             fx.ring(ev.x, ev.z, .3, ev.r * 1.2, '#ffcf7a', .35)
-            fx.burst(ev.x, .3, ev.z, '#6e5a46', ev.style === 'bomblet' ? 4 : 10, 4.5, { size: .2, additive: false, gravity: 12, life: .7 })
             this.shake(ev.style === 'bomblet' ? .05 : big ? .22 : .12)
           } else if (ev.style === 'element' || ev.style === 'magic') {
-            fx.sprite('fireburst', ev.x, .2, ev.z, ev.r * 2)
+            fx.ring(ev.x, ev.z, .3, ev.r, ev.color, .4)
+            vfx.spell(ev.x, .6, ev.z, ev.color, 1.1 + ev.r * .4)
           } else if (ev.style === 'meteor' || ev.style === 'flamepillar') {
             fx.sprite('flamepillar', ev.x, 0, ev.z, ev.r * 2)
             fx.ring(ev.x, ev.z, .4, ev.r, '#ff8a3a', .45)
+            vfx.blast(ev.x, 0, ev.z, ev.r)
             this.shake(.15)
           } else if (ev.style === 'arrows') {
             fx.burst(ev.x, .2, ev.z, '#c9b28a', 8, 3, { size: .18, additive: false, gravity: 10 })
           } else if (ev.style === 'rocket' || ev.style === 'balloon') {
-            fx.sprite('explosion', ev.x, 0, ev.z, ev.r * 2.1)
+            vfx.blast(ev.x, 0, ev.z, ev.r)
             fx.ring(ev.x, ev.z, .3, ev.r * 1.1, ev.style === 'rocket' ? '#ffb15a' : '#ff8fc4', .35)
-            fx.burst(ev.x, .3, ev.z, '#6e5a46', 6, 3.5, { size: .2, additive: false, gravity: 12, life: .6 })
+            if (ev.style === 'balloon') fx.burst(ev.x, .4, ev.z, '#f27bb0', 6, 3.5, { size: .16, additive: false, gravity: 8, life: .7 })
             this.shake(.05)
           } else if (ev.style === 'dragon') {
-            fx.sprite('fireburst', ev.x, .2, ev.z, ev.r * 1.7)
-            fx.burst(ev.x, .5, ev.z, '#ff9a3c', 10, 3, { size: .35, life: .45, gravity: -1 })
-          } else {
-            fx.sprite('explosion', ev.x, 0, ev.z, ev.r * 1.8)
-          }
+            vfx.blast(ev.x, 0, ev.z, ev.r)
+            vfx.blaze(ev.x, ev.z, ev.r * .8, 8)
+            fx.ring(ev.x, ev.z, .3, ev.r, '#ff8a3a', .35)
+          } else vfx.blast(ev.x, 0, ev.z, ev.r)
           break
         }
         case 'chain': {
           const pts = ev.pts.map((p, i) => i ? this.onBody(p, ev.pts[i - 1].x, ev.pts[i - 1].z) : p)
           fx.bolt(pts, ev.color, .32, .24)
-          for (let i = 1; i < pts.length; i++) fx.burst(pts[i].x, pts[i].y, pts[i].z, ev.color, 4, 2, { size: .2, life: .25, gravity: 0 })
+          vfx.glow(pts[0].x, pts[0].y, pts[0].z, 1.5, ev.color)
+          for (let i = 1; i < pts.length; i++) {
+            vfx.glow(pts[i].x, pts[i].y, pts[i].z, 1.3, ev.color)
+            vfx.play('ray', { position: pts[i], count: 7, scale: .8, colorStart: ['#ffffff', ev.color], colorEnd: ev.color })
+          }
           break
         }
         case 'pulse':
           fx.ring(ev.x, ev.z, .5, ev.r, ev.color, .55, .8)
           fx.ring(ev.x, ev.z, .3, ev.r * .7, '#ffffff', .4, .5)
-          fx.sprite('quake', ev.x, 0, ev.z, Math.min(5, ev.r * 1.1))
-          for (let i = 0; i < 14; i++) {
-            const a = Math.random() * Math.PI * 2, r = Math.random() * ev.r
-            fx.particle({ x: ev.x + Math.cos(a) * r, y: .1, z: ev.z + Math.sin(a) * r, vy: 1.5 + Math.random() * 2, life: .6, size: .35, color: '#8a7358', gravity: 6 }, false)
-          }
+          vfx.quake(ev.x, ev.z, ev.r)
           this.shake(.12)
           break
         case 'bind':
@@ -1157,6 +1145,7 @@ export class HeroTowersRenderer {
             const boss = this.bossAt(p.x, p.z)
             fx.bolt([ev.from, this.onBody(p, ev.from.x, ev.from.z)], ev.color, .12, .32)
             fx.sprite('roots', boss?.x ?? p.x, 0, boss?.z ?? p.z, boss?.body ? 1.6 + boss.body.tier : 1.3, { speed: 1.4 })
+            vfx.rise(boss?.x ?? p.x, boss?.z ?? p.z, .5, ev.color, 3)
           }
           break
         case 'fx':
@@ -1170,10 +1159,9 @@ export class HeroTowersRenderer {
           }
           const fallen = ev.boss ? this.bossAt(ev.x, ev.z) : null, at = fallen ?? ev
           if (ev.boss) {
-            fx.sprite('blast', at.x, 0, at.z, 3.5 + ev.boss * 1.8)
+            this.toppleFx(at.x, at.z, ev.boss, fallen)
             fx.sprite('soul', at.x, 0, at.z, 2 + ev.boss * 1.2)
             fx.ring(at.x, at.z, .5, 4 + ev.boss * 1.6, '#ffd166', .8)
-            fx.burst(at.x, fallen?.body ? fallen.y + fallen.body.h * .4 : 1, at.z, '#ffd166', 28 + ev.boss * 12, 6 + ev.boss * 1.2, { size: .35, life: 1.1, gravity: 5 })
             this.shake(.4 + ev.boss * .12)
           }
           if (ev.gold > 0) fx.text('+' + ev.gold, at.x, fallen ? Math.min(6, fallen.top * .7) : ev.y + 1.4, at.z, ev.boss ? 'ht-gold ht-big' : 'ht-gold', ev.boss ? 1.6 : .9)
@@ -1185,28 +1173,36 @@ export class HeroTowersRenderer {
           break
         case 'leak':
           this.castleHit = .5
-          fx.burst(ev.x, 1, ev.z, '#ff5a5a', 12, 3, { size: .3 })
+          vfx.spell(ev.x, 1, ev.z, '#ff4a4a', 1.6)
+          vfx.play('rock', { position: [ev.x, 1, ev.z], count: 6 })
           this.shake(.18)
           break
         case 'tower': {
           const color = TOWERS[ev.kind].color
           if (ev.action === 'build') {
-            fx.burst(ev.x, .4, ev.z, '#b7a07a', 16, 3, { size: .35, additive: false, gravity: 6, life: .7 })
+            vfx.skirt(ev.x, ev.z, 2.2, 16)
+            vfx.play('rock', { position: [ev.x, .4, ev.z], count: 7, scale: .8 })
+            vfx.after(.42, () => vfx.skirt(ev.x, ev.z, 1.9, 8))
             fx.ring(ev.x, ev.z, .4, 1.8, '#fff2c0', .4)
           } else if (ev.action === 'upgrade') {
-            fx.sprite('levelup', ev.x, .3, ev.z, 2.6)
-            fx.burst(ev.x, 1.5, ev.z, '#ffe27a', 18, 3, { size: .25, life: .7, gravity: -1 })
+            vfx.coil(ev.x, ev.z, 1.5, 3.6, '#ffc02e', '#ff8a10')
+            vfx.rise(ev.x, ev.z, 1.3, '#ffc83e', 14)
+            vfx.skirt(ev.x, ev.z, 1.8, 7)
+            fx.ring(ev.x, ev.z, .5, 1.9, '#ffe27a', .45, .8)
           } else if (ev.action === 'spec') {
             fx.sprite('holy', ev.x, 0, ev.z, 3.4)
             fx.ring(ev.x, ev.z, .4, 3, color, .6)
-            fx.burst(ev.x, 2, ev.z, color, 30, 4, { size: .3, life: 1, gravity: -.5 })
+            vfx.coil(ev.x, ev.z, 1.8, 4.4, color, color, 1, 2, .22)
+            vfx.rise(ev.x, ev.z, 1.6, color, 18)
+            vfx.after(.55, () => vfx.spell(ev.x, 3.4, ev.z, color, 2.2))
             this.shake(.1)
           } else if (ev.action === 'skill') {
-            fx.sprite('arcane', ev.x, 2.2, ev.z, 2.2)
-            fx.burst(ev.x, 2.4, ev.z, color, 14, 2.5, { size: .22, life: .6, gravity: 0 })
+            vfx.coil(ev.x, ev.z, 1.4, 3, color, color, .6, 1)
+            vfx.after(.35, () => vfx.spell(ev.x, 2.6, ev.z, color, 1.5))
           } else {
             fx.sprite('coins', ev.x, .6, ev.z, 2.2)
-            fx.sprite('poof', ev.x, .3, ev.z, 2.5)
+            vfx.skirt(ev.x, ev.z, 2, 14)
+            vfx.play('rock', { position: [ev.x, .8, ev.z], count: 9 })
           }
           break
         }
@@ -1219,27 +1215,40 @@ export class HeroTowersRenderer {
             foe.react = 0
             foe.how = Math.random() < .6 ? 'parry' : 'flinch'
           }
-          fx.burst(ev.x, y, ev.z, ev.hero ? '#fff3c4' : '#ffe6b0', ev.hero ? 6 : 3, ev.hero ? 3.2 : 2.4, { size: ev.hero ? .16 : .12, life: .2, gravity: 6 })
-          if (Math.random() < (ev.hero ? 1 : .4)) fx.sprite('slash', ev.x, .6, ev.z, ev.hero ? 1.3 : .9, { rot: Math.random() * 6.28, speed: 1.4 })
-          if (ev.hero && Math.random() < .5) fx.burst(ev.x, .1, ev.z, '#9a8a6e', 3, 1.3, { size: .2, additive: false, gravity: 3, life: .4 })
+          if (!ev.hero) {
+            const from = foe?.face ?? 0
+            vfx.strike(ev.x + Math.sin(from) * .3, y, ev.z + Math.cos(from) * .3, ev.x + Math.sin(from), ev.z + Math.cos(from), 4, '#ffd98a', .8)
+            break
+          }
+          // The hero's blade leaves a bright arc through whatever it cuts, forehand and backhand in turn.
+          const u = this.engine.hero.unit, facing = Math.atan2(ev.x - u.x, ev.z - u.z), reach = Math.max(1.15, Math.min(2, Math.hypot(ev.x - u.x, ev.z - u.z)))
+          this.backhand = !this.backhand
+          vfx.slash(u.x, .95, u.z, reach, facing, this.backhand ? -2.5 : 2.5, '#fff0c8', this.engine.hero.def.color)
+          const hit = this.onBody({ x: ev.x, y: y + .2, z: ev.z }, u.x, u.z)
+          vfx.glow(hit.x, hit.y, hit.z, .9, '#ffe2a0', .1)
+          vfx.strike(hit.x, hit.y, hit.z, u.x, u.z, 9)
+          if (Math.random() < .5) vfx.skirt(ev.x, ev.z, .8, 3)
           break
         }
         case 'heroLevel': {
           const u = this.engine.hero.unit
-          fx.sprite('levelup', u.x, 0, u.z, 3)
+          vfx.coil(u.x, u.z, 1.3, 3, '#ffc02e', '#ff8a10', .9, 1.8)
+          vfx.rise(u.x, u.z, 1.2, '#ffc83e', 18)
+          fx.ring(u.x, u.z, .4, 2.4, '#ffe27a', .6)
           fx.text(this.lvText + ev.level, u.x, 2.6, u.z, 'ht-level', 1.4)
-          fx.burst(u.x, 1, u.z, '#ffe27a', 24, 3.5, { size: .3, life: .9, gravity: -1 })
           break
         }
         case 'heroDeath':
           fx.sprite('soul', ev.x, 0, ev.z, 2.4)
-          fx.burst(ev.x, 1, ev.z, '#ffffff', 16, 2.5, { size: .3, life: .8 })
+          vfx.spell(ev.x, 1, ev.z, this.engine.hero.def.color, 1.8)
           fx.burst(ev.x, .8, ev.z, '#c9d3e0', 10, 3.2, { size: .16, additive: false, gravity: 9, life: .7 })
           fx.ring(ev.x, ev.z, .3, 2.4, this.engine.hero.def.color, .7, .8)
           this.shake(.12)
           break
         case 'heroRespawn':
           fx.sprite('holy', ev.x, 0, ev.z, 3)
+          vfx.coil(ev.x, ev.z, 1.2, 2.8, this.engine.hero.def.color, this.engine.hero.def.color)
+          vfx.rise(ev.x, ev.z, 1.2, this.engine.hero.def.color, 14)
           break
         case 'skill': {
           const effect = HERO_SKILLS[ev.id].effect
@@ -1249,11 +1258,7 @@ export class HeroTowersRenderer {
             // Every spell starts at the hero: a circle opens underfoot and light rises around the raised arm.
             this.castT = .55
             fx.rune(u.x, u.z, 1.5, color, .9, { spin: 2.2 })
-            for (let i = 0; i < 10; i++) {
-              const a = i / 10 * Math.PI * 2
-              fx.particle({ x: u.x + Math.cos(a) * 1.1, y: .15, z: u.z + Math.sin(a) * 1.1, vx: -Math.cos(a) * .6, vy: 2.2 + Math.random(), vz: -Math.sin(a) * .6,
-                life: .55, size: .22, endSize: .03, color, gravity: 0, drag: 1 })
-            }
+            vfx.rise(u.x, u.z, 1.1, color, 10)
             if (Math.hypot(ev.x - u.x, ev.z - u.z) > 1.5 && effect.kind !== 'line') fx.rune(ev.x, ev.z, Math.min(2.6, 'r' in effect ? effect.r : 1.6), color, .8, { spin: -1.6, alpha: .7 })
           }
           switch (effect.kind) {
@@ -1261,17 +1266,20 @@ export class HeroTowersRenderer {
               if (effect.fx === 'whirlwind') {
                 fx.ring(ev.x, ev.z, .5, 2.8, '#fff3c4', .35, 1)
                 fx.ring(ev.x, ev.z, .3, 2.2, '#9fe9ff', .45, .7)
-                for (let i = 0; i < 6; i++) fx.sprite('slash', ev.x + Math.cos(i * 1.05) * 1.4, .4, ev.z + Math.sin(i * 1.05) * 1.4, 1.5, { rot: i * 1.05, delay: i * .03, speed: 1.3 })
+                // Two blades of light chase each other round, with the dust they raise.
+                for (let i = 0; i < 3; i++) vfx.slash(ev.x, .55 + i * .45, ev.z, effect.r * (.95 - i * .14), i * 2.1, 9.5, i === 1 ? '#6fd8ff' : '#ffc23e', i === 1 ? '#2f8fff' : '#ff8a10', .46)
+                vfx.skirt(ev.x, ev.z, effect.r, 14)
+                for (const e of this.engine.enemies) if (!e.dead && Math.hypot(e.x - ev.x, e.z - ev.z) < effect.r) vfx.strike(e.x, .8, e.z, ev.x, ev.z, 5)
                 this.shake(.15)
                 this.spin = .5
               } else if (effect.fx === 'frostnova') {
                 this.namedFx('frostnova', ev.x, 0, ev.z, effect.r)
-                fx.burst(ev.x, .6, ev.z, '#d8f6ff', 26, 5, { size: .28, life: .7, gravity: 1 })
+                fx.ring(ev.x, ev.z, .2, effect.r * .7, '#ffffff', .4, .7)
                 this.shake(.1)
               } else {
                 fx.ring(ev.x, ev.z, .5, effect.r, '#ffcf7a', .6, .8)
                 fx.ring(ev.x, ev.z, .3, effect.r * .7, '#ffffff', .45, .6)
-                fx.sprite('quake', ev.x, 0, ev.z, effect.r * 1.4)
+                vfx.quake(ev.x, ev.z, effect.r)
                 for (const e of this.engine.enemies) if (!e.dead && e.stunT > 0 && Math.hypot(e.x - ev.x, e.z - ev.z) < effect.r) fx.sprite('thunder', e.x, (this.lastEnemies.get(e.id)?.top ?? this.tallOf(e.def)) + .4, e.z, e.def.boss ? 2 : .9)
                 this.shake(.25)
               }
@@ -1279,7 +1287,7 @@ export class HeroTowersRenderer {
             case 'strike': {
               const tone = effect.fx === 'meteor' ? '#ff6a2a' : effect.fx === 'arrows' ? '#f2dfae' : effect.fx === 'holy' ? '#fff0a0' : '#ffb347'
               fx.ring(ev.x, ev.z, effect.r - .1, effect.r, tone, .85, effect.delay + .1)
-              if (effect.fx === 'meteor') this.meteors.push({ x: ev.x, z: ev.z, t: 0 })
+              if (effect.fx === 'meteor') this.meteors.push({ x: ev.x, z: ev.z, t: 0, key: 'meteor' + this.meteorCount++ })
               else if (effect.fx === 'arrows') this.namedFx('arrows', ev.x, 0, ev.z, effect.r)
               else if (effect.fx === 'holy') fx.sprite('holy', ev.x, 0, ev.z, effect.r * 1.6, { delay: Math.max(0, effect.delay - .3) })
               else {
@@ -1292,39 +1300,54 @@ export class HeroTowersRenderer {
             case 'summon':
               fx.sprite('summon', ev.x, 0, ev.z, 3)
               fx.ring(ev.x, ev.z, .4, 2.4, effect.tint, .5)
+              vfx.skirt(ev.x, ev.z, 2, 10)
+              vfx.rise(ev.x, ev.z, 1.6, effect.tint, 14)
               break
             case 'rally':
               fx.sprite('holy', u.x, 0, u.z, 3.6)
               fx.ring(u.x, u.z, .5, 9, color, .9, .8)
-              for (const t of this.engine.towers) if (t) fx.sprite('levelup', t.x, .3, t.z, 2.4, { speed: 1.2 })
+              vfx.rise(u.x, u.z, 1.6, color, 16)
+              for (const t of this.engine.towers) if (t) vfx.rise(t.x, t.z, 1.2, color, 9)
               this.shake(.1)
               break
             case 'zone':
               fx.ring(ev.x, ev.z, .3, effect.r, effect.fx === 'roots' ? '#9be27a' : effect.fx === 'sanctuary' ? '#fff0a0' : '#ff8a3a', .6, .6)
-              fx.sprite(effect.fx === 'roots' ? 'roots' : effect.fx === 'sanctuary' ? 'holy' : 'fireburst', ev.x, 0, ev.z, effect.r * 1.7)
+              if (effect.fx === 'firestorm') {
+                vfx.blast(ev.x, 0, ev.z, effect.r)
+                vfx.blaze(ev.x, ev.z, effect.r, 26)
+              } else {
+                fx.sprite(effect.fx === 'roots' ? 'roots' : 'holy', ev.x, 0, ev.z, effect.r * 1.7)
+                vfx.rise(ev.x, ev.z, effect.r, effect.fx === 'roots' ? '#8ee05a' : '#ffd95a', 18)
+                if (effect.fx === 'roots') vfx.skirt(ev.x, ev.z, effect.r, 12)
+              }
               break
             case 'chain':
               fx.sprite('thunder', u.x, 1.6, u.z, 1.6)
+              vfx.spell(u.x, 2, u.z, '#7fd0ff', 1.4)
               this.shake(.06)
               break
             case 'line': {
               // A streak of light along the arrow's path.
-              const dx = ev.x - u.x, dz = ev.z - u.z
-              for (let i = 0; i <= 18; i++) {
-                const k = i / 18
-                fx.particle({ x: u.x + dx * k, y: 1.2, z: u.z + dz * k, life: .25 + k * .25, size: .32 - k * .1, endSize: .02, color: i % 3 ? '#fff2c0' : '#9fe9ff', gravity: 0 })
-              }
-              fx.sprite('slash', ev.x, .6, ev.z, 1.4, { rot: Math.atan2(dx, dz) })
+              const x = u.x, z = u.z, dx = ev.x - x, dz = ev.z - z, d = Math.hypot(dx, dz) || 1
+              vfx.streak('#ffd05a', '#ff8a10', .5, .13, (k, out) => { out.set(x + dx * k, 1.2, z + dz * k) })
+              vfx.streak('#7fdcff', '#2f8fff', .18, .17, (k, out) => {
+                const turn = Math.sin(k * 22) * .28
+                out.set(x + dx * k - dz / d * turn, 1.2 + Math.cos(k * 22) * .28, z + dz * k + dx / d * turn)
+              })
+              for (let i = 1; i <= 9; i++) vfx.play('mote', { position: [x + dx * i / 9, 1.2, z + dz * i / 9], count: 2, size: [.1, .2], colorStart: ['#ffffff', '#ffd45a'], colorEnd: '#ff9d1e' })
+              vfx.spell(ev.x, 1.1, ev.z, '#ffd45a', 1.2)
               this.shake(.05)
               break
             }
             case 'turret':
               fx.sprite('summon', ev.x, 0, ev.z, 1.8)
-              fx.burst(ev.x, .3, ev.z, '#b7a07a', 12, 2.5, { size: .3, additive: false, gravity: 6, life: .6 })
+              vfx.skirt(ev.x, ev.z, 1.6, 10)
+              vfx.play('spark', { position: [ev.x, .6, ev.z], count: 10 })
               break
             case 'warp':
               fx.ring(u.x, u.z, .5, 12, '#b98cff', .7, 1.2)
-              fx.sprite('arcane', u.x, .4, u.z, 3)
+              vfx.coil(u.x, u.z, 2.6, 3.4, '#a45cff', '#5410f0', 1, 2.2, .24)
+              vfx.spell(u.x, 1.2, u.z, '#a06bff', 2.4)
               for (const e of this.engine.enemies) if (!e.dead && Math.random() < .5) fx.sprite('arcane', e.x, e.y + .3, e.z, 1, { delay: Math.random() * .3 })
               break
             case 'mark':
@@ -1333,7 +1356,10 @@ export class HeroTowersRenderer {
               break
             case 'overclock':
               fx.ring(ev.x, ev.z, effect.r - .2, effect.r, '#ffb347', .6, .8)
-              for (const t of this.engine.towers) if (t && Math.hypot(t.x - ev.x, t.z - ev.z) < effect.r) fx.sprite('levelup', t.x, .3, t.z, 2.4, { speed: 1.4 })
+              for (const t of this.engine.towers) if (t && Math.hypot(t.x - ev.x, t.z - ev.z) < effect.r) {
+                vfx.coil(t.x, t.z, 1.5, 3.2, '#ffb02e', '#ff5a10', .55, 1.4)
+                vfx.play('spark', { position: [t.x, 2, t.z], count: 12 })
+              }
               break
             case 'dragon':
               break
@@ -1355,56 +1381,74 @@ export class HeroTowersRenderer {
           const big = body ? .9 + body.tier * .45 : 1, x = there ? by!.x : ev.x, z = there ? by!.z : ev.z
           const rune = ABILITY_RUNE[ev.kind]
           if (rune) fx.rune(x, z, body ? Math.max(body.w, body.l) * .55 : Math.min(2.2, Math.max(1, ev.r * .6)), rune, .85, { spin: 1.8 })
-          if (ev.kind === 'heal') fx.sprite('heal', x, .2, z, 2.2 * big)
+          const wide = body ? Math.max(body.w, body.l) * .5 : 1, tall = body ? body.h : 1.6
+          if (ev.kind === 'heal') { fx.sprite('heal', x, .2, z, 2.2 * big); vfx.rise(x, z, wide * 1.3, '#59f08a', 14, body ? wide * .8 : 0, big) }
           else if (ev.kind === 'selfHeal') {
             fx.sprite('heal', x, .2, z, 3.4 * big)
+            vfx.coil(x, z, wide * 1.1, tall, '#4fe886', '#12a84a', .9, 1.4, .2 * big)
+            vfx.rise(x, z, wide * 1.4, '#59f08a', 22, body ? wide * .8 : 0, big)
             fx.ring(x, z, 2.6 * big, .4, '#7dffa0', .9, .8)
           } else if (ev.kind === 'fortify') {
             fx.ring(ev.x, ev.z, .5, ev.r, '#ffd977', .7, .95)
             fx.ring(ev.x, ev.z, .3, ev.r * .7, '#fff3c4', .55, .7)
             fx.sprite('holy', x, 0, z, 2.6 * big)
+            vfx.rise(x, z, wide * 1.4, '#ffd95a', 22, body ? wide * .8 : 0, big)
             for (const o of this.engine.enemies) if (!o.dead && o.wardT > 0 && Math.random() < .5 && Math.hypot(o.x - ev.x, o.z - ev.z) <= ev.r)
               fx.ring(o.x, o.z, .7, .35, '#ffd977', .45, .7)
           } else if (ev.kind === 'drop') {
             // A whistle blast: rings race up for the airship to see.
             for (let i = 0; i < 3; i++) fx.ring(x, z, .3, (1.4 + i * .5) * big, '#ff9b6a', .5 + i * .12, .8, .3 + i * 1.1 * big)
           }
-          else if (ev.kind === 'summon') fx.sprite('summon', x, 0, z, 2.4 * big)
-          else if (ev.kind === 'disable') { fx.sprite('darkblast', x, .3, z, 2.5 * big); fx.ring(ev.x, ev.z, .5, ev.r, '#b06cff', .7, .9) }
-          else if (ev.kind === 'stomp') { fx.sprite('quake', ev.x, 0, ev.z, ev.r * (body ? 2 : 1.4)); fx.ring(ev.x, ev.z, .5, ev.r, '#d9b38c', .5); this.shake(.25 * big) }
+          else if (ev.kind === 'summon') { fx.sprite('summon', x, 0, z, 2.4 * big); vfx.rise(x, z, wide * 1.5, rune ?? '#b06cff', 20, body ? wide * .8 : 0, big); vfx.skirt(x, z, wide * 2, 12) }
+          else if (ev.kind === 'disable') {
+            fx.sprite('darkblast', x, .3, z, 2.5 * big)
+            fx.ring(ev.x, ev.z, .5, ev.r, '#b06cff', .7, .9)
+            vfx.spell(x, tall * .75, z, '#a24dff', 1.6 * big)
+            vfx.rise(x, z, wide * 1.4, '#a24dff', 18, body ? wide * .8 : 0, big)
+          }
+          else if (ev.kind === 'stomp') { vfx.quake(ev.x, ev.z, ev.r, big); fx.ring(ev.x, ev.z, .5, ev.r, '#d9b38c', .5); this.shake(.25 * big) }
           else if (ev.kind === 'haste') fx.ring(ev.x, ev.z, .4, ev.r, '#ff6a6a', .6, .7)
           else if (ev.kind === 'charge') {
             fx.sprite('slash', x, .4, z, 2.2 * big)
-            fx.burst(x, .3 * big, z, '#c9a777', 22, 4, { size: .3, additive: false, gravity: 8, life: .6 })
+            vfx.skirt(x, z, wide * 1.6, 16)
+            vfx.play('rock', { position: [x, .3, z], count: 8, scale: big })
             this.shake(.12)
           } else if (ev.kind === 'rage') {
-            fx.sprite('fireburst', x, .2, z, ev.r * 1.3 * big)
+            // Fire breaks out all round its feet and streams up its sides.
+            vfx.glow(x, tall * .5, z, wide * 3.4, '#ff3b1e', .3)
+            for (let i = 0; i < 12; i++) {
+              const a = i / 12 * Math.PI * 2, fx0 = x + Math.cos(a) * wide * 1.15, fz0 = z + Math.sin(a) * wide * 1.15
+              vfx.play('flame', { position: [fx0, .4, fz0], direction: [Math.cos(a) * .35, 1, Math.sin(a) * .35], spread: .2, count: 4, scale: 1.3 * big, speed: [1.6, 4.4] })
+            }
+            vfx.coil(x, z, wide * 1.15, tall, '#ff7a1e', '#ff1e08', .7, 1.3, .24 * big)
             fx.ring(x, z, .5, ev.r * 1.6 * big, '#ff3b3b', .6, .8)
             this.shake(.2)
           } else if (ev.kind === 'revive') {
             fx.sprite('soul', x, .2, z, 2.8 * big)
             fx.sprite('holy', x, 0, z, ev.r * 1.2 * big)
             fx.ring(x, z, .3, ev.r * 1.5 * big, '#ffe28a', .9, 1)
-            fx.burst(x, 1 * big, z, '#ffe9a8', 36, 4, { size: .3, life: 1, gravity: -2 })
+            vfx.coil(x, z, wide * 1.2, tall * 1.1, '#ffc23e', '#ff8a10', 1.1, 2, .24 * big)
+            vfx.rise(x, z, wide * 1.4, '#ffd95a', 26, body ? wide * .8 : 0, big)
             this.shake(.15)
           } else if (ev.kind === 'burrow') {
             fx.sprite('earthspike', x, 0, z, 2.4 * big)
-            fx.burst(x, .2 * big, z, '#8a6a48', 26, 3.5, { size: .32, additive: false, gravity: 11, life: .8 })
+            vfx.quake(x, z, wide * 1.3, big)
           } else if (ev.kind === 'surface') {
-            fx.sprite('quake', x, 0, z, 3 * big)
-            fx.burst(x, .3 * big, z, '#8a6a48', 30, 4.5, { size: .35, additive: false, gravity: 11, life: .9 })
+            vfx.quake(x, z, wide * 1.6, big)
+            vfx.play('rock', { position: [x, .4, z], count: 14, scale: 1.2 * big })
             this.shake(.15)
           } else if (ev.kind === 'blink') {
             fx.sprite('arcane', x, .3, z, 2.4 * big)
-            fx.burst(x, 1 * big, z, '#c39bff', 20, 3, { size: .25, life: .5, gravity: 0 })
-          } else fx.sprite('shatter', x, .6 * big, z, 2 * big)
+            vfx.coil(x, z, wide * 1.1, tall, '#a45cff', '#5410f0', .45, 1.6, .22 * big)
+            vfx.spell(x, tall * .5, z, '#a06bff', 1.6 * big)
+          } else { fx.sprite('shatter', x, .6 * big, z, 2 * big); vfx.shatter(x, tall * .4, z, 1.4 * big) }
           break
         }
         case 'barrier':
-          fx.burst(ev.x, .4, ev.z, '#b39a76', 18, 3, { size: .35, additive: false, gravity: 7, life: .7 })
+          vfx.skirt(ev.x, ev.z, 1.8, 14)
           break
         case 'barrierBreak':
-          fx.sprite('poof', ev.x, .3, ev.z, 2.6)
+          vfx.skirt(ev.x, ev.z, 2.2, 16)
           fx.burst(ev.x, .5, ev.z, '#7d6448', 20, 4, { size: .3, additive: false, gravity: 10, life: .9 })
           this.shake(.12)
           break
@@ -1422,13 +1466,15 @@ export class HeroTowersRenderer {
           const u = this.engine.hero.unit
           fx.sprite('coins', u.x, .6, u.z, 4)
           fx.text('+' + ev.amount, u.x, 3, u.z, 'ht-gold ht-big', 2.2)
-          fx.burst(u.x, 1.5, u.z, '#ffd166', 50, 6, { size: .35, life: 1.2, gravity: 4 })
+          vfx.coil(u.x, u.z, 1.4, 3.4, '#ffc02e', '#ff8a10', .9, 1.8)
+          vfx.rise(u.x, u.z, 2, '#ffc83e', 34)
           this.celebrate = Math.max(this.celebrate, 1.6)
           break
         }
         case 'barrage':
           this.launches.push({ x: ev.x, z: ev.z, t: 0 })
-          fx.sprite('blast', ev.x, 1.2, ev.z, 2.4)
+          vfx.blast(ev.x, 1.2, ev.z, 1.8, { ground: false })
+          vfx.skirt(ev.x, ev.z, 2.6, 14)
           this.shake(.15)
           break
         case 'skyfall':
@@ -1486,15 +1532,18 @@ export class HeroTowersRenderer {
           if (view) view.shake = 0
           const cave = this.engine.level.map.caves[ev.index]
           if (cave) for (const o of this.roadObjects[cave.path] ?? []) o.visible = true
-          fx.sprite('blast', ev.x, 0, ev.z, 4)
-          fx.burst(ev.x, 1, ev.z, '#8a7d6e', 30, 6, { size: .4, additive: false, gravity: 12, life: 1 })
+          vfx.blast(ev.x, 0, ev.z, 3.6, { big: true })
+          vfx.play('rock', { position: [ev.x, 1.4, ev.z], count: 26, scale: 1.7 })
           this.shake(.45)
           break
         }
         case 'quake': {
           this.shake(.9)
           const { width, height } = this.engine.level.map
-          for (let i = 0; i < 7; i++) fx.sprite('quake', width * (.15 + Math.random() * .7), 0, height * (.15 + Math.random() * .7), 4, { delay: i * .08 })
+          for (let i = 0; i < 6; i++) {
+            const x = width * (.15 + Math.random() * .7), z = height * (.15 + Math.random() * .7)
+            vfx.after(i * .1, () => vfx.quake(x, z, 2.4))
+          }
           ev.rocks.forEach((r, k) => {
             const group = this.staticModel('rock', '#8a7d6e', 'prop')
             group.visible = false
@@ -1537,7 +1586,7 @@ export class HeroTowersRenderer {
           break
         case 'enemyShot':
           fx.bolt([this.onBody(ev, ev.tx, ev.tz), { x: ev.tx, y: ev.ty, z: ev.tz }], '#ffd6a0', .02, .14)
-          fx.burst(ev.tx, ev.ty, ev.tz, '#ffe2b8', 4, 1.6, { size: .14, life: .25, gravity: 2 })
+          vfx.strike(ev.tx, ev.ty, ev.tz, ev.x, ev.z, 5)
           break
         case 'mend':
           fx.bolt([this.onBody(ev, ev.tx, ev.tz), this.onBody({ x: ev.tx, y: ev.ty, z: ev.tz }, ev.x, ev.z)], '#7dffa0', .08, .35)
@@ -1568,9 +1617,8 @@ export class HeroTowersRenderer {
           break
         }
         case 'fuse':
-          fx.sprite('fireburst', ev.x, .2, ev.z, 3.2)
+          vfx.blast(ev.x, .4, ev.z, 1.8)
           fx.ring(ev.x, ev.z, .3, 2.4, '#ff8a3a', .55)
-          fx.burst(ev.x, 1, ev.z, '#ffb347', 26, 4, { size: .3, life: .8, gravity: 4 })
           this.shake(.1)
           break
         case 'jamThrow': {
@@ -1586,9 +1634,9 @@ export class HeroTowersRenderer {
         }
         case 'jam': {
           const p = this.engine.level.map.pads[ev.pad]
-          if (ev.mode === 'rubble') { fx.sprite('quake', p.x, 0, p.z, 3); fx.burst(p.x, .6, p.z, '#7d6a55', 18, 4, { size: .3, additive: false, gravity: 12 }); this.shake(.15) }
-          else if (ev.mode === 'seal') { fx.sprite('darkblast', p.x, .3, p.z, 3); fx.ring(p.x, p.z, .4, 1.6, '#b06cff', .6) }
-          else { fx.sprite('frostnova', p.x, .1, p.z, 3.2); fx.burst(p.x, 1.5, p.z, '#bff1ff', 20, 3, { size: .25, life: .7 }) }
+          if (ev.mode === 'rubble') { vfx.quake(p.x, p.z, 1.8, 1.4); vfx.play('rock', { position: [p.x, .8, p.z], count: 12, scale: 1.3 }); this.shake(.15) }
+          else if (ev.mode === 'seal') { fx.sprite('darkblast', p.x, .3, p.z, 3); fx.ring(p.x, p.z, .4, 1.6, '#b06cff', .6); vfx.spell(p.x, 1.6, p.z, '#a24dff', 1.8) }
+          else { vfx.frost(p.x, .3, p.z, 1.9); vfx.shatter(p.x, 1.8, p.z, 1.6) }
           break
         }
         case 'chip': {
@@ -1601,28 +1649,28 @@ export class HeroTowersRenderer {
         }
         case 'unjam': {
           const p = this.engine.level.map.pads[ev.pad]
-          if (ev.mode === 'ice') fx.sprite('shatter', p.x, 1.2, p.z, 3)
-          else if (ev.mode === 'seal') { fx.sprite('arcane', p.x, .4, p.z, 2.6); fx.sprite('coins', p.x, .5, p.z, 2) }
-          else fx.sprite('poof', p.x, .3, p.z, 2.6)
-          fx.burst(p.x, 1, p.z, ev.mode === 'ice' ? '#bff1ff' : ev.mode === 'seal' ? '#c58bff' : '#a08a6e', 20, 4, { size: .28, life: .7, gravity: 6 })
+          if (ev.mode === 'ice') { fx.sprite('shatter', p.x, 1.2, p.z, 3); vfx.shatter(p.x, 1.6, p.z, 4) }
+          else if (ev.mode === 'seal') { fx.sprite('arcane', p.x, .4, p.z, 2.6); fx.sprite('coins', p.x, .5, p.z, 2); vfx.spell(p.x, 1.6, p.z, '#a24dff', 2) }
+          else { vfx.skirt(p.x, p.z, 2, 14); vfx.play('rock', { position: [p.x, .8, p.z], count: 14, scale: 1.2 }) }
           break
         }
         case 'dragon':
           if (ev.action === 'start') {
-            fx.sprite('fireburst', ev.x, .2, ev.z, 4)
-            fx.sprite('holy', ev.x, 0, ev.z, 3.4)
+            vfx.blast(ev.x, .4, ev.z, 2.6, { big: true })
+            vfx.coil(ev.x, ev.z, 2, 4.6, '#ff8a1e', '#ff1e08', .8, 2, .3)
+            vfx.blaze(ev.x, ev.z, 2, 24)
             fx.ring(ev.x, ev.z, .5, 4, '#ff8a3a', .7)
-            fx.burst(ev.x, 2, ev.z, '#ffb347', 36, 5, { size: .35, life: 1, gravity: -1 })
             this.shake(.3)
           } else {
-            fx.sprite('poof', ev.x, 1.2, ev.z, 3)
-            fx.burst(ev.x, 2, ev.z, '#ffd27a', 16, 3, { size: .25, life: .6 })
+            vfx.play('smoke', { position: [ev.x, 1.8, ev.z], count: 12, scale: 1.5 })
+            vfx.play('mote', { position: [ev.x, 1.8, ev.z], count: 16, scale: 1.6, size: [.09, .17], colorStart: ['#fff0a0', '#ffa63a'], colorEnd: '#ff4a14' })
           }
           break
         case 'unlock': {
           const u = this.engine.hero.unit
           fx.sprite('holy', u.x, 0, u.z, 3.4)
-          fx.burst(u.x, 1.5, u.z, '#ff8a3a', 24, 3.5, { size: .3, life: .9, gravity: -1 })
+          vfx.coil(u.x, u.z, 1.4, 3.4, '#ff8a1e', '#ff3008', .9, 1.8)
+          vfx.rise(u.x, u.z, 1.4, '#ff8a3a', 18)
           break
         }
         default: break
@@ -1663,48 +1711,59 @@ export class HeroTowersRenderer {
   }
   lvText = 'LV '
   private spin = 0
+  private backhand = false
   private celebrate = 0
-  private meteors: { x: number; z: number; t: number }[] = []
+  private meteors: { x: number; z: number; t: number; key: string }[] = []
+  private meteorCount = 0
 
   private namedFx(name: string, x: number, y: number, z: number, r: number, color?: string) {
-    const fx = this.fx
+    const fx = this.fx, vfx = fx.vfx
     switch (name) {
       case 'arrows':
-        for (let i = 0; i < 22; i++) {
-          const a = Math.random() * Math.PI * 2, d = Math.random() * r
-          fx.particle({ x: x + Math.cos(a) * d, y: 6 + Math.random() * 2, z: z + Math.sin(a) * d, vy: -14, life: .45, size: .18, endSize: .18, color: '#e8d3a4', gravity: 0 }, false)
-        }
+        vfx.volley(x, z, r)
         break
       case 'blast': fx.ring(x, z, r * .9, r, '#ff9b4a', .5, .7); break
       case 'flamepillar': fx.ring(x, z, r * .9, r, '#ff7a2f', .5, .7); break
       case 'meteor':
-        this.meteors.push({ x, z, t: .25 })
+        this.meteors.push({ x, z, t: .25, key: 'meteor' + this.meteorCount++ })
         break
-      case 'poison': fx.sprite('poison', x, 0, z, r * 2); break
-      case 'fire': fx.sprite('fireburst', x, 0, z, r * 1.6); break
-      case 'arcane': fx.sprite('arcane', x, y + .6, z, 2.2); fx.burst(x, y + .8, z, '#c58bff', 16, 3, { size: .25 }); break
+      case 'poison': fx.sprite('poison', x, 0, z, r * 2); vfx.rise(x, z, r, '#7be04a', 8); break
+      case 'fire': vfx.blaze(x, z, r, 12); vfx.glow(x, .5, z, r * 2.2, '#ff8a2e'); break
+      case 'arcane': fx.sprite('arcane', x, y + .6, z, 2.2); vfx.spell(x, y + 1, z, '#a06bff', 1.7); break
       case 'portal': case 'lock': fx.sprite('arcane', x, y + .4, z, 1.4); break
-      case 'roots': fx.sprite('roots', x, 0, z, r * 1.8); break
-      case 'darkblast': fx.sprite('darkblast', x, .3, z, r * 2); fx.ring(x, z, .3, r, '#a66bff', .6); break
-      case 'lightning': fx.sprite('lightning', x, 0, z, 2.6); fx.sprite('thunder', x, y + .5, z, 1.6); this.shake(.05); break
-      case 'impact': fx.sprite('explosion', x, y, z, 1.6); fx.burst(x, y + .6, z, '#ffffff', 10, 4, { size: .2, life: .3 }); break
-      case 'frostnova': fx.sprite('frostnova', x, .1, z, r * 2); fx.ring(x, z, .3, r, '#bff1ff', .7); break
-      case 'earthspike': fx.sprite('earthspike', x, 0, z, 1.8); break
-      case 'explosion': fx.sprite('blast', x, 0, z, r * 2.2); fx.ring(x, z, .4, r * 1.2, '#ffb15a', .5); this.shake(.3); break
-      case 'fireburst': fx.sprite('fireburst', x, .2, z, r * 2); break
+      case 'roots': fx.sprite('roots', x, 0, z, r * 1.8); vfx.skirt(x, z, r, 6); break
+      case 'darkblast': fx.sprite('darkblast', x, .3, z, r * 2); fx.ring(x, z, .3, r, '#a66bff', .6); vfx.spell(x, .9, z, '#a24dff', 1 + r * .4); break
+      case 'lightning': {
+        // A bolt out of the sky, with the ground lit and stones thrown where it strikes.
+        fx.bolt([{ x: x + 1.2, y: 11, z: z - 1.5 }, { x, y: .2, z }], '#8fd6ff', .7, .22)
+        fx.sprite('thunder', x, y + .5, z, 1.6)
+        vfx.glow(x, .9, z, 3.4, '#7fd0ff', .2)
+        vfx.play('ray', { position: [x, .4, z], count: 12, colorStart: ['#ffffff', '#a6e2ff'], colorEnd: '#3f9ce0' })
+        vfx.play('rock', { position: [x, .1, z], count: 3 })
+        this.shake(.05)
+        break
+      }
+      case 'impact': vfx.blast(x, y, z, 1.2, { ground: y < 1 }); break
+      case 'frostnova': vfx.frost(x, 0, z, r); fx.ring(x, z, .3, r, '#bff1ff', .7); break
+      case 'earthspike': fx.sprite('earthspike', x, 0, z, 1.8); vfx.quake(x, z, .9); break
+      case 'explosion': vfx.blast(x, 0, z, r, { big: true }); fx.ring(x, z, .4, r * 1.2, '#ffb15a', .5); this.shake(.3); break
+      case 'fireburst': vfx.blast(x, 0, z, r); vfx.blaze(x, z, r * .8, 10); break
       case 'soul': fx.sprite('soul', x, 0, z, 1.6); break
-      case 'heal': fx.sprite('heal', x, .2, z, 1.5); break
-      case 'arrowhit': fx.burst(x, .3, z, '#cbb48a', 14, 3.5, { size: .25, additive: false, gravity: 8, life: .5 }); fx.ring(x, z, .3, r, '#f2dfae', .4); break
+      case 'heal': fx.sprite('heal', x, .2, z, 1.5); vfx.rise(x, z, .5, '#59f08a', 4); break
+      case 'arrowhit': vfx.skirt(x, z, r, 16); vfx.play('rock', { position: [x, .2, z], count: 8, scale: .7 }); fx.ring(x, z, .3, r, '#f2dfae', .4); break
       case 'holy':
         fx.sprite('holy', x, 0, z, r * 1.8)
         fx.ring(x, z, .4, r, '#fff0a0', .6)
+        vfx.glow(x, .8, z, r * 2.4, '#ffe27a', .24)
+        vfx.play('ray', { position: [x, .5, z], direction: [0, 1, 0], spread: 1, count: 16, scale: 1.2, colorStart: ['#ffffff', '#ffe27a'], colorEnd: '#ffb52e' })
+        vfx.rise(x, z, r, '#ffd95a', 14)
         for (const u of this.engine.units) if (!u.dead && Math.hypot(u.x - x, u.z - z) < r + .5) fx.sprite('heal', u.x, .2, u.z, 1.2)
         break
       case 'slash': fx.sprite('slash', x, .5, z, 1.6 * Math.max(1, r * .6)); break
-      case 'quake': fx.sprite('quake', x, 0, z, r * 1.5); fx.ring(x, z, .3, r, '#d9b38c', .5); this.shake(.12); break
-      case 'overdrive': fx.burst(x, 1.4, z, '#ffb347', 14, 3, { size: .25, life: .5 }); break
+      case 'quake': vfx.quake(x, z, r); fx.ring(x, z, .3, r, '#d9b38c', .5); this.shake(.12); break
+      case 'overdrive': vfx.play('spark', { position: [x, 1.6, z], count: 14 }); break
       case 'poof': fx.sprite('poof', x, .2, z, 1.2); break
-      default: fx.sprite('explosion', x, y, z, r * 1.5)
+      default: vfx.blast(x, y, z, r, { ground: y < 1 })
     }
     void color
   }
@@ -1749,11 +1808,11 @@ export class HeroTowersRenderer {
     this.drawEnemies(dt)
     this.drawUnits(dt)
     this.drawHero(dt)
+    this.drawMeteors(dt)
     this.drawProjectiles(dt)
-    this.drawZones()
+    this.drawZones(dt)
     this.drawBarriers()
     this.drawBars()
-    this.drawMeteors(dt)
     this.drawWorldChanges(dt)
     this.vignettes.update(dt, this.time)
     this.drawJams(dt)
@@ -2193,7 +2252,8 @@ export class HeroTowersRenderer {
     if (first || l.amp < .4) return
     const side = gait === 'ooze' ? 0 : beats % 2 ? 1 : -1, light = gait === 'crawl' ? .5 : 1
     const fx = l.x + Math.cos(l.face) * side * b.w * .22 + Math.sin(l.face) * b.l * .12, fz = l.z - Math.sin(l.face) * side * b.w * .22 + Math.cos(l.face) * b.l * .12
-    dust(fx, fz, Math.round(8 * light), (.28 + b.tier * .07) * (light + 1) / 2)
+    this.fx.vfx.skirt(fx, fz, (.9 + b.tier * .5) * light, Math.round((4 + b.tier * 2) * light))
+    if (b.tier > 2 && light === 1) this.fx.vfx.play('rock', { position: [fx, .15, fz], count: 4, scale: .8 })
     this.fx.ring(fx, fz, .3, (1 + b.tier * .5) * light, '#c9b691', .4, .45 * light)
     this.shake((b.tier > 2 ? .17 : .13) * light)
   }
@@ -2240,7 +2300,7 @@ export class HeroTowersRenderer {
           if (g.body) {
             const fx = g.x - Math.cos(g.heading) * g.side * g.h * .5, fz = g.z + Math.sin(g.heading) * g.side * g.h * .5
             this.fx.ring(fx, fz, .6, g.h * .75, '#d9c6a0', .6, .7)
-            this.fx.sprite('quake', fx, 0, fz, 2 + g.body.tier * 1.4)
+            this.fx.vfx.quake(fx, fz, 1.2 + g.body.tier * .8, 1 + g.body.tier * .2)
             this.shake(.15 * g.body.tier)
           }
         }
@@ -2522,7 +2582,7 @@ export class HeroTowersRenderer {
     this.shadows.end()
   }
 
-  private drawProjectiles(_dt: number) {
+  private drawProjectiles(dt: number) {
     for (const b of this.projectileBatches.values()) b.begin()
     const seen = new Set<number>()
     for (const p of this.engine.projectiles) {
@@ -2555,13 +2615,25 @@ export class HeroTowersRenderer {
       _m.compose(_v.set(px, py, pz), _q, _s.set(1, 1, 1))
       _c.set(p.style === 'element' ? ELEMENT_COLORS[p.element] : '#ffffff')
       batch.push(_m, _c)
-      this.trail(p, px, py, pz)
       prev.set(px, py, pz)
+      this.fx.vfx.shot(p.id, p.style, prev, p.style === 'element' ? ELEMENT_COLORS[p.element] : null, dt)
+      if (p.motion === 'line' && p.hits.length > (last.pierced ?? 0)) {
+        // A ballista bolt goes on through: each body it passes throws sparks.
+        last.pierced = p.hits.length
+        this.fx.vfx.strike(px, py, pz, p.sx, p.sz, 8, '#cfe2ff', 1.1)
+      }
     }
     for (const [id, last] of this.prevProjectile) {
       if (seen.has(id)) continue
       this.prevProjectile.delete(id)
+      this.fx.vfx.landed(id)
       this.projectileHit(last.style, last.element, last.motion, last.at)
+    }
+    // Boulders falling out of the sky tumble inside their own fire.
+    for (const m of this.meteors) {
+      const batch = this.projectileBatch('cannon')
+      this.meteorAt(m, _v)
+      batch.push(_m.compose(_v, _q.setFromEuler(_e.set(this.time * 6, this.time * 4, 0)), _s.setScalar(2.3)), _white)
     }
     for (const b of this.projectileBatches.values()) b.end()
     // Mines
@@ -2576,7 +2648,7 @@ export class HeroTowersRenderer {
   /** What flies off an enemy as it dies: chunks, splashes, bone chips, wisps or embers by body, then smoke, ice or
    * poison if it was burning, chilled or poisoned. */
   private deathFx(x: number, y: number, z: number, def: EnemyDef) {
-    const fx = this.fx
+    const fx = this.fx, vfx = fx.vfx
     const last = [...this.lastEnemies.values()].find(l => l.model === def.model && Math.hypot(l.px - x, l.pz - z) < 1)
     const body = last?.body
     if (body) { x = last!.x; z = last!.z; y = last!.flying ? last!.y : y }
@@ -2585,9 +2657,9 @@ export class HeroTowersRenderer {
     const tint = def.tint ?? '#ffffff'
     switch (deathStyle(def)) {
       case 'crumble':
-        fx.burst(x, mid, z, mixColor('#8a8478', tint, .3), Math.round(9 * s), 3.6, { size: .22 * s, additive: false, gravity: 11, life: .8 })
+        vfx.play('rock', { position: [x, mid, z], count: Math.round(6 * s), scale: .8 + s * .3, colorStart: [mixColor('#8f8576', tint, .3), mixColor('#6f665a', tint, .2)] })
         fx.ring(x, z, .3, 1.3 * s, '#c8b89a', .5, .45)
-        fx.sprite('poof', x, .2, z, 1.6 * s, { delay: .25 })
+        vfx.after(.25, () => vfx.skirt(x, z, 1.1 * s, Math.round(5 * s)))
         break
       case 'splat': {
         const goo = def.model === 'mudling' ? '#7a5a3a' : def.model === 'krakenspawn' ? '#5a7a9a' : '#7ad45a'
@@ -2597,19 +2669,14 @@ export class HeroTowersRenderer {
       }
       case 'bones':
         fx.burst(x, mid, z, '#efe6cf', Math.round(9 * s), 3.2, { size: .13 * s, additive: false, gravity: 10, life: .7 })
-        fx.burst(x, mid, z, '#b9ff9a', 5, 1.5, { size: .2, life: .5, gravity: -.5 })
+        vfx.play('mote', { position: [x, mid, z], count: 4, colorStart: ['#eaffdc', '#9dff7a'], colorEnd: '#39c25a' })
         break
       case 'fade':
         fx.sprite('soul', x, 0, z, 1.3 * s)
-        for (let i = 0; i < 6; i++) {
-          const a = Math.random() * Math.PI * 2
-          fx.particle({ x: x + Math.cos(a) * .3 * s, y: mid, z: z + Math.sin(a) * .3 * s, vx: Math.cos(a) * .4, vy: 1.2 + Math.random(), vz: Math.sin(a) * .4,
-            life: .8, size: .3, endSize: .05, color: Math.random() < .5 ? '#b98cff' : '#9fd8ff', gravity: 0, drag: 1 })
-        }
+        vfx.play('mote', { position: [x, mid, z], count: Math.round(7 * s), scale: .8 + s * .3, size: [.16, .3], colorStart: ['#ffffff', '#b98cff', '#9fd8ff'], colorEnd: '#7a4bd8' })
         break
       case 'burst':
-        fx.sprite('fireburst', x, def.flying ? y : .2, z, 1.3 * s)
-        fx.burst(x, mid, z, '#ffb347', Math.round(12 * s), 3.6, { size: .18, life: .5, gravity: 3 })
+        vfx.blast(x, def.flying ? y : 0, z, .9 * s, { ground: !def.flying })
         break
       case 'flip':
         fx.burst(x, .2, z, '#9a8a6e', 4, 1.6, { size: .14, additive: false, gravity: 6, life: .4 })
@@ -2618,66 +2685,61 @@ export class HeroTowersRenderer {
         fx.burst(x, y + .3, z, mixColor('#d8d0e0', tint, .4), Math.round(7 * s), 2, { size: .15, additive: false, gravity: 2, drag: 3, life: 1.1 })
         break
       default:
-        fx.burst(x, mid, z, '#fff1c9', 4, 2.2, { size: .16, life: .3, gravity: 2 })
+        vfx.play('dust', { position: [x, Math.max(.3, y + .3), z], count: 3, scale: .7 })
         break
     }
     if (last?.burn) {
-      fx.burst(x, mid, z, '#2e2a28', 5, 1.1, { size: .45, endSize: .9, additive: false, gravity: -1.4, life: .9, alpha: .65 })
-      fx.burst(x, mid, z, '#ff8a2a', 6, 2, { size: .14, life: .6, gravity: -2 })
+      vfx.play('smoke', { position: [x, mid, z], count: 3, scale: .8, colorStart: ['#5a534d', '#6f675f'], colorEnd: '#3d3834' })
+      vfx.play('flame', { position: [x, mid, z], count: 4 })
     }
-    if (last?.chill) {
-      fx.burst(x, mid, z, '#d6f3ff', 9, 3.4, { size: .15, additive: false, gravity: 10, life: .6 })
-      fx.sprite('shatter', x, .4, z, 1.2 * s)
+    if (last?.chill) vfx.shatter(x, mid, z, s)
+    if (last?.poison) vfx.play('mote', { position: [x, mid, z], count: 6, size: [.18, .32], colorStart: ['#e4ffc9', '#8be05a'], colorEnd: '#3f9c2a' })
+  }
+  /** A boss coming down: blasts run over its body, then one great one breaks it open and gold light pours out. */
+  private toppleFx(x: number, z: number, tier: number, fallen: LastEnemy | null) {
+    const vfx = this.fx.vfx, b = fallen?.body, y = fallen?.y ?? 0
+    const w = b ? b.w * .32 : .5, l = b ? b.l * .32 : .5, h = b ? b.h : 1.8
+    const pops = 2 + tier * 2
+    for (let i = 0; i < pops; i++) {
+      const a = i * 2.4 + .6
+      vfx.after(i * .1, () => vfx.blast(x + Math.cos(a) * w, y + h * (.25 + .5 * ((i * .37) % 1)), z + Math.sin(a) * l, .8 + tier * .35, { ground: false }))
     }
-    if (last?.poison) fx.burst(x, mid, z, '#8be05a', 7, 1.3, { size: .3, life: .7, gravity: -.5 })
+    vfx.after(pops * .1 + .05, () => {
+      vfx.blast(x, y + h * .2, z, 2.4 + tier * 1.1, { big: true, tint: '#ffd166' })
+      vfx.skirt(x, z, 3 + tier * 1.4, 18)
+      vfx.play('rock', { position: [x, y + h * .45, z], count: 14 + tier * 5, scale: 1.2 + tier * .3 })
+      vfx.coil(x, z, 1 + Math.max(w, l), h + 1.5, '#ffc23e', '#ff8a10', 1, 1.8, .2 + tier * .06)
+      vfx.rise(x, z, 1 + Math.max(w, l) * 1.6, '#ffc83e', 16 + tier * 6)
+      this.shake(.2 + tier * .1)
+    })
   }
 
   /** Where a single-target shot lands: the splash shots have their own impact events. */
   private projectileHit(style: Projectile['style'], element: number, motion: Projectile['motion'], at: THREE.Vector3) {
     if (motion === 'line') return
-    const fx = this.fx
+    const fx = this.fx, vfx = fx.vfx
     switch (style) {
       case 'arrow': case 'elfArrow': case 'bolt':
-        fx.burst(at.x, at.y, at.z, '#fff2c8', 3, 2.6, { size: .12, life: .16, gravity: 6 })
-        fx.burst(at.x, at.y, at.z, '#a88a5c', 3, 2, { size: .1, additive: false, gravity: 10, life: .4 })
+        vfx.play('spark', { position: at, count: 5, scale: .8, speed: [2, 5], colorStart: ['#ffffff', '#ffe2a0'], colorEnd: '#c98a3a' })
+        fx.burst(at.x, at.y, at.z, '#a88a5c', 2, 2, { size: .1, additive: false, gravity: 10, life: .4 })
         break
       case 'magic':
-        fx.burst(at.x, at.y, at.z, '#c9a2ff', 7, 2.4, { size: .2, life: .3, gravity: 0, drag: 3 })
-        fx.sprite('arcane', at.x, Math.max(0, at.y - .35), at.z, .8, { speed: 1.6 })
+        vfx.spell(at.x, at.y, at.z, '#9a55ff')
         break
       case 'element':
-        fx.burst(at.x, at.y, at.z, ELEMENT_COLORS[element] ?? '#ffffff', 6, 2.6, { size: .2, life: .3, gravity: 1 })
+        vfx.spell(at.x, at.y, at.z, ELEMENT_COLORS[element] ?? '#ffffff')
         break
       case 'hero':
-        fx.burst(at.x, at.y, at.z, '#fff1a8', 7, 3, { size: .18, life: .28, gravity: 2 })
-        fx.ring(at.x, at.z, .15, .8, '#fff1a8', .25, .6)
+        vfx.spell(at.x, at.y, at.z, '#ffc23e', 1.1)
         break
       case 'boneBolt':
-        fx.burst(at.x, at.y, at.z, '#9dff7a', 6, 2.2, { size: .18, life: .3, gravity: 0 })
+        vfx.spell(at.x, at.y, at.z, '#5fe07a', .9)
         break
       default:
         break
     }
   }
-  private trail(p: Projectile, x: number, y: number, z: number) {
-    if (p.style === 'magic' || p.style === 'element' || p.style === 'hero' || p.style === 'boneBolt') {
-      const color = p.style === 'element' ? ELEMENT_COLORS[p.element] : p.style === 'hero' ? '#fff1a8' : p.style === 'boneBolt' ? '#9dff7a' : '#b98cff'
-      this.fx.particle({ x, y, z, life: .25, size: .28, endSize: .02, color })
-    } else if (p.style === 'bomb' && Math.random() < .5) {
-      this.fx.particle({ x, y: y + .25, z, life: .25, size: .2, color: '#ffcf5a' })
-    } else if (p.style === 'cannon' && Math.random() < .3) {
-      this.fx.particle({ x, y, z, life: .4, size: .3, endSize: .5, color: '#9a958e', alpha: .5 }, false)
-    } else if (p.style === 'rocket') {
-      this.fx.particle({ x, y, z, life: .5, size: .28, endSize: .7, color: '#a9a29a', alpha: .55 }, false)
-      this.fx.particle({ x, y, z, life: .14, size: .32, endSize: .05, color: '#ffb347' })
-    } else if (p.style === 'dragon') {
-      this.fx.particle({ x, y, z, life: .3, size: .5, endSize: .05, color: Math.random() < .5 ? '#ff8a2a' : '#ffd24a' })
-    } else if (p.style === 'balloon' && Math.random() < .5) {
-      this.fx.particle({ x, y: y + .2, z, life: .2, size: .16, color: '#ffcf5a' })
-    }
-  }
-
-  private drawZones() {
+  private drawZones(dt: number) {
     const zones = this.engine.zones
     while (this.zones.length < zones.length) {
       const mesh = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
@@ -2699,10 +2761,15 @@ export class HeroTowersRenderer {
       const m = mesh.material as THREE.MeshBasicMaterial
       m.color.set(color)
       m.opacity = (.32 + Math.sin(this.time * 6 + i) * .06) * (k > .8 ? (1 - k) * 5 : 1)
-      if (Math.random() < .35) {
-        const a = Math.random() * Math.PI * 2, r = Math.random() * z.r
-        this.fx.particle({ x: z.x + Math.cos(a) * r, y: .15, z: z.z + Math.sin(a) * r, vy: z.pull ? 0 : .9,
-          vx: z.pull ? -Math.cos(a) * 2 : 0, vz: z.pull ? -Math.sin(a) * 2 : 0, life: .6, size: .35, color })
+      if (z.pull) {
+        // Everything is drawn in to the middle.
+        if (Math.random() < dt * 22) {
+          const a = Math.random() * Math.PI * 2, r = z.r * (.5 + Math.random() * .5)
+          this.fx.particle({ x: z.x + Math.cos(a) * r, y: .2, z: z.z + Math.sin(a) * r, vx: -Math.cos(a) * 2.4, vz: -Math.sin(a) * 2.4, life: .6, size: .35, color, gravity: 0, drag: 0 })
+        }
+      } else {
+        const burning = color === '#ff5a1f' || color === '#ff7a2f'
+        this.fx.vfx.field('zone' + z.id, z.x, z.z, z.r * .92, burning ? 'fire' : color, (burning ? 20 : 5) * Math.min(4, z.r * z.r * .5), k > .85 ? 0 : dt)
       }
     })
   }
@@ -2780,17 +2847,17 @@ export class HeroTowersRenderer {
     this.hpFill.end()
   }
 
+  private meteorAt(m: { x: number; z: number; t: number }, out: THREE.Vector3) {
+    const k = 1 - Math.min(1, m.t / .85)
+    return out.set(m.x - 6 * k, 14 * k + .3, m.z - 4 * k)
+  }
   private drawMeteors(dt: number) {
     for (let i = 0; i < this.meteors.length; i++) {
       const m = this.meteors[i]
       m.t += dt
       const k = Math.min(1, m.t / .85)
-      const x = m.x - 6 * (1 - k), y = 14 * (1 - k) + .3, z = m.z - 4 * (1 - k)
-      for (let j = 0; j < 3; j++) {
-        this.fx.particle({ x: x + (Math.random() - .5) * .4, y: y + (Math.random() - .5) * .4, z: z + (Math.random() - .5) * .4, life: .35,
-          size: 1.1 - j * .25, endSize: .1, color: j === 0 ? '#ffe08a' : '#ff6a2a' })
-      }
-      if (k >= 1) this.meteors.splice(i--, 1)
+      this.fx.vfx.shot(m.key, 'meteor', this.meteorAt(m, _v), null, dt)
+      if (k >= 1) { this.fx.vfx.landed(m.key); this.meteors.splice(i--, 1) }
     }
   }
 
@@ -2864,8 +2931,7 @@ export class HeroTowersRenderer {
       b.group.position.set(b.x - (1 - k) * 2, 11 * (1 - k * k), b.z - (1 - k) * 1.2)
       b.group.rotation.set(t * 6, t * 4, 0)
       if (k < 1) continue
-      this.fx.sprite('blast', b.x, 0, b.z, 2.6)
-      this.fx.burst(b.x, .5, b.z, '#7d6a55', 16, 5, { size: .3, additive: false, gravity: 12, life: .8 })
+      this.fx.vfx.quake(b.x, b.z, 1.5, 1.2)
       this.shake(.2)
       this.dynamic.remove(b.group)
       this.boulders.splice(i--, 1)
@@ -3019,8 +3085,9 @@ export class HeroTowersRenderer {
         const x = l.x + (Math.random() - .5) * .5, z = l.z + (Math.random() - .5) * .5
         this.fx.particle({ x, y: 2.2, z, vx: (Math.random() - .5) * 2, vy: 16 + Math.random() * 6, vz: (Math.random() - .5) * 2,
           life: .6, size: .35, endSize: .1, color: '#ffb347', gravity: 0 })
-        this.fx.particle({ x, y: 2, z, vy: 3 + Math.random() * 2, life: 1.2, size: .5, endSize: 1.2, color: '#a9a29a', alpha: .5, gravity: 0 }, false)
       }
+      this.fx.vfx.field('launch' + i, l.x, l.z, .5, 'fire', 20, dt)
+      if (Math.random() < dt * 16) this.fx.vfx.play('smoke', { position: [l.x, 1.6, l.z], direction: [0, 1, 0], spread: .3, count: 1, scale: 1.2, speed: [2, 4] })
     }
     for (let i = 0; i < this.falling.length; i++) {
       const f = this.falling[i]
@@ -3030,7 +3097,7 @@ export class HeroTowersRenderer {
       this.fx.particle({ x, y, z, life: .25, size: .5, endSize: .05, color: '#ffd27a' })
       this.fx.particle({ x, y, z, life: .6, size: .4, endSize: .8, color: '#9a958e', alpha: .5 }, false)
       if (k < 1) continue
-      this.fx.sprite('explosion', f.x, 0, f.z, 2.4)
+      this.fx.vfx.blast(f.x, 0, f.z, 1.3)
       this.fx.ring(f.x, f.z, .3, 1.6, '#ffb15a', .35)
       this.shake(.03)
       this.falling.splice(i--, 1)
