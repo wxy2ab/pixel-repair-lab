@@ -689,7 +689,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     arenaMotion = motion
     if (newMotion) {
       if (motion && !volley) {
-        volley = createArenaPulses()
+        volley = createArenaPulses(camera)
         scene.add(volley.group)
       }
       volley?.prepare(motion)
@@ -1166,7 +1166,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     }
     // The charge stays on the posed hand; tick the volley only after every robot's joints are updated.
     if (liveTurn && volley) {
-      const phase = volley.draw(turn, turnTime, wristPosition)
+      const phase = volley.draw(turn, turnTime, wristPosition, reducedMotion)
       if (canvas.dataset.arenaMotion !== phase) canvas.dataset.arenaMotion = phase
       moving = true
     } else if (canvas.dataset.arenaMotion !== undefined) delete canvas.dataset.arenaMotion

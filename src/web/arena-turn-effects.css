@@ -22,7 +22,7 @@
   image-rendering: pixelated;
 }
 @media (prefers-reduced-motion: reduce) {
-  .arena-pixel-effect { display: none; }
+  .arena-pixel-effect, .arena-shutdown-flare, .arena-loot-sparks { display: none; }
 }
 .arena-shot {
   --pulse-core: #e7fff4;
@@ -137,6 +137,63 @@
 .arena-guard-ring, .arena-contact-point[data-shielded] .arena-pulse-impact {
   border-style: double;
   background: radial-gradient(circle, transparent 42%, #79ccff33 66%, transparent 74%);
+}
+/* These accents inherit the volley clock from their parent, including holds and speed changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .arena-pulse-charge::before, .arena-guard-ring::before {
+    content: '';
+    position: absolute;
+    inset: -14%;
+    border: 2px solid transparent;
+    border-block-color: var(--pulse-edge, #9eefff);
+    border-radius: 50%;
+    rotate: 32deg;
+  }
+  .arena-pulse-wake::before, .arena-pulse-wake::after {
+    content: '';
+    position: absolute;
+    right: 8%;
+    top: -27%;
+    width: 79%;
+    height: max(1px, 16%);
+    background: linear-gradient(90deg, transparent, var(--pulse-edge) 68%, var(--pulse-core));
+    rotate: 5deg;
+  }
+  .arena-pulse-wake::after { top: 109%; width: 58%; rotate: -6deg; }
+  .arena-contact-point:not([data-miss]) .arena-pulse-impact::after {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    rotate: var(--pulse-heading);
+    background: repeating-conic-gradient(from 16deg, var(--pulse-core) 0deg 5deg, transparent 6deg 42deg);
+    mask: radial-gradient(circle, transparent 46%, black 48% 61%, transparent 70%);
+  }
+  .arena-contact-point[data-shielded] .arena-pulse-impact::after {
+    background: conic-gradient(from 202deg, #98e9ff 0deg 136deg, transparent 137deg);
+    mask: radial-gradient(circle, transparent 52%, black 54% 59%, transparent 61%);
+  }
+  .arena-shutdown-flare, .arena-loot-sparks {
+    position: absolute;
+    width: 136%;
+    aspect-ratio: 1;
+    opacity: 0;
+  }
+  .arena-shutdown-flare {
+    background: radial-gradient(circle, #fffbbe 12%, #ff9d36bd 33%, #ff562c6b 47%, transparent 70%);
+  }
+  .arena-loot-sparks { color: #ffe586; filter: drop-shadow(0 0 2px currentColor); }
+  [data-arena-effect='shield'] + .arena-loot-sparks { color: #95edff; }
+  .arena-loot-sparks::before, .arena-loot-sparks::after {
+    content: '';
+    position: absolute;
+    top: 34%;
+    left: 9%;
+    width: 16%;
+    aspect-ratio: 1;
+    background: currentColor;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  }
+  .arena-loot-sparks::after { top: 45%; left: 76%; width: 12%; }
 }
 .arena-wreck-chip {
   position: absolute;
