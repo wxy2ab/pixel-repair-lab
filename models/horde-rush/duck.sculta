@@ -1,0 +1,17 @@
+# title 鸭子 / Duck
+# Boat-shaped and white for tinting, with a flat orange bill. It swims with its feet out of sight.
+def white(m) = m | mat("fur", color=(1,.99,.96), roughness=.9)
+def dark(m) = m | mat("eye", color=(.13,.11,.16), roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(1,0,1))
+def bill(m) = m | mat("bill", color=(1,.62,.16), roughness=.85)
+
+body__hull = white(revolve([(.05,-.34),(.18,-.2),(.23,.02),(.18,.2),(.05,.36)],segs=8) | rot(0,0,22.5) | rot(90,0,0) | scale(1,1,.86) | move(0,.02,.24))
+body__rump = white(cone(.1,.02,.2,segs=6) | rot(-46,0,0) | move(0,.33,.36))
+head__neck = white(revolve([(.1,.24),(.07,.42),(.12,.5),(.12,.6),(.05,.67)],segs=7) | move(0,-.22,0))
+head__bill = bill(box(.13,.16,.045) | bevel(vertical,.03) | move(0,-.39,.52))
+head__eyes = dark(box(.025,.035,.045) | move(.105,-.27,.58) | mirror(x))
+head__pivot = pivot() | move(0,-.18,.32)
+wing__feathers = white(extrude2d([(.19,-.16),(.4,-.16),(.46,.1),(.3,.24),(.19,.18)],-.025,.025) | move(0,0,.3) | mirror(x))
+wing__pivot = pivot() | move(.19,0,.3)
+leg__foot = bill(box(.03,.03,.1) | move(.08,.02,.07) | add(box(.11,.14,.025) | move(.08,-.02,.013)) | mirror(x))
+leg__pivot = pivot() | move(.08,.02,.12)

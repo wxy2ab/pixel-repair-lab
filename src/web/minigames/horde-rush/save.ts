@@ -1,6 +1,7 @@
 // What the browser remembers: stars and records for each level, and battles that were left halfway.
 import { AUTO_MODES, type AutoMode } from './autopilot'
 import type { Battle, Saved } from './engine'
+import { MOVED, type LevelDef } from './levels'
 
 const PLACE = 'pixel-repair-lab:minigames:horde-rush:', KEPT = 4
 function read<T>(name: string, none: T): T {
@@ -26,10 +27,12 @@ export function keepBattle(place: string, battle: Battle) {
   const rest = read<Kept>('battles', []).filter(k => k.place !== place).sort((a, b) => b.at - a.at).slice(0, KEPT - 1)
   write('battles', [{ place, at: Date.now(), battle: battle.pack() }, ...rest])
 }
-export function keptBattle(place: string, waves: number): Saved | null {
+/** A level that has changed since cannot be taken up again: on another map the buildings would stand in lakes and on the road. */
+export const goesOn = (o: Saved, def: LevelDef) =>
+  o.v === 1 && o.waves === def.waves.length && o.wave > 0 && Array.isArray(o.buildings) && (o.map === undefined ? !MOVED.has(def.id) : o.map === def.map.seed)
+export function keptBattle(place: string, def: LevelDef): Saved | null {
   const hit = read<Kept>('battles', []).find(k => k.place === place)?.battle
-  // A level that has changed since cannot be taken up again.
-  return hit?.v === 1 && hit.waves === waves && hit.wave > 0 && Array.isArray(hit.buildings) ? hit : null
+  return hit && goesOn(hit, def) ? hit : null
 }
 export function dropBattle(place: string) {
   const all = read<Kept>('battles', [])

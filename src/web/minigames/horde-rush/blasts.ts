@@ -5,17 +5,20 @@ import { Batch } from './batch'
 import type { Shot } from './combat'
 import type { CrowdView } from './crowdview'
 import type { Battle, Fx as Event } from './engine'
-import { CHIP, CROSS, DOT, FIRE, FLAME, FROST, GLOW, PUFF, RAYS, SHOCK, STAR, STORM, STREAK, rgb, type Fx } from './fx'
+import { CHIP, CROSS, DANGER, DOT, FIRE, FLAME, FROST, GLOW, PUFF, RAYS, SHOCK, STAR, STORM, STREAK, rgb, type Fx } from './fx'
 import type { Land } from './land'
 import { PROP, propMaterial } from './style'
 import { planOf, type BuildKind } from './tech'
-import type { Works } from './works'
+import { WALL_TONES, type Works } from './works'
+import { type Omen } from './wrath'
 
 const C = {
   white: rgb('#ffffff'), gold: rgb('#ffd86b'), amber: rgb('#ffae3b'), fire: rgb('#ff7a26'), red: rgb('#ff5147'), smoke: rgb('#6d6570'), soot: rgb('#453c46'), ice: rgb('#a8ecff'), frost: rgb('#5cc8ff'),
-  violet: rgb('#b46bff'), lilac: rgb('#e3b8ff'), core: rgb('#63e0ff'), holy: rgb('#fff1a6'), green: rgb('#7dffb0'), wood: rgb('#c98a4e'), stone: rgb('#c9ccd6'), iron: rgb('#93a1b8'), mithril: rgb('#a6fff2'), steel: rgb('#dfe9f7'), pink: rgb('#ff8fc0'),
+  violet: rgb('#b46bff'), lilac: rgb('#e3b8ff'), core: rgb('#63e0ff'), holy: rgb('#fff1a6'), green: rgb('#7dffb0'), wood: rgb('#c98a4e'), stone: rgb('#c9ccd6'), mithril: rgb('#a6fff2'), steel: rgb('#dfe9f7'), pink: rgb('#ff8fc0'),
 }
-const WALL_TONES = [C.wood, C.stone, C.iron, C.mithril]
+
+/** Tints of what the horde throws. */
+const HOT = [1.25, .72, .55], RUST = [1.25, .7, .62]
 
 /** A small shape in one colour, or with a second colour towards its front. */
 function toy(parts: [THREE.BufferGeometry, string, number?][]) {
@@ -41,6 +44,8 @@ export class Blasts {
   private balls: Batch
   private bombs: Batch
   private pots: Batch
+  private rocks: Batch
+  private axes: Batch
   private trash: { dispose(): void }[] = []
   private pending: { t: number; run: () => void }[] = []
 
@@ -51,16 +56,21 @@ export class Blasts {
     this.balls = make(toy([[new THREE.IcosahedronGeometry(.26, 1), '#4a5268']]), 32)
     this.bombs = make(toy([[new THREE.IcosahedronGeometry(.42, 1), '#3b3f58'], [new THREE.CylinderGeometry(.16, .16, .14, 7).translate(0, .42, 0), '#ffcf5c'], [new THREE.TorusGeometry(.43, .06, 4, 12).rotateX(Math.PI / 2), '#ff5d6e']]), 32)
     this.pots = make(toy([[new THREE.IcosahedronGeometry(.36, 1).scale(1, .9, 1), '#a4532f'], [new THREE.CylinderGeometry(.2, .26, .2, 8).translate(0, .32, 0), '#ffb03b', 1]]), 16)
+    // A lump of rock with veins that glow; how hot they look and how large it is depends on who throws it.
+    this.rocks = make(toy([[new THREE.IcosahedronGeometry(.62, 0), '#8b7f86'], [new THREE.IcosahedronGeometry(.4, 0).translate(.34, .22, .1), '#6f656f'], [new THREE.IcosahedronGeometry(.34, 0).translate(-.3, -.2, .26), '#9d9198']]), 48)
+    this.axes = make(toy([[new THREE.BoxGeometry(.07, .62, .07), '#8a5a34'], [new THREE.CylinderGeometry(.24, .24, .06, 7, 1, false, 0, Math.PI).rotateX(Math.PI / 2).translate(0, .22, 0), '#d9dfea', .15]]), 128)
   }
+  private get toys() { return [this.arrows, this.balls, this.bombs, this.pots, this.rocks, this.axes] }
   private keep<T extends { dispose(): void }>(t: T) { this.trash.push(t); return t }
   private later(t: number, run: () => void) { this.pending.push({ t, run }) }
 
   draw(alpha: number, dt: number, step: number) {
     const { battle: b, fx } = this
     for (let i = this.pending.length - 1; i >= 0; i--) if ((this.pending[i].t -= dt) <= 0) { const p = this.pending[i]; this.pending.splice(i, 1); p.run() }
-    for (const x of [this.arrows, this.balls, this.bombs, this.pots]) x.begin()
+    for (const x of this.toys) x.begin()
     for (const s of b.shots) this.shot(s, Math.min(1, (s.t + alpha * step) / s.dur), dt)
-    for (const x of [this.arrows, this.balls, this.bombs, this.pots]) x.end()
+    for (const o of b.omens) if (o.k !== 'powder') this.omen(o, Math.max(0, o.left - alpha * step), dt)
+    for (const x of this.toys) x.end()
     for (const p of b.pools) {
       const on = Math.min(1, p.left / .8, (p.total - p.left) / .25)
       if (p.kind === 'fire') {
@@ -76,13 +86,37 @@ export class Blasts {
       }
     }
   }
+  /** A copy of a small model in flight. */
+  private put(b: Batch, x: number, y: number, z: number, size: number, yaw: number, pitch: number, roll: number, hot = 0, tint: readonly number[] = C.white) {
+    const k = b.next() * 4, [P, O, T] = b.data
+    P[k] = x; P[k + 1] = y; P[k + 2] = z; P[k + 3] = yaw; O[k] = pitch; O[k + 1] = roll; O[k + 2] = size; O[k + 3] = 1; T[k] = tint[0]; T[k + 1] = tint[1]; T[k + 2] = tint[2]; T[k + 3] = hot
+  }
+  /** The red circle where a giant's blow will land, and whatever is on its way there. */
+  private omen(o: Omen, left: number, dt: number) {
+    const { fx } = this, u = 1 - left / o.total
+    if (!o.air) fx.mark(DANGER, o.x, o.z, o.r, C.red, Math.min(1, u * 5) * (o.k === 'sweep' || o.k === 'butt' ? .6 : .95), .2, u, 0, .07)
+    if (o.by >= 0 || !o.fly) return
+    const v = 1 - left / o.fly, x = o.x0 + (o.x - o.x0) * v, z = o.z0 + (o.z - o.z0) * v, y = o.y0 * (1 - (o.arc ? v : v * v)) + o.arc * 4 * v * (1 - v), yaw = Math.atan2(o.x - o.x0, o.z - o.z0)
+    fx.mark(GLOW, x, z, .7 + v * o.r * .4, C.soot, .5 * v, 0)
+    const trail = (rate: number, c: readonly number[], size: number, kind = PUFF, add = 0) => { if (Math.random() < dt * rate) fx.puff(kind, x + (Math.random() - .5) * .4, y + (Math.random() - .5) * .4, z + (Math.random() - .5) * .4, c, { life: .5, size, grow: size, a: .6, add, vy: .4 }) }
+    switch (o.k) {
+      case 'rock': this.put(this.rocks, x, y, z, 1, yaw, v * 9, .3, .5, HOT); trail(60, C.fire, .34, FLAME, 1); trail(30, C.soot, .3); break
+      case 'boulder': this.put(this.rocks, x, y, z, 1.75, yaw, v * 7, .4); trail(30, C.smoke, .34); break
+      case 'stone': this.put(this.rocks, x, y, z, 1.1, yaw, v * 11, .2); trail(16, C.smoke, .22); break
+      case 'pot': this.put(this.pots, x, y, z, 1, yaw, v * 6, .3); trail(50, C.fire, .26, FLAME, 1); break
+      case 'meteor': {
+        this.put(this.rocks, x, y, z, 1.15, yaw, v * 8, .3, .95, HOT)
+        fx.beam(o.x0 + (x - o.x0) * .72, y + (o.y0 - y) * .3, o.z0 + (z - o.z0) * .72, x, y, z, .55, C.fire, .85, .5, true)
+        trail(70, C.fire, .55, FLAME, 1); trail(30, C.soot, .5)
+        break
+      }
+      default: this.put(this.bombs, x, y, z, 1.05, yaw, v * 5, .5, 0, RUST); if (Math.random() < dt * 60) fx.puff(DOT, x, y + .5, z, C.amber, { life: .25, size: .2, vy: 1, add: 1 })
+    }
+  }
   private shot(s: Shot, u: number, dt: number) {
     const x = s.x0 + (s.x1 - s.x0) * u, z = s.z0 + (s.z1 - s.z0) * u, y = s.y0 + (s.y1 - s.y0) * u + s.arc * 4 * u * (1 - u), { fx } = this
     const vx = s.x1 - s.x0, vz = s.z1 - s.z0, vy = s.y1 - s.y0 + s.arc * 4 * (1 - 2 * u), l = Math.hypot(vx, vy, vz) || 1
-    const put = (b: Batch, size: number, yaw: number, pitch: number, roll: number, hot = 0) => {
-      const k = b.next() * 4, [P, O, T] = b.data
-      P[k] = x; P[k + 1] = y; P[k + 2] = z; P[k + 3] = yaw; O[k] = pitch; O[k + 1] = roll; O[k + 2] = size; O[k + 3] = 1; T[k] = T[k + 1] = T[k + 2] = 1; T[k + 3] = hot
-    }
+    const put = (b: Batch, size: number, yaw: number, pitch: number, roll: number, hot = 0) => this.put(b, x, y, z, size, yaw, pitch, roll, hot)
     const yaw = Math.atan2(vx, vz), pitch = -Math.asin(vy / l), back = (d: number) => [x - vx / l * d, y - vy / l * d, z - vz / l * d] as const
     if (s.k === 'arrow') { put(this.arrows, 1, yaw, pitch, 0); const [a, b, c] = back(1.5); fx.beam(a, b, c, x, y, z, .07, C.steel, .5, .2, true) }
     else if (s.k === 'heavy') { put(this.arrows, 1.7, yaw, pitch, 0, .25); const [a, b, c] = back(3); fx.beam(a, b, c, x, y, z, .14, C.gold, .8, .5, true) }
@@ -93,6 +127,7 @@ export class Blasts {
       // A shadow under the falling bomb tells everyone where it will land.
       fx.mark(GLOW, s.x1, s.z1, .6 + u * 1.6, C.soot, .55 * u, 0)
     } else if (s.k === 'pot') { put(this.pots, 1, yaw, u * 6, .3); if (Math.random() < dt * 50) fx.puff(FLAME, x, y + .2, z, C.fire, { life: .3, size: .3, vy: .5, add: 1, rot: 0 }) }
+    else if (s.k === 'axe') put(this.axes, 1, yaw, u * Math.max(6, l * 1.4), 0)
     else if (s.k === 'shard') { put(this.balls, .6, yaw, u * 14, 0, .3); if (Math.random() < dt * 24) fx.puff(DOT, x, y, z, C.amber, { life: .2, size: .16, add: 1 }) }
     else { const [a, b, c] = back(1.3); fx.beam(a, b, c, x, y, z, .16, C.core, .9, 1, true); fx.puff(DOT, x, y, z, C.core, { life: .09, size: .3, add: 1 }) }
   }
@@ -146,8 +181,13 @@ export class Blasts {
         works.pop(x, z)
         fx.ring(SHOCK, x, z, half * .8, half * 2.3, c, .5)
         fx.puff(STAR, x, 2.6, z, c, { life: .3, size: 1.5, grow: 1, add: 1 })
-        this.burst(e.k === 'upgrade' ? CROSS : DOT, x, 1.6, z, e.k === 'upgrade' ? C.gold : c, e.k === 'upgrade' ? 12 : 9, 2.6, .17, .8, 5)
-        if (e.n === 5) this.column(x, z, c)
+        if (e.k === 'ready') { this.burst(DOT, x, 1.6, z, c, 9, 2.6, .17, .8, 5); break }
+        // The old walls go down in a cloud, out of which the new ones spring up; the higher the level, the bigger the show.
+        const n = e.n ?? 2
+        for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, s = Math.sin(a), k = Math.cos(a); fx.puff(PUFF, x + s * half, .3 + Math.random() * .8, z + k * half, i & 1 ? C.white : dirt, { life: .7, size: .38, grow: .95, vx: s * 2.6, vy: 1.1, vz: k * 2.6, drag: 2.2, a: .85 }) }
+        this.burst(CROSS, x, 1.6, z, C.gold, 8 + n * 4, 2.2 + n * .3, .17, .9, 5 + n * .5)
+        fx.ring(RAYS, x, z, 0, half * (1.2 + n * .22), C.gold, .7, .85, 1)
+        if (n >= 4) this.column(x, z, c, n === 5 ? 1.25 : .8)
         break
       }
       case 'study': fx.ring(RAYS, x, z, 0, 3.4, C.lilac, .8, .8, 1); break
@@ -206,6 +246,25 @@ export class Blasts {
         }
         break
       }
+      case 'blow': this.blow(e, dirt); break
+      case 'windup': if (e.kind === 'stomp' || e.kind === 'slam' || e.kind === 'meteor' || e.kind === 'blaze') fx.ring(RAYS, x, z, 0, (e.r ?? 1) * 2.4, C.red, .6, .5, .4); break
+      case 'hurl':
+        if (e.kind !== 'meteor' && e.kind !== 'bomb') for (let i = 0; i < 6; i++) fx.puff(PUFF, x, (e.y ?? 2) + .2, z, C.steel, { life: .35, size: .2, grow: .4, vx: (Math.random() - .5) * 4, vy: 1 + Math.random() * 2, vz: (Math.random() - .5) * 4, drag: 3, a: .55 })
+        break
+      case 'crack': {
+        const r = e.r ?? 1.5
+        works.rubble(x, z, r, C.stone, 9); works.rubble(x, z, r, rgb(planOf(e.kind as BuildKind).tint), 5)
+        fx.puff(STAR, x, 1.6, z, C.white, { life: .14, size: 1.3, add: 1 })
+        for (let i = 0; i < 7; i++) fx.puff(PUFF, x + (Math.random() - .5) * r * 2, .5 + Math.random() * 2, z + (Math.random() - .5) * r * 2, dirt, { life: .8, size: .34, grow: .7, vy: .9, drag: 1.5, a: .7 })
+        works.kick(x, z)
+        break
+      }
+      case 'drum': fx.ring(SHOCK, x, z, .4, e.r ?? 8, C.gold, .7, .26); fx.puff(STAR, x, 2.1, z, C.gold, { life: .18, size: .8, add: 1 }); break
+      case 'exhume':
+        fx.ring(RAYS, x, z, 0, 2.6, C.violet, .8, .9, 1); fx.ring(GLOW, x, z, .6, 2.6, C.violet, .7, .8, 1)
+        for (let i = 0; i < 16; i++) { const a = Math.random() * 6.28, d = .6 + Math.random() * 1; fx.puff(i % 3 ? CHIP : PUFF, x + Math.sin(a) * d, .1, z + Math.cos(a) * d, dirt, { life: .7, size: i % 3 ? .15 : .4, vx: Math.sin(a), vy: 3 + Math.random() * 3, vz: Math.cos(a), g: 14, a: .85, spin: 6 }) }
+        this.burst(DOT, x, .4, z, C.lilac, 9, 1.6, .15, .8, 4)
+        break
       case 'strike': {
         const h = 6.5, ox = (Math.random() - .5) * 3, oz = (Math.random() - .5) * 3
         this.lightning([x + ox, h, z + oz, x + ox * .4, h * .55, z + oz * .4, x, .2, z], C.lilac, .3)
@@ -243,7 +302,26 @@ export class Blasts {
       case 'heroback': this.column(x, z, C.gold, 1); break
       case 'wall': for (let i = 0; i < 6; i++) fx.puff(PUFF, x + (Math.random() - .5) * 1.8, .2, z + (Math.random() - .5) * 1.2, dirt, { life: .55, size: .2, grow: .4, vy: .8, a: .75 }); if (e.n === 3) this.burst(DOT, x, 1, z, C.mithril, 6, 2, .14, .6, 3); break
       case 'mend': this.burst(DOT, x, .8, z, C.mithril, 4, 1.2, .12, .8, 2.4); break
-      case 'wallfall': works.rubble(x, z, .9, WALL_TONES[e.n ?? 0], 16); for (let i = 0; i < 7; i++) fx.puff(PUFF, x + (Math.random() - .5) * 2, .4, z + (Math.random() - .5) * 1.4, dirt, { life: .7, size: .3, grow: .6, vx: (Math.random() - .5) * 3, vy: 1, vz: (Math.random() - .5) * 3, drag: 2, a: .8 }); this.shake(.16, x, z); break
+      case 'slam': {
+        // The front rank runs into the stones: dust all along the foot of the wall, splinters above it.
+        const c = Math.cos(e.a ?? 0), s = Math.sin(e.a ?? 0), side = e.side ?? 1
+        for (let i = 0; i < 6; i++) { const u = (Math.random() - .5) * 2, v = side * (.6 + Math.random() * .6); fx.puff(PUFF, x + c * u - s * v, .3, z + s * u + c * v, dirt, { life: .6, size: .24, grow: .6, vx: -s * v * 3, vy: 1.4, vz: c * v * 3, drag: 2.6, a: .8 }) }
+        works.rubble(x, z, .6, WALL_TONES[e.n ?? 0], 5)
+        this.shake(.09, x, z)
+        break
+      }
+      case 'smite': {
+        const c = Math.cos(e.a ?? 0), s = Math.sin(e.a ?? 0), side = e.side ?? 1, k = Math.min(1.6, e.r ?? 1)
+        fx.puff(STAR, x - s * side * .6, 1.2, z + c * side * .6, C.white, { life: .13, size: .6 + k * .5, add: 1 })
+        works.rubble(x, z, .7, WALL_TONES[e.n ?? 0], Math.round(3 + k * 3))
+        this.shake(.05 + k * .07, x, z)
+        break
+      }
+      case 'wallfall':
+        works.topple(x, z, e.a ?? 0, e.n ?? 0, e.side ?? 1)
+        works.rubble(x, z, .9, WALL_TONES[e.n ?? 0], 16)
+        this.shake(.18, x, z)
+        break
       case 'ruin': {
         const c = rgb(planOf(e.kind as BuildKind).tint), r = e.r ?? 1.5
         works.rubble(x, z, r, C.stone, 26); works.rubble(x, z, r, c, 14); works.rubble(x, z, r, C.wood, 12)
@@ -269,10 +347,58 @@ export class Blasts {
         break
     }
   }
+  /** A giant's blow has landed. */
+  private blow(e: Event, dirt: readonly number[]) {
+    const { fx, works } = this, { x, z } = e, r = e.r ?? 3
+    /** Dust that rolls outwards along the ground. */
+    const roll = (n: number, speed: number, size: number) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random() * .3, v = speed * (.8 + Math.random() * .4); fx.puff(PUFF, x + Math.sin(a) * r * .4, .25, z + Math.cos(a) * r * .4, dirt, { life: .75, size, grow: size * 1.7, vx: Math.sin(a) * v, vy: .8, vz: Math.cos(a) * v, drag: 2.4, a: .8 }) } }
+    const chips = (n: number, up: number, size: number) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, d = Math.random() * r * .8, v = 1 + Math.random() * 4; fx.puff(CHIP, x + Math.sin(a) * d, .2, z + Math.cos(a) * d, dirt, { life: 1, size, vx: Math.sin(a) * v, vy: up * (.5 + Math.random() * .6), vz: Math.cos(a) * v, g: 19, spin: 8 }) } }
+    switch (e.kind) {
+      case 'sweep': {
+        // The club leaves a bright arc behind it.
+        const from = Math.random() * 6.28
+        for (let i = 0; i < 16; i++) { const a = from + i / 16 * 4.6, s = Math.sin(a), c = Math.cos(a), v = 9; fx.puff(STREAK, x + s * r * .8, .9, z + c * r * .8, i % 3 ? C.gold : C.white, { life: .16 + i * .008, size: .1, long: 7, vx: c * v, vy: .4, vz: -s * v, add: 1 }) }
+        fx.ring(SHOCK, x, z, r * .5, r * 1.1, C.steel, .25, .7)
+        roll(8, r * 1.8, .24)
+        this.shake(.08, x, z)
+        break
+      }
+      case 'butt': fx.puff(STAR, x, 1, z, C.white, { life: .13, size: 1.1, add: 1 }); roll(6, 4, .22); this.shake(.07, x, z); break
+      case 'slam': case 'stomp': {
+        const big = e.kind === 'stomp'
+        fx.ring(SHOCK, x, z, r * .2, r * 1.12, C.white, .42, .95); fx.ring(SHOCK, x, z, r * .1, r * 1.4, dirt, .7, .8, 0); fx.ring(GLOW, x, z, r * .5, r, C.amber, .3, .7, 1)
+        fx.puff(STAR, x, .7, z, C.white, { life: .16, size: r * .8, add: 1 })
+        roll(big ? 34 : 20, r * 1.9, big ? .55 : .4); chips(big ? 34 : 18, big ? 11 : 8, big ? .26 : .2)
+        this.land.scorch(x, z, r * .7, .5)
+        this.shake(big ? 1.15 : .6, x, z)
+        break
+      }
+      case 'blaze': {
+        for (let i = 0; i < 46; i++) { const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * r; fx.puff(FLAME, x + Math.sin(a) * d, .4, z + Math.cos(a) * d, i % 4 ? C.fire : C.gold, { life: .5 + Math.random() * .4, size: .8, grow: .3, vy: 3 + Math.random() * 4, add: 1, a: .9, rot: (Math.random() - .5) * .5 }) }
+        this.boom(x, z, r * .8, C.fire, .9)
+        this.shake(.6, x, z)
+        break
+      }
+      case 'breath': {
+        const y = e.y ?? 5.6
+        for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * r; fx.puff(FLAME, x + Math.sin(a) * d, y + (Math.random() - .5) * 1.4, z + Math.cos(a) * d, i % 4 ? C.fire : C.gold, { life: .3 + Math.random() * .3, size: .7, grow: .5, vy: 1, add: 1, a: .9, rot: Math.random() * 6 }) }
+        break
+      }
+      case 'boulder': case 'stone': {
+        const big = e.kind === 'boulder'
+        this.boom(x, z, r * .85, C.amber, big ? .8 : .6); roll(big ? 16 : 10, r * 2, .4); chips(big ? 22 : 12, 9, .24)
+        works.rubble(x, z, 1, C.stone, big ? 16 : 9)
+        this.shake(big ? .42 : .28, x, z)
+        break
+      }
+      case 'powder': this.boom(x, z, r * .9, C.amber, .5); this.shake(.1, x, z); break
+      default: this.boom(x, z, r, C.fire, e.kind === 'pot' ? .55 : .9); this.burst(FLAME, x, .5, z, C.fire, e.kind === 'pot' ? 8 : 14, 4, .5, .6, 4); this.shake(e.kind === 'pot' ? .1 : .3, x, z)
+    }
+  }
   private firework(x: number, y: number, z: number) {
     const c = [C.gold, C.core, C.pink, C.green, C.lilac][Math.floor(Math.random() * 5)]
     this.fx.puff(STAR, x, y, z, C.white, { life: .2, size: 2, add: 1 })
     for (let i = 0; i < 46; i++) { const a = Math.random() * 6.28, b = Math.acos(Math.random() * 2 - 1), v = 7 + Math.random() * 3; this.fx.puff(DOT, x, y, z, i % 4 ? c : C.white, { life: 1.1, size: .26, vx: Math.sin(b) * Math.sin(a) * v, vy: Math.cos(b) * v, vz: Math.sin(b) * Math.cos(a) * v, g: 5, drag: 1.1, add: 1 }) }
   }
-  dispose() { for (const b of [this.arrows, this.balls, this.bombs, this.pots]) b.dispose(); for (const t of this.trash) t.dispose() }
+  dispose() { for (const b of this.toys) b.dispose(); for (const t of this.trash) t.dispose() }
 }

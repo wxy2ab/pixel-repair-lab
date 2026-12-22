@@ -1,0 +1,21 @@
+# title 松鼠 / Squirrel
+# More tail than squirrel: a russet mite with tufted ears that sits up on its hind legs and runs in bounds.
+def white(m) = m | mat("fur", color=(1,.99,.96), roughness=.9)
+def dark(m) = m | mat("eye", color=(.13,.11,.16), roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(1,0,1))
+def coat(m) = m | mat("coat", color=(.92,.5,.24), roughness=.85)
+def plume(m) = m | mat("plume", color=(1,.64,.34), roughness=.85)
+
+body__trunk = coat(revolve([(.07,.04),(.14,.12),(.13,.28),(.07,.38)],segs=7) | scale(1,1.1,1))
+body__belly = white(revolve([(.04,.08),(.1,.15),(.09,.27),(.04,.34)],segs=7) | move(0,-.055,0))
+head__skull = coat(revolve([(.05,.32),(.12,.4),(.11,.5),(.04,.57)],segs=7) | scale(1,1.12,1) | move(0,-.08,0))
+head__snout = white(cone(.06,.03,.08,segs=6) | rot(94,0,0) | move(0,-.21,.41))
+head__ears = coat(cone(.04,.006,.13,segs=4) | rot(0,16,0) | move(.075,-.05,.58) | mirror(x))
+head__eyes = dark(box(.03,.03,.05) | move(.075,-.175,.47) | mirror(x))
+head__pivot = pivot() | move(0,-.04,.36)
+fleg__paw = coat(cone(.03,.04,.14,segs=5) | rot(-50,0,0) | move(.06,-.14,.24) | mirror(x))
+fleg__pivot = pivot() | move(.07,-.08,.28)
+hleg__foot = coat(revolve([(.05,0),(.07,.06),(.04,.13)],segs=5) | scale(1,1.6,1) | move(.09,-.02,0) | mirror(x))
+hleg__pivot = pivot() | move(.09,.02,.12)
+tail__plume = plume(extrude2d([(.04,.02),(.14,.0),(.3,.12),(.36,.36),(.32,.6),(.18,.74),(.04,.68),(.1,.58),(.16,.42),(.12,.24)],-.09,.09) | bevel(sharp,.02) | rot(90,0,90) | move(0,.02,.04))
+tail__pivot = pivot() | move(0,.1,.08)

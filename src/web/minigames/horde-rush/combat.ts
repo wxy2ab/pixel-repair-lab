@@ -2,10 +2,12 @@
 import { FOE, FOE_AIR } from './crowd'
 import type { Battle, Building, MineState } from './engine'
 import type { Squad } from './squads'
-import { CORE, HERO, MINE_PLANS, type Mine, type TowerKind, type TowerStats } from './tech'
+import { CORE, HERO, MINE_PLANS, type BuildKind, type Mine, type TowerKind, type TowerStats } from './tech'
 import type { CoverKind, DamageType } from './types'
+import { harry, maul } from './wrath'
 
-export type ShotKind = 'arrow' | 'heavy' | 'ball' | 'shell' | 'bomb' | 'quake' | 'pot' | 'shard' | 'spark'
+/** The axe is the only one of the horde's: whatever its giants throw is in wrath.ts. */
+export type ShotKind = 'arrow' | 'heavy' | 'ball' | 'shell' | 'bomb' | 'quake' | 'pot' | 'shard' | 'spark' | 'axe'
 export interface Shot {
   k: ShotKind
   x0: number; y0: number; z0: number
@@ -21,7 +23,7 @@ export interface Shot {
   s: TowerStats | null
   shards: number
 }
-export interface Pool { kind: 'fire' | 'storm'; x: number; z: number; r: number; left: number; total: number; dps: number; type: DamageType; slow: number; slowT: number; tick: number }
+export interface Pool { kind: 'fire' | 'storm'; x: number; z: number; r: number; left: number; total: number; dps: number; type: DamageType; slow: number; slowT: number; tick: number; /** 1 when it burns the defenders. */ against?: 0 | 1 }
 
 /** How well each shelter stands up to each kind of harm. */
 const TAKES: Record<CoverKind, Record<DamageType, number>> = {
@@ -30,7 +32,12 @@ const TAKES: Record<CoverKind, Record<DamageType, number>> = {
   vehicle: { pierce: .45, fire: 1.35, magic: .75, blast: 1.7, holy: .8, charge: .6 },
 }
 /** Where a tower's shots leave it, above the ground. */
-export const MUZZLE: Record<TowerKind, number> = { arrow: 3.6, flame: 2.5, magic: 4.3, cannon: 2, bomb: 2.3, holy: 4.5 }
+const MUZZLES: Record<TowerKind, readonly number[]> = {
+  arrow: [2.9, 3.4, 4.1, 4.9, 4.1, 5.6], flame: [1.9, 2.4, 3.1, 3.7, 3.7, 3.6], magic: [2, 3.3, 4.3, 5.4, 5, 4.9],
+  cannon: [1.1, 1.9, 2.7, 3.4, 3.3, 2.6], bomb: [1.7, 2.4, 3.2, 4, 3.6, 4.2], holy: [2.5, 3.6, 4.6, 5.9, 5.8, 4.4],
+}
+/** How high a tower's shots start: a tower grows with every level, and each calling has a build of its own. */
+export const muzzleOf = (t: { kind: BuildKind; level: number; spec: number }) => MUZZLES[t.kind as TowerKind][t.spec ? 3 + t.spec : Math.min(4, t.level) - 1]
 const CAUSE: Record<DamageType, string> = { pierce: 'pierce', fire: 'fire', magic: 'magic', blast: 'blast', holy: 'magic', charge: 'charge' }
 
 function mark(b: Battle, i: number, s: TowerStats | null) {
@@ -140,7 +147,7 @@ export function fireTowers(b: Battle, dt: number) {
 function face(b: Battle, t: Building, i: number) { t.turn = Math.atan2(b.crowd.x[i] - t.x, b.crowd.z[i] - t.z); t.fired = 0 }
 
 function fire(b: Battle, t: Building, s: TowerStats): boolean {
-  const c = b.crowd, y = MUZZLE[t.kind as TowerKind]
+  const c = b.crowd, y = muzzleOf(t)
   switch (s.style) {
     case 'volley': {
       const heavy = t.spec === 2, list = leaders(b, t.x, t.z, s, s.shots, s.dmg)
@@ -288,6 +295,7 @@ function land(b: Battle, p: Shot, homing: boolean) {
       }
       return
     }
+    case 'axe': if (homing) harry(b, p.target, p.dmg, p.x0, p.z0); return
     case 'spark':
       b.emit({ k: 'spark', x: p.x1, z: p.z1, y: p.y1 })
       if (homing) { const layer = c.layer[p.target]; blast(b, p.x1, p.z1, 1.1, p.dmg, 'magic', { air: layer === FOE_AIR, ground: layer === FOE, push: .8 }) }
@@ -312,7 +320,8 @@ export function runPools(b: Battle, dt: number) {
     p.left -= dt
     p.tick -= dt
     if (p.tick <= 0) {
-      if (p.kind === 'storm') {
+      if (p.against) { p.tick = .25; maul(b, p.x, p.z, p.r, p.dps * .25) }
+      else if (p.kind === 'storm') {
         p.tick = .16
         const n = c.around(FOE, p.x, p.z, p.r)
         if (n) {

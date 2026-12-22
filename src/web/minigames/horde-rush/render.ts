@@ -2,12 +2,14 @@
 // only reads the battle; what the player does goes through the engine's own commands.
 import * as THREE from 'three'
 import { Blasts } from './blasts'
+import { homesOn } from './critters'
+import { CritterView } from './critterview'
 import { CrowdView, Eye } from './crowdview'
 import type { Battle, Building, WallPiece } from './engine'
 import { CHEVRON, Fx, SHOCK, SPOT, rgb } from './fx'
 import { Land } from './land'
 import { ModelLibrary, type Shapes } from './models'
-import { portraits } from './portraits'
+import { portraits, Studio } from './portraits'
 import { clamp } from './rng'
 import { Scenery } from './scenery'
 import { Works } from './works'
@@ -32,7 +34,9 @@ export class View {
   private scene = new THREE.Scene()
   private camera = new THREE.PerspectiveCamera(FOV, 1, 1, 260)
   private lib: ModelLibrary
+  private studio: Studio
   private scenery: Scenery
+  private critters: CritterView
   private blasts: Blasts
   private eye = new Eye()
   private rim: { value: THREE.Color }
@@ -63,6 +67,7 @@ export class View {
     renderer.shadowMap.autoUpdate = false
     const { map } = battle
     this.lib = new ModelLibrary(shapes)
+    this.studio = new Studio(renderer, this.lib)
     this.land = new Land(map)
     const p = this.land.palette
     this.rim = { value: new THREE.Color(p.rim).multiplyScalar(.5) }
@@ -70,12 +75,14 @@ export class View {
     this.scene.fog = new THREE.Fog(p.fog, 84, 176)
     this.scene.add(new THREE.HemisphereLight(p.sky, p.bounce, p.skyK))
     this.sun = this.light()
-    this.scenery = new Scenery(map, this.land, this.lib, this.rim)
+    const homes = homesOn(map, this.land)
+    this.scenery = new Scenery(map, this.land, this.lib, this.rim, homes)
+    this.critters = new CritterView(battle, this.lib, this.land, this.fx, homes, this.scenery.cover, this.rim)
     this.crowd = new CrowdView(battle, this.lib, this.land, this.fx, this.rim)
     this.works = new Works(battle, this.lib, this.land, this.fx, this.rim)
     this.blasts = new Blasts(battle, this.fx, this.crowd, this.works, this.land, this.rim)
     this.blasts.shake = (k, x, z) => { this.tremor = Math.min(1.5, this.tremor + k * clamp(1.25 - Math.hypot(x - this.tx, z - this.tz) / (this.dist * .75), 0, 1)) }
-    this.scene.add(this.land.group, this.scenery.group, this.crowd.group, this.works.group, this.blasts.group, this.fx.group)
+    this.scene.add(this.land.group, this.scenery.group, this.critters.group, this.crowd.group, this.works.group, this.blasts.group, this.fx.group)
     this.tx = this.gx = map.core.x
     this.tz = this.gz = map.core.z - 13
     this.setGrade(o.grade ?? 0)
@@ -84,7 +91,7 @@ export class View {
   /** A phone may take the graphics card away while the page is out of sight. Everything is sent there again but the shadows. */
   private restored = () => { this.works.moved = true }
   /** Readies what has not been on the screen yet, so that the first shot or blast does not make the picture stutter. */
-  warm() { this.renderer.compile(this.scene, this.camera) }
+  warm() { this.renderer.compile(this.scene, this.camera); this.studio.warm() }
 
   private light() {
     const { w, h } = this.battle.map, p = this.land.palette, sun = new THREE.DirectionalLight(p.sun, p.sunK)
@@ -116,7 +123,7 @@ export class View {
   }
   /** The sheet of small pictures for the buttons. Drawn on this canvas, so it has to be asked for before the first frame. */
   portraits() {
-    const sheet = portraits(this.renderer, this.lib)
+    const sheet = portraits(this.studio)
     this.setGrade(this.grade)
     return sheet
   }
@@ -184,7 +191,7 @@ export class View {
     const ray = this.cast(px, py), box = new THREE.Box3(), hit = new THREE.Vector3()
     let best: Building | null = null, near = Infinity
     for (const b of this.battle.buildings) {
-      box.min.set(b.x - b.half, 0, b.z - b.half); box.max.set(b.x + b.half, b.half > 2 ? 3.4 : 4.4, b.z + b.half)
+      box.min.set(b.x - b.half, 0, b.z - b.half); box.max.set(b.x + b.half, this.works.top(b.id) * .82, b.z + b.half)
       if (!ray.intersectBox(box, hit)) continue
       const d = hit.distanceTo(ray.origin)
       if (d < near) { near = d; best = b }
@@ -224,7 +231,7 @@ export class View {
     this.land.time.value += live || dt * .4
     fx.open()
     if (b.fx.length) {
-      for (const e of b.fx) this.blasts.event(e)
+      for (const e of b.fx) { this.blasts.event(e); this.critters.hear(e) }
       b.fx.length = 0
     }
     if (this.follow && b.hero.i >= 0) { const i = b.hero.i; this.gx += (b.crowd.x[i] - this.gx) * Math.min(1, dt * 4); this.gz += (b.crowd.z[i] - 2 - this.gz) * Math.min(1, dt * 4); this.confine() }
@@ -235,6 +242,7 @@ export class View {
 
     this.scenery.rush = b.phase === 'playing' && b.queue.length ? 1 : 0
     this.scenery.frame(live)
+    this.critters.draw(live, this.eye)
     this.crowd.draw(alpha, live, this.eye)
     this.works.draw(live)
     this.blasts.draw(alpha, live, step)
@@ -245,6 +253,7 @@ export class View {
 
     if ((this.wearT += live) > .2) { this.land.settle(this.wearT); this.wearT = 0 }
     if (b.map.ground.version !== this.built) { this.built = b.map.ground.version; this.scenery.clear([...b.map.ground.boxes.values()]); this.works.moved = true }
+    this.studio.develop()
     // Shadows of buildings and trees change rarely; turning towers get by with a few updates a second.
     if (this.works.moved && (this.shadowT -= dt) <= 0) { this.renderer.shadowMap.needsUpdate = true; this.works.moved = false; this.shadowT = .1 }
     this.renderer.render(this.scene, this.camera)
@@ -291,7 +300,7 @@ export class View {
   get stats() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, seen: this.crowd.seen, sprites: this.fx.count, grade: this.grade, ms: this.pace } }
 
   dispose() {
-    this.blasts.dispose(); this.works.dispose(); this.crowd.dispose(); this.scenery.dispose(); this.land.dispose(); this.fx.dispose(); this.lib.dispose()
+    this.blasts.dispose(); this.works.dispose(); this.crowd.dispose(); this.critters.dispose(); this.scenery.dispose(); this.land.dispose(); this.fx.dispose(); this.studio.dispose(); this.lib.dispose()
     this.sun.shadow.dispose()
     this.canvas.removeEventListener('webglcontextrestored', this.restored)
     // Every battle gets a canvas of its own, so the old one gives its memory back at once.

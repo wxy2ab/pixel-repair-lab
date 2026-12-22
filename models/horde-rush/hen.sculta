@@ -1,0 +1,20 @@
+# title 母鸡 / Hen
+# White so that the game can tint it: round as a loaf, a red comb, a fan of a tail and wings that flutter when it runs.
+def white(m) = m | mat("fur", color=(1,.99,.96), roughness=.9)
+def dark(m) = m | mat("eye", color=(.13,.11,.16), roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(1,0,1))
+def red(m) = m | mat("comb", color=(.93,.24,.22), roughness=.85)
+def beak(m) = m | mat("beak", color=(1,.7,.2), roughness=.85)
+
+body__trunk = white(revolve([(.06,.11),(.2,.2),(.23,.32),(.14,.44),(.04,.48)],segs=8) | scale(.92,1.2,1))
+body__tail = white(extrude2d([(0,0),(.2,.02),(.34,.3),(.2,.34),(.06,.24)],-.05,.05) | rot(90,0,90) | move(0,.1,.3))
+head__neck = white(revolve([(.12,.3),(.1,.46),(.11,.56),(.05,.65)],segs=7) | move(0,-.17,0))
+head__comb = red(extrude2d([(-.1,0),(.08,0),(.11,.1),(.04,.06),(0,.13),(-.05,.06),(-.1,.1)],-.022,.022) | rot(90,0,90) | move(0,-.17,.62))
+head__beak = beak(cone(.045,.006,.12,segs=4) | rot(98,0,0) | move(0,-.33,.54))
+head__wattle = red(box(.04,.03,.08) | move(0,-.29,.45))
+head__eyes = dark(box(.025,.035,.04) | move(.095,-.21,.56) | mirror(x))
+head__pivot = pivot() | move(0,-.1,.36)
+wing__feathers = white(extrude2d([(.19,-.12),(.36,-.14),(.42,.08),(.3,.2),(.19,.14)],-.025,.025) | move(0,0,.36) | mirror(x))
+wing__pivot = pivot() | move(.19,0,.36)
+leg__shank = beak(box(.035,.035,.14) | move(.08,0,.08) | add(box(.09,.14,.025) | move(.08,-.03,.013)) | mirror(x))
+leg__pivot = pivot() | move(.08,0,.15)

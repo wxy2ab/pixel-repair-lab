@@ -1,0 +1,19 @@
+# title 绵羊 / Sheep
+# A cloud on four black sticks. Lambs are the same cloud at half the size.
+def white(m) = m | mat("fur", color=(1,.99,.96), roughness=.9)
+def dark(m) = m | mat("eye", color=(.13,.11,.16), roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(1,0,1))
+def black(m) = m | mat("face", color=(.24,.21,.26), roughness=.85)
+
+body__wool = white(revolve([(.16,-.52),(.34,-.4),(.4,-.12),(.37,.1),(.41,.3),(.26,.5),(.1,.56)],segs=9) | rot(90,0,0) | move(0,.02,.62))
+body__puffs = white(revolve([(.05,0),(.19,.07),(.17,.18),(.04,.24)],segs=6) | move(.17,-.24,.79) | add(revolve([(.05,0),(.19,.07),(.17,.18),(.04,.24)],segs=6), at=[(-.19,-.06,.8),(.18,.2,.79),(-.12,.34,.79),(.02,-.02,.85)]))
+body__tail = white(revolve([(.04,0),(.1,.08),(.04,.2)],segs=6) | rot(-120,0,0) | move(0,.54,.72))
+head__face = black(revolve([(.07,-.16),(.13,-.02),(.14,.14),(.06,.24)],segs=7) | rot(104,0,0) | scale(1,1,1.05) | move(0,-.6,.78))
+head__cap = white(revolve([(.08,0),(.17,.08),(.13,.2),(.03,.26)],segs=7) | move(0,-.54,.82))
+head__ears = black(box(.16,.06,.05) | rot(0,18,0) | move(.18,-.55,.86) | mirror(x))
+head__eyes = white(box(.03,.03,.05) | move(.105,-.72,.83) | mirror(x))
+head__pivot = pivot() | move(0,-.42,.7)
+fleg__leg = black(cone(.05,.065,.34,segs=5) | move(.18,-.26,.17) | mirror(x))
+fleg__pivot = pivot() | move(.18,-.26,.36)
+hleg__leg = black(cone(.05,.065,.34,segs=5) | move(.18,.28,.17) | mirror(x))
+hleg__pivot = pivot() | move(.18,.28,.36)

@@ -14,8 +14,23 @@ const CREASE = 62 * Math.PI / 180
 
 /** How each named joint moves; the crowd shader looks at the number. */
 export const JOINTS: Record<string, number> = {
-  body: 0, head: 1, leg: 2, arml: 3, armr: 4, wing: 5, fleg: 6, hleg: 7, tail: 8, wheel: 9, wheelb: 9, cape: 10, log: 11, spin: 12, mount: 13,
+  body: 0, head: 1, leg: 2, arml: 3, armr: 4, wing: 5, fleg: 6, hleg: 7, tail: 8, wheel: 9, wheelb: 9, cape: 10, log: 11, spin: 12, mount: 13, train: 14, fan: 15,
 }
+/** Kit that a soldier only wears from some level of its camp on: `armr4` moves with `armr` and shows from level 4. */
+const KIT = /^([a-z]+)([2-5])$/
+export const KIT_STEP = 32
+/** The joints a soldier shows at a level. */
+export const kitted = (joints: readonly string[], level: number) => joints.filter(j => +(KIT.exec(j)?.[2] ?? 0) <= level)
+
+/** Which parts of a model belong to a building of this level and calling. The digits of a part name its levels: `s23` stands at
+ * levels 2 and 3, `s5` under either calling, and `a` or `b` is what one calling has to itself. A tower's head is `h1` to `h4`, `ha` or `hb`. */
+export function partsOf(kind: string, level: number, spec: number, lib: ModelLibrary) {
+  const own = spec === 1 ? 'a' : spec === 2 ? 'b' : '', step = own ? '5' : String(Math.min(4, level)), joints = lib.joints(kind), head = 'h' + (own || step)
+  return { base: joints.filter(j => j === own || (/^s\d+$/.test(j) && j.includes(step))), head: joints.includes(head) ? [head] : null }
+}
+/** The parts of the court round the core. Each of its three studies adds something at the first rank, half-way and at the last. */
+export const courtOf = (studies: Readonly<Record<string, number>>) =>
+  ['base', ...['hp', 'guard', 'power'].flatMap(k => [1, 3, 5].flatMap((rank, i) => ((studies['core-' + k] ?? 0) >= rank ? [k + (i + 1)] : [])))]
 
 export class ModelLibrary {
   private cache = new Map<string, THREE.BufferGeometry>()
@@ -49,10 +64,10 @@ export class ModelLibrary {
   }
 
   private make(model: string, joints: readonly string[], limbs: boolean, coarse: number) {
-    const pos: number[] = [], nor: number[] = [], rgb: number[] = [], glow: number[] = [], limb: number[] = []
+    const pos: number[] = [], nor: number[] = [], rgb: number[] = [], glow: number[] = [], sway: number[] = []
     const tint = new THREE.Color()
     for (const joint of joints) {
-      const code = JOINTS[joint] ?? 0, [px, py, pz] = limbs && code ? this.pivot(model, joint) : [0, 0, 0]
+      const [, limb = joint, from = 0] = KIT.exec(joint) ?? [], code = JOINTS[limb] ?? 0, [px, py, pz] = limbs && code ? this.pivot(model, limb) : [0, 0, 0]
       for (const piece of this.shapes[model]?.[joint] ?? []) {
         if (piece.color === PIVOT) continue
         const soup = coarse ? cluster(piece, coarse) : unroll(piece)
@@ -67,7 +82,7 @@ export class ModelLibrary {
           rgb.push(tint.r, tint.g, tint.b)
           glow.push(piece.glow ?? 0)
           // Limbs that come in pairs share one joint; the side of the body tells them apart.
-          if (limbs) limb.push(PAIRS.has(code) ? Math.sign(middle(soup, i) || 1) * Math.abs(px) : px, py, pz, code)
+          if (limbs) sway.push(PAIRS.has(code) ? Math.sign(middle(soup, i) || 1) * Math.abs(px) : px, py, pz, code + +from * KIT_STEP)
         }
         geo.dispose(); if (round !== geo) round.dispose()
       }
@@ -78,7 +93,7 @@ export class ModelLibrary {
     flat.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
     flat.setAttribute('color', new THREE.Float32BufferAttribute(rgb, 3))
     flat.setAttribute('aGlow', new THREE.Float32BufferAttribute(glow, 1))
-    if (limbs) flat.setAttribute('aLimb', new THREE.Float32BufferAttribute(limb, 4))
+    if (limbs) flat.setAttribute('aLimb', new THREE.Float32BufferAttribute(sway, 4))
     const out = mergeVertices(flat, 1e-3)
     flat.dispose()
     out.computeBoundingSphere()

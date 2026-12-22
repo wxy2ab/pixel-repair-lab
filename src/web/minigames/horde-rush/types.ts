@@ -4,7 +4,8 @@ export type Text = Record<Locale, string>
 /** 0 is the attacking horde, 1 the defenders. */
 export type Side = 0 | 1
 
-export type FoeKind = 'grunt' | 'runner' | 'legion' | 'acolyte' | 'rider' | 'brute' | 'ogre' | 'golem' | 'titan' | 'ram' | 'wagon' | 'bat' | 'gargoyle' | 'drake'
+export type FoeKind = 'grunt' | 'runner' | 'bomber' | 'hurler' | 'berserker' | 'legion' | 'acolyte' | 'rider' | 'brute' | 'drummer' | 'necromancer' | 'skeleton' | 'ogre' | 'golem' | 'titan' | 'overlord' | 'ram' | 'wagon' | 'catapult'
+  | 'bat' | 'gargoyle' | 'airship' | 'drake'
 export type AllyKind = 'footman' | 'warrior' | 'knight' | 'mech' | 'spellblade' | 'arcknight' | 'balloon' | 'eagle' | 'griffin' | 'hero'
 export type UnitKind = FoeKind | AllyKind
 
@@ -26,6 +27,8 @@ export interface UnitDef {
   speed: number
   /** Body radius. */
   r: number
+  /** How far a long body reaches ahead of its middle: with this it stops at a wall. A ram leaves room for the swing of its trunk. */
+  nose?: number
   mass: number
   /** Damage per second to walls and buildings while it pushes against them. */
   siege: number
@@ -35,6 +38,12 @@ export interface UnitDef {
   /** Heavy bodies: they survive many clashes, and shoulder their way to a wall that holds the horde up. */
   big?: boolean
   breaker?: boolean
+  /** Does something on its own account besides running: see wrath.ts. */
+  wild?: boolean
+  /** Goes up in a blast of this size when it falls or runs into something. */
+  powder?: { r: number; harm: number; smash: number }
+  /** How many more it wounds with each blow. */
+  cleave?: number
   /** Room between files and between ranks. */
   gapF: number
   gapR: number

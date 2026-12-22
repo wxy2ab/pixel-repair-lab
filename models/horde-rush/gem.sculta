@@ -1,0 +1,4 @@
+# title 技艺宝石 / Skill gem
+# A cut stone that circles a building for each rank of a skill it has learnt. White, because the game tints it.
+def stone(m) = m | mat("stone", color=(1,1,1), roughness=.3, emissive=(.6,.6,.6))
+root__stone = stone(revolve([(.02,0),(.17,.2),(.15,.3),(.02,.44)],segs=6))

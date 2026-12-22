@@ -1,0 +1,19 @@
+# title 兔子 / Rabbit
+# Two long ears on a cotton ball. White, for tinting; it only ever hops.
+def white(m) = m | mat("fur", color=(1,.99,.96), roughness=.9)
+def dark(m) = m | mat("eye", color=(.13,.11,.16), roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(1,0,1))
+def pink(m) = m | mat("inner ear", color=(1,.72,.76), roughness=.85)
+
+body__trunk = white(revolve([(.08,-.2),(.16,-.1),(.18,.06),(.1,.2)],segs=7) | rot(90,0,0) | move(0,.04,.2))
+body__scut = white(revolve([(.02,0),(.08,.06),(.02,.13)],segs=6) | move(0,.24,.2))
+head__skull = white(revolve([(.05,.2),(.13,.29),(.12,.4),(.04,.47)],segs=7) | scale(1,1.1,1) | move(0,-.16,0))
+head__ears = white(extrude2d([(-.04,0),(.04,0),(.06,.2),(.015,.34),(-.05,.2)],-.02,.02) | rot(90,0,0) | rot(-14,10,0) | move(.06,-.12,.42) | mirror(x))
+head__inner = pink(extrude2d([(-.02,.03),(.02,.03),(.03,.19),(.01,.28),(-.025,.19)],0,.012) | rot(90,0,0) | rot(-14,10,0) | move(.06,-.142,.42) | mirror(x))
+head__nose = pink(box(.03,.03,.025) | move(0,-.305,.31))
+head__eyes = dark(box(.025,.035,.045) | move(.1,-.24,.36) | mirror(x))
+head__pivot = pivot() | move(0,-.1,.26)
+fleg__paw = white(cone(.03,.04,.12,segs=5) | move(.07,-.12,.06) | mirror(x))
+fleg__pivot = pivot() | move(.07,-.12,.14)
+hleg__foot = white(revolve([(.05,0),(.06,.06),(.03,.12)],segs=5) | scale(1,1.9,1) | move(.09,.1,0) | mirror(x))
+hleg__pivot = pivot() | move(.09,.12,.12)

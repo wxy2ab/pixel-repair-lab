@@ -11,10 +11,15 @@ import type { ModelLibrary } from './models'
 import { clamp } from './rng'
 import type { Squad } from './squads'
 import { crowdMaterial, GAITS, PROP, propMaterial } from './style'
+import { heroKit } from './tech'
 import type { UnitKind } from './types'
 import { UNITS } from './units'
 
 const KINDS = Object.keys(UNITS) as UnitKind[], TAU = Math.PI * 2
+/** How the giants strike: how high the arms go, where they come to rest after the blow, how far the body turns into it, and how high it leaps before it lands. */
+const POSE: Partial<Record<UnitKind, { up: number; end?: number; twist?: number; hop?: number }>> = {
+  ogre: { up: 1.1, twist: 1.15 }, golem: { up: 1.8, hop: .35 }, titan: { up: 1.8, hop: .8 }, overlord: { up: 1.5, twist: .7, hop: .2 }, catapult: { up: .9, end: -.3 }, ram: { up: .8 }, drake: { up: .5, hop: .5 },
+}
 const RUNNER = [['iPos', 4], ['iAct', 4], ['iLook', 4]] as const
 const DOME_VERT = /* glsl */`
 attribute vec4 iPos; attribute vec4 iDome;
@@ -58,6 +63,14 @@ const BLOB_FRAG = /* glsl */`
 varying vec2 vUv; varying float vDark;
 void main() { float d = dot(vUv, vUv); if (d > 1.0) discard; gl_FragColor = vec4(0.06, 0.07, 0.13, vDark * (1.0 - d) * (1.0 - d * 0.3)); }`
 
+/** Soft round shadows under whatever moves: place and radius, and how dark. */
+export function shades(cap: number) {
+  const shape = square(), mat = new THREE.ShaderMaterial({ vertexShader: BLOB_VERT, fragmentShader: BLOB_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+  const batch = new Batch(shape, mat, [['iPos', 4], ['iDark', 1]], cap)
+  batch.mesh.renderOrder = 1
+  return { batch, trash: [shape, mat] }
+}
+
 /** What the camera can see, and how near a body must be for its full model. */
 export class Eye {
   private planes = new Float32Array(24)
@@ -78,7 +91,9 @@ export class Eye {
   }
 }
 
-interface Body { kind: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; a: number; spin: number; turn: number; t: number; life: number; how: number; size: number }
+/** Soldiers of a high camp stand a little taller. */
+const stature = (kit: number) => 1 + .035 * Math.max(0, kit - 1)
+interface Body { kind: number; kit: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; a: number; spin: number; turn: number; t: number; life: number; how: number; size: number }
 
 export class CrowdView {
   readonly group = new THREE.Group()
@@ -97,6 +112,9 @@ export class CrowdView {
   private code = new Uint8Array(CAP).fill(255)
   private gen = new Uint16Array(CAP)
   private vis = new Int32Array(CAP)
+  private shoves = new Uint8Array(CAP)
+  /** The level of each camp, whose kit its soldiers wear. */
+  private kits = new Map<number, number>()
   private bodies: Body[] = []
   private loose: { x: number; y: number; z: number; vx: number; vy: number; vz: number; yaw: number; pitch: number; spin: number; t: number }[] = []
   /** Height of the ground, or of the leap over a brook or trunk, at each half metre. */
@@ -121,8 +139,9 @@ export class CrowdView {
     const premul = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor } as const
     this.domes = new Batch(this.keep(dome()), this.keep(new THREE.ShaderMaterial({ vertexShader: DOME_VERT, fragmentShader: DOME_FRAG, uniforms: { uTime: land.time }, ...premul })), [['iPos', 4], ['iDome', 4]], 8)
     this.domes.mesh.renderOrder = 5
-    this.blobs = new Batch(this.keep(square()), this.keep(new THREE.ShaderMaterial({ vertexShader: BLOB_VERT, fragmentShader: BLOB_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })), [['iPos', 4], ['iDark', 1]], 1024)
-    this.blobs.mesh.renderOrder = 1
+    const { batch, trash } = shades(1024)
+    this.blobs = batch
+    this.trash.push(...trash)
     this.group.add(this.domes.mesh, this.blobs.mesh)
     const { map } = battle
     this.lift = liftGrid(map)
@@ -141,12 +160,17 @@ export class CrowdView {
   }
 
   draw(alpha: number, dt: number, eye: Eye) {
-    const b = this.battle, c = b.crowd, { phase, ang, age, flash, hp, code, gen, vis } = this
+    const b = this.battle, c = b.crowd, { phase, ang, age, flash, hp, code, gen, vis, shoves } = this
     for (const x of this.near) x.begin()
     for (const x of this.far) x.begin()
     this.shields.begin(); this.domes.begin(); this.blobs.begin()
     const fine = eye.fine * eye.fine, turn = Math.min(1, dt * 11)
     let seen = 0
+    // Whoever is held up by a wall runs on the spot and shoves.
+    shoves.fill(0, 0, c.n)
+    for (const q of b.squads.list) if (q.leaning && !q.side) for (const i of q.slots) if (i >= 0) shoves[i] = 1
+    this.kits.clear()
+    for (const o of b.buildings) if (o.camp) this.kits.set(o.id, o.level)
     for (let i = 0; i < c.n; i++) {
       if (!c.alive[i]) continue
       if (code[i] === 255 || gen[i] !== c.gen[i]) {
@@ -155,30 +179,39 @@ export class CrowdView {
       const def = c.def[i], k = code[i], gait = GAITS[KINDS[k]], layer = c.layer[i], air = layer >= FOE_AIR, pace = c.pace[i]
       const x = c.px[i] + (c.x[i] - c.px[i]) * alpha, z = c.pz[i] + (c.z[i] - c.pz[i]) * alpha
       age[i] += dt
-      const run = c.stunT[i] > 0 ? 0 : clamp(pace / (def.speed * .55), 0, 1)
-      phase[i] += dt * (air ? (gait.flap ? TAU * 9 / (3 + def.height * 3) : 2.2) + pace * .5 : c.stunT[i] > 0 ? 0 : pace / gait.stride * TAU + (pace < .3 ? 2.4 : 0))
+      const shove = shoves[i] && c.stunT[i] <= 0, run = c.stunT[i] > 0 ? 0 : clamp(pace / (def.speed * .55), shove ? .5 : 0, 1)
+      phase[i] += dt * (air ? (gait.flap ? TAU * 9 / (3 + def.height * 3) : 2.2) + pace * .5 : c.stunT[i] > 0 ? 0 : Math.max(pace, shove ? def.speed * .6 : 0) / gait.stride * TAU + (pace < .3 ? 2.4 : 0))
       let turnBy = c.hd[i] - ang[i]
       turnBy -= Math.round(turnBy / TAU) * TAU
       ang[i] += turnBy * turn
       if (c.hp[i] < hp[i] - .01) { flash[i] = Math.min(1, flash[i] + (def.big ? .5 : .9)); hp[i] = c.hp[i] }
       else if (c.hp[i] > hp[i]) hp[i] = c.hp[i]
       if (flash[i] > 0) flash[i] = Math.max(0, flash[i] - dt * 6)
-      const y = (def.y ?? 0) + (air ? 0 : this.stand(x, z))
+      let y = (def.y ?? 0) + (air ? 0 : this.stand(x, z)), hit = c.swing[i] > 0 ? Math.min(1, c.swing[i] / .2) : 0, twist = 0
+      const act = c.raise[i], pose = act ? POSE[KINDS[k]] : undefined
+      if (pose) {
+        // The arms go up slowly and come down in a flash; then the giant gathers itself.
+        const up = act > 0 ? act * (2 - act) : 0, down = act < 0 ? -act : 0, fast = clamp((down - .8) / .2, 0, 1)
+        hit = act > 0 ? -pose.up * up : -(pose.up * fast + (pose.end ?? .45) * Math.min(1, down / .8) * (1 - fast))
+        twist = (pose.twist ?? 0) * (act > 0 ? -up : (1 - fast) * down - fast)
+        if (pose.hop) y += pose.hop * (act > .55 ? Math.sin((act - .55) / .45 * Math.PI * .62) : fast * .9)
+      }
       if (!eye.sees(x, y + def.height * .5, z, def.height + 1)) continue
       vis[seen++] = i
       const dx = x - eye.x, dy = y - eye.y, dz = z - eye.z, close = def.big ? 1.9 : 1
       const batch = dx * dx + dy * dy + dz * dz < fine * close ? this.near[k] : this.far[k]
       const o = batch.next() * 4, [P, A, L] = batch.data
-      P[o] = x; P[o + 1] = y; P[o + 2] = z; P[o + 3] = ang[i]
-      A[o] = phase[i]; A[o + 1] = air ? 1 : Math.max(.1, run); A[o + 2] = c.swing[i] > 0 ? Math.min(1, c.swing[i] / .2) : 0; A[o + 3] = 0
+      P[o] = x; P[o + 1] = y; P[o + 2] = z; P[o + 3] = ang[i] + twist
+      A[o] = phase[i]; A[o + 1] = air ? 1 : Math.max(.1, run); A[o + 2] = hit; A[o + 3] = 0
       const hot = 1 + flash[i] * 1.5
       let r = hot, g = hot, u = hot
       if (c.burnT[i] > 0) { const w = .5 + .5 * Math.sin(age[i] * 21 + i); r *= 1.5 + w * .4; g *= .85 + w * .3; u *= .45 }
       else if (c.stunT[i] > .2) { r *= .85; g *= 1.12; u *= 1.6 }
-      else if (c.slowT[i] > 0) { r *= .68; g *= .95; u *= 1.35 }
+      else if (c.slowT[i] > 0) { if (c.slowK[i] < 1) { r *= .68; g *= .95; u *= 1.35 } else { const w = .5 + .5 * Math.sin(age[i] * 9); r *= 1.16 + w * .16; u *= .82 } }
       else if (c.weakT[i] > 0) { r *= 1.25; g *= 1.15; u *= .7 }
       L[o] = r; L[o + 1] = g; L[o + 2] = u
-      L[o + 3] = age[i] < .26 && layer !== FOE ? .35 + 2.5 * age[i] : 1
+      const kit = layer === FOE || layer === FOE_AIR ? 0 : i === b.hero.i ? heroKit(b.studies) : this.kits.get(c.home[i]) ?? 1
+      L[o + 3] = (age[i] < .26 && layer !== FOE ? .35 + 2.5 * age[i] : 1) * stature(kit) + kit * 8
       const s = this.blobs.next(), [S, D] = this.blobs.data
       S[s * 4] = x + (air ? 1.6 : .14); S[s * 4 + 1] = air ? .05 : Math.min(0, y) + .04; S[s * 4 + 2] = z - (air ? 1.4 : .1); S[s * 4 + 3] = def.r * (def.big ? 1.25 : 1.42) * (air ? 1.15 : 1)
       D[s] = air ? .26 : .42 - Math.max(0, y) * .16
@@ -293,8 +326,9 @@ export class CrowdView {
     if (this.bodies.length > 620) return
     const speed = Math.hypot(e.vx ?? 0, e.vz ?? 0), a = e.a ?? 0, light = 1 / Math.sqrt(def.mass)
     const flung = how === 1 || (how === 3 && speed > 2.5)
+    const kit = foe ? 0 : def.kind === 'hero' ? heroKit(this.battle.studies) : this.kits.get(e.id ?? -1) ?? 1
     this.bodies.push({
-      kind, x: e.x, y, z: e.z, a, how,
+      kind, kit, x: e.x, y, z: e.z, a, how,
       vx: flung ? (e.vx ?? 0) * (1.1 + Math.random() * .5) * light + (Math.random() - .5) * 1.5 : -Math.sin(a) * 1.4, vz: flung ? (e.vz ?? 0) * (1.1 + Math.random() * .5) * light + (Math.random() - .5) * 1.5 : -Math.cos(a) * 1.4,
       vy: flung ? (4 + Math.random() * 5) * Math.min(1, light + .2) : how === 0 ? 2.4 : 1, turn: 0, spin: flung ? -(7 + Math.random() * 9) * light : -5.5, t: 0, life: how === 0 ? .2 : flung ? .85 : def.big ? .8 : .42, size: 1,
     })
@@ -315,7 +349,7 @@ export class CrowdView {
       A[k] = o.t * 8; A[k + 1] = .4; A[k + 2] = 0; A[k + 3] = o.how === 0 ? o.turn * .4 : o.turn
       const hot = o.how === 0 ? 1 + 2.4 * (1 - u) : o.how === 2 ? .3 : 1 + .8 * Math.max(0, 1 - u * 4)
       L[k] = hot; L[k + 1] = hot; L[k + 2] = o.how === 2 ? hot * 1.1 : hot
-      L[k + 3] = o.how === 0 ? 1.12 * (1 - u * u) : u < .6 ? 1 : 1 - (u - .6) / .4
+      L[k + 3] = (o.how === 0 ? 1.12 * (1 - u * u) : u < .6 ? 1 : 1 - (u - .6) / .4) * stature(o.kit) + o.kit * 8
     }
   }
 

@@ -1,0 +1,18 @@
+# title 小鸟 / Songbird
+# A ball of a bird, white for tinting, with long wings that fold when it lands.
+def white(m) = m | mat("fur", color=(1,.99,.96), roughness=.9)
+def dark(m) = m | mat("eye", color=(.13,.11,.16), roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(1,0,1))
+def beak(m) = m | mat("beak", color=(1,.72,.2), roughness=.85)
+def grey(m) = m | mat("wing", color=(.86,.88,.95), roughness=.85)
+
+body__ball = white(revolve([(.03,.06),(.13,.13),(.15,.24),(.12,.33),(.03,.39)],segs=7) | scale(1,1.15,1))
+body__tail = grey(extrude2d([(-.04,0),(.04,0),(.08,.26),(-.08,.26)],-.012,.012) | rot(-16,0,0) | move(0,.12,.2))
+head__cap = white(revolve([(.04,.26),(.115,.33),(.11,.43),(.03,.5)],segs=7) | move(0,-.1,0))
+head__beak = beak(cone(.035,.005,.11,segs=4) | rot(94,0,0) | move(0,-.25,.37))
+head__eyes = dark(box(.022,.03,.04) | move(.09,-.15,.4) | mirror(x))
+head__pivot = pivot() | move(0,-.06,.3)
+wing__long = grey(extrude2d([(.11,-.1),(.34,-.12),(.52,.02),(.32,.1),(.11,.1)],-.014,.014) | move(0,0,.27) | mirror(x))
+wing__pivot = pivot() | move(.11,0,.27)
+leg__stick = beak(box(.02,.05,.08) | move(.05,0,.04) | mirror(x))
+leg__pivot = pivot() | move(.05,0,.09)

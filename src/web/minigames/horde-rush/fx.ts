@@ -7,7 +7,7 @@ import { clamp } from './rng'
 /** Sprite shapes; the shader looks at the number. */
 export const PUFF = 0, STAR = 1, STREAK = 2, HALO = 3, CHIP = 4, FLAME = 5, DOT = 6, CROSS = 7
 /** Marks on the ground. */
-export const SHOCK = 0, GLOW = 1, FIRE = 2, STORM = 3, RANGE = 4, PLOT = 5, FROST = 6, RAYS = 7, CHEVRON = 8, SPOT = 9
+export const SHOCK = 0, GLOW = 1, FIRE = 2, STORM = 3, RANGE = 4, PLOT = 5, FROST = 6, RAYS = 7, CHEVRON = 8, SPOT = 9, DANGER = 10
 
 const SPRITE_VERT = /* glsl */`
 attribute vec4 iA; attribute vec4 iB; attribute vec4 iC;
@@ -17,8 +17,13 @@ void main() {
   vec2 q = position.xy * vec2(iC.z, 1.0) * iA.w;
   float c = cos(iC.y), s = sin(iC.y);
   vec4 m = viewMatrix * vec4(iA.xyz, 1.0);
-  m.xy += vec2(c * q.x - s * q.y, s * q.x + c * q.y);
+  vec2 o = vec2(c * q.x - s * q.y, s * q.x + c * q.y);
+  m.xy += o;
   gl_Position = projectionMatrix * m;
+  // A cloud rests on the ground instead of being cut off by it: in depth alone, its lower edge comes forward along the ground.
+  vec3 up = mat3(viewMatrix) * vec3(0.0, 1.0, 0.0);
+  vec4 fore = projectionMatrix * vec4(m.xy, min(m.z + max(0.0, -o.y) * up.y / max(up.z, 0.3), -0.5), 1.0);
+  gl_Position.z = fore.z / fore.w * gl_Position.w;
 }`
 const SPRITE_FRAG = /* glsl */`
 varying vec2 vUv; varying vec4 vTint; varying vec4 vKind;
@@ -95,7 +100,13 @@ void main() {
   } else if (k < 8.5) {
     float y = vUv.y * 0.9 + abs(vUv.x) * 0.72 - 0.2;
     a = smoothstep(0.3, 0.2, abs(y)) * smoothstep(0.86, 0.74, abs(vUv.x));
-  } else { float w = 0.13; a = smoothstep(1.0, 0.95, d) * smoothstep(1.0 - w, 1.0 - w + 0.05, d) + 0.16 * step(d, 1.0 - w); }
+  } else if (k < 9.5) { float w = 0.13; a = smoothstep(1.0, 0.95, d) * smoothstep(1.0 - w, 1.0 - w + 0.05, d) + 0.16 * step(d, 1.0 - w); }
+  else {
+    // A blow is about to land here: the disc fills from the middle, and when the red reaches the rim it is too late.
+    float w = 0.16 / vR, full = 1.0 - w, stripe = step(0.45, fract(atan(vUv.y, vUv.x) * floor(vR * 3.0 + 3.0) / 6.2832 + uTime * 0.3)), edge = smoothstep(0.12, 0.0, abs(d - t * full));
+    a = smoothstep(1.0, 1.0 - w * 0.25, d) * smoothstep(full - w * 0.2, full, d) * (0.5 + 0.5 * stripe) + 0.17 * step(d, full) + 0.3 * step(d, t * full) + 0.45 * edge * step(d, full);
+    c = mix(c, vec3(1.0, 0.85, 0.45), edge * 0.55);
+  }
   a *= vTint.a;
   if (a < 0.004) discard;
   gl_FragColor = vec4(c * a, a * (1.0 - add));

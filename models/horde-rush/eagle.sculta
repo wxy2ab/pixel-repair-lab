@@ -7,6 +7,8 @@ def beak(m) = m | mat("beak", color=(1,.78,.22), roughness=.6)
 def blue(m) = m | mat("harness", color=(.24,.54,1), roughness=.75)
 def dark(m) = m | mat("eye", color=(.14,.12,.2), roughness=.5)
 def pivot() = box(.02,.02,.02) | mat("pivot", color=(1,0,1))
+def gold(m) = m | mat("gold", color=(1,.78,.26), metallic=.3, roughness=.4)
+def glow(m) = m | mat("glow", color=(.55,1,1), roughness=.35, emissive=(.5,1,1))
 
 body__trunk = brown(revolve([(.08,-.46),(.2,-.2),(.25,.08),(.16,.32)],segs=8) | rot(0,0,22.5) | rot(90,0,0) | move(0,0,.42))
 body__harness = blue(cone(.255,.24,.1,segs=8) | rot(0,0,22.5) | rot(90,0,0) | move(0,-.03,.42))
@@ -19,3 +21,11 @@ wing__outer = tip(extrude2d([(.56,-.26),(.84,-.14),(.96,.12),(.8,.1),(.76,.22),(
 wing__pivot = pivot() | move(.16,0,.5)
 tail__fan = white(extrude2d([(-.08,0),(.08,0),(.2,.32),(0,.38),(-.2,.32)],-.02,.02) | move(0,.42,.42))
 tail__pivot = pivot() | move(0,.4,.42)
+
+# What its camp adds level by level.
+body2__helm = gold(revolve([(.14,-.08),(.195,.02),(.165,.12)],segs=7) | rot(90,0,0) | move(0,-.32,.55))
+body3__ribbons = blue(extrude2d([(.04,.3),(.13,.3),(.24,1.0),(.14,.92),(.08,1.04)],-.015,.015) | move(0,0,.36) | mirror(x))
+wing4__tips = gold(extrude2d([(.54,-.31),(.87,-.18),(1.02,.12),(.9,.02),(.56,-.2)],-.035,.035) | move(0,0,.51) | mirror(x))
+body4__chest = gold(revolve([(.15,-.45),(.225,-.2),(.27,.0)],segs=8) | rot(0,0,22.5) | rot(90,0,0) | move(0,-.02,.41))
+wing5__light = glow(extrude2d([(.62,.16),(.76,.24),(.82,.12),(.98,.14),(.96,.42),(.8,.32),(.74,.5)],-.018,.018) | move(0,0,.5) | mirror(x))
+body5__crest = glow(cone(.07,.01,.36,segs=4) | rot(-50,0,0) | move(0,-.26,.8))

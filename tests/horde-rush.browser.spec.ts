@@ -28,9 +28,20 @@ async function marked(game: Locator) {
   await expect.poll(async () => { const was = at; at = await read(); return !!at && !!was && at.x === was.x && at.y === was.y }, { timeout: 60_000 }).toBe(true)
   return at!
 }
-/** What lies on top of what in the lower half of the stage, once the message there has risen to its place. */
-const covered = (game: Locator) => game.evaluate(async el => {
-  await Promise.all((el.querySelector('.hr-toast')?.getAnimations() ?? []).map(a => a.finished))
+/** Puts what is in hand on the first free ground it finds in the lower half of the picture, and tells where that was. */
+async function settle(page: Page, game: Locator) {
+  const box = (await game.locator('.hr-field').boundingBox())!
+  for (let k = 0; k < 24; k++) {
+    const at = { x: box.x + box.width * (.24 + .52 * (k * .37 % 1)), y: box.y + box.height * (.34 + .3 * (k * .61 % 1)) }
+    await page.mouse.click(at.x, at.y)
+    if (await number(game, 'buildings')) return at
+  }
+  throw new Error('no free ground')
+}
+/** What lies on top of what in the lower half of the stage, with the message there at its final place. */
+const covered = (game: Locator) => game.evaluate(el => {
+  // Without waiting for it to rise: on a slow machine it would be gone by then.
+  for (const a of el.querySelector('.hr-toast')?.getAnimations() ?? []) a.finish()
   const parts = [...el.querySelectorAll('.hr-toast, .hr-hero, .hr-looks button, .hr-map, .hr-tabs button, .hr-wares')].map(e => ({ name: e.className || e.id || e.tagName, r: e.getBoundingClientRect() })).filter(p => p.r.width && p.r.height), found: string[] = []
   if (!el.querySelector('.hr-toast')) found.push('no message')
   parts.forEach((a, i) => parts.slice(i + 1).forEach(b => { if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2) found.push(`${a.name} and ${b.name}`) }))
@@ -92,10 +103,8 @@ test('a battle is kept over a reload, and another language changes nothing but t
   test.setTimeout(150_000)
   let game = await open(page, 12)
   await game.locator('[data-act=begin]').click()
-  const box = (await game.locator('.hr-field').boundingBox())!
   await page.keyboard.press('1')
-  // Somewhere in the lower half there is free ground beside the road.
-  for (let k = 0; k < 24 && await number(game, 'buildings') < 1; k++) await page.mouse.click(box.x + box.width * (.24 + .52 * (k * .37 % 1)), box.y + box.height * (.34 + .3 * (k * .61 % 1)))
+  await settle(page, game)
   await expect(game).toHaveAttribute('data-buildings', '1')
   await page.keyboard.press('Space')
   await expect(game).toHaveAttribute('data-wave', '1')
@@ -117,6 +126,51 @@ test('a battle is kept over a reload, and another language changes nothing but t
   await expect(game).toHaveAttribute('data-overlay', 'none')
 })
 
+test('a workshop takes a line of studies, pays back what is called off, and keeps the line over a reload', async ({ page }) => {
+  test.setTimeout(150_000)
+  await page.setViewportSize({ width: 960, height: 640 })
+  let game = await open(page, 14)
+  await game.locator('[data-act=begin]').click()
+  const crystal = (await game.locator('.hr-crystal').boundingBox())!
+  for (let i = 0; i < 11; i++) await page.mouse.click(crystal.x + crystal.width / 2, crystal.y + crystal.height / 2)
+  await expect.poll(() => number(game, 'gold')).toBeGreaterThan(999_999)
+  await game.locator('[data-tab=labs]').click()
+  await game.locator('[data-ware=workshop]').click()
+  const at = await settle(page, game), panel = () => game.locator('.hr-panel'), waiting = () => panel().locator('[data-wait]')
+  await page.mouse.click(at.x, at.y)
+  await expect(panel()).toContainText('工坊')
+
+  // The first study starts at once, the others line up behind it and are paid for at once.
+  const topics = panel().locator('[data-topic]'), gold = await number(game, 'gold')
+  await topics.nth(0).getByRole('button', { name: /^研究/ }).click()
+  await expect(panel().locator('.hr-running')).toContainText('正在研究')
+  for (const k of [1, 2, 3]) await topics.nth(k).getByRole('button', { name: /^排队/ }).click()
+  await expect(waiting()).toHaveCount(3)
+  await expect(panel().locator('.hr-running')).toContainText('排队 3/6')
+  const paid = gold - await number(game, 'gold'), last = waiting().nth(2), name = await last.getAttribute('data-wait')
+  await last.click()
+  await expect(waiting()).toHaveCount(2)
+  expect(gold - await number(game, 'gold')).toBeLessThan(paid)
+  // What was called off can be asked for again, at the price it had before.
+  await panel().locator(`[data-topic=${name}]`).getByRole('button', { name: /^排队/ }).click()
+  await expect(waiting()).toHaveCount(3)
+  await expect(game).toHaveAttribute('data-gold', String(gold - paid))
+  const line = await waiting().evaluateAll(all => all.map(el => el.getAttribute('data-wait')))
+  // A battle is kept from its first wave on.
+  await page.keyboard.press('Space')
+  await expect(game).toHaveAttribute('data-wave', '1')
+  await page.keyboard.press('p')
+  await expect(game).toHaveAttribute('data-overlay', 'pause')
+
+  await page.reload()
+  game = page.getByTestId('horde-rush')
+  await expect(game).toHaveAttribute('data-overlay', 'start', { timeout: 60_000 })
+  await game.getByRole('button', { name: /^接着打/ }).click()
+  await page.mouse.click(at.x, at.y)
+  await expect(waiting()).toHaveCount(3)
+  expect(await waiting().evaluateAll(all => all.map(el => el.getAttribute('data-wait')))).toEqual(line)
+})
+
 test('a building on the only way turns red before it is placed, and a leaner spot beside the road is green', async ({ page }) => {
   test.setTimeout(120_000)
   const game = await open(page, 3)
@@ -133,7 +187,8 @@ test('a building on the only way turns red before it is placed, and a leaner spo
 })
 
 test('everything in the shop can be held over the ground and put back', async ({ page }) => {
-  test.setTimeout(150_000)
+  // Twenty-five things to pick up, each drawn for the first time.
+  test.setTimeout(270_000)
   // A smaller window is drawn faster without a graphics card.
   await page.setViewportSize({ width: 960, height: 640 })
   const game = await open(page)

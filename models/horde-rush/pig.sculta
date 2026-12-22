@@ -1,0 +1,20 @@
+# title 小猪 / Piglet
+# Pink, round at both ends, with a flat snout and flop ears.
+def white(m) = m | mat("fur", color=(1,.99,.96), roughness=.9)
+def dark(m) = m | mat("eye", color=(.13,.11,.16), roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(1,0,1))
+def pink(m) = m | mat("skin", color=(1,.72,.72), roughness=.85)
+def rose(m) = m | mat("snout", color=(.95,.52,.56), roughness=.85)
+
+body__trunk = pink(revolve([(.12,-.4),(.26,-.28),(.3,.0),(.28,.24),(.12,.42)],segs=8) | rot(0,0,22.5) | rot(90,0,0) | move(0,.04,.42))
+head__skull = pink(revolve([(.1,-.12),(.2,-.02),(.21,.12),(.12,.24)],segs=8) | rot(0,0,22.5) | rot(94,0,0) | move(0,-.4,.52))
+head__snout = rose(cyl(.1,.08,segs=8) | rot(90,0,0) | move(0,-.65,.48))
+head__ears = rose(extrude2d([(-.08,0),(.08,0),(.03,.14)],-.02,.02) | rot(90,0,0) | rot(28,16,0) | move(.14,-.44,.68) | mirror(x))
+head__eyes = dark(box(.035,.03,.05) | move(.1,-.6,.6) | mirror(x))
+head__pivot = pivot() | move(0,-.26,.46)
+fleg__leg = pink(cone(.05,.075,.2,segs=5) | move(.13,-.2,.1) | mirror(x))
+fleg__pivot = pivot() | move(.13,-.2,.24)
+hleg__leg = pink(cone(.05,.08,.2,segs=5) | move(.13,.26,.1) | mirror(x))
+hleg__pivot = pivot() | move(.13,.26,.24)
+tail__curl = rose(cone(.03,.01,.16,segs=4) | rot(-70,0,30) | move(0,.5,.52))
+tail__pivot = pivot() | move(0,.44,.5)

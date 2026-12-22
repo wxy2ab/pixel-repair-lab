@@ -3,6 +3,7 @@
 // sits in the lee of the core. Nothing here blocks anybody; the obstacles themselves are the lakes, woods and ridges.
 import * as THREE from 'three'
 import { Batch } from './batch'
+import { plots, type Cover, type Home } from './critters'
 import { rgb } from './fx'
 import { nearestOn, type Box } from './ground'
 import type { Land } from './land'
@@ -15,8 +16,11 @@ import { PROP, propDepth, propMaterial } from './style'
 const CAPS: Record<Biome, { color: string; amount: number }> = {
   meadow: { color: '#8fc760', amount: .34 }, valley: { color: '#74ad66', amount: .55 }, desert: { color: '#f8dfae', amount: .42 }, snow: { color: '#f7fbff', amount: .96 }, volcano: { color: '#51414a', amount: .5 },
 }
-interface Item { x: number; y: number; z: number; yaw: number; size: number; tall: number; tint: [number, number, number]; tilt: number }
+interface Item { x: number; y: number; z: number; yaw: number; size: number; tall: number; tint: [number, number, number]; tilt: number; soft: boolean }
 interface Kind { model: string; joints?: string[]; items: Item[]; batch?: Batch; low: boolean; sway: number }
+
+/** What an animal can hide behind, and how thick it is. */
+const HIDES: [RegExp, number][] = [[/^tree/, .42], [/^bush/, .5], [/^haystack/, .95], [/^cottage/, 2.3], [/^windmill/, 1.5], [/^ruin/, 1.7], [/^rock/, .62], [/^snowman/, .5]]
 
 /** The gates are wide enough for two blocks abreast. */
 const GATE = 1.55
@@ -41,12 +45,14 @@ export class Scenery {
   readonly group = new THREE.Group()
   /** 0 when the gates are quiet, 1 while a wave pours out. */
   rush = 0
+  /** Trees, bushes, hay and houses, for whoever wants to hide behind them. */
+  readonly cover: Cover[] = []
   private kinds = new Map<string, Kind>()
   private trash: { dispose(): void }[] = []
   private rushU = { value: 0 }
   private sails: THREE.Object3D[] = []
 
-  constructor(private map: BattleMap, private land: Land, private lib: ModelLibrary, rim: { value: THREE.Color }) {
+  constructor(private map: BattleMap, private land: Land, private lib: ModelLibrary, rim: { value: THREE.Color }, private homes: readonly Home[] = []) {
     const rng = new Rng(map.spec.seed * 31 + 7)
     this.woods(rng)
     this.ridges(rng)
@@ -55,6 +61,7 @@ export class Scenery {
     this.hurdles(rng)
     this.meadows(rng)
     this.outskirts(rng)
+    this.farms(new Rng(map.spec.seed * 37 + 3))
     this.gates()
     const depth = this.keep(propDepth(land.time))
     for (const k of this.kinds.values()) {
@@ -68,18 +75,22 @@ export class Scenery {
     }
   }
   private keep<T extends { dispose(): void }>(t: T) { this.trash.push(t); return t }
-  private add(model: string, x: number, z: number, o: { yaw?: number; size?: number; tall?: number; tint?: [number, number, number]; y?: number; tilt?: number; joints?: string[]; low?: boolean; sway?: number } = {}) {
+  private add(model: string, x: number, z: number, o: { yaw?: number; size?: number; tall?: number; tint?: [number, number, number]; y?: number; tilt?: number; joints?: string[]; low?: boolean; sway?: number; soft?: boolean } = {}) {
     if (!this.lib.has(model)) return
+    const thick = HIDES.find(([name]) => name.test(model))?.[1]
+    if (thick) this.cover.push({ x, z, r: thick * (o.size ?? 1) })
+    // A trunk and a piece of fence are long and thin.
+    else if (model === 'log' || model === 'fence') for (const u of [-.7, 0, .7]) this.cover.push({ x: x + Math.cos(o.yaw ?? 0) * u * (o.size ?? 1), z: z - Math.sin(o.yaw ?? 0) * u * (o.size ?? 1), r: .34 })
     const key = model + (o.joints ?? []).join()
     let k = this.kinds.get(key)
     if (!k) this.kinds.set(key, k = { model, joints: o.joints, items: [], low: !!o.low, sway: o.sway ?? 0 })
-    k.items.push({ x, y: o.y ?? this.land.height(x, z), z, yaw: o.yaw ?? 0, size: o.size ?? 1, tall: o.tall ?? 1, tint: o.tint ?? [1, 1, 1], tilt: o.tilt ?? 0 })
+    k.items.push({ x, y: o.y ?? this.land.height(x, z), z, yaw: o.yaw ?? 0, size: o.size ?? 1, tall: o.tall ?? 1, tint: o.tint ?? [1, 1, 1], tilt: o.tilt ?? 0, soft: !!(o.low || o.soft) })
   }
   private fill(k: Kind, boxes: readonly Box[]) {
     const b = k.batch!
     b.begin()
     for (const i of k.items) {
-      if (k.low && boxes.some(o => Math.abs(i.x - o.x) < o.hx + .35 && Math.abs(i.z - o.z) < o.hz + .35)) continue
+      if (i.soft && boxes.some(o => Math.abs(i.x - o.x) < o.hx + .35 && Math.abs(i.z - o.z) < o.hz + .35)) continue
       const n = b.next() * 4, [P, O, T] = b.data
       P[n] = i.x; P[n + 1] = i.y; P[n + 2] = i.z; P[n + 3] = i.yaw
       O[n] = i.tilt; O[n + 1] = 0; O[n + 2] = i.size; O[n + 3] = i.tall
@@ -87,8 +98,8 @@ export class Scenery {
     }
     b.end()
   }
-  /** Grass makes way for whatever has been built. */
-  clear(boxes: readonly Box[]) { for (const k of this.kinds.values()) if (k.low) this.fill(k, boxes) }
+  /** Grass, hay and bushes make way for whatever has been built. */
+  clear(boxes: readonly Box[]) { for (const k of this.kinds.values()) if (k.items.some(i => i.soft)) this.fill(k, boxes) }
 
   /** A tree that suits the place: palms by the water in the desert, bare trunks where the ground burns. */
   private tree(x: number, z: number, rng: Rng, size: number) {
@@ -210,7 +221,7 @@ export class Scenery {
       const px = x + rng.range(-1.7, 1.7), pz = z + rng.range(-1.7, 1.7), out = Math.max(-px, px - w, -pz, pz - h)
       if (out < 1.3) continue
       const lane = Math.min(...map.gates.map(g => { const u = clamp(-(px - g.x) * g.dx - (pz - g.z) * g.dz, 0, 60); return Math.hypot(px - g.x + g.dx * u, pz - g.z + g.dz * u) }))
-      if (lane < 15 || land.lakeAt(px, pz) < 1.2) continue
+      if (lane < 15 || land.lakeAt(px, pz) < 1.2 || this.homes.some(o => o.place !== 'grove' && Math.hypot(px - o.x, pz - o.z) < o.r + .8)) continue
       const n = noise2(px * .06 + 20, pz * .06 + 20, map.spec.seed), south = pz > h - 2
       if (south) { if (rng.next() < .16) this.add(biome === 'desert' ? 'rock-c' : 'bush', px, pz, { yaw: rng.next() * 6, size: .9, tint: biome === 'desert' ? this.stone(rng) : this.leaf(rng) }); continue }
       if (n > .62) { if (rng.next() < .5) this.rock(px, pz, rng, rng.range(1, 2.6), .22) }
@@ -220,11 +231,9 @@ export class Scenery {
   }
   /** Homes the core shelters. Each country builds with what it has. */
   private village(rng: Rng) {
-    const { w, h, biome } = this.map
-    const spots: [number, number][] = [[-7, h - 20], [w + 7, h - 16], [-9, h - 8], [w + 9, h - 30], [-8, h - 33]]
+    const { biome } = this.map
     const free = (x: number, z: number) => this.land.lakeAt(x, z) > 2.4
-    spots.forEach(([x, z], k) => {
-      if (!free(x, z)) return
+    for (const { x, z, k } of plots(this.map, this.land)) {
       const face = x < 0 ? .7 : -.7
       if (biome === 'desert' || biome === 'volcano') this.add('ruin', x, z, { yaw: face + rng.range(-.4, .4), size: 1.15, tint: biome === 'volcano' ? [.55, .45, .5] : [1.1, .95, .75] })
       else if (k === 1 && biome === 'meadow') {
@@ -239,7 +248,31 @@ export class Scenery {
       } else this.add('cottage', x, z, { yaw: face + rng.range(-.25, .25), size: 1.1, tint: biome === 'snow' ? [1.06, 1.08, 1.15] : [1, 1, 1] })
       if (biome === 'meadow' || biome === 'valley') for (let i = 0; i < 2; i++) { const px = x + rng.range(-4, 4), pz = z + 4 + rng.range(0, 2); if (free(px, pz)) this.add('haystack', px, pz, { yaw: rng.next() * 6, size: .9 + rng.next() * .3 }) }
       if (biome === 'snow' && k < 3) this.add('snowman', x + (x < 0 ? 3.4 : -3.4), z + 3, { yaw: face, size: 1.1 })
-    })
+    }
+  }
+  /** What the animals' homes are furnished with: a bit of fence and a haystack for a pasture, bushes and a stump for a grove. All of it
+   * stands on the side away from the road, and gives way to buildings. */
+  private farms(rng: Rng) {
+    const { map, land } = this, { biome } = map, green = biome === 'meadow' || biome === 'valley' || biome === 'snow'
+    const free = (x: number, z: number) => land.lakeAt(x, z) > 1.2 && land.ridgeAt(x, z) > .8 && land.woodAt(x, z) > .4
+    for (const o of this.homes) {
+      if (o.place === 'pond') continue
+      // The side that lies farthest from the horde's way.
+      let back = 0, far = -1
+      for (let k = 0; k < 12; k++) { const t = k / 12 * Math.PI * 2, d = Math.min(...map.roads.map(r => nearestOn(r, o.x + Math.cos(t) * 5, o.z + Math.sin(t) * 5).distance)); if (d > far) { far = d; back = t } }
+      const at = (turn: number, d: number) => [o.x + Math.cos(back + turn) * d, o.z + Math.sin(back + turn) * d] as const
+      if (o.place !== 'grove' && green) for (let k = 0; k < 4; k++) {
+        const turn = (k - 1.5) * 2.06 / (o.r + .5), [x, z] = at(turn, o.r + .5)
+        if (free(x, z)) this.add('fence', x, z, { yaw: Math.PI / 2 - back - turn + rng.range(-.06, .06), soft: true })
+      }
+      const props = o.place === 'grove' ? ['bush', 'log', 'bush'] : !green ? ['rock-a', 'rock-c', 'rock-b'] : o.place === 'pasture' ? ['haystack', 'bush', 'bush'] : ['bush', 'log']
+      props.forEach((model, k) => {
+        const [x, z] = at([-.95, 1, -.1][k] + rng.range(-.2, .2), o.r * [.82, .86, .7][k])
+        if (!free(x, z)) return
+        const rock = model.startsWith('rock')
+        this.add(rock || model !== 'bush' || green ? model : 'rock-c', x, z, { yaw: rng.next() * 6.28, size: model === 'haystack' ? 1 : rock ? .9 : model === 'log' ? .75 : 1.05, tint: rock || (model === 'bush' && !green) ? this.stone(rng) : model === 'bush' ? this.leaf(rng) : undefined, soft: true })
+      })
+    }
   }
 
   private gates() {

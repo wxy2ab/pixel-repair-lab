@@ -13,6 +13,7 @@
 //
 //   node --import tsx scripts/tune-horde-rush.mjs [rounds] [levels, such as 11-50 or 22 30 42]     0 rounds only reports
 //   node --import tsx scripts/tune-horde-rush.mjs auto [levels]     changes nothing, and shows how the player's stand-in does beside the plain player
+//   node --import tsx scripts/tune-horde-rush.mjs free [fields, such as 1-10 or 3 7]     changes nothing, and shows in which wave of the free mode the core falls
 import { fork } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
@@ -20,7 +21,7 @@ import { fileURLToPath } from 'node:url'
 import { Autopilot } from '../src/web/minigames/horde-rush/autopilot.ts'
 import { Bot } from '../src/web/minigames/horde-rush/bot.ts'
 import { Battle, DT } from '../src/web/minigames/horde-rush/engine.ts'
-import { FORCE, headcount, LEVEL_COUNT, levelDef, PER_TIER, TIERS } from '../src/web/minigames/horde-rush/levels.ts'
+import { endlessDef, FIELDS, FORCE, headcount, LEVEL_COUNT, levelDef, PER_TIER, TIERS } from '../src/web/minigames/horde-rush/levels.ts'
 
 const PLAYERS = [{ taste: 0 }, { taste: 1 }, { taste: 2 }]
 /** They take no part in the tuning, only in the last check. */
@@ -31,21 +32,22 @@ const CARELESS = { skill: .1, walls: false, labs: false }
 const KEEP = [null, [.97, .9], [.9, .8], [.82, .7], [.72, .55]]
 const BAND = .09, MIN = .7, MAX = 1.8
 
-/** Plays one level to the end and tells how it went. The stand-in plays alone, or leads the hero while a plain player builds. */
-function play(id, force, { auto, ...player }) {
-  const b = new Battle(levelDef(id, force)), pilot = auto ? new Autopilot(b, player) : null, bot = !auto ? new Bot(b, player) : auto === 'hero' ? new Bot(b, { ...player, walls: false }) : null
+/** Plays one level, or a field of the free mode, to the end and tells how it went. The stand-in plays alone, or leads the hero while a plain player builds. */
+function play(id, force, { auto, free, ...player }) {
+  const b = new Battle(free ? endlessDef(id) : levelDef(id, force)), pilot = auto ? new Autopilot(b, player) : null, bot = !auto ? new Bot(b, player) : auto === 'hero' ? new Bot(b, { ...player, walls: false }) : null
   pilot?.lead(auto)
   b.start()
-  while (b.phase === 'playing' && b.clock < 4000) { pilot?.step(DT); bot?.step(DT); b.step(); b.fx.length = 0 }
+  while (b.phase === 'playing' && b.clock < (free ? 6000 : 4000)) { pilot?.step(DT); bot?.step(DT); b.step(); b.fx.length = 0 }
   return { won: b.phase === 'won', core: b.phase === 'won' ? b.core.hp / b.core.max : 0, minutes: b.clock / 60, wave: b.wave, most: b.tally.most, share: b.tally.byTroops / Math.max(1, b.tally.slain) }
 }
 
 if (process.send) {
   process.on('message', ({ job, id, force, player }) => process.send({ job, result: play(id, force, player) }))
 } else {
-  const compare = process.argv[2] === 'auto', rounds = compare ? 0 : Number(process.argv[2] ?? 6), asked = process.argv.slice(3)
-  const levels = [...new Set((asked.length ? asked : [`1-${LEVEL_COUNT}`]).flatMap(a => { const [from, to = from] = a.split('-').map(Number); return Array.from({ length: to - from + 1 }, (_, i) => from + i) }))]
-  if (!Number.isInteger(rounds) || !levels.length || levels.some(id => !(id >= 1 && id <= LEVEL_COUNT))) throw new Error('Give the number of rounds and then levels, such as 11-50 or 22 30 42.')
+  const compare = process.argv[2] === 'auto', free = process.argv[2] === 'free', top = free ? FIELDS.length : LEVEL_COUNT
+  const rounds = compare || free ? 0 : Number(process.argv[2] ?? 6), asked = process.argv.slice(3)
+  const levels = [...new Set((asked.length ? asked : [`1-${top}`]).flatMap(a => { const [from, to = from] = a.split('-').map(Number); return Array.from({ length: to - from + 1 }, (_, i) => from + i) }))]
+  if (!Number.isInteger(rounds) || !levels.length || levels.some(id => !(id >= 1 && id <= top))) throw new Error(`Give the number of rounds and then levels, such as 11-50 or 22 30 42, or free and then fields from 1 to ${FIELDS.length}.`)
   const tierOf = id => Math.floor((id - 1) / PER_TIER)
   const target = id => { const [a, z] = KEEP[tierOf(id)]; return a + (z - a) * ((id - 1) % PER_TIER) / (PER_TIER - 1) }
   const waiting = [], jobs = new Map()
@@ -70,6 +72,21 @@ if (process.send) {
       console.log(`level ${id} ${levelDef(id).title.en}: ${rows.join(' | ')}`)
     }))
     for (const w of ways) console.log(`${w.name}: won ${w.won} of ${w.battles}, keeps ${pct(w.kept / w.battles)}`)
+    for (const c of crew) c.disconnect()
+    process.exit()
+  }
+
+  if (free) {
+    const ways = [{ name: 'stand-in', auto: 'all' }, { name: 'plain player' }, { name: 'careless player', ...CARELESS }].map(({ name, ...player }) => ({ name, player, falls: [] }))
+    await Promise.all(levels.map(async id => {
+      const rows = await Promise.all(ways.map(async w => {
+        const all = await Promise.all(PLAYERS.map(p => run(id, undefined, { ...p, ...w.player, free })))
+        w.falls.push(...all.map(r => (r.won ? Infinity : r.wave)))
+        return `${w.name} ${all.map(r => (r.won ? 'never' : r.wave)).join(' / ')}`
+      }))
+      console.log(`field ${id} ${FIELDS[id - 1].en}: the core falls in wave: ${rows.join(' | ')}`)
+    }))
+    for (const { name, falls } of ways) { falls.sort((a, c) => a - c); console.log(`${name}: earliest ${falls[0]}, middle ${falls[falls.length >> 1]}, latest ${falls.at(-1)}`) }
     for (const c of crew) c.disconnect()
     process.exit()
   }

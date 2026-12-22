@@ -25,13 +25,15 @@ export interface LevelDef {
   studies(r: Research): boolean
   /** Health and attack of a wave, as a multiple of the unit table. */
   power(wave: number): number
+  /** The same for titans and overlords alone, where they are not to be met at their full strength yet. */
+  boss?: number
   /** Gold for a foe of a wave, as a multiple of what its kind is worth. */
   bounty(wave: number): number
   waveGold(wave: number): number
   /** Gold for each second saved by calling a wave early. */
   callRate: number
   /** How hard runners that get through hit the core. */
-  bite: number
+  bite(wave: number): number
   /** Free play: more waves than anyone is likely to live through. */
   endless?: boolean
 }
@@ -69,11 +71,13 @@ const BIOMES: Biome[][] = [
 ]
 const SEEDS = [
   [3, 11, 7, 4, 9, 2, 8, 6, 5, 12],
-  [21, 14, 33, 18, 5, 27, 9, 16, 24, 31],
-  [41, 52, 47, 36, 58, 44, 39, 61, 55, 49],
-  [72, 65, 83, 77, 69, 91, 86, 74, 88, 79],
-  [103, 97, 111, 118, 106, 124, 115, 129, 121, 133],
+  [21, 14, 33, 18, 5, 27, 13, 16, 24, 31],
+  [41, 54, 53, 36, 58, 50, 45, 61, 59, 49],
+  [72, 65, 90, 77, 69, 91, 86, 74, 96, 82],
+  [103, 98, 111, 118, 106, 124, 115, 130, 128, 133],
 ]
+/** Levels that got another map after the first version, whose kept battles did not say which map they were fought on. */
+export const MOVED: ReadonlySet<number> = new Set([17, 22, 23, 26, 27, 29, 33, 39, 40, 42, 48, 49])
 /** Shape of the battle in each tier. */
 const PACE = [
   { waves: 5, gap: 49, prep: 24, gold: 300, from: 40, to: 135, grow: .012, bounty: 1.2 },
@@ -84,18 +88,21 @@ const PACE = [
 ]
 /** Runners sent by each level from the eleventh on, as a multiple of what its pace says. Found by scripts/tune-horde-rush.mjs. */
 export const FORCE = [
-  1, 1, 1, 1, 1, 1, 0.73, 1, 1.32, 1.51,
-  1, 1.15, 1, 1, 1, 1.37, 1, 1.16, 0.73, 0.83,
-  1.37, 1.15, 1.3, 1.41, 1.16, 1.33, 0.94, 1.15, 1.31, 1.16,
-  1.65, 1.44, 1.65, 1.49, 1.52, 1.55, 0.97, 1.45, 1.18, 0.99,
+  1, 0.78, 0.94, 1, 1, 1, 1, 1, 1.42, 1.25,
+  1, 0.88, 1.3, 1.19, 1.26, 1.28, 0.85, 1.25, 0.95, 1,
+  1.43, 0.83, 1.15, 1.46, 1.25, 1.45, 1.3, 1.22, 1.28, 1,
+  1.5, 1.17, 1.5, 1.6, 1.75, 1.6, 1.37, 1.6, 1.35, 1.08,
 ]
 const EARLY: BuildKind[] = ['arrow', 'flame', 'magic', 'barracks', 'warriors', 'balloons', 'workshop', 'university']
 
 // ---- waves -------------------------------------------------------------------------------------------------------------
 
-type Beat = 'flood' | 'swift' | 'shield' | 'siege' | 'sky' | 'ward' | 'giant' | 'charge' | 'finale'
+type Beat = 'flood' | 'swift' | 'powder' | 'raid' | 'shield' | 'siege' | 'sky' | 'ward' | 'grave' | 'giant' | 'charge' | 'finale'
 /** What a kind costs a wave, counted in grunts. Shields and wards are part of the price of those who walk under them. */
-const PRICE: Record<FoeKind, number> = { grunt: 1, runner: .9, legion: 3, acolyte: 3, rider: 5, brute: 8, ogre: 36, golem: 150, titan: 620, ram: 34, wagon: 55, bat: 1.3, gargoyle: 7, drake: 115 }
+const PRICE: Record<FoeKind, number> = {
+  grunt: 1, runner: .9, bomber: 1.5, hurler: 3.2, berserker: 6.5, legion: 3, acolyte: 3, rider: 5, brute: 8, drummer: 9, necromancer: 17, skeleton: .8,
+  ogre: 40, golem: 190, titan: 760, overlord: 640, ram: 34, wagon: 62, catapult: 56, bat: 1.3, gargoyle: 7, airship: 85, drake: 130,
+}
 const LIGHT = new Set<FoeKind>(['grunt', 'runner', 'bat'])
 
 class Score {
@@ -139,24 +146,33 @@ class Score {
   get end() { return this.gap * .5 }
 }
 
-function compose(s: Score, beat: Beat, budget: number, last: boolean, tier: number, late: number) {
+/** `flames` hands the last word of a finale to the flame overlord instead of the titan. */
+function compose(s: Score, beat: Beat, budget: number, last: boolean, tier: number, late: number, flames: boolean) {
   const b = budget * s.jitter, e = s.end
   // Whatever is not light costs up to twice as much early on, when few towers can deal with it.
   const dear = 1 + clamp(1 - late / .32, 0, 1), some = (share: number, kind: FoeKind) => b * share / (PRICE[kind] * (LIGHT.has(kind) ? 1 : dear))
+  // Drummers walk in the middle of the others, one at a time.
+  const drums = (share: number) => { if (tier > 0 && late > .3) s.mass('drummer', Math.max(1, some(share, 'drummer')), e * .15, e * .85, { files: 1, block: 1 }) }
   switch (beat) {
-    case 'flood': s.mass('grunt', some(.86, 'grunt'), 0, e).mass('runner', some(.14, 'runner'), e * .4, e * .8, { files: 6 }); break
+    case 'flood': s.mass('grunt', some(.8, 'grunt'), 0, e).mass('runner', some(.14, 'runner'), e * .4, e * .8, { files: 6 }); drums(.06); break
+    case 'powder': s.mass('grunt', some(.56, 'grunt'), 0, e).mass('bomber', some(.32, 'bomber'), 2, e * .9, { files: 6, block: 24 }).mass('runner', some(.12, 'runner'), e * .4, e, { files: 6 }); break
+    // Axes open a gap, and the berserkers run through it.
+    case 'raid': s.mass('hurler', some(.3, 'hurler'), 0, e * .8, { files: 8, block: 32 }).mass('grunt', some(.4, 'grunt'), 2, e).mass('berserker', some(.25, 'berserker'), e * .3, e, { files: 6, block: 24 }); drums(.05); break
+    case 'grave': s.mass('grunt', some(.5, 'grunt'), 0, e).mass('necromancer', some(.26, 'necromancer'), 3, e * .8, { files: 3, block: 3 }).mass('legion', some(.24, 'legion'), 4, e * .9, { cover: 'shields', files: 10, block: 80 }); break
     case 'swift': s.mass('runner', some(.5, 'runner'), 0, e * .8, { files: 10 }).mass('grunt', some(.3, 'grunt'), 4, e).mass('rider', some(.2, 'rider'), e * .3, e, { block: 24, files: 6 }); break
-    case 'charge': s.mass('grunt', some(.45, 'grunt'), 0, e * .8).mass('rider', some(.55, 'rider'), e * .15, e, { block: 36, files: 6 }); break
+    case 'charge': s.mass('grunt', some(.42, 'grunt'), 0, e * .8).mass('rider', some(.52, 'rider'), e * .15, e, { block: 36, files: 6 }); drums(.06); break
     case 'shield': s.mass('legion', some(.55, 'legion'), 0, e * .9, { cover: 'shields', files: 10, block: 80 }).mass('grunt', some(.45, 'grunt'), 3, e); break
     case 'ward': s.mass('acolyte', some(.45, 'acolyte'), 2, e * .9, { cover: 'ward', files: 10, block: 80 }).mass('grunt', some(.55, 'grunt'), 0, e); break
     case 'siege': {
       const wagons = Math.max(1, some(.22, 'wagon')), rams = Math.max(1, some(.2, 'ram'))
-      s.engine('ram', rams, 1, e * .7, tier > 2 && late > .5 ? 'brute' : 'grunt').engine('wagon', tier > 0 ? wagons : 0, 5, e * .9, 'grunt').mass('grunt', some(.42, 'grunt'), 0, e).mass('brute', some(.16, 'brute'), e * .3, e, { block: 15, files: 5 })
+      s.engine('ram', rams, 1, e * .7, tier > 2 && late > .5 ? 'brute' : 'grunt').engine('wagon', tier > 0 ? wagons : 0, 5, e * .9, 'grunt').mass('grunt', some(.36, 'grunt'), 0, e).mass('brute', some(.1, 'brute'), e * .3, e, { block: 15, files: 5 })
+      s.big('catapult', Math.max(1, some(.14, 'catapult')), e * .2, e * .9)
       break
     }
     case 'sky': {
-      const heavy = tier > 1 && late > .25 ? .3 : 0, drake = tier > 2 && late > .35 || tier > 1 && late > .7 ? .22 : 0
-      s.mass('bat', some(.5 - heavy * .5 - drake * .5, 'bat'), 1, e * .8, { block: 56, files: 8 }).mass('gargoyle', some(heavy, 'gargoyle'), e * .3, e, { block: 15, files: 5 }).mass('grunt', some(.5 - heavy * .4 - drake * .5, 'grunt'), 0, e)
+      const heavy = tier > 1 && late > .25 ? .26 : 0, drake = tier > 2 && late > .35 || tier > 1 && late > .7 ? .2 : 0, ships = tier > 1 && late > .15 || tier === 1 && late > .6 ? .16 : 0, less = (heavy + drake + ships) / 2
+      s.mass('bat', some(.5 - less, 'bat'), 1, e * .8, { block: 56, files: 8 }).mass('gargoyle', some(heavy, 'gargoyle'), e * .3, e, { block: 15, files: 5 }).mass('grunt', some(.5 - less, 'grunt'), 0, e)
+      if (ships) s.big('airship', Math.max(1, some(ships, 'airship')), 4, e * .9)
       if (drake) s.big('drake', Math.max(1, some(drake, 'drake')), e * .4, e * .9)
       break
     }
@@ -168,7 +184,7 @@ function compose(s: Score, beat: Beat, budget: number, last: boolean, tier: numb
     }
     case 'finale': {
       // A giant is paid for out of the same purse as the rest: golems until the horde can afford a titan.
-      const giants = tier > 1 && !last ? .3 : 0, titans = giants ? Math.floor(some(giants, 'titan') + .35) : 0, golems = giants && !titans ? Math.round(some(giants, 'golem')) : 0
+      const boss = flames ? 'overlord' : 'titan', giants = tier > 1 && !last ? .3 : 0, titans = giants ? Math.floor(some(giants, boss) + .35) : 0, golems = giants && !titans ? Math.round(some(giants, 'golem')) : 0
       s.mass('grunt', some(.42 - (titans || golems ? .24 : 0), 'grunt'), 0, e).mass('legion', some(.12, 'legion'), 3, e * .7, { cover: 'shields', files: 10, block: 80 })
       if (tier > 0) s.mass('acolyte', some(.08, 'acolyte'), e * .3, e * .8, { cover: 'ward', files: 10, block: 80 }).mass('rider', some(.1, 'rider'), e * .5, e, { block: 30, files: 6 })
       s.big('ogre', Math.max(1, some(.12, 'ogre')), e * .2, e * .9, 2)
@@ -176,7 +192,8 @@ function compose(s: Score, beat: Beat, budget: number, last: boolean, tier: numb
       if (tier > 1) s.engine('wagon', Math.max(1, some(.05, 'wagon')), 8, e * .8, 'grunt').mass('gargoyle', some(.03, 'gargoyle'), e * .5, e, { block: 15, files: 5 })
       if (tier > 2) s.big('drake', Math.max(1, some(.05, 'drake')), e * .6, e)
       if (last && tier < 2) s.big('golem', Math.max(1, tier), e * .6, e)
-      else if (last || titans) s.big('titan', last ? tier - 1 : titans, e * .5, e)
+      else if (last) s.big(boss, 1, e * .5, e * .5).big('titan', tier - 2, e * .7, e)
+      else if (titans) s.big(boss, titans, e * .5, e)
       else s.big('golem', golems, e * .4, e)
       break
     }
@@ -186,12 +203,12 @@ function compose(s: Score, beat: Beat, budget: number, last: boolean, tier: numb
 }
 
 /** The kinds of waves a level is dealt from, and the one each level of a tier leans towards. */
-const DECK: Beat[] = ['flood', 'swift', 'sky', 'shield', 'giant', 'ward', 'charge', 'siege']
-const LEAN: Beat[] = ['flood', 'siege', 'shield', 'giant', 'swift', 'ward', 'flood', 'charge', 'sky', 'finale']
+const DECK: Beat[] = ['flood', 'swift', 'powder', 'sky', 'raid', 'shield', 'giant', 'ward', 'charge', 'grave', 'siege']
+const LEAN: Beat[] = ['flood', 'siege', 'shield', 'giant', 'powder', 'ward', 'raid', 'charge', 'sky', 'finale']
 /** On foot the endless bends of the last switchback would hold the horde for ever, so many come flying over them. */
 const leaning = (tier: number, index: number): Beat => (tier === 4 && index === 5 ? 'sky' : LEAN[index])
 /** The first wave that may bring each beat, as a share of the level. */
-const SINCE: Partial<Record<Beat, number>> = { shield: .31, sky: .2, giant: .3, ward: .35, siege: .62, charge: .3, finale: .45 }
+const SINCE: Partial<Record<Beat, number>> = { powder: .24, raid: .27, shield: .31, sky: .2, giant: .3, ward: .35, grave: .4, siege: .62, charge: .3, finale: .45 }
 
 /** Deals out a level's waves: the full deck comes round before anything returns, never twice in a row, and every third wave is of the kind the level leans towards. */
 function deal(waves: number, lean: Beat, rng: Rng, ripe: (b: Beat, w: number) => boolean, finale: (w: number) => boolean): Beat[] {
@@ -226,7 +243,7 @@ function campaignWaves(tier: number, index: number, gates: number, force: number
     const budget = (pace.from + (pace.to - pace.from) * late ** 1.12) * pulse * swell(force, late)
     // Fewer gates are open at first.
     const open = clamp(1 + Math.floor(late * (tier + 1.4) * 1.1), 1, gates)
-    out.push(compose(new Score(rng, open, pace.gap, tier), beat, budget, last, tier, late))
+    out.push(compose(new Score(rng, open, pace.gap, tier), beat, budget, last, tier, late, (index + (last ? 0 : w)) % 2 === 1))
   }
   return out
 }
@@ -252,7 +269,7 @@ const LESSONS: Lesson[] = [
 export function levelDef(id: number, force?: number): LevelDef {
   const n = clamp(Math.round(id), 1, LEVEL_COUNT) - 1, tier = Math.floor(n / PER_TIER), index = n % PER_TIER, pace = PACE[tier], [zh, en] = TITLES[n]
   const base = {
-    id: n + 1, tier, title: T(zh, en), gap: pace.gap, prep: pace.prep, bounty: () => pace.bounty, bite: 1, callRate: 1.4 + tier * .5,
+    id: n + 1, tier, title: T(zh, en), gap: pace.gap, prep: pace.prep, bounty: () => pace.bounty, bite: () => 1, callRate: 1.4 + tier * .5,
     power: (w: number) => 1 + pace.grow * w, waveGold: (w: number) => 30 + 6 * w,
   }
   if (!tier) {
@@ -269,6 +286,8 @@ export function levelDef(id: number, force?: number): LevelDef {
     ...base, map: { topology, biome: BIOMES[tier][index], seed: SEEDS[tier][index], mirror: (index + tier) % 2 === 1, gates },
     // A bigger horde pays less a head, so that every wave is worth the same whatever its size.
     bounty: (w: number) => pace.bounty / swell(much, w / (pace.waves - 1)),
+    // They make their first appearance on the medium levels, and walk one road while the towers are spread over all of them.
+    ...(tier === 2 ? { boss: 1.2 - gates * .19 } : {}),
     gold: pace.gold, open: EARLY, walls: ['wood'], mines: ['blast'], studies: () => true, waves: campaignWaves(tier, index, gates, much),
   }
 }
@@ -278,19 +297,36 @@ export function levelDef(id: number, force?: number): LevelDef {
 export const FIELDS: Text[] = [T('河湾', 'River bend'), T('双桥', 'Twin bridges'), T('岔谷', 'Forked vale'), T('石隘', 'Stone pass'), T('群岛', 'Isles'),
   T('九曲坡', 'Switchback'), T('三叉路', 'Trident'), T('侧翼', 'Open flank'), T('环湖', 'Ring lake'), T('斜河', 'Slant river')]
 const FIELD_BIOMES: Biome[] = ['meadow', 'valley', 'desert', 'snow', 'meadow', 'volcano', 'valley', 'desert', 'snow', 'volcano']
+/** The wave of the free mode, counted from nought, from which on the horde outgrows any defence. */
+const LONG = 24
+/** By then the gates can hardly take in more heads, so the horde grows by its heavy ones: every wave brings more of its own kind, and every fifth is led by overlords or titans. */
+function champions(s: Score, beat: Beat, w: number) {
+  // Sixteen brutes push a wagon and eight a ram, and they are paid for too.
+  const purse = 45 * (w - LONG + 2), e = s.end, some = (share: number, kind: FoeKind, crew = 0) => purse * share / (PRICE[kind] + crew * PRICE.brute)
+  if (w % 5 === 4) { const boss = w % 10 === 4 ? 'overlord' : 'titan'; s.big(boss, Math.max(1, some(1, boss)), e * .5, e) }
+  else if (beat === 'sky') s.big('airship', some(.4, 'airship'), 2, e * .8).big('drake', some(.6, 'drake'), e * .3, e)
+  else if (beat === 'siege') s.engine('wagon', some(.4, 'wagon', 16), 2, e * .8, 'brute').engine('ram', some(.3, 'ram', 8), 4, e * .9, 'brute').big('catapult', some(.3, 'catapult'), e * .2, e)
+  else s.big('golem', some(.6, 'golem'), e * .2, e).big('ogre', some(.4, 'ogre'), 2, e * .8, 2)
+  return s.out.sort((a, c) => a.at - c.at)
+}
 /** Waves without end on one of the ten shapes of map, with everything open from the start. */
 export function endlessDef(field: number): LevelDef {
   const index = clamp(Math.round(field), 1, FIELDS.length) - 1, topology = ORDER[index], gap = 52, rng = new Rng(index * 7717 + 99)
   const gates = topology === 'isles' || topology === 'trident' || topology === 'ring' ? 3 : 2, waves: Group[][] = []
   const beats = deal(99, LEAN[index], new Rng(index * 1213 + 7), (b, w) => w / 28 * 1.7 >= (SINCE[b] ?? 0), w => w % 10 === 9)
   for (let w = 0; w < 99; w++) {
-    const late = Math.min(1, w / 28), tier = w < 9 ? 1 : w < 20 ? 2 : w < 40 ? 3 : 4, beat = beats[w]
-    const budget = Math.min(2500, 160 + 66 * w) * (w % 10 === 9 ? 1.2 : w % 5 === 0 ? .88 : 1)
-    waves.push(compose(new Score(rng, clamp(1 + Math.floor(w / 6), 1, gates), gap, tier), beat, budget, false, tier, late))
+    const late = Math.min(1, w / 28), tier = w < 9 ? 1 : w < 20 ? 2 : w < 40 ? 3 : 4, beat = beats[w], long = w >= LONG
+    // A siege is the heaviest of all beats for its price, because nobody has counted the crews.
+    const budget = Math.min(2500, 160 + 66 * w) * (w % 10 === 9 ? 1.2 : w % 5 === 0 ? .88 : 1) * (long && beat === 'siege' ? .8 : 1)
+    const s = new Score(rng, clamp(1 + Math.floor(w / 6), 1, gates), gap, tier), wave = compose(s, beat, budget, false, tier, late, w % 20 === 19)
+    waves.push(long ? champions(s, beat, w) : wave)
   }
   return {
-    id: 1000 + index + 1, tier: 2, title: FIELDS[index], endless: true, gap, prep: 30, bounty: () => .95, bite: 1, callRate: 2,
-    power: w => 1 + .022 * w + .0011 * Math.max(0, w - 24) ** 2, waveGold: w => 30 + 6 * w,
+    id: 1000 + index + 1, tier: 2, title: FIELDS[index], endless: true, gap, prep: 30, bounty: () => .95, callRate: 2,
+    // Once the line breaks, whole waves get through at a time. They must not end it all within a minute, or there is nothing left to be done about it.
+    bite: w => 1 / (1 + .06 * Math.max(0, w - LONG)),
+    // The defenders run out of things to buy and to study, so what compounds outgrows them in the end.
+    power: w => (1 + .022 * w) * 1.05 ** Math.max(0, w - LONG), waveGold: w => 30 + 6 * w,
     map: { topology, biome: FIELD_BIOMES[index], seed: 200 + index * 7, mirror: index % 2 === 1, gates },
     gold: 600, open: [...BUILDS], walls: [...WALLS], mines: [...MINES], studies: () => true, waves,
   }

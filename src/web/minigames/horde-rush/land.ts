@@ -38,7 +38,7 @@ export const PALETTES: Record<Biome, Palette> = {
 const ease = (t: number) => { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u) }
 /** Texels to a metre in the painted maps, and how far they reach beyond the field. */
 const RES = 2, PAD = 18
-const WATER_Y = -.42
+export const WATER_Y = -.42
 /** A deck reaches this far under its kerb, and its bank is this steep. */
 const KERB = .5, BANK = .4
 const SPAN = 8
@@ -154,6 +154,52 @@ void main() {
 /** Colours for shaders that write to the screen directly. */
 export const screen = (hex: string) => { const n = parseInt(hex.slice(1), 16); return new THREE.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255) }
 
+/** The lie of the land: distances to water, wood and rock as painted, streams included, and how high the ground is. */
+export interface Lay { lakeAt(x: number, z: number): number; woodAt(x: number, z: number): number; ridgeAt(x: number, z: number): number; height(x: number, z: number): number }
+export function layOf(map: BattleMap): Lay {
+  const { w, h, shapes, hurdles, spec } = map
+  const of = (kind: string) => shapes.filter(s => s.kind === kind)
+  const lakes = of('lake'), woods = of('wood'), ridges = of('ridge'), brooks = hurdles.filter(o => o.kind === 'brook')
+  const least = (list: typeof shapes, x: number, z: number) => { let d = SPAN; for (const s of list) d = Math.min(d, shapeDistance(s, x, z, spec.seed)); return d }
+  const lakeAt = (x: number, z: number) => {
+    let d = Math.max(least(lakes, x, z), onDeck(map.crossings, x, z, KERB))
+    for (const o of brooks) {
+      const dx = o.x2 - o.x1, dz = o.z2 - o.z1, l = Math.hypot(dx, dz) || 1, u = clamp(((x - o.x1) * dx + (z - o.z1) * dz) / (l * l), -1.5 / l, 1 + 1.5 / l)
+      const wind = Math.sin(u * l * .8) * .22
+      const q = Math.abs(-(x - o.x1) * dz / l + (z - o.z1) * dx / l + wind)
+      const over = Math.max(0, Math.abs(((x - o.x1) * dx + (z - o.z1) * dz) / l - l / 2) - l / 2 - 1.5)
+      d = Math.min(d, Math.hypot(q, over) - .78)
+    }
+    return d
+  }
+  const woodAt = (x: number, z: number) => least(woods, x, z)
+  const ridgeAt = (x: number, z: number) => least(ridges, x, z)
+  /** How far a point is from the lanes the horde comes in by, which must stay flat beyond the edge of the map. */
+  const laneAt = (x: number, z: number) => {
+    let d = Infinity
+    for (const g of map.gates) {
+      const u = clamp(-(x - g.x) * g.dx - (z - g.z) * g.dz, 0, 60)
+      d = Math.min(d, Math.hypot(x - g.x + g.dx * u, z - g.z + g.dz * u))
+    }
+    return d
+  }
+  const height = (x: number, z: number) => {
+    const lake = lakeAt(x, z), wood = woodAt(x, z), ridge = ridgeAt(x, z)
+    if (onDeck(map.crossings, x, z, KERB) > -.01) return 0
+    let y = 0
+    if (ridge < .8) y = Math.max(y, 3.1 * ease((.8 - ridge) / 4.4) * (.72 + .56 * noise2(x * .5, z * .5, spec.seed + 5)))
+    if (wood < .6) y = Math.max(y, .4 * ease((.6 - wood) / 2))
+    const out = Math.max(-x, x - w, -z, z - h)
+    if (out > 0) {
+      const lane = ease((laneAt(x, z) - 12) / 8), far = ease(out / 30)
+      y = Math.max(y, lane * ease((out - .4) / 9) * (1.1 + 7.5 * far) * (.45 + .9 * noise2(x * .07 + 9, z * .07 + 9, spec.seed + 11)) * ease((lake + .4) / 4))
+    }
+    if (lake < 1) y = Math.min(y, 0) - 1.55 * ease((1 - lake) / 3.4)
+    return y
+  }
+  return { lakeAt, woodAt, ridgeAt, height }
+}
+
 export class Land {
   readonly palette: Palette
   readonly group = new THREE.Group()
@@ -163,30 +209,12 @@ export class Land {
   private wearTex: THREE.DataTexture
   private dirty = false
   private trash: { dispose(): void }[] = []
-  /** Distances to water, wood and rock as painted, streams included. */
-  readonly lakeAt: (x: number, z: number) => number
-  readonly woodAt: (x: number, z: number) => number
-  readonly ridgeAt: (x: number, z: number) => number
+  private lay: Lay
 
   constructor(readonly map: BattleMap) {
-    const { w, h, shapes, hurdles, spec } = map
+    const { w, h } = map
     this.palette = PALETTES[map.biome]
-    const of = (kind: string) => shapes.filter(s => s.kind === kind)
-    const lakes = of('lake'), woods = of('wood'), ridges = of('ridge'), brooks = hurdles.filter(o => o.kind === 'brook')
-    const least = (list: typeof shapes, x: number, z: number) => { let d = SPAN; for (const s of list) d = Math.min(d, shapeDistance(s, x, z, spec.seed)); return d }
-    this.lakeAt = (x, z) => {
-      let d = Math.max(least(lakes, x, z), onDeck(map.crossings, x, z, KERB))
-      for (const o of brooks) {
-        const dx = o.x2 - o.x1, dz = o.z2 - o.z1, l = Math.hypot(dx, dz) || 1, u = clamp(((x - o.x1) * dx + (z - o.z1) * dz) / (l * l), -1.5 / l, 1 + 1.5 / l)
-        const wind = Math.sin(u * l * .8) * .22
-        const q = Math.abs(-(x - o.x1) * dz / l + (z - o.z1) * dx / l + wind)
-        const over = Math.max(0, Math.abs(((x - o.x1) * dx + (z - o.z1) * dz) / l - l / 2) - l / 2 - 1.5)
-        d = Math.min(d, Math.hypot(q, over) - .78)
-      }
-      return d
-    }
-    this.woodAt = (x, z) => least(woods, x, z)
-    this.ridgeAt = (x, z) => least(ridges, x, z)
+    this.lay = layOf(map)
 
     const field = this.paint()
     const noise = this.keep(noiseTexture())
@@ -224,29 +252,10 @@ export class Land {
     return t
   }
 
-  /** How far a point is from the lanes the horde comes in by, which must stay flat beyond the edge of the map. */
-  private laneAt(x: number, z: number) {
-    let d = Infinity
-    for (const g of this.map.gates) {
-      const u = clamp(-(x - g.x) * g.dx - (z - g.z) * g.dz, 0, 60)
-      d = Math.min(d, Math.hypot(x - g.x + g.dx * u, z - g.z + g.dz * u))
-    }
-    return d
-  }
-  height(x: number, z: number) {
-    const { w, h, spec } = this.map, lake = this.lakeAt(x, z), wood = this.woodAt(x, z), ridge = this.ridgeAt(x, z)
-    if (onDeck(this.map.crossings, x, z, KERB) > -.01) return 0
-    let y = 0
-    if (ridge < .8) y = Math.max(y, 3.1 * ease((.8 - ridge) / 4.4) * (.72 + .56 * noise2(x * .5, z * .5, spec.seed + 5)))
-    if (wood < .6) y = Math.max(y, .4 * ease((.6 - wood) / 2))
-    const out = Math.max(-x, x - w, -z, z - h)
-    if (out > 0) {
-      const lane = ease((this.laneAt(x, z) - 12) / 8), far = ease(out / 30)
-      y = Math.max(y, lane * ease((out - .4) / 9) * (1.1 + 7.5 * far) * (.45 + .9 * noise2(x * .07 + 9, z * .07 + 9, spec.seed + 11)) * ease((lake + .4) / 4))
-    }
-    if (lake < 1) y = Math.min(y, 0) - 1.55 * ease((1 - lake) / 3.4)
-    return y
-  }
+  lakeAt(x: number, z: number) { return this.lay.lakeAt(x, z) }
+  woodAt(x: number, z: number) { return this.lay.woodAt(x, z) }
+  ridgeAt(x: number, z: number) { return this.lay.ridgeAt(x, z) }
+  height(x: number, z: number) { return this.lay.height(x, z) }
 
   private buildGround(field: THREE.Texture, noise: THREE.Texture, region: { value: THREE.Vector4 }) {
     const { w, h, gates, crossings } = this.map

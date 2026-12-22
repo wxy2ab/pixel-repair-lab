@@ -534,6 +534,8 @@ export const RESEARCH_BY_ID = new Map(RESEARCH.map(r => [r.id, r]))
 export const labNeed = (r: Research, rank: number) => Math.min(4, r.need + Math.floor((rank - 1) / 2))
 export const researchCost = (r: Research, rank: number) => Math.round(r.cost * (1 + .62 * (rank - 1)) / 5) * 5
 export const researchTime = (r: Research, rank: number) => r.time * (1 + .22 * (rank - 1))
+/** How much faster than a new one a lab of some level studies. */
+export const studyPace = (level: number) => 1 + .12 * (level - 1)
 
 /** Gold for the step from `level` to the next one. */
 export const upgradeCost = (k: BuildKind, level: number) => {
@@ -541,6 +543,8 @@ export const upgradeCost = (k: BuildKind, level: number) => {
   if (isLab(k)) return Math.round(c * [.7, 1.1, 1.6][level - 1] / 5) * 5
   return Math.round(c * [.75, 1.1, 1.6, 2.2][level - 1] / 5) * 5
 }
+/** The hero puts on more with every second study in arms or vigour, up to five steps, as soldiers do with the levels of their camp. */
+export const heroKit = (s: Studies) => 1 + Math.ceil(((s['hero-power'] ?? 0) + (s['hero-life'] ?? 0)) / 2)
 export const topLevel = (k: BuildKind) => (isLab(k) ? 4 : MAX_LEVEL)
 /** Gold for one more rank of a skill. */
 export const skillCost = (k: BuildKind, rank: number) => Math.round(planOf(k).cost * [.9, 1.35, 1.9][rank - 1] / 5) * 5
@@ -592,4 +596,4 @@ export function campStats(kind: CampKind, level: number, spec: number, skills: r
 /** The magic core. */
 export const CORE = { hp: 1000, range: 11.5, reload: 1.1, dmg: 16, targets: 2, radius: 2.3 }
 export const HERO = { hp: 320, atk: 60, range: 9.5, reload: .62, dmg: 15, targets: 2, respawn: 16, build: 9 }
-export const LIMITS = { walls: 24, mines: 4, labs: 2 }
+export const LIMITS = { walls: 24, mines: 4, labs: 2, /** Studies that may wait in one lab. */ studies: 6 }
