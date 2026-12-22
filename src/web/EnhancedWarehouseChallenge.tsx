@@ -66,7 +66,7 @@ export default function EnhancedWarehouseChallenge(props: GridLessonProps) {
   const limit = level.turnLimit ?? Infinity
   const [history, setHistory] = useState(() => restore(enhanced.design, initialDraft?.warehouse?.path ?? '', limit))
   const latest = useRef(history)
-  const liveTurn = useRef<Turn | undefined>(undefined)
+  const liveTurn = useRef<{ turn: Turn; events: ReturnType<typeof stepEnhanced>['events'] }>(undefined)
   const feedback = useWarehouseActionEffect()
   const board = history.at(-1)!.board
   const [busy, setBusy] = useState(false)
@@ -128,7 +128,7 @@ export default function EnhancedWarehouseChallenge(props: GridLessonProps) {
     }
     if (latest.current.length === 1) challenge?.onStart()
     const turn = { board: step.state, action }
-    liveTurn.current = turn
+    liveTurn.current = { turn, events: step.events }
     save([...latest.current, turn]); setWider(false)
     const portal = step.events.findLast(event => event.via === 'portal')
     const switchEvent = step.events.find(({ kind, cell, after }) => {
@@ -299,7 +299,8 @@ export default function EnhancedWarehouseChallenge(props: GridLessonProps) {
         {program || <>
           <div className="play-column"><section className="panel board-panel">
             <EnhancedStationBoard board={board} locale={locale} peek={peek} onMouseCell={finished ? undefined : tap} ambientPaused={finished} victoryAt={won ? victoryAt : undefined}
-              trail={visibleTrail} warehouseEffect={feedback.effect} activity={last === liveTurn.current && last.action ? { action: 'move', token: last, value: moveNames[last.action] } : undefined} />
+              trail={visibleTrail} warehouseEffect={feedback.effect} activity={last === liveTurn.current?.turn && last.action
+                ? { action: 'move', token: last, value: moveNames[last.action], warehouseEvents: liveTurn.current.events } : undefined} />
           </section></div>
           <PlayToolbar locale={locale} trail={trail} compactLandscape
             result={won && <WarehouseReceipt locale={locale} crates={level.warehouse!.targets.length} moves={board.steps} pushes={board.pushes} hasSummary={!!challenge} />}

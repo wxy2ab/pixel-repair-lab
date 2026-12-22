@@ -37,8 +37,10 @@ export function warehouseParked(boxes: readonly WarehouseCell[], targets: readon
   return targets.filter(target => boxes.some(box => warehouseMatches(box, target))).length
 }
 
+type WarehousePosition = Pick<GridSnapshot, 'turn' | 'player' | 'boxes'>
+
 /** Box order in a snapshot is stable, including when another box later occupies the same pad. */
-export function warehousePushDestination(before: GridSnapshot, after: GridSnapshot): WarehouseCell | undefined {
+export function warehousePushDestination(before: WarehousePosition, after: WarehousePosition): WarehouseCell | undefined {
   if (after.turn !== before.turn + 1 || !before.boxes || before.boxes.length !== after.boxes?.length) return
   const dx = after.player.x - before.player.x, dy = after.player.y - before.player.y
   if (Math.abs(dx) + Math.abs(dy) !== 1) return

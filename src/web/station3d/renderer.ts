@@ -9,6 +9,8 @@ import { createStationModels } from './models'
 import { createEnhancedScene } from './enhancedWarehouseScene'
 import { createRobotSignals } from './robotActivity'
 import { makeCargoArrival } from './cargoArrival'
+import { warehouseDocked } from '../warehouseFx'
+import { createWarehouseVfx } from './warehouseVfx'
 import { createArenaPulses } from './arenaPulses'
 import { arenaTravel, fadeDisabledRobot, poseArenaRobot } from './arenaRobotMotion'
 import { arenaElapsed } from '../arenaTurnMotion'
@@ -178,6 +180,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
   let volley: ReturnType<typeof createArenaPulses> | undefined
   let arenaMotion: StationFrame['arenaMotion']
   let deliverySeal: ReturnType<typeof makeCargoArrival> | undefined
+  let warehouseFx: ReturnType<typeof createWarehouseVfx> | undefined
   let delivering: WarehouseArrival | undefined
   let deliveryTimer: number | undefined
   let terrainKey = ''
@@ -682,6 +685,18 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     frame = next
     if (next.warehouseEffect) projectWarehouseEffect()
     const now = performance.now()
+    if (!next.warehouse || next.enhanced?.peek || reducedMotion || !visible || document.hidden) {
+      warehouseFx?.clear()
+    } else if (previous !== next) {
+      if (!warehouseFx) {
+        warehouseFx = createWarehouseVfx(camera, moveDuration)
+        scene.add(warehouseFx.container)
+      }
+      warehouseFx.prepare(previous, next, now, cell => {
+        for (const [id, entry] of entities) if (id.startsWith('cargo:') && sameCell(entry.cell, cell))
+          return { x: entry.object.position.x, y: entry.object.position.z }
+      })
+    }
     const motion = next.arenaMotion && arenaElapsed(next.arenaMotion, now) < next.arenaMotion.durationMs
       ? next.arenaMotion : undefined
     // Visibility changes rebase the clock of the same volley. Keep its muzzle origins and rigs.
@@ -929,12 +944,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
       entry.parked = warehouse.targets.some(target => warehouseMatches(cell, target))
     })
     const arrival = next.warehouseArrival
-    const deliveryCell = enhanced && arrival ? arrival.y * enhanced.board.width + arrival.x : -1
-    const deliveryTile = enhanced?.board.tiles[deliveryCell]
-    const matched = enhanced ? !enhanced.peek && deliveryTile && '.i'.includes(deliveryTile[0])
-      && enhanced.board.objects[deliveryCell] === '$' + deliveryTile[1]
-      : arrival && warehouse?.boxes.some(box => sameCell(box, arrival) && warehouse.targets.some(pad => warehouseMatches(box, pad)))
-    const liveArrival = arrival && now - arrival.id < cargoArrivalDuration && matched ? arrival : undefined
+    const liveArrival = arrival && now - arrival.id < cargoArrivalDuration && warehouseDocked(next, arrival) ? arrival : undefined
     if (liveArrival?.id !== delivering?.id) {
       window.clearTimeout(deliveryTimer)
       delivering = liveArrival
@@ -1194,6 +1204,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
         delete canvas.dataset.cargoArrival
       }
     }
+    if (warehouseFx?.draw(now)) moving = true
     if (!render(true)) return
     if (moving) redraw()
     else scheduleIdle()
@@ -1344,6 +1355,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
   function visibilityChanged() {
     if (visible && !document.hidden) redraw()
     else {
+      warehouseFx?.clear()
       lastSceneryDraw = undefined
       cancelAnimationFrame(request)
       request = 0
@@ -1391,6 +1403,7 @@ export function createStationRenderer(canvas: HTMLCanvasElement, initial: Statio
     delete canvas.dataset.arenaMotion
     window.clearTimeout(deliveryTimer)
     deliverySeal?.dispose()
+    warehouseFx?.dispose()
     delete canvas.dataset.cargoArrival
     delete canvas.dataset.robotAction
     delete canvas.dataset.robotPickup

@@ -3,7 +3,7 @@ import type { BoardDevice } from '../gridDeviceDisplay'
 import type { TrailEdge } from '../boardTrail'
 import type { ArenaActor, ArenaScenario, ArenaEvent } from '../../shared/advanced'
 import type { ArenaTurnMotion } from '../arenaTurnMotion'
-import type { EnhancedState } from '../../shared/enhancedWarehouse'
+import type { EnhancedEvent, EnhancedState } from '../../shared/enhancedWarehouse'
 
 export type ArenaCellChange = { position: Position; state: 'opened' | 'closed' | 'blocked' | 'relocated' }
 // A live push stamps performance.now() here. Saved positions and backward steps have no arrival.
@@ -15,7 +15,7 @@ export type StationCamera = 'overview' | 'follow'
 export type StationCommand = ApiName | 'shoot' | 'guard'
 export type StationAction = StationCommand | PythonFlowEvent['kind']
 export type StationActivity = { token: object; failed?: boolean; value?: Json; pickupKind?: 'chest' | 'key' } & (
-  { action: StationCommand; flow?: undefined } | { action: PythonFlowEvent['kind']; flow: PythonFlowEvent }
+  { action: StationCommand; flow?: undefined; warehouseEvents?: readonly EnhancedEvent[] } | { action: PythonFlowEvent['kind']; flow: PythonFlowEvent }
 )
 
 export function flowActivity(flow: PythonFlowEvent): StationActivity {
