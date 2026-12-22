@@ -448,7 +448,7 @@ export default function RunnerGame({ level, locale, initialDraft, onDraftChange,
     </header>
     <div className="runner-play-area" ref={playArea}>
       <div className="runner-field">
-        <RunnerScene picture={{ track, state: show, previous: !inspect && phase === 'running' ? last?.before : undefined,
+        <RunnerScene picture={{ track, state: show, frames: lap.frames, previous: !inspect && phase === 'running' ? last?.before : undefined,
           ghost: ghostAt(displayedTicks), previousGhost: ghostAt(Math.max(0, displayedTicks - 1)),
           rays: sensorsOn || inspect ? sensors.rays : undefined, feedback: !inspect ? lap.feedback : undefined }}
           idle={phase === 'ready'} playing={phase === 'running'} swipe={phase === 'running' && mode === 'manual'}

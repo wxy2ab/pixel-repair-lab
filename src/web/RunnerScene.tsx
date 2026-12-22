@@ -10,6 +10,9 @@ import { tr } from './text'
 import { useSceneIdle } from './useSceneIdle'
 import './runner-views.css'
 
+// Allow the final sparks to settle after the physics clock has stopped.
+const finishDuration = 750
+
 export function RunnerScene({ picture, playing, idle, swipe, onAction, label, locale }: {
   picture: RunnerPicture; playing: boolean; idle: boolean; swipe: boolean; label: string; locale: Locale
   onAction: (action: RunnerInput['action']) => void
@@ -25,13 +28,16 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
   const animator = useRef<() => void>(undefined)
   const idleDraw = useRef<(time: number) => void>(undefined)
   useSceneIdle(surface, idle && (view === '2d' || readyTrack === track), idleDraw)
-  const scene = useRef({ picture, playing, idle, start: 0 })
+  const scene = useRef({ picture, playing, idle, start: 0, finishing: false })
   const pointer = useRef<{ id: number; x: number; y: number }>(undefined)
 
   useLayoutEffect(() => {
     const old = scene.current
-    const start = old.picture.state !== picture.state || !old.playing ? performance.now() : old.start
-    scene.current = { picture, playing, idle, start }
+    const changed = old.picture.state !== picture.state
+    // The paused frame already shows the completed step. Resume from there.
+    const start = changed ? performance.now() : playing && !old.playing ? 0 : old.start
+    const finishing = changed ? old.playing && picture.state.status !== 'running' : old.finishing
+    scene.current = { picture, playing, idle, start, finishing }
     animator.current?.()
   }, [picture, playing, idle])
 
@@ -39,6 +45,7 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
     const host = surface.current!
     const canvas = flat.current!
     const webglCanvas = spatial.current
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const pen = canvas.getContext('2d')
     let engine: ReturnType<typeof createRunner3D> | undefined
     let background: HTMLImageElement | undefined
@@ -63,19 +70,23 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
     }
     function paint() {
       cancelAnimationFrame(frame)
-      const { picture, playing, idle, start } = scene.current
+      const { picture, playing, idle, start, finishing } = scene.current
       if (!active || picture.track !== track) return
       const smooth = playing && !picture.rays && picture.previous
-      const amount = smooth ? Math.max(0, Math.min(1, (performance.now() - start) / RUNNER_TICK_MS)) : 1
+      const elapsed = Math.max(0, performance.now() - start)
+      const amount = smooth ? Math.min(1, elapsed / RUNNER_TICK_MS) : 1
+      const settling = finishing && elapsed < finishDuration
+      const effects = !idle && !reduced.matches && !picture.rays && (picture.state.status === 'running' || settling)
+      const fxTime = effects ? picture.state.tick - (1 - amount) + (settling ? elapsed / RUNNER_TICK_MS : 0) : undefined
       const anchor = effectAnchor.current
       const placeEffect = anchor && (anchor.firstElementChild || !anchor.style.left) ? positionEffect : undefined
       if (engine) {
-        try { engine.paint(picture, amount, idleTime, placeEffect) } catch { fallback(); return }
+        try { engine.paint(picture, amount, idleTime, placeEffect, fxTime) } catch { fallback(); return }
       } else if (pen) {
         pen.setTransform(ratio, 0, 0, ratio, 0, 0)
-        paintRestingPlayer = paintRunner(pen, width, height, picture, amount, background, idle && view === '2d', placeEffect)
+        paintRestingPlayer = paintRunner(pen, width, height, picture, amount, background, idle && view === '2d', placeEffect, fxTime)
       }
-      if (amount < 1) frame = requestAnimationFrame(paint)
+      if (amount < 1 || (settling && effects)) frame = requestAnimationFrame(paint)
     }
     function resize() {
       const bounds = host.getBoundingClientRect()
@@ -102,6 +113,7 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
     resize()
     const observer = new ResizeObserver(resize)
     observer.observe(host)
+    reduced.addEventListener('change', paint)
     if (webglCanvas && view === '3d') {
       webglCanvas.addEventListener('webglcontextlost', lost)
       void import('./runner3d').then(({ createRunner3D }) => {
@@ -117,6 +129,7 @@ export function RunnerScene({ picture, playing, idle, swipe, onAction, label, lo
       animator.current = undefined
       idleDraw.current = undefined
       observer.disconnect()
+      reduced.removeEventListener('change', paint)
       if (background) background.onload = null
       cancelAnimationFrame(frame)
       webglCanvas?.removeEventListener('webglcontextlost', lost)

@@ -6,6 +6,7 @@ import type { PlaceRunnerEffect, RunnerPicture } from './runnerArt'
 import { createRunnerTrack, laneX } from './runner3dTrack'
 import { createStationModels } from './station3d/models'
 import { createRunnerPanorama, createRunnerWater } from './runner3dScenery'
+import { createRunnerVfx } from './runnerVfx'
 
 export function createRunner3D(canvas: HTMLCanvasElement, track: RunnerTrack) {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' })
@@ -73,12 +74,8 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
   const ghostArrow = new THREE.Mesh(arrowGeometry, arrowMaterial)
   ghostArrow.renderOrder = 3
   camera.add(ghostArrow)
-  const streakGeometry = new THREE.IcosahedronGeometry(1)
-  const streakMaterial = new THREE.MeshBasicMaterial({ color: 0x92f8dc, transparent: true, opacity: .8, depthWrite: false })
-  const streaks = new THREE.InstancedMesh(streakGeometry, streakMaterial, 4)
-  const streakPose = new THREE.Object3D()
-  streaks.frustumCulled = false
-  scene.add(streaks)
+  const fx = createRunnerVfx(track, camera)
+  scene.add(fx.container)
 
   const tube = new THREE.CylinderGeometry(.95, .95, 1, 7)
   const bead = new THREE.SphereGeometry(2.1, 8, 6)
@@ -147,23 +144,10 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
     return { distance, lateral, y, tick }
   }
 
-  function paint(picture: RunnerPicture, amount: number, idleTime = 0, placeEffect?: PlaceRunnerEffect) {
+  function paint(picture: RunnerPicture, amount: number, idleTime = 0, placeEffect?: PlaceRunnerEffect, fxTime?: number) {
     const { state, previous, ghost, rays } = picture
     const { distance, lateral, y, tick } = rider(bot, state, previous, amount, false, state.tick === 0 ? idleTime : 0)
     models.setRobotDamaged(bot, state.hits > 0)
-    streaks.visible = !rays && state.status === 'running' && (state.jumpTick > 0 || state.slideTicks > 0 || state.shiftTicks > 0)
-    if (streaks.visible) {
-      streakMaterial.color.setHex(state.slideTicks ? 0xffd798 : 0x92f8dc)
-      for (let i = 0; i < streaks.count; i++) {
-        const age = (tick / 7 + i * .23) % 1
-        const foot = i % 2 === 0 ? -4 : 4
-        streakPose.position.set(lateral + foot, y + 4 + (i % 2) * 3 - age * 2, -distance + 5 + age * 17)
-        streakPose.scale.set(.7, .9, (1 - age) * 3.6 + .25)
-        streakPose.updateMatrix()
-        streaks.setMatrixAt(i, streakPose.matrix)
-      }
-      streaks.instanceMatrix.needsUpdate = true
-    }
     sky.offset.x = 610 / 2048 - sky.repeat.x * .69 + (vertical ? 0 : distance / 17_500)
     course.animate(tick + idleTime * 1000 / RUNNER_TICK_MS, vertical ? 0 : distance * .42)
     if (vertical) {
@@ -181,6 +165,8 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
     contact.position.set(lateral, .47, -distance)
     const spread = 1 - Math.min(.4, y / 155)
     contact.scale.set(12 * spread, 1, 9 * spread)
+    camera.updateMatrixWorld()
+    fx.paint(picture.frames, fxTime)
     shadowBot.visible = halo.visible = Boolean(ghost)
     ghostArrow.visible = false
     if (ghost) {
@@ -188,7 +174,6 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
       halo.position.copy(shadowBot.position)
       halo.position.y += 1
       halo.scale.set(14, 1, 14)
-      camera.updateMatrixWorld()
       b.copy(shadowBot.position)
       b.y += 16
       b.project(camera)
@@ -244,9 +229,7 @@ function makeCourseView(gl: THREE.WebGLRenderer, track: RunnerTrack) {
       tube, bead]) resource.dispose()
     for (const probe of probes) probe.material.dispose()
     scene.clear()
-    streaks.dispose()
-    streakMaterial.dispose()
-    streakGeometry.dispose()
+    fx.dispose()
     gl.dispose()
     gl.forceContextLoss()
   }

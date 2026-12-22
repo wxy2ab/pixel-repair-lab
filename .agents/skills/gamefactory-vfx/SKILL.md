@@ -20,6 +20,7 @@ description: "为 Three.js / ThreeJS WebGL 游戏开发、接入、调优实时�
 - 飞行射击和雷霆飞机大战共用 [flightVfx.ts](../../../src/web/flightVfx.ts)，可参考导弹拖尾和引擎喷焰的接入方式。
 - 机潮生存的 [survivalVfx.ts](../../../src/web/survivalVfx.ts) 让大量敌机共享粒子池，并将地面预警和雷达保留在上层 Canvas。
 - 机器人对抗的 [arenaVfx.ts](../../../src/web/station3d/arenaVfx.ts) 让粒子和脉冲共用回合时钟。回放时从出手位置沿真实弹道采样，按每次命中的时间播放反馈。
+- 机器人跑酷的 [runnerVfx.ts](../../../src/web/runnerVfx.ts) 从实际跑过的固定步采样跳跃、滑铲和换道轨迹。粒子随赛道时钟暂停，开启探头或复盘时隐藏。
 
 在项目根目录运行 `node .agents/skills/gamefactory-vfx/scripts/smoke.mjs .agents/skills/gamefactory-vfx/assets/runtime` 即可离线自检。发布构建由 Vite 同步复制许可证和来源。
 

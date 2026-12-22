@@ -1,4 +1,4 @@
-import { RUNNER_GEOMETRY, type RunnerState, type RunnerSensors } from '../shared/runner'
+import { RUNNER_GEOMETRY, type RunnerFrame, type RunnerState, type RunnerSensors } from '../shared/runner'
 import type { RunnerTrack, VerticalRunnerTrack } from '../shared/types'
 import { paintPanorama } from './runnerScenery'
 
@@ -8,7 +8,7 @@ export type PlaceRunnerEffect = (xFraction: number, yFraction: number, size: num
 export type RunnerFeedback = { effect: 'impact' | 'pickup'; tick: number; startedAt: number }
 export type RunnerPicture = {
   track: RunnerTrack; state: RunnerState; previous?: RunnerState; ghost?: RunnerState; previousGhost?: RunnerState
-  rays?: Rays; feedback?: RunnerFeedback
+  rays?: Rays; feedback?: RunnerFeedback; frames?: readonly RunnerFrame[]
 }
 
 const fraction = (value: number) => value - Math.floor(value)
@@ -233,10 +233,80 @@ function robot(p: Pen, x: number, feet: number, state: RunnerState, tick: number
   p.restore()
 }
 
-export function paintRunner(p: Pen, width: number, height: number, picture: RunnerPicture, amount: number, background?: HTMLImageElement, idle = false, placeEffect?: PlaceRunnerEffect) {
+// Sample just the visible tail of the lap. Fractional ticks keep the leading end
+// on the boots even when a frame spans several physics steps or a lane change.
+function paintWake(p: Pen, { track, frames, state }: RunnerPicture, time: number,
+  project: (s: RunnerState) => [number, number]) {
+  if (!frames?.length || !state.tick) return
+  const vertical = track.orientation === 'vertical'
+  p.save()
+  p.lineCap = 'round'
+  const end = Math.min(state.tick, frames.length, Math.ceil(time))
+  for (let i = Math.max(0, Math.floor(time) - 8); i < end; i++) {
+    const { before, after, collision, executed } = frames[i]
+    const age = time - after.tick
+    const [x, y] = project(after)
+    const [px, py] = project(before)
+    const slide = before.slideTicks > 0 || after.slideTicks > 0
+    const boost = slide || before.y || after.y || before.shiftTicks || after.shiftTicks
+    const fade = 1 - Math.max(age, 0) / (boost ? 8 : 5)
+    if (fade > 0 && !collision && !after.slowTicks) {
+      const t = Math.min(1, time - before.tick)
+      const dx = vertical ? 6 : -7, dy = vertical ? 11 : slide ? -1 : -3
+      p.beginPath()
+      p.moveTo(px + dx, py + dy)
+      p.lineTo(blend(px, x, t) + dx, blend(py, y, t) + dy)
+      if (vertical) {
+        p.moveTo(px - dx, py + dy)
+        p.lineTo(blend(px, x, t) - dx, blend(py, y, t) + dy)
+      }
+      p.globalAlpha = fade * (boost ? .65 : .3)
+      p.lineWidth = fade * (boost ? 6 : 3)
+      p.strokeStyle = slide ? '#ff8528' : '#1cd7fa'
+      p.stroke()
+      p.globalAlpha = fade * (boost ? 1 : .62)
+      p.lineWidth = fade * (boost ? 2.4 : 1.3)
+      p.strokeStyle = slide ? '#fff395' : '#bdfff0'
+      p.stroke()
+      if (boost && age >= 0) {
+        const lift = age * (.6 + noise(i) * 2) * fade
+        const sx = vertical ? x + (i % 2 ? -1 : 1) * (8 + age * 1.7) : x - 9 - age * 2
+        const sy = vertical ? y + 12 + age * 2 : y + dy - lift
+        rect(p, slide ? '#ffcf5c' : '#6dfff1', sx, sy, vertical ? 1.8 : 3.5, vertical ? 4 : 1.6)
+      }
+    }
+    // The departure flash stays where the jump began. A missed landing over
+    // open water must never leave a contact ripple.
+    const takeoff = executed === 'jump'
+    const t = (time - (takeoff ? before.tick : after.tick)) / 6
+    if ((takeoff || (before.y && !after.y && !collision)) && t >= 0 && t < 1) {
+      p.globalAlpha = (1 - t) * .85
+      p.strokeStyle = '#abfff4'
+      p.lineWidth = 2 - t
+      p.beginPath()
+      p.ellipse(takeoff ? px : x, takeoff ? py : y, 8 + t * 17, 1 + t * 3, 0, 0, Math.PI * 2)
+      p.stroke()
+    }
+  }
+  const progress = (time - state.tick) / 18
+  if (state.status === 'finished' && progress >= 0 && progress < 1) {
+    const [x, y] = project(state)
+    p.globalAlpha = Math.min(1, (1 - progress) * 3)
+    for (let i = 0; i < 28; i++) {
+      const u = (i % 2 ? 1 : -1) * (9 + (12 + noise(i) * 72) * progress)
+      const v = (vertical ? 0 : 18) + (70 + noise(i + 23) * 148) * progress - 155 * progress ** 2
+      const color = i % 3 === 0 ? '#ffe773' : i % 3 === 1 ? '#77fff2' : '#ff9494'
+      rect(p, color, x + u, y - v, 3 * Math.cos(i + progress * 12), 4)
+    }
+  }
+  p.restore()
+}
+
+export function paintRunner(p: Pen, width: number, height: number, picture: RunnerPicture, amount: number,
+  background?: HTMLImageElement, idle = false, placeEffect?: PlaceRunnerEffect, fxTime?: number) {
   const { state, track, previous, ghost, previousGhost, rays } = picture
   if (track.orientation === 'vertical') {
-    return paintLaneTrack(p, width, height, picture, track, amount, idle, placeEffect)
+    return paintLaneTrack(p, width, height, picture, track, amount, idle, placeEffect, fxTime)
   }
   const robotX = blend(previous?.x ?? state.x, state.x, amount)
   const robotY = blend(previous?.y ?? state.y, state.y, amount)
@@ -325,6 +395,7 @@ export function paintRunner(p: Pen, width: number, height: number, picture: Runn
   track.cells.forEach((item, i) => {
     if (!state.cells.includes(i) && item.x >= left && item.x <= right) cell(p, item.x - camera, floor - item.y, tick)
   })
+  if (fxTime !== undefined) paintWake(p, picture, fxTime, s => [s.x - camera, floor - s.y])
   if (rays) for (const ray of rays) {
     const c = ray.sensor === 'floor_ahead' ? (ray.hit ? '#86ffe0' : '#ffaf83') : ray.hit ? '#ff998d' : '#8ce6fa'
     stroke(p, '#0c213b99', 3, [[ray.x1 - camera, floor - ray.y1], [ray.x2 - camera, floor - ray.y2]])
@@ -403,7 +474,8 @@ function laneRobot(p: Pen, x: number, y: number, lane: number, state: RunnerStat
   p.restore()
 }
 
-function paintLaneTrack(p: Pen, width: number, height: number, picture: RunnerPicture, track: VerticalRunnerTrack, amount: number, idle: boolean, placeEffect?: PlaceRunnerEffect) {
+function paintLaneTrack(p: Pen, width: number, height: number, picture: RunnerPicture, track: VerticalRunnerTrack,
+  amount: number, idle: boolean, placeEffect?: PlaceRunnerEffect, fxTime?: number) {
   const { state, previous, ghost, previousGhost, rays } = picture
   const x = blend(previous?.x ?? state.x, state.x, amount)
   const lane = blend(previous?.lanePosition ?? state.lanePosition, state.lanePosition, amount)
@@ -536,6 +608,7 @@ function paintLaneTrack(p: Pen, width: number, height: number, picture: RunnerPi
   track.cells.forEach((item, i) => {
     if (!state.cells.includes(i) && item.x > low - 12 && item.x < high + 12) cell(p, laneX(item.lane), screenY(item.x), tick)
   })
+  if (fxTime !== undefined) paintWake(p, picture, fxTime, s => [laneX(s.lanePosition), screenY(s.x)])
   if (rays) for (const ray of rays) {
     const start = [laneX(ray.y1), screenY(ray.x1)], end = [laneX(ray.y2), screenY(ray.x2)]
     const color = ray.hit ? '#ffa28a' : '#98f4e3'
