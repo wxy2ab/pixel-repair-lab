@@ -20,6 +20,7 @@ import { switchDescription } from './arenaGates'
 import { FerryDockIcon } from './icons'
 import { CargoArrival, CargoGlyph, CargoOverlay, CargoSprite, LoadingPadGlyph, cargoLabel } from './WarehouseTiles'
 import { WarehouseTurnEffects } from './WarehouseTurnEffects'
+import { LaserTurnEffects } from './LaserTurnEffects'
 import './arena-chips.css'
 import { trailArmsByCell, visibleTrailEdges } from './boardTrail'
 
@@ -215,6 +216,7 @@ export function FlatMap({ frame, locale, selected, cellControl, showMotion = tru
         {frame.warehouse && !enhanced && <CargoOverlay {...frame.warehouse} arrival={arrival} />}
         {enhanced && <EnhancedCargoOverlay board={enhanced} peek={peek} arrival={arrival} />}
         {showMotion && frame.warehouse && !peek && <WarehouseTurnEffects board={board} frame={frame} />}
+        {showMotion && frame.laserTrial && <LaserTurnEffects board={board} frame={frame} />}
         {showMotion && frame.warehouseEffect && <span className="warehouse-cell-effect" aria-hidden="true"
           style={{ gridColumn: (frame.warehouseEffect.x + 1) + ' / span 1', gridRow: (frame.warehouseEffect.y + 1) + ' / span 1' }}>
           <PixelEffect key={frame.warehouseEffect.id} effect={frame.warehouseEffect.effect} startedAt={frame.warehouseEffect.id}
@@ -251,9 +253,10 @@ export function EnhancedStationBoard({ board, locale, peek = false, onMouseCell,
     trail={trail} warehouseArrival={warehouseArrival ?? arrival} warehouseEffect={warehouseEffect} onMouseCell={onMouseCell} />
 }
 
-export function Board({ level, snapshot, locale, trail, activity, warehouseArrival, warehouseEffect, showHardware = true, exitLabel, onMouseCell, ambientPaused, victoryAt }: {
+export function Board({ level, snapshot, locale, trail, activity, warehouseArrival, warehouseEffect, showHardware = true, exitLabel, onMouseCell, ambientPaused, victoryAt, laserTrial }: {
   level: Scenario & Pick<GridLevel, 'ferry'>; snapshot: GridSnapshot; locale: Locale; trail?: readonly Position[]; activity?: StationFrame['activity']; showHardware?: boolean; exitLabel?: string
   warehouseArrival?: StationFrame['warehouseArrival']; victoryAt?: number
+  laserTrial?: StationFrame['laserTrial']
   warehouseEffect?: StationFrame['warehouseEffect']
   onMouseCell?: (cell: Position) => void
   ambientPaused?: boolean
@@ -270,7 +273,7 @@ export function Board({ level, snapshot, locale, trail, activity, warehouseArriv
   return (
     <>
       <MapTiles tiles={level.tiles} exit={exit} ferryDock={Boolean(level.ferry)} playerPosition={snapshot.player} opponents={snapshot.enemies} items={snapshot.items}
-        gridTurn={snapshot.turn}
+        gridTurn={snapshot.turn} laserTrial={laserTrial}
         warehouse={level.warehouse && { boxes: snapshot.boxes ?? level.warehouse.boxes, targets: level.warehouse.targets }}
         warehouseArrival={warehouseArrival} warehouseEffect={warehouseEffect} onMouseCell={onMouseCell}
         mapTargets={mapMode ? gridMapTargets(level, snapshot) : undefined}

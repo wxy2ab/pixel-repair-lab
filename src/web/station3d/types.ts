@@ -24,6 +24,7 @@ export function flowActivity(flow: PythonFlowEvent): StationActivity {
 
 export type StationFrame = {
   gridTurn?: number
+  laserTrial?: { mode: 'crossing' | 'edit' | 'race'; paused: boolean; hit?: boolean }
   ambientPaused?: boolean
   /** Start time of a live win, shared by both board views. */
   victoryAt?: number
