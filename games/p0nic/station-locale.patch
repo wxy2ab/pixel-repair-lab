@@ -1,0 +1,70 @@
+--- a/src/web.rs
++++ b/src/web.rs
+@@ -13,7 +13,7 @@
+ use mirui::surface::web_canvas::WebCanvasSurface;
+ use mirui::surface::{DisplayInfo, InputEvent, Surface};
+ use mirui::types::{Fixed, PhysicalRect, Viewport};
+-use std::cell::Cell;
++use std::cell::{Cell, RefCell};
+ use wasm_bindgen::JsCast;
+ use wasm_bindgen::prelude::*;
+ use web_sys::{HtmlCanvasElement, PointerEvent, TouchEvent};
+@@ -26,6 +26,8 @@
+ thread_local! {
+     static TOUCH_HOST: Cell<bool> = const { Cell::new(false) };
+     static REDUCED: Cell<bool> = const { Cell::new(false) };
++    static GAME: RefCell<Option<GameHandle>> = const { RefCell::new(None) };
++    static HOST_LANG: Cell<Option<crate::i18n::Lang>> = const { Cell::new(None) };
+ }
+ 
+ pub(crate) fn touch_host() -> bool {
+@@ -34,6 +36,30 @@
+ 
+ pub(crate) fn reduced() -> bool {
+     REDUCED.with(Cell::get)
++}
++
++pub(crate) fn host_language() -> Option<crate::i18n::Lang> {
++    HOST_LANG.with(Cell::get)
++}
++
++#[wasm_bindgen]
++pub fn station_set_locale(locale: &str) -> bool {
++    let lang = match locale { "zh" => crate::i18n::Lang::Zh, "en" => crate::i18n::Lang::En, _ => return false };
++    HOST_LANG.with(|value| value.set(Some(lang)));
++    GAME.with(|slot| {
++        if let Some(game) = slot.borrow().as_ref() {
++            if game.read(|g| g.lang != lang) { game.update(|g| g.set_lang(lang)); }
++        }
++    });
++    true
++}
++
++#[wasm_bindgen]
++pub fn station_state() -> String {
++    GAME.with(|slot| match slot.borrow().as_ref() {
++        Some(game) => game.read(|g| format!("{:?}|{:?}|{:?}|{}", g.lang, g.screen, g.sim.player.hp, g.sim.tower.floor)),
++        None => String::new(),
++    })
+ }
+ 
+ /// Mounts the game on `<canvas id="mirui">` and starts the frame loop.
+@@ -65,6 +91,7 @@
+         .build();
+     crate::view::arena::resolution::enable(&mut app);
+     let game = crate::install_with_storage(&mut app, crate::save::open_storage());
++    GAME.with(|slot| *slot.borrow_mut() = Some(game.clone()));
+     game.enter_splash();
+     attach_save_listeners(&game);
+     attach_touch_listeners(&canvas, game);
+--- a/src/model.rs
++++ b/src/model.rs
+@@ -4301,6 +4301,8 @@
+     }
+ 
+     pub fn set_lang(&mut self, lang: Lang) {
++        #[cfg(target_arch = "wasm32")]
++        let lang = crate::web::host_language().unwrap_or(lang);
+         self.lang = lang;
+         self.locale.set(lang.locale());
+         self.save.set_lang(lang as u8);

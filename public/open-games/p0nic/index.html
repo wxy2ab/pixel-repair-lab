@@ -1,0 +1,685 @@
+<!doctype html>
+<!--
+  Page shell for the wasm build. The game entry (`src/web.rs`) looks up
+  <canvas id="mirui"> and drives frames from requestAnimationFrame.
+
+  Build the bundle into web-dist/ (it copies this file next to the generated
+  p0nic.js and p0nic_bg.wasm), then serve that directory over HTTP:
+
+    tools/build_web.sh
+    python3 -m http.server 8765 --bind 127.0.0.1 --directory web-dist
+
+  `tools/web_smoke.py` walks the screens in headless Chrome and saves a
+  screenshot of each.
+
+  Trunk needs a page that links the crate (`<link data-trunk rel="rust" />`)
+  instead of the module script below: it injects its own loader, so this file
+  as written would load the module twice.
+
+  Without a bundler the module below will 404; that is expected.
+-->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="P0NIC" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>P0NIC — 公司修罗场生存 | Office Crucible Survivor</title>
+    <meta
+      name="description"
+      content="P0NIC（公司修罗场生存）：基于 Rust 与 mirui 构建的 3D 体素俯视角修罗场幸存者游戏。18 名打工人角色、300 种武器、800 件梗道具、9 大工位首领，浏览器即点即玩。"
+    />
+    <meta
+      name="keywords"
+      content="P0NIC, mirui, Rust game, WebAssembly game, arena survivor, roguelite, sprite stack, voxel game, brotato-like, 肉鸽幸存者, 独立游戏"
+    />
+    <meta name="author" content="W-Mai" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#181326" />
+    <link rel="canonical" href="https://benign.host/P0NIC/" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="P0NIC" />
+    <meta
+      property="og:title"
+      content="P0NIC — 公司修罗场生存 | Office Crucible Survivor"
+    />
+    <meta
+      property="og:description"
+      content="用键盘侠、合并冲突和蓝屏死机轰平线上事故。基于 Rust + mirui 的 3D 体素幸存者游戏，桌面 SDL 与 WebAssembly 同源驱动。"
+    />
+    <meta property="og:url" content="https://benign.host/P0NIC/" />
+    <meta
+      property="og:image"
+      content="https://benign.host/P0NIC/og-cover.png"
+    />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="720" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="P0NIC — 公司修罗场生存 | Office Crucible Survivor"
+    />
+    <meta
+      name="twitter:description"
+      content="用键盘侠、合并冲突和蓝屏死机轰平线上事故。基于 Rust + mirui 的 3D 体素幸存者游戏，浏览器直接开局。"
+    />
+    <meta
+      name="twitter:image"
+      content="https://benign.host/P0NIC/og-cover.png"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "P0NIC",
+        "alternateName": "P0NIC — 公司修罗场生存",
+        "description": "A voxel sprite-stack office arena survivor game built in Rust with mirui, running natively on SDL2 and in the browser via WebAssembly.",
+        "url": "https://benign.host/P0NIC/",
+        "image": "https://benign.host/P0NIC/og-cover.png",
+        "genre": ["Action", "Roguelite", "Arena Survivor", "Bullet Heaven"],
+        "gamePlatform": ["Web Browser", "macOS", "Linux", "Windows"],
+        "applicationCategory": "Game",
+        "operatingSystem": "Any",
+        "inLanguage": ["zh-CN", "en"],
+        "author": {
+          "@type": "Person",
+          "name": "W-Mai",
+          "url": "https://github.com/W-Mai"
+        },
+        "codeRepository": "https://github.com/W-Mai/P0NIC",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0e0b1b;
+        overscroll-behavior: none;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      :root {
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-right: env(safe-area-inset-right, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+        --safe-left: env(safe-area-inset-left, 0px);
+      }
+      /* The scene covers the visual viewport, including the cutout edges. */
+      #playfield {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100vw;
+        height: 100vh;
+      }
+      /* Measurement only. WASM uses this rect for UI layout and touch zones. */
+      #safe-area {
+        position: absolute;
+        visibility: hidden;
+        pointer-events: none;
+        inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+      }
+      #mirui[hidden] { display: none; }
+      #mirui {
+        display: block;
+        image-rendering: pixelated;
+        width: 100%;
+        height: 100%;
+        outline: none;
+        touch-action: none;
+      }
+      #boot-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-right))
+                 calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+        background:
+          radial-gradient(circle at 50% 42%, rgba(244, 184, 68, 0.14), transparent 56%),
+          radial-gradient(circle at 50% 42%, rgba(232, 42, 58, 0.12), transparent 36%),
+          #0e0b1b;
+        color: #f3effd;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+        transition: opacity 240ms ease-out;
+      }
+      #boot-overlay.boot-done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .boot-card {
+        box-sizing: border-box;
+        max-height: 100%;
+        overflow-y: auto;
+        width: min(420px, 92vw);
+        padding: 26px 24px 22px;
+        border-radius: 14px;
+        background: linear-gradient(180deg, rgba(34, 29, 58, 0.94), rgba(20, 17, 36, 0.96));
+        border: 2px solid rgba(138, 126, 204, 0.45);
+        box-shadow:
+          0 16px 48px rgba(0, 0, 0, 0.65),
+          inset 0 1px 0 rgba(255, 250, 236, 0.18);
+        text-align: center;
+      }
+      .boot-logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 40px;
+        font-weight: 900;
+        letter-spacing: 3px;
+        line-height: 1;
+        margin-bottom: 8px;
+        color: #f4b844;
+        text-shadow: 0 4px 0 #5b3812, 0 0 22px rgba(244, 184, 68, 0.35);
+      }
+      .boot-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #ff4d5c, #b91c2c);
+        border: 2px solid #ff9aa2;
+        color: #fff2ea;
+        font-size: 26px;
+        box-shadow: 0 4px 0 #4d0a12, 0 0 20px rgba(232, 42, 58, 0.55);
+        animation: boot-pulse 1.15s ease-in-out infinite;
+      }
+      @keyframes boot-pulse {
+        0%, 100% { transform: translateY(0) scale(1); filter: brightness(1); }
+        50% { transform: translateY(-3px) scale(1.05); filter: brightness(1.18); }
+      }
+      .boot-sub {
+        font-size: 13px;
+        color: #b7b0d6;
+        letter-spacing: 1px;
+        margin-bottom: 18px;
+      }
+      .boot-track {
+        width: 100%;
+        height: 12px;
+        border-radius: 999px;
+        background: rgba(10, 8, 22, 0.9);
+        border: 1px solid rgba(138, 126, 204, 0.35);
+        overflow: hidden;
+        padding: 2px;
+        box-sizing: border-box;
+      }
+      .boot-bar {
+        width: 6%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #e84452, #f4b844 65%, #ffe28a);
+        box-shadow: 0 0 12px rgba(244, 184, 68, 0.45);
+        transition: width 140ms ease-out;
+      }
+      .boot-status {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #e4dff8;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        min-height: 18px;
+      }
+      .boot-tip {
+        margin-top: 12px;
+        font-size: 12px;
+        color: #8f87b4;
+        line-height: 1.5;
+        min-height: 18px;
+      }
+      .boot-error {
+        display: none;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(232, 42, 58, 0.35);
+      }
+      .boot-error.show {
+        display: block;
+      }
+      .boot-err-msg {
+        font-size: 13px;
+        color: #ffb4ad;
+        margin-bottom: 12px;
+        line-height: 1.5;
+      }
+      .boot-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .boot-btn {
+        cursor: pointer;
+        border: 0;
+        border-radius: 8px;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #161124;
+        background: linear-gradient(180deg, #ffd166, #eba634);
+        box-shadow: 0 3px 0 #7b4e10;
+      }
+      .boot-btn:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #7b4e10;
+      }
+      .boot-btn.secondary {
+        color: #e4dff8;
+        background: rgba(58, 50, 96, 0.9);
+        border: 1px solid rgba(154, 142, 214, 0.45);
+        box-shadow: 0 3px 0 #1c1733;
+      }
+      .boot-detail {
+        margin-top: 10px;
+        text-align: left;
+      }
+      .boot-detail summary {
+        cursor: pointer;
+        font-size: 11px;
+        color: #9e96c2;
+      }
+      .boot-detail pre {
+        margin: 6px 0 0;
+        padding: 8px;
+        max-height: 120px;
+        overflow: auto;
+        border-radius: 6px;
+        background: rgba(8, 6, 18, 0.85);
+        color: #f2c9c0;
+        font: 11px/1.4 ui-monospace, monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      The keyboard listeners live on the canvas itself, so it has to be
+      focusable and focused for keys to reach the game.
+    -->
+    <div id="playfield">
+      <canvas id="mirui" tabindex="0"></canvas>
+      <div id="safe-area" aria-hidden="true"></div>
+    </div>
+
+    <!--
+      Branded boot screen visible immediately during JS/WASM network download
+      and WebAssembly compilation, with live progress and cache-busting retry.
+    -->
+    <div id="boot-overlay" role="status" aria-live="polite">
+      <div class="boot-card">
+        <div class="boot-logo" aria-label="P0NIC">
+          <span>P</span><span class="boot-mark">×</span><span>N</span><span>I</span><span>C</span>
+        </div>
+        <div id="boot-sub" class="boot-sub">公司修罗场生存 · OFFICE CRUCIBLE</div>
+        <div class="boot-track">
+          <div id="boot-bar" class="boot-bar"></div>
+        </div>
+        <div id="boot-status" class="boot-status">正在连接引擎模块...</div>
+        <div id="boot-tip" class="boot-tip"></div>
+        <div id="boot-error" class="boot-error">
+          <div id="boot-err-msg" class="boot-err-msg"></div>
+          <div class="boot-actions">
+            <button id="boot-retry" class="boot-btn" type="button">重试加载</button>
+            <button id="boot-hard-reload" class="boot-btn secondary" type="button">清缓存刷新</button>
+          </div>
+          <details class="boot-detail">
+            <summary id="boot-detail-label">技术详情</summary>
+            <pre id="boot-detail-log"></pre>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      const BUILD_VER = "station-locale-v1";
+      const isZh = (navigator.language || "zh").toLowerCase().startsWith("zh");
+      let stationLocale = null;
+      let runtime = null;
+      const canvas = document.getElementById("mirui");
+      const overlay = document.getElementById("boot-overlay");
+      const subEl = document.getElementById("boot-sub");
+      const barEl = document.getElementById("boot-bar");
+      const statusEl = document.getElementById("boot-status");
+      const tipEl = document.getElementById("boot-tip");
+      const errBox = document.getElementById("boot-error");
+      const errMsgEl = document.getElementById("boot-err-msg");
+      const detailLabel = document.getElementById("boot-detail-label");
+      const detailLog = document.getElementById("boot-detail-log");
+      const retryBtn = document.getElementById("boot-retry");
+      const hardReloadBtn = document.getElementById("boot-hard-reload");
+
+      const makeCopy = (isZh) => isZh
+        ? {
+            sub: "公司修罗场生存 · OFFICE CRUCIBLE",
+            connecting: "1/3 正在连接引擎脚本...",
+            downloading: "2/3 正在下载 WebAssembly 核心",
+            compiling: "3/3 正在编译并初始化修罗场...",
+            retrying: "检测到缓存或网络波动，正在跳过缓存自动重试...",
+            errTitle: "加载核心引擎失败（可能是旧版本缓存冲突或网络中断）",
+            retry: "重试加载",
+            hardReload: "清缓存强制刷新",
+            detail: "查看错误详情",
+            tips: [
+              "提示：手机端支持竖屏 / 横屏随时旋转切换",
+              "提示：战斗中可随时切换 2D 俯视 / 3D 越肩视角",
+              "提示：首次加载后浏览器将自动缓存当前版本核心包",
+              "提示：左半屏滑动移动，右半屏在 3D 视角可旋转镜头",
+            ],
+          }
+        : {
+            sub: "OFFICE CRUCIBLE SURVIVOR",
+            connecting: "1/3 Connecting to runtime module...",
+            downloading: "2/3 Downloading WebAssembly core",
+            compiling: "3/3 Compiling & booting arena...",
+            retrying: "Cache mismatch or network hiccup detected — retrying fresh...",
+            errTitle: "Failed to load engine (stale browser cache or network drop).",
+            retry: "Retry",
+            hardReload: "Clear Cache & Reload",
+            detail: "Technical details",
+            tips: [
+              "Tip: Rotate freely between portrait and landscape on mobile.",
+              "Tip: Press V or tap the camera button to toggle 2D / 3D view.",
+              "Tip: Left half drags to move; right half turns camera in 3D.",
+              "Tip: Subsequent launches load instantly from versioned cache.",
+            ],
+          };
+
+      let copy = makeCopy(isZh);
+      window.stationSetLocale = (locale) => {
+        if (locale !== "zh" && locale !== "en") return false;
+        stationLocale = locale;
+        const previous = copy;
+        copy = makeCopy(locale === "zh");
+        document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
+        for (const key of ["connecting", "downloading", "compiling", "retrying"]) {
+          if (statusEl.textContent.startsWith(previous[key])) {
+            statusEl.textContent = copy[key] + statusEl.textContent.slice(previous[key].length);
+            break;
+          }
+        }
+        subEl.textContent = copy.sub;
+        retryBtn.textContent = copy.retry;
+        hardReloadBtn.textContent = copy.hardReload;
+        detailLabel.textContent = copy.detail;
+        tipEl.textContent = copy.tips[0];
+        if (runtime) runtime.station_set_locale(locale);
+        return true;
+      };
+      window.stationGameState = () => runtime ? runtime.station_state() : "";
+      subEl.textContent = copy.sub;
+      retryBtn.textContent = copy.retry;
+      hardReloadBtn.textContent = copy.hardReload;
+      detailLabel.textContent = copy.detail;
+      let tipIndex = Math.floor(Math.random() * copy.tips.length);
+      tipEl.textContent = copy.tips[tipIndex];
+      const tipTimer = setInterval(() => {
+        tipIndex = (tipIndex + 1) % copy.tips.length;
+        tipEl.textContent = copy.tips[tipIndex];
+      }, 2800);
+
+      function setProgress(pct, text) {
+        barEl.style.width = `${Math.max(4, Math.min(100, pct))}%`;
+        if (text) statusEl.textContent = text;
+      }
+
+      // WebCanvas queues input events and flushes them inside the next
+      // requestAnimationFrame tick, which Chrome no longer counts as a live
+      // user-gesture stack for AudioContext. Track created contexts and resume
+      // them directly inside the synchronous pointerdown / keydown gesture.
+      const NativeAudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (NativeAudioCtx) {
+        const contexts = new Set();
+        let gestureUnlocked = false;
+        const unlockAll = () => {
+          gestureUnlocked = true;
+          for (const ctx of contexts) {
+            if (ctx.state === "suspended") {
+              ctx.resume().catch(() => {});
+            }
+          }
+        };
+        window.addEventListener("pointerdown", unlockAll, { passive: true });
+        window.addEventListener("touchstart", unlockAll, { passive: true });
+        window.addEventListener("keydown", unlockAll, { passive: true });
+        const WrappedAudioCtx = function (...args) {
+          const ctx = new NativeAudioCtx(...args);
+          contexts.add(ctx);
+          const origResume = ctx.resume.bind(ctx);
+          ctx.resume = () =>
+            gestureUnlocked ? origResume() : Promise.resolve();
+          return ctx;
+        };
+        WrappedAudioCtx.prototype = NativeAudioCtx.prototype;
+        Object.setPrototypeOf(WrappedAudioCtx, NativeAudioCtx);
+        window.AudioContext = WrappedAudioCtx;
+        if (window.webkitAudioContext) {
+          window.webkitAudioContext = WrappedAudioCtx;
+        }
+      }
+
+      // Live full-viewport canvas fitting: tracks visualViewport across desktop
+      // resizes and rotations. Only CSS owns presentation. WASM sizes the buffer.
+      const playfield = document.getElementById("playfield");
+      if (matchMedia("(pointer: coarse)").matches ||
+          (navigator.maxTouchPoints > 0 && !matchMedia("(hover: hover)").matches)) {
+        canvas.setAttribute("data-touch", "");
+      }
+      function fit() {
+        const vv = window.visualViewport;
+        const vw = Math.max(1, Math.round(vv ? vv.width : window.innerWidth));
+        const vh = Math.max(1, Math.round(vv ? vv.height : window.innerHeight));
+        const left = Math.round(vv ? vv.offsetLeft : 0);
+        const top = Math.round(vv ? vv.offsetTop : 0);
+        playfield.style.left = `${left}px`;
+        playfield.style.top = `${top}px`;
+        playfield.style.width = `${vw}px`;
+        playfield.style.height = `${vh}px`;
+      }
+      fit();
+      window.addEventListener("resize", fit);
+      document.addEventListener("fullscreenchange", fit);
+      window.addEventListener("pageshow", fit);
+      // Leave F11 to the browser. Handle Alt+Enter during the user gesture
+      // and stop Enter reaching the game's confirm action.
+      window.addEventListener("keydown", (event) => {
+        if (!event.altKey || event.key !== "Enter" || !document.fullscreenEnabled) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.repeat) return;
+        const change = document.fullscreenElement
+          ? document.exitFullscreen()
+          : document.documentElement.requestFullscreen();
+        change.then(() => canvas.focus()).catch(console.warn);
+      }, true);
+      window.addEventListener("orientationchange", () => {
+        fit();
+        setTimeout(fit, 120);
+        setTimeout(fit, 340);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", fit);
+        window.visualViewport.addEventListener("scroll", fit);
+      }
+      const inIframe = (() => {
+        try {
+          return window.top !== window.self;
+        } catch (_) {
+          return true;
+        }
+      })();
+      canvas.addEventListener("pointerdown", () => canvas.focus());
+      // Tab switches in-game panels. Let the canvas receive the key without
+      // moving focus to browser chrome. Shift+Tab still leaves the game.
+      canvas.addEventListener("keydown", (event) => {
+        if (event.code === "Tab" && !event.isComposing &&
+            !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+          event.preventDefault();
+        }
+      });
+      // When embedded in an itch.io or third-party iframe, prevent Space and
+      // Arrow keys from scrolling the host page while playing.
+      if (inIframe) {
+        window.addEventListener("keydown", (event) => {
+          if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+          if (
+            event.code === "Space" ||
+            event.code === "ArrowUp" ||
+            event.code === "ArrowDown" ||
+            event.code === "ArrowLeft" ||
+            event.code === "ArrowRight"
+          ) {
+            event.preventDefault();
+          }
+        });
+      }
+
+      async function fetchWasmWithProgress(url, cacheMode) {
+        const resp = await fetch(url, { cache: cacheMode });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status} while fetching ${url}`);
+        }
+        const total = Number(resp.headers.get("Content-Length") || 0);
+        if (!resp.body || !resp.body.getReader) {
+          setProgress(70, `${copy.downloading}...`);
+          return await resp.arrayBuffer();
+        }
+        const reader = resp.body.getReader();
+        const chunks = [];
+        let loaded = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loaded += value.byteLength;
+          const mb = (loaded / (1024 * 1024)).toFixed(2);
+          if (total > 0 && loaded <= total) {
+            const frac = loaded / total;
+            const totalMb = (total / (1024 * 1024)).toFixed(2);
+            const pct = Math.round(frac * 100);
+            setProgress(
+              14 + frac * 72,
+              `${copy.downloading} ${pct}% (${mb} / ${totalMb} MB)`,
+            );
+          } else {
+            // Compressed transfer where decompressed bytes exceed Content-Length
+            // or chunked encoding without Content-Length: smooth asymptotic bar.
+            const est = 1 - Math.exp(-loaded / (3.2 * 1024 * 1024));
+            setProgress(14 + est * 70, `${copy.downloading} (${mb} MB)...`);
+          }
+        }
+        const out = new Uint8Array(loaded);
+        let offset = 0;
+        for (const chunk of chunks) {
+          out.set(chunk, offset);
+          offset += chunk.byteLength;
+        }
+        return out.buffer;
+      }
+
+      async function boot(forceFresh) {
+        errBox.classList.remove("show");
+        const ver =
+          BUILD_VER && !BUILD_VER.includes("P0NIC_BUILD") ? BUILD_VER : "dev";
+        const suffix = forceFresh ? `v=${ver}&t=${Date.now()}` : `v=${ver}`;
+        const cacheMode = forceFresh ? "reload" : "default";
+
+        setProgress(10, copy.connecting);
+        const mod = await import(`./p0nic.js?${suffix}`);
+        const init = mod.default;
+
+        const wasmBytes = await fetchWasmWithProgress(
+          `./p0nic_bg.wasm?${suffix}`,
+          cacheMode,
+        );
+
+        setProgress(92, copy.compiling);
+        await init({ module_or_path: wasmBytes });
+        runtime = mod;
+        if (stationLocale) runtime.station_set_locale(stationLocale);
+        setProgress(100, copy.compiling);
+        fit();
+        canvas.focus();
+
+        clearInterval(tipTimer);
+        requestAnimationFrame(() => {
+          overlay.classList.add("boot-done");
+          setTimeout(() => overlay.remove(), 280);
+        });
+      }
+
+      async function startWithAutoRetry(manualForce) {
+        try {
+          await boot(manualForce);
+        } catch (firstErr) {
+          console.warn("p0nic initial boot failed, retrying fresh:", firstErr);
+          if (!manualForce) {
+            try {
+              setProgress(12, copy.retrying);
+              await boot(true);
+              return;
+            } catch (secondErr) {
+              showError(secondErr);
+              return;
+            }
+          }
+          showError(firstErr);
+        }
+      }
+
+      function showError(error) {
+        clearInterval(tipTimer);
+        console.error(error);
+        errMsgEl.textContent = copy.errTitle;
+        detailLog.textContent =
+          error && error.stack ? error.stack : String(error);
+        errBox.classList.add("show");
+      }
+
+      retryBtn.addEventListener("click", () => {
+        startWithAutoRetry(true);
+      });
+      hardReloadBtn.addEventListener("click", () => {
+        const url = new URL(window.location.href);
+        url.searchParams.set("_r", String(Date.now()));
+        window.location.replace(url.toString());
+      });
+
+      startWithAutoRetry(false);
+
+    </script>
+  </body>
+</html>

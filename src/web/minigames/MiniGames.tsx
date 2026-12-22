@@ -24,6 +24,7 @@ const SkyRunner = lazy(() => import('./SkyRunner'))
 const HeroTowers = lazy(() => import('./hero-towers/HeroTowers'))
 const HordeRush = lazy(() => import('./horde-rush/HordeRush'))
 const DragonClaw = lazy(() => import('./dragon-claw/DragonClaw'))
+const P0nicGame = lazy(() => import('./P0nicGame'))
 const OpenGamePlayer = lazy(() => import('./OpenGamePlayer'))
 
 const games = [
@@ -53,6 +54,7 @@ const games = [
   { id: 'hero-towers', zh: '英雄塔防', en: 'Hero Towers', rule: ['指挥英雄守卫城堡，在塔位上建造 16 种防御塔并选择专精，采集资源、变身飞龙，击退首领大军。', 'Lead a hero, build 16 kinds of towers on fixed pads, choose specializations, harvest resources, ride a dragon and stop the boss armies.'] },
   { id: 'horde-rush', zh: '酷跑塔防', en: 'Horde Rush', rule: ['成千上万的敌军列队狂奔，冲向魔法核心。随处建塔、开兵营，让自家大军迎头对撞，再派英雄筑墙埋雷。', 'Thousands of runners charge the magic core in step. Build anywhere, train an army that charges back, and send the hero to wall roads and lay mines.'] },
   { id: 'dragon-claw', zh: '龙爪军团', en: 'Dragon Claw Legion', rule: ['率领蓝方攻城或红方守城，建兵营、养飞龙，用千军万马的兵海攻下敌方核心。', 'Storm the city in blue or hold it in red. Raise camps and dragons and flood the enemy core.'] },
+  { id: 'p0nic', zh: '公司修罗场生存', en: 'P0NIC', rule: ['在办公室中抵御一波波敌人，搭配武器与道具生存下去。', 'Survive waves of enemies in the office with weapons and upgrades.'] },
   ...openGameShelf,
 ] as const
 export type MiniGameId = typeof games[number]['id']
@@ -67,10 +69,12 @@ const categories: Record<MiniGameId, Exclude<Group, 'all' | 'favorites'>> = {
   doudizhu: 'cards', guandan: 'cards', shuangkou: 'cards', 'big-two': 'cards', tractor: 'cards',
   bridge: 'cards', spider: 'cards', 'three-kingdoms': 'cards', freecell: 'cards', holdem: 'cards',
   jump: 'action', 'gate-legion': 'action', 'sky-runner': 'action', 'hero-towers': 'action', 'horde-rush': 'action', 'dragon-claw': 'action', 'lantern-hop': 'action', 'castle-crush': 'action',
-  'tilt-temple': 'action', 'slime-swell': 'action', 'rooftop-roast': 'action', 'starlight-bastion': 'action', cinderwatch: 'action',
+  'tilt-temple': 'action', 'slime-swell': 'action', 'rooftop-roast': 'action', 'starlight-bastion': 'action', cinderwatch: 'action', p0nic: 'action',
 }
 
 function cover(game: typeof games[number]) {
+  if (game.id === 'p0nic') return <img className="mini-cover mini-cover-art" loading="lazy"
+    src={import.meta.env.BASE_URL + 'open-games/p0nic/icon-512.png'} alt="" />
   if (game.id === 'mistvale') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={import.meta.env.BASE_URL + 'games/mistvale/art/valley.png'} alt="" />
   if (game.id === 'cinderwatch') return <img className="mini-cover mini-cover-art" loading="lazy"
@@ -113,7 +117,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
         {cover(game)}
         <div className="mini-card-copy"><h2>{game[locale]}</h2><p>{game.rule[zh ? 0 : 1]}</p>
           <small className="mini-card-progress">{free && (zh ? '自由模式 · ' : 'Free play · ')}{list ? progress + ' ' + count + ' / ' + list.length
-            : zh ? '无尽模式' : 'Endless play'}
+            : game.id === 'p0nic' ? (zh ? '自由模式' : 'Free play') : zh ? '无尽模式' : 'Endless play'}
             {list && <progress value={count} max={list.length} aria-hidden="true" />}
           </small><Icon name="next" /></div>
       </a>
@@ -132,7 +136,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
         {last && <a className="mini-continue" href={miniGameLink(last.id, resume)}>
           <span>{zh ? '接着玩' : 'Continue'}</span>
           <strong>{resume?.title[locale] ?? last[locale]}</strong>
-          {!resume && (list ? (zh ? '自由模式' : 'Free play') : (zh ? '无尽模式' : 'Endless play'))}
+          {!resume && (list || last.id === 'p0nic' ? (zh ? '自由模式' : 'Free play') : (zh ? '无尽模式' : 'Endless play'))}
           <Icon name="next" />
         </a>}
       </header>
@@ -153,7 +157,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
       <h1>{current[locale]}</h1>{campaign}
       <Suspense fallback={loading}><OpenGamePlayer game={current} locale={locale} stage={stage} nextHref={nextHref} onComplete={mode.onComplete} /></Suspense>
     </> : <MiniGameScreen title={current[locale]} locale={locale} level={stage?.scenario} campaign={campaign} cardWins={cardTable ? cardWins : undefined}
-      supportsLandscape={cardTable || categories[current.id] === 'board' || current.id === 'hero-towers' || current.id === 'horde-rush' || current.id === 'dragon-claw'}
+      supportsLandscape={cardTable || categories[current.id] === 'board' || current.id === 'hero-towers' || current.id === 'horde-rush' || current.id === 'dragon-claw' || current.id === 'p0nic'}
       cleared={Boolean(stage && cleared.has(stage.id))} nextHref={nextHref}>
       <Suspense fallback={loading}><ClassicGame id={current.id} locale={locale} seed={stage?.seed} nextHref={nextHref} {...mode} /></Suspense>
     </MiniGameScreen>}
@@ -171,6 +175,7 @@ function ClassicGame({ id, seed, nextHref, ...props }: {
   if (id === 'hero-towers') return <HeroTowers {...props} nextHref={nextHref} />
   if (id === 'horde-rush') return <HordeRush {...props} nextHref={nextHref} />
   if (id === 'dragon-claw') return <DragonClaw {...props} nextHref={nextHref} />
+  if (id === 'p0nic') return <P0nicGame {...props} />
   if (id === 'chess' || id === 'xiangqi') return <RoyalGames game={id} {...props} />
   if (id === 'three-kingdoms') return <AllianceGame {...props} seed={seed} nextHref={nextHref} />
   if (id === 'holdem') return <HoldemGame {...props} seed={seed} nextHref={nextHref} />
