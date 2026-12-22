@@ -1,6 +1,6 @@
-import { towerDamage, type TowerDefenseConfig, type TowerKind, type TowerState } from '../shared/towerDefense'
+import type { TowerDefenseConfig, TowerKind, TowerState } from '../shared/towerDefense'
 import type { GameSoundCue } from './challengeSound'
-import { towerEnemiesBeforeVolley, towerVolley } from './towerDefenseArt'
+import { towerInterceptions, towerVolley } from './towerDefenseArt'
 
 type TimedCue = { cue: GameSoundCue; at: number }
 
@@ -32,18 +32,8 @@ export function towerTurnSounds(config: TowerDefenseConfig, before: TowerState, 
     sounds.push({ cue: 'towerMove', at: .15 })
   }
 
-  if (after.kills > before.kills) {
-    const health = new Map(towerEnemiesBeforeVolley(config, before, after).map(robot => [robot.id, robot.hp]))
-    const damage = new Map(after.towers.map(tower => [tower.pad, towerDamage(tower)]))
-    for (const { shot, impact } of volley.sort((a, b) => a.impact - b.impact)) {
-      const remaining = health.get(shot.target)! - (shot.damage ?? damage.get(shot.pad)!)
-      if (remaining <= 0) {
-        sounds.push({ cue: 'intercept', at: impact })
-        break
-      }
-      health.set(shot.target, remaining)
-    }
-  }
+  const first = towerInterceptions(config, before, after, volley).values().next().value
+  if (first) sounds.push({ cue: 'intercept', at: first.impact })
   if (after.escaped > before.escaped) sounds.push({ cue: 'leak', at: .8 })
   if (after.status !== 'playing') sounds.push({ cue: after.status === 'won' ? 'win' : 'lose', at: .98 })
   return sounds.sort((a, b) => a.at - b.at)
