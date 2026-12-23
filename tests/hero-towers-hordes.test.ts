@@ -146,7 +146,8 @@ test('endless armies keep growing, rotate commanders every five waves and preser
   for (const d of DIFFICULTY_ORDER) for (const lanes of [1, 4]) {
     let previous = 0
     for (let w = 1; w <= 80; w++) {
-      const wave = endlessWave(options.seed, lanes, d, w)
+      // Isolate the original horde schedule from the new mixed reserve companies.
+      const wave = endlessWave(options.seed, lanes, d, w, true, true, false)
       const old = endlessWave(options.seed, lanes, d, w, true, false)
       const leader = checkArmy(wave, old, lanes, 34)
       assert.ok(units(wave) > previous && units(wave) - units(old) <= 180)

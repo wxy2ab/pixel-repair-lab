@@ -37,6 +37,8 @@ const GAITS: Record<string, Gait> = {
   grunt: stride(.1, .09, { bob: .09, roll: .13 }), imp: stride(.08, .07, { bob: .11, roll: .12 }), gremlin: stride(.08, .07, { bob: .13, roll: .14, weave: .08 }),
   emberling: stride(.09, .07, { bob: .1, roll: .1 }), raider: stride(.1, .1, { bob: .08, roll: .08 }),
   // Drilled troops: a crisp, level step so a rank moves as one.
+  ironvanguard: stride(.27,.14,{bob:.026,twist:.035}), hexhunter: stride(.22,.14,{bob:.049,twist:.12}),
+  siegecaller: stride(.24,.125,{bob:.047,roll:.06}), duskmarshal: stride(.32,.16,{bob:.042,twist:.09}),
   windbanner: stride(.24, .13, { bob: .04, twist: .07 }), tidepriest: stride(.16, .1, { bob: .045, twist: .04 }),
   stormchief: stride(.3, .13, { bob: .03, twist: .06 }),
   absorbguard: stride(.23,.1,{bob:.03,twist:.04}), wardweaver: stride(.18,.09,{bob:.05,twist:.07}),

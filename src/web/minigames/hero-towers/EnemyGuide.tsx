@@ -7,13 +7,15 @@ import { ENEMY_GLYPHS, enemyStatuses, type EnemyGlyph } from './enemyGlyphs'
 import { enemyIntel, interruptHint, tacticName, tacticsStage } from './enemyTactics'
 import type { Enemy, Engine } from './engine'
 import { GameIcon } from './icons'
+import { openingGuard } from './reinforcements'
 import { T } from './text'
 import { tx, type LevelDef, type Text } from './types'
 
 export type GuidePage = 'next' | 'field' | { selected: number } | { wave: number }
 type Skill = ReturnType<typeof enemyIntel>[number]
 type Group = { kind: string; count: number }
-type IntelGroup = Group & { stage: number; priority: number; boss?: Enemy }
+type IntelGroup = Group & { stage: number; priority: number; boss?: Enemy; guarded?: number }
+
 type Wave = NonNullable<ReturnType<Engine['upcoming']>>
 const heading = tx('敌情手册', 'Enemy intel')
 const waveLabel = (n: number) => tx('第 ' + n + ' 波', 'Wave ' + n)
@@ -133,8 +135,10 @@ function fieldGroups(engine: Engine, selected?: number) {
     // A buff from an ally allocates combat timers even on a unit with no training.
     const stage = e.combat?.kit.from ? e.combat.stage : 0
     const key = e.kind + '-' + (e.duel ? e.id : stage ? 'trained' : 'ordinary')
-    const row = groups.get(key) ?? { kind: e.kind, stage, count: 0, priority: 0, boss: e.duel ? e : undefined }
+    const row: IntelGroup = groups.get(key) ?? { kind: e.kind, stage, count: 0, priority: 0, boss: e.duel ? e : undefined }
     row.count++
+    // Opening guard is independent of training and expires on the first hit.
+    row.guarded = (row.guarded ?? 0) + (e.openingGuard ? 1 : 0)
     row.priority = Math.max(row.priority, e.id === selected ? 3 : e.duel?.cast ? 2 : e.combat?.cast ? 1 : 0)
     groups.set(key, row)
   }
@@ -206,8 +210,9 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
       </button>
     </div>
     <div key={showLegend ? 'legend' : page} tabIndex={0} className="ht-guide-scroll">
-      {showLegend ? <StatusLegend locale={locale} duels={!!engine.level.duels} /> : rows.map(({ kind, stage, count, skills, profile, boss }) => {
+      {showLegend ? <StatusLegend locale={locale} duels={!!engine.level.duels} /> : rows.map(({ kind, stage, count, skills, profile, boss, guarded }) => {
         const def = ENEMIES[kind]
+        const showGuard = guarded === undefined ? engine.level.reinforced && openingGuard(def, stage) > 0 : guarded > 0
         return <article key={kind + '-' + (boss?.id ?? stage)}>
           <h3>{L(def.name)} <b>{boss ? Math.ceil(100 * boss.hp / boss.maxHp) + '%' : '×' + count}</b>
             {def.boss && <small>{L(def.boss === 1 ? T.bossMini : def.boss === 2 ? T.bossBig : T.bossFinal)}</small>}
@@ -218,6 +223,12 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
             <span>{zh ? '漏怪扣血' : 'Lives lost'} {def.lives}</span>
           </div>
           {def.blurb && <p>{L(def.blurb)}</p>}
+          {showGuard && <p className="ht-guide-counter">
+            {zh ? '前锋格挡' : 'Opening guard'}
+            {guarded !== undefined && (zh ? `（剩余 ${guarded}/${count}）` : ` (${guarded}/${count} active)`)}
+            {zh ? ' · 首次受击若为物理伤害，减免 55%。先用快箭破防，或用魔法穿过格挡。'
+              : ' · If the first hit is physical, it deals 55% less damage. Lead with a quick arrow or bypass the guard with magic.'}
+          </p>}
           {profile && def.boss && <BossMechanics profile={profile} tier={def.boss} live={boss} rate={rate} locale={locale} />}
           {skills.map(skill => <section key={skill.kind}>
             <h4><SkillGlyph skill={skill} />{L(skill.name)}</h4>

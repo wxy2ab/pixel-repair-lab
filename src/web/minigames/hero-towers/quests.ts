@@ -1,5 +1,6 @@
 import { chapterIndex } from './chapters'
 import { ENEMIES } from './enemies'
+import { reinforceBattle } from './reinforcements'
 import { chapterScenery, DIFFICULTIES, hpMultiplier } from './levels'
 import { buildMap } from './maps'
 import { questScenery } from './questScenery'
@@ -185,7 +186,7 @@ export const QUESTS: Quest[] = [
     story: tx('矿工拆下塔楼的铁柱给升降梯配重。托戈掰着手指数完，还能站塔的地方只剩几处。', 'The miners strip iron from the towers to balance the lift. Togo can count the foundations left on his fingers.'),
     objective: tx('只准建三种塔。双线塔位紧张，守到最后一波两名首领同时进攻。', 'Only three tower types. Make scarce pads cover two paths and stop the final pair of bosses.'),
     after: tx('升降梯又动了。最小的矿工在笼门上贴了张纸，「往返免费，唱歌的先上。」', 'The lift runs again. The youngest miner posts a notice. “Free rides both ways. Singers first.”'),
-    template: 10, pads: 6, towers: ['archer', 'mage', 'rocket'], gold: 980, lives: 2, bossHp: .9,
+    template: 10, pads: 6, towers: ['archer', 'mage', 'rocket'], gold: 1020, lives: 2, bossHp: .9,
     waves: [
       [march('gremlin', 32), march('scarab', 36, 1)],
       [march('bat', 16, 1), march('terracotta', 40), march('shaman', 3)],
@@ -442,7 +443,7 @@ function oldQuestScenery(q: Quest, duels: boolean) {
   return { ...scenery, seed: 3817 + n * 5783 }
 }
 
-export function questLevel(q: Quest, legacy = false, currentRules = !legacy, tactics = currentRules, duels = tactics, expedition = duels): LevelDef {
+export function questLevel(q: Quest, legacy = false, currentRules = !legacy, tactics = currentRules, duels = tactics, expedition = duels, reinforced = expedition): LevelDef {
   const n = q.unlock
   const scenery = expedition ? questScenery(q.id, q.story) : oldQuestScenery(q, duels)
   const map = buildMap({
@@ -460,20 +461,22 @@ export function questLevel(q: Quest, legacy = false, currentRules = !legacy, tac
   if (q.sink) events.push({ kind: 'collapse', wave: q.sink, pads: map.sink })
   const waves = q.waves.map((base, i) => {
     const backup = !legacy && reserves[q.id]?.[i + 1]
-    const groups = backup ? [...base, ...backup] : base
+    const groups = backup ? [...base, ...backup] : [...base]
     const bosses = groups.filter(g => ENEMIES[g.kind].boss)
     const boss = bosses.map(g => ENEMIES[g.kind].boss).sort().at(-1)
     return { groups, boss, elite: bosses.length > 1 || bosses[0]?.count > 1 }
   })
+  if (reinforced) reinforceBattle(waves, n, 'quest')
   const tune = DIFFICULTIES[q.difficulty]
   return {
     ...(legacy && { legacy: true }),
     ...(!currentRules && { antiSplash: false }), tactics, duels,
-    questId: q.id, questKind: q.kind, ...(expedition && { questMap: 2 as const }),
+    questId: q.id, reinforced, ...(expedition && { questMap: 2 as const }),
     number: n, region: chapterIndex(n), difficulty: q.difficulty,
     title: q.title, story: q.story, tip: q.objective,
     map, waves, events, towers: q.towers, lives: q.lives,
-    gold: !currentRules && q.id === 'owl-post' ? 320 : duels ? q.gold : oldRoadGold[q.id] ?? q.gold,
+    gold: !currentRules && q.id === 'owl-post' ? 320 : !duels ? oldRoadGold[q.id] ?? q.gold :
+      !reinforced && q.id === 'mine-shift' ? 980 : q.gold,
     hpMul: hpMultiplier(n) * tune.hp, bossHpMul: q.bossHp, dmgMul: tune.dmg, crowd: 1,
     bountyMul: (q.bounty ?? 1) * (1 + .02 * (n - 1)), repairCost: 80 + n * 2,
     cameos: [], airdrops: waves.some(w => w.groups.some(g => g.drop)),

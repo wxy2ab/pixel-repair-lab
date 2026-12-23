@@ -13,6 +13,9 @@ import { applyTech, techCostMul, techGold, techHero, techLives, type TechLevels 
 import { bossHealthScale } from './levels'
 import { edgeAt } from './geo'
 import { harvestGold, PAD_RADIUS, ROAD_HALF, seeded } from './maps'
+import { openingGuard, troopHealth } from './reinforcements'
+import { CASTLE_TIERS } from './castle'
+import { castleAim } from './castleRig'
 import { computeTowerStats, keptTowers, TOWERS } from './towers'
 import type {
   Active, AttackStyle, DamageType, EnemyDef, JamMode, LevelDef, MapEvent, Point, ResourceKind, RunnerStats, SoldierModel, SoldierStats, TowerKind,
@@ -63,6 +66,7 @@ export interface Enemy {
   combat?: EnemyCombat
   duel?: BossDuel
   horde?: boolean
+  openingGuard?: number
   id: number; kind: string; def: EnemyDef
   hp: number; maxHp: number
   path: number; dist: number; lateral: number
@@ -309,6 +313,9 @@ export class Engine {
   readonly vigor: number
   time = 0
   phase: Phase = 'prep'
+  castleLevel = 1
+  castleAimAngle: number
+  castleShotT = 9
   gold: number
   lives: number
   readonly maxLives: number
@@ -380,6 +387,7 @@ export class Engine {
     this.def = level
     this.classicTowers = !!level.legacy || level.antiSplash === false
     this.level = opts.towersOff?.length ? { ...level, towers: keptTowers(level.towers, opts.towersOff) } : level
+    this.castleAimAngle = level.map.scene.castle.rot
     this.n = level.number
     this.paths = level.map.paths.map(makePath)
     this.power = 1 + .05 * (this.n - 1)
@@ -437,7 +445,7 @@ export class Engine {
   get waveCount() { return this.level.endless ? Infinity : this.level.waves.length }
   private waveAt(index: number) {
     const { endless, waves, difficulty, map } = this.level
-    return endless && index >= waves.length ? endlessWave(endless.seed, map.lanes, difficulty, index + 1, this.level.antiSplash, this.level.tactics) : waves[index]
+    return endless && index >= waves.length ? endlessWave(endless.seed, map.lanes, difficulty, index + 1, this.level.antiSplash, this.level.tactics, !!this.level.reinforced) : waves[index]
   }
   get spawning() { return this.queue.length > 0 }
   drainEvents() { const out = this.events; this.events = []; return out }
@@ -582,6 +590,14 @@ export class Engine {
     if (tower.level < 4) return this.price(TOWERS[tower.kind].levels[tower.level].cost)
     return null
   }
+  upgradeCastle() {
+    const next = CASTLE_TIERS[this.castleLevel]
+    if (!next || this.gold < next.cost || this.phase === 'lost' || this.phase === 'won') return false
+    this.gold -= next.cost
+    this.castleLevel++
+    return true
+  }
+
   upgrade(towerId: number) {
     const tower = this.towerById(towerId)
     if (!tower || this.jammed(tower)) return false
@@ -676,7 +692,6 @@ export class Engine {
 
   /** Cheat: the lives counter tapped eleven times. */
   grant(amount = CHEAT_GOLD) {
-    if (this.level.questId && this.level.questKind !== 'side') return false
     this.gold += amount
     this.emit({ t: 'grant', amount })
     return true
@@ -1030,6 +1045,7 @@ export class Engine {
     this.updateHero(dt)
     this.updateUnits(dt)
     this.updateTowers(dt)
+    if (this.castleLevel > 1) this.updateCastle(dt)
     this.updateBalloons(dt)
     this.updateRunners(dt)
     this.updateProjectiles(dt)
@@ -1072,6 +1088,8 @@ export class Engine {
     const def = ENEMIES[kind]
     let hp = def.hp * this.level.hpMul * this.waveHp * (horde ? .4 : 1)
     const attack = (1 + .025 * (this.n - 1)) * this.level.dmgMul * (this.level.endless ? 1 + .035 * Math.max(0, this.wave - 1) : 1)
+    const stage = tacticsStage(this.level, this.wave)
+    if (this.level.reinforced) hp *= troopHealth(def, stage, horde)
     if (def.boss) hp *= bossHealthScale(this.n, def.boss) * (this.level.bossHpMul ?? 1)
     if (def.boss === 3) hp *= this.level.finalHpMul ?? 1
     const rand = () => this.rng()
@@ -1091,7 +1109,8 @@ export class Engine {
       flash: 0, moving: true, dead: false, age: 0, dmgMul: attack, bounty: def.boss ? Math.round(def.bounty * this.level.bountyMul) : def.bounty * this.level.bountyMul / (this.level.crowd ?? 1),
     }
     if (horde) { e.horde = true; e.bounty *= .1 }
-    if (this.level.tactics) train(e, tacticsStage(this.level, this.wave))
+    if (this.level.reinforced && !horde) e.openingGuard = openingGuard(def, stage)
+    if (this.level.tactics) train(e, stage)
     this.place(e)
     this.enemies.push(e)
     this.enemyById.set(e.id, e)
@@ -1504,6 +1523,13 @@ export class Engine {
   damage(e: Enemy, amount: number, type: DamageType, tower: Tower | null, armorPen: number, byHero = false, splash = false, element?: Resistance): number {
     if (e.dead || amount <= 0) return 0
     let a = amount
+    if (e.openingGuard) {
+      if (type === 'physical') {
+        a *= 1 - e.openingGuard
+        this.emit({ t:'tactic', kind:'bastion', stage:'resist', by:e.id, x:e.x, y:e.y, z:e.z, r:.7, targets:[] })
+      }
+      e.openingGuard = 0
+    }
     const shield = e.def.shield
     if (e.shieldT > 0 && shield && (shield.type === 'all' || shield.type === type)) a *= .25
     const cut = Math.max(e.guard, e.ward)
@@ -2188,6 +2214,26 @@ export class Engine {
     }
     if (preferred && bestRemain > 3 && !best?.def.boss && (rockets || preferredRemain <= bestRemain + 3)) return preferred
     return best
+  }
+
+  // One gate archer. The keep never gains a tower slot, splash, workshop bonuses or free lives.
+  private updateCastle(dt: number) {
+    const tier = CASTLE_TIERS[this.castleLevel - 1]
+    this.castleShotT += dt
+    if (this.castleShotT < tier.interval) return
+    const gate = this.level.map.castle
+    let target: Enemy | undefined, remaining = Infinity
+    for (const e of this.enemies) {
+      if (e.dead || dist2(e.x, e.z, gate.x, gate.z) > tier.range ** 2) continue
+      const distance = this.paths[e.path].length - e.dist
+      if (distance < remaining) { target = e; remaining = distance }
+    }
+    if (!target) return
+    const { x, y, z } = castleAim(this.level.map.scene.castle)
+    this.castleAimAngle = Math.atan2(target.x - x, target.z - z)
+    this.castleShotT = 0
+    this.launchHoming('elfArrow', null, null, null, x, y, z, target, 24, tier.damage, 'physical', 0)
+    this.emit({ t: 'shot', style: 'arrow', x, y, z, tx: target.x, ty: target.y, tz: target.z, color:'#ffde82' })
   }
 
   private updateTowers(dt: number) {

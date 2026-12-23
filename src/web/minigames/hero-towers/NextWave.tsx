@@ -114,8 +114,8 @@ export function NextWave({ wave, locale, onIntel, duels = false }: {
     {!folded && <div>{wave.groups.map((g, i) => {
       const en = ENEMIES[g.kind]
       const counter = en.absorb ? T.pierceGuard : en.ward ? T.shootWeaver : undefined
-      const hint = counter && en.blurb ? L(en.blurb) : en.traits.map(t => L(TRAIT_TEXT[t])).join(' · ')
-      return <span key={g.kind} className="ht-chip" data-extra={i >= COMPACT_GROUPS || undefined} data-boss={en.boss ? true : undefined} title={L(en.name) + ' · ' + hint}>
+      const hint = (counter || !en.traits.length) && en.blurb ? L(en.blurb) : en.traits.map(t => L(TRAIT_TEXT[t])).join(' · ')
+      return <span key={g.kind} className="ht-chip" data-extra={i >= COMPACT_GROUPS || undefined} data-boss={en.boss ? true : undefined} title={hint ? L(en.name) + ' · ' + hint : L(en.name)}>
         {counter && <GameIcon name={g.kind} size={15} />}
         <span>{L(en.name)}</span><b>×{g.count}</b>{en.flying && <em>{locale === 'zh' ? '飞' : 'air'}</em>}
         {counter && <em>{L(counter)}</em>}</span>

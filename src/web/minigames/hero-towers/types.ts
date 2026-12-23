@@ -23,6 +23,7 @@ export type EnemyModel = 'grunt' | 'wolf' | 'orc' | 'knight' | 'shaman' | 'golem
   | 'piratecaptain' | 'tortoise' | 'phoenix' | 'foxspirit' | 'krakenspawn' | 'demonking' | 'slimeking'
   | 'legionary' | 'pikeling' | 'terracotta' | 'mosshulk' | 'bloodlord' | 'absorbguard' | 'wardweaver'
   | 'windbanner' | 'tidepriest' | 'stormchief'
+  | 'ironvanguard' | 'hexhunter' | 'cloudlancer' | 'siegecaller' | 'duskmarshal'
 /** Easy, normal, hard and expert: enemy strength and numbers, starting gold, lives and elite waves. */
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'expert'
 
@@ -410,11 +411,12 @@ export interface LevelDef {
   tactics?: boolean
   /** Rules 5 use independent roads and two-phase boss encounters. */
   duels?: boolean
+  /** Veteran companies and coordinated reinforcement waves. */
+  reinforced?: boolean
   /** In endless play waves is only the opening preview. Later waves come from the seed and wave number. */
   endless?: EndlessOptions
   /** Optional missions use their own ID. Their number only controls combat scaling. */
   questId?: string
-  questKind?: 'side' | 'trial'
   /** Earlier expeditions used the main chapter's terrain and resource node placement. */
   questMap?: 2
   number: number

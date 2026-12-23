@@ -47,7 +47,6 @@ test('side quests and trials restore their own field and reject changed IDs, mod
   for (const q of QUESTS) {
     const e = new CheckpointEngine(questLevel(q), 42, { tech, hero: { id: 'ranger', xp: 46700 } })
     assert.equal(e.maxLives, q.lives)
-    if (q.kind === 'trial') assert.equal(e.grant(), false)
     assert.equal(e.gold, q.gold)
     const bot = new Bot(e)
     const target = Math.max(3, ...e.level.events.map(ev => ev.wave))

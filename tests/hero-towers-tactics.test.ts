@@ -33,6 +33,29 @@ test('officers have distinct models, readable cast heights and a staged debut', 
   }
 })
 
+test('each reinforcement casts on its debut and affects a limited number of allies', () => {
+  const companies = [
+    ['ironvanguard','bastion',2], ['hexhunter','veil',2], ['cloudlancer','march',3],
+    ['siegecaller','purge',3], ['duskmarshal','warcry',4],
+  ] as const
+  for (const [id, kind, count] of companies) {
+    const debut = ENEMY_UNLOCK[id]
+    assert.deepEqual(enemyIntel(id, debut - 1), [])
+    assert.equal(enemyIntel(id, debut)[0].kind, kind)
+    const e = new Engine(getLevel(debut), 7)
+    const leader = cast(e, id)
+    leader.hp *= .45
+    const escorts = Array.from({ length: 6 }, () => e.spawnEnemy(kind === 'march' ? 'bat' : 'grunt', 0, 5, 0))
+    if (kind === 'purge') for (const ally of escorts) { ally.hp *= .8; ally.slowT = 4 }
+    e.step()
+    assert.equal(leader.combat?.cast?.kind,kind)
+    const duration = leader.combat!.cast!.duration
+    step(e, duration + .1)
+    assert.ok(e.events.some(ev => ev.t === 'tactic' && ev.stage === 'release' && ev.kind === kind
+      && ev.by === leader.id && ev.targets.length === count), id)
+  }
+})
+
 test('an officer accelerates one rank on its road, never the air, and cannot chain-cast with a duplicate', () => {
   const e = field(), a = cast(e, 'windbanner'), b = cast(e, 'windbanner')
   const infantry = squad(e), air = e.spawnEnemy('crow', 0, 5, 0)

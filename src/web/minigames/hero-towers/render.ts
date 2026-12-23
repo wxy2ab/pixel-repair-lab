@@ -11,6 +11,7 @@ import { ASCEND_SECONDS } from './bossDuels'
 import { Batch, JointBatch, type Pose } from './batches'
 import { bossBody, chisel, crestAt, extentOf, FACET, WING_MOUNT, type BossBody } from './bosslook'
 import { Effects } from './fx'
+import { CastleWorks } from './castleWorks'
 import { cycleOf, disposeGaits, gaitMaterial, gaitOf, lordMaterial, type GaitKind } from './gait'
 import { COMES_OUT, Gates } from './gates'
 import { heroGrowthStage, growthModel } from './heroGrowth'
@@ -144,6 +145,7 @@ interface UnitGhost { model: string; x: number; z: number; heading: number; scal
 
 export interface Pick {
   ground: Point | null
+  castle: boolean
   pad: number
   tower: Tower | null
   hero: boolean
@@ -228,6 +230,7 @@ export class HeroTowersRenderer {
   private moveMarker: THREE.Mesh
   private moveT = 9
   private castle: THREE.Group
+  private castleWorks: CastleWorks
   private castleHit = 0
   private width = 1
   private height = 1
@@ -335,6 +338,8 @@ export class HeroTowersRenderer {
     this.dynamic.add(this.tracks.mesh)
     this.buildRoads(palette, roads)
     this.castle = this.buildCastle()
+    this.castleWorks = new CastleWorks(this.castle, map.scene.castle.style, engine.castleLevel, this.solid,
+      () => this.meshesFor('ballista', 'head'))
     const parts = {
       has: (model: string, joint?: string) => this.lib.has(model, joint),
       model: (model: string, color: string) => this.staticModel(model, color, 'tower'),
@@ -1064,7 +1069,7 @@ export class HeroTowersRenderer {
   }
   pick(x: number, y: number): Pick {
     const ground = this.groundAt(x, y)
-    const out: Pick = { ground, pad: -1, tower: null, hero: false, enemy: -1, node: -1 }
+    const out: Pick = { ground, castle: false, pad: -1, tower: null, hero: false, enemy: -1, node: -1 }
     if (!ground) return out
     const e = this.engine
     const touch = this.width < 900 ? 1.25 : 1
@@ -1093,6 +1098,9 @@ export class HeroTowersRenderer {
         if (Math.hypot(s.x - x, s.y - y) < 30 * touch) { out.pad = i; out.tower = e.towers[i] }
       })
     }
+    // Use the actual silhouette, including its gun and spires. The approach road,
+    // nearby tower pads and the decorative wall sections stay independently usable.
+    if (out.pad < 0 && !out.hero) out.castle = this.ray.intersectObject(this.castle, true).length > 0
     let enemyD = .9 * touch
     for (const en of e.enemies) {
       const l = this.lastEnemies.get(en.id), b = l?.body
@@ -2011,6 +2019,7 @@ export class HeroTowersRenderer {
     this.drawLobs(dt)
     this.drawSkyfire(dt)
     this.drawBubbles(dt)
+    if (this.castleWorks.update(e, dt, this.fx)) this.refreshShadows()
     if (this.castleHit > 0) {
       this.castleHit -= dt
       this.castle.position.x = this.castleHome.x + Math.sin(this.time * 60) * this.castleHit * .12

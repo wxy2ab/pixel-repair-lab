@@ -7,6 +7,7 @@ import type { EnemyDef } from './types'
 
 /** Where a flying model's right wing hinges on its body; the left one mirrors it. */
 export const WING_MOUNT: Record<string, [number, number, number]> = {
+  cloudlancer: [.19, .08, -.04],
   bat: [.1, .04, 0], gargoyle: [.16, .22, -.05], wyvern: [.18, .18, 0], dragon: [.45, .35, -.1], crow: [.06, .03, 0], phoenix: [.3, .25, -.1],
 }
 

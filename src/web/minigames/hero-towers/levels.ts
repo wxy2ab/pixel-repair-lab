@@ -1,5 +1,6 @@
 import { CHAPTER_SIZE, CHAPTERS, chapterIndex, chapterLevel } from './chapters'
 import { bossPlanFor, type BossPlan } from './bosses'
+import { reinforceBattle, SPECIALISTS } from './reinforcements'
 import { ENEMIES, ENEMY_UNLOCK } from './enemies'
 import { addCampaignHordes, HORDE_COMMANDERS } from './hordeWaves'
 import { buildMap, pathLength, seeded, TEMPLATE_COUNT, TEMPLATE_PATHS } from './maps'
@@ -225,7 +226,7 @@ interface CaveLane { path: number; wave: number }
 export type Role = 'swarm' | 'fast' | 'body' | 'escort' | 'heavy'
 export function roleOf(kind: string): Role {
   const def = ENEMIES[kind]
-  if (def.escort) return 'escort'
+  if (def.escort || kind === 'duskmarshal') return 'escort'
   if (def.traits.includes('swarm')) return 'swarm'
   if ((THREAT[kind] ?? 2) >= 7 || def.traits.includes('tank')) return 'heavy'
   return def.speed >= 1.5 ? 'fast' : 'body'
@@ -361,7 +362,7 @@ function buildWaves(n: number, flavour: Record<string, number>, bossPlan: BossPl
   const count = waveCount(n)
   // Commanders have a dedicated formation. Keep them out of the automatic
   // debut groups, particularly when reconstructing a pre-tactics save.
-  const unlocked = Object.keys(ENEMY_UNLOCK).filter(k => ENEMY_UNLOCK[k] <= n && !HORDE_COMMANDERS.includes(k))
+  const unlocked = Object.keys(ENEMY_UNLOCK).filter(k => ENEMY_UNLOCK[k] <= n && !HORDE_COMMANDERS.includes(k) && !SPECIALISTS.includes(k))
   // Splash counters take existing marching slots after the wave budget and reserves are final.
   const newest = unlocked.filter(k => ENEMY_UNLOCK[k] === n && !ENEMIES[k].absorb && !ENEMIES[k].ward)
   let early = false
@@ -719,6 +720,13 @@ function mapFor(n: number, duels: boolean): MapDef {
 const ROAD_SUPPLIES: Partial<Record<number, number>> = {
   26:65, 33:35, 38:35, 42:45, 56:85, 60:180, 66:100, 69:50,
 }
+// Extra coverage on roads where the mixed reserves breach an untrained defence.
+// Fixed gold, after difficulty scaling. Pre-reinforcement replays use the original budget.
+const REINFORCEMENT_SUPPLIES: Partial<Record<number, number>> = {
+  27:50, 35:280, 37:460, 38:150, 39:280, 40:150, 42:555, 44:150, 45:210,
+  49:280, 51:150, 52:460, 54:365, 55:460, 56:800, 60:280, 64:365, 66:235,
+  67:460, 68:460, 69:280, 71:365, 72:80, 73:540, 78:160, 80:555,
+}
 // Keep the regenerative and heavily shielded duels from dragging on for
 // several minutes on a long road. Does not affect regular waves or old saves.
 const DUEL_HEALTH: Partial<Record<number,number>> = {
@@ -729,8 +737,8 @@ const cache = new Map<string, LevelDef>()
 export function clearLevelCache() {
   cache.clear()
 }
-export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = false, antiSplash = !legacy, tactics = antiSplash, duels = tactics): LevelDef {
-  const key = n + ':' + difficulty + (legacy ? ':legacy' : '') + (antiSplash ? '' : ':original') + (tactics ? ':tactics' : '') + (duels ? ':duels' : '')
+export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = false, antiSplash = !legacy, tactics = antiSplash, duels = tactics, reinforced = duels): LevelDef {
+  const key = n + ':' + difficulty + (legacy ? ':legacy' : '') + (antiSplash ? '' : ':original') + (tactics ? ':tactics' : '') + (duels ? ':duels' : '') + (reinforced ? ':reinforced' : '')
   const hit = cache.get(key)
   if (hit) return hit
   const tune = DIFFICULTIES[difficulty]
@@ -778,18 +786,26 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = 
     }
   }
   if (tactics) addCampaignHordes(waves, n, map.lanes, tune.count, marchTime)
+  // Black Dragon's Den: the marshal escorts the shield column itself.
+  // Spreading out its footmen leaves time to defend the wave-seven cave.
+  if (reinforced && n === 71) waves[3].formation = 'escort'
+  if (reinforced) reinforceBattle(waves, n, wave => {
+    const front = wave.groups.filter(g => roleOf(g.kind) === 'heavy')
+    return Math.max(0, ...front.map(g => g.delay)) + .5
+  })
   // A little more opening room before the crow swarm and the massed boar charge.
   const supplies = (tactics ? n === 47 ? 20 : n === 64 ? 40 : 0 : 0) + (duels ? ROAD_SUPPLIES[n] ?? 0 : 0)
   const level: LevelDef = {
     ...(legacy && { legacy: true }),
-    antiSplash, tactics, duels,
+    antiSplash, tactics, duels, reinforced,
     number: n,
     title: tx(`${chapter.name.zh} · ${stage.name.zh}`, `${chapter.name.en} · ${stage.name.en}`),
     difficulty,
     region,
     map,
     waves,
-    gold: Math.round((250 + 14 * Math.round(effective(n)) + (map.lanes - 1) * 80 + map.caves.length * 60 + supplies) * tune.gold / 5) * 5,
+    gold: Math.round((250 + 14 * Math.round(effective(n)) + (map.lanes - 1) * 80 + map.caves.length * 60 + supplies) * tune.gold / 5) * 5
+      + (reinforced ? REINFORCEMENT_SUPPLIES[n] ?? 0 : 0),
     lives: tune.lives,
     towers: TOWER_ORDER.filter(k => TOWER_UNLOCK[k] <= n),
     hpMul: hpMultiplier(n) * veteran,
