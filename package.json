@@ -11,6 +11,7 @@
     "start": "node --experimental-sqlite --env-file-if-exists=.env --import tsx src/server/index.ts --production",
     "refresh": "node scripts/refresh.mjs",
     "build": "tsc --noEmit && vite build",
+    "build:hero-towers": "node --import tsx scripts/build-hero-towers.mjs",
     "models:build": "node scripts/sculta.mjs build",
     "models:check": "node scripts/sculta.mjs check",
     "models:preview": "node scripts/sculta.mjs preview",

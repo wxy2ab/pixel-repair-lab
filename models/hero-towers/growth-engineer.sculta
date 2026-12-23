@@ -1,0 +1,23 @@
+# title 机械师晋阶饰件 / Engineer regalia
+# Cumulative ranks in body space at levels 5, 10 and 15.
+def gold(m) = m | mat("sun gold",color=(1,.735,.253),metallic=.61)
+def dark(m) = m | mat("inlay",color=(.18,.17,.295))
+def enamel(m) = m | mat("enamel",color=(.713,.347,.122))
+def light(m) = m | mat("light",color=(.38,.906,1),emissive=(.38,.906,1))
+def plate(pts,d=.026) = extrude2d(pts,-d,d)
+def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
+def pauldron(m) = m | rot(47,0,0) | move(.377,-.122,.838) | mirror(x)
+def plume(m) = m | rot(54,0,0) | move(0,.063,1.292)
+def relic(m) = m | rot(56,0,0) | move(.601,.028,.563) | mirror(x)
+
+rank1__vents = enamel(pauldron(box(.265,.248,.166,at=(.027,.056,0))))
+rank1__grille = dark(pauldron(box(.183,.157,.065,at=(.027,.056,.069))))
+rank1__coil = light(pauldron(box(.038,.138,.048,at=[(-.016,.056,.091),(.069,.056,.091)])))
+
+rank2__gears = gold(relic(plate(burst(.216,.137,8),.048)))
+rank2__disk = dark(relic(cyl(.141,.061,segs=8,at=(0,0,.052))))
+rank2__hub = light(relic(cone(.089,.054,.065,segs=6,at=(0,0,.107))))
+
+rank3__antenna = enamel(plume(plate([(.088,-.084),(.217,-.09),(.37,.308),(.314,.389),(.16,.174)]) | mirror(x)))
+rank3__fork = gold(plume(plate([(.184,-.025),(.413,.29),(.301,.366)],.035) | mirror(x)))
+rank3__arc = light(plume(plate([(-.334,.324),(.015,.474),(-.032,.337),(.338,.34),(-.146,.192),(-.093,.342)],.043)))

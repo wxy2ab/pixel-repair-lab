@@ -1,0 +1,16 @@
+# title 晨曦飞艇 / Dawn Airship
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def coat(m) = m | mat("enamel", color=(0.165,0.318,0.62), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.937,0.71,0.29), metallic=.48)
+def lit(m) = m | mat("rune", color=(0.541,0.984,1), emissive=(0.541,0.984,1))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+base__fins = coat(face(extrude2d([(.448,.996),(.947,.612),(.672,1.492),(.39,1.226)],-.077,.077))) | mirror(x)
+base__lights = lit(gem(.075,.151) | move(.657,-.066,1.231)) | mirror(x)
+head__gondola = gold(box(.276,.584,.198,z0=0))
+head__hull = coat(revolve([(0,-.706),(.26,-.344),(.34,.141),(.23,.532),(0,.806)],segs=6) | rot(90,0,0) | move(0,0,.448))
+head__vanes = edge(extrude2d([(.112,-.281),(.856,.127),(.641,.239),(.193,.14)],.381,.456)) | mirror(x)
+head__rudder = gold(cone(.126,0,.392,segs=4,rot=(-36,0,0),at=(0,.469,.731)))
+head__windows = lit(box(.051,.452,.095,at=(.296,-.077,.496))) | mirror(x)
+head__warp = lit(gem(.081,.149) | move(.692,.087,.461)) | mirror(x)

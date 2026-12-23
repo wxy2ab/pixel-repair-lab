@@ -5,11 +5,18 @@
 ## 通用规则
 
 - 单位为米，Z 轴向上，正面朝 **-Y**。除飞行单位外，模型底面落在 Z=0。
-- 每个可见部件命名为 `关节__部件`。关节名只能用下表列出的名字，运行时按关节取用和动画。
+- 每个可见部件命名为 `关节__部件`。通用模型按下表命名关节。章节首领使用与各自动作脚本对应的专用关节。
 - 低面数、平面着色、不透明。圆柱用 `segs=6` 至 `segs=10`。不要用透明、贴图或极小倒角。
 - 发光部件（魔法水晶、熔岩裂缝、眼睛）用 `emissive=`，运行时会以亮面绘制整个部件，所以只把真正发光的小件设为发光。
 - 第一行写双语标题：`# title 中文 / English`。
 - 用 `npm run models:preview -- hero-towers/<名字>` 预览，检查 `test-results-models/hero-towers/<名字>.png` 与 `-quad.png`。
+
+## 章末首领
+
+- 每章最后一关的首领使用 `lord01a.sculta` 至 `lord20b.sculta`。两位数字是章节，`a` 是初始形态，`b` 是半血形态。标题的中英文都用「·」分隔首领名和形态名，独立图鉴从中读取形态名。
+- 两套全身模型各自保留 `root`，其余关节按武器和肢体划分。所有关节按完整站姿建模，共用原点。旋转中心和位移在 [动作脚本](../../src/web/minigames/hero-towers/lordRig.ts) 中按 Sculta 坐标填写，角度单位为弧度。每个关节直接相对于整身运动。
+- [动作参数](../../src/web/minigames/hero-towers/lordPose.ts) 中的 `wind` 和 `attack` 对应普通攻击的起手和击出，`cast` 和 `release` 对应法术蓄力与释放。保留地面、飞行高度和实际命中时点，战斗参数仍由敌军定义控制。
+- 生成网格后运行 `node scripts/preview-hero-towers-bosses.mjs`，在 [开发用对照页](../../test-results-models/hero-towers/boss-gallery.html) 切换行进、普攻、施法和变身。运行 `node --import tsx --test tests/hero-towers-chapter-models.test.ts` 检查绑定和动作。
 
 ## 画风
 

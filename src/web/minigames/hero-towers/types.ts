@@ -21,24 +21,25 @@ export type EnemyModel = 'grunt' | 'wolf' | 'orc' | 'knight' | 'shaman' | 'golem
   | 'rat' | 'scarab' | 'gremlin' | 'crow' | 'slime' | 'drummer'
   | 'ratking' | 'warlord' | 'treantking' | 'yeti' | 'minotaur' | 'scorpion' | 'crab'
   | 'piratecaptain' | 'tortoise' | 'phoenix' | 'foxspirit' | 'krakenspawn' | 'demonking' | 'slimeking'
-  | 'legionary' | 'pikeling' | 'terracotta' | 'mosshulk' | 'bloodlord'
+  | 'legionary' | 'pikeling' | 'terracotta' | 'mosshulk' | 'bloodlord' | 'absorbguard' | 'wardweaver'
+  | 'windbanner' | 'tidepriest' | 'stormchief'
 /** Easy, normal, hard and expert: enemy strength and numbers, starting gold, lives and elite waves. */
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'expert'
 
 /** Periodic tower or boss abilities. Parameters are already resolved for a skill rank. */
 export type Active =
-  | { kind: 'rain'; cd: number; dmg: number; type: DamageType; r: number; stun?: number; burn?: number; air?: boolean; fx: string }
+  | { kind: 'rain'; limit?: number; cd: number; dmg: number; type: DamageType; r: number; stun?: number; burn?: number; air?: boolean; fx: string }
   | { kind: 'strike'; cd: number; dmg: number; type: DamageType; execute?: boolean; fx: string }
   | { kind: 'multiStrike'; cd: number; count: number; dmg: number; type: DamageType; fx: string }
-  | { kind: 'zone'; cd: number; r: number; dur: number; dps: number; type: DamageType; slow?: number; pull?: number; fx: string }
+  | { kind: 'zone'; limit?: number; cd: number; r: number; dur: number; dps: number; type: DamageType; slow?: number; pull?: number; fx: string }
   | { kind: 'line'; cd: number; len: number; dmg: number; type: DamageType; stun?: number; burn?: number; air?: boolean; fx: string }
   | { kind: 'nova'; cd: number; r: number; dmg: number; type: DamageType; root?: number; stun?: number; fx: string }
   | { kind: 'teleport'; cd: number; count: number; dist: number; fx: string }
   | { kind: 'mines'; cd: number; dmg: number; r: number; stun?: number; max: number }
   | { kind: 'buff'; cd: number; dur: number; speed: number }
-  | { kind: 'chainOrb'; cd: number; chains: number; dmg: number; type: DamageType }
+  | { kind: 'chainOrb'; falloff?: number; cd: number; chains: number; dmg: number; type: DamageType }
   | { kind: 'stomp'; cd: number; r: number; dmg: number; stun: number }
-  /** A rare rocket strike that hits every enemy on the map. */
+  /** A long-range salvo with a fixed number of locks. */
   | { kind: 'barrage'; cd: number; dmg: number; type: DamageType; stun?: number; burn?: number }
 
 export interface Status { chance?: number; t: number }
@@ -54,6 +55,7 @@ export interface TowerStats {
   chains: number
   chainFalloff: number
   targetsCount: number
+  secondaryMul?: number
   pierce: number
   armorPen: number
   airMul: number
@@ -183,13 +185,15 @@ export interface TowerDef {
 export type EnemyTrait = 'air' | 'armored' | 'magicResist' | 'fast' | 'tank' | 'regen' | 'ethereal' | 'healer' | 'summoner'
   | 'disabler' | 'swarm' | 'boss' | 'shield' | 'haste' | 'splitter' | 'rubble' | 'seal' | 'freeze'
   | 'mounted' | 'fusion' | 'thrower' | 'guardian' | 'ranged' | 'charge' | 'rage' | 'revive' | 'burrow' | 'blink' | 'stomp'
-  | 'formation' | 'mending' | 'fortify' | 'paratroops'
+  | 'formation' | 'mending' | 'fortify' | 'paratroops' | 'absorb' | 'ward'
 /** How a boss jams the defence: rubble and ice need taps, a seal costs gold. */
 export type JamMode = 'rubble' | 'seal' | 'ice'
 export interface EnemyDef {
   id: string
   name: Text
   model: EnemyModel
+  /** Visual rig pair, separate from the enemy's movement and combat archetype. */
+  chapterModels?: readonly [string, string]
   scale: number
   tint?: string
   hp: number
@@ -216,6 +220,10 @@ export interface EnemyDef {
   hurl?: { kind: string; count: number; cd: number; ahead: number }
   /** Allies within r take this much less damage (the strongest guard counts, guards do not stack). */
   guard?: { r: number; reduce: number }
+  /** Intercepts a share of nearby allies' splash damage. Capacity is a fraction of the guard's maximum HP. */
+  absorb?: { r: number; share: number; capacity: number }
+  /** Fraction removed from the radius of explosions centred within r. */
+  ward?: { r: number; reduce: number }
   /** Stops to shoot soldiers, the hero and barricades within range. */
   ranged?: { range: number; dmg: [number, number]; cd: number }
   /** Walks behind the toughest ally near it on its road instead of running ahead: healers, drummers, marksmen and summoners. */
@@ -372,11 +380,14 @@ export type MapEvent =
   /** The ground gives way under some pads; towers on them are refunded in full. */
   | { kind: 'collapse'; wave: number; pads: number[] }
 export interface SpawnGroup { kind: string; count: number; gap: number; delay: number; path: number
+  /** Extra ranks of light infantry, with a fraction of regular HP and rewards. */
+  horde?: boolean
   /** Marches in ranks this many abreast across the road; gap is then the time between two ranks. */
   ranks?: number
   /** Comes down by parachute instead of marching in: each lands at a random spot between these shares of the road. */
   drop?: [number, number] }
 export interface WaveDef { groups: SpawnGroup[]; boss?: 1 | 2 | 3
+  horde?: boolean
   /** Several mini bosses march together. */
   elite?: boolean
   /** What kind of wave it is: rush, swarm, armored, air, siege and so on. */
@@ -385,7 +396,27 @@ export interface WaveDef { groups: SpawnGroup[]; boss?: 1 | 2 | 3
   formation?: string
   /** Health of this wave's enemies on top of the level's, which eases a harder difficulty in over the first waves. */
   hp?: number }
+export interface EndlessOptions {
+  seed: number
+  biome: Biome | 'random'
+  lanes: 1 | 2 | 3 | 4 | 'random'
+}
 export interface LevelDef {
+  /** Resume old battles under their original wave and economy rules. */
+  legacy?: boolean
+  /** False when resuming a battle whose original roster predates splash counters. */
+  antiSplash?: boolean
+  /** Rules 4 introduce specialist tactics and bonus infantry formations. */
+  tactics?: boolean
+  /** Rules 5 use independent roads and two-phase boss encounters. */
+  duels?: boolean
+  /** In endless play waves is only the opening preview. Later waves come from the seed and wave number. */
+  endless?: EndlessOptions
+  /** Optional missions use their own ID. Their number only controls combat scaling. */
+  questId?: string
+  questKind?: 'side' | 'trial'
+  /** Earlier expeditions used the main chapter's terrain and resource node placement. */
+  questMap?: 2
   number: number
   difficulty: Difficulty
   title: Text
@@ -399,6 +430,8 @@ export interface LevelDef {
   hpMul: number
   /** Boss health on top of hpMul: lower where the roads run apart, since a boss walks only one of them. */
   bossHpMul: number
+  /** Replace some of the last boss's staying power with escorts on long routes. */
+  finalHpMul?: number
   bountyMul: number
   /** How many times the formulas' numbers this level sends: its tuning factor times its road factor. Each kill pays its
    * bounty and experience divided by this, so the level pays out the same however many come. Bosses come in the same

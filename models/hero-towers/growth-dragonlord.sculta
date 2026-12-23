@@ -1,0 +1,22 @@
+# title 飞龙领主晋阶饰件 / Dragon lord regalia
+# Cumulative ranks in body space at levels 5, 10 and 15.
+def gold(m) = m | mat("sun gold",color=(1,.735,.253),metallic=.61)
+def pale(m) = m | mat("pearl",color=(.888,.921,1),metallic=.52)
+def enamel(m) = m | mat("enamel",color=(.106,.498,.603))
+def light(m) = m | mat("light",color=(.49,1,.941),emissive=(.49,1,.941))
+def plate(pts,d=.026) = extrude2d(pts,-d,d)
+def pauldron(m) = m | rot(47,0,0) | move(.377,-.122,.838) | mirror(x)
+def plume(m) = m | rot(54,0,0) | move(0,.063,1.292)
+def train(m) = m | rot(60,0,0) | move(.285,.217,.725) | mirror(x)
+
+rank1__scale = pale(pauldron(plate([(-.095,-.052),(-.109,.17),(.175,.295),(.208,.061),(.112,-.103)])))
+rank1__spine = gold(pauldron(plate([(-.083,.023),(.156,.257),(.083,-.067)],.038)))
+rank1__heart = light(pauldron(plate([(.013,.044),(.084,.178),(.095,.064)],.041)))
+
+rank2__chain = gold(train(plate([(.218,.22),(.377,.292),(.529,-.196),(.426,-.442),(.331,-.162)])))
+rank2__teardrop = enamel(train(plate([(.409,.023),(.497,-.186),(.424,-.388),(.349,-.161)],.034)))
+rank2__shard = light(train(plate([(.414,-.052),(.45,-.161),(.424,-.293),(.391,-.162)],.042)))
+
+rank3__horns = gold(plume(plate([(.041,.033),(.22,.157),(.271,.512),(.358,.287),(.264,.056),(.123,-.064)]) | mirror(x)))
+rank3__crest = enamel(plume(plate([(0,-.048),(.145,.217),(0,.622),(-.145,.217)])))
+rank3__eye = light(plume(plate([(0,.087),(.081,.242),(0,.487),(-.081,.242)],.035)))

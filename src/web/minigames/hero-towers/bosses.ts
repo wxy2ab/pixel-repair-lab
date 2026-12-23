@@ -517,6 +517,8 @@ ROSTER.forEach((ch, c) => {
   MINIS.push(ch.minis.map(s => add(s, 1)))
   BIGS.push(ch.bigs ? ch.bigs.map(s => add(s, 2)) : [])
   for (const s of ch.finals) FINAL_BOSSES.push(add(s, 3))
+  const rig = 'lord' + String(c + 1).padStart(2, '0')
+  BOSSES[ch.finals[CHAPTER_SIZE - 1][0]].chapterModels = [rig + 'a', rig + 'b']
 })
 
 export interface BossPlan { minis: string[]; bigs: string[]; final: string }

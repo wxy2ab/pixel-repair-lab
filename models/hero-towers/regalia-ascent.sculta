@@ -1,0 +1,57 @@
+# title 六职传奇背饰 / Ascendant regalia
+def edge(m) = m | mat("edge",color=(1,.72,.23), metallic=.7)
+def enamel(m) = m | mat("enamel",color=(.2,.45,.92))
+def shadow(m) = m | mat("shadow",color=(.15,.16,.23), metallic=.24)
+def light(m) = m | mat("core",color=(1,.95,.69), emissive=(.62,.43,.3))
+def plate(pts,d=.03) = extrude2d(pts,-d,d)
+def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
+def ring(r,d,n) = revolve([(r-d,0),(r,d),(r+d,0),(r,-d),(r-d,0)],segs=n)
+# A 2 m pitch in hero order, each pair of ornaments faces forward and slightly up.
+def mount(i,m) = m | rot(61,0,0) | mirror(x) | move(2*i-5,.347,.746)
+
+# Host of the dragon. Tall angular vanes with cutaway gold edges.
+knight__wing = edge(mount(0,plate([(.254,.035),(.446,.547),(.808,.813),(.956,1.11),(.901,.57),(.694,.4),(.973,.49),(.83,.189),(.523,.224),(.688,-.069)])))
+knight__onyx = enamel(mount(0,plate([(.332,.155),(.517,.548),(.889,.834),(.734,.527),(.544,.354),(.748,.374),(.613,.299)],.036)))
+knight__spark = light(mount(0,plate([(.397,.201),(.773,.66),(.628,.418)],.041)))
+knight__teeth = light(mount(0,plate([(.731,.218),(.94,.328),(.81,.104)],.041)))
+
+# Swept flight feathers. The different bows carry the pinions at different angles.
+ranger__wing = edge(mount(1,plate([(.148,.097),(.525,.512),(.991,.543),(.898,.372),(.568,.274),(.937,.197),(.812,.083),(.516,.137),(.725,-.115),(.436,-.043)])))
+ranger__vanes = enamel(mount(1,plate([(.238,.112),(.508,.376),(.853,.31),(.641,.157),(.692,-.028),(.487,.044)],.042)))
+ranger__feathers = light(mount(1,plate([(.484,.385),(.916,.504),(.74,.379)],.047)))
+ranger__barbs = light(mount(1,plate([(.551,.198),(.872,.185),(.727,.142)],.046)))
+
+# Seer's orbit. Separate star and planet on opposite ends of a flattened ecliptic.
+def dial(m) = m | rot(58,0,0) | move(-1,.396,1.157)
+sorceress__track = edge(dial(ring(.846,.045,16) | scale(1,.556,1)))
+sorceress__planet = enamel(dial(revolve([(0,-.11),(.147,-.036),(.15,.044),(.094,.117),(0,.139)],segs=7) | move(-.846,0,0)))
+sorceress__saturn = light(dial(ring(.195,.025,8) | scale(1,.47,1) | rot(0,0,32) | move(-.846,0,.064)))
+sorceress__star = light(dial(plate(burst(.197,.079,4),.05) | move(.838,0,.05)))
+sorceress__bead = enamel(dial(plate(burst(.083,.045,4),.058) | move(.838,0,.055)))
+sorceress__comets = light(dial(plate(burst(.099,.055,4),.036) | move(.499,.38,.037) | mirror(x)))
+
+# A pair of shoulder cannons with exposed brass cogs and faceted muzzles.
+def cogwheel(m) = m | rot(58,0,0) | move(.678,.349,1.191) | mirror(x) | move(1,0,0)
+def barrel(m) = m | rot(81,0,0) | move(.678,.335,1.19) | mirror(x) | move(1,0,0)
+engineer__mounts = shadow(mount(3,plate([(.155,.01),(.662,.516),(.725,.212),(.3,-.086)],.068)))
+engineer__gears = edge(cogwheel(plate(burst(.317,.229,10),.074)))
+engineer__cylinder = enamel(barrel(revolve([(.192,-.05),(.19,.16),(.132,.31),(.145,.418)],segs=8)))
+engineer__rim = edge(barrel(cyl(.164,.095,segs=8,at=(0,0,.36))))
+engineer__opening = shadow(barrel(cyl(.124,.052,segs=8,at=(0,0,.406))))
+engineer__heart = light(barrel(cyl(.071,.018,segs=8,at=(0,0,.437))))
+
+# A broad processional halo and hanging reliquaries above both shoulders.
+def altar(m) = m | rot(59,0,0) | move(3,.402,1.07)
+priestess__halo = edge(altar(ring(.617,.068,16)))
+priestess__rim = light(altar(ring(.55,.025,16) | move(0,0,.024)))
+priestess__spires = edge(altar(plate([(.431,.186),(.584,.145),(.971,.019),(.711,-.06),(.733,-.379),(.619,-.511),(.536,-.129)],.045) | mirror(x)))
+priestess__votive = enamel(altar(plate([(.663,-.037),(.719,-.312),(.624,-.449),(.606,-.29)],.054) | mirror(x)))
+priestess__quartz = light(altar(plate(burst(.153,.06,4),.063) | move(.652,.027,0) | mirror(x)))
+priestess__crown = light(altar(plate(burst(.154,.078,4),.053) | move(0,.628,0)))
+
+# Great antlers and a pair of carved talismans.
+beastcaller__antlers = edge(mount(5,plate([(.184,.193),(.352,.442),(.276,.733),(.495,.51),(.563,.736),(.516,1.093),(.73,.807),(.683,.622),(.824,.687),(.977,.933),(.956,.563),(.797,.443),(.544,.377),(.32,.068)])))
+beastcaller__roots = enamel(mount(5,plate([(.216,.19),(.374,.382),(.524,.437),(.435,.259),(.338,.171)],.043)))
+beastcaller__tips = light(mount(5,plate([(.683,.622),(.824,.687),(.977,.933),(.838,.622)],.04)))
+beastcaller__fang = enamel(mount(5,plate([(.775,.505),(.922,.272),(.807,.04),(.698,.283)],.043)))
+beastcaller__mark = light(mount(5,plate([(.777,.402),(.863,.271),(.804,.156),(.752,.278)],.053)))

@@ -1,0 +1,17 @@
+# title 赤凤火喙 / Phoenix Beak
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def coat(m) = m | mat("enamel", color=(0.757,0.212,0.086), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.992,0.478,0.133), metallic=.48)
+def lit(m) = m | mat("rune", color=(1,0.886,0.388), emissive=(1,0.886,0.388))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = cone(r,0,h,segs=4,z0=0) | mirror(z)
+
+base__rays = gold(cone(.111,0,.64,segs=4,rot=(0,22,0),at=(.711,0,1.306))) | mirror(x)
+base__gems = lit(gem(.09,.187) | move(.8,0,1.712)) | mirror(x)
+head__neck = coat(cone(.23,.135,.446,segs=6,z0=0))
+head__skull = edge(gem(.265,.213) | move(0,-.056,.462))
+head__beak = gold(cone(.163,0,.454,segs=4,rot=(99,0,0),at=(0,-.414,.42)))
+head__plumes = coat(face(extrude2d([(.061,.336),(.467,.315),(.75,.807),(.479,.654),(.441,.922),(.06,.479)],-.207,-.106))) | mirror(x)
+head__feather = lit(cone(.071,0,.488,segs=4,rot=(0,56,0),at=(.342,.101,.534))) | mirror(x)
+head__eyes = lit(gem(.048,.071) | move(.142,-.176,.502)) | mirror(x)
+head__breath = lit(gem(.074,.177) | rot(90,0,0) | move(0,-.626,.342))

@@ -14,6 +14,10 @@
 .mini-groups button:hover { color: white; background: var(--surface-raised); }
 .mini-empty { text-align: center; color: var(--muted); margin-block: 40px; }
 .mini-card-wrap { position: relative; min-width: 0; }
+.mini-classic { position: absolute; top: 6px; left: 6px; padding: 7px 10px; background: #09182ed9; border: 1px solid #ffdf9f88;
+  border-radius: 6px; color: #ffe0a9; font-size: .8rem; text-decoration: none; }
+.mini-classic:hover { border-color: #ffdf9f; }
+.mini-back + .mini-back { margin-inline-start: 18px; color: var(--mint); }
 .mini-favorite { position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; display: grid; place-items: center;
   background: radial-gradient(circle closest-side, #0f1624c9 77%, transparent 82%); color: #fff; border: 0; border-radius: 50%; }
 .mini-favorite[aria-pressed=true] { color: var(--warm); }
@@ -28,6 +32,26 @@
 .mini-card-copy h2 { font-size: 1.12rem; margin: 0; }
 .mini-card-copy p { color: var(--muted); font-size: .85rem; margin: 0; grid-column: 1; }
 .mini-card-copy svg { grid-column: 2; grid-row: 1; align-self: center; color: var(--mint); }
+.mini-cards[data-group=full] { grid-template-columns: 1fr; }
+.mini-cards[data-group=full] .mini-card { display: grid; grid-template-columns: 54% minmax(0, 1fr);
+  background: linear-gradient(125deg, #182137, #121e31 80%); border-color: #866543; }
+.mini-cards[data-group=full] .mini-cover { height: 100%; aspect-ratio: 16/10; object-position: 60% 50%; }
+.mini-cards[data-group=full] .mini-card-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  gap: 8px; padding: clamp(20px, 3.6vw, 42px); }
+.mini-cards[data-group=full] h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.mini-cards[data-group=full] b { color: #ffd391; font-size: .95rem; letter-spacing: .06em; margin-bottom: 4px; }
+.mini-cards[data-group=full] p { font-size: .92rem; line-height: 1.6; }
+.mini-cards[data-group=full] .mini-card-progress { width: 100%; }
+.mini-full-play { display: inline-flex; gap: 12px; align-items: center; border-radius: var(--radius-sm); font-weight: 700;
+  margin-top: 8px; padding: 11px 20px; background: #ffdc99; color: #302217; }
+.mini-cards[data-group=full] .mini-card:hover { border-color: #ffdc99; }
+.mini-cards[data-group=full] .mini-card:hover .mini-full-play { background: #ffe8bc; }
+.mini-cards[data-group=full] .mini-full-play svg { display: block; color: inherit; }
+@media (max-width: 760px) {
+  .mini-cards[data-group=full] .mini-card { grid-template-columns: 1fr; }
+  .mini-cards[data-group=full] .mini-cover { height: auto; aspect-ratio: 2/1; }
+  .mini-full-play { justify-content: center; width: 100%; }
+}
 .mini-back { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; text-decoration: none; }
 .mini-workbench > h1 { margin-bottom: 12px; }
 .mini-game-screen { min-width: 0; outline: none; }

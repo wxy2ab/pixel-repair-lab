@@ -1,0 +1,14 @@
+# title 深海三叉戟 / Tidal Trident
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def coat(m) = m | mat("enamel", color=(0.09,0.49,0.769), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.329,0.835,0.918), metallic=.48)
+def lit(m) = m | mat("rune", color=(0.588,0.996,1), emissive=(0.588,0.996,1))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = cone(r,0,h,segs=4,z0=0) | mirror(z)
+
+base__waves = coat(face(extrude2d([(.3,.36),(.77,.22),(.67,.71),(.51,1.28),(.47,.62),(.32,.84)],-.09,.09))) | mirror(x)
+base__bubbles = lit(gem(.074,.135) | move(.59,0,1.79) | add(gem(.093,.163) | move(.69,0,2.13))) | mirror(x)
+head__shaft = gold(cyl(.05,.68,segs=6,at=(0,0,.07)))
+head__fork = edge(face(extrude2d([(.02,-.06),(.23,.11),(.29,.43),(.375,.22),(.328,.02),(.023,-.185)],-.045,.045))) | mirror(x)
+head__lance = lit(face(extrude2d([(0,.7),(.137,.34),(.036,.39),(0,.07),(-.036,.39),(-.137,.34)],-.05,.05)))
+head__spray = lit(gem(.06,.122) | move(.26,0,.49)) | mirror(x)

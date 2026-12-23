@@ -5,17 +5,25 @@ import { ENEMIES } from './enemies'
 import { ELEMENT_COLORS, samplePath, type Enemy, type Engine, type GameEvent, type PadState, type Projectile, type Tower } from './engine'
 import { AirDrops } from './airdrop'
 import { Ambience } from './ambience'
+import { lordAction, lordForm, lordMatrix } from './lordRig'
+import type { LordPose } from './lordPose'
+import { ASCEND_SECONDS } from './bossDuels'
 import { Batch, JointBatch, type Pose } from './batches'
 import { bossBody, chisel, crestAt, extentOf, FACET, WING_MOUNT, type BossBody } from './bosslook'
 import { Effects } from './fx'
-import { cycleOf, disposeGaits, gaitMaterial, gaitOf, type GaitKind } from './gait'
+import { cycleOf, disposeGaits, gaitMaterial, gaitOf, lordMaterial, type GaitKind } from './gait'
 import { COMES_OUT, Gates } from './gates'
+import { heroGrowthStage, growthModel } from './heroGrowth'
+import { towerShotScale } from './towerPower'
 import { HERO_SKILLS } from './hero'
 import { PAD_RADIUS, ROAD_HALF } from './maps'
 import { fallbackGeometry, ModelLibrary, type Shapes } from './models'
+import { BossEntrance, Footprints, HeroStride, strangeTree } from './motion'
+import { equippedRewards, type Reward } from './rewards'
 import { planRoads, type RoadLayout } from './roads'
 import { RoadView } from './roadview'
 import { BIOMES, moodLook, SceneryView, type Look, type Palette } from './scenery3d'
+import { skinShapes, TOWER_MODEL } from './skins'
 import { TowerLife } from './towerlife'
 import { TOWERS } from './towers'
 import type { Biome, CastleStyle, EnemyDef, JamMode, Point, ResourceKind, TowerKind } from './types'
@@ -23,11 +31,6 @@ import { DRESSED } from './backdrop'
 import { Vignettes } from './vignettes'
 
 const batchName = (model: string, body: BossBody | null) => body ? `${model}#${body.tier}` : model
-const TOWER_MODEL: Record<TowerKind, string> = {
-  archer: 'archer', barracks: 'barracks', mage: 'mage', cannon: 'cannon', binding: 'binding', bomb: 'bomb', quake: 'quake',
-  fire: 'fire', lightning: 'lightning', necro: 'necro', cavalry: 'stable', ballista: 'ballista', elves: 'elves', elemental: 'elemental',
-  rocket: 'rocket', balloon: 'balloon', ratnest: 'ratnest', outriders: 'outriders', sentinel: 'sentinel', watchtower: 'watchtower',
-}
 const AIMED: TowerKind[] = ['archer', 'cannon', 'bomb', 'fire', 'ballista', 'rocket', 'watchtower']
 const SPINNING: TowerKind[] = ['mage', 'lightning', 'elemental', 'binding', 'sentinel']
 /** Where the dragon rider's right wing hinges on its body (scene axes). */
@@ -49,7 +52,8 @@ const FLYER_ALTITUDE_FIX: Record<string, number> = { gargoyle: .3, dragon: .6 }
 const ENEMY_LOOK = 1.35, UNIT_LOOK = 1.35, HERO_LOOK = 1.3
 const STATUS = {
   slow: new THREE.Color(.62, .82, 1.35), burn: new THREE.Color(1.35, .8, .5), poison: new THREE.Color(.75, 1.25, .6),
-  ward: new THREE.Color(1.3, 1.12, .66), haste: new THREE.Color(1.35, .7, .7), mark: new THREE.Color(1.1, .75, 1.3), stun: new THREE.Color(1.25, 1.2, .7),
+  ward: new THREE.Color(1.3, 1.12, .66), haste: new THREE.Color(.72, 1.28, 1.23), mark: new THREE.Color(1.1, .75, 1.3), stun: new THREE.Color(1.25, 1.2, .7),
+  rage: new THREE.Color(1.45, .66, .56), focus: new THREE.Color(1.28, 1.18, .65),
 }
 
 const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3()
@@ -106,14 +110,16 @@ const deathStyleOf = (model: string, flying: boolean, boss: boolean): DeathStyle
 const deathStyle = (def: EnemyDef): DeathStyle => deathStyleOf(def.model, !!def.flying, !!def.boss)
 /** Colour of the circle an enemy caster draws for each ability. */
 const ABILITY_RUNE: Partial<Record<string, string>> = {
-  heal: '#7dffa0', selfHeal: '#7dffa0', fortify: '#ffd977', drop: '#ff9b6a', summon: '#b06cff', disable: '#c77dff', haste: '#ff6a6a', shield: '#9fd8ff', revive: '#ffe28a', blink: '#c39bff',
+  heal: '#7dffa0', selfHeal: '#7dffa0', fortify: '#ffd977', drop: '#ff9b6a', summon: '#b06cff', disable: '#c77dff', haste: '#53f8ed', shield: '#9fd8ff', revive: '#ffe28a', blink: '#c39bff',
 }
 interface Ghost {
+  lord?: string; pose?: LordPose
   model: string; x: number; y: number; z: number; heading: number; scale: number; t: number; flying: boolean; tint?: string
   style: DeathStyle; dur: number; side: number; char: boolean; landed: boolean; h: number; body: BossBody | null
 }
 /** What the renderer last drew of an enemy: where it stood and what was afflicting it, for its death and its strikes. */
 interface LastEnemy {
+  lord?: string; pose?: LordPose
   model: string; x: number; y: number; z: number; heading: number; scale: number; flying: boolean; tint?: string; gate: boolean
   burn: boolean; chill: boolean; poison: boolean; anim: number; h: number; boss: boolean
   /** Its walk: where it was, the phase of its steps, how much of a walk it is in, the way it faces and how fast it turns. */
@@ -124,6 +130,7 @@ interface LastEnemy {
   overY: number; overZ: number
   /** Footfalls counted so far. */
   beats?: number
+  wake?: string
   /** Seconds into its reaction to a hit, what kind, and the engine's hit clocks when last looked at. */
   react: number; how: Reaction; hurt: number; resist: number
 }
@@ -160,6 +167,7 @@ export class HeroTowersRenderer {
   private lib: ModelLibrary
   private solid = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })
   /** The same with a light along the edges, for big bosses (see gait.ts). */
+  private lordSolid = lordMaterial()
   private bossSolid = Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), { defines: { HT_RIM: '' } })
   private solidDouble = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })
   private glow = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
@@ -182,7 +190,7 @@ export class HeroTowersRenderer {
   private castleHome = new THREE.Vector3()
   private banner = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: '#5a8be0' })
   private heroTrim = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: '#e8b04a' })
-  private hero: { group: THREE.Group; body: THREE.Group; arm: THREE.Group; ring: THREE.Mesh; drake: THREE.Group; wingR: THREE.Group; wingL: THREE.Group }
+  private hero: { growth: THREE.Group[]; group: THREE.Group; body: THREE.Group; arm: THREE.Group; ring: THREE.Mesh; drake: THREE.Group; wingR: THREE.Group; wingL: THREE.Group }
   private shadows: Batch
   /** Width and length of each model's soft shadow at scale 1. */
   private footprints = new Map<string, [number, number]>()
@@ -201,7 +209,17 @@ export class HeroTowersRenderer {
   private unitDeaths: Point[] = []
   /** Seconds left of the hero's casting pose. */
   private castT = 0
-  private prevProjectile = new Map<number, { at: THREE.Vector3; style: Projectile['style']; element: number; motion: Projectile['motion']; lead?: THREE.Vector3; pierced?: number }>()
+  private castHeading = 0
+  private swingT = 0
+  private swingHeading = 0
+  private heroPose = new THREE.Vector4()
+  private stride: HeroStride
+  private tracks: Footprints
+  private tree: number
+  private simTime: number
+  private simStep = 0
+  private entrance = new BossEntrance()
+  private prevProjectile = new Map<number, { at: THREE.Vector3; style: Projectile['style']; element: number; motion: Projectile['motion']; lead?: THREE.Vector3; pierced?: number; skin?:Reward; level?:number; splash?:boolean }>()
   private rangeRing: THREE.Mesh
   private rangeDisc: THREE.Mesh
   private padRing: THREE.Mesh
@@ -215,6 +233,7 @@ export class HeroTowersRenderer {
   private height = 1
   private time = 0
   private trauma = 0
+  private displayedTrauma = 0
   private ray = new THREE.Raycaster()
   private plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
   target = new THREE.Vector3()
@@ -260,8 +279,14 @@ export class HeroTowersRenderer {
     this.overlay = overlay
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 2, powerPreference: 'high-performance' })
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
-    this.lib = new ModelLibrary(shapes)
+    const rewards = equippedRewards()
+    const outfits = Object.values(rewards.towers)
+    const costume = rewards.heroes[engine.hero.id]
+    if (costume) outfits.push(costume)
+    this.lib = new ModelLibrary(skinShapes(shapes, outfits))
     this.fx = new Effects(overlay)
+    this.fx.vfx.equip(rewards.kill, rewards.aura)
+    this.fx.vfx.equipWeapons(costume, rewards.towers)
     this.scene.add(this.world, this.dynamic, this.fx.group)
     const map = engine.level.map
     const palette = BIOMES[map.biome]
@@ -292,6 +317,22 @@ export class HeroTowersRenderer {
     const roads = planRoads(map)
     this.scenery = new SceneryView(map, palette, look, this.lib, this.world, this.solid, this.glow, roads)
     this.decorSlots = this.scenery.decorSlots
+    // Resuming a battle skips the original chopping events. Restore the cleared terrain directly.
+    for (const node of engine.nodes) if (!node.alive && node.decor >= 0) {
+      this.placeNode(node, 0, 0, 0, 0, 0)
+      if (node.kind === 'wood') this.addStump(node)
+    }
+    this.tree = strangeTree(engine.level)
+    if (engine.nodes[this.tree]?.alive) {
+      const slot = this.decorSlots[engine.nodes[this.tree].decor]
+      // One tree has violet leaves. Tint its own instance, keeping the rest of the orchard intact.
+      for (const mesh of slot.meshes) {
+        mesh.setColorAt(slot.k, _c.setRGB(4.8, .25, 16))
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+      }
+    }
+    this.tracks = new Footprints(map.biome)
+    this.dynamic.add(this.tracks.mesh)
     this.buildRoads(palette, roads)
     this.castle = this.buildCastle()
     const parts = {
@@ -320,7 +361,7 @@ export class HeroTowersRenderer {
       color: 0xffffff, transparent: true, opacity: .28, depthWrite: false, blending: THREE.AdditiveBlending,
     }), this.dynamic, 8)
     this.guardRings = new Batch(new THREE.RingGeometry(.94, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
-      color: 0x9fd8ff, transparent: true, opacity: .5, depthWrite: false }), this.dynamic, 8)
+      color: 0xffffff, transparent: true, opacity: .5, depthWrite: false }), this.dynamic, 8)
     this.mineBatch = new Batch(new THREE.CylinderGeometry(.26, .3, .14, 10).translate(0, .07, 0),
       new THREE.MeshLambertMaterial({ color: 0x4a4038 }), this.dynamic, 8)
 
@@ -346,6 +387,8 @@ export class HeroTowersRenderer {
 
     this.hero = this.buildHero()
     const start = engine.hero.unit
+    this.stride = new HeroStride(start.x, start.z)
+    this.simTime = engine.time
     this.target.set(start.x, 0, start.z)
     this.fx.reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     this.ambience.reduced = this.fx.reduced
@@ -613,17 +656,26 @@ export class HeroTowersRenderer {
   private buildHero() {
     const group = new THREE.Group()
     const body = new THREE.Group()
+    body.rotation.order = 'YXZ'
     const arm = new THREE.Group()
+    arm.rotation.order = 'YXZ'
     // Each hero has its own sculpt with the same body and sword-arm joints; the knight's stands in for any that is missing.
     const wanted = this.engine.hero.def.model
     const model = this.lib.has(wanted, 'body') ? wanted : 'hero'
     if (this.lib.has(model, 'body')) {
-      for (const m of this.meshesFor(model, 'body')) body.add(m)
+      for (const m of this.meshesFor(model, 'body', gaitMaterial(this.solid, model, this.heroPose))) body.add(m)
       for (const m of this.meshesFor(model, 'arm')) arm.add(m)
     } else body.add(new THREE.Mesh(fallbackGeometry('unit', '#e8c25a'), this.solid))
     // The heroes are stocky figures with a large head, so the shoulder sits low on the body.
     arm.position.set(.34, .8, 0)
     body.add(arm)
+    const growth = ['rank1','rank2','rank3'].map(joint=>{
+      const group = new THREE.Group()
+      const outfit = growthModel(this.engine.hero.id)
+      if (this.lib.has(outfit,joint)) group.add(...this.meshesFor(outfit,joint))
+      body.add(group)
+      return group
+    })
     // A little larger than the soldiers, so the hero stays easy to spot on a zoomed-out map.
     body.scale.setScalar(1.25 * HERO_LOOK)
     const ring = new THREE.Mesh(new THREE.RingGeometry(.82, 1.04, 32).rotateX(-Math.PI / 2),
@@ -659,7 +711,7 @@ export class HeroTowersRenderer {
     drake.visible = false
     group.add(body, ring, drake)
     this.dynamic.add(group)
-    return { group, body, arm, ring, drake, wingR, wingL }
+    return { group, body, arm, growth, ring, drake, wingR, wingL }
   }
 
   /** The two shared materials, moving this model's legs. */
@@ -667,10 +719,11 @@ export class HeroTowersRenderer {
   /** A soft oval on the ground the size of the model's body, turned the way it faces. */
   private bodies = new Map<string, BossBody>()
   /** The drawn body of a boss; null for everything else. */
-  private bodyOf(def: EnemyDef): BossBody | null {
+  private bodyOf(def: EnemyDef, model: string = def.chapterModels?.[0] ?? def.model): BossBody | null {
     if (!def.boss) return null
-    let body = this.bodies.get(def.id)
-    if (!body) this.bodies.set(def.id, body = bossBody(def, extentOf(this.lib, def.model)))
+    const key = def.chapterModels ? model : def.id
+    let body = this.bodies.get(key)
+    if (!body) this.bodies.set(key, body = bossBody(def, extentOf(this.lib, model)))
     return body
   }
   private scaleOf(def: EnemyDef) { return this.bodyOf(def)?.scale ?? def.scale * ENEMY_LOOK }
@@ -696,8 +749,8 @@ export class HeroTowersRenderer {
     return out.set(l.x + dx / d * r, l.y + (l.flying ? (b.low + b.h) / 2 : b.h * .5), l.z + dz / d * r)
   }
   /** Where a boss throws from: over its shoulder on the right. */
-  private handOf(x: number, y: number, z: number) {
-    const l = this.bossAt(x, z), b = l?.body, at = new THREE.Vector3(x, y, z)
+  private handOf(x: number, y: number, z: number, by?: number) {
+    const l = by === undefined ? this.bossAt(x, z) : this.lastEnemies.get(by), b = l?.body, at = new THREE.Vector3(x, y, z)
     if (l && b) at.set(l.x + Math.sin(l.face) * b.front * .4 - Math.cos(l.face) * b.w * .3, l.y + b.h * .9, l.z + Math.cos(l.face) * b.front * .4 + Math.sin(l.face) * b.w * .3)
     return at
   }
@@ -984,12 +1037,17 @@ export class HeroTowersRenderer {
     const tz = this.target.z - this.headroom
     this.camera.position.set(this.target.x, d * Math.sin(this.pitch), tz + d * Math.cos(this.pitch))
     this.camera.lookAt(this.target.x, 0, tz - d * .04)
-    if (this.trauma > 0) {
-      const s = this.trauma * this.trauma
-      this.camera.position.x += (Math.random() - .5) * s * .9
-      this.camera.position.y += (Math.random() - .5) * s * .6
-      this.camera.rotation.z += (Math.random() - .5) * s * .03
-      this.trauma = Math.max(0, this.trauma - dt * 1.6)
+    this.entrance.update(dt)
+    this.camera.position.x += this.entrance.x * d
+    this.camera.position.y += this.entrance.y * d
+    this.camera.rotation.z += this.entrance.roll
+    if (dt > 0) this.displayedTrauma = this.trauma = Math.max(0, this.trauma - dt * 1.6)
+    if (this.displayedTrauma > 0) {
+      // Noise is a function of battle time, so pausing in mid-impact freezes the camera too.
+      const s = this.displayedTrauma ** 2
+      this.camera.position.x += Math.sin(this.time * 73) * s * .37
+      this.camera.position.y += Math.sin(this.time * 51) * s * .26
+      this.camera.rotation.z += Math.sin(this.time * 43) * s * .012
     }
   }
 
@@ -1059,14 +1117,33 @@ export class HeroTowersRenderer {
   }
 
   // ------------------------------------------------------------------ events
+  wakeTree() {
+    const tree = this.engine.nodes[this.tree]
+    if (!tree?.alive) return
+    if (!this.fx.reduced) this.nodeAnim.set(tree.id, { shake:.28, fall:0, dir:0 })
+    this.fx.vfx.spell(tree.x, tree.h, tree.z, '#ffdb56', 1.3)
+    this.fx.ring(tree.x, tree.z, .25, 1.25, '#ffe27a', .45)
+  }
+
   handle(events: GameEvent[]) {
     const fx = this.fx, vfx = fx.vfx
+    const arms = vfx.weapons, heroSkin = arms?.hero
     for (const ev of events) {
+      const turret = 'towerKind' in ev ? arms?.tower(ev.towerKind) : undefined
+      if ('towerLevel' in ev && ev.towerLevel && ev.towerLevel > 1) vfx.power.event(ev,ev.towerLevel,turret)
       switch (ev.t) {
+        case 'duel':
+          fx.bosses.event(ev, this.lastEnemies.get(ev.by))
+          break
+        case 'tactic':
+          fx.foes.event(ev, this.engine)
+          break
         case 'dropship': case 'airdrop': case 'landed':
           this.drops.handle(ev, fx)
           break
-        case 'runner':
+        case 'runner': {
+          const skin = arms?.tower(ev.model === 'bombrat' ? 'ratnest' : 'outriders')
+          if (skin && ev.action === 'out') arms!.fire(skin,{x:ev.x,y:.68,z:ev.z},ev.heading)
           if (ev.action === 'out') fx.burst(ev.x, .3, ev.z, '#b7a07a', ev.model === 'bombrat' ? 5 : 9, 1.8, { size: .26, additive: false, gravity: 3, life: .5 })
           else if (ev.action === 'leave') { fx.sprite('poof', ev.x, .2, ev.z, 1.8); fx.ring(ev.x, ev.z, .3, 1.4, '#9fe9ff', .5, .6) }
           else {
@@ -1074,11 +1151,27 @@ export class HeroTowersRenderer {
             fx.burst(ev.x, .7, ev.z, '#c9d3e0', 8, 2.6, { size: .16, additive: false, gravity: 9, life: .6 })
           }
           break
-        case 'shot':
+        }
+        case 'intercept': {
+          if (ev.mode==='fold') {
+            fx.ring(ev.x,ev.z,ev.outer,ev.r,'#5df8ec',.34,.85)
+            fx.bolt([{x:ev.sx,y:1.38,z:ev.sz},{x:ev.x,y:.24,z:ev.z}],'#5df8ec',.05,.19)
+          } else if (ev.mode==='break') {
+            fx.ring(ev.sx,ev.sz,.4,ev.r,'#ffad3e',.32,.7)
+            vfx.play('shard',{position:[ev.sx,.85,ev.sz],count:11,scale:.84,colorStart:'#fffac6',colorEnd:'#ff952e'})
+          } else {
+            fx.bolt([{x:ev.x,y:.72,z:ev.z},{x:ev.sx,y:1.1,z:ev.sz}],'#ffad3e',.06,.15)
+            vfx.glow(ev.sx,1.1,ev.sz,.88,'#ffbd54',.17)
+          }
+          break
+        }
+        case 'shot': {
+          const skin = ev.style === 'gun' ? heroSkin : turret
+          if (skin) arms!.fire(skin,ev,Math.atan2(ev.tx-ev.x,ev.tz-ev.z))
           if (ev.style === 'cannon') vfx.muzzle(ev, { x: ev.tx, y: ev.ty, z: ev.tz }, 1.15)
           else if (ev.style === 'bomb') vfx.muzzle(ev, { x: ev.tx, y: ev.ty + 4, z: ev.tz }, 1)
-          else if (ev.style === 'flame') vfx.jet(ev, this.onBody({ x: ev.tx, y: ev.ty, z: ev.tz }, ev.x, ev.z))
-          else if (ev.style === 'magic' || ev.style === 'element') vfx.spell(ev.x, ev.y, ev.z, ev.color, .75)
+          else if (ev.style === 'flame') vfx.jet(ev, this.onBody({ x: ev.tx, y: ev.ty, z: ev.tz }, ev.x, ev.z),18,skin)
+          else if (ev.style === 'magic' || ev.style === 'element') vfx.spell(ev.x, ev.y, ev.z, ev.style === 'element' ? ev.color : skin?.colors[0] ?? ev.color, .75)
           else if (ev.style === 'rocket') vfx.muzzle(ev, { x: ev.tx, y: ev.ty + 2, z: ev.tz }, .85)
           else if (ev.style === 'bolt') vfx.strike(ev.x, ev.y, ev.z, ev.tx, ev.tz, 6, '#d6e8ff')
           else if (ev.style === 'gun') {
@@ -1088,7 +1181,10 @@ export class HeroTowersRenderer {
               life: .14, size: .14, endSize: .1, color: '#fff2b0', gravity: 0 })
           }
           break
+        }
         case 'impact': {
+          const skin = ev.style === 'dragon' ? heroSkin : turret
+          if (skin) arms!.impact(skin,ev.x,.86,ev.z,ev.r)
           const big = ev.style === 'bomb' || ev.style === 'blast'
           if (ev.style === 'rat') {
             // A small sharp blast: straw, splinters and a scorched ring.
@@ -1126,7 +1222,12 @@ export class HeroTowersRenderer {
         }
         case 'chain': {
           const pts = ev.pts.map((p, i) => i ? this.onBody(p, ev.pts[i - 1].x, ev.pts[i - 1].z) : p)
-          fx.bolt(pts, ev.color, .32, .24)
+          const skin = ev.towerKind ? turret : heroSkin
+          if (skin && pts[1]) {
+            arms!.fire(skin,pts[0],Math.atan2(pts[1].x-pts[0].x,pts[1].z-pts[0].z))
+            for (const p of pts.slice(1,4)) arms!.impact(skin,p.x,p.y,p.z)
+          }
+          fx.bolt(pts, ev.towerKind === 'elemental' ? ev.color : skin?.colors[0] ?? ev.color, .32, .24)
           vfx.glow(pts[0].x, pts[0].y, pts[0].z, 1.5, ev.color)
           for (let i = 1; i < pts.length; i++) {
             vfx.glow(pts[i].x, pts[i].y, pts[i].z, 1.3, ev.color)
@@ -1135,20 +1236,24 @@ export class HeroTowersRenderer {
           break
         }
         case 'pulse':
+          if (turret) arms!.cast(turret,ev.x,ev.z,ev.r)
           fx.ring(ev.x, ev.z, .5, ev.r, ev.color, .55, .8)
           fx.ring(ev.x, ev.z, .3, ev.r * .7, '#ffffff', .4, .5)
           vfx.quake(ev.x, ev.z, ev.r)
           this.shake(.12)
           break
         case 'bind':
+          if (turret) arms!.cast(turret,ev.from.x,ev.from.z,1.55)
           for (const p of ev.to) {
             const boss = this.bossAt(p.x, p.z)
-            fx.bolt([ev.from, this.onBody(p, ev.from.x, ev.from.z)], ev.color, .12, .32)
+            if (turret) arms!.impact(turret,p.x,p.y,p.z)
+            fx.bolt([ev.from, this.onBody(p, ev.from.x, ev.from.z)], turret?.colors[1] ?? ev.color, .12, .32)
             fx.sprite('roots', boss?.x ?? p.x, 0, boss?.z ?? p.z, boss?.body ? 1.6 + boss.body.tier : 1.3, { speed: 1.4 })
             vfx.rise(boss?.x ?? p.x, boss?.z ?? p.z, .5, ev.color, 3)
           }
           break
         case 'fx':
+          if (turret) arms!.cast(turret,ev.x,ev.z,ev.r ?? 1.3,0,ev.y)
           this.namedFx(ev.name, ev.x, ev.y ?? 0, ev.z, ev.r ?? 1, ev.color)
           break
         case 'kill': {
@@ -1158,18 +1263,26 @@ export class HeroTowersRenderer {
             this.deathFx(ev.x, ev.y, ev.z, killed)
           }
           const fallen = ev.boss ? this.bossAt(ev.x, ev.z) : null, at = fallen ?? ev
+          vfx.finish(at.x, ev.y, at.z, ev.boss)
           if (ev.boss) {
             this.toppleFx(at.x, at.z, ev.boss, fallen)
             fx.sprite('soul', at.x, 0, at.z, 2 + ev.boss * 1.2)
             fx.ring(at.x, at.z, .5, 4 + ev.boss * 1.6, '#ffd166', .8)
             this.shake(.4 + ev.boss * .12)
           }
-          if (ev.gold > 0) fx.text('+' + ev.gold, at.x, fallen ? Math.min(6, fallen.top * .7) : ev.y + 1.4, at.z, ev.boss ? 'ht-gold ht-big' : 'ht-gold', ev.boss ? 1.6 : .9)
+          if (ev.gold > 0) {
+            if (ev.boss) fx.text('+' + ev.gold, at.x, fallen ? Math.min(6, fallen.top * .7) : ev.y + 1.4, at.z, 'ht-gold ht-big', 1.6)
+            else fx.bounty(ev.gold, at.x, ev.y, at.z)
+          }
           if (ev.boss) fx.sprite('coins', at.x, .5, at.z, 2.5 + ev.boss * .8)
           break
         }
         case 'hit':
-          if (ev.crit) { const p = this.onBody(ev); fx.text(ev.amount + '!', p.x, p.y, p.z, 'ht-crit', .7) }
+          if (ev.crit) {
+            const p = this.onBody(ev)
+            fx.text(ev.amount + '!', p.x, p.y, p.z, 'ht-crit', .7)
+            vfx.play('ray', { position: [p.x,p.y,p.z], count: 4, scale:.68, colorStart:'#fff6c7', colorEnd:'#ff871c' })
+          }
           break
         case 'leak':
           this.castleHit = .5
@@ -1217,13 +1330,21 @@ export class HeroTowersRenderer {
           }
           if (!ev.hero) {
             const from = foe?.face ?? 0
+            vfx.power.melee(ev.towerLevel,{x:ev.x,y,z:ev.z},from,turret)
+            if (turret) arms!.slash(turret,{x:ev.x+Math.sin(from)*.52,y,z:ev.z+Math.cos(from)*.52},from+Math.PI,.74,false)
             vfx.strike(ev.x + Math.sin(from) * .3, y, ev.z + Math.cos(from) * .3, ev.x + Math.sin(from), ev.z + Math.cos(from), 4, '#ffd98a', .8)
             break
           }
           // The hero's blade leaves a bright arc through whatever it cuts, forehand and backhand in turn.
           const u = this.engine.hero.unit, facing = Math.atan2(ev.x - u.x, ev.z - u.z), reach = Math.max(1.15, Math.min(2, Math.hypot(ev.x - u.x, ev.z - u.z)))
           this.backhand = !this.backhand
-          vfx.slash(u.x, .95, u.z, reach, facing, this.backhand ? -2.5 : 2.5, '#fff0c8', this.engine.hero.def.color)
+          this.swingT = .37
+          this.swingHeading = facing
+          if (this.engine.hero.id==='flameblade') {
+            vfx.slash(u.x,.72,u.z,reach,facing,2.7,'#ffde76','#ff4d25',.17)
+            vfx.slash(u.x,1.16,u.z,reach*.88,facing,-2.7,'#fff3c4','#ff5124',.2)
+          } else if (heroSkin) arms!.slash(heroSkin,{x:u.x,y:1.04,z:u.z},facing,reach,this.backhand)
+          else vfx.slash(u.x, 1.04, u.z, reach, facing, this.backhand ? -2.5 : 2.5, '#fff0c8', this.engine.hero.def.color, .15)
           const hit = this.onBody({ x: ev.x, y: y + .2, z: ev.z }, u.x, u.z)
           vfx.glow(hit.x, hit.y, hit.z, .9, '#ffe2a0', .1)
           vfx.strike(hit.x, hit.y, hit.z, u.x, u.z, 9)
@@ -1232,7 +1353,17 @@ export class HeroTowersRenderer {
         }
         case 'heroLevel': {
           const u = this.engine.hero.unit
-          vfx.coil(u.x, u.z, 1.3, 3, '#ffc02e', '#ff8a10', .9, 1.8)
+          const tone = heroSkin?.colors[1] ?? this.engine.hero.def.color
+          const upgrade = heroGrowthStage(ev.level) > heroGrowthStage(ev.level-1)
+          fx.rune(u.x,u.z,upgrade ? 2.45 : 1.7,tone,1.2,{spin:1.6})
+          if (upgrade) {
+            fx.ring(u.x,u.z,2.4,.55,tone,.55,.9)
+            vfx.after(.32,()=>{
+              vfx.spell(u.x,1.6,u.z,tone,1.85)
+              vfx.play('ray',{position:[u.x,1.65,u.z],colorStart:['#ffffff',tone],colorEnd:'#ffc448',count:18,scale:1.5})
+            })
+          }
+          vfx.coil(u.x, u.z, 1.3, 3, '#ffc02e', tone, .9, 1.8)
           vfx.rise(u.x, u.z, 1.2, '#ffc83e', 18)
           fx.ring(u.x, u.z, .4, 2.4, '#ffe27a', .6)
           fx.text(this.lvText + ev.level, u.x, 2.6, u.z, 'ht-level', 1.4)
@@ -1253,21 +1384,34 @@ export class HeroTowersRenderer {
         case 'skill': {
           const effect = HERO_SKILLS[ev.id].effect
           const u = this.engine.hero.unit
-          const color = this.engine.hero.def.color
+          const color = heroSkin?.colors[0] ?? this.engine.hero.def.color
           if (effect.kind !== 'dragon' && this.engine.hero.dragonT <= 0) {
             // Every spell starts at the hero: a circle opens underfoot and light rises around the raised arm.
             this.castT = .55
-            fx.rune(u.x, u.z, 1.5, color, .9, { spin: 2.2 })
+            this.castHeading = Math.hypot(ev.x - u.x, ev.z - u.z) > .1 ? Math.atan2(ev.x - u.x, ev.z - u.z) : u.heading
+            if (heroSkin) arms!.cast(heroSkin,u.x,u.z,2.05,this.castHeading)
+            else fx.rune(u.x, u.z, 1.5, color, .9, { spin: 2.2 })
             vfx.rise(u.x, u.z, 1.1, color, 10)
-            if (Math.hypot(ev.x - u.x, ev.z - u.z) > 1.5 && effect.kind !== 'line') fx.rune(ev.x, ev.z, Math.min(2.6, 'r' in effect ? effect.r : 1.6), color, .8, { spin: -1.6, alpha: .7 })
+            if (Math.hypot(ev.x - u.x, ev.z - u.z) > 1.5 && effect.kind !== 'line') {
+              const radius = Math.min(2.6, 'r' in effect ? effect.r : 1.6)
+              if (heroSkin) arms!.cast(heroSkin,ev.x,ev.z,radius,this.castHeading)
+              else fx.rune(ev.x, ev.z, radius, color, .8, { spin: -1.6, alpha: .7 })
+            }
           }
           switch (effect.kind) {
             case 'nova':
-              if (effect.fx === 'whirlwind') {
+              if (effect.fx === 'fireDance' || effect.fx === 'stormCry') {
+                const fire = effect.fx === 'fireDance'
+                for (const i of [-1,1]) vfx.slash(ev.x,fire ? .84+i*.25 : 1.1,ev.z,effect.r,i*1.57,fire ? 6.4 : 3.14,'#ffffff',color,.38)
+                fx.ring(ev.x,ev.z,.46,effect.r,color,.4,.88)
+                if (fire) { this.spin=.5; vfx.blaze(ev.x,ev.z,effect.r,14) }
+                else vfx.coil(ev.x,ev.z,effect.r*.75,3.1,'#befbff',color,.55,1.3)
+              } else if (effect.fx === 'whirlwind') {
                 fx.ring(ev.x, ev.z, .5, 2.8, '#fff3c4', .35, 1)
                 fx.ring(ev.x, ev.z, .3, 2.2, '#9fe9ff', .45, .7)
                 // Two blades of light chase each other round, with the dust they raise.
-                for (let i = 0; i < 3; i++) vfx.slash(ev.x, .55 + i * .45, ev.z, effect.r * (.95 - i * .14), i * 2.1, 9.5, i === 1 ? '#6fd8ff' : '#ffc23e', i === 1 ? '#2f8fff' : '#ff8a10', .46)
+                for (let i = 0; i < 3; i++) vfx.slash(ev.x, .55 + i * .45, ev.z, effect.r * (.95 - i * .14), i * 2.1, 9.5,
+                  heroSkin?.colors[i === 1 ? 2 : 1] ?? (i === 1 ? '#6fd8ff' : '#ffc23e'), heroSkin?.colors[0] ?? (i === 1 ? '#2f8fff' : '#ff8a10'), .46)
                 vfx.skirt(ev.x, ev.z, effect.r, 14)
                 for (const e of this.engine.enemies) if (!e.dead && Math.hypot(e.x - ev.x, e.z - ev.z) < effect.r) vfx.strike(e.x, .8, e.z, ev.x, ev.z, 5)
                 this.shake(.15)
@@ -1285,9 +1429,19 @@ export class HeroTowersRenderer {
               }
               break
             case 'strike': {
-              const tone = effect.fx === 'meteor' ? '#ff6a2a' : effect.fx === 'arrows' ? '#f2dfae' : effect.fx === 'holy' ? '#fff0a0' : '#ffb347'
+              if (heroSkin) vfx.after(effect.delay,()=>arms!.impact(heroSkin,ev.x,.8,ev.z,effect.r))
+              const tone = effect.fx === 'skyDive' || effect.fx === 'cinderfall' ? color : effect.fx === 'meteor' ? '#ff6a2a' : effect.fx === 'arrows' ? '#f2dfae' : effect.fx === 'holy' ? '#fff0a0' : '#ffb347'
               fx.ring(ev.x, ev.z, effect.r - .1, effect.r, tone, .85, effect.delay + .1)
-              if (effect.fx === 'meteor') this.meteors.push({ x: ev.x, z: ev.z, t: 0, key: 'meteor' + this.meteorCount++ })
+              if (effect.fx === 'skyDive') {
+                for (const side of [-1,0,1]) vfx.streak('#edffff',color,side ? .27 : .46,effect.delay,(k,v)=>{
+                  const wing=side*(1-k)*2.5
+                  v.set(ev.x+wing+(k-1)*2, .5+(1-k)*6, ev.z+(1-k)*(side ? -5 : -3.8))
+                },true)
+              } else if (effect.fx === 'cinderfall') {
+                for (const sign of [-1,1]) vfx.streak('#ffefb3',color,.32,effect.delay,(k,v)=>{
+                  v.set(ev.x+(2*k-1)*effect.r,.72,ev.z+sign*(2*k-1)*effect.r)
+                },true)
+              } else if (effect.fx === 'meteor') this.meteors.push({ x: ev.x, z: ev.z, t: 0, key: 'meteor' + this.meteorCount++ })
               else if (effect.fx === 'arrows') this.namedFx('arrows', ev.x, 0, ev.z, effect.r)
               else if (effect.fx === 'holy') fx.sprite('holy', ev.x, 0, ev.z, effect.r * 1.6, { delay: Math.max(0, effect.delay - .3) })
               else {
@@ -1311,6 +1465,11 @@ export class HeroTowersRenderer {
               this.shake(.1)
               break
             case 'zone':
+              if (effect.fx === 'eclipse') {
+                fx.rune(ev.x,ev.z,effect.r,color,1.2,{spin:-1})
+                vfx.coil(ev.x,ev.z,effect.r*.8,2.2,'#9b5cff','#371453',.72,2)
+                break
+              }
               fx.ring(ev.x, ev.z, .3, effect.r, effect.fx === 'roots' ? '#9be27a' : effect.fx === 'sanctuary' ? '#fff0a0' : '#ff8a3a', .6, .6)
               if (effect.fx === 'firestorm') {
                 vfx.blast(ev.x, 0, ev.z, effect.r)
@@ -1322,6 +1481,11 @@ export class HeroTowersRenderer {
               }
               break
             case 'chain':
+              if (effect.siphon) {
+                vfx.coil(u.x,u.z,1,2.1,'#ce93ff','#692fc6',.5,1.45)
+                fx.sprite('soul',u.x,1.4,u.z,1.7)
+                break
+              }
               fx.sprite('thunder', u.x, 1.6, u.z, 1.6)
               vfx.spell(u.x, 2, u.z, '#7fd0ff', 1.4)
               this.shake(.06)
@@ -1329,6 +1493,14 @@ export class HeroTowersRenderer {
             case 'line': {
               // A streak of light along the arrow's path.
               const x = u.x, z = u.z, dx = ev.x - x, dz = ev.z - z, d = Math.hypot(dx, dz) || 1
+              if (effect.burn || effect.push) {
+                for (const side of [-1,1]) vfx.streak(effect.burn ? '#ffdb54' : '#dbffff',color,.34,.21,(k,out)=>{
+                  const a=side*effect.width*Math.sin(k*Math.PI)
+                  out.set(x+dx*k-dz/d*a,1+.45*Math.sin(k*6),z+dz*k+dx/d*a)
+                },true)
+                vfx.spell(ev.x,.85,ev.z,color,1)
+                break
+              }
               vfx.streak('#ffd05a', '#ff8a10', .5, .13, (k, out) => { out.set(x + dx * k, 1.2, z + dz * k) })
               vfx.streak('#7fdcff', '#2f8fff', .18, .17, (k, out) => {
                 const turn = Math.sin(k * 22) * .28
@@ -1351,7 +1523,7 @@ export class HeroTowersRenderer {
               for (const e of this.engine.enemies) if (!e.dead && Math.random() < .5) fx.sprite('arcane', e.x, e.y + .3, e.z, 1, { delay: Math.random() * .3 })
               break
             case 'mark':
-              fx.ring(ev.x, ev.z, effect.r - .2, effect.r, '#ff6a6a', .7, .9)
+              fx.ring(ev.x, ev.z, effect.r - .2, effect.r, ev.id==='darkSeal' ? color : '#ff6a6a', .7, .9)
               for (const e of this.engine.enemies) if (!e.dead && e.markT > 0 && Math.hypot(e.x - ev.x, e.z - ev.z) < effect.r) fx.sprite('arcane', e.x, this.lastEnemies.get(e.id)?.top ?? e.y + this.tallOf(e.def), e.z, e.def.boss ? 2 : .9)
               break
             case 'overclock':
@@ -1369,7 +1541,7 @@ export class HeroTowersRenderer {
         case 'wave':
           break
         case 'boss':
-          this.shake(.35)
+          this.entrance.arrive(this.engine.level, this.engine.wave, ev.tier, fx.reduced)
           break
         case 'ability': {
           // Casters draw a circle underfoot as the spell goes off.
@@ -1407,7 +1579,14 @@ export class HeroTowersRenderer {
             vfx.rise(x, z, wide * 1.4, '#a24dff', 18, body ? wide * .8 : 0, big)
           }
           else if (ev.kind === 'stomp') { vfx.quake(ev.x, ev.z, ev.r, big); fx.ring(ev.x, ev.z, .5, ev.r, '#d9b38c', .5); this.shake(.25 * big) }
-          else if (ev.kind === 'haste') fx.ring(ev.x, ev.z, .4, ev.r, '#ff6a6a', .6, .7)
+          else if (ev.kind === 'haste') {
+            fx.ring(ev.x, ev.z, .4, ev.r, '#53f8ed', .6, .7)
+            vfx.rise(x, z, wide * 1.2, '#53f8ed', 12, wide * .45, 1.2)
+          }
+          else if (ev.kind === 'shield') {
+            vfx.coil(x, z, wide, tall, '#f5ffff', '#69c7ff', .48, 1.15)
+            vfx.glow(x, tall * .5, z, wide * 1.8, '#69c7ff')
+          }
           else if (ev.kind === 'charge') {
             fx.sprite('slash', x, .4, z, 2.2 * big)
             vfx.skirt(x, z, wide * 1.6, 16)
@@ -1570,7 +1749,7 @@ export class HeroTowersRenderer {
           const l = this.lastEnemies.get(ev.enemy), x = l?.x ?? ev.x, z = l?.z ?? ev.z
           fx.ring(x, z, .5, 2.5 + ev.tier * 2, color, .8, .9)
           fx.ring(x, z, .3, 2 + ev.tier * 1.4, '#ffffff', .55, .6, .15)
-          this.shake(.08 + ev.tier * .1)
+          if (!ev.cameo) this.shake(.08 + ev.tier * .1)
           this.speak(ev)
           break
         }
@@ -1578,7 +1757,6 @@ export class HeroTowersRenderer {
           if (ev.action === 'arrive') {
             fx.sprite('summon', ev.x, 0, ev.z, 4)
             fx.sprite('darkblast', ev.x, .3, ev.z, 3)
-            this.shake(.35)
           } else {
             fx.sprite('arcane', ev.x, .4, ev.z, 3)
             fx.sprite('poof', ev.x, .2, ev.z, 3)
@@ -1597,7 +1775,7 @@ export class HeroTowersRenderer {
           const model = ENEMIES[ev.kind]?.model ?? 'imp'
           const obj = this.staticModel(model, '#b0503a', 'unit')
           obj.scale.setScalar(ENEMIES[ev.kind] ? this.scaleOf(ENEMIES[ev.kind]) : .8)
-          const hand = this.handOf(ev.x, ev.y, ev.z)
+          const hand = this.handOf(ev.x, ev.y, ev.z, ev.by)
           obj.position.copy(hand)
           this.dynamic.add(obj)
           this.lobs.push({ obj, from: hand, to: new THREE.Vector3(ev.tx, 0, ev.tz), t: 0, dur: ev.dur })
@@ -1629,7 +1807,7 @@ export class HeroTowersRenderer {
           const mesh = new THREE.Mesh(geo, mat)
           this.dynamic.add(mesh)
           if (this.bossAt(ev.x, ev.z)) mesh.scale.setScalar(1.7)
-          this.throws.push({ mesh, from: this.handOf(ev.x, ev.y, ev.z), to: new THREE.Vector3(ev.tx, .4, ev.tz), t: 0 })
+          this.throws.push({ mesh, from: this.handOf(ev.x, ev.y, ev.z, ev.by), to: new THREE.Vector3(ev.tx, .4, ev.tz), t: 0 })
           break
         }
         case 'jam': {
@@ -1656,6 +1834,7 @@ export class HeroTowersRenderer {
         }
         case 'dragon':
           if (ev.action === 'start') {
+            if (heroSkin) arms!.cast(heroSkin,ev.x,ev.z,2.8)
             vfx.blast(ev.x, .4, ev.z, 2.6, { big: true })
             vfx.coil(ev.x, ev.z, 2, 4.6, '#ff8a1e', '#ff1e08', .8, 2, .3)
             vfx.blaze(ev.x, ev.z, 2, 24)
@@ -1747,6 +1926,15 @@ export class HeroTowersRenderer {
       case 'frostnova': vfx.frost(x, 0, z, r); fx.ring(x, z, .3, r, '#bff1ff', .7); break
       case 'earthspike': fx.sprite('earthspike', x, 0, z, 1.8); vfx.quake(x, z, .9); break
       case 'explosion': vfx.blast(x, 0, z, r, { big: true }); fx.ring(x, z, .4, r * 1.2, '#ffb15a', .5); this.shake(.3); break
+      case 'skyDive':
+        vfx.spell(x,.63,z,'#66ecff',1.6)
+        vfx.skirt(x,z,r,11)
+        fx.ring(x,z,.23,r,'#c4f6ff',.34)
+        break
+      case 'cinderfall':
+        vfx.blaze(x,z,r,13)
+        fx.ring(x,z,r,.34,'#ff7741',.28)
+        break
       case 'fireburst': vfx.blast(x, 0, z, r); vfx.blaze(x, z, r * .8, 10); break
       case 'soul': fx.sprite('soul', x, 0, z, 1.6); break
       case 'heal': fx.sprite('heal', x, .2, z, 1.5); vfx.rise(x, z, .5, '#59f08a', 4); break
@@ -1802,12 +1990,15 @@ export class HeroTowersRenderer {
   frame(dt: number) {
     this.time += dt
     const e = this.engine
+    this.simStep = e.time - this.simTime
+    this.simTime = e.time
     this.placeCamera(dt)
     this.camera.updateMatrixWorld()
     this.syncTowers(dt)
     this.drawEnemies(dt)
     this.drawUnits(dt)
     this.drawHero(dt)
+    this.tracks.update(dt)
     this.drawMeteors(dt)
     this.drawProjectiles(dt)
     this.drawZones(dt)
@@ -1947,7 +2138,26 @@ export class HeroTowersRenderer {
     }
   }
 
+  private rigs = new Map<string, Array<{ joint: string; batch: JointBatch }>>()
+  private drawLord(model: string, pose: LordPose, fold = 0) {
+    let rig = this.rigs.get(model)
+    if (!rig) {
+      rig = this.lib.joints(model).map(joint => {
+        const g = this.lib.get(model, joint)
+        const batch = new JointBatch([g.solid, g.glow], [this.lordSolid, this.glow], this.dynamic, 2)
+        this.enemyBatches.set(model + ':' + joint, batch)
+        return { joint, batch }
+      })
+      this.rigs.set(model, rig)
+    }
+    for (const { joint, batch } of rig) {
+      lordMatrix(_m2, model, joint, pose, fold)
+      batch.push(_m3.multiplyMatrices(_m, _m2), _c)
+    }
+  }
+
   private drawEnemies(dt: number) {
+    this.fx.bosses.begin(this.simStep, this.width, this.height)
     for (const b of this.enemyBatches.values()) b.begin()
     this.shadows.begin()
     this.shields.begin()
@@ -1959,14 +2169,15 @@ export class HeroTowersRenderer {
       seen.add(en.id)
       const model = def.model
       const flyer = !!def.flying
-      const body = this.bodyOf(def), scale = this.scaleOf(def), tall = this.tallOf(def)
-      const batch = this.enemyBatch(model, body)
+      const form = def.chapterModels && lordForm(en.duel, this.fx.reduced)
+      const lord = form && def.chapterModels?.[form.phase-1]
+      const body = this.bodyOf(def, lord), scale = body?.scale ?? this.scaleOf(def), tall = body?.h ?? this.tallOf(def)
       const gait = gaitOf(model)
       let last = this.lastEnemies.get(en.id)
       if (!last) {
         last = {
           model, x: en.x, y: 0, z: en.z, heading: en.heading, scale, flying: flyer, tint: def.tint, gate: false, burn: false, chill: false, poison: false,
-          anim: 9, h: tall, boss: !!def.boss, body, top: tall, overY: tall, overZ: en.z, px: en.x, pz: en.z, walk: en.id * 2.4, amp: 0, face: en.heading, bank: 0,
+          anim: en.attackAnim, h: tall, boss: !!def.boss, body, top: tall, overY: tall, overZ: en.z, px: en.x, pz: en.z, walk: en.id * 2.4, amp: 0, face: en.heading, bank: 0,
           react: 9, how: 'flinch', hurt: 9, resist: 9,
         }
         this.lastEnemies.set(en.id, last)
@@ -1976,7 +2187,9 @@ export class HeroTowersRenderer {
       // start of the road: everyone in a rank puts the same foot down.
       const drilled = def.traits.includes('formation')
       const cycle = cycleOf(gait, scale, def.speed)
-      const moved = Math.min(.5, Math.hypot(en.x - last.px, en.z - last.pz))
+      const distance = Math.hypot(en.x - last.px, en.z - last.pz)
+      const moved = Math.min(.75, distance)
+      const oldWalk = last.walk
       last.px = en.x
       last.pz = en.z
       if (drilled) last.walk = en.dist / cycle * Math.PI * 2
@@ -1990,8 +2203,8 @@ export class HeroTowersRenderer {
         if (en.moving && Math.hypot(en.x - hx, en.z - hz) > .5) heading = Math.atan2(en.x - hx, en.z - hz)
       }
       const turn = Math.atan2(Math.sin(heading - last.face), Math.cos(heading - last.face))
-      last.face += turn * Math.min(1, dt * (drilled ? 14 : body ? 5 - body.tier : 10))
-      last.bank += (Math.max(-.5, Math.min(.5, -turn * 1.6)) - last.bank) * Math.min(1, dt * 5)
+      last.face += turn * (1 - Math.exp(-dt * (drilled ? 16 : body ? 5 - body.tier : 12)))
+      last.bank += (Math.max(-.5, Math.min(.5, -turn * 1.6)) - last.bank) * (1 - Math.exp(-dt * 6))
       // Reactions: one plays out before the next hit starts another, so steady fire makes a body jerk rather than freeze.
       if (last.react > .3) {
         if (en.resistT < last.resist && en.resistT < .1) this.react(last, 'brace', en, tall)
@@ -2004,7 +2217,8 @@ export class HeroTowersRenderer {
       const weight = def.boss ? .3 : def.hp >= 90 ? .6 : 1
       const side = en.id % 2 ? 1 : -1
       // A blow winds the shoulders up and swings through; a parry turns the shield side forward.
-      const strike = en.attackAnim < .3 ? Math.sin(en.attackAnim / .3 * Math.PI) : 0
+      const melee = !en.duel?.ascendT && en.attackAnim + 1e-5 < en.age - (en.duel?.releasedAt ?? -10)
+      const strike = melee && en.attackAnim < .3 ? Math.sin(en.attackAnim / .3 * Math.PI) : 0
       let shoulders = -strike * .75 * side, lean = strike * .28
       if (jolt > 0) {
         if (last.how === 'flinch') { lean -= jolt * .5 * weight; shoulders += jolt * .22 * side * weight }
@@ -2013,6 +2227,12 @@ export class HeroTowersRenderer {
       }
       const trance = en.mendT > 0
       if (trance) lean += .32
+      const cast = en.combat?.cast
+      if (cast && !this.fx.reduced) {
+        const charge = 1 - cast.remaining / cast.duration
+        lean += (cast.kind === 'focus' ? .21 : -.24) * charge
+        shoulders += .28 * Math.sin(charge * Math.PI)
+      }
       const step = Math.sin(last.walk), amp = last.amp
       const lunge = strike * (body ? .35 : .18 * ENEMY_LOOK) - (last.how === 'flinch' ? jolt * .13 * weight : 0)
       let y = 0, pitch = 0, roll = 0, along = lunge, across = 0
@@ -2039,18 +2259,57 @@ export class HeroTowersRenderer {
       let size = scale, dark = 0
       const out = body ? this.gates.emergeBoss(en.path, en.dist, tall, flyer) : this.gates.emerge(en.path, en.dist, en.lateral, tall, flyer)
       if (out) { x += out.dx; z += out.dz; y += out.dy; size *= out.scale; dark = out.dark }
+      if (this.simStep > 0 && dt > 0 && !this.fx.reduced) {
+        const speed = distance / this.simStep
+        // Ignore the jumps made by portals and knockback. Only a self-propelled rush leaves a wake.
+        const running = !out && en.moving && speed < 9
+        if (flyer && running && speed > 1.65) {
+          last.wake ??= 'wind-' + en.id
+          this.fx.vfx.shot(last.wake, 'slipstream', _v.set(x, y + .14 * size, z), null, dt)
+        } else if (last.wake) {
+          this.fx.vfx.landed(last.wake)
+          last.wake = undefined
+        }
+        if (!flyer && running && speed > 1.95 && Math.floor(oldWalk / Math.PI) !== Math.floor(last.walk / Math.PI)) {
+          this.tracks.step(this.fx.vfx, x, z, face, step >= 0 ? 1 : -1)
+        }
+      }
+      const duel = en.duel
+      if (duel && body) {
+        if (duel.rush) { pitch += .11; lean += .28 }
+        if (duel.phase === 2) {
+          lean += .14
+          pitch -= .064
+          shoulders += .09
+          if (!this.fx.reduced && duel.ascendT > 0) {
+            const flare = Math.sin(Math.PI * duel.ascendT / ASCEND_SECONDS)
+            pitch -= .105 * flare
+            lean -= .26 * flare
+            size *= 1 + .085 * flare
+          }
+        }
+        if (duel.cast && !this.fx.reduced) {
+          const ready = 1 - duel.cast.remaining / duel.cast.duration
+          const forward = duel.cast.skill.art === 'charge' || duel.cast.skill.art === 'crush'
+          lean += ready * (forward ? .27 : -.23)
+          shoulders += .31 * Math.sin(ready * Math.PI)
+          pitch += ready * (forward ? .08 : -.08)
+        }
+      }
       _q.setFromEuler(_eFall.set(pitch, face, roll))
       // A hit squashes the body for a moment.
       const squash = en.flash > 0 ? Math.min(1, en.flash / .1) : 0
       const breath = 1 + Math.sin(this.time * 2.2 + en.id) * .012 * (1 - amp)
       _m.compose(_v.set(x, y, z), _q, _s.set(size * (1 + .08 * squash), size * (1 - .1 * squash) * breath, size * (1 + .08 * squash)))
-      enemyTint(def.tint)
+      enemyTint(lord ? undefined : def.tint)
       // A hit brightens the enemy in its own colour, so a tinted boss under steady fire keeps its hue.
       if (en.flash > 0) _c.multiplyScalar(2.2)
       else if (en.stunT > 0) _c.multiply(STATUS.stun)
       else if (en.slowT > 0 && en.slowF < .95) _c.multiply(STATUS.slow)
       else if (en.burnT > 0) _c.multiply(STATUS.burn)
       else if (en.poisonT > 0) _c.multiply(STATUS.poison)
+      else if (en.raged || (en.combat?.frenzyT ?? 0) > 0) _c.multiply(STATUS.rage)
+      else if ((en.combat?.focusT ?? 0) > 0) _c.multiply(STATUS.focus)
       else if (en.wardT > 0) _c.multiply(STATUS.ward)
       else if (en.hasteT > 0) _c.multiply(STATUS.haste)
       else if (en.markT > 0) _c.multiply(STATUS.mark)
@@ -2059,8 +2318,12 @@ export class HeroTowersRenderer {
       _pose[1] = amp
       _pose[2] = shoulders
       _pose[3] = lean
-      batch.push(_m, _c, _pose)
-      if (flyer) {
+      if (lord && form) {
+        last.pose = lordAction(en, form.phase, last.walk, amp, this.fx.reduced)
+        this.drawLord(lord, last.pose, form.fold)
+      } else this.enemyBatch(model, body).push(_m, _c, _pose)
+      if (duel && body) this.fx.bosses.body(en.kind, duel, body, _m, !!lord)
+      if (flyer && !lord) {
         const mount = WING_MOUNT[model]
         // Wings beat in bursts, with a glide between them.
         const effort = .62 + .38 * Math.sin(this.time * .9 + en.id * 2.3)
@@ -2070,18 +2333,30 @@ export class HeroTowersRenderer {
         _m2.compose(_v.set(-mount[0], mount[1], mount[2]), _q.setFromAxisAngle(_v2.set(0, 0, 1), -flap), _s.set(1, 1, 1))
         this.enemyBatches.get(batchName(model, body) + ':wingL')!.push(_m3.multiplyMatrices(_m, _m2), _c)
       }
-      if (!out) this.shadeUnder(model, x, z, last.face, scale)
-      if (en.shieldT > 0) {
+      if (!out) this.shadeUnder(lord ?? model, x, z, last.face, scale)
+      const veil = (en.combat?.wardT ?? 0) > 0
+      const barrier = (en.combat?.barrierT ?? 0) > 0
+      if (en.shieldT > 0 || veil || barrier) {
         // def.height is already the height in the world, scale included.
         const r = body ? Math.max(body.w, body.h, body.l) * .58 : tall * .7
         _m.compose(_v.set(x, y + tall * .5, z), _q.identity(), _s.setScalar(r))
-        this.shields.push(_m, _c.set(def.shield?.type === 'magic' ? '#b48cff' : '#ffd27a'))
+        this.shields.push(_m, _c.set(veil ? '#ce9cff' : barrier ? '#69c7ff' : def.shield?.type === 'magic' ? '#b48cff' : '#ffd27a'))
       }
-      if (def.guard) {
+      const field = def.ward ?? (en.reserve > 0 && def.absorb)
+      if (field && en.stunT <= 0) {
+        _m.compose(_v.set(en.x,.085,en.z),_q.identity(),_s.set(field.r,1,field.r))
+        this.guardRings.push(_m, _c.set(def.ward ? '#5df8ec' : '#ffad3e'))
+        if (def.absorb) {
+          const shieldSize = tall * (.47 + .29 * en.reserve / (en.maxHp*def.absorb.capacity))
+          _m.compose(_v.set(x,y+tall*.5,z),_q.identity(),_s.setScalar(shieldSize))
+          this.shields.push(_m,_c.set('#ffad3e'))
+        }
+      }
+      if (def.guard && (!e.level.tactics || en.stunT <= 0)) {
         // Shield bearers show how far their protection reaches.
         const r = def.guard.r * (1 + Math.sin(this.time * 3 + en.id) * .03)
         _m.compose(_v.set(en.x, .07, en.z), _q.identity(), _s.set(r, 1, r))
-        this.guardRings.push(_m, _white)
+        this.guardRings.push(_m, _c.set('#9fd8ff'))
       } else if (en.guard > 0 && Math.random() < dt * 2.5) {
         const a = Math.random() * Math.PI * 2
         this.fx.particle({ x: en.x + Math.cos(a) * .35, y: y + tall * .6, z: en.z + Math.sin(a) * .35, vy: .5, life: .45, size: .18, color: '#9fd8ff', gravity: 0 })
@@ -2111,14 +2386,14 @@ export class HeroTowersRenderer {
         this.fx.particle({ x: x + Math.cos(a) * wide * 1.3, y: y + tall * (.3 + Math.random() * .5), z: z + Math.sin(a) * long * 1.3, vy: .25, life: .35, size: .2 * big, endSize: .02, color: '#ffd977', gravity: 0 })
       }
       // A melee blow lands: sparks and grit where the weapon meets its target.
-      if (en.attackAnim < last.anim - .05 && !en.moving && !def.ranged && !def.hurl && dt > 0) {
+      if (melee && en.attackAnim < last.anim - .05 && !en.moving && !def.ranged && !def.hurl && dt > 0) {
         const reach = body ? .7 + def.scale * .25 : .45 * scale
         const tx = en.x + Math.sin(en.heading) * reach, tz = en.z + Math.cos(en.heading) * reach
         this.fx.burst(tx, Math.min(1.4, tall * .55), tz, '#ffe2b0', body ? 6 + body.tier * 4 : 3, body ? 3.6 + body.tier * .6 : 2.4, { size: body ? .2 : .13, life: body ? .32 : .22, gravity: 7 })
         if (body) {
           this.fx.sprite('slash', tx, .5, tz, 1.4 + body.tier * .7, { rot: en.heading, speed: 1.3 })
           this.fx.ring(tx, tz, .2, 1.2 + body.tier * .55, '#ffd9a0', .35, .6)
-          if (body.tier > 1) {
+          if (!this.fx.reduced && body.tier > 1) {
             this.fx.burst(tx, .15, tz, '#9a8a6e', 7, 2.6, { size: .35, additive: false, gravity: 5, life: .55, drag: 2.5 })
             this.shake(.07 * body.tier)
           }
@@ -2126,8 +2401,10 @@ export class HeroTowersRenderer {
       }
       const was = last.z
       last.model = model
+      last.lord = lord
+      last.body = body
       last.x = x; last.y = Math.max(0, y); last.z = z
-      last.heading = last.face; last.scale = scale; last.flying = flyer; last.tint = def.tint
+      last.heading = last.face; last.scale = scale; last.flying = flyer; last.tint = lord ? undefined : def.tint
       last.gate = en.dist >= e.paths[en.path].length - .6
       last.burn = en.burnT > 0; last.chill = en.slowT > 0 && en.slowF < .95; last.poison = en.poisonT > 0
       last.anim = en.attackAnim
@@ -2135,6 +2412,7 @@ export class HeroTowersRenderer {
       last.top = y + tall
       const [crestY, crestZ] = body ? crestAt(body, last.face) : [tall, 0], follow = Math.min(1, dt * 5)
       last.overY = last.top + (last.overY - last.top) * (1 - follow) + (crestY - tall) * follow
+      if (body && !lord && duel?.phase === 2) last.overY += Math.max(body.w, body.h, body.l) * .19 * follow
       last.overZ = z + (last.overZ - was) * (1 - follow) + crestZ * follow
       if (body) this.tread(last, body, gait.kind, out ? 1 - Math.min(1, en.dist / COMES_OUT) : 0, dt)
     }
@@ -2145,20 +2423,22 @@ export class HeroTowersRenderer {
       const model = def.model
       const flyer = !!def.flying
       const body = this.bodyOf(def), scale = this.scaleOf(def)
-      const batch = this.enemyBatch(model, body)
+      const lord = def.chapterModels?.[0]
       const pace = body && body.tier > 1 ? 3.2 : 6
       const walk = cameo.phase !== 'summon' ? Math.abs(Math.sin(this.time * pace)) : 0
       const y = !flyer ? walk * .05 * scale : body ? body.lift + (cameo.y - 2.4) * 1.6 : cameo.y + (FLYER_ALTITUDE_FIX[model] ?? 0) * scale
       _q.setFromEuler(_e.set(flyer ? .08 : 0, cameo.heading, 0))
       _m.compose(_v.set(cameo.x, y, cameo.z), _q, _s.setScalar(scale))
       const pulse = .5 + Math.sin(this.time * 5) * .5
-      enemyTint(def.tint).multiply(_c2.setRGB(1 + .35 * pulse, .82, 1 + .55 * pulse))
+      enemyTint(lord ? undefined : def.tint).multiply(_c2.setRGB(1 + .35 * pulse, .82, 1 + .55 * pulse))
       _pose[0] = this.time * pace
       _pose[1] = cameo.phase !== 'summon' ? 1 : 0
       _pose[2] = cameo.phase === 'summon' ? Math.sin(this.time * 3) * .25 : 0
       _pose[3] = 0
-      batch.push(_m, _c, _pose)
-      if (flyer) {
+      if (lord) this.drawLord(lord, { time: this.time, phase: 1, walk: _pose[0], stride: _pose[1],
+        wind: 0, attack: 0, cast: cameo.phase === 'summon' ? .65 + pulse*.35 : 0, release: 0 })
+      else this.enemyBatch(model, body).push(_m, _c, _pose)
+      if (flyer && !lord) {
         const mount = WING_MOUNT[model]
         const flap = Math.sin(this.time * (model === 'dragon' ? 4.5 : 9)) * .45
         _m2.compose(_v.set(mount[0], mount[1], mount[2]), _q.setFromAxisAngle(_v2.set(0, 0, 1), flap), _s.set(1, 1, 1))
@@ -2166,7 +2446,7 @@ export class HeroTowersRenderer {
         _m2.compose(_v.set(-mount[0], mount[1], mount[2]), _q.setFromAxisAngle(_v2.set(0, 0, 1), -flap), _s.set(1, 1, 1))
         this.enemyBatches.get(batchName(model, body) + ':wingL')!.push(_m3.multiplyMatrices(_m, _m2), _c)
       }
-      this.shadeUnder(model, cameo.x, cameo.z, cameo.heading, scale)
+      this.shadeUnder(lord ?? model, cameo.x, cameo.z, cameo.heading, scale)
       if (Math.random() < dt * 16) {
         const a = Math.random() * Math.PI * 2, r = body ? Math.max(body.w, body.l) * .45 : scale * .6
         this.fx.particle({ x: cameo.x + Math.cos(a) * r, y: y + .2, z: cameo.z + Math.sin(a) * r, vy: 1.6, life: .8, size: .4, endSize: .05, color: '#b06cff' })
@@ -2176,12 +2456,13 @@ export class HeroTowersRenderer {
     for (const [id, last] of this.lastEnemies) {
       if (seen.has(id)) continue
       this.lastEnemies.delete(id)
+      if (last.wake) this.fx.vfx.landed(last.wake)
       if (last.gate) continue
       const kill = this.kills.findIndex(k => k.model === last.model && Math.hypot(k.x - last.px, k.z - last.pz) < 1)
       const style: DeathStyle = kill < 0 ? 'sink' : deathStyleOf(last.model, last.flying, last.boss)
       if (kill >= 0) this.kills.splice(kill, 1)
       this.ghosts.push({
-        model: last.model, x: last.x, y: last.y, z: last.z, heading: last.heading, scale: last.scale, flying: last.flying, tint: last.tint,
+        lord: last.lord, pose: last.pose, model: last.model, x: last.x, y: last.y, z: last.z, heading: last.heading, scale: last.scale, flying: last.flying, tint: last.tint,
         t: 0, style, dur: DEATH_TIME[style] * (last.body ? 1.2 + last.body.tier * .45 : 1), body: last.body, side: Math.random() < .5 ? -1 : 1, char: last.burn, landed: false,
         h: Math.max(.2, last.h),
       })
@@ -2192,13 +2473,13 @@ export class HeroTowersRenderer {
       g.t += dt
       if (g.t > g.dur) { this.ghosts.splice(i--, 1); continue }
       const k = g.t / g.dur
-      const batch = this.enemyBatch(g.model, g.body)
       this.ghostPose(g, k)
       enemyTint(g.tint)
       if (g.char) _c.lerp(_c2.set('#2a2220'), .65)
       _c.multiplyScalar(g.style === 'fade' ? 1.25 - k * 1.1 : g.style === 'burst' ? 2.2 - k * 1.6 : 1 - k * .6)
-      batch.push(_m, _c)
-      if (g.flying) {
+      if (g.lord && g.pose) this.drawLord(g.lord, g.pose)
+      else this.enemyBatch(g.model, g.body).push(_m, _c)
+      if (g.flying && !g.lord) {
         const mount = WING_MOUNT[g.model]
         _m2.compose(_v.set(mount[0], mount[1], mount[2]), _q.identity(), _s.set(1, 1, 1))
         this.enemyBatches.get(batchName(g.model, g.body) + ':wingR')!.push(_m3.multiplyMatrices(_m, _m2), _c)
@@ -2226,14 +2507,13 @@ export class HeroTowersRenderer {
     this.guardRings.end()
   }
 
-  /** A big boss makes the ground feel it: every footfall throws up dust and jolts the view, wings press the dust flat, and it shakes the
-   * earth loose while it climbs out of its gate. coming runs from 1 at the gate to 0 once it is out. */
+  /** Boots and wings disturb the dust. Leave the entrance jolt to the one final boss event.
+   * coming runs from 1 at the gate to 0 once it is out. */
   private tread(l: LastEnemy, b: BossBody, gait: GaitKind, coming: number, dt: number) {
     const dust = (x: number, z: number, n: number, size: number) => this.fx.burst(x, .12, z, '#9a8a6e', n, 1.3 + b.tier * .5, { size, additive: false, gravity: 3.5, life: .7, drag: 2.4 })
     if (coming > 0 && Math.random() < dt * 9 * b.tier) {
       const a = Math.random() * Math.PI * 2
       dust(l.x + Math.cos(a) * b.w * .4, l.z + Math.sin(a) * b.w * .4, 3, .3 + b.tier * .08)
-      if (b.tier > 1) this.shake(.05)
     }
     if (b.tier < 2) return
     if (l.flying) {
@@ -2488,10 +2768,16 @@ export class HeroTowersRenderer {
     let last = this.lastUnits.get(id)
     if (!last) this.lastUnits.set(id, last = { model, x, z, heading, scale, walk: id * 1.9, amp: 0, face: heading, hp: 0, react: 9, how: 'flinch' })
     const gait = gaitOf(model)
-    const moved = Math.min(.5, Math.hypot(x - last.x, z - last.z))
-    last.walk += (moved / cycleOf(gait, scale, moved / Math.max(dt, .001)) + (gait.kind === 'robe' ? dt * .4 : 0)) * Math.PI * 2
+    const moved = Math.min(.8, Math.hypot(x - last.x, z - last.z))
+    const speed = moved / Math.max(this.simStep, .001)
+    const oldWalk = last.walk
+    last.walk += (moved / cycleOf(gait, scale, speed) + (gait.kind === 'robe' ? dt * .4 : 0)) * Math.PI * 2
     last.amp += ((moving ? 1 : 0) - last.amp) * Math.min(1, dt * 9)
-    last.face += Math.atan2(Math.sin(heading - last.face), Math.cos(heading - last.face)) * Math.min(1, dt * 11)
+    last.face += Math.atan2(Math.sin(heading - last.face), Math.cos(heading - last.face)) * (1 - Math.exp(-dt * 14))
+    if (dt > 0 && moving && speed > 2.5 && speed < 9 && gait.kind !== 'robe' &&
+      Math.floor(oldWalk / Math.PI) !== Math.floor(last.walk / Math.PI)) {
+      this.tracks.step(this.fx.vfx, x, z, Math.atan2(x - last.x, z - last.z), Math.sin(last.walk) >= 0 ? 1 : -1)
+    }
     last.react += dt
     last.model = model; last.x = x; last.z = z; last.heading = last.face; last.scale = scale
     return last
@@ -2519,77 +2805,112 @@ export class HeroTowersRenderer {
   }
 
   private drawHero(dt: number) {
-    const h = this.engine.hero
-    const u = h.unit
-    const view = this.hero
+    const h = this.engine.hero, u = h.unit, view = this.hero, stride = this.stride, vfx = this.fx.vfx
+    const flying = !u.dead && h.dragonT > 0
+    if (!flying || !u.moving) {
+      vfx.landed('wing-l')
+      vfx.landed('wing-r')
+    }
+    for (let i=0;i<view.growth.length;i++) view.growth[i].visible = i < heroGrowthStage(h.level)
     view.group.visible = !u.dead
-    if (u.dead) { this.shadows.end(); return }
-    view.group.position.set(u.x, 0, u.z)
-    const dragon = h.dragonT > 0
-    view.body.visible = !dragon
-    view.drake.visible = dragon
-    const ring = view.ring.material as THREE.MeshBasicMaterial
-    ring.color.set(dragon ? '#ff8a3a' : h.def.color)
-    ring.opacity = .55 + Math.sin(this.time * 4) * .2
-    if (dragon) {
-      let diff = u.heading - view.drake.rotation.y
-      diff = Math.atan2(Math.sin(diff), Math.cos(diff))
-      view.drake.rotation.y += diff * Math.min(1, dt * 8)
-      view.drake.position.y = 2.1 + Math.sin(this.time * 3) * .15
-      view.drake.rotation.x = u.moving ? .12 : 0
-      const flap = Math.sin(this.time * (u.moving ? 9 : 6)) * .55
-      view.wingR.rotation.z = flap
-      view.wingL.rotation.z = -flap
-      if (u.attackAnim < .15) view.drake.rotation.x -= .15 * (1 - u.attackAnim / .15)
-      if (Math.random() < dt * 10) {
-        this.fx.particle({ x: u.x + (Math.random() - .5) * .6, y: view.drake.position.y + .3, z: u.z + (Math.random() - .5) * .6, vy: -.6,
-          life: .5, size: .25, endSize: .02, color: Math.random() < .5 ? '#ff8a2a' : '#ffd24a' })
-      }
-      _m.compose(_v.set(u.x, .045, u.z), _q.identity(), _s.set(2, 1, 2))
-      this.shadows.push(_m, _white)
+    vfx.auraAt(u.x, u.z, !u.dead)
+    if (u.dead) {
+      this.castT = this.swingT = this.spin = 0
       this.shadows.end()
       return
     }
-    const walk = u.moving ? Math.abs(Math.sin(this.time * 9)) : 0
-    if (this.spin > 0) {
-      this.spin -= dt
-      view.body.rotation.y += dt * 26
+    const landing = view.drake.visible && !flying
+    view.group.position.set(u.x, 0, u.z)
+    view.body.visible = !flying
+    view.drake.visible = flying
+    const ring = view.ring.material as THREE.MeshBasicMaterial
+    ring.color.set(flying ? '#ff8a3a' : h.def.color)
+    ring.opacity = .55 + Math.sin(this.time * 4) * .2
+    this.swingT = Math.max(0, this.swingT - dt)
+    this.castT = Math.max(0, this.castT - dt)
+    this.spin = Math.max(0, this.spin - dt)
+    const aim = !flying && this.castT > .15 ? this.castHeading : this.swingT > .13 ? this.swingHeading : u.heading
+    const foot = stride.move(u.x, u.z, aim, u.moving, flying, dt)
+    const push = stride.effort
+    if (flying) {
+      this.castT = this.swingT = this.spin = 0
+      // Wings keep their beat through a speed change. Bank into the turn, then rise in response to the downstroke.
+      const flap = Math.sin(stride.flap) * (.48 + .14 * push)
+      const kick = Math.max(0, 1 - u.attackAnim / .23)
+      view.drake.rotation.set(.16 * push - .2 * kick, stride.facing, stride.bank * .82)
+      view.drake.position.y = 2.1 + Math.sin(this.time * 3) * .12 - flap * .23 + .1 * kick
+      view.wingR.rotation.z = flap - stride.bank * .15
+      view.wingL.rotation.z = -flap - stride.bank * .15
+      // Follow the actual wing bones through pitch, flapping and banking. Append only once per simulation tick.
+      if (this.simStep > 0 && dt > 0 && u.moving && !this.fx.reduced) {
+        vfx.shot('wing-r', 'wingtip', view.wingR.localToWorld(_v.set(1.27,0,.045)), null, dt)
+        vfx.shot('wing-l', 'wingtip', view.wingL.localToWorld(_v.set(-1.27,0,.045)), null, dt)
+      }
+      if (Math.random() < dt * 10) {
+        const tail = view.drake.localToWorld(_v.set(0, .02, -.85))
+        vfx.play('mote', { position:tail, count:1, size:.21, speed:.45, lifetime:.55, colorStart:'#ffdf66', colorEnd:'#ff4a1a' })
+      }
     } else {
-      let diff = u.heading - view.body.rotation.y
-      diff = Math.atan2(Math.sin(diff), Math.cos(diff))
-      view.body.rotation.y += diff * Math.min(1, dt * 14)
-    }
-    view.body.position.y = walk * .08
-    const a = u.attackAnim
-    view.arm.rotation.x = a < .12 ? -1.4 * (a / .12) : a < .3 ? -1.4 + 2 * ((a - .12) / .18) : a < .55 ? .6 * (1 - (a - .3) / .25) : u.moving ? Math.sin(this.time * 9) * .35 : 0
-    if (this.castT > 0) {
-      // Casting: the arm goes up, the body rises a little, and sparks gather at the raised hand.
-      this.castT = Math.max(0, this.castT - dt)
-      const k = 1 - this.castT / .55
-      const raise = k < .25 ? Math.sin(k / .25 * Math.PI / 2) : k < .7 ? 1 : 1 - (k - .7) / .3
-      view.arm.rotation.x = -2.7 * raise
-      view.body.position.y += Math.sin(k * Math.PI) * .12
-      if (k < .7 && Math.random() < dt * 30) {
-        const scale = view.body.scale.x
-        const hx = u.x + Math.sin(view.body.rotation.y) * .1 + Math.cos(view.body.rotation.y) * .34 * scale
-        const hz = u.z + Math.cos(view.body.rotation.y) * .1 - Math.sin(view.body.rotation.y) * .34 * scale
-        this.fx.particle({ x: hx + (Math.random() - .5) * .3, y: 1.9 * scale + Math.random() * .3, z: hz + (Math.random() - .5) * .3, vy: .6,
-          life: .35, size: .22, endSize: .02, color: this.engine.hero.def.color, gravity: 0 })
+      if ((foot || landing) && !this.fx.reduced) {
+        const surface = this.scenery.splashAt(u)
+        if (surface) {
+          this.fx.ring(u.x, u.z, .15, landing ? 1.7 : .72, surface.glint, .38, .68)
+          vfx.play('mote', { position:[u.x,.12,u.z], count:landing ? 13 : 5, size:[.1,.19], speed:[.7,1.8],
+            lifetime:.3, colorStart:surface.glint, colorEnd:surface.shallow })
+        } else if (landing) vfx.skirt(u.x, u.z, 1.6, 12)
+        else this.tracks.step(vfx, u.x, u.z, u.heading, foot, true)
+      }
+      const step = Math.sin(stride.phase) * push
+      this.heroPose.set(stride.phase, push, 0, 0)
+      const hit = h.hurtT < .26 ? Math.sin(Math.PI * h.hurtT / .26) : 0
+      const strike = this.swingT > 0 ? 1 - this.swingT / .37 : 1
+      const side = this.backhand ? -1 : 1
+      // The first part of a cut follows the visible blade ribbon, then the shoulders return to guard.
+      const cut = Math.min(1, strike * .37 / .15)
+      const arc = side * (cut * 2 - 1) * Math.min(1, this.swingT / .22)
+      const lunge = Math.sin(Math.PI * Math.sqrt(strike))
+      const recoil = !this.swingT && u.attackAnim < .35 ? Math.sin(Math.PI * Math.sqrt(u.attackAnim / .35)) : 0
+      const cast = this.castT > 0 ? 1 - this.castT / .55 : 1
+      const raise = Math.sin(Math.PI * Math.min(.5, cast * 2, (1 - cast) * 1.7))
+      const spin = this.spin > 0 ? (1 - this.spin / .5) * 4 * Math.PI : 0
+      const turn = stride.facing + spin + arc * .41 - step * .1 + raise * .21
+      const along = lunge * .24 - hit * .18 - recoil * .08
+      const pitch = .14 * push + .23 * lunge - .17 * hit - .1 * raise
+      view.body.rotation.set(pitch, turn, .06 * step + stride.bank * push * .16 - arc * .11)
+      view.body.position.set(Math.sin(stride.facing) * along,
+        Math.abs(step) * .082 + .16 * raise + Math.sin(this.time * 3.2) * .015 * (1 - push), Math.cos(stride.facing) * along)
+      view.arm.rotation.set(this.spin > 0 ? -.62 : -2.45 * raise - 1.12 * lunge - .95 * recoil + .48 * step,
+        arc * .86 - .16 * raise, .34 * raise + .18 * lunge + .16 * hit)
+      if (this.castT > 0 && cast < .7 && Math.random() < dt * 32) {
+        // The hand is local to the shoulder joint, itself attached to the moving body.
+        const hand = view.arm.localToWorld(_v.set(.02,-.36,.08))
+        vfx.play('mote', { position:hand, count:2, size:[.11,.24], speed:[.35,.95], lifetime:.36,
+          colorStart:['#ffffff', vfx.weapons?.hero?.colors[2] ?? h.def.color], colorEnd:vfx.weapons?.hero?.colors[0] ?? h.def.color })
       }
     }
-    _m.compose(_v.set(u.x, .045, u.z), _q.identity(), _s.set(1.2, 1, 1.2))
+    const shadow = flying ? 2 : 1.2
+    _m.compose(_v.set(u.x, .045, u.z), _q.identity(), _s.set(shadow, 1, shadow))
     this.shadows.push(_m, _white)
     this.shadows.end()
   }
 
   private drawProjectiles(dt: number) {
+    const arms = this.fx.vfx.weapons
     for (const b of this.projectileBatches.values()) b.begin()
     const seen = new Set<number>()
     for (const p of this.engine.projectiles) {
       seen.add(p.id)
       const batch = this.projectileBatch(p.style)
       let last = this.prevProjectile.get(p.id)
-      if (!last) { last = { at: new THREE.Vector3(p.sx, p.sy, p.sz), style: p.style, element: p.element, motion: p.motion }; this.prevProjectile.set(p.id, last) }
+      if (!last) {
+        const unit = p.unit
+        const skin = !arms ? undefined : unit?.role === 'hero' || unit?.summoned ? arms.hero
+          : arms.tower(p.tower?.kind ?? (unit && unit.tower >= 0 ? this.engine.towerById(unit.tower)?.kind : undefined))
+        last = {at:new THREE.Vector3(p.sx,p.sy,p.sz), style:p.style, element:p.element, motion:p.motion, skin, level:p.towerLevel,
+          splash:!!p.stats?.splash || p.style === 'dragon'}
+        this.prevProjectile.set(p.id,last)
+        if (unit && skin && p.t < .16) arms?.fire(skin,last.at,Math.atan2(p.tx-p.sx,p.tz-p.sz))
+      }
       const prev = last.at
       let px = p.x, py = p.y, pz = p.z
       if (p.motion === 'homing') {
@@ -2612,14 +2933,20 @@ export class HeroTowersRenderer {
       } else _q.identity()
       const spin = p.style === 'element' || p.style === 'magic' || p.style === 'hero' || p.style === 'dragon'
       if (spin) _q.multiply(_q2.setFromEuler(_e.set(this.time * 7, this.time * 5, 0)))
-      _m.compose(_v.set(px, py, pz), _q, _s.set(1, 1, 1))
+      _m.compose(_v.set(px, py, pz), _q, _s.setScalar(towerShotScale(last.level)))
       _c.set(p.style === 'element' ? ELEMENT_COLORS[p.element] : '#ffffff')
       batch.push(_m, _c)
       prev.set(px, py, pz)
-      this.fx.vfx.shot(p.id, p.style, prev, p.style === 'element' ? ELEMENT_COLORS[p.element] : null, dt)
+      const tint = p.style === 'element' ? ELEMENT_COLORS[p.element] : last.skin?.colors[0] ?? null
+      this.fx.vfx.shot(p.id, p.style, prev, tint, dt, last.skin)
+      const heading = Math.atan2(p.tx-p.sx,p.tz-p.sz)
+      if (last.skin) arms?.follow(last.skin,p.id,prev,this.time,heading,dt)
+      this.fx.vfx.power.follow(p.id,p.style,prev,last.level,heading,dt,last.skin,tint)
       if (p.motion === 'line' && p.hits.length > (last.pierced ?? 0)) {
         // A ballista bolt goes on through: each body it passes throws sparks.
         last.pierced = p.hits.length
+        if (last.skin) arms?.impact(last.skin,px,py,pz)
+        this.fx.vfx.power.hit(p.style,prev,last.level,last.skin,tint)
         this.fx.vfx.strike(px, py, pz, p.sx, p.sz, 8, '#cfe2ff', 1.1)
       }
     }
@@ -2627,6 +2954,12 @@ export class HeroTowersRenderer {
       if (seen.has(id)) continue
       this.prevProjectile.delete(id)
       this.fx.vfx.landed(id)
+      this.fx.vfx.power.land(id)
+      if (last.motion === 'homing' && !last.splash) this.fx.vfx.power.hit(last.style,last.at,last.level,last.skin,last.style==='element' ? ELEMENT_COLORS[last.element] : null)
+      if (last.skin) {
+        arms?.land(id)
+        if (last.motion === 'homing' && !last.splash) arms?.impact(last.skin,last.at.x,last.at.y,last.at.z)
+      }
       this.projectileHit(last.style, last.element, last.motion, last.at)
     }
     // Boulders falling out of the sky tumble inside their own fire.
@@ -2756,7 +3089,7 @@ export class HeroTowersRenderer {
       const k = z.t / z.dur
       mesh.position.set(z.x, .06 + i * .002, z.z)
       mesh.scale.set(z.r, 1, z.r)
-      const color = z.fx === 'poison' ? '#6fd34a' : z.fx === 'frostnova' ? '#8fdcff' : z.fx === 'darkblast' ? '#9b5cff'
+      const color = z.fx === 'poison' ? '#6fd34a' : z.fx === 'frostnova' ? '#8fdcff' : z.fx === 'darkblast' || z.fx === 'eclipse' ? '#9b5cff'
         : z.fx === 'roots' ? '#7fd05a' : z.fx === 'sanctuary' ? '#ffe58a' : z.fx === 'firestorm' ? '#ff5a1f' : '#ff7a2f'
       const m = mesh.material as THREE.MeshBasicMaterial
       m.color.set(color)
@@ -2827,13 +3160,21 @@ export class HeroTowersRenderer {
       _m.compose(_v.set(x - right.x * (width - w) / 2, y - right.y * (width - w) / 2, z - right.z * (width - w) / 2), q, _s.set(Math.max(.001, w), 1, 1))
       this.hpFill.push(_m, color)
     }
+    const foes = this.fx.foes
+    foes.begin(this.simStep, this.width, this.height, this.engine.enemies.length, this.distance, this.camera)
     for (const en of this.engine.enemies) {
+      const last = this.lastEnemies.get(en.id)
+      const x = last?.body ? last.x : en.x, z = last?.body ? last.overZ : en.z
+      const y = last?.body ? last.overY + .45 :
+        (en.def.flying ? en.y + (FLYER_ALTITUDE_FIX[en.def.model] ?? 0) * this.scaleOf(en.def) : 0) + this.tallOf(en.def) + .35
+      const top = foes.draw(en, x, y, z)
+      if (en.duel && !en.dead) this.fx.bosses.marker(en.id, en.duel, x, y, z, top ?? 3)
       if (en.hp >= en.maxHp && !en.def.boss) continue
-      const ratio = en.hp / en.maxHp, last = this.lastEnemies.get(en.id)
-      if (last?.body) { bar(last.x, last.overY + .45, last.overZ, ratio, 1.6 + last.body.tier * .8, _c2.setHSL(ratio * .33, .85, .5)); continue }
-      const y = (en.def.flying ? en.y + (FLYER_ALTITUDE_FIX[en.def.model] ?? 0) * this.scaleOf(en.def) : 0) + this.tallOf(en.def) + .35
-      bar(en.x, y, en.z, ratio, .9, _c2.setHSL(ratio * .33, .85, .5))
+      const ratio = en.hp / en.maxHp
+      bar(x, y, z, ratio, last?.body ? 1.6 + last.body.tier * .8 : .9, _c2.setHSL(ratio * .33, .85, .5))
     }
+    foes.end()
+    this.fx.bosses.end()
     for (const u of this.engine.units) {
       if (u.dead || u.hp >= u.maxHp) continue
       const top = u.role === 'hero' ? (this.engine.hero.dragonT > 0 ? 4.4 : 2.25 * HERO_LOOK * u.scale) : 1.35 * UNIT_LOOK * u.scale
@@ -2856,13 +3197,18 @@ export class HeroTowersRenderer {
       const m = this.meteors[i]
       m.t += dt
       const k = Math.min(1, m.t / .85)
-      this.fx.vfx.shot(m.key, 'meteor', this.meteorAt(m, _v), null, dt)
+      this.fx.vfx.shot(m.key, 'meteor', this.meteorAt(m, _v), null, dt, this.fx.vfx.weapons?.hero)
       if (k >= 1) { this.fx.vfx.landed(m.key); this.meteors.splice(i--, 1) }
     }
   }
 
   // ------------------------------------------------------- changing world
   private drawWorldChanges(dt: number) {
+    const tree = this.engine.nodes[this.tree]
+    if (tree?.alive && !this.fx.reduced && dt > 0 && Math.floor(this.time * 4) !== Math.floor((this.time - dt) * 4)) {
+      this.fx.vfx.play('mote', { position:[tree.x + .46 * Math.cos(this.time * 3),tree.h - .08,tree.z + .46 * Math.sin(this.time * 3)],
+        count:1, size:.23, speed:.3, colorStart:'#fff99c', colorEnd:'#ffa11e', lifetime:.86 })
+    }
     for (const cave of this.caveViews) {
       if (cave.shake <= 0 || !cave.seal) continue
       cave.shake -= dt
@@ -3176,6 +3522,7 @@ export class HeroTowersRenderer {
     this.chutes?.dispose()
     disposeGaits(this.solid, this.bossSolid, this.glow)
     this.bossSolid.dispose()
+    this.lordSolid.dispose()
     for (const b of this.unitBatches.values()) b.dispose()
     for (const b of this.projectileBatches.values()) b.dispose()
     this.scene.traverse(o => {

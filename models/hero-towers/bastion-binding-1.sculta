@@ -1,0 +1,11 @@
+# title 藤花缚阵 / Wisteria Blossom
+def coat(m) = m | mat("enamel", color=(0.529,0.31,0.773), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.765,0.459,0.804), metallic=.48)
+def lit(m) = m | mat("rune", color=(0.965,0.631,1), emissive=(0.965,0.631,1))
+def gem(r,h) = cone(r,0,h,segs=4,z0=0) | mirror(z)
+
+base__buds = coat(gem(.15,.37) | move(.73,.35,1.52)) | mirror(x)
+base__dew = lit(gem(.085,.14) | move(.73,.35,1.98)) | mirror(x)
+head__petals = edge(cone(.175,0,.66,segs=4,rot=(0,69,0),at=(.326,0,.124)) | radial(6,r=0))
+head__crown = coat(cone(.132,0,.565,segs=4,rot=(0,42,0),at=(.23,0,.27)) | radial(5,r=0))
+head__heart = lit(gem(.19,.28) | move(0,0,.213))

@@ -1,0 +1,34 @@
+# title 骑士纹章盾 / Heraldic shields
+def edge(m) = m | mat("edge",color=(1,.72,.23), metallic=.7)
+def enamel(m) = m | mat("enamel",color=(.2,.45,.92))
+def shadow(m) = m | mat("shadow",color=(.15,.16,.23), metallic=.24)
+def light(m) = m | mat("core",color=(1,.95,.69), emissive=(.62,.43,.3))
+def plate(pts,d=.03) = extrude2d(pts,-d,d)
+def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
+def mount(i,m) = m | rot(74,0,0) | rot(0,0,-18) | move(i-2.92,-.27,.506)
+
+sun__rim = edge(mount(0,cyl(.326,.075,segs=10)))
+sun__boss = enamel(mount(0,cyl(.273,.091,segs=10)))
+sun__sun = edge(mount(0,plate(burst(.274,.137,8),.051)))
+sun__gem = light(mount(0,cone(.123,.064,.097,segs=8,at=(0,0,.078))))
+
+rime__rim = edge(mount(1,plate([(-.258,.212),(0,.383),(.258,.212),(.239,-.064),(0,-.402),(-.239,-.064)],.041)))
+rime__facet = enamel(mount(1,plate([(-.214,.194),(0,.317),(.214,.194),(.196,-.041),(0,-.33),(-.196,-.041)],.05)))
+rime__frost = light(mount(1,plate([(0,.27),(.087,.112),(0,-.253),(-.087,.112)],.056)))
+
+luna__rim = edge(mount(2,plate([(-.285,.301),(0,.148),(.285,.301),(.261,-.13),(0,-.372),(-.261,-.13)],.043)))
+luna__field = enamel(mount(2,plate([(-.217,.172),(0,.09),(.217,.172),(.211,-.113),(0,-.304),(-.211,-.113)],.05)))
+luna__star = light(mount(2,plate(burst(.185,.058,4),.062) | move(0,-.043,0)))
+
+grove__leaf = enamel(mount(3,plate([(-.279,.292),(.038,.241),(.275,.112),(.28,-.112),(.156,-.29),(-.049,-.352),(-.204,-.165)],.047)))
+grove__vein = edge(mount(3,plate([(-.278,.292),(-.037,.112),(.044,.024),(.134,-.249),(0,-.076)],.054)))
+grove__gem = light(mount(3,cone(.081,.025,.102,segs=4,at=(0,0,.08))))
+
+rose__petals = edge(mount(4,plate(burst(.35,.211,5),.044)))
+rose__pinks = enamel(mount(4,plate(burst(.297,.17,5),.054)))
+rose__star = light(mount(4,plate(burst(.152,.076,5),.062) | rot(0,0,36)))
+
+wyrm__rim = edge(mount(5,plate([(-.295,.241),(-.138,.176),(0,.371),(.138,.176),(.295,.241),(.237,.026),(.266,-.103),(0,-.421),(-.266,-.103),(-.237,.026)],.046)))
+wyrm__field = enamel(mount(5,plate([(-.207,.148),(0,.068),(.207,.148),(.152,-.156),(0,-.343),(-.152,-.156)],.055)))
+wyrm__dragon = edge(mount(5,plate([(-.2,.21),(0,.031),(.2,.21),(.13,-.062),(0,-.202),(-.13,-.062)],.062)))
+wyrm__eye = light(mount(5,plate([(0,.01),(.041,-.044),(0,-.155),(-.041,-.044)],.071)))

@@ -1,0 +1,232 @@
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { Locale } from '../../../shared/types'
+import { ENEMIES, TRAIT_TEXT } from './enemies'
+import { bossProfile } from './bossDuels'
+import { BossGlyph, BossMechanics } from './BossHud'
+import { ENEMY_GLYPHS, enemyStatuses, type EnemyGlyph } from './enemyGlyphs'
+import { enemyIntel, interruptHint, tacticName, tacticsStage } from './enemyTactics'
+import type { Enemy, Engine } from './engine'
+import { GameIcon } from './icons'
+import { T } from './text'
+import { tx, type LevelDef, type Text } from './types'
+
+export type GuidePage = 'next' | 'field' | { selected: number } | { wave: number }
+type Skill = ReturnType<typeof enemyIntel>[number]
+type Group = { kind: string; count: number }
+type IntelGroup = Group & { stage: number; priority: number; boss?: Enemy }
+type Wave = NonNullable<ReturnType<Engine['upcoming']>>
+const heading = tx('敌情手册', 'Enemy intel')
+const waveLabel = (n: number) => tx('第 ' + n + ' 波', 'Wave ' + n)
+const labels: Record<EnemyGlyph, Text> = {
+  focus: tx('专注', 'Focus'), warcry: tx('狂暴', 'Frenzy'), bastion: tx('护盾与守护', 'Shield or guard'),
+  purge: tx('净化', 'Cleanse'), veil: tx('魔抗', 'Magic resist'), march: tx('加速', 'Haste'),
+  heal: tx('治疗', 'Healing'), stun: tx('眩晕', 'Stun'), root: tx('定身', 'Root'), slow: tx('减速', 'Slow'),
+  mark: tx('易伤标记', 'Vulnerable'), shred: tx('护甲降低', 'Armor down'), sunder: tx('魔抗降低', 'Magic resist down'),
+  burn: tx('灼烧', 'Burn'), poison: tx('中毒', 'Poison'), shock: tx('电抗', 'Shock resist'), interrupt: tx('施法打断', 'Interrupted'),
+}
+const legend: [Text, EnemyGlyph[]][] = [
+  [tx('敌军增益', 'Enemy buffs'), ['focus', 'warcry', 'bastion', 'veil', 'march', 'heal', 'purge']],
+  [tx('敌军减益', 'Enemy debuffs'), ['stun', 'root', 'slow', 'mark', 'shred', 'sunder', 'burn', 'poison']],
+  [tx('抗性触发 · 图标带护环', 'Resistance · shield ring'), ['veil', 'poison', 'shock']],
+]
+
+function Glyph({ id, resist }: { id: EnemyGlyph; resist?: boolean }) {
+  const glyph = ENEMY_GLYPHS[id]
+  return <svg className="ht-enemy-glyph" data-resist={resist || undefined} viewBox="0 0 20 20" aria-hidden="true" style={{ color: glyph.color }}>
+    <path d={glyph.path} fill="currentColor" fillRule="evenodd" />
+  </svg>
+}
+function isCast(skill: Skill) {
+  return skill.kind !== 'arcane' && skill.kind !== 'shock' && skill.kind !== 'poison'
+}
+function SkillGlyph({ skill }: { skill: Skill }) {
+  return <Glyph id={skill.kind === 'arcane' ? 'veil' : skill.kind} resist={!isCast(skill)} />
+}
+
+export function EnemyStatus({ enemy, locale }: { enemy: Enemy; locale: Locale }) {
+  const cast = enemy.combat?.cast
+  const duel = enemy.duel
+  const ability = duel?.cast?.skill ?? (duel?.phase === 1 ? duel.profile.first : duel?.profile.second)
+  const kit = enemy.combat?.kit
+  const icons = enemyStatuses(enemy)
+  return <>
+    {duel && ability && <div className="ht-casting">
+      <BossGlyph art={ability.art} />{duel.phase === 1 ? 'Ⅰ' : 'Ⅱ'} · {ability.name[locale]}
+      {duel.cast && <progress max={duel.cast.duration} value={duel.cast.duration - duel.cast.remaining} />}
+    </div>}
+    {cast && <div className="ht-casting">
+      <Glyph id={cast.kind} />{tacticName(cast.kind)[locale]} · {cast.remaining.toFixed(1)}{locale === 'zh' ? ' 秒' : 's'}
+      <progress max={cast.duration} value={cast.duration - cast.remaining} />
+    </div>}
+    {!!(icons.length || kit?.poison || kit?.shock) && <div className="ht-statuses">
+      {icons.map(id => <span key={id}><Glyph id={id} />{labels[id][locale]}</span>)}
+      {kit?.poison && <span><Glyph id="poison" resist />{tacticName('poison')[locale]} {Math.round(kit.poison * 100)}%</span>}
+      {kit?.shock && <span><Glyph id="shock" resist />{tacticName('shock')[locale]} {Math.round(kit.shock * 100)}%</span>}
+    </div>}
+  </>
+}
+
+// A single warning fits above the map. Surface a cast before a passive resistance.
+function warning(groups: Group[], stage: number) {
+  if (!stage) return
+  let passive
+  for (const { kind } of groups) {
+    for (const skill of enemyIntel(kind, stage)) {
+      if (isCast(skill)) return { kind, skill }
+      passive ??= { kind, skill }
+    }
+  }
+  return passive
+}
+
+export function NextThreat({ wave, locale, duels }: { wave: Wave; locale: Locale; duels: boolean }) {
+  if (duels && wave.boss) {
+    const boss = wave.groups.find(g => ENEMIES[g.kind].boss === wave.boss)
+    const opener = boss && bossProfile(boss.kind)?.first
+    if (opener) return <p className="ht-next-threat"><BossGlyph art={opener.art} /><span>{opener.name[locale]} · {opener.counter[locale]}</span></p>
+  }
+  const danger = warning(wave.groups, wave.tacticsStage)
+  if (!danger) return null
+  const { kind, skill } = danger
+  return <p className="ht-next-threat"><SkillGlyph skill={skill} /><span>{ENEMIES[kind].name[locale]} · {skill.name[locale]}</span></p>
+}
+
+export function GuideButton({ locale, onClick, preview }: { locale: Locale; onClick: (page: GuidePage) => void; preview?: LevelDef }) {
+  const first = useMemo(() => {
+    if (!preview?.tactics) return
+    let passive
+    for (const [i, wave] of preview.waves.entries()) {
+      const danger = warning(wave.groups, tacticsStage(preview, i + 1))
+      if (!danger) continue
+      if (isCast(danger.skill)) return { index: i, ...danger }
+      passive ??= { index: i, ...danger }
+    }
+    return passive
+  }, [preview])
+  return <button type="button" className="ht-guide-button" aria-haspopup="dialog" onClick={() => onClick(first ? { wave: first.index } : 'next')}>
+    {first && <span><SkillGlyph skill={first.skill} />{waveLabel(first.index + 1)[locale]} · {ENEMIES[first.kind].name[locale]} · {first.skill.name[locale]}</span>}
+    <b>{heading[locale]} (I)</b>
+  </button>
+}
+
+function StatusLegend({ locale, duels }: { locale: Locale; duels: boolean }) {
+  return <div className="ht-legend">
+    <p>{locale === 'zh' ? '敌人脚下亮起法阵、头顶圆环开始填充时，表示正在蓄力。' : 'A rune circle and a filling ring above an enemy signal a cast.'}</p>
+    <p><Glyph id="interrupt" />{locale === 'zh' ? '打断普通战术' : 'Interrupt a tactic'} · {interruptHint[locale]}</p>
+    {duels && <p>{locale === 'zh' ? '首领强招要在蓄力期间累计打够伤害。血条下方会显示还需造成的伤害。'
+      : 'To interrupt a boss skill, deal enough damage during the windup. The boss bar shows how much more you need.'}</p>}
+    {legend.map(([title, icons], index) => <section key={title.en}>
+      <h3>{title[locale]}</h3>
+      <div className="ht-statuses">{icons.map(id => <span key={id}>
+        <Glyph id={id} resist={index === 2} />
+        {index === 2 && id === 'poison' ? tacticName('poison')[locale] : labels[id][locale]}
+      </span>)}</div>
+    </section>)}
+  </div>
+}
+
+// Enemies from overlapping waves may have learned different skills. Group by stage as well as kind.
+function fieldGroups(engine: Engine, selected?: number) {
+  const groups = new Map<string, IntelGroup>()
+  for (const e of engine.enemies) {
+    if (e.dead) continue
+    // A buff from an ally allocates combat timers even on a unit with no training.
+    const stage = e.combat?.kit.from ? e.combat.stage : 0
+    const key = e.kind + '-' + (e.duel ? e.id : stage ? 'trained' : 'ordinary')
+    const row = groups.get(key) ?? { kind: e.kind, stage, count: 0, priority: 0, boss: e.duel ? e : undefined }
+    row.count++
+    row.priority = Math.max(row.priority, e.id === selected ? 3 : e.duel?.cast ? 2 : e.combat?.cast ? 1 : 0)
+    groups.set(key, row)
+  }
+  return [...groups.values()]
+}
+
+export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
+  engine: Engine; locale: Locale; initial: GuidePage; onClose: () => void; rate?: number
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useLayoutEffect(() => {
+    const el = dialog.current!
+    el.showModal()
+    return () => el.close()
+  }, [])
+  const L = (t: Text) => t[locale]
+  const zh = locale === 'zh'
+  const { waves, field } = useMemo(() => {
+    const waves: (Wave & { danger?: Skill })[] = []
+    const start = engine.level.endless ? Math.max(0, engine.wave - 1) : 0
+    const end = engine.level.endless ? start + 10 : engine.waveCount
+    for (let i = start; i < end; i++) {
+      const wave = engine.upcoming(i)
+      if (wave) waves.push({ ...wave, danger: warning(wave.groups, wave.tacticsStage)?.skill })
+    }
+    return { waves, field: fieldGroups(engine, typeof initial === 'object' && 'selected' in initial ? initial.selected : undefined) }
+  }, [engine, initial])
+  const [page, setPage] = useState(() => {
+    if (typeof initial === 'object' && 'wave' in initial) return initial.wave
+    if (field.length && (initial !== 'next' || engine.wave === engine.waveCount)) return -1
+    return Math.min(engine.wave, engine.waveCount - 1)
+  })
+  const [showLegend, setLegend] = useState(false)
+  const rows = useMemo(() => {
+    const wave = waves.find(w => w.index === page)
+    const groups: IntelGroup[] = wave ? wave.groups.map(g => ({ ...g, stage: wave.tacticsStage, priority: 0 })) : field
+    return groups.map(g => {
+      const skills = enemyIntel(g.kind, g.stage)
+      const profile = engine.level.duels ? bossProfile(g.kind) : undefined
+      const rank = profile ? 3 : skills.some(isCast) ? 2 : skills.length ? 1 : 0
+      return { ...g, profile, skills, rank }
+    }).sort((a, b) => b.priority - a.priority || b.rank - a.rank || (ENEMIES[b.kind].boss ?? 0) - (ENEMIES[a.kind].boss ?? 0))
+  }, [waves, field, page, engine])
+
+  return <dialog ref={dialog} className="ht-enemy-guide" aria-label={L(heading)}
+    onCancel={event => { event.preventDefault(); onClose() }}
+    onKeyDown={event => {
+      event.stopPropagation()
+      if (event.key.toLowerCase() === 'i' && !event.repeat && !event.altKey && !event.metaKey && !event.ctrlKey) {
+        event.preventDefault()
+        onClose()
+      }
+    }}
+    onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) onClose() }}>
+    <header><strong><GameIcon name="skull" />{L(heading)}</strong>
+      <small>{engine.phase === 'prep' ? (zh ? '战前预览' : 'Preview') : L(T.paused)}</small>
+      <button type="button" onClick={onClose} aria-label={L(T.close)}>×</button>
+    </header>
+    <div className="ht-guide-nav">
+      <select aria-label={L(T.wave)} value={page} onChange={e => { setPage(Number(e.target.value)); setLegend(false) }}>
+        {field.length > 0 && <option value={-1}>{zh ? '场上敌军' : 'On the field'} · ×{field.reduce((n, g) => n + g.count, 0)}</option>}
+        {waves.map(w => <option key={w.index} value={w.index}>
+          {[L(waveLabel(w.index + 1)), '×' + w.groups.reduce((n, g) => n + g.count, 0), w.horde && (zh ? '军团' : 'Horde'),
+            w.boss && (zh ? '首领' : 'Boss'), w.danger && L(w.danger.name), engine.wave > 0 && w.index === engine.wave && L(T.incoming)].filter(Boolean).join(' · ')}
+        </option>)}
+      </select>
+      <button type="button" aria-pressed={showLegend} onClick={() => setLegend(!showLegend)}>
+        {showLegend ? (zh ? '敌军技能' : 'Abilities') : (zh ? '状态图例' : 'Status key')}
+      </button>
+    </div>
+    <div key={showLegend ? 'legend' : page} tabIndex={0} className="ht-guide-scroll">
+      {showLegend ? <StatusLegend locale={locale} duels={!!engine.level.duels} /> : rows.map(({ kind, stage, count, skills, profile, boss }) => {
+        const def = ENEMIES[kind]
+        return <article key={kind + '-' + (boss?.id ?? stage)}>
+          <h3>{L(def.name)} <b>{boss ? Math.ceil(100 * boss.hp / boss.maxHp) + '%' : '×' + count}</b>
+            {def.boss && <small>{L(def.boss === 1 ? T.bossMini : def.boss === 2 ? T.bossBig : T.bossFinal)}</small>}
+            {def.flying && <small>{L(TRAIT_TEXT.air)}</small>}</h3>
+          <div className="ht-guide-stats">
+            <span>{zh ? '护甲' : 'Armor'} {Math.round(def.armor * 100)}%</span>
+            <span>{zh ? '魔抗' : 'Magic resist'} {Math.round(def.mr * 100)}%</span>
+            <span>{zh ? '漏怪扣血' : 'Lives lost'} {def.lives}</span>
+          </div>
+          {def.blurb && <p>{L(def.blurb)}</p>}
+          {profile && def.boss && <BossMechanics profile={profile} tier={def.boss} live={boss} rate={rate} locale={locale} />}
+          {skills.map(skill => <section key={skill.kind}>
+            <h4><SkillGlyph skill={skill} />{L(skill.name)}</h4>
+            <p>{L(skill.detail)}</p>
+            <p className="ht-guide-counter"><GameIcon name="sword" size={16} />{(def.boss ?? 0) >= 2 && isCast(skill)
+              ? (zh ? '蓄力时单次打掉 12% 最大生命。' : 'Hit for 12% of max HP in one blow during the windup.') : L(skill.counter)}</p>
+          </section>)}
+        </article>
+      })}
+    </div>
+  </dialog>
+}

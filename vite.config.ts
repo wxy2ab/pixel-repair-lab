@@ -4,6 +4,7 @@ import { build as bundle } from 'esbuild'
 import { readFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { readMiniGameCatalog } from './src/server/miniGameCatalog'
+import { heroTowersAssets } from './scripts/hero-towers'
 
 // Load the small JSON definitions as one lazy gallery dependency, also in the offline edition.
 function miniGameLevels(): Plugin {
@@ -95,7 +96,7 @@ function gameFactoryNotices(): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), miniGameLevels(), mistvaleAssets(), jianghanAssets(), gameFactoryNotices(), mode === 'standalone' && {
+  plugins: [react(), miniGameLevels(), mistvaleAssets(), jianghanAssets(), heroTowersAssets(), gameFactoryNotices(), mode === 'standalone' && {
     name: 'standalone-app-entry',
     transformIndexHtml: {
       order: 'pre',

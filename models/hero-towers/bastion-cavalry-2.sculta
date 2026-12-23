@@ -1,0 +1,15 @@
+# title 苍蓝战斧 / Azure Battleaxes
+def steel(m) = m | mat("blue steel", color=(.15,.21,.33), metallic=.72, roughness=.35)
+def pearl(m) = m | mat("ivory", color=(1,.94,.8), metallic=.42)
+def coat(m) = m | mat("enamel", color=(0.204,0.361,0.651), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.514,0.859,0.937), metallic=.48)
+def lit(m) = m | mat("rune", color=(0.835,0.988,1), emissive=(0.835,0.988,1))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+base__poles = steel(cyl(.043,1.734,segs=6,z0=.418) | move(.536,.279,0)) | mirror(x)
+base__axes = edge(face(extrude2d([(.226,2.24),(.533,2.009),(.836,2.158),(.837,1.706),(.526,1.82),(.202,1.828)],-.329,-.221))) | mirror(x)
+base__stars = lit(gem(.1,.197) | move(.535,.23,2.194)) | mirror(x)
+base__sails = coat(face(extrude2d([(.081,1.25),(.539,1.25),(.637,1.08),(.796,1.641),(.636,1.558),(.694,1.877),(.402,1.693),(.27,1.903)],.292,.427))) | mirror(x)
+base__chevron = pearl(face(extrude2d([(.282,1.61),(.687,1.523),(.566,1.34)],.432,.464))) | mirror(x)
+base__rays = lit(gem(.092,.16) | move(.399,-.459,1.57)) | mirror(x)

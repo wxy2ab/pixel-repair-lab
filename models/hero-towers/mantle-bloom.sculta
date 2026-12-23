@@ -1,0 +1,13 @@
+# title 双樱流苏 / Cherry blossom tassels
+def pos(m) = m | rot(53,0,0) | move(.485,.375,1.08) | mirror(x)
+def petal(a) = pos(extrude2d([(-.022,.015),(-.095,.14),(-.074,.224),(0,.195),(.074,.224),(.095,.14),(.022,.015)],-.022,.022)
+  | rot(0,0,a)) | mat("cherry", color=(1,.54,.73))
+body__bud = petal(0)
+body__left = petal(72)
+body__right = petal(-72)
+body__lowerleft = petal(144)
+body__lowerright = petal(-144)
+body__pistil = pos(cone(.084,.04,.08,segs=6) | move(0,0,.03))
+  | mat("pollen", color=(1,.96,.6), emissive=(.82,.54,.15))
+body__ribbon = pos(extrude2d([(-.205,-.39),(-.21,-.16),(-.057,-.04),(.012,-.06),(-.09,-.29),(-.14,-.245)],-.055,-.025))
+  | mat("ivory", color=(.97,.94,.88), metallic=.45)

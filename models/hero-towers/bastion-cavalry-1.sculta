@@ -1,0 +1,15 @@
+# title 玫瑰骑枪 / Rose Lances
+def steel(m) = m | mat("blue steel", color=(.15,.21,.33), metallic=.72, roughness=.35)
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def coat(m) = m | mat("enamel", color=(0.737,0.192,0.408), metallic=.36)
+def edge(m) = m | mat("inlay", color=(1,0.506,0.647), metallic=.48)
+def lit(m) = m | mat("rune", color=(1,0.824,0.824), emissive=(1,0.824,0.824))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+base__shafts = steel(cyl(.043,1.849,segs=6,z0=0) | rot(0,15,0) | move(.181,-.284,.219)) | mirror(x)
+base__lances = lit(gem(.108,.414) | rot(0,15,0) | move(.736,-.285,2.226)) | mirror(x)
+base__stops = gold(cone(.176,.046,.196,segs=6,z0=0) | rot(0,15,0) | move(.571,-.284,1.675)) | mirror(x)
+base__streamers = coat(face(extrude2d([(.697,2.054),(.24,1.986),(.32,1.819),(.158,1.706),(.622,1.825)],.251,.293))) | mirror(x)
+base__rosette = edge(cone(.085,0,.245,segs=5,rot=(0,90,0),at=(.132,0,0)) | radial(6,r=0) | rot(90,0,0) | move(0,-.693,1.464))
+base__badge = lit(gem(.099,.119) | move(0,-.754,1.466))

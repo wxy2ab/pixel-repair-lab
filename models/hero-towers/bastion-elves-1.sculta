@@ -1,0 +1,17 @@
+# title 清风铃刃 / Chiming Blades
+def steel(m) = m | mat("blue steel", color=(.15,.21,.33), metallic=.72, roughness=.35)
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def coat(m) = m | mat("enamel", color=(0.188,0.565,0.373), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.529,0.839,0.192), metallic=.48)
+def lit(m) = m | mat("rune", color=(0.776,1,0.612), emissive=(0.776,1,0.612))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+base__arches = gold(face(extrude2d([(.409,1.422),(.927,2.351),(.733,2.235),(.585,2.809),(.43,2.257),(.283,2.22)],-.093,.118))) | mirror(x)
+base__leaves = coat(face(extrude2d([(.358,1.562),(.849,2.184),(.558,2.217),(.576,2.594),(.44,2.139)],.121,.191))) | mirror(x)
+base__hooks = steel(box(.042,.042,.486,at=(.77,-.07,1.889))) | mirror(x)
+base__bells = edge(cone(.153,.071,.25,segs=6,z0=1.503) | move(.77,-.07,0)) | mirror(x)
+base__clappers = lit(gem(.088,.132) | move(.767,-.071,1.47)) | mirror(x)
+base__crest = gold(face(extrude2d([(-.21,2.28),(.21,2.28),(.083,2.68),(0,2.99),(-.083,2.68)],.031,.13)))
+base__soul = lit(gem(.139,.315) | move(0,-.126,2.567))
+base__motif = lit(gem(.082,.128) | move(.59,-.189,2.026)) | mirror(x)

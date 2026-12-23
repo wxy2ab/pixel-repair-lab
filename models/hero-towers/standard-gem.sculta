@@ -1,0 +1,8 @@
+# title 守卫晶柱 / Guardian crystal pillars
+def tower(m) = m | move(.748,.434,0) | mirror(x)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6)
+base__columns = tower(cone(.122,.079,1.41,segs=6,z0=0)) | mat("pillar", color=(.43,.32,.81))
+base__claws = gold(tower(cone(.075,.138,.28,segs=6,z0=1.25)))
+base__crystal = tower(revolve([(0,0),(.135,.177),(.135,.332),(0,.624)],segs=5) | move(0,0,1.55))
+  | mat("crystal", color=(.48,.92,1), emissive=(.23,.58,.7))
+base__band = gold(tower(cyl(.138,.075,segs=5,z0=1.746)))

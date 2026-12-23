@@ -1,0 +1,16 @@
+# title 霜晶轨道炮 / Ice Railgun
+def steel(m) = m | mat("blue steel", color=(.15,.21,.33), metallic=.72, roughness=.35)
+def pearl(m) = m | mat("ivory", color=(1,.94,.8), metallic=.42)
+def coat(m) = m | mat("enamel", color=(0.118,0.349,0.604), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.596,0.812,0.996), metallic=.48)
+def lit(m) = m | mat("rune", color=(0.663,0.976,1), emissive=(0.663,0.976,1))
+def gem(r,h) = cone(r,0,h,segs=4,z0=0) | mirror(z)
+
+base__ice = edge(cone(.14,0,.89,segs=4,rot=(0,14,0),at=(.866,0,.68))) | mirror(x)
+base__sparks = lit(gem(.06,.12) | move(.93,0,1.23)) | mirror(x)
+head__swivel = steel(cone(.4,.22,.38,segs=6,z0=0))
+head__breech = coat(box(.55,.56,.36,at=(0,.14,.46)))
+head__rails = edge(extrude2d([(.12,.23),(.34,.13),(.24,-.61),(.08,-.85)],.33,.56)) | mirror(x)
+head__spines = pearl(cone(.12,0,.5,segs=4,rot=(-45,0,0),at=(.13,.28,.74))) | mirror(x)
+head__plasma = lit(gem(.127,.61) | rot(90,0,0) | move(0,-.34,.444))
+head__ridge = lit(box(.075,.53,.075,at=(0,.112,.657)))

@@ -1,0 +1,22 @@
+# title 圣骑士晋阶饰件 / Paladin regalia
+# Cumulative ranks in body space at levels 5, 10 and 15.
+def gold(m) = m | mat("sun gold",color=(1,.735,.253),metallic=.61)
+def enamel(m) = m | mat("enamel",color=(.186,.408,.846))
+def light(m) = m | mat("light",color=(.528,.92,1),emissive=(.528,.92,1))
+def plate(pts,d=.026) = extrude2d(pts,-d,d)
+def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
+def pauldron(m) = m | rot(47,0,0) | move(.377,-.122,.838) | mirror(x)
+def plume(m) = m | rot(54,0,0) | move(0,.063,1.292)
+def train(m) = m | rot(60,0,0) | move(.285,.217,.725) | mirror(x)
+
+rank1__wings = gold(pauldron(plate([(-.127,.061),(-.026,.199),(.194,.209),(.152,.076),(.052,-.046),(-.081,-.09)])))
+rank1__field = enamel(pauldron(plate([(-.09,.034),(.157,.153),(.102,.055),(.006,-.028)],.032)))
+rank1__rivet = light(pauldron(plate(burst(.073,.029,4),.038) | move(-.016,.049,0)))
+
+rank2__banners = enamel(train(plate([(0,.126),(.177,-.029),(.451,-.31),(.343,-.57),(.289,-.405),(.129,-.519),(.037,-.265)])))
+rank2__stripes = gold(train(plate([(.056,-.044),(.393,-.309),(.309,-.354),(.125,-.223)],.034)))
+rank2__tip = light(train(plate([(.279,-.421),(.343,-.57),(.352,-.383)],.036)))
+
+rank3__crown = gold(plume(plate([(.035,.057),(.293,.342),(.415,.565),(.395,.153),(.234,-.037)]) | mirror(x)))
+rank3__inset = enamel(plume(plate([(.185,.122),(.37,.392),(.322,.144)],.035) | mirror(x)))
+rank3__star = light(plume(plate(burst(.097,.039,4),.043) | move(.266,.164,0) | mirror(x)))

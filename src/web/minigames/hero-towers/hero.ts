@@ -10,7 +10,9 @@ export function heroLevelFor(xp: number) {
   return level
 }
 
-export type HeroId = 'knight' | 'ranger' | 'sorceress' | 'engineer' | 'priestess' | 'beastcaller'
+export const FOUNDERS = ['knight','ranger','sorceress','engineer','priestess','beastcaller'] as const
+export type FounderId = typeof FOUNDERS[number]
+export type HeroId = FounderId | 'flameblade' | 'dragonlord' | 'shadowlord'
 export type HeroSkillId =
   | 'whirlwind' | 'meteor' | 'reinforce' | 'rally'
   | 'arrowRain' | 'snare' | 'piercing' | 'eagleEye'
@@ -18,19 +20,22 @@ export type HeroSkillId =
   | 'dynamite' | 'turret' | 'ironGuard' | 'overclock'
   | 'smite' | 'sanctuary' | 'angels' | 'blessing'
   | 'wolfPack' | 'bear' | 'roar' | 'wildCall'
+  | 'emberCut' | 'cinderfall' | 'fireDance' | 'bloodOath'
+  | 'wingRush' | 'skyDive' | 'wyrmFire' | 'stormCry'
+  | 'soulLink' | 'nightGuard' | 'darkSeal' | 'eclipse'
   | 'dragon'
 type Ranks = number[]
 /** What a skill does when cast; numbers in arrays go by skill rank. */
 export type SkillEffect =
   | { kind: 'nova'; r: number; dmg: Ranks; type: DamageType; slow?: { f: number; t: Ranks }; stun?: Ranks; fx: string }
   | { kind: 'strike'; r: number; dmg: Ranks; type: DamageType; delay: number; burn?: number; slow?: { f: number; t: number }; stun?: Ranks
-      heal?: Ranks; fx: string }
+      heal?: Ranks; finisher?: boolean; airBonus?: number; fx: string }
   | { kind: 'summon'; model: SoldierModel; count: Ranks; hp: Ranks; dmg: [number, number]; dmgGrow: [number, number]; armor: number
       life: number; speed: number; scale?: number; tint: string }
   | { kind: 'rally'; speed: Ranks; heal: number; dur: number }
   | { kind: 'zone'; r: number; dur: Ranks; dps: Ranks; type: DamageType; air: boolean; slow?: number; root?: boolean; heal?: Ranks; fx: string }
-  | { kind: 'chain'; jumps: Ranks; dmg: Ranks; range: number; type: DamageType; stun?: number }
-  | { kind: 'line'; len: number; width: number; dmg: Ranks; type: DamageType }
+  | { kind: 'chain'; jumps: Ranks; dmg: Ranks; range: number; type: DamageType; stun?: number; siphon?: number }
+  | { kind: 'line'; len: number; width: number; dmg: Ranks; type: DamageType; burn?:number; push?:number }
   | { kind: 'turret'; dmg: Ranks; interval: number; range: number; life: Ranks }
   | { kind: 'warp'; f: Ranks; dur: Ranks }
   | { kind: 'mark'; r: number; amp: Ranks; dur: number }
@@ -165,6 +170,42 @@ export const HERO_SKILLS: Record<HeroSkillId, HeroSkillDef> = {
     r => tx(`9 秒内全部防御塔和士兵攻速 +${round((pick([1.25, 1.4, 1.55, 1.7], r) - 1) * 100)}%，友军回复一半生命`,
       `For 9s towers and soldiers attack ${round((pick([1.25, 1.4, 1.55, 1.7], r) - 1) * 100)}% faster; allies heal half their health`)),
   // ------------------------------------------------------------ everyone
+  emberCut: skill('emberCut',tx('焰刃穿心','Ember Cut'),true,5,1,1,[13,12,11,10,9],
+    {kind:'line',len:7.4,width:.86,dmg:[78,136,200,290,395],type:'physical',burn:.11},
+    r=>tx(`双刃贯穿直线，造成 ${pick([78,136,200,290,395],r)} 物理伤害并灼烧 3 秒`,`Twin blades pierce a line for ${pick([78,136,200,290,395],r)} physical damage and burn for 3s.`)),
+  cinderfall: skill('cinderfall',tx('烬灭','Cinderfall'),true,5,1,1,[18,17,16,14,13],
+    {kind:'strike',r:1.65,dmg:[86,135,195,285,380],type:'magic',delay:.26,finisher:true,fx:'cinderfall'},
+    r=>tx(`交叉斩击造成 ${pick([86,135,195,285,380],r)} 魔法伤害，生命低于 40% 的敌人受双倍伤害`,`Crosscut for ${pick([86,135,195,285,380],r)} magic damage. Double damage below 40% health.`)),
+  fireDance: skill('fireDance',tx('流火舞','Fire Dance'),false,5,1,1,[14,13,12,11,10],
+    {kind:'nova',r:2.3,dmg:[72,120,186,249,346],type:'physical',fx:'fireDance'},
+    r=>tx(`双刀环斩，周围敌人受到 ${pick([72,120,186,249,346],r)} 物理伤害`,`Whirl both blades for ${pick([72,120,186,249,346],r)} physical damage around you.`)),
+  bloodOath: skill('bloodOath',tx('赤焰追猎','Fire Hunt'),true,4,3,0,[34,31,28,25],
+    {kind:'mark',r:2.8,amp:[.32,.39,.46,.53],dur:6},
+    r=>tx(`标记一小群敌人 6 秒，受到的伤害增加 ${32+7*(r-1)}%`,`Expose a small group for 6s. They take ${32+7*(r-1)}% more damage.`)),
+  wingRush: skill('wingRush',tx('裂风龙枪','Gale Lance'),true,5,1,1,[17,16,15,14,13],
+    {kind:'line',len:9,width:1.1,dmg:[78,132,202,283,390],type:'physical',push:1.7},
+    r=>tx(`贯穿敌人造成 ${pick([78,132,202,283,390],r)} 物理伤害，击退非首领敌人`,`Pierce a line for ${pick([78,132,202,283,390],r)} physical damage. Push back non-bosses.`)),
+  skyDive: skill('skyDive',tx('苍龙俯冲','Sky Dive'),true,5,1,1,[18,17,16,15,13],
+    {kind:'strike',r:2.25,dmg:[88,149,222,308,407],type:'magic',delay:.46,airBonus:.65,fx:'skyDive'},
+    r=>tx(`俯冲造成 ${pick([88,149,222,308,407],r)} 魔法伤害，对空中敌人额外造成 65% 伤害`,`Dive for ${pick([88,149,222,308,407],r)} magic damage. Flyers take 65% more.`)),
+  wyrmFire: skill('wyrmFire',tx('龙息焚道','Drake Breath'),true,5,1,1,[24,22,21,19,18],
+    {kind:'zone',r:2,dur:[4,4,4.5,4.5,5],dps:[26,44,60,83,105],type:'magic',air:true,fx:'firestorm'},
+    r=>tx(`龙息每秒对地面和空中敌人造成 ${pick([26,44,60,83,105],r)} 魔法伤害`,`Drake fire deals ${pick([26,44,60,83,105],r)} magic damage per second to ground and air enemies.`)),
+  stormCry: skill('stormCry',tx('震翼长啸','Tempest Cry'),false,4,3,0,[38,34,30,26],
+    {kind:'nova',r:4.2,dmg:[105,160,220,290],stun:[1.4,1.7,2,2.3],type:'magic',fx:'stormCry'},
+    r=>tx(`震晕周围敌人并造成 ${pick([105,160,220,290],r)} 魔法伤害`,`Stun nearby enemies for ${pick([105,160,220,290],r)} magic damage.`)),
+  soulLink: skill('soulLink',tx('汲魂锁链','Soul Link'),false,5,1,1,[14,13,12,11,10],
+    {kind:'chain',jumps:[3,4,5,6,7],dmg:[90,138,190,245,330],range:3.6,type:'magic',siphon:.02},
+    r=>tx(`魂链弹射至多 ${r+2} 人，每命中一人恢复自身 2% 生命`,`Drain up to ${r+2} enemies. Each hit restores 2% of your maximum health.`)),
+  nightGuard: skill('nightGuard',tx('幽冥影卫','Night Guard'),true,5,1,1,[23,22,21,19,18],
+    {kind:'summon',model:'skeleton',count:[2,2,3,3,4],hp:[135,188,244,304,360],dmg:[6,9],dmgGrow:[2,3.5],armor:.21,life:18,speed:2.7,tint:'#c18cff'},
+    r=>tx(`召唤 ${pick([2,2,3,3,4],r)} 名影卫阻挡敌军 18 秒`,`Summon ${pick([2,2,3,3,4],r)} shadow guards to hold the road for 18s.`)),
+  darkSeal: skill('darkSeal',tx('蚀骨暗印','Dark Seal'),true,5,1,1,[25,24,22,20,18],
+    {kind:'mark',r:3.25,amp:[.15,.19,.23,.27,.31],dur:7},
+    r=>tx(`暗印持续 7 秒，敌人受到的伤害增加 ${15+4*(r-1)}%`,`Mark foes for 7s to take ${15+4*(r-1)}% more damage.`)),
+  eclipse: skill('eclipse',tx('长夜降临','Nightfall'),true,4,3,0,[44,40,36,32],
+    {kind:'zone',r:3.2,dur:[5,5.5,6,6.5],dps:[25,38,56,73],type:'magic',air:true,slow:.48,fx:'eclipse'},
+    r=>tx(`召唤夜幕使敌人减速 52%，每秒造成 ${pick([25,38,56,73],r)} 魔法伤害`,`Shroud an area in night. Slow foes by 52% and deal ${pick([25,38,56,73],r)} magic damage per second.`)),
   dragon: skill('dragon', tx('飞龙变身', 'Dragon Rider'), false, 3, 4, 0, [90, 80, 70], { kind: 'dragon' },
     r => tx(`花费 ${dragonCost(r)} 金币骑上飞龙 ${dragonDuration(r)} 秒：飞行移动更快，龙焰范围攻击地面和空中，伤害约为普通攻击的 ${dragonPower(r)} 倍。英雄 4 级自动解锁`,
       `Spend ${dragonCost(r)} gold to ride a dragon for ${dragonDuration(r)}s: fly faster and breathe fire on ground and air for about ${dragonPower(r)}× normal damage. Unlocks at hero level 4`),
@@ -241,8 +282,29 @@ export const HEROES: Record<HeroId, HeroDef> = {
     base: { hp: 360, hpGrow: 55, dmg: [16, 22], dmgGrow: [3.8, 4.8], armor: .18, armorGrow: .02, armorMax: .48, interval: .9, rangedInterval: 1.2, rangedRange: 4.6, rangedMul: .6, speed: 3.9, respawn: 14 },
     shot: { style: 'hero', type: 'physical' }, skills: ['wolfPack', 'bear', 'roar', 'wildCall', 'dragon'],
   },
+  flameblade: {
+    id:'flameblade', name:tx('绯岚','Faye'), title:tx('火焰刺客','Flame Assassin'), role:tx('近战 · 灼烧 · 收割','Melee · burn · finishers'),
+    blurb:tx('双刃点燃整排敌人，再用烬灭追杀残血目标。身法轻快，但经不起围攻。','Ignite a column with twin blades, then finish wounded enemies with Cinderfall. Fast but fragile.'),
+    model:'flameblade', icon:'twinFire', color:'#ff784a', unlock:3,
+    base:{hp:232,hpGrow:34,dmg:[13,18],dmgGrow:[3,3.9],armor:.09,armorGrow:.012,armorMax:.3,interval:.72,rangedInterval:1.2,rangedRange:4.3,rangedMul:.6,speed:4.85,respawn:12},
+    shot:{style:'bolt',type:'physical'}, skills:['emberCut','cinderfall','fireDance','bloodOath','dragon'],
+  },
+  dragonlord: {
+    id:'dragonlord', name:tx('苍隼','Cael'), title:tx('飞龙领主','Drake Lord'), role:tx('龙枪 · 击退 · 对空','Lance · knockback · anti-air'),
+    blurb:tx('龙枪击退直线上的敌群，唤来飞龙俯冲猎杀空军。四级可亲自骑龙出击。','Drive back a column with a lance and call drakes to hunt flyers. Mount a dragon at level four.'),
+    model:'dragonlord', icon:'dragon', color:'#6ce1f4', unlock:8,
+    base:{hp:310,hpGrow:46,dmg:[14,19],dmgGrow:[3.2,4],armor:.19,armorGrow:.02,armorMax:.49,interval:1.04,rangedInterval:1.23,rangedRange:5.7,rangedMul:.8,speed:3.9,respawn:15},
+    shot:{style:'hero',type:'magic'}, skills:['wingRush','skyDive','wyrmFire','stormCry','dragon'],
+  },
+  shadowlord: {
+    id:'shadowlord', name:tx('夜铎','Vesper'), title:tx('暗影统领','Shadow Commander'), role:tx('召唤 · 汲取 · 破阵','Summons · drain · expose'),
+    blurb:tx('影卫封路，魂链汲取敌人的生命。用暗印放大友军伤害，配合单体塔击破重卫。','Shadow guards block the road while soul chains drain life. Mark a guard for your sharpshooters.'),
+    model:'shadowlord', icon:'shadeCrown', color:'#c196ff', unlock:16,
+    base:{hp:255,hpGrow:38,dmg:[11,16],dmgGrow:[2.9,3.7],armor:.1,armorGrow:.015,armorMax:.37,interval:1.05,rangedInterval:1.08,rangedRange:5.4,rangedMul:.77,speed:3.7,respawn:14},
+    shot:{style:'magic',type:'magic'}, skills:['soulLink','nightGuard','darkSeal','eclipse','dragon'],
+  },
 }
-export const HERO_ORDER: HeroId[] = ['knight', 'ranger', 'sorceress', 'engineer', 'priestess', 'beastcaller']
+export const HERO_ORDER: HeroId[] = ([...FOUNDERS,'flameblade','dragonlord','shadowlord'] as HeroId[]).sort((a,b)=>HEROES[a].unlock-HEROES[b].unlock)
 export const HERO_NAME = tx('晨星骑士 · 艾琳', 'Aileen, Dawnstar Knight')
 export const heroFullName = (id: HeroId) => {
   const h = HEROES[id]

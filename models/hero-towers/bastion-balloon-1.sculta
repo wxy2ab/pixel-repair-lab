@@ -1,0 +1,17 @@
+# title 蔷薇浮空雷 / Rose Bombardier
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def pearl(m) = m | mat("ivory", color=(1,.94,.8), metallic=.42)
+def coat(m) = m | mat("enamel", color=(0.925,0.424,0.671), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.996,0.694,0.71), metallic=.48)
+def lit(m) = m | mat("rune", color=(1,0.929,0.678), emissive=(1,0.929,0.678))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+base__trellis = edge(face(extrude2d([(.287,1.16),(.588,1.059),(.86,1.563),(.705,1.52),(.723,1.751)],-.2,-.12))) | mirror(x)
+base__roses = coat(gem(.145,.142) | move(.653,.17,1.628)) | mirror(x)
+head__basket = gold(cone(.154,.195,.234,segs=6,z0=0))
+head__fire = lit(gem(.102,.138) | move(0,0,.291))
+head__petals = coat(cone(.185,0,.623,segs=4,rot=(0,34,0),at=(.29,0,.623)) | radial(6,r=0))
+head__bud = pearl(revolve([(0,.28),(.234,.652),(0,.932)],segs=6))
+head__leaves = edge(cone(.112,0,.407,segs=4,rot=(0,66,0),at=(.386,0,.444)) | radial(5,r=0))
+head__heart = lit(gem(.154,.134) | move(0,0,.869))

@@ -1,0 +1,25 @@
+# title 折域术士 / Wardweaver
+# The open jade halo and inward-pointing ivory talons read from overhead.
+def violet(m) = m | mat("amethyst silk", color=(.46,.21,.73))
+def indigo(m) = m | mat("indigo", color=(.235,.124,.442))
+def gold(m) = m | mat("star gold", color=(1,.727,.25), metallic=.58)
+def ivory(m) = m | mat("ivory", color=(.966,.903,.779))
+def shadow(m) = m | mat("shadow", color=(.105,.074,.214))
+def light(m) = m | mat("jade", color=(.36,.975,.926), emissive=(.246,.94,.89))
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+root__hem = gold(cone(.316,.29,.077,segs=6,z0=0))
+root__robe = violet(revolve([(.303,.053),(.168,.432),(.232,.688)],segs=6))
+root__sash = indigo(cyl(.216,.092,segs=6,z0=.371))
+root__tabard = gold(extrude2d([(-.095,.495),(.095,.495),(.05,.251),(0,.161),(-.05,.251)],-.016,.017) | rot(73,0,0) | move(0,-.334,0))
+root__sleeves = indigo(cone(.14,.091,.303,segs=5,rot=(-51,-36,0),at=(.29,-.076,.557))) | mirror(x)
+root__hands = ivory(gem(.097,.105) | move(.38,-.186,.492)) | mirror(x)
+root__prisms = light(gem(.115,.217) | move(.434,-.18,.817)) | mirror(x)
+
+root__cowl = violet(revolve([(.194,.62),(.285,.835),(.212,1.042),(0,1.156)],segs=6))
+root__mask = shadow(extrude2d([(-.186,.858),(0,1.01),(.186,.858),(.092,.711),(0,.658),(-.092,.711)],.15,.243) | rot(90,0,0))
+root__gaze = light(box(.079,.033,.065,rot=(0,17,0),at=(.081,-.247,.856))) | mirror(x)
+root__clasps = gold(cone(.155,.046,.238,segs=5,z0=.996))
+root__halo = light(pipe(.425,.349,.056,segs=8) | rot(18,0,0) | move(0,0,1.205))
+root__talons = ivory(cone(.097,0,.24,segs=4,rot=(0,-64,0),at=(.33,0,1.256))) | mirror(x)
+root__stone = light(gem(.136,.172) | move(0,0,1.278))

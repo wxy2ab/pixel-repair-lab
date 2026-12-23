@@ -2,6 +2,8 @@
 import type { ReactNode } from 'react'
 
 const glyphs: Record<string, ReactNode> = {
+  absorbguard: <><path d="M12 2 21 6v6l-3 6-6 4-6-4-3-6V6Z" /><path d="M6 8l6 3 6-3M7 12l5 3 5-3M12 15v3" /></>,
+  wardweaver: <><circle cx="12" cy="12" r="9.5" /><path d="m12 6 3.5 6-3.5 6-3.5-6ZM2 12h3m14 0h3M12 2v2m0 16v2" /></>,
   archer: <><path d="M6 3c7 2 10 8 9 18" /><path d="M6 3 15 21" /><path d="m4 13 13-7" /><path d="m15 4 2 2-3 1" /></>,
   barracks: <><path d="M12 2.5 20 6v6c0 5-3.6 8-8 9.5C7.6 20 4 17 4 12V6Z" /><path d="M9 11h6M12 8v8" /></>,
   mage: <><path d="m12 2 2.4 6.2L21 9l-5 4.3 1.6 6.7L12 16.5 6.4 20 8 13.3 3 9l6.6-.8Z" /></>,
@@ -87,6 +89,21 @@ const glyphs: Record<string, ReactNode> = {
   roar: <><path d="M3 9c2 0 4 1 5 3-1 2-3 3-5 3" /><path d="M8 12h3" /><path d="M14 7a6 6 0 0 1 0 10M17 4.5a10 10 0 0 1 0 15" /></>,
   wildCall: <><path d="M4 20c4-1 6-4 7-8" /><path d="M11 12 9 4l4 5 3-6v8l4-2-4 6" /><path d="M15 21l2-3" /></>,
 }
+
+glyphs.twinFire = <><path d="M5 20 18 7l2-5-5 2L2 17l4 4m-3-9 7 7M4 2l2 5 3 3m6 5 5 5m1-8-7 7"/><path d="M10 6q-1-2 2-5l1 4"/></>
+glyphs.shadeCrown = <><path d="M3 6l5 4 4-7 4 7 5-4-2 12-7 3-7-3zm4 7 3 2m4 0 3-2"/></>
+glyphs.emberCut = glyphs.twinFire
+glyphs.fireDance = glyphs.whirlwind
+glyphs.cinderfall = <><path d="m4 4 16 16M20 4 4 20M13 2q-5 5-3 10M3 9q-1 8 9 13 7-2 9-12"/></>
+glyphs.bloodOath = glyphs.eagleEye
+glyphs.wingRush = <><path d="M3 20 18 5m-5 1 8-4-4 8M5 14l5 5M2 9l7-5m3 17 8-8"/></>
+glyphs.skyDive = <><path d="m2 4 7 3 3 10 3-10 7-3-4 9-6 8-6-8zm4 9 3-1m6 0 3 1"/></>
+glyphs.wyrmFire = glyphs.firestorm
+glyphs.stormCry = glyphs.roar
+glyphs.soulLink = glyphs.chainLightning
+glyphs.nightGuard = glyphs.shadeCrown
+glyphs.darkSeal = <><path d="M2 12q10-16 20 0-10 16-20 0Zm10-4-2 4 2 4 2-4Z"/></>
+glyphs.eclipse = <><path d="M20 16A9 9 0 0 1 9 3a9 9 0 1 0 11 13ZM17 2v9m-4-4h8"/></>
 
 export function GameIcon({ name, size = 20 }: { name: string; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"

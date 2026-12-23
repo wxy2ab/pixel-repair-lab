@@ -1,0 +1,21 @@
+# title 魔法师晋阶饰件 / Sorceress regalia
+# Cumulative ranks in body space at levels 5, 10 and 15.
+def gold(m) = m | mat("sun gold",color=(1,.735,.253),metallic=.61)
+def enamel(m) = m | mat("enamel",color=(.47,.217,.819))
+def light(m) = m | mat("light",color=(.656,.878,1),emissive=(.656,.878,1))
+def plate(pts,d=.026) = extrude2d(pts,-d,d)
+def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
+def pauldron(m) = m | rot(47,0,0) | move(.377,-.122,.838) | mirror(x)
+def plume(m) = m | rot(54,0,0) | move(0,.063,1.292)
+def relic(m) = m | rot(56,0,0) | move(.601,.028,.563) | mirror(x)
+
+rank1__moons = gold(pauldron(plate([(-.101,.16),(-.01,-.088),(.16,-.062),(.244,.137),(.155,.286),(.154,.132),(.088,.056),(-.018,.069)])))
+rank1__motes = light(pauldron(plate(burst(.102,.045,4),.031) | move(.049,.16,0)))
+
+rank2__shards = enamel(relic(plate([(0,.293),(.124,.009),(0,-.252),(-.114,.004)])))
+rank2__crystal = light(relic(plate([(0,.146),(.072,.015),(0,-.189),(-.061,.014)],.035)))
+rank2__hoop = gold(relic(plate([(-.174,.021),(-.01,-.038),(.184,.071),(.092,-.056),(-.062,-.103)],.043)))
+
+rank3__galaxy = gold(plume(revolve([(.288,0),(.316,.027),(.349,0),(.316,-.027),(.288,0)],segs=12) | scale(1,.574,1) | rot(0,0,17) | move(0,.309,.04)))
+rank3__nova = light(plume(plate(burst(.176,.068,5),.031) | move(0,.354,.092)))
+rank3__star = enamel(plume(plate(burst(.085,.035,5),.037) | move(0,.354,.094)))

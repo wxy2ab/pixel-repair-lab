@@ -1,0 +1,51 @@
+# title 叛军督帅 · 金戟铁卫 / Rebel Warlord · Gilded Vanguard
+def wine(m) = m | mat("wine", color=(0.525,0.086,0.208))
+def gold(m) = m | mat("gold", color=(1,0.733,0.157), metallic=.54)
+def onyx(m) = m | mat("onyx", color=(0.204,0.157,0.224), metallic=.54)
+def ruby(m) = m | mat("ruby", color=(1,0.2,0.357), emissive=(1,0.2,0.357))
+def bronze(m) = m | mat("bronze", color=(0.671,0.349,0.192), metallic=.54)
+def red(m) = m | mat("red", color=(0.859,0.082,0.208))
+def ink(m) = m | mat("ink", color=(0.161,0.137,0.224))
+def lead(m) = m | mat("lead", color=(0.275,0.286,0.388), metallic=.54)
+def wood(m) = m | mat("wood", color=(0.443,0.251,0.161))
+def silver(m) = m | mat("silver", color=(0.847,0.922,0.973), metallic=.54)
+
+root__hauberk = wine(revolve([(0.69,0.42),(0.45,1.2),(0.71,1.74),(0.34,1.91)],segs=8))
+root__rim = gold(cone(0.71,0.67,0.15,segs=8) | move(0,0,0.51))
+root__sash = onyx(cone(0.55,0.54,0.24,segs=8) | move(0,0,1))
+root__buckle = gold(box(0.3,0.17,0.3) | rot(0,45,0) | move(0,-0.52,1))
+root__chest = gold(extrude2d([(-0.68,1.72),(0,1.49),(0.68,1.72),(0.49,1.39),(0,1.16),(-0.49,1.39)],-0.095,0.095) | rot(90,0,0) | move(0,-0.51,0))
+root__ruby = ruby(box(0.25,0.14,0.25) | rot(0,45,0) | move(0,-0.65,1.51))
+root__pauldron = gold(cone(0.41,0.25,0.32,segs=5) | rot(0,17,0) | move(0.72,0,1.78)) | mirror(x)
+root__scale = bronze(cone(0.415,0.37,0.18,segs=5) | rot(0,17,0) | move(0.77,0,1.59)) | mirror(x)
+
+cloak__mantle = red(extrude2d([(-0.62,0),(0.62,0),(1.17,1.81),(0.29,1.48),(0,1.9),(-0.29,1.48),(-1.17,1.81)],-0.06,0.06) | rot(-49,0,0) | move(0,0.18,1.79))
+
+head__helm = ink(revolve([(0.32,1.77),(0.55,2.11),(0.58,2.54),(0.39,2.79),(0,2.95)],segs=6))
+head__crown = gold(revolve([(0.66,2.4),(0.65,2.58),(0.28,2.86),(0.12,2.98)],segs=6))
+head__visor = gold(extrude2d([(-0.21,2.58),(0,2.32),(0.21,2.58),(0.09,2.1),(0,2.01),(-0.09,2.1)],-0.09,0.09) | rot(90,0,0) | move(0,-0.48,0))
+head__crest = red(extrude2d([(-0.26,2.81),(-0.4,3.29),(0.16,3.5),(0.65,3.39),(1.07,2.96),(0.31,3.05),(0.19,2.81)],-0.145,0.145) | rot(90,0,90))
+head__eyes = ruby(box(0.285,0.1,0.105) | rot(0,-18,26) | move(0.236,-0.44,2.27)) | mirror(x)
+head__wings = gold(extrude2d([(0.37,2.37),(0.87,2.98),(0.81,2.57),(0.68,2.3)],-0.08,0.08) | rot(90,0,0) | move(0,-0.13,0)) | mirror(x)
+
+legl__boot = onyx(cone(0.24,0.25,0.68,segs=6) | move(-0.32,0,0.34))
+legl__toe = bronze(box(0.48,0.65,0.23) | move(-0.32,-0.12,0.12))
+
+shield__arm = lead(cone(0.25,0.21,0.769,segs=6) | rot(0,117.905,-116.188) | move(-0.87,-0.295,1.46))
+shield__glove = gold(cyl(0.21,0.31,segs=6) | move(-1.02,-0.61,1.27))
+
+legr__boot = onyx(cone(0.24,0.25,0.68,segs=6) | move(0.32,0,0.34))
+legr__toe = bronze(box(0.48,0.65,0.23) | move(0.32,-0.12,0.12))
+
+dao__arm = lead(cone(0.25,0.21,0.769,segs=6) | rot(0,117.905,-63.812) | move(0.87,-0.295,1.46))
+dao__glove = gold(cyl(0.21,0.31,segs=6) | move(1.02,-0.61,1.27))
+
+dao__hilt = wood(cyl(0.085,1.281,segs=6) | rot(0,28.089,-40.292) | move(1.02,-0.615,1.275))
+dao__guard = gold(cone(0.29,0.28,0.12,segs=6) | rot(18,20,0) | move(1.16,-0.74,1.6))
+dao__blade = silver(extrude2d([(1.04,1.7),(1.34,1.66),(1.9,2.61),(1.87,3.57),(1.52,2.99)],-0.09,0.09) | rot(90,0,0) | move(0,-0.8,0))
+dao__fuller = gold(extrude2d([(1.05,1.68),(1.2,1.68),(1.69,2.61),(1.8,3.3),(1.48,2.91)],-0.1,0.1) | rot(90,0,0) | move(0,-0.8,0))
+
+shield__edge = gold(extrude2d([(-1.73,1.85),(-0.99,2.29),(-0.31,1.85),(-0.47,0.86),(-1.04,0.45),(-1.61,0.86)],-0.11,0.11) | rot(90,0,0) | move(0,-0.91,0))
+shield__face = red(extrude2d([(-1.6,1.8),(-0.99,2.15),(-0.44,1.8),(-0.59,0.91),(-1.04,0.62),(-1.49,0.91)],-0.095,0.095) | rot(90,0,0) | move(0,-0.99,0))
+shield__star = gold(box(0.57,0.18,0.57) | rot(0,45,0) | move(-1.03,-1.1,1.43))
+shield__boss = bronze(cone(0.24,0,0.4,segs=6) | rot(90,0,0) | move(-1.03,-1.35,1.43))

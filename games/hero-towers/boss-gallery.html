@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英雄塔防 · 首领图鉴 / Hero Towers · Boss Gallery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e1d;color:#f8edd3;font:16px system-ui,"Microsoft YaHei",sans-serif}
+main{--hue:#80eaff;max-width:1400px;margin:auto;padding:clamp(12px,3vw,42px);text-align:center}
+header,nav,footer{display:flex;align-items:center;justify-content:center;gap:10px}
+header{justify-content:space-between}
+b,h2{font-family:Georgia,"STKaiti","KaiTi",serif}
+b{font-size:clamp(20px,3vw,30px);letter-spacing:.09em}
+small{display:block;text-align:left;font:bold 11px system-ui;letter-spacing:3px;color:#d7aa62;margin-bottom:7px}
+button,select{border:1px solid #485473;color:inherit;border-radius:9px;background:#151e35;cursor:pointer;font:inherit;padding:9px 15px;min-height:42px}
+select{font-weight:650}
+button:hover,select:hover{border-color:var(--hue)}
+button[aria-pressed="true"]{background:#f6d799;color:#211623;border-color:#fff3b5;font-weight:bold}
+section{margin:24px 0 16px;background:linear-gradient(180deg,#09102221,#171e35 88%,#11182b),radial-gradient(ellipse at 50% 95%,color-mix(in srgb,var(--hue) 23%,#090e1d),#0c1224 77%);border:1px solid #333d54;border-radius:22px;overflow:hidden;position:relative}
+canvas{width:100%;height:clamp(290px,min(49vh,43vw),590px);display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+aside{display:flex;justify-content:center;padding-bottom:22px}
+article{flex:1}
+article+article{border-left:1px solid #ffffff24}
+h2{margin:0;font-size:clamp(19px,2.4vw,31px)}
+i{color:var(--hue);font:700 .9em Georgia}
+p{color:#acbbda;margin:6px 0 0;font-size:14px}
+footer{flex-wrap:wrap}
+#hint{margin-top:16px;color:#939fb8}
+@media(max-width:720px){
+header{flex-direction:column}small{text-align:center}button,select{padding:7px 11px;font-size:14px}
+canvas{height:61vw}h2{font-size:17px}p{font-size:12px}footer{gap:7px}section{margin-top:15px}aside{padding-bottom:15px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>HERO TOWERS &nbsp; / &nbsp; 20</small><b id="title"></b></div>
+<nav><button id="prev">‹</button><select id="pick"></select><button id="next">›</button></nav></header>
+<section><canvas></canvas><aside><article></article><article></article></aside></section>
+<footer><button data-act="idle"></button><button data-act="attack"></button><button data-act="cast"></button><button data-act="transform"></button><button id="pause"></button><button id="angle"></button></footer>
+<p id="hint"></p>
+</main>
+<!-- stage -->
+</body>
+</html>

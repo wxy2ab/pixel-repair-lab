@@ -1,0 +1,23 @@
+# title 暗影统领晋阶饰件 / Shadow lord regalia
+# Cumulative ranks in body space at levels 5, 10 and 15.
+def pale(m) = m | mat("pearl",color=(.888,.921,1),metallic=.52)
+def dark(m) = m | mat("inlay",color=(.18,.17,.295))
+def enamel(m) = m | mat("enamel",color=(.422,.215,.749))
+def light(m) = m | mat("light",color=(.908,.591,1),emissive=(.908,.591,1))
+def plate(pts,d=.026) = extrude2d(pts,-d,d)
+def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
+def pauldron(m) = m | rot(47,0,0) | move(.377,-.122,.838) | mirror(x)
+def plume(m) = m | rot(54,0,0) | move(0,.063,1.292)
+def relic(m) = m | rot(56,0,0) | move(.601,.028,.563) | mirror(x)
+
+rank1__spikes = pale(pauldron(plate([(-.116,.053),(.017,.184),(.292,.281),(.186,.11),(.254,.075),(.082,-.063)])))
+rank1__blade = dark(pauldron(plate([(-.091,.046),(.213,.197),(.126,.029)],.037)))
+rank1__glint = light(pauldron(plate([(-.061,.039),(.147,.145),(.06,.049)],.047)))
+
+rank2__wraith = enamel(relic(plate([(-.071,.175),(.014,.265),(.113,.058),(.238,.094),(.193,-.153),(.036,-.327),(.019,-.105),(-.083,-.028)])))
+rank2__eye = light(relic(plate([(-.017,.077),(.12,.035),(.031,-.041)],.035)))
+rank2__tip = pale(relic(plate([(.064,-.218),(.151,-.079),(.14,-.171)],.038)))
+
+rank3__crescent = pale(plume(plate([(.045,-.013),(.273,.045),(.501,.29),(.415,.572),(.343,.331),(.125,.182)]) | mirror(x)))
+rank3__inner = enamel(plume(plate([(.116,.054),(.41,.226),(.44,.415),(.23,.153)],.035) | mirror(x)))
+rank3__moon = light(plume(plate(burst(.182,.061,4),.031) | move(0,.405,0)))

@@ -1,3 +1,4 @@
+import { towerSpecs, restoreTowerBase } from './legacyTowers'
 import { tx, type Active, type SkillDef, type SoldierStats, type SpecDef, type TowerDef, type TowerKind, type TowerStats } from './types'
 
 // Levels 1–4 raise the base tower. Level 5 picks one specialization; each
@@ -28,7 +29,7 @@ const SKILL: [number, number, number] = [140, 190, 250]
 const SKILL_HI: [number, number, number] = [170, 230, 300]
 
 const archer: TowerDef = {
-  kind: 'archer', name: tx('箭塔', 'Archer Tower'), role: tx('快速物理单体，可对空', 'Fast physical shots, hits air'),
+  kind: 'archer', name: tx('箭塔', 'Archer Tower'), role: tx('快速点射，护甲不高于 15% 时伤害 +25%', 'Quick shots deal +25% against armor up to 15%'),
   style: 'arrow', type: 'physical', targets: 'both', speed: 'fast', area: 'single', color: '#5aa0e8', headHeight: 1.95,
   levels: [
     { cost: 70, dmg: [4, 7], interval: .8, range: 7 },
@@ -41,64 +42,64 @@ const archer: TowerDef = {
       s => { s.range += 2; scaleDmg(s, 1.4) }, [
         skill('headshot', '致命一击', 'Headshot', SKILL, r => [`${at([12, 18, 24], r)}% 几率造成 3 倍伤害`, `${at([12, 18, 24], r)}% chance to deal triple damage`],
           (s, r) => { s.crit = { chance: at([.12, .18, .24], r), mult: 3 } }),
-        skill('piercing', '穿甲箭', 'Piercing Arrows', SKILL, r => [`无视 ${pct(at([.25, .4, .55], r))} 护甲，并削减目标护甲`, `Ignores ${pct(at([.25, .4, .55], r))} armor and shreds it`],
-          (s, r) => { s.armorPen = at([.25, .4, .55], r); s.shred = { armor: at([.1, .15, .2], r), t: 4 } }),
+        skill('piercing', '穿甲箭', 'Piercing Arrows', SKILL, r => [`无视 ${pct(at([.1, .18, .25], r))} 护甲，并削减目标护甲`, `Ignores ${pct(at([.1, .18, .25], r))} armor and shreds it`],
+          (s, r) => { s.armorPen = at([.1, .18, .25], r); s.shred = { armor: at([.05, .08, .12], r), t: 4 } }),
       ]),
     spec('ranger', '游侠连射', 'Rangers', '#6fcf6b', 240, '攻速 +35%。', 'Attack speed +35%.',
       s => { s.interval /= 1.35 }, [
-        skill('multishot', '多重射击', 'Multishot', SKILL, r => [`同时射击 ${1 + r} 个目标`, `Shoots ${1 + r} targets at once`],
-          (s, r) => { s.targetsCount = 1 + r }),
-        skill('arrowstorm', '箭雨', 'Arrow Storm', SKILL_HI, r => [`每 ${at([10, 9, 8], r)} 秒向敌群降下箭雨，造成 ${at([45, 80, 120], r)} 物理伤害`, `Every ${at([10, 9, 8], r)}s rains ${at([45, 80, 120], r)} physical damage on a crowd`],
-          (s, r) => { s.actives.push({ kind: 'rain', cd: at([10, 9, 8], r), dmg: at([45, 80, 120], r), type: 'physical', r: 2.6, air: true, fx: 'arrows' }) }),
+        skill('multishot', '多重射击', 'Multishot', SKILL, r => [`独立射击 ${1 + r} 个目标，副箭伤害 50%`, `Targets ${1 + r} different enemies, secondary arrows deal 50%`],
+          (s, r) => { s.targetsCount = 1 + r; s.secondaryMul = .5 }),
+        skill('arrowstorm', '箭雨', 'Arrow Storm', SKILL_HI, r => [`每 ${at([15, 14, 13], r)} 秒落下箭雨，最多命中 5 人，各受 ${at([40, 65, 90], r)} 物理伤害`, `Every ${at([15, 14, 13], r)}s hits up to 5 enemies for ${at([40, 65, 90], r)} physical damage each`],
+          (s, r) => { s.actives.push({ kind: 'rain', cd: at([15, 14, 13], r), dmg: at([40, 65, 90], r), type: 'physical', r: 1.65, limit: 5, air: true, fx: 'arrows' }) }),
       ]),
     spec('venom', '毒箭', 'Venom Archers', '#8ad14a', 240, '箭矢附带 5 点每秒的真实毒伤。', 'Arrows add 5 true poison damage per second.',
       s => { s.poison = { dps: 5, t: 3 } }, [
         skill('toxin', '剧毒', 'Deadly Toxin', SKILL, r => [`毒伤提高到每秒 ${at([11, 17, 25], r)}`, `Poison rises to ${at([11, 17, 25], r)} per second`],
           (s, r) => { s.poison = { dps: at([11, 17, 25], r), t: 3 } }),
-        skill('plague', '瘟疫云', 'Plague Cloud', SKILL_HI, r => [`每 ${at([12, 11, 10], r)} 秒在目标处留下毒云，每秒 ${at([16, 26, 38], r)} 真实伤害并减速`, `Every ${at([12, 11, 10], r)}s leaves a cloud dealing ${at([16, 26, 38], r)} true damage per second and slowing`],
-          (s, r) => { s.actives.push({ kind: 'zone', cd: at([12, 11, 10], r), r: 2.2, dur: 3.5, dps: at([16, 26, 38], r), type: 'true', slow: .25, fx: 'poison' }) }),
+        skill('plague', '瘟疫云', 'Plague Cloud', SKILL_HI, r => [`每 ${at([16, 15, 14], r)} 秒释放 2 秒毒云，同时减速至多 4 名地敌，每秒造成 ${at([10, 16, 22], r)} 真实伤害`, `Every ${at([16, 15, 14], r)}s poisons a small area for 2s. Slows up to 4 ground foes at once for ${at([10, 16, 22], r)} true DPS`],
+          (s, r) => { s.actives.push({ kind: 'zone', cd: at([16, 15, 14], r), r: 1.4, dur: 2, limit: 4, dps: at([10, 16, 22], r), type: 'true', slow: .7, fx: 'poison' }) }),
       ]),
   ],
 }
 
 const rocket: TowerDef = {
-  kind: 'rocket', name: tx('火箭塔', 'Rocket Tower'), role: tx('追踪火箭范围爆炸，可对空', 'Homing rockets with blasts, hits air'),
-  style: 'rocket', type: 'physical', targets: 'both', speed: 'slow', area: 'splash', color: '#e8603c', headHeight: 1.45,
+  kind: 'rocket', name: tx('火箭塔', 'Rocket Tower'), role: tx('优先对空，空伤 +90%，无视飞兵 70% 护甲', 'Prioritizes flyers, +90% damage and 70% armor penetration vs air'),
+  style: 'rocket', type: 'physical', targets: 'both', speed: 'slow', area: 'single', color: '#e8603c', headHeight: 1.45,
   levels: [
-    { cost: 120, dmg: [12, 20], interval: 2.2, range: 8, splash: 1.3 },
-    { cost: 160, dmg: [20, 32], interval: 2.1, range: 8.5, splash: 1.4 },
-    { cost: 220, dmg: [32, 50], interval: 2, range: 9, splash: 1.5 },
-    { cost: 300, dmg: [50, 76], interval: 1.9, range: 9.6, splash: 1.6 },
+    { cost: 120, dmg: [12, 20], interval: 2.2, range: 8, extra: s => { s.airMul = 1.9 } },
+    { cost: 160, dmg: [20, 32], interval: 2.1, range: 8.5, extra: s => { s.airMul = 1.9 } },
+    { cost: 220, dmg: [32, 50], interval: 2, range: 9, extra: s => { s.airMul = 1.9 } },
+    { cost: 300, dmg: [50, 76], interval: 1.9, range: 9.6, extra: s => { s.airMul = 1.9 } },
   ],
   specs: [
-    spec('doomsday', '末日发射井', 'Doomsday Silo', '#ff5a3c', 300, '伤害 +30%，每 30 秒发射一次全屏火箭，命中地图上的全部敌人。',
-      'Damage +30%. Every 30s a map-wide salvo hits every enemy on the map.',
+    spec('doomsday', '末日发射井', 'Doomsday Silo', '#ff5a3c', 300, '伤害 +30%，每 30 秒全图优先锁定至多 5 个目标，空军优先。',
+      'Damage +30%. Every 30s a map-wide salvo locks up to 5 targets, flyers first.',
       s => { scaleDmg(s, 1.3); s.actives.push({ kind: 'barrage', cd: 30, dmg: 120, type: 'physical' }) }, [
-        skill('salvo', '天穹齐射', 'Sky Salvo', SKILL_HI, r => [`全屏火箭每 ${at([26, 22, 18], r)} 秒一次，每发 ${at([200, 320, 480], r)} 伤害`, `The map-wide salvo fires every ${at([26, 22, 18], r)}s for ${at([200, 320, 480], r)} damage each`],
+        skill('salvo', '天穹齐射', 'Sky Salvo', SKILL_HI, r => [`至多锁定 5 个目标，火箭每 ${at([26, 22, 18], r)} 秒一次，每发 ${at([200, 320, 480], r)} 伤害`, `The 5-target salvo fires every ${at([26, 22, 18], r)}s for ${at([200, 320, 480], r)} damage each`],
           (s, r) => { const b = barrageOf(s); b.cd = at([26, 22, 18], r); b.dmg = at([200, 320, 480], r) }),
-        skill('concussion', '震荡弹头', 'Concussion Warheads', SKILL, r => [`全屏火箭击晕 ${at([.6, .9, 1.2], r)} 秒，并点燃每秒 ${at([10, 18, 28], r)} 魔法伤害`, `The salvo stuns for ${at([.6, .9, 1.2], r)}s and burns for ${at([10, 18, 28], r)} magic per second`],
+        skill('concussion', '震荡弹头', 'Concussion Warheads', SKILL, r => [`齐射火箭击晕 ${at([.6, .9, 1.2], r)} 秒，并点燃每秒 ${at([10, 18, 28], r)} 魔法伤害`, `The salvo stuns for ${at([.6, .9, 1.2], r)}s and burns for ${at([10, 18, 28], r)} magic per second`],
           (s, r) => { const b = barrageOf(s); b.stun = at([.6, .9, 1.2], r); b.burn = at([10, 18, 28], r) }),
       ]),
     spec('swarm', '蜂群火箭', 'Swarm Pods', '#ffb347', 280, '每次齐射 3 枚火箭追踪不同目标，单发伤害 -35%。', 'Each volley sends 3 rockets at different targets, 35% less per rocket.',
       s => { s.targetsCount = 3; scaleDmg(s, .65) }, [
         skill('ripple', '多管齐射', 'Ripple Fire', SKILL, r => [`每次齐射 ${3 + r} 枚火箭`, `Each volley fires ${3 + r} rockets`],
           (s, r) => { s.targetsCount = 3 + r }),
-        skill('thermite', '铝热弹头', 'Thermite', SKILL, r => [`爆炸点燃敌人，每秒 ${at([10, 16, 24], r)} 魔法伤害`, `Blasts burn for ${at([10, 16, 24], r)} magic per second`],
+        skill('thermite', '铝热弹头', 'Thermite', SKILL, r => [`命中点燃目标，每秒 ${at([10, 16, 24], r)} 魔法伤害`, `Hits burn for ${at([10, 16, 24], r)} magic per second`],
           (s, r) => { s.burn = { dps: at([10, 16, 24], r), t: 3 } }),
       ]),
-    spec('seeker', '猎空导弹', 'Sky Seeker', '#7fc8ff', 280, '对空伤害 ×2，射程 +2。', 'Double damage against flyers and range +2.',
-      s => { s.airMul = 2; s.range += 2 }, [
+    spec('seeker', '猎空导弹', 'Sky Seeker', '#7fc8ff', 280, '对空伤害升至 2 倍，射程 +2，装填快 35%。', 'Air multiplier rises to 2×, range +2, reload +35%.',
+      s => { s.airMul = 2; s.range += 2; s.interval /= 1.35 }, [
         skill('lockon', '锁定标记', 'Lock-on', SKILL, r => [`命中后目标受到的伤害 +${at([10, 16, 22], r)}%`, `Hit enemies take ${at([10, 16, 22], r)}% more damage`],
           (s, r) => { s.mark = { amp: at([.1, .16, .22], r), t: 4 } }),
-        skill('flak', '高爆破片', 'Flak Burst', SKILL_HI, r => [`爆炸范围 +${at([30, 50, 70], r)}%，削减 ${at([15, 25, 35], r)}% 护甲`, `Blast radius +${at([30, 50, 70], r)}% and shreds ${at([15, 25, 35], r)}% armor`],
-          (s, r) => { s.splash *= 1 + at([.3, .5, .7], r); s.shred = { armor: at([.15, .25, .35], r), t: 4 } }),
+        skill('flak', '破甲导弹', 'Penetrator', SKILL_HI, r => [`导弹削减目标 ${at([15, 25, 35], r)}% 护甲，持续 4 秒`, `Hits strip ${at([15, 25, 35], r)}% armor for 4s`],
+          (s, r) => { s.shred = { armor: at([.15, .25, .35], r), t: 4 } }),
       ]),
   ],
 }
 
 const balloonCrew = (count: number, speed: number) => (s: TowerStats) => { s.balloons = { count, speed } }
 const balloon: TowerDef = {
-  kind: 'balloon', name: tx('气球塔', 'Balloon Tower'), role: tx('放出缓慢飘行的轰炸气球，全图攻击', 'Slow bomber balloons that roam the whole map'),
+  kind: 'balloon', name: tx('气球塔', 'Balloon Tower'), role: tx('地面溅射，对空只伤直击目标，伤害 55%', 'Ground splash. Direct hits only vs air at 55% damage'),
   style: 'balloon', type: 'physical', targets: 'both', speed: 'slow', area: 'splash', color: '#f27bb0', headHeight: 2.3,
   levels: [
     { cost: 120, dmg: [10, 16], interval: 2.3, range: 99, splash: 1.3, extra: balloonCrew(1, .9) },
@@ -111,8 +112,8 @@ const balloon: TowerDef = {
       s => { scaleDmg(s, 1.5); s.splash *= 1.25 }, [
         skill('payload', '重磅炸弹', 'Heavy Payload', SKILL, r => [`炸弹伤害再 +${at([20, 40, 60], r)}%，35% 几率击晕 ${at([.4, .6, .8], r)} 秒`, `Bombs deal ${at([20, 40, 60], r)}% more and have a 35% chance to stun for ${at([.4, .6, .8], r)}s`],
           (s, r) => { scaleDmg(s, 1 + at([.2, .4, .6], r)); s.stun = { chance: .35, t: at([.4, .6, .8], r) } }),
-        skill('carpet', '地毯轰炸', 'Carpet Bombing', SKILL_HI, r => [`每 ${at([12, 10, 8], r)} 秒，每只气球沿着敌人的路线投下 ${at([4, 5, 6], r)} 枚炸弹`, `Every ${at([12, 10, 8], r)}s each balloon drops ${at([4, 5, 6], r)} bombs along the enemy route`],
-          (s, r) => { if (s.balloons) s.balloons.carpet = { cd: at([12, 10, 8], r), count: at([4, 5, 6], r) } }),
+        skill('carpet', '地毯轰炸', 'Carpet Bombing', SKILL_HI, r => [`每 ${at([16, 14, 12], r)} 秒，每只气球沿着敌人的路线投下 ${at([2, 3, 4], r)} 枚炸弹`, `Every ${at([16, 14, 12], r)}s each balloon drops ${at([2, 3, 4], r)} bombs along the enemy route`],
+          (s, r) => { if (s.balloons) s.balloons.carpet = { cd: at([16, 14, 12], r), count: at([2, 3, 4], r) } }),
       ]),
     spec('fleet', '气球舰队', 'Balloon Fleet', '#7fd4ff', 280, '多放 1 只气球，飘行速度 +30%。', 'One more balloon and 30% faster drifting.',
       s => { if (s.balloons) { s.balloons.count += 1; s.balloons.speed *= 1.3 } }, [
@@ -121,8 +122,8 @@ const balloon: TowerDef = {
         skill('tailwind', '顺风', 'Tailwind', SKILL, r => [`飘行速度 +${at([20, 35, 50], r)}%，投弹间隔 -${at([10, 18, 25], r)}%`, `Drift ${at([20, 35, 50], r)}% faster and bomb ${at([10, 18, 25], r)}% more often`],
           (s, r) => { if (s.balloons) s.balloons.speed *= 1 + at([.2, .35, .5], r); s.interval *= 1 - at([.1, .18, .25], r) }),
       ]),
-    spec('storm', '雷暴气球', 'Storm Balloons', '#b18cff', 290, '炸弹改为魔法雷击，并向附近敌人弹跳 2 次。', 'Bombs turn into magic thunderbolts that jump to 2 nearby foes.',
-      s => { s.type = 'magic'; s.chains = 2; s.chainFalloff = .75 }, [
+    spec('storm', '雷暴气球', 'Storm Balloons', '#b18cff', 290, '炸弹改为魔法雷击，向附近地敌弹射 2 次，伤害逐跳减半。', 'Magic bombs arc to 2 nearby ground enemies, halving damage per jump.',
+      s => { s.type = 'magic'; s.chains = 2; s.chainFalloff = .5 }, [
         skill('thunderhead', '雷云', 'Thunderhead', SKILL, r => [`雷击弹跳 ${2 + r} 次`, `Thunderbolts jump ${2 + r} times`],
           (s, r) => { s.chains = 2 + r }),
         skill('hail', '冰雹', 'Hailstorm', SKILL, r => [`命中减速 ${at([25, 35, 45], r)}%`, `Hits slow by ${at([25, 35, 45], r)}%`],
@@ -177,8 +178,8 @@ const barracks: TowerDef = {
       s => { const u = soldier(s); u.dmg = [u.dmg[0] * 1.8, u.dmg[1] * 1.8]; u.interval /= 1.25; u.tint = '#ff9f8a' }, [
         skill('bloodlust', '嗜血', 'Bloodlust', SKILL, r => [`造成伤害的 ${at([15, 25, 35], r)}% 转为生命`, `Heals for ${at([15, 25, 35], r)}% of damage dealt`],
           (s, r) => { soldier(s).lifesteal = at([.15, .25, .35], r) }),
-        skill('cleave', '横扫', 'Cleave', SKILL_HI, r => [`攻击波及周围敌人，造成 ${at([40, 60, 80], r)}% 伤害`, `Attacks splash nearby enemies for ${at([40, 60, 80], r)}%`],
-          (s, r) => { soldier(s).cleave = { r: 1.4, frac: at([.4, .6, .8], r) } }),
+        skill('cleave', '追击', 'Pursuit', SKILL_HI, r => [`近战攻速 +${at([12, 22, 32], r)}%`, `Melee attack speed +${at([12, 22, 32], r)}%`],
+          (s, r) => { soldier(s).interval /= 1 + at([.12, .22, .32], r) }),
       ]),
     spec('guardian', '盾卫', 'Guardians', '#7aa7e6', 230, '多一名士兵，生命 +30%，护甲 +25%。', 'One more soldier, health +30% and armor +25%.',
       s => { const u = soldier(s); u.count += 1; u.hp *= 1.3; u.armor += .25; u.tint = '#c4dcff' }, [
@@ -191,13 +192,13 @@ const barracks: TowerDef = {
 }
 
 const mage: TowerDef = {
-  kind: 'mage', name: tx('魔法塔', 'Mage Tower'), role: tx('魔法伤害无视护甲，可对空', 'Magic bolts ignore armor, hits air'),
+  kind: 'mage', name: tx('魔法塔', 'Mage Tower'), role: tx('无视护甲，三级起双弹点杀，副弹伤害 45%', 'Ignores armor. From L3 a second bolt deals 45% to a different target'),
   style: 'magic', type: 'magic', targets: 'both', speed: 'slow', area: 'single', color: '#9b6bff', headHeight: 2.6,
   levels: [
     { cost: 100, dmg: [9, 17], interval: 1.5, range: 6.5 },
     { cost: 130, dmg: [16, 28], interval: 1.5, range: 7 },
-    { cost: 180, dmg: [26, 44], interval: 1.4, range: 7.5 },
-    { cost: 250, dmg: [40, 66], interval: 1.3, range: 8 },
+    { cost: 180, dmg: [26, 44], interval: 1.4, range: 7.5, targets: 2, extra: s => { s.secondaryMul = .45 } },
+    { cost: 250, dmg: [40, 66], interval: 1.3, range: 8, targets: 2, extra: s => { s.secondaryMul = .45 } },
   ],
   specs: [
     spec('arcane', '奥术', 'Arcane Sanctum', '#b06cff', 280, '伤害 +50%。', 'Damage +50%.', s => scaleDmg(s, 1.5), [
@@ -207,16 +208,16 @@ const mage: TowerDef = {
         (s, r) => { s.mrShred = { mr: at([.12, .18, .25], r), t: 4 } }),
     ]),
     spec('chrono', '时空', 'Chronomancers', '#5fd3ff', 260, '命中减速 35%。', 'Hits slow by 35%.', s => { s.slow = { f: .65, t: 2 } }, [
-      skill('timewarp', '时光倒流', 'Time Warp', SKILL_HI, r => [`每 ${at([14, 12, 10], r)} 秒把 ${at([3, 4, 5], r)} 个非首领敌人送回 ${at([6, 8, 10], r)} 米`, `Every ${at([14, 12, 10], r)}s sends ${at([3, 4, 5], r)} non-bosses back ${at([6, 8, 10], r)} m`],
-        (s, r) => { s.actives.push({ kind: 'teleport', cd: at([14, 12, 10], r), count: at([3, 4, 5], r), dist: at([6, 8, 10], r), fx: 'portal' }) }),
+      skill('timewarp', '时光倒流', 'Time Warp', SKILL_HI, r => [`每 ${at([14, 12, 10], r)} 秒把 2 个非首领敌人送回 ${at([6, 8, 10], r)} 米`, `Every ${at([14, 12, 10], r)}s sends 2 non-bosses back ${at([6, 8, 10], r)} m`],
+        (s, r) => { s.actives.push({ kind: 'teleport', cd: at([14, 12, 10], r), count: 2, dist: at([6, 8, 10], r), fx: 'portal' }) }),
       skill('stasis', '时间冻结', 'Stasis', SKILL, r => [`${at([10, 15, 20], r)}% 几率冻结目标 1.5 秒`, `${at([10, 15, 20], r)}% chance to freeze for 1.5s`],
         (s, r) => { s.stun = { chance: at([.1, .15, .2], r), t: 1.5 } }),
     ]),
     spec('shadow', '暗影', 'Shadow Spire', '#7d5cff', 260, '命中的敌人受到伤害 +15%。', 'Hit enemies take 15% more damage.', s => { s.mark = { amp: .15, t: 4 } }, [
       skill('hex', '妖术', 'Hex', SKILL, r => [`易伤提高到 ${15 + at([10, 18, 26], r)}%`, `Vulnerability rises to ${15 + at([10, 18, 26], r)}%`],
         (s, r) => { s.mark = { amp: .15 + at([.1, .18, .26], r), t: 4 } }),
-      skill('drain', '汲魂暗球', 'Soul Orb', SKILL_HI, r => [`每 ${at([10, 9, 8], r)} 秒发射暗球，在 ${at([3, 4, 5], r)} 个敌人间弹射，各造成 ${at([60, 95, 135], r)} 魔法伤害`, `Every ${at([10, 9, 8], r)}s an orb bounces through ${at([3, 4, 5], r)} enemies for ${at([60, 95, 135], r)} magic each`],
-        (s, r) => { s.actives.push({ kind: 'chainOrb', cd: at([10, 9, 8], r), chains: at([3, 4, 5], r), dmg: at([60, 95, 135], r), type: 'magic' }) }),
+      skill('drain', '汲魂暗球', 'Soul Orb', SKILL_HI, r => [`每 ${at([13, 12, 11], r)} 秒发射暗球，首击 ${at([85, 125, 170], r)} 魔法伤害，最多跳 2 次，每跳减半`, `Every ${at([13, 12, 11], r)}s deals ${at([85, 125, 170], r)} magic damage. Jumps twice at most, halving each jump`],
+        (s, r) => { s.actives.push({ kind: 'chainOrb', cd: at([13, 12, 11], r), chains: 3, falloff: .5, dmg: at([85, 125, 170], r), type: 'magic' }) }),
     ]),
   ],
 }
@@ -265,12 +266,12 @@ const binding: TowerDef = {
     { cost: 220, dmg: [12, 18], interval: 1.3, range: 7.5, targets: 3, extra: s => { s.slow = { f: .5, t: 1.8 }; s.root = { t: 1.2 } } },
   ],
   specs: [
-    spec('thorns', '荆棘', 'Thornbinders', '#59b86b', 240, '定身 +0.5 秒，荆棘每秒造成 10 物理伤害。', 'Roots last 0.5s longer and thorns deal 10 physical per second.',
+    spec('thorns', '荆棘', 'Thornbinders', '#59b86b', 240, '定身 +0.5 秒，荆棘每秒造成 10 真实伤害。', 'Roots last 0.5s longer and thorns deal 10 true per second.',
       s => { s.root = { t: (s.root?.t ?? 1) + .5 }; s.poison = { dps: 10, t: 2 } }, [
-        skill('entangle', '缠绕藤蔓', 'Entangle', SKILL_HI, r => [`每 ${at([10, 9, 8], r)} 秒定身一片地面敌人 ${at([2, 2.5, 3], r)} 秒`, `Every ${at([10, 9, 8], r)}s roots a group of ground enemies for ${at([2, 2.5, 3], r)}s`],
-          (s, r) => { s.actives.push({ kind: 'nova', cd: at([10, 9, 8], r), r: 2.8, dmg: 20 * r, type: 'magic', root: at([2, 2.5, 3], r), fx: 'roots' }) }),
-        skill('briar', '荆棘之地', 'Briar Patch', SKILL, r => [`被定身的敌人每秒受到 ${at([16, 26, 38], r)} 真实伤害`, `Rooted enemies take ${at([16, 26, 38], r)} true damage per second`],
-          (s, r) => { s.poison = { dps: 10 + at([16, 26, 38], r), t: 2 } }),
+        skill('entangle', '缠绕藤蔓', 'Entangle', SKILL_HI, r => [`每 ${at([10, 9, 8], r)} 秒定身附近地敌 ${at([2, 2.5, 3], r)} 秒`, `Every ${at([10, 9, 8], r)}s roots nearby ground units for ${at([2, 2.5, 3], r)}s`],
+          (s, r) => { s.actives.push({ kind: 'nova', cd: at([10, 9, 8], r), r: 2.2, dmg: 0, type: 'magic', root: at([2, 2.5, 3], r), fx: 'roots' }) }),
+        skill('briar', '荆棘之地', 'Briar Patch', SKILL, r => [`锁定的敌人每秒受到 ${at([12, 14, 16], r)} 真实伤害`, `Bound enemies take ${at([12, 14, 16], r)} true damage per second`],
+          (s, r) => { s.poison = { dps: at([12, 14, 16], r), t: 2 } }),
       ]),
     spec('chains', '锁链', 'Chainwardens', '#a0a6b8', 240, '同时锁住多 2 个目标。', 'Binds two more targets.',
       s => { s.targetsCount += 2 }, [
@@ -281,8 +282,8 @@ const binding: TowerDef = {
       ]),
     spec('gravity', '重力井', 'Gravity Well', '#8a6cff', 260, '范围内所有敌人减速 25%，含飞行单位。', 'Slows every enemy in range by 25%, air included.',
       s => { s.auraSlow = .75 }, [
-        skill('singularity', '奇点', 'Singularity', SKILL_HI, r => [`每 ${at([14, 12, 10], r)} 秒制造引力奇点，吸住敌人并每秒造成 ${at([22, 36, 52], r)} 魔法伤害`, `Every ${at([14, 12, 10], r)}s a singularity pulls enemies in for ${at([22, 36, 52], r)} magic per second`],
-          (s, r) => { s.actives.push({ kind: 'zone', cd: at([14, 12, 10], r), r: 2.6, dur: 3, dps: at([22, 36, 52], r), type: 'magic', slow: .2, pull: 2.2, fx: 'darkblast' }) }),
+        skill('singularity', '奇点', 'Singularity', SKILL_HI, r => [`每 ${at([14, 12, 10], r)} 秒产生一个牵引敌人 3 秒的引力井`, `Every ${at([14, 12, 10], r)}s pulls enemies into a gravity well for 3s`],
+          (s, r) => { s.actives.push({ kind: 'zone', cd: at([14, 12, 10], r), r: 2.3, dur: 3, dps: 0, type: 'magic', slow: .35, pull: 2.2, fx: 'darkblast' }) }),
         skill('crush', '重压', 'Crushing Weight', SKILL, r => [`受束缚的敌人承受伤害 +${at([10, 15, 22], r)}%`, `Bound enemies take ${at([10, 15, 22], r)}% more damage`],
           (s, r) => { s.mark = { amp: at([.1, .15, .22], r), t: 2 } }),
       ]),
@@ -382,26 +383,26 @@ const fire: TowerDef = {
 }
 
 const lightning: TowerDef = {
-  kind: 'lightning', name: tx('雷电塔', 'Lightning Tower'), role: tx('连锁闪电，可对空', 'Chain lightning, hits air'),
+  kind: 'lightning', name: tx('雷电塔', 'Lightning Tower'), role: tx('电弧每跳保留 63% 伤害，可对空', 'Chain lightning retains 63% per jump, hits air'),
   style: 'chain', type: 'magic', targets: 'both', speed: 'medium', area: 'chain', color: '#5fc8ff', headHeight: 2.7,
   levels: [
-    { cost: 120, dmg: [10, 18], interval: 1.6, range: 6.5, chains: 2 },
-    { cost: 150, dmg: [16, 28], interval: 1.5, range: 7, chains: 3 },
-    { cost: 200, dmg: [26, 42], interval: 1.4, range: 7.4, chains: 3 },
-    { cost: 270, dmg: [38, 60], interval: 1.3, range: 7.8, chains: 4 },
+    { cost: 120, dmg: [10, 18], interval: 1.6, range: 6.5, chains: 2, extra: s => { s.chainFalloff = .63 } },
+    { cost: 150, dmg: [16, 28], interval: 1.5, range: 7, chains: 3, extra: s => { s.chainFalloff = .63 } },
+    { cost: 200, dmg: [26, 42], interval: 1.4, range: 7.4, chains: 3, extra: s => { s.chainFalloff = .63 } },
+    { cost: 270, dmg: [38, 60], interval: 1.3, range: 7.8, chains: 4, extra: s => { s.chainFalloff = .63 } },
   ],
   specs: [
     spec('storm', '风暴', 'Stormcaller', '#6ad7ff', 270, '闪电多弹射 2 次。', 'Lightning jumps two more times.', s => { s.chains += 2 }, [
-      skill('thunderstorm', '雷暴', 'Thunderstorm', SKILL_HI, r => [`每 ${at([12, 10, 8], r)} 秒落下 ${at([5, 7, 9], r)} 道雷，各造成 ${at([70, 110, 160], r)} 魔法伤害`, `Every ${at([12, 10, 8], r)}s calls ${at([5, 7, 9], r)} bolts of ${at([70, 110, 160], r)} magic`],
-        (s, r) => { s.actives.push({ kind: 'multiStrike', cd: at([12, 10, 8], r), count: at([5, 7, 9], r), dmg: at([70, 110, 160], r), type: 'magic', fx: 'lightning' }) }),
-      skill('conduct', '导电', 'Conduction', SKILL, r => [`弹射伤害保留 ${at([90, 95, 100], r)}%`, `Jumps keep ${at([90, 95, 100], r)}% damage`],
-        (s, r) => { s.chainFalloff = at([.9, .95, 1], r) }),
+      skill('thunderstorm', '雷暴', 'Thunderstorm', SKILL_HI, r => [`每 ${at([12, 10, 8], r)} 秒落下 ${at([3, 4, 5], r)} 道雷，各造成 ${at([55, 85, 125], r)} 魔法伤害`, `Every ${at([12, 10, 8], r)}s calls ${at([3, 4, 5], r)} bolts of ${at([55, 85, 125], r)} magic`],
+        (s, r) => { s.actives.push({ kind: 'multiStrike', cd: at([12, 10, 8], r), count: at([3, 4, 5], r), dmg: at([55, 85, 125], r), type: 'magic', fx: 'lightning' }) }),
+      skill('conduct', '导电', 'Conduction', SKILL, r => [`弹射伤害保留 ${at([68, 73, 78], r)}%`, `Jumps keep ${at([68, 73, 78], r)}% damage`],
+        (s, r) => { s.chainFalloff = at([.68, .73, .78], r) }),
     ]),
     spec('static', '静电', 'Static Coil', '#ffe066', 260, '20% 几率击晕 0.5 秒。', '20% chance to stun for 0.5s.', s => { s.stun = { chance: .2, t: .5 } }, [
       skill('overcharge', '过载', 'Overcharge', SKILL, r => [`击晕几率 ${20 + at([10, 15, 20], r)}%，持续 ${(.5 + .3 * r).toFixed(1)} 秒`, `${20 + at([10, 15, 20], r)}% stun chance for ${(.5 + .3 * r).toFixed(1)}s`],
         (s, r) => { s.stun = { chance: .2 + at([.1, .15, .2], r), t: .5 + .3 * r } }),
-      skill('staticfield', '静电场', 'Static Field', SKILL, r => [`塔周围 3 米内敌人每秒受到 ${at([14, 24, 36], r)} 魔法伤害`, `Enemies within 3 m take ${at([14, 24, 36], r)} magic per second`],
-        (s, r) => { s.auraDps = { dps: at([14, 24, 36], r), type: 'magic', r: 3.2 } }),
+      skill('staticfield', '带电印记', 'Charged Mark', SKILL, r => [`命中后易伤 ${r * 4}%，持续 2 秒`, `Hits expose targets for ${r * 4}% more damage for 2s`],
+        (s, r) => { s.mark = { amp: r * .04, t: 2 } }),
     ]),
     spec('thunderlord', '雷霆', 'Thunderlord', '#a58bff', 280, '伤害 +60%，弹射 -1。', 'Damage +60%, one fewer jump.', s => { scaleDmg(s, 1.6); s.chains = Math.max(1, s.chains - 1) }, [
       skill('judgement', '雷霆一击', 'Judgement', SKILL_HI, r => [`每 ${at([10, 9, 8], r)} 秒对最强敌人造成 ${at([300, 500, 750], r)} 魔法伤害`, `Every ${at([10, 9, 8], r)}s strikes the toughest foe for ${at([300, 500, 750], r)} magic`],
@@ -460,8 +461,8 @@ const cavalry: TowerDef = {
   specs: [
     spec('lancer', '枪骑', 'Lancers', '#5b8def', 270, '冲锋伤害提高到 3 倍。', 'Charges hit for triple damage.',
       s => { soldier(s).charge!.mult = 3 }, [
-        skill('trample', '践踏冲锋', 'Trample', SKILL, r => [`冲锋贯穿路线，波及 ${at([2, 3, 4], r)} 米内敌人`, `Charges trample foes within ${at([2, 3, 4], r)} m`],
-          (s, r) => { soldier(s).charge!.line = at([2, 3, 4], r) }),
+        skill('trample', '破阵冲锋', 'Joust', SKILL, r => [`冲锋对目标造成 ${3 + r} 倍伤害`, `Charge deals ${3 + r}× damage to its target`],
+          (s, r) => { soldier(s).charge!.mult = 3 + r }),
         skill('momentum', '冲势', 'Momentum', SKILL, r => [`冲锋冷却缩短到 ${at([6, 5, 4], r)} 秒`, `Charge every ${at([6, 5, 4], r)}s`],
           (s, r) => { soldier(s).charge!.cd = at([6, 5, 4], r) }),
       ]),
@@ -504,8 +505,8 @@ const ballista: TowerDef = {
       skill('barbed', '倒刺', 'Barbed Bolts', SKILL, r => [`造成流血，每秒 ${at([10, 16, 24], r)} 真实伤害`, `Bleeds for ${at([10, 16, 24], r)} true damage per second`],
         (s, r) => { s.poison = { dps: at([10, 16, 24], r), t: 3 } }),
     ]),
-    spec('sniper', '巨弩狙击', 'Siege Sniper', '#e05d5d', 290, '伤害 +80%，射程 +3，对首领 +50%。', 'Damage +80%, range +3 and 50% more against bosses.',
-      s => { scaleDmg(s, 1.8); s.range += 3; s.bossMul = 1.5 }, [
+    spec('sniper', '巨弩狙击', 'Siege Sniper', '#e05d5d', 290, '伤害 +80%，射程 +3，对首领 +50%，仅穿透 1 次。', 'Damage +80%, range +3 and 50% more against bosses. Pierces once.',
+      s => { scaleDmg(s, 1.8); s.range += 3; s.bossMul = 1.5; s.pierce = 1 }, [
         skill('deadeye', '致命狙击', 'Deadeye', SKILL_HI, r => [`每 ${at([12, 10, 8], r)} 秒对生命最高的敌人造成 ${at([600, 1000, 1500], r)} 伤害`, `Every ${at([12, 10, 8], r)}s hits the toughest foe for ${at([600, 1000, 1500], r)}`],
           (s, r) => { s.actives.push({ kind: 'strike', cd: at([12, 10, 8], r), dmg: at([600, 1000, 1500], r), type: 'physical', fx: 'impact' }) }),
         skill('weakspot', '弱点', 'Weak Spot', SKILL, r => [`${at([15, 25, 35], r)}% 几率暴击 2.5 倍`, `${at([15, 25, 35], r)}% chance to crit for 2.5×`],
@@ -550,7 +551,7 @@ const elves: TowerDef = {
 }
 
 const elemental: TowerDef = {
-  kind: 'elemental', name: tx('元素塔', 'Elemental Tower'), role: tx('轮换火、冰、雷、土四元素，可对空', 'Cycles fire, frost, storm and stone, hits air'),
+  kind: 'elemental', name: tx('元素塔', 'Elemental Tower'), role: tx('轮换四元素，雷击只跳一次，副击 45%', 'Cycles elements. Storm jumps once at 45% damage'),
   style: 'element', type: 'magic', targets: 'both', speed: 'medium', area: 'single', color: '#e0a04a', headHeight: 2.4,
   levels: [
     { cost: 130, dmg: [12, 20], interval: 1.6, range: 7 },
@@ -559,34 +560,34 @@ const elemental: TowerDef = {
     { cost: 280, dmg: [48, 74], interval: 1.3, range: 8.2 },
   ],
   specs: [
-    spec('pyro', '火元素', 'Pyromancy', '#ff6b35', 280, '火球爆炸，灼烧每秒 15。', 'Fireballs splash and burn for 15 per second.',
-      s => { s.splash = 1.5; s.burn = { dps: 15, t: 3 } }, [
-        skill('firestorm', '火焰风暴', 'Firestorm', SKILL_HI, r => [`每 ${at([10, 9, 8], r)} 秒降下 ${at([150, 240, 340], r)} 伤害的火雨`, `Every ${at([10, 9, 8], r)}s rains fire for ${at([150, 240, 340], r)}`],
-          (s, r) => { s.actives.push({ kind: 'rain', cd: at([10, 9, 8], r), dmg: at([150, 240, 340], r), type: 'magic', r: 2.6, burn: 15, air: true, fx: 'meteor' }) }),
+    spec('pyro', '火元素', 'Pyromancy', '#ff6b35', 280, '单体灼烧每秒 15，持续 3 秒。', 'Scorches one target for 15 per second for 3s.',
+      s => { s.burn = { dps: 15, t: 3 } }, [
+        skill('firestorm', '炎枪', 'Fire Lance', SKILL_HI, r => [`每 ${at([10, 9, 8], r)} 秒对生命最高者造成 ${at([195, 315, 430], r)} 魔法伤害`, `Every ${at([10, 9, 8], r)}s strikes the healthiest enemy for ${at([195, 315, 430], r)} magic damage`],
+          (s, r) => { s.actives.push({ kind: 'strike', cd: at([10, 9, 8], r), dmg: at([195, 315, 430], r), type: 'magic', fx: 'arcane' }) }),
         skill('ignite', '点燃', 'Ignite', SKILL, r => [`灼烧每秒再 +${at([10, 18, 26], r)}`, `Burning +${at([10, 18, 26], r)} per second`],
           (s, r) => { s.burn = { dps: 15 + at([10, 18, 26], r), t: 3 } }),
       ]),
     spec('cryo', '冰元素', 'Cryomancy', '#7fdbff', 270, '冰弹减速 50%。', 'Frost bolts slow by 50%.', s => { s.slow = { f: .5, t: 2 } }, [
-      skill('blizzard', '暴风雪', 'Blizzard', SKILL_HI, r => [`每 ${at([12, 10, 8], r)} 秒召唤暴风雪，每秒 ${at([26, 42, 62], r)} 伤害并大幅减速`, `Every ${at([12, 10, 8], r)}s a blizzard deals ${at([26, 42, 62], r)} per second and slows hard`],
-        (s, r) => { s.actives.push({ kind: 'zone', cd: at([12, 10, 8], r), r: 3, dur: 4, dps: at([26, 42, 62], r), type: 'magic', slow: .3, fx: 'frostnova' }) }),
+      skill('blizzard', '霜刺', 'Frost Spike', SKILL_HI, r => [`每 ${at([12, 10, 8], r)} 秒对生命最高者造成 ${at([160, 250, 360], r)} 魔法伤害`, `Every ${at([12, 10, 8], r)}s strikes the healthiest enemy for ${at([160, 250, 360], r)} magic damage`],
+        (s, r) => { s.actives.push({ kind: 'strike', cd: at([12, 10, 8], r), dmg: at([160, 250, 360], r), type: 'magic', fx: 'frostnova' }) }),
       skill('deepfreeze', '深冻', 'Deep Freeze', SKILL, r => [`${at([10, 16, 22], r)}% 几率冻结 1.5 秒`, `${at([10, 16, 22], r)}% chance to freeze for 1.5s`],
         (s, r) => { s.stun = { chance: at([.1, .16, .22], r), t: 1.5 } }),
     ]),
-    spec('tempest', '风元素', 'Tempest', '#b388ff', 270, '风暴闪电弹射 4 次。', 'Storm bolts chain four times.', s => { s.chains = 4 }, [
+    spec('tempest', '风元素', 'Tempest', '#b388ff', 270, '风暴闪电弹射 2 次，每跳伤害减半。', 'Storm jumps twice, halving damage each jump.', s => { s.chains = 2; s.chainFalloff = .5 }, [
       skill('galeforce', '狂风', 'Gale', SKILL, r => [`${at([10, 15, 20], r)}% 几率把敌人吹回 3 米`, `${at([10, 15, 20], r)}% chance to blow foes back 3 m`],
         (s, r) => { s.knock = { chance: at([.1, .15, .2], r), dist: 3 } }),
-      skill('cyclone', '气旋', 'Cyclone', SKILL, r => [`弹射再 +${r}，伤害不再衰减`, `${r} more jumps without falloff`],
-        (s, r) => { s.chains = 4 + r; s.chainFalloff = 1 }),
+      skill('cyclone', '气旋', 'Cyclone', SKILL, r => [`弹射伤害保留 ${50 + r * 6}%`, `Jumps retain ${50 + r * 6}% damage`],
+        (s, r) => { s.chainFalloff = .5 + r * .06 }),
     ]),
     spec('geo', '土元素', 'Geomancy', '#c49a6c', 270, '岩弹削减 20% 护甲。', 'Stone shots shred 20% armor.', s => { s.shred = { armor: .2, t: 4 } }, [
-      skill('earthspike', '地刺', 'Earth Spikes', SKILL_HI, r => [`每 ${at([9, 8, 7], r)} 秒沿路刺出地刺，造成 ${at([160, 260, 380], r)} 物理伤害并击晕`, `Every ${at([9, 8, 7], r)}s spikes erupt along the road for ${at([160, 260, 380], r)} and stun`],
-        (s, r) => { s.actives.push({ kind: 'line', cd: at([9, 8, 7], r), len: 7, dmg: at([160, 260, 380], r), type: 'physical', stun: .8, fx: 'earthspike' }) }),
+      skill('earthspike', '石矛', 'Stone Lance', SKILL_HI, r => [`每 ${at([9, 8, 7], r)} 秒对生命最高者造成 ${at([180, 290, 420], r)} 物理伤害`, `Every ${at([9, 8, 7], r)}s strikes the healthiest enemy for ${at([180, 290, 420], r)} physical damage`],
+        (s, r) => { s.actives.push({ kind: 'strike', cd: at([9, 8, 7], r), dmg: at([180, 290, 420], r), type: 'physical', fx: 'earthspike' }) }),
       skill('petrify', '石化', 'Petrify', SKILL, r => [`${at([10, 14, 18], r)}% 几率石化 2 秒`, `${at([10, 14, 18], r)}% chance to petrify for 2s`],
         (s, r) => { s.stun = { chance: at([.1, .14, .18], r), t: 2 } }),
     ]),
     spec('void', '虚空', 'Voidcaller', '#9c27b0', 300, '造成真实伤害，伤害 +20%。', 'Deals true damage, 20% more.', s => { s.type = 'true'; scaleDmg(s, 1.2) }, [
-      skill('voidrift', '虚空裂隙', 'Void Rift', SKILL_HI, r => [`每 ${at([14, 12, 10], r)} 秒撕开裂隙，吸住敌人并每秒造成 ${at([40, 65, 95], r)} 真实伤害`, `Every ${at([14, 12, 10], r)}s a rift pulls foes in for ${at([40, 65, 95], r)} true damage per second`],
-        (s, r) => { s.actives.push({ kind: 'zone', cd: at([14, 12, 10], r), r: 2.4, dur: 3, dps: at([40, 65, 95], r), type: 'true', slow: .3, pull: 2.4, fx: 'darkblast' }) }),
+      skill('voidrift', '虚空禁锢', 'Void Shackles', SKILL_HI, r => [`命中减速 ${r * 10}%，持续 2 秒`, `Slows its target by ${r * 10}% for 2s`],
+        (s, r) => { s.slow = { f: 1 - r * .1, t: 2 } }),
       skill('annihilate', '湮灭', 'Annihilate', SKILL, r => [`${at([5, 8, 11], r)}% 几率对非首领造成 10 倍伤害`, `${at([5, 8, 11], r)}% chance to deal 10× damage to non-bosses`],
         (s, r) => { s.execute = { chance: at([.05, .08, .11], r), mult: 10 } }),
     ]),
@@ -652,8 +653,7 @@ const FURTHER: Partial<Record<string, SkillDef[]>> = {
   'archer/venom': [
     skill('cripple', '麻痹毒液', 'Crippling Venom', SKILL, r => [`命中后减速 ${pct(1 - at([.85, .77, .7], r))}，持续 2 秒`, `Hits slow by ${pct(1 - at([.85, .77, .7], r))} for 2s`],
       (s, r) => { s.slow = { f: at([.85, .77, .7], r), t: 2 } }),
-    skill('toxicburst', '毒爆', 'Toxic Burst', SKILL, r => [`敌人被击杀时爆出毒雾，周围敌人受到 ${at([30, 50, 75], r)} 伤害`, `Slain enemies burst, dealing ${at([30, 50, 75], r)} damage around them`],
-      (s, r) => { s.explodeOnKill = { dmg: at([30, 50, 75], r), r: 1.6 } }),
+    markOn('toxicburst', '腐蚀毒素', 'Corrosive Venom', [.06, .1, .15]),
   ],
   'barracks/paladin': [
     skill('blessedarmor', '圣佑铠甲', 'Blessed Armor', SKILL, r => [`士兵护甲 +${pct(at([.08, .14, .2], r))}、魔抗 +${pct(at([.15, .25, .35], r))}`, `Soldier armor +${pct(at([.08, .14, .2], r))} and magic resist +${pct(at([.15, .25, .35], r))}`],
@@ -672,8 +672,8 @@ const FURTHER: Partial<Record<string, SkillDef[]>> = {
   ],
   'mage/arcane': [
     dmgUp('focus', '奥术专注', 'Arcane Focus', [1.15, 1.3, 1.45]),
-    skill('missiles', '奥术飞弹', 'Arcane Missiles', SKILL_HI, r => [`每 ${at([9, 8, 7], r)} 秒射出 ${at([3, 4, 5], r)} 枚飞弹，每枚 ${at([45, 65, 90], r)} 魔法伤害`, `Every ${at([9, 8, 7], r)}s fires ${at([3, 4, 5], r)} missiles of ${at([45, 65, 90], r)} magic damage`],
-      (s, r) => { s.actives.push({ kind: 'multiStrike', cd: at([9, 8, 7], r), count: at([3, 4, 5], r), dmg: at([45, 65, 90], r), type: 'magic', fx: 'arcane' }) }),
+    skill('missiles', '奥术飞弹', 'Arcane Missiles', SKILL_HI, r => [`每 ${at([9, 8, 7], r)} 秒射出 3 枚独立锁定飞弹，每枚 ${at([45, 65, 90], r)} 魔法伤害`, `Every ${at([9, 8, 7], r)}s fires 3 missiles of ${at([45, 65, 90], r)} magic damage`],
+      (s, r) => { s.actives.push({ kind: 'multiStrike', cd: at([9, 8, 7], r), count: 3, dmg: at([45, 65, 90], r), type: 'magic', fx: 'arcane' }) }),
     rangeUp('farsight', '远视', 'Far Sight', [.8, 1.4, 2]),
   ],
   'mage/chrono': [
@@ -703,8 +703,7 @@ const FURTHER: Partial<Record<string, SkillDef[]>> = {
   ],
   'binding/thorns': [
     skill('ensnare', '多重缠绕', 'Ensnare', SKILL, r => [`同时束缚 +${r} 个目标`, `Binds ${r} more target${r > 1 ? 's' : ''} at once`], (s, r) => { s.targetsCount += r }),
-    skill('thornburst', '荆棘爆裂', 'Thorn Burst', SKILL, r => [`被束缚的敌人死亡时炸开荆棘，周围敌人受到 ${at([35, 60, 90], r)} 伤害`, `Bound foes burst into thorns when slain, dealing ${at([35, 60, 90], r)} around them`],
-      (s, r) => { s.explodeOnKill = { dmg: at([35, 60, 90], r), r: 1.6 } }),
+    markOn('thornburst', '棘刺印记', 'Briar Mark', [.06, .1, .14]),
   ],
   'binding/chains': [
     deeperSlow('heavychain', '重链', 'Heavy Chains'),
@@ -712,8 +711,7 @@ const FURTHER: Partial<Record<string, SkillDef[]>> = {
   ],
   'binding/gravity': [
     rangeUp('horizon', '视界', 'Event Horizon', [.6, 1.1, 1.6]),
-    skill('gravcrush', '重力碾压', 'Gravity Crush', SKILL, r => [`3 格内的敌人每秒受到 ${at([10, 17, 26], r)} 魔法伤害`, `Enemies within 3 tiles take ${at([10, 17, 26], r)} magic damage per second`],
-      (s, r) => { s.auraDps = { dps: at([10, 17, 26], r), type: 'magic', r: 3 } }),
+    deeperSlow('gravcrush', '重力束缚', 'Gravity Snare'),
   ],
   'bomb/minefield': [
     skill('bigmines', '高爆装药', 'Big Charges', SKILL, r => [`地雷伤害 +${more(at([1.2, 1.4, 1.6], r))}，爆炸范围 +${plus(at([.2, .4, .6], r))}`, `Mines deal +${more(at([1.2, 1.4, 1.6], r))} damage over +${plus(at([.2, .4, .6], r))} more radius`],
@@ -740,8 +738,8 @@ const FURTHER: Partial<Record<string, SkillDef[]>> = {
   'lightning/thunderlord': [
     airUp('skybreaker', '裂空', 'Skybreaker', [1.3, 1.6, 2]),
     bossUp('stormlord', '雷霆威压', 'Storm Mastery', [1.2, 1.4, 1.65]),
-    skill('thunderclap', '雷鸣', 'Thunderclap', SKILL_HI, r => [`每 ${at([11, 10, 9], r)} 秒震击地面敌群，${at([60, 95, 140], r)} 魔法伤害并击晕 ${at([.6, .8, 1], r)} 秒`, `Every ${at([11, 10, 9], r)}s blasts a ground crowd for ${at([60, 95, 140], r)} magic damage and stuns for ${at([.6, .8, 1], r)}s`],
-      (s, r) => { s.actives.push({ kind: 'nova', cd: at([11, 10, 9], r), r: 2.4, dmg: at([60, 95, 140], r), type: 'magic', stun: at([.6, .8, 1], r), fx: 'lightning' }) }),
+    skill('thunderclap', '雷鸣', 'Thunderclap', SKILL_HI, r => [`每 ${at([11, 10, 9], r)} 秒对生命最高者造成 ${at([120, 190, 270], r)} 魔法伤害`, `Every ${at([11, 10, 9], r)}s strikes the healthiest enemy for ${at([120, 190, 270], r)} magic damage`],
+      (s, r) => { s.actives.push({ kind: 'strike', cd: at([11, 10, 9], r), dmg: at([120, 190, 270], r), type: 'magic', fx: 'lightning' }) }),
   ],
   'ballista/breaker': [
     dmgUp('heavybolt', '重弩箭', 'Heavy Bolts', [1.15, 1.3, 1.5]),
@@ -782,8 +780,7 @@ const FURTHER: Partial<Record<string, SkillDef[]>> = {
   ],
   'elves/shadowblade': [
     soldierSpeed('twinblades', '双刃', 'Twin Blades', [1.12, 1.25, 1.4]),
-    skill('moonarc', '月轮斩', 'Moon Arc', SKILL, r => [`近战攻击波及身边敌人，造成 ${pct(at([.3, .45, .6], r))} 伤害`, `Melee strikes sweep nearby foes for ${pct(at([.3, .45, .6], r))} damage`],
-      (s, r) => { sold(s).cleave = { r: 1.2, frac: at([.3, .45, .6], r) } }),
+    soldierSpeed('moonarc', '月舞', 'Moon Dance', [1.1, 1.2, 1.3]),
   ],
   'elves/druid': [
     soldierRegen('regrowth', '再生', 'Regrowth', [4, 7, 10]),
@@ -820,13 +817,12 @@ const FURTHER: Partial<Record<string, SkillDef[]>> = {
     soldierRespawn('gravecall', '墓地召唤', 'Grave Call', [.8, .65, .5]),
   ],
   'elemental/pyro': [
-    skill('heatwave', '热浪', 'Heat Wave', SKILL, r => [`火焰波及范围 +${plus(at([.3, .55, .8], r))}`, `Fire spreads ${plus(at([.3, .55, .8], r))} wider`], (s, r) => { s.splash += at([.3, .55, .8], r) }),
+    speedUp('heatwave', '升温', 'Heat Up', [1.1, 1.2, 1.3]),
     dmgUp('solarflare', '耀斑', 'Solar Flare', [1.12, 1.25, 1.4]),
   ],
   'elemental/cryo': [
     shredOn('brittle', '冰裂', 'Brittle Ice', [.1, .16, .22]),
-    skill('icelance', '冰枪', 'Ice Lance', SKILL_HI, r => [`每 ${at([10, 9, 8], r)} 秒沿道路刺出冰枪，${at([55, 85, 120], r)} 魔法伤害并击晕 ${at([.3, .4, .5], r)} 秒`, `Every ${at([10, 9, 8], r)}s a lance of ice runs down the road for ${at([55, 85, 120], r)} magic damage and a ${at([.3, .4, .5], r)}s stun`],
-      (s, r) => { s.actives.push({ kind: 'line', cd: at([10, 9, 8], r), len: 5, dmg: at([55, 85, 120], r), type: 'magic', stun: at([.3, .4, .5], r), fx: 'frostnova' }) }),
+    dmgUp('icelance', '冰枪', 'Ice Lance', [1.15, 1.3, 1.45], SKILL_HI),
   ],
   'elemental/tempest': [
     speedUp('stormwinds', '雷风', 'Storm Winds', [1.1, 1.2, 1.32]),
@@ -834,8 +830,7 @@ const FURTHER: Partial<Record<string, SkillDef[]>> = {
   ],
   'elemental/geo': [
     bossUp('landslide', '山崩', 'Landslide', [1.2, 1.4, 1.65]),
-    skill('seismicslam', '震地', 'Seismic Slam', SKILL_HI, r => [`每 ${at([11, 10, 9], r)} 秒重击地面敌群，${at([50, 80, 115], r)} 物理伤害并击晕 ${at([.5, .7, .9], r)} 秒`, `Every ${at([11, 10, 9], r)}s slams a ground crowd for ${at([50, 80, 115], r)} physical damage and a ${at([.5, .7, .9], r)}s stun`],
-      (s, r) => { s.actives.push({ kind: 'nova', cd: at([11, 10, 9], r), r: 2.2, dmg: at([50, 80, 115], r), type: 'physical', stun: at([.5, .7, .9], r), fx: 'quake' }) }),
+    dmgUp('seismicslam', '裂岩', 'Rock Splitter', [1.15, 1.3, 1.45], SKILL_HI),
   ],
   'elemental/void': [
     markOn('entropy', '熵蚀', 'Entropy', [.1, .16, .22]),
@@ -848,8 +843,7 @@ const FURTHER: Partial<Record<string, SkillDef[]>> = {
     speedUp('autoloader', '自动装填', 'Autoloader', [1.1, 1.2, 1.3], SKILL_LO),
   ],
   'rocket/swarm': [
-    skill('clusterpods', '子母火箭', 'Cluster Pods', SKILL, r => [`火箭炸开时再散出 ${at([2, 3, 4], r)} 枚小火箭`, `Rockets scatter ${at([2, 3, 4], r)} mini rockets when they burst`],
-      (s, r) => { s.bomblets = { count: at([2, 3, 4], r), frac: .35, r: 1.1 } }),
+    airUp('clusterpods', '制空弹头', 'Interceptor', [1.12, 1.24, 1.36]),
     speedUp('swarmrush', '蜂群加速', 'Swarm Rush', [1.1, 1.2, 1.32]),
   ],
   'rocket/seeker': [
@@ -857,7 +851,7 @@ const FURTHER: Partial<Record<string, SkillDef[]>> = {
     rangeUp('radar', '雷达', 'Radar', [1, 1.6, 2.2]),
   ],
   'balloon/bombers': [
-    skill('biggerbombs', '加大药量', 'Bigger Bombs', SKILL, r => [`炸弹爆炸范围 +${plus(at([.3, .6, .9], r))}`, `Bomb radius +${plus(at([.3, .6, .9], r))}`], (s, r) => { s.splash += at([.3, .6, .9], r) }),
+    skill('biggerbombs', '加大药量', 'Bigger Bombs', SKILL, r => [`炸弹爆炸范围 +${plus(at([.15, .3, .45], r))}`, `Bomb radius +${plus(at([.15, .3, .45], r))}`], (s, r) => { s.splash += at([.15, .3, .45], r) }),
     skill('firebombs', '燃烧弹', 'Firebombs', SKILL, r => [`炸弹点燃地面敌人，每秒 ${at([8, 14, 20], r)} 伤害，持续 3 秒`, `Bombs set foes alight for ${at([8, 14, 20], r)} damage per second for 3s`],
       (s, r) => { s.burn = { dps: at([8, 14, 20], r), t: 3 } }),
   ],
@@ -928,9 +922,10 @@ const outriders: TowerDef = {
     { cost: 290, dmg: [19, 27], interval: 5.2, range: 5.8, extra: riding(4, 240, 1, 5.8) },
   ],
   specs: [
-    spec('steppe', '草原铁骑', 'Steppe Riders', '#5fc7b0', 280, '同时多 2 名骑手，出兵快 25%。', 'Two more riders out at once, sent 25% faster.',
-      s => { run(s).count += 2; s.interval /= 1.25 }, [
-        skill('volleyfire', '连珠箭', 'Volley Fire', SKILL_HI, r => [`每次同时射 ${1 + r} 个目标`, `Looses at ${1 + r} foes at once`], (s, r) => { run(s).volley = 1 + r }),
+    spec('steppe', '草原铁骑', 'Steppe Riders', '#5fc7b0', 280, '同时多 1 名骑手，出兵快 15%。', 'One more rider at a time, sent 15% faster.',
+      s => { run(s).count++; s.interval /= 1.15 }, [
+        skill('volleyfire', '连珠箭', 'Volley Fire', SKILL_HI, r => [`骑手锁定 2 个目标，副箭伤害 ${25 + r * 10}%`, `Each rider fires at two foes, second arrow deals ${25 + r * 10}%`],
+          (s, r) => { run(s).volley = 2; s.secondaryMul = .25 + r * .1 }),
         skill('fleet', '快马', 'Fleet Mounts', SKILL_LO, r => [`马速 +${at([12, 22, 35], r)}%，生命 +${at([15, 30, 50], r)}%`, `Mounts ${at([12, 22, 35], r)}% faster, health +${at([15, 30, 50], r)}%`],
           (s, r) => { run(s).speed *= 1 + at([.12, .22, .35], r); run(s).hp! *= 1 + at([.15, .3, .5], r) }),
         skill('drawnbow', '满弓', 'Full Draw', SKILL, r => [`射程 +${at([.5, 1, 1.5], r)}，伤害 +${at([10, 20, 30], r)}%`, `Reach +${at([.5, 1, 1.5], r)}, damage +${at([10, 20, 30], r)}%`],
@@ -939,8 +934,8 @@ const outriders: TowerDef = {
     spec('firebow', '火箭骑', 'Fire Bows', '#ff7a3a', 280, '箭矢点燃目标，每秒 12 点伤害，持续 3 秒，灼烧会停止回血。', 'Arrows burn for 12 damage a second over 3s, which stops regrowth.',
       s => { s.burn = { dps: 12, t: 3 } }, [
         skill('naphtha', '猛火油', 'Naphtha', SKILL, r => [`灼烧提高到每秒 ${at([20, 30, 44], r)}`, `Burns rise to ${at([20, 30, 44], r)} per second`], (s, r) => { s.burn = { dps: at([20, 30, 44], r), t: 3 } }),
-        skill('wildfire', '野火', 'Wildfire', SKILL_HI, r => [`燃烧的敌人死亡时爆炸，造成 ${at([40, 70, 110], r)} 伤害`, `Burning foes explode on death for ${at([40, 70, 110], r)} damage`],
-          (s, r) => { s.explodeOnKill = { dmg: at([40, 70, 110], r), r: 1.6 } }),
+        skill('wildfire', '灼痕', 'Scorch', SKILL_HI, r => [`骑射命中使目标易伤 ${at([8, 12, 16], r)}%，持续 3 秒`, `Arrows expose the target for ${at([8, 12, 16], r)}% more damage for 3s`],
+          (s, r) => { s.mark = { amp: at([.08, .12, .16], r), t: 3 } }),
         skill('burningtips', '火镞', 'Burning Tips', SKILL, r => [`无视 ${pct(at([.15, .28, .4], r))} 护甲`, `Ignores ${pct(at([.15, .28, .4], r))} armor`], (s, r) => { s.armorPen = at([.15, .28, .4], r) }),
       ]),
     spec('falconer', '猎鹰骑', 'Falconers', '#f2c14e', 270, '对飞行单位伤害 +50%，命中标记目标：受到的伤害 +10%。', 'Damage to flyers +50%; hits mark the target to take 10% more damage.',
@@ -973,7 +968,7 @@ export function keptTowers(offered: readonly TowerKind[], off: readonly TowerKin
   return kept.length >= Math.min(MIN_TOWERS, offered.length) ? kept : [...offered]
 }
 
-export function computeTowerStats(kind: TowerKind, level: number, specId?: string | null, skillRanks: Record<string, number> = {}): TowerStats {
+export function computeTowerStats(kind: TowerKind, level: number, specId?: string | null, skillRanks: Record<string, number> = {}, classic = false): TowerStats {
   const def = TOWERS[kind]
   const base = def.levels[Math.min(4, Math.max(1, level)) - 1]
   const s: TowerStats = {
@@ -988,9 +983,21 @@ export function computeTowerStats(kind: TowerKind, level: number, specId?: strin
       ranged: u.ranged && { ...u.ranged }, charge: u.charge && { ...u.charge } }
   }
   base.extra?.(s)
-  const chosen = specId ? def.specs.find(item => item.id === specId) : undefined
+  if (classic) restoreTowerBase(s, kind, level)
+  else if (kind === 'balloon') s.airMul = .55
+  else if (kind === 'lightning') scaleDmg(s, .78)
+  else if (kind === 'outriders' && s.runners) s.runners.reload! *= 1.22
+  const chosen = specId ? towerSpecs(def, classic).find(item => item.id === specId) : undefined
   if (chosen) {
     chosen.apply(s)
+    if (classic && kind === 'elemental') {
+      if (specId === 'pyro') s.splash = 1.5
+      if (specId === 'tempest') { s.chains = 4; s.chainFalloff = .8 }
+    }
+    if (classic && specId === 'storm' && kind === 'balloon') s.chainFalloff = .75
+    if (classic && specId === 'sniper') s.pierce = base.pierce ?? 0
+    if (classic && specId === 'seeker') s.interval = base.interval
+    if (classic && specId === 'steppe' && s.runners) { s.runners.count++; s.interval = base.interval / 1.25 }
     for (const sk of chosen.skills) {
       const rank = skillRanks[sk.id] ?? 0
       if (rank > 0) sk.apply(s, rank)

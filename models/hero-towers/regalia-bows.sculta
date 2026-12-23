@@ -1,0 +1,38 @@
+# title 游侠巨弓 / Ranger greatbows
+def edge(m) = m | mat("edge",color=(1,.72,.23), metallic=.7)
+def enamel(m) = m | mat("enamel",color=(.2,.45,.92))
+def shadow(m) = m | mat("shadow",color=(.15,.16,.23), metallic=.24)
+def light(m) = m | mat("core",color=(1,.95,.69), emissive=(.62,.43,.3))
+def plate(pts,d=.03) = extrude2d(pts,-d,d)
+def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
+def mount(i,m) = m | rot(90,0,0) | rot(0,0,180) | rot(0,-4,0) | move(i-2.97,-.29,.629)
+def cord() = box(.017,1.114,.018,at=(-.252,0,0))
+
+sun__limbs = edge(mount(0,plate([(.071,0),(.105,.273),(-.063,.441),(-.263,.58),(-.28,.491),(-.125,.317),(-.069,0),(-.125,-.317),(-.28,-.491),(-.263,-.58),(-.063,-.441),(.105,-.273)])))
+sun__flames = enamel(mount(0,plate([(.048,.061),(.232,.378),(.099,.283),(.074,.489),(-.035,.375)]) | mirror(y)))
+sun__string = light(mount(0,cord()))
+
+rime__frame = enamel(mount(1,plate([(.045,0),(.09,.285),(-.262,.596),(-.279,.483),(-.066,.226),(-.046,0),(-.066,-.226),(-.279,-.483),(-.262,-.596),(.09,-.285)])))
+rime__shard = light(mount(1,plate([(-.088,.256),(.035,.544),(.129,.22),(.047,.076)],.038) | mirror(y)))
+rime__string = edge(mount(1,cord()))
+
+luna__moon = edge(mount(2,plate([(-.286,.584),(-.021,.488),(.15,.245),(.228,0),(.15,-.245),(-.021,-.488),(-.286,-.584),(-.023,-.308),(.01,0),(-.023,.308)],.039)))
+luna__inner = enamel(mount(2,plate([(.016,.302),(.128,.206),(.19,0),(.128,-.206),(.016,-.302),(.062,0)],.043)))
+luna__string = light(mount(2,cord()))
+luna__star = light(mount(2,plate(burst(.116,.043,4),.046) | move(.119,0,0)))
+
+grove__limbs = shadow(mount(3,plate([(.064,0),(.057,.253),(-.139,.44),(-.256,.578),(-.272,.507),(-.096,.24),(-.031,0),(-.096,-.24),(-.272,-.507),(-.256,-.578),(-.139,-.44),(.057,-.253)])))
+grove__leaves = enamel(mount(3,plate([(-.04,.115),(.178,.205),(.224,.483),(.075,.366),(.036,.49),(-.099,.383)],.033) | mirror(y)))
+grove__string = edge(mount(3,cord()))
+grove__ribs = light(mount(3,plate([(.006,.154),(.068,.246),(.137,.378),(-.018,.261)],.04) | mirror(y)))
+
+rose__frame = edge(mount(4,plate([(.022,0),(.142,.267),(-.007,.405),(-.259,.582),(-.281,.513),(-.042,.28),(-.045,0),(-.042,-.28),(-.281,-.513),(-.259,-.582),(-.007,-.405),(.142,-.267)])))
+rose__wings = enamel(mount(4,plate([(.041,.009),(.239,.259),(.187,.426),(.077,.267),(.056,.503),(-.061,.254)],.033) | mirror(y)))
+rose__flowers = light(mount(4,plate(burst(.138,.07,5),.042) | move(.007,.306,0) | mirror(y)))
+rose__string = light(mount(4,cord()))
+
+wyrm__curve = edge(mount(5,plate([(.08,0),(.104,.199),(.009,.46),(-.272,.578),(-.242,.427),(-.086,.257),(-.067,0),(-.086,-.257),(-.242,-.427),(-.272,-.578),(.009,-.46),(.104,-.199)],.037)))
+wyrm__wings = enamel(mount(5,plate([(.023,.03),(.189,.154),(.295,.378),(.128,.259),(.165,.54),(-.014,.364)],.045) | mirror(y)))
+wyrm__talons = light(mount(5,plate([(.048,.136),(.2,.268),(.052,.205)],.049) | mirror(y)))
+wyrm__string = light(mount(5,cord()))
+wyrm__gem = light(mount(5,plate(burst(.13,.044,4),.049) | move(.093,0,0)))

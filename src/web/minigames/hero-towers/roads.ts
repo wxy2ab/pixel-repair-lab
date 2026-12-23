@@ -80,7 +80,7 @@ function polygonDistance(p: Point, pts: Point[]) {
   return inside ? -best : best
 }
 /** Where a bridge sits: the stretch of road along its axis, and how far a point lies along and to the side of it. */
-function bridgeFrame(b: { x: number; z: number; rot: number }, p: Point) {
+export function bridgeFrame(b: { x: number; z: number; rot: number }, p: Point) {
   const ax = Math.sin(b.rot), az = Math.cos(b.rot)
   return { along: (p.x - b.x) * ax + (p.z - b.z) * az, side: Math.abs((p.x - b.x) * az - (p.z - b.z) * ax) }
 }

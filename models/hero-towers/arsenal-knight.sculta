@@ -1,0 +1,44 @@
+# title 骑士武库 / Knight arsenal
+# Rack pitch 1 m. Grip centres sit .45 above the bench, forward points to -Y.
+def edge(m) = m | mat("edge",color=(1,.72,.23), metallic=.7)
+def enamel(m) = m | mat("enamel",color=(.2,.45,.92))
+def shadow(m) = m | mat("shadow",color=(.15,.16,.23), metallic=.24)
+def light(m) = m | mat("core",color=(1,.95,.69), emissive=(.62,.43,.3))
+def plate(pts,d=.03) = extrude2d(pts,-d,d)
+def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
+def grip(i,m) = m | rot(0,-18,0) | rot(0,0,207) | move(i-2.5,0,.45)
+def bar(h=.41,t=.062) = box(t,h+.11,t,at=(0,(h-.11)/2,0))
+def stone(r,h) = revolve([(0,0),(r,r),(0,2*r)],segs=6) | move(0,h,-r*.45)
+
+sun__blade = edge(grip(0,plate([(-.105,.12),(.105,.12),(.135,.39),(0,.62),(-.135,.39)])))
+sun__inlay = enamel(grip(0,plate([(0,.105),(.08,.32),(0,.555),(-.08,.32)],.034)))
+sun__guard = shadow(grip(0,plate([(-.212,.225),(-.18,.06),(0,.096),(.18,.06),(.212,.225),(0,.16)],.04)))
+sun__sun = light(grip(0,plate(burst(.089,.045,7),.055) | move(0,.146,0)))
+sun__handle = edge(grip(0,bar(.12)))
+
+rime__spear = shadow(grip(1,bar(.37)))
+rime__shards = enamel(grip(1,plate([(.028,.23),(.184,.415),(.106,.388),(.108,.498),(.045,.435),(.017,.345)]) | mirror(x)))
+rime__point = light(grip(1,plate([(0,.243),(.09,.46),(0,.624),(-.09,.46)],.04)))
+rime__grip = edge(grip(1,plate([(-.15,.16),(.15,.16),(0,.27)],.042)))
+
+luna__staff = shadow(grip(2,bar(.4)))
+luna__crescent = edge(grip(2,plate([(-.2,.54),(-.24,.39),(-.15,.25),(0,.20),(.15,.25),(.24,.39),(.2,.54),(.145,.411),(0,.343),(-.145,.411)],.039)))
+luna__star = light(grip(2,plate(burst(.115,.047,4),.027) | move(0,.494,0)))
+luna__pin = enamel(grip(2,stone(.075,.256)))
+
+grove__hilt = edge(grip(3,bar(.27)))
+grove__briar = enamel(grip(3,plate([(.02,.09),(.165,.20),(.183,.37),(.067,.588),(.048,.411),(.006,.27)]) | mirror(x)))
+grove__veins = light(grip(3,plate([(.034,.17),(.123,.283),(.086,.45)],.034) | mirror(x)))
+grove__hiltguard = shadow(grip(3,plate([(-.18,.1),(.18,.1),(0,.206)],.04)))
+
+rose__branch = shadow(grip(4,bar(.35)))
+rose__sabre = enamel(grip(4,plate([(-.07,.125),(.058,.13),(.037,.37),(-.03,.502),(-.19,.585),(-.116,.38)])))
+rose__edge = edge(grip(4,plate([(.055,.14),(.096,.22),(.073,.376),(-.013,.533),(-.19,.585),(-.03,.5),(.037,.37)],.031)))
+rose__blossom = light(grip(4,plate(burst(.129,.078,5),.047) | move(0,.151,0)))
+
+wyrm__handle = shadow(grip(5,bar(.24)))
+wyrm__fang = edge(grip(5,plate([(0,.625),(.185,.395),(.114,.342),(.205,.267),(.06,.247),(0,.1),(-.06,.247),(-.205,.267),(-.114,.342),(-.185,.395)])))
+wyrm__base = enamel(grip(5,plate([(0,.573),(.118,.38),(0,.163),(-.118,.38)],.036)))
+wyrm__heart = light(grip(5,plate([(0,.492),(.045,.376),(0,.264),(-.045,.376)],.042)))
+wyrm__wing = edge(grip(5,plate([(.014,.061),(.171,.075),(.234,.208),(.106,.15),(.026,.202)],.047) | mirror(x)))
+wyrm__eye = light(grip(5,stone(.073,.154)))

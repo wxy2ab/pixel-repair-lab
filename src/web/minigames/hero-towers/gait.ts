@@ -37,6 +37,9 @@ const GAITS: Record<string, Gait> = {
   grunt: stride(.1, .09, { bob: .09, roll: .13 }), imp: stride(.08, .07, { bob: .11, roll: .12 }), gremlin: stride(.08, .07, { bob: .13, roll: .14, weave: .08 }),
   emberling: stride(.09, .07, { bob: .1, roll: .1 }), raider: stride(.1, .1, { bob: .08, roll: .08 }),
   // Drilled troops: a crisp, level step so a rank moves as one.
+  windbanner: stride(.24, .13, { bob: .04, twist: .07 }), tidepriest: stride(.16, .1, { bob: .045, twist: .04 }),
+  stormchief: stride(.3, .13, { bob: .03, twist: .06 }),
+  absorbguard: stride(.23,.1,{bob:.03,twist:.04}), wardweaver: stride(.18,.09,{bob:.05,twist:.07}),
   pikeling: stride(.2, .12, { bob: .05, roll: .03, twist: .06 }), legionary: stride(.28, .15, { bob: .035, roll: .015, twist: .05 }),
   terracotta: stride(.3, .13, { bob: .03, roll: .05, twist: .03 }),
   orc: stride(.14, .13, { roll: .1 }), knight: stride(.14, .12, { roll: .05 }), shaman: stride(.1, .09, { roll: .07 }), crossbow: stride(.14, .12),
@@ -62,6 +65,11 @@ const GAITS: Record<string, Gait> = {
   // Tails of the big flyers.
   dragon: tail(-.4, .16), wyvern: tail(-.3, .13), phoenix: tail(-.3, .1), gargoyle: tail(-.15, .06),
   // The player's side.
+  // The hero's shoulder is already a separate joint. Keep it fixed to the cuirass as the boots stride.
+  hero: stride(.21, .13, { twist: 0 }), ranger: stride(.2, .14, { twist: 0 }),
+  engineer: stride(.2, .12, { twist: 0 }), beastcaller: stride(.22, .13, { twist: 0 }),
+  flameblade: stride(.17,.14,{twist:0}), dragonlord: stride(.22,.12,{twist:0}), shadowlord: stride(.19,.1,{twist:0}),
+  priestess: robe(.4, { twist: 0 }), sorceress: robe(.38, { twist: 0 }),
   footman: stride(.14, .12), skeletonguard: stride(.26, .17, { twist: .16 }), treant: stride(.3, .16, { roll: .1 }), angel: robe(.5, { step: .04, bob: 0 }),
   cavalry: beast('gallop', .36, .24, -.04), horsearcher: beast('gallop', .45, .3, 0, { bob: .09 }), bombrat: beast('gallop', .115, .08, 0, { bob: .07, weave: .08 }),
 }
@@ -121,12 +129,24 @@ const RIM = /* glsl */`
   float rim = 1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);
   outgoingLight += (diffuseColor.rgb * 1.2 + vec3(0.08, 0.08, 0.1)) * rim * rim * 0.8;
 `
+/** Articulated bosses use rigid joint transforms, so apply the same silhouette light without the gait vertex shader. */
+export function lordMaterial() {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })
+  mat.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',
+      RIM + 'outgoingLight += diffuseColor.rgb * 0.24;\n#include <opaque_fragment>')
+  }
+  mat.customProgramCacheKey = () => 'ht-lord'
+  return mat
+}
+
 const cache = new WeakMap<THREE.Material, Map<string, THREE.Material>>()
 /** A copy of a material that moves its model's legs. The program is shared by every model; only the numbers differ. */
-export function gaitMaterial<T extends THREE.Material>(source: T, model: string): T {
+export function gaitMaterial<T extends THREE.Material>(source: T, model: string, solo?: THREE.Vector4): T {
   let all = cache.get(source)
   if (!all) cache.set(source, all = new Map())
-  const hit = all.get(model)
+  const key = solo ? model + ':solo' : model
+  const hit = all.get(key)
   if (hit) return hit as T
   const g = gaitOf(model)
   const mat = source.clone() as T
@@ -136,11 +156,13 @@ export function gaitMaterial<T extends THREE.Material>(source: T, model: string)
   mat.onBeforeCompile = shader => {
     shader.uniforms.uGait = uGait
     shader.uniforms.uBody = uBody
-    shader.vertexShader = HEAD + shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3(position);\ngaitPose(transformed);')
+    if (solo) shader.uniforms.aPose = { value: solo }
+    const head = solo ? HEAD.replace('attribute vec4 aPose;', 'uniform vec4 aPose;') : HEAD
+    shader.vertexShader = head + shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3(position);\ngaitPose(transformed);')
     if (rim) shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', RIM + '#include <opaque_fragment>')
   }
-  mat.customProgramCacheKey = () => 'ht-gait'
-  all.set(model, mat)
+  mat.customProgramCacheKey = () => solo ? 'ht-gait-solo' : 'ht-gait'
+  all.set(key, mat)
   return mat
 }
 /** Frees the copies made for a renderer's materials. */

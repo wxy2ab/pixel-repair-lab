@@ -1,0 +1,22 @@
+# title 圣光修女晋阶饰件 / Lightwarden regalia
+# Cumulative ranks in body space at levels 5, 10 and 15.
+def gold(m) = m | mat("sun gold",color=(1,.735,.253),metallic=.61)
+def pale(m) = m | mat("pearl",color=(.888,.921,1),metallic=.52)
+def enamel(m) = m | mat("enamel",color=(.7,.18,.242))
+def light(m) = m | mat("light",color=(1,.9,.461),emissive=(1,.9,.461))
+def plate(pts,d=.026) = extrude2d(pts,-d,d)
+def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
+def pauldron(m) = m | rot(47,0,0) | move(.377,-.122,.838) | mirror(x)
+def plume(m) = m | rot(54,0,0) | move(0,.063,1.292)
+def relic(m) = m | rot(56,0,0) | move(.601,.028,.563) | mirror(x)
+
+rank1__pinion = pale(pauldron(plate([(-.094,.121),(.214,.271),(.177,.132),(.243,.112),(.184,.032),(.205,-.034),(-.058,-.049)])))
+rank1__rays = gold(pauldron(plate([(-.066,.107),(.196,.23),(.114,.098),(-.041,-.023)],.034)))
+rank1__bead = light(pauldron(cone(.071,.037,.051,segs=6,at=(-.026,.071,.048))))
+
+rank2__tomes = enamel(relic(box(.236,.309,.081) | rot(0,0,-15)))
+rank2__pages = pale(relic(box(.188,.264,.063) | rot(0,0,-15) | move(0,0,.027)))
+rank2__script = gold(relic(plate(burst(.117,.048,4),.021) | move(0,0,.068)))
+
+rank3__rays = gold(plume(plate([(.019,.134),(.197,.474),(.237,.231),(.411,.345),(.341,.115),(.475,.149),(.35,-.065),(.196,.017)]) | mirror(x)))
+rank3__cross = light(plume(plate([(-.062,.237),(-.182,.318),(-.057,.385),(0,.582),(.057,.385),(.182,.318),(.062,.237),(0,.057)])))

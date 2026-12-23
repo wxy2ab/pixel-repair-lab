@@ -1,0 +1,195 @@
+.hall-link,.hall-tabs .hall-vault { position:relative }
+.reward-badge,.hall-tabs .hall-vault strong {
+  position:absolute; top:-7px; right:-7px; font:700 13px/20px system-ui; border-radius:15px;
+  padding:0 5px; min-width:23px; border:1px solid #ffda89; color:white; background:linear-gradient(#e64a35,#9d251a); box-shadow:0 2px 3px #070b21
+}
+.hall-tabs,.hall button.hall-vault { display:flex; gap:10px; align-items:center }
+.hall-tabs { flex:none }
+.hall button.hall-vault { gap:5px; color:#ffe49b; padding:5px 14px; border-color:#d7a352 }
+.hall .hall-summary { gap:2% }
+.hall button.hall-reward {
+  display:flex; align-items:center; gap:6px; text-align:left; padding:5px 9px; margin-top:2px; min-height:34px;
+  border-radius:5px; font-size:13px; line-height:1.35; background:#0a182787; color:#dce8fa; border-color:#526582;
+}
+.hall-reward span { flex:1 }
+.hall-reward svg { color:var(--glint); filter:drop-shadow(0 0 4px var(--dye)); flex:none }
+.hall button.hall-reward:hover { background:#24436a; border-color:var(--glint) }
+.hall .hall-reward b { color:#becfe6; font-weight:600; white-space:nowrap }
+.hall .hall-reward[data-claim=true] { background:linear-gradient(105deg,#50321f,#6a4624); border-color:#d3a355; color:#ffe6b4 }
+.hall .hall-reward[data-claim=true] b { color:#ffdc73 }
+.hall .hall-reward[data-claim=true]:hover { background:#875628 }
+.reward-vault { grid-row:2/4; grid-column:1/-1; flex:1; min-height:0; min-width:0; display:flex; flex-direction:column }
+.reward-tools,.reward-find,.reward-kinds,.reward-count { display:flex; gap:6px; align-items:center }
+.reward-tools { gap:12px; font-size:14px }
+.reward-find { flex:1; min-width:0; justify-content:flex-end }
+.reward-find select,.reward-find input { min-width:0; height:40px; padding:5px 10px; color-scheme:dark }
+.reward-find input { width:min(240px,60%); font-weight:500; user-select:text }
+.reward-find input::placeholder { color:#b9c9df }
+.hall button.reward-kind,.hall button.reward-all { padding:4px 13px }
+.hall button.reward-all:disabled { color:#99abc3; background:#15263a; border-color:#3a516a }
+.hall button.reward-all:enabled,.hall button.reward-claim:enabled,.hall button.reward-equip[aria-pressed=false] {
+  color:#45270b; background:linear-gradient(#ffe7a3,#ffc451 66%,#e79632); border:1px solid #ffdf8c;
+  box-shadow:inset 0 1px #fff2ba,0 2px 0 #7b4b15; text-shadow:0 1px #fff3
+}
+.hall button.reward-all:enabled:hover,.hall button.reward-claim:enabled:hover,.hall button.reward-equip:hover { filter:brightness(1.1) }
+.reward-count { justify-content:space-between; color:#c1d2e9; margin:10px 0; font-size:14px }
+.reward-count b { color:#ffda87 }
+.reward-count small { text-align:right; font-size:13px }
+.reward-cards {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(164px,1fr)); grid-auto-rows:max-content; gap:12px; align-content:start; overflow:auto;
+  padding:3px 7px 6px 3px; margin:-3px -6px -3px -3px; scrollbar-gutter:stable; overscroll-behavior:contain; min-height:0; flex:1
+}
+.reward-cards .hall-empty { grid-column:1/-1; padding-top:24px }
+.hall button.reward-tile {
+  position:relative; overflow:hidden; display:flex; align-items:center; flex-direction:column; gap:1px; padding:6px 8px 10px;
+  background:radial-gradient(ellipse at 50% 37%,color-mix(in srgb,var(--dye) 39%,transparent),transparent 66%),linear-gradient(#253956,#0d1b2d 86%);
+  border:1px solid #536380; border-radius:9px; box-shadow:inset 0 0 0 3px #06112180; height:auto
+}
+.hall .reward-tile[data-state=ready] { border-color:#ffd270; box-shadow:inset 0 0 12px #ffb23542, inset 0 0 0 2px #241806 }
+.hall .reward-tile[data-state=equipped] { border-color:#75edd4; box-shadow:inset 0 0 12px #48edcb36 }
+.hall .reward-tile[data-legendary=true][data-state=locked] { border-color:#b48451; box-shadow:inset 0 0 17px #d68b243b,inset 0 0 0 3px #160f2185 }
+.tile-legend { position:absolute; z-index:1; top:0; right:5px; background:linear-gradient(#873829,#522135); width:29px; padding:2px 0 6px; clip-path:polygon(0 0,100% 0,100% 74%,50% 100%,0 74%) }
+.tile-legend svg { display:block; margin:auto }
+.hall .reward-tile:hover,.hall .reward-tile:focus-visible { border-color:#ffeda1; filter:brightness(1.14); outline-offset:0 }
+.reward-tile b { color:#ffebc0; font-size:16px; line-height:1.3; letter-spacing:.04em }
+.reward-tile small { color:#b3c4d9; font-size:13px }
+.tile-mark {
+  display:flex; align-items:center; gap:3px; position:absolute; z-index:1; left:0; top:0; padding:3px 9px 4px;
+  font-size:12px; line-height:1.35; border-radius:0 0 8px; background:#0a192edb; color:#bac9dc
+}
+[data-state=ready] .tile-mark { background:linear-gradient(#ffdf87,#f5b349); color:#502c0c }
+[data-state=equipped] .tile-mark { background:#126052; color:#a0fff0 }
+[data-state=owned] .tile-mark { color:#ffe1a1 }
+.tile-display { width:100%; height:clamp(122px,16vh,164px); flex:none; margin:7px 0 3px; position:relative; display:grid; place-items:center }
+.tile-display::before,.reward-orbit {
+  content:""; position:absolute; height:85%; aspect-ratio:1; border:1px solid color-mix(in srgb,var(--glint) 26%,transparent); border-radius:50%;
+  box-shadow:0 0 0 5px #fff1,inset 0 0 17px #ffcf6a18
+}
+.tile-display i { position:absolute; height:100%; aspect-ratio:1; background:url(./art/wardrobe.webp) no-repeat; background-size:1000% 1000%; filter:drop-shadow(0 6px 5px #01081dcc) }
+.reward-detail { padding:0; color:#fff1bf; width:min(780px,95vw); max-width:95vw; max-height:94dvh; border:2px solid #e5bf79;
+  border-radius:15px; background:linear-gradient(135deg,#263e5e,#102136); box-shadow:0 20px 70px #0208179c; overscroll-behavior:contain }
+.reward-detail::backdrop { background:#020914c4; backdrop-filter:blur(5px) }
+.reward-inside { display:grid; grid-template-columns:48% 1fr; align-items:stretch }
+.hall .reward-close { position:absolute; top:9px; right:9px; width:35px; height:35px; min-height:35px; font-size:22px; font-weight:400;
+  display:grid; place-content:center; border-radius:50%; color:#ffe4ac; border-color:#94784c; z-index:2 }
+.reward-stage {
+  position:relative; display:grid; place-items:center; isolation:isolate; min-width:0; overflow:hidden;
+  background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--dye) 57%,#24355b),transparent 66%),#09192c;
+  border-right:1px solid #b99457; padding:19px 8px 46px
+}
+.reward-stage::after {
+  content:""; position:absolute; width:74%; bottom:14%; height:9%; z-index:-1; border-radius:50%;
+  background:radial-gradient(ellipse,#0a1024 28%,transparent 69%); border:1px solid color-mix(in srgb,var(--glint) 44%,transparent); box-shadow:0 6px 16px #0a1430cc
+}
+.reward-stage canvas { display:block; margin:auto; width:100%; height:auto; max-height:100%; object-fit:contain; filter:drop-shadow(0 5px 9px #070f249c) }
+.reward-stage canvas[data-draggable=true] { touch-action:none; cursor:grab }
+.reward-stage canvas:active { cursor:grabbing }
+.reward-stage canvas:not([data-draggable=true]) { transform:scale(1.08) }
+.reward-orbit { z-index:-1; width:81%; height:auto; top:45%; transform:translateY(-50%); border:1px solid #ffe7a153; box-shadow:0 0 0 7px #ffda7d13,0 0 0 8px #ffdf8044,inset 0 0 36px #ffffff10 }
+.reward-orbit::before { content:""; position:absolute; inset:-5px; border-radius:50%; border:2px dashed #fbe0a444 }
+.reward-orbit::after { content:""; position:absolute; inset:6%; border:1px solid #ffffff36; transform:rotate(45deg); border-radius:18% }
+.reward-controls,.reward-demo { display:flex; align-items:center; gap:6px }
+.reward-controls { position:absolute; bottom:10px; justify-content:center }
+.reward-drag { position:absolute; top:10px; left:13px; font-size:12px; color:#cfdef4; pointer-events:none }
+.hall .reward-controls button { padding:3px 11px; height:auto; min-height:33px; font-size:14px; color:#ffe3ab; border-color:#ac8a56 }
+.hall .reward-demo button { color:#fff2cc; background:linear-gradient(#7d4726,#512e20); border-color:#f1bc64 }
+.hall .reward-demo button:disabled { opacity:.4 }
+.reward-detail[data-legendary=true] .reward-orbit { border-color:#ffd878c9; box-shadow:0 0 18px #ffad4c44,inset 0 0 23px #ffdc682d }
+.reward-label b { background:linear-gradient(130deg,#ffe49a,#f7ae52); color:#542210; padding:2px 7px; border-radius:4px; margin-right:8px; font-size:13px }
+.reward-copy .reward-weapon { font-size:15px; display:flex; align-items:center; flex-wrap:wrap; gap:6px; color:var(--glint); margin:0 0 14px }
+.reward-weapon span { margin-left:5px; padding-left:11px; border-left:1px solid #aea99499; color:#c4d7f4; font-size:13px }
+.reward-detail h2:has(+.reward-weapon) { margin-bottom:6px }
+.reward-copy { display:flex; flex-direction:column; justify-content:center; padding:34px 32px 27px; min-width:0; text-align:left }
+.reward-label { font-size:15px; color:#efd097; padding-right:24px }
+.reward-detail h2 { margin:6px 0 20px; font-size:clamp(24px,2.55vw,36px) }
+.reward-origin { border-block:1px solid #68819d71; padding-block:13px }
+.reward-origin b { color:#ffe2a2 }
+.reward-origin .hall-meter { margin-top:10px }
+.hall .reward-origin p { font-size:14px; line-height:1.6; margin:4px 0 0 }
+.reward-current { margin:18px 0 9px; color:#a4eadc; font-weight:600; font-size:14px }
+.hall button.reward-equip,.hall button.reward-claim { height:46px; font-size:17px; font-weight:bold }
+.hall .reward-claim:disabled { color:#b3bfd0; background:#15273b }
+.reward-copy small { font-size:12px; margin-top:11px }
+@media (max-width:1090px) {
+  .hall .hall-summary { gap:10px }
+  .hall button.hall-vault { padding:5px 9px; font-size:14px }
+  .reward-tools { flex-wrap:wrap; gap:7px }
+  .reward-kinds { flex:1 }
+  .reward-find { order:3; flex-basis:100% }
+  .reward-find input { flex:1 }
+  .hall button.reward-kind,.hall button.reward-all { padding-inline:9px }
+  .reward-cards { gap:9px; grid-template-columns:repeat(auto-fill,minmax(147px,1fr)) }
+}
+@media (max-width:740px) {
+  .hall .reward-controls button { padding:3px 7px; font-size:13px }
+  .reward-copy .reward-weapon { margin-bottom:8px; font-size:14px }
+  .reward-drag { font-size:11px }
+  .hall .hall-summary { gap:6px 3px }
+  .hall-tabs { gap:5px }
+  .hall .hall-tabs button { padding:3px 6px; min-height:36px; font-size:13px; gap:3px }
+  .hall-tabs .hall-history svg { display:none }
+  .hall-vault .reward-chest { width:20px }
+  .hall-tabs .hall-vault strong { padding:0 3px; line-height:16px; right:-3px; top:-9px; font-size:11px; min-width:18px }
+  .hall .hall-title h2 { font-size:20px }
+  .hall .hall-title:lang(en) h2 { font-size:16px }
+  .hall-title .hall-trophy { width:34px }
+  .reward-count { font-size:12px; margin:6px 0 }
+  .reward-count small { font-size:11px; max-width:48% }
+  .reward-kinds { width:100%; flex-basis:100%; gap:3px }
+  .hall button.reward-kind { font-size:12px; padding:2px; flex:1 0 auto; min-height:35px }
+  .reward-find { order:0; flex-basis:50%; gap:4px }
+  .reward-find select,.reward-find input { font-size:12px; padding:4px; height:36px }
+  .reward-find input { width:auto }
+  .hall button.reward-all { font-size:12px; padding-inline:7px; min-height:36px }
+  .reward-cards { grid-template-columns:repeat(auto-fill,minmax(133px,1fr)); gap:7px; scrollbar-gutter:auto }
+  .tile-display { height:110px }
+  .hall button.reward-tile { padding:5px 5px 8px }
+  .reward-tile b { font-size:14px }
+  .tile-mark { font-size:11px }
+  .reward-copy { padding:24px 17px 16px }
+  .reward-copy h2 { margin:4px 0 10px; font-size:23px }
+  .reward-label { font-size:13px }
+  .reward-origin { padding-block:8px }
+  .reward-current { margin:9px 0 }
+  .reward-copy small { margin-top:7px }
+  .hall button.hall-reward { min-height:36px; height:auto; font-size:12px }
+}
+@media (max-width:630px) and (orientation:portrait) {
+  .reward-detail { width:min(420px,92vw) }
+  .reward-inside { grid-template-columns:1fr }
+  .reward-stage { height:min(40vh,340px); padding:4px 6px 48px; border-right:0; border-bottom:1px solid #b99457 }
+  .reward-stage canvas { width:min(72vw,34vh,290px) }
+  .reward-orbit { width:min(65vw,31vh,264px) }
+  .reward-copy { padding:15px 21px 18px }
+  .reward-label { padding:0 }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  .reward-drag { display:none }
+  .reward-copy .reward-weapon { margin-bottom:7px; font-size:13px }
+  .hall .hall-tabs button { min-height:31px; height:31px; padding:2px 7px; font-size:12px }
+  .hall .hall-tabs svg { width:18px }
+  .hall .hall-title h2 { font-size:17px }
+  .hall .hall-title .hall-trophy { width:29px }
+  .hall .hall-total { width:29% }
+  .reward-tools { flex-wrap:nowrap; gap:5px; font-size:12px }
+  .reward-kinds,.reward-find { flex:0 1 auto }
+  .reward-kinds { flex:none }
+  .reward-find { flex:1; order:0 }
+  .hall button.reward-kind,.hall button.reward-all { min-height:31px; padding:3px 5px; white-space:nowrap }
+  .reward-find input,.reward-find select { height:31px; padding:3px 6px }
+  .reward-count { margin:4px 0; font-size:12px }
+  .reward-copy { padding:22px 24px 14px }
+  .reward-copy h2 { font-size:23px; margin:3px 0 7px }
+  .reward-label { font-size:13px }
+  .reward-origin { padding-block:6px }
+  .reward-current { margin:8px 0 6px }
+  .reward-detail .reward-copy button { height:38px; min-height:38px }
+  .reward-stage canvas { width:min(38vw,70vh) }
+  .reward-orbit { width:min(35vw,65vh) }
+}
+@media (max-width:670px) and (orientation:landscape) {
+  .reward-tools { flex-wrap:wrap }
+  .reward-find { flex-basis:35% }
+  .reward-find input { width:65px }
+  .hall-tabs svg { display:none }
+}

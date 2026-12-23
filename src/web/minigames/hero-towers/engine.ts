@@ -1,6 +1,10 @@
 // Deterministic fixed-step simulation for Hero Towers. The renderer and the
 // headless bot both drive this class; nothing here touches the DOM or three.js.
 import { ENEMIES, ENEMY_UNLOCK } from './enemies'
+import { endlessWave } from './endless'
+import { BossBattle } from './bossBattle'
+import type { BossDuel, BossEvent } from './bossDuels'
+import { EnemyTactics, tacticsStage, train, type EnemyCombat, type TacticEvent, type Resistance } from './enemyTactics'
 import {
   at, BARRIERS, dragonCost, dragonDuration, dragonPower, HERO_MAX_LEVEL, HERO_SKILLS, heroLevelFor, HEROES, heroStats, heroXpFor, MAX_BARRIERS,
   SPIKE_DAMAGE, validRanks, type BarrierKind, type HeroDef, type HeroId, type HeroSkillId, type TurretDef,
@@ -56,12 +60,15 @@ export const CHEAT_GOLD = 999999
 
 export interface PathData { pts: Point[]; cum: number[]; length: number }
 export interface Enemy {
+  combat?: EnemyCombat
+  duel?: BossDuel
+  horde?: boolean
   id: number; kind: string; def: EnemyDef
   hp: number; maxHp: number
   path: number; dist: number; lateral: number
   x: number; y: number; z: number; heading: number
   slowF: number; slowT: number; aura: number
-  stunT: number; rootT: number
+  stunT: number; rootT: number; controlFatigue: number; pushCount: number
   burnDps: number; burnT: number; boom: { dmg: number; r: number } | null
   poisonDps: number; poisonT: number
   shred: number; shredT: number; mrShred: number; mrShredT: number; mark: number; markT: number
@@ -69,6 +76,7 @@ export interface Enemy {
   /** Damage cut from the strongest guard in reach this step. */
   guard: number
   /** A boss hardened it: damage cut by ward while wardT runs. mendT is time left in a boss's own healing trance, mends how many it has used. */
+  reserve: number; counterAt: number
   ward: number; wardT: number; mendT: number; mends: number
   /** For show: seconds since a real hit, since armour or magic resistance took most of one, and which of them did. */
   hurtT: number; resistT: number; resist: 'armor' | 'magic' | 'ward'
@@ -98,6 +106,10 @@ export interface Unit {
   /** Called by a hero skill: its kills count as the hero's for experience. */
   summoned?: boolean
 }
+/** The HUD shows the specialization beyond the fourth storey as rank five.
+ * Snapshot this on launch so upgrading or selling a tower cannot recolour an in-flight round. */
+function visualRank(tower?: Tower | null) { return tower?.spec ? 5 : tower?.level }
+
 export interface Tower {
   id: number; pad: number; kind: TowerKind; x: number; z: number
   level: number; spec: string | null; ranks: Record<string, number>; stats: TowerStats
@@ -139,7 +151,7 @@ export interface Cameo {
 export interface Projectile {
   id: number; motion: 'homing' | 'ballistic' | 'line'
   style: AttackStyle | 'hero' | 'elfArrow' | 'boneBolt' | 'dragon'
-  tower: Tower | null; unit: Unit | null; stats: TowerStats | null
+  tower: Tower | null; unit: Unit | null; stats: TowerStats | null; towerLevel?: number
   x: number; y: number; z: number; sx: number; sy: number; sz: number; tx: number; ty: number; tz: number
   target: number; speed: number; t: number; dur: number; arc: number
   dmg: number; type: DamageType; element: number
@@ -150,7 +162,7 @@ export interface Zone {
   id: number; x: number; z: number; r: number; t: number; dur: number; dps: number; type: DamageType
   slow?: number; pull?: number; air: boolean; fx: string; tower: Tower | null; center: (number | null)[]
   /** Hero zones: health a second for allies inside, and holding ground foes in place. */
-  heal?: number; root?: boolean
+  heal?: number; root?: boolean; limit?: number
 }
 export interface Mine { id: number; x: number; z: number; dmg: number; r: number; stun?: number; tower: Tower }
 export interface Barrier {
@@ -187,17 +199,20 @@ export interface HeroState {
 
 type Xyz = { x: number; y: number; z: number }
 export type GameEvent =
-  | { t: 'shot'; style: string; x: number; y: number; z: number; tx: number; ty: number; tz: number; color: string }
-  | { t: 'impact'; style: string; x: number; z: number; r: number; color: string }
-  | { t: 'chain'; pts: Xyz[]; color: string }
-  | { t: 'pulse'; x: number; z: number; r: number; color: string }
-  | { t: 'bind'; from: Xyz; to: Xyz[]; color: string }
-  | { t: 'fx'; name: string; x: number; z: number; y?: number; r?: number; color?: string }
-  | { t: 'kill'; x: number; y: number; z: number; boss: number; gold: number; kind: string }
+  | TacticEvent
+  | BossEvent
+  | { t: 'shot'; style: string; x: number; y: number; z: number; tx: number; ty: number; tz: number; color: string; towerKind?: TowerKind; towerLevel?: number }
+  | { t: 'impact'; style: string; x: number; z: number; r: number; color: string; towerKind?: TowerKind; towerLevel?: number }
+  | { t: 'chain'; pts: Xyz[]; color: string; towerKind?: TowerKind; towerLevel?: number }
+  | { t:'intercept'; mode:'fold'|'absorb'|'break'; x:number; z:number; sx:number; sz:number; r:number; outer:number }
+  | { t: 'pulse'; x: number; z: number; r: number; color: string; towerKind?: TowerKind; towerLevel?: number }
+  | { t: 'bind'; from: Xyz; to: Xyz[]; color: string; towerKind?: TowerKind; towerLevel?: number }
+  | { t: 'fx'; name: string; x: number; z: number; y?: number; r?: number; color?: string; towerKind?: TowerKind; towerLevel?: number }
+  | { t: 'kill'; x: number; y: number; z: number; boss: number; gold: number; kind: string; byHero?: boolean; towerKind?: TowerKind; towerLevel?: number }
   | { t: 'hit'; x: number; y: number; z: number; crit: boolean; amount: number }
   | { t: 'leak'; lives: number; x: number; z: number }
   | { t: 'tower'; action: 'build' | 'upgrade' | 'spec' | 'skill' | 'sell'; tower: number; x: number; z: number; kind: TowerKind }
-  | { t: 'melee'; x: number; z: number; hero: boolean; id: number }
+  | { t: 'melee'; x: number; z: number; hero: boolean; id: number; towerKind?: TowerKind; towerLevel?: number }
   | { t: 'heroLevel'; level: number } | { t: 'heroDeath'; x: number; z: number } | { t: 'heroRespawn'; x: number; z: number }
   | { t: 'skill'; id: HeroSkillId; x: number; z: number }
   | { t: 'wave'; index: number; boss?: 1 | 2 | 3; bonus: number }
@@ -285,6 +300,7 @@ export function starsFor(lives: number, maxLives: number) {
 export class Engine {
   /** The level as played: its definition, with only the towers the player kept. The definition itself is shared. */
   level: LevelDef
+  readonly classicTowers: boolean
   private readonly def: LevelDef
   readonly n: number
   readonly paths: PathData[]
@@ -336,22 +352,40 @@ export class Engine {
   private xpBoost = 1
   events: GameEvent[] = []
   stats = { kills: 0, leaked: 0, earned: 0, bossKills: 0, heroKills: 0 }
-  private queue: { t: number; kind: string; path: number; at?: number; lateral?: number }[] = []
+  private queue: { t: number; kind: string; path: number; at?: number; lateral?: number; horde?: boolean }[] = []
   private rng: () => number
   private nextId = 1
   private delayed: { t: number; run: () => void }[] = []
+  private readonly escorts = new Set<Enemy>()
+  private readonly duels = new BossBattle(this, {
+    emit: ev => this.emit(ev),
+    road: (e,d) => samplePath(this.paths[e.path],d),
+    hit: (u,dmg) => this.hurtUnit(u,dmg,null),
+    move: (e,d) => { this.releaseEnemy(e); e.dist = d; this.place(e) },
+    jam: (e,pads) => this.hurlJam(e,e.def.jam!,pads),
+    freeze: pad => {
+      const t = this.towers[pad]
+      if (!t) return
+      t.ice = t.iceMax = ICE_TAPS
+      t.meltT = 0
+      this.emit({t:'jam', mode:'ice', pad})
+    },
+  })
+  private readonly commands = new EnemyTactics(event => this.emit(event))
   private enemyById = new Map<number, Enemy>()
   private unitById = new Map<number, Unit>()
   private tmp = { x: 0, z: 0, dx: 0, dz: 1 }
 
   constructor(level: LevelDef, seed = 1, opts: EngineOptions = {}) {
     this.def = level
+    this.classicTowers = !!level.legacy || level.antiSplash === false
     this.level = opts.towersOff?.length ? { ...level, towers: keptTowers(level.towers, opts.towersOff) } : level
     this.n = level.number
     this.paths = level.map.paths.map(makePath)
     this.power = 1 + .05 * (this.n - 1)
     this.vigor = 1 + .035 * (this.n - 1)
-    this.tech = opts.tech ?? {}
+    // Side missions use their own supplies. Even a fully upgraded campaign must respect a one-life trial.
+    this.tech = level.questId ? {} : opts.tech ?? {}
     this.costMul = techCostMul(this.tech)
     const heroTech = techHero(this.tech)
     this.heroPower = heroTech.power
@@ -400,10 +434,19 @@ export class Engine {
     for (const nt of map.neutral) this.placeTower(nt.pad, nt.kind, true)
   }
 
-  get waveCount() { return this.level.waves.length }
+  get waveCount() { return this.level.endless ? Infinity : this.level.waves.length }
+  private waveAt(index: number) {
+    const { endless, waves, difficulty, map } = this.level
+    return endless && index >= waves.length ? endlessWave(endless.seed, map.lanes, difficulty, index + 1, this.level.antiSplash, this.level.tactics) : waves[index]
+  }
   get spawning() { return this.queue.length > 0 }
   drainEvents() { const out = this.events; this.events = []; return out }
-  private emit(event: GameEvent) { if (this.events.length < 600) this.events.push(event) }
+  /** Observe the simulation clock before the display budget drops any effects. */
+  record?: import('./achievements').BattleRecord
+  private emit(event: GameEvent) {
+    this.record?.log(event)
+    if (this.events.length < 600 || event.t === 'victory' || event.t === 'defeat' || event.t === 'boss' || event.t === 'duel') this.events.push(event)
+  }
   private id() { return this.nextId++ }
   private roll(range: [number, number]) { return lerp(range[0], range[1], this.rng()) }
   enemy(id: number) { return this.enemyById.get(id) }
@@ -428,7 +471,7 @@ export class Engine {
   canCallWave() { return this.phase === 'prep' || (this.phase === 'play' && this.wave < this.waveCount && !this.queue.length) }
 
   private startWave(bonus: number) {
-    const def = this.level.waves[this.wave]
+    const def = this.waveAt(this.wave)
     const number = this.wave + 1
     this.waveHp = def.hp ?? 1
     this.emit({ t: 'wave', index: this.wave, boss: def.boss, bonus })
@@ -445,10 +488,10 @@ export class Engine {
       }
       const wide = g.ranks ?? 0
       for (let i = 0; i < g.count; i++) {
-        if (wide < 2) { this.queue.push({ t: this.time + g.delay + i * g.gap, kind: g.kind, path }); continue }
+        if (wide < 2) { this.queue.push({ t: this.time + g.delay + i * g.gap, kind: g.kind, path, horde: g.horde }); continue }
         // A rank steps off together, evenly spread across the road; a short last rank closes up in the middle.
         const rank = Math.floor(i / wide), files = Math.min(wide, g.count - rank * wide)
-        this.queue.push({ t: this.time + g.delay + rank * g.gap, kind: g.kind, path, at: 0,
+        this.queue.push({ t: this.time + g.delay + rank * g.gap, kind: g.kind, path, at: 0, horde: g.horde,
           lateral: (i % wide - (files - 1) / 2) * (2 * RANK_REACH / (wide - 1)) })
       }
     }
@@ -504,7 +547,7 @@ export class Engine {
   }
   private placeTower(pad: number, kind: TowerKind, neutral: boolean) {
     const p = this.level.map.pads[pad]
-    const stats = applyTech(kind, computeTowerStats(kind, 1), this.tech)
+    const stats = applyTech(kind, computeTowerStats(kind, 1, null, {}, this.classicTowers), this.tech)
     const tower: Tower = {
       id: this.id(), pad, kind, x: p.x, z: p.z, level: 1, spec: null, ranks: {}, stats,
       cooldown: .4, activeT: [], aim: 0, target: -1, disabledT: 0, buffT: 0, buffSpeed: 1, buildT: neutral ? 0 : .6,
@@ -633,6 +676,7 @@ export class Engine {
 
   /** Cheat: the lives counter tapped eleven times. */
   grant(amount = CHEAT_GOLD) {
+    if (this.level.questId && this.level.questKind !== 'side') return false
     this.gold += amount
     this.emit({ t: 'grant', amount })
     return true
@@ -813,7 +857,8 @@ export class Engine {
             if (e.dead || dist2(e.x, e.z, x, z) > fx.r * fx.r) continue
             // Dynamite stuns what stands on the ground; it bursts below the flyers.
             if (fx.stun && e.def.flying) continue
-            this.damage(e, dmg, fx.type, null, 0, true)
+            const mult = fx.finisher && e.hp < e.maxHp * .4 ? 2 : e.def.flying ? 1 + (fx.airBonus ?? 0) : 1
+            this.damage(e, dmg * mult, fx.type, null, 0, true)
             if (e.dead) continue
             if (fx.burn) this.burn(e, dmg * fx.burn, 3, null)
             if (fx.slow) this.slow(e, fx.slow.f, fx.slow.t)
@@ -874,12 +919,13 @@ export class Engine {
           if (!target) break
           hit.add(target.id)
           pts.push({ x: target.x, y: target.y + target.def.height * .6, z: target.z })
-          this.damage(target, dmg * Math.pow(.9, j), fx.type, null, 0, true)
+          this.damage(target, dmg * Math.pow(.9, j), fx.type, null, 0, true, false, fx.siphon ? undefined : 'shock')
+          if (fx.siphon) u.hp = Math.min(u.maxHp, u.hp + fx.siphon * u.maxHp)
           if (!target.dead && fx.stun) this.stun(target, fx.stun)
           from = target
           reach = fx.range
         }
-        this.emit({ t: 'chain', pts, color: '#bfe6ff' })
+        this.emit({ t: 'chain', pts, color: fx.siphon ? '#bc81ff' : '#bfe6ff' })
         this.emit({ t: 'skill', id, x: u.x, z: u.z })
         u.attackAnim = 0
         break
@@ -887,15 +933,20 @@ export class Engine {
       case 'line': {
         // A shot from the hero towards the tapped point that pierces everything along its line.
         let dx = x - u.x, dz = z - u.z
-        const d = Math.hypot(dx, dz) || 1
-        dx /= d; dz /= d
+        const d = Math.hypot(dx, dz)
+        if (d < .001 && (fx.burn || fx.push)) return false
+        dx /= d || 1; dz /= d || 1
         const dmg = at(fx.dmg, rank) * power
         for (const e of this.enemies) {
           if (e.dead) continue
           const along = (e.x - u.x) * dx + (e.z - u.z) * dz
           if (along < -.5 || along > fx.len) continue
           const away = Math.abs((e.x - u.x) * dz - (e.z - u.z) * dx)
-          if (away <= fx.width) this.damage(e, dmg, fx.type, null, 0, true)
+          if (away > fx.width) continue
+          this.damage(e, dmg, fx.type, null, 0, true)
+          if (e.dead) continue
+          if (fx.burn) this.burn(e, dmg * fx.burn, 3, null)
+          if (fx.push) this.pushBack(e, fx.push)
         }
         u.heading = Math.atan2(dx, dz)
         u.attackAnim = 0
@@ -1002,7 +1053,7 @@ export class Engine {
     if (this.phase !== 'play') return
     while (this.queue.length && this.queue[0].t <= this.time) {
       const next = this.queue.shift()!
-      const e = this.spawnEnemy(next.kind, next.path, next.at ?? 0, next.lateral)
+      const e = this.spawnEnemy(next.kind, next.path, next.at ?? 0, next.lateral, next.horde)
       if (next.at) {
         // A paratrooper needs a moment to get out of its harness.
         e.stunT = .5
@@ -1017,15 +1068,17 @@ export class Engine {
     }
   }
 
-  spawnEnemy(kind: string, path: number, dist: number, lateral?: number) {
+  spawnEnemy(kind: string, path: number, dist: number, lateral?: number, horde = false) {
     const def = ENEMIES[kind]
-    let hp = def.hp * this.level.hpMul * this.waveHp
+    let hp = def.hp * this.level.hpMul * this.waveHp * (horde ? .4 : 1)
+    const attack = (1 + .025 * (this.n - 1)) * this.level.dmgMul * (this.level.endless ? 1 + .035 * Math.max(0, this.wave - 1) : 1)
     if (def.boss) hp *= bossHealthScale(this.n, def.boss) * (this.level.bossHpMul ?? 1)
+    if (def.boss === 3) hp *= this.level.finalHpMul ?? 1
     const rand = () => this.rng()
     const cd = (v?: { cd: number }) => (v ? v.cd * (.45 + rand() * .4) : 0)
     const e: Enemy = {
       id: this.id(), kind, def, hp, maxHp: hp, path, dist, lateral: lateral ?? (def.boss || def.flying ? 0 : (rand() - .5) * 1.2),
-      x: 0, y: 0, z: 0, heading: 0, slowF: 1, slowT: 0, aura: 1, stunT: 0, rootT: 0, burnDps: 0, burnT: 0, boom: null,
+      x: 0, y: 0, z: 0, heading: 0, slowF: 1, slowT: 0, aura: 1, stunT: 0, rootT: 0, controlFatigue: 0, pushCount: 0, burnDps: 0, burnT: 0, boom: null,
       poisonDps: 0, poisonT: 0, shred: 0, shredT: 0, mrShred: 0, mrShredT: 0, mark: 0, markT: 0, hasteMul: 1, hasteT: 0, shieldT: 0,
       pauseT: 0, roarT: def.boss ? 3.5 : Infinity, chargeT: 0, raged: false, revived: false,
       blockUnit: -1, blockBarrier: -1, lead: -1, leadT: 0, attackT: def.interval * rand(), attackAnim: 9,
@@ -1033,13 +1086,20 @@ export class Engine {
         jam: def.jam ? 6 + def.jam.cd * .3 * rand() : 0, hurl: def.hurl ? 2 + def.hurl.cd * .4 * rand() : 0, shoot: def.ranged ? def.ranged.cd * rand() : 0,
         charge: cd(def.charge), dash: def.dash ? 5 + def.dash.cd * .4 * rand() : 0,
         selfHeal: def.selfHeal ? 4 : 0, fortify: def.fortify ? 5 + rand() * 3 : 0, drop: def.drop ? 6 + rand() * 4 : 0 },
+      reserve: hp * (def.absorb?.capacity ?? 0), counterAt: 0,
       guard: 0, ward: 0, wardT: 0, mendT: 0, mends: 0, hurtT: 9, resistT: 9, resist: 'armor',
-      flash: 0, moving: true, dead: false, age: 0, dmgMul: (1 + .025 * (this.n - 1)) * this.level.dmgMul, bounty: def.boss ? Math.round(def.bounty * this.level.bountyMul) : def.bounty * this.level.bountyMul / (this.level.crowd ?? 1),
+      flash: 0, moving: true, dead: false, age: 0, dmgMul: attack, bounty: def.boss ? Math.round(def.bounty * this.level.bountyMul) : def.bounty * this.level.bountyMul / (this.level.crowd ?? 1),
     }
+    if (horde) { e.horde = true; e.bounty *= .1 }
+    if (this.level.tactics) train(e, tacticsStage(this.level, this.wave))
     this.place(e)
     this.enemies.push(e)
     this.enemyById.set(e.id, e)
-    if (def.boss) this.emit({ t: 'boss', kind, tier: def.boss })
+    if (def.ward || def.absorb) this.escorts.add(e)
+    if (def.boss) {
+      this.emit({ t: 'boss', kind, tier: def.boss })
+      if (this.level.duels) this.duels.enter(e)
+    }
     return e
   }
 
@@ -1056,7 +1116,7 @@ export class Engine {
     for (const e of this.enemies) e.guard = 0
     for (const g of this.enemies) {
       const guard = g.def.guard
-      if (!guard || g.dead) continue
+      if (!guard || g.dead || (this.level.tactics && g.stunT > 0)) continue
       const r2 = guard.r * guard.r
       for (const o of this.enemies) if (!o.dead && dist2(o.x, o.z, g.x, g.z) <= r2) o.guard = Math.max(o.guard, guard.reduce)
     }
@@ -1067,6 +1127,11 @@ export class Engine {
       e.flash = Math.max(0, e.flash - dt)
       e.attackAnim += dt
       if (e.slowT > 0) e.slowT -= dt
+      // Consecutive disables build resolve, then it decays while the enemy can walk.
+      if (!this.classicTowers && (e.stunT > 0 || e.rootT > 0 || e.controlFatigue > 0)) {
+        const held = e.stunT > 0 || e.rootT > 0
+        e.controlFatigue = Math.max(0, Math.min(3, e.controlFatigue + (held ? dt : -dt * .45)))
+      }
       if (e.stunT > 0) e.stunT -= dt
       if (e.rootT > 0) e.rootT -= dt
       if (e.shredT > 0 && (e.shredT -= dt) <= 0) e.shred = 0
@@ -1086,19 +1151,21 @@ export class Engine {
       }
       if (e.poisonT > 0) {
         e.poisonT -= dt
-        this.damage(e, e.poisonDps * dt, 'true', null, 0)
+        this.damage(e, e.poisonDps * dt, 'true', null, 0, false, false, 'poison')
       }
       if (e.dead) continue
       // A boss regrows its share of the health it was given; others scale with the level. Fire and poison keep wounds open.
       if (e.def.regen && e.burnT <= 0 && e.poisonT <= 0) e.hp = Math.min(e.maxHp, e.hp + e.def.regen * (e.def.boss ? e.maxHp / e.def.hp : this.level.hpMul) * dt)
-      this.enemyAbilities(e, dt)
+      const casting = e.duel ? this.duels.update(e,dt) : false
+      if (!casting && e.combat) this.commands.update(e, dt, this.time, this.enemies)
+      if (!casting && !e.combat?.cast && (!this.level.tactics || e.stunT <= 0 || !!e.def.boss)) this.enemyAbilities(e, dt)
       if (e.dead) continue
-      if (e.def.boss && (e.roarT -= dt) <= 0 && e.stunT <= 0) this.roar(e)
+      if (!casting && e.def.boss && (e.roarT -= dt) <= 0 && e.stunT <= 0) this.roar(e)
       const blocker = e.blockUnit >= 0 ? this.unitById.get(e.blockUnit) : undefined
       const wall = e.blockBarrier >= 0 ? this.barriers.find(b => b.id === e.blockBarrier) : undefined
       if (e.blockUnit >= 0 && (!blocker || blocker.dead)) e.blockUnit = -1
       if (e.blockBarrier >= 0 && !wall) e.blockBarrier = -1
-      const disabled = e.stunT > 0
+      const disabled = casting || e.stunT > 0 || !!e.combat?.cast
       const shooting = !blocker && !wall && e.def.ranged ? this.enemyShoot(e, dt, disabled) : false
       if (blocker && !blocker.dead) {
         e.moving = false
@@ -1111,9 +1178,11 @@ export class Engine {
         e.moving = false
       } else {
         const slow = Math.min(e.slowT > 0 ? e.slowF : 1, e.aura) * (this.warpT > 0 ? this.warpF : 1)
-        let speed = e.def.speed * slow * e.hasteMul * (e.chargeT > 0 ? e.def.charge!.mul : 1) * (e.raged ? e.def.rage!.mul : 1)
+        const haste = e.combat?.frenzyT ? Math.max(e.hasteMul, 1.2) : e.hasteMul
+        let speed = e.def.speed * slow * haste * (e.chargeT > 0 ? e.def.charge!.mul : 1) * (e.raged ? e.def.rage!.mul : 1)
+        if (e.duel?.phase === 2) speed *= 1.1
         if (disabled || e.pauseT > 0 || (e.rootT > 0 && !e.def.flying)) speed = 0
-        e.moving = speed > 0
+        e.moving = speed > 0 || !!e.duel?.rush
         let next = e.dist + speed * dt
         // Escorts keep behind the ally they guard: healers stay out of melee, drummers inside the column,
         // marksmen shoot over the front line. One that got ahead waits for its ally to pass.
@@ -1158,7 +1227,7 @@ export class Engine {
   /** A ranged enemy stops to shoot the nearest soldier, the hero, or a wall ahead on its road. */
   private enemyShoot(e: Enemy, dt: number, disabled: boolean) {
     const r = e.def.ranged!
-    e.cds.shoot -= dt
+    e.cds.shoot -= dt * (e.combat?.focusT ? 1.4 : e.duel?.phase === 2 ? 1.25 : 1)
     const flying = this.hero.dragonT > 0 ? this.hero.unit : null
     let unit: Unit | null = null, best = r.range * r.range
     for (const u of this.units) {
@@ -1182,7 +1251,7 @@ export class Engine {
     if (disabled || e.cds.shoot > 0) return true
     e.cds.shoot = r.cd
     e.attackAnim = 0
-    const dmg = this.roll(r.dmg) * e.dmgMul
+    const dmg = this.roll(r.dmg) * e.dmgMul * (e.combat?.focusT ? 1.3 : 1)
     const y = e.def.height * .7
     this.emit({ t: 'enemyShot', x: e.x, y, z: e.z, tx, ty: unit ? .8 : 1, tz })
     const target = unit, block = wall
@@ -1231,7 +1300,7 @@ export class Engine {
         e.cds.heal = def.heal.cd
       } else e.cds.heal = .6
     }
-    if (def.hurl && e.stunT <= 0 && (e.cds.hurl -= dt) <= 0) {
+    if (def.hurl && e.stunT <= 0 && (e.cds.hurl -= dt * (e.combat?.focusT ? 1.4 : 1)) <= 0) {
       const path = this.paths[e.path]
       const land = Math.min(path.length - 4, e.dist + def.hurl.ahead)
       if (land > e.dist + 2) {
@@ -1263,7 +1332,7 @@ export class Engine {
       this.emit({ t: 'ability', kind: 'summon', x: e.x, z: e.z, r: 1.6, by: e.id })
       e.cds.summon = def.summon.cd
     }
-    if (def.disable && (e.cds.disable -= dt) <= 0) {
+    if (!e.duel && def.disable && (e.cds.disable -= dt) <= 0) {
       const r2 = def.disable.r * def.disable.r
       let any = false
       for (const t of this.towers) {
@@ -1308,8 +1377,8 @@ export class Engine {
         e.cds.drop = def.drop.cd
       } else e.cds.drop = 1
     }
-    if (def.jam && (e.cds.jam -= dt) <= 0) e.cds.jam = this.hurlJam(e, def.jam) ? def.jam.cd : .8
-    if (def.stomp && (e.cds.stomp -= dt) <= 0) {
+    if (!e.duel && def.jam && (e.cds.jam -= dt) <= 0) e.cds.jam = this.hurlJam(e, def.jam) ? def.jam.cd : .8
+    if (!e.duel && def.stomp && (e.cds.stomp -= dt) <= 0) {
       const r2 = def.stomp.r * def.stomp.r
       const flying = this.hero.dragonT > 0 ? this.hero.unit : null
       const victims = this.units.filter(u => !u.dead && u !== flying && dist2(u.x, u.z, e.x, e.z) <= r2)
@@ -1333,7 +1402,7 @@ export class Engine {
       e.cds.shield = def.shield.cd
     }
     const path = this.paths[e.path]
-    if (def.charge && (e.cds.charge -= dt) <= 0) {
+    if (!e.duel && def.charge && (e.cds.charge -= dt) <= 0) {
       // A charge shakes off whoever holds it and runs through soldiers until it ends; never into the castle gate.
       if (e.stunT <= 0 && e.pauseT <= 0 && !e.def.flying && e.dist < path.length - 9) {
         this.releaseEnemy(e)
@@ -1342,7 +1411,7 @@ export class Engine {
         e.cds.charge = def.charge.cd
       } else e.cds.charge = .8
     }
-    if (def.dash && (e.cds.dash -= dt) <= 0) {
+    if (!e.duel && def.dash && (e.cds.dash -= dt) <= 0) {
       const to = Math.min(path.length - 7, e.dist + def.dash.dist)
       if (e.stunT <= 0 && to > e.dist + 1) {
         // A burrow goes under soldiers and walls, a blink jumps over them; either way the boss comes up further down its road.
@@ -1367,9 +1436,9 @@ export class Engine {
   private enemyAttack(e: Enemy, dt: number, unit: Unit | null, wall: Barrier | null) {
     e.attackT -= dt
     if (e.attackT > 0) return
-    e.attackT = e.def.interval
+    e.attackT = e.def.interval * (e.duel?.phase === 2 ? .8 : 1)
     e.attackAnim = 0
-    const dmg = this.roll(e.def.dmg) * e.dmgMul
+    const dmg = this.roll(e.def.dmg) * e.dmgMul * (e.combat?.frenzyT ? 1.35 : 1)
     if (unit) {
       this.hurtUnit(unit, dmg, e)
     } else if (wall) {
@@ -1395,8 +1464,44 @@ export class Engine {
     this.emit({ t: 'leak', lives: e.def.lives, x: e.x, z: e.z })
   }
 
+  /** Only tower area effects consult the escorts. A direct shot, a piercing bolt and a
+   * hero's skills always reach the selected unit. Identical auras cannot multiply. */
+  private foldedRadius(x: number, z: number, r: number) {
+    for (const source of this.escorts) {
+      const field = source.def.ward
+      if (!field || source.dead || source.stunT > 0 || dist2(x,z,source.x,source.z) > field.r ** 2) continue
+      const inner = r * (1 - field.reduce)
+      if (source.counterAt <= this.time) {
+        source.counterAt = this.time + .32
+        this.emit({t:'intercept', mode:'fold', x, z, sx:source.x, sz:source.z, r:inner, outer:r})
+      }
+      return inner
+    }
+    return r
+  }
+
+  /** Pay from the closest live guard's finite pool, after resistance and marks. */
+  private absorbSplash(target: Enemy, amount: number) {
+    let guard: Enemy | undefined, nearest = Infinity
+    for (const source of this.escorts) {
+      const field = source.def.absorb
+      if (!field || source === target || source.dead || source.stunT > 0 || source.reserve <= 0) continue
+      const d = dist2(source.x,source.z,target.x,target.z)
+      if (d <= field.r ** 2 && d < nearest) { guard=source; nearest=d }
+    }
+    if (!guard) return amount
+    const payment = Math.min(guard.reserve, amount * guard.def.absorb!.share)
+    guard.reserve -= payment
+    if (guard.counterAt <= this.time || guard.reserve === 0) {
+      guard.counterAt = this.time + .2
+      this.emit({t:'intercept', mode:guard.reserve > 0 ? 'absorb' : 'break', x:target.x, z:target.z,
+        sx:guard.x, sz:guard.z, r:guard.def.absorb!.r, outer:0})
+    }
+    return amount - payment
+  }
+
   /** Applies mitigation and returns the damage dealt. */
-  damage(e: Enemy, amount: number, type: DamageType, tower: Tower | null, armorPen: number, byHero = false): number {
+  damage(e: Enemy, amount: number, type: DamageType, tower: Tower | null, armorPen: number, byHero = false, splash = false, element?: Resistance): number {
     if (e.dead || amount <= 0) return 0
     let a = amount
     const shield = e.def.shield
@@ -1405,13 +1510,20 @@ export class Engine {
     if (cut > 0 && type !== 'true') a *= 1 - cut
     if (type === 'physical') a *= 1 - Math.max(0, e.def.armor - e.shred) * (1 - armorPen)
     else if (type === 'magic') a *= 1 - Math.max(0, e.def.mr - e.mrShred)
+    if (e.combat) {
+      const resistance = element ?? (tower?.kind === 'lightning' || (tower?.kind === 'balloon' && tower.spec === 'storm') ? 'shock' : undefined)
+      a = this.commands.mitigate(e, a, type, resistance)
+    }
     // For show: a hit that armour, magic resistance or a ward mostly swallowed makes the target brace instead of reel.
     if (amount > 1) {
       if (a < amount * .62) { e.resistT = 0; e.resist = type === 'magic' ? 'magic' : cut > 0 && e.def.armor < .4 ? 'ward' : 'armor' }
       else e.hurtT = 0
     }
     a *= 1 + e.mark
+    if (splash && tower && this.escorts.size) a = this.absorbSplash(e,a)
     e.hp -= a
+    if (e.duel) this.duels.damage(e,a)
+    if (e.combat?.cast && (e.hp <= 0 || a >= e.maxHp * .12)) this.commands.interrupt(e)
     if (a > 1) e.flash = .1
     if (tower) tower.damage += a
     if (e.hp <= 0) this.kill(e, tower, byHero)
@@ -1422,6 +1534,7 @@ export class Engine {
     if (e.def.revive && !e.revived) {
       // The first fall does not count: the boss gets up again with part of its health, and pays out only at the second.
       e.revived = true
+      if (e.duel) this.duels.revive(e)
       e.hp = e.maxHp * e.def.revive.hp
       e.burnT = 0; e.poisonT = 0; e.boom = null; e.chargeT = 0
       e.pauseT = Math.max(e.pauseT, 2.2)
@@ -1431,6 +1544,7 @@ export class Engine {
     e.dead = true
     e.hp = 0
     this.releaseEnemy(e)
+    if (e.duel) this.duels.death(e)
     this.bountyCarry += e.bounty
     const pay = Math.floor(this.bountyCarry + 1e-9)
     this.bountyCarry -= pay
@@ -1440,9 +1554,9 @@ export class Engine {
     if (e.def.boss) this.stats.bossKills++
     if (byHero) this.stats.heroKills++
     if (tower) tower.kills++
-    const share = e.def.boss ? 1 : 1 / (this.level.crowd ?? 1)
+    const share = e.def.boss ? 1 : (e.horde ? .1 : 1) / (this.level.crowd ?? 1)
     this.gainXp(e.def.bounty * XP_RATE * share * (byHero ? 1.6 : 1) * (e.kind === 'spiderling' ? .3 : 1))
-    this.emit({ t: 'kill', x: e.x, y: e.y, z: e.z, boss: e.def.boss ?? 0, gold: pay, kind: e.kind })
+    this.emit({ t: 'kill', x: e.x, y: e.y, z: e.z, boss: e.def.boss ?? 0, gold: pay, kind: e.kind, byHero, towerKind: tower?.kind })
     if (e.def.spawnOnDeath) {
       for (let i = 0; i < e.def.spawnOnDeath.count; i++) {
         this.spawnEnemy(e.def.spawnOnDeath.kind, e.path, Math.max(0, e.dist - i * .35), e.lateral + (i - .5) * .6)
@@ -1531,11 +1645,12 @@ export class Engine {
   }
   stun(e: Enemy, t: number) {
     if (e.def.boss && e.def.boss >= 2) return
-    e.stunT = Math.max(e.stunT, e.def.boss ? t * .5 : t)
+    e.stunT = Math.max(e.stunT, (e.def.boss ? t * .5 : t) / (1 + e.controlFatigue))
+    if (e.combat && e.stunT > 0) this.commands.interrupt(e)
   }
   root(e: Enemy, t: number) {
     if (e.def.flying || e.def.boss) return
-    e.rootT = Math.max(e.rootT, t)
+    e.rootT = Math.max(e.rootT, t / (1 + e.controlFatigue))
   }
   burn(e: Enemy, dps: number, t: number, boom: { dmg: number; r: number } | null) {
     e.burnDps = e.burnT > 0 ? Math.max(e.burnDps, dps) : dps
@@ -1545,6 +1660,8 @@ export class Engine {
   private pushBack(e: Enemy, d: number) {
     if (e.def.boss) return
     this.releaseEnemy(e)
+    // Full first displacement, then 50%, 25% ... so a pair of towers cannot reset a lane forever.
+    if (!this.classicTowers) d *= .5 ** e.pushCount++
     e.dist = Math.max(0, e.dist - d)
     this.place(e)
   }
@@ -1745,8 +1862,13 @@ export class Engine {
     this.emit({ t: 'unitDeath', x: u.x, z: u.z, role: u.role })
     if (u.stats?.deathNova && u.role !== 'hero') {
       const nova = u.stats.deathNova
-      for (const e of this.enemies) if (!e.dead && dist2(e.x, e.z, u.x, u.z) <= nova.r * nova.r) this.damage(e, nova.dmg, 'magic', null, 0)
-      this.emit({ t: 'fx', name: 'darkblast', x: u.x, z: u.z, r: nova.r })
+      const owner = !this.classicTowers ? this.towerById(u.tower) : null
+      const r = owner ? this.foldedRadius(u.x, u.z, nova.r) : nova.r
+      for (const e of this.enemies) {
+        if (e.dead || (!this.classicTowers && e.def.flying) || dist2(e.x, e.z, u.x, u.z) > r * r) continue
+        this.damage(e, nova.dmg, 'magic', owner, 0, false, true)
+      }
+      this.emit({ t: 'fx', name: 'darkblast', x: u.x, z: u.z, r })
     }
     if (u.role === 'hero') {
       this.hero.respawnT = Math.max(6, heroStats(this.hero.level, this.hero.id).respawn - Math.min(12, this.hero.level) * .4)
@@ -1781,7 +1903,7 @@ export class Engine {
   /** Re-resolves stats after any purchase and keeps the soldier roster in sync. */
   private refreshTower(tower: Tower) {
     const old = tower.stats
-    tower.stats = applyTech(tower.kind, computeTowerStats(tower.kind, tower.level, tower.spec, tower.ranks), this.tech)
+    tower.stats = applyTech(tower.kind, computeTowerStats(tower.kind, tower.level, tower.spec, tower.ranks, this.classicTowers), this.tech)
     const actives = tower.stats.actives
     tower.activeT = actives.map((a, i) => (old.actives[i] && tower.activeT[i] !== undefined ? tower.activeT[i] : a.cd * .4))
     const s = tower.stats.soldiers
@@ -1853,28 +1975,32 @@ export class Engine {
   /** Shared melee logic for soldiers, militia and the hero. Returns true when busy. */
   private unitCombat(u: Unit, dt: number, cx: number, cz: number): boolean {
     u.engaged = u.engaged.filter(id => { const e = this.enemyById.get(id); return !!e && !e.dead && e.blockUnit === u.id })
+    const reinforce = !this.classicTowers && u.tower >= 0
     let target = u.engaged.length ? this.enemyById.get(u.engaged[0]) : undefined
+    if (reinforce && target) u.target = target.id
     if (!target && u.target >= 0) {
       const t = this.enemyById.get(u.target)
       if (t && !t.dead && dist2(t.x, t.z, cx, cz) <= (u.leash + 1.2) ** 2) target = t
       else u.target = -1
     }
-    if (!target) {
+    // A helper may keep striking a friend's target, but should peel off to stop a new arrival.
+    const helping = reinforce && !u.engaged.length && target && (target.blockUnit >= 0 || target.blockBarrier >= 0 || target.chargeT > 0)
+    if (!target || (helping && this.enemies.length > 1)) {
       // Intercept the most advanced enemy nobody holds yet, else help a friend.
       const leash2 = u.leash * u.leash
       let free: Enemy | null = null, freeScore = -Infinity, assist: Enemy | null = null, assistD = Infinity
       for (const e of this.enemies) {
         if (e.dead || e.def.flying || e.def.ethereal) continue
         if (dist2(e.x, e.z, cx, cz) > leash2) continue
-        if (e.blockUnit < 0 && e.blockBarrier < 0) {
+        if (e.blockUnit < 0 && e.blockBarrier < 0 && (!reinforce || e.chargeT <= 0)) {
           const score = e.dist / this.paths[e.path].length - Math.sqrt(dist2(e.x, e.z, u.x, u.z)) * .01
           if (score > freeScore) { free = e; freeScore = score }
-        } else {
+        } else if (!target) {
           const d = dist2(e.x, e.z, u.x, u.z)
           if (d < assistD) { assist = e; assistD = d }
         }
       }
-      target = free ?? assist ?? undefined
+      target = free ?? target ?? assist ?? undefined
       if (target) u.target = target.id
     }
     if (!target) {
@@ -1902,6 +2028,18 @@ export class Engine {
     if (!holds && target.blockUnit < 0 && target.blockBarrier < 0 && target.chargeT <= 0 && u.engaged.length < u.capacity && d < reach + .35) {
       target.blockUnit = u.id
       u.engaged.push(target.id)
+    }
+    // Extra slots pin nearby foes without granting extra attacks or abandoning the first opponent.
+    if (reinforce && u.engaged.length && u.engaged.length < u.capacity && u.engaged.length < this.enemies.length) {
+      const leash2 = u.leash * u.leash
+      for (const e of this.enemies) {
+        if (e.dead || e.blockUnit >= 0 || e.blockBarrier >= 0 || e.chargeT > 0 || e.def.flying || e.def.ethereal) continue
+        const intercept = .62 + e.def.scale * .3 + .35
+        if (dist2(e.x, e.z, u.x, u.z) >= intercept * intercept || dist2(e.x, e.z, cx, cz) > leash2) continue
+        e.blockUnit = u.id
+        u.engaged.push(e.id)
+        if (u.engaged.length === u.capacity) break
+      }
     }
     if (d > reach) {
       const k = (d - reach * .9) / d
@@ -1946,7 +2084,8 @@ export class Engine {
       }
     }
     if (s?.root && !target.dead && (!s.root.chance || this.rng() < s.root.chance)) this.root(target, s.root.t)
-    this.emit({ t: 'melee', x: target.x, z: target.z, hero, id: target.id })
+    const source = u.tower >= 0 ? this.towerById(u.tower) : undefined
+    this.emit({ t: 'melee', x: target.x, z: target.z, hero, towerKind: source?.kind, towerLevel: visualRank(source), id: target.id })
   }
 
   private updateUnits(dt: number) {
@@ -1974,20 +2113,21 @@ export class Engine {
       if (u.chargeT > 0) u.chargeT -= dt
       if (u.stunT > 0) { u.stunT -= dt; u.moving = false; continue }
       const s = u.stats
+      const tower = u.tower >= 0 ? this.towerById(u.tower) : null
       if (s?.regen && !u.engaged.length) u.hp = Math.min(u.maxHp, u.hp + s.regen * dt)
       if (u.role === 'special' && s?.special?.stomp) {
         u.stompT -= dt
         if (u.stompT <= 0) {
           const st = s.special.stomp
-          const hit = this.enemies.filter(e => !e.dead && !e.def.flying && dist2(e.x, e.z, u.x, u.z) <= st.r * st.r)
+          const r = this.foldedRadius(u.x, u.z, st.r)
+          const hit = this.enemies.filter(e => !e.dead && !e.def.flying && dist2(e.x, e.z, u.x, u.z) <= r * r)
           if (hit.length) {
-            for (const e of hit) { this.stun(e, st.stun); this.damage(e, u.dmg[1], 'physical', null, 0) }
-            this.emit({ t: 'fx', name: 'quake', x: u.x, z: u.z, r: st.r })
+            for (const e of hit) { this.stun(e, st.stun); this.damage(e, u.dmg[1], 'physical', this.classicTowers ? null : tower, 0, false, true) }
+            this.emit({ t: 'fx', name: 'quake', x: u.x, z: u.z, r })
             u.stompT = st.cd
           } else u.stompT = .5
         }
       }
-      const tower = u.tower >= 0 ? this.towerById(u.tower) : null
       const cx = u.role === 'soldier' || u.role === 'special' ? tower?.rallyX ?? u.anchorX : u.anchorX
       const cz = u.role === 'soldier' || u.role === 'special' ? tower?.rallyZ ?? u.anchorZ : u.anchorZ
       if (this.unitCombat(u, dt, cx, cz)) continue
@@ -2020,11 +2160,33 @@ export class Engine {
     const s = tower.stats
     const r2 = s.range * s.range
     let best: Enemy | null = null, bestRemain = Infinity
+    let preferred: Enemy | null = null, preferredRemain = Infinity
+    const mage = !this.classicTowers && tower.kind === 'mage'
+    const rockets = !this.classicTowers && tower.kind === 'rocket'
     for (const e of this.enemies) {
       if (e.dead || !this.canHit(s, e) || dist2(e.x, e.z, tower.x, tower.z) > r2) continue
       const remain = this.paths[e.path].length - e.dist
       if (remain < bestRemain) { best = e; bestRemain = remain }
+      if (remain < preferredRemain && ((rockets && e.def.flying)
+        || (mage && e.def.mr < .35 && (e.def.armor >= .3 || e.def.hp >= 180)))) {
+        preferred = e
+        preferredRemain = remain
+      }
     }
+    // Prioritize a counter near the front of the column without abandoning the gate.
+    if (best && bestRemain > 3 && !best.def.boss && this.escorts.size && (tower.kind==='mage' || tower.kind==='archer')) {
+      let lead = bestRemain + 3
+      for (const e of this.escorts) {
+        if (e.dead || (tower.kind==='mage' ? !e.def.absorb || e.reserve<=0 : !e.def.ward)) continue
+        const distance = this.paths[e.path].length - e.dist
+        if (distance < lead && dist2(e.x,e.z,tower.x,tower.z) <= r2 && this.canHit(s,e)) {
+          preferred = e
+          preferredRemain = distance
+          lead = distance
+        }
+      }
+    }
+    if (preferred && bestRemain > 3 && !best?.def.boss && (rockets || preferredRemain <= bestRemain + 3)) return preferred
     return best
   }
 
@@ -2077,7 +2239,7 @@ export class Engine {
           if (e.dead) continue
           const d = dist2(e.x, e.z, tower.x, tower.z)
           if (s.auraSlow && d <= s.range * s.range) e.aura = Math.min(e.aura, 1 - (1 - s.auraSlow) * (e.def.boss ? .5 : 1))
-          if (s.auraDps && d <= r * r && this.canHit(s, e)) this.damage(e, s.auraDps.dps * dt, s.auraDps.type, tower, 0)
+          if (s.auraDps && d <= r * r && this.canHit(s, e)) this.damage(e, s.auraDps.dps * dt, s.auraDps.type, tower, 0, false, true)
         }
       }
       tower.cooldown -= dt * rate
@@ -2125,6 +2287,7 @@ export class Engine {
     switch (s.style) {
       case 'arrow': case 'magic': case 'element': {
         const list = s.targetsCount > 1 ? this.inRange(tower).slice(0, s.targetsCount) : [target]
+        if (!list.includes(target)) list[list.length - 1] = target
         let element = 0
         if (s.style === 'element') {
           const spec = tower.spec ? ['pyro', 'cryo', 'tempest', 'geo', 'void'].indexOf(tower.spec) : -1
@@ -2132,9 +2295,9 @@ export class Engine {
         }
         for (const e of list) {
           const speed = s.style === 'arrow' ? 20 : 13
-          this.launchHoming(s.style, tower, null, s, h.x, h.y, h.z, e, speed, roll(), s.type, element)
+          this.launchHoming(s.style, tower, null, s, h.x, h.y, h.z, e, speed, roll() * (e === target ? 1 : s.secondaryMul ?? 1), s.type, element)
         }
-        this.emit({ t: 'shot', style: s.style, x: h.x, y: h.y, z: h.z, tx: target.x, ty: target.y, tz: target.z, color: s.style === 'element' ? ELEMENT_COLORS[element] : color })
+        this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: s.style, x: h.x, y: h.y, z: h.z, tx: target.x, ty: target.y, tz: target.z, color: s.style === 'element' ? ELEMENT_COLORS[element] : color })
         break
       }
       case 'cannon': case 'bomb': {
@@ -2143,8 +2306,9 @@ export class Engine {
         const at = this.lead(target, dur)
         const p = this.projectile('ballistic', s.style, tower, null, s, h.x, h.y, h.z, at.x, 0, at.z, roll(), s.type)
         p.dur = dur
+        p.target = target.id
         p.arc = s.style === 'cannon' ? 1.6 + d * .14 : 3 + d * .26
-        this.emit({ t: 'shot', style: s.style, x: h.x, y: h.y, z: h.z, tx: at.x, ty: 0, tz: at.z, color })
+        this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: s.style, x: h.x, y: h.y, z: h.z, tx: at.x, ty: 0, tz: at.z, color })
         break
       }
       case 'chain':
@@ -2158,26 +2322,30 @@ export class Engine {
       case 'flame': {
         const tp = this.aimPoint(target)
         const dmg = roll()
+        const radius = this.foldedRadius(target.x,target.z,s.splash)
         for (const e of this.enemies) {
           if (e.dead || !this.canHit(s, e)) continue
-          if (e === target || dist2(e.x, e.z, target.x, target.z) <= s.splash * s.splash) this.applyHit(tower, s, e, e === target ? dmg : dmg * .7)
+          if (e === target || dist2(e.x, e.z, target.x, target.z) <= radius * radius) this.applyHit(tower, s, e, e === target ? dmg : dmg * .7, e !== target)
         }
         if (s.zoneOnHit) this.zoneOnHit(tower, s, target.x, target.z)
-        this.emit({ t: 'shot', style: 'flame', x: h.x, y: h.y - .3, z: h.z, tx: tp.x, ty: tp.y, tz: tp.z, color })
+        this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: 'flame', x: h.x, y: h.y - .3, z: h.z, tx: tp.x, ty: tp.y, tz: tp.z, color })
         break
       }
       case 'bind': {
         const list = this.inRange(tower).sort((a, b) => (a.rootT > 0 ? 1 : 0) - (b.rootT > 0 ? 1 : 0)).slice(0, s.targetsCount)
         for (const e of list) this.applyHit(tower, s, e, roll())
-        this.emit({ t: 'bind', from: h, to: list.map(e => this.aimPoint(e)), color })
+        this.emit({ t: 'bind', towerKind: tower.kind, towerLevel: visualRank(tower), from: h, to: list.map(e => this.aimPoint(e)), color })
         break
       }
       case 'rocket': {
-        const list = s.targetsCount > 1 ? this.inRange(tower).slice(0, s.targetsCount) : [target]
-        list.forEach((e, i) => {
-          this.launchHoming('rocket', tower, null, s, h.x + (i - (list.length - 1) / 2) * .3, h.y, h.z, e, 10.5, roll(), s.type, 0)
+        const list = s.targetsCount > 1 ? this.inRange(tower) : [target]
+        if (s.targetsCount > 1 && !this.classicTowers) {
+          list.sort((a, b) => Number(b === target) - Number(a === target) || Number(!!b.def.flying) - Number(!!a.def.flying))
+        }
+        list.slice(0, s.targetsCount).forEach((e, i) => {
+          this.launchHoming('rocket', tower, null, s, h.x + (i - (Math.min(list.length, s.targetsCount) - 1) / 2) * .3, h.y, h.z, e, 10.5, roll(), s.type, 0)
         })
-        this.emit({ t: 'shot', style: 'rocket', x: h.x, y: h.y, z: h.z, tx: target.x, ty: target.y, tz: target.z, color })
+        this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: 'rocket', x: h.x, y: h.y, z: h.z, tx: target.x, ty: target.y, tz: target.z, color })
         break
       }
       case 'bolt': {
@@ -2189,7 +2357,7 @@ export class Engine {
         p.dirZ = dz / d
         p.maxTravel = s.range + 1.5
         p.pierce = s.pierce
-        this.emit({ t: 'shot', style: 'bolt', x: h.x, y: h.y, z: h.z, tx: tp.x, ty: tp.y, tz: tp.z, color })
+        this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: 'bolt', x: h.x, y: h.y, z: h.z, tx: tp.x, ty: tp.y, tz: tp.z, color })
         break
       }
       default: break
@@ -2199,7 +2367,7 @@ export class Engine {
   private projectile(motion: Projectile['motion'], style: Projectile['style'], tower: Tower | null, unit: Unit | null, stats: TowerStats | null,
     x: number, y: number, z: number, tx: number, ty: number, tz: number, dmg: number, type: DamageType): Projectile {
     const p: Projectile = {
-      id: this.id(), motion, style, tower, unit, stats, x, y, z, sx: x, sy: y, sz: z, tx, ty, tz, target: -1, speed: 12, t: 0, dur: 1, arc: 0,
+      id: this.id(), motion, style, tower, unit, stats, towerLevel: visualRank(tower ?? (unit && unit.tower >= 0 ? this.towerById(unit.tower) : null)), x, y, z, sx: x, sy: y, sz: z, tx, ty, tz, target: -1, speed: 12, t: 0, dur: 1, arc: 0,
       dmg, type, element: 0, dirX: 0, dirZ: 0, travel: 0, maxTravel: 0, hits: [], pierce: 0, done: false,
     }
     this.projectiles.push(p)
@@ -2216,7 +2384,7 @@ export class Engine {
   }
 
   /** Damage plus every on-hit rider of a tower. */
-  private applyHit(tower: Tower | null, s: TowerStats, e: Enemy, base: number) {
+  private applyHit(tower: Tower | null, s: TowerStats, e: Enemy, base: number, splash = false, element?: Resistance) {
     if (e.dead) return
     let dmg = base
     if (e.def.flying) dmg *= s.airMul
@@ -2224,7 +2392,9 @@ export class Engine {
     let crit = false
     if (s.crit && this.rng() < s.crit.chance) { dmg *= s.crit.mult; crit = true }
     if (s.execute && !e.def.boss && this.rng() < s.execute.chance) { dmg *= s.execute.mult; crit = true }
-    const dealt = this.damage(e, dmg, s.type, tower, s.armorPen)
+    if (!this.classicTowers && tower?.kind === 'archer' && e.def.armor <= .15) dmg *= 1.25
+    const penetration = !this.classicTowers && tower?.kind === 'rocket' && e.def.flying ? .7 : s.armorPen
+    const dealt = this.damage(e, dmg, s.type, tower, penetration, false, splash, element)
     if (crit) this.emit({ t: 'hit', x: e.x, y: e.y + e.def.height, z: e.z, crit: true, amount: Math.round(dealt) })
     if (e.dead) return
     if (s.slow) this.slow(e, s.slow.f, s.slow.t)
@@ -2241,26 +2411,28 @@ export class Engine {
     if (s.knock && this.rng() < s.knock.chance) this.pushBack(e, s.knock.dist)
   }
 
-  private chain(tower: Tower, s: TowerStats, first: Enemy, dmg: number, jumps: number, falloff: number, from: Xyz, color: string) {
+  private chain(tower: Tower, s: TowerStats, first: Enemy, dmg: number, jumps: number, falloff: number, from: Xyz, color: string, prior?: number) {
     const hit = new Set<number>()
+    if (prior !== undefined && !this.classicTowers) hit.add(prior)
     const pts: Xyz[] = [from]
     let current: Enemy | null = first
     let d = dmg
     for (let i = 0; i <= jumps && current; i++) {
       hit.add(current.id)
       pts.push(this.aimPoint(current))
-      this.applyHit(tower, s, current, d)
+      this.applyHit(tower, s, current, d, i > 0 || prior !== undefined, s.style === 'element' ? 'shock' : undefined)
       d *= falloff
       const c: Enemy = current
-      current = this.nearestEnemy(c.x, c.z, 3.6, s.targets !== 'ground', true, e => !hit.has(e.id))
+      const air = s.targets !== 'ground' && (tower.kind !== 'balloon' || this.classicTowers)
+      current = this.nearestEnemy(c.x, c.z, 3.6, air, true, e => !hit.has(e.id))
     }
-    this.emit({ t: 'chain', pts, color })
+    this.emit({ t: 'chain', towerKind: tower.kind, towerLevel: visualRank(tower), pts, color })
   }
 
   private pulse(tower: Tower, s: TowerStats, dmg: number, color: string) {
-    const r2 = s.range * s.range
-    for (const e of this.enemies) if (!e.dead && !e.def.flying && dist2(e.x, e.z, tower.x, tower.z) <= r2) this.applyHit(tower, s, e, dmg)
-    this.emit({ t: 'pulse', x: tower.x, z: tower.z, r: s.range, color })
+    const radius = this.foldedRadius(tower.x,tower.z,s.range)
+    for (const e of this.enemies) if (!e.dead && !e.def.flying && dist2(e.x, e.z, tower.x, tower.z) <= radius * radius) this.applyHit(tower, s, e, dmg, true)
+    this.emit({ t: 'pulse', towerKind: tower.kind, towerLevel: visualRank(tower), x: tower.x, z: tower.z, r: radius, color })
   }
 
   private zoneOnHit(tower: Tower, s: TowerStats, x: number, z: number) {
@@ -2271,6 +2443,7 @@ export class Engine {
   }
   private addZone(tower: Tower | null, x: number, z: number, r: number, dur: number, dps: number, type: DamageType,
     slow: number | undefined, pull: number | undefined, air: boolean, fx: string) {
+    if (tower && dps > 0) r = this.foldedRadius(x,z,r)
     const center = this.paths.map(p => { const hit = projectOnPath(p, x, z); return hit.away <= r + 1 ? hit.along : null })
     this.zones.push({ id: this.id(), x, z, r, t: 0, dur, dps, type, slow, pull, air, fx, tower, center })
   }
@@ -2278,22 +2451,23 @@ export class Engine {
   private explode(p: Projectile, x: number, z: number, r: number, dmg: number, style: string, secondary = false) {
     const s = p.stats!
     const tower = p.tower
-    // Balloon bombs fall through the flyers' altitude, so they hit air as well.
+    // A balloon can hit its chosen flyer on the way down. The blast spreads at ground level.
     const air = style === 'balloon'
+    if (tower) r = this.foldedRadius(x,z,r)
     let first: Enemy | null = null, firstD = Infinity
     for (const e of this.enemies) {
-      if (e.dead || (e.def.flying && !air)) continue
+      if (e.dead || (e.def.flying && (!air || (!this.classicTowers && e.id !== p.target)))) continue
       const d = Math.sqrt(dist2(e.x, e.z, x, z))
       if (d <= r) {
-        this.applyHit(tower, s, e, dmg * (1 - .35 * d / r))
+        this.applyHit(tower, s, e, dmg * (1 - .35 * d / r), secondary || p.target !== e.id)
         if (d < firstD) { first = e; firstD = d }
       }
     }
-    this.emit({ t: 'impact', style: secondary ? 'bomblet' : style, x, z, r, color: TOWERS[tower?.kind ?? 'cannon'].color })
+    this.emit({ t: 'impact', towerKind: tower?.kind, towerLevel: p.towerLevel, style: secondary ? 'bomblet' : style, x, z, r, color: TOWERS[tower?.kind ?? 'cannon'].color })
     if (air && s.chains && tower) {
       const from = { x, y: .6, z }
-      const next = this.nearestEnemy(x, z, 3.6, true, true, e => e !== first)
-      if (next) this.chain(tower, s, next, dmg * s.chainFalloff, s.chains - 1, s.chainFalloff, from, '#b18cff')
+      const next = this.nearestEnemy(x, z, 3.6, this.classicTowers, true, e => e !== first)
+      if (next) this.chain(tower, s, next, dmg * s.chainFalloff, s.chains - 1, s.chainFalloff, from, '#b18cff', first?.id)
     }
     if (secondary || !tower) return
     if (s.bomblets) {
@@ -2349,7 +2523,7 @@ export class Engine {
           if (e.dead || !this.canHit(s, e) || p.hits.includes(e.id)) continue
           if (segmentDistance(e.x, e.z, ox, oz, p.x, p.z) <= .6 + e.def.scale * .2) {
             p.hits.push(e.id)
-            this.applyHit(p.tower, s, e, p.dmg * Math.pow(.85, p.hits.length - 1))
+            this.applyHit(p.tower, s, e, p.dmg * Math.pow(this.classicTowers ? .85 : .72, p.hits.length - 1))
             if (p.hits.length > p.pierce) { p.done = true; break }
           }
         }
@@ -2382,14 +2556,18 @@ export class Engine {
       return
     }
     const s = p.stats!
-    if (target) this.applyHit(p.tower, s, target, p.dmg)
+    if (target) this.applyHit(p.tower, s, target, p.dmg, false, p.style === 'element' && p.element === 2 ? 'shock' : undefined)
+    if (p.style === 'rocket' && target && !s.splash) {
+      this.emit({ t: 'impact', towerKind: 'rocket', towerLevel: p.towerLevel, style: 'rocket', x: target.x, z: target.z, r: .45, color: TOWERS.rocket.color })
+    }
     const x = target?.x ?? p.tx, z = target?.z ?? p.tz
     if (s.splash > 0) {
+      const radius = this.foldedRadius(x,z,s.splash)
       for (const e of this.enemies) {
         if (e === target || e.dead || !this.canHit(s, e)) continue
-        if (dist2(e.x, e.z, x, z) <= s.splash * s.splash) this.applyHit(p.tower, s, e, p.dmg * .6)
+        if (dist2(e.x, e.z, x, z) <= radius * radius) this.applyHit(p.tower, s, e, p.dmg * .6, true)
       }
-      this.emit({ t: 'impact', style: p.style, x, z, r: s.splash, color: ELEMENT_COLORS[p.element] })
+      this.emit({ t: 'impact', towerKind: p.tower?.kind, towerLevel: p.towerLevel, style: p.style, x, z, r: radius, color: ELEMENT_COLORS[p.element] })
     }
     if (p.style === 'element') {
       // Unspecialised elemental towers add a small rider for the element they fired.
@@ -2402,7 +2580,8 @@ export class Engine {
       if (jumps && target) {
         const from = this.aimPoint(target)
         const next = this.nearestEnemy(target.x, target.z, 3.6, true, true, e => e !== target)
-        if (next) this.chain(p.tower!, s, next, p.dmg * s.chainFalloff, jumps - 1, s.chainFalloff, from, ELEMENT_COLORS[2])
+        const retention = !p.tower?.spec && !this.classicTowers ? .45 : s.chainFalloff
+        if (next) this.chain(p.tower!, s, next, p.dmg * retention, jumps - 1, retention, from, ELEMENT_COLORS[2], target.id)
       }
     }
     if (s.zoneOnHit && p.tower) this.zoneOnHit(p.tower, s, x, z)
@@ -2427,15 +2606,18 @@ export class Engine {
         const c = this.densest(tower, a.r, !!a.air, !a.air)
         if (!c) return false
         const x = c.x, z = c.z
-        this.emit({ t: 'fx', name: a.fx, x, z, r: a.r })
+        this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x, z, r: a.r })
         this.later(.5, () => {
+          const radius = this.foldedRadius(x,z,a.r)
+          let remaining = a.limit ?? Infinity
           for (const e of this.enemies) {
-            if (e.dead || (e.def.flying && !a.air) || dist2(e.x, e.z, x, z) > a.r * a.r) continue
-            this.damage(e, a.dmg, a.type, tower, 0)
+            if (e.dead || (e.def.flying && !a.air) || dist2(e.x, e.z, x, z) > radius * radius) continue
+            if (remaining-- <= 0) break
+            this.damage(e, a.dmg, a.type, tower, 0, false, true)
             if (!e.dead && a.stun) this.stun(e, a.stun)
             if (!e.dead && a.burn) this.burn(e, a.burn, 3, null)
           }
-          this.emit({ t: 'impact', style: a.fx, x, z, r: a.r, color: TOWERS[tower.kind].color })
+          this.emit({ t: 'impact', towerKind: tower.kind, towerLevel: visualRank(tower), style: a.fx, x, z, r: radius, color: TOWERS[tower.kind].color })
         })
         return true
       }
@@ -2445,18 +2627,20 @@ export class Engine {
         const t = list.reduce((best, e) => (e.hp > best.hp ? e : best), list[0])
         if (a.execute && !t.def.boss) this.damage(t, t.hp + 1, 'true', tower, 0)
         else this.damage(t, a.dmg, a.type, tower, 0)
-        this.emit({ t: 'fx', name: a.fx, x: t.x, z: t.z, y: t.y, r: 1.2 })
+        this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: t.x, z: t.z, y: t.y, r: 1.2 })
         return true
       }
       case 'multiStrike': {
         const list = this.inRange(tower)
         if (!list.length) return false
-        for (let i = 0; i < a.count; i++) {
-          const e = list[Math.floor(this.rng() * list.length)]
+        const locks = !this.classicTowers && (tower.kind === 'mage' || tower.kind === 'archer')
+        if (locks && tower.kind === 'mage') list.sort((a, b) => b.hp - a.hp)
+        for (let i = 0; i < (locks ? Math.min(a.count, list.length) : a.count); i++) {
+          const e = locks ? list[i] : list[Math.floor(this.rng() * list.length)]
           this.later(i * .12, () => {
             if (e.dead) return
             this.damage(e, a.dmg, a.type, tower, 0)
-            this.emit({ t: 'fx', name: a.fx, x: e.x, z: e.z, y: e.y, r: 1 })
+            this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: e.x, z: e.z, y: e.y, r: 1 })
           })
         }
         return true
@@ -2466,7 +2650,8 @@ export class Engine {
         const c = this.densest(tower, a.r, air, !air)
         if (!c) return false
         this.addZone(tower, c.x, c.z, a.r, a.dur, a.dps, a.type, a.slow, a.pull, air, a.fx)
-        this.emit({ t: 'fx', name: a.fx, x: c.x, z: c.z, r: a.r })
+        this.zones[this.zones.length - 1].limit = a.limit
+        this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: c.x, z: c.z, r: this.zones[this.zones.length - 1].r })
         return true
       }
       case 'line': {
@@ -2483,32 +2668,33 @@ export class Engine {
         for (const e of this.enemies) {
           if (e.dead || (e.def.flying && !a.air)) continue
           if (!pts.some(p => dist2(p.x, p.z, e.x, e.z) <= 1.7 * 1.7)) continue
-          this.damage(e, a.dmg, a.type, tower, 0)
+          this.damage(e, a.dmg, a.type, tower, 0, false, true)
           if (!e.dead && a.stun) this.stun(e, a.stun)
           if (!e.dead && a.burn) this.burn(e, a.burn, 3, null)
         }
-        pts.forEach((p, i) => { if (i % 2 === 0) this.emit({ t: 'fx', name: a.fx, x: p.x, z: p.z, r: 1 }) })
+        pts.forEach((p, i) => { if (i % 2 === 0) this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: p.x, z: p.z, r: 1 }) })
         return true
       }
       case 'nova': {
         const c = this.densest(tower, a.r, false, true)
         if (!c) return false
+        const radius = a.dmg ? this.foldedRadius(c.x,c.z,a.r) : a.r
         for (const e of this.enemies) {
-          if (e.dead || e.def.flying || dist2(e.x, e.z, c.x, c.z) > a.r * a.r) continue
-          this.damage(e, a.dmg, a.type, tower, 0)
+          if (e.dead || e.def.flying || dist2(e.x, e.z, c.x, c.z) > radius * radius) continue
+          this.damage(e, a.dmg, a.type, tower, 0, false, true)
           if (!e.dead && a.root) this.root(e, a.root)
           if (!e.dead && a.stun) this.stun(e, a.stun)
         }
-        this.emit({ t: 'fx', name: a.fx, x: c.x, z: c.z, r: a.r })
+        this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: c.x, z: c.z, r: radius })
         return true
       }
       case 'teleport': {
         const list = this.inRange(tower, s.range, e => !e.def.boss).slice(0, a.count)
         if (!list.length) return false
         for (const e of list) {
-          this.emit({ t: 'fx', name: a.fx, x: e.x, z: e.z, y: e.y, r: .9 })
+          this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: e.x, z: e.z, y: e.y, r: .9 })
           this.pushBack(e, a.dist)
-          this.emit({ t: 'fx', name: a.fx, x: e.x, z: e.z, y: e.y, r: .9 })
+          this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: e.x, z: e.z, y: e.y, r: .9 })
         }
         return true
       }
@@ -2532,18 +2718,23 @@ export class Engine {
         if (!this.first(tower)) return false
         tower.buffT = a.dur
         tower.buffSpeed = a.speed
-        this.emit({ t: 'fx', name: 'overdrive', x: tower.x, z: tower.z, r: 1.2 })
+        this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: 'overdrive', x: tower.x, z: tower.z, r: 1.2 })
         return true
       }
       case 'chainOrb': {
         const t = this.first(tower)
         if (!t) return false
         const orb: TowerStats = { ...s, crit: undefined, execute: undefined, dmg: [a.dmg, a.dmg], type: a.type }
-        this.chain(tower, orb, t, a.dmg, a.chains - 1, 1, this.head(tower), '#a77bff')
+        this.chain(tower, orb, t, a.dmg, a.chains - 1, a.falloff ?? 1, this.head(tower), '#a77bff')
         return true
       }
       case 'barrage': {
         const list = this.enemies.filter(e => !e.dead)
+        if (!this.classicTowers) {
+          list.sort((a, b) => Number(!!b.def.flying) - Number(!!a.def.flying)
+            || (this.paths[a.path].length - a.dist) - (this.paths[b.path].length - b.dist))
+          list.splice(5)
+        }
         if (!list.length) return false
         tower.fireAnim = 0
         this.emit({ t: 'barrage', x: tower.x, z: tower.z, count: list.length })
@@ -2569,10 +2760,12 @@ export class Engine {
     for (const zone of this.zones) {
       zone.t += dt
       const r2 = zone.r * zone.r
+      let remaining = zone.limit ?? Infinity
       if (zone.heal) for (const u of this.units) if (!u.dead && dist2(u.x, u.z, zone.x, zone.z) <= r2) u.hp = Math.min(u.maxHp, u.hp + zone.heal * dt)
       for (const e of this.enemies) {
         if (e.dead || (e.def.flying && !zone.air) || dist2(e.x, e.z, zone.x, zone.z) > r2) continue
-        this.damage(e, zone.dps * dt, zone.type, zone.tower, 0, !zone.tower)
+        if (remaining-- <= 0) break
+        this.damage(e, zone.dps * dt, zone.type, zone.tower, 0, !zone.tower, !!zone.tower, zone.fx === 'poison' ? 'poison' : undefined)
         if (e.dead) continue
         if (zone.slow) this.slow(e, zone.slow, .25)
         if (zone.root && !e.def.flying && !(e.def.boss && e.def.boss >= 2)) e.rootT = Math.max(e.rootT, .2)
@@ -2585,13 +2778,14 @@ export class Engine {
       const hit = this.enemies.find(e => !e.dead && !e.def.flying && dist2(e.x, e.z, m.x, m.z) <= .75 * .75)
       if (!hit) continue
       m.dmg = -m.dmg
+      const radius = this.foldedRadius(m.x,m.z,m.r)
       for (const e of this.enemies) {
-        if (e.dead || e.def.flying || dist2(e.x, e.z, m.x, m.z) > m.r * m.r) continue
-        this.damage(e, -m.dmg, 'physical', m.tower, 0)
+        if (e.dead || e.def.flying || dist2(e.x, e.z, m.x, m.z) > radius * radius) continue
+        this.damage(e, -m.dmg, 'physical', m.tower, 0, false, hit !== e)
         if (!e.dead && m.stun) this.stun(e, m.stun)
       }
       m.tower.mines = Math.max(0, m.tower.mines - 1)
-      this.emit({ t: 'impact', style: 'mine', x: m.x, z: m.z, r: m.r, color: '#ffb347' })
+      this.emit({ t: 'impact', towerKind: m.tower.kind, towerLevel: visualRank(m.tower), style: 'mine', x: m.x, z: m.z, r: radius, color: '#ffb347' })
     }
     if (this.mines.some(m => m.dmg < 0)) this.mines = this.mines.filter(m => m.dmg > 0)
   }
@@ -2687,12 +2881,12 @@ export class Engine {
   }
 
   /** Hurls rubble, a seal or ice at pads in reach. Returns false when no pad qualifies. */
-  private hurlJam(e: Enemy, jam: NonNullable<EnemyDef['jam']>) {
+  private hurlJam(e: Enemy, jam: NonNullable<EnemyDef['jam']>, locked?: number[]) {
     const pads = this.level.map.pads
     const free = (i: number) => this.padState[i] === 'open' && !this.padJams[i] && !(this.towers[i]?.ice)
     const near = pads.map((p, i) => i).filter(i => free(i) && dist2(pads[i].x, pads[i].z, e.x, e.z) <= 11 * 11)
     const towered = near.filter(i => this.towers[i])
-    const pool = jam.mode === 'ice' ? towered : towered.length ? towered : near
+    const pool = locked ? locked.filter(free) : jam.mode === 'ice' ? towered : towered.length ? towered : near
     if (!pool.length) return false
     e.pauseT = Math.max(e.pauseT, 1)
     const from = { x: e.x, y: e.y + e.def.height * Math.min(1.6, e.def.scale) * .7, z: e.z }
@@ -2994,7 +3188,7 @@ export class Engine {
         const victim = this.nearestEnemy(b.x, b.z, 1.6, true, true)
         if (victim) {
           b.dropT = s.interval
-          this.dropBomb(tower, s, b, this.lead(victim, .55))
+          this.dropBomb(tower, s, b, this.lead(victim, .55), victim.id)
         }
       }
       const carpet = s.balloons.carpet
@@ -3182,8 +3376,8 @@ export class Engine {
         const list = (stats.volley ?? 1) > 1
           ? this.enemies.filter(e => !e.dead && dist2(e.x, e.z, r.x, r.z) <= reach * reach).sort((a, b) => dist2(a.x, a.z, r.x, r.z) - dist2(b.x, b.z, r.x, r.z)).slice(0, stats.volley)
           : [target]
-        for (const e of list) this.launchHoming('rider', tower, null, s, r.x, 1.25, r.z, e, 19, this.roll(s.dmg), s.type, 0)
-        this.emit({ t: 'shot', style: 'rider', x: r.x, y: 1.25, z: r.z, tx: target.x, ty: target.y, tz: target.z, color: TOWERS[tower.kind].color })
+        for (const e of list) this.launchHoming('rider', tower, null, s, r.x, 1.25, r.z, e, 19, this.roll(s.dmg) * (e === list[0] ? 1 : s.secondaryMul ?? 1), s.type, 0)
+        this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: 'rider', x: r.x, y: 1.25, z: r.z, tx: target.x, ty: target.y, tz: target.z, color: TOWERS[tower.kind].color })
       }
     } else step = -1
     r.dist = Math.min(path.length - 5, r.dist + step * stats.speed * (step > 0 ? .8 : 1) * dt)
@@ -3193,27 +3387,28 @@ export class Engine {
     if (r.dist <= .4) { r.dist = 0; this.placeRunner(r, tower, null); this.endRunner(r, 'leave'); return }
     this.placeRunner(r, tower, target ? Math.atan2(target.x - r.x, target.z - r.z) : null)
   }
-  private dropBomb(tower: Tower, s: TowerStats, b: Balloon, at: Point) {
+  private dropBomb(tower: Tower, s: TowerStats, b: Balloon, at: Point, victim = -1) {
     const p = this.projectile('ballistic', 'balloon', tower, null, s, b.x, b.y - .5, b.z, at.x, 0, at.z, this.roll(s.dmg), s.type)
+    p.target = victim
     p.dur = .55
     p.arc = 0
-    this.emit({ t: 'shot', style: 'balloon', x: b.x, y: b.y - .5, z: b.z, tx: at.x, ty: 0, tz: at.z, color: TOWERS[tower.kind].color })
+    this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: 'balloon', x: b.x, y: b.y - .5, z: b.z, tx: at.x, ty: 0, tz: at.z, color: TOWERS[tower.kind].color })
   }
 
   private cleanup() {
     if (this.enemies.some(e => e.dead)) {
-      for (const e of this.enemies) if (e.dead) this.enemyById.delete(e.id)
+      for (const e of this.enemies) if (e.dead) { this.enemyById.delete(e.id); this.escorts.delete(e) }
       this.enemies = this.enemies.filter(e => !e.dead)
     }
   }
 
   // ---------------------------------------------------------------- UI helpers
   upcoming(index = this.wave) {
-    const def = this.level.waves[index]
+    const def = this.waveAt(index)
     if (!def) return null
     const counts = new Map<string, number>()
     for (const g of def.groups) counts.set(g.kind, (counts.get(g.kind) ?? 0) + g.count)
-    return { index, boss: def.boss, elite: !!def.elite, theme: def.theme, groups: [...counts.entries()].map(([kind, count]) => ({ kind, count })) }
+    return { index, tactics: !!this.level.tactics, tacticsStage: tacticsStage(this.level, index + 1), horde: !!def.horde, boss: def.boss, elite: !!def.elite, theme: def.theme, groups: [...counts.entries()].map(([kind, count]) => ({ kind, count })) }
   }
   boss() {
     let best: Enemy | null = null

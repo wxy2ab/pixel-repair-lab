@@ -1,0 +1,18 @@
+# title 夜行金月弓 / Nightfall Moonbow
+def steel(m) = m | mat("blue steel", color=(.15,.21,.33), metallic=.72, roughness=.35)
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def pearl(m) = m | mat("ivory", color=(1,.94,.8), metallic=.42)
+def coat(m) = m | mat("enamel", color=(0.153,0.125,0.259), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.961,0.678,0.192), metallic=.48)
+def lit(m) = m | mat("rune", color=(1,1,0.533), emissive=(1,1,0.533))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+base__blades = gold(face(extrude2d([(.392,.772),(.878,.879),(.751,1.538),(.584,1.196)],.141,.261))) | mirror(x)
+base__stars = lit(gem(.093,.185) | move(.672,-.24,1.162)) | mirror(x)
+head__crest = steel(cone(.229,.107,.57,segs=6,z0=0))
+head__moons = edge(face(extrude2d([(.032,.437),(.526,.286),(.756,.385),(.907,.806),(.789,1.126),(.691,.711),(.541,.569),(.148,.69)],-.061,.062))) | mirror(x)
+head__tassels = coat(face(extrude2d([(.046,.377),(.367,.564),(.542,1.175),(.287,.866),(.188,.934)],.065,.12))) | mirror(x)
+head__star = lit(gem(.16,.397) | move(0,0,.944))
+head__shards = lit(gem(.066,.136) | move(.502,0,.79)) | mirror(x)
+head__string = pearl(box(1.58,.024,.025,at=(0,0,1.1)))

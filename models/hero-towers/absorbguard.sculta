@@ -1,0 +1,29 @@
+# title 吞爆重卫 / Blastguard
+# Hammered copper furnace with twin horn vents and a broad, sloping blast shield.
+# The double chevron funnels impacts down towards the yellow crystal.
+def iron(m) = m | mat("gunmetal", color=(.22,.23,.33), metallic=.68)
+def brass(m) = m | mat("brass", color=(1,.72,.28), metallic=.52)
+def copper(m) = m | mat("copper", color=(.79,.32,.13), metallic=.45)
+def red(m) = m | mat("lacquer", color=(.57,.15,.13), metallic=.38)
+def black(m) = m | mat("visor", color=(.105,.08,.16))
+def ember(m) = m | mat("embers", color=(1,.69,.19), emissive=(1,.65,.17))
+def shield(m) = m | rot(72,0,0) | move(0,-.372,.551)
+
+root__feet = iron(cone(.153,.128,.311,segs=5,z0=0) | move(.17,.026,0)) | mirror(x)
+root__body = red(cone(.259,.356,.506,segs=6,z0=.217))
+
+root__arms = iron(cone(.146,.138,.282,segs=5,rot=(-31,0,0),at=(.342,-.062,.511))) | mirror(x)
+root__shoulders = copper(cone(.206,.163,.202,segs=5,z0=.592) | move(.358,.01,0)) | mirror(x)
+root__flues = brass(cone(.12,.097,.348,segs=4,rot=(-22,16,0),at=(.376,.131,.893))) | mirror(x)
+root__fire = ember(cone(.09,0,.195,segs=4,rot=(-20,16,0),at=(.436,.21,1.127))) | mirror(x)
+
+root__helm = iron(revolve([(.231,.687),(.313,.84),(.211,1.138),(.12,1.197)],segs=6))
+root__brow = copper(cone(.327,.257,.143,segs=6,z0=1.016))
+root__visor = black(box(.396,.047,.123,at=(0,-.253,.963)))
+root__eyes = ember(box(.123,.025,.048,rot=(0,14,0),at=(.094,-.281,.967))) | mirror(x)
+root__fin = brass(extrude2d([(-.226,1.094),(.222,1.092),(.327,1.4),(-.132,1.291)],-.056,.056) | rot(90,0,90))
+
+root__rim = brass(shield(extrude2d([(-.558,.338),(-.31,.24),(0,.323),(.31,.24),(.558,.338),(.472,-.248),(0,-.449),(-.472,-.248)],-.055,.047)))
+root__face = red(shield(extrude2d([(-.484,.26),(0,.141),(.484,.26),(.418,-.195),(0,-.388),(-.418,-.195)],.041,.071)))
+root__arrows = copper(shield(extrude2d([(-.41,.191),(0,.019),(.41,.191),(.376,.052),(0,-.134),(-.376,.052)],.067,.098)))
+root__chevron = ember(shield(extrude2d([(-.357,-.003),(0,-.163),(.357,-.003),(.335,-.106),(0,-.289),(-.335,-.106)],.073,.104)))

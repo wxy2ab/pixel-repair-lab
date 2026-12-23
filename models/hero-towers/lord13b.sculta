@@ -1,0 +1,77 @@
+# title 晶刺魔像 · 棘噬王花 / Thornshard · Devouring Bloom
+def bark(m) = m | mat("bark", color=(.289,.15,.237))
+def vine(m) = m | mat("vine", color=(.039,.357,.255))
+def leaf(m) = m | mat("leaf", color=(.218,.629,.158))
+def acid(m) = m | mat("acid", color=(.764,.991,.118), emissive=(.312,.579,.043))
+def thorn(m) = m | mat("amethyst", color=(.519,.131,.864), metallic=.24)
+def bud(m) = m | mat("orchid", color=(.931,.237,.687))
+def glass(m) = m | mat("glint", color=(1,.789,.932), emissive=(.65,.126,.451))
+def knot(r,h) = revolve([(.65*r,-.5*h),(r,-.12*h),(.847*r,.303*h),(.361*r,.5*h)],segs=6)
+def fang(r,h) = revolve([(.645*r,0),(r,.25*h),(.836*r,.536*h),(0,h)],segs=6)
+
+root__bulb = bark(knot(.764,.719) | move(0,0,.401))
+root__stem = vine(revolve([(.568,.349),(.353,.96),(.716,1.414)],segs=8))
+root__sap = acid(cone(.47,.559,.138,segs=8,z0=1.012))
+root__throat = thorn(cone(.699,.827,.641,segs=10,z0=1.259))
+root__lip = bark(cyl(.762,.153,segs=10,z0=1.892))
+root__ring = bud(pipe(.825,.689,.186,segs=10) | move(0,0,1.974))
+heart__stamen = acid(knot(.485,.699) | move(0,0,2.134))
+heart__eye = bark(knot(.22,.319) | move(0,-.215,2.378))
+heart__pupil = glass(fang(.097,.245) | rot(35,0,0) | move(0,-.287,2.411))
+
+# The lower leaves drag the underground roots. Each upper blade can snap shut on the stamen.
+def petal(m,a) = m | rot(0,0,a)
+
+petal0__blade = thorn(petal(fang(.485,1.794) | rot(46,0,0) | move(0,-.485,1.401),0))
+petal0__facet = bud(petal(fang(.354,1.475) | rot(47,0,0) | move(0,-.542,1.722),0))
+petal0__rib = glass(petal(fang(.126,1.057) | rot(47,0,0) | move(0,-.788,2.057),0))
+petal0__tooth = glass(petal(cone(.154,0,.548,segs=6,rot=(-17,0,0),at=(0,-.609,2.268)),0))
+
+root0__vine = vine(petal(fang(.348,1.516) | rot(103,0,0) | move(0,-.455,.429),30))
+root0__leaf = leaf(petal(fang(.393,1.554) | rot(73,0,0) | move(0,-.396,.516),30))
+root0__thorn = acid(petal(fang(.173,.656) | rot(29,0,0) | move(0,-1.232,.758),30))
+
+petal1__blade = thorn(petal(fang(.485,1.794) | rot(46,0,0) | move(0,-.485,1.401),60))
+petal1__facet = bud(petal(fang(.354,1.475) | rot(47,0,0) | move(0,-.542,1.722),60))
+petal1__rib = glass(petal(fang(.126,1.057) | rot(47,0,0) | move(0,-.788,2.057),60))
+petal1__tooth = glass(petal(cone(.154,0,.548,segs=6,rot=(-17,0,0),at=(0,-.609,2.268)),60))
+
+root1__vine = vine(petal(fang(.348,1.516) | rot(103,0,0) | move(0,-.455,.429),90))
+root1__leaf = leaf(petal(fang(.393,1.554) | rot(73,0,0) | move(0,-.396,.516),90))
+root1__thorn = acid(petal(fang(.173,.656) | rot(29,0,0) | move(0,-1.232,.758),90))
+
+petal2__blade = thorn(petal(fang(.485,1.794) | rot(46,0,0) | move(0,-.485,1.401),120))
+petal2__facet = bud(petal(fang(.354,1.475) | rot(47,0,0) | move(0,-.542,1.722),120))
+petal2__rib = glass(petal(fang(.126,1.057) | rot(47,0,0) | move(0,-.788,2.057),120))
+petal2__tooth = glass(petal(cone(.154,0,.548,segs=6,rot=(-17,0,0),at=(0,-.609,2.268)),120))
+
+root2__vine = vine(petal(fang(.348,1.516) | rot(103,0,0) | move(0,-.455,.429),150))
+root2__leaf = leaf(petal(fang(.393,1.554) | rot(73,0,0) | move(0,-.396,.516),150))
+root2__thorn = acid(petal(fang(.173,.656) | rot(29,0,0) | move(0,-1.232,.758),150))
+
+petal3__blade = thorn(petal(fang(.485,1.794) | rot(46,0,0) | move(0,-.485,1.401),180))
+petal3__facet = bud(petal(fang(.354,1.475) | rot(47,0,0) | move(0,-.542,1.722),180))
+petal3__rib = glass(petal(fang(.126,1.057) | rot(47,0,0) | move(0,-.788,2.057),180))
+petal3__tooth = glass(petal(cone(.154,0,.548,segs=6,rot=(-17,0,0),at=(0,-.609,2.268)),180))
+
+root3__vine = vine(petal(fang(.348,1.516) | rot(103,0,0) | move(0,-.455,.429),210))
+root3__leaf = leaf(petal(fang(.393,1.554) | rot(73,0,0) | move(0,-.396,.516),210))
+root3__thorn = acid(petal(fang(.173,.656) | rot(29,0,0) | move(0,-1.232,.758),210))
+
+petal4__blade = thorn(petal(fang(.485,1.794) | rot(46,0,0) | move(0,-.485,1.401),240))
+petal4__facet = bud(petal(fang(.354,1.475) | rot(47,0,0) | move(0,-.542,1.722),240))
+petal4__rib = glass(petal(fang(.126,1.057) | rot(47,0,0) | move(0,-.788,2.057),240))
+petal4__tooth = glass(petal(cone(.154,0,.548,segs=6,rot=(-17,0,0),at=(0,-.609,2.268)),240))
+
+root4__vine = vine(petal(fang(.348,1.516) | rot(103,0,0) | move(0,-.455,.429),270))
+root4__leaf = leaf(petal(fang(.393,1.554) | rot(73,0,0) | move(0,-.396,.516),270))
+root4__thorn = acid(petal(fang(.173,.656) | rot(29,0,0) | move(0,-1.232,.758),270))
+
+petal5__blade = thorn(petal(fang(.485,1.794) | rot(46,0,0) | move(0,-.485,1.401),300))
+petal5__facet = bud(petal(fang(.354,1.475) | rot(47,0,0) | move(0,-.542,1.722),300))
+petal5__rib = glass(petal(fang(.126,1.057) | rot(47,0,0) | move(0,-.788,2.057),300))
+petal5__tooth = glass(petal(cone(.154,0,.548,segs=6,rot=(-17,0,0),at=(0,-.609,2.268)),300))
+
+root5__vine = vine(petal(fang(.348,1.516) | rot(103,0,0) | move(0,-.455,.429),330))
+root5__leaf = leaf(petal(fang(.393,1.554) | rot(73,0,0) | move(0,-.396,.516),330))
+root5__thorn = acid(petal(fang(.173,.656) | rot(29,0,0) | move(0,-1.232,.758),330))

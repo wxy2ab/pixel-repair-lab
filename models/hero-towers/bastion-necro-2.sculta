@@ -1,0 +1,16 @@
+# title 血月镰刀 / Blood Moon Scythes
+def steel(m) = m | mat("blue steel", color=(.15,.21,.33), metallic=.72, roughness=.35)
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def pearl(m) = m | mat("ivory", color=(1,.94,.8), metallic=.42)
+def coat(m) = m | mat("enamel", color=(0.584,0.055,0.204), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.314,0.153,0.318), metallic=.48)
+def lit(m) = m | mat("rune", color=(1,0.22,0.271), emissive=(1,0.22,0.271))
+def face(m) = m | rot(90,0,0)
+
+base__hafts = steel(box(.082,.092,1.584,rot=(0,12,0),at=(.496,-.132,1.329))) | mirror(x)
+base__axes = gold(face(extrude2d([(.244,2.062),(.565,2.327),(.86,2.337),(.666,2.147),(.495,2.042),(.171,1.723)],.121,.24))) | mirror(x)
+base__scythes = coat(face(extrude2d([(.607,2.144),(.816,2.315),(.958,1.936),(.856,1.55),(.599,1.348),(.727,1.787),(.728,1.964)],.128,.213))) | mirror(x)
+base__blood = lit(face(extrude2d([(.794,2.164),(.88,1.873),(.667,1.46),(.791,1.886)],.216,.241))) | mirror(x)
+base__moon = edge(pipe(.356,.305,.092,segs=10) | rot(90,0,0) | move(0,-.423,2.128))
+base__heart = lit(revolve([(0,-.234),(.208,-.094),(.208,.094),(0,.234)],segs=8) | move(0,-.411,2.128))
+base__fangs = pearl(cone(.089,0,.456,segs=4,rot=(0,-15,0),at=(.29,-.509,1.72))) | mirror(x)

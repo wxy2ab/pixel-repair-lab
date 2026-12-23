@@ -118,6 +118,26 @@ export const ENEMIES: Record<string, EnemyDef> = {
     bounty: 20, lives: 2, dmg: [8, 12], interval: 1.2, guard: { r: 2.6, reduce: .35 }, traits: ['guardian', 'armored'], height: 1.35,
     blurb: tx('符文护盾让身边的敌人少受 35% 伤害，先打掉它。', 'Its rune barrier cuts damage to nearby allies by 35%. Break it first.') }),
 
+  absorbguard: e({ id: 'absorbguard', name: tx('吞爆重卫', 'Blastguard'), model: 'absorbguard', scale: 1, hp: 190, speed: .94, armor: .42, mr: 0,
+    bounty: 15, lives: 2, dmg: [7, 11], interval: 1.25, absorb: { r: 2.4, share: .55, capacity: 1.4 },
+    traits: ['absorb', 'armored'], height: 1.4,
+    blurb: tx('铜盾替附近同伴吸收 55% 的溅射伤害，耗尽即失效。用魔法塔直接击杀重卫。', 'Its shield absorbs 55% of nearby allies’ splash damage until depleted. Focus it with a Mage Tower.') }),
+  wardweaver: e({ id: 'wardweaver', name: tx('折域术士', 'Wardweaver'), model: 'wardweaver', scale: 1, hp: 125, speed: 1.04, armor: 0, mr: .45,
+    bounty: 13, lives: 1, dmg: [4, 7], interval: 1.15, ward: { r: 2.5, reduce: .32 }, escort: true,
+    traits: ['ward', 'magicResist'], height: 1.45,
+    blurb: tx('法阵让附近爆炸的溅射半径缩小 32%。用箭塔射杀术士，恢复炮火覆盖。', 'Its field shrinks the radius of nearby blasts by 32%. Pick it off with an Archer Tower to restore full coverage.') }),
+
+  // The standard marks the start of the light ranks. These officers retain full HP and bounty.
+  windbanner: e({ id: 'windbanner', name: tx('风旗先锋', 'Gale Standard'), model: 'windbanner', scale: 1, hp: 170, speed: 1.3, armor: .12, mr: .5,
+    bounty: 12, lives: 2, dmg: [7, 10], interval: 1.05, height: 1.89, traits: ['haste', 'magicResist'],
+    blurb: tx('青旗一挥，前排加速冲关。箭塔能穿过它的魔抗，眩晕能打断疾行令。', 'The teal banner speeds up the front ranks. Arrows bypass its magic resist. Stun it to interrupt the march.') }),
+  tidepriest: e({ id: 'tidepriest', name: tx('灵泉祭司', 'Tide Priest'), model: 'tidepriest', scale: 1, hp: 180, speed: 1.1, armor: .06, mr: .48,
+    bounty: 15, lives: 2, dmg: [5, 9], interval: 1.3, height: 2.01, escort: true, traits: ['magicResist'],
+    blurb: tx('在军阵后方洗去负面状态。用物理攻击优先击杀，再放持续伤害技能。', 'Washes away harmful effects from behind the ranks. Pick it off with physical attacks before applying damage over time.') }),
+  stormchief: e({ id: 'stormchief', name: tx('雷铠统帅', 'Thunder Marshal'), model: 'stormchief', scale: 1, hp: 400, speed: 1.08, armor: .55, mr: .05,
+    bounty: 22, lives: 3, dmg: [15, 21], interval: 1.25, height: 1.85, traits: ['armored', 'rage'],
+    blurb: tx('雷铠抵御电击，半血时带领近卫狂暴。用魔法塔点杀，留一次重击打断战吼。', 'Resists lightning and enrages its retinue at half health. Use arcane bolts and interrupt its roar with a heavy hit.') }),
+
   // Every chapter brings its own bosses; see bosses.ts.
   ...BOSSES,
 }
@@ -129,6 +149,7 @@ export const ENEMY_UNLOCK: Record<string, number> = {
   troll: 15, mudling: 16, emberling: 16, skeleton: 17, summoner: 19, golem: 21, hurler: 23, warlock: 25, aegis: 26, wyvern: 28,
   rat: 3, crow: 8, scarab: 11, drummer: 14, gremlin: 18,
   pikeling: 5, legionary: 9, terracotta: 20, mosshulk: 22, bloodlord: 24,
+  absorbguard: 17, wardweaver: 33, windbanner: 37, tidepriest: 49, stormchief: 61,
 }
 
 export const TRAIT_TEXT: Record<string, { zh: string; en: string }> = {
@@ -144,6 +165,7 @@ export const TRAIT_TEXT: Record<string, { zh: string; en: string }> = {
   burrow: tx('遁地前进', 'Burrows ahead'), blink: tx('闪现前进', 'Blinks ahead'), stomp: tx('震地·击晕士兵', 'Stomps · stuns soldiers'),
   formation: tx('方阵·怕溅射', 'Close ranks · weak to splash'), mending: tx('自我治疗', 'Heals itself'), fortify: tx('强化友军防御', 'Hardens its allies'),
   paratroops: tx('召唤空降兵', 'Calls in paratroops'),
+  absorb: tx('替同伴吸收溅射', 'Absorbs splash for allies'), ward: tx('缩小爆炸范围', 'Shrinks blasts'),
 }
 /** Supporting kinds that walk behind a tougher ally rather than running ahead of it. */
 export const ESCORT_TEXT = tx('随行护卫：跟在更耐打的同伴身后', 'Escort: keeps behind a tougher ally')

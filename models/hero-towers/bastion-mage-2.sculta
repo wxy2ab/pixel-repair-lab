@@ -1,0 +1,15 @@
+# title 紫晶星盘 / Amethyst Orrery
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def coat(m) = m | mat("enamel", color=(0.671,0.286,0.925), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.867,0.592,0.988), metallic=.48)
+def lit(m) = m | mat("rune", color=(0.98,0.867,1), emissive=(0.98,0.867,1))
+def gem(r,h) = cone(r,0,h,segs=4,z0=0) | mirror(z)
+
+base__finials = gold(cone(.16,.048,1.21,segs=5,z0=.22) | move(.44,.43,0)) | mirror(x)
+base__gems = lit(gem(.115,.28) | move(.44,.43,1.58)) | mirror(x)
+base__prism = coat(gem(.154,.42) | move(.57,0,2.04)) | mirror(x)
+head__meridian = gold(pipe(.4,.343,.051,segs=10) | rot(74,0,0) | move(0,0,.184))
+head__equator = edge(pipe(.387,.332,.055,segs=10) | rot(32,0,0) | move(0,0,.185))
+head__poles = lit(gem(.088,.18) | move(0,0,.57))
+head__star = lit(gem(.17,.251) | move(0,0,.18))
+head__moons = gold(gem(.088,.129) | move(.385,0,.18)) | mirror(x)

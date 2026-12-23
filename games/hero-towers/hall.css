@@ -1,0 +1,161 @@
+.hall.frame {
+  --inset:clamp(14px,1.8vw,27px);
+  --gutter:clamp(12px,1.5vw,22px);
+  width:min(100%,1390px); margin:auto; padding:0 var(--inset) var(--inset);
+  flex:1; min-height:235px; max-height:1000px; display:grid;
+  grid-template-columns:clamp(210px,19vw,264px) minmax(0,1fr);
+  grid-template-rows:auto auto minmax(0,1fr);
+  gap:var(--gutter); overflow:hidden; scrollbar-color:#b99054 #101e34;
+  background:radial-gradient(ellipse at 8% 0,#345374,transparent 42%),linear-gradient(145deg,#182d49f7,#0e1e32fc 70%);
+}
+.hall-summary {
+  grid-column:1/-1; position:relative;
+  display:flex; justify-content:space-between; align-items:center; gap:4%;
+  min-width:0; padding:clamp(11px,2vh,24px) 5px clamp(6px,1.2vh,16px);
+}
+.hall-summary::after {
+  content:""; height:1px; position:absolute; inset:auto 0 0;
+  background:linear-gradient(90deg,#cfa56560,#e5b775,#cfa56560);
+}
+.hall-title { position:relative; display:flex; align-items:center; gap:14px; isolation:isolate }
+.hall-title::before {
+  content:""; position:absolute; left:-38px; z-index:-1; width:155px; height:126px;
+  background:repeating-conic-gradient(from 13deg,#ffd77639 0deg,transparent 8deg 21deg);
+  mask-image:radial-gradient(closest-side,black,transparent);
+}
+.hall-title .hall-trophy { flex:none; width:clamp(58px,9vh,86px); height:auto; filter:drop-shadow(0 2px 2px #140a0d) drop-shadow(0 0 11px #ffbf444f) }
+.hall-title h2 { font-size:clamp(26px,2.72vw,42px); letter-spacing:.13em }
+.hall-title:lang(en) h2 { font-family:Georgia,serif; font-size:clamp(22px,2.25vw,34px); letter-spacing:0 }
+.hall-total { width:min(48%,530px); margin:0 auto; font-size:15px; font-weight:700; color:#e4e9f1 }
+.hall-total div { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:7px }
+.hall-total strong { color:#ffda83; font:700 clamp(18px,1.6vw,23px)/1.2 Georgia,serif; margin-left:6px }
+.hall-total div > strong { font-size:clamp(23px,2.2vw,33px); color:#fff0b9; text-shadow:0 2px 3px #071120 }
+.hall progress { display:block; width:100%; margin:0; height:7px; border:0; accent-color:#eab356 }
+.hall progress::-webkit-progress-bar { background:#081427; box-shadow:inset 0 1px 3px #0006 }
+.hall progress::-webkit-progress-value { background:linear-gradient(#ffe399,#efa232 74%,#aa6129) }
+.hall-total progress { height:13px; border-radius:8px; border:1px solid #cba05a; transform-origin:left; animation:hall-rise .5s ease-out }
+.hall-total progress::-webkit-progress-value { background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#73391654 calc(10% - 1px) 10%),linear-gradient(#fff9c8,#ffdd6c 24%,#ffae28 75%,#ae661e) }
+@keyframes hall-rise { from { opacity:0; transform:translateY(3px) } }
+.hall button,.hall select,.hall input { border:1px solid #586b84; border-radius:7px; color:#deebfb; font:inherit; font-weight:700; background:#0c1d32 }
+.hall button { transition:background .15s ease-out; min-height:40px }
+.hall button:hover { background:#263f5d; border-color:#e2c99d }
+.hall button[aria-pressed=true] { background:linear-gradient(#775231,#4c2d1a); border-color:#f6c476; color:#ffedc0; box-shadow:inset 0 1px #ffe4903d }
+.hall button.hall-history,.hall-empty button { display:inline-flex; align-items:center; justify-content:center; gap:8px; flex:none; padding:7px 16px; color:#ffe6a1; border-color:#c89553 }
+.hall-categories { grid-row:2/4; display:flex; flex-direction:column; gap:6px; overflow:auto; padding:4px; margin:-4px; min-height:0 }
+.hall-categories button {
+  flex:1 0 auto; max-height:73px; display:flex; align-items:center; gap:9px; min-width:0;
+  padding:6px 10px; text-align:left; font-size:clamp(14px,1.19vw,18px); line-height:1.25;
+  border-color:#38526d; background:#0e2339b3;
+}
+.hall-categories button[aria-pressed=true] { box-shadow:inset 3px 0 #ffcc60 }
+.hall-categories .hall-medal { width:clamp(25px,4.6vh,40px); flex:none; filter:drop-shadow(0 2px 1px #0006) }
+.hall-categories span { overflow-wrap:anywhere }
+.hall-categories small { flex:none; margin-left:auto; font-size:.82em; color:#aec2d6 }
+.hall-categories [aria-pressed=true] small { color:#ffdd93 }
+.hall-control { display:flex; align-items:center; flex-wrap:wrap; gap:10px; min-width:0 }
+.hall-control select { display:none; min-width:0; padding:4px; min-height:40px }
+.hall-filters { display:flex; gap:4px; min-width:0 }
+.hall-filters button { font-size:14px; min-width:66px; padding:4px 12px }
+.hall-control input { flex:1; min-width:100px; max-width:300px; height:40px; padding:5px 12px; font-size:14px; font-weight:500; margin-left:auto; user-select:text; color-scheme:dark }
+.hall-control input::placeholder { color:#afbfce }
+.hall-control input:focus-visible { outline:2px solid #8ff3ff; outline-offset:2px }
+.hall-control [role=status] { min-width:4em; text-align:right; color:#d5e0ec; font-size:14px; font-weight:600 }
+.hall-items { min-height:0; overflow:auto; padding-right:7px; margin-right:-7px; scrollbar-gutter:stable; overscroll-behavior:contain }
+.hall-items:focus-visible { outline:2px solid #8ff3ff; outline-offset:2px; border-radius:5px }
+.hall-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.hall-entry {
+  display:flex; gap:clamp(8px,1vw,16px); align-items:center;
+  position:relative; border:1px solid #425777; border-radius:8px;
+  padding:clamp(9px,1vw,15px); background:linear-gradient(110deg,#203852,#102338 80%);
+  box-shadow:inset 0 0 0 2px #0b1b2e; overflow-wrap:anywhere;
+}
+.hall-entry[data-earned=true] {
+  background:radial-gradient(ellipse at 0% 0%,#ac742947,transparent 68%),linear-gradient(110deg,#34353b,#1a253b);
+  border-color:#cea65f; box-shadow:inset 0 0 0 2px #271f1b;
+}
+.hall-entry .hall-medal { width:clamp(43px,4.1vw,64px); flex:none; filter:saturate(.76) drop-shadow(0 3px 2px #020c18a1) }
+.hall-entry[data-earned=true] .hall-medal { filter:drop-shadow(0 3px 2px #0f0c0b) drop-shadow(0 0 9px #ffab364d) }
+.hall-caption { display:flex; flex:1; flex-direction:column; min-width:0; align-self:stretch; justify-content:center; gap:6px }
+.hall-heading { display:flex; align-items:baseline; justify-content:space-between; gap:6px }
+.hall-entry h3 { margin:0; color:#f3f6fb; font-size:clamp(16px,1.27vw,20px); line-height:1.25 }
+.hall-entry[data-earned=true] h3 { color:#ffdd8c }
+.hall-heading span { flex:none; color:#adc3da; font-size:12px; font-weight:600 }
+.hall .hall-entry p { flex:1; color:#dae4ec; font-size:clamp(13px,1.07vw,16px); line-height:1.5; margin:0 }
+.hall-entry b { color:#fcd992 }
+.hall-date,.hall-meter { display:flex; align-items:center; gap:7px; min-height:19px; font-size:12px; line-height:1.4; color:#bbcde0; font-weight:600 }
+.hall-date { flex-wrap:wrap; gap:3px 9px }
+.hall-date span { color:#ffdd89 }
+.hall-date time { color:#dde6f4; white-space:nowrap }
+.hall-meter span,.hall-meter svg { flex:none }
+.hall-meter progress { flex:1; min-width:0 }
+.hall-imported { margin-bottom:10px }
+.hall-day + .hall-day { margin-top:20px }
+.hall-day > h3 {
+  display:flex; align-items:center; gap:14px; margin:0 0 9px;
+  color:#fff1c9; font-size:17px; font-weight:700;
+}
+.hall-day > h3::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,#dea6538f,transparent) }
+.hall-day > h3 span { color:#ffd480; font-size:14px }
+.hall-empty { height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center }
+.hall-empty .hall-trophy { font-size:clamp(32px,8vh,68px); filter:grayscale(.6) }
+.hall .hall-empty p { margin:8px 0 }
+@media (max-width:1090px) {
+  .hall-categories { display:none }
+  .hall.frame { display:flex; flex-direction:column; gap:12px; --inset:15px }
+  .hall-control select { display:block; font-size:14px; max-width:180px }
+  .hall-items { flex:1 }
+  .hall-title { gap:7px }
+  .hall-summary { gap:12px }
+  .hall-total { width:40% }
+  .hall button.hall-history { padding-inline:10px; font-size:14px }
+}
+@media (max-width:740px) {
+  .hall.frame { gap:9px; --inset:12px }
+  .hall-grid { grid-template-columns:1fr; gap:7px }
+  .hall-summary { display:grid; grid-template-columns:1fr auto; gap:4px 8px; padding:10px 0 12px }
+  .hall-title h2 { font-size:24px }
+  .hall-title:lang(en) h2 { font-size:clamp(16px,5vw,20px); line-height:1.1 }
+  .hall-title .hall-trophy { width:44px }
+  .hall-title::before { width:120px; height:100px }
+  .hall-total { grid-row:2; grid-column:1/-1; width:100%; font-size:14px }
+  .hall-total div { margin-bottom:4px }
+  .hall-total strong,.hall-total div > strong { font-size:18px }
+  .hall-total progress { height:9px }
+  .hall-control { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px }
+  .hall-control select { width:100%; max-width:none; padding:2px }
+  .hall-control input { margin:0; width:100%; max-width:none; grid-column:1/-1; grid-row:2; padding-right:72px }
+  .hall-control input:focus { padding-right:12px }
+  .hall-control input:focus + span { visibility:hidden }
+  .hall-control [role=status] { grid-column:1/-1; grid-row:2; justify-self:end; margin-right:10px; pointer-events:none; font-size:12px }
+  .hall-filters button { padding:3px 7px; min-width:0; font-size:13px; white-space:nowrap }
+  .hall-items { scrollbar-gutter:auto }
+  .hall-entry { padding:10px; gap:10px }
+  .hall-heading span { font-size:11px }
+}
+@media (max-width:370px) {
+  .hall-title .hall-trophy { width:36px }
+  .hall button.hall-history svg { display:none }
+  .hall-control { grid-template-columns:1fr auto }
+  .hall-filters { gap:3px }
+  .hall-filters button { padding-inline:4px; font-size:12px }
+  .hall button.hall-history { padding-inline:6px }
+  .hall-entry .hall-medal { width:35px }
+  .hall-entry { gap:7px; padding:9px }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  .hall.frame { --inset:12px; gap:8px; display:flex; flex-direction:column }
+  .hall-items { flex:1 }
+  .hall-summary { display:flex; gap:14px; padding:8px 0 }
+  .hall-title .hall-trophy { width:36px }
+  .hall-title h2,.hall-title:lang(en) h2 { font-size:18px }
+  .hall-total { width:38%; font-size:12px }
+  .hall-total div { margin-bottom:4px }
+  .hall-total strong,.hall-total div > strong { font-size:16px }
+  .hall-total progress { height:7px }
+  .hall-categories { display:none }
+  .hall-control { display:flex; flex-wrap:nowrap; gap:6px }
+  .hall-control select { display:block; width:26%; min-width:0; font-size:13px; max-width:180px }
+  .hall button,.hall-control input,.hall-control select { min-height:34px; height:34px; font-size:13px; padding:2px 6px }
+  .hall-control input { padding-right:6px; min-width:0 }
+  .hall-control [role=status] { display:none }
+}

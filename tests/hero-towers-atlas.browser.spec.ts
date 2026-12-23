@@ -1,0 +1,96 @@
+import { expect, test, type Page } from '@playwright/test'
+
+test.use({ hasTouch:true })
+test.setTimeout(60_000)
+
+async function openAtlas(page: Page) {
+  await page.goto('/games/hero-towers/index.html')
+  await page.evaluate(() => localStorage.setItem('pixel-repair-lab:minigames:hero-towers:cleared',
+    JSON.stringify(Object.fromEntries(Array.from({length:8}, (_,i) => [i+1,1])))))
+  await page.getByText('故事模式').click()
+  await page.mouse.move(1,1)
+  await expect(page.locator('.continent')).toHaveAttribute('data-chart','mainland')
+  await expect(page.locator('.map-light')).toHaveCSS('opacity','0')
+}
+
+test('the parchment reveals only the pointed area and keeps map controls separate', async ({page}) => {
+  await openAtlas(page)
+  const image = page.locator('.map-light')
+  const ink = page.locator('.map-ink')
+  await expect(ink).toHaveCSS('filter', /grayscale.*sepia/)
+  await expect(image).toHaveCSS('pointer-events','none')
+  const continent = page.locator('.continent')
+  const selected = page.locator('.beacon[aria-pressed=true]')
+  await expect(selected).toHaveAttribute('aria-current','step')
+  await continent.hover({position:{x:140,y:94}})
+  await expect(image).toHaveCSS('opacity','1')
+  await expect(image).toHaveCSS('mask-image', /radial-gradient/)
+  const location = () => image.evaluate(el => ['--x','--y'].map(k => parseFloat(el.style.getPropertyValue(k))))
+  const [x,y] = await location()
+  expect(Math.abs(x-140)).toBeLessThan(2)
+  expect(Math.abs(y-94)).toBeLessThan(2)
+  await page.locator('.beacon').last().hover()
+  expect((await location())[0]).toBeGreaterThan(x+100)
+  await expect(selected).toHaveAttribute('aria-current','step')
+  await page.mouse.move(1,1)
+  await expect(image).toHaveCSS('opacity','0')
+  await page.locator('.beacon').first().focus()
+  await page.keyboard.press('Tab')
+  await expect(image).toHaveCSS('opacity','1')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.beacon').nth(1)).toHaveAttribute('aria-pressed','true')
+
+  const picture = () => ink.evaluate(el => (el as HTMLImageElement).currentSrc.length)
+  const mainland = await picture()
+  await expect(page.locator('.quest-pin')).toHaveCount(2)
+  await page.locator('.quest-pin').first().click()
+  await expect(continent).toHaveAttribute('data-chart','islands')
+  await expect(page.locator('.beacon')).toHaveCount(0)
+  await expect.poll(picture).not.toBe(mainland)
+  const pins = continent.locator('button')
+  await expect(pins).toHaveCount(10)
+  const side = await pins.first().getAttribute('style')
+  await pins.last().click()
+  await expect(page.locator('.quest-detail')).toContainText('74')
+  await page.getByRole('button',{name:'挑战',exact:true}).click()
+  await expect(pins).toHaveCount(10)
+  expect(await pins.first().getAttribute('style')).not.toEqual(side)
+  await page.getByRole('button',{name:'主线',exact:true}).click()
+  await expect(page.locator('.beacon').nth(1)).toHaveAttribute('aria-pressed','true')
+  await expect.poll(picture).toBe(mainland)
+})
+
+test('the reveal follows a fingertip on the phone and clears after release or cancellation', async ({page}) => {
+  await page.setViewportSize({width:390,height:844})
+  await openAtlas(page)
+  const image = page.locator('.map-light')
+  const bounds = (await image.boundingBox())!
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(390)
+  const session = await page.context().newCDPSession(page)
+  const start = { x:Math.round(bounds.x + 99), y:Math.round(bounds.y + 100) }
+  await session.send('Input.dispatchTouchEvent',{ type:'touchStart',touchPoints:[start] })
+  await expect(image).toHaveAttribute('data-lit','true')
+  await session.send('Input.dispatchTouchEvent',{ type:'touchMove',touchPoints:[{...start,x:start.x+105,y:start.y+30}] })
+  await expect.poll(() => image.evaluate(el => parseFloat(el.style.getPropertyValue('--x')))).toBeGreaterThan(200)
+  await session.send('Input.dispatchTouchEvent',{ type:'touchCancel',touchPoints:[] })
+  await expect(image).not.toHaveAttribute('data-lit','true')
+  await session.send('Input.dispatchTouchEvent',{ type:'touchStart',touchPoints:[start] })
+  await expect(image).toHaveCSS('opacity','1')
+  await session.send('Input.dispatchTouchEvent',{ type:'touchEnd',touchPoints:[] })
+  await expect(image).toHaveCSS('opacity','0')
+  // Releasing a swipe on the original marker must not count as a tap.
+  const pin = (await page.locator('.beacon').first().boundingBox())!
+  const pos = {x:pin.x + pin.width/2, y:pin.y + pin.height/2}
+  await session.send('Input.dispatchTouchEvent',{ type:'touchStart',touchPoints:[pos] })
+  for (const point of [{x:pos.x+120,y:pos.y-55},pos]) {
+    await session.send('Input.dispatchTouchEvent',{ type:'touchMove',touchPoints:[point] })
+    await expect(image).toHaveAttribute('data-lit','true')
+  }
+  await session.send('Input.dispatchTouchEvent',{ type:'touchEnd',touchPoints:[] })
+  await expect(image).toHaveCSS('opacity','0')
+  await expect(page.locator('.beacon[aria-pressed=true]')).toHaveAttribute('aria-current','step')
+  await page.locator('.quest-pin').first().tap()
+  await expect(page.locator('.continent')).toHaveAttribute('data-chart','islands')
+  await expect(page.locator('.quest-detail button.action')).toBeEnabled()
+  await expect(image).toHaveCSS('opacity','0')
+})
