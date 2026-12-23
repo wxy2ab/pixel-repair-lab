@@ -113,7 +113,7 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 
 ### 萤谷小镇
 
-源文件分两处：山谷里一开始就有的在 [firefly-glen](firefly-glen/)，关节、换色规则和尺寸见 [萤谷小镇模型约定](firefly-glen/README.md)。小镇长大后才出现的岛屿、装饰和客人在 [firefly-isles](firefly-isles/)，见 [岛屿、装饰和客人](firefly-isles/README.md)，编译成另一个文件单独下载，小镇还小时不用等它。[kit.ts](../src/web/minigames/firefly-glen/view/kit.ts) 把网格变成最终的几何体：切开过长的面、平滑边角，再按周围的遮挡算出屋檐下和墙角的暗处，整座山谷不用一张贴图。材质由粗糙度的末尾两位决定。房子和人物按固定的几种颜色重新上色，所以三种小屋和一个人形就能组成各不相同的邻居。
+源文件分两处：山谷里一开始就有的，加上海边的港口、沙滩和四神坛，都在 [firefly-glen](firefly-glen/)，关节、换色规则和尺寸见 [萤谷小镇模型约定](firefly-glen/README.md)。小镇长大后才出现的岛屿、装饰和客人在 [firefly-isles](firefly-isles/)，见 [岛屿、装饰和客人](firefly-isles/README.md)，编译成另一个文件单独下载，小镇还小时不用等它。[kit.ts](../src/web/minigames/firefly-glen/view/kit.ts) 把网格变成最终的几何体：切开过长的面、平滑边角，再按周围的遮挡算出屋檐下和墙角的暗处，整座山谷不用一张贴图。材质由粗糙度的末尾两位决定。房子和人物按固定的几种颜色重新上色，所以三种小屋和一个人形就能组成各不相同的邻居。
 
 ## 本次场景检查与设计取舍
 

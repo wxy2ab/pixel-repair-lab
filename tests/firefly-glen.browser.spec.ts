@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { CHAPTERS, freeSetup } from '../src/web/minigames/firefly-glen/chapters'
-import { act, createGlen, FEATURES, festive, hourOf, step, type Glen } from '../src/web/minigames/firefly-glen/glen'
+import { act, createGlen, FEATURES, festive, hourOf, offeringFor, step, type Glen } from '../src/web/minigames/firefly-glen/glen'
 import { help } from '../src/web/minigames/firefly-glen/helper'
 import { omenLight } from '../src/web/minigames/firefly-glen/omens'
 import { NAMES } from '../src/web/minigames/firefly-glen/people'
@@ -183,6 +183,34 @@ test('a good omen comes when its light is full, its card makes way for the view,
   await card.getByRole('button', { name: '去看看它' }).click()
   await page.keyboard.press('b')
   await expect(book.locator('.fg-notes li').first()).toContainText('金鱼')
+  expect(errors).toEqual([])
+})
+
+test('an offering on the altar calls a god, the picture is all theirs, and their gift stays in town', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  const { setup } = CHAPTERS[49], g = createGlen({ ...setup, built: [...setup.built!, 'altar'], divine: [0, 0, 0, 0], day: 2, chapter: 0, goals: [], extra: [], allow: undefined, plan: [], can: FEATURES, food: 900, wood: 900, crafts: 900, glow: 90 })
+  const cost = offeringFor(g, 3), game = await open(page, 0, { saved: g })
+  await game.getByRole('button', { name: '接着上次' }).click()
+  await page.keyboard.press('Space')
+  const book = game.getByRole('dialog', { name: '小镇手册' }), card = game.locator('.fg-card[data-kind=house]'), find = async () => { await page.keyboard.press('b'); await book.getByRole('tab', { name: '建设' }).click(); await book.getByRole('button', { name: /^四神坛/ }).click() }
+  await find()
+  await card.locator('.fg-gods').getByRole('button', { name: /玄英/ }).click()
+  await expect(card.locator('.fg-gift')).toContainText('冰莲')
+  await card.getByRole('button', { name: /^请玄英来/ }).click()
+  // The card makes way for the fire, and nothing but two buttons is left on the picture. Time goes on by itself, or nobody would ever come.
+  await expect(card).toHaveCount(0)
+  await expect.poll(() => glow(game)).toBe(90 - cost.glow)
+  await expect(game.locator('.fg-banner')).toContainText('冬神玄英', { timeout: 60_000 })
+  await game.locator('.fg-visit').getByRole('button', { name: '回到小镇' }).click()
+  await expect(game.locator('.fg-visit')).toHaveCount(0)
+  await page.keyboard.press('Space')
+  await find()
+  await expect(card.getByRole('heading', { name: '留在镇上的祝福 · 1 / 12' })).toBeVisible()
+  await expect(card.locator('.fg-stay li')).toContainText('冰莲')
+  // The fire has to burn down first, whoever is asked for.
+  await expect(card.locator('.fg-flame')).toContainText('玄英')
+  await expect(card.getByRole('button', { name: /^请.+来/ })).toBeDisabled()
   expect(errors).toEqual([])
 })
 

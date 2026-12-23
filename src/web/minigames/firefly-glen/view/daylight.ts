@@ -38,9 +38,28 @@ export function setDaylight(look: Look, sky: SkyLook, hour: number, air: Air) {
   look.uNight.value = mix(a.night, b.night, s); look.uExposure.value = mix(a.exposure, b.exposure, s) * (1 + air.grey * .1) * (1 - air.snow * .14)
   look.uSnow.value = air.snow; look.uWet.value = air.wet; look.uCloud.value.z = .16 + air.grey * .5
   sky.uMoon.value = moon ? 1 : 0; sky.uStars.value = Math.max(0, look.uNight.value - .4) / .6 * (1 - air.grey * .9); sky.uAurora.value = air.aurora * look.uNight.value
-  if (moon) sky.uDisc.value.setRGB(3.2, 3.5, 4.2); else blend(sky.uDisc.value, a.sun, b.sun, s, 4)
+  sky.uShow.value = 0; look.uHush.value = 0; if (moon) sky.uDisc.value.setRGB(3.2, 3.5, 4.2); else blend(sky.uDisc.value, a.sun, b.sun, s, 4)
   sky.uDisc.value.multiplyScalar(1 - air.grey * .85)
   cool.copy(sky.uEdge.value); look.uHaze.value.set(cool.r, cool.g, cool.b, .38 + air.mist * 1.5 + air.grey * .25)
+}
+
+// ---- The light a god brings along ---------------------------------------------------------------------------------------
+type Mood = Omit<Moment, 'h'> & { /** Stars and northern lights. */ stars: number; aurora: number; /** How thick the air is. */ haze: number }
+/** A pink morning, an emerald night, an hour of gold and a blue dusk under northern lights: whatever the time of day, a visit looks its best. */
+const MOODS: readonly Mood[] = [
+  { sun: [2.75, 2.12, 1.62], dir: [-.56, .5, .58], sky: [.36, .47, .7], bounce: [.3, .22, .2], top: [.06, .33, .95], edge: [.86, .9, 1.02], lit: [1.2, .88, .92], dark: [.66, .48, .74], night: 0, exposure: .6, stars: 0, aurora: 0, haze: .1 },
+  { sun: [.22, .42, .5], dir: [-.42, .74, .46], sky: [.07, .165, .2], bounce: [.045, .095, .07], top: [.008, .028, .07], edge: [.055, .17, .2], lit: [.16, .34, .36], dark: [.028, .07, .1], night: .94, exposure: 1, stars: 1.5, aurora: 0, haze: .42 },
+  { sun: [2.9, 1.72, .66], dir: [-.76, .44, .34], sky: [.38, .4, .5], bounce: [.36, .22, .1], top: [.06, .3, .62], edge: [1.18, .82, .46], lit: [1.24, .82, .42], dark: [.52, .34, .36], night: 0, exposure: .6, stars: 0, aurora: 0, haze: .13 },
+  { sun: [.27, .4, .8], dir: [-.42, .74, .46], sky: [.088, .15, .35], bounce: [.08, .11, .22], top: [.012, .026, .14], edge: [.17, .28, .58], lit: [.42, .56, .9], dark: [.1, .14, .34], night: .8, exposure: .94, stars: 1.1, aurora: 1.7, haze: .3 },
+]
+const toward = (c: THREE.Color, to: RGB, k: number, by = 1) => { c.r += (to[0] * by - c.r) * k; c.g += (to[1] * by - c.g) * k; c.b += (to[2] * by - c.b) * k }, bent = new THREE.Vector3()
+/** Bends the light of the hour towards that of a god, `k` 0 to 1. Call right after `setDaylight`. */
+export function setMood(look: Look, sky: SkyLook, god: number, k: number) {
+  if (k <= 0) return; const m = MOODS[god]
+  toward(look.uSunCol.value, m.sun, k); toward(look.uSky.value, m.sky, k); toward(look.uBounce.value, m.bounce, k); toward(sky.uTop.value, m.top, k); toward(sky.uEdge.value, m.edge, k); toward(sky.uCloudLit.value, m.lit, k); toward(sky.uCloudDark.value, m.dark, k)
+  look.uSun.value.lerp(bent.set(...m.dir).normalize(), k).normalize(); const to = (u: { value: number }, v: number) => { u.value += (v - u.value) * k }; to(look.uNight, m.night); to(look.uExposure, m.exposure); to(look.uWet, 0); look.uCloud.value.z += (.12 - look.uCloud.value.z) * k
+  sky.uShow.value = k; look.uHush.value = k * [0, .26, 0, .42][god]; to(sky.uStars, m.stars); to(sky.uAurora, m.aurora); if (m.night > .5) toward(sky.uDisc.value, [3.2, 3.5, 4.2], k); else toward(sky.uDisc.value, m.sun, k, 4); if (k > .5) sky.uMoon.value = m.night > .5 ? 1 : 0
+  const h = look.uHaze.value; h.x += (m.edge[0] - h.x) * k; h.y += (m.edge[1] - h.y) * k; h.z += (m.edge[2] - h.z) * k; h.w += (m.haze - h.w) * k
 }
 
 // ---- Seasons ---------------------------------------------------------------------------------------------------------
@@ -58,9 +77,23 @@ const SEASONS: readonly Season[] = [
   { grassA: c(.24, .235, .12), grassB: c(.17, .19, .1), grassC: c(.36, .31, .17), flowers: c(.86, .9, .95), soil: c(.17, .11, .075), crops: c(.3, .3, .16), bare: 1,
     leaves: { oak: [c(.3, .18, .09), c(.36, .24, .12)], birch: [c(.4, .32, .2), c(.46, .38, .24)], blossom: [c(.34, .22, .18), c(.4, .28, .22)], violet: [c(.3, .23, .33), c(.37, .3, .42)], maple: [c(.32, .16, .1), c(.38, .22, .13)], pine: [c(.035, .115, .07), c(.06, .15, .085)], willow: [c(.42, .36, .2), c(.5, .43, .26)], great: [c(.36, .32, .2), c(.52, .47, .32)], bush: [c(.2, .19, .1), c(.28, .24, .13)], reed: [c(.44, .37, .22), c(.5, .43, .28)] } },
 ]
-export type SeasonLook = GroundTints & { leaves: Record<Leaf, [THREE.Color, THREE.Color]>; bare: number }
+type Pair = readonly [RGB, RGB]
+/** What the gods of the four seasons turn the leaves into for a while: a sea of blossom, deep emerald, gold leaf, and hoarfrost like glass. */
+const BLESSED: readonly Record<Leaf, Pair>[] = [
+  { oak: [c(.6, .13, .25), c(.84, .33, .46)], birch: [c(.8, .46, .54), c(.93, .74, .77)], blossom: [c(.72, .2, .34), c(.9, .47, .57)], violet: [c(.46, .2, .6), c(.7, .42, .8)], maple: [c(.6, .06, .17), c(.8, .2, .32)], pine: [c(.05, .15, .1), c(.42, .2, .27)], willow: [c(.78, .33, .43), c(.93, .62, .67)], great: [c(.55, .1, .23), c(.9, .38, .5)], bush: [c(.66, .2, .34), c(.88, .5, .6)], reed: [c(.42, .42, .16), c(.62, .5, .3)] },
+  { oak: [c(.04, .23, .06), c(.12, .37, .08)], birch: [c(.1, .34, .08), c(.23, .46, .12)], blossom: [c(.06, .28, .085), c(.17, .42, .1)], violet: [c(.1, .26, .36), c(.22, .46, .56)], maple: [c(.07, .28, .07), c(.17, .4, .09)], pine: [c(.018, .15, .085), c(.05, .23, .11)], willow: [c(.12, .36, .1), c(.24, .48, .14)], great: [c(.03, .24, .07), c(.12, .43, .1)], bush: [c(.05, .24, .06), c(.13, .34, .09)], reed: [c(.12, .34, .09), c(.24, .42, .12)] },
+  { oak: [c(.74, .34, .03), c(.92, .52, .06)], birch: [c(.94, .56, .05), c(1, .74, .15)], blossom: [c(.82, .3, .05), c(.94, .5, .09)], violet: [c(.66, .2, .26), c(.84, .4, .3)], maple: [c(.78, .13, .03), c(.92, .33, .05)], pine: [c(.16, .18, .05), c(.34, .3, .07)], willow: [c(.86, .62, .09), c(.96, .77, .19)], great: [c(.72, .3, .02), c(.97, .53, .05)], bush: [c(.7, .34, .045), c(.88, .52, .09)], reed: [c(.7, .52, .15), c(.84, .66, .24)] },
+  { oak: [c(.4, .56, .76), c(.68, .8, .92)], birch: [c(.42, .58, .8), c(.66, .78, .94)], blossom: [c(.42, .5, .8), c(.68, .74, .95)], violet: [c(.5, .5, .82), c(.76, .74, .96)], maple: [c(.48, .58, .8), c(.76, .82, .95)], pine: [c(.16, .36, .46), c(.46, .66, .78)], willow: [c(.42, .6, .8), c(.68, .82, .95)], great: [c(.19, .36, .72), c(.46, .68, .98)], bush: [c(.38, .56, .72), c(.66, .8, .9)], reed: [c(.5, .62, .72), c(.72, .82, .9)] },
+]
+/** The flowering boughs of the great tree keep apart from its leaves: nearly white, like small lamps, red, and like fresh snow. */
+const BLOOM: readonly Pair[] = [[c(.96, .7, .78), c(1, .9, .92)], [c(1, .78, .26), c(1, .93, .56)], [c(.86, .2, .04), c(.98, .42, .07)], [c(.82, .92, 1), c(.96, .98, 1)]]
+/** Garden flowers keep their own colours, seen through that of the season. */
+const GRACE: readonly Pair[] = [[c(.86, .58, .68), c(1.08, .84, .94)], [c(.46, .74, .46), c(.7, .98, .62)], [c(.9, .58, .2), c(1.1, .82, .36)], [c(.36, .5, .76), c(.54, .67, .9)]]
+export type SeasonLook = GroundTints & { leaves: Record<Leaf, [THREE.Color, THREE.Color]>; /** The same leaves under a blessing, and the blossom of the great tree. */ blessed: Record<Leaf | 'bloom' | 'grace', [THREE.Color, THREE.Color]>; bare: number }
+export function setBlessing(into: SeasonLook, season: number) { for (const n of [0, 1] as const) { into.blessed.bloom[n].setRGB(...BLOOM[season][n]); into.blessed.grace[n].setRGB(...GRACE[season][n]) } for (const [k, pair] of Object.entries(BLESSED[season])) for (const n of [0, 1] as const) into.blessed[k as Leaf][n].setRGB(...pair[n]) }
+const pairs = () => Object.fromEntries(Object.keys(SEASONS[0].leaves).map(k => [k, [new THREE.Color(), new THREE.Color()]])) as SeasonLook['leaves']
 export const seasonLook = (): SeasonLook => ({ grassA: new THREE.Color(), grassB: new THREE.Color(), grassC: new THREE.Color(), flowers: new THREE.Color(), soil: new THREE.Color(), crops: new THREE.Color(), bare: 0,
-  leaves: Object.fromEntries(Object.keys(SEASONS[0].leaves).map(k => [k, [new THREE.Color(), new THREE.Color()]])) as SeasonLook['leaves'] })
+  leaves: pairs(), blessed: { ...pairs(), bloom: [new THREE.Color(), new THREE.Color()], grace: [new THREE.Color(), new THREE.Color()] } })
 /** `year` runs from 0 to 4: the whole number is the season, and the change happens around its start and end. */
 export function setSeason(into: SeasonLook, year: number) {
   const at = ((year % 4) + 4) % 4, i = Math.floor(at), t = at - i, turn = t < .16 ? .5 + t / .32 : t > .84 ? (t - .84) / .32 : -1

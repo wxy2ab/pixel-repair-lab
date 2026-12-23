@@ -13,7 +13,7 @@ export const KEYS = { roof: 0xbd5c40, trim: 0x4f8f8b, cloth: 0xf2e9e4, skin: 0xf
 /** The last digit of the roughness says what a part is made of. */
 const STUFFS: Readonly<Record<number, number>> = { 91: STUFF.thatch, 81: STUFF.tile, 71: STUFF.timber, 61: STUFF.stone, 51: STUFF.plaster, 41: STUFF.cloth, 31: STUFF.glass, 21: STUFF.bark }
 /** Moons and stars. Windows and lamps go dark by day; these are as bright as anything else in the sun. */
-const PALE = new Set([0xffe68c, 0xcce6ff])
+const PALE = new Set([0xffe68c, 0xcce6ff, /* the gems of the altar */ 0xff99b3, 0x80ff9e, 0xffcc4d, 0x99e6ff])
 const at = (v: number) => Math.round(v * 1000) + 16384, key = (x: number, y: number, z: number) => (at(x) * 32768 + at(y)) * 32768 + at(z)
 const RAYS = Array.from({ length: 14 }, (_, i) => { const y = 1 - (i + .5) / 14 * .92, a = i * 2.39996, r = Math.sqrt(1 - y * y); return [Math.cos(a) * r, y, Math.sin(a) * r] as const })
 

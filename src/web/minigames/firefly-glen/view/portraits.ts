@@ -21,7 +21,7 @@ const CLOSER: Readonly<Record<string, readonly [number, number, number, number]>
 /** Round tufts of leaves for the picture of the healing tree, whose real crown is no part of its model: middle and radius. */
 const TUFTS = [[0, 7.4, -.2, 1.9], [-2, 6.3, .2, 1.45], [2, 6.4, 0, 1.5], [-1, 6.5, 1.3, 1.3], [1.2, 6.6, 1.2, 1.3], [.1, 6.2, -1.6, 1.5]] as const
 /** Shared works have no building of their own, so their picture is something small that tells what they are. */
-const TOYS: Readonly<Record<string, string>> = { home: 'cottage-a', paving: 'toy-paving', avenue: 'toy-avenue', plaza: 'toy-plaza', field2: 'scarecrow', field3: 'scarecrow' }
+const TOYS: Readonly<Record<string, string>> = { home: 'cottage-a', paving: 'toy-paving', avenue: 'toy-avenue', plaza: 'toy-plaza', riverlight: 'toy-river', woodlight: 'toy-woods', field2: 'scarecrow', field3: 'scarecrow' }
 /** What could be added to a house: floors are pictures of themselves, gardens show their best piece. */
 const GRACED: Readonly<Record<string, readonly [model: string, joints?: readonly string[]]>> = { roses: ['pergola'], meadow: ['flowerbed'], lamps: ['twinlamps'], pond: ['yard-pond'], arbor: ['yard-arbor'], doves: ['yard-doves'] }
 /** Backgrounds in screen colours. */
@@ -31,7 +31,7 @@ export class Faces {
   private readonly scene = new THREE.Scene(); private readonly camera = new THREE.PerspectiveCamera(17, 1, .5, 20); private readonly puppets: Puppets; private readonly cache = new Map<string, string>(); private readonly calm: Look; private solid: THREE.ShaderMaterial | null = null; private readonly m = new THREE.Matrix4(); private readonly e = new THREE.Euler(); private readonly q = new THREE.Quaternion()
   constructor(private readonly renderer: THREE.WebGLRenderer, look: Look, private readonly kit: Kit, private readonly atlas: THREE.Texture) {
     // The valley's own light would leave everybody blue at night.
-    const calm: Look = this.calm = { ...look, uTime: { value: 0 }, uNight: { value: 0 }, uSnow: { value: 0 }, uWet: { value: 0 }, uExposure: { value: .72 }, uSun: { value: new THREE.Vector3(.5, .62, .7).normalize() }, uSunCol: { value: new THREE.Color(2.1, 1.75, 1.35) }, uSky: { value: new THREE.Color(.52, .58, .7) }, uBounce: { value: new THREE.Color(.4, .34, .28) }, uCloud: { value: new THREE.Vector4(0, 0, 0, 0) }, uHaze: { value: new THREE.Vector4(1, 1, 1, 0) }, uBox: { value: new THREE.Vector4(500, 500, .001, .001) }, uPeep: { value: new THREE.Vector3(0, 1, 1) }, uRoof: { value: new THREE.Vector4(0, 0, 0, 0) }, uWind: { value: new THREE.Vector3(.8, .6, 0) }, uGust: { value: new THREE.Vector4(0, 0, 1, 0) } }
+    const calm: Look = this.calm = { ...look, uTime: { value: 0 }, uNight: { value: 0 }, uSnow: { value: 0 }, uWet: { value: 0 }, uExposure: { value: .72 }, uSun: { value: new THREE.Vector3(.5, .62, .7).normalize() }, uSunCol: { value: new THREE.Color(2.1, 1.75, 1.35) }, uSky: { value: new THREE.Color(.52, .58, .7) }, uBounce: { value: new THREE.Color(.4, .34, .28) }, uCloud: { value: new THREE.Vector4(0, 0, 0, 0) }, uHaze: { value: new THREE.Vector4(1, 1, 1, 0) }, uBox: { value: new THREE.Vector4(500, 500, .001, .001) }, uPeep: { value: new THREE.Vector3(0, 1, 1) }, uRoof: { value: new THREE.Vector4(0, 0, 0, 0) }, uWind: { value: new THREE.Vector3(.8, .6, 0) }, uGust: { value: new THREE.Vector4(0, 0, 1, 0) }, uSpell: { value: new THREE.Vector4() }, uGift: { value: new THREE.Vector4() } }
     this.puppets = new Puppets(calm, { value: Array.from({ length: 7 }, () => new THREE.Vector4()) }, true, 1); this.puppets.cast = false; this.scene.add(this.puppets.group); this.camera.position.set(.62, 1.02, 3.35); this.camera.lookAt(0, .79, 0); this.camera.updateMatrixWorld()
   }
   private key(f: Sitter, cold: boolean) { return `${f.id}|${f.age}|${f.job}|${cold}|${f.look}` }
@@ -54,6 +54,8 @@ export class Faces {
     const [kind, id, tier = '1', coat = '0'] = key.split(':'); if (kind === 'extra') { const [m, j] = GRACED[id] ?? ['loft-' + id, ['square']]; return this.kit.has(m) ? [{ m, j }] : [] }
     const m = kind === 'deco' ? decoModel(id as never) : kind === 'bough' ? 'bough-' + id : id === 'lamps' ? +tier > 1 ? 'flowerpost' : 'lantern' : id.startsWith('span') ? 'spangate' : TOYS[id] ?? modelOf(id), all = this.kit.shapes[m]; if (!all) return []
     if (id === 'tower') { const top = courseAt(tier.length); return [...layers(tier).map(l => ({ m, j: [l.j], at: [0, l.y, 0] as const, r: l.turn, s: l.s })), { m, j: ['cap'], at: [0, top.y, 0], s: top.s }] }
+    // The altar with the gems it has been given, one figure for every god.
+    if (id === 'altar') { const gifts = tier.length === 4 ? [...tier].map(Number) : [], sum = gifts.reduce((n, l) => n + l, 0); return [{ m, j: ['root', 'glow', 'roof', ...gifts.flatMap((l, god) => Array.from({ length: l }, (_, i) => `g${god}${i + 1}`)), ...[[4, 'l2'], [8, 'l3'], [12, 'l4'], [12, 'crown']].flatMap(([n, j]) => sum >= +n ? [String(j)] : [])] }] }
     const j = Object.keys(all).filter(name => kind !== 'work' || (/^l[2-6]$/.test(name) ? +name[1] <= +tier : name !== 'inside' && !/^(open[1-3]|shut0|beam)$/.test(name))); return [{ m, j, paint: kind === 'work' ? paintOf(id, +coat) : undefined }]
   }
   /** What grows round a low house such as `work:h5:5:0:roses-pond`, together with what has to be thrown away afterwards. */

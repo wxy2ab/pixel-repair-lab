@@ -51,9 +51,9 @@ export type MainId = 'shrine' | 'healtree' | 'temple' | 'beacon' | 'dome'
 /** The bridges to the isles. */
 export type SpanId = 'spanwish' | 'spanherb' | 'spanmount' | 'spanhaven' | 'spanstar'
 /** Things the whole town shares and that have no plot of their own. */
-export type CivicId = 'footbridge' | 'lamps' | 'paving' | 'avenue' | 'plaza'
+export type CivicId = 'footbridge' | 'lamps' | 'paving' | 'avenue' | 'plaza' | 'riverlight' | 'woodlight'
 export type WorkId = 'cottage' | 'field2' | 'field3' | 'mill' | 'bakery' | 'teahouse' | 'school' | 'smithy' | 'kiln' | 'library' | 'sawmill' | 'greenhouse' | 'apiary' | 'market' | 'dock' | 'bath' | 'stage' | CivicId | SpanId | MainId
-  | 'loom' | 'lanterns' | 'inn' | 'post' | 'herbalist' | 'orchard' | 'jam' | 'dairy' | 'teagarden' | 'mason' | 'music' | 'museum' | 'boatyard' | 'glass' | 'bazaar' | 'noodle' | 'clock' | 'theatre' | 'academy' | 'moongarden' | 'tower'
+  | 'loom' | 'lanterns' | 'inn' | 'post' | 'herbalist' | 'orchard' | 'jam' | 'dairy' | 'teagarden' | 'mason' | 'music' | 'museum' | 'boatyard' | 'glass' | 'bazaar' | 'noodle' | 'clock' | 'theatre' | 'academy' | 'moongarden' | 'tower' | 'altar'
 export type Plot = {
   id: string; x: number; z: number
   /** Where the front door looks: 0 is towards the viewer, 90 to the east. */
@@ -111,7 +111,11 @@ const HERE: readonly Plot[] = [
   plot('market', 'market', .9, -1.1, 44, 3, 2, 'west'),
   // A ring of old stones on the hill, until somebody finds out what it was for.
   plot('tower', 'tower', TOWER.x, TOWER.z, TOWER.face, 4.4, 4.4, 'pass'),
+  // The clearing on the headland outside the valley, where the gods of the seasons turn round.
+  plot('altar', 'altar', -42.2, -19.2, 57, 7.6, 7.6, 'headland'),
 ]
+/** Ground outside the valley that people walk on: the way through the wood and the clearing at its end. */
+export const onHeadland = (x: number, z: number) => x < BOX.x0 && x > -52 && z > -28 && z < -10
 export const PLOTS: readonly Plot[] = [...HERE, ...ISLE_PLOTS]
 export const plotById = new Map(PLOTS.map(p => [p.id, p]))
 
@@ -127,7 +131,7 @@ export const FIELDS: readonly Field[] = [
 /** Every crossing and corner folk can walk to. Homes and workplaces hang off the nearest one. */
 export const NODES: Readonly<Record<string, XZ>> = {
   square: { x: 7.2, z: .6 }, plaza: { x: 4.5, z: 2.4 }, west: { x: -.6, z: 2.3 }, bridgeE: { x: -7.4, z: 2.6 }, bridgeW: { x: -13, z: 2.8 }, cross: { x: -16.6, z: 3.6 },
-  meadow: { x: -20.4, z: 5 }, millhill: { x: -25.2, z: 1.6 }, fields: { x: -25.8, z: 6.2 }, timber: { x: -16.6, z: -1.6 }, yard: { x: -15.4, z: -4.8 }, wood: { x: -20.4, z: -4.6 }, forest: { x: -22, z: -11.6 },
+  meadow: { x: -20.4, z: 5 }, millhill: { x: -25.2, z: 1.6 }, fields: { x: -25.8, z: 6.2 }, timber: { x: -16.6, z: -1.6 }, yard: { x: -15.4, z: -4.8 }, wood: { x: -20.4, z: -4.6 }, forest: { x: -22, z: -11.6 }, headway: { x: -30.4, z: -15.4 }, headland: { x: -38.2, z: -16.6 },
   brae: { x: -15.4, z: 9.4 }, farm: { x: -17.8, z: 13.6 }, acre: { x: -25.2, z: 13.4 },
   north: { x: 4.2, z: -3.8 }, stair: { x: 2.8, z: -9 }, grove: { x: -2.4, z: -9.2 }, foot: { x: -8.2, z: -6.4 }, slope: { x: 12.4, z: -7.6 }, hill: { x: 18.6, z: -7.4 }, ridge: { x: 24, z: -7.2 }, crest: { x: 25.4, z: -15.2 }, pass: { x: 21.8, z: -12.6 },
   corner: { x: 11.4, z: 5 }, east: { x: 17.4, z: 2 }, orchard: { x: 24.6, z: 1.2 }, gardens: { x: 26.4, z: 4.2 }, lane: { x: 18.6, z: 5.4 },
@@ -137,7 +141,7 @@ export const NODES: Readonly<Record<string, XZ>> = {
 /** Which crossings are joined. The third entry is the width of the road; `plot` keeps a road shut until that is built. */
 export const ROADS: readonly { a: string; b: string; wide: number; plot?: WorkId; bend?: number }[] = [
   { a: 'plaza', b: 'square', wide: 2.6 }, { a: 'plaza', b: 'west', wide: 2.3 }, { a: 'west', b: 'bridgeE', wide: 2.1, bend: .3 }, { a: 'bridgeE', b: 'bridgeW', wide: 1.8 }, { a: 'bridgeW', b: 'cross', wide: 2 },
-  { a: 'cross', b: 'meadow', wide: 1.7, bend: -.3 }, { a: 'meadow', b: 'millhill', wide: 1.5, bend: -.35 }, { a: 'meadow', b: 'fields', wide: 1.5 }, { a: 'cross', b: 'timber', wide: 1.6, bend: .5 }, { a: 'timber', b: 'wood', wide: 1.4, bend: -.3 }, { a: 'timber', b: 'yard', wide: 1.6 }, { a: 'wood', b: 'forest', wide: 1.2, bend: -.5 },
+  { a: 'cross', b: 'meadow', wide: 1.7, bend: -.3 }, { a: 'meadow', b: 'millhill', wide: 1.5, bend: -.35 }, { a: 'meadow', b: 'fields', wide: 1.5 }, { a: 'cross', b: 'timber', wide: 1.6, bend: .5 }, { a: 'timber', b: 'wood', wide: 1.4, bend: -.3 }, { a: 'timber', b: 'yard', wide: 1.6 }, { a: 'wood', b: 'forest', wide: 1.2, bend: -.5 }, { a: 'forest', b: 'headway', wide: 1.2, bend: .95 }, { a: 'headway', b: 'headland', wide: 1.2, bend: -.8 },
   { a: 'cross', b: 'brae', wide: 1.6, bend: -.4 }, { a: 'brae', b: 'farm', wide: 1.5, bend: .3 }, { a: 'fields', b: 'acre', wide: 1.1, bend: -.15 }, { a: 'acre', b: 'farm', wide: 1.3, bend: .2 },
   { a: 'plaza', b: 'north', wide: 2, bend: .3 }, { a: 'square', b: 'north', wide: 1.6 }, { a: 'north', b: 'stair', wide: 1.8, bend: -.3 }, { a: 'stair', b: 'grove', wide: 1.4, bend: .4 }, { a: 'north', b: 'slope', wide: 1.6, bend: -.9 }, { a: 'slope', b: 'hill', wide: 1.6, bend: .4 },
   { a: 'hill', b: 'ridge', wide: 1.5, bend: -.3 }, { a: 'hill', b: 'pass', wide: 1.3, bend: .5 }, { a: 'pass', b: 'crest', wide: 1.3, bend: -.4 }, { a: 'ridge', b: 'orchard', wide: 1.4, bend: 1.6 },
@@ -207,20 +211,26 @@ function rough(x: number, z: number) {
 }
 const flat: { x: number; z: number; r: number; soft: number; y: number }[] = []
 const level = (x: number, z: number, r: number, soft: number, y?: number) => flat.push({ x, z, r, soft, y: y ?? rough(x, z) })
-for (const p of HERE) if (p.id !== 'dock') level(p.x, p.z, Math.max(p.w, p.d) * .62, 1.6)
+for (const p of HERE) if (p.id !== 'dock' && p.id !== 'altar') level(p.x, p.z, Math.max(p.w, p.d) * .62, 1.6)
 level(SQUARE.x, SQUARE.z, SQUARE.r, 2.4, .95)
 level(20.2, 17.8, 1.5, 1.4)
 for (const f of FIELDS) for (const s of [-.27, .27]) level(f.x + f.w * s, f.z, f.d * .55, 1.8, rough(f.x, f.z))
 
-/** Ground height, river bed included. Out over the clouds it is the height of the nearest isle's meadow, or the valley's. */
+/** Ground height, river bed included. Outside the valley it is the height of the nearest isle's meadow, or where the valley would go on. */
 export function groundY(x: number, z: number) {
   if (x < BOX.x0 || x > BOX.x1 || z < BOX.z0) { const isle = isleAt(x, z, 1.1); if (isle) return isleY(isle, x, z) }
+  return valleyY(x, z)
+}
+/** The valley alone. It runs on smoothly beyond its edges, so the coast can begin there without a seam. */
+export function valleyY(x: number, z: number) {
   let h = rough(x, z)
   for (const f of flat) { const d = Math.hypot(x - f.x, z - f.z); if (d < f.r + f.soft) h = mix(f.y, h, ease(f.r, f.r + f.soft, d)) }
   const gap = riverGap(x, z)
   if (gap < 1.7) h = mix(-1.05, h, gap > 0 ? .56 + .44 * ease(0, 1.7, gap) : .56 * ease(-1.5, 0, gap))
   const up = brookGap(x, z)
   if (up < 1 && h > 4) h = mix(BROOK_Y - .5, h, ease(-.6, 1, up))
+  // A spur of rock carries the brook to its very lip.
+  if (up < 2 && z < FALL.z) h = Math.max(h, mix(BROOK_Y - .5 + .85 * ease(-.6, .35, up), -3, Math.max(ease(.7, 2, up), ease(-.75, -.35, z - FALL.z))))
   return h
 }
 const span = (ax: number, az: number, bx: number, bz: number) => ({ a: { x: ax, z: az, y: groundY(ax, az) }, b: { x: bx, z: bz, y: groundY(bx, bz) } })

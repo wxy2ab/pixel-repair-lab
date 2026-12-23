@@ -1,5 +1,5 @@
 // People: arriving, learning a trade, getting along, starting a family, growing old, and setting out beyond the clouds.
-import { bondOf, blessed, boughLevel, cheer, DAY, folkById, gradeOf, HOUR, hourOf, isBuilt, jot, mainLevel, often, pick, rankOf, relation, roll, seasonOf, signed, tally, tell, tierOf, YEAR, type Folk, type Glen, type Memory, type Traveller } from './core'
+import { bondOf, blessed, boughLevel, cheer, DAY, folkById, gifted, gradeOf, HOUR, hourOf, isBuilt, jot, mainLevel, often, pick, rankOf, relation, roll, seasonOf, signed, tally, tell, tierOf, YEAR, type Folk, type Glen, type Memory, type Traveller } from './core'
 import { DREAMS } from './dreams'
 import { GROUND, homeLand, reaches, turnTo } from './going'
 import { bondBoost, extraBeds, extrasIn, gladAt, kidsGlad, learnBoost } from './lofts'
@@ -61,7 +61,7 @@ export function learn(g: Glen, f: Folk) {
 /** Whether somebody is near enough to a place to be part of what happens there. */
 const near = (f: Folk, id: WorkId) => { const p = plotById.get(id); return !p || landOf(f.gate) === landOfPlot(id) && (landOfPlot(id) !== 'glen' || Math.hypot(f.x - p.x, f.z - p.z) < 12) }
 /** Whether somebody could have this in front of them: a good omen, a tree of a certain size, a floor or a garden. */
-export const sees = (g: Glen, { omen, form, loft, own }: Sight, f?: Folk) => (!omen || omenLevel(g, omen) > 0) && (!form || g.form >= form) && (!loft || extrasIn(g, loft) > 0) && (!own || (f ? !!g.lofts[f.home]?.includes(own) : extrasIn(g, own) > 0))
+export const sees = (g: Glen, { omen, form, loft, own, boon }: Sight, f?: Folk) => (!omen || omenLevel(g, omen) > 0) && (!boon || gifted(g, boon)) && (!form || g.form >= form) && (!loft || extrasIn(g, loft) > 0) && (!own || (f ? !!g.lofts[f.home]?.includes(own) : extrasIn(g, own) > 0))
 const fits = (g: Glen, h: Happening, f: Folk) => { const at = hourOf(g); return (!h.free || !g.chapter) && sees(g, h, f) && (!h.acts || h.acts.includes(f.act)) && (!h.ages || h.ages.includes(f.age)) && (!h.traits || h.traits.includes(f.trait)) && (!h.seasons || h.seasons.includes(seasonOf(g))) && (!h.weather || h.weather.includes(g.sky.now)) && (!h.after || (plotById.has(h.after) ? isBuilt(g, h.after) : g.works.includes(h.after)) && near(f, h.after)) && (!h.before || !g.chapter && !isBuilt(g, h.before) && near(f, h.before)) && (!h.hours || at >= h.hours[0] && at < h.hours[1]) }
 /** Days before the same small thing may happen again: longer where many people live, so that the chronicle stays fresh. */
 const rest = (g: Glen, few: number, many: number) => DAY * (g.chapter ? few : Math.min(many, few + g.folk.length / 7))
@@ -73,7 +73,7 @@ export function small(g: Glen, f: Folk) {
 }
 /** Changes a friendship on both sides and notices when it becomes something new. */
 export function tie(g: Glen, a: Folk, b: Folk, by: number) {
-  const ease = (g.keep.includes('doors') ? 1.35 : 1) * (mainLevel(g, 'shrine') > 2 ? 1.15 : 1) * (blessed(g, 'swallows') ? 1.5 : 1) * (signed(g, 5) ? 1.15 : 1) * (boughLevel(g, 'swing') > 1 ? 1.1 : 1) * bondBoost(g)
+  const ease = (g.keep.includes('doors') ? 1.35 : 1) * (mainLevel(g, 'shrine') > 2 ? 1.15 : 1) * (blessed(g, 'swallows') ? 1.5 : 1) * (signed(g, 5) ? 1.15 : 1) * (boughLevel(g, 'swing') > 1 ? 1.1 : 1) * (gifted(g, 'sprites') ? 1.25 : 1) * bondBoost(g)
   const before = bondOf(a, b.id), warm = by > 0 ? by * ease : by, after = Math.max(-30, Math.min(100, before + warm)); a.bonds[b.id] = b.bonds[a.id] = Math.round(after * 10) / 10
   if (before < 25 && after >= 25) { tell(g, 'life:friend', [a, b], 'life', { big: g.chapter > 0, quiet: often(g, 'friend', g.folk.length / 36) }); g.events.push({ type: 'bond', a: a.id, b: b.id, up: true }); cheer(a, 5); cheer(b, 5) }
   if (before < 55 && after >= 55) { tell(g, 'life:dear', [a, b], 'life', { mark: life => life.filter(m => m.key.startsWith('life:dear')).length < 3, quiet: often(g, 'dear', g.folk.length / 26) }); g.events.push({ type: 'bond', a: a.id, b: b.id, up: true }); cheer(a, 6); cheer(b, 6) }
@@ -112,7 +112,7 @@ const CHILDHOOD: readonly (readonly [day: number, line: string])[] = [[1.5, 'wor
 /** Small milestones that only the page of a person tells. */
 export function growing(g: Glen, f: Folk) {
   const passes = (since: number, day: number) => { const now = (g.t - since) / DAY; return now >= day && now - 1 < day }
-  if (f.age === 'kid') for (const [day, line] of CHILDHOOD) if (passes(f.born, day)) { const shops = g.built.filter(b => !isHome(b) && b !== 'tower'); if (line === 'helper') { if (shops.length) jot(g, f, 'life:helper', [f], 'work:' + shops[(f.id + f.look) % shops.length]) } else jot(g, f, 'life:' + (line === 'school' && !isBuilt(g, 'school') ? 'count' : line)) }
+  if (f.age === 'kid') for (const [day, line] of CHILDHOOD) if (passes(f.born, day)) { const shops = g.built.filter(b => !isHome(b) && b !== 'tower' && b !== 'altar'); if (line === 'helper') { if (shops.length) jot(g, f, 'life:helper', [f], 'work:' + shops[(f.id + f.look) % shops.length]) } else jot(g, f, 'life:' + (line === 'school' && !isBuilt(g, 'school') ? 'count' : line)) }
   if (f.came > g.t0 && f.came !== f.born && passes(f.came, YEAR / DAY)) jot(g, f, 'life:anniversary')
   if (f.age === 'old') { const since = f.life.find(m => m.key.startsWith('life:older')); if (since && [.4, 1.2, 2.2].some(y => passes(since.t, y * YEAR / DAY))) jot(g, f, 'life:elder') }
   // A long life has more to tell than fits on a page. What mattered least is left out, but never the beginning or the latest news.

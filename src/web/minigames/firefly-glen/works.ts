@@ -20,7 +20,7 @@ export const WORKS: Readonly<Record<WorkId, WorkDef>> = {
   mill: work('glen', [14, 4, 0, 16]), bakery: work('glen', [11, 4, 0, 13], { comfort: 1 }), teahouse: work('glen', [13, 4, 0, 14], { comfort: 1 }), school: work('glen', [13, 5, 0, 15], { comfort: 1 }), smithy: work('glen', [13, 4, 0, 14], { after: 'sawmill', gives: { crafts: 1.2 } }), kiln: work('glen', [11, 3, 0, 13], { comfort: 1, gives: { crafts: 1.4 } }),
   library: work('glen', [18, 6, 0, 20], { after: 'school', comfort: 1 }), sawmill: work('glen', [10, 3, 0, 11], { gives: { wood: 1 } }), greenhouse: work('glen', [15, 4, 0, 15], { after: 'field2', comfort: 1, gives: { food: 2.2 } }), apiary: work('glen', [8, 3, 0, 9], { comfort: 1, gives: { food: 1 }, rests: true }), market: work('glen', [8, 3, 0, 9], { comfort: 1 }), dock: work('glen', [10, 3, 0, 11], { gives: { food: 1.6 } }),
   bath: work('glen', [16, 5, 0, 17], { after: 'teahouse', comfort: 1 }), stage: work('glen', [12, 4, 0, 13], { after: 'teahouse', comfort: 1 }),
-  footbridge: work('glen', [9, 2, 0, 10]), lamps: work('glen', [9, 2, 0, 8]), paving: work('glen', [8, 4, 4, 10], { after: 'lamps' }), avenue: work('glen', [8, 4, 3, 9], { after: 'lamps' }), plaza: work('glen', [10, 5, 6, 12], { after: 'market' }),
+  footbridge: work('glen', [9, 2, 0, 10]), lamps: work('glen', [9, 2, 0, 8]), paving: work('glen', [8, 4, 4, 10], { after: 'lamps' }), avenue: work('glen', [8, 4, 3, 9], { after: 'lamps' }), plaza: work('glen', [10, 5, 6, 12], { after: 'market' }), riverlight: work('glen', [7, 4, 8, 11], { after: 'lamps' }), woodlight: work('glen', [5, 6, 8, 11], { after: 'avenue' }),
   spanwish: work('glen', [18, 16, 0, 18]), spanherb: work('glen', [22, 20, 6, 22], { after: 'shrine' }), spanmount: work('glen', [26, 24, 10, 26], { after: 'healtree' }), spanhaven: work('herb', [30, 28, 16, 28], { after: 'temple' }), spanstar: work('wish', [34, 32, 22, 30], { after: 'beacon' }),
   shrine: work('wish', [24, 20, 4, 24]), healtree: work('herb', [18, 28, 8, 22]), temple: work('mount', [32, 28, 16, 30]), beacon: work('haven', [34, 28, 22, 30]), dome: work('star', [38, 32, 30, 34]),
   loom: work('wish', [12, 8, 0, 14], { gives: { crafts: 1.8 } }), lanterns: work('wish', [11, 6, 0, 13], { gives: { crafts: 1.4 } }), inn: work('wish', [16, 12, 3, 17], { after: 'loom', comfort: 1 }), post: work('wish', [12, 8, 2, 14], { comfort: .6 }),
@@ -28,17 +28,17 @@ export const WORKS: Readonly<Record<WorkId, WorkDef>> = {
   teagarden: work('mount', [13, 8, 4, 14], { gives: { food: 1.2 }, comfort: 1 }), mason: work('mount', [15, 10, 3, 16], { gives: { crafts: 2 } }), music: work('mount', [14, 8, 8, 16], { gives: { crafts: 1 }, comfort: 1 }), museum: work('mount', [20, 12, 10, 22], { after: 'mason', comfort: 1 }),
   boatyard: work('haven', [20, 12, 6, 20], { gives: { crafts: 1.4 } }), glass: work('haven', [16, 10, 6, 17], { gives: { crafts: 2.2 } }), bazaar: work('haven', [18, 12, 10, 18], { after: 'glass', comfort: 1 }), noodle: work('haven', [15, 12, 5, 15], { gives: { food: 1.6 }, comfort: 1 }),
   clock: work('star', [20, 12, 14, 22], { comfort: .6 }), theatre: work('star', [20, 12, 12, 20], { comfort: 1.2 }), academy: work('star', [22, 16, 12, 22], { after: 'clock', comfort: .6 }), moongarden: work('star', [14, 10, 10, 15], { gives: { glow: 4 }, comfort: .6 }),
-  tower: work('glen', [40, 24, 30, 36], { after: 'dome', comfort: 1 }),
+  tower: work('glen', [40, 24, 30, 36], { after: 'dome', comfort: 1 }), altar: work('glen', [18, 10, 0, 20], { comfort: 1 }),
 }
-export const SPAN_IDS: readonly SpanId[] = ['spanwish', 'spanherb', 'spanmount', 'spanhaven', 'spanstar'], MAIN_IDS: readonly MainId[] = ['shrine', 'healtree', 'temple', 'beacon', 'dome'], CIVIC_IDS: readonly CivicId[] = ['footbridge', 'lamps', 'paving', 'avenue', 'plaza']
+export const SPAN_IDS: readonly SpanId[] = ['spanwish', 'spanherb', 'spanmount', 'spanhaven', 'spanstar'], MAIN_IDS: readonly MainId[] = ['shrine', 'healtree', 'temple', 'beacon', 'dome'], CIVIC_IDS: readonly CivicId[] = ['footbridge', 'lamps', 'paving', 'avenue', 'plaza', 'riverlight', 'woodlight']
 export const isSpan = (w: string): w is SpanId => (SPAN_IDS as readonly string[]).includes(w), isMain = (w: string): w is MainId => (MAIN_IDS as readonly string[]).includes(w), isCivic = (w: string): w is CivicId => (CIVIC_IDS as readonly string[]).includes(w)
-/** What the whole town wants to have a hand in: bridges, main buildings and the Tower of Years. */
-export const isGrand = (w: string) => isSpan(w) || isMain(w) || w === 'tower'
+/** What the whole town wants to have a hand in: bridges, main buildings, the Tower of Years and the altar of the seasons. */
+export const isGrand = (w: string) => isSpan(w) || isMain(w) || w === 'tower' || w === 'altar'
 /** Civic works are kept in the list of works, not on a plot of their own. */
 export const isShared = (w: string) => isSpan(w) || isCivic(w)
 /** The order in which people think of things. */
-export const ORDER: readonly WorkId[] = ['bakery', 'cottage', 'mill', 'teahouse', 'field2', 'sawmill', 'lamps', 'school', 'apiary', 'kiln', 'footbridge', 'market', 'dock', 'field3', 'smithy', 'stage', 'greenhouse', 'bath', 'library', 'paving', 'avenue', 'plaza',
-  'loom', 'lanterns', 'inn', 'post', 'herbalist', 'orchard', 'jam', 'dairy', 'teagarden', 'mason', 'music', 'museum', 'boatyard', 'glass', 'noodle', 'bazaar', 'clock', 'moongarden', 'theatre', 'academy', 'tower']
+export const ORDER: readonly WorkId[] = ['bakery', 'cottage', 'mill', 'teahouse', 'field2', 'sawmill', 'lamps', 'school', 'apiary', 'kiln', 'footbridge', 'market', 'dock', 'field3', 'smithy', 'stage', 'greenhouse', 'bath', 'library', 'paving', 'avenue', 'riverlight', 'plaza', 'woodlight',
+  'loom', 'lanterns', 'inn', 'post', 'herbalist', 'orchard', 'jam', 'dairy', 'teagarden', 'mason', 'music', 'museum', 'boatyard', 'glass', 'noodle', 'bazaar', 'clock', 'moongarden', 'theatre', 'academy', 'tower', 'altar']
 
 // ---- Improvements ----------------------------------------------------------------------------------------------------
 /** Homes and workshops can be made better twice. */

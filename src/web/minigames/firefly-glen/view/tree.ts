@@ -19,14 +19,14 @@ const GREAT: Blobs = [[0, 8.7, 0, 4.1, 2.3], [-3.7, 7.9, .5, 2.5, 1.6], [3.8, 8.
 const HEALING: Blobs = [[0, 7, 0, 2.5, 1.3], [-2, 6.2, .3, 1.65, 1], [2.1, 6.3, -.1, 1.65, 1], [.3, 6.3, 1.6, 1.45, .85], [-.1, 6.4, -1.8, 1.7, 1], [0, 8.1, -.1, 1.55, .95]]
 export type Leaves = { look: Look; atlas: THREE.Texture; direct: boolean; rich: number }
 /** One big crown as a mesh of its own. */
-export function crownOf(o: Leaves, blobs: Blobs, options: { cell: number; size: number; cards: number; tints: readonly [THREE.Color, THREE.Color]; bare: { value: number }; seed: number; tall?: Tall }) {
-  const { tall } = options, g = crownGeometry({ cell: options.cell, size: options.size, cards: Math.round(options.cards * (tall ? Math.max(.55, o.rich) : o.rich)), blobs, tiers: !!tall, more: tall?.more }, options.seed), m = new THREE.Mesh(g, leafMaterial(o.look, o.atlas, options.cell, options.tints, options.bare, o.direct, true, tall ? { swing: tall.swing, glow: tall.glow, veil: tall.veil } : {})); (m.material as THREE.Material).shadowSide = THREE.DoubleSide
+export function crownOf(o: Leaves, blobs: Blobs, options: { cell: number; size: number; cards: number; tints: readonly [THREE.Color, THREE.Color]; blessed?: readonly [THREE.Color, THREE.Color]; bare: { value: number }; seed: number; tall?: Tall }) {
+  const { tall } = options, g = crownGeometry({ cell: options.cell, size: options.size, cards: Math.round(options.cards * (tall ? Math.max(.55, o.rich) : o.rich)), blobs, tiers: !!tall, more: tall?.more }, options.seed), m = new THREE.Mesh(g, leafMaterial(o.look, o.atlas, options.cell, options.tints, options.bare, o.direct, true, { blessed: options.blessed, ...(tall ? { swing: tall.swing, glow: tall.glow, veil: tall.veil } : {}) })); (m.material as THREE.Material).shadowSide = THREE.DoubleSide
   m.customDepthMaterial = leafDepth(o.look, o.atlas, options.cell, options.bare, tall?.swing, { value: tall?.thin ?? 0 }); m.castShadow = m.receiveShadow = true; m.renderOrder = 2; return m
 }
 /** What the crown of a giant needs on top of that. */
 type Tall = { swing: number; thin: number; glow: { value: THREE.Vector2 }; veil: { value: THREE.Vector3 }; more?: readonly (readonly [number, number, number, number, number, number])[] }
 /** The Healing Tree keeps its mint-green leaves all year round. */
-export const healingCrown = (o: Leaves, storeys = 0) => crownOf(o, storeys ? HEALING.map(([x, y, z, rx, ry]) => { const k = 1.14 * (1 + .2 * storeys), at = drawn(storeys)(0, 5.6, 0)[1]; return [x * k, at + (y - 5.6) * k, z * k, rx * k, ry * k] as const }) : HEALING, { cell: 0, size: 1.3 + .1 * storeys, cards: 230 + 190 * storeys, tints: [new THREE.Color(.09, .27, .15), new THREE.Color(.33, .58, .32)], bare: { value: 0 }, seed: 61 })
+export const healingCrown = (o: Leaves, storeys = 0, blessed?: readonly [THREE.Color, THREE.Color]) => crownOf(o, storeys ? HEALING.map(([x, y, z, rx, ry]) => { const k = 1.14 * (1 + .2 * storeys), at = drawn(storeys)(0, 5.6, 0)[1]; return [x * k, at + (y - 5.6) * k, z * k, rx * k, ry * k] as const }) : HEALING, { cell: 0, size: 1.3 + .1 * storeys, cards: 230 + 190 * storeys, tints: [new THREE.Color(.09, .27, .15), new THREE.Color(.33, .58, .32)], bare: { value: 0 }, seed: 61, blessed })
 export const fell = (m: THREE.Mesh) => { m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.customDepthMaterial?.dispose() }
 
 /** A part that swings or spins by itself. */
@@ -50,10 +50,10 @@ export class GreatTree {
   /** Leaves open up in front of what the player looks at: how much, how far away it is, and how wide. */
   readonly veil = { value: new THREE.Vector3(0, 1, 1) }
   constructor(private readonly o: Leaves & { kit: Kit; relief: Relief; tints: SeasonLook; wall: THREE.Material; thing: THREE.Material }) {
-    this.crown = crownOf(o, GREAT, { cell: 0, size: 1.75, cards: 430, tints: o.tints.leaves.great, bare: this.bare, seed: 77 }); this.group.position.set(TREE.x, o.relief.at(TREE.x, TREE.z), TREE.z); this.group.add(this.crown, this.holder)
+    this.crown = crownOf(o, GREAT, { cell: 0, size: 1.75, cards: 430, tints: o.tints.leaves.great, blessed: o.tints.blessed.great, bare: this.bare, seed: 77 }); this.group.position.set(TREE.x, o.relief.at(TREE.x, TREE.z), TREE.z); this.group.add(this.crown, this.holder)
   }
   /** How tall it will be once it has finished growing. */
-  get full() { return heightOf(Math.max(0, this.form)) }
+  get full() { return heightOf(Math.max(0, this.form)) * (1 + this.stretch) }
   /** How tall it stands right now. */
   get height() { return heightOf(Math.max(0, this.form)) * this.group.scale.x }
   /** How far along a ray it meets the trunk or the leaves of a giant, or comes as near to them as `room`; the young tree is one ball of leaves. */
@@ -64,6 +64,10 @@ export class GreatTree {
     const high = heightOf(this.form) * k; for (const [x, y, z, rx, ry] of this.balls) ball(at.x + x * k, at.y + y * k, at.z + z * k, rx * k * .92, ry * k * .92); for (let y = .08; y < .5; y += .06) ball(at.x, at.y + y * high, at.z, high * .066, high * .066); if (this.moon) { const m = moonAt(this.form); ball(at.x, at.y + (m.y + .75 * m.size) * k, at.z + m.z * k, m.size * k, m.size * k) } return best
   }
   private balls: readonly Cloud[] = []; private moon = false
+  /** How much larger than it really is a blessing makes the tree. */
+  lush = 1
+  /** By how much it has outgrown itself for good. */
+  stretch = 0
   /** Where a visitor with wings sits down. */
   get roost() { const [x, y, z] = this.seat, at = this.group.position; return { x: at.x + x, y: at.y + y, z: at.z + z } }
   private seat = roostOf(0)
@@ -72,7 +76,7 @@ export class GreatTree {
     const o = this.o, before = this.form; this.form = form; if (this.tall) { this.group.remove(this.tall.wood, this.tall.crown); this.tall.wood.geometry.dispose(); fell(this.tall.crown); this.tall = null }
     this.crown.visible = !form; this.seat = roostOf(form); if (!form) return
     const { wood, clouds: own, heads, ivy } = giant(form, o.kit, o.relief, o.direct), high = heightOf(form), base = this.group.position; this.balls = own; this.glow.value.set(base.y + high * .5, base.y + high * .98)
-    const crown = crownOf(o, own, { cell: 0, size: 1.75 * (.35 + .65 * high / 32), cards: 3300, tints: o.tints.leaves.great, bare: this.bare, seed: 770 + form, tall: { swing: .16, thin: .56, glow: this.glow, veil: this.veil, more: ivy } }), trunk = meshOf(wood, o.wall); lightWith(trunk, () => this.now); this.group.add(trunk, crown)
+    const crown = crownOf(o, own, { cell: 0, size: 1.75 * (.35 + .65 * high / 32), cards: 3300, tints: o.tints.leaves.great, blessed: o.tints.blessed.great, bare: this.bare, seed: 770 + form, tall: { swing: .16, thin: .56, glow: this.glow, veil: this.veil, more: ivy } }), trunk = meshOf(wood, o.wall); lightWith(trunk, () => this.now); this.group.add(trunk, crown)
     this.tall = { form, wood: trunk, crown, heads }; this.from = before < 0 ? 1 : before ? heightOf(before) / high : 11.6 / high; this.grows = before < 0 ? 1 : 0; this.size = this.from
   }
   /** Shapes of a bough that hold still. */
@@ -92,7 +96,7 @@ export class GreatTree {
       const m = 'bough-' + id, state = boughLevel(g, id), joints = this.still(id, state); list.push({ g: kit.build([{ m, j: joints }], { split: 1.2, ground: false, key: `${m}:${joints.join('+')}` }), m: place(id) })
       for (const [i, way] of (MOVES[m as 'bough-swing'] ?? []).entries()) if (!i || state > 1) { const o = swinging(kit, m, way, thing); if (o) { o.applyMatrix4(place(id)); this.holder.add(o); this.swings.push({ ...way, o, own: i + 1 }) } }
       if (id === 'moon') this.heads.push(g.form ? { x: at.x, y: at.y + moon.y + .75 * moon.size, z: at.z + moon.z, soft: 1.5 * moon.size, high: true } : { x: at.x, y: at.y + 13.35, z: at.z, soft: 1.5 }); if (id === 'house') this.heads.push({ x: at.x - 2.4 * k, y: at.y + 6 * k, z: at.z + 1.6 * k, soft: .7 * k, high: g.form > 0 })
-      if (id === 'blossom') { const pink = [new THREE.Color(.72, .3, .4), g.form ? new THREE.Color(.8, .46, .54) : new THREE.Color(.95, .62, .68)] as const, wide = heightOf(g.form) / 33; this.petals = g.form ? crownOf(this.o, clouds(g.form).slice(0, -2), { cell: 1, size: 1.15 * (.35 + .65 * wide), cards: state > 1 ? 900 : 460, tints: pink, bare: { value: 0 }, seed: 177, tall: { swing: .16, thin: 1, glow: this.glow, veil: this.veil } }) : crownOf(this.o, GREAT, { cell: 1, size: 1.15, cards: state > 1 ? 260 : 130, tints: pink, bare: { value: 0 }, seed: 177 }); this.group.add(this.petals) }
+      if (id === 'blossom') { const pink = [new THREE.Color(.72, .3, .4), g.form ? new THREE.Color(.8, .46, .54) : new THREE.Color(.95, .62, .68)] as const, wide = heightOf(g.form) / 33; this.petals = g.form ? crownOf(this.o, clouds(g.form).slice(0, -2), { cell: 1, size: 1.15 * (.35 + .65 * wide), cards: state > 1 ? 900 : 460, tints: pink, blessed: this.o.tints.blessed.bloom, bare: { value: 0 }, seed: 177, tall: { swing: .16, thin: 1, glow: this.glow, veil: this.veil } }) : crownOf(this.o, GREAT, { cell: 1, size: 1.15, cards: state > 1 ? 260 : 130, tints: pink, blessed: this.o.tints.blessed.bloom, bare: { value: 0 }, seed: 177 }); this.group.add(this.petals) }
     }
     if (list.length) { this.boughs = meshOf(letGo(merged(list)), wall); lightWith(this.boughs, () => this.now); this.group.add(this.boughs) }
   }
@@ -103,7 +107,7 @@ export class GreatTree {
     const c = this.crown.scale.x + (size - this.crown.scale.x) * late, r = this.ring += (ring - this.ring) * late; this.fresh = false; this.crown.scale.setScalar(c); this.crown.position.y = (1 - c) * 7.4
     if (this.petals) { const w = g.form ? 1.02 : c * 1.03; this.petals.scale.setScalar(w); this.petals.position.y = g.form ? -.02 * heightOf(g.form) * .6 : (1 - w) * 7.4 }
     if (this.grows < 1) { this.grows = Math.min(1, this.grows + s.dt / 6); const t = this.grows, e = t * t * (3 - 2 * t); this.size = this.from + (1 - this.from) * (e + Math.sin(t * Math.PI * 3) * (1 - t) * .035) } else this.size = 1
-    this.group.scale.setScalar(r * this.size)
+    this.group.scale.setScalar(r * this.size * this.lush * (1 + this.stretch))
     sway(this.swings, s.now, s.dt, s.wind)
   }
   dispose() { fell(this.crown); if (this.tall) { this.tall.wood.geometry.dispose(); fell(this.tall.crown) } if (this.petals) fell(this.petals); this.boughs?.geometry.dispose() }

@@ -17,7 +17,7 @@ import { Cats, Islets, Nest, Turtle, type Puff } from './wonders'
 import { clouds } from './worldtree'
 
 export type OmenParts = { look: Look; kit: Kit; relief: Relief; direct: boolean; rich: number }
-export type Sky = { now: number; dt: number; dark: number; wind: THREE.Vector3; town: Town; lands: readonly LandId[]; puff: Puff }
+export type Sky = { now: number; dt: number; dark: number; wind: THREE.Vector3; town: Town; lands: readonly LandId[]; puff: Puff; /** A god of the seasons is in the sky. */ court: number }
 type Any = { readonly group: THREE.Group; readonly seen: readonly Seen[]; tickle(n: number): void; dispose(): void }
 /** What belongs in a picture of a good omen: the middle of it, and how wide and high that is. */
 export type View = XZ & { y: number; wide: number; high: number; /** From how high up it is best seen, in degrees. */ tilt?: number; /** How many more there are close by. */ crowd?: number; /** Where a long one will be over the next seconds, and which way it trails behind its head, in degrees. */ ahead?: readonly (XZ & { y: number; trail: number })[] }
@@ -46,7 +46,7 @@ export class Omens {
       const p = this.get('phoenix', () => new Phoenix(look, direct)), high = Math.max(1, g.form), all = clouds(high).slice(0, -2), base = relief.at(TREE.x, TREE.z), k = town.tree.group.scale.x
       // It sits on the cloud of leaves that is highest and nearest to whoever looks at the town.
       const top = all.reduce((a, b) => b[1] + b[2] * .55 + b[0] * .15 > a[1] + a[2] * .55 + a[0] * .15 ? b : a), at = { x: TREE.x + top[0] * k, y: base + (top[1] + top[4] * .86) * k, z: TREE.z + (top[2] + top[3] * .25) * k }, crown = k * all.reduce((r, c) => c[1] > tall * .7 ? Math.max(r, Math.hypot(c[0], c[2]) + c[3]) : r, 4)
-      p.sync(level('phoenix'), base + tall * k, at, crown); p.update(now, dt); if (level('phoenix') > 2) { if (!this.nest) { this.nest = new Nest(this.o); this.group.add(this.nest.group) } this.nest.sync(true, { ...at, y: at.y + .1 }); this.nest.update(now, dark) } else this.nest?.sync(false, at)
+      p.court = s.court; p.sync(level('phoenix'), base + tall * k, at, crown); p.update(now, dt); if (level('phoenix') > 2) { if (!this.nest) { this.nest = new Nest(this.o); this.group.add(this.nest.group) } this.nest.sync(true, { ...at, y: at.y + .1 }); this.nest.update(now, dark) } else this.nest?.sync(false, at)
     }
     for (const [id, v] of this.here) v.group.visible = level(id) > 0
   }

@@ -1,0 +1,27 @@
+# title 星河小样 / River of stars, for its picture
+# A bend of the river with lights in the water, a lily and three lanterns that drift along. Only drawn on cards.
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def grass(m) = m | mat("grass", color=(.42,.56,.3), roughness=.95)
+def water(m) = m | mat("water", color=(.2,.42,.62), roughness=.31)
+def foam(m) = m | mat("foam", color=(.5,.74,.88), roughness=.31)
+def leaf(m) = m | mat("leaf", color=(.33,.5,.2), roughness=.95)
+def rose(m) = m | mat("rose", color=(.93,.47,.53), roughness=.95)
+def cloth(m) = m | mat("paper", color=(.98,.83,.42), roughness=.41)
+def gleam(m) = m | mat("gleam", color=(1,.9,.55), emissive=(1,.9,.5), roughness=.5)
+def moonlit(m) = m | mat("moonlit", color=(.8,.9,1), emissive=(.7,.85,1), roughness=.5)
+def glowamber(m) = m | mat("glowamber", color=(1,.72,.32), emissive=(1,.62,.2), roughness=.5)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+def star(R,r,n=4) = [(((R+r)/2+(R-r)/2*cos(i*pi))*sin(i*pi/n), ((R+r)/2+(R-r)/2*cos(i*pi))*cos(i*pi/n)) for i in range(2*n)]
+def bend(w) = [(-1.62,-.5-w),(-.9,-.62-w),(-.3,-.36-w),(.2,.06-w),(.8,.36-w),(1.62,.3-w),(1.62,.3+w),(.7,.38+w),(.04,.12+w),(-.44,-.28+w),(-1,-.5+w),(-1.62,-.4+w)]
+
+root__soil = stone(cyl(1.7,.2,segs=28) | move(0,0,.1))
+root__bank = grass(cyl(1.62,.14,segs=28) | cut(extrude2d(bend(.52),-1,1)) | move(0,0,.26))
+root__water = water(extrude2d(bend(.6),.16,.26) | intersect(cyl(1.62,1,segs=28)))
+root__streak = foam(extrude2d(bend(.045),.26,.275) | intersect(cyl(1.5,1,segs=28)))
+root__pads = leaf(cyl(.2,.03,segs=10) | move(-.95,-.86,.285) | add(cyl(.15,.03,segs=10), at=[(-.62,-.72,.285),(1.04,.62,.285)]))
+root__lily = rose(cone(.16,.05,.14,segs=7) | move(-.95,-.86,.37))
+root__boats = cloth(cone(.12,.17,.16,segs=6) | move(-.2,-.2,.34) | add(cone(.12,.17,.16,segs=6), at=[(.5,.06,.34),(1.12,.12,.34)]))
+root__reeds = leaf(cone(.03,.008,.62,segs=4) | move(-.1,.72,.6) | add(cone(.03,.008,.5,segs=4), at=[(.02,.78,.55),(-.22,.7,.52),(.34,-.72,.55),(.46,-.76,.6)]))
+glow__candles = glowamber(orb(.085,8) | move(-.2,-.2,.46) | add(orb(.085,8), at=[(.5,.06,.46),(1.12,.12,.46)]))
+glow__stars = gleam(extrude2d(star(.17,.05),.28,.31) | move(-1.2,-.36,0) | add(extrude2d(star(.17,.05),.28,.31), at=[(.1,.36,0),(.86,-.06,0)]))
+glow__sparks = moonlit(extrude2d(star(.11,.035),.28,.31) | move(-.62,-.42,0) | add(extrude2d(star(.11,.035),.28,.31), at=[(.2,-.18,0),(.7,.7,0),(1.36,.62,0),(-1.36,-.92,0)]))

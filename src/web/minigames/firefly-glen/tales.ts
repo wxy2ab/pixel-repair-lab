@@ -1,4 +1,5 @@
 // Promises and the small things that happen every day. The engine picks them, the chronicle retells them.
+import { GODS, type GiftId } from './gods'
 import type { ExtraId } from './lofts'
 import type { OmenId } from './omens'
 import type { Age, Trait } from './people'
@@ -8,7 +9,7 @@ import type { LandId, WorkId } from './world'
 export type Weather = 'clear' | 'cloud' | 'rain' | 'mist' | 'snow'
 export type MiracleId = 'rain' | 'sun' | 'breeze' | 'spark' | 'thread' | 'lamp' | 'song' | 'bloom'
 export type Act = 'sleep' | 'eat' | 'rest' | 'farm' | 'chop' | 'saw' | 'bake' | 'serve' | 'sip' | 'teach' | 'learn' | 'read' | 'forge' | 'pot' | 'mill' | 'build' | 'fish' | 'kite' | 'picnic' | 'paint' | 'view' | 'play' | 'chat' | 'dance' | 'bathe' | 'tend' | 'flock' | 'wish' | 'cheer' | 'watch' | 'act' | 'explore' | 'stroll' | 'sell' | 'walk'
-  | 'weave' | 'fold' | 'sort' | 'grind' | 'pick' | 'stir' | 'churn' | 'carve' | 'blow' | 'mend' | 'guide' | 'light'
+  | 'weave' | 'fold' | 'sort' | 'grind' | 'pick' | 'stir' | 'churn' | 'carve' | 'blow' | 'mend' | 'guide' | 'light' | 'pray'
 
 // ---- Promises --------------------------------------------------------------------------------------------------------
 export type StoryId = 'bench' | 'chimes' | 'lamb' | 'postbox' | 'sunring' | 'spyglass' | 'redsail' | 'snowlamp' | 'scarecrow' | 'twinlamps' | 'teapot' | 'stonepair' | 'anchor' | 'moonswing'
@@ -90,8 +91,8 @@ export const STORIES: readonly StoryDef[] = [
 export const storyById = new Map(STORIES.map(s => [s.id, s]))
 
 // ---- Everyday happenings ---------------------------------------------------------------------------------------------
-/** Something that has to be there to be talked about: a good omen, a tree of this size, a floor or a garden somewhere in town, or at somebody's own home. */
-export type Sight = { omen?: OmenId; form?: number; loft?: ExtraId; own?: ExtraId }
+/** Something that has to be there to be talked about: a good omen, a tree of this size, a floor or a garden somewhere in town, or at somebody's own home, or what a god of the seasons has left. */
+export type Sight = { omen?: OmenId; form?: number; loft?: ExtraId; own?: ExtraId; boon?: GiftId }
 export type Happening = Sight & { id: string; acts?: readonly Act[]; ages?: readonly Age[]; traits?: readonly Trait[]; seasons?: readonly number[]; weather?: readonly string[]; hours?: readonly [number, number]; /** Only once this stands. */ after?: WorkId; /** Only where this will stand one day. */ before?: WorkId; /** Only in an endless town. The chapters are balanced without it. */ free?: boolean; joy: number; bond?: number; text: Text }
 export const SOLO: readonly Happening[] = [
   { id: 'salt', acts: ['bake'], joy: -1, text: T('{a}把盐当成了糖，烤出一整炉咸面包。鸭子们很满意。', '{a} mistook salt for sugar. The ducks approved of the whole batch.') },
@@ -176,7 +177,7 @@ export const SOLO: readonly Happening[] = [
   { id: 'nolock', acts: ['walk', 'stroll'], joy: 2, text: T('{a}回头去锁门，才想起镇上的门都不上锁。', '{a} went back to lock the door and then remembered that nobody here does.') },
   { id: 'threestreets', acts: ['walk', 'stroll'], joy: 3, text: T('{a}哼着歌走过三条街，回来时三条街都在哼。', '{a} hummed along three streets, and on the way back all three were humming.') },
   { id: 'sparrows', acts: ['walk', 'stroll'], hours: [5, 11], joy: 3, text: T('{a}每天跟麻雀道早安。今天，有一只回了。', '{a} says good morning to the sparrows every day. Today one of them answered.') },
-  { id: 'cloudbridge', acts: ['walk', 'stroll', 'view'], after: 'spanwish', joy: 2, text: T('{a}走到云桥中间停下来，听了一会儿云经过的声音。', '{a} stopped in the middle of the bridge to listen to the clouds going by.') },
+  { id: 'cloudbridge', acts: ['walk', 'stroll', 'view'], after: 'spanwish', joy: 2, text: T('{a}走到长桥中间停下来，听了一会儿海水从脚底下流过去的声音。', '{a} stopped in the middle of the long bridge to listen to the sea going by underneath.') },
   { id: 'winklamp', acts: ['walk', 'stroll'], hours: [18, 24], after: 'lamps', joy: 2, text: T('{a}回家时跟每盏路灯都点了头，有一盏闪了一下。', '{a} nodded to every street lamp on the way home. One of them winked.') },
   { id: 'puddlecloud', acts: ['walk', 'stroll', 'play'], weather: ['rain'], joy: 2, text: T('{a}绕开水坑，又走回来，看了一会儿里面的云。', '{a} walked round a puddle and then came back to look at the clouds in it.') },
   { id: 'shortcut', acts: ['walk', 'stroll'], traits: ['curious', 'dreamer'], joy: 3, text: T('{a}发现了一条近路，比原来的路远一倍，好看三倍。', '{a} has found a short cut. It is twice as long and three times as pretty.') },
@@ -293,6 +294,29 @@ export const SOLO: readonly Happening[] = [
   { id: 'oldbench', free: true, acts: ['rest', 'view'], ages: ['old'], joy: 3, text: T('{a}坐上从前常坐的那张长椅。长椅吱了一声，像是认出来了。', '{a} sat down on the old bench. It creaked, as if it knew who that was.') },
   { id: 'slowbreakfast', free: true, acts: ['eat'], hours: [6, 11], joy: 2, text: T('{a}早饭吃得太慢，直接接上了午饭。', '{a} had breakfast so slowly that it ran straight into lunch.') },
   { id: 'oneonion', free: true, acts: ['walk', 'stroll'], after: 'market', joy: 3, text: T('{a}出门买一根葱，回来的时候认识了四个人，忘了葱。', '{a} went out for one onion and came home with four new friends and no onion.') },
+  // ---- The bay, and what the gods of the seasons have left behind
+  { id: 'mintsea', free: true, acts: ['view', 'rest', 'stroll'], hours: [6, 18], joy: 2, text: T('{a}说今天的海是薄荷味的。问了一圈，谁也没尝过。', '{a} says the sea tastes of mint today. Nobody seems to have tried it.') },
+  { id: 'gulllunch', free: true, acts: ['picnic', 'eat'], hours: [6, 18], joy: 3, text: T('一只海鸥盯着{a}的三明治看了很久。{a}分了一半给它，它又分给了三个朋友。', 'A gull stared at {a}\'s sandwich for a long time. {a} gave it half, and it shared that with three friends.') },
+  { id: 'wavecount', free: true, acts: ['view', 'rest', 'play'], ages: ['kid', 'old'], joy: 2, text: T('{a}数了一下午的浪，说最大的那个是第四十一个。', '{a} counted waves all afternoon. The biggest, it turns out, was number forty-one.') },
+  { id: 'crabshift', free: true, acts: ['view', 'stroll', 'play'], joy: 2, text: T('{a}说沙滩上那座沙堡每天早上都高一点，怀疑是螃蟹在上夜班。', '{a} says the sandcastle on the beach is a little taller every morning, and suspects that the crabs work nights.') },
+  { id: 'shipyawn', free: true, acts: ['walk', 'stroll', 'view'], hours: [5, 9], joy: 2, text: T('{a}对着海面打了个大哈欠，远处的一条船也应了一声。', '{a} gave the sea an enormous yawn, and a ship far out answered.') },
+  { id: 'onesail', free: true, acts: ['view', 'fish', 'rest'], hours: [7, 18], joy: 2, text: T('湾里的每一张帆{a}都认得。今天多出来一张，{a}朝它挥了挥手。', '{a} knows every sail in the bay. There was one too many today, so {a} waved.') },
+  { id: 'warmhands', after: 'altar', free: true, acts: ['pray'], joy: 2, text: T('{a}在神坛边烤了烤手，顺便把昨天的心事也烤干了。', '{a} held both hands to the fire on the altar, and yesterday\'s worries dried out as well.') },
+  { id: 'neatcore', after: 'altar', free: true, acts: ['pray', 'view'], joy: 2, text: T('{a}在坛上放了一只苹果。第二天只剩下核，摆得端端正正。', '{a} left an apple on the altar. Next morning only the core was there, set down very neatly.') },
+  { id: 'justthanks', after: 'altar', free: true, acts: ['pray'], joy: 3, text: T('{a}想好了三个愿望。走到坛前，只记得说谢谢。', '{a} had three wishes ready, reached the altar, and could only remember to say thank you.') },
+  { id: 'firesleeps', after: 'altar', free: true, acts: ['pray', 'view'], ages: ['kid'], joy: 3, text: T('{a}踮着脚往坛里看，回头叫大家小声点：火睡着了。', '{a} stood on tiptoe to look in, and told everybody to keep their voices down. The fire was asleep.') },
+  { id: 'blossomtea', boon: 'petals', acts: ['sip', 'eat'], joy: 2, text: T('一片花瓣落进{a}的茶里。{a}说，这下是花茶了。', 'A petal dropped into {a}\'s cup. "Blossom tea, then," said {a}.') },
+  { id: 'petalcatch', boon: 'peaches', acts: ['fish'], joy: 2, text: T('{a}在桃树底下钓鱼。鱼没上钩，花先装满了一篮。', '{a} fished under the peach trees and caught nothing but a basket full of blossom.') },
+  { id: 'hatsprite', boon: 'sprites', acts: ['walk', 'stroll', 'play', 'dance', 'watch'], joy: 3, text: T('一个花灵停在{a}头顶上，转了三圈才走。{a}一动没敢动。', 'A sprite came down on {a}\'s head, turned round three times and left. {a} did not dare to move.') },
+  { id: 'starrun', boon: 'starfall', acts: ['stroll', 'view', 'play', 'walk'], hours: [19.5, 24], joy: 3, text: T('{a}追着一颗落下来的星星跑。追到的时候，它已经学会飞了。', '{a} ran after a falling star. By the time {a} got there, it had learned to fly.') },
+  { id: 'onemoreseat', boon: 'shade', acts: ['rest', 'view', 'picnic'], hours: [9, 18], joy: 2, text: T('树影比去年宽了。{a}量了量，正好能再坐下一个人。', 'The shade is wider than last year. {a} measured it, and there is room for exactly one more.') },
+  { id: 'supperwheel', boon: 'sunwheel', acts: ['walk', 'stroll', 'view'], hours: [19, 24], joy: 2, text: T('大树后面那轮光慢慢地转。{a}看着看着，忘了自己是来叫人回家吃饭的。', 'The wheel of light turned behind the great tree. {a} had come to call somebody home to supper and forgot all about it.') },
+  { id: 'stiffneck', boon: 'kites', acts: ['walk', 'stroll', 'view', 'rest'], hours: [8, 18], joy: 2, text: T('{a}抬头跟天上的孔雀打招呼，脖子酸了一下午。那是只风筝。', '{a} looked up to greet a peacock in the sky and had a stiff neck all afternoon. It was a kite.') },
+  { id: 'goldfan', boon: 'ginkgo', acts: ['farm'], joy: 2, text: T('{a}在银杏树下歇脚，捡了片叶子当扇子，又舍不得扇。', '{a} rested under the ginkgos and picked up a leaf for a fan, but it was too pretty to use.') },
+  { id: 'goldcoat', boon: 'barns', acts: ['farm', 'walk', 'stroll'], hours: [7, 18], joy: 2, text: T('{a}抖了抖外套，掉下来一小把金粉。现在谁都抢着帮{a}拍背。', '{a} shook out a coat and a little gold dust fell off. Now everybody wants to help with the brushing.') },
+  { id: 'fishlook', boon: 'icelotus', acts: ['fish', 'view', 'stroll'], joy: 2, text: T('{a}隔着一朵冰莲往河底看，看见一条鱼也在往上看。', '{a} looked down at the river bed through a lotus of ice. A fish was looking up through it.') },
+  { id: 'treechimes', boon: 'crystal', acts: ['chop', 'walk', 'stroll'], joy: 3, text: T('风一吹，林子里那棵冰树叮叮当当地响。{a}站着听完了才走。', 'When the wind blows, the frosted tree in the woods rings. {a} stood and heard it out.') },
+  { id: 'greendress', boon: 'aurora', acts: ['walk', 'stroll', 'view', 'rest'], hours: [20, 24], joy: 2, text: T('{a}说天上晾着一条绿裙子，问是谁家的。到现在还没人来认领。', '{a} says somebody has hung a green dress out to dry in the sky. So far nobody has claimed it.') },
 ]
 export const PAIRS: readonly Happening[] = [
   { id: 'bread', joy: 3, bond: 6, text: T('{a}和{b}分一个面包，都坚持把大的那半给对方。', '{a} and {b} shared a loaf, and each insisted the other take the bigger half.') },
@@ -423,6 +447,10 @@ export const PAIRS: readonly Happening[] = [
   { id: 'snowroll', free: true, seasons: [3], joy: 3, bond: 6, text: T('{a}和{b}滚了一个大雪球。滚到坡底，里面多了一顶帽子和一只靴子。', '{a} and {b} rolled a great snowball down the hill. At the bottom there was a hat in it, and one boot.') },
   { id: 'walkhome', free: true, hours: [18, 23], joy: 3, bond: 7, text: T('{a}和{b}都想送对方回家，在两家之间来回走了四趟。', '{a} and {b} each wanted to see the other one home. They walked back and forth four times.') },
   { id: 'doublewater', free: true, joy: 2, bond: 5, text: T('{a}和{b}一直在给同一盆花浇水，谁也没告诉谁。花长得特别大。', '{a} and {b} have both been watering the same plant without telling each other. It has grown enormous.') },
+  { id: 'shipcontest', free: true, hours: [7, 19], joy: 2, bond: 5, text: T('{a}和{b}比赛认船。{a}认得船，{b}认得船上的人。', '{a} and {b} had a contest over the ships in the bay. {a} knew the ships, {b} knew the people on them.') },
+  { id: 'samewish', after: 'altar', free: true, joy: 3, bond: 7, text: T('{a}和{b}一起去神坛，路上谁也不肯说要求什么。回来的路上说了一路。', '{a} and {b} walked up to the altar, and neither would say what for. They talked about it all the way back.') },
+  { id: 'fishorbird', boon: 'kites', hours: [8, 18], joy: 2, bond: 5, text: T('{a}说天上那只风筝是鱼，{b}说是鸟。风一转，两个人都说对了。', '{a} thought that kite was a fish and {b} a bird. The wind turned, and both of them were right.') },
+  { id: 'lotusboat', boon: 'icelotus', joy: 2, bond: 6, text: T('{a}和{b}趴在桥上，给每一朵冰莲都起了名字。', '{a} and {b} leaned over the bridge and gave every lotus of ice a name.') },
 ]
 export const QUARRELS: readonly Text[] = [
   T('{a}和{b}为一把谁也不记得的伞吵了一架。', '{a} and {b} quarrelled over an umbrella neither of them remembers.'), T('{a}说汤咸，{b}说是话太淡。两个人都没再开口。', '{a} called the soup salty. {b} called the conversation bland. Neither said another word.'),
@@ -446,6 +474,38 @@ export const QUIET = T('这一天安安静静，什么也没发生，也很好�
 /** What the chronicle says about bigger things. Whatever comes round again has several wordings, and each of them is used
  *  before the first one returns. New wordings go to the end: a saved line remembers its number. */
 export const LIFE: Readonly<Record<string, Text | readonly Text[]>> = {
+  // ---- The gods of the seasons
+  godnear0: GODS[0].near, godnear1: GODS[1].near, godnear2: GODS[2].near, godnear3: GODS[3].near,
+  god0: [
+    T('春神青阳从海上来，走过的地方，树都开了花。花瓣落了半个上午。', 'Qingyang, the Spirit of Spring, came in from the sea. Wherever it passed the trees broke into blossom, and petals fell half the morning.'),
+    T('青阳又来了。大家伸着手接花瓣，接到的都夹进了书里。', 'Qingyang came by again. Everybody caught petals with both hands and pressed them between the pages of a book.'),
+    T('青阳的长袖从屋顶上拂过去，连晾着的衣服都有了花香。', 'The long sleeves of Qingyang brushed over the roofs. Even the washing on the lines smells of blossom.')],
+  god1: [
+    T('夏神朱明来了。大树一下子长高了一截，星星落进草里，都成了萤火虫。', 'Zhuming, the Spirit of Summer, came. The great tree shot up, and the stars that fell into the grass became fireflies.'),
+    T('朱明抬了抬手，满镇的叶子都亮了。那一晚谁也没有点灯。', 'Zhuming raised both hands, and every leaf in town began to shine. Nobody lit a lamp that night.'),
+    T('星雨下了很久。有人数到一千，有人只许了一个愿。', 'The stars rained down for a long time. Some counted to a thousand. Some made just one wish.')],
+  god2: [
+    T('秋神白藏来了。银杏叶铺了一地，天上全是风筝，没有人记得第一只是谁放的。', 'Baizang, the Spirit of Autumn, came. Ginkgo leaves covered the ground and kites filled the sky, and nobody remembers who let the first one go.'),
+    T('白藏牵着一串风筝从树顶上过，落叶跟在后面，像一条金色的河。', 'Baizang flew over the treetops with a string of kites, and the leaves followed like a river of gold.'),
+    T('满天的风筝里有一只蝴蝶，大家看了半天，才发现它是真的。', 'One of the kites was a butterfly. It took everybody quite a while to notice that it was a real one.')],
+  god3: [
+    T('冬神玄英踏雪而来。每片雪落到地上，都开成一朵透明的莲花。', 'Xuanying, the Spirit of Winter, came walking on the snow. Every flake that touched the ground opened into a lotus as clear as glass.'),
+    T('玄英走过的地方，雪都开了花。大家绕着走，怕踩到它们。', 'Where Xuanying had walked the snow was in bloom. Everybody went the long way round, so as not to step on it.'),
+    T('冰莲开的时候有很轻的一声响。镇上安静得人人都听见了。', 'An ice lotus makes the faintest sound when it opens. The town was so quiet that everybody heard it.')],
+  godgift: T('坛上的火静下来的时候，镇上多了一样东西：{n}。', 'When the flame on the altar had grown quiet, the town had something new: {n}.'),
+  headland: T('客人走的时候，在西北边的海角上停了一停。那儿的石头到晚上还是暖的。大家都说，该在那里砌一座坛。', 'On its way out the visitor paused over the headland in the north-west. The stones there were still warm at night. Everybody says that is the place for an altar.'),
+  pray0: [
+    T('大家把最饱满的一篮粮食抬上四神坛。火苗一下子变成了粉色。', 'The fullest basket of grain was carried up to the altar, and all at once the flame turned pink.'),
+    T('供上去的种子在坛上发了芽，火没有烧着它。', 'The seeds that were laid on the altar began to sprout. The fire did them no harm.')],
+  pray1: [
+    T('一罐萤光倒进火里，火苗绿得像刚长出来的叶子。', 'A jar of firefly light went into the fire, and the flame turned as green as a new leaf.'),
+    T('坛上的火比月亮还亮，照得海面也醒了。', 'The fire on the altar outshone the moon and woke the sea as well.')],
+  pray2: [
+    T('大家挑了最得意的几件手作放上四神坛。火光金灿灿的，把它们的影子放到了天上。', 'Everybody put the piece they were proudest of on the altar. The fire burned gold and flew their shadows up into the sky.'),
+    T('有个孩子把自己扎的小风筝也放了上去。火里传来一声很轻的哨响。', 'One of the children gave a kite, small and home-made. From the fire came the faintest whistle.')],
+  pray3: [
+    T('劈好的木头码得整整齐齐，火一点就着，是蓝色的，一点也不烫。', 'The split wood was stacked as neatly as could be. It caught at once and burned blue, and it was not hot at all.'),
+    T('坛上添了新木头，火边却结了一圈霜花。大家凑过去看，谁也没说话。', 'There was fresh wood on the altar, and yet frost flowers grew round the fire. Everybody leaned in, and nobody said a word.')],
   // ---- Friends and families
   friend: [
     T('{a}和{b}成了朋友。', '{a} and {b} are friends now.'), T('{a}和{b}聊到茶都凉了，又续了一壶。', '{a} and {b} talked until the tea went cold, and then made another pot.'), T('{a}发现{b}也喜欢在桥上数鱼。', '{a} found out that {b} likes counting fish from the bridge too.'),

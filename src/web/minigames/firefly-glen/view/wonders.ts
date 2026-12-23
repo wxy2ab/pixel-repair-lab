@@ -20,7 +20,8 @@ class Figure {
 }
 
 // ---- The beckoning cat -----------------------------------------------------------------------------------------------
-const POST = { x: 32.6, z: 18.4 }, CATS = [{ x: 37.6, y: 7.2, z: 19.2, s: 1 }, { x: 43.2, y: 3.4, z: 22.6, s: .5 }, { x: 32.4, y: 13.6, z: 21.2, s: .42 }]
+/** The rope is made fast to a bollard on the quay; the cats float behind the harbour and call its boats home. */
+const POST = { x: 39.9, z: 13.6 }, CATS = [{ x: 36.4, y: 11, z: 8.2, s: 1 }, { x: 42.6, y: 6.6, z: 10.8, s: .5 }, { x: 31.6, y: 17, z: 9.8, s: .42 }]
 export class Cats {
   readonly group = new THREE.Group(); readonly seen: Seen[] = []; private readonly cats: Figure[] = []; private readonly ropes: THREE.Mesh[] = []; private readonly stuff: THREE.ShaderMaterial; private readonly line: THREE.ShaderMaterial; private level = 0; private flame = 0; private readonly glad = [0, 0, 0]; private readonly ends: { a: THREE.Vector3; b: THREE.Vector3 }[] = []
   constructor(private readonly o: Make) {
@@ -53,7 +54,7 @@ export class Cats {
 
 // ---- The turtle ------------------------------------------------------------------------------------------------------
 export class Turtle {
-  readonly group = new THREE.Group(); readonly seen: Seen[] = []; private figure: Figure | null = null; private readonly stuff: THREE.ShaderMaterial; private level = 0; private flame = 0; private s = 0; private nod = 0; private readonly way = new THREE.CatmullRomCurve3([[-39, 25], [-46, 28.5], [-57, 30], [-68, 28], [-72, 24.6], [-64, 23], [-52, 22.6], [-43, 21.8]].map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal')
+  readonly group = new THREE.Group(); readonly seen: Seen[] = []; private figure: Figure | null = null; private readonly stuff: THREE.ShaderMaterial; private level = 0; private flame = 0; private s = 0; private nod = 0; private readonly way = new THREE.CatmullRomCurve3([[-39, 32], [-46, 35], [-57, 36.4], [-68, 35], [-72, 32], [-64, 30.4], [-52, 30], [-43, 29.6]].map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal')
   private readonly a = new THREE.Vector3(); private readonly b = new THREE.Vector3(); private readonly own = Array.from({ length: 20 }, (_, i) => { const r = dice(70 + i); return [r(), r(), r()] as const })
   constructor(private readonly o: Make) { this.stuff = solidMaterial(o.look, { direct: o.direct, snow: true }); this.group.visible = false }
   sync(level: number) {

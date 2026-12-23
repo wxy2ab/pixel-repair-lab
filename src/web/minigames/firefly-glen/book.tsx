@@ -1,7 +1,7 @@
 // The town book: the journal and the yearbook, a page for everybody's life, what stands on every land, the old halls,
 // pictures and settings.
 import { useState, type ReactNode } from 'react'
-import { able, canRaise, DAY, folkById, hallNeeds, hallOpen, homeLand, homesIn, improves, isHome, larder, mainLevel, nameOf, nextHome, rankOf, relation, bondOf, mostTier, pays, raisePrice, siteRoom, tellEntry, tierOf, type Folk, type Glen, type Memory, type Traveller } from './glen'
+import { able, canRaise, DAY, folkById, giftSum, hallNeeds, hallOpen, homeLand, homesIn, improves, isHome, larder, mainLevel, nameOf, nextHome, rankOf, relation, bondOf, mostTier, pays, raisePrice, siteRoom, tellEntry, tierOf, type Folk, type Glen, type Memory, type Traveller } from './glen'
 import { LAND_ICONS, Plan, SiteLine } from './grand'
 import { Icon, type IconName } from './icons'
 import { bio, dateAt, farewell, kin } from './life'
@@ -87,7 +87,7 @@ function Works({ desk }: { desk: Desk }) {
   const { g, locale } = desk, say = words(locale), [land, setLand] = useState<LandId>(desk.land === 'all' ? 'glen' : desk.land), on = desk.lands.includes(land) ? land : 'glen', free = g.can.includes('tier'), full = g.sites.length >= siteRoom(g)
   const plans = [...SPAN_IDS, ...MAIN_IDS, ...ORDER].filter(w => w !== 'cottage' && WORKS[w].land === on && able(g, w) && (free || g.offers.includes(w))), home = able(g, 'cottage') && !!nextHome(g, on) && (free || g.offers.includes('cottage') && landOfPlot(nextHome(g)) === on)
   const built = g.built.filter(b => landOfPlot(b) === on), stood = [...built.filter(isMain), ...built.filter(b => !isMain(b) && !isHome(b)), ...homesIn(g).filter(h => landOfPlot(h) === on)], shared = CIVIC_IDS.filter(w => g.works.includes(w))
-  const tile = (id: string, name: string) => { const main = isMain(id), n = main ? mainLevel(g, id) : tierOf(g, id), up = !main && !full && canRaise(g, id) && pays(g, raisePrice(g, id)); return <li key={id}><button type="button" data-can={up || undefined} onClick={() => desk.open(main ? { kind: 'main', id } : { kind: 'house', id })}><Pic desk={desk} name={picOf(g, id)} icon={isHome(id) ? 'home' : 'build'} size={58} /><b>{name}</b>{id === 'tower' ? <small>{say(UI.courses, { n })}</small> : (main || free && improves(id)) && <Pips n={n} of={main ? TOP_MAIN : mostTier(id)} label={say(UI.tier, { n })} />}{up && <em><Icon name="up" size={15} /></em>}</button></li> }
+  const tile = (id: string, name: string) => { const main = isMain(id), n = main ? mainLevel(g, id) : tierOf(g, id), up = !main && !full && canRaise(g, id) && pays(g, raisePrice(g, id)); return <li key={id}><button type="button" data-can={up || undefined} onClick={() => desk.open(main ? { kind: 'main', id } : { kind: 'house', id })}><Pic desk={desk} name={picOf(g, id)} icon={isHome(id) ? 'home' : 'build'} size={58} /><b>{name}</b>{id === 'tower' ? <small>{say(UI.courses, { n })}</small> : id === 'altar' ? <small>{say(UI.altarCount, { n: giftSum(g) })}</small> : (main || free && improves(id)) && <Pips n={n} of={main ? TOP_MAIN : mostTier(id)} label={say(UI.tier, { n })} />}{up && <em><Icon name="up" size={15} /></em>}</button></li> }
   return <>
     {desk.lands.length > 1 && <Switch label={say(UI.lands)} now={on} list={desk.lands.map(l => [l, say(LAND_NAMES[l]), LAND_ICONS[l]] as const)} onPick={setLand} />}
     <p className="fg-quiet"><Icon name="food" size={16} />{say(UI.larder, { n: Math.floor(larder(g)) })}</p>

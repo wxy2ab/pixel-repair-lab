@@ -1,0 +1,20 @@
+# title 浮标 / Buoy
+# The water line lies at Z=0.
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def pale(m) = m | mat("pale", color=(.78,.62,.42), roughness=.71)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.71)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.71)
+def teal(m) = m | mat("teal", color=(.27,.55,.55), roughness=.71)
+def stone(m) = m | mat("stone", color=(.62,.58,.52), roughness=.61)
+def iron(m) = m | mat("iron", color=(.3,.31,.35), metallic=.5, roughness=.5)
+def rope(m) = m | mat("rope", color=(.74,.62,.44), roughness=.91)
+def pane(m) = m | mat("pane", color=(1,.76,.4), emissive=(1,.7,.3), roughness=.5)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+
+root__body = red(revolve([(0,-.4),(.34,-.3),(.5,.02),(.42,.3),(0,.34)],segs=12))
+root__band = cream(revolve([(.49,.0),(.515,.04),(.465,.2),(.44,.2),(.49,.0)],segs=12))
+root__frame = iron(cyl(.03,1.0,segs=5) | rot(12,0,0) | move(0,.17,.78) | add(cyl(.03,1.0,segs=5) | rot(-12,0,0), at=(0,-.17,.78)) | add(cyl(.03,1.0,segs=5) | rot(0,12,0), at=(-.17,0,.78)) | add(cyl(.03,1.0,segs=5) | rot(0,-12,0), at=(.17,0,.78)) | add(cyl(.16,.05,segs=8), at=(0,0,1.27)))
+glow__lamp = pane(ball(.14) | move(0,0,1.42))

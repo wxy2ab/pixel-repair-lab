@@ -40,7 +40,7 @@ const HIGH: Readonly<Record<string, number>> = {
   library: 5, teahouse: 3, mill: 2, h6: 2, school: 1, h10: 1, h3: 1,
   lanterns: 3, inn: 1, h11: 1, herbalist: 3, dairy: 1, h16: 1, museum: 3, h18: 2, music: 1, noodle: 3, h21: 2, glass: 1, clock: 4, h24: 2, academy: 1,
 }
-const PLAIN = new Set(['market', 'dock', 'tower', 'shrine', 'healtree', 'temple', 'beacon', 'dome', 'footbridge', 'lamps', 'paving', 'avenue', 'plaza'])
+const PLAIN = new Set(['market', 'dock', 'tower', 'altar', 'shrine', 'healtree', 'temple', 'beacon', 'dome', 'footbridge', 'lamps', 'paving', 'avenue', 'plaza', 'riverlight', 'woodlight'])
 /** Things that cannot be done to a building of such a shape, or for which its yard has no corner left. */
 const NOT: Readonly<Record<string, readonly ExtraId[]>> = { h1: ['arbor'], h8: ['pond'], h17: ['pond'], apiary: ['roses', 'arbor'], stage: ['roses', 'doves'], orchard: ['roses', 'arbor'], bazaar: ['roses'], moongarden: ['roses', 'meadow'], teagarden: ['roses'], greenhouse: ['roses'], bath: ['pond'], boatyard: ['roses'] }
 const LOW = 3

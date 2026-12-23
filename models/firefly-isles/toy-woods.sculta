@@ -1,0 +1,23 @@
+# title 萤林小样 / Woods of fireflies, for its picture
+# Three trees and a clearing full of lights, with glowing mushrooms at their feet. Only drawn on cards.
+def stone(m) = m | mat("stone", color=(.64,.61,.57), roughness=.61)
+def grass(m) = m | mat("grass", color=(.38,.54,.3), roughness=.95)
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def leaf(m) = m | mat("leaf", color=(.3,.52,.28), roughness=.95)
+def leafb(m) = m | mat("leafb", color=(.42,.62,.3), roughness=.95)
+def cream(m) = m | mat("cream", color=(.93,.88,.76), roughness=.95)
+def gleam(m) = m | mat("gleam", color=(1,.9,.55), emissive=(1,.9,.5), roughness=.5)
+def glowgreen(m) = m | mat("glowgreen", color=(.62,.95,.6), emissive=(.5,.95,.5), roughness=.5)
+def glowblue(m) = m | mat("glowblue", color=(.6,.84,1), emissive=(.5,.8,1), roughness=.5)
+def orb(r,n=12) = revolve([(0,-r),(r*.5,-r*.87),(r*.87,-r*.5),(r,0),(r*.87,r*.5),(r*.5,r*.87),(0,r)],segs=n)
+
+root__soil = stone(cyl(1.7,.2,segs=28) | move(0,0,.1))
+root__moss = grass(cyl(1.62,.12,segs=28) | move(0,0,.25))
+root__trunks = beam(cone(.13,.07,1.1,segs=7) | move(-.86,.42,.84) | add(cone(.15,.08,1.4,segs=7), at=(.1,.86,1.0)) | add(cone(.12,.06,1.0,segs=7), at=(.98,.34,.8)))
+root__crowna = leaf(orb(.56,10) | move(-.86,.42,1.68) | add(orb(.4,10), at=[(-1.1,.3,1.42),(-.56,.34,1.46)]))
+root__crownb = leafb(orb(.66,10) | move(.1,.86,2.06) | add(orb(.46,10), at=[(-.24,.74,1.74),(.46,.76,1.76)]))
+root__crownc = leaf(orb(.5,10) | move(.98,.34,1.56) | add(orb(.36,10), at=[(.74,.2,1.32),(1.2,.26,1.34)]))
+root__stalks = cream(cone(.05,.035,.2,segs=6) | move(-.5,-.4,.4) | add(cone(.06,.04,.28,segs=6), at=[(-.72,-.22,.44),(.7,-.42,.42)]) | add(cone(.04,.03,.16,segs=6), at=[(.92,-.3,.38),(-.34,-.6,.38)]))
+glow__caps = glowblue(cone(.17,.03,.14,segs=9) | move(-.5,-.4,.55) | add(cone(.21,.03,.17,segs=9), at=[(-.72,-.22,.64),(.7,-.42,.62)]) | add(cone(.13,.02,.11,segs=8), at=[(.92,-.3,.5),(-.34,-.6,.5)]))
+glow__flies = gleam(orb(.075,8) | move(-.16,-.2,.9) | add(orb(.075,8), at=[(.3,-.1,1.2),(-.4,.1,1.1),(.5,.2,.82),(.06,-.62,.7),(-1.2,-.3,.9),(1.3,-.1,.98)]))
+glow__fliesb = glowgreen(orb(.06,8) | move(.12,.16,.72) | add(orb(.06,8), at=[(-.2,.3,1.36),(.76,-.02,1.06),(-.94,-.14,1.16),(.36,-.5,1.02),(-.62,-.62,.86)]))

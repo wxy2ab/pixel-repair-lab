@@ -1,0 +1,22 @@
+# title 晾渔网 / Nets hung to dry
+# 3 wide.
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def pale(m) = m | mat("pale", color=(.78,.62,.42), roughness=.71)
+def red(m) = m | mat("red", color=(.79,.33,.29), roughness=.71)
+def cream(m) = m | mat("cream", color=(.95,.92,.84), roughness=.71)
+def teal(m) = m | mat("teal", color=(.27,.55,.55), roughness=.71)
+def stone(m) = m | mat("stone", color=(.62,.58,.52), roughness=.61)
+def iron(m) = m | mat("iron", color=(.3,.31,.35), metallic=.5, roughness=.5)
+def rope(m) = m | mat("rope", color=(.74,.62,.44), roughness=.91)
+def pane(m) = m | mat("pane", color=(1,.76,.4), emissive=(1,.7,.3), roughness=.5)
+def slab(x,y,z,b=.03) = box(x,y,z) | bevel(all,b)
+def ball(r) = revolve([(0,-r),(r*.72,-r*.7),(r,0),(r*.72,r*.7),(0,r)],segs=8)
+def ring(R,r,n=14) = cyl(R+r,r*2,segs=n) | cut(cyl(R-r,r*6,segs=n))
+def mesh(m) = m | mat("mesh", color=(.45,.62,.6), roughness=.41)
+
+root__posts = beam(cyl(.06,1.9,segs=7) | move(-1.45,0,.92) | add(cyl(.06,1.9,segs=7), at=[(0,0,.92),(1.45,0,.92)]) | add(cyl(.045,3.1,segs=6) | rot(0,90,0), at=(0,0,1.76)))
+root__net = mesh(loft([(-.02,[(-1.4,1.74),(-1.36,.7),(-1.0,.42),(-.6,.62),(-.12,.3),(-.05,1.74)]),(.02,[(-1.4,1.74),(-1.36,.7),(-1.0,.42),(-.6,.62),(-.12,.3),(-.05,1.74)])]) | rot(90,0,0) | add(loft([(-.02,[(.08,1.74),(.14,.55),(.5,.34),(.95,.66),(1.34,.46),(1.4,1.74)]),(.02,[(.08,1.74),(.14,.55),(.5,.34),(.95,.66),(1.34,.46),(1.4,1.74)])]) | rot(90,0,0)))
+root__floats = red(ball(.085) | add(ball(.085), at=[(-1.2,-.04,1.72),(-.8,-.04,1.72),(-.4,-.04,1.72),(.35,-.04,1.72),(.75,-.04,1.72),(1.15,-.04,1.72)]) | move(0,0,0) | cut(box(.4,.4,.4)))
+root__heap = mesh(revolve([(0,0),(.5,0),(.42,.16),(.16,.28),(0,.3)],segs=9) | move(1.0,-.6,0))
+root__pot = wood(slab(.5,.4,.32,.06) | move(-.9,-.6,.16) | add(slab(.5,.4,.32,.06) | rot(0,0,20), at=(-.35,-.72,.16)))

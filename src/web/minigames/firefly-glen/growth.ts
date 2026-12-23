@@ -1,6 +1,6 @@
 // How the town grows: building and improving, the main buildings, boughs and pretty corners, blessings, stars, skyboats,
 // and what everybody is looking forward to next.
-import { between, blessed, boughLevel, cheer, CRAFT, DAY, dayOf, FEATURES, gradeOf, hasDeco, HOUR, hourOf, isBuilt, lastDay, mainLevel, often, pick, rankOf, roll, seasonCount, seasonOf, signed, tally, tell, tierOf, warmth, yearOf, type Deal, type Folk, type Gift, type Glen, type Goal, type GoalKind, type Hope, type Job, type Site } from './core'
+import { between, blessed, boughLevel, cheer, CRAFT, DAY, dayOf, FEATURES, gifted, gradeOf, hasDeco, HOUR, hourOf, isBuilt, lastDay, mainLevel, often, pick, rankOf, roll, seasonCount, seasonOf, signed, tally, tell, tierOf, warmth, yearOf, type Deal, type Folk, type Gift, type Glen, type Goal, type GoalKind, type Hope, type Job, type Site } from './core'
 import { gateOfSite, homeLand, reaches } from './going'
 import { hopeByKey, HOPES } from './hopes'
 import { beds, begins, designs, emptyHomes, family, HOMES, homesIn, household, isHome } from './lives'
@@ -12,7 +12,7 @@ import { blessById, boughById, boughLight, BOUGHS, ringLight, charmOf, COATS, de
 import { LANDS, landOfPlot, plotById, ROOMS, slotById, SLOTS, type LandId, type MainId, type RoomId, type WorkId } from './world'
 
 // ---- Light -----------------------------------------------------------------------------------------------------------
-export const glowCap = (g: Glen) => 30 + 12 * (g.level - 1) + 15 * boughLevel(g, 'lantern') + 3 * g.rings + 5 * Math.min(12, storeys(g).length) + FORMS[g.form].jar + omenGives(g, 'lotus') + (blessed(g, 'longnight') ? 25 : 0)
+export const glowCap = (g: Glen) => 30 + 12 * (g.level - 1) + 15 * boughLevel(g, 'lantern') + 3 * g.rings + 5 * Math.min(12, storeys(g).length) + FORMS[g.form].jar + omenGives(g, 'lotus') + (blessed(g, 'longnight') ? 25 : 0) + (gifted(g, 'shade') ? 20 : 0)
 export function gain(g: Glen, n: number) { const before = g.glow; g.glow = Math.max(g.glow, Math.min(glowCap(g), g.glow + n)); return g.glow - before }
 
 // ---- Prices ----------------------------------------------------------------------------------------------------------
@@ -38,6 +38,8 @@ export function nextHome(g: Glen, on?: LandId): string {
 export function able(g: Glen, work: WorkId): boolean {
   if (doneWork(g, work) || work !== 'cottage' && g.sites.some(s => s.work === work) || !reaches(g, gateOfSite({ work, plot: work === 'cottage' ? nextHome(g) : work }))) return false
   if (g.allow) return g.allow.includes(work)
+  // Nobody thinks of an altar before one of the gods has been here.
+  if (work === 'altar') return !g.chapter && g.gods.met.some(n => n > 0)
   if (isSpan(work)) return STAGES.some(s => s.span === work && s.land === g.near)
   const { after } = WORKS[work]; return !after || doneWork(g, after)
 }
@@ -66,7 +68,7 @@ export function begin(g: Glen, work: WorkId, on?: LandId): boolean {
 }
 
 // ---- Improvements ----------------------------------------------------------------------------------------------------
-const PLAIN = new Set<string>(['cottage', 'field2', 'field3', 'footbridge'])
+const PLAIN = new Set<string>(['cottage', 'field2', 'field3', 'footbridge', 'altar'])
 /** Homes, workshops and what the whole town shares can be made better twice. */
 export const improves = (id: string) => isHome(id) || id in WORKS && !PLAIN.has(id) && !isSpan(id) && !isMain(id)
 export const stands = (g: Glen, id: string) => isCivic(id) ? g.works.includes(id) : isBuilt(g, id)
@@ -91,7 +93,7 @@ export function raise(g: Glen, id: string, extra?: ExtraId): boolean {
 
 // ---- Paint -----------------------------------------------------------------------------------------------------------
 /** Homes and workshops can be painted another colour at any time. The main buildings and the tower stay as they are. */
-export const canPaint = (g: Glen, id: string) => g.can.includes('deco') && isBuilt(g, id) && !isMain(id) && id !== 'tower'
+export const canPaint = (g: Glen, id: string) => g.can.includes('deco') && isBuilt(g, id) && !isMain(id) && id !== 'tower' && id !== 'altar'
 export function paint(g: Glen, id: string, coat: number): boolean {
   if (!canPaint(g, id) || !Number.isInteger(coat) || coat < 0 || coat > COATS.length || (g.coats[id] ?? 0) === coat || !pays(g, PAINT_PRICE)) return false
   pay(g, PAINT_PRICE); if (coat) g.coats[id] = coat; else delete g.coats[id]; tally(g, 'paint')
@@ -101,7 +103,7 @@ export function paint(g: Glen, id: string, coat: number): boolean {
 }
 
 // ---- Building --------------------------------------------------------------------------------------------------------
-export const craftsmen = (g: Glen) => (isBuilt(g, 'smithy') ? 1.25 + .1 * gradeOf(g, 'smithy') : 1) * (isBuilt(g, 'clock') ? 1.08 + .07 * gradeOf(g, 'clock') : 1) * (signed(g, 3) ? 1.2 : 1) * (blessed(g, 'quietsnow') ? 1.5 : 1) * (mainLevel(g, 'temple') > 6 ? 1.4 : mainLevel(g, 'temple') > 2 ? 1.2 : 1) * (g.marks.includes('stonepair') ? 1.1 : 1)
+export const craftsmen = (g: Glen) => (isBuilt(g, 'smithy') ? 1.25 + .1 * gradeOf(g, 'smithy') : 1) * (isBuilt(g, 'clock') ? 1.08 + .07 * gradeOf(g, 'clock') : 1) * (signed(g, 3) ? 1.2 : 1) * (blessed(g, 'quietsnow') ? 1.5 : 1) * (mainLevel(g, 'temple') > 6 ? 1.4 : mainLevel(g, 'temple') > 2 ? 1.2 : 1) * (g.marks.includes('stonepair') ? 1.1 : 1) * (gifted(g, 'crystal') ? 1.15 : 1)
 /** Ten minutes of work on every site. */
 export function building(g: Glen) {
   const k = craftsmen(g), h = hourOf(g)
@@ -154,7 +156,7 @@ export function prosperity(g: Glen) {
   for (const b of g.built) n += isHome(b) ? 4 + 3 * tierOf(g, b) : isMain(b) ? 15 + 10 * mainLevel(g, b) : 6 + 5 * (tierOf(g, b) - 1)
   for (const w of g.works) n += 5 * tierOf(g, w); n += (g.fields.length - 1) * 4
   for (const b of BOUGHS) n += 5 * boughLevel(g, b.id); n += 6 * g.rings + 15 * g.form + 8 * omenSum(g)
-  for (const f of g.folk) n += (rankOf(f.skill) > 1 ? 3 : 0) + (f.title ? 4 : 0)
+  for (const f of g.folk) n += (rankOf(f.skill) > 1 ? 3 : 0) + (f.title ? 4 : 0); for (const l of g.gods.gifts) n += 3 * l
   return Math.round(n)
 }
 
@@ -306,6 +308,7 @@ export function yields(g: Glen): Record<Store | 'glow', number> {
     let best = -1; for (const f of g.folk) if (f.job === id) best = Math.max(best, rankOf(f.skill))
     const k = [1, 1.5, 2][gradeOf(g, id) - 1] * (best < 0 ? .5 : CRAFT[best]) * (blessed(g, 'longday') ? 1.3 : 1); for (const s in def.gives) sum[s as Store] += def.gives[s as Store]! * k
   }
+  if (gifted(g, 'icelotus')) sum.crafts *= 1.15; if (gifted(g, 'barns')) { sum.food += 2 + 2 * g.stage; sum.wood += 2 + g.stage }
   if (g.marks.includes('lamb')) sum.food += 1; if (g.marks.includes('redsail') && !winter) sum.food += 1.2; if (signed(g, 1)) sum.food += 4
   sum.food += 4 * boughLevel(g, 'honey'); sum.crafts += 2 * boughLevel(g, 'nest') + (mainLevel(g, 'dome') > 5 ? 6 : mainLevel(g, 'dome') > 3 ? 3 : 0); if (mainLevel(g, 'healtree') > 3) sum.food += appetite(g) * (mainLevel(g, 'healtree') > 4 ? .6 : .4); if (mainLevel(g, 'beacon') > 3) sum.glow += mainLevel(g, 'beacon') > 5 ? 24 : 12; if (mainLevel(g, 'temple') > 4) sum.glow += 10; sum.glow += towerLight(g)
   const more = extraGives(g); sum.food += more.food + omenGives(g, 'goldfish'); sum.wood += omenGives(g, 'islets'); sum.crafts += more.crafts; sum.glow += more.glow + FORMS[g.form].glow
@@ -314,7 +317,7 @@ export function yields(g: Glen): Record<Store | 'glow', number> {
 /** What everybody eats in a day. The further a town has come, the longer its tables and the more guests at them. */
 export const appetite = (g: Glen) => g.folk.reduce((s, f) => s + (f.age === 'kid' ? .32 : .48), 0) * (1 + .12 * (g.stage - 1))
 export function morning(g: Glen) {
-  const got = yields(g); g.food += got.food; g.wood += got.wood; g.crafts += got.crafts; tally(g, 'crafts', got.crafts); if (got.glow) gain(g, got.glow); carveAnyway(g)
+  const got = yields(g); g.food += got.food; g.wood += got.wood; g.crafts += got.crafts; tally(g, 'crafts', got.crafts); if (got.glow) gain(g, got.glow); carveAnyway(g); if (gifted(g, 'petals')) for (const f of g.folk) cheer(f, 2)
   g.events.push({ type: 'dawn', got: Object.fromEntries(Object.entries(got).map(([k, n]) => [k, Math.round(n)]).filter(([, n]) => n)) })
 }
 

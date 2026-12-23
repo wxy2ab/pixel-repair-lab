@@ -1,5 +1,6 @@
 // The people of the town: built from a few parts, painted one by one, and moved by small poses for everything they do.
 import * as THREE from 'three'
+import { HEAD as HEAD_AT } from '../coast'
 import { lookOf, type Folk, type Held } from '../glen'
 import { INDOORS } from '../places'
 import type { Looks } from '../people'
@@ -72,6 +73,8 @@ function posed(act: Act, t: number, own: number, sitting: boolean, kid: boolean,
     case 'mend': set(10, 16, 50 + 4 * Math.sin(w * 3.1), 56 + 18 * Math.max(0, Math.sin(w * 1.9)), 10, 8); break
     case 'guide': set(0, -4 + 4 * slow, 14 + 20 * Math.max(0, -slow), 74 + 18 * slow, 8, 18 + 18 * Math.sin(w * .7)); out[P.turn] = 22 * Math.sin(w * .5); break
     case 'light': { const k = Math.max(0, Math.sin(w * .6)); set(-2, -12 * k, 20, 58 + 62 * k, 8, 4); break }
+    // Hands folded in front, and now and then a slow, deep bow.
+    case 'pray': { const k = Math.max(0, Math.sin(w * .34)) ** 2; set(4 + 30 * k, 12 + 8 * k, 62 - 6 * k, 62 - 6 * k, -13, -13); break }
     default: set(breath, 3 * slow, 6 + breath, 6 - breath, 6, 6); out[P.turn] = 14 * Math.sin(w * .4)
   }
   if (sitting) { sit(act === 'bathe' ? .1 : .17); out[P.lean] *= .5 } else if (act === 'picnic') sit(.21)
@@ -99,7 +102,7 @@ export class People {
   }
   /** The ground under somebody's feet, bridges included. */
   footing(x: number, z: number) {
-    const h = this.relief.at(x, z)
+    const h = this.relief.at(x, z); if (x < -37) { const r = Math.hypot(x - HEAD_AT.x, z - HEAD_AT.z); if (r < 4.25) return h + .86 * Math.min(1, (4.25 - r) / 1.33) }
     for (const b of BRIDGES) { const dx = b.b.x - b.a.x, dz = b.b.z - b.a.z, len = Math.hypot(dx, dz), k = ((x - b.a.x) * dx + (z - b.a.z) * dz) / (len * len); if (k > -.02 && k < 1.02 && Math.abs((x - b.a.x) * dz - (z - b.a.z) * dx) / len < b.wide) { const c = Math.max(0, Math.min(1, k)); return Math.max(h, b.a.y + (b.b.y - b.a.y) * c + Math.sin(c * Math.PI) * b.rise) } }
     return h
   }

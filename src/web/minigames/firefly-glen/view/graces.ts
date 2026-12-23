@@ -158,8 +158,8 @@ export function lampLines(id: string, eave: number, busy: readonly Taken[], y: (
 /** All the leaves or all the petals of one land's gardens as a single shape. */
 export class Cards {
   readonly mesh: THREE.Mesh
-  constructor(look: Look, atlas: THREE.Texture, cell: number, direct: boolean) {
-    const tints: [THREE.Color, THREE.Color] = [new THREE.Color(.86, .86, .86), new THREE.Color(1.12, 1.12, 1.12)], bare = { value: 0 }, m = this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), leafMaterial(look, atlas, cell, tints, bare, direct, false, { toned: true, swing: .05 }))
+  constructor(look: Look, atlas: THREE.Texture, cell: number, direct: boolean, /** Colours under a blessing. */ blessed?: readonly [THREE.Color, THREE.Color]) {
+    const tints: [THREE.Color, THREE.Color] = [new THREE.Color(.86, .86, .86), new THREE.Color(1.12, 1.12, 1.12)], bare = { value: 0 }, m = this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), leafMaterial(look, atlas, cell, tints, bare, direct, false, { toned: true, swing: .05, blessed }))
     ;(m.material as THREE.Material).shadowSide = THREE.DoubleSide; m.customDepthMaterial = leafDepth(look, atlas, cell, bare, .05); m.castShadow = cell === 0; m.receiveShadow = true; m.renderOrder = 2; m.visible = false
   }
   show(list: readonly Card[]) { this.mesh.geometry.dispose(); this.mesh.visible = list.length > 0; this.mesh.geometry = crownCards(list, 911) }
@@ -174,7 +174,7 @@ export function settle(cards: readonly Card[], p: Plot, y: number): Card[] {
 export type Taken = XZ & { room: number }
 const BULBS: readonly Paint[] = [{ ffc266: [1, .62, .36] }, { ffc266: [1, .84, .5] }, { ffc266: [.66, .86, .62] }, { ffc266: [.98, .55, .6] }]
 const STRAW: RGB = [.74, .6, .38]
-export type GardenParts = { look: Look; kit: Kit; relief: Relief; atlas: THREE.Texture; direct: boolean; rich: number }
+export type GardenParts = { look: Look; kit: Kit; relief: Relief; atlas: THREE.Texture; direct: boolean; rich: number; /** What a blessing does to leaves and to flowers. */ blessed: { bush: readonly [THREE.Color, THREE.Color]; grace: readonly [THREE.Color, THREE.Color] } }
 /** Looks after everything that grows and hangs around the low houses of one land. */
 export class Gardens {
   readonly group = new THREE.Group(); taken: Taken[] = []
@@ -213,7 +213,7 @@ export class Gardens {
         if (e === 'arbor') leaves.push(...settle(canopy(id, season, this.o.rich).map(q => ({ ...q, x: q.x * k, y: q.y * k, z: q.z * k })), { ...p, x: n.x, z: n.z, face: n.face }, y(n.x, n.z)))
       }
     }
-    if (leaves.length) { if (!this.leaves) { this.leaves = new Cards(this.o.look, this.o.atlas, 0, this.o.direct); this.petals = new Cards(this.o.look, this.o.atlas, 1, this.o.direct); this.group.add(this.leaves.mesh, this.petals.mesh) } }
+    if (leaves.length) { if (!this.leaves) { this.leaves = new Cards(this.o.look, this.o.atlas, 0, this.o.direct, this.o.blessed.bush); this.petals = new Cards(this.o.look, this.o.atlas, 1, this.o.direct, this.o.blessed.grace); this.group.add(this.leaves.mesh, this.petals.mesh) } }
     this.leaves?.show(leaves); this.petals?.show(petals)
   }
   dispose() { for (const g of this.own) g.dispose(); this.leaves?.dispose(); this.petals?.dispose() }

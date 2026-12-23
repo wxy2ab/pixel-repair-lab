@@ -1,6 +1,7 @@
 // What floats over the town as part of the page: wishes, plans, small feelings, names and numbers.
-import { drawing, type IconName } from '../icons'
-import { blessRoom, canCall, canForm, folkById, hallNeeds, hallOpen, mainNeeds, nameOf, nextLevel, opens, siteRoom, slotOpen, starPrice, stands, uncarved, workName, type Feel, type Glen, type Wish } from '../glen'
+import { drawing, SEASON_ICONS, type IconName } from '../icons'
+import { blessRoom, canCall, canForm, canPray, folkById, giftOpen, hallNeeds, hallOpen, mainNeeds, nameOf, nextLevel, offers, opens, siteRoom, slotOpen, starPrice, stands, uncarved, workName, type Feel, type Glen, type Wish } from '../glen'
+import { GODS } from '../gods'
 import { isleById } from '../isles'
 import { isLoft } from '../lofts'
 import { FORMS, omenLevel, omenLight, OMENS } from '../omens'
@@ -12,7 +13,7 @@ import { BOARD, plotById, ROOMS, ROOT_GATE, SLOTS, TREE, type LandId, type MainI
 import type { Stage } from './stage'
 import { siteSpot } from './town'
 
-export type Tap = { kind: 'house' | 'wish' | 'board' | 'site' | 'guest' | 'tree' | 'gate' | 'hall' | 'main' | 'span' | 'boat' | 'slot' | 'omen'; id: string | number }
+export type Tap = { kind: 'house' | 'wish' | 'board' | 'site' | 'guest' | 'tree' | 'gate' | 'hall' | 'main' | 'span' | 'boat' | 'slot' | 'omen' | 'god'; id: string | number }
 type Place = { x: number; y: number; z: number; /** The ground below something tall: the mark comes down as far as it must to stay in the picture. */ foot?: number }
 type Mark = { node: HTMLElement; at(): Place | null; /** Stays at the edge of the picture and points the way. */ edge: boolean; below: boolean; /** Half its width, and how far it reaches up from its place. */ half: number; tall: number; x: number; y: number; inner: string; label: string }
 type Mood = { node: HTMLElement; who: number; at: Place; age: number; life: number }
@@ -54,12 +55,15 @@ export class Marks {
       if (g.guest && !g.guest.answer) { const at = stage.visitor; if (at.r) this.put('guest', 'button', 'call', { kind: 'guest', id: g.guest.id }, () => { const v = stage.visitor; return v.r ? { x: v.x, y: v.y + v.r + .5, z: v.z } : null }, { inner: drawing('guest', 25), label: GUESTS[g.guest.id].name[locale], data: { tone: 'guest' } }, { edge: true }) }
       for (const s of g.sites) { const p = siteSpot(s), up = s.tier > 1, floor = !!s.loft && isLoft(s.loft); this.put('s' + s.plot, 'button', 'site', { kind: 'site', id: s.plot }, () => floor ? this.roof(s.plot) : ground(p, isSpan(s.work) ? 1.6 : 3.6), { inner: `${drawing(up ? 'up' : 'build', 17)}<u></u>`, label: fill(up ? UI.raising : UI.site, locale, { n: workName(s.work)[locale] }), style: { '--done': Math.min(1, s.done / s.need).toFixed(2) } }, { half: BAR, tall: 32 }) }
       if (g.offers.length && g.sites.length < siteRoom(g)) this.put('board', 'button', 'call', { kind: 'board', id: '' }, () => ground(BOARD, 2.5), { inner: drawing('build', 23), label: UI.board[locale], data: { tone: 'board' } })
+      // One of the gods is over the town, and nobody is looking up.
+      const here = stage.showing >= 0 && stage.showing < .84 ? g.gods.visit : null; if (here) this.put('god', 'button', 'call', { kind: 'god', id: here.god }, () => ({ x: TREE.x, y: stage.town.tree.full + 14, z: TREE.z }), { inner: drawing(SEASON_ICONS[here.god], 27), label: fill(UI.visitSee, locale, { n: GODS[here.god].name[locale] }), data: { tone: 'god', season: String(here.god) } }, { edge: true })
       // An isle that has come close waits for its bridge.
       const isle = g.near && isleById.get(g.near as Exclude<LandId, 'glen'>); if (isle && g.near && !opens(g, g.near) && !g.sites.some(s => s.work === isle.span)) this.put('span', 'button', 'call', { kind: 'span', id: isle.span }, () => ground(isle.from, 2.4), { inner: drawing('span', 25), label: WORK_WORDS[isle.span].name[locale], data: { tone: 'span' } }, { edge: true })
       for (const id of MAIN_IDS) { const left = mainNeeds(g, id) - (g.given[id] ?? 0); if (stands(g, id) && left > 0 && g.glow >= left) this.main(id, 'glow', fill(UI.mainReady, locale, { n: MAIN_WORDS[id].name[locale] })) }
       if (stands(g, 'temple') && blessRoom(g) > 0) this.main('temple', 'ribbon', UI.blessWait[locale])
       if (stands(g, 'dome') && !mainNeeds(g, 'dome') && g.glow >= starPrice(g)) this.main('dome', 'star', UI.lightStar[locale])
       if (stands(g, 'tower') && uncarved(g)) this.main('tower', 'carve', UI.carveWait[locale])
+      if (stands(g, 'altar') && GODS.some((_, god) => giftOpen(g, god) && canPray(g, god) && offers(g, god))) this.main('altar', 'flame', UI.altarReady[locale])
       const boat = g.boat && stage.town.crossings.moored; if (boat) this.put('boat', 'button', 'call', { kind: 'boat', id: '' }, () => { const at = stage.town.crossings.moored; return at && { x: at.x, y: at.y + 4.2, z: at.z } }, { inner: drawing('boat', 24), label: UI.boatHere[locale], data: { tone: 'boat' } })
       if (nextLevel(g) && g.glow >= nextLevel(g) - g.fed) this.put('tree', 'button', 'call', { kind: 'tree', id: '' }, () => ground(TREE, 6.4), { inner: drawing('glow', 25), label: UI.give[locale], data: { tone: 'tree' } })
       // The tree is about to outgrow itself, and good omens wait for the light that lets them stay.
@@ -78,7 +82,7 @@ export class Marks {
   }
   /** Over the roof of something tall. */
   private roof(id: string): Place { const { stage } = this, p = plotById.get(id)!, foot = Math.max(0, stage.heightAt(p.x, p.z)); return { x: p.x, y: foot + stage.town.tall(id) + .8, z: p.z, foot: foot + 1.5 } }
-  private main(id: MainId | 'tower', icon: IconName, label: string) { this.put('m' + id, 'button', 'call', { kind: id === 'tower' ? 'house' : 'main', id }, () => this.roof(id), { inner: drawing(icon, 25), label, data: { tone: 'tree' } }) }
+  private main(id: MainId | 'tower' | 'altar', icon: IconName, label: string) { const plain = id === 'tower' || id === 'altar'; this.put('m' + id, 'button', 'call', { kind: plain ? 'house' : 'main', id }, () => this.roof(id), { inner: drawing(icon, 25), label, data: { tone: id === 'altar' ? id : 'tree' } }) }
   private over(w: Wish): Place | null { const a = this.stage.above(w.who); return a?.shown ? { x: a.x, y: a.y + .28, z: a.z } : { x: w.x, y: Math.max(0, this.stage.heightAt(w.x, w.z)) + 2, z: w.z } }
   /** Puts everything where it belongs in the picture that has just been drawn. */
   place(dt: number) {

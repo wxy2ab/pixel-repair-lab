@@ -1,25 +1,26 @@
-// The isles that drift in beside the valley: a round meadow with a hanging mountain of earth and rock under it, and the
-// lily pond of the first one.
+// The isles that come up in the bay beside the valley: a round meadow, the beach or the rocks it runs out in, and the lily
+// pond of the first one.
 import * as THREE from 'three'
+import { footOf, SEA } from '../coast'
 import { rimOf, type Isle } from '../isles'
-import { mix, noise, POND } from '../world'
-import { earthMaterial, geometry, turfMaterial, type GroundTints, type Turf, type WaterWays } from './ground'
+import { BOX, noise, POND } from '../world'
+import { geometry, turfMaterial, type GroundTints, type Turf, type WaterWays } from './ground'
 import type { Look } from './look'
 import { RoadMap, type Relief } from './maps'
 
 /** Hue over the grass and how much of it; sandiness; glow of the small flowers at night. */
-const THEMES: Readonly<Record<Isle['id'], { hue: readonly [number, number, number, number]; sand: number; glint: number; deep: number }>> = {
-  wish: { hue: [.82, 1.08, 1, .3], sand: 0, glint: .5, deep: 13 }, herb: { hue: [1, 1.12, .42, .36], sand: 0, glint: 0, deep: 13.4 }, mount: { hue: [.86, 1.12, .66, .34], sand: 0, glint: 0, deep: 16 },
-  haven: { hue: [1.12, 1.02, .6, .4], sand: .52, glint: 0, deep: 12.6 }, star: { hue: [.62, 1.12, 1.3, .55], sand: 0, glint: 1, deep: 17 },
+const THEMES: Readonly<Record<Isle['id'], { hue: readonly [number, number, number, number]; sand: number; glint: number }>> = {
+  wish: { hue: [.82, 1.08, 1, .3], sand: 0, glint: .5 }, herb: { hue: [1, 1.12, .42, .36], sand: 0, glint: 0 }, mount: { hue: [.86, 1.12, .66, .34], sand: 0, glint: 0 },
+  haven: { hue: [1.12, 1.02, .6, .4], sand: .52, glint: 0 }, star: { hue: [.62, 1.12, 1.3, .55], sand: 0, glint: 1 },
 }
 export function turfOf(isle: Isle, road: RoadMap, tints: GroundTints, shift: THREE.Vector3): Turf {
-  const t = THEMES[isle.id]; return { road, tints, base: new THREE.Vector3(isle.y, isle.id === 'wish' ? POND.y : -99, t.sand), theme: new THREE.Vector4(...t.hue), glint: t.glint, shift }
+  const t = THEMES[isle.id]; return { road, tints, base: new THREE.Vector3(isle.y, isle.id === 'wish' ? POND.y : -99, t.sand), theme: new THREE.Vector4(...t.hue), glint: t.glint, shift, shore: true }
 }
-/** Rings of the underside: share of the way out, share of the depth. */
-const UNDER: readonly (readonly [number, number])[] = [[1, 0], [1.012, .02], [1.006, .055], [.985, .1], [.95, .155], [.9, .22], [.83, .3], [.74, .39], [.64, .49], [.53, .6], [.42, .71], [.31, .81], [.2, .9], [.1, .965], [0, 1]]
+/** Rings from the rim down to the floor of the sea: share of the way to the water's edge. */
+const FOOT = [0, .14, .32, .5, .68, .84, 1, 1.4, 2.3, 4] as const
 const AROUND = 168, RINGS = 38
 
-/** The meadow of an isle and the rock it stands on. */
+/** The meadow of an isle and its shore. */
 export function isleGround(look: Look, relief: Relief, isle: Isle, turf: Turf, direct: boolean) {
   const group = new THREE.Group(), grid = relief.of(isle.id), xyz: number[] = [], normals: number[] = [], index: number[] = [], rim = Array.from({ length: AROUND + 1 }, (_, i) => rimOf(isle, i / AROUND * Math.PI * 2))
   const at = (i: number, s: number) => { const a = i / AROUND * Math.PI * 2, r = rim[i] * s; return [isle.x + Math.cos(a) * isle.rx * r, isle.z + Math.sin(a) * isle.rz * r] as const }
@@ -27,21 +28,20 @@ export function isleGround(look: Look, relief: Relief, isle: Isle, turf: Turf, d
     const [x, z] = at(i, (j / RINGS) ** .86), n = relief.slope(x, z, grid); xyz.push(x, grid.at(x, z), z); normals.push(n.x, n.y, n.z)
     if (i && j) { const k = j * (AROUND + 1) + i; index.push(k - AROUND - 2, k, k - 1, k - AROUND - 2, k - AROUND - 1, k) }
   }
-  const top = new THREE.Mesh(geometry(xyz, index, {}, normals), turfMaterial(look, turf, direct)); top.receiveShadow = true
-
-  const deep = THEMES[isle.id].deep, seed = isle.rx + isle.y * 7, body: number[] = [], faces: number[] = []
-  for (const [j, [s, d]] of UNDER.entries()) for (let i = 0; i <= AROUND; i++) {
-    const a = i % AROUND / AROUND * Math.PI * 2, [ex, ez] = at(i, 1), edge = grid.at(ex, ez), c = Math.cos(a), n = Math.sin(a), free = Math.min(1, j / 4)
-    // Ribs run down the rock, and a few points hang lower than the rest.
-    const rib = (noise(c * 3.1 + 20 + seed, n * 3.1 + 20) - .5) * .34 + (noise(c * 8 + 40 + seed, n * 8 + d * 5) - .5) * .2, r = s * (1 + rib * free * (1 - d * .4)), [x, z] = at(i, r)
-    const point = noise(x * .17 + seed, z * .17 + 7), drop = deep * d * mix(1, .62 + .72 * point, Math.min(1, d * 2.2)), y = mix(edge, isle.y, Math.min(1, d * 3)) - drop - (j ? (noise(c * 14 + seed, n * 14 + j * 3) - .5) * .9 * free : 0)
-    body.push(x, y, z); if (i && j) { const k = j * (AROUND + 1) + i; faces.push(k - AROUND - 2, k - 1, k, k - AROUND - 2, k, k - AROUND - 1) }
+  // Below the rim: rocks with ribs under the high isles, dunes and here and there a low bank under the others.
+  const foot = footOf(isle), high = isle.y > 3, seed = isle.rx + isle.y * 7, body: number[] = [], faces: number[] = []
+  for (const [j, s] of FOOT.entries()) for (let i = 0; i <= AROUND; i++) {
+    const a = i % AROUND / AROUND * Math.PI * 2, c = Math.cos(a), n = Math.sin(a), [ex, ez] = at(i, 1), edge = grid.at(ex, ez), rib = (noise(c * 5 + 20 + seed, n * 5 + 20) - .5) * 1.5 + (noise(c * 13 + 40 + seed, n * 13 + j) - .5) * .7, bank = high ? 1 : Math.max(0, Math.min(1, (noise(c * 3 + seed, n * 3 + 4) - .52) * 5))
+    const out = foot * s * (1 - .3 * bank * (1 - Math.min(1, s))) + (j ? rib * bank * (high ? .9 : .5) * Math.min(1, s * 1.6) : 0), steep = s < 1 ? (high ? 1 - (1 - s) ** 1.5 * (.94 + .12 * noise(c * 9 + seed, n * 9)) - (s > .1 && s < .9 ? .1 * Math.sin(s * 12 + rib * 3) : 0) : (1 - bank) * s ** .8 + bank * (1 - (1 - s) ** 1.8)) : 1
+    const y = s <= 1 ? edge + (SEA - edge) * Math.max(0, Math.min(1, j ? steep : 0)) : SEA - (s - 1) * foot * (high ? 1.6 : .42), l = Math.hypot(ex - isle.x, ez - isle.z); body.push(ex + (ex - isle.x) / l * out, y, Math.min(BOX.z1 - .6, ez + (ez - isle.z) / l * out))
+    if (i && j) { const k = j * (AROUND + 1) + i; faces.push(k - AROUND - 2, k, k - 1, k - AROUND - 2, k - AROUND - 1, k) }
   }
-  const g = geometry(body, faces), nn = g.attributes.normal as THREE.BufferAttribute
-  // Both ends of every ring are the same place.
-  for (let j = 0; j < UNDER.length; j++) { const a = j * (AROUND + 1), b = a + AROUND, v = new THREE.Vector3(nn.getX(a) + nn.getX(b), nn.getY(a) + nn.getY(b), nn.getZ(a) + nn.getZ(b)).normalize(); nn.setXYZ(a, v.x, v.y, v.z); nn.setXYZ(b, v.x, v.y, v.z) }
-  const under = new THREE.Mesh(g, earthMaterial(look, { value: turf.tints.grassA }, direct, turf.shift)); under.receiveShadow = true
-  group.add(top, under); return group
+  const g = geometry(body, faces), nn = g.attributes.normal as THREE.BufferAttribute, v = new THREE.Vector3()
+  // Both ends of every ring are the same place, and the first ring goes on from the meadow.
+  for (let j = 0; j < FOOT.length; j++) { const a = j * (AROUND + 1), b = a + AROUND; v.set(nn.getX(a) + nn.getX(b), nn.getY(a) + nn.getY(b), nn.getZ(a) + nn.getZ(b)).normalize(); nn.setXYZ(a, v.x, v.y, v.z); nn.setXYZ(b, v.x, v.y, v.z) }
+  if (!high) for (let i = 0; i <= AROUND; i++) { const k = (RINGS * (AROUND + 1) + i) * 3; nn.setXYZ(i, normals[k], normals[k + 1], normals[k + 2]) }
+  const skin = turfMaterial(look, turf, direct), top = new THREE.Mesh(geometry(xyz, index, {}, normals), skin), shore = new THREE.Mesh(g, skin); top.receiveShadow = shore.receiveShadow = true; shore.castShadow = high
+  group.add(top, shore); return group
 }
 
 /** Still water with a little drift on it. */

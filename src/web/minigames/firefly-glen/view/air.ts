@@ -6,33 +6,14 @@ import { isleById } from '../isles'
 import type { MiracleId } from '../tales'
 import { BOX, dice, ease, FALL, landOfPlot, mix, plotById, river, SPILL, TREE, type XZ } from '../world'
 import type { Kit } from './kit'
-import { solidMaterial, TONE, UNIFORMS, type Look } from './look'
+import { loose } from './loose'
+import { solidMaterial, type Look } from './look'
 import type { Area, Lamp, Relief } from './maps'
 import type { Town } from './town'
 
 const D = Math.PI / 180
 /** The way of a paper boat once it has left the river: round the western corner of the valley and off over the clouds. */
-const VOYAGE = new THREE.CatmullRomCurve3([[-7.8, .03, 22.9], [-10, -.9, 26.4], [-18, -3.2, 29], [-29, -6.4, 27.4], [-36.6, -8, 17], [-37.6, -8.4, 0], [-36.6, -9, -20], [-32, -10, -44], [-31, -11.5, -74], [-38, -12, -112]].map(([x, y, z]) => new THREE.Vector3(x, y, z)))
-/** Light may be added or laid over; the blur stored in the alpha channel is never touched. */
-const OVER = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } as const
-const HEAD = `${UNIFORMS}\n${TONE}\n vec4 nz(vec2 p) { return texture2D(uNoise, p); }\n`, SHOW = /* glsl */`
-  void show(vec3 light, float cover) {
-    #ifdef DIRECT
-      gl_FragColor = vec4(toScreen(light) * min(1., cover + .75), cover);
-    #else
-      gl_FragColor = vec4(light, cover);
-    #endif
-  }
-  // Smoke, snow and petals lie over the picture. Drawn straight to the screen they would shine if their colour were thinned out first.
-  void lay(vec3 color, float a, float solid) {
-    #ifdef DIRECT
-      gl_FragColor = vec4(toScreen(color) * a, a * (.5 + .5 * solid));
-    #else
-      gl_FragColor = vec4(color * a, a * solid);
-    #endif
-  }`
-const loose = (look: Look, options: { vertex: string; fragment: string; extra?: Record<string, THREE.IUniform>; direct: boolean; side?: THREE.Side; defines?: Record<string, number> }) => new THREE.ShaderMaterial({ uniforms: { ...look, ...options.extra }, defines: { ...options.defines, ...(options.direct ? { DIRECT: 1 } : {}) }, side: options.side ?? THREE.DoubleSide, vertexShader: HEAD + options.vertex, fragmentShader: HEAD + SHOW + options.fragment, ...OVER })
-
+const VOYAGE = new THREE.CatmullRomCurve3([[-7.8, .03, 22.9], [-9.4, -.9, 26.4], [-15, -3.4, 31], [-26, -6.6, 36], [-42, -9.4, 41], [-61, -11.6, 44.6], [-84, -13.4, 47], [-112, -15, 47]].map(([x, y, z]) => new THREE.Vector3(x, y, z)))
 // ---- Little pictures -------------------------------------------------------------------------------------------------
 export const MOTE = { glow: 0, puff: 1, petal: 2, flake: 3, star: 4, ring: 5 } as const
 type Mote = { x: number; y: number; z: number; vx: number; vy: number; vz: number; age: number; life: number; from: number; to: number; r: number; g: number; b: number; solid: number; kind: number; spin: number; turn: number; sway: number; drag: number; aim: 0 | 1 | 2; fade: number }

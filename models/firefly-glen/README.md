@@ -1,6 +1,6 @@
 # 萤谷小镇模型约定
 
-本目录放山谷里从第一天就看得到的东西，由 `npm run models:build` 编译到 [sculpts.generated.json](../../src/web/minigames/firefly-glen/sculpts.generated.json)。后来才出现的岛屿建筑、小装饰和客人放在 [firefly-isles](../firefly-isles/README.md)，编译成另一个文件，用到时才下载。两个目录里的模型不能重名，本文的画风和规则对两边都适用。通用语法、预览和校验流程见 [Sculta 本地建模手册](../README.md)。
+本目录放山谷和海岸上从第一天就看得到的东西，以及海角上的四神坛，由 `npm run models:build` 编译到 [sculpts.generated.json](../../src/web/minigames/firefly-glen/sculpts.generated.json)。后来才出现的岛屿建筑、小装饰和客人放在 [firefly-isles](../firefly-isles/README.md)，编译成另一个文件，用到时才下载。两个目录里的模型不能重名，本文的画风和规则对两边都适用。通用语法、预览和校验流程见 [Sculta 本地建模手册](../README.md)。
 
 ## 画风
 
@@ -52,6 +52,30 @@
 | `grown` | 只用于三种小屋：门廊和花箱，一家人的平均暖意到 70 后出现 |
 
 占地尺寸写在 [world.ts](../../src/web/minigames/firefly-glen/world.ts) 的 `PLOTS`。会转的部件和它们的转轴写在 [paints.ts](../../src/web/minigames/firefly-glen/view/paints.ts) 的 `TURNS`：磨坊的 `sails`、锯木坊的 `wheel`、小学堂的 `bell` 和书楼的 `scope`。移动这些部件或烟囱后，同时改 `TURNS` 或 `CHIMNEYS`。每栋房子连同两次翻修控制在 7000 面以内。
+
+## 四神坛
+
+`altar` 立在西北海角上，正面朝向小镇，直径 8 米，高 5.6 米，加上坛顶的琉璃花 7.6 米。火由 [altar.ts](../../src/web/minigames/firefly-glen/view/altar.ts) 画，模型里只有火盆，盆口的高度是那里的 `COALS`。
+
+| 关节 | 显示时机 |
+| --- | --- |
+| `root`、`glow`、`roof` | 始终显示。`roof` 中间留空，光柱从这里升上去 |
+| `g01` 到 `g33` | 十二颗宝石，第一位数字是哪位神（春 0、夏 1、秋 2、冬 3），第二位是第几份祝福。得到那份祝福才亮。四种颜色登记在 `kit.ts` 的 `PALE`，白天也是亮的 |
+| `l2`、`l3`、`l4` | 满 4、8、12 份祝福后加上：彩幡和莲灯，四根高柱，托住琉璃花的铜环 |
+| `crown` | 琉璃花，满 12 份后浮在坛顶，慢慢旋转 |
+
+## 海边的东西
+
+除了海鸥，都只有 `root`，会亮灯的另有 `glow`。摆在哪里、小镇到哪个阶段才出现，写在 [shore.ts](../../src/web/minigames/firefly-glen/view/shore.ts) 的 `PROPS`；屋顶、木作和布的颜色由那里的 `DYES` 决定，要换色的部件照用上面的换色表。
+
+| 地方 | 模型 |
+| --- | --- |
+| 港口 | `quaywall`（一段 2 米长的石岸）、`bollard`、`pier`（一段 4 米长的栈桥，底面是水面，桥面高 1.3 米）、`pierlight`、`crane`、`fishhall`、`nets` |
+| 沙滩 | `beachhut`、`parasol`、`sandcastle` |
+| 海上和山上 | `buoy`、`fishboat`、`sailboat`、`seastack`（礁石）、`lookout`（山顶小亭，两座山上各一个） |
+| 天上 | `gull`，关节是 `body`、`wingL`、`wingR` |
+
+船和浮标的 Z=0 是水线，水下的部分做到 Z 轴以下。
 
 ## 人物的关节
 
