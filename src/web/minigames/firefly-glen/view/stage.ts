@@ -228,12 +228,29 @@ export class Stage {
     const r = room && ROOMS.find(q => q.id === room), f = this.free, all = 60 * this.focal / f.w, high = 21 * this.focal / f.h; this.fly({ x: r ? r.x : f.h > f.w ? 8 : 1, y: r ? r.y + r.h * .42 : f.h > f.w ? -5 : -6.6, z: 20, d: r ? clamp(r.w * 1.9 * this.focal / f.w, 24, 70) : clamp(f.h > f.w ? high * 1.25 : Math.max(all, high), 26, this.farthest), tilt: 9, az: 0 })
   }
   look(at: XZ & { y?: number }, options: { d?: number; tilt?: number; az?: number; /** It is somebody, and leaves in front of them give way. */ who?: boolean } = {}) { this.following = 0; this.below = false; this.fly({ x: at.x, z: at.z, y: at.y ?? Math.max(0, this.heightAt(at.x, at.z)) + .6, d: options.d ?? Math.min(this.goal.d, 34), ...(options.tilt ? { tilt: options.tilt } : { tilt: clamp(this.goal.tilt, 30, 50) }), ...(options.az === undefined ? {} : { az: options.az }) }); this.mind = { x: at.x, y: this.goal.y, z: at.z, who: options.who }; this.search = 0 }
-  follow(id: number) { this.following = id; this.chase = null; this.mind = null; this.own = false; if (id) { this.goal.d = clamp(this.goal.d, 13, 24); this.goal.tilt = clamp(this.goal.tilt, 24, 40); this.quick = 0 } }
+  follow(id: number) { this.following = id; this.chase = null; this.mind = null; this.own = false; if (id) { this.release(0, 0); this.goal.d = clamp(this.goal.d, 13, 24); this.goal.tilt = clamp(this.goal.tilt, 24, 40); this.quick = 0 } }
+  /** Keep this view or stay with this resident, even when a previous turn or swipe was still in motion. */
+  hold() {
+    this.drifting = false; this.chase = null; this.release(0, 0)
+    if (!this.following) { this.take(); Object.assign(this.goal, this.eye) }
+  }
   /** Lifts a roof and moves close enough to look inside. */
   peek(id: string) { this.p.town.peek(id); const p = this.p.town.open ? plotById.get(id) : undefined; if (p) this.look({ x: p.x, z: p.z, y: this.p.relief.at(p.x, p.z) + 1.5 }, { d: clamp(this.focal * 9 / Math.min(this.free.w, this.free.h), 17, 30), tilt: 46, az: clamp(p.face, -28, 28) }) }
   get peeking() { return this.p.town.open }
   /** A god of the seasons is here: the picture shows the town, and later the place where it is most beautiful. Whoever takes the picture into their own hands keeps it. */
-  attend() { if (this.below || this.following || !this.atHome) this.goTo(this.at === 'all' ? 'all' : 'glen'); this.attending = true }
+  attend(remember = false) {
+    if (remember) this.held = { eye: { ...this.goal }, following: this.following, below: this.below, at: this.at }
+    if (this.below || this.following || !this.atHome) this.goTo(this.at === 'all' ? 'all' : 'glen')
+    this.attending = true
+  }
+  private held: { eye: Eye; following: number; below: boolean; at: LandId | 'all' } | null = null
+  /** A visit can borrow the view, including a fixed view underground. */
+  resumeWatch() {
+    const held = this.held; if (!held) return false
+    this.held = null; this.below = held.below; this.at = held.at; this.fly(held.eye)
+    this.following = held.following; this.own = !this.following
+    return true
+  }
   private attending = false; /** How close to the river that picture is. */ private near = 0
   /** The picture follows the visit; the player has not taken it away. */
   get attended() { return this.attending }
@@ -482,14 +499,22 @@ export class Stage {
   private readonly wanted = new Map<number, [Sitter, boolean]>()
   /** A likeness of somebody for cards and lists; empty until it has been painted, a moment later. */
   face(f: Sitter, cold: boolean): string { const known = this.faces.known(f, cold); if (!known) this.wanted.set(f.id, [f, cold]); return known ?? '' }
-  /** The same for a thing: `deco:fountain`, `work:bakery:2`, `bough:nest`. */
-  picture(key: string): string { const known = this.faces.knownThing(key); if (!known) this.things.add(key); return known ?? '' }
+  /** The altar can open over a whole book of unfinished building pictures. Paint its four faces first. */
+  private readonly spirits = new Set<string>()
   private readonly things = new Set<string>()
+  picture(key: string): string {
+    const known = this.faces.knownThing(key)
+    if (!known) (key.startsWith('god:') ? this.spirits : this.things).add(key)
+    return known ?? ''
+  }
   /** A page full of pictures is painted one after the other. The slower the device, the longer the breath in between, so that scrolling stays smooth. */
   private rested = 0
   private likeness() {
-    const from = performance.now(); if (!this.wanted.size && !this.things.size || from < this.rested) return
-    let n = 0; for (const [id, [f, cold]] of this.wanted) { this.wanted.delete(id); this.faces.make(f, cold); if (++n > 2) break } if (!n) for (const key of this.things) { this.things.delete(key); if (this.faces.thing(key)) { n++; break } }
+    const from = performance.now(), queue = this.spirits.size ? this.spirits : this.things
+    if (!this.wanted.size && !queue.size || from < this.rested) return
+    let n = 0
+    if (!this.spirits.size) for (const [id, [f, cold]] of this.wanted) { this.wanted.delete(id); this.faces.make(f, cold); if (++n > 2) break }
+    if (!n) for (const key of queue) { queue.delete(key); if (this.faces.thing(key)) { n++; break } }
     if (n) { this.p.renderer.setViewport(0, 0, this.w, this.h); const now = performance.now(); this.rested = now + Math.min(120, now - from) }
   }
   /** A picture of another place, taken without moving the player's own view. */

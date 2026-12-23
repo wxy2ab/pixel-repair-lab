@@ -46,13 +46,82 @@ const PIECE = /* glsl */`
   }`
 const PASS = /* glsl */`
   attribute vec4 own; varying vec2 vP; varying vec3 vNorm, vAt; varying vec4 vOwn; varying float vA, vSoft; ${TURN}
+  uniform vec4 uFace;
   uniform float uMuch, uLeast;
   void put(vec3 at, vec3 up, float tumble, float flat_, float size) {
     // Pieces far away are drawn a little larger, so that none of them falls between two pixels.
     float far = distance(cameraPosition, at); size = max(size, far * uLeast * (.75 + .5 * own.w)); vec3 axis = normalize(vec3(own.x - .5, (own.y - .5) * .5, own.z - .5) + .001); mat3 m = about(axis, tumble); vec3 n = m * vec3(0., 0., 1.), u = m * vec3(1., 0., 0.), v = m * vec3(0., 1., 0.);
+    // Soften a whole petal as it passes between the lens and the face. Compare angular sizes in camera space.
+    if (uFace.w > 0.) {
+      vec3 face = (viewMatrix * vec4(uFace.xyz, 1.)).xyz, p = (viewMatrix * vec4(at, 1.)).xyz;
+      if (face.z < p.z && p.z < -.01) {
+        float gap = distance(face.xy / face.z, p.xy / p.z), radius = uFace.w / -face.z + size / -p.z;
+        vA *= mix(.08, 1., smoothstep(radius * .85, radius * 1.7, gap));
+      }
+    }
     if (flat_ > 0.) { vec3 a = normalize(cross(up, vec3(own.x - .5, .1, own.y - .5))); u = normalize(mix(u, a, flat_)); v = normalize(mix(v, cross(up, a), flat_)); n = normalize(mix(n, up, flat_)); }
     vP = position.xy; vNorm = n; vOwn = own; vec3 w = at + (u * position.x + v * position.y) * size; vAt = w; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.);
   }`
+
+/** Zhuming's fireflies. Some hover in grass, others climb in a loose spiral past the roofs.
+ * The same swarm on a smaller scale is the gift left behind on clear nights. */
+export class Fireflies {
+  readonly mesh: THREE.Mesh
+  readonly much = { value: 0 }
+  readonly span = { value: new THREE.Vector3(58, 37, 37) }
+  constructor(look: Look, n: number, direct: boolean, seed: number, calm = false) {
+    const g = quad(); g.setAttribute('own', owned(n, seed)); g.instanceCount = n
+    this.mesh = new THREE.Mesh(g, loose(look, {
+      direct, extra: { uMuch: this.much, uSpan: this.span, uPace: { value: calm ? .32 : 1 } },
+      vertex: /* glsl */`
+        attribute vec4 own;
+        uniform float uMuch, uPace; uniform vec3 uSpan; uniform vec4 uFace;
+        varying vec2 vP; varying vec4 vC;
+        void main() {
+          float t = uTime * uPace, id = fract(own.x * 7.31 + own.w);
+          // Short flights are brightest at the edge of the meadow. The tallest ones light up last.
+          float height = mix(.075, 1., smoothstep(.24, .8, own.w));
+          float cycle = fract(own.z + t * mix(.028, .057, own.y));
+          float threshold = id * .7 + cycle * height * .3;
+          float lit = smoothstep(threshold, threshold + .14, uMuch * 1.14);
+          lit *= smoothstep(0., .12, cycle) * (1. - smoothstep(.85, 1., cycle));
+          if (lit < .002) { gl_Position = vec4(2., 2., 2., 1.); return; }
+          vec2 spot = (own.xy * 2. - 1.) * uSpan.xz + vec2(0., 23. - uSpan.z);
+          vec2 uv = (spot - uBox.xy) * uBox.zw;
+          float ground = all(greaterThan(uv, vec2(0.))) && all(lessThan(uv, vec2(1.))) ? max(.02, texture2D(uAo, uv).g * 14. - 2.) : .02;
+          float phase = own.w * 31. + t * (.55 + .35 * own.x);
+          float rise = cycle * height * uSpan.y;
+          vec3 at = vec3(spot.x, ground + .7 + rise, spot.y);
+          at.xz += vec2(sin(phase) + .28 * sin(2.3 * phase), cos(phase * .86)) * (.65 + 1.15 * height);
+          at.y += .36 * sin(phase * 1.54 + own.z * 35.);
+          vec4 v = viewMatrix * vec4(at, 1.);
+          float size = min(-v.z * .024, max(.54, -v.z * .0075)) * (.74 + .6 * fract(own.y * 41.));
+          lit *= smoothstep(2., 12., -v.z);
+          if (uFace.w > 0.) {
+            vec3 face = (viewMatrix * vec4(uFace.xyz, 1.)).xyz;
+            if (face.z < v.z && v.z < -.01) {
+              float gap = distance(face.xy / face.z, v.xy / v.z), radius = uFace.w / -face.z + size / -v.z;
+              lit *= smoothstep(.68 * radius, 1.65 * radius, gap);
+            }
+          }
+          float pulse = .5 + .5 * sin(t * (1.6 + own.x * 1.2) + own.z * 43.);
+          vec3 hue = mix(vec3(1.5, .82, .075), vec3(.8, 1.25, .18), smoothstep(.1, .83, own.z));
+          vC = vec4(hue, lit * (.18 + .82 * pulse * pulse));
+          vP = position.xy; v.xy += vP * size; gl_Position = projectionMatrix * v;
+        }`,
+      fragment: /* glsl */`
+        varying vec2 vP; varying vec4 vC;
+        void main() {
+          float d = dot(vP, vP); if (d > 1.) discard;
+          float core = exp(-d * 68.), haze = exp(-d * 5.) * (1. - d);
+          show((mix(vC.rgb, vec3(1.4, 1.28, .58), .36) * core * 5. + vC.rgb * haze * .48) * vC.a, 0.);
+        }`
+    }))
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 61; this.mesh.visible = false
+  }
+  set(share: number) { this.much.value = share; this.mesh.visible = share > .004 }
+  dispose() { this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose() }
+}
 
 /** A whole sky of it. The pieces keep their places in the world; whatever leaves the box on one side comes back on the other, so the box may follow the camera. */
 export class Rain {

@@ -1,5 +1,5 @@
 // What the gods of the seasons have left with the town for good. Each of the twelve gifts can be seen from then on: petals
-// and gold in the air, stars that fall, kites, flowers of ice on the water, a wheel of light behind the great tree, small
+// and gold in the air, fireflies, kites, flowers of ice on the water, a wheel of light behind the great tree, small
 // sprites that dance, and trees that keep their blossom, their gold or their frost whatever the time of the year.
 import * as THREE from 'three'
 import { gifted, type Glen } from '../glen'
@@ -12,8 +12,7 @@ import { Kites } from './kites'
 import type { Look } from './look'
 import { loose } from './loose'
 import type { Relief } from './maps'
-import { Rain } from './rains'
-import { Stars } from './stars'
+import { Fireflies, Rain } from './rains'
 
 // ---- Trees ------------------------------------------------------------------------------------------------------------
 type Spot = readonly [x: number, z: number, size: number]
@@ -95,7 +94,7 @@ export class Tokens {
     const { look, direct, rich, relief } = this.o, few = (n: number) => Math.round(n * rich), air = (r: Rain, at: readonly [number, number, number], half: readonly [number, number, number], much: (s: TokenView) => number) => { r.at.value.set(...at); r.half.value.set(...half); return { object: r.mesh, show: (k: number, s: TokenView) => { const w = look.uWind.value; r.blow.value.set(w.x, w.y, .2 + w.z * .35); r.set(k * much(s)) }, dispose: () => r.dispose() } }
     if (id === 'petals') return air(new Rain(look, 'petal', few(520), direct, { size: .26, fall: 1, seed: 71 }), [0, 15, -4], [40, 16, 27], s => (.62 + .3 * Math.sin(s.now * .06)) * (1 - s.show) * (1 - .6 * s.rain))
     if (id === 'barns') return air(new Rain(look, 'gold', few(260), direct, { size: .075, fall: .7, seed: 73 }), [0, 9, 0], [36, 9.5, 23], s => (1 - s.dark) * (1 - s.show) * (1 - .7 * s.grey))
-    if (id === 'starfall') { const o = new Stars(look, few(130), direct, { seed: 81 }); o.at.value.set(0, 0, -2); o.half.value.set(38, 0, 24); return { object: o.mesh, show: (k, s) => o.set(k * s.dark * (1 - s.grey) * (1 - s.show)), dispose: () => o.dispose() } }
+    if (id === 'starfall') { const o = new Fireflies(look, few(130), direct, 81); o.span.value.set(38, 7, 25); return { object: o.mesh, show: (k, s) => o.set(k * s.dark * (1 - s.grey) * (1 - s.show)), dispose: () => o.dispose() } }
     if (id === 'sunwheel') { const o = new Halo(look, 1, direct, 57); return { object: o.mesh, show: (k, s) => { o.update(this.crown.set(TREE.x, s.foot + s.tall * .66, TREE.z), s.camera.position, s.tall * .6, k * s.dark * .62 * (1 - .5 * s.grey) * (1 - s.show), 1, s.tall * .34) }, dispose: () => o.dispose() } }
     if (id === 'kites') { const o = new Kites(look, direct, 'few'); return { object: o.group, show: (k, s) => o.set(.7, k * (1 - s.dark) * (1 - s.rain) * (1 - s.show), s.tall), dispose: () => o.dispose() } }
     if (id === 'icelotus') { const o = new Lotuses(look, direct, rich > .5 ? 'plain' : 'rough', AFLOAT); return { object: o.mesh, show: k => o.set(.5, 60, k), dispose: () => o.dispose() } }

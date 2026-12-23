@@ -187,7 +187,7 @@ export function leafMaterial(look: Look, atlas: THREE.Texture, cell: number, tin
             hue = mix(vec3(.75, 1.25, 1.75), vec3(1.5, 1.4, 1.6), step(.55, vOwn.x));
           #endif
           float fine = 1. / (.0016 + dot(fwidth(vUv), fwidth(vUv)) * 1.6), dots = 0., thrift = pow(.0016 * fine, .52); for (int k = 0; k < 3; k++) { vec2 o = vUv - .5 - (vec2(fract(vOwn.z * (91. + float(k) * 37.)), fract(vOwn.z * (57. + float(k) * 71.))) - .5) * .62; dots += (exp(-dot(o, o) * fine) + mix(.1, .025, vSpell.x) * exp(-dot(o, o) * 60.)) * thrift; }
-          light += hue * one * (dots * 4.6 + .03 * vSpell.x) * (.55 + .75 * uNight); light += (col * 1.5 + hue * .1) * wave * (vCharm * .55 * uNight + vSpell.x * .4 * (.35 + .65 * uNight)) * shade;
+          light += hue * one * (1. - .68 * vSpell.x * uGift.y) * (dots * 4.6 + .03 * vSpell.x) * (.55 + .75 * uNight); light += (col * 1.5 + hue * .1) * wave * (vCharm * .55 * uNight + vSpell.x * .4 * (.35 + .65 * uNight)) * shade;
         }
         light += (uAura * .5 + col * uAura * 1.4) * vSpell.y * (.35 + .65 * shade);
         finish(light);

@@ -1,0 +1,12 @@
+.fg-annals, .fg-annals figure { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+.fg-annals { padding-bottom: 12px; margin-bottom: 2px; border-bottom: 1px solid var(--fg-line); }
+.fg-annals h3 { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 0; color: var(--fg-ink); font-family: var(--fg-serif); font-size: 17px; }
+.fg-annals h3 span { font-size: 14px; font-weight: 600; color: var(--fg-leaf); }
+.fg-annals figure { padding: 6px 6px 8px; background: #fff; border-radius: 4px; box-shadow: 0 2px 7px #0002; }
+.fg-annals img { width: 100%; aspect-ratio: 3 / 2; border-radius: 2px; }
+.fg-annals figcaption { text-align: center; font: 15px/1.4 var(--fg-serif); }
+.fg-annals > div { display: flex; align-items: center; gap: 10px; }
+.fg-annals input { flex: 1; min-width: 0; height: 40px; margin: 0; padding: 0; cursor: pointer; accent-color: var(--fg-leaf); }
+.firefly-glen .fg-annals button { flex: none; min-height: 40px; padding: 0 12px; border-radius: 20px; font-size: 14px; font-weight: 650; color: var(--fg-leaf); background: var(--fg-paper-2); }
+.firefly-glen .fg-annals button:disabled { color: var(--fg-soft); background: transparent; }
+.fg-annals .fg-quiet { text-align: center; }

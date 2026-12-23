@@ -23,6 +23,8 @@ export function sharedLook() {
     uLamp: { value: blank as THREE.Texture }, uAo: { value: open as THREE.Texture }, uNoise: { value: noiseTexture() as THREE.Texture },
     /** A blessing of the season gods on its way over the land: where it was called, how far its front has come and how strong it is; whose it is, from spring to winter; and its light. */
     uSpell: { value: new THREE.Vector4(0, 0, 0, 0) }, uGift: { value: new THREE.Vector4(0, 0, 0, 0) }, uAura: { value: new THREE.Color(1, 1, 1) }, /** How far the lamps of the town step back for that light. */ uHush: { value: 0 }, /** By how much all trees have outgrown themselves. */ uGrown: { value: 0 },
+    /** Centre and radius of the visiting spirit's face. Zero radius when out of sight. */
+    uFace: { value: new THREE.Vector4(0, 0, 0, 0) },
     /** What the town has made to shine, seen from above; see `CharmMap`. */
     uCharm: { value: blank as THREE.Texture },
   }

@@ -248,7 +248,11 @@ export function decide(g: Glen, f: Folk) {
     const land = courtFor(g, f), court = COURTS[land], early = h < 18, feast = seated(g), seats = feast && land === 'glen' && roll(g) < .55 ? SEATS.filter(s => !taken(g, f, s.x, s.z)) : []
     if (seats.length) { send(g, f, errand('eat', pick(g, seats), 'plaza', Math.min(between(g, 50, 100), (23 - h) * HOUR), { held: roll(g) < .5 ? 'cup' : 'loaf', sit: true })); return }
     const a = (f.id * 2.39996) % 6.28, r = Math.min(court.r - .6, 1.5 + (f.id * 7 % 5) * (feast ? .3 : .55))
-    send(g, f, errand(early ? roll(g) < .6 ? 'chat' : 'stroll' : roll(g) < .7 ? 'dance' : 'cheer', { x: court.x + Math.cos(a) * r, z: court.z + Math.sin(a) * r, face: Math.atan2(-Math.cos(a), -Math.sin(a)) * 180 / Math.PI }, court.node, early ? (18 - h) * HOUR : between(g, 40, 90))); return
+    const next = errand(early ? roll(g) < .6 ? 'chat' : 'stroll' : roll(g) < .7 ? 'dance' : 'cheer', { x: court.x + Math.cos(a) * r, z: court.z + Math.sin(a) * r, face: Math.atan2(-Math.cos(a), -Math.sin(a)) * 180 / Math.PI }, court.node, early ? (18 - h) * HOUR : between(g, 40, 90))
+    // Change dance steps in place instead of walking to the crossing and straight back.
+    // Chapters keep their original timing.
+    if (!g.chapter && !f.next && f.x === next.x && f.z === next.z) { turnTo(g, f, next.act, next.mins); f.face = next.face; return }
+    send(g, f, next); return
   }
   let e: Errand | null = null
   if (h >= 12 && h < 13.6 && f.act !== 'eat' && f.act !== 'sip' && f.act !== 'picnic') e = lunch(g, f)

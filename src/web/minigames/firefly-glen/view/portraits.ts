@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import { lookOf, type Folk } from '../glen'
 import { growsUp, isLoft, type GraceId, type LoftId } from '../lofts'
+import { Celestial } from './celestial'
 import { hatFor, modelOf, personLimbs } from './folk'
 import { Cards, sketch } from './graces'
 import type { Kit, Part } from './kit'
@@ -68,6 +69,19 @@ export class Faces {
   knownThing(key: string) { return this.cache.get('#' + key) }
   /** False when there is nothing to paint yet. */
   thing(key: string): boolean {
+    if (key.startsWith('god:')) {
+      // Photograph the same figure as in the sky, in a steady light, once per season.
+      const god = Number(key.split(':')[1]), pose = key.endsWith(':pose'), spirit = new Celestial(this.calm, god, true, .8)
+      const half = pose ? 1.37 : .223, eye = new THREE.OrthographicCamera(-half, half, half, -half, .1, 6)
+      spirit.update(new THREE.Vector3(), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), 1, 1, 0)
+      const centre = pose ? new THREE.Vector3(-.18, .02, 0) : spirit.head.clone()
+      if (!pose) centre.y += .035
+      eye.position.set(.8, .05, 2).add(centre); eye.lookAt(centre)
+      this.puppets.group.visible = false; this.scene.add(spirit.group)
+      this.shoot(pose ? 384 : SIZE, pose ? 256 : OUT, PAPER[[2, 1, 0, 3][god]], eye, '#' + key)
+      this.scene.remove(spirit.group); spirit.dispose(); this.puppets.group.visible = true
+      return true
+    }
     const tall = this.grown(key), parts = tall ? [] : this.pieces(key); if (!tall && !parts.length) return false
     const g = tall ?? this.kit.build(parts, { shelter: false, split: 6 }), mesh = new THREE.Mesh(g, this.solid ??= solidMaterial(this.calm, { direct: true })), yard = tall ? null : this.yard(key), near = key.startsWith('bough:') ? CLOSER[key.slice(6)] : undefined, ball = near ? new THREE.Sphere(new THREE.Vector3(near[0], near[1], near[2]), near[3]) : new THREE.Box3().copy(g.boundingBox!).union(yard?.box ?? new THREE.Box3()).getBoundingSphere(new THREE.Sphere()), eye = new THREE.PerspectiveCamera(17, 1, .5, 400), storeys = Math.max(0, +(key.split(':')[2] ?? 1) - ROOTED), crown = key.startsWith('work:healtree') ? this.leaves(storeys) : null; if (crown) { ball.center.y += .9 + storeys * .7; ball.radius *= 1.1 + storeys * .1; mesh.add(crown) } if (yard) { mesh.add(yard.group); ball.radius *= .94 } const d = ball.radius / Math.sin(8.5 * Math.PI / 180) * .93
     eye.position.set(.5, .42, .95).normalize().multiplyScalar(d).add(ball.center); eye.lookAt(ball.center); eye.updateMatrixWorld(); this.puppets.group.visible = false; this.scene.add(mesh)

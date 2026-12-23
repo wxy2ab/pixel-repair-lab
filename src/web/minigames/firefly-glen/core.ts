@@ -239,8 +239,8 @@ export function tellEntry(entry: Pick<Entry, 'key' | 'who' | 'more'>, locale: Lo
   return said ? said[0].toUpperCase() + said.slice(1) : said
 }
 /** Writes a line into the chronicle and into the memory of everybody it is about. `mark` keeps it there for good. */
-export function tell(g: Glen, key: string, who: readonly (Pick<Folk, 'name' | 'life'> & Partial<Pick<Folk, 'memories'>>)[], kind: Entry['kind'], options: { big?: boolean; more?: string; /** Keeps it, or says for whom. */ mark?: boolean | ((life: readonly Memory[]) => boolean); /** Only the people remember it. */ quiet?: boolean } = {}) {
-  key = worded(g, key); const more = options.more ? { more: options.more } : {}, entry: Entry = { id: ++g.count, t: g.t, key, who: who.map(f => f.name), kind, big: !!options.big, ...more }
+export function tell(g: Glen, key: string, who: readonly (Pick<Folk, 'name' | 'life'> & Partial<Pick<Folk, 'memories'>>)[], kind: Entry['kind'], options: { id?: number; big?: boolean; more?: string; /** Keeps it, or says for whom. */ mark?: boolean | ((life: readonly Memory[]) => boolean); /** Only the people remember it. */ quiet?: boolean } = {}) {
+  key = worded(g, key); const more = options.more ? { more: options.more } : {}, entry: Entry = { id: options.id ?? ++g.count, t: g.t, key, who: who.map(f => f.name), kind, big: !!options.big, ...more }
   if (!options.quiet) { g.log.push(entry); if (g.log.length > 240) shorten(g); g.events.push({ type: 'log', entry }) }
   const line: Memory = { t: g.t, key, who: entry.who, ...more }
   for (const f of who) { if (f.memories) { f.memories.push(line); if (f.memories.length > 9) f.memories.shift() } if (typeof options.mark === 'function' ? options.mark(f.life) : options.mark) { f.life.push(line); if (f.life.length > 40) f.life.splice(3, 1) } }

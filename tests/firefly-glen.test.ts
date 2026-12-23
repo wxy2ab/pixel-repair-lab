@@ -475,7 +475,7 @@ test('no card and no page of the town book leaves out a name or a number', () =>
     for (const id of [...g.built, ...g.works]) if (id === 'altar') { for (const flame of [0, g.t + HOUR]) show(AltarCard, { desk: { ...desk, g: { ...g, gods: { ...g.gods, flame, asked: 2 } } } }); show(AltarCard, { desk: { ...desk, g: { ...g, gods: { ...g.gods, visit: { god: 1, from: g.t + 5, until: g.t + 90, called: true } } } } }) } else if (id === 'tower') show(grand.TowerCard, { desk }); else if (isMain(id)) show(grand.MainCard, { desk, id }); else show(grand.HouseCard, { desk, id })
     for (const o of OMENS) show(OmenCard, { desk, id: o.id }); for (const r of ROOMS) show(panels.HallCard, { desk, id: r.id }); for (const f of FIELDS) show(panels.FieldCard, { desk, id: f.id }); for (const s of SLOTS) show(grand.SlotCard, { desk, id: s.id }); for (const id of SPAN_IDS) show(grand.SpanCard, { desk, id })
     for (const w of g.wishes) if (w.open) show(panels.WishCard, { desk, w }); for (const f of g.folk) show(panels.FolkCard, { desk, f }); if (g.guest) show(panels.GuestCard, { desk, guest: g.guest }); if (g.boat) show(grand.BoatCard, { desk })
-    const page = (tab: panels.Tab, who = 0) => show(Book, { desk, tab, who, onTab: no, onClose: no, onWho: no, photos: [], onSave: no, onRemove: no, finish: 'auto', onFinish: no, sound: true, onSound: no, onRestart: no })
+    const page = (tab: panels.Tab, who = 0) => show(Book, { desk, tab, who, onTab: no, onClose: no, onWho: no, photos: [], onSave: no, onRemove: no, finish: 'auto', onFinish: no, autoVisits: true, onAutoVisits: no, onReplay: no, onMusic: no, music: null, sound: true, onSound: no, onRestart: no })
     for (const tab of ['story', 'people', 'works', 'below', 'album', 'settings'] as const) page(tab); for (const f of g.folk) page('people', f.id)
   }
   assert.deepEqual([...bad], []); assert.ok(shown > 900, String(shown))
@@ -527,7 +527,10 @@ test('what stands far away is drawn with fewer faces and keeps its shape', () =>
 })
 
 test('stars, valleys and pictures survive a visit, and the album makes room instead of failing', () => {
-  assert.deepEqual(readKept(), { levels: {}, speed: 1, finish: 'auto', settled: '', seen: [] })
+  assert.deepEqual(readKept(), { levels: {}, speed: 1, autoVisits: true, autoWatch: true, finish: 'auto', settled: '', seen: [] })
+  localStorage.setItem('pixel-repair-lab:firefly-glen', '{"speed":2,"seen":["tree"]}')
+  assert.equal(readKept().autoVisits, true); assert.equal(readKept().autoWatch, true)
+  keep({ autoVisits: false, autoWatch: false }); assert.equal(readKept().autoVisits, false); assert.equal(readKept().autoWatch, false); assert.deepEqual(readKept().seen, ['tree'])
   record(2, 2, 4); record(2, 3, 5); record(2, 1, 9); keep({ speed: 4 }); assert.deepEqual(readKept().levels, { 2: { stars: 3, days: 4 } }); assert.equal(readKept().speed, 4)
   localStorage.setItem('pixel-repair-lab:firefly-glen', '{"levels":'); assert.equal(readKept().speed, 1)
   const chapter = createGlen(CHAPTERS[1].setup), free = createGlen(freeSetup(8)); run(free, 400); keepValley(chapter); keepValley(free)

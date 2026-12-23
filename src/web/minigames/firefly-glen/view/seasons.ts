@@ -12,9 +12,8 @@ import { Lotuses, type Bed } from './icelotus'
 import { Kites } from './kites'
 import type { Look } from './look'
 import type { Relief } from './maps'
-import { Close, Rain, Wake, Whirl } from './rains'
+import { Close, Fireflies, Rain, Wake, Whirl } from './rains'
 import type { SkyLook } from './sky'
-import { Stars } from './stars'
 
 export type Eye = { x: number; y: number; z: number; d: number; tilt: number; az: number }
 type Key = readonly [p: number, x: number, y: number, z: number]
@@ -42,7 +41,7 @@ export class Seasons {
   /** What the show asks of others: wind, how much the trees swell, and how much of it is on at all. */
   breeze = 0; lush = 0; on = 0; /** Set by the stage: gets the shaders of something ready before it is seen. */ prepare: (o: THREE.Object3D) => void = () => {}; /** 0 to 1 while a god is here, or -1. */ p = -1
   private god = -1; private celestial: Celestial | null = null; private rain: Rain | null = null; private near: Rain | null = null; private close: Close | null = null; private whirl: Whirl | null = null; private wake: Wake | null = null; private dust: Wake | null = null
-  private stars: Stars | null = null; private streaks: Stars | null = null; private kites: Kites | null = null; private field: Lotuses | null = null; private steps: Lotuses | null = null; private throne: Lotuses | null = null
+  private flies: Fireflies | null = null; private kites: Kites | null = null; private field: Lotuses | null = null; private steps: Lotuses | null = null; private throne: Lotuses | null = null
   private readonly todo: (() => void)[] = []; private readonly at = new THREE.Vector3(); private readonly then = new THREE.Vector3(); private readonly way = new THREE.Vector3()
   constructor(private readonly o: SeasonParts) { this.group.name = 'seasons' }
   /** Where the god is, for whoever wants to follow or strew something from its sleeves. */
@@ -54,7 +53,7 @@ export class Seasons {
       const put = <T extends { mesh: THREE.Mesh } | { group: THREE.Group }>(o: T): T => { const what = 'mesh' in o ? o.mesh : o.group; this.group.add(what); this.prepare(what); return o }
       todo.push(() => { this.celestial = new Celestial(look, god, direct, rich > .9 ? 1 : rich > .5 ? .8 : .55); this.group.add(this.celestial.group); this.prepare(this.celestial.group) }, () => { this.wake = put(new Wake(look, (['petal', 'spark', 'ginkgo', 'snow'] as const)[god], few([1100, 900, 800, 1000][god]), direct, { size: [.3, .34, .36, .2][god], seed: 41, life: [11, 9, 10, 10][god], fall: [.75, .5, .9, .6][god] })) }, () => { this.dust = put(new Wake(look, 'spark', few(420), direct, { size: .26, seed: 42, life: 6, fall: .35 })) })
       if (god === 0) todo.push(() => { this.rain = put(new Rain(look, 'petal', few(2600), direct, { size: .3, fall: 1.7, seed: 11 })) }, () => { this.near = put(new Rain(look, 'petal', few(700), direct, { size: .3, fall: 1.5, seed: 14 })) }, () => { this.close = put(new Close(look, 'petal', few(26), direct, 12)) }, () => { this.whirl = put(new Whirl(look, 'petal', few(900), direct, .4, 13)) })
-      if (god === 1) todo.push(() => { this.stars = put(new Stars(look, few(1250), direct, { seed: 61 })) }, () => { this.streaks = put(new Stars(look, few(30), direct, { seed: 62, far: true })); this.streaks.at.value.set(0, 60, -70); this.streaks.half.value.set(100, 22, 26) })
+      if (god === 1) todo.push(() => { this.flies = put(new Fireflies(look, few(1250), direct, 61, this.o.calm)) })
       if (god === 2) todo.push(() => { this.kites = put(new Kites(look, direct)) }, () => { this.rain = put(new Rain(look, 'ginkgo', few(2200), direct, { size: .34, fall: 2.1, seed: 21 })) }, () => { this.near = put(new Rain(look, 'ginkgo', few(560), direct, { size: .34, fall: 1.9, seed: 24 })) }, () => { this.close = put(new Close(look, 'ginkgo', few(22), direct, 22)) }, () => { this.whirl = put(new Whirl(look, 'ginkgo', few(700), direct, .44, 23)) })
       if (god === 3) todo.push(() => { this.rain = put(new Rain(look, 'snow', few(2800), direct, { size: .2, fall: 1.15, seed: 31 })) }, () => { this.near = put(new Rain(look, 'snow', few(700), direct, { size: .2, fall: 1, seed: 34 })) }, () => { this.close = put(new Close(look, 'snow', few(22), direct, 32)) },
         () => { this.field = put(new Lotuses(look, direct, rich > .9 ? 'plain' : 'rough', this.beds(few(780)))) }, () => { this.steps = put(new Lotuses(look, direct, rich > .6 ? 'plain' : 'rough', this.footprints(s.tall, s.broad), { stay: 5.5 })) }, () => { this.throne = put(new Lotuses(look, direct, rich > .6 ? 'fine' : 'plain', [{ x: SQUARE.x, z: SQUARE.z, y: this.o.relief.at(SQUARE.x, SQUARE.z) + .1, size: 4.3, birth: .44 }], { dim: .25 })) })
@@ -72,8 +71,8 @@ export class Seasons {
   }
   /** A flower under every step the god takes through the air. */
   private footprints(tall: number, broad: number): Bed[] { const [over] = this.flight(tall, broad), at = new THREE.Vector3(), size = 5 + .13 * tall; return Array.from({ length: 26 }, (_, i) => { const p = .055 + i * .0136; course(over, p, at); return { x: at.x - .2 * size, y: at.y - 1.28 * size, z: at.z + (i % 2 ? 1.2 : -1.2), size: 1.5 + .012 * tall, birth: p + .004 } }) }
-  private get things() { return [this.rain, this.near, this.close, this.whirl, this.wake, this.dust, this.stars, this.streaks, this.kites, this.field, this.steps, this.throne] }
-  private clear() { this.todo.length = 0; for (const o of this.things) if (o) { this.group.remove('mesh' in o ? o.mesh : o.group); o.dispose() } this.stars = this.streaks = null; this.kites = null; this.field = this.steps = this.throne = null; if (this.celestial) { this.group.remove(this.celestial.group); this.celestial.dispose() } this.celestial = this.rain = this.near = this.close = this.whirl = this.wake = this.dust = null; this.god = -1 }
+  private get things() { return [this.rain, this.near, this.close, this.whirl, this.wake, this.dust, this.flies, this.kites, this.field, this.steps, this.throne] }
+  private clear() { this.todo.length = 0; for (const o of this.things) if (o) { this.group.remove('mesh' in o ? o.mesh : o.group); o.dispose() } this.flies = null; this.kites = null; this.field = this.steps = this.throne = null; if (this.celestial) { this.group.remove(this.celestial.group); this.celestial.dispose() } this.celestial = this.rain = this.near = this.close = this.whirl = this.wake = this.dust = null; this.god = -1 }
   /** The way over the land, and then up behind the great tree and along its crown. */
   private flight(tall: number, broad: number): readonly [readonly Key[], readonly Key[]] {
     // A narrow picture shows less of the land, so there the way across it is shorter and the god stays in it for longer.
@@ -83,6 +82,7 @@ export class Seasons {
   /** Before anything else is drawn: the light of the visit, and everything that takes part in it. */
   update(g: Glen, s: Showing) {
     const { look, sky, calm } = this.o, v: Visit | null = g.gods.visit, t = g.t + s.part, spell = look.uSpell.value; this.p = -1; this.breeze = this.lush = this.on = 0
+    look.uFace.value.w = 0
     if (!v || t > v.until + TRACE) { spell.w = 0; if (this.god >= 0 && !v) this.clear(); return }
     if (t < v.from - FORETOLD) return; this.keep(v.god, t >= v.from, s); const { god } = v, near = clamp((t - v.from) / FORETOLD + 1, 0, 1), p = clamp((t - v.from) / (v.until - v.from), 0, 1), here = t >= v.from && t < v.until, after = clamp((t - v.until) / TRACE, 0, 1)
     if (here) this.p = p
@@ -97,13 +97,15 @@ export class Seasons {
     // In summer the great tree shoots up like something that has held its breath, and settles again when the night is over.
     if (god === 1 && t >= v.from) { const k = ease(.1, .42, p); this.lush = (k + Math.sin(k * Math.PI * 3) * (1 - k) * .3) * (1 - ease(0, .5, after)) } const tall = s.tall * (1 + GROWTH * this.lush)
     this.whirl?.set(here ? ease(.44, .62, p) : 0, this.o.relief.at(TREE.x, TREE.z), tall, ease(.68, .84, p) * +(p < .999))
-    const seconds = (v.until - v.from) * STEP / SLOWLY; if (this.stars) { this.stars.at.value.z = s.wide ? -26 : -14; this.stars.half.value.set(s.wide ? 92 : 58, 0, s.wide ? 49 : 37); this.stars.set(falling); this.streaks?.set(here ? ease(.2, .45, p) * (1 - ease(.88, 1, p)) : 0) }
+    const seconds = (v.until - v.from) * STEP / SLOWLY
+    if (this.flies) { this.flies.span.value.set(s.wide ? 92 : 58, 37, s.wide ? 49 : 37); this.flies.set(falling * (calm ? .65 : 1)) }
     this.kites?.set(here ? p : -1, 1, s.tall); for (const o of [this.field, this.steps, this.throne]) o?.set(here ? p : -1, seconds)
     // The god itself.
     const god_ = this.celestial; if (god_) {
       const [over, up] = this.flight(tall, s.broad), first = p < .46, keys = first ? over : up, { at, then, way } = this; course(keys, p, at); course(keys, Math.min(1, p + .012), then); way.copy(then).sub(at); if (way.lengthSq() < 1e-6) way.set(1, 0, 0); way.normalize(); if (!first) { way.y = clamp(way.y, -.3, .34); way.x = Math.max(way.x, .3) } way.z *= .55; at.y += Math.sin(s.now * .9) * .35
       const strewn = [[.05, .42], [.5, .93]] as const, key = `${Math.round(s.tall)} ${s.broad.toFixed(2)}`, along = (q: number, out: THREE.Vector3) => { course(q < .46 ? over : up, q, out) }; for (const w of [this.wake, this.dust]) { w?.lay(key, along, strewn, 1.6 + s.tall * .05); w?.set(here ? p : -1, seconds, 1 - ease(.94, 1, p)) }
       const size = (5 + .13 * s.tall) * (first ? 1 : 1.12), there = here ? first ? ease(.02, .08, p) * (1 - ease(.4, .45, p)) : ease(.48, .56, p) * (1 - ease(.88, .99, p)) : 0; god_.update(at, way, s.camera.position, size, there, first ? .55 * ease(.06, .16, p) : ease(.52, .66, p))
+      if (god_.group.visible) look.uFace.value.set(god_.head.x, god_.head.y, god_.head.z, .17 * size * there)
     }
   }
   /** The way of the camera, from `home`, the usual picture of the valley, and back to it: the flight over the roofs is seen from up there; then it dives to the river and glides along between what has fallen on the water; and at last it rises to where the tree and the god stand against the sky. `near` tells how much of the picture is right before the eye. Whoever cannot bear moving pictures gets two that stand still. */
