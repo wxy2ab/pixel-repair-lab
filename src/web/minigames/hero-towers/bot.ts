@@ -164,6 +164,7 @@ export class Bot {
         return
       }
       if (best && gold() >= best.cost) { best.act(); continue }
+      if (!best && e.level.formations && !free.length && e.upgradeCastle()) continue
       return
     }
   }

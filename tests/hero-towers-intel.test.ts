@@ -33,6 +33,39 @@ test('a wave warns of the caster first and its guide uses the actual rules in bo
   }
 })
 
+test('the wave bar previews only the lead squad and intel lists every timed attack and counter in both languages', () => {
+  const attacks = Array.from({length:5}, (_, i) => ({
+    path: i % 2, delay: i * 2.5,
+    name: { zh: '突击队' + i, en: 'Raiders ' + i },
+    counter: { zh: '应对方案' + i, en: 'Countermeasure ' + i },
+  }))
+  const groups = [{ kind:'skeleton', count:120, gap:.2, delay:0, path:0 }]
+  const level = getLevel(1)
+  const waves = [1, 5].map(count => ({ groups, plan: {
+    name:attacks[0].name, counter:attacks[0].counter, attacks:attacks.slice(0, count),
+  }}))
+  const engine = new Engine({ ...level, waves })
+  for (const locale of ['zh', 'en'] as const) {
+    const bar = (index: number) => renderToStaticMarkup(createElement(NextWave, {
+      wave:engine.upcoming(index)!, locale, onIntel: () => {},
+    }))
+    assert.ok(!bar(0).includes('ht-next-more'))
+    const hud = bar(1)
+    assert.ok(hud.includes(locale === 'zh' ? '+4 队' : '+4 squads'))
+    assert.ok(hud.includes(attacks[0].name[locale]) && hud.includes(attacks[0].counter[locale]))
+    assert.ok(!hud.includes(attacks[1].counter[locale]))
+    const guide = renderToStaticMarkup(createElement(EnemyGuide, { engine, locale, initial:{ wave:1 }, onClose: () => {} }))
+    const rows = guide.split('<li>').slice(1, 6)
+    assert.equal(rows.length, attacks.length)
+    for (const [i, a] of attacks.entries()) {
+      const row = rows[i].split('</li>')[0]
+      assert.ok(row.includes('+' + a.delay + (locale === 'zh' ? ' 秒' : 's')))
+      assert.ok(row.includes(locale === 'zh' ? '第 ' + (a.path + 1) + ' 路' : 'Lane ' + (a.path + 1)))
+      assert.ok(row.includes(a.name[locale]) && row.includes(a.counter[locale]))
+    }
+  }
+})
+
 test('a selected enemy shows the same cast and simultaneous buffs and debuffs as the battlefield', () => {
   const engine = new Engine(getLevel(64))
   const enemy = engine.spawnEnemy('stormchief', 0, 0)

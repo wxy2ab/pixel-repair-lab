@@ -74,13 +74,24 @@ const schools: Record<string, Training> = {
   boarrider: { from: 53, ability: 'march' },
   warlock: { from: 57, ability: 'veil', shock: .25 },
 }
+// Only coordinated endless runs advance past stage 80 (two stages per wave).
+// Each new drill keeps any resistance learned earlier. Old runs stay capped.
+const endlessDrills: Record<string, Training> = {
+  drummer: { from: 102, ability: 'march' },
+  mosshulk: { from: 122, ability: 'warcry', poison: .35 },
+  wraith: { from: 142, ability: 'veil' },
+  gargoyle: { from: 162, ability: 'march', shock: .4 },
+  raider: { from: 182, ability: 'warcry' },
+  wolf: { from: 202, ability: 'march' },
+}
 const stoneBoss = { from: 29, shock: .3 }
 const cryptBoss = { from: 25, poison: .4 }
 const commander = { from: 45, ability: 'warcry' } as const
 function training(kind: string, stage: number): Training | undefined {
   if (!stage) return
   const def = ENEMIES[kind]
-  let kit = schools[kind]
+  const drill = endlessDrills[kind]
+  let kit = drill && stage >= drill.from ? drill : schools[kind]
   if (def?.boss) {
     if (['golem','yeti','gargoyle','crab'].includes(def.model)) kit = stoneBoss
     else if (['lich','skeleton','scorpion','spider'].includes(def.model)) kit = cryptBoss
@@ -90,7 +101,10 @@ function training(kind: string, stage: number): Training | undefined {
 }
 
 export function tacticsStage(level: LevelDef, waveNumber: number) {
-  return !level.tactics ? 0 : level.endless ? Math.min(80, Math.max(1, waveNumber) * 2) : level.number
+  if (!level.tactics) return 0
+  if (!level.endless) return level.number
+  const stage = Math.max(1, waveNumber) * 2
+  return level.formations ? stage : Math.min(80, stage)
 }
 type Intel = { kind: TacticKind | Resistance; name: Text; detail: Text; counter: Text }
 const breakCast = tx('蓄力时眩晕，或单次打掉 12% 最大生命。', 'Stun during the windup or hit for 12% of max HP in one blow.')

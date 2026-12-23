@@ -17,6 +17,11 @@ type Group = { kind: string; count: number }
 type IntelGroup = Group & { stage: number; priority: number; boss?: Enemy; guarded?: number }
 
 type Wave = NonNullable<ReturnType<Engine['upcoming']>>
+export function additionalSquads(plan: Wave['plan'], locale: Locale) {
+  if (!plan || plan.attacks.length < 2) return ''
+  const n = plan.attacks.length - 1
+  return '+' + n + (locale === 'zh' ? ' 队' : n === 1 ? ' squad' : ' squads')
+}
 const heading = tx('敌情手册', 'Enemy intel')
 const waveLabel = (n: number) => tx('第 ' + n + ' 波', 'Wave ' + n)
 const labels: Record<EnemyGlyph, Text> = {
@@ -134,7 +139,7 @@ function fieldGroups(engine: Engine, selected?: number) {
     if (e.dead) continue
     // A buff from an ally allocates combat timers even on a unit with no training.
     const stage = e.combat?.kit.from ? e.combat.stage : 0
-    const key = e.kind + '-' + (e.duel ? e.id : stage ? 'trained' : 'ordinary')
+    const key = e.kind + '-' + (e.duel ? e.id : e.combat?.kit.from ?? 0)
     const row: IntelGroup = groups.get(key) ?? { kind: e.kind, stage, count: 0, priority: 0, boss: e.duel ? e : undefined }
     row.count++
     // Opening guard is independent of training and expires on the first hit.
@@ -172,8 +177,8 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
     return Math.min(engine.wave, engine.waveCount - 1)
   })
   const [showLegend, setLegend] = useState(false)
+  const wave = waves.find(w => w.index === page)
   const rows = useMemo(() => {
-    const wave = waves.find(w => w.index === page)
     const groups: IntelGroup[] = wave ? wave.groups.map(g => ({ ...g, stage: wave.tacticsStage, priority: 0 })) : field
     return groups.map(g => {
       const skills = enemyIntel(g.kind, g.stage)
@@ -181,7 +186,7 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
       const rank = profile ? 3 : skills.some(isCast) ? 2 : skills.length ? 1 : 0
       return { ...g, profile, skills, rank }
     }).sort((a, b) => b.priority - a.priority || b.rank - a.rank || (ENEMIES[b.kind].boss ?? 0) - (ENEMIES[a.kind].boss ?? 0))
-  }, [waves, field, page, engine])
+  }, [wave, field, engine])
 
   return <dialog ref={dialog} className="ht-enemy-guide" aria-label={L(heading)}
     onCancel={event => { event.preventDefault(); onClose() }}
@@ -201,7 +206,8 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
       <select aria-label={L(T.wave)} value={page} onChange={e => { setPage(Number(e.target.value)); setLegend(false) }}>
         {field.length > 0 && <option value={-1}>{zh ? '场上敌军' : 'On the field'} · ×{field.reduce((n, g) => n + g.count, 0)}</option>}
         {waves.map(w => <option key={w.index} value={w.index}>
-          {[L(waveLabel(w.index + 1)), '×' + w.groups.reduce((n, g) => n + g.count, 0), w.horde && (zh ? '军团' : 'Horde'),
+          {[L(waveLabel(w.index + 1)), w.plan && L(w.plan.name), additionalSquads(w.plan, locale),
+            '×' + w.groups.reduce((n, g) => n + g.count, 0), w.horde && (zh ? '军团' : 'Horde'),
             w.boss && (zh ? '首领' : 'Boss'), w.danger && L(w.danger.name), engine.wave > 0 && w.index === engine.wave && L(T.incoming)].filter(Boolean).join(' · ')}
         </option>)}
       </select>
@@ -210,6 +216,18 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
       </button>
     </div>
     <div key={showLegend ? 'legend' : page} tabIndex={0} className="ht-guide-scroll">
+      {!showLegend && wave?.plan && <section className="ht-guide-plan">
+        <h3><GameIcon name="flag" size={18} />{zh ? '进攻顺序' : 'Attack order'}
+          <small>{zh ? '从本波开始计时' : 'Time from wave start'}</small></h3>
+        <ol>{wave.plan.attacks.map((attack, i) => <li key={i}>
+          <h4>
+            <time dateTime={`PT${attack.delay}S`}>+{Number(attack.delay.toFixed(2))}{zh ? ' 秒' : 's'}</time>
+            <b>{zh ? '第 ' + (attack.path + 1) + ' 路' : 'Lane ' + (attack.path + 1)}</b>
+            {L(attack.name)}
+          </h4>
+          <p className="ht-guide-counter"><GameIcon name="sword" size={16} />{L(attack.counter)}</p>
+        </li>)}</ol>
+      </section>}
       {showLegend ? <StatusLegend locale={locale} duels={!!engine.level.duels} /> : rows.map(({ kind, stage, count, skills, profile, boss, guarded }) => {
         const def = ENEMIES[kind]
         const showGuard = guarded === undefined ? engine.level.reinforced && openingGuard(def, stage) > 0 : guarded > 0

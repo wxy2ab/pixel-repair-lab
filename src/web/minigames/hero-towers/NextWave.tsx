@@ -3,7 +3,7 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import type { Locale } from '../../../shared/types'
 import { ENEMIES, TRAIT_TEXT } from './enemies'
-import { NextThreat } from './EnemyGuide'
+import { additionalSquads, NextThreat } from './EnemyGuide'
 import type { Engine } from './engine'
 import { GameIcon } from './icons'
 import { T, THEME_TEXT } from './text'
@@ -91,12 +91,15 @@ export function NextWave({ wave, locale, onIntel, duels = false }: {
   const total = wave.groups.reduce((n, g) => n + g.count, 0)
   const boss = wave.boss ? L(wave.elite ? T.eliteWave : wave.boss === 3 ? T.bossFinal : wave.boss === 2 ? T.bossBig : T.bossMini) : ''
   const theme = wave.horde ? (locale === 'zh' ? '军团' : 'Horde') : wave.theme && THEME_TEXT[wave.theme] ? L(THEME_TEXT[wave.theme]) : ''
-  const title = [L(T.incoming) + ' ' + (wave.index + 1), theme, boss].filter(Boolean).join(' · ')
-  return <aside className="ht-next" ref={panel} aria-label={L(T.incoming)} data-folded={folded || undefined} data-placed={at ? true : undefined} data-dragging={dragging || undefined}
+  const plan = wave.plan
+  const more = additionalSquads(plan, locale)
+  const title = [L(T.incoming) + ' ' + (wave.index + 1), plan ? L(plan.name) : theme, boss].filter(Boolean).join(' · ')
+  return <aside className="ht-next" ref={panel} aria-label={L(T.incoming)} data-plan={!!plan || undefined}
+    data-folded={folded || undefined} data-placed={at ? true : undefined} data-dragging={dragging || undefined}
     style={at ? { '--x': at.x, '--y': at.z } as CSSProperties : undefined}>
     <header>
     <button type="button" className="ht-next-bar" aria-expanded={!folded} title={L(folded ? T.nextUnfold : T.nextFold)}
-      aria-label={`${title} · ${L(T.nextTotal(total))}`} aria-describedby="ht-next-hint"
+      aria-label={[title, more, L(T.nextTotal(total))].filter(Boolean).join(' · ')} aria-describedby="ht-next-hint"
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onKeyDown={onKeyDown}
       onClick={event => {
         // Letting go after a drag also counts as a click; a key press never does.
@@ -104,13 +107,15 @@ export function NextWave({ wave, locale, onIntel, duels = false }: {
         change({ ...latest.current, folded: !folded })
       }}>
       <GameIcon name="grip" size={14} /><span>{title}</span>
-      <small>{locale === 'zh' ? '第 ' + (wave.index + 1) + ' 波' : 'Wave ' + (wave.index + 1)}</small>
+      <small>{locale === 'zh' ? '第 ' + (wave.index + 1) + ' 波' : 'Wave ' + (wave.index + 1)}{plan && ' · ' + L(plan.name)}</small>
+      {more && <strong className="ht-next-more">{more}</strong>}
       <b>×{total}</b><GameIcon name={folded ? 'unfold' : 'fold'} size={16} /></button>
     <button type="button" className="ht-next-guide" aria-haspopup="dialog" onClick={onIntel}
       title={locale === 'zh' ? '敌情手册 (I)' : 'Enemy intel (I)'}>{locale === 'zh' ? '敌情' : 'Intel'}</button>
     </header>
     <span id="ht-next-hint" hidden>{L(folded ? T.nextUnfold : T.nextFold)}</span>
     {!folded && (wave.tactics || duels) && <NextThreat wave={wave} locale={locale} duels={duels} />}
+    {!folded && plan && <p className="ht-next-plan"><GameIcon name="sword" size={16} /><span>{L(plan.counter)}</span></p>}
     {!folded && <div>{wave.groups.map((g, i) => {
       const en = ENEMIES[g.kind]
       const counter = en.absorb ? T.pierceGuard : en.ward ? T.shootWeaver : undefined
