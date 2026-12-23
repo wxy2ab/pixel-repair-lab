@@ -200,6 +200,7 @@
 .fg-flame { display: flex; align-items: center; gap: 10px; padding: 8px 13px 9px 10px; border-radius: 14px; background: var(--sl, #f6ead0); font-size: 15px; line-height: 1.4; } .fg-flame > svg { flex: none; color: var(--sd, #a0562a); } .fg-flame p { flex: 1; } .fg-flame small { display: block; font-size: 14px; color: var(--fg-soft); } .fg-flame .fg-meter { display: block; margin-top: 6px; background: #ffffffb8; } .fg-flame .fg-meter i { background: linear-gradient(90deg, var(--sd), var(--s)); }
 .fg-emblem { display: grid; place-items: center; flex: none; border-radius: 50%; color: #fff; background: radial-gradient(circle at 32% 24%, #ffffff70, transparent 48%), var(--sd); }
 .fg-gods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.fg-gods .fg-emblem { width: 52px; height: 52px; box-shadow: 0 0 0 2px var(--s); }
 .firefly-glen .fg-gods button { position: relative; display: grid; justify-items: center; gap: 4px; width: 100%; padding: 8px 2px 9px; border-radius: 14px; border: 1.5px solid transparent; background: var(--fg-paper-2); }
 @media (hover: hover) { .firefly-glen .fg-gods button:hover { border-color: #cdb988; } } .firefly-glen .fg-gods button[aria-pressed='true'] { background: var(--sl); border-color: var(--sd); }
 .fg-gods b { font-size: 14.5px; line-height: 1.25; font-weight: 700; } .fg-gods .fg-pips { margin: 0; } .fg-gods .fg-pips i { width: 8px; height: 8px; } .fg-gods .fg-pips i[data-on] { background: var(--sd); }
@@ -208,7 +209,7 @@
 /* On a phone the flame is what one came for, so everything above it stays small. */
 @container firefly-glen ((max-width: 619px) or (max-height: 479px)) {
   .fg-card:has(.fg-gods) > header { padding-block: 8px 4px; } .fg-card:has(.fg-gods) > header > .fg-pic { width: 50px; height: 50px; }
-  .firefly-glen .fg-gods button { gap: 2px; padding: 6px 2px 7px; } .fg-gods .fg-emblem { width: 32px !important; height: 32px !important; } .fg-gods .fg-emblem svg { width: 21px; height: 21px; } .fg-gods b { font-size: 14px; } .firefly-glen .fg-gods:lang(en) button { padding-inline: 0; } .fg-gods:lang(en) b { font-size: 12px; letter-spacing: -.03em; }
+  .firefly-glen .fg-gods button { gap: 2px; padding: 6px 2px 7px; } .fg-gods .fg-emblem { width: 38px !important; height: 38px !important; } .fg-gods .fg-emblem svg { width: 21px; height: 21px; } .fg-gods b { font-size: 14px; } .firefly-glen .fg-gods:lang(en) button { padding-inline: 0; } .fg-gods:lang(en) b { font-size: 12px; letter-spacing: -.03em; }
   .fg-god .fg-deal { order: -1; }
 }
 .fg-gift { display: flex; gap: 9px; line-height: 1.4; } .fg-gift > svg { flex: none; margin-top: 1px; color: var(--sd); } .fg-gift b { margin-right: 8px; } .fg-gift small { display: block; color: var(--fg-soft); font-size: 14px; }
@@ -252,6 +253,17 @@
 .firefly-glen .fg-book [role='tab'][aria-selected='true'] { background: var(--fg-paper); color: var(--fg-ink); font-weight: 700; box-shadow: inset 0 3px 0 #e2a21c; }
 .fg-page { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 10px; outline: none; }
 .fg-page > * { flex: none; }
+.fg-spirits { display: grid; gap: 10px; }
+.fg-spirits .fg-gods b { font-size: clamp(11px, 3.2cqw, 14px); }
+.fg-scroll { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 16px; background: var(--sl); line-height: 1.4; }
+.fg-scroll img { flex: none; width: 41%; aspect-ratio: 1; border-radius: 50% 50% 16px 16px; }
+.fg-scroll b { font: 700 18px/1.3 var(--fg-serif); }
+.fg-scroll p { margin-block: 5px; font-size: 15px; }
+.fg-scroll small { color: var(--fg-soft); font-size: 13px; }
+.fg-confirm { display: grid; gap: 12px; min-height: 0; overflow-y: auto; line-height: 1.55; }
+.firefly-glen .fg-confirm .fg-soft { color: #96372d; }
+.firefly-glen[data-replay] .fg-visit { animation: none; }
+.firefly-glen[data-replay] :is(.fg-canvas, .fg-marks, .fg-marks *) { pointer-events: none; }
 .fg-day { display: grid; gap: 7px; } .fg-day h3 { margin: 6px 0 0; font-family: var(--fg-serif); font-size: 17px; color: var(--fg-ink); border-bottom: 1px dashed var(--fg-line); }
 .fg-folk { display: grid; gap: 4px; }
 .firefly-glen .fg-folk button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 66px; padding: 4px 9px 4px 5px; border-radius: 15px; }
@@ -395,3 +407,12 @@
   .fg-miracles small { bottom: 0; } .fg-cards { max-height: calc(100% - 174px); }
 }
 @media (prefers-reduced-motion: reduce) { .firefly-glen *, .firefly-glen *::before, .firefly-glen *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .fg-mood > i, .fg-float > i { animation: none !important; } .firefly-glen [data-glow] { box-shadow: 0 0 0 4px #ffd75c; } }
+
+/* The camera mode stays apart from the shutter so the middle of the frame stays clear. */
+.fg-watch-mode { position: absolute; z-index: 3; top: 10px; left: 50%; translate: -50%; width: min(244px, calc(100% - 24px)); border-color: #fff8; border-radius: 25px; background: #1b2038a8; box-shadow: var(--fg-shade); color: #fffdf4; }
+.firefly-glen .fg-watch-mode button { border-radius: 23px; font-size: 14px; font-weight: 600; }
+.firefly-glen .fg-watch-mode button[aria-pressed='true'] { color: var(--fg-ink); background: var(--fg-paper); }
+.firefly-glen .fg-watch-mode button:focus-visible { outline-offset: -4px; }
+.firefly-glen .fg-watch button:disabled { opacity: .5; }
+.fg-watch p { text-wrap: balance; }
+@container firefly-glen (max-width: 499px) or (max-height: 479px) { .fg-watch p { font-size: 15px; padding-inline: 13px; } }

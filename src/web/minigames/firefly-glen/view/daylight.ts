@@ -48,7 +48,7 @@ type Mood = Omit<Moment, 'h'> & { /** Stars and northern lights. */ stars: numbe
 /** A pink morning, an emerald night, an hour of gold and a blue dusk under northern lights: whatever the time of day, a visit looks its best. */
 const MOODS: readonly Mood[] = [
   { sun: [2.75, 2.12, 1.62], dir: [-.56, .5, .58], sky: [.36, .47, .7], bounce: [.3, .22, .2], top: [.06, .33, .95], edge: [.86, .9, 1.02], lit: [1.2, .88, .92], dark: [.66, .48, .74], night: 0, exposure: .6, stars: 0, aurora: 0, haze: .1 },
-  { sun: [.22, .42, .5], dir: [-.42, .74, .46], sky: [.07, .165, .2], bounce: [.045, .095, .07], top: [.008, .028, .07], edge: [.055, .17, .2], lit: [.16, .34, .36], dark: [.028, .07, .1], night: .94, exposure: 1, stars: 1.5, aurora: 0, haze: .42 },
+  { sun: [.22, .42, .5], dir: [-.42, .74, .46], sky: [.07, .165, .2], bounce: [.045, .095, .07], top: [.008, .028, .07], edge: [.055, .17, .2], lit: [.16, .34, .36], dark: [.028, .07, .1], night: .94, exposure: 1, stars: .42, aurora: 0, haze: .42 },
   { sun: [2.9, 1.72, .66], dir: [-.76, .44, .34], sky: [.38, .4, .5], bounce: [.36, .22, .1], top: [.06, .3, .62], edge: [1.18, .82, .46], lit: [1.24, .82, .42], dark: [.52, .34, .36], night: 0, exposure: .6, stars: 0, aurora: 0, haze: .13 },
   { sun: [.27, .4, .8], dir: [-.42, .74, .46], sky: [.088, .15, .35], bounce: [.08, .11, .22], top: [.012, .026, .14], edge: [.17, .28, .58], lit: [.42, .56, .9], dark: [.1, .14, .34], night: .8, exposure: .94, stars: 1.1, aurora: 1.7, haze: .3 },
 ]

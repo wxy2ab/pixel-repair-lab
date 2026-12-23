@@ -308,7 +308,7 @@ export const SOLO: readonly Happening[] = [
   { id: 'blossomtea', boon: 'petals', acts: ['sip', 'eat'], joy: 2, text: T('一片花瓣落进{a}的茶里。{a}说，这下是花茶了。', 'A petal dropped into {a}\'s cup. "Blossom tea, then," said {a}.') },
   { id: 'petalcatch', boon: 'peaches', acts: ['fish'], joy: 2, text: T('{a}在桃树底下钓鱼。鱼没上钩，花先装满了一篮。', '{a} fished under the peach trees and caught nothing but a basket full of blossom.') },
   { id: 'hatsprite', boon: 'sprites', acts: ['walk', 'stroll', 'play', 'dance', 'watch'], joy: 3, text: T('一个花灵停在{a}头顶上，转了三圈才走。{a}一动没敢动。', 'A sprite came down on {a}\'s head, turned round three times and left. {a} did not dare to move.') },
-  { id: 'starrun', boon: 'starfall', acts: ['stroll', 'view', 'play', 'walk'], hours: [19.5, 24], joy: 3, text: T('{a}追着一颗落下来的星星跑。追到的时候，它已经学会飞了。', '{a} ran after a falling star. By the time {a} got there, it had learned to fly.') },
+  { id: 'starrun', boon: 'starfall', acts: ['stroll', 'view', 'play', 'walk'], hours: [19.5, 24], joy: 3, text: T('{a}追着一只萤火虫跑，跑到树下，整棵树都亮了。', '{a} followed a firefly to the tree. Then the whole tree lit up.') },
   { id: 'onemoreseat', boon: 'shade', acts: ['rest', 'view', 'picnic'], hours: [9, 18], joy: 2, text: T('树影比去年宽了。{a}量了量，正好能再坐下一个人。', 'The shade is wider than last year. {a} measured it, and there is room for exactly one more.') },
   { id: 'supperwheel', boon: 'sunwheel', acts: ['walk', 'stroll', 'view'], hours: [19, 24], joy: 2, text: T('大树后面那轮光慢慢地转。{a}看着看着，忘了自己是来叫人回家吃饭的。', 'The wheel of light turned behind the great tree. {a} had come to call somebody home to supper and forgot all about it.') },
   { id: 'stiffneck', boon: 'kites', acts: ['walk', 'stroll', 'view', 'rest'], hours: [8, 18], joy: 2, text: T('{a}抬头跟天上的孔雀打招呼，脖子酸了一下午。那是只风筝。', '{a} looked up to greet a peacock in the sky and had a stiff neck all afternoon. It was a kite.') },
@@ -481,9 +481,9 @@ export const LIFE: Readonly<Record<string, Text | readonly Text[]>> = {
     T('青阳又来了。大家伸着手接花瓣，接到的都夹进了书里。', 'Qingyang came by again. Everybody caught petals with both hands and pressed them between the pages of a book.'),
     T('青阳的长袖从屋顶上拂过去，连晾着的衣服都有了花香。', 'The long sleeves of Qingyang brushed over the roofs. Even the washing on the lines smells of blossom.')],
   god1: [
-    T('夏神朱明来了。大树一下子长高了一截，星星落进草里，都成了萤火虫。', 'Zhuming, the Spirit of Summer, came. The great tree shot up, and the stars that fell into the grass became fireflies.'),
+    T('夏神朱明来了。大树一下子长高了一截，萤火虫也跟着飞上了天。', 'Zhuming, the Spirit of Summer, came. The great tree shot up, and fireflies rose with it.'),
     T('朱明抬了抬手，满镇的叶子都亮了。那一晚谁也没有点灯。', 'Zhuming raised both hands, and every leaf in town began to shine. Nobody lit a lamp that night.'),
-    T('星雨下了很久。有人数到一千，有人只许了一个愿。', 'The stars rained down for a long time. Some counted to a thousand. Some made just one wish.')],
+    T('萤火漫天。有人数到一千，有人只顾着看手心里那一只。', 'Fireflies filled the sky. Some counted a thousand. Others only had eyes for the one in their palm.')],
   god2: [
     T('秋神白藏来了。银杏叶铺了一地，天上全是风筝，没有人记得第一只是谁放的。', 'Baizang, the Spirit of Autumn, came. Ginkgo leaves covered the ground and kites filled the sky, and nobody remembers who let the first one go.'),
     T('白藏牵着一串风筝从树顶上过，落叶跟在后面，像一条金色的河。', 'Baizang flew over the treetops with a string of kites, and the leaves followed like a river of gold.'),
@@ -506,6 +506,27 @@ export const LIFE: Readonly<Record<string, Text | readonly Text[]>> = {
   pray3: [
     T('劈好的木头码得整整齐齐，火一点就着，是蓝色的，一点也不烫。', 'The split wood was stacked as neatly as could be. It caught at once and burned blue, and it was not hot at all.'),
     T('坛上添了新木头，火边却结了一圈霜花。大家凑过去看，谁也没说话。', 'There was fresh wood on the altar, and yet frost flowers grew round the fire. Everybody leaned in, and nobody said a word.')],
+  // ---- Words for the spirit who keeps the valley
+  thanksrain: T('{a}伸手接了几滴雨。“谢谢你呀，守谷精灵。你也有地方躲雨吗？”', '{a} caught a few drops. “Thank you, little spirit. Do you have a dry spot too?”'),
+  thankssun: T('{a}往旁边挪了挪。“谢谢你，守谷精灵。过来一起晒晒吧。”', '{a} made room. “Thank you, little spirit. Come sit in the sun with me.”'),
+  thanksbreeze: T('{a}把手拢在嘴边，借着那阵风喊了声“谢谢你，守谷精灵！”', '{a} cupped both hands and sent a “Thank you, little spirit!” back on the breeze.'),
+  thanksspark: T('{a}在纸上写下第一个好点子，第二行写着“谢谢守谷精灵”。', '{a} wrote down the idea. On the next line came “Thank you, little spirit.”'),
+  thanksthread: T('{a}朝空中悄悄挥了挥手。“谢谢你替我牵了线。”', '{a} gave a little wave to the sky. “Thank you for bringing us together.”'),
+  thankslamp: T('{a}对着萤灯说了声“谢谢”。怕守谷精灵没听见，又说了一遍。', '{a} thanked the glowlamp, then said it again in case the spirit hadn’t heard.'),
+  thankssong: T('{a}跟着哼到最后一句，把词换成了“谢谢你，守谷精灵”。', '{a} hummed along and changed the last line to “Thank you, little spirit.”'),
+  thanksbloom: T('{a}拣了片花瓣，在上面写了小小的“谢谢你”，托风捎给守谷精灵。', '{a} wrote a tiny “Thank you” on a petal and asked the wind to take it to the spirit.'),
+  thankshealing: T('{a}推开窗，轻声说：“守谷精灵，我好多了，谢谢你。”', '{a} opened the window and whispered, “I feel better now, little spirit. Thank you.”'),
+  thankspaint: T('{a}推开窗。“谢谢你，守谷精灵。从云上也能认出我家了吧？”', '{a} opened the window. “Thank you, little spirit. Can you spot my house from the clouds now?”'),
+  thankscorner: T('{a}绕着新布置的角落走了两圈。“谢谢你，这下我最喜欢这儿了。”', '{a} walked twice around the new spot. “Thank you. This is my favourite corner now.”'),
+  thanksgift: T('{a}双手接过东西。“谢谢你，守谷精灵。我也想给你点什么。”', '{a} accepted the gift with both hands. “Thank you, little spirit. I wish I had something for you.”'),
+  noteGlow: [
+    T('{a}给守谷精灵的信里亮着一点光。“昨晚有只萤火虫，非要替我送信。”（萤光 +1）', 'A letter from {a} glows. “A firefly insisted on bringing this to you.” (+1 glow)'),
+    T('{a}在信里画了一扇窗。“守谷精灵，这盏灯是给你留的。”（萤光 +1）', '{a} drew a window in the letter. “Little spirit, I left this light on for you.” (+1 glow)'),
+    T('{a}的信封上戳了几个小孔。“借你一点光。用完了，记得打开信封让它飞走。”（萤光 +1）', 'Tiny holes dot the letter from {a}. “Here’s a little light. Let it fly away when you’re done.” (+1 glow)')],
+  noteFood: [
+    T('{a}的信压在一只热面包下。“守谷精灵，你也要记得吃早饭呀。”（粮食 +1）', 'A warm roll holds down a letter from {a}. “Little spirit, remember to eat breakfast too.” (+1 food)'),
+    T('{a}的信里夹着一片苹果干。“最甜的那片，留给守谷精灵。”（粮食 +1）', 'A dried apple slice slipped out of a letter from {a}. “The sweetest one is for you, little spirit.” (+1 food)'),
+    T('{a}给守谷精灵的信沾了点蜂蜜。“饼干有点碎，味道可一点没少。”（粮食 +1）', 'There’s honey on the letter from {a}. “Your biscuit broke a little. It still tastes just as good.” (+1 food)')],
   // ---- Friends and families
   friend: [
     T('{a}和{b}成了朋友。', '{a} and {b} are friends now.'), T('{a}和{b}聊到茶都凉了，又续了一壶。', '{a} and {b} talked until the tea went cold, and then made another pot.'), T('{a}发现{b}也喜欢在桥上数鱼。', '{a} found out that {b} likes counting fish from the bridge too.'),

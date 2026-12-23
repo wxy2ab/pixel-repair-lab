@@ -3,6 +3,7 @@
 // is the clock, the sky, the small miracles and the wishes.
 import { awaited, bondOf, blessed, between, boughLevel, calendar, cheer, DAY, dayOf, FEATURES, feasting, festive, folkById, gathering, gifted, gradeOf, growsNow, guestKey, has, HOUR, hourOf, isBuilt, lastDay, mainLevel, often, pick, rankOf, roll, SEASON_DAYS, seasonOf, signed, tally, tell, tierOf, YEAR, type Cast, type Dream, type Feature, type Field, type Folk, type Glen, type Goal, type Story, type Wish } from './core'
 import { dreamById, type DreamId, type DreamStep } from './dreams'
+import { deliverNote, thankKeeper } from './gratitude'
 import { ashore, beside, courtFor, decide, errand, GROUND, here, homeLand, opens, reaches, recall, send, taken, turnTo, walk, walkTo, wet } from './going'
 import { adorn, appetite, banquet, begin, bless, building, catchUp, closeYear, doneWork, drift, freeSlots, gain, grow, hire, hopes, judgeHopes, kinfolk, landBoat, lift, lightStar, morning, newcomers, paint, progress, propose, raise, callOmen, outgrow, ring, take, teach, trade } from './growth'
 import { carve } from './years'
@@ -41,6 +42,7 @@ export function step(g: Glen) {
   const minute = g.t % DAY, h = minute / HOUR
   if (minute === 5 * HOUR) dawn(g)
   if (minute === 5 * HOUR || minute === 14 * HOUR) turnSky(g)
+  if (minute === 7 * HOUR) deliverNote(g)
   if (minute === 8 * HOUR && g.boatDay > 0 && dayOf(g) >= g.boatDay && !g.boat) landBoat(g)
   if (minute === 16.5 * HOUR && gathering(g)) for (const f of g.folk) recall(g, f)
   if (minute === 18 * HOUR) { supper(g); if (lastDay(g)) feast(g) }
@@ -83,7 +85,7 @@ function turnSky(g: Glen) {
   // Festivals always get a clear sky.
   if ((lastDay(g) && hourOf(g) > 13 || awaited(g)) && (g.sky.now === 'rain' || g.sky.now === 'cloud' || g.sky.now === 'mist')) g.sky.now = 'clear'
   // Sometimes the sky is kind and does the work by itself.
-  if (wet(g)) for (const w of [...g.wishes]) if (w.open) offer(g, w, 'rain')
+  if (wet(g)) for (const w of [...g.wishes]) if (w.open) offer(g, w, 'rain', 'weather')
 }
 function supper(g: Glen) {
   g.food -= appetite(g)
@@ -99,13 +101,13 @@ function dawn(g: Glen) {
   if (!g.story && !g.wishes.some(w => w.story) && g.storyWait > 0 && day >= g.storyWait) { const s = seasonOf(g), list = STORIES.filter(q => !g.marks.includes(q.id) && (!q.seasons || q.seasons.includes(s)) && opens(g, q.land ?? 'glen')); for (let i = 0; i < 4 && list.length; i++) if (beginStory(g, pick(g, list).id)) break }
   if (g.can.includes('dream') && !g.dream && g.dreamDay > 0 && day >= g.dreamDay && !beginDream(g)) g.dreamDay = day + 1
   if (mainLevel(g, 'healtree')) heal(g)
-  for (let i = 0, n = mainLevel(g, 'shrine') > 6 ? 2 : mainLevel(g, 'shrine') > 3 ? 1 : 0; i < n; i++) { const w = g.wishes.filter(q => q.open && !q.story && !q.dream && q.def !== 'travel').sort((a, b) => a.until - b.until)[0], f = w && folkById(g, w.who); if (w && f) { grant(g, w, true); if (!i) tell(g, 'life:shrine', [f], 'wish') } }
+  for (let i = 0, n = mainLevel(g, 'shrine') > 6 ? 2 : mainLevel(g, 'shrine') > 3 ? 1 : 0; i < n; i++) { const w = g.wishes.filter(q => q.open && !q.story && !q.dream && q.def !== 'travel').sort((a, b) => a.until - b.until)[0], f = w && folkById(g, w.who); if (w && f) { grant(g, w, 'quiet'); if (!i) tell(g, 'life:shrine', [f], 'wish') } }
   if (mainLevel(g, 'dome') > 4 || mainLevel(g, 'dome') > 2 && day % 2 === 0) lightStar(g, true)
   hopes(g)
 }
 
 /** Everybody who has caught a cold is well again. */
-function heal(g: Glen) { const ill = g.wishes.filter(w => wishById.get(w.def)?.ill); for (const w of ill) grant(g, w, true); if (ill.length) tell(g, 'life:healed', [], 'town') }
+function heal(g: Glen) { const ill = g.wishes.filter(w => wishById.get(w.def)?.ill); for (const w of ill) grant(g, w, 'quiet'); if (ill.length) tell(g, 'life:healed', [], 'town') }
 
 // ---- Fields and what work leaves behind ------------------------------------------------------------------------------
 const CROPS: readonly Field['crop'][] = ['cabbage', 'wheat', 'pumpkin', 'sprout'], GROW = [1, 1.15, .95, 0]
@@ -242,7 +244,7 @@ function cast(g: Glen, a: Extract<Action, { type: 'cast' }>): boolean {
   return true
 }
 function rainbow(g: Glen, at: XZ) { tally(g, 'rainbow'); g.events.push({ type: 'rainbow', x: at.x, z: at.z }); for (const f of g.folk) if (!f.inside && Math.hypot(f.x - at.x, f.z - at.z) < 45) { cheer(f, 4); g.events.push({ type: 'feel', who: f.id, icon: 'star' }) } if (g.t - (g.told.rainbow ?? -1e9) > DAY) { g.told.rainbow = g.t; tell(g, 'life:rainbow', [], 'town', { big: true }) } }
-function offer(g: Glen, w: Wish, kind: MiracleId) { if (!w.needs.includes(kind) || w.got.includes(kind) || !g.wishes.includes(w)) return; w.got.push(kind); if (w.needs.every(n => w.got.includes(n))) grant(g, w) }
+function offer(g: Glen, w: Wish, kind: MiracleId, source: 'player' | 'weather' = 'player') { if (!w.needs.includes(kind) || w.got.includes(kind) || !g.wishes.includes(w)) return; w.got.push(kind); if (w.needs.every(n => w.got.includes(n))) grant(g, w, source) }
 
 // ---- Wishes and promises ---------------------------------------------------------------------------------------------
 /** What somebody says while waiting for a wish, a step of a promise or a step of a dream. */
@@ -323,10 +325,12 @@ function dreamWish(g: Glen, d: Dream) {
   g.wishes.push(w); f.wish = w.id; send(g, f, errand('wish', at, at.gate, 1e6, { plot: at.plot }))
 }
 /** `quiet`: it came true by itself, with nothing left over for the jar. */
-function grant(g: Glen, w: Wish, quiet = false) {
+function grant(g: Glen, w: Wish, source: 'player' | 'weather' | 'quiet' = 'player') {
   if (!g.wishes.includes(w)) return; g.wishes = g.wishes.filter(q => q !== w); const a = folkById(g, w.who), b = w.other ? folkById(g, w.other) : undefined; if (!a) return
+  const quiet = source === 'quiet'
   const def = w.def ? wishById.get(w.def)! : undefined, glow = quiet ? 0 : 2 + (has(g, 'moths') ? 1 : 0) + (w.story || w.dream ? 2 : 0) + (mainLevel(g, 'shrine') > 5 ? 2 : mainLevel(g, 'shrine') > 1 ? 1 : 0) + (signed(g, 7) ? 1 : 0) + omenGives(g, 'cranes') + (g.marks.includes('twinlamps') && homeLand(a) === 'wish' ? 1 : 0) + (gifted(g, 'aurora') ? 1 : 0) + (def?.glow ?? 0)
   gain(g, glow); tally(g, 'grant'); a.wish = 0; a.granted++; cheer(a, 12); g.events.push({ type: 'granted', x: w.x, z: w.z, who: a.id, glow }, { type: 'feel', who: a.id, icon: 'heart' })
+  if (source === 'player') thankKeeper(g, a, w)
   const enjoy = (f: Folk, what: Act, mins: number) => turnTo(g, f, what, mins, what === 'fish' ? 'rod' : what === 'farm' || what === 'tend' ? 'can' : what === 'read' ? 'book' : what === 'chop' || what === 'pick' ? 'basket' : what === 'saw' || what === 'carve' || what === 'mend' ? 'hammer' : what === 'dance' && f.age !== 'kid' ? 'pick' : '')
   if (w.story) {
     const tale = storyById.get(w.story)!, s = g.story!; enjoy(a, tale.steps[w.part].act, 130)

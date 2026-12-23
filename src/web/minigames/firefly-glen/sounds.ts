@@ -35,6 +35,7 @@ export class Sounds {
   stop() { const a = this.audio; this.audio = null; this.song = null; void a?.close().catch(() => {}) }
   /** What is being sung: when it began, what is still to come, and its own volume. */
   private song: { from: number; beats: Beat[]; out: GainNode } | null = null
+  get singing() { return !!this.song }
   /** The song of a god of the seasons. The music box is silent as long as it lasts. */
   sing(god: number, wait = 0) {
     const a = this.audio; if (!a || a.state !== 'running') return; this.hush(); const { beats, long } = songOf(god), out = a.createGain(); out.connect(this.out); this.song = { from: a.currentTime + wait, beats, out }; this.next = Math.max(this.next, a.currentTime + wait + long + 2); this.chirp = Math.max(this.chirp, a.currentTime + wait + long)

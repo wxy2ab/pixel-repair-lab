@@ -187,17 +187,34 @@ const HELP: readonly (readonly [IconName, Text])[] = [['spark', UI.help1], ['net
 export const Guide = ({ locale }: { locale: Locale }) => <ul className="fg-help">{HELP.map(([icon, text]) => <li key={icon}><Icon name={icon} size={24} /><span>{text[locale]}</span></li>)}</ul>
 
 // ---- First and last page ---------------------------------------------------------------------------------------------
+/** Starting over replaces the one local save for this town or chapter. */
+export function ConfirmRestart({ chapter, locale, cancel, confirm }: { chapter: boolean; locale: Locale; cancel(): void; confirm(): void }) {
+  const say = words(locale)
+  function back(from: HTMLElement) {
+    from.closest<HTMLElement>('.fg-page, .firefly-glen')?.focus({ preventScroll: true })
+    cancel()
+  }
+  return <div className="fg-confirm" role="group" aria-label={say(chapter ? UI.restart : UI.fresh)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); back(e.currentTarget) } }}>
+    <p role="alert">{say(chapter ? UI.replaceChapter : UI.replaceTown)}</p>
+    <div className="fg-row">
+      <button type="button" className="fg-main" autoFocus onClick={e => back(e.currentTarget)}>{say(UI.cancel)}</button>
+      <button type="button" className="fg-soft" onClick={confirm}>{say(chapter ? UI.confirmAgain : UI.confirmFresh)}</button>
+    </div>
+  </div>
+}
 export function Opening({ g, chapter, locale, kept, share, best, onBegin, onFresh }: { g: Glen; chapter?: Chapter; locale: Locale; kept: boolean; share: number; best: number; onBegin: () => void; onFresh: () => void }) {
-  const say = words(locale), ready = share >= 1, [help, setHelp] = useState(false)
+  const say = words(locale), ready = share >= 1, [help, setHelp] = useState(false), [sure, setSure] = useState(false)
   return <section className="fg-letter" role="dialog" aria-label={say(chapter?.title ?? UI.title)}>
     <small>{chapter ? `${say(UI.chapter, { n: chapter.n })} · ${say(SEASONS[chapter.season])}` : say(UI.free)}</small>
     <h2>{say(chapter?.title ?? UI.title)}</h2>
     {best > 0 && <p className="fg-stars" role="img" aria-label={say(UI.stars, { n: best })}>{[1, 2, 3].map(i => <Icon key={i} name={i <= best ? 'star' : 'unstar'} size={22} />)}</p>}
+    {sure ? <ConfirmRestart chapter={!!chapter} locale={locale} cancel={() => setSure(false)} confirm={onFresh} /> : <>
     <div className="fg-letter-body">{help ? <Guide locale={locale} /> : chapter ? <>{chapter.open.map((t, i) => <p key={i}>{say(t)}</p>)}<Goals g={g} chapter={chapter} locale={locale} /></>
       : <><p>{say(UI.freeSay)}</p>{kept && <p className="fg-kept"><Icon name="home" size={20} />{g.stage > 1 ? `${say(stageOf(g.stage).name)} · ` : ''}{say(UI.freeKept, { season: say(SEASONS[seasonOf(g)]), n: dayOf(g), folk: g.folk.length })}</p>}<p className="fg-quiet">{say(UI.saved)}</p></>}</div>
     <div className="fg-row"><button type="button" className="fg-main" disabled={!ready} onClick={onBegin}>{ready ? say(kept ? UI.keepOn : UI.start) : <><span className="fg-load" style={{ '--share': share } as CSSProperties} />{say(UI.loading)}</>}</button>
-      {kept && ready && <button type="button" className="fg-soft" onClick={onFresh}>{say(chapter ? UI.restart : UI.fresh)}</button>}
+      {kept && ready && <button type="button" className="fg-soft" onClick={() => setSure(true)}>{say(chapter ? UI.restart : UI.fresh)}</button>}
       <button type="button" className="fg-soft" aria-pressed={help} onClick={() => setHelp(!help)}><Icon name="help" size={19} />{say(help ? UI.back : UI.help)}</button></div>
+    </>}
   </section>
 }
 export function Ending({ g, chapter, locale, stars, nextHref, onStay, onAgain }: { g: Glen; chapter: Chapter; locale: Locale; stars: number; nextHref?: string; onStay: () => void; onAgain: () => void }) {

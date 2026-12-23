@@ -2,11 +2,15 @@
 // pictures and settings.
 import { useState, type ReactNode } from 'react'
 import { able, canRaise, DAY, folkById, giftSum, hallNeeds, hallOpen, homeLand, homesIn, improves, isHome, larder, mainLevel, nameOf, nextHome, rankOf, relation, bondOf, mostTier, pays, raisePrice, siteRoom, tellEntry, tierOf, type Folk, type Glen, type Memory, type Traveller } from './glen'
+import { Annals } from './AnnalsView'
+import { Emblem, Likeness } from './altar'
+import { GODS } from './gods'
+import { metSpirit } from './replay'
 import { LAND_ICONS, Plan, SiteLine } from './grand'
 import { Icon, type IconName } from './icons'
 import { bio, dateAt, farewell, kin } from './life'
 import { dreamById } from './dreams'
-import { cap, Craft, doing, Face, Guide, houseName, jobOf, Person, Pic, picOf, Pips, words, type Desk, type Tab } from './panels'
+import { cap, ConfirmRestart, Craft, doing, Face, Guide, houseName, jobOf, Person, Pic, picOf, Pips, words, type Desk, type Tab } from './panels'
 import { AGES, NAMES, TRAITS } from './people'
 import { captionOf, clock, dateOf } from './postcard'
 import type { Finish, Photo } from './save'
@@ -20,6 +24,8 @@ const TABS: readonly (readonly [Tab, IconName, Text])[] = [['story', 'book', UI.
 export type BookProps = {
   desk: Desk; tab: Tab; onTab(tab: Tab): void; onClose(): void; /** Whose page is open: a number of somebody in town, below zero for somebody who has set out. */ who: number; onWho(id: number): void
   photos: Photo[]; onSave(p: Photo): void; onRemove(id: number): void; finish: Finish; onFinish(f: Finish): void; sound: boolean; onSound(): void; onRestart(): void
+  autoVisits: boolean; onAutoVisits(on: boolean): void
+  onReplay(god: number): void; music: number | null; onMusic(god: number | null): void
 }
 export function Book(p: BookProps) {
   const { desk, tab } = p, { locale } = desk, say = words(locale), [shown, setShown] = useState(0), photo = p.photos.find(q => q.id === shown)
@@ -30,8 +36,41 @@ export function Book(p: BookProps) {
       {tab === 'story' ? <Journal desk={desk} /> : tab === 'people' ? <Lives desk={desk} who={p.who} onWho={p.onWho} /> : tab === 'works' ? <Works desk={desk} /> : tab === 'below' ? <Below desk={desk} /> : tab === 'settings' ? <Settings p={p} />
         : photo ? <figure className="fg-photo"><img src={photo.src} alt={captionOf(photo, locale)} /><figcaption>{captionOf(photo, locale)}<small>{dateOf(photo, locale)}</small></figcaption>
           <div className="fg-row"><button type="button" className="fg-main" onClick={() => p.onSave(photo)}><Icon name="save" size={20} />{say(UI.save)}</button><button type="button" className="fg-soft" onClick={() => { p.onRemove(photo.id); setShown(0) }}><Icon name="bin" size={19} />{say(UI.remove)}</button><button type="button" className="fg-soft" onClick={() => setShown(0)}>{say(UI.back)}</button></div></figure>
-          : p.photos.length ? <ul className="fg-album">{[...p.photos].reverse().map(q => <li key={q.id}><button type="button" onClick={() => setShown(q.id)} aria-label={`${captionOf(q, locale)} ${dateOf(q, locale)}`}><img src={q.src} alt="" loading="lazy" /><small>{q.words ? captionOf(q, locale) : dateOf(q, locale)}</small></button></li>)}</ul> : <p className="fg-quiet">{say(UI.empty)}</p>}
+          : <>
+            <Spirits p={p} />
+            <Annals g={desk.g} locale={locale} />
+            <h3>{say(UI.snapshots)}</h3>
+            {p.photos.length ? <ul className="fg-album">{[...p.photos].reverse().map(q => <li key={q.id}><button type="button" onClick={() => setShown(q.id)} aria-label={`${captionOf(q, locale)} ${dateOf(q, locale)}`}><img src={q.src} alt="" loading="lazy" /><small>{q.words ? captionOf(q, locale) : dateOf(q, locale)}</small></button></li>)}</ul> : <p className="fg-quiet">{say(UI.empty)}</p>}
+          </>}
     </div>
+  </section>
+}
+function Spirits({ p }: { p: BookProps }) {
+  const { desk } = p, { g, locale } = desk, say = words(locale)
+  const [selected, setSelected] = useState(() => Math.max(0, GODS.findIndex((_, i) => metSpirit(g, i))))
+  const q = GODS[selected], known = metSpirit(g, selected), playing = p.music === selected
+  const art = known ? desk.picture(`god:${selected}:pose`) : ''
+  return <section className="fg-spirits" aria-label={say(UI.spirits)}>
+    <h3>{say(UI.spirits)}</h3>
+    <ul className="fg-gods">{GODS.map((god, i) => <li key={god.id} data-season={i}>
+      <button type="button" aria-pressed={selected === i} aria-label={say(god.title)} onClick={() => { if (p.music !== null && p.music !== i) p.onMusic(null); setSelected(i) }}>
+        {metSpirit(g, i) ? <Likeness desk={desk} god={i} /> : <Emblem god={i} />}
+        <b>{say(god.name)}</b>
+      </button>
+    </li>)}</ul>
+    <div className="fg-scroll" data-season={selected}>
+      {known && (art ? <img src={art} alt={say(q.title)} draggable={false} /> : <Emblem god={selected} size={60} />)}
+      <div><b>{say(q.title)}</b><p>{say(q.motto)}</p>
+        {known ? <small>{say(q.brings)}</small> : <small>{say(UI.unvisited)} · {say(q.near)}</small>}
+      </div>
+    </div>
+    {known && <>
+      <div className="fg-row">
+        <button type="button" className="fg-main" onClick={() => p.onReplay(selected)}>{say(UI.visitAgain)}</button>
+        <button type="button" className="fg-soft" aria-pressed={playing} onClick={() => { if (!p.sound) p.onSound(); else p.onMusic(playing ? null : selected) }}>{say(!p.sound ? UI.turnSoundOn : playing ? UI.stopSong : UI.playSong)}</button>
+      </div>
+      <p className="fg-quiet">{say(UI.replayHint)}</p>
+    </>}
   </section>
 }
 /** Two or more ways to look at the same page. */
@@ -108,6 +147,8 @@ function Settings({ p }: { p: BookProps }) {
   return <>
     <h3>{say(UI.finish)}</h3><div className="fg-choice" role="group" aria-label={say(UI.finish)}>{(['auto', 'high', 'mid', 'low'] as const).map(f => <button type="button" key={f} aria-pressed={p.finish === f} onClick={() => p.onFinish(f)}>{say(UI[f])}</button>)}</div>
     <h3>{say(UI.sound)}</h3><div className="fg-choice" role="group" aria-label={say(UI.sound)}>{[true, false].map(on => <button type="button" key={String(on)} aria-pressed={p.sound === on} onClick={() => { if (p.sound !== on) p.onSound() }}>{say(on ? UI.on : UI.off)}</button>)}</div>
+    <h3>{say(UI.visitCamera)}</h3><div className="fg-choice" role="group" aria-label={say(UI.visitCamera)}>{[true, false].map(on => <button type="button" key={String(on)} aria-pressed={p.autoVisits === on} onClick={() => p.onAutoVisits(on)}>{say(on ? UI.on : UI.off)}</button>)}</div>
+    <p className="fg-quiet">{say(UI.visitHint)}</p>
     <h3>{say(UI.help)}</h3><Guide locale={locale} />
-    <h3>{say(UI.restart)}</h3>{sure ? <div className="fg-row"><button type="button" className="fg-main" onClick={p.onRestart}>{say(UI.restart)}</button><button type="button" className="fg-soft" onClick={() => setSure(false)}>{say(UI.cancel)}</button></div> : <button type="button" className="fg-soft" onClick={() => setSure(true)}>{say(g.chapter ? UI.restart : UI.fresh)}</button>}</>
+    <h3>{say(UI.restart)}</h3>{sure ? <ConfirmRestart chapter={!!g.chapter} locale={locale} cancel={() => setSure(false)} confirm={p.onRestart} /> : <button type="button" className="fg-soft" onClick={() => setSure(true)}>{say(g.chapter ? UI.restart : UI.fresh)}</button>}</>
 }
