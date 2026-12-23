@@ -45,6 +45,11 @@ const drills: Record<TacticKind, {windup: number; cd: number; r: number; count: 
 // The same formations gain a second role as the campaign advances. No RNG
 // calls: a replay or a preview must never alter the order of hit rolls.
 const schools: Record<string, Training> = {
+  ironvanguard: { from: 6, ability: 'bastion' },
+  hexhunter: { from: 15, ability: 'veil' },
+  cloudlancer: { from: 27, ability: 'march' },
+  siegecaller: { from: 41, ability: 'purge' },
+  duskmarshal: { from: 57, ability: 'warcry', poison: .4 },
   windbanner: { from: 37, ability: 'march' },
   tidepriest: { from: 49, ability: 'purge', poison: .55 },
   stormchief: { from: 61, ability: 'warcry', shock: .65 },
@@ -117,6 +122,10 @@ const intel: Record<TacticKind, Omit<Intel,'name' | 'kind'>> = {
 }
 // Officers can rally a whole rank. Keep the same interrupt windows as regular troops.
 const officers: Partial<Record<string, { count: number; detail: Text }>> = {
+  hexhunter: { count: 2, detail: tx('为另两名同伴展开帷幕，4 秒内少受 30% 魔法伤害。', 'Shrouds up to two other allies in a veil for 4s, reducing magic damage by 30%.') },
+  cloudlancer: { count: 3, detail: tx('与至多两名同路飞兵一起加速 30%，持续 3 秒。', 'Rushes with up to two other flyers on its route for 3s at +30% speed.') },
+  siegecaller: { count: 3, detail: tx('为至多三名伤兵驱散灼烧、中毒、减速和定身。号手无法净化自己。', 'Cleanses burns, poison, slows and roots from up to three wounded allies. The herald cannot cleanse itself.') },
+  duskmarshal: { count: 4, detail: tx('半血以下时，与至多三名近卫狂暴 4 秒，移速提高 20%，近战伤害提高 35%。', 'Below half health, enrages itself and up to three guards for 4s. +20% speed and +35% melee damage.') },
   windbanner: { count: 8, detail: tx('带至多 7 名地面友军冲锋 3 秒，移速提高 30%。', 'Charges with up to seven ground allies for 3s at +30% speed.') },
   tidepriest: { count: 4, detail: tx('为至多 4 名负伤同伴清除灼烧、中毒、减速和定身。', 'Cleanses burns, poison, slow and root from up to four wounded allies.') },
   stormchief: { count: 6, detail: tx('半血以下时，与至多 5 名近卫狂暴 4 秒，移速提高 20%，近战伤害提高 35%。', 'Below half health, enrages itself and up to five guards for 4s. +20% speed and +35% melee damage.') },

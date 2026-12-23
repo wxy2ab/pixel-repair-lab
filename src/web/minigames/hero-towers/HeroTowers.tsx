@@ -5,6 +5,7 @@ import { playGameSound, type GameSoundCue } from '../../challengeSound'
 import { gamePoint, gameRect } from '../gameGeometry'
 import { ENEMIES, ENEMY_UNLOCK, TRAIT_TEXT } from './enemies'
 import { Bot } from './bot'
+import { CASTLE_TIERS } from './castle'
 import { CheckpointEngine } from './checkpoint'
 import { BattleRecord, type Achievement } from './achievements'
 import { strangeTree } from './motion'
@@ -37,7 +38,7 @@ import type { Difficulty, JamMode, Point, Text, TowerKind } from './types'
 import { heroGrowthStage } from './heroGrowth'
 import './hero-towers.css'
 
-type Sel = { kind: 'none' } | { kind: 'pad'; pad: number; choice?: TowerKind } | { kind: 'tower'; id: number } | { kind: 'enemy'; id: number } | { kind: 'hero' }
+type Sel = { kind: 'none' } | { kind: 'pad'; pad: number; choice?: TowerKind } | { kind: 'tower'; id: number } | { kind: 'enemy'; id: number } | { kind: 'hero' } | { kind: 'castle' }
 type Aim = null | { kind: 'skill'; id: HeroSkillId } | { kind: 'barrier'; barrier: BarrierKind } | { kind: 'rally'; tower: number }
 type Overlay = 'start' | 'pause' | 'won' | 'lost' | null
 
@@ -142,7 +143,7 @@ function snap(e: Engine) {
   const h = e.hero, u = h.unit
   const prev = heroXpFor(h.level), next = h.level >= HERO_MAX_LEVEL ? prev : heroXpFor(h.level + 1)
   return {
-    phase: e.phase, gold: Math.floor(e.gold), lives: e.lives, maxLives: e.maxLives, wave: e.wave, waves: e.waveCount,
+    phase: e.phase, gold: Math.floor(e.gold), lives: e.lives, maxLives: e.maxLives, castleLevel: e.castleLevel, wave: e.wave, waves: e.waveCount,
     nextWaveT: e.nextWaveT, canCall: e.canCallWave(), spawning: e.spawning, enemies: e.enemies.length, time: e.time,
     hero: {
       id: h.id, skills: h.def.skills, level: h.level, xp: h.xp, startXp: h.startXp, prev, next, hp: u.hp, maxHp: u.maxHp, dead: u.dead,
@@ -610,6 +611,11 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
           const p = engine.level.map.pads[s.pad]
           selection.range = { x: p.x, z: p.z, r: TOWERS[s.choice].levels[0].range, color: TOWERS[s.choice].color }
         }
+      } else if (s.kind === 'castle') {
+        const { x, z } = engine.level.map.castle
+        const range = CASTLE_TIERS[engine.castleLevel - 1].range
+        // Before the first purchase, preview where the gate's crossbow will reach.
+        selection.range = { x, z, r: range || CASTLE_TIERS[1].range, color: range ? '#ffd166' : '#93c8ff' }
       } else if (s.kind === 'tower') {
         const t = engine.towerById(s.id)
         if (t) {
@@ -740,6 +746,26 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
   }
   const zoom = (factor: number) => viewRef.current?.zoom(factor)
   const closeMenus = () => { setSel({ kind: 'none' }); setWallMenu(false); setConfirm(null) }
+  const openCastle = (focus: boolean) => {
+    const e = engineRef.current, v = viewRef.current
+    if (!e || !v || overlayRef.current || guideRef.current) return
+    setAim(null)
+    setWallMenu(false)
+    setConfirm(null)
+    if (focus && selRef.current.kind === 'castle') { setSel({ kind: 'none' }); return }
+    v.follow = false
+    setFollowState(false)
+    if (focus) v.focus(e.level.map.castle.x, e.level.map.castle.z)
+    setSel({ kind: 'castle' })
+    playGameSound('action')
+  }
+  const upgradeCastle = () => {
+    const e = engineRef.current
+    if (!e || overlayRef.current || guideRef.current || !CASTLE_TIERS[e.castleLevel]) return
+    if (!e.upgradeCastle()) { say(T.noGold); playGameSound('blocked'); return }
+    playGameSound('upgrade')
+    refresh()
+  }
   // Eleven quick taps on the lives counter grant a mountain of gold.
   const heartTaps = useRef({ count: 0, at: 0 })
   const tapHeart = () => {
@@ -871,7 +897,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     if (!e || !v || overlayRef.current) return
     const p = v.pick(x, y)
     const a = aimRef.current
-    const node = !a && button === 0 && p.pad < 0 && p.enemy < 0 ? e.nodes[p.node] : undefined
+    const node = !a && button === 0 && p.pad < 0 && p.enemy < 0 && !p.castle ? e.nodes[p.node] : undefined
     e.record?.tap(node?.id ?? -1, node?.kind, orchard, performance.now())
     if (node?.id === orchard) v.wakeTree()
     if (button === 2) {
@@ -912,6 +938,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     }
     if (p.enemy >= 0) { e.record?.inspect(p.enemy); setSel({ kind: 'enemy', id: p.enemy }); return }
     if (p.hero) { setSel({ kind: 'hero' }); return }
+    if (p.castle) { openCastle(false); return }
     if (selRef.current.kind !== 'none' && selRef.current.kind !== 'hero') { setSel({ kind: 'none' }); return }
     if (p.node >= 0 && e.harvestNode(p.node)) {
       const node = e.nodes[p.node]
@@ -1026,7 +1053,8 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     else if (key === 'h') { const u = e.hero.unit; viewRef.current?.focus(u.x, u.z) }
     else if (key === '+' || key === '=') zoom(.85)
     else if (key === '-' || key === '_') zoom(1 / .85)
-    else if (key === 'b') setWallMenu(m => !m)
+    else if (key === 'b') { setWallMenu(m => !m); setSel({ kind: 'none' }); setAim(null) }
+    else if (key === 'c') openCastle(true)
     else if (key === 't') {
       // Keyboard players step through the tower pads (Shift+T goes back); the build menu or tower panel opens.
       event.preventDefault()
@@ -1046,6 +1074,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
       if (v) { v.follow = false; v.focus(spot.x, spot.z) }
       setFollowState(false)
     }
+    else if (key === 'u' && selRef.current.kind === 'castle') upgradeCastle()
     else if (key === 'u' && selRef.current.kind === 'tower') { const t = e.towerById(selRef.current.id); if (t && t.level < 4) upgrade(t) }
     else if ((key === 'x' || key === 'delete') && selRef.current.kind === 'tower') { const t = e.towerById(selRef.current.id); if (t) sell(t) }
   }
@@ -1112,7 +1141,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
 
   return <section className="hero-towers" ref={rootRef} data-testid="hero-towers" data-phase={ui?.phase ?? 'prep'} data-overlay={overlay ?? 'none'}
     data-aiming={aim ? aim.kind : undefined} data-gold={ui?.gold} data-lives={ui?.lives} data-wave={ui?.wave} data-towers={ui?.towers}
-    data-hero-level={ui?.hero.level} onKeyDown={onKeyDown} onContextMenu={event => event.preventDefault()}
+    data-hero-level={ui?.hero.level} data-castle-level={ui?.castleLevel} onKeyDown={onKeyDown} onContextMenu={event => event.preventDefault()}
     onClick={event => {
       // Hotkeys listen on this section. A mouse or touch press on a HUD button hands focus straight back to the
       // battlefield; a button pressed from the keyboard keeps focus unless it closes with its own panel.
@@ -1122,7 +1151,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
       })
     }}>
     <canvas ref={canvasRef} className="ht-canvas" tabIndex={0}
-      aria-label={zh ? '3D 战场。点塔基建塔，点地面移动英雄，拖动平移，滚轮或双指缩放。' : '3D battlefield. Tap pads to build, tap the ground to move the hero, drag to pan, wheel or pinch to zoom.'}
+      aria-label={zh ? '3D 战场。点塔基建塔，点城堡升级，点地面移动英雄，拖动平移，滚轮或双指缩放。' : '3D battlefield. Tap pads to build, the castle to upgrade, or the ground to move the hero. Drag to pan, wheel or pinch to zoom.'}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel}
       onLostPointerCapture={onPointerCancel} onPointerLeave={event => { if (event.pointerType === 'mouse') hover.current = null }} />
     <div className="ht-floats" ref={floatRef} aria-hidden="true" />
@@ -1130,6 +1159,13 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     {ui && <div className="ht-command"><header className="ht-top">
       <button type="button" className="ht-stat ht-lives" onClick={tapHeart} title={L(T.lives)} aria-label={L(T.lives) + ' ' + ui.lives}>
         <GameIcon name="heart" size={18} />{ui.lives}</button>
+      <button type="button" className="ht-stat ht-castle-toggle" onClick={() => openCastle(true)} disabled={!!overlay || !!guide}
+        aria-haspopup="dialog" aria-expanded={sel.kind === 'castle' && !overlay} aria-keyshortcuts="c"
+        title={L(T.castle) + ' · ' + L(CASTLE_TIERS[ui.castleLevel - 1].name) + ' (C)'}
+        aria-label={L(T.castle) + ' · ' + L(T.level) + ' ' + ui.castleLevel}
+        data-ready={ui.gold >= CASTLE_TIERS[ui.castleLevel]?.cost || undefined}>
+        <GameIcon name="castle" size={20} /><span>{L(T.castle)}</span><b>{ui.castleLevel}</b>
+      </button>
       <span className="ht-stat ht-gold" title={L(T.gold)} aria-label={L(T.gold) + ' ' + ui.gold}><GameIcon name="coin" size={18} />{ui.gold}</span>
       <button type="button" className="ht-stat ht-wave" aria-haspopup="dialog" onClick={() => showGuide('field')}
         aria-label={L(T.wave) + ' ' + ui.wave + (zh ? ' · 敌情手册' : ' · Enemy intel')} aria-keyshortcuts="i"
@@ -1137,6 +1173,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
       {ui.canCall && overlay === null && <button type="button" className="ht-call" onClick={callWave}
         data-timer={(ui.phase === 'play' && ui.nextWaveT > 0) || undefined} aria-label={ui.phase === 'prep' ? L(T.firstWave) : L(T.callWave)}>
         <GameIcon name="wave" size={18} /><span className="ht-call-label">{ui.phase === 'prep' ? L(T.firstWave) : L(T.callWave)}</span>
+        <span className="ht-call-short">{zh ? (ui.phase === 'prep' ? '出发' : '召唤') : 'Send'}</span>
         {ui.phase === 'play' && ui.nextWaveT > 0 && <small>{Math.ceil(ui.nextWaveT)}{L(T.seconds)} · +{Math.round(ui.nextWaveT * 1.6)}</small>}
       </button>}
       <span className="ht-spacer" />
@@ -1203,6 +1240,9 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     {ui && overlay === null && sel.kind === 'pad' && engine && !padJam && engine.padState[sel.pad] === 'open' && <BuildMenu engine={engine} choice={sel.choice} gold={ui.gold} L={L} zh={zh}
       onChoose={kind => build(sel.pad, kind)} onHover={kind => { if (!coarse()) setSel({ kind: 'pad', pad: sel.pad, choice: kind }) }}
       onClose={() => setSel({ kind: 'none' })} nextLocked={nextLocked} />}
+
+    {ui && overlay === null && sel.kind === 'castle' && <CastlePanel level={ui.castleLevel} gold={ui.gold} L={L}
+      left={def.map.castle.x >= def.map.width / 2} onUpgrade={upgradeCastle} onClose={closeMenus} />}
 
     {ui && overlay === null && selTower && engine && <TowerPanel engine={engine} tower={selTower} gold={ui.gold} L={L} zh={zh} confirm={confirm}
       onUpgrade={() => upgrade(selTower)} onSpec={id => chooseSpec(selTower, id)} onSkill={id => trainSkill(selTower, id)}
@@ -1555,6 +1595,43 @@ function BuildMenu({ engine, choice, gold, L, zh, onChoose, onHover, onClose, ne
       </p>
     </div>}
     {nextLocked && <p className="ht-locked">{L(TOWERS[nextLocked].name)} · {L(T.locked(towerUnlockLevel(nextLocked)))}</p>}
+  </div>
+}
+
+function CastlePanel({ level, gold, L, left, onUpgrade, onClose }: {
+  level: number; gold: number; L: (t: Text) => string; left: boolean; onUpgrade: () => void; onClose: () => void
+}) {
+  const current = CASTLE_TIERS[level - 1], next = CASTLE_TIERS[level]
+  const stats = [
+    [T.range, current.range, next?.range],
+    [T.castleShot, current.damage, next?.damage],
+    [T.castleRate, current.interval && (1 / current.interval).toFixed(2), next?.interval && (1 / next.interval).toFixed(2)],
+  ] as const
+  return <div className="ht-panel ht-castle-panel" role="dialog" aria-label={L(T.castle)} data-left={left || undefined}>
+    <header>
+      <GameIcon name="castle" size={32} />
+      <span aria-live="polite"><small>{L(T.castle)} · {L(T.level)} {level} / {CASTLE_TIERS.length}</small>
+        <strong>{L(current.name)}</strong></span>
+      <button type="button" className="ht-close" onClick={onClose} aria-label={L(T.close)}><GameIcon name="minus" /></button>
+    </header>
+    <dl className="ht-facts ht-castle-stats">
+      {stats.map(([label, value, after]) => <div key={label.en}>
+        <dt>{L(label)}</dt>
+        <dd>{value || '—'}{next && <span> → {after}</span>}</dd>
+      </div>)}
+    </dl>
+    <p className="ht-castle-aim">{L(current.damage ? T.castleAim : T.castleUnarmed)}</p>
+    {next ? <>
+      <div className="ht-castle-next">
+        <span>{L(T.castleNext)} · {L(next.name)}</span>
+        <small data-poor={gold < next.cost || undefined}>{L(gold < next.cost ? T.castleShort(next.cost - gold) : T.castleBalance(gold - next.cost))}</small>
+      </div>
+      <button type="button" className="ht-action ht-upgrade ht-castle-upgrade" aria-keyshortcuts="u" disabled={gold < next.cost}
+        data-poor={gold < next.cost || undefined} onClick={onUpgrade} title={L(T.castleUpgrade) + ' (U)'}>
+        <GameIcon name="plus" size={16} />{L(T.castleUpgrade)}
+        <b className="ht-cost"><GameIcon name="coin" size={16} />{next.cost}</b>
+      </button>
+    </> : <strong className="ht-castle-max">{L(T.maxed)}</strong>}
   </div>
 }
 

@@ -2,6 +2,8 @@
 import type { ReactNode } from 'react'
 
 const glyphs: Record<string, ReactNode> = {
+  castle: <><path d="M3 21V9h3v3h3V6h6v6h3V9h3v12Z" fill="currentColor" fillOpacity=".19" />
+    <path d="M12 6V1.8l5 1.5L12 5M9 21v-3a3 3 0 0 1 6 0v3M12 9v2" /></>,
   absorbguard: <><path d="M12 2 21 6v6l-3 6-6 4-6-4-3-6V6Z" /><path d="M6 8l6 3 6-3M7 12l5 3 5-3M12 15v3" /></>,
   wardweaver: <><circle cx="12" cy="12" r="9.5" /><path d="m12 6 3.5 6-3.5 6-3.5-6ZM2 12h3m14 0h3M12 2v2m0 16v2" /></>,
   archer: <><path d="M6 3c7 2 10 8 9 18" /><path d="M6 3 15 21" /><path d="m4 13 13-7" /><path d="m15 4 2 2-3 1" /></>,

@@ -27,6 +27,8 @@ test('a guard pays for nearby splash once, after armor, and breaks without block
   const { e, tower, place } = battery()
   const victim = place('knight', 0), guard = place('absorbguard', 1), other = place('absorbguard', 2)
   const start = guard.reserve
+  near(e.damage(victim, 100, 'physical', tower, 0), 18) // first hit spends the knight's own guard
+  near(guard.reserve, start)
   const direct = e.damage(victim, 100, 'physical', tower, 0)
   near(direct, 40)
   near(e.damage(victim, 100, 'physical', tower, 0, false, true), direct * .45)

@@ -20,7 +20,7 @@ const skill = keyOf(HERO_SKILLS)
 // The same allowlist drives input capture and playback. Never resolve arbitrary method names from a save.
 const inputs = {
   callWave: [], setTowersOff: [towerList], build: [index, keyOf(TOWERS)], repairPad: [index],
-  upgrade: [index], chooseSpec: [index, name], upgradeSkill: [index, name], sell: [index], setRally: [index, finite, finite],
+  upgradeCastle: [], upgrade: [index], chooseSpec: [index, name], upgradeSkill: [index, name], sell: [index], setRally: [index, finite, finite],
   moveHero: [finite, finite], grant: [index], harvestNode: [index], tapPad: [index], clearSeal: [index],
   orderBarrier: [keyOf(BARRIERS), finite, finite], upgradeHeroSkill: [skill], castSkill: [skill, finite, finite],
 } satisfies Partial<Record<keyof Engine, ((v: unknown) => boolean)[]>>
@@ -37,6 +37,7 @@ export interface Checkpoint {
   endless?: EndlessOptions
   questId?: string
   questMap?: LevelDef['questMap']
+  reinforced?: true
   seed: number
   options: EngineOptions
   actions: Action[]
@@ -100,6 +101,7 @@ export class CheckpointEngine extends Engine {
 
   checkpoint(): Checkpoint {
     return {
+      reinforced: this.level.reinforced || undefined,
       version: 1, level: this.n, difficulty: this.level.difficulty, questId: this.level.questId, questMap: this.level.questMap,
       rules: this.level.legacy ? undefined : this.classicTowers ? 2 : this.level.duels ? 5 : this.level.tactics ? 4 : 3, runId: this.record?.id,
       endless: this.level.endless && { ...this.level.endless },
@@ -154,6 +156,7 @@ export function isCheckpoint(data: unknown): data is Checkpoint {
     || !finite(c.time) || c.time < 0 || c.time > 86400
     || !Array.isArray(c.actions) || c.actions.length > 200000) return false
   const run = c.endless
+  if (c.reinforced !== undefined && (c.reinforced !== true || c.rules !== 5)) return false
   if (c.questMap !== undefined && (c.questMap !== 2 || c.rules !== 5 || !c.questId)) return false
   if (c.questId !== undefined) {
     const quest = QUESTS.find(q => q.id === c.questId)
@@ -174,12 +177,12 @@ export function checkpointLevel(c: Checkpoint): LevelDef {
   const duels = c.rules === 5
   const tactics = duels || c.rules === 4
   const counters = tactics || c.rules === 3
-  if (c.questId) return questLevel(QUESTS.find(q => q.id === c.questId)!, legacy, counters, tactics, duels, c.questMap === 2)
+  if (c.questId) return questLevel(QUESTS.find(q => q.id === c.questId)!, legacy, counters, tactics, duels, c.questMap === 2, !!c.reinforced)
   if (c.endless) {
-    const level = endlessLevel(c.endless, c.difficulty, counters, tactics, duels)
+    const level = endlessLevel(c.endless, c.difficulty, counters, tactics, duels, !!c.reinforced)
     return legacy ? { ...level, legacy: true } : level
   }
-  return getLevel(c.level, c.difficulty, legacy, counters, tactics, duels)
+  return getLevel(c.level, c.difficulty, legacy, counters, tactics, duels, !!c.reinforced)
 }
 
 /** Only live battles can be resumed. Reject incompatible or corrupt saves instead of silently starting over. */
@@ -188,7 +191,7 @@ export function restoreCheckpoint(def: LevelDef, c: unknown): CheckpointEngine |
     || c.endless?.seed !== def.endless?.seed || c.endless?.biome !== def.endless?.biome || c.endless?.lanes !== def.endless?.lanes) return null
   const end = tickAt(c.time)
   const revision = def.legacy ? undefined : def.antiSplash === false ? 2 : def.duels ? 5 : def.tactics ? 4 : 3
-  if (revision !== c.rules || def.questMap !== c.questMap) def = checkpointLevel(c)
+  if (revision !== c.rules || def.questMap !== c.questMap || !!def.reinforced !== !!c.reinforced) def = checkpointLevel(c)
   const engine = new CheckpointEngine(def, c.seed, c.options)
   // Replay the entire old battle on the first load too. Otherwise its earlier casts and deaths
   // are invisible to victory conditions, and old kills only appear after saving and loading again.

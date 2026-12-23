@@ -138,6 +138,22 @@ export const ENEMIES: Record<string, EnemyDef> = {
     bounty: 22, lives: 3, dmg: [15, 21], interval: 1.25, height: 1.85, traits: ['armored', 'rage'],
     blurb: tx('雷铠抵御电击，半血时带领近卫狂暴。用魔法塔点杀，留一次重击打断战吼。', 'Resists lightning and enrages its retinue at half health. Use arcane bolts and interrupt its roar with a heavy hit.') }),
 
+  ironvanguard: e({ id: 'ironvanguard', name: tx('盾枪先锋', 'Iron Vanguard'), model: 'ironvanguard', scale: 1, hp: 110, speed: .93, armor: .48, mr: 0,
+    bounty: 9, lives: 1, dmg: [5, 8], interval: 1.2, height: 1.6, traits: ['armored', 'shield'],
+    blurb: tx('血量降到八成以下就会举盾，为自己和一名同伴挡下物理攻击。魔法塔能穿过护盾。', 'Below 80% health it shields itself and one ally from physical damage. Mage bolts pass through both shields.') }),
+  hexhunter: e({ id: 'hexhunter', name: tx('猎法者', 'Hex Hunter'), model: 'hexhunter', scale: 1, hp: 120, speed: 1.22, armor: 0, mr: .55,
+    bounty: 11, lives: 1, dmg: [6, 9], interval: 1, height: 1.39, traits: ['magicResist'],
+    blurb: tx('双刃亮起时，猎法者正为附近同伴织起抗魔帷幕。用箭塔集火没有护甲的猎法者。', 'The twin blades light as it casts a magic veil over nearby allies. Focus arrows on the unarmored hunter.') }),
+  cloudlancer: e({ id: 'cloudlancer', name: tx('翔空翼骑', 'Cloud Lancer'), model: 'cloudlancer', scale: 1, hp: 145, speed: 1.52, armor: .16, mr: .24,
+    bounty: 13, lives: 2, dmg: [0, 0], interval: 1, height: .69, flying: true, traits: ['air'],
+    blurb: tx('翼骑领着同路的飞兵加速俯冲。让火箭塔覆盖航线，趁它吹响号令前用重击打断。', 'Leads nearby flyers in a fast dive. Cover the flight path with rockets and interrupt its command with a heavy shot.') }),
+  siegecaller: e({ id: 'siegecaller', name: tx('攻城号手', 'Siege Herald'), model: 'siegecaller', scale: 1, hp: 180, speed: .98, armor: .18, mr: .12,
+    bounty: 15, lives: 2, dmg: [6, 10], interval: 1.25, height: 1.61, escort: true, traits: [],
+    blurb: tx('号角能为三名伤兵驱散灼烧、中毒和迟滞。瞄准号手的蓄力期，眩晕它再铺火场。', 'The horn clears burns, poison and movement penalties from three wounded allies. Stun the herald during the windup before laying down fire.') }),
+  duskmarshal: e({ id: 'duskmarshal', name: tx('暮影督军', 'Dusk Marshal'), model: 'duskmarshal', scale: 1, hp: 320, speed: 1.04, armor: .32, mr: .24,
+    bounty: 21, lives: 3, dmg: [12, 18], interval: 1.28, height: 1.93, traits: ['rage', 'tank'],
+    blurb: tx('半血以下挥镰发动战吼，带近卫一起狂暴。它能抵御毒伤，留住重击打断战吼，再用火焰追击。', 'Below half health the marshal enrages nearby guards. It resists poison. Save a heavy hit for the windup and finish it with fire.') }),
+
   // Every chapter brings its own bosses; see bosses.ts.
   ...BOSSES,
 }
@@ -150,6 +166,7 @@ export const ENEMY_UNLOCK: Record<string, number> = {
   rat: 3, crow: 8, scarab: 11, drummer: 14, gremlin: 18,
   pikeling: 5, legionary: 9, terracotta: 20, mosshulk: 22, bloodlord: 24,
   absorbguard: 17, wardweaver: 33, windbanner: 37, tidepriest: 49, stormchief: 61,
+  ironvanguard: 6, hexhunter: 15, cloudlancer: 27, siegecaller: 41, duskmarshal: 57,
 }
 
 export const TRAIT_TEXT: Record<string, { zh: string; en: string }> = {
