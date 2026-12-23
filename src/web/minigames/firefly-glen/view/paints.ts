@@ -54,7 +54,7 @@ export type Turning = { j: string; at: Point; axis: 'x' | 'y' | 'z'; /** Moved t
 /** Turning parts: which joint, the point it turns about, and around what. */
 export const TURNS: Readonly<Record<string, readonly Turning[]>> = {
   mill: [{ j: 'sails', at: [0, 4.75, 1.72], axis: 'z' }], sawmill: [{ j: 'wheel', at: [2.72, .75, -.3], axis: 'x' }], school: [{ j: 'bell', at: [0, 5.1, .9], axis: 'z' }], library: [{ j: 'scope', at: [0, 0, 0], axis: 'y' }],
-  beacon: [{ j: 'beam', at: [0, 6.7, 0], axis: 'y' }], dome: [{ j: 'scope', at: [0, 0, 0], axis: 'y' }, { j: 'rings', at: [0, 6.5, 0], axis: 'y', from: 3 }],
+  beacon: [{ j: 'beam', at: [0, 6.7, 0], axis: 'y' }], dome: [{ j: 'scope', at: [0, 0, 0], axis: 'y' }, { j: 'rings', at: [0, 6.5, 0], axis: 'y', from: 3 }], altar: [{ j: 'crown', at: [0, 0, 0], axis: 'y', from: 4 }],
   clock: (['short', 'long'] as const).map(j => ({ j, at: [-.45, 4.42, .4], axis: 'z', copies: [0, 90, 180, 270].map(turn => ({ at: [-.45 + 1.05 * Math.round(Math.sin(turn * Math.PI / 180)), 4.42, -.65 + 1.05 * Math.round(Math.cos(turn * Math.PI / 180))] as Point, turn })) })),
 }
 /** Chimney tops, in metres of the model. */

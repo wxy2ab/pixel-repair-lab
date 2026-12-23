@@ -1,9 +1,9 @@
 // The life of the town. One step is one minute there; everything is plain data, so a town can be saved and replayed.
 // `core` holds the state, `going` the roads and the daily round, `lives` the people, `growth` the buildings; this file
 // is the clock, the sky, the small miracles and the wishes.
-import { bondOf, blessed, between, boughLevel, calendar, cheer, DAY, dayOf, FEATURES, feasting, festive, folkById, gathering, gradeOf, guestKey, has, HOUR, hourOf, isBuilt, lastDay, mainLevel, often, pick, rankOf, roll, SEASON_DAYS, seasonOf, signed, tally, tell, tierOf, YEAR, type Cast, type Dream, type Feature, type Field, type Folk, type Glen, type Goal, type Story, type Wish } from './core'
+import { awaited, bondOf, blessed, between, boughLevel, calendar, cheer, DAY, dayOf, FEATURES, feasting, festive, folkById, gathering, gifted, gradeOf, growsNow, guestKey, has, HOUR, hourOf, isBuilt, lastDay, mainLevel, often, pick, rankOf, roll, SEASON_DAYS, seasonOf, signed, tally, tell, tierOf, YEAR, type Cast, type Dream, type Feature, type Field, type Folk, type Glen, type Goal, type Story, type Wish } from './core'
 import { dreamById, type DreamId, type DreamStep } from './dreams'
-import { beside, courtFor, decide, errand, GROUND, here, homeLand, opens, reaches, recall, send, taken, turnTo, walk, walkTo, wet } from './going'
+import { ashore, beside, courtFor, decide, errand, GROUND, here, homeLand, opens, reaches, recall, send, taken, turnTo, walk, walkTo, wet } from './going'
 import { adorn, appetite, banquet, begin, bless, building, catchUp, closeYear, doneWork, drift, freeSlots, gain, grow, hire, hopes, judgeHopes, kinfolk, landBoat, lift, lightStar, morning, newcomers, paint, progress, propose, raise, callOmen, outgrow, ring, take, teach, trade } from './growth'
 import { carve } from './years'
 import { beginDream, depart, designs, family, generations, homesIn, household, isHome, learn, mail, meetings, moods, restless, sees, settled, small, tie } from './lives'
@@ -14,6 +14,7 @@ import { standAt, standsOf } from './places'
 import { CREATIONS, STORIES, storyById, type Act, type MiracleId, type StoryId, type Weather } from './tales'
 import { decoById, MAIN_IDS, topTier, WORKS, type BlessId, type BoughId, type DecoId } from './works'
 import { GUESTS, HALLS, type GuestId, type Text } from './words'
+import { pray, visits } from './visits'
 import { COURTS, FIELDS, landOf, plotById, ROOMS, SPOTS, TUNNELS, type LandId, type MainId, type RoomId, type SpotKind, type WorkId, type XZ } from './world'
 import { AGAIN, SET_OUT, WISHES, wishById, type WishDef } from './wishes'
 
@@ -23,6 +24,7 @@ export { able, affords, appetite, banquetPrice, banquetWait, blessRoom, boatEver
 export { carvings, seasonsOf, storeys, towerLight, uncarved } from './years'
 export { closest, comfort, courting, crowdOn, designs, family, homesIn, isHome, nameById } from './lives'
 export { courtFor, homeLand, opens, reaches } from './going'
+export { ANSWER, burning, canPray, FLAME, giftOpen, giftStage, giftSum, GOD_DAY, nearby, offeringFor, offers, STAY, TOP_GIFT } from './visits'
 
 export const LEVELS: readonly MiracleId[][] = [['rain', 'sun', 'breeze'], ['spark'], ['thread'], ['lamp'], []]
 const COST: Readonly<Record<MiracleId, number>> = { rain: 3, sun: 3, breeze: 2, spark: 4, thread: 4, lamp: 5, song: 4, bloom: 5 }
@@ -30,7 +32,7 @@ export const REACH: Readonly<Record<MiracleId, number>> = { rain: 7, sun: 6, bre
 export const OFFERING = [20, 30, 40, 50] as const
 export const costOf = (g: Glen, kind: MiracleId) => Math.max(1, COST[kind] - (g.level > 4 ? 1 : 0) - (kind === 'breeze' && has(g, 'flutes') ? 1 : 0) - (kind === 'breeze' && signed(g, 0) ? 1 : 0) - (kind === 'spark' && isBuilt(g, 'library') ? 1 : 0) - (kind === 'song' && isBuilt(g, 'music') ? 1 : 0) - (blessed(g, 'coolwind') ? 1 : 0))
 /** How far a miracle carries: the chimes help the weather, the main buildings their own. */
-export const reachOf = (g: Glen, kind: MiracleId) => REACH[kind] + (kind === 'rain' || kind === 'sun' || kind === 'breeze' ? boughLevel(g, 'chime') : 0) + (kind === 'song' && mainLevel(g, 'shrine') > 2 || kind === 'bloom' && mainLevel(g, 'healtree') > 2 ? kind === 'bloom' && mainLevel(g, 'healtree') > 5 ? 4 : 2 : 0)
+export const reachOf = (g: Glen, kind: MiracleId) => REACH[kind] + (gifted(g, 'sunwheel') ? 1.5 : 0) + (kind === 'rain' || kind === 'sun' || kind === 'breeze' ? boughLevel(g, 'chime') : 0) + (kind === 'song' && mainLevel(g, 'shrine') > 2 || kind === 'bloom' && mainLevel(g, 'healtree') > 2 ? kind === 'bloom' && mainLevel(g, 'healtree') > 5 ? 4 : 2 : 0)
 export const nextLevel = (g: Glen) => g.level < 5 ? OFFERING[g.level - 1] : 0
 
 // ---- A step ----------------------------------------------------------------------------------------------------------
@@ -43,6 +45,7 @@ export function step(g: Glen) {
   if (minute === 16.5 * HOUR && gathering(g)) for (const f of g.folk) recall(g, f)
   if (minute === 18 * HOUR) { supper(g); if (lastDay(g)) feast(g) }
   if (minute === 0 && Math.floor(calendar(g)) % SEASON_DAYS === 0) { if (g.chapter && !g.won) g.late++; else newSeason(g) }
+  if (visits(g) === 3) heal(g)
   for (const f of g.folk) {
     if (f.way.length) { const e = walk(g, f); if (e) arrive(g, f, e) }
     else if (f.act !== 'wish' && g.t >= f.until) { finish(g, f); decide(g, f) }
@@ -59,7 +62,7 @@ function arrive(g: Glen, f: Folk, e: NonNullable<ReturnType<typeof walk>>) {
   if (e.act === 'wish') { const w = g.wishes.find(q => q.id === f.wish); if (w && !w.open) { w.open = true; w.x = e.x; w.z = e.z; w.until = g.t + (mainLevel(g, 'shrine') > 4 ? 20 : w.story || w.dream || mainLevel(g, 'shrine') ? 14 : 9) * HOUR; g.events.push({ type: 'wish', id: w.id }) } }
   if (e.act === 'explore' && e.hall) f.until = g.t + 80
   // Whoever was still on the way somewhere else turns round and comes along.
-  else if (gathering(g) && e.gate !== COURTS[courtFor(g, f)].node && e.act !== 'wish' && e.act !== 'sleep') f.until = g.t
+  else if ((gathering(g) || awaited(g)) && e.gate !== COURTS[courtFor(g, f)].node && e.act !== 'wish' && e.act !== 'sleep') f.until = g.t
 }
 
 function newSeason(g: Glen) {
@@ -78,7 +81,7 @@ function turnSky(g: Glen) {
   g.sky.now = g.sky.next.shift() ?? 'clear'
   while (g.sky.next.length < 4) g.sky.next.push(drawSky(g, Math.floor((calendar(g) + g.sky.next.length * .5 + .5) / SEASON_DAYS) % 4))
   // Festivals always get a clear sky.
-  if (lastDay(g) && hourOf(g) > 13 && (g.sky.now === 'rain' || g.sky.now === 'cloud' || g.sky.now === 'mist')) g.sky.now = 'clear'
+  if ((lastDay(g) && hourOf(g) > 13 || awaited(g)) && (g.sky.now === 'rain' || g.sky.now === 'cloud' || g.sky.now === 'mist')) g.sky.now = 'clear'
   // Sometimes the sky is kind and does the work by itself.
   if (wet(g)) for (const w of [...g.wishes]) if (w.open) offer(g, w, 'rain')
 }
@@ -92,35 +95,36 @@ function dawn(g: Glen) {
   if (g.can.includes('lives')) { if (settled(g) && !g.moving && g.folk.length < 94 && roll(g) < .3) kinfolk(g); generations(g); mail(g); hire(g) }
   drift(g); if (!g.sites.length && !g.offers.length) propose(g)
   const day = dayOf(g)
-  if (g.guestDay > 0 && day >= g.guestDay && !g.guest) { call(g, nextGuest(g)); g.guestDay = day + guestEvery(g) }
+  if (g.guestDay > 0 && day >= g.guestDay && !g.guest) { call(g, nextGuest(g)); g.guestDay = day + guestEvery(g) - (gifted(g, 'kites') ? day % 2 : 0) }
   if (!g.story && !g.wishes.some(w => w.story) && g.storyWait > 0 && day >= g.storyWait) { const s = seasonOf(g), list = STORIES.filter(q => !g.marks.includes(q.id) && (!q.seasons || q.seasons.includes(s)) && opens(g, q.land ?? 'glen')); for (let i = 0; i < 4 && list.length; i++) if (beginStory(g, pick(g, list).id)) break }
   if (g.can.includes('dream') && !g.dream && g.dreamDay > 0 && day >= g.dreamDay && !beginDream(g)) g.dreamDay = day + 1
-  if (mainLevel(g, 'healtree')) { const ill = g.wishes.filter(w => wishById.get(w.def)?.ill); for (const w of ill) grant(g, w, true); if (ill.length) tell(g, 'life:healed', [], 'town') }
+  if (mainLevel(g, 'healtree')) heal(g)
   for (let i = 0, n = mainLevel(g, 'shrine') > 6 ? 2 : mainLevel(g, 'shrine') > 3 ? 1 : 0; i < n; i++) { const w = g.wishes.filter(q => q.open && !q.story && !q.dream && q.def !== 'travel').sort((a, b) => a.until - b.until)[0], f = w && folkById(g, w.who); if (w && f) { grant(g, w, true); if (!i) tell(g, 'life:shrine', [f], 'wish') } }
   if (mainLevel(g, 'dome') > 4 || mainLevel(g, 'dome') > 2 && day % 2 === 0) lightStar(g, true)
   hopes(g)
 }
 
+/** Everybody who has caught a cold is well again. */
+function heal(g: Glen) { const ill = g.wishes.filter(w => wishById.get(w.def)?.ill); for (const w of ill) grant(g, w, true); if (ill.length) tell(g, 'life:healed', [], 'town') }
+
 // ---- Fields and what work leaves behind ------------------------------------------------------------------------------
 const CROPS: readonly Field['crop'][] = ['cabbage', 'wheat', 'pumpkin', 'sprout'], GROW = [1, 1.15, .95, 0]
-/** Nothing grows in winter, unless the temple keeps one of its doors open. */
-export const growsNow = (g: Glen) => seasonOf(g) < 3 || mainLevel(g, 'temple') > 1
 function fields(g: Glen) {
-  const s = seasonOf(g), dragon = omenGives(g, 'dragon'), k = (s === 3 && growsNow(g) ? .6 : GROW[s]) * (1 + dragon) * (blessed(g, 'sprout') ? 1.5 : 1) * (mainLevel(g, 'healtree') > 2 ? 1.2 : 1)
+  const s = seasonOf(g), dragon = omenGives(g, 'dragon'), k = (s === 3 && growsNow(g) ? .6 : GROW[s]) * (1 + dragon) * (blessed(g, 'sprout') ? 1.5 : 1) * (mainLevel(g, 'healtree') > 2 ? 1.2 : 1) * (gifted(g, 'peaches') ? 1.2 : 1)
   for (const f of g.fields) {
     f.wet = Math.max(0, Math.min(1, f.wet + (g.sky.now === 'rain' ? .022 : 0) - (has(g, 'well') ? .0021 : .0033) * (g.sky.now === 'clear' ? 1.25 : .8))); if (dragon) f.wet = Math.max(f.wet, .3)
     f.grow = Math.min(1, f.grow + .0036 * k * (f.wet > .14 ? 1 : .2) * (g.marks.includes('sunring') && g.casts.some(c => c.kind === 'sun' && near(c, FIELDS.find(q => q.id === f.id)!, 9)) ? 1.8 : 1))
   }
 }
 function reap(g: Glen, f: Field) {
-  const size = f.id === 'field3' ? 14 : f.id === 'field2' ? 10 : 11, got = Math.round(size * (isBuilt(g, 'mill') ? 1.18 + .15 * gradeOf(g, 'mill') : 1) * (has(g, 'seeds') ? 1.2 : 1) * (blessed(g, 'goldears') ? 1.4 : 1) * (mainLevel(g, 'temple') > 6 ? 1.4 : mainLevel(g, 'temple') > 2 ? 1.2 : 1) * (g.marks.includes('scarecrow') ? 1.1 : 1)); g.food += got; tally(g, 'harvest', got); f.grow = 0; f.wet = Math.min(f.wet, .5); f.crop = CROPS[seasonOf(g)]
+  const size = f.id === 'field3' ? 14 : f.id === 'field2' ? 10 : 11, got = Math.round(size * (isBuilt(g, 'mill') ? 1.18 + .15 * gradeOf(g, 'mill') : 1) * (has(g, 'seeds') ? 1.2 : 1) * (blessed(g, 'goldears') ? 1.4 : 1) * (mainLevel(g, 'temple') > 6 ? 1.4 : mainLevel(g, 'temple') > 2 ? 1.2 : 1) * (g.marks.includes('scarecrow') ? 1.1 : 1) * (gifted(g, 'ginkgo') ? 1.2 : 1)); g.food += got; tally(g, 'harvest', got); f.grow = 0; f.wet = Math.min(f.wet, .5); f.crop = CROPS[seasonOf(g)]
   const by = g.folk.filter(q => q.act === 'farm'); for (const q of by) cheer(q, 4); tell(g, 'life:harvest', [], 'town', { more: 'field:' + f.id, quiet: g.fields.length > 1 && often(g, 'harvest', 2) })
 }
 const WORKING = new Set<Act>(['farm', 'chop', 'saw', 'bake', 'serve', 'teach', 'forge', 'pot', 'mill', 'build', 'tend', 'flock', 'act', 'sell', 'weave', 'fold', 'sort', 'grind', 'pick', 'stir', 'churn', 'carve', 'blow', 'mend', 'guide', 'light', 'read', 'paint'])
 /** What an hour or two of work leaves behind. */
 function finish(g: Glen, f: Folk) {
   if (f.act === 'farm') { const at = [...FIELDS].sort((a, b) => Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z))[0], field = g.fields.find(q => q.id === at.id); if (field) { if (field.grow >= 1) reap(g, field); else { field.wet = Math.min(1, field.wet + .13); if (growsNow(g)) field.grow = Math.min(1, field.grow + .02) } } }
-  if (f.act === 'chop') g.wood += (isBuilt(g, 'sawmill') ? 1.75 + .35 * gradeOf(g, 'sawmill') : 1.4) * (blessed(g, 'fullstores') ? 1.4 : 1)
+  if (f.act === 'chop') g.wood += (isBuilt(g, 'sawmill') ? 1.75 + .35 * gradeOf(g, 'sawmill') : 1.4) * (blessed(g, 'fullstores') ? 1.4 : 1) * (g.works.includes('woodlight') ? 1.05 + .1 * tierOf(g, 'woodlight') : 1)
   if (f.act === 'saw') g.wood += .8
   if (f.act === 'fish' && f.held === 'rod') { g.food += .7; if (roll(g) < .3) g.events.push({ type: 'feel', who: f.id, icon: 'food' }) }
   if (f.act === 'explore' && g.scout?.who === f.id) found(g, f)
@@ -138,7 +142,7 @@ function weather(g: Glen) {
 function glowUp(g: Glen) {
   // A lamp-lit, happy home sends out its fireflies one by one through the evening. In a big town each home sends fewer.
   const moon = (1 + .2 * boughLevel(g, 'moon')) * (1 + .015 * Math.min(20, g.rings)), crowd = Math.min(1, 26 / Math.max(1, g.folk.length)) ** .55
-  const boost = (has(g, 'mirror') ? 1.2 : 1) * (1 + omenGives(g, 'phoenix')) * (g.works.includes('lamps') ? 1.07 + .08 * tierOf(g, 'lamps') : 1) * (festive(g) ? 1.8 : 1) * (g.swarm > g.t ? 1.7 : 1) * (g.marks.includes('snowlamp') && seasonOf(g) === 3 ? 1.25 : 1) * (blessed(g, 'fireflies') ? 1.4 : 1) * moon * crowd
+  const boost = (has(g, 'mirror') ? 1.2 : 1) * (1 + omenGives(g, 'phoenix')) * (g.works.includes('lamps') ? 1.07 + .08 * tierOf(g, 'lamps') : 1) * (g.works.includes('riverlight') ? 1 + .06 * tierOf(g, 'riverlight') : 1) * (festive(g) ? 1.8 : 1) * (g.swarm > g.t ? 1.7 : 1) * (g.marks.includes('snowlamp') && seasonOf(g) === 3 ? 1.25 : 1) * (blessed(g, 'fireflies') ? 1.4 : 1) * (gifted(g, 'starfall') ? 1.15 : 1) * moon * crowd
   for (const home of g.built) { if (!isHome(home)) continue; const here = family(g, home); if (!here.length) continue
     const want = here.reduce((s, f) => s + .8 + f.joy / 28, 0) * boost * (.88 + .12 * gradeOf(g, home)), k = g.casts.some(c => c.kind === 'lamp' && !c.hall && near(c, plotById.get(home)!, 9)) ? 1.5 : 1
     if (roll(g) < want * k / 33) g.flies.push({ id: ++g.count, home, gold: roll(g) < .04, n: Math.floor(roll(g) * 1000) }) }
@@ -152,7 +156,7 @@ const near = (c: Pick<Cast, 'x' | 'z' | 'x2' | 'z2' | 'hall'>, p: XZ, r: number)
 export type Action =
   | { type: 'cast'; kind: MiracleId; x: number; z: number; x2?: number; z2?: number; who?: number; other?: number; hall?: RoomId }
   | { type: 'gather'; ids: number[] } | { type: 'offer' } | { type: 'build'; work: WorkId; land?: LandId } | { type: 'answer'; pick: 'a' | 'b' } | { type: 'lantern' }
-  | { type: 'raise'; id: string; extra?: ExtraId } | { type: 'lift'; id: MainId } | { type: 'grow'; id: BoughId } | { type: 'ring' } | { type: 'form' } | { type: 'call'; id: OmenId } | { type: 'deco'; slot: string; id: DecoId | '' } | { type: 'give'; id: number } | { type: 'bless'; id: BlessId } | { type: 'star' } | { type: 'deal'; i: number } | { type: 'banquet' } | { type: 'paint'; id: string; coat: number } | { type: 'carve'; id: number }
+  | { type: 'raise'; id: string; extra?: ExtraId } | { type: 'lift'; id: MainId } | { type: 'grow'; id: BoughId } | { type: 'ring' } | { type: 'form' } | { type: 'call'; id: OmenId } | { type: 'deco'; slot: string; id: DecoId | '' } | { type: 'give'; id: number } | { type: 'bless'; id: BlessId } | { type: 'star' } | { type: 'deal'; i: number } | { type: 'banquet' } | { type: 'paint'; id: string; coat: number } | { type: 'carve'; id: number } | { type: 'pray'; god: number }
 export function canCast(g: Glen, kind: MiracleId) { return g.known.includes(kind) && g.glow >= costOf(g, kind) }
 export function act(g: Glen, a: Action): boolean {
   switch (a.type) {
@@ -190,6 +194,7 @@ export function act(g: Glen, a: Action): boolean {
     }
     case 'give': { const w = g.wishes.find(q => q.id === a.id), gift = w && wishById.get(w.def)?.gift; if (!w?.open || !gift || g[gift[0]] < gift[1]) return false; g[gift[0]] -= gift[1]; tally(g, 'gift'); grant(g, w); return true }
     case 'bless': return bless(g, a.id)
+    case 'pray': return pray(g, a.god)
     case 'star': return lightStar(g)
     case 'deal': return trade(g, a.i)
     case 'banquet': if (!banquet(g)) return false; for (const f of g.folk) if (hourOf(g) >= 16) recall(g, f); return true
@@ -254,7 +259,7 @@ function wishes(g: Glen) {
   const h = hourOf(g), s = g.story, fits = (part: { hours: readonly [number, number] }) => h >= part.hours[0] && h < part.hours[1] - (part.hours[1] - part.hours[0] > 5 ? 3 : 1.5)
   if (s && !g.wishes.some(w => w.story) && g.t >= s.wait && fits(storyById.get(s.id)!.steps[s.part])) storyWish(g, s)
   if (g.dream && !g.wishes.some(w => w.dream) && g.t >= g.dream.wait && fits(dreamById.get(g.dream.id)!.steps[g.dream.part])) dreamWish(g, g.dream)
-  if (h < 6.5 || h > 20.5 || g.calm && g.plan.some(p => p.wish && p.t > g.t) || festive(g) || feasting(g) && h > 17) return
+  if (h < 6.5 || h > 20.5 || g.calm && g.plan.some(p => p.wish && p.t > g.t) || festive(g) || awaited(g) || feasting(g) && h > 17) return
   const n = g.folk.length, quota = (n > 25 ? Math.min(11, 7 + (n - 25) / 15) : Math.min(7, 2 + n / 5 + (g.marks.includes('postbox') ? 1 : 0))) + (mainLevel(g, 'shrine') > 1 ? 1.5 : 0), room = Math.min(n > 45 ? 8 : 6, 2 + Math.floor(n / 6))
   // The first morning brings its first wish early, so that there is something to do.
   if (g.today >= quota || g.wishes.length >= room || roll(g) > (g.wishes.length || g.t - g.t0 > 5 * HOUR ? .075 * Math.max(1, quota / 7) : .3)) return
@@ -320,7 +325,7 @@ function dreamWish(g: Glen, d: Dream) {
 /** `quiet`: it came true by itself, with nothing left over for the jar. */
 function grant(g: Glen, w: Wish, quiet = false) {
   if (!g.wishes.includes(w)) return; g.wishes = g.wishes.filter(q => q !== w); const a = folkById(g, w.who), b = w.other ? folkById(g, w.other) : undefined; if (!a) return
-  const def = w.def ? wishById.get(w.def)! : undefined, glow = quiet ? 0 : 2 + (has(g, 'moths') ? 1 : 0) + (w.story || w.dream ? 2 : 0) + (mainLevel(g, 'shrine') > 5 ? 2 : mainLevel(g, 'shrine') > 1 ? 1 : 0) + (signed(g, 7) ? 1 : 0) + omenGives(g, 'cranes') + (g.marks.includes('twinlamps') && homeLand(a) === 'wish' ? 1 : 0) + (def?.glow ?? 0)
+  const def = w.def ? wishById.get(w.def)! : undefined, glow = quiet ? 0 : 2 + (has(g, 'moths') ? 1 : 0) + (w.story || w.dream ? 2 : 0) + (mainLevel(g, 'shrine') > 5 ? 2 : mainLevel(g, 'shrine') > 1 ? 1 : 0) + (signed(g, 7) ? 1 : 0) + omenGives(g, 'cranes') + (g.marks.includes('twinlamps') && homeLand(a) === 'wish' ? 1 : 0) + (gifted(g, 'aurora') ? 1 : 0) + (def?.glow ?? 0)
   gain(g, glow); tally(g, 'grant'); a.wish = 0; a.granted++; cheer(a, 12); g.events.push({ type: 'granted', x: w.x, z: w.z, who: a.id, glow }, { type: 'feel', who: a.id, icon: 'heart' })
   const enjoy = (f: Folk, what: Act, mins: number) => turnTo(g, f, what, mins, what === 'fish' ? 'rod' : what === 'farm' || what === 'tend' ? 'can' : what === 'read' ? 'book' : what === 'chop' || what === 'pick' ? 'basket' : what === 'saw' || what === 'carve' || what === 'mend' ? 'hammer' : what === 'dance' && f.age !== 'kid' ? 'pick' : '')
   if (w.story) {
@@ -342,7 +347,7 @@ function grant(g: Glen, w: Wish, quiet = false) {
   if (def.pair && b) { tie(g, a, b, def.pair === 'cross' ? 10 : 6); cheer(b, 8); const at = beside(w, .19); if (freeFolk(g, b)) send(g, b, errand('chat', at, a.gate, 110)); a.face = at.face + 180 }
   if (w.def === 'dark') { a.held = 'lamp'; a.until = g.t + 20 }
   // Children nearby come running when there is something to see, and to the big ones everybody comes.
-  const fun = def.act === 'kite' || def.act === 'dance' || def.act === 'play'; if (fun || def.big) { const r = def.big ? 3 : 1.6; for (const k of g.folk) if (k !== a && k !== b && (def.big || k.age === 'kid') && !k.inside && !k.way.length && freeFolk(g, k) && Math.hypot(k.x - w.x, k.z - w.z) < 16 && roll(g) < .6) { send(g, k, errand(def.big && k.age !== 'kid' ? def.act === 'dance' ? 'dance' : 'cheer' : 'cheer', { x: w.x + between(g, -r, r), z: w.z + 1 + roll(g) * r * .7 }, a.gate, 70)); cheer(k, 4) } }
+  const fun = def.act === 'kite' || def.act === 'dance' || def.act === 'play'; if (fun || def.big) { const r = def.big ? 3 : 1.6; for (const k of g.folk) if (k !== a && k !== b && (def.big || k.age === 'kid') && !k.inside && !k.way.length && freeFolk(g, k) && Math.hypot(k.x - w.x, k.z - w.z) < 16 && roll(g) < .6) { send(g, k, errand(def.big && k.age !== 'kid' ? def.act === 'dance' ? 'dance' : 'cheer' : 'cheer', ashore(w, w.x + between(g, -r, r), w.z + 1 + roll(g) * r * .7), a.gate, 70)); cheer(k, 4) } }
   if (def.big) for (const k of g.folk) cheer(k, 2)
   tell(g, `wish:${w.def}${w.part ? ':1' : ''}`, b ? [a, b] : [a], 'wish', { big: !!def.big && !quiet })
 }
@@ -435,7 +440,7 @@ export type Setup = {
   seed: number; chapter: number; season: number; day?: number; hour: number; homes: readonly (readonly [string, readonly Age[]])[]; built?: readonly string[]; works?: readonly WorkId[]; fields?: readonly string[]; food: number; wood: number; crafts?: number; glow: number; level: number; gate?: boolean; halls?: readonly RoomId[]; marks?: readonly StoryId[]; allow?: readonly WorkId[]
   goals?: readonly Goal[]; extra?: readonly Goal[]; sky?: Weather; next?: readonly Weather[]; plan?: readonly { day: number; hour: number; wish?: string; story?: StoryId; guest?: GuestId; sky?: Weather; dream?: DreamId; boat?: boolean }[]; calm?: boolean; guests?: number; stories?: number; joy?: number; ripe?: number
   /** Parts of the game that are open, how far the town has come, and what it has already done up, grown and lit. */
-  can?: readonly Feature[]; stage?: number; near?: LandId; tiers?: Readonly<Record<string, number>>; lofts?: Readonly<Record<string, readonly ExtraId[]>>; mains?: Readonly<Partial<Record<MainId, number>>>; boughs?: Readonly<Partial<Record<BoughId, number>>>; form?: number; omens?: Readonly<Partial<Record<OmenId, number>>>; /** Light that has been given towards something already, and what the town has counted so far. */ given?: Readonly<Record<string, number>>; tally?: Readonly<Record<string, number>>; decos?: Readonly<Record<string, DecoId>>; gifts?: readonly DecoId[]; stars?: number
+  can?: readonly Feature[]; stage?: number; near?: LandId; tiers?: Readonly<Record<string, number>>; lofts?: Readonly<Record<string, readonly ExtraId[]>>; mains?: Readonly<Partial<Record<MainId, number>>>; boughs?: Readonly<Partial<Record<BoughId, number>>>; form?: number; omens?: Readonly<Partial<Record<OmenId, number>>>; /** Lasting gifts of the four gods. */ divine?: readonly number[]; /** Light that has been given towards something already, and what the town has counted so far. */ given?: Readonly<Record<string, number>>; tally?: Readonly<Record<string, number>>; decos?: Readonly<Record<string, DecoId>>; gifts?: readonly DecoId[]; stars?: number
   /** First days of boats and dreams, stints of work people start with, ties between neighbours, and couples. */
   boats?: number; dreams?: number; skill?: number; bond?: number; couples?: number; /** Pairs who are not on speaking terms. */ cross?: number; /** Two neighbours who keep running into each other. */ sweet?: boolean; /** How old the elders and the children are, in years. */ elders?: number; kids?: number
 }
@@ -444,7 +449,7 @@ export function createGlen(s: Setup): Glen {
   const g: Glen = { v: 2, seed: s.seed, rng: Math.imul(s.seed, 2654435761) >>> 0, t: t0, t0, chapter: s.chapter, count: 0, late: 0, folk: [], built, works: [...s.works ?? []], sites: [], offers: [], allow: s.allow ? [...s.allow] : null, moving: 0, food: s.food, wood: s.wood, crafts: s.crafts ?? 0, glow: s.glow, level: s.level, fed: 0, known: [...LEVELS.slice(0, s.level).flat(), ...(mains.includes('shrine') ? ['song' as const] : []), ...(mains.includes('healtree') ? ['bloom' as const] : [])],
     fields: ['field1', ...s.fields ?? []].map((id, i) => ({ id, crop: CROPS[s.season], grow: s.season === 3 ? 0 : (s.ripe ?? .2) + i * .12, wet: .4 })), sky: { now: s.sky ?? 'clear', next: [...s.next ?? []] }, casts: [], wishes: [], today: 0, story: null, marks: [...s.marks ?? []], storyWait: s.stories ?? 0, flies: [], swarm: 0, gate: !!s.gate, halls: { well: 0, seeds: 0, flutes: 0, moths: 0, doors: 0, mirror: 0, heart: 0 }, heart: [], keep: [], scout: null, guest: null, guestDay: s.guests ?? 0, friends: [], dance: 0,
     log: [], told: {}, met: {}, tally: { ...s.tally }, goals: [...s.goals ?? []], extra: [...s.extra ?? []], reached: [], won: false, wonAt: 0, plan: (s.plan ?? []).map(({ day, hour, ...p }) => ({ t: first + day * DAY + Math.round(hour * HOUR), ...p })), calm: !!s.calm,
-    can: [...s.can ?? []], stage: s.stage ?? 1, tiers: { ...s.tiers, ...Object.fromEntries(lofts.map(([id, list]) => [id, topTier(id) + list.length])) }, lofts: Object.fromEntries(lofts.map(([id, list]) => [id, [...list]])), tower: [], coats: {}, mains: { ...s.mains }, given: { ...s.given }, boughs: { ...s.boughs }, rings: 0, form: s.form ?? 0, omens: { ...s.omens }, decos: { ...s.decos }, gifts: [...s.gifts ?? []], bless: { at: -1, ids: [] }, boat: null, boatDay: s.boats ?? 0, stars: s.stars ?? 0, signs: [], hopes: [], hopeDay: 0, years: [], dream: null, dreamDay: s.dreams ?? 0, dreamt: [], gone: [], near: s.near ?? '', seen: {}, events: [] }
+    can: [...s.can ?? []], stage: s.stage ?? 1, tiers: { ...s.tiers, ...Object.fromEntries(lofts.map(([id, list]) => [id, topTier(id) + list.length])) }, lofts: Object.fromEntries(lofts.map(([id, list]) => [id, [...list]])), tower: [], coats: {}, mains: { ...s.mains }, given: { ...s.given }, boughs: { ...s.boughs }, rings: 0, form: s.form ?? 0, omens: { ...s.omens }, gods: { came: -1, met: [0, 0, 0, 0], gifts: [...s.divine ?? [0, 0, 0, 0]], visit: null, flame: 0, asked: -1 }, decos: { ...s.decos }, gifts: [...s.gifts ?? []], bless: { at: -1, ids: [] }, boat: null, boatDay: s.boats ?? 0, stars: s.stars ?? 0, signs: [], hopes: [], hopeDay: 0, years: [], dream: null, dreamDay: s.dreams ?? 0, dreamt: [], gone: [], near: s.near ?? '', seen: {}, events: [] }
   for (const id of s.halls ?? []) { g.halls[id] = 3; g.keep.push(id) }
   while (g.sky.next.length < 4) g.sky.next.push(drawSky(g, s.season))
   for (const [home, ages] of s.homes) household(g, home, ages)
@@ -472,13 +477,13 @@ export function revive(raw: unknown): Glen | null {
   // An older version could leave somebody waiting for a wish that was long gone.
   for (const f of g.folk) if (f.wish ? !g.wishes.some(w => w.id === f.wish) : f.act === 'wish' || f.next?.act === 'wish') { if (f.next) f.act = 'walk'; turnTo(g, f, 'rest', 0) }
   if (g.v === 2) {
-    const young = g.form === undefined, now: Glen = { ...g, tower: g.tower ?? [], coats: g.coats ?? {}, lofts: g.lofts ?? {}, form: g.form ?? 0, omens: g.omens ?? {}, events: [] }
+    const young = g.form === undefined, now: Glen = { ...g, tower: g.tower ?? [], coats: g.coats ?? {}, lofts: g.lofts ?? {}, form: g.form ?? 0, omens: g.omens ?? {}, gods: g.gods ?? { came: -1, met: [0, 0, 0, 0], gifts: [0, 0, 0, 0], visit: null, flame: 0, asked: -1 }, events: [] }
     for (const id in now.lofts) { const list = fitting(id, now.lofts[id]); if (list.length) now.lofts[id] = list; else delete now.lofts[id]; if (now.tiers[id] > topTier(id) + list.length) now.tiers[id] = topTier(id) + list.length }
     if (young && !g.chapter) catchUp(now); return now
   }
   if ((g.v as number) !== 1) return null
   const { site, ...rest } = g, day = dayOf(g), age = (f: Folk) => f.age === 'kid' ? .1 : f.age === 'old' ? 5.2 + (f.look % 9) * .14 : .8 + (f.look % 23) * .11
-  return { ...rest, v: 2, sites: site ? [{ ...site, tier: 1 }] : [], crafts: 0, can: g.chapter ? [] : [...FEATURES], stage: 1, tiers: {}, lofts: {}, tower: [], coats: {}, mains: {}, given: {}, boughs: {}, rings: 0, form: 0, omens: {}, decos: {}, gifts: [], bless: { at: -1, ids: [] }, boat: null, boatDay: 0, stars: 0, signs: [], hopes: [], hopeDay: 0, years: [], dream: null, dreamDay: g.chapter ? 0 : day + 1, dreamt: [], gone: [], near: '', seen: {}, events: [],
+  return { ...rest, v: 2, sites: site ? [{ ...site, tier: 1 }] : [], crafts: 0, can: g.chapter ? [] : [...FEATURES], stage: 1, tiers: {}, lofts: {}, tower: [], coats: {}, mains: {}, given: {}, boughs: {}, rings: 0, form: 0, omens: {}, gods: { came: -1, met: [0, 0, 0, 0], gifts: [0, 0, 0, 0], visit: null, flame: 0, asked: -1 }, decos: {}, gifts: [], bless: { at: -1, ids: [] }, boat: null, boatDay: 0, stars: 0, signs: [], hopes: [], hopeDay: 0, years: [], dream: null, dreamDay: g.chapter ? 0 : day + 1, dreamt: [], gone: [], near: '', seen: {}, events: [],
     folk: g.folk.map(f => { const came = g.told['born' + f.id] ?? g.t0; return { ...f, task: '', born: Math.round(came - age(f) * YEAR), came, skill: f.job && f.age !== 'kid' ? Math.min(30, Math.floor((g.t - came) / DAY)) : 0, up: [], life: [], granted: 0, title: '' as const } }), wishes: g.wishes.map(w => ({ ...w, dream: '' as const, slot: '' })) }
 }
 export const lookOf = (f: Pick<Folk, 'look' | 'age'>) => looksOf(f.look, f.age)

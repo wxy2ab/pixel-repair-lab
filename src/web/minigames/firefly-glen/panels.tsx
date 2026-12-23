@@ -18,7 +18,7 @@ import { FIELDS, plotById, roomById, ROOMS, type LandId, type MainId, type RoomI
 export type Card = { kind: 'wish' | 'folk' | 'field' | 'house' | 'hall' | 'mark' | 'main' | 'span' | 'slot'; id: string } | { kind: 'omen'; id: OmenId } | { kind: 'tree' | 'board' | 'guest' | 'sky' | 'goals' | 'boat' | 'town' | 'lands'; id: '' }
 export type Tab = 'story' | 'people' | 'works' | 'below' | 'album' | 'settings'
 /** Things a card can ask for without knowing any more than their names. */
-export type Wanted = Extract<Action, { type: 'build' | 'raise' | 'lift' | 'grow' | 'ring' | 'deco' | 'give' | 'bless' | 'star' | 'deal' | 'banquet' | 'paint' | 'carve' | 'form' | 'call' }>
+export type Wanted = Extract<Action, { type: 'build' | 'raise' | 'lift' | 'grow' | 'ring' | 'deco' | 'give' | 'bless' | 'star' | 'deal' | 'banquet' | 'paint' | 'carve' | 'form' | 'call' | 'pray' }>
 /** What every panel needs: the town, the language, faces and pictures, and a way to ask for things. */
 export type Desk = {
   g: Glen; locale: Locale; face(f: Sitter): string; /** A little picture such as `deco:fountain`; empty until it has been painted. */ picture(key: string): string
@@ -46,11 +46,11 @@ export function Sheet({ kind, title, sub, lead, desk, children }: { kind: string
 export const Badge = ({ name, tone }: { name: IconName; tone?: string }) => <span className="fg-badge" data-kind={tone}><Icon name={name} size={26} /></span>
 export const Bar = ({ share, label }: { share: number; label: string }) => <span className="fg-meter" role="img" aria-label={label}><i style={{ width: `${Math.max(0, Math.min(1, share)) * 100}%` }} /></span>
 /** A picture's name for a building in the state it is in, or in another one. */
-export const picOf = (g: Glen, id: string, tier = isMain(id) ? Math.max(1, mainLevel(g, id)) : tierOf(g, id), coat = g.coats[id] ?? 0, more: readonly string[] = g.lofts[id] ?? []) => id === 'tower' ? `work:tower:${seasonsOf(g) || seasonOf(g)}` : `work:${id}:${tier}${coat || more.length ? ':' + coat : ''}${more.length ? ':' + more.join('-') : ''}`
+export const picOf = (g: Glen, id: string, tier = isMain(id) ? Math.max(1, mainLevel(g, id)) : tierOf(g, id), coat = g.coats[id] ?? 0, more: readonly string[] = g.lofts[id] ?? []) => id === 'tower' ? `work:tower:${seasonsOf(g) || seasonOf(g)}` : id === 'altar' ? `work:altar:${g.gods.gifts.join('')}` : `work:${id}:${tier}${coat || more.length ? ':' + coat : ''}${more.length ? ':' + more.join('-') : ''}`
 /** A picture of a building or a pretty thing, or a plain drawing until it is there. */
 export function Pic({ desk, name, icon, size = 52 }: { desk: Desk; name: string; icon: IconName; size?: number }) { const src = desk.picture(name); return <span className="fg-pic" style={{ '--size': size + 'px' } as CSSProperties}>{src ? <img src={src} alt="" draggable={false} /> : <Icon name={icon} size={size * .5} />}</span> }
-export function Cost({ desk, cost }: { desk: Desk; cost: Price }) {
-  const { g, locale } = desk; return <em className="fg-cost">{(['wood', 'food', 'crafts'] as const).filter(k => cost[k] > 0).map(k => <span key={k} data-short={g[k] < cost[k] || undefined} title={UI[k][locale]}><Icon name={k} size={16} />{cost[k]}</span>)}</em>
+export function Cost({ desk, cost }: { desk: Desk; cost: Price & { glow?: number } }) {
+  const { g, locale } = desk; return <em className="fg-cost">{(['wood', 'food', 'crafts', 'glow'] as const).filter(k => (cost[k] ?? 0) > 0).map(k => <span key={k} data-short={g[k] < cost[k]! || undefined} title={UI[k][locale]}><Icon name={k} size={16} />{cost[k]}</span>)}</em>
 }
 /** How far something has come, as a row of small dots. */
 export const Pips = ({ n, of, label }: { n: number; of: number; label: string }) => <span className="fg-pips" role="img" aria-label={label}>{Array.from({ length: of }, (_, i) => <i key={i} data-on={i < n || undefined} />)}</span>
@@ -163,6 +163,7 @@ function cardFor(g: Glen, { kind, id }: Aim): Card | null {
     case 'trade': return g.boat ? { kind: 'boat', id: '' } : null
     case 'guest': return g.guest ? { kind, id: '' } : null
     case 'raise': return id && plotById.has(id) ? { kind: 'house', id } : null
+    case 'pray': return { kind: 'house', id: 'altar' }
     default: return null
   }
 }
@@ -182,7 +183,7 @@ export function GoalsCard({ desk, chapter }: { desk: Desk; chapter: Chapter }) {
 }
 
 // ---- How to play -----------------------------------------------------------------------------------------------------
-const HELP: readonly (readonly [IconName, Text])[] = [['spark', UI.help1], ['net', UI.help2], ['tree', UI.help3], ['build', UI.help4], ['under', UI.help5], ['up', UI.help8], ['span', UI.help9], ['omen', UI.help10], ['move', UI.help6], ['home', UI.help7]]
+const HELP: readonly (readonly [IconName, Text])[] = [['spark', UI.help1], ['net', UI.help2], ['tree', UI.help3], ['build', UI.help4], ['under', UI.help5], ['up', UI.help8], ['span', UI.help9], ['omen', UI.help10], ['flame', UI.help11], ['move', UI.help6], ['home', UI.help7]]
 export const Guide = ({ locale }: { locale: Locale }) => <ul className="fg-help">{HELP.map(([icon, text]) => <li key={icon}><Icon name={icon} size={24} /><span>{text[locale]}</span></li>)}</ul>
 
 // ---- First and last page ---------------------------------------------------------------------------------------------

@@ -176,7 +176,7 @@ export const LATER: readonly Chapter[] = [
   // The fifth year: Cloud Haven.
   page(37, 0, 5, T('云上有船', 'Boats on the Clouds'),
     [T('有个孩子说，云海上有一张帆。大人们说那是云。第二天，云靠了岸。', 'A child said there was a sail out on the clouds. The grown-ups said it was a cloud. The next day the cloud came in to shore.'), T('东北边漂来一座有码头的岛。码头很新，一艘船也没有。', 'An isle with a harbour has come drifting in from the north-east. The harbour is new, and there is not one boat in it.')],
-    T('大家在码头上坐了一晚，腿垂在云海上晃。有人说，好像已经到了远方。', 'People sat on the quay all evening with their legs dangling over the clouds. It felt, somebody said, as if they were already far away.'),
+    T('大家在码头上坐了一晚，腿垂在海面上晃。有人说，好像已经到了远方。', 'People sat on the quay all evening with their legs dangling over the water. It felt, somebody said, as if they were already far away.'),
     FIFTH, ['spanhaven', 'cottage', 'dock', 'apiary'], { near: 'haven', wood: 88, goals: [goal('build', 1, '架起归帆桥', 'Build the homecoming bridge', 'spanhaven'), goal('settle', 2, '云港住进 2 位居民', 'Have 2 people living in Cloud Haven', 'haven')], extra: [goal('deco', 6, '摆上 6 样装饰', 'Put up 6 decorations')] }),
   page(38, 1, 4, T('灯塔', 'The Lighthouse'),
     [T('船要回家，得先看见灯。最高的那块石头上，正好缺一座灯塔。', 'Before a boat can come home it has to see a light. The highest rock on the isle is exactly one lighthouse short.'), T('灯塔亮了，云船就会来。船上的人想要什么，就用镇上多出来的去换。', 'Once the light is burning, skyboats will come. What they ask for can be paid with whatever the town has plenty of.')],

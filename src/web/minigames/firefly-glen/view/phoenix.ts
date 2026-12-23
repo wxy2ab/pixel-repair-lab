@@ -79,7 +79,7 @@ const LAND = 3.6, SIT = 24, RISE = 3
 export class Phoenix {
   readonly group = new THREE.Group(); readonly seen: Seen[] = [{ x: 0, y: -99, z: 0, r: 0 }]
   private readonly mesh: THREE.Mesh; private readonly pose = { value: new THREE.Vector4(0, 0, 0, 1) }; private readonly plumes = { value: 1 }; private readonly beat = { value: 0 }
-  private turn = 0; private state: 'fly' | 'land' | 'sit' | 'rise' = 'fly'; private clock = 0; private rounds = 0; private tall = 0; private size = 1; private readonly perch = new THREE.Vector3(); private ring = 12
+  private turn = 0; private state: 'fly' | 'land' | 'sit' | 'rise' = 'fly'; private clock = 0; private rounds = 0; private tall = 0; private size = 1; private readonly perch = new THREE.Vector3(); private ring = 12; /** Somebody of higher rank is in the sky: it keeps below and further out. */ court = 0; private yields = 0
   private readonly a = new THREE.Vector3(); private readonly b = new THREE.Vector3(); private readonly c = new THREE.Vector3(); private readonly u = new THREE.Vector3(); private readonly w = new THREE.Vector3(); private readonly m = new THREE.Matrix4(); private readonly q = new THREE.Quaternion(); private readonly r = new THREE.Quaternion()
   constructor(look: Look, direct: boolean) {
     this.mesh = new THREE.Mesh(phoenix(direct ? .6 : 1), glenMaterial(look, { vertex: VERTEX, fragment: FRAGMENT, direct, side: THREE.DoubleSide, defines: SHY, extra: { uPose: this.pose, uPlumes: this.plumes, uBeat: this.beat } })); this.mesh.frustumCulled = false; this.mesh.castShadow = false; this.group.add(this.mesh)
@@ -88,10 +88,10 @@ export class Phoenix {
   sync(level: number, tall: number, perch: THREE.Vector3Like, ring: number) { this.group.visible = level > 0; this.plumes.value = level; this.size = [1.15, 1.4, 1.7][level - 1] ?? 1; this.tall = tall; this.perch.copy(perch); this.ring = ring }
   tickle() { if (this.state === 'sit') { this.state = 'rise'; this.clock = 0 } else this.beat.value += 1.5 }
   /** Where it would be on its round, by angle. */
-  private way(t: number, into: THREE.Vector3) { const k = 1 + .16 * Math.sin(t * 2 + 1); return into.set(TREE.x + Math.sin(t) * this.ring * 1.3 * k, this.tall * .9 + Math.sin(t * 1.5) * this.tall * .1 + 1.4, TREE.z + Math.cos(t) * this.ring * k) }
+  private way(t: number, into: THREE.Vector3) { const y = this.yields, k = (1 + .16 * Math.sin(t * 2 + 1)) * (1 + .5 * y); return into.set(TREE.x + Math.sin(t) * this.ring * 1.3 * k, this.tall * (.9 - .42 * y) + Math.sin(t * 1.5) * this.tall * .1 + 1.4, TREE.z + Math.cos(t) * this.ring * k) }
   update(now: number, dt: number) {
     if (!this.group.visible) return
-    const { a, b, c, u, w } = this, home = Math.atan2((this.perch.x - TREE.x) / 1.3, this.perch.z - TREE.z), pace = 3.9 / (this.ring * 1.15); this.clock += dt
+    this.yields += (this.court - this.yields) * Math.min(1, dt * .7); const { a, b, c, u, w } = this, home = Math.atan2((this.perch.x - TREE.x) / 1.3, this.perch.z - TREE.z), pace = 3.9 / (this.ring * 1.15); this.clock += dt
     if (this.state !== 'sit') { const before = this.turn; this.turn += pace * dt * (this.state === 'land' ? .55 : 1); if (Math.floor((before - home) / 6.283) !== Math.floor((this.turn - home) / 6.283)) this.rounds++ }
     const left = ((home - this.turn) % 6.2832 + 6.2832) % 6.2832; if (this.state === 'fly' && this.rounds > 1 && left < pace * LAND * .62) { this.state = 'land'; this.clock = 0 } if (this.state === 'land' && this.clock > LAND) { this.state = 'sit'; this.clock = 0; this.rounds = 0 } if (this.state === 'sit' && this.clock > SIT) { this.state = 'rise'; this.clock = 0 } if (this.state === 'rise' && this.clock > RISE) { this.state = 'fly'; this.clock = 0 }
     const ease = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k) }, down = this.state === 'land' ? ease(this.clock / LAND) : this.state === 'sit' ? 1 : this.state === 'rise' ? 1 - ease(this.clock / RISE) : 0

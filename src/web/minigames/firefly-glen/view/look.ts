@@ -21,6 +21,10 @@ export function sharedLook() {
     /** The house whose roof is off: where its middle is and which way it is turned; then half its width and depth, the height of its eaves and how far the roof is gone. */
     uOpen: { value: new THREE.Vector4(0, 0, 1, 0) }, uRoof: { value: new THREE.Vector4(0, 0, 0, 0) },
     uLamp: { value: blank as THREE.Texture }, uAo: { value: open as THREE.Texture }, uNoise: { value: noiseTexture() as THREE.Texture },
+    /** A blessing of the season gods on its way over the land: where it was called, how far its front has come and how strong it is; whose it is, from spring to winter; and its light. */
+    uSpell: { value: new THREE.Vector4(0, 0, 0, 0) }, uGift: { value: new THREE.Vector4(0, 0, 0, 0) }, uAura: { value: new THREE.Color(1, 1, 1) }, /** How far the lamps of the town step back for that light. */ uHush: { value: 0 }, /** By how much all trees have outgrown themselves. */ uGrown: { value: 0 },
+    /** What the town has made to shine, seen from above; see `CharmMap`. */
+    uCharm: { value: blank as THREE.Texture },
   }
 }
 export type Look = ReturnType<typeof sharedLook>
@@ -58,10 +62,21 @@ export const OVER_ROOM = /* glsl */`
   }`
 export const UNIFORMS = /* glsl */`
   #define SNOW vec3(.56, .63, .74)
-  uniform float uTime, uNight, uSnow, uWet, uExposure;
+  uniform float uTime, uNight, uSnow, uWet, uExposure, uHush, uGrown;
   uniform vec3 uSun, uSunCol, uSky, uBounce, uFocus, uWind;
   uniform vec4 uHaze, uCloud, uBox, uGust;
-  uniform sampler2D uLamp, uAo, uNoise;
+  uniform sampler2D uLamp, uAo, uNoise, uCharm;
+  uniform vec4 uSpell, uGift; uniform vec3 uAura;
+  /** How much of a blessing has reached a place, and how bright its front is there. */
+  vec2 spell(vec2 p) {
+    if (uSpell.w < .001) return vec2(0.);
+    float far = uSpell.z - distance(p, uSpell.xy) - (texture2D(uNoise, p * .011).r - .5) * 14.;
+    return vec2(smoothstep(0., 8., far), smoothstep(-1., 2.4, far) * smoothstep(15., 2.4, far)) * uSpell.w;
+  }
+  /** Snow where a blessing has been: three of the gods melt it, the fourth brings it. */
+  float snowAt(float s) { return mix(uSnow, max(uSnow, .5) * uGift.w, s); }
+  /** How brightly things shine there: houses, trees, roads. */
+  vec4 charm(vec2 p) { vec2 uv = (p - uBox.xy) * uBox.zw; return texture2D(uCharm, uv) * step(0., uv.x) * step(uv.x, 1.) * step(0., uv.y) * step(uv.y, 1.); }
   ${OVER_ROOM}`
 /** Tone and colour, used by the last pass or, on slow devices, by every material itself. */
 export const TONE = /* glsl */`
@@ -82,6 +97,15 @@ export const LIGHT = /* glsl */`
   varying vec3 vWorld; varying vec3 vN; varying float vDepth;
   vec4 nz(vec2 p) { return texture2D(uNoise, p); }
   float rnd(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  /** Petals and leaves of gold that have come down with a blessing: their colour, and how much they cover. */
+  vec4 fallen(vec2 p, float s, float near) {
+    float many = s * (uGift.x + uGift.z) * (.35 + 1.1 * nz(p * .05).r); if (many < .01) return vec4(0.);
+    vec2 q = p * 4.6, i = floor(q), f = fract(q) - .5; float own = rnd(i + 11.), a = own * 40., c = cos(a), n = sin(a); f = mat2(c, n, -n, c) * (f + (vec2(rnd(i + 5.), rnd(i + 7.)) - .5) * .42);
+    float one = smoothstep(.34, .25, length(f * vec2(1., 1.6))) * step(1. - many * .42, rnd(i + 2.));
+    return vec4(mix(mix(vec3(.84, .34, .44), vec3(.98, .72, .76), own), mix(vec3(.9, .5, .05), vec3(1., .78, .2), own), uGift.z), mix(many * .2, one, near));
+  }
+  /** Grass under a blessing: fresh green among petals, emerald, a field of gold. */
+  vec3 meadowGift(vec3 c) { float l = dot(c, vec3(.3, .6, .1)); return c * uGift.w + mix(c, vec3(.5, 1.42, .3) * l * 1.2, .7) * uGift.x + mix(c * vec3(.55, 1.12, .6), vec3(.2, 1.5, .42) * l, .5) * uGift.y + mix(c, vec3(2.3, 1.42, .24) * l * 1.12, .82) * uGift.z; }
   float cloudShade(vec2 p) { return 1. - uCloud.z * smoothstep(.45, .66, nz((p + uCloud.xy) * .0092).r); }
   float sunShade() {
     #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -106,7 +130,7 @@ export const LIGHT = /* glsl */`
     #ifdef NO_LAMPS
       vec3 lamp = vec3(0.);
     #else
-      vec3 lamp = texture2D(uLamp, uv).rgb * inside * exp(-max(above - .3, 0.) * .34) * (.72 + .28 * n.y) * mix(.75, 1., occlusion);
+      vec3 lamp = texture2D(uLamp, uv).rgb * inside * exp(-max(above - .3, 0.) * .34) * (.72 + .28 * n.y) * mix(.75, 1., occlusion) * (1. - uHush);
     #endif
     return albedo * (sun + sky + lamp * lamp * vec3(3.9, 3.4, 2.9) + lamp * .4);
   }
@@ -126,6 +150,15 @@ export const LIGHT = /* glsl */`
       gl_FragColor = vec4(toScreen(c), 1.);
     #else
       gl_FragColor = vec4(clamp(c, 0., 24.), blurFor(vDepth));
+    #endif
+  }
+  /** The same for something that dissolves into the clouds behind it: 0 all there, 1 all cloud. */
+  void dissolve(vec3 c, vec3 cloud, float gone) {
+    c = mix(hazed(c), cloud, gone);
+    #ifdef DIRECT
+      gl_FragColor = vec4(toScreen(c), 1.);
+    #else
+      gl_FragColor = vec4(clamp(c, 0., 24.), mix(blurFor(vDepth), .4, gone));
     #endif
   }`
 export const VERTEX = /* glsl */`
@@ -220,10 +253,10 @@ export const BONES = /* glsl */`
     return mat4(a.x, b.x, c.x, 0., a.y, b.y, c.y, 0., a.z, b.z, c.z, 0., a.w, b.w, c.w, 1.);
   }`
 /** Sculpted things. Per corner: colour, and `kind` = what it is made of, how much it glows (2 is a moon or a star, which is pale by day), how sheltered it is. */
-export function solidMaterial(look: Look, options: { direct?: boolean; snow?: boolean; sway?: boolean; ghost?: boolean; cut?: boolean; bones?: THREE.IUniform; halls?: THREE.IUniform; lamp?: THREE.IUniform; /** Gives way when somebody looks into the house below. */ yields?: boolean; /** Something large in the air that never blocks a close look at the town. */ shy?: boolean; extra?: Record<string, THREE.IUniform>; inside?: boolean; side?: THREE.Side } = {}) {
+export function solidMaterial(look: Look, options: { direct?: boolean; snow?: boolean; sway?: boolean; ghost?: boolean; cut?: boolean; bones?: THREE.IUniform; halls?: THREE.IUniform; lamp?: THREE.IUniform; /** Gives way when somebody looks into the house below. */ yields?: boolean; /** Something large in the air that never blocks a close look at the town. */ shy?: boolean; extra?: Record<string, THREE.IUniform>; inside?: boolean; /** A trunk; it grows along with its leaves. */ grows?: boolean; side?: THREE.Side } = {}) {
   return glenMaterial(look, {
     direct: options.direct, vertexColors: true, side: options.side, extra: { uFlame: options.lamp ?? { value: 1 }, uGhost: { value: 0 }, uCut: { value: 99 }, uTint: { value: new THREE.Color(1, 1, 1) }, ...(options.bones ? { uBones: options.bones } : {}), ...(options.halls ? { uHalls: options.halls } : {}), ...options.extra },
-    defines: { ...(options.snow === false ? {} : { SNOWY: 1 }), ...(options.sway ? { SWAY: 1 } : {}), ...(options.ghost ? { GHOST: 1 } : {}), ...(options.inside ? { INSIDE: 1 } : {}), ...(options.cut ? { CUT: 1 } : {}), ...(options.bones ? { WITH_BONES: 1 } : {}), ...(options.halls ? { HALLS: 1 } : {}), ...(options.yields ? { YIELDS: 1 } : {}), ...(options.shy ? SHY : {}) },
+    defines: { ...(options.snow === false ? {} : { SNOWY: 1 }), ...(options.sway ? { SWAY: 1 } : {}), ...(options.ghost ? { GHOST: 1 } : {}), ...(options.inside ? { INSIDE: 1 } : {}), ...(options.cut ? { CUT: 1 } : {}), ...(options.bones ? { WITH_BONES: 1 } : {}), ...(options.halls ? { HALLS: 1 } : {}), ...(options.yields ? { YIELDS: 1 } : {}), ...(options.shy ? SHY : {}), ...(options.grows ? { GROWS: 1 } : {}) },
     vertex: /* glsl */`
       #ifdef WITH_BONES
         ${BONES}
@@ -233,6 +266,9 @@ export function solidMaterial(look: Look, options: { direct?: boolean; snow?: bo
         vec3 p = position, n = normal; vCol = color; vKind = kind; vAt = p; vAtN = n;
         #ifdef USE_INSTANCING
           p = (instanceMatrix * vec4(p, 1.)).xyz; n = normalize(mat3(instanceMatrix) * n); vAt += instanceMatrix[3].xyz;
+          #ifdef GROWS
+            p = mix(instanceMatrix[3].xyz, p, 1. + uGrown);
+          #endif
         #endif
         #ifdef USE_INSTANCING_COLOR
           vCol *= instanceColor;
@@ -271,8 +307,10 @@ export function solidMaterial(look: Look, options: { direct?: boolean; snow?: bo
         vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
         vec3 keep = n, c = dressed(vCol * uTint, floor(vKind.x + .5), vAt, normalize(vAtN), n);
         float ao = vKind.z;
+        vec2 gift = spell(vWorld.xz);
         #ifdef SNOWY
-          float s = smoothstep(.02, .3, uSnow * 1.2 * smoothstep(.25, .75, keep.y) - nz(vWorld.xz * .13).r * .42 * (1.3 - uSnow)) * step(.3, ao);
+          float lies = snowAt(gift.x), s = smoothstep(.02, .3, lies * 1.2 * smoothstep(.25, .75, keep.y) - nz(vWorld.xz * .13).r * .42 * (1.3 - lies)) * step(.3, ao);
+          if (gift.x > .01 && vKind.y < .4) { vec4 f = fallen(vWorld.xz + vWorld.y, gift.x, 1. - smoothstep(.05, .2, length(fwidth(vWorld.xz)))); c = mix(c, f.rgb, f.a * smoothstep(.3, .7, keep.y) * .85); }
           // Nothing that shines keeps snow, and winter greens keep only a little.
           s *= vKind.y > .5 ? 0. : 1. - 2.4 * vKind.y; c = mix(c, SNOW, s); n = normalize(mix(n, keep, s));
         #endif
@@ -295,6 +333,17 @@ export function solidMaterial(look: Look, options: { direct?: boolean; snow?: bo
         vec3 eye = normalize(cameraPosition - vWorld); float rim = pow(1. - clamp(dot(eye, keep), 0., 1.), 3.);
         light += uSky * rim * .22 * ao * (.4 + .6 * keep.y);
         if (vKind.x > 6.5 && vKind.x < 7.5) light += (uSky * .5 + uSunCol * .5 * pow(max(dot(reflect(-eye, n), uSun), 0.), 60.)) * (.3 + .7 * rim);
+        #ifdef SNOWY
+          // Roofs of houses that have been done up gleam tile by tile, in waves from the ridge down to the eaves.
+          float gleam = charm(vWorld.xz).r * smoothstep(1.2, 2., vWorld.y - texture2D(uAo, (vWorld.xz - uBox.xy) * uBox.zw).g * 14. + 2.);
+          if (gleam > .02 && vKind.x > .5 && vKind.x < 2.5) {
+            bool wide = abs(vAtN.x) > abs(vAtN.z); vec2 tile = vec2((wide ? vAt.z : vAt.x) * 2.7, vAt.y * 3.3); tile.x += mod(floor(tile.y), 2.) * .5; vec2 id = floor(tile), in2 = fract(tile) - vec2(.5, .1); float own = rnd(id + 13.);
+            float run = pow(.5 + .5 * sin(id.y * .55 + uTime * 1.15 + own * 2.2 + (vWorld.x - vWorld.z) * .11), 10.), dot2 = exp(-in2.x * in2.x * 12. - in2.y * in2.y * 26.), glitter = step(.965, fract(own * 91. + floor(uTime * .8 + own * 7.) * .37));
+            vec3 hue = mix(vec3(1.5, .92, .34), vCol * 2.6 + vec3(.5, .4, .3), .45); light += hue * gleam * (dot2 * run * (.08 + .6 * uNight) + exp(-dot(in2, in2) * 70.) * glitter * (1.2 + 2.2 * uNight));
+          }
+        #endif
+        // The front of a blessing runs over everything as a seam of light.
+        light += (uAura * (.24 + .7 * rim) + c * uAura) * gift.y * .7 * ao;
         vec3 shine = vCol * (.34 + 3.1 * uFlame); light = vKind.y > 1.5 ? max(light, max(shine, (vCol * .63 + .27) * (1. - uNight))) : mix(light, shine, step(.5, vKind.y) * vKind.y);
         finish(light);
       }`,

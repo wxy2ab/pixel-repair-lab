@@ -71,7 +71,7 @@ npm run models:preview -- firefly-isles/shrine
 - 小装饰的文件名就是它在 [works.ts](../../src/web/minigames/firefly-glen/works.ts) `DECOS` 里的 `id`，只有「拼布气球」用 `patchwork`。会动的部件单独成一个关节，例如 `spin`、`sway`，怎么动登记在 [paints.ts](../../src/web/minigames/firefly-glen/view/paints.ts) 的 `MOVES`。小的不超过半径 1 米，`big` 的不超过半径 2 米。
 - 大树的八种枝条叫 `bough-<id>`，`root` 是第一级，`more` 是第二级加上的部分。
 - 大树长成参天树以后，树干、树根和树冠改由 [worldtree.ts](../../src/web/minigames/firefly-glen/view/worldtree.ts) 生成，再配上 `tree-door`（树根上的门）、`tree-step`（绕树的木阶）和 `tree-deck`（树上小屋）。
-- `toy-paving`、`toy-avenue`、`toy-plaza` 只用来在手册里画石板路、林荫道和大广场的小图，不会出现在镇上。
+- `toy-paving`、`toy-avenue`、`toy-plaza`、`toy-river`、`toy-woods` 只用来在手册里画石板路、林荫道、大广场、星河和萤林的小图，不会出现在镇上。
 
 ## 祥瑞
 

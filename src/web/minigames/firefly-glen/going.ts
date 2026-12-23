@@ -1,9 +1,9 @@
 // Getting about: roads that open with every bridge, errands, and how everybody decides what to do next.
-import { between, bondOf, gathering, HOUR, hourOf, isBuilt, mainLevel, pick, roll, seasonOf, seated, tierOf, type Errand, type Folk, type Glen, type Held, type Job, type Site } from './core'
+import { awaited, between, bondOf, gathering, HOUR, hourOf, isBuilt, mainLevel, pick, roll, seasonOf, seated, tierOf, type Errand, type Folk, type Glen, type Held, type Job, type Site } from './core'
 import { SEATS, standAt, standsOf } from './places'
 import type { Act } from './tales'
 import { decoById, isGrand, isSpan } from './works'
-import { approach, BOX, BRIDGES, COURTS, FIELDS, isleAt, LANDMARKS, landOf, landOfPlot, NODES, plotById, roadMap, ROADS, slotById, spanOf, SPOTS, wayDown, type LandId, type Spot, type SpotKind, type WorkId, type XZ } from './world'
+import { approach, BOX, BRIDGES, COURTS, FIELDS, isleAt, LANDMARKS, landOf, landOfPlot, NODES, onHeadland, plotById, roadMap, ROADS, slotById, spanOf, SPOTS, wayDown, type LandId, type Spot, type SpotKind, type WorkId, type XZ } from './world'
 
 export const GROUND = -99
 const GATE: XZ = { x: 20.2, z: 18.2 }
@@ -26,17 +26,27 @@ export const reaches = (g: Glen, gate: string) => net(g).open.has(gate)
 /** Whether a land is joined to the town. */
 export const opens = (g: Glen, land: LandId): boolean => land === 'glen' || reaches(g, COURTS[land].node)
 export const errand = (act: Act, at: XZ & { y?: number; face?: number }, gate: string, mins: number, more: Partial<Errand> = {}): Errand => ({ act, x: at.x, z: at.z, y: at.y ?? 0, face: at.face ?? 0, gate, plot: '', indoors: false, mins, held: '', sit: false, hall: '', ...more })
-/** A step away from somebody, facing them. Where that would be thin air, it is a step to the other side. */
+const HEADLAND = plotById.get('altar')!
+const onLand = (x: number, z: number) => x > BOX.x0 && x < BOX.x1 && z > BOX.z0 && z < BOX.z1 || !!isleAt(x, z, .98) || Math.hypot(x - HEADLAND.x, z - HEADLAND.z) < 4.2
+/** A place near somebody, or the same on their other side if that would be in the water. */
+export const ashore = (o: XZ, x: number, z: number): XZ => onLand(x, z) ? { x, z } : { x: 2 * o.x - x, z: 2 * o.z - z }
+/** A step away from somebody, facing them. Where that would be in the water, it is a step to the other side. */
 export function beside(o: XZ, angle: number): XZ & { face: number } {
   const c = Math.cos(angle), s = Math.sin(angle), at = (k: number) => ({ x: o.x + c * .8 * k, z: o.z + s * .8 * k, face: Math.atan2(-c * k, -s * k) * 180 / Math.PI }), one = at(1)
-  return one.x > BOX.x0 && one.x < BOX.x1 && one.z > BOX.z0 && one.z < BOX.z1 || isleAt(one.x, one.z, .98) ? one : at(-1)
+  return onLand(one.x, one.z) ? one : at(-1)
+}
+const CROSSINGS = new Map(Object.entries(NODES).map(([name, n]) => [`${n.x},${n.z}`, name]))
+/** Where somebody turns off who is asked to go somewhere else, and the points on the way there. Whoever is still walking keeps to the road as far as the next crossing; behind the last one it is the way they have just come. */
+function turning(f: Folk): { gate: string; way: number[] } {
+  if (!f.next || !f.way.length) return { gate: f.gate, way: f.back }
+  for (let i = 0; i < f.way.length; i += 3) { const gate = f.way[i + 2] === GROUND && CROSSINGS.get(`${f.way[i]},${f.way[i + 1]}`); if (gate) return { gate, way: f.way.slice(0, i + 3) } }
+  return { gate: f.gate, way: f.back.slice(Math.min(f.back.length, Math.max(0, f.way.length - 3))) }
 }
 /** How far somebody has to walk to a place. */
-export const walkTo = (g: Glen, f: Folk, to: XZ & { gate: string }) => { let far = 0, at: XZ = f; for (const p of [...net(g).way(f.gate, to.gate), to]) { far += Math.hypot(p.x - at.x, p.z - at.z); at = p } return far }
+export const walkTo = (g: Glen, f: Folk, to: XZ & { gate: string }) => { const { gate, way } = turning(f); let far = 0, at: XZ = f; const on = (p: XZ) => { far += Math.hypot(p.x - at.x, p.z - at.z); at = p }; for (let i = 0; i < way.length; i += 3) on({ x: way[i], z: way[i + 1] }); for (const p of net(g).way(gate, to.gate)) on(p); on(to); return far }
 /** Sends somebody along the roads to a place; what they do there begins on arrival. */
 export function send(g: Glen, f: Folk, to: Errand) {
-  const way: number[] = [...f.back]; let last = f.gate
-  const line = net(g).way(last, to.gate); for (const p of line) way.push(p.x, p.z, GROUND); last = to.gate
+  const { gate, way: first } = turning(f), way = [...first]; for (const p of net(g).way(gate, to.gate)) way.push(p.x, p.z, GROUND)
   const lead: number[] = []
   if (to.hall) { lead.push(GATE.x, GATE.z - 1, GROUND, GATE.x, 21.2, GROUND); for (const [x, y] of wayDown(to.hall)) lead.push(x, 21.2, y); lead[lead.length - 3] = to.x }
   else if (to.plot) { const p = plotById.get(to.plot); if (p) for (const q of approach(p).slice(1)) lead.push(q.x, q.z, GROUND) }
@@ -51,7 +61,7 @@ export function turnTo(g: Glen, f: Folk, act: Act, mins: number, held: Held = ''
   f.wish = 0; if (f.next && f.way.length) f.next = { ...f.next, act, mins, held }; else { f.act = act; f.until = g.t + mins; f.held = held }
 }
 /** The bridges over the clouds carry people along. */
-const overClouds = (x: number, z: number) => (x < BOX.x0 || x > BOX.x1 || z < BOX.z0) && !isleAt(x, z, 1.03)
+const overClouds = (x: number, z: number) => (x < BOX.x0 || x > BOX.x1 || z < BOX.z0) && !isleAt(x, z, 1.03) && !onHeadland(x, z)
 /** Moves somebody along for a minute. Returns the errand when they get there. */
 export function walk(g: Glen, f: Folk): Errand | null {
   let left = .31 * f.pace * (g.sky.now === 'snow' ? .86 : 1) * (g.sky.now === 'rain' ? 1.12 : 1) * (g.works.includes('paving') ? 1.06 + .05 * tierOf(g, 'paving') : 1) * (f.age === 'old' && mainLevel(g, 'healtree') > 1 ? 1.2 : 1) * (overClouds(f.x, f.z) ? 2.6 : 1)
@@ -133,7 +143,7 @@ function toWork(g: Glen, f: Folk): Errand | null {
 }
 /** Hands already at a site or on their way there. */
 export const handsAt = (g: Glen, site: Site, me?: Folk) => g.folk.filter(o => o !== me && o.task === site.plot && (o.next?.act ?? o.act) === 'build').length
-const AROUND: Readonly<Partial<Record<WorkId, readonly string[]>>> = { lamps: ['square', 'corner', 'east', 'south', 'cross', 'north'], paving: ['square', 'corner', 'cross', 'south', 'west'], avenue: ['corner', 'east', 'south', 'cross', 'lane'], plaza: ['plaza'] }
+const AROUND: Readonly<Partial<Record<WorkId, readonly string[]>>> = { lamps: ['square', 'corner', 'east', 'south', 'cross', 'north'], paving: ['square', 'corner', 'cross', 'south', 'west'], avenue: ['corner', 'east', 'south', 'cross', 'lane'], plaza: ['plaza'], riverlight: ['pier', 'bank'], woodlight: ['forest', 'wood', 'pass'] }
 function siteStand(g: Glen, f: Folk): Errand | null {
   // Everybody wants to help with a bridge or a main building; anything else is done by whoever lives nearby.
   const at = here(f), list = g.sites.map(s => ({ s, land: landOf(gateOfSite(s)), hands: handsAt(g, s, f), big: isGrand(s.work) })).filter(q => q.hands < (q.big ? 5 : 3) && reaches(g, gateOfSite(q.s)) && (q.land === at || q.land === 'glen' || at === 'glen'))
@@ -188,6 +198,8 @@ function leisure(g: Glen, f: Folk): Errand {
     add(season < 3 && f.age !== 'old' && h < 18 ? .6 : 0, () => atSpot(g, f, 'kite', 'stroll', mins)); add(f.trait === 'dreamer' || f.trait === 'shy' ? 1.3 : .4, () => atSpot(g, f, 'paint', 'paint', mins, 'brush')); add(season < 3 ? .8 : 0, () => atSpot(g, f, 'picnic', 'picnic', mins)); add(1, () => atSpot(g, f, 'bench', 'rest', mins)); add(1.1, () => atSpot(g, f, 'tree', 'rest', mins))
     add(land === 'glen' ? 0 : 1.2, () => atSpot(g, f, 'main', roll(g) < .6 ? 'view' : 'cheer', mins)); add(season < 3 && land !== 'glen' ? .6 : 0, () => atSpot(g, f, 'garden', 'stroll', mins))
     if (land === 'glen') {
+      // A walk up to the altar, more often while the flame is burning.
+      add(isBuilt(g, 'altar') && h < 20 ? g.gods.flame > g.t ? 2.2 : 1 : 0, () => atPlot(g, f, 'altar', 'guest', roll(g) < .7 ? 'pray' : 'view', mins))
       add(g.marks.includes('bench') ? 1.4 : 0, () => errand('rest', { x: LANDMARKS.bench.x - .2, z: LANDMARKS.bench.z + (roll(g) < .5 ? -.35 : .35), face: -90, y: .1 }, 'west', mins, { sit: true }))
       add(g.marks.includes('lamb') && f.age !== 'grown' ? 1 : 0, () => atSpot(g, f, 'pasture', 'flock', mins)); add(g.marks.includes('sunring') ? .7 : 0, () => errand('rest', { x: LANDMARKS.sunring.x + .1, z: LANDMARKS.sunring.z + .1, y: .12 }, 'southeast', mins, { sit: true }))
     }
@@ -225,6 +237,12 @@ export function decide(g: Glen, f: Folk) {
   const h = hourOf(g), wake = (f.age === 'old' ? 5.6 : f.age === 'kid' ? 6.8 : 6.2) + lean(f) * .6, bed = (f.age === 'kid' ? 20.4 : f.age === 'old' ? 21 : 21.8) + lean(f) + (gathering(g) ? 2 : 0)
   if (h >= bed || h < wake) { if (f.act === 'sleep' && f.inside === f.home) { f.until = g.t + 20; return } send(g, f, goHome(f, 'sleep', 30)); return }
   if (f.act === 'sleep') { f.act = 'eat'; f.until = g.t + between(g, 15, 55); return }
+  // When one of the gods is near, everybody comes together and looks up.
+  const sent = awaited(g)
+  if (sent) {
+    const court = COURTS[courtFor(g, f)], here = g.t >= sent.from, a = (f.id * 2.39996) % 6.28, r = Math.min(court.r - .6, 1.5 + (f.id * 7 % 5) * .55), mood = roll(g)
+    send(g, f, errand(here ? mood < .55 ? 'cheer' : mood < .8 ? 'dance' : 'view' : 'chat', { x: court.x + Math.cos(a) * r, z: court.z + Math.sin(a) * r, face: here ? 160 + (f.id * 13 % 60) : Math.atan2(-Math.cos(a), -Math.sin(a)) * 180 / Math.PI }, court.node, (here ? sent.until : sent.from) - g.t + 1)); return
+  }
   if (gathering(g) || g.dance > g.t && h >= 18) {
     // On the night of the Harvest Feast half the town sits at the long table, and the others dance inside its curve.
     const land = courtFor(g, f), court = COURTS[land], early = h < 18, feast = seated(g), seats = feast && land === 'glen' && roll(g) < .55 ? SEATS.filter(s => !taken(g, f, s.x, s.z)) : []

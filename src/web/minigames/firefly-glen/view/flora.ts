@@ -6,7 +6,7 @@ import { COURTS, dice, FIELDS, noise, POND, rimShare, river, riverGap, ROADS, ro
 import type { Leaf, SeasonLook } from './daylight'
 import type { Turf } from './ground'
 import { glenMaterial, OVER_ROOM, solidMaterial, type Look } from './look'
-import { areaOf, BEDS, freeGround, plotsOn, pondGap, roadGap, slotsOn, type Relief } from './maps'
+import { areaOf, BEDS, freeGround, plotsOn, pondGap, roadGap, slotsOn, type Area, type Relief } from './maps'
 
 // ---- Leaf pictures ---------------------------------------------------------------------------------------------------
 const CELL = 128
@@ -100,24 +100,26 @@ export function trunkGeometry(lines: readonly (readonly (readonly [number, numbe
 }
 
 const LEAF_VERTEX = /* glsl */`
-  attribute vec2 corner; attribute vec3 own; varying vec2 vUv; varying vec3 vOwn; varying float vBare; uniform float uBare, uFlutter, uSwing;
+  attribute vec2 corner; attribute vec3 own; varying vec2 vUv; varying vec3 vOwn; varying float vBare; varying vec2 vSpell; varying float vCharm; uniform float uBare, uFlutter, uSwing;
   vec3 leafPlace(out vec4 mv) {
-    mat4 im = modelMatrix;
+    mat4 im = modelMatrix; float grown = 1.;
     #ifdef USE_INSTANCING
-      im = modelMatrix * instanceMatrix;
+      im = modelMatrix * instanceMatrix; grown += uGrown;
     #endif
-    vec4 w = im * vec4(position, 1.); float scale = length(im[1].xyz), high = w.y - im[3].y;
+    vec4 w = im * vec4(position, 1.); w.xyz = mix(im[3].xyz, w.xyz, grown); float scale = length(im[1].xyz) * grown, high = w.y - im[3].y;
+    // A blessing brings back lost leaves, and that of summer makes every crown swell.
+    vSpell = spell(w.xz); vCharm = charm(im[3].xz).g; float lush = vSpell.x * uGift.y; w.xyz += vec3(w.x - im[3].x, high * .4, w.z - im[3].z) * lush * .15;
     w.xyz = swayed(w.xyz, high * uSwing); vOwn = own; vUv = uv;
     // Leaves drop one by one; some of the cards stay as bare twigs.
-    float gone = step(own.z, uBare * 1.02); vBare = gone * step(.42, fract(own.z * 7.3)); float size = scale * mix(1., vBare, gone);
+    float gone = step(own.z, uBare * 1.02 * (1. - vSpell.x * (1. - uGift.w))); vBare = gone * step(.42, fract(own.z * 7.3)); float size = scale * mix(1., vBare, gone) * (1. + .3 * lush + .3 * vSpell.y);
     // Vines go up with a roof that is taken off, and so do branches that hang over it.
     float off = overRoom(w.xyz); w.y += off * 2.6; size *= 1. - off;
     float turn = sin(uTime * 1.9 + own.x * 40. + w.x) * (.05 + uWind.z * .12) * uFlutter; vec2 c = vec2(corner.x * cos(turn) - corner.y * sin(turn), corner.x * sin(turn) + corner.y * cos(turn));
     mv = viewMatrix * w; mv.xy += c * size; mv.z += corner.y * .12 * size; return w.xyz;
   }`
-export function leafMaterial(look: Look, atlas: THREE.Texture, cell: number, tints: readonly [THREE.Color, THREE.Color], bare: { value: number }, direct: boolean, twinkle = false, more: { /** Every card has a colour of its own. */ toned?: boolean; /** How far the leaves lean in the wind. */ swing?: number; /** Between which heights the light of the great tree fades, and how far its leaves open up for whatever lies behind. */ glow?: { value: THREE.Vector2 }; veil?: { value: THREE.Vector3 } } = {}) {
+export function leafMaterial(look: Look, atlas: THREE.Texture, cell: number, tints: readonly [THREE.Color, THREE.Color], bare: { value: number }, direct: boolean, twinkle = false, more: { /** Colours under a blessing; without them the leaves only catch its light. */ blessed?: readonly [THREE.Color, THREE.Color]; /** Every card has a colour of its own. */ toned?: boolean; /** How far the leaves lean in the wind. */ swing?: number; /** Between which heights the light of the great tree fades, and how far its leaves open up for whatever lies behind. */ glow?: { value: THREE.Vector2 }; veil?: { value: THREE.Vector3 }; /** How much of it glitters by day and by night, as if it were cut from glass. */ gleam?: number } = {}) {
   return glenMaterial(look, {
-    direct, extra: { uLeaf: { value: atlas }, uCell: { value: cell }, uA: { value: tints[0] }, uB: { value: tints[1] }, uBare: bare, uFlutter: { value: 1 }, uSwing: { value: more.swing ?? .55 }, ...(twinkle ? { uGlow: more.glow ?? { value: new THREE.Vector2(7.2, 12.5) } } : {}), ...(more.veil ? { uVeil: more.veil } : {}) }, defines: { ...(twinkle ? { TWINKLE: 1 } : {}), ...(more.veil ? { VEIL: 1 } : {}), ...(more.toned ? { TONED: 1 } : {}) },
+    direct, extra: { uLeaf: { value: atlas }, uCell: { value: cell }, uA: { value: tints[0] }, uB: { value: tints[1] }, uC: { value: (more.blessed ?? tints)[0] }, uD: { value: (more.blessed ?? tints)[1] }, uBare: bare, uFlutter: { value: 1 }, uSwing: { value: more.swing ?? .55 }, ...(twinkle ? { uGlow: more.glow ?? { value: new THREE.Vector2(7.2, 12.5) } } : {}), ...(more.veil ? { uVeil: more.veil } : {}) }, defines: { ...(twinkle ? { TWINKLE: 1 } : {}), ...(more.veil ? { VEIL: 1 } : {}), ...(more.toned ? { TONED: 1 } : {}), ...(more.gleam ? { GLASS: more.gleam.toFixed(2) } : {}) },
     vertex: LEAF_VERTEX + /* glsl */`
       varying vec3 vTone;
       #ifdef TONED
@@ -138,7 +140,7 @@ export function leafMaterial(look: Look, atlas: THREE.Texture, cell: number, tin
         place(vec4(w, 1.), n); vWorld = w + (vec4(corner, 0., 0.) * viewMatrix).xyz; vDepth = -mv.z; gl_Position = projectionMatrix * mv;
       }`,
     fragment: /* glsl */`
-      varying vec2 vUv; varying vec3 vOwn, vTone; varying float vBare; uniform sampler2D uLeaf; uniform float uCell; uniform vec3 uA, uB;
+      varying vec2 vUv, vSpell; varying vec3 vOwn, vTone; varying float vBare, vCharm; uniform sampler2D uLeaf; uniform float uCell; uniform vec3 uA, uB, uC, uD;
       #ifdef TWINKLE
         uniform vec2 uGlow;
       #endif
@@ -162,16 +164,32 @@ export function leafMaterial(look: Look, atlas: THREE.Texture, cell: number, tin
         // The alpha channel carries the blur of the lens, so outlines are softened with a little noise instead.
         float far = clamp(lod * .4, 0., 1.) * step(.5, vBare); if (a < .5 - far * .16 + (rnd(gl_FragCoord.xy) - .5) * mix(.34, .12, far)) discard;
         vec3 n = normalize(vN + vec3(vUv.x - .5, 0., vUv.y - .5) * .3), col = mix(uA, uB, vOwn.x * .75 + t.r * .25) * vTone * (.62 + .5 * t.r);
-        float shade = vOwn.y; if (vBare > .5) { col = mix(vec3(.2, .14, .11) * (.7 + .6 * t.r), vec3(.27, .235, .23), far); shade = min(1., shade + .2); }
-        float snow = smoothstep(.25, .7, uSnow * (.45 + n.y * .75) + (vOwn.x - .5) * .3 * (1. - far * .7)) * max(step(.3, t.r), far); col = mix(col, SNOW, snow * mix(.82, .6 - far * .12, vBare));
+        if (vSpell.x > .001) col = mix(col, mix(uC, uD, vOwn.x * .75 + t.r * .25) * mix(vec3(1.), vTone, .6) * (.66 + .46 * t.r), vSpell.x);
+        float shade = vOwn.y; if (vBare > .5) { col = mix(vec3(.2, .14, .11) * (.7 + .6 * t.r), vec3(.27, .235, .23), far); col = mix(col, uD, vSpell.x * uGift.w * .8); shade = min(1., shade + .2); }
+        float snow = smoothstep(.25, .7, snowAt(vSpell.x) * (1. - .72 * vSpell.x) * (.45 + n.y * .75) + (vOwn.x - .5) * .3 * (1. - far * .7)) * max(step(.3, t.r), far); col = mix(col, SNOW, snow * mix(.82, .6 - far * .12, vBare));
         vec3 light = lit(col, n, .5, shade * shade * .9 + .1);
         // Sun shining through from behind.
         vec3 eye = normalize(vWorld - cameraPosition); float through = pow(max(dot(eye, uSun), 0.), 3.) * .6 + .05; light += col * uSunCol * through * shade * (1. - snow) * cloudShade(vWorld.xz) * vec3(1., 1.05, .7);
         #ifdef TWINKLE
           // The great tree keeps a light of its own, warmest low in the crown.
-          light += col * vec3(1.55, 1.12, .42) * uNight * (.16 + .5 * smoothstep(uGlow.y, uGlow.x, vWorld.y)) * (.55 + .45 * shade);
+          light += col * mix(vec3(1.55, 1.12, .42), uAura * .8, vSpell.x) * uNight * (.16 + .5 * smoothstep(uGlow.y, uGlow.x, vWorld.y)) * (.55 + .45 * shade);
           float spark = step(.955, fract(vOwn.z * 53. + floor(uTime * .35 + vOwn.x * 9.) * .37)) * smoothstep(.2, .0, length(vUv - .5)); light += vec3(1.6, 1.25, .45) * spark * uNight * 5.;
         #endif
+        // Leaf after leaf lights up: always a few in a well kept wood, all over the place under a blessing.
+        float gleam = max(vCharm * (.2 + .8 * uNight), vSpell.x);
+        #ifdef GLASS
+          gleam = max(gleam, GLASS); light += (uSky * .5 + vec3(.1, .16, .24) * uNight) * pow(1. - abs(dot(n, eye)), 2.) * shade;
+        #endif
+        if (gleam > .01) {
+          float beat = uTime * (.45 + .5 * fract(vOwn.z * 7.)) + vOwn.z * 40., one = step(1. - (.2 - .07 * vSpell.x) * gleam, fract(vOwn.z * 53. + floor(beat) * .37)) * sin(3.1416 * fract(beat)), wave = pow(.5 + .5 * sin(vWorld.x * .13 + vWorld.z * .1 + vWorld.y * .16 - uTime * .85), 5.);
+          vec3 hue = mix(mix(vec3(1.5, 1.05, .42), mix(vec3(1.35, .6, .85), vec3(.55, 1.35, .95), step(.75, vOwn.x)), step(.5, vOwn.x)), mix(uAura * 1.5, vec3(1.7, 1.35, .7), step(.62, fract(vOwn.x * 5.3))), vSpell.x);
+          #ifdef GLASS
+            hue = mix(vec3(.75, 1.25, 1.75), vec3(1.5, 1.4, 1.6), step(.55, vOwn.x));
+          #endif
+          float fine = 1. / (.0016 + dot(fwidth(vUv), fwidth(vUv)) * 1.6), dots = 0., thrift = pow(.0016 * fine, .52); for (int k = 0; k < 3; k++) { vec2 o = vUv - .5 - (vec2(fract(vOwn.z * (91. + float(k) * 37.)), fract(vOwn.z * (57. + float(k) * 71.))) - .5) * .62; dots += (exp(-dot(o, o) * fine) + mix(.1, .025, vSpell.x) * exp(-dot(o, o) * 60.)) * thrift; }
+          light += hue * one * (dots * 4.6 + .03 * vSpell.x) * (.55 + .75 * uNight); light += (col * 1.5 + hue * .1) * wave * (vCharm * .55 * uNight + vSpell.x * .4 * (.35 + .65 * uNight)) * shade;
+        }
+        light += (uAura * .5 + col * uAura * 1.4) * vSpell.y * (.35 + .65 * shade);
         finish(light);
       }`,
   })
@@ -180,13 +198,15 @@ export function leafMaterial(look: Look, atlas: THREE.Texture, cell: number, tin
 export function leafDepth(look: Look, atlas: THREE.Texture, cell: number, bare: { value: number }, swing = .55, /** Share of the leaves that let the light through. */ thin: { value: number } = { value: 0 }) {
   return new THREE.ShaderMaterial({
     uniforms: { ...look, uLeaf: { value: atlas }, uCell: { value: cell }, uBare: bare, uFlutter: { value: 0 }, uSwing: { value: swing }, uThin: thin }, side: THREE.DoubleSide,
-    vertexShader: `#include <common>\n uniform float uTime, uNight, uSnow, uWet, uExposure; uniform vec3 uWind; uniform vec4 uGust;\n varying vec2 vZW; uniform float uThin; vec3 swayed(vec3 w, float h) { return w; } ${OVER_ROOM} ${LEAF_VERTEX} void main() { vec4 mv; leafPlace(mv); gl_Position = projectionMatrix * mv; if (fract(own.x * 37.7) < uThin) gl_Position = vec4(2., 2., 2., 1.); vZW = gl_Position.zw; }`,
+    vertexShader: `#include <common>\n uniform float uTime, uNight, uSnow, uWet, uExposure, uGrown; uniform vec3 uWind; uniform vec4 uGust;\n varying vec2 vZW; uniform float uThin; uniform vec4 uGift; vec3 swayed(vec3 w, float h) { return w; } vec2 spell(vec2 p) { return vec2(0.); } vec4 charm(vec2 p) { return vec4(0.); } ${OVER_ROOM} ${LEAF_VERTEX} void main() { vec4 mv; leafPlace(mv); gl_Position = projectionMatrix * mv; if (fract(own.x * 37.7) < uThin) gl_Position = vec4(2., 2., 2., 1.); vZW = gl_Position.zw; }`,
     fragmentShader: `#include <packing>\n varying vec2 vUv; varying vec3 vOwn; varying float vBare; varying vec2 vZW; uniform sampler2D uLeaf; uniform float uCell; void main() { float cell = mix(uCell, 3., step(.5, vBare)); if (texture2D(uLeaf, vec2((clamp(vUv, .012, .988).x + cell) * .25, clamp(vUv.y, .012, .988))).a < .45) discard; gl_FragColor = packDepthToRGBA(.5 * vZW.x / vZW.y + .5); }`,
   })
 }
 
 // ---- Where everything grows ------------------------------------------------------------------------------------------
 export type Tree = { kind: Kind; x: number; z: number; s: number; turn: number; tone: number }
+/** The patch of shade under a tree. */
+export const shadeOf = (t: Tree) => ({ x: t.x, z: t.z, r: t.kind === 'bush' ? .5 * t.s : 1.1 * t.s })
 type Setter = (kind: Kind, x: number, z: number, s: number) => void
 /** Trees follow the land: pines on the heights, birches at the edge of the wood, willows by the water, blossom near homes. */
 export function plantTrees(relief: Relief, land: LandId): Tree[] {
@@ -264,9 +284,11 @@ export function avenue(land: LandId, others: readonly Tree[]): Tree[] {
 /** Leaves of an isle keep to its own hue. */
 const HUES: Readonly<Record<LandId, readonly [number, number, number]>> = { glen: [1, 1, 1], wish: [.92, 1.04, 1.04], herb: [1.04, 1.06, .86], mount: [1, 1, 1], haven: [1.08, 1, .9], star: [.94, 1.06, 1.5] }
 type Sort = { leaves: THREE.BufferGeometry; wood: THREE.BufferGeometry; skin: THREE.ShaderMaterial; shade: THREE.Material }
+/** Leaves that no season changes. */
+export type Dress = { id: string; tints: (kind: Kind) => readonly [THREE.Color, THREE.Color]; gleam?: number }
 /** Everything that grows, for all lands: shapes and materials are made once and shared. */
 export class Plants {
-  readonly atlas = leafAtlas(); readonly bloom = { value: 1 }; private readonly bares = new Map<Kind, { value: number }>(); private readonly sorts = new Map<Kind, Sort>(); private bare = 0
+  readonly atlas = leafAtlas(); readonly bloom = { value: 1 }; private readonly bares = new Map<Kind, { value: number }>(); private readonly sorts = new Map<string, Sort>(); private bare = 0
   private readonly tuft: THREE.BufferGeometry; private readonly tall: THREE.BufferGeometry; private readonly reed: THREE.BufferGeometry; private readonly bud: THREE.BufferGeometry; private readonly budSkin: THREE.Material
   constructor(private readonly look: Look, private readonly season: SeasonLook, private readonly trunk: THREE.Material, private readonly night: { value: number }, private readonly options: { direct: boolean; rich: number }) {
     const roll = dice(5150), blade = (n: number, high: number, wide: number, spread: number, lean: number) => {
@@ -282,40 +304,56 @@ export class Plants {
     { const f = petals.length / 3; petals.push(-.012, 0, 0, .012, 0, 0, 0, .3, 0, 0, 0, -.012, 0, 0, .012, 0, .3, 0); pc.push(0, 0, 0, 0, 0, 0); pi.push(f, f + 1, f + 2, f + 3, f + 4, f + 5) }
     this.bud = new THREE.BufferGeometry(); this.bud.setAttribute('position', new THREE.Float32BufferAttribute(petals, 3)); this.bud.setAttribute('head', new THREE.Float32BufferAttribute(pc, 1)); this.bud.setIndex(pi); this.bud.setAttribute('normal', new THREE.Float32BufferAttribute(petals.map((_, i) => i % 3 === 1 ? 1 : 0), 3))
     this.budSkin = glenMaterial(look, { direct: options.direct, side: THREE.DoubleSide, extra: { uBloom: this.bloom, uStem: { value: season.grassB } },
-      vertex: 'attribute float head; varying float vHead; varying vec3 vTone; uniform float uBloom; void main() { vHead = head; vTone = vec3(1.);\n#ifdef USE_INSTANCING_COLOR\n vTone = instanceColor;\n#endif\n float grow = smoothstep(0., .3, uBloom - fract(instanceMatrix[3].x * 3.7) * .7); vec4 w = modelMatrix * instanceMatrix * vec4(position * vec3(mix(1., grow, step(.5, head)), grow, mix(1., grow, step(.5, head))), 1.); w.xyz = swayed(w.xyz, position.y * 3.); place(w, vec3(0., 1., 0.)); }',
+      vertex: 'attribute float head; varying float vHead; varying vec3 vTone; uniform float uBloom; void main() { vHead = head; vTone = vec3(1.);\n#ifdef USE_INSTANCING_COLOR\n vTone = instanceColor;\n#endif\n vec2 gift = spell(instanceMatrix[3].xz); float grow = (1. + .5 * gift.x * (uGift.x + uGift.y)) * smoothstep(0., .3, max(uBloom, gift.x * (1. - uGift.w)) - fract(instanceMatrix[3].x * 3.7) * .7); vec4 w = modelMatrix * instanceMatrix * vec4(position * vec3(mix(1., grow, step(.5, head)), grow, mix(1., grow, step(.5, head))), 1.); w.xyz = swayed(w.xyz, position.y * 3.); place(w, vec3(0., 1., 0.)); }',
       fragment: 'uniform vec3 uStem; varying float vHead; varying vec3 vTone; void main() { vec3 col = mix(uStem, mix(vec3(.95, .7, .16), vTone, smoothstep(.66, .8, vHead)), step(.3, vHead)); finish(lit(col, normalize(vec3(0., 1., 0.) + (vWorld - cameraPosition) * -.006), .4, 1.)); }' })
   }
-  private sort(kind: Kind): Sort {
-    let s = this.sorts.get(kind); if (s) return s
+  private sort(kind: Kind, dress?: Dress): Sort {
+    let s = this.sorts.get(dress ? dress.id + kind : kind); if (s) return s
+    if (dress) {
+      const { leaves, wood } = this.sort(kind), { look, season, options: { direct } } = this, { cell } = CROWNS[kind], bare = { value: 0 }, skin = leafMaterial(look, this.atlas, cell, dress.tints(kind), bare, direct, false, { blessed: season.blessed[kind === 'vine' ? 'bush' : kind], gleam: dress.gleam }); skin.shadowSide = THREE.DoubleSide
+      s = { leaves, wood, skin, shade: leafDepth(look, this.atlas, cell, bare) }; this.sorts.set(dress.id + kind, s); return s
+    }
     const { look, season, options: { direct, rich } } = this, crown = CROWNS[kind], bare = { value: this.bareness(kind) }; this.bares.set(kind, bare)
-    const skin = leafMaterial(look, this.atlas, crown.cell, season.leaves[kind === 'vine' ? 'bush' : kind], bare, direct); skin.shadowSide = THREE.DoubleSide
+    const skin = leafMaterial(look, this.atlas, crown.cell, season.leaves[kind === 'vine' ? 'bush' : kind], bare, direct, false, { blessed: season.blessed[kind === 'vine' ? 'bush' : kind] }); skin.shadowSide = THREE.DoubleSide
     s = { leaves: crownGeometry({ ...crown, cards: Math.round(crown.cards * rich) }, 90 + kind.length * 7), wood: trunkGeometry(crown.trunk, crown.bark), skin, shade: leafDepth(look, this.atlas, crown.cell, bare) }; this.sorts.set(kind, s); return s
   }
   private bareness(kind: Kind) { return kind === 'pine' ? 0 : kind === 'bush' || kind === 'vine' ? this.bare * .6 : this.bare }
   setBare(bare: number) { this.bare = bare; for (const [kind, v] of this.bares) v.value = this.bareness(kind) }
   /** Puts trees on a land. `round` tells the picture when none of them can be seen. */
-  stand(list: readonly Tree[], land: LandId, y: (x: number, z: number) => number, round?: THREE.Sphere): THREE.InstancedMesh[] {
+  stand(list: readonly Tree[], land: LandId, y: (x: number, z: number) => number, round?: THREE.Sphere, dress?: Dress): THREE.InstancedMesh[] {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color(), out: THREE.InstancedMesh[] = []
     for (const kind of new Set(list.map(t => t.kind))) {
-      const hue = HUES[kind === 'violet' ? 'glen' : land], some = list.filter(t => t.kind === kind), s = this.sort(kind), leaves = new THREE.InstancedMesh(s.leaves, s.skin, some.length), wood = new THREE.InstancedMesh(s.wood, this.trunk, some.length)
+      const hue = HUES[kind === 'violet' ? 'glen' : land], some = list.filter(t => t.kind === kind), s = this.sort(kind, dress), leaves = new THREE.InstancedMesh(s.leaves, s.skin, some.length), wood = new THREE.InstancedMesh(s.wood, this.trunk, some.length)
       for (const [i, t] of some.entries()) { m.compose(new THREE.Vector3(t.x, y(t.x, t.z) - .04, t.z), q.setFromAxisAngle(up, t.turn), new THREE.Vector3(t.s, t.s * (.94 + t.tone * .16), t.s)); leaves.setMatrixAt(i, m); wood.setMatrixAt(i, m); leaves.setColorAt(i, c.setRGB((.86 + t.tone * .28) * hue[0], (.9 + (1 - t.tone) * .2) * hue[1], (.88 + ((t.tone * 7) % 1) * .2) * hue[2])) }
       leaves.customDepthMaterial = s.shade; leaves.castShadow = wood.castShadow = leaves.receiveShadow = true; leaves.renderOrder = 2
       for (const mesh of kind === 'vine' ? [leaves] : [leaves, wood]) { if (round) mesh.boundingSphere = round; else mesh.frustumCulled = false; out.push(mesh) }
     }
     return out
   }
+  private blades(turf: Turf) {
+    // A blade can be thinner than a pixel. Its values then run past both ends, so the shader clamps them.
+    return glenMaterial(this.look, {
+      direct: this.options.direct, side: THREE.DoubleSide, extra: { uGrassA: { value: this.season.grassA }, uGrassB: { value: this.season.grassB }, uGrassC: { value: this.season.grassC }, uBase: { value: turf.base }, uTheme: { value: turf.theme } },
+      vertex: 'attribute float tip; varying float vTip; varying vec3 vRoot; varying vec2 vSpell; void main() { vRoot = instanceMatrix[3].xyz; vSpell = spell(vRoot.xz); vec4 w = modelMatrix * instanceMatrix * vec4(position * (1. + .35 * vSpell.x * uGift.y + .4 * vSpell.y), 1.); vTip = tip; w.y -= snowAt(vSpell.x) * tip * .1; w.xyz = swayed(w.xyz, tip * 1.5); place(w, vec3(0., 1., 0.)); }',
+      fragment: /* glsl */`
+        uniform vec3 uGrassA, uGrassB, uGrassC, uBase; uniform vec4 uTheme; varying float vTip; varying vec3 vRoot; varying vec2 vSpell;
+        void main() { float tip = clamp(vTip, 0., 1.); vec2 p = vRoot.xz; vec4 a = nz(p * .017), b = nz(p * .083), c = nz(p * .39 + .3); float lush = smoothstep(2.4, .5, vRoot.y - uBase.x) * .35 + a.r * .55 + b.r * .3; vec3 col = mix(uGrassC, uGrassA, smoothstep(.12, .5, lush)); col = mix(col, uGrassB, smoothstep(.5, .92, lush)); col = mix(col, uTheme.rgb * dot(col, vec3(.3, .6, .1)), uTheme.a); col *= (.8 + .24 * c.r + .08) * mix(.72, 1.34, tip); col = mix(col, meadowGift(col), vSpell.x); col = mix(col, SNOW, smoothstep(.3, .9, snowAt(vSpell.x) * 1.2 - b.r * .3) * (.35 + .65 * tip)); vec3 light = lit(col, normalize(vec3(0., 1., 0.) + vec3(c.r - .5, 0., b.g - .5) * .3), .12, 1.); float beat = uTime * .7 + rnd(vRoot.xz) * 30.; light += uAura * tip * (vSpell.y * .5 + vSpell.x * step(.93, rnd(vRoot.xz + floor(beat))) * sin(3.1416 * fract(beat)) * 2.4); finish(light); }`,
+    })
+  }
+  /** Grass on the coast, where nobody keeps a garden. `where` tells how thickly it grows. */
+  verge(turf: Turf, y: (x: number, z: number) => number, area: Area, where: (x: number, z: number) => number, round: THREE.Sphere): THREE.Object3D[] {
+    const { rich } = this.options, roll = dice(7272), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), skin = this.blades(turf)
+    return ([[this.tuft, 2600], [this.tall, 1100]] as const).map(([shape, n]) => {
+      const mesh = new THREE.InstancedMesh(shape, skin, Math.round(n * rich)); let k = 0
+      for (let i = 0; i < 26000 && k < mesh.instanceMatrix.count; i++) { const x = area.x0 + roll() * (area.x1 - area.x0), z = area.z0 + roll() * (area.z1 - area.z0); if (roll() > where(x, z)) continue; const s = .75 + roll() * .7; m.compose(new THREE.Vector3(x, y(x, z) - .02, z), q.setFromAxisAngle(up, roll() * 6.28), new THREE.Vector3(s, s, s)); mesh.setMatrixAt(k++, m) }
+      mesh.count = k; mesh.boundingSphere = round; mesh.receiveShadow = true; return mesh
+    })
+  }
   /** Grass, reeds and wild flowers of a land. They take their colour from the meadow under them, so only their shape shows. */
   meadow(land: LandId, relief: Relief, turf: Turf, round?: THREE.Sphere): THREE.Object3D[] {
     const { look, season, options: { direct, rich } } = this, out: THREE.Object3D[] = [], roll = dice(5151 + land.length * 31), area = areaOf(land), grid = relief.of(land), glen = land === 'glen', isle = isleById.get(land as never), share = glen ? 1 : .3, court = COURTS[land], homes = plotsOn(land), slots = slotsOn(land), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color()
     const keep = <M extends THREE.InstancedMesh>(mesh: M) => { if (round) mesh.boundingSphere = round; else mesh.frustumCulled = false; mesh.receiveShadow = true; out.push(mesh); return mesh }
-    // A blade can be thinner than a pixel. Its values then run past both ends, so the shader clamps them.
-    const skin = glenMaterial(look, {
-      direct, side: THREE.DoubleSide, extra: { uGrassA: { value: season.grassA }, uGrassB: { value: season.grassB }, uGrassC: { value: season.grassC }, uBase: { value: turf.base }, uTheme: { value: turf.theme } },
-      vertex: 'attribute float tip; varying float vTip; varying vec3 vRoot; void main() { vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.); vRoot = instanceMatrix[3].xyz; vTip = tip; w.y -= uSnow * tip * .1; w.xyz = swayed(w.xyz, tip * 1.5); place(w, vec3(0., 1., 0.)); }',
-      fragment: /* glsl */`
-        uniform vec3 uGrassA, uGrassB, uGrassC, uBase; uniform vec4 uTheme; varying float vTip; varying vec3 vRoot;
-        void main() { float tip = clamp(vTip, 0., 1.); vec2 p = vRoot.xz; vec4 a = nz(p * .017), b = nz(p * .083), c = nz(p * .39 + .3); float lush = smoothstep(2.4, .5, vRoot.y - uBase.x) * .35 + a.r * .55 + b.r * .3; vec3 col = mix(uGrassC, uGrassA, smoothstep(.12, .5, lush)); col = mix(col, uGrassB, smoothstep(.5, .92, lush)); col = mix(col, uTheme.rgb * dot(col, vec3(.3, .6, .1)), uTheme.a); col *= (.8 + .24 * c.r + .08) * mix(.72, 1.34, tip); col = mix(col, SNOW, smoothstep(.3, .9, uSnow * 1.2 - b.r * .3) * (.35 + .65 * tip)); finish(lit(col, normalize(vec3(0., 1., 0.) + vec3(c.r - .5, 0., b.g - .5) * .3), .12, 1.)); }`,
-    })
+    const skin = this.blades(turf)
     const strew = (geometry: THREE.BufferGeometry, material: THREE.Material, want: number, tries: number, where: (x: number, z: number) => number, size: number, more: readonly (readonly [number, number, number])[] = []) => {
       const at: (readonly [number, number, number])[] = []
       for (let i = 0; i < tries && at.length < want; i++) { const x = area.x0 + .3 + roll() * (area.x1 - area.x0 - .6), z = area.z0 + .3 + roll() * (area.z1 - area.z0 - .6), p = where(x, z); if (p > 0 && roll() < p) at.push([x, z, 1]) }
@@ -358,7 +396,7 @@ const WILD: readonly RGB[] = [[.95, .93, .86], [.96, .74, .2], [.9, .36, .45], [
 const PALETTES: Readonly<Record<LandId, readonly RGB[]>> = { glen: WILD, wish: [[.97, .95, .9], [.93, .62, .74], [.62, .72, .96], [.98, .86, .92]], herb: [[.97, .86, .3], [.95, .93, .86], [.72, .5, .92], [.98, .62, .3]], mount: [[.9, .32, .3], [.95, .93, .86], [.62, .42, .9], [.97, .7, .25]], haven: [[.98, .8, .35], [.95, .93, .86], [.4, .62, .95]], star: [[.72, .82, 1], [.9, .88, 1], [.62, .66, .98], [.8, .7, 1]] }
 const HERBS: readonly RGB[] = [[.6, .4, .92], [.98, .9, .45], [.95, .95, .9], [.9, .42, .56], [.5, .66, .95]]
 /** Little lanterns of the wood: two or three pale caps that shine once it is dark. */
-function mushrooms() {
+export function mushrooms() {
   const xyz: number[] = [], normal: number[] = [], colour: number[] = [], kind: number[] = [], index: number[] = []
   for (const [x, z, h, r] of [[0, 0, .3, .13], [.17, .08, .2, .09], [-.1, .15, .15, .075]] as const) {
     const ring = (y: number, rr: number, n: RGB, c: RGB, glow: number) => { const f = xyz.length / 3; for (let k = 0; k <= 8; k++) { const a = k / 8 * 6.283, u = Math.cos(a), v = Math.sin(a), l = Math.hypot(n[0], n[1]); xyz.push(x + u * rr, y, z + v * rr); normal.push(u * n[0] / l, n[1] / l, v * n[0] / l); colour.push(...c); kind.push(0, glow, .9) } return f }

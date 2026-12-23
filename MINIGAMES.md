@@ -148,7 +148,7 @@ npm run test:browser -- dragon-claw
 
 ## 萤谷小镇的章节与规则
 
-云海上的一座微缩小镇。居民自己过日子、盖房子、交朋友，玩家是看不见的守谷精灵，用小奇迹帮忙。
+云海里有一片海湾，海湾里有一座微缩小镇。居民自己过日子、盖房子、交朋友，玩家是看不见的守谷精灵，用小奇迹帮忙。
 
 - **50 章**：第一年 12 章在山谷里，写在 [chapters.ts](src/web/minigames/firefly-glen/chapters.ts)。之后每年从云海里漂来一座岛，共 38 章，写在 [later.ts](src/web/minigames/firefly-glen/later.ts)。每章都从小镇当时的样子开始，可以单独玩。[levels/minigames/firefly-glen](levels/minigames/firefly-glen/) 里的文件登记编号和双语标题，选关页的分年标题在 [stageSections.ts](src/web/minigames/stageSections.ts)。
 - **无尽小镇**：没有目标和期限，随时可以进入。小镇从几间小屋长到近百位居民，之后有人出生、成家、退休、远行，人数大致稳定。能一直加的有大树的年轮、用居民名字命名的星座和岁月塔的砖圈，越往后每一份越贵。
@@ -175,8 +175,9 @@ npm run test:browser -- dragon-claw
 | 星光城 | 星屿 | 星穹台 | 点亮星星，七颗连成一个星座 |
 
 - **主建筑**：献上萤光升级，最高 7 级，每级多一样好处，外形也会变。从第 5 级起，每级把楼加高一层，健康树则长高一截。
-- **建设**：清早由镇上的人提出几个打算，玩家选一个，材料够就开工。小镇越大，能同时开工的工地越多，最多四处。65 块地里有 25 座住宅，其余是作坊和公共建筑。
-- **翻修**：住宅、作坊、路灯、石板路、林荫道和大广场都能翻修两次。住宅多一张床，作坊出得更多，还能多请一个人。
+- **建设**：清早由镇上的人提出几个打算，玩家选一个，材料够就开工。小镇越大，能同时开工的工地越多，最多四处。66 块地里有 25 座住宅，其余是作坊和公共建筑。
+- **翻修**：住宅、作坊、路灯、石板路、林荫道、大广场、星河和萤林都能翻修两次。住宅多一张床，作坊出得更多，还能多请一个人。
+- **越升级越亮**：公共工程每升一级，夜里就多一层光。星河让河水泛起星点，瀑布带着火花落下。萤林让树林里长出夜光菇，升起光点，白天有光束穿过树干。大广场的石缝先镶铜线，再嵌彩色玻璃，最后升起光柱。石板路把白天的阳光一波波还给夜晚。翻修过的房子，屋檐下会挂起灯串。
 - **加盖和小景**：翻修两次以后，22 座地标还能往上盖，楼层有 8 种，全镇一共 44 层。观星书楼最高，能加 5 层，多数地标只加 1 到 3 层。其余 35 座一直矮着，每座最多添三处小景：花藤、花海、灯串、锦鲤池、葡萄架、鸽舍。房子的卡片会画出它将来的样子。谁能长高写在 [lofts.ts](src/web/minigames/firefly-glen/lofts.ts) 的 `HIGH`，请保持少数很高、一些中等、多数低矮的比例，高楼一多，画面就乱了。
 - **粉刷**：住宅和作坊有八种颜色。选了先在镇上试看，满意再付 3 份木材和 6 份手作。
 - **装饰**：32 种，摆在 53 个角落。同一种摆多了，加的繁荣会越来越少。有些样式要等访客、云船或盼望带来。
@@ -184,6 +185,29 @@ npm run test:browser -- dragon-claw
 - **大树的形态**：大树满 5 级以后还能再长大三次，变成参天树、神树，最后是比所有屋顶都高的世界树。三次分别要到第 3、5、6 阶段，枝条一共加到 4、8、16 级，再献上 220、460、900 点光。
 - **祥瑞**：8 种，各有三级：空中金鱼、千纸鹤、满河莲灯、招手猫、驮岛灵龟、栖树凤凰、行云小龙、蓬莱浮岛。每种都有来的缘由，例如收成好了，河里的金鱼会以为天上也有水。小镇做到它等的事，再献上光，它才会留下来。
 - **岁月塔**：星穹台建成后，后山的老石头圈可以砌成塔。每砌一圈，记下当时的季节，再从最近的大事里选一件刻上去。四圈一层，没有最后一圈。
+
+### 四季之神和四神坛
+
+只在无尽小镇出现。每季的第二天，当季的神会路过小镇，停留两个小时。提前一小时会有预兆，大家放下手里的活，到外面来看。神在的时候时间走得慢，画面放一段歌，镜头跟着神飞一圈，随时可以拖动画面自己看。
+
+| 季节 | 神 | 到来的时间 | 景象 | 当天带来 | 供品 |
+| --- | --- | --- | --- | --- | --- |
+| 春 | 青阳 | 早上 8 点 | 全镇的树变成粉色，微风吹过，落花瓣雨 | 田里浇足水，庄稼蹿高一截 | 粮食 |
+| 夏 | 朱明 | 晚上 7 点半过后 | 大树和所有树长高，绿得发亮，星星落进草里变成萤火虫 | 一群萤火虫和一些光 | 光 |
+| 秋 | 白藏 | 下午 3 点半前后 | 满镇金光，飘银杏叶，升起燕子、鲤鱼、蝴蝶、孔雀、月亮和龙的风筝 | 粮食和木材 | 手作 |
+| 冬 | 玄英 | 傍晚 5 点半过后 | 雪亮闪闪地落下来，碰到地面开成透明的莲花 | 手作 | 木材 |
+
+- **四神坛**：第一次见过神以后，可以在西北海角上盖。选一位神，献上它喜欢的东西和一些光，火一点燃它就来，不分季节。火要烧 30 个小时，烧完才能再点。
+- **祝福**：请来的神每次留下一份永久的祝福，每位有三份，一共 12 份。第二份要小镇到第 3 阶段，第三份要到第 5 阶段。每份祝福都有用处，也都看得见，例如一年四季飘着的花瓣、河边不谢的桃树、水上的冰莲、大树背后慢慢转的光轮。收下的祝福越多，供品越贵。当季的神路过那天，供品减半。
+- **神坛自己也会变**：每份祝福点亮一颗宝石。满 4 份挂起彩幡和莲灯，满 8 份立起四根高柱，12 份齐了，坛顶会开出一朵琉璃花。
+
+四位神的名字、时间、祝福和台词写在 [gods.ts](src/web/minigames/firefly-glen/gods.ts)，来访和供奉的规则在 [visits.ts](src/web/minigames/firefly-glen/visits.ts)，四首歌在 [songs.ts](src/web/minigames/firefly-glen/songs.ts)。新增祝福时，每份都要给一个看得见的变化，画在 [tokens.ts](src/web/minigames/firefly-glen/view/tokens.ts)。
+
+### 海岸和镜头
+
+山谷外面是一圈只供观看的地方：西边的沙滩、东边的港口、北边的山和树林，再往外是海湾、云和远山。它们不参与规则，居民只会走到四神坛。港口和沙滩随小镇的阶段添东西，沙滩还分季节：夏天撑伞，冬天堆雪人。地形写在 [coast.ts](src/web/minigames/firefly-glen/coast.ts)，海边的东西摆在 [shore.ts](src/web/minigames/firefly-glen/view/shore.ts) 的 `PROPS`。
+
+镜头只能在到过的地方之间移动，拉到最远刚好看全整个海湾，所以不会看到画面的边。还没到过的岛由云盖住，桥架好后云才散开。范围写在 [stage.ts](src/web/minigames/firefly-glen/view/stage.ts) 的 `within`、`farthest` 和 `roomy`。
 
 ### 人和故事
 
@@ -195,7 +219,7 @@ npm run test:browser -- dragon-claw
 - **镇志和人物志**：手册的「镇志」记小镇的大小事，每年结一页年鉴。「人物志」给每位居民一页：家人、手艺、心里的人和一路走来的事。孩子会长大，学徒会练成师傅。
 - **节日**：每季最后一天。下午四点半全镇收工，聚到广场；18 点到 23 点，点画面任何地方都能放灯。秋天的丰收宴会摆出长桌。没完成目标时，章节停在最后一天，节日每晚都有。
 
-存档在浏览器里，章节和无尽小镇各存一份。每 30 秒、天亮时和离开页面时自动保存。旧版的存档可以接着玩：加盖和祥瑞出现以前的小镇，打开时会按已有的规模补上大树的形态和地标的第一层楼。相册最多留 12 张照片，满了先删自动拍下的旧照片。
+存档在浏览器里，章节和无尽小镇各存一份。每 30 秒、天亮时和离开页面时自动保存。旧版的存档可以接着玩：加盖和祥瑞出现以前的小镇，打开时会按已有的规模补上大树的形态和地标的第一层楼。没见过四季之神的小镇，等到当季或下一季的第二天就会遇到。相册最多留 12 张照片，满了先删自动拍下的旧照片。
 
 ### 改动时看哪里
 
@@ -208,9 +232,11 @@ npm run test:browser -- dragon-claw
 | [growth.ts](src/web/minigames/firefly-glen/growth.ts) | 建设、翻修、主建筑、云船和盼望 |
 | [lofts.ts](src/web/minigames/firefly-glen/lofts.ts) | 哪些房子能长高，加盖的楼层，矮房子的小景 |
 | [omens.ts](src/web/minigames/firefly-glen/omens.ts) | 大树的四种形态和八种祥瑞 |
+| [gods.ts](src/web/minigames/firefly-glen/gods.ts)、[visits.ts](src/web/minigames/firefly-glen/visits.ts) | 四季之神、供品和十二份祝福 |
+| [going.ts](src/web/minigames/firefly-glen/going.ts) | 走路和每个人接下来做什么。半路改主意的人要先走到下一个路口，否则会从海面上直穿过去 |
 | [years.ts](src/web/minigames/firefly-glen/years.ts) | 岁月塔 |
 | [lives.ts](src/web/minigames/firefly-glen/lives.ts) | 家庭、成长、手艺和远行 |
-| [world.ts](src/web/minigames/firefly-glen/world.ts)、[isles.ts](src/web/minigames/firefly-glen/isles.ts) | 地图：地块、路和角落 |
+| [world.ts](src/web/minigames/firefly-glen/world.ts)、[isles.ts](src/web/minigames/firefly-glen/isles.ts)、[coast.ts](src/web/minigames/firefly-glen/coast.ts) | 地图：地块、路和角落，以及四周的海岸 |
 | [wishes.ts](src/web/minigames/firefly-glen/wishes.ts)、[dreams.ts](src/web/minigames/firefly-glen/dreams.ts)、[hopes.ts](src/web/minigames/firefly-glen/hopes.ts)、[tales.ts](src/web/minigames/firefly-glen/tales.ts) | 心愿、梦想、盼望，以及日志和人物志的句子 |
 
 中英文写在一起，用 `{a}`、`{b}` 代入居民名字，不要用「他」「她」或 he、she 指代居民。英文里跟着数字的词写成 `{n} [day|days]`，会按数字选单数或复数。
@@ -224,7 +250,7 @@ node --import tsx --test tests/firefly-glen.test.ts
 npm run test:browser -- firefly-glen
 ```
 
-画面在 [view](src/web/minigames/firefly-glen/view/) 目录，按设备自动选「精致」「均衡」「流畅」三档画质，也能在手册的「设置」里手动选。没有显卡时用「流畅」，仍可以玩。远处的岛不画草和花。
+画面在 [view](src/web/minigames/firefly-glen/view/) 目录，按设备自动选「精致」「均衡」「流畅」三档画质，也能在手册的「设置」里手动选。没有显卡时用「流畅」，仍可以玩。远处的岛不画草和花。神来访时的花瓣、银杏叶、星星、雪和冰莲按画质减量，开启减少动态效果时，镜头不跟着飞，只留下光色和少量飘落的东西。
 
 每个模型的索引里接着放了三份面：完整的一份和两份更省的，看得远时自动换用，做法见 [far.ts](src/web/minigames/firefly-glen/view/far.ts)。写新的画面代码时用 `facesOf(几何体)` 取完整的那份，直接读 `geometry.index.count` 会把三份叠在一起。在镇子上空飞的东西要给 `solidMaterial` 加上 `shy: true`，它贴近镜头或房子掀开屋顶时会自己让开。祥瑞刚到来，或在它的卡片上点「去看看它」时，镜头会挑一个没被大树和屋顶挡住的角度。会飞的跟着看一会儿，再回到全景。每种祥瑞该照进多大一片，写在 [omens.ts](src/web/minigames/firefly-glen/view/omens.ts) 的 `views`。
 

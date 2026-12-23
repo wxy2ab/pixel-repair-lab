@@ -1,8 +1,9 @@
 // Pictures of the town seen from straight above that the shaders look things up in: shelter and height of the ground,
 // roads and tilled land, and the pools of light around lamps. All of them are plain arrays filled here.
 import * as THREE from 'three'
+import { coastY, HEAD_PATH, QUAY, SEA, SHORE } from '../coast'
 import { isleY } from '../isles'
-import { approach, BOX, BRIDGES, brookGap, COURTS, FIELDS, groundY, isleAt, isleById, LANDMARKS, landOf, landOfPlot, landAt, mix, NODES, PLOTS, POND, rimShare, riverGap, roadLine, ROADS, SLOTS, TREE, WELL, type LandId, type WorkId, type XZ } from '../world'
+import { approach, BOX, BRIDGES, brookGap, COURTS, FIELDS, groundY, isleAt, isleById, LANDMARKS, landOf, landOfPlot, LANDS, landAt, mix, NODES, PLOTS, POND, rimShare, riverGap, roadLine, ROADS, SLOTS, TREE, WELL, type LandId, type WorkId, type XZ } from '../world'
 import { HEIGHT } from './look'
 
 export type Area = { readonly x0: number; readonly z0: number; readonly x1: number; readonly z1: number }
@@ -25,16 +26,17 @@ export class Grid {
     return mix(mix(this.y[k], this.y[k + 1], a), mix(this.y[k + this.nx], this.y[k + this.nx + 1], a), b)
   }
 }
-/** Where there is no land at all. */
-export const VOID = -3
+export const inBox = (x: number, z: number) => x >= BOX.x0 && x <= BOX.x1 && z >= BOX.z0
 /** The ground of all lands together; an isle is measured when somebody first asks for it. */
 export class Relief {
-  readonly glen = new Grid(BOX, groundY); private readonly isles = new Map<LandId, Grid>()
+  readonly glen = new Grid(BOX, groundY); /** The coast around the valley and the floor of the sea. */ readonly coast = new Grid(SHORE, (x, z) => x > BOX.x0 && x < BOX.x1 && z > BOX.z0 ? 0 : coastY(x, z)); private readonly isles = new Map<LandId, Grid>()
   of(land: LandId): Grid {
     if (land === 'glen') return this.glen
     let g = this.isles.get(land); if (!g) { const isle = isleById.get(land)!; g = new Grid(areaOf(land), (x, z) => isleY(isle, x, z)); this.isles.set(land, g) } return g
   }
-  at(x: number, z: number) { if (x >= BOX.x0 && x <= BOX.x1 && z >= BOX.z0) return this.glen.at(x, z); const isle = isleAt(x, z, 1.04); return isle ? this.of(isle.id).at(x, z) : VOID }
+  at(x: number, z: number) { if (inBox(x, z)) return this.glen.at(x, z); const isle = isleAt(x, z, 1.04); return isle ? this.of(isle.id).at(x, z) : Math.max(SEA, this.shore(x, z)) }
+  /** The valley and its coast, down to the floor of the sea. */
+  shore(x: number, z: number) { return inBox(x, z) ? this.glen.at(x, z) : x > SHORE.x0 && x < SHORE.x1 && z > SHORE.z0 ? this.coast.at(x, z) : SEA - 9 }
   slope(x: number, z: number, on: { at(x: number, z: number): number } = this) { const e = .35; return new THREE.Vector3(on.at(x - e, z) - on.at(x + e, z), 2 * e, on.at(x, z - e) - on.at(x, z + e)).normalize() }
 }
 
@@ -57,36 +59,38 @@ class Chart {
 
 /** Red: how open the ground is. Green: its height. Blue: how deep in the woods. */
 export class ShelterMap extends Chart {
-  private readonly open: Float32Array
-  constructor(private readonly relief: Relief) { super(SKY, 8); this.open = new Float32Array(this.w * this.h).fill(1); for (let k = 0; k < this.data.length; k += 4) this.data[k] = this.data[k + 3] = 255; this.lay('glen') }
+  private readonly open: Float32Array; /** Which land a cell belongs to: 0 is the coast and the sea. */ private readonly owner: Uint8Array
+  constructor(private readonly relief: Relief) { super(SKY, 8); this.open = new Float32Array(this.w * this.h).fill(1); this.owner = new Uint8Array(this.w * this.h); for (let k = 0; k < this.data.length; k += 4) this.data[k] = this.data[k + 3] = 255; this.within({ ...SHORE, z1: SKY.z1 }, (k, x, z) => this.height(k, relief.coast.at(x, z))); this.lay('glen') }
+  private height(k: number, y: number) { this.data[k + 1] = Math.max(0, Math.min(255, (y - HEIGHT.from) / HEIGHT.span * 255)) }
   /** Writes the heights of a land into the picture. */
   lay(land: LandId) {
-    const grid = this.relief.of(land), isle = isleById.get(land as never)
-    this.within(areaOf(land), (k, x, z) => { if (!isle || rimShare(isle, x, z) < 1.07) this.data[k + 1] = Math.max(0, Math.min(255, (grid.at(x, z) - HEIGHT.from) / HEIGHT.span * 255)) }); this.texture.needsUpdate = true
+    const grid = this.relief.of(land), isle = isleById.get(land as never), n = LANDS.indexOf(land) + 1
+    this.within(areaOf(land), (k, x, z) => { if (isle && rimShare(isle, x, z) > 1.07) return; this.owner[k >> 2] = n; this.height(k, grid.at(x, z)) }); this.texture.needsUpdate = true
   }
-  paint(land: LandId, shades: readonly Shade[], trees: readonly (XZ & { r: number })[]) {
-    const area = areaOf(land); this.within(area, k => { this.open[k >> 2] = 1; this.data[k + 2] = 0 })
+  /** Paints what stands on a land; the coast has neither houses nor a name. */
+  paint(land: LandId | 'coast', shades: readonly Shade[], trees: readonly (XZ & { r: number })[]) {
+    const area = land === 'coast' ? SHORE : areaOf(land), n = land === 'coast' ? 0 : LANDS.indexOf(land) + 1, mine = (visit: (k: number) => void) => this.within(area, k => { if (this.owner[k >> 2] === n) visit(k) }); mine(k => { this.open[k >> 2] = 1; this.data[k + 2] = 0 })
     for (const s of shades) {
       const a = s.turn * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), reach = Math.hypot(s.w, s.d) / 2 + s.soft * 2.4
       this.around(s.x, s.z, reach, reach, (k, x, z) => {
-        const dx = x - s.x, dz = z - s.z, u = Math.abs(dx * c - dz * n) - s.w / 2, v = Math.abs(dx * n + dz * c) - s.d / 2, d = Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0)
+        if (this.owner[k >> 2] !== n) return; const dx = x - s.x, dz = z - s.z, u = Math.abs(dx * c - dz * n) - s.w / 2, v = Math.abs(dx * n + dz * c) - s.d / 2, d = Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0)
         this.open[k >> 2] *= 1 - s.dark * Math.min(1, Math.exp(-Math.max(0, d) / s.soft))
       })
     }
     for (const t of trees) this.around(t.x, t.z, t.r * 2.2, t.r * 2.2, (k, x, z) => {
-      const d = Math.hypot(x - t.x, z - t.z) / t.r; this.open[k >> 2] *= 1 - .4 * Math.exp(-d * d * 1.6); this.data[k + 2] = Math.min(255, this.data[k + 2] + 120 * Math.exp(-d * d * .8))
+      if (this.owner[k >> 2] !== n) return; const d = Math.hypot(x - t.x, z - t.z) / t.r; this.open[k >> 2] *= 1 - .4 * Math.exp(-d * d * 1.6); this.data[k + 2] = Math.min(255, this.data[k + 2] + 120 * Math.exp(-d * d * .8))
     })
-    this.within(area, k => { this.data[k] = Math.max(0, Math.min(255, this.open[k >> 2] * 255)) }); this.texture.needsUpdate = true
+    mine(k => { this.data[k] = Math.max(0, Math.min(255, this.open[k >> 2] * 255)) }); this.texture.needsUpdate = true
   }
 }
 
 /** What has been done to the roads: `works` tells which are open, the rest how far the stone reaches. */
 export type Roads = { /** Nobody walks on an isle before its bridge is done. */ open: boolean; works(work: WorkId): boolean; built(plot: string): boolean; /** Paving of the middle of town, 0 to 1. */ square: number; /** Tiers of the paved streets and of the great square. */ paving: number; plaza: number }
 const CENTRE = ['plaza', 'square', 'west', 'north', 'corner', 'east', 'bridgeE', 'bridgeW', 'stair', 'south']
-/** Red: trodden paths. Green: paving. Blue: tilled land. One picture for every land. */
-export class RoadMap extends Chart {
-  constructor(readonly land: LandId) { super(areaOf(land), 16); this.texture.minFilter = THREE.LinearMipmapLinearFilter; this.texture.generateMipmaps = true }
-  private stroke(line: readonly XZ[], wide: number, channel: number, strength: number, soft = .32) {
+/** Red: trodden paths. Green: paving. Blue: tilled land. */
+export class Ways extends Chart {
+  constructor(area: Area, per: number) { super(area, per); this.texture.minFilter = THREE.LinearMipmapLinearFilter; this.texture.generateMipmaps = true }
+  protected stroke(line: readonly XZ[], wide: number, channel: number, strength: number, soft = .32) {
     const reach = wide / 2 + soft
     for (let i = 1; i < line.length; i++) {
       const a = line[i - 1], b = line[i], dx = b.x - a.x, dz = b.z - a.z, len = dx * dx + dz * dz || 1
@@ -96,7 +100,19 @@ export class RoadMap extends Chart {
       })
     }
   }
-  private spot(p: XZ, wide: number, channel: number, strength: number, soft?: number) { this.stroke([p, { x: p.x + .01, z: p.z }], wide, channel, strength, soft) }
+  protected spot(p: XZ, wide: number, channel: number, strength: number, soft?: number) { this.stroke([p, { x: p.x + .01, z: p.z }], wide, channel, strength, soft) }
+}
+/** One picture for the coast. Nobody has to keep it up to date: the quay was there before the town. */
+export class CoastMap extends Ways {
+  constructor() {
+    super(SHORE, 8); for (let k = 3; k < this.data.length; k += 4) this.data[k] = 255
+    this.stroke(HEAD_PATH, 1.2, 0, .9)
+    this.around((QUAY.x0 + QUAY.x1) / 2, (QUAY.z0 + BOX.z1) / 2, 4, 7, (k, x, z) => { const d = Math.min(x - QUAY.x0, QUAY.x1 + .4 - x, z - QUAY.z0); this.data[k] = Math.max(this.data[k], 255 * Math.max(0, Math.min(1, .5 + d / .5))); this.data[k + 1] = Math.max(this.data[k + 1], 255 * Math.max(0, Math.min(1, .3 + d / .5))) }); this.texture.needsUpdate = true
+  }
+}
+/** One picture for every land. */
+export class RoadMap extends Ways {
+  constructor(readonly land: LandId) { super(areaOf(land), 16) }
   paint(s: Roads) {
     const { land } = this, glen = land === 'glen', court = COURTS[land]; this.data.fill(0)
     for (let k = 3; k < this.data.length; k += 4) this.data[k] = 255
@@ -133,7 +149,7 @@ export class LampMap extends Chart {
       into[i] += lamp.color[0] * v; into[i + 1] += lamp.color[1] * v; into[i + 2] += lamp.color[2] * v
     })
   }
-  private show(cell: number, from: Float32Array, level: number) { for (let c = 0; c < 3; c++) { const s = from[cell * 3 + c] * level; this.data[cell * 4 + c] = Math.min(255, 255 * Math.sqrt(s / (1 + s * .62) / 1.45)) } }
+  private show(cell: number, from: Float32Array, level: number) { for (let c = 0; c < 3; c++) { const s = from[cell * 3 + c] * level; this.data[cell * 4 + c] = Math.min(255, 255 * Math.sqrt(s * 1.41 / (1 + s * 2.4) / 1.45)) } }
   stand(lamps: readonly Lamp[]) {
     for (const cell of this.lit) { this.fixed.fill(0, cell * 3, cell * 3 + 3); this.show(cell, this.fixed, 0) }
     this.tick++; this.lit = []; for (const lamp of lamps) this.add(this.fixed, lamp, cell => this.lit.push(cell)); this.stale = true
@@ -146,6 +162,18 @@ export class LampMap extends Chart {
     for (const lamp of walking) this.add(sum, lamp, cell => { now.push(cell); for (let c = cell * 3; c < cell * 3 + 3; c++) sum[c] = fixed[c] * this.level })
     for (const cell of now) this.show(cell, sum, 1)
     this.texture.needsUpdate = true
+  }
+}
+
+/** What has been made to shine, seen from above. Red: roofs of houses that have been done up. Green: trees with lights among their leaves. Blue: paving that glows at night. Alpha: moss and mushrooms on the floor of the woods. */
+export type Shine = XZ & { r: number; much: number }
+export class CharmMap extends Chart {
+  constructor() { super(SKY, 2) }
+  private dot(s: Shine, channel: number, soft: boolean) { this.around(s.x, s.z, s.r, s.r, (k, x, z) => { const d = Math.hypot(x - s.x, z - s.z) / s.r, v = 255 * s.much * (soft ? Math.max(0, 1 - d * d) : d < 1 ? 1 : 0); if (v > this.data[k + channel]) this.data[k + channel] = v }) }
+  paint(roofs: readonly (Pick<Shade, 'x' | 'z' | 'w' | 'd' | 'turn'> & { much: number })[], trees: readonly Shine[], stone: number, moss: readonly Shine[]) {
+    this.data.fill(0); if (stone) for (let k = 2; k < this.data.length; k += 4) this.data[k] = 255 * stone
+    for (const s of roofs) { const a = s.turn * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), reach = Math.hypot(s.w, s.d) / 2 + 1; this.around(s.x, s.z, reach, reach, (k, x, z) => { const dx = x - s.x, dz = z - s.z; if (Math.max(Math.abs(dx * c - dz * n) - s.w / 2, Math.abs(dx * n + dz * c) - s.d / 2) < .9) this.data[k] = Math.max(this.data[k], 255 * s.much) }) }
+    for (const t of trees) this.dot(t, 1, false); for (const t of moss) this.dot(t, 3, true); this.texture.needsUpdate = true
   }
 }
 

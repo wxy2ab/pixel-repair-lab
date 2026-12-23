@@ -12,7 +12,7 @@ export const HOPES: readonly HopeDef[] = [
   hope('harvest', 'harvest', '收获 {n} 份粮食', 'Harvest {n} food', g => 25 + g.stage * 10, g => season(g) < 2),
   hope('build', 'build', '建成 {n} 样新东西', 'Finish {n} building projects', () => 2, g => g.offers.length > 1),
   hope('homes', 'homes', '盖起 {n} 座新屋', 'Build {n} new [home|homes]', () => 1, g => g.offers.includes('cottage')),
-  hope('raise', 'raise', '翻修 {n} 处地方', 'Do up {n} [place|places]', g => 1 + (g.stage > 2 ? 1 : 0), g => g.crafts >= 4 && [...g.built, ...g.works].filter(b => b !== 'tower' && (g.tiers[b] ?? 1) < 3).length > 2),
+  hope('raise', 'raise', '翻修 {n} 处地方', 'Do up {n} [place|places]', g => 1 + (g.stage > 2 ? 1 : 0), g => g.crafts >= 4 && [...g.built, ...g.works].filter(b => b !== 'tower' && b !== 'altar' && (g.tiers[b] ?? 1) < 3).length > 2),
   hope('deco', 'deco', '添 {n} 件装饰', 'Put up {n} decorations', () => 2, g => Object.keys(g.decos).length < 10 + g.stage * 6),
   hope('friends', 'friends', '镇上多 {n} 对朋友', '{n} more pairs of friends', () => 3, g => g.folk.length > 8),
   hope('dear', 'dear', '镇上多 {n} 对挚友', '{n} more pair of dear friends', () => 1, g => g.folk.length > 10),
@@ -38,6 +38,7 @@ export const HOPES: readonly HopeDef[] = [
   hope('gift', 'gift', '送出 {n} 份心意', 'Help {n} people from the stores', () => 2, g => g.t - g.t0 > 1440 * 4),
   hope('tower', 'raise', '给岁月塔再砌一圈', 'Lay another course of the Tower of Years', () => 1, g => g.tower.length > 0, { id: 'tower' }),
   hope('paint', 'paint', '给 {n} 座房子换个颜色', 'Paint {n} houses another colour', () => 2, g => !g.chapter && g.stage > 1 && g.crafts > 10),
+  hope('pray', 'pray', '请一位四季之神来一趟', 'Call one of the spirits of the seasons', () => 1, g => !g.chapter && g.built.includes('altar')),
   hope('arrive', 'folk', '迎来 {n} 位新居民', 'Welcome {n} new people', () => 3, g => g.moving > 0 || g.sites.some(s => s.work === 'cottage')),
 ]
 export const hopeByKey = new Map(HOPES.map(h => [h.key, h]))

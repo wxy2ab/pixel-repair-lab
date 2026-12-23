@@ -28,7 +28,7 @@ export class Crossings {
   constructor(private readonly o: { kit: Kit; relief: Relief; thing: THREE.Material; night: { value: number } }) {
     this.group.add(this.boat); this.boat.visible = false
     const r = this.rest; r.y = .75; const line = (list: readonly (readonly [number, number, number])[]) => new THREE.CatmullRomCurve3(list.map(p => new THREE.Vector3(...p)))
-    this.comes = line([[-128, 46, -84], [-46, 31, -22], [14, 25, -10], [52, 9, -15.6], [r.x - 5, r.y + .6, r.z - .1], [r.x, r.y, r.z]]); this.goes = line([[r.x, r.y, r.z], [r.x + 6, r.y + .8, r.z + .6], [98, 9, -26], [138, 26, -58], [210, 48, -128]])
+    /* Round the front of the great tree, however large it has grown. */ this.comes = line([[-128, 46, -84], [-62, 34, -8], [2, 26, 13], [38, 15, -3], [54, 8, -15], [r.x - 5, r.y + .6, r.z - .1], [r.x, r.y, r.z]]); this.goes = line([[r.x, r.y, r.z], [r.x + 6, r.y + .8, r.z + .6], [98, 9, -26], [138, 26, -58], [210, 48, -128]])
   }
   /** Builds bridges that have been begun and shows how far they have come. */
   sync(g: Glen) {

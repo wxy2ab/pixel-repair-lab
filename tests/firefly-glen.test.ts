@@ -3,15 +3,19 @@ import { readdirSync, readFileSync } from 'node:fs'
 import test, { beforeEach } from 'node:test'
 import { createElement, type FunctionComponent } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { AltarCard } from '../src/web/minigames/firefly-glen/altar'
 import { Book } from '../src/web/minigames/firefly-glen/book'
 import { CHAPTERS, freeSetup } from '../src/web/minigames/firefly-glen/chapters'
-import { act, askOf, banquetPrice, blessed, blessRoom, bondOf, boughSum, call, canCall, canCast, canForm, canPaint, canRaise, carvings, costOf, courtFor, createGlen, crowdOn, DAY, dayOf, decoPrice, FEATURES, festive, folkById, freeSlots, glowCap, guestKey, hallNeeds, hallOpen, homeLand, homesIn, HOUR, hourOf, lookOf, mainNeeds, makeWish, measure, nextLevel, nextStage, omenCalls, opens, priceOf, prosperity, raisePrice, rankOf, revive, run, SEASON_DAYS, seasonOf, seasonsOf, starPrice, starsOf, step, storeys, tellEntry, textOf, tierOf, towerLight, uncarved, warmth, YEAR_DAYS, yields, type Glen } from '../src/web/minigames/firefly-glen/glen'
+import { able, act, ANSWER, askOf, awaited, banquetPrice, blessed, blessRoom, bondOf, boughSum, burning, call, canCall, canCast, canForm, canPaint, canRaise, canPray, carvings, costOf, courtFor, craftsmen, createGlen, crowdOn, DAY, dayOf, decoPrice, FEATURES, festive, folkById, freeSlots, gifted, giftOpen, giftStage, giftSum, glowCap, guestKey, hallNeeds, hallOpen, homeLand, homesIn, HOUR, hourOf, lookOf, mainNeeds, makeWish, measure, nearby, nextLevel, nextStage, offeringFor, omenCalls, opens, priceOf, prosperity, raisePrice, rankOf, reachOf, revive, run, SEASON_DAYS, seasonOf, seasonsOf, starPrice, starsOf, step, storeys, tellEntry, textOf, tierOf, towerLight, uncarved, visited, warmth, YEAR_DAYS, yields, type Glen } from '../src/web/minigames/firefly-glen/glen'
+import { coastY, footOf, HEAD, HEAD_PATH, inland, offIsle, QUAY, RUN, SEA, SHORE, SPRING } from '../src/web/minigames/firefly-glen/coast'
+import { GIFTS, GODS } from '../src/web/minigames/firefly-glen/gods'
 import * as grand from '../src/web/minigames/firefly-glen/grand'
 import { help } from '../src/web/minigames/firefly-glen/helper'
+import { recall } from '../src/web/minigames/firefly-glen/going'
 import { HOPES } from '../src/web/minigames/firefly-glen/hopes'
 import isles from '../src/web/minigames/firefly-glen/isles.generated.json'
 import { bio, childrenOf, farewell, kin } from '../src/web/minigames/firefly-glen/life'
-import { beds, closest, sees } from '../src/web/minigames/firefly-glen/lives'
+import { beds, closest, sees, tie } from '../src/web/minigames/firefly-glen/lives'
 import { extraGives, extraRoom, extraStage, extrasIn, fitting, GRACES, growsUp, ideas, isLoft, learnBoost, LOFTS, type ExtraId } from '../src/web/minigames/firefly-glen/lofts'
 import { looksOf, NAMES } from '../src/web/minigames/firefly-glen/people'
 import * as panels from '../src/web/minigames/firefly-glen/panels'
@@ -19,11 +23,13 @@ import { SEATS } from '../src/web/minigames/firefly-glen/places'
 import { captionOf } from '../src/web/minigames/firefly-glen/postcard'
 import { dropPhoto, dropValley, keep, keepPhoto, keepValley, readAlbum, readKept, readValley, record } from '../src/web/minigames/firefly-glen/save'
 import sculpts from '../src/web/minigames/firefly-glen/sculpts.generated.json'
+import { hz, songOf } from '../src/web/minigames/firefly-glen/songs'
 import { facesOf, letGo } from '../src/web/minigames/firefly-glen/view/far'
 import { hatFor, modelOf, personLimbs } from '../src/web/minigames/firefly-glen/view/folk'
 import { nookFor, nooksOf } from '../src/web/minigames/firefly-glen/view/graces'
 import { Kit, type Shapes } from '../src/web/minigames/firefly-glen/view/kit'
 import { paintOf, roofOf } from '../src/web/minigames/firefly-glen/view/paints'
+import { Route } from '../src/web/minigames/firefly-glen/view/routes'
 import { courseAt, layers } from '../src/web/minigames/firefly-glen/view/tower'
 import { heightOf } from '../src/web/minigames/firefly-glen/view/worldtree'
 import { FORMS, omenById, omenLight, OMENS, omenSum, TOP_FORM, TOP_OMEN } from '../src/web/minigames/firefly-glen/omens'
@@ -31,8 +37,8 @@ import { LETTERS, PAIRS, SOLO, storyById } from '../src/web/minigames/firefly-gl
 import { AGAIN, wishById, WISHES } from '../src/web/minigames/firefly-glen/wishes'
 import { OmenCard } from '../src/web/minigames/firefly-glen/wonders'
 import { fill, UI, type Text } from '../src/web/minigames/firefly-glen/words'
-import { BLESSINGS, BOUGHS, COATS, DECOS, FLOOR, isMain, MAIN_IDS, MAIN_LIGHT, ORDER, PAINT_PRICE, PORTS, ringLight, SPAN_IDS, STAGES, TOP_MAIN, TOP_TIER } from '../src/web/minigames/firefly-glen/works'
-import { BOX, BRIDGES, COURTS, FIELDS, isleAt, ISLES, landOfPlot, NODES, PLOTS, roadMap, ROOMS, slotById, SLOTS, SQUARE } from '../src/web/minigames/firefly-glen/world'
+import { BLESSINGS, BOUGHS, CIVIC_IDS, COATS, DECOS, FLOOR, isMain, MAIN_IDS, MAIN_LIGHT, ORDER, PAINT_PRICE, PORTS, ringLight, SPAN_IDS, STAGES, TOP_MAIN, TOP_TIER } from '../src/web/minigames/firefly-glen/works'
+import { BOX, BRIDGES, BROOK_Y, COURTS, FIELDS, isleAt, ISLES, landOfPlot, NODES, onHeadland, plotById, PLOTS, roadMap, ROOMS, slotById, SLOTS, SQUARE, valleyY } from '../src/web/minigames/firefly-glen/world'
 import { stageSections } from '../src/web/minigames/stageSections'
 
 const home = new URL('../src/web/minigames/firefly-glen/', import.meta.url)
@@ -50,7 +56,9 @@ beforeEach(() => {
   Object.assign(globalThis, { localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { if (v.length > 60_000) throw Error('full'); kept.set(k, v) }, removeItem: (k: string) => { kept.delete(k) } } })
 })
 
-/** Over the clouds there is only the bridge to stand on. */
+/** The valley, the headland beside it, and the meadows of the isles. */
+const dry = (x: number, z: number) => x > BOX.x0 && x < BOX.x1 && z > BOX.z0 && z <= BOX.z1 || !!isleAt(x, z, 1.03) || onHeadland(x, z) && coastY(x, z) > SEA + .5
+/** Over the sea there is only the bridge to stand on. */
 const onBridge = (x: number, z: number) => BRIDGES.some(({ a, b }) => { const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < 1.2 })
 /** Every number in a town has to be a real one, however deep it is hidden. */
 const sound = (value: unknown, where = 'town'): void => {
@@ -102,8 +110,9 @@ test('two years go by without anybody getting lost, stuck or hungry below nothin
       assert.ok(g.food >= 0 && g.wood >= 0 && g.crafts >= 0 && g.glow >= 0 && g.glow <= glowCap(g), `stores at ${g.t}`)
       for (const f of g.folk) {
         assert.ok([f.x, f.z, f.y, f.deep, f.joy].every(Number.isFinite) && f.joy >= 0 && f.joy <= 100 && opens(g, homeLand(f)), `${f.id} at ${f.x}, ${f.z}`)
-        // Whoever is under way keeps getting somewhere; whoever is not stands on solid ground.
-        if (f.act === 'walk') { const was = still.get(f.id); assert.ok(!was || was[0] !== f.x || was[1] !== f.z, `${f.id} stands still on the way at ${g.t}`); still.set(f.id, [f.x, f.z]) } else { still.delete(f.id); assert.ok(f.x > BOX.x0 && f.x < BOX.x1 && f.z > BOX.z0 && f.z <= BOX.z1 || isleAt(f.x, f.z, 1) || onBridge(f.x, f.z), `${f.act} in mid-air at ${f.x}, ${f.z}`) }
+        // Whoever is under way keeps getting somewhere, and nobody walks on water.
+        if (f.act === 'walk') { const was = still.get(f.id); assert.ok(!was || was[0] !== f.x || was[1] !== f.z, `${f.id} stands still on the way at ${g.t}`); still.set(f.id, [f.x, f.z]) } else still.delete(f.id)
+        assert.ok(dry(f.x, f.z) || onBridge(f.x, f.z), `${f.act} in the sea at ${f.x}, ${f.z}, on the way to ${f.next?.plot || f.next?.gate}`)
       }
       most = Math.max(most, g.folk.length)
     }
@@ -113,11 +122,13 @@ test('two years go by without anybody getting lost, stuck or hungry below nothin
 })
 
 test('a town that is kept going for seven years becomes a city and still has something to look forward to', () => {
-  const g = createGlen(freeSetup(12)), grown: number[] = []
+  const g = createGlen(freeSetup(14)), grown: number[] = []
   for (let i = 0; i < DAY * YEAR_DAYS * 7; i++) { step(g); g.events.length = 0; if (g.t % 30 === 0) help(g); if (g.t % (DAY * YEAR_DAYS) === 0) { sound(g); grown.push(prosperity(g)) } }
   assert.ok(grown.every((n, i) => !i || n > grown[i - 1]), `it stopped growing: ${grown}`); assert.equal(g.stage, STAGES.length); assert.ok(g.folk.length > 55 && homesIn(g).length > 20 && ISLES.every(i => crowdOn(g, i.id) > 3))
   // Nobody would take it for the village it was: a tree above the clouds, omens in the sky, landmarks with several floors and low houses full of flowers.
   assert.equal(g.form, TOP_FORM); assert.ok(omenSum(g) > OMENS.length, `${omenSum(g)} omens`); const extra = Object.entries(g.lofts); assert.ok(extrasIn(g) > 40, `${extrasIn(g)} floors and gardens`); assert.ok(extra.some(([, list]) => list.length > 2 && isLoft(list[0])) && extra.filter(([, list]) => !isLoft(list[0])).length > 10)
+  // Seven years are enough for an altar on the headland and for everything the gods of the seasons have to give.
+  assert.ok(g.built.includes('altar')); assert.equal(giftSum(g), GIFTS.length); assert.ok(g.gods.met.every(n => n > 6))
   // People grow up, marry, leave and write home; the wishes hardly ever repeat, and the yearbook has a page for every year.
   assert.ok(g.tally.child > 5 && g.tally.wed > 2 && g.tally.leave > 2 && g.tally.letter > 3 && g.dreamt.length > 6); assert.ok(Object.keys(g.seen).length > 95, `${Object.keys(g.seen).length} kinds of wishes`); assert.ok(Math.max(...Object.values(g.seen)) < 30); assert.equal(g.years.length, 7)
   assert.ok(g.folk.every(f => f.life.length < 34 && f.memories.length < 10 && (f.life.length > 1 || g.t - f.came < DAY * 5)) && g.gone.every(t => t.life.length > 1 && t.letters.length < 13)); assert.ok(g.hopes.length > 1)
@@ -129,7 +140,7 @@ test('roads lead from everywhere to everywhere, and every house stands clear of 
   for (const a of Object.keys(NODES)) for (const b of Object.keys(NODES)) assert.ok(a === b || way(a, b).length > 0, `${a} to ${b}`)
   // Without its bridge an isle cannot be reached, and nothing else depends on one.
   for (const span of SPAN_IDS) { const cut = roadMap(w => w !== span), isle = STAGES.find(q => q.span === span)!.land, to = Object.keys(NODES).find(n => landOfPlot(PLOTS.find(p => landOfPlot(p.id) === isle)!.id) === isle && PLOTS.some(p => p.gate === n && landOfPlot(p.id) === isle))!; assert.throws(() => cut('plaza', to), /No way/, span) }
-  PLOTS.forEach((p, i) => { assert.ok(p.x > BOX.x0 + 2 && p.x < BOX.x1 - 2 && p.z > BOX.z0 + 2 && p.z < BOX.z1 - 1 || isleAt(p.x, p.z, .93), p.id); for (const q of PLOTS.slice(0, i)) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > (Math.min(p.w, p.d) + Math.min(q.w, q.d)) / 2 - .4, `${p.id} and ${q.id}`) })
+  PLOTS.forEach((p, i) => { assert.ok(p.x > BOX.x0 + 2 && p.x < BOX.x1 - 2 && p.z > BOX.z0 + 2 && p.z < BOX.z1 - 1 || isleAt(p.x, p.z, .93) || p.id === 'altar', p.id); for (const q of PLOTS.slice(0, i)) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > (Math.min(p.w, p.d) + Math.min(q.w, q.d)) / 2 - .4, `${p.id} and ${q.id}`) })
 })
 
 test('miracles cost light and answer each other: rain waters, wind moves the shower, sun makes a rainbow', () => {
@@ -236,7 +247,7 @@ test('the great tree outgrows itself three times, and good omens come to a town 
   assert.equal(omenSum(g), OMENS.length * TOP_OMEN); assert.ok(OMENS.every(o => !omenCalls(g, o.id) && !act(g, { type: 'call', id: o.id })) && g.log.some(e => e.key.startsWith('life:omens'))); assert.ok(!act(g, { type: 'call', id: 'unicorn' as never }))
   const plain = { ...g, omens: {} } as Glen; assert.equal(yields(g).food - yields(plain).food, omenById.get('goldfish')!.gives[2]); assert.equal(yields(g).wood - yields(plain).wood, omenById.get('islets')!.gives[2]); assert.equal(glowCap(g) - glowCap(plain), omenById.get('lotus')!.gives[2]); sound(g)
   // Nobody talks about goldfish in the sky before there are any.
-  const small = createGlen(freeSetup(3)), sights = [...SOLO, ...PAIRS].filter(h => h.omen || h.form || h.loft || h.own); assert.ok(sights.length > 30); for (const h of sights) { assert.ok(!sees(small, h, small.folk[0]), h.id); assert.ok(sees({ ...g, lofts: { [g.folk[0].home]: [h.own ?? h.loft ?? 'roses'] } } as Glen, h, g.folk[0]), h.id) } for (const o of OMENS) assert.ok(sights.some(h => h.omen === o.id), o.id)
+  const small = createGlen(freeSetup(3)), sights = [...SOLO, ...PAIRS].filter(h => h.omen || h.form || h.loft || h.own || h.boon); assert.ok(sights.length > 40); for (const h of sights) { assert.ok(!sees(small, h, small.folk[0]), h.id); assert.ok(sees({ ...g, gods: { ...g.gods, gifts: [3, 3, 3, 3] }, lofts: { [g.folk[0].home]: [h.own ?? h.loft ?? 'roses'] } } as Glen, h, g.folk[0]), h.id) } for (const o of OMENS) assert.ok(sights.some(h => h.omen === o.id), o.id); for (const q of GIFTS) assert.ok(sights.some(h => h.boon === q.id), q.id)
 })
 
 test('pretty corners can be filled, changed and cleared, and half the makings come back', () => {
@@ -271,6 +282,81 @@ test('skyboats trade fairly, bring rare things and carry stars; the long table i
   const food = g.food, price = banquetPrice(g); assert.ok(act(g, { type: 'banquet' })); assert.equal(g.food, food - price); assert.ok(!act(g, { type: 'banquet' })); until(g, q => hourOf(q) > 19); const free = g.folk.filter(f => !f.wish), there = free.filter(f => { const court = COURTS[courtFor(g, f)]; return f.next?.gate === court.node || Math.hypot(f.x - court.x, f.z - court.z) < 7 }); assert.ok(there.length > free.length * .85, `only ${there.length} of ${free.length} spend the evening together`); let most = 0; until(g, q => { most = Math.max(most, q.folk.filter(f => f.sit && f.act === 'eat').length); return hourOf(q) > 20 }); assert.ok(most > 4, 'and at the long table'); run(g, DAY * 4); if (seasonOf(g) < 4) { while (hourOf(g) < 9 || hourOf(g) > 15) step(g); g.food = 900; assert.ok(act(g, { type: 'banquet' })) }
 })
 
+test('the coast joins the valley without a step, and every isle keeps open water around it', () => {
+  for (let x = BOX.x0; x <= BOX.x1; x += .5) assert.ok(Math.abs(coastY(x, BOX.z0) - valleyY(x, BOX.z0)) < .02, `${x}, ${BOX.z0}`); for (const x of [BOX.x0, BOX.x1]) for (let z = BOX.z0; z <= BOX.z1; z += .5) assert.ok(Math.abs(coastY(x, z) - valleyY(x, z)) < .02, `${x}, ${z}`)
+  let land = 0; for (let x = SHORE.x0 - 40; x <= SHORE.x1 + 40; x++) for (let z = SHORE.z0 - 20; z <= SHORE.z1; z++) {
+    const y = coastY(x, z), l = inland(x, z), out = x < BOX.x0 || x > BOX.x1 || z < BOX.z0; assert.ok(Number.isFinite(y) && Number.isFinite(l), `${x}, ${z}`); if (!out) continue
+    if (l > 0) land++; if (l < -1) assert.ok(y < SEA, `an island nobody knows of at ${x}, ${z}`); if (x < SHORE.x0 || x > SHORE.x1 || z < SHORE.z0) assert.ok(l < 0, `the coast ends at ${x}, ${z}`)
+    for (const i of ISLES) { const off = offIsle(i, x, z); if (off > footOf(i) && off < footOf(i) + 1) assert.ok(l < .4, `${i.id} has grown together with the coast at ${x}, ${z}`) }
+  }
+  assert.ok(land > 1200, `${land} square metres to look at`)
+  // The brook runs down from the mountain, the way up to the headland stays dry, and the altar stands on level ground.
+  assert.ok(coastY(SPRING.tarn.x, SPRING.tarn.z) < SPRING.top); for (const p of [SPRING.pool, ...RUN]) assert.ok(coastY(p.x, p.z) < BROOK_Y - .3 && coastY(p.x, p.z) > BROOK_Y - 1.2, `the brook at ${p.x}, ${p.z}`)
+  const bank = (x: number, z: number) => assert.ok((z > BOX.z0 ? valleyY(x, z) : coastY(x, z)) > BROOK_Y, `the brook runs over at ${x}, ${z}`); for (let a = 0; a < 6.3; a += .1) { const x = SPRING.pool.x + Math.cos(a) * 3, z = SPRING.pool.z + Math.sin(a) * 3; if (RUN.every(p => Math.hypot(p.x - x, p.z - z) > 1.6)) bank(x, z) } for (let i = 1; i < RUN.length; i++) for (const side of [-1.7, 1.7]) { const p = RUN[i], q = RUN[i - 1], dx = p.x - q.x, dz = p.z - q.z, l = Math.hypot(dx, dz); bank(p.x - dz / l * side, p.z + dx / l * side) }
+  for (let i = 1; i < HEAD_PATH.length; i++) for (let t = 0; t <= 1; t += .1) { const a = HEAD_PATH[i - 1], b = HEAD_PATH[i], x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; assert.ok((x > BOX.x0 ? valleyY(x, z) : coastY(x, z)) > SEA + 1, `wet feet at ${x}, ${z}`) }
+  const altar = plotById.get('altar')!; assert.ok(Math.hypot(altar.x - HEAD.x, altar.z - HEAD.z) < 1); for (let a = 0; a < 6.3; a += .4) assert.ok(Math.abs(coastY(altar.x + Math.cos(a) * 2.6, altar.z + Math.sin(a) * 2.6) - HEAD.y) < .3); assert.ok(coastY((QUAY.x0 + QUAY.x1) / 2, QUAY.z0 + 4) > SEA + 1)
+})
+
+test('whoever is called away on the road takes the next bridge instead of walking over the sea', () => {
+  const g = city(); let turned = 0; run(g, HOUR * 2)
+  for (let i = 0; i < DAY * 3; i++) {
+    step(g); g.events.length = 0; if (g.t % 60 === 0) help(g)
+    // Every hour the whole town changes its mind, on whatever bridge or meadow people happen to be.
+    if (g.t % 60 === 30) for (const f of g.folk) if (f.next && f.way.length && f.act === 'walk') { recall(g, f); turned++ }
+    if (g.t % 3 === 0) for (const f of g.folk) assert.ok(f.deep > -99 || dry(f.x, f.z) || onBridge(f.x, f.z), `${f.act} in the sea at ${f.x}, ${f.z}, on the way to ${f.next?.plot || f.next?.gate}`)
+  }
+  assert.ok(turned > 60, `only ${turned} were called away`)
+})
+
+test('on the second day of every season its god comes by, and never in a chapter', () => {
+  const g = createGlen({ ...freeSetup(6), glow: 0 }), seen: string[] = [], near: number[] = []
+  for (let i = 0; i < DAY * YEAR_DAYS; i++) { step(g); for (const e of g.events) if (e.type === 'god' && !e.called) { if (e.state === 'near') near.push(g.t); if (e.state === 'here') { seen.push(`${e.god} ${seasonOf(g)} ${Math.floor(g.t / DAY - g.late) % SEASON_DAYS}`); assert.equal(e.gift, '', 'nobody leaves anything for good without being asked'); assert.equal(g.t - near.at(-1)!, HOUR, 'people have an hour to come outside'); assert.equal(g.sky.now, 'clear'); assert.ok(Math.abs(hourOf(g) - GODS[e.god].hour) < .1) } } g.events.length = 0; if (g.t % 60 === 0) help(g) }
+  assert.deepEqual(seen, ['0 0 1', '1 1 1', '2 2 1', '3 3 1']); assert.ok(g.gods.met.every(n => n > 0)); assert.equal(near.length, 4)
+  // The first one shows people the place on the headland, and only then does anybody think of an altar.
+  assert.ok(g.log.some(e => e.key === 'life:headland')); const early = createGlen(freeSetup(6)); assert.ok(!able(early, 'altar') && able(g, 'altar') !== g.built.includes('altar'))
+  const page = createGlen({ ...CHAPTERS[1].setup, day: 1, hour: 6 }); for (let i = 0; i < DAY; i++) { step(page); assert.ok(!page.events.some(e => e.type === 'god')); page.events.length = 0 } assert.ok(!able(page, 'altar') && !act(page, { type: 'pray', god: 0 }))
+  // Everybody who can comes to the square to see it, and goes back to work afterwards.
+  const town = city({ day: 1, hour: 18, calm: true }); until(town, q => visited(q)?.god === 1 && q.t > q.gods.visit!.from + 25); const out = town.folk.filter(f => !f.wish && f.act !== 'wish'), there = out.filter(f => { const court = COURTS[courtFor(town, f)]; return f.next?.gate === court.node || Math.hypot(f.x - court.x, f.z - court.z) < 8 }); assert.ok(there.length > out.length * .7, `${there.length} of ${out.length} came to look`)
+})
+
+/** A town with an altar and full stores, in which no god is about to come by itself. */
+const shrineTown = (change: Partial<Parameters<typeof createGlen>[0]> = {}) => { const g = city({ built: [...CHAPTERS[49].setup.built!, 'altar'], boughs: { lantern: 3 }, level: 5, day: 2, ...change }); g.glow = glowCap(g); g.gods.came = Math.floor(g.t / DAY / SEASON_DAYS); return g }
+/** Lays down an offering and waits until the god has gone and the fire is out. */
+const callGod = (g: Glen, god: number) => { g.wood = g.food = g.crafts = 900; g.glow = 400; assert.ok(act(g, { type: 'pray', god }), `nobody hears ${GODS[god].name.en}`); const gifts: string[] = []; for (let i = 0; i < ANSWER + 60; i++) { step(g); for (const e of g.events) if (e.type === 'god' && e.state === 'here') gifts.push(e.gift); g.events.length = 0 } assert.ok(!visited(g)); g.gods.flame = 0; g.gods.came = Math.floor((g.t / DAY - g.late) / SEASON_DAYS); return gifts }
+
+test('an offering on the altar calls any god at any time, and each leaves three gifts, one after the other', () => {
+  const g = shrineTown({ divine: [0, 0, 0, 0] }), cost = offeringFor(g, 3), had = [g.wood, g.food, g.crafts, g.glow]; assert.equal(seasonOf(g), 1, 'winter answers in summer too'); assert.ok(cost.wood > cost.food && cost.glow > 0)
+  g.wood = cost.wood - 1; assert.ok(!act(g, { type: 'pray', god: 3 }), 'not with half an armful'); g.wood = had[0]; assert.ok(act(g, { type: 'pray', god: 3 })); assert.deepEqual([g.wood, g.food, g.crafts, g.glow], [had[0] - cost.wood, had[1] - cost.food, had[2] - cost.crafts, had[3] - cost.glow]); assert.equal(measure(g, 'pray'), 1)
+  assert.ok(!canPray(g, 0) && !act(g, { type: 'pray', god: 0 }), 'one after the other'); until(g, q => visited(q)?.god === 3, HOUR); assert.deepEqual(g.gods.gifts, [0, 0, 0, 1]); assert.ok(gifted(g, 'icelotus') && !gifted(g, 'crystal')); assert.ok(g.log.some(e => e.key.startsWith('life:godgift')))
+  until(g, q => !visited(q), HOUR * 3); assert.ok(burning(g) > HOUR * 24 && !canPray(g, 0), 'the fire has to burn down first'); until(g, q => canPray(q, 0) || !!awaited(q), DAY * 2)
+  // What a god gives it gives once, in its own order, and asks for a little more each time.
+  const town = shrineTown({ divine: [0, 0, 0, 0] }); let light = 0; for (const [i, { gifts }] of GODS.entries()) for (const q of gifts) { const { glow } = offeringFor(town, i); assert.ok(glow > (gifts.indexOf(q) ? light : 0), q.id); light = glow; assert.ok(!gifted(town, q.id)); assert.deepEqual(callGod(town, i), [q.id]); assert.ok(gifted(town, q.id)) }
+  assert.equal(giftSum(town), GIFTS.length); assert.deepEqual(callGod(town, 2), [''], 'after that it is a visit among friends'); assert.equal(giftSum(town), GIFTS.length); sound(town)
+  // A small town gets small gifts, and on its own day a god does with half.
+  const small = shrineTown({ stage: 2, divine: [1, 0, 0, 0] }); assert.ok(!giftOpen(small, 0) && giftOpen(small, 1)); assert.equal(giftStage(2), 3); assert.deepEqual(callGod(small, 0), ['']); assert.equal(small.gods.gifts[0], 1); small.stage = 3; assert.deepEqual(callGod(small, 0), ['peaches']); const own = shrineTown({ day: 1, hour: 9, divine: [0, 0, 0, 0] }), other = shrineTown({ divine: [0, 0, 0, 0] }); assert.ok(nearby(own, 1) && !nearby(own, 0) && !nearby(other, 1)); assert.equal(offeringFor(own, 1).glow, Math.round(offeringFor(other, 1).glow / 2)); assert.deepEqual(offeringFor(own, 0), offeringFor(other, 0))
+  assert.ok(!act(city({ built: CHAPTERS[49].setup.built }), { type: 'pray', god: 1 }), 'without an altar nobody hears it'); assert.ok(!act(town, { type: 'pray', god: 4 }) && !act(town, { type: 'pray', god: -1 }))
+})
+
+test('every gift of the four gods is good for something', () => {
+  const plain = shrineTown({ divine: [0, 0, 0, 0] }), rich = shrineTown({ divine: [3, 3, 3, 3] }); assert.equal(glowCap(rich) - glowCap(plain), 20); for (const kind of ['rain', 'lamp', 'song'] as const) assert.equal(reachOf(rich, kind) - reachOf(plain, kind), 1.5)
+  const a = yields(plain), b = yields(rich); const alike = (x: number, y: number) => assert.ok(Math.abs(x - y) < 1e-9, `${x} is not ${y}`); alike(b.food - a.food, 2 + 2 * plain.stage); alike(b.wood - a.wood, 2 + plain.stage); assert.ok(b.crafts > a.crafts * 1.08); assert.ok(craftsmen(rich) > craftsmen(plain) * 1.1); assert.equal(prosperity(rich) - prosperity(plain), 36)
+  // One gift at a time, the same hour in two towns that are otherwise alike.
+  const both = (gifts: readonly number[], measureIt: (g: Glen) => number) => [[0, 0, 0, 0], gifts].map(divine => measureIt(shrineTown({ divine }))), more = (name: string, gifts: readonly number[], measureIt: (g: Glen) => number) => { const [without, withIt] = both(gifts, measureIt); assert.ok(withIt > without, `${name}: ${without} and ${withIt}`) }
+  more('peaches', [2, 0, 0, 0], g => { for (const f of g.fields) { f.grow = .1; f.wet = 1 } run(g, HOUR); return g.fields[0].grow }); more('sprites', [3, 0, 0, 0], g => { const [p, q] = g.folk, was = bondOf(p, q.id); tie(g, p, q, 8); return bondOf(p, q.id) - was })
+  more('starfall', [0, 1, 0, 0], g => { let n = 0; until(g, q => hourOf(q) > 21); for (let i = 0; i < DAY * 4; i++) { const had = g.flies.length; step(g); n += Math.max(0, g.flies.length - had); g.flies = g.flies.slice(-20) } return n }); more('petals', [1, 0, 0, 0], g => { until(g, q => hourOf(q) < 5); for (const f of g.folk) f.joy = 40; until(g, q => hourOf(q) > 8, DAY); return g.folk.reduce((n, f) => n + f.joy, 0) })
+  more('ginkgo', [0, 0, 2, 0], g => { const n = g.tally.harvest ?? 0; for (const f of g.fields) { f.grow = 1; f.wet = 1 } until(g, q => (q.tally.harvest ?? 0) > n, DAY * 2); return g.tally.harvest - n })
+})
+
+test('each god has a song of its own, and nobody has to wait for its end', () => {
+  const tunes = GODS.map((_, god) => songOf(god)); for (const { beats, long } of tunes) { assert.ok(beats.length > 40 && long > 18 && long < 45, `${beats.length} notes in ${long} s`); assert.ok(beats.every((b, i) => b.at >= 0 && b.at < long && (!i || b.at >= beats[i - 1].at))) }
+  assert.equal(new Set(tunes.map(t => t.beats.length + ':' + t.long)).size, 4); assert.equal(hz(0, 440), 440); assert.equal(hz(5, 440), 880); assert.equal(hz(-5, 440), 220); assert.ok(hz(1, 440) < hz(2, 440))
+})
+
+test('whoever swims through the air bends round towers and rises over roofs and mountains', () => {
+  const loop = Array.from({ length: 10 }, (_, i) => ({ x: Math.cos(i * .6283) * 20, z: Math.sin(i * .6283) * 20 })), hill = (x: number, z: number) => Math.max(0, 14 - Math.hypot(x - 20, z) * 1.6), tower = { x: -20, z: 0, r: 2, top: 30 }, house = { x: 0, z: 20, r: 2, top: 4 }, at = { set(x: number, y: number, z: number) { Object.assign(at, { x, y, z }); return at }, x: 0, y: 0, z: 0 }
+  for (const high of [undefined, () => 6]) { const way = new Route(loop, [tower, house], hill, { low: 3, room: 2, over: 12, high }); assert.ok(way.long > 100 && way.long < 190); for (let m = 0; m < way.long; m += .5) { way.spot(m, at as never); assert.ok(at.y > hill(at.x, at.z) + 1.5, `into the hill at ${m}`); assert.ok(Math.hypot(at.x - tower.x, at.z - tower.z) > tower.r + .8, `into the tower at ${m}`); if (Math.hypot(at.x - house.x, at.z - house.z) < house.r) assert.ok(at.y > house.top + .5, `into the roof at ${m}`) } }
+})
+
 test('some wishes are granted from the stores or with something pretty, and some people set out and write home', () => {
   const g = city({ decos: {}, elders: 6.5 }), wish = (id: string, one?: Glen['folk'][number]) => { for (let i = 0; i < 40; i++) { const w = makeWish(g, wishById.get(id)!, one); if (w) return w; run(g, 10) } throw Error(id) }
   let w = wish('fence'); assert.ok(!act(g, { type: 'give', id: w.id }), 'the bubble is not up yet'); until(g, () => w.open, DAY); const wood = g.wood; assert.ok(act(g, { type: 'give', id: w.id })); assert.equal(g.wood, wood - 4); assert.equal(g.tally.gift, 1); assert.ok(g.log.some(e => e.key === 'wish:fence'))
@@ -281,12 +367,12 @@ test('some wishes are granted from the stores or with something pretty, and some
 
 test('a valley saved before the isles were found is brought up to date and grows on', () => {
   const fresh = createGlen(freeSetup(21)); run(fresh, DAY * 2); const old = JSON.parse(JSON.stringify(fresh))
-  for (const key of ['sites', 'crafts', 'can', 'stage', 'tiers', 'mains', 'given', 'boughs', 'rings', 'decos', 'gifts', 'bless', 'boat', 'boatDay', 'stars', 'signs', 'hopes', 'hopeDay', 'years', 'dream', 'dreamDay', 'dreamt', 'gone', 'near', 'seen', 'tower', 'coats']) delete old[key]
+  for (const key of ['sites', 'crafts', 'can', 'stage', 'tiers', 'mains', 'given', 'boughs', 'rings', 'decos', 'gifts', 'bless', 'boat', 'boatDay', 'stars', 'signs', 'hopes', 'hopeDay', 'years', 'dream', 'dreamDay', 'dreamt', 'gone', 'near', 'seen', 'tower', 'coats', 'gods']) delete old[key]
   for (const f of old.folk) for (const key of ['task', 'born', 'came', 'skill', 'up', 'life', 'granted', 'title']) delete f[key]; for (const w of old.wishes) { delete w.dream; delete w.slot }
   Object.assign(old, { v: 1, site: { work: 'cottage', plot: 'h9', done: 3, need: 13 } }); const g = revive(old)!; assert.equal(g.v, 2); assert.deepEqual(Object.keys(g).sort(), [...Object.keys(fresh), 'events'].filter((k, i, all) => all.indexOf(k) === i).sort()); assert.deepEqual(Object.keys(g.folk[0]).sort(), Object.keys(fresh.folk[0]).sort()); assert.deepEqual(g.sites, [{ work: 'cottage', plot: 'h9', done: 3, need: 13, tier: 1 }]); assert.deepEqual(g.can, FEATURES); sound(g)
   const spring = JSON.parse(JSON.stringify(fresh)); delete spring.tower; delete spring.coats; assert.deepEqual(revive(spring), { ...JSON.parse(JSON.stringify(fresh)), events: [] }, 'a valley from before the tower')
   // A city that was finished before trees and houses could outgrow themselves makes up for it at once, a village has it all before it, and a chapter stays as it was.
-  const before = (change: Parameters<typeof city>[0], chapter = 0) => { const town = JSON.parse(JSON.stringify(city({ lofts: {}, form: 0, omens: {}, ...change }))); town.chapter = chapter; town.can = town.can.filter((c: string) => c !== 'omen'); for (const key of ['lofts', 'form', 'omens']) delete town[key]; return revive(town)! }
+  const before = (change: Parameters<typeof city>[0], chapter = 0) => { const town = JSON.parse(JSON.stringify(city({ lofts: {}, form: 0, omens: {}, ...change }))); town.chapter = chapter; town.can = town.can.filter((c: string) => c !== 'omen'); for (const key of ['lofts', 'form', 'omens', 'gods']) delete town[key]; return revive(town)! }
   const late = before({ tiers: { library: 3, teahouse: 3, h1: 3, h6: 2 } }); assert.ok(late.form > 0 && late.form < TOP_FORM && late.can.includes('omen')); assert.deepEqual(Object.keys(late.lofts).sort(), ['library', 'teahouse']); assert.ok(Object.entries(late.lofts).every(([id, list]) => list.length === 1 && tierOf(late, id) === 4 && fitting(id, list).length === 1)); assert.ok(late.log.some(e => e.key.startsWith('life:grew'))); sound(late); assert.deepEqual(revive(JSON.parse(JSON.stringify(late))), JSON.parse(JSON.stringify({ ...late, events: [] })), 'only once')
   const page = before({ tiers: { library: 3 } }, 20); assert.deepEqual([page.form, page.lofts, page.omens, page.can.includes('omen')], [0, {}, {}, false]); sound(page); play(page, 1, 30)
   // Whatever cannot stand there is taken off again, and the house counts one state less.
@@ -295,7 +381,7 @@ test('a valley saved before the isles were found is brought up to date and grows
 })
 
 /** A free town in which everything that can be finished is finished. */
-const grownTown = () => city({ works: ORDER.filter(w => ['footbridge', 'lamps', 'paving', 'avenue', 'plaza'].includes(w)).concat(SPAN_IDS), tiers: {} })
+const grownTown = () => city({ works: [...CIVIC_IDS, ...SPAN_IDS], tiers: {} })
 
 test('the Tower of Years grows course by course, keeps a season and a memory in each, and never gets a last one', () => {
   const g = grownTown(), lay = (season: number) => { g.wood = g.food = g.crafts = 900; const n = g.tower.length; if (n) assert.ok(act(g, { type: 'raise', id: 'tower' })); else assert.ok(act(g, { type: 'build', work: 'tower' })); until(g, q => q.tower.length > n, DAY * 6); g.tower[n].s = season }
@@ -380,13 +466,13 @@ test('a hall that wakes in the middle of the night is explored once somebody is 
 })
 
 test('no card and no page of the town book leaves out a name or a number', () => {
-  const no = () => {}, bad = new Set<string>(), late = createGlen({ ...CHAPTERS[49].setup, chapter: 0, goals: [], extra: [], allow: undefined, plan: [], can: FEATURES }); let shown = 0
+  const no = () => {}, bad = new Set<string>(), late = createGlen({ ...CHAPTERS[49].setup, chapter: 0, goals: [], extra: [], allow: undefined, plan: [], can: FEATURES, built: [...CHAPTERS[49].setup.built!, 'altar'], divine: [3, 2, 1, 0] }); let shown = 0
   for (let i = 0; i < DAY * 3 && !(late.guest && late.boat && late.wishes.some(w => w.open)); i++) step(late)
   for (const g of [createGlen(freeSetup(7)), createGlen(CHAPTERS[24].setup), late]) for (const locale of ['zh', 'en'] as const) {
     const desk: panels.Desk = { g, locale, face: () => '', picture: () => '', open: no, cast: no, ask: no, tryCoat: no, offer: no, answer: no, follow: no, followed: 0, visit: no, lands: ['glen', ...ISLES.map(i => i.id)], land: 'glen', go: no, see: no, read: no, book: no }
     const show = <P extends object>(part: FunctionComponent<P>, props: P) => { shown++; const html = renderToStaticMarkup(createElement(part, props)); for (const [text] of html.matchAll(/[^<>"]*(?:\{\w+\}|\[\w+\|\w+\]|\bundefined\b|\bNaN\b|Infinity)[^<>"]*/g)) bad.add(`${part.name}: ${text}`) }
     for (const card of [grand.TreeCard, grand.BoardCard, grand.TownCard, grand.LandsCard, panels.SkyCard]) show(card, { desk })
-    for (const id of [...g.built, ...g.works]) if (id === 'tower') show(grand.TowerCard, { desk }); else if (isMain(id)) show(grand.MainCard, { desk, id }); else show(grand.HouseCard, { desk, id })
+    for (const id of [...g.built, ...g.works]) if (id === 'altar') { for (const flame of [0, g.t + HOUR]) show(AltarCard, { desk: { ...desk, g: { ...g, gods: { ...g.gods, flame, asked: 2 } } } }); show(AltarCard, { desk: { ...desk, g: { ...g, gods: { ...g.gods, visit: { god: 1, from: g.t + 5, until: g.t + 90, called: true } } } } }) } else if (id === 'tower') show(grand.TowerCard, { desk }); else if (isMain(id)) show(grand.MainCard, { desk, id }); else show(grand.HouseCard, { desk, id })
     for (const o of OMENS) show(OmenCard, { desk, id: o.id }); for (const r of ROOMS) show(panels.HallCard, { desk, id: r.id }); for (const f of FIELDS) show(panels.FieldCard, { desk, id: f.id }); for (const s of SLOTS) show(grand.SlotCard, { desk, id: s.id }); for (const id of SPAN_IDS) show(grand.SpanCard, { desk, id })
     for (const w of g.wishes) if (w.open) show(panels.WishCard, { desk, w }); for (const f of g.folk) show(panels.FolkCard, { desk, f }); if (g.guest) show(panels.GuestCard, { desk, guest: g.guest }); if (g.boat) show(grand.BoatCard, { desk })
     const page = (tab: panels.Tab, who = 0) => show(Book, { desk, tab, who, onTab: no, onClose: no, onWho: no, photos: [], onSave: no, onRemove: no, finish: 'auto', onFinish: no, sound: true, onSound: no, onRestart: no })
@@ -405,7 +491,7 @@ test('every line exists in both languages, fills all its gaps and never guesses 
       assert.ok(!/[他她]/.test(zh), zh); assert.ok(!/\b(he|she|him|her|his|hers)\b/i.test(en), en)
     } else for (const [key, item] of Object.entries(value)) walk(item, `${where}.${key}`)
   }
-  for (const name of ['words', 'people', 'tales', 'world', 'chapters', 'places', 'wishes', 'dreams', 'hopes', 'works', 'isles', 'lofts', 'omens']) for (const [key, value] of Object.entries(await import(new URL(name + '.ts', home).href))) walk(value instanceof Map ? [...value.values()] : value, `${name}.${key}`)
+  for (const name of ['words', 'people', 'tales', 'world', 'chapters', 'places', 'wishes', 'dreams', 'hopes', 'works', 'isles', 'lofts', 'omens', 'gods']) for (const [key, value] of Object.entries(await import(new URL(name + '.ts', home).href))) walk(value instanceof Map ? [...value.values()] : value, `${name}.${key}`)
   assert.ok(seen.size > 500)
   // One day, two days: the word after a number suits it.
   assert.deepEqual([1, 2].map(n => fill(UI.larder, 'en', { n })), ['Food for 1 day', 'Food for 2 days']); const young = createGlen(freeSetup(5))

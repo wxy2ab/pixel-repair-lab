@@ -1,6 +1,7 @@
 // A patient keeper who plays by the rules. Tests use it to make sure every chapter can be finished and that a town can go
 // on growing for years.
-import { act, affords, blessed, blessRoom, canCall, canCast, canFeast, canForm, canGrow, canPaint, canRaise, canRing, carvings, courting, decoPrice, designs, doneWork, feeds, festive, freeSlots, glowCap, hasDeco, hallNeeds, hallOpen, hallReady, homesIn, hopeProgress, hourOf, isBuilt, isHome, larder, mainLevel, mainNeeds, mayBuild, nextLevel, opens, pays, priceOf, progress, raisePrice, reachOf, seasonOf, siteRoom, starPrice, tierOf, uncarved, type Action, type Glen, type Goal, type GoalKind } from './glen'
+import { act, affords, awaited, blessed, blessRoom, burning, canCall, canCast, canFeast, canForm, canGrow, canPaint, canRaise, canRing, carvings, courting, decoPrice, designs, doneWork, feeds, festive, freeSlots, giftOpen, glowCap, hasDeco, hallNeeds, hallOpen, hallReady, homesIn, hopeProgress, hourOf, isBuilt, isHome, larder, mainLevel, mainNeeds, mayBuild, nearby, nextLevel, offeringFor, opens, pays, priceOf, progress, raisePrice, reachOf, seasonOf, siteRoom, starPrice, tierOf, uncarved, type Action, type Glen, type Goal, type GoalKind } from './glen'
+import { GODS } from './gods'
 import { hopeByKey } from './hopes'
 import { extraRoom, growsUp } from './lofts'
 import { OMENS } from './omens'
@@ -17,8 +18,11 @@ export function help(g: Glen, habit: Habit = {}) {
   if (g.flies.length > 4) act(g, { type: 'gather', ids: g.flies.slice(0, sweep).map(f => f.id) })
   if (festive(g) && wants('lantern')) for (let i = 0; i < 3; i++) act(g, { type: 'lantern' })
   if (g.guest && !g.guest.answer) { act(g, { type: 'answer', pick: g.guest.id === 'bear' && !g.gifts.includes('icelamp') ? 'b' : 'a' }); return }
+  // The altar gets its share as soon as the stores can spare it, and light is put by for it.
+  const asked = isBuilt(g, 'altar') && !burning(g) && !awaited(g) ? GODS.map((_, god) => god).filter(god => giftOpen(g, god) && offeringFor(g, god).glow <= glowCap(g)).sort((a, b) => g.gods.gifts[a] - g.gods.gifts[b] || +nearby(g, b) - +nearby(g, a))[0] : undefined, laid = asked === undefined ? undefined : offeringFor(g, asked), saving = !!laid && g.food - laid.food > g.folk.length * .9 && g.wood >= laid.wood && g.crafts >= laid.crafts
+  if (saving && act(g, { type: 'pray', god: asked! })) return
   // A full jar goes to what the town is working towards before anything else.
-  if (g.glow > glowCap(g) * .7 && open.some(o => BRIGHT.includes(o.kind)) && shine(g, open)) return
+  if (!saving && g.glow > glowCap(g) * .7 && open.some(o => BRIGHT.includes(o.kind)) && shine(g, open)) return
   if (uncarved(g)) { const what = carvings(g)[0]; if (what && act(g, { type: 'carve', id: what.id })) return }
   if (blessRoom(g) > 0) { const season = Math.floor((g.t / 1440 - g.late) / 4) % 4, b = BLESSINGS.find(q => q.season === season && !blessed(g, q.id)); if (b && act(g, { type: 'bless', id: b.id })) return }
   if (g.boat) { const i = g.boat.deals.findIndex(d => !d.done && g[d.give.k] >= d.give.n * (d.get.k === 'deco' || d.get.k === 'star' ? 1.1 : 1.8) && (d.get.k !== 'glow' || g.glow + d.get.n * .7 < glowCap(g))); if (i >= 0) { act(g, { type: 'deal', i }); return } }
@@ -35,7 +39,7 @@ export function help(g: Glen, habit: Habit = {}) {
   if (spare > 4 && (wants('wed') || wants('love')) && canCast(g, 'thread')) { const two = courting(g); if (two?.every(f => f.act !== 'sleep')) { act(g, { type: 'cast', kind: 'thread', x: 0, z: 0, who: two[0].id, other: two[1].id }); return } }
   if (spare > 4 && (wants('friends') || wants('dear')) && canCast(g, 'thread')) { const near = pairFor(g); if (near) { act(g, { type: 'cast', kind: 'thread', x: 0, z: 0, who: near[0], other: near[1] }); return } }
   if (spare > 0 && wants('joy') && canCast(g, 'sun') && g.t % 240 < 30) { const out = g.folk.find(f => !f.inside && !f.way.length); if (out) { act(g, { type: 'cast', kind: 'sun', x: out.x, z: out.z }); return } }
-  if (spare > (open.some(o => BRIGHT.includes(o.kind)) ? 0 : 12)) shine(g, open)
+  if (!saving && spare > (open.some(o => BRIGHT.includes(o.kind)) ? 0 : 12)) shine(g, open)
 }
 /** Chooses the next things to build, improve or put up, keeping enough food for a few suppers. */
 function builds(g: Glen, open: readonly Want[]): boolean {

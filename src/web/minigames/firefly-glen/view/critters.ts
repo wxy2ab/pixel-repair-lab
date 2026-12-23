@@ -1,5 +1,6 @@
 // Animals and visitors. They have no part in the simulation: they wander, sleep and get in the way.
 import * as THREE from 'three'
+import { SEA } from '../coast'
 import { LANDING, type Guest } from '../glen'
 import type { GuestId } from '../words'
 import { POND } from '../isles'
@@ -7,6 +8,7 @@ import { dice, river, SQUARE, TREE, type LandId, type XZ } from '../world'
 import type { Kit, Paint } from './kit'
 import type { Relief } from './maps'
 import type { Limb, Puppet, Puppets } from './puppets'
+import { Route, type Rock } from './routes'
 
 const D = Math.PI / 180, a = new THREE.Matrix4(), b = new THREE.Matrix4(), limb = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1)
 const at = (into: THREE.Matrix4, x: number, y: number, z: number, yaw: number, size: number, pitch = 0, roll = 0) => into.compose(v.set(x, y, z), q.setFromEuler(e.set(pitch * D, yaw * D, roll * D, 'YXZ')), s3.setScalar(size))
@@ -14,9 +16,9 @@ const hinge = (into: THREE.Matrix4, base: THREE.Matrix4, x: number, y: number, z
 const nowhere = new THREE.Matrix4().makeScale(0, 0, 0).setPosition(0, -40, 0)
 const turnTo = (yaw: number, to: number, by: number) => { const d = ((to - yaw) % 360 + 540) % 360 - 180; return yaw + Math.max(-by, Math.min(by, d)) }
 
-type Kind = 'hen' | 'duck' | 'sheep' | 'cat' | 'dog' | 'bird' | 'butterfly' | 'fish'
-const JOINTS: Record<Kind, readonly string[]> = { hen: ['body', 'head'], duck: ['body', 'head'], sheep: ['body', 'head'], cat: ['body', 'head', 'tail'], dog: ['body', 'head', 'tail'], bird: ['body', 'wingL', 'wingR'], butterfly: ['body', 'wingL', 'wingR'], fish: ['body', 'tail'] }
-const COUNT: Record<Kind, number> = { hen: 6, duck: 7, sheep: 7, cat: 4, dog: 1, bird: 9, butterfly: 20, fish: 5 }
+type Kind = 'hen' | 'duck' | 'sheep' | 'cat' | 'dog' | 'bird' | 'gull' | 'butterfly' | 'fish'
+const JOINTS: Record<Kind, readonly string[]> = { hen: ['body', 'head'], duck: ['body', 'head'], sheep: ['body', 'head'], cat: ['body', 'head', 'tail'], dog: ['body', 'head', 'tail'], bird: ['body', 'wingL', 'wingR'], gull: ['body', 'wingL', 'wingR'], butterfly: ['body', 'wingL', 'wingR'], fish: ['body', 'tail'] }
+const COUNT: Record<Kind, number> = { hen: 6, duck: 7, sheep: 7, cat: 4, dog: 1, bird: 9, gull: 11, butterfly: 20, fish: 5 }
 type Animal = { x: number; z: number; y: number; yaw: number; tx: number; tz: number; wait: number; own: number; step: number; up: number; mood: number }
 export type Scene = { now: number; dt: number; hour: number; season: number; wet: boolean; ice: number; sheep: boolean; /** Lands somebody has settled on; the others have no animals yet. */ lands: readonly LandId[]; kids: readonly XZ[]; perches: readonly (XZ & { y: number })[]; splash(x: number, z: number, big: number): void }
 
@@ -46,12 +48,12 @@ export class Critters {
   update(s: Scene) {
     const night = s.hour > 20.3 || s.hour < 5.4
     for (const [kind, { puppet, list }] of this.packs) {
-      const shown = kind === 'sheep' ? s.sheep : kind === 'butterfly' ? s.season < 2 && !s.wet && s.hour > 7 && s.hour < 18.5 : kind === 'bird' ? !night : kind === 'fish' ? s.ice < .3 : true
+      const shown = kind === 'sheep' ? s.sheep : kind === 'butterfly' ? s.season < 2 && !s.wet && s.hour > 7 && s.hour < 18.5 : kind === 'bird' || kind === 'gull' ? !night : kind === 'fish' ? s.ice < .3 : true
       puppet.visible = shown; if (!shown) continue
       const n = JOINTS[kind].length
       for (const [i, p] of list.entries()) {
         const land = kind === 'duck' ? i > 3 ? 'wish' : undefined : this.den(kind, i).land; if (land && !s.lands.includes(land)) { for (let k = 0; k < n; k++) puppet.set(i * n + k, nowhere); continue }
-        if (kind === 'bird') this.bird(p, i, s, puppet); else if (kind === 'fish') this.fish(p, i, s, puppet); else if (kind === 'duck') this.duck(p, i, s, puppet, night)
+        if (kind === 'bird') this.bird(p, i, s, puppet); else if (kind === 'gull') this.gull(p, i, s, puppet); else if (kind === 'fish') this.fish(p, i, s, puppet); else if (kind === 'duck') this.duck(p, i, s, puppet, night)
         else if (kind === 'butterfly') {
           const c = this.den(kind, i), t = s.now * .35 + p.own * 9, x = c.x + Math.sin(t) * c.r + Math.sin(t * 2.7) * .5, z = c.z + Math.cos(t * .83) * c.r + Math.cos(t * 3.1) * .4, flap = Math.sin(s.now * 17 + p.own * 5) * 62; p.yaw = turnTo(p.yaw, Math.atan2(x - p.x, z - p.z) / D, s.dt * 300); p.x = x; p.z = z
           at(b, x, this.relief.at(x, z) + .75 + .4 * Math.sin(t * 3.3) + .12 * Math.sin(s.now * 6 + p.own), z, p.yaw, 1.5, -12); puppet.set(i * n, b); puppet.set(i * n + 1, hinge(limb, b, 0, 0, 0, 0, 0, -flap)); puppet.set(i * n + 2, hinge(limb, b, 0, 0, 0, 0, 0, flap))
@@ -98,8 +100,17 @@ export class Critters {
     if (m > .02) p.yaw = turnTo(p.yaw, Math.atan2(x - p.x, z - p.z) / D, s.dt * 200); p.x = x; p.z = z
     const glide = Math.sin(s.now * .8 + p.own * 3) > .35 && m > .9, flap = m < .02 ? 84 : glide ? 8 : 48 * Math.sin(s.now * 15 + p.own * 4); at(b, x, y, z, p.yaw + (m < .02 ? 20 * Math.sin(s.now * .9 + p.own * 5) : 0), 1.25, m < .02 ? 12 * Math.max(0, Math.sin(s.now * 3 + p.own)) : 0, m > .9 ? -14 : 0); puppet.set(i * 3, b); puppet.set(i * 3 + 1, hinge(limb, b, -.04, .08, 0, 0, 0, -flap)); puppet.set(i * 3 + 2, hinge(limb, b, .04, .08, 0, 0, 0, flap))
   }
+  /** Gulls sail on the wind from the sea: long glides, a few beats of the wings, and now and then a dive to the water. */
+  private gull(p: Animal, i: number, s: Scene, puppet: Puppet) {
+    const [cx, cz, wide, deep, high] = ROUNDS[i < 4 ? 0 : i < 7 ? 1 : i < 9 ? 2 : 3], way = i % 2 ? 1 : -1, t = s.now * (.2 + .05 * p.own / 10) * way + p.own * 2, k = .72 + .28 * Math.sin(t * .37 + p.own), dive = i < 7 ? Math.max(0, Math.sin(s.now * .11 + p.own * 5) - .9) * 10 : 0
+    const x = cx + Math.sin(t) * wide * k, z = cz + Math.cos(t) * deep * k, y = (high + 1.7 * Math.sin(t * 1.3 + p.own * 3) + (i % 3) * .7) * (1 - dive) + (SEA + .35) * dive, climb = (y - p.y) / Math.max(.001, s.dt), beat = Math.sin(s.now * .55 + p.own * 4) > .2 || climb > .9
+    p.mood += ((beat ? 1 : 0) - p.mood) * Math.min(1, s.dt * 3); p.yaw = turnTo(p.yaw, Math.atan2(x - p.x, z - p.z) / D, s.dt * 200); p.x = x; p.y = y; p.z = z
+    const flap = 6 + 34 * p.mood * Math.sin(s.now * 8.5 + p.own * 4) - 5 * (1 - p.mood) * Math.sin(s.now * 1.3 + p.own); at(b, x, y, z, p.yaw, 1.15, Math.max(-24, Math.min(30, -climb * 9)), -20 * way); puppet.set(i * 3, b); puppet.set(i * 3 + 1, hinge(limb, b, -.07, .1, 0, 0, 0, -flap)); puppet.set(i * 3 + 2, hinge(limb, b, .07, .1, 0, 0, 0, flap))
+  }
 }
 
+/** Where gulls fly their rounds: over the quay, the beach, the headland with the mountain, and the haven. */
+const ROUNDS: readonly (readonly [x: number, z: number, wide: number, deep: number, high: number])[] = [[42, 17, 9, 5, 5.4], [-43, 17, 8.4, 5.4, 4.8], [-42, -30, 8, 7, 12.5], [52, -26, 11, 7, 8]]
 // ---- Visitors --------------------------------------------------------------------------------------------------------
 const PARTS: Record<GuestId, readonly (readonly [string, readonly string[]])[]> = { stag: [['stag', ['body', 'head', 'front', 'back']]], koi: [['koi', ['front', 'middle', 'tail']]], giant: [['giant', ['body', 'head', 'armL', 'armR', 'legL', 'legR']]], band: [['raccoon', ['body', 'head', 'tail']], ['raccoon', ['body', 'head', 'tail']], ['raccoon', ['body', 'head', 'tail']], ['drum', ['root']]], owl: [['owl', ['body', 'head', 'wingL', 'wingR']]], pedlar: [['balloon', ['root', 'glow']], ['hedgehog', ['body', 'head']]],
   turtle: [['turtle', ['body', 'head', 'legFL', 'legFR', 'legBL', 'legBR', 'glow']]], rabbit: [['rabbit', ['body', 'head', 'arms', 'mortar']]], nova: [['nova', ['body', 'armL', 'armR', 'legL', 'legR', 'tail']]], bear: [['bear', ['body', 'head', 'armL', 'armR', 'legL', 'legR']]], whale: [['whale', ['front', 'tail', 'fluke', 'finL', 'finR', 'clouds']]] }
@@ -113,8 +124,14 @@ export class Visitors {
   private puppet: Puppet | null = null; private id: GuestId | '' = ''; private clock = 0; private readonly here = { x: 0, y: 0, z: 0, yaw: 0 }; private step = 0; private leaving = 0; private leg = 0; private puffed = 0
   /** Where to point at and tap; null when nobody is visiting. */
   readonly spot = { x: 0, y: 0, z: 0, r: 0 }
+  /** The round somebody makes who swims through the air. It bends round towers and the great tree. */
+  private lap: { key: string; route: Route; s: number } | null = null; private readonly goal = new THREE.Vector3()
+  private swim(key: string, round: readonly [x: number, z: number, rx: number, rz: number], town: { reef: Rock[]; tree: { full: number } }, how: { low: number; room: number; over: number; trunk: number; pace: number; lag: number }, dt: number) {
+    if (this.lap?.key !== key) { const [x, z, rx, rz] = round, { relief } = this; this.lap = { key, s: 0, route: new Route(Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2; return { x: x + Math.sin(a) * rx, z: z + Math.cos(a) * rz } }), [...town.reef, { x: TREE.x, z: TREE.z, r: how.trunk, top: 99 }], (x, z) => relief.at(x, z), { ...how, soft: 2 }) } }
+    const l = this.lap, h = this.here; l.s += dt * how.pace; l.route.spot(l.s + how.pace / how.lag, this.goal); /* Somebody who is still far away hurries, but not too much, and comes up out of the clouds in front of the land before swimming in over it. */ const top = dt * how.pace * 3, dx = this.goal.x - h.x, dy = this.goal.y - h.y, dz = this.goal.z - h.z, up = Math.max(0, Math.min(1, (h.y - 1) / (this.goal.y * .75 - 1))), over = up * Math.min(1, dt * how.lag, top / Math.max(.01, Math.hypot(dx, dz))); h.x += dx * over; h.z += dz * over; h.y += dy * Math.min(1, dt * how.lag, top / Math.max(.01, Math.abs(dy))); return this.goal
+  }
   constructor(private readonly kit: Kit, private readonly puppets: Puppets, private readonly relief: Relief) {}
-  update(guest: Guest | null, s: { now: number; dt: number; dark: number; site: XZ | null; kids: readonly XZ[]; /** Water or a tune in the air. */ puff(kind: 'splash' | 'song', x: number, y: number, z: number): void; /** Where somebody with wings sits down on the great tree. */ roost: { x: number; y: number; z: number } }) {
+  update(guest: Guest | null, s: { now: number; dt: number; dark: number; site: XZ | null; kids: readonly XZ[]; /** Water or a tune in the air. */ puff(kind: 'splash' | 'song', x: number, y: number, z: number): void; /** Where somebody with wings sits down on the great tree. */ roost: { x: number; y: number; z: number }; town: { reef: Rock[]; tree: { full: number } } }) {
     if (guest && guest.id !== this.id) this.welcome(guest.id)
     if (!guest && this.id) { this.leaving += s.dt; if (this.leaving > 3.4) { this.puppet?.remove(); this.puppet = null; this.id = ''; this.spot.r = 0; return } }
     const p = this.puppet, id = this.id; if (!p || !id) return
@@ -124,8 +141,8 @@ export class Visitors {
       const kid = s.kids[0], run = said === 'b', walking = run ? go(6 + Math.cos(t * .45) * 17, -2 + Math.sin(t * .45) * 9, 4.4) : said === 'a' ? go(TREE.x + 2.6, TREE.z + 5.4, 1.4, 200) : go(st.x, st.z, 1.3, st.face), k = Math.sin(this.step * 3.4), rest = said === 'a' && !walking ? 1 : 0; void kid
       h.y = this.relief.at(h.x, h.z); at(b, h.x, h.y - rest * .62 + (walking ? Math.abs(k) * .05 : 0), h.z, h.yaw, 1); p.set(0, b); p.set(1, hinge(limb, b, 0, 1.2, .45, rest * 16 + 5 * Math.sin(s.now * .7) + (walking ? 6 * k : 0), 12 * Math.sin(s.now * .4))); p.set(2, hinge(limb, b, 0, .82, .36, rest ? -84 : walking ? 32 * k : 0)); p.set(3, hinge(limb, b, 0, .82, -.42, rest ? 84 : walking ? -32 * k : 0)); this.point(h.x, h.y + 1.6, h.z, 1.3)
     } else if (id === 'koi') {
-      const w = t * .2, low = said === 'a' ? 3.4 : said === 'b' ? 1.6 : 7.4, cx = said === 'a' ? -23 : said === 'b' ? -10 : -2, cz = said === 'a' ? 10 : said === 'b' ? 6 : 0, rx = said ? 6 : 22, rz = said ? 5 : 13, x = cx + Math.sin(w) * rx, z = cz + Math.cos(w) * rz, ease = Math.min(1, s.dt * .8); h.x += (x - h.x) * ease; h.z += (z - h.z) * ease; h.y += (low + Math.sin(t * .6) * .9 - h.y) * ease; h.yaw = turnTo(h.yaw, Math.atan2(x - h.x, z - h.z) / D, s.dt * 90)
-      const wave = Math.sin(t * 2.4), big = 1.35; at(b, h.x, h.y + 1, h.z, h.yaw, big, 6 * Math.cos(t * .6), 10); p.set(1, b); p.set(0, hinge(limb, b, 0, 0, .3, 0, -9 * wave)); p.set(2, hinge(limb, b, 0, 0, -.3, 0, 20 * Math.sin(t * 2.4 - .9))); this.point(h.x, h.y + 1, h.z, 1.8)
+      const to = this.swim('koi' + said, said === 'a' ? [-23, 10, 6, 5] : said === 'b' ? [-10, 6, 6, 5] : [-2, 1, 22, 13], s.town, { low: said === 'a' ? 3.4 : said === 'b' ? 1.6 : 7.4, room: said ? 1.4 : 2.2, over: 10, trunk: 2.6 + s.town.tree.full * .09, pace: said ? 1.1 : 3.2, lag: 2 }, s.dt); h.yaw = turnTo(h.yaw, Math.atan2(to.x - h.x, to.z - h.z) / D, s.dt * 90)
+      const wave = Math.sin(t * 2.4), big = 1.35; const high = h.y + 1 + Math.sin(t * .6) * .6; at(b, h.x, high, h.z, h.yaw, big, 6 * Math.cos(t * .6), 10); p.set(1, b); p.set(0, hinge(limb, b, 0, 0, .3, 0, -9 * wave)); p.set(2, hinge(limb, b, 0, 0, -.3, 0, 20 * Math.sin(t * 2.4 - .9))); this.point(h.x, high, h.z, 1.8)
     } else if (id === 'giant') {
       const to = said === 'a' && s.site ? { x: s.site.x - 3.4, z: s.site.z + 2.6 } : said === 'b' ? { x: -6.2, z: 3.8 } : st, walking = go(to.x, to.z, 1.5, said === 'a' ? 60 : said === 'b' ? -90 : st.face), k = Math.sin(this.step * 1.7), sits = said === 'b' && !walking ? 1 : 0, lift = said === 'a' && !walking ? 70 + 40 * Math.sin(s.now * 1.2) : 0
       h.y += (this.relief.at(h.x, h.z) - h.y) * Math.min(1, s.dt * 6); at(b, h.x, h.y + (walking ? Math.abs(k) * .1 : 0) - sits * .62, h.z, h.yaw, 1, 0, walking ? 3 * k : 0); p.set(0, b); p.set(1, hinge(limb, b, 0, 2.1, .3, 4 * Math.sin(s.now * .6), 16 * Math.sin(s.now * .35))); p.set(2, hinge(limb, b, -.85, 1.8, .1, walking ? 22 * k : -lift, 0, 2 * Math.sin(s.now))); p.set(3, hinge(limb, b, .85, 1.8, .1, walking ? -22 * k : -lift, 0, -2 * Math.sin(s.now))); p.set(4, hinge(limb, b, -.42, .8, 0, sits ? -80 : walking ? -24 * k : 0)); p.set(5, hinge(limb, b, .42, .8, 0, sits ? -80 : walking ? 24 * k : 0)); this.point(h.x, h.y + 2, h.z, 1.8)
@@ -152,10 +169,10 @@ export class Visitors {
       h.y += (this.relief.at(h.x, h.z) - h.y) * Math.min(1, s.dt * 6); at(b, h.x, h.y + (walking ? Math.abs(k) * .07 : 0) + lies * .62, h.z, h.yaw, 1 + lies * .012 * breath, -86 * lies, walking ? 3.5 * k : (1 - lies) * 3 * Math.sin(s.now * .8)); p.set(0, b)
       p.set(1, hinge(limb, b, 0, 1.75, 0, walking ? 4 * k : lies * 6 + (1 - lies) * (10 + 9 * Math.sin(s.now * .55)), (1 - lies) * 12 * Math.sin(s.now * .37), 8 * Math.sin(s.now * .4) * (1 - lies))); p.set(2, hinge(limb, b, -.55, 1.5, .05, walking ? 20 * k : -26 * lies - 2 * breath, 0, 22 * lies)); p.set(3, hinge(limb, b, .5, 1.5, .1, -8 * lies)); p.set(4, hinge(limb, b, -.33, .6, 0, walking ? -26 * k : 0, 0, -9 * lies)); p.set(5, hinge(limb, b, .33, .6, 0, walking ? 26 * k : 0, 0, 9 * lies)); this.point(h.x, h.y + 1.7 - lies * .7, h.z, 1.5)
     } else if (id === 'whale') {
-      // It circles high over the roofs; its clouds keep to themselves a little.
-      const w = t * .075, cx = said === 'a' ? -20 : 0, cz = said === 'a' ? 6 : -7, rx = said === 'a' ? 9 : said ? 13 : 21, rz = said === 'a' ? 7 : said ? 7 : 10, x = cx + Math.sin(w) * rx, z = cz + Math.cos(w) * rz, ease = Math.min(1, s.dt * .5), high = (said === 'a' ? 10.4 : 12.6) + Math.sin(t * .4) * 1.1; h.x += (x - h.x) * ease; h.z += (z - h.z) * ease; h.y += (high - h.y) * ease; h.yaw = turnTo(h.yaw, Math.atan2(x - h.x, z - h.z) / D, s.dt * 40)
-      const wave = Math.sin(t * 1.15); at(b, h.x, h.y, h.z, h.yaw, 1.3, 5 * Math.cos(t * .4) - 3 * wave, -8); p.set(0, b); p.set(5, hinge(limb, b, 0, 0, 0, 3 * wave, 5 * Math.sin(t * .5))); hinge(limb, b, 0, 0, -1.1, 9 * wave); p.set(1, limb); const tail = limb.clone(); p.set(2, hinge(limb, tail, 0, .04, -3.3, 16 * Math.sin(t * 1.15 - .8))); p.set(3, hinge(limb, b, -1.1, -.6, .8, 0, 0, 16 * Math.sin(t * .9))); p.set(4, hinge(limb, b, 1.1, -.6, .8, 0, 0, -16 * Math.sin(t * .9)))
-      if (said && !this.leaving && t > this.puffed) { this.puffed = t + (said === 'a' ? .5 : 3.2); const a0 = h.yaw * D; s.puff(said === 'a' ? 'splash' : 'song', h.x + Math.sin(a0) * 1.6, h.y + (said === 'a' ? 3 : -1.4), h.z + Math.cos(a0) * 1.6) } this.point(h.x, h.y, h.z, 3)
+      // It circles high over the roofs and in front of the great tree; its clouds keep to themselves a little.
+      const to = this.swim('whale' + said, said === 'a' ? [-20, 6, 9, 7] : said ? [2, 4, 15, 8] : [0, 2, 23, 11], s.town, { low: said === 'a' ? 10.4 : 12.6, room: 3.6, over: 14, trunk: 4 + s.town.tree.full * .3, pace: 1.3, lag: 1.1 }, s.dt); h.yaw = turnTo(h.yaw, Math.atan2(to.x - h.x, to.z - h.z) / D, s.dt * 40)
+      const wave = Math.sin(t * 1.15), y = h.y + Math.sin(t * .4) * .8; at(b, h.x, y, h.z, h.yaw, 1.3, 5 * Math.cos(t * .4) - 3 * wave, -8); p.set(0, b); p.set(5, hinge(limb, b, 0, 0, 0, 3 * wave, 5 * Math.sin(t * .5))); hinge(limb, b, 0, 0, -1.1, 9 * wave); p.set(1, limb); const tail = limb.clone(); p.set(2, hinge(limb, tail, 0, .04, -3.3, 16 * Math.sin(t * 1.15 - .8))); p.set(3, hinge(limb, b, -1.1, -.6, .8, 0, 0, 16 * Math.sin(t * .9))); p.set(4, hinge(limb, b, 1.1, -.6, .8, 0, 0, -16 * Math.sin(t * .9)))
+      if (said && !this.leaving && t > this.puffed) { this.puffed = t + (said === 'a' ? .5 : 3.2); const a0 = h.yaw * D; s.puff(said === 'a' ? 'splash' : 'song', h.x + Math.sin(a0) * 1.6, y + (said === 'a' ? 3 : -1.4), h.z + Math.cos(a0) * 1.6) } this.point(h.x, y, h.z, 3)
     } else {
       const come = Math.min(1, t / 7), m = come * come * (3 - 2 * come), away = this.leaving / 3.2, x = st.x + (1 - m) * 11 + away * 3, z = st.z + (1 - m) * 6, ground = this.relief.at(st.x, st.z), y = ground + (1 - m) * 15 + away * 7 + (come >= 1 && !away ? .02 * Math.sin(s.now) : .15 * Math.sin(s.now * 1.2)); at(b, x, y, z, st.face, 1, 0, (1 - m) * 6 * Math.sin(s.now)); p.set(0, b); p.set(1, b)
       const out = come >= 1 && !away ? 1 : 0; at(b, x + out * -1.5, out ? ground : y + .16, z + out * 1.1, st.face + 10 * Math.sin(s.now * .5), 1.15); p.set(2, b); p.set(3, hinge(limb, b, 0, .4, .05, 5 * Math.sin(s.now * 1.4), 18 * Math.sin(s.now * .6))); this.point(x, y + 2.4, z, 2)
@@ -163,7 +180,7 @@ export class Visitors {
   }
   private point(x: number, y: number, z: number, r: number) { this.spot.x = x; this.spot.y = y; this.spot.z = z; this.spot.r = r }
   private welcome(id: GuestId) {
-    this.puppet?.remove(); this.id = id; this.clock = 0; this.leaving = 0; this.step = 0; this.leg = 0; this.puffed = 0; const st = STATION[id], from = COMES_FROM[id]; Object.assign(this.here, { x: from?.[0] ?? st.x, z: from?.[1] ?? st.z, y: from?.[2] ?? this.relief.at(from?.[0] ?? st.x, from?.[1] ?? st.z), yaw: st.face })
+    this.puppet?.remove(); this.id = id; this.lap = null; this.clock = 0; this.leaving = 0; this.step = 0; this.leg = 0; this.puffed = 0; const st = STATION[id], from = COMES_FROM[id]; Object.assign(this.here, { x: from?.[0] ?? st.x, z: from?.[1] ?? st.z, y: from?.[2] ?? this.relief.at(from?.[0] ?? st.x, from?.[1] ?? st.z), yaw: st.face })
     const limbs: Limb[] = []; let n = 0; for (const [m, joints] of PARTS[id]) for (const j of joints) limbs.push({ bone: n++, g: this.kit.build([{ m, j: [j] }], { split: 2, cells: [.045, .09], key: `${m}:${j}` }) })
     this.puppet = this.puppets.add(limbs, n)
   }

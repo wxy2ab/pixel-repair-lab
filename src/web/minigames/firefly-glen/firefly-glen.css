@@ -46,8 +46,8 @@
 .fg-mark[data-away='true']::after { left: 50%; top: 50%; width: 0; height: 0; margin: 0; border: 7px solid transparent; border-left: 11px solid var(--k, #e0a52a); border-radius: 0; background: none; rotate: none; transform: translate(-50%, -50%) rotate(var(--turn, 0rad)) translateX(33px); }
 .fg-mark[data-away='true'] { opacity: .94; }
 .firefly-glen .fg-call > svg { width: 48px; height: 48px; padding: 11px; border-radius: 50%; border: 2.5px solid var(--t, #e0a52a); color: var(--t, #a86f00); filter: drop-shadow(0 3px 5px #1c223a55); animation: fg-pop .42s cubic-bezier(.3, 1.7, .5, 1) backwards, fg-bob 2.4s ease-in-out .5s infinite; }
-.fg-call[data-tone='tree'] { --t: #3d7a35; } .fg-call[data-tone='guest'] { --t: #7a4fb0; } .fg-call[data-tone='gate'] { --t: #2c6a8c; } .fg-call[data-tone='span'] { --t: #5a4fb8; } .fg-call[data-tone='boat'] { --t: #2f6f9f; } .fg-call[data-tone='form'] { --t: #2f7a3c; } .fg-call[data-tone='goldfish'] { --t: #c8441b; } .fg-call[data-tone='cranes'] { --t: #a8385f; } .fg-call[data-tone='lotus'] { --t: #b23a78; } .fg-call[data-tone='cat'] { --t: #a96200; } .fg-call[data-tone='turtle'] { --t: #2c7561; } .fg-call[data-tone='phoenix'] { --t: #b2470e; } .fg-call[data-tone='dragon'] { --t: #256a94; } .fg-call[data-tone='islets'] { --t: #5a5ab0; }
-.firefly-glen .fg-call > svg { background: var(--fg-paper); }
+.fg-call[data-tone='tree'] { --t: #3d7a35; } .fg-call[data-tone='altar'] { --t: #b9531a; } .fg-call[data-tone='god'] { --t: var(--sd); } .fg-call[data-tone='guest'] { --t: #7a4fb0; } .fg-call[data-tone='gate'] { --t: #2c6a8c; } .fg-call[data-tone='span'] { --t: #5a4fb8; } .fg-call[data-tone='boat'] { --t: #2f6f9f; } .fg-call[data-tone='form'] { --t: #2f7a3c; } .fg-call[data-tone='goldfish'] { --t: #c8441b; } .fg-call[data-tone='cranes'] { --t: #a8385f; } .fg-call[data-tone='lotus'] { --t: #b23a78; } .fg-call[data-tone='cat'] { --t: #a96200; } .fg-call[data-tone='turtle'] { --t: #2c7561; } .fg-call[data-tone='phoenix'] { --t: #b2470e; } .fg-call[data-tone='dragon'] { --t: #256a94; } .fg-call[data-tone='islets'] { --t: #5a5ab0; }
+.firefly-glen .fg-call > svg { background: var(--fg-paper); } .firefly-glen .fg-call[data-tone='god'] > svg { border-color: #fff; background: var(--sd); color: #fff; }
 .firefly-glen .fg-site { display: flex; align-items: center; gap: 5px; height: 30px; margin: -30px 0 0 -40px; padding: 0 9px 0 7px; border-radius: 15px; background: var(--fg-paper); color: var(--fg-gold); box-shadow: var(--fg-shade); }
 .fg-site u { width: 46px; height: 7px; border-radius: 4px; background: linear-gradient(90deg, #e2a21c calc(var(--done) * 100%), #ead9b5 0); }
 .firefly-glen .fg-corner { display: grid; place-items: center; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 2px dashed #fffaee; background: #3d7a35d9; color: #fffaee; box-shadow: 0 2px 7px #1c223a66; animation: fg-pop .3s ease-out backwards; }
@@ -126,6 +126,17 @@
 .firefly-glen .fg-hint button { min-height: 34px; margin: -3px -9px -3px 2px; padding: 0 13px; border-radius: 17px; background: #ffffff2e; white-space: nowrap; }
 .fg-sleep { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(#0a103000 30%, #0a1030b8); }
 
+/* ------------------------------------------------- a god of the seasons */
+/* While one of them is here, everything else on the screen steps back. */
+:is(.fg-top, .fg-side, .fg-bar, .fg-late, .fg-marks, .fg-cards) { transition: opacity .8s; }
+.firefly-glen[data-show] :is(.fg-top, .fg-side, .fg-bar, .fg-late, .fg-marks, .fg-line, .fg-got, .fg-cards) { opacity: 0; visibility: hidden; transition: opacity .8s, visibility 0s .8s; animation: none; }
+.fg-visit { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(14px + var(--fg-safe)); display: flex; justify-content: center; align-items: center; gap: 12px; pointer-events: none; animation: fg-in 1.4s 3.4s ease-out both; }
+.firefly-glen .fg-visit button { pointer-events: auto; min-height: 46px; padding: 0 22px; border-radius: 23px; border: 1.5px solid #ffffff66; background: #1a204466; color: #fff; font-weight: 600; text-shadow: 0 1px 5px #0008; backdrop-filter: blur(5px); }
+.firefly-glen .fg-visit .fg-shutter { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border-radius: 50%; }
+.firefly-glen[data-show] .fg-banner { top: auto; bottom: 17%; background: radial-gradient(closest-side, var(--fg-veil), transparent); }
+.firefly-glen[data-show] .fg-banner b { font-size: clamp(38px, 8.4cqw, 68px); letter-spacing: .16em; margin-right: -.16em; } .firefly-glen[data-show] .fg-banner small { margin-top: 5px; font-family: var(--fg-serif); font-size: clamp(17px, 2.4cqw, 21px); letter-spacing: .06em; }
+.firefly-glen[data-show='qingyang'] { --fg-veil: #8f3a62a8; } .firefly-glen[data-show='zhuming'] { --fg-veil: #0c4a37b8; } .firefly-glen[data-show='baizang'] { --fg-veil: #7d450cb0; } .firefly-glen[data-show='xuanying'] { --fg-veil: #26427cb0; }
+
 /* ---------------------------------------------------------------- cards */
 .fg-cards { position: absolute; z-index: 4; left: 9px; top: 66px; width: 350px; max-height: calc(100% - 160px); display: flex; animation: fg-card .28s ease-out both; }
 @keyframes fg-card { from { opacity: 0; transform: translateY(14px); } }
@@ -184,6 +195,24 @@
 .fg-coats button[data-asked] { box-shadow: 0 0 0 2px #e98aa0; } .fg-coats button > svg:last-child:not(:first-child) { position: absolute; top: -5px; right: -4px; padding: 2px; box-sizing: content-box; border-radius: 50%; background: #cc3f60; color: #fff; }
 .firefly-glen { --fg-s0: #dd8094; --fg-s1: #5c996b; --fg-s2: #da7833; --fg-s3: #618cc2; }
 [data-season='0'] { --s: var(--fg-s0); } [data-season='1'] { --s: var(--fg-s1); } [data-season='2'] { --s: var(--fg-s2); } [data-season='3'] { --s: var(--fg-s3); }
+/* The altar of the four seasons: whose flame it is, who can be called, and what has stayed. */
+[data-season='0'] { --sd: #b54a69; --sl: #fde9ee; } [data-season='1'] { --sd: #34794a; --sl: #e3f4e6; } [data-season='2'] { --sd: #ab5a10; --sl: #fdedd6; } [data-season='3'] { --sd: #3a6bac; --sl: #e3eefb; }
+.fg-flame { display: flex; align-items: center; gap: 10px; padding: 8px 13px 9px 10px; border-radius: 14px; background: var(--sl, #f6ead0); font-size: 15px; line-height: 1.4; } .fg-flame > svg { flex: none; color: var(--sd, #a0562a); } .fg-flame p { flex: 1; } .fg-flame small { display: block; font-size: 14px; color: var(--fg-soft); } .fg-flame .fg-meter { display: block; margin-top: 6px; background: #ffffffb8; } .fg-flame .fg-meter i { background: linear-gradient(90deg, var(--sd), var(--s)); }
+.fg-emblem { display: grid; place-items: center; flex: none; border-radius: 50%; color: #fff; background: radial-gradient(circle at 32% 24%, #ffffff70, transparent 48%), var(--sd); }
+.fg-gods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.firefly-glen .fg-gods button { position: relative; display: grid; justify-items: center; gap: 4px; width: 100%; padding: 8px 2px 9px; border-radius: 14px; border: 1.5px solid transparent; background: var(--fg-paper-2); }
+@media (hover: hover) { .firefly-glen .fg-gods button:hover { border-color: #cdb988; } } .firefly-glen .fg-gods button[aria-pressed='true'] { background: var(--sl); border-color: var(--sd); }
+.fg-gods b { font-size: 14.5px; line-height: 1.25; font-weight: 700; } .fg-gods .fg-pips { margin: 0; } .fg-gods .fg-pips i { width: 8px; height: 8px; } .fg-gods .fg-pips i[data-on] { background: var(--sd); }
+.fg-gods em { position: absolute; top: 3px; right: 3px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--sd); color: #fff; font-style: normal; font-size: 14px; font-weight: 750; line-height: 22px; text-align: center; }
+.fg-chosen.fg-god { border-color: var(--sd); background: var(--sl); } .firefly-glen .fg-deal > .fg-emblem { flex: none; }
+/* On a phone the flame is what one came for, so everything above it stays small. */
+@container firefly-glen ((max-width: 619px) or (max-height: 479px)) {
+  .fg-card:has(.fg-gods) > header { padding-block: 8px 4px; } .fg-card:has(.fg-gods) > header > .fg-pic { width: 50px; height: 50px; }
+  .firefly-glen .fg-gods button { gap: 2px; padding: 6px 2px 7px; } .fg-gods .fg-emblem { width: 32px !important; height: 32px !important; } .fg-gods .fg-emblem svg { width: 21px; height: 21px; } .fg-gods b { font-size: 14px; } .firefly-glen .fg-gods:lang(en) button { padding-inline: 0; } .fg-gods:lang(en) b { font-size: 12px; letter-spacing: -.03em; }
+  .fg-god .fg-deal { order: -1; }
+}
+.fg-gift { display: flex; gap: 9px; line-height: 1.4; } .fg-gift > svg { flex: none; margin-top: 1px; color: var(--sd); } .fg-gift b { margin-right: 8px; } .fg-gift small { display: block; color: var(--fg-soft); font-size: 14px; }
+.fg-stay b { margin-right: 7px; } .fg-boons.fg-stay li[data-on] svg { flex: none; color: var(--sd); }
 .fg-four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .fg-four li { display: grid; justify-items: center; gap: 4px; color: var(--fg-soft); font-size: 14px; line-height: 1.2; }
 .fg-four i { width: 100%; height: 17px; border-radius: 4px 4px 7px 7px; border: 1.5px dashed var(--s); opacity: .6; } .fg-four li[data-on] { color: var(--fg-ink); font-weight: 650; } .fg-four li[data-on] i { border-style: solid; background: var(--s); opacity: 1; } .fg-four li[data-now]:not([data-on]) i { background: repeating-linear-gradient(115deg, var(--s) 0 5px, transparent 5px 10px); opacity: .9; }
 .fg-brick { flex: none; width: 34px; height: 22px; margin-left: 5px; border-radius: 4px 4px 8px 8px; background: var(--s); box-shadow: inset 0 6px 0 #ffffff70; }
@@ -265,7 +294,7 @@
 .fg-flash { position: absolute; z-index: 7; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: fg-flash .45s ease-out; } @keyframes fg-flash { from { opacity: .9; } to { opacity: 0; } }
 
 /* ---------------------------------------------------- a phone held upright */
-@container firefly-glen ((max-width: 559px) or ((max-width: 619px) and (min-height: 480px))) {
+@container firefly-glen ((max-width: 499px) or ((max-width: 619px) and (min-height: 480px))) {
   .fg-top { gap: 6px; padding: 7px; }
   .firefly-glen :is(.fg-clock, .fg-stats, .fg-aims, .fg-pace, .fg-booked) { height: 44px; }
   .firefly-glen .fg-clock { padding: 0 12px 0 5px; gap: 6px; } .fg-pace { order: 1; } .firefly-glen .fg-booked { order: 2; width: 44px; } .firefly-glen .fg-stats { order: 3; height: 36px; gap: 11px; padding: 0 13px; } .firefly-glen .fg-aims { order: 4; height: 36px; }
@@ -283,10 +312,12 @@
   .firefly-glen[data-card] :is(.fg-hint, .fg-side, .fg-late) { display: none; }
   .firefly-glen[data-card] .fg-line { display: none; }
 }
+/* Where five buttons in a column would reach the hint, they stand in two. */
+@container firefly-glen (max-width: 499px) and (max-height: 519px) { .fg-side:has(> :nth-child(5)) { grid-template-columns: 44px 44px; direction: rtl; } .fg-side:has(> :nth-child(5)) ~ .fg-line { left: 7px; translate: none; max-width: calc(100% - 118px); } .fg-line ~ .fg-bar .fg-hint:not([data-note]) { display: none; } }
 /* From far above the bubbles would hide the town on a small screen. */
 @container firefly-glen (max-width: 899px) { .fg-marks[data-whole] :is(.fg-wish, .fg-call) > * { scale: .74; transform-origin: 50% 100%; } .fg-marks[data-whole] :is(.fg-wish, .fg-call)::after { scale: .74; } .firefly-glen .fg-marks[data-whole] .fg-site { height: 24px; margin-left: -28px; padding: 0 6px 0 4px; gap: 3px; } .fg-marks[data-whole] .fg-site u { width: 26px; height: 5px; } }
 /* the container cannot style itself, so the page tells it whether a card is open */
-@container firefly-glen (max-width: 380px) { .firefly-glen .fg-stats { gap: 8px; padding: 0 10px; } .fg-clock small { font-size: 12.5px; } .firefly-glen .fg-book [role='tab'] { font-size: 11.5px; } }
+@container firefly-glen (max-width: 380px) { .firefly-glen .fg-stats { gap: 8px; padding: 0 10px; } .fg-clock small { font-size: 12.5px; } .firefly-glen .fg-book [role='tab'] { font-size: 11.5px; } .fg-gods:lang(en) b { font-size: 11.5px; } .firefly-glen .fg-book:lang(en) [role='tab'] { font-size: 10.5px; letter-spacing: -.02em; } }
 /* On a narrow phone six miracles stand in two rows as well. */
 @container firefly-glen (max-width: 360px) {
   .firefly-glen[data-six] :is(.fg-cards, .fg-late, .fg-bar) { --fg-tool: 46px; --fg-rows: calc(var(--fg-tool) * 2 + 6px); } .firefly-glen[data-six] .fg-tools { border-radius: 30px; } .firefly-glen[data-six] .fg-miracles { display: grid; grid-template-columns: repeat(3, auto); gap: 6px 14px; } .firefly-glen[data-six] .fg-jar { height: calc(var(--fg-tool) * 1.5); }
@@ -295,11 +326,11 @@
 @container firefly-glen (max-width: 330px) { :lang(en) .fg-clock i { display: none; } .fg-top { gap: 4px; padding: 7px 5px; } .firefly-glen .fg-stats { gap: 5px; padding: 0 7px; font-size: 14.5px; } .fg-stats span { gap: 2px; } .firefly-glen .fg-clock { gap: 5px; padding: 0 7px 0 4px; } .firefly-glen[data-many] .fg-miracles { gap: 6px 4px; } .firefly-glen[data-many] .fg-tools { padding-inline: 5px; } }
 
 /* ------------------------------------------------- a phone on its side */
-@container firefly-glen (min-width: 560px) and (max-height: 479px) {
+@container firefly-glen (min-width: 500px) and (max-height: 479px) {
   .fg-top { gap: 6px; padding: 6px; } .firefly-glen :is(.fg-clock, .fg-stats, .fg-aims, .fg-pace, .fg-booked) { height: 44px; } .firefly-glen .fg-pace button { height: 44px; }
   .fg-side { top: 56px; right: 6px; gap: 5px; } .firefly-glen .fg-side button { width: 44px; height: 44px; } .fg-side:has(> :nth-child(5)) { grid-template-columns: 44px 44px; direction: rtl; }
   .firefly-glen .fg-got { top: 55px; left: 6px; } .fg-banner { top: 16%; padding: 8px 46px; }
-  .fg-line { top: 55px; padding: 5px 15px; max-width: min(460px, calc(100% - 130px)); }
+  .fg-line { top: 55px; padding: 5px 15px; max-width: min(460px, calc(100% - 130px)); } .fg-side:has(> :nth-child(5)) ~ .fg-line { max-width: min(460px, calc(100% - 214px)); }
   .fg-bar { gap: 5px; padding: 0 6px calc(5px + var(--fg-safe)); } .firefly-glen .fg-tools { --fg-tool: 46px; padding: 4px 8px 4px 5px; }
   .fg-cards { left: 6px; top: 56px; bottom: 6px; width: 320px; max-height: none; align-items: flex-start; } .fg-cards .fg-card { max-height: 100%; }
   .fg-card-body { padding-bottom: 11px; gap: 7px; } .fg-say { font-size: 16.5px; }
@@ -311,18 +342,23 @@
   .fg-watch { gap: 7px; padding-bottom: 8px; } .firefly-glen .fg-watch .fg-shutter { width: 58px; height: 58px; }
 }
 /* A small phone on its side: the upper bar stays on one line, and the picture alone says how far the town has come. */
-@container firefly-glen (min-width: 560px) and (max-width: 829px) and (max-height: 479px) { .firefly-glen .fg-aims:has(u) { justify-content: center; width: 52px; padding: 0 0 5px; } .fg-aims:has(u) b { display: none; } }
-@container firefly-glen (min-width: 560px) and (max-width: 719px) and (max-height: 479px) { .fg-clock small { display: none; } .firefly-glen .fg-clock { padding-right: 11px; } .firefly-glen .fg-stats { gap: 7px; padding: 0 9px; } }
+@container firefly-glen (min-width: 500px) and (max-width: 829px) and (max-height: 479px) { .firefly-glen .fg-aims:has(u) { justify-content: center; width: 52px; padding: 0 0 5px; } .fg-aims:has(u) b { display: none; } }
+@container firefly-glen (min-width: 500px) and (max-width: 719px) and (max-height: 479px) { .fg-clock small { display: none; } .firefly-glen .fg-clock { padding-right: 11px; } .firefly-glen .fg-stats { gap: 7px; padding: 0 9px; } }
 /* The narrowest of them: everything in the upper bar moves closer together, and so do an open card and the miracles. */
-@container firefly-glen (min-width: 560px) and (max-width: 629px) and (max-height: 479px) {
+@container firefly-glen (min-width: 500px) and (max-width: 629px) and (max-height: 479px) {
   .fg-top { gap: 5px; } .firefly-glen .fg-clock { gap: 6px; padding: 0 9px 0 5px; } .firefly-glen .fg-stats { gap: 6px; padding: 0 8px; font-size: 14px; } .firefly-glen .fg-aims:has(u) { width: 46px; }
   .fg-cards { width: 288px; } .firefly-glen[data-card] .fg-bar { left: 290px; }
 }
+@container firefly-glen (min-width: 500px) and (max-width: 559px) and (max-height: 479px) {
+  .fg-top { gap: 4px; } .firefly-glen .fg-clock { gap: 5px; padding: 0 7px 0 4px; } .firefly-glen .fg-stats { gap: 5px; padding: 0 7px; font-size: 13px; } .fg-stats span { gap: 2px; } .fg-stats svg { width: 15px; height: 15px; } .firefly-glen .fg-aims:has(u) { width: 42px; } .firefly-glen .fg-pace button { width: 42px; min-width: 0; padding: 0; } .fg-clock > svg { display: none; } .firefly-glen .fg-clock { padding: 0 11px; }
+  .fg-cards { width: 272px; } .firefly-glen[data-card] .fg-bar { left: 274px; } .firefly-glen[data-many][data-card] .fg-tools { --fg-tool: 40px; padding: 4px 6px; } .firefly-glen[data-many][data-card] .fg-miracles { gap: 5px; }
+}
 /* Beside an open card eight miracles find room only in two rows, and on a smaller phone so do six. */
-@container firefly-glen (min-width: 560px) and (max-width: 719px) and (max-height: 479px) {
+@container firefly-glen (min-width: 500px) and (max-width: 719px) and (max-height: 479px) {
+  .firefly-glen[data-card] .fg-line { display: none; }
   .firefly-glen[data-six][data-card] .fg-bar { justify-content: flex-start; } .firefly-glen[data-six][data-card] .fg-tools { border-radius: 30px; } .firefly-glen[data-six][data-card] .fg-miracles { display: grid; grid-template-columns: repeat(3, auto); gap: 5px 12px; } .firefly-glen[data-six][data-card] .fg-jar { height: calc(var(--fg-tool) * 1.5); }
 }
-@container firefly-glen (min-width: 560px) and (max-width: 829px) and (max-height: 479px) {
+@container firefly-glen (min-width: 500px) and (max-width: 829px) and (max-height: 479px) {
   .firefly-glen[data-many][data-card] .fg-bar { justify-content: flex-start; } .firefly-glen[data-many][data-card] .fg-tools { border-radius: 30px; } .firefly-glen[data-many][data-card] .fg-miracles { display: grid; grid-template-columns: repeat(4, auto); gap: 5px 8px; } .firefly-glen[data-many][data-card] .fg-jar { height: calc(var(--fg-tool) * 1.5); }
 }
 /* Beside an open card the news moves over. */
@@ -333,13 +369,14 @@
   .fg-line { top: 117px; } .firefly-glen .fg-got { top: 113px; } .fg-cards { top: 117px; max-height: calc(100% - 212px); }
 }
 /* The valley lives on beside an open book: the clock and the pace move over, whatever finds no room steps aside. */
-@container firefly-glen (((min-width: 620px) or ((min-width: 560px) and (max-height: 479px))) and (max-width: 1080px)) {
+@container firefly-glen (((min-width: 620px) or ((min-width: 500px) and (max-height: 479px))) and (max-width: 1080px)) {
   .firefly-glen[data-book] :is(.fg-bar, .fg-late, .fg-side, .fg-line, .fg-got, .fg-booked) { display: none; }
   .firefly-glen[data-book] .fg-top { right: calc(min(440px, 52cqw) + 9px); } .firefly-glen[data-book] .fg-pace { order: 1; } .firefly-glen[data-book] .fg-stats { order: 2; } .firefly-glen[data-book] .fg-aims { order: 3; }
 }
 @container firefly-glen (min-width: 830px) and (max-width: 1080px) and (min-height: 480px) { .firefly-glen[data-book] .fg-cards { top: 112px; max-height: calc(100% - 122px); } }
-@container firefly-glen (min-width: 560px) and (max-width: 1080px) and (max-height: 479px) { .firefly-glen[data-book] .fg-top { right: calc(min(430px, 56cqw) + 6px); } }
-@container firefly-glen (min-width: 560px) and (max-width: 719px) and (max-height: 479px) { .firefly-glen[data-book] .fg-stats { gap: 5px; padding: 0 8px; font-size: 13px; } .firefly-glen[data-book] .fg-stats svg { width: 15px; height: 15px; } .firefly-glen .fg-book [role='tab'] { font-size: 12px; letter-spacing: -.01em; } }
+@container firefly-glen (min-width: 500px) and (max-width: 1080px) and (max-height: 479px) { .firefly-glen[data-book] .fg-top { right: calc(min(430px, 56cqw) + 6px); } }
+@container firefly-glen (min-width: 500px) and (max-width: 719px) and (max-height: 479px) { .firefly-glen[data-book] .fg-stats { gap: 5px; padding: 0 8px; font-size: 13px; } .firefly-glen[data-book] .fg-stats svg { width: 15px; height: 15px; } .firefly-glen .fg-book [role='tab'] { font-size: 12px; letter-spacing: -.01em; } }
+@container firefly-glen (min-width: 500px) and (max-width: 559px) and (max-height: 479px) { .firefly-glen[data-book] .fg-stats { gap: 3px; padding: 0 6px; } .firefly-glen .fg-book:lang(en) [role='tab'] { font-size: 10.5px; letter-spacing: -.02em; } }
 @container firefly-glen (min-width: 1081px) {
   .firefly-glen[data-book] .fg-late { display: none; } .firefly-glen[data-book] :is(.fg-top, .fg-bar) { right: 449px; } .firefly-glen[data-book] .fg-side { right: 458px; }
   .firefly-glen[data-book] .fg-line { left: calc(50% - 224px); max-width: min(560px, calc(100% - 620px)); }
@@ -347,7 +384,7 @@
 /* Beside a book the upper bar may be too long for one line; then it takes two, like on a tablet standing up. */
 @container firefly-glen (min-width: 1081px) and (max-width: 1319px) and (min-height: 480px) {
   .firefly-glen[data-book] .fg-top::after { content: ''; order: 2; flex-basis: 100%; margin-top: -7px; } .firefly-glen[data-book] .fg-pace { order: 1; } .firefly-glen[data-book] .fg-booked { display: none; } .firefly-glen[data-book] .fg-stats { order: 3; } .firefly-glen[data-book] .fg-aims { order: 4; }
-  .firefly-glen[data-book] :is(.fg-line, .fg-side) { top: 117px; } .firefly-glen[data-book] .fg-got { top: 113px; } .firefly-glen[data-book] .fg-cards { top: 117px; max-height: calc(100% - 212px); }
+  .firefly-glen[data-book] :is(.fg-line, .fg-side) { top: 117px; } .firefly-glen[data-book] .fg-got { top: 113px; } .firefly-glen[data-book] .fg-cards { top: 117px; max-height: calc(100% - 225px); }
 }
 /* With eight miracles the bar reaches further to the side, and the evening buttons sit above it. */
 @container firefly-glen (min-width: 620px) and (max-width: 899px) and (min-height: 480px) { .firefly-glen[data-many] .fg-late { bottom: calc(var(--fg-tool) + 32px + var(--fg-safe)); flex-direction: column; } }
@@ -355,6 +392,6 @@
 @container firefly-glen (min-width: 900px) and (min-height: 560px) {
   .fg-tools { padding: 8px 14px 8px 10px; gap: 10px; } .fg-miracles { gap: 10px; }
   .firefly-glen .fg-miracles button { margin-bottom: 19px; } .fg-miracles span { display: block; position: absolute; top: calc(100% + 4px); left: 50%; translate: -50%; font-size: 13px; font-weight: 650; line-height: 1; white-space: nowrap; color: var(--fg-ink); }
-  .fg-miracles small { bottom: 0; }
+  .fg-miracles small { bottom: 0; } .fg-cards { max-height: calc(100% - 174px); }
 }
 @media (prefers-reduced-motion: reduce) { .firefly-glen *, .firefly-glen *::before, .firefly-glen *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .fg-mood > i, .fg-float > i { animation: none !important; } .firefly-glen [data-glow] { box-shadow: 0 0 0 4px #ffd75c; } }

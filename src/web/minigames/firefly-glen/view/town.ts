@@ -6,11 +6,16 @@ import { hourOf, mainLevel, opens, seasonOf, seasonsOf, tierOf, type Folk, type 
 import { isLoft, type GraceId, type LoftId } from '../lofts'
 import { TABLES } from '../places'
 import { isMain, isSpan } from '../works'
-import { BOARD, BOX, BRIDGES, dice, doorOf, ease, FIELDS, landOfPlot, mix, plotById, ROOMS, ROOT_GATE, SHAFT, SQUARE, TREE, WELL, type LandId, type MainId, type Plot, type RoomId, type XZ } from '../world'
+import { BOARD, BOX, BRIDGES, dice, doorOf, ease, FIELDS, landOfPlot, mix, plotById, ROOMS, ROOT_GATE, SHAFT, SQUARE, TREE, WELL, type CivicId, type LandId, type MainId, type Plot, type RoomId, type XZ } from '../world'
+import { AltarFire, altarGems, altarLevel, EMBER, HUES } from './altar'
+import { Beads } from './beads'
 import { Crossings } from './crossings'
+import { Glades } from './glades'
+import { Waterside } from './shore'
 import type { SeasonLook } from './daylight'
 import { around, graded, letGo } from './far'
-import { avenue, trunkGeometry, type Plants, type Tree } from './flora'
+import { avenue, shadeOf, trunkGeometry, type Plants, type Tree } from './flora'
+import { groves } from './tokens'
 import { nookFor, sizeOf, type Taken } from './graces'
 import type { HallLights } from './ground'
 import { modelOf } from './folk'
@@ -18,7 +23,7 @@ import type { Kit, Paint } from './kit'
 import { drawn, heap, opened, parted, peakOf, ROOTED, SEATS, soar, soars, stretched } from './lofts'
 import type { Rock } from './routes'
 import { solidMaterial, type Look } from './look'
-import type { Lamp, LampMap, Relief, RoadMap, Shade, ShelterMap } from './maps'
+import type { CharmMap, Lamp, LampMap, Relief, RoadMap, Shade, ShelterMap } from './maps'
 import { CHIMNEYS, FIRES, LATE, loftPaint, paintOf, TURNS, type Turning } from './paints'
 import { D, fromPlot, lend, lightWith, merged, meshOf, spot, type Head, type Piece } from './pieces'
 import { COURSE, course, courseAt, layers, type Layer } from './tower'
@@ -27,18 +32,18 @@ import { Yard } from './yards'
 
 type House = { id: string; plot: Plot; land: LandId; model: string; group: THREE.Group; /** Whatever moves up there goes up with the roof. */ top: THREE.Group; /** The top of a main building, and how far it still has to rise. */ sky: THREE.Group; climb: number; upper: THREE.Mesh | null; rooted: number; body: THREE.Mesh | null; roof: THREE.Mesh | null; inside: THREE.Mesh | null; crown: THREE.Mesh | null; turning: { way: Turning; o: THREE.Object3D }[]; lift: number; pop: number; box: THREE.Box3; /** How high the roof was before any floor went in under it. */ ridge: number; grown: boolean; now: number; to: number; /** Shapes made for this house alone. */ own: THREE.BufferGeometry[] } & Looks
 /** The state a building is in: its level, for the temple the season whose door is open, its coat of paint, and all of that in one word. */
-type Looks = { level: number; season: number; coat: number; /** Floors on top of the first ones, and the one that is being put in under the roof. */ lofts: readonly LoftId[]; gap?: LoftId; look: string }
+type Looks = { level: number; season: number; coat: number; /** Floors on top of the first ones, and the one that is being put in under the roof. */ lofts: readonly LoftId[]; gap?: LoftId; /** Gems of the altar that have been lit. */ gems?: readonly string[]; look: string }
 type Work = { group: THREE.Group; /** Up to which height the new walls stand by now. */ cut: number; low: number; high: number; own?: THREE.BufferGeometry }
 export type Chimney = XZ & { y: number; plot: string }
 /** A land that can be seen: its ground, what grows there and the picture of its roads. */
 export type Country = { land: LandId; group: THREE.Group; road: RoadMap; trees: readonly Tree[]; round: THREE.Sphere }
 
 /** Where work that belongs to nobody's plot is heaped up. */
-const HEAPS: Readonly<Record<string, XZ>> = { footbridge: { x: -7.6, z: -7.4 }, lamps: { x: SQUARE.x + 4.6, z: SQUARE.z + 1.6 }, paving: { x: .3, z: 5.2 }, avenue: { x: 8.7, z: .2 }, plaza: { x: 5.8, z: 5.1 } }
+const HEAPS: Readonly<Record<string, XZ>> = { footbridge: { x: -7.6, z: -7.4 }, lamps: { x: SQUARE.x + 4.6, z: SQUARE.z + 1.6 }, paving: { x: .3, z: 5.2 }, avenue: { x: 8.7, z: .2 }, plaza: { x: 5.8, z: 5.1 }, riverlight: { x: -4, z: 11.6 }, woodlight: { x: -23.4, z: -11.8 } }
 /** Where a building site is, for marks and taps. */
 export function siteSpot(s: Pick<Site, 'work' | 'plot'>): XZ { const b = isSpan(s.work) ? BRIDGES.find(q => q.id === s.work) : undefined; return plotById.get(s.plot) ?? FIELDS.find(f => f.id === s.plot) ?? b?.a ?? HEAPS[s.work] ?? HEAPS.lamps }
 
-export type TownParts = { look: Look; kit: Kit; relief: Relief; shelter: ShelterMap; lampMap: LampMap; plants: Plants; lands: ReadonlyMap<LandId, Country>; tints: SeasonLook; halls: HallLights; night: { value: number }; direct: boolean; rich: number }
+export type TownParts = { look: Look; kit: Kit; relief: Relief; shelter: ShelterMap; lampMap: LampMap; charms: CharmMap; /** Trees on the coast, and the inlay of the great square. */ wild: readonly Tree[]; square: { value: number }; plants: Plants; lands: ReadonlyMap<LandId, Country>; tints: SeasonLook; halls: HallLights; night: { value: number }; direct: boolean; rich: number }
 export class Town {
   readonly group = new THREE.Group()
   readonly houses = new Map<string, House>()
@@ -47,10 +52,10 @@ export class Town {
   heads: Head[] = []
   /** Tops of roofs where birds like to sit. */
   readonly perches: (XZ & { y: number; plot: string })[] = []
-  readonly tree: GreatTree; readonly crossings: Crossings
-  private readonly wall: THREE.ShaderMaterial; private readonly ghost: THREE.ShaderMaterial; private readonly room: THREE.ShaderMaterial; private readonly thing: THREE.ShaderMaterial; private readonly cutting: THREE.ShaderMaterial; private readonly hall: THREE.ShaderMaterial; private readonly soft: THREE.ShaderMaterial; private readonly cutDepth: THREE.ShaderMaterial
+  readonly tree: GreatTree; readonly crossings: Crossings; private readonly shore: Waterside; private readonly beads: Beads; private readonly glades: Glades; private woods = 0
+  private readonly wall: THREE.ShaderMaterial; /** Snow does not stay where a fire burns below the roof. */ private readonly warm: THREE.ShaderMaterial; private readonly ghost: THREE.ShaderMaterial; private readonly room: THREE.ShaderMaterial; private readonly thing: THREE.ShaderMaterial; private readonly cutting: THREE.ShaderMaterial; private readonly hall: THREE.ShaderMaterial; private readonly soft: THREE.ShaderMaterial; private readonly cutDepth: THREE.ShaderMaterial
   private readonly own = new Set<THREE.BufferGeometry>(); private readonly yards = new Map<LandId, Yard>(); private readonly grounds = new Map<LandId, string>(); private readonly groves = new Map<LandId, { meshes: THREE.InstancedMesh[]; trees: Tree[] }>(); private readonly works = new Map<string, Work>()
-  private lampSignature = ''; private cropSignature = ''; private peeked = ''; private first = true; private last = -1; private stale = true; private leaves: Tree[] = []; private plaza = 0; private trial: { id: string; coat: number } | null = null; private lanterns: Head[] = []
+  private lampSignature = ''; private cropSignature = ''; private peeked = ''; private first = true; private last = -1; private stale = true; private leaves: Tree[] = []; private plaza = 0; private trial: { id: string; coat: number } | null = null; private lanterns: Head[] = []; private readonly fire4: AltarFire; private sacred: string | null = null
   private readonly crops = new Map<string, THREE.InstancedMesh>(); private readonly beds = new Map<string, { x: number; y: number; z: number; turn: number; tone: number }[]>()
   private readonly rooms = new Map<RoomId, { woken: THREE.Mesh | null; prize: THREE.Mesh | null; lamp: THREE.Mesh; now: number; awake: number }>()
   private readonly strings = new THREE.Group(); private readonly flags: THREE.Mesh; private readonly feast = new THREE.Group(); private readonly lampions: THREE.InstancedMesh[] = []; private readonly fire: THREE.Mesh
@@ -58,11 +63,11 @@ export class Town {
 
   constructor(private readonly o: TownParts) {
     const { look, kit, direct, halls, relief, night } = o
-    this.wall = solidMaterial(look, { direct }); this.ghost = solidMaterial(look, { direct, ghost: true }); this.room = solidMaterial(look, { direct, inside: true, snow: false }); this.thing = solidMaterial(look, { direct, lamp: night, yields: true }); this.hall = solidMaterial(look, { direct, halls, snow: false }); this.soft = solidMaterial(look, { direct, sway: true })
+    this.wall = solidMaterial(look, { direct }); this.warm = solidMaterial(look, { direct, snow: false }); this.ghost = solidMaterial(look, { direct, ghost: true }); this.room = solidMaterial(look, { direct, inside: true, snow: false }); this.thing = solidMaterial(look, { direct, lamp: night, yields: true }); this.hall = solidMaterial(look, { direct, halls, snow: false }); this.soft = solidMaterial(look, { direct, sway: true })
     this.cutting = solidMaterial(look, { direct, cut: true, side: THREE.DoubleSide }); const uCut = { value: 0 }
     this.cutDepth = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uCut }, vertexShader: 'varying vec2 vZW; varying float vY; void main() { vec4 w = modelMatrix * vec4(position, 1.); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; vZW = gl_Position.zw; }', fragmentShader: '#include <packing>\n varying vec2 vZW; varying float vY; uniform float uCut; void main() { if (vY > uCut) discard; gl_FragColor = packDepthToRGBA(.5 * vZW.x / vZW.y + .5); }' })
-    this.tree = new GreatTree({ look, kit, relief, atlas: o.plants.atlas, tints: o.tints, direct, rich: o.rich, wall: this.wall, thing: this.thing }); this.crossings = new Crossings({ kit, relief, thing: this.thing, night })
-    this.group.add(this.tree.group, this.crossings.group, this.strings, this.feast)
+    this.tree = new GreatTree({ look, kit, relief, atlas: o.plants.atlas, tints: o.tints, direct, rich: o.rich, wall: this.wall, thing: this.thing }); this.crossings = new Crossings({ kit, relief, thing: this.thing, night }); this.shore = new Waterside({ look, kit, relief, thing: this.thing, direct }); this.beads = new Beads(look, { direct, rich: o.rich }); this.glades = new Glades({ look, relief, trees: [...o.lands.get('glen')?.trees ?? [], ...o.wild], night, direct, rich: o.rich })
+    this.fire4 = new AltarFire(look, { direct, rich: o.rich }); this.group.add(this.fire4.mesh, this.beads.mesh, this.glades.group, this.tree.group, this.crossings.group, this.shore.group, this.strings, this.feast)
     // Crops, one shape for all plants of a kind.
     for (const f of FIELDS) { const roll = dice(f.id.length * 31 + f.x), nx = Math.floor((f.w - .5) / .72), nz = Math.floor((f.d - .5) / .85), list: { x: number; y: number; z: number; turn: number; tone: number }[] = [], a = f.turn * D; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const u = (i - (nx - 1) / 2) * .72 + (roll() - .5) * .12, v = (j - (nz - 1) / 2) * .85 + (roll() - .5) * .08, x = f.x + u * Math.cos(a) + v * Math.sin(a), z = f.z - u * Math.sin(a) + v * Math.cos(a); list.push({ x, z, y: relief.at(x, z), turn: roll() * 360, tone: roll() }) } this.beds.set(f.id, list) }
     for (const kind of ['sprout', 'cabbage', 'wheat', 'pumpkin', 'greens']) { const shape = kit.build([{ m: kind }], { split: 9, key: 'crop-' + kind }), mat = shape.getAttribute('kind'); for (let i = 0; i < mat.count; i++) mat.setY(i, .34); const mesh = new THREE.InstancedMesh(shape, this.soft, 240); mesh.count = 0; mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(-25, 1, 12), 14); mesh.castShadow = !direct; mesh.receiveShadow = true; mesh.setColorAt(0, new THREE.Color(1, 1, 1)); graded(mesh); this.crops.set(kind, mesh); this.group.add(mesh) }
@@ -79,24 +84,25 @@ export class Town {
   // ---- Houses ------------------------------------------------------------------------------------------------------
   private lookOf(g: Glen, id: string): Looks {
     if (id === 'tower') return { level: g.tower.length, season: 0, coat: 0, lofts: [], look: seasonsOf(g) }
+    if (id === 'altar') { const gems = altarGems(g); return { level: altarLevel(g), season: 0, coat: 0, lofts: [], gems, look: gems.join() } }
     const level = isMain(id) ? mainLevel(g, id as MainId) : gradeOf(g, id), season = id === 'temple' ? seasonOf(g) : 0, coat = this.trial?.id === id ? this.trial.coat : g.coats[id] ?? 0, lofts = (g.lofts[id] ?? []).filter(isLoft), coming = g.sites.find(s => s.plot === id)?.loft, gap = coming && isLoft(coming) ? coming : undefined; return { level, season, coat, lofts, gap, look: `${level}s${season}c${coat}${lofts.join()}+${gap ?? ''}` }
   }
   /** Shows a building in another colour before anybody pays for the paint. Answers whether it is the first colour somebody tries on this building. */
   tryCoat(trial: { id: string; coat: number } | null): boolean { const first = trial?.id !== this.trial?.id; if (!first && trial?.coat === this.trial?.coat) return false; this.trial = trial; this.stale = true; return first }
   /** Which joints belong to the walls and which come off with the roof. Whatever cannot be opened is a single shape. */
-  private parts(model: string, level: number, grown: boolean, season = 0): { body: string[]; roof: string[] } {
-    const more = ['l2', 'l3', 'l4'].slice(0, Math.max(0, level - 1)), doors = model === 'temple' ? [0, 1, 2, 3].map(i => (i === season ? 'open' : 'shut') + i) : [], body = ['root', 'glow', ...doors, ...(grown ? ['grown'] : [])]
+  private parts(model: string, level: number, grown: boolean, season = 0, gems: readonly string[] = []): { body: string[]; roof: string[] } {
+    const more = ['l2', 'l3', 'l4'].slice(0, Math.max(0, level - 1)), doors = model === 'temple' ? [0, 1, 2, 3].map(i => (i === season ? 'open' : 'shut') + i) : [], body = ['root', 'glow', ...doors, ...gems, ...(grown ? ['grown'] : [])]
     return this.o.kit.has(model, 'inside') ? { body, roof: ['roof', ...more] } : { body: [...body, 'roof', ...more], roof: [] }
   }
   /** The work to be done before `g` can be shown, in slices short enough for a progress bar. */
   slices(g: Glen): (() => void)[] {
     const seen = new Set<string>(), list: (() => void)[] = []
     for (const id of [...g.built, ...g.sites.filter(s => s.tier === 1 && plotById.has(s.plot)).map(s => s.plot)]) {
-      const model = modelOf(id); if (!this.o.kit.has(model)) continue; const { level, look, lofts } = this.lookOf(g, id), key = model + level + (lofts.length ? '^' : ''); if (seen.has(key)) continue; seen.add(key)
+      const model = modelOf(id); if (!this.o.kit.has(model)) continue; const { level, look, lofts, gems } = this.lookOf(g, id), key = model + level + (lofts.length ? '^' : ''); if (seen.has(key)) continue; seen.add(key)
       if (id === 'tower') { list.push(() => { for (const l of layers(look || String(seasonOf(g)))) this.shape(id, [l.j]) }, () => { this.shape(id, ['cap']) }); continue }
       for (const l of (g.lofts[id] ?? []).filter(isLoft)) { const k = l + (SEATS[model].d ? 'square' : 'round'); if (!seen.has(k)) { seen.add(k); list.push(() => { this.shape('loft-' + l, [SEATS[model].d ? 'square' : 'round'], undefined, this.o.direct ? 2.4 : 1.3) }) } }
       if ((g.lofts[id] ?? []).some(isLoft)) { list.push(() => { const name = opened(this.o.kit, model); for (const j of ['low', 'tall', 'high']) this.shape(name, [j]) }); continue }
-      const { body, roof } = this.parts(model, level || 1, false, seasonOf(g))
+      const { body, roof } = this.parts(model, level || 1, false, seasonOf(g), gems)
       if (level > ROOTED && soars(model)) { list.push(() => { const name = parted(this.o.kit, model); for (const j of ['low', 'tall', 'high']) this.shape(name, [j]) }); for (const l of soar(model, level - ROOTED).list) if (!seen.has(l.j + model)) { seen.add(l.j + model); list.push(() => { this.shape(soar(model, 1).m, [l.j]) }) } continue }
       if (level > ROOTED && model === 'healtree') { list.push(() => { this.shape(stretched(this.o.kit, level - ROOTED), body) }); continue }
       list.push(() => { this.shape(model, body) }); if (roof.length) list.push(() => { this.shape(model, roof) }, () => { this.shape(model, ['inside']) })
@@ -110,16 +116,30 @@ export class Town {
     if (!this.stale && g.t === this.last) return; this.stale = false; this.last = g.t
     const { lands, kit } = this.o, fresh = !this.first; let changed = false
     for (const id of g.built) { const p = plotById.get(id), land = landOfPlot(id); if (!p || !lands.has(land) || !kit.has(modelOf(id))) continue; const v = this.lookOf(g, id), h = this.houses.get(id); if (!h) { this.raise(p, land, v, fresh); changed = true } else if (h.look !== v.look) { const up = v.level > h.level || v.lofts.length > h.lofts.length, coat = v.coat !== h.coat; const was = h.level; Object.assign(h, v); this.furbish(h); if (up && fresh) { if (isMain(id) && v.level > ROOTED && v.level > was) h.climb = soars(h.model) ? soar(h.model, v.level - ROOTED).step * 1.02 : 1; else h.pop = 1 } changed ||= up || !coat } }
-    this.tree.sync(g); this.crossings.sync(g); this.found(g); let busy = false
+    this.tree.sync(g); this.crossings.sync(g); this.found(g); let busy = false; if (this.shore.sync(g)) changed = true
     for (const [land, c] of lands) {
-      let yard = this.yards.get(land); if (!yard) { yard = new Yard(land, { look: this.o.look, kit, relief: this.o.relief, atlas: this.o.plants.atlas, direct: this.o.direct, rich: this.o.rich, thing: this.thing }); this.yards.set(land, yard); this.group.add(yard.group) }
+      let yard = this.yards.get(land); if (!yard) { yard = new Yard(land, { look: this.o.look, kit, relief: this.o.relief, atlas: this.o.plants.atlas, direct: this.o.direct, rich: this.o.rich, blessed: this.o.tints.blessed, thing: this.thing }); this.yards.set(land, yard); this.group.add(yard.group) }
       // When a new season comes, one land after the other gets dressed, so that the picture does not stand still.
       if (busy && !this.first) this.stale = true; else if ((land === 'glen' || opens(g, land)) && yard.sync(g)) changed = busy = true
       this.mow(g, c, yard)
       const now = this.groundOf(g, land); if (now !== this.grounds.get(land)) { this.grounds.set(land, now); this.layGround(g, c); changed = true }
     }
-    this.plaza = g.works.includes('plaza') ? tierOf(g, 'plaza') : 0
-    if (changed || this.first) { this.heads = [...this.tree.heads, ...this.crossings.heads, ...this.lanterns, ...[...this.yards.values()].flatMap(y => y.heads)]; this.lampSignature = '' } this.first = false
+    this.plaza = g.works.includes('plaza') ? tierOf(g, 'plaza') : 0; this.woods = g.works.includes('woodlight') ? tierOf(g, 'woodlight') : 0; this.charm(g)
+    if (changed || this.first) { this.heads = [...this.tree.heads, ...this.crossings.heads, ...this.shore.heads, ...this.lanterns, ...[...this.yards.values()].flatMap(y => y.heads)]; this.lampSignature = '' } this.first = false
+    const altar = this.houses.get('altar'); if (altar && this.sacred !== altar.look) {
+      // It stands outside the valley, where nothing else throws a shade.
+      if (this.sacred === null) this.o.shelter.paint('coast', [{ x: altar.plot.x, z: altar.plot.z, w: 5.6, d: 5.6, turn: 0, dark: .5, soft: .9 }], this.o.wild.map(shadeOf))
+      this.sacred = altar.look; this.fire4.stand(altar.plot, altar.group.position.y, g)
+    }
+  }
+  private charmed = ''
+  /** Tells roofs, leaves, stones and moss how brightly they shine, whenever something has been improved. */
+  private charm(g: Glen) {
+    const { wild, lands } = this.o, tier = (w: CivicId) => (g.works.includes(w) ? tierOf(g, w) : 0) / 3, woods = tier('woodlight'), streets = tier('avenue'), now = [...[...this.houses.values()].map(h => h.id + h.level + h.lofts.length), woods, streets, tier('paving'), g.level, g.form, this.leaves.length, wild.length].join(); if (now === this.charmed) return; this.charmed = now
+    const roofs = [...this.houses.values()].map(h => ({ x: h.plot.x, z: h.plot.z, w: h.plot.w, d: h.plot.d, turn: h.plot.face, much: h.id === 'tower' ? .8 : isMain(h.id) ? Math.min(1, .3 + h.level * .12) : h.lofts.length ? 1 : [0, 0, .45, .75][Math.min(3, h.level)] })).filter(r => r.much)
+    const shine = (list: readonly Tree[], much: number) => much ? list.filter(t => t.kind !== 'bush').map(t => ({ x: t.x, z: t.z, r: 1.1, much })) : [], tame = (t: Tree) => t.kind === 'blossom' || t.kind === 'violet' || t.kind === 'willow' && t.s < 2, all = [...lands.values()].flatMap(l => l.trees), young = [...this.groves.values()].flatMap(l => l.trees)
+    const forest = [...all.filter(t => !tame(t)), ...wild]
+    this.o.charms.paint(roofs, [...shine(forest, .25 + .75 * woods).filter(() => woods > 0), ...shine(all.filter(tame), streets * .8), ...shine(young, .3 + .7 * streets), { x: TREE.x, z: TREE.z, r: 1.4, much: Math.min(1, .1 * g.level + .17 * g.form) }, ...[...this.houses.values()].filter(h => h.crown).map(h => ({ x: h.plot.x, z: h.plot.z, r: 1.4, much: Math.min(1, .2 + .12 * h.level) }))], tier('paving'), woods ? forest.filter(t => t.kind !== 'bush').map(t => ({ x: t.x, z: t.z, r: 2.6 * t.s, much: .3 + .7 * woods })) : [])
   }
   private readonly grown = new WeakMap<THREE.InstancedMesh, Float32Array>(); private readonly mown = new Map<LandId, string>()
   /** Grass, bushes and trees give way to ponds and arbours, and come back when the place is free again. */
@@ -144,8 +164,8 @@ export class Town {
   /** Puts up the walls and the roof that go with the present level. */
   private furbish(h: House) {
     if (h.id === 'tower') return this.stack(h)
-    const { kit } = this.o, paint = paintOf(h.id, h.coat), { body, roof } = this.parts(h.model, h.level, h.grown, h.season); for (const m of [h.body, h.roof, h.inside]) if (m) h.group.remove(m); h.inside = null; h.box.makeEmpty()
-    const stand = (g: THREE.BufferGeometry | null) => { if (!g) return null; const m = meshOf(g, this.wall); lightWith(m, () => h.now); h.group.add(m); h.box.union(g.boundingBox!); return m }, add = (joints: readonly string[]) => stand(this.shape(h.model, joints, paint))
+    const { kit } = this.o, paint = paintOf(h.id, h.coat), { body, roof } = this.parts(h.model, h.level, h.grown, h.season, h.gems); for (const m of [h.body, h.roof, h.inside]) if (m) h.group.remove(m); h.inside = null; h.box.makeEmpty()
+    const stand = (g: THREE.BufferGeometry | null) => { if (!g) return null; const m = meshOf(g, h.id === 'altar' ? this.warm : this.wall); lightWith(m, () => h.now); h.group.add(m); h.box.union(g.boundingBox!); return m }, add = (joints: readonly string[]) => stand(this.shape(h.model, joints, paint))
     for (const g of h.own) { this.own.delete(g); g.dispose() } h.own.length = 0; h.top.matrix.identity()
     if (h.lofts.length || h.gap) {
       const { list, top } = heap(h.model, h.id, h.lofts, h.gap), name = opened(kit, h.model), still = new THREE.Matrix4(), take = (joints: readonly string[], m: THREE.Matrix4, over?: number) => joints.flatMap(j => { const g = this.shape(name, [j], paint); return g ? [{ g, m, over }] : [] }), join = (pieces: Piece[]) => { const g = merged(pieces); g.computeBoundingBox(); this.own.add(g); h.own.push(g); return letGo(g) }
@@ -164,13 +184,13 @@ export class Town {
       const g = kit.build([{ m: h.model, j: [way.j], at: [-way.at[0], -way.at[1], -way.at[2]] }], { key: h.model + ':' + way.j, ground: false })
       for (const c of way.copies ?? [{ at: way.at, turn: 0 }]) { const m = meshOf(g, this.thing), holder = new THREE.Group(); holder.position.set(...c.at); holder.rotation.y = c.turn * D; holder.add(m); (soars(h.model) || SEATS[h.model] && c.at[1] > SEATS[h.model].cut ? h.top : h.group).add(holder); h.turning.push({ way, o: m }) }
     }
-    this.crownOf(h)
+    this.crownOf(h); this.beads.hang(h.id, { plot: h.plot, y: h.group.position.y, shapes: [h.body?.geometry, h.roof?.geometry, h.upper?.geometry], much: isMain(h.id) ? h.level > 4 ? 3 : h.level > 1 ? 2 : 1 : h.lofts.length ? 3 : h.level - 1 })
   }
 
   /** The healing tree has leaves of its own. They are drawn anew for every storey of its trunk. */
   private crowned(h: House) {
     if (h.model !== 'healtree') return; const storeys = Math.max(0, h.level - ROOTED); if (h.crown && h.rooted === storeys) return
-    if (h.crown) { h.group.remove(h.crown); fell(h.crown) } h.rooted = storeys; h.crown = healingCrown({ look: this.o.look, atlas: this.o.plants.atlas, direct: this.o.direct, rich: this.o.rich }, storeys); h.group.add(h.crown)
+    if (h.crown) { h.group.remove(h.crown); fell(h.crown) } h.rooted = storeys; h.crown = healingCrown({ look: this.o.look, atlas: this.o.plants.atlas, direct: this.o.direct, rich: this.o.rich }, storeys, this.o.tints.blessed.great); h.group.add(h.crown)
     if (storeys) { const high = drawn(storeys)(0, 5.6, 0)[1], wide = 1.14 * (1 + .2 * storeys); h.box.union(new THREE.Box3(new THREE.Vector3(-3 * wide, high - 1.5 * wide, -3 * wide), new THREE.Vector3(3 * wide, high + 3.4 * wide, 3 * wide))) }
   }
   /** The tower is put together anew for every course. The sculpted pieces are shared, so that takes a moment only. */
@@ -180,6 +200,7 @@ export class Town {
     if (!h.roof) { h.roof = meshOf(cap, this.wall); lightWith(h.roof, () => h.now); h.group.add(h.roof); h.roof.position.y = y } h.roof.scale.setScalar(s); h.box.copy(g.boundingBox!).union(cap.boundingBox!.clone().applyMatrix4(spot(0, y, 0, 0, s)))
     const p = h.plot, at = (u: number, v: number, high: number, soft: number) => this.lanterns.push({ ...fromPlot(p, u, v), y: h.group.position.y + high, soft, high: true }); this.lanterns.length = 0; at(0, 0, y + .42 * s, 1.5 * Math.sqrt(s))
     for (const l of layers(h.look)) if (l.j === 'gala') for (const u of [-1, 1]) at(u * 1.32 * l.s, 1.32 * l.s, l.y + .78 * l.s, .8 * l.s); else if (l.j === 'deck') at(1.32 * l.s, 1.32 * l.s, l.y + .78 * l.s, .6 * l.s)
+    this.beads.hang(h.id, { plot: p, y: h.group.position.y, shapes: [g], much: 3 })
   }
   private pile(list: readonly Layer[], more: readonly { j: string; y: number; s: number }[] = []): THREE.BufferGeometry { const g = merged([...list, ...more].map(l => ({ g: this.shape('tower', [l.j])!, m: spot(0, l.y, 0, 'turn' in l ? l.turn as number : 0, l.s) }))); g.computeBoundingBox(); g.computeBoundingSphere(); this.own.add(g); return g }
 
@@ -217,7 +238,7 @@ export class Town {
   }
 
   // ---- Ground ------------------------------------------------------------------------------------------------------
-  private groundOf(g: Glen, land: LandId) { const tier = (w: 'paving' | 'plaza' | 'avenue') => g.works.includes(w) ? tierOf(g, w) : 0, sites = g.sites.map(s => s.plot); return [land === 'glen' || opens(g, land), [...g.built, ...sites].filter(b => plotById.has(b) && landOfPlot(b) === land).join(), tier('paving'), tier('avenue'), g.works.filter(isSpan).join(), land === 'glen' ? `${tier('plaza')}${Math.min(14, g.built.length)}${g.fields.length}${g.works.includes('footbridge')}${g.form}` : '', this.places(g, land).map(t => t.x.toFixed(1)).join()].join('|') }
+  private groundOf(g: Glen, land: LandId) { const tier = (w: 'paving' | 'plaza' | 'avenue') => g.works.includes(w) ? tierOf(g, w) : 0, sites = g.sites.map(s => s.plot); return [land === 'glen' || opens(g, land), [...g.built, ...sites].filter(b => plotById.has(b) && landOfPlot(b) === land).join(), tier('paving'), tier('avenue'), g.works.filter(isSpan).join(), land === 'glen' ? `${tier('plaza')}${Math.min(14, g.built.length)}${g.fields.length}${g.works.includes('footbridge')}${g.form}${groves(g).map(q => q.dress.id)}` : '', this.places(g, land).map(t => t.x.toFixed(1)).join()].join('|') }
   private places(g: Glen, land: LandId) { return this.yards.get(land)?.gardens.places(g) ?? [] }
   /** Paths, young trees along them, and shade under the eaves. */
   private layGround(g: Glen, c: Country) {
@@ -225,10 +246,12 @@ export class Town {
     c.road.paint({ open, works: w => g.works.includes(w), built: id => g.built.includes(id) || g.fields.some(f => f.id === id), square: Math.max(0, Math.min(1, (g.built.length - 5) / 9)), paving: tier('paving'), plaza: tier('plaza') })
     const places = this.places(g, land), clear = (t: Tree) => !places.some(q => Math.hypot(q.x - t.x, q.z - t.z) < q.room + .4), order = tier('avenue'), old = this.groves.get(land), all = open && order ? avenue(land, c.trees).filter(clear) : [], young = order === 1 ? all.filter((_, i) => land === 'glen' ? i % 4 < 3 : i % 2 < 1) : order === 3 ? all.map(t => ({ ...t, s: t.s * 1.28 })) : all
     if (old) { for (const m of old.meshes) { c.group.remove(m); m.dispose() } this.groves.delete(land) }
-    if (young.length) { const meshes = plants.stand(young, land, (x, z) => relief.at(x, z), c.round); for (const m of meshes) c.group.add(m); this.groves.set(land, { meshes, trees: young }) }
+    // Trees that a god has left keep a dress of their own.
+    const given = land === 'glen' ? groves(g).map(q => ({ ...q, trees: q.trees.filter(clear) })) : [], up = (x: number, z: number) => relief.at(x, z), meshes = [...plants.stand(young, land, up, c.round), ...given.flatMap(q => plants.stand(q.trees, land, up, c.round, q.dress))], more = [...young, ...given.flatMap(q => q.trees)]
+    if (meshes.length) { for (const m of meshes) c.group.add(m); this.groves.set(land, { meshes, trees: more }) }
     for (const id of new Set([...g.built, ...g.sites.map(s => s.plot)])) { const p = plotById.get(id); if (p && landOfPlot(id) === land && p.work !== 'dock') shades.push({ x: p.x, z: p.z, w: p.w * .88, d: p.d * .88, turn: p.face, dark: p.work === 'market' || p.work === 'apiary' || p.work === 'orchard' || p.work === 'moongarden' ? .4 : .62, soft: .75 }) }
     if (land === 'glen') shades.push({ ...WELL, w: 1.3, d: 1.3, turn: 0, dark: .4, soft: .3 }, { ...BOARD, w: 1.5, d: .2, turn: BOARD.face, dark: .35, soft: .3 }, { ...ROOT_GATE, w: 2.4, d: .6, turn: 0, dark: .45, soft: .4 }, { x: TREE.x, z: TREE.z, w: 2.2 + g.form * 1.1, d: 2.2 + g.form * 1.1, turn: 0, dark: .55, soft: 1.4 + g.form * .7 })
-    shelter.paint(land, shades, [...c.trees.filter(clear), ...young].map(t => ({ x: t.x, z: t.z, r: t.kind === 'bush' ? .5 * t.s : 1.1 * t.s }))); this.leaves = [...this.o.lands.values()].flatMap(l => [...l.trees, ...this.groves.get(l.land)?.trees ?? []]); this.loose.clear()
+    shelter.paint(land, shades, [...c.trees.filter(clear), ...more].map(shadeOf)); this.leaves = [...this.o.lands.values()].flatMap(l => [...l.trees, ...this.groves.get(l.land)?.trees ?? []]); this.loose.clear()
   }
 
   // ---- The square and the halls --------------------------------------------------------------------------------------
@@ -272,7 +295,7 @@ export class Town {
     night.value += ((dark > .12 ? 1 : 0) - night.value) * Math.min(1, dt * 1.2)
     const inside = new Map<string, number>(), glad = new Map<string, [number, number]>(); for (const f of s.folk) { if (f.inside) inside.set(f.inside, Math.max(inside.get(f.inside) ?? 0, f.act === 'sleep' ? .13 : 1)); const j = glad.get(f.home); if (j) { j[0] += f.joy; j[1]++ } else glad.set(f.home, [f.joy, 1]) }
     let open: House | null = null; for (const h of this.houses.values()) {
-      h.to = dark > .12 ? inside.get(h.id) ?? (h.plot.work === 'home' ? .1 : isMain(h.id) || h.id === 'tower' ? .85 : hour > 23 || hour < 5 ? .1 : LATE.has(h.model) ? .9 : .4) : FIRES.has(h.model) ? .3 : 0
+      h.to = dark > .12 ? inside.get(h.id) ?? (h.plot.work === 'home' ? .1 : isMain(h.id) || h.id === 'tower' || h.id === 'altar' ? .85 : hour > 23 || hour < 5 ? .1 : LATE.has(h.model) ? .9 : .4) : h.id === 'altar' ? .4 : FIRES.has(h.model) ? .3 : 0
       h.now += (h.to * (.93 + .07 * Math.sin(now * 3.1 + h.plot.x)) - h.now) * slow
       // The roof comes back while somebody is choosing a colour for it.
       const up = h.id === this.peeked && this.trial?.id !== h.id ? 1 : 0; if (h.lift && (h.id === this.peeked || !open)) open = h; if (h.lift !== up || h.lift) {
@@ -292,9 +315,9 @@ export class Town {
       // Homes where people are glad put up a porch and window boxes.
       const joy = glad.get(h.id); if (h.plot.work === 'home' && !h.grown && joy && joy[0] / joy[1] >= 70) { h.grown = true; this.furbish(h) }
     }
-    this.clear(open); this.tree.update(g, s); this.crossings.update(g, { now, dt, seen: s.boats }); for (const y of this.yards.values()) y.update(now, dt, s.wind)
+    this.fire4.update(g, now, dt, dark); this.clear(open); this.tree.update(g, s); this.crossings.update(g, { now, dt, seen: s.boats }); this.shore.update(now, dt, s.wind); for (const y of this.yards.values()) y.update(now, dt, s.wind)
     this.feast.visible = s.feast; this.strings.visible = s.party || this.plaza > 1; this.flags.visible = s.party || this.plaza > 2; this.fire.visible = s.party && dark > .05; if (this.fire.visible) this.fire.scale.y = 1 + .12 * Math.sin(now * 11) * Math.sin(now * 7.3)
-    this.snowman.visible = s.snow > .45
+    this.snowman.visible = s.snow > .45; this.o.square.value += (this.plaza - this.o.square.value) * Math.min(1, dt * .6 + (this.o.square.value ? 0 : 1)); this.beads.update(); this.glades.update(dt, this.woods, this.o.square.value, this.o.look.uFocus.value.x)
     this.plant(g); this.visit(s.folk)
     for (const [i, r] of ROOMS.entries()) { const room = this.rooms.get(r.id)!, state = g.halls[r.id], light = this.o.halls.value[i]; room.now += ((state ? 1 : 0) - room.now) * Math.min(1, dt * 1.1); room.awake += ((state > 1 ? 1 : 0) - room.awake) * Math.min(1, dt * .9); light.w = room.now * (.95 + .3 * room.awake + .06 * Math.sin(now * 2.3 + i * 2)); if (room.woken) { room.woken.visible = room.awake > .02; room.woken.scale.setScalar(.6 + .4 * room.awake); room.woken.position.y = r.y + (r.id === 'mirror' ? .13 : 0) + (1 - room.awake) * .5 + (r.id === 'heart' ? 0 : .02 * Math.sin(now * 1.3 + i)) } if (room.prize) { room.prize.visible = state > 0 && state < 3; room.prize.position.y = r.y + (r.id === 'mirror' ? .13 : .03 * Math.sin(now * 2 + i)) } }
     this.shine(g, dark, s.party || this.plaza > 1)
@@ -302,7 +325,7 @@ export class Town {
   /** How far a turning part has gone round. */
   private turned(model: string, joint: string, now: number, hour: number, dark: number, wind: number) {
     if (joint === 'short') return -hour / 12 * Math.PI * 2; if (joint === 'long') return -(hour % 1) * Math.PI * 2
-    if (model === 'mill') return now * -(.25 + wind * .9); if (model === 'sawmill') return now * .9; if (model === 'beacon') return now * .42
+    if (model === 'mill') return now * -(.25 + wind * .9); if (model === 'sawmill') return now * .9; if (model === 'beacon') return now * .42; if (model === 'altar') return now * .3
     if (model === 'school') return hour > 7.4 && hour < 7.9 || hour > 11.9 && hour < 12.2 ? .5 * Math.sin(now * 6) : .02 * Math.sin(now)
     return joint === 'rings' ? now * .22 : dark > .4 ? now * .03 : .4
   }
@@ -310,9 +333,9 @@ export class Town {
   get beam() { const h = this.houses.get('beacon'); return h ? { x: h.group.position.x, y: h.group.position.y + h.sky.position.y + this.meet.set(0, 6.7, 0).applyMatrix4(h.top.matrix).y, z: h.group.position.z, turn: h.plot.face * D + (h.turning[0]?.o.rotation.y ?? 0), power: h.now } : null }
   /** Tells the ground where lamps throw their light, whenever that has changed. */
   private shine(g: Glen, dark: number, party: boolean) {
-    const now = `${this.heads.length}|${[...this.houses.values()].map(h => h.to > .5 ? 2 : h.to > .2 ? 1 : 0).join('')}|${g.level}${g.form}|${party}|${dark > .05}`; if (now === this.lampSignature) return; this.lampSignature = now
+    const now = `${this.heads.length}|${[...this.houses.values()].map(h => h.to > .5 ? 2 : h.to > .2 ? 1 : 0).join('')}|${g.level}${g.form}|${party}|${dark > .05}|${this.houses.has('altar') ? this.fire4.whose(g) : ''}`; if (now === this.lampSignature) return; this.lampSignature = now
     const list: Lamp[] = this.heads.filter(h => !h.high).map(h => ({ x: h.x, z: h.z, r: 5.4 * h.soft, color: [1, .68, .32], power: 1.05 * h.soft }))
-    for (const h of this.houses.values()) if (h.to > .05) { const p = h.plot, d = doorOf(p, .9), k = Math.min(1, h.to); list.push({ ...d, r: 4, color: [1, .66, .3], power: .85 * k }, { x: p.x, z: p.z, r: 5.2, color: [1, .62, .28], power: .5 * k }) }
+    for (const h of this.houses.values()) if (h.id === 'altar') { if (dark > .05) { const god = this.fire4.whose(g), [r, q, b] = god < 0 ? EMBER : HUES[god]; list.push({ x: h.plot.x, z: h.plot.z, r: 10, color: [r * .62, q * .62, b * .62], power: 1.1 }) } } else if (h.to > .05) { const p = h.plot, d = doorOf(p, .9), k = Math.min(1, h.to); list.push({ ...d, r: 4, color: [1, .66, .3], power: .85 * k }, { x: p.x, z: p.z, r: 5.2, color: [1, .62, .28], power: .5 * k }) }
     list.push({ x: TREE.x, z: TREE.z + 1.4 + g.form * .6, r: 7 + g.level + g.form * 2.6, color: [1, .8, .34], power: .5 + .14 * g.level }); if (party) list.push({ x: SQUARE.x, z: SQUARE.z, r: 8.5, color: [1, .56, .24], power: .8 })
     this.o.lampMap.stand(list)
   }
@@ -366,7 +389,7 @@ export class Town {
     return most
   }
   dispose() {
-    this.tree.dispose(); this.crossings.dispose(); for (const y of this.yards.values()) y.dispose(); for (const g of this.own) g.dispose(); for (const h of this.houses.values()) if (h.crown) { h.crown.geometry.dispose(); (h.crown.material as THREE.Material).dispose(); h.crown.customDepthMaterial?.dispose() }
-    for (const m of [this.wall, this.ghost, this.room, this.thing, this.cutting, this.hall, this.soft, this.cutDepth]) m.dispose(); for (const m of [...this.crops.values(), ...this.lampions, this.blankets, this.easels, ...[...this.groves.values()].flatMap(l => l.meshes)]) m.dispose()
+    this.fire4.dispose(); this.beads.dispose(); this.glades.dispose(); this.tree.dispose(); this.crossings.dispose(); this.shore.dispose(); for (const y of this.yards.values()) y.dispose(); for (const g of this.own) g.dispose(); for (const h of this.houses.values()) if (h.crown) { h.crown.geometry.dispose(); (h.crown.material as THREE.Material).dispose(); h.crown.customDepthMaterial?.dispose() }
+    for (const m of [this.wall, this.warm, this.ghost, this.room, this.thing, this.cutting, this.hall, this.soft, this.cutDepth]) m.dispose(); for (const m of [...this.crops.values(), ...this.lampions, this.blankets, this.easels, ...[...this.groves.values()].flatMap(l => l.meshes)]) m.dispose()
   }
 }

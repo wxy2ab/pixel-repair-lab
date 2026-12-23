@@ -3,6 +3,7 @@
 import { NAMES, type Age, type Trait } from './people'
 import { hopeByKey } from './hopes'
 import { extraById, type ExtraId } from './lofts'
+import { giftById, type GiftId } from './gods'
 import { FORMS, omenById, type OmenId } from './omens'
 import { CREATIONS, LETTERS, LIFE, PAIRS, QUARRELS, QUIET, SOLO, storyById, type Act, type MiracleId, type StoryId, type Weather } from './tales'
 import { dreamById, type DreamId } from './dreams'
@@ -16,7 +17,7 @@ export const HOUR = 60, DAY = 24 * HOUR, SEASON_DAYS = 4, YEAR_DAYS = SEASON_DAY
 export const STEP = .1
 export type Held = '' | 'can' | 'basket' | 'rod' | 'hammer' | 'axe' | 'book' | 'lamp' | 'loaf' | 'cup' | 'brush' | 'leaf' | 'sack' | 'pick' | 'lute'
 
-export type Job = '' | 'farm' | 'wood' | 'flock' | 'build' | Exclude<WorkId, 'cottage' | 'field2' | 'field3' | 'footbridge' | 'lamps' | 'paving' | 'avenue' | 'plaza' | 'spanwish' | 'spanherb' | 'spanmount' | 'spanhaven' | 'spanstar'>
+export type Job = '' | 'farm' | 'wood' | 'flock' | 'build' | Exclude<WorkId, 'cottage' | 'field2' | 'field3' | 'footbridge' | 'lamps' | 'paving' | 'avenue' | 'plaza' | 'riverlight' | 'woodlight' | 'spanwish' | 'spanherb' | 'spanmount' | 'spanhaven' | 'spanstar' | 'altar'>
 export type Errand = { act: Act; x: number; z: number; y: number; face: number; gate: string; plot: string; indoors: boolean; mins: number; held: Held; sit: boolean; hall: RoomId | '' }
 export type Memory = { t: number; key: string; who: number[]; more?: string }
 export type Folk = {
@@ -52,8 +53,10 @@ export type Site = { work: WorkId | 'home'; plot: string; done: number; need: nu
 export type Course = { t: number; s: number; note: Memory }
 export type Deal = { give: { k: Store; n: number }; get: Gift; done: boolean }
 export type Boat = { port: number; until: number; deals: Deal[] }
+/** A god of the seasons on the way, here, or gone again. `called`: the flame on the altar has asked for it. */
+export type Visit = { god: number; from: number; until: number; called: boolean }
 export type GoalKind = 'gather' | 'grant' | 'build' | 'homes' | 'folk' | 'joy' | 'friends' | 'dear' | 'story' | 'lit' | 'keep' | 'harvest' | 'guest' | 'lantern' | 'level' | 'rainbow' | 'cast' | 'wake'
-  | 'raise' | 'deco' | 'main' | 'stage' | 'bough' | 'ring' | 'skilled' | 'master' | 'dream' | 'bless' | 'trade' | 'star' | 'sign' | 'heal' | 'crafts' | 'prosper' | 'love' | 'wed' | 'child' | 'settle' | 'gift' | 'leave' | 'letter' | 'banquet' | 'grown' | 'paint' | 'loft' | 'form' | 'omen' | 'dawns'
+  | 'raise' | 'deco' | 'main' | 'stage' | 'bough' | 'ring' | 'skilled' | 'master' | 'dream' | 'bless' | 'trade' | 'star' | 'sign' | 'heal' | 'crafts' | 'prosper' | 'love' | 'wed' | 'child' | 'settle' | 'gift' | 'pray' | 'leave' | 'letter' | 'banquet' | 'grown' | 'paint' | 'loft' | 'form' | 'omen' | 'dawns'
 export type Goal = { kind: GoalKind; n: number; id?: string; text: Text }
 export type Gift = { k: Store | 'glow' | 'deco' | 'star'; n: number; deco?: DecoId }
 /** What the town looks forward to next: a goal that counts from the day it was set, and a small reward. */
@@ -68,7 +71,8 @@ export type GlenEvent =
   | { type: 'log'; entry: Entry } | { type: 'cast'; cast: Cast } | { type: 'wish'; id: number } | { type: 'granted'; x: number; z: number; who: number; glow: number } | { type: 'gone'; who: number } | { type: 'gather'; n: number; bonus: number }
   | { type: 'bond'; a: number; b: number; up: boolean } | { type: 'feel'; who: number; icon: Feel } | { type: 'site'; work: WorkId | 'home'; plot: string } | { type: 'built'; plot: string; work: WorkId | 'home'; tier: number } | { type: 'level' } | { type: 'hall'; room: RoomId; state: number } | { type: 'guest'; id: GuestId; answer: '' | 'a' | 'b' }
   | { type: 'festival'; season: number } | { type: 'season'; season: number } | { type: 'arrive'; who: number[] } | { type: 'mark'; id: StoryId } | { type: 'rainbow'; x: number; z: number } | { type: 'petals'; x: number; z: number; x2: number; z2: number } | { type: 'goal'; i: number } | { type: 'won' } | { type: 'dawn'; got: Partial<Record<Store | 'glow', number>> } | { type: 'offers' }
-  | { type: 'main'; id: MainId; level: number } | { type: 'bough'; id: BoughId } | { type: 'ring'; n: number } | { type: 'form'; n: number } | { type: 'omen'; id: OmenId; level: number } | { type: 'deco'; slot: string; id: DecoId | '' } | { type: 'stage'; n: number } | { type: 'land'; id: LandId } | { type: 'near'; id: LandId } | { type: 'bless'; id: BlessId } | { type: 'boat'; here: boolean } | { type: 'deal' } | { type: 'star'; n: number } | { type: 'sign'; i: number } | { type: 'hope'; key: string; gift: Gift } | { type: 'year'; y: number } | { type: 'skill'; who: number; rank: number } | { type: 'dream'; who: number; id: DreamId; end: boolean } | { type: 'leave'; x: number; z: number; name: number } | { type: 'banquet' } | { type: 'song'; x: number; z: number } | { type: 'bloom'; x: number; z: number } | { type: 'paint'; plot: string } | { type: 'carve'; n: number }
+  | { type: 'pray'; god: number }
+  | { type: 'main'; id: MainId; level: number } | { type: 'bough'; id: BoughId } | { type: 'ring'; n: number } | { type: 'form'; n: number } | { type: 'omen'; id: OmenId; level: number } | { type: 'deco'; slot: string; id: DecoId | '' } | { type: 'stage'; n: number } | { type: 'land'; id: LandId } | { type: 'near'; id: LandId } | { type: 'bless'; id: BlessId } | { type: 'boat'; here: boolean } | { type: 'deal' } | { type: 'star'; n: number } | { type: 'sign'; i: number } | { type: 'hope'; key: string; gift: Gift } | { type: 'year'; y: number } | { type: 'skill'; who: number; rank: number } | { type: 'dream'; who: number; id: DreamId; end: boolean } | { type: 'leave'; x: number; z: number; name: number } | { type: 'banquet' } | { type: 'song'; x: number; z: number } | { type: 'bloom'; x: number; z: number } | { type: 'paint'; plot: string } | { type: 'carve'; n: number } | { type: 'god'; god: number; state: 'near' | 'here' | 'gone'; called: boolean; gift: GiftId | '' }
 export type Feel = 'heart' | 'note' | 'idea' | 'sweat' | 'cross' | 'zzz' | 'star' | 'food' | 'leaf'
 
 export type Glen = {
@@ -96,6 +100,8 @@ export type Glen = {
   boughs: Partial<Record<BoughId, number>>; /** Rings the tree has put on since all its boughs were full. */ rings: number; /** How often the tree has outgrown itself: from the firefly tree to the world tree. */ form: number
   /** Good omens that have come to stay, and how far each has grown. */
   omens: Partial<Record<OmenId, number>>
+  /** The gods of the four seasons: the season of the last visit that came by itself, how often each has been here, how many lasting gifts each has given, the latest visit, until when the flame on the altar burns, and who was asked for with it. */
+  gods: { came: number; met: number[]; gifts: number[]; visit: Visit | null; flame: number; asked: number }
   /** What stands on the free corners, and the special things the town has been given. */
   decos: Record<string, DecoId>; gifts: DecoId[]
   bless: { at: number; ids: BlessId[] }; boat: Boat | null; boatDay: number; /** Stars lit, and people that constellations are named after. */ stars: number; signs: number[]
@@ -140,6 +146,16 @@ export const tierOf = (g: Glen, id: string) => g.tiers[id] ?? 1
 export const gradeOf = (g: Glen, id: string) => Math.min(3, tierOf(g, id))
 export const mainLevel = (g: Glen, id: MainId) => g.mains[id] ?? 0
 export const boughLevel = (g: Glen, id: BoughId) => g.boughs[id] ?? 0
+/** Minutes before a visit in which it can be felt coming. */
+export const FORETOLD = 60
+/** The god who is here right now. */
+export const visited = (g: Glen) => { const v = g.gods.visit; return v && g.t >= v.from && g.t < v.until ? v : null }
+/** People stop work, come together and look up: a god of the seasons is near or here. */
+export const awaited = (g: Glen) => { const v = g.gods.visit; return v && g.t >= v.from - FORETOLD && g.t < v.until ? v : null }
+/** Whether a god of the seasons has given this to the town for good. */
+export const gifted = (g: Glen, id: GiftId) => { const q = giftById.get(id)!; return g.gods.gifts[q.god] >= q.level }
+/** Nothing grows in winter, unless the temple keeps one of its doors open. */
+export const growsNow = (g: Glen) => seasonOf(g) < 3 || mainLevel(g, 'temple') > 1
 /** The temple's blessing of this season. */
 export const blessed = (g: Glen, id: BlessId) => g.bless.at === seasonCount(g) && g.bless.ids.includes(id)
 /** Whether a constellation of the first eight is complete. */
@@ -202,6 +218,7 @@ export const moreWord = (more: string | undefined, part: 'n' | 'm'): Text | unde
     case 'bough': return boughById.get(id as BoughId)?.name
     case 'form': return FORMS[+id]?.name
     case 'omen': return omenById.get(id)?.name
+    case 'gift': return giftById.get(id as GiftId)?.name
     case 'bless': return blessById.get(id as BlessId)?.name
     case 'land': return LAND_NAMES[id as LandId]
     case 'stage': return STAGES[+id - 1].name
