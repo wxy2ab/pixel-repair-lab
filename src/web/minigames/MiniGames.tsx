@@ -55,7 +55,7 @@ const games = [
   { id: 'hero-towers', zh: '英雄塔防', en: 'Hero Towers', rule: ['指挥英雄守卫城堡，在塔位上建造 16 种防御塔并选择专精，采集资源、变身飞龙，击退首领大军。', 'Lead a hero, build 16 kinds of towers on fixed pads, choose specializations, harvest resources, ride a dragon and stop the boss armies.'] },
   { id: 'horde-rush', zh: '酷跑塔防', en: 'Horde Rush', rule: ['成千上万的敌军列队狂奔，冲向魔法核心。随处建塔、开兵营，让自家大军迎头对撞，再派英雄筑墙埋雷。', 'Thousands of runners charge the magic core in step. Build anywhere, train an army that charges back, and send the hero to wall roads and lay mines.'] },
   { id: 'dragon-claw', zh: '龙爪军团', en: 'Dragon Claw Legion', rule: ['率领蓝方攻城或红方守城，建兵营、养飞龙，用千军万马的兵海攻下敌方核心。', 'Storm the city in blue or hold it in red. Raise camps and dragons and flood the enemy core.'] },
-  { id: 'firefly-glen', zh: '萤谷小镇', en: 'Firefly Glen', rule: ['守护云海上的一座微缩小镇。收集萤火虫的光，用细雨、暖阳和清风实现居民的心愿，看着几间小屋长成连起五座云岛的城市。', 'Look after a tiny town above the clouds. Gather firefly light, grant wishes with rain, sun and wind, and watch a few cottages grow into a city across five isles.'] },
+  { id: 'firefly-glen', zh: '萤谷小镇', en: 'Firefly Glen', rule: ['守护云海上的微缩小镇。收集萤火虫的光，用细雨、暖阳和清风实现心愿，看几间小屋长成五座云岛上的城市，大树高过所有屋顶。', 'Look after a tiny town above the clouds. Gather firefly light, grant wishes with rain, sun and wind, and see a few cottages become a city on five isles under a giant tree.'] },
   { id: 'p0nic', zh: '公司修罗场生存', en: 'P0NIC', rule: ['在办公室中抵御一波波敌人，搭配武器与道具生存下去。', 'Survive waves of enemies in the office with weapons and upgrades.'] },
   ...openGameShelf,
 ] as const

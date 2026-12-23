@@ -1,9 +1,11 @@
 // People: arriving, learning a trade, getting along, starting a family, growing old, and setting out beyond the clouds.
-import { bondOf, blessed, boughLevel, cheer, DAY, folkById, HOUR, hourOf, isBuilt, jot, mainLevel, often, pick, rankOf, relation, roll, seasonOf, signed, tally, tell, tierOf, YEAR, type Folk, type Glen, type Memory, type Traveller } from './core'
+import { bondOf, blessed, boughLevel, cheer, DAY, folkById, gradeOf, HOUR, hourOf, isBuilt, jot, mainLevel, often, pick, rankOf, relation, roll, seasonOf, signed, tally, tell, tierOf, YEAR, type Folk, type Glen, type Memory, type Traveller } from './core'
 import { DREAMS } from './dreams'
 import { GROUND, homeLand, reaches, turnTo } from './going'
+import { bondBoost, extraBeds, extrasIn, gladAt, kidsGlad, learnBoost } from './lofts'
+import { omenGives, omenLevel } from './omens'
 import { NAMES, QUIRKS, TRAIT_IDS, type Age } from './people'
-import { LETTERS, PAIRS, QUARRELS, SOLO, type Act, type Happening } from './tales'
+import { LETTERS, PAIRS, QUARRELS, SOLO, type Act, type Happening, type Sight } from './tales'
 import { charmOf, DECOS, PORTS, WORKS } from './works'
 import { approach, LANDMARKS, landOf, landOfPlot, plotById, PLOTS, type WorkId } from './world'
 import { worth } from './years'
@@ -13,7 +15,7 @@ export const isHome = (id: string) => id[0] === 'h' && id.charCodeAt(1) < 58
 export const homesIn = (g: Glen) => g.built.filter(isHome)
 export const family = (g: Glen, home: string) => g.folk.filter(f => f.home === home)
 /** How many people a home has beds for. */
-export const beds = (g: Glen, home: string) => 3 + tierOf(g, home)
+export const beds = (g: Glen, home: string) => 3 + gradeOf(g, home) + extraBeds(g, home)
 
 // ---- Arriving --------------------------------------------------------------------------------------------------------
 export function household(g: Glen, home: string, ages: readonly Age[]) {
@@ -35,15 +37,15 @@ const paceOf = (trait: Folk['trait'], age: Age) => (trait === 'slow' ? .82 : tra
 
 // ---- Moods and trades ------------------------------------------------------------------------------------------------
 /** How comfortable the town is: every good place counts, and improving it counts again. The first ten matter most. */
-export function comfort(g: Glen) { let n = 0; for (const b of g.built) n += (WORKS[b as keyof typeof WORKS]?.comfort ?? 0) * (1 + .3 * (tierOf(g, b) - 1)); return n <= 10 ? n : 10 + (n - 10) * .3 }
+export function comfort(g: Glen) { let n = 0; for (const b of g.built) n += (WORKS[b as keyof typeof WORKS]?.comfort ?? 0) * (1 + .3 * (gradeOf(g, b) - 1)); n += .08 * extrasIn(g); return n <= 10 ? n : 10 + (n - 10) * .3 }
 /** Food, comfort and friends set the level that gladness drifts to. */
 export function moods(g: Glen) {
-  const sum = comfort(g) * 1.6 + g.marks.length * (g.marks.length > 8 ? .9 : 1.2) + Math.min(7, charmOf(Object.values(g.decos)) / 14) + boughLevel(g, 'blossom') * 2 + (mainLevel(g, 'healtree') > 1 ? 3 : 0) + (g.works.includes('avenue') ? tierOf(g, 'avenue') * 1.2 : 0) + (blessed(g, 'blossoms') ? 6 : 0) + (signed(g, 2) ? 2 : 0) + (g.marks.includes('moonswing') ? 2 : 0)
+  const sum = comfort(g) * 1.6 + g.marks.length * (g.marks.length > 8 ? .9 : 1.2) + Math.min(7, charmOf(Object.values(g.decos)) / 14) + boughLevel(g, 'blossom') * 2 + (mainLevel(g, 'healtree') > 6 ? 6 : mainLevel(g, 'healtree') > 1 ? 3 : 0) + (g.works.includes('avenue') ? tierOf(g, 'avenue') * 1.2 : 0) + (blessed(g, 'blossoms') ? 6 : 0) + (signed(g, 2) ? 2 : 0) + (g.marks.includes('moonswing') ? 2 : 0)
   // The first few good things matter most; no town is so fine that nobody has a grey day.
-  const good = 21 * (1 - Math.exp(-sum / 21))
+  const good = 21 * (1 - Math.exp(-sum / 21)), young = kidsGlad(g)
   for (const f of g.folk) {
     const friends = Object.values(f.bonds).filter(b => b >= 25).length, swing = boughLevel(g, 'swing') * (f.age === 'kid' ? 3 : 1)
-    const off = 42 + Math.min(18, friends * 5) + good + swing + (f.love ? 4 : 0) + (tierOf(g, f.home) - 1) * 1.5 + (f.title ? 3 : 0) + (blessed(g, 'hearth') ? 4 : 0) - f.joy
+    const off = 42 + Math.min(18, friends * 5) + good + swing + (f.love ? 4 : 0) + (gradeOf(g, f.home) - 1) * 1.5 + gladAt(g, f.home) * 1.5 + (f.job && f.job !== 'farm' ? gladAt(g, f.job) : 0) + (f.age === 'kid' ? young : 0) + (f.title ? 3 : 0) + (blessed(g, 'hearth') ? 4 : 0) - f.joy
     cheer(f, off * (off < 0 ? .22 : .1))
     for (const k in f.bonds) if (f.bonds[k] < 0) { f.bonds[k] += 3; if (f.bonds[k] >= 0) { const o = folkById(g, +k); if (o && o.id > f.id) { o.bonds[f.id] = f.bonds[k] = 6; tell(g, 'life:peace', [f, o], 'life') } } }
   }
@@ -51,14 +53,16 @@ export function moods(g: Glen) {
 /** A stint of work makes somebody a little better at it. */
 export function learn(g: Glen, f: Folk) {
   if (!f.job || f.age === 'kid') return
-  const was = rankOf(f.skill); f.skill = Math.round((f.skill + (isBuilt(g, 'academy') ? 1.4 : 1)) * 10) / 10; const now = rankOf(f.skill)
+  const was = rankOf(f.skill); f.skill = Math.round((f.skill + (isBuilt(g, 'academy') ? 1.4 : 1) * learnBoost(g) * (1 + omenGives(g, 'turtle'))) * 10) / 10; const now = rankOf(f.skill)
   if (now > was) { tally(g, 'skilled'); if (g.can.includes('lives')) { cheer(f, 8); tell(g, 'life:rank' + now, [f], 'life', { more: 'job:' + f.job, big: now > 1, mark: true }); g.events.push({ type: 'skill', who: f.id, rank: now }) } }
 }
 
 // ---- Everyday happenings and friendships -----------------------------------------------------------------------------
 /** Whether somebody is near enough to a place to be part of what happens there. */
 const near = (f: Folk, id: WorkId) => { const p = plotById.get(id); return !p || landOf(f.gate) === landOfPlot(id) && (landOfPlot(id) !== 'glen' || Math.hypot(f.x - p.x, f.z - p.z) < 12) }
-const fits = (g: Glen, h: Happening, f: Folk) => { const at = hourOf(g); return (!h.free || !g.chapter) && (!h.acts || h.acts.includes(f.act)) && (!h.ages || h.ages.includes(f.age)) && (!h.traits || h.traits.includes(f.trait)) && (!h.seasons || h.seasons.includes(seasonOf(g))) && (!h.weather || h.weather.includes(g.sky.now)) && (!h.after || (plotById.has(h.after) ? isBuilt(g, h.after) : g.works.includes(h.after)) && near(f, h.after)) && (!h.before || !g.chapter && !isBuilt(g, h.before) && near(f, h.before)) && (!h.hours || at >= h.hours[0] && at < h.hours[1]) }
+/** Whether somebody could have this in front of them: a good omen, a tree of a certain size, a floor or a garden. */
+export const sees = (g: Glen, { omen, form, loft, own }: Sight, f?: Folk) => (!omen || omenLevel(g, omen) > 0) && (!form || g.form >= form) && (!loft || extrasIn(g, loft) > 0) && (!own || (f ? !!g.lofts[f.home]?.includes(own) : extrasIn(g, own) > 0))
+const fits = (g: Glen, h: Happening, f: Folk) => { const at = hourOf(g); return (!h.free || !g.chapter) && sees(g, h, f) && (!h.acts || h.acts.includes(f.act)) && (!h.ages || h.ages.includes(f.age)) && (!h.traits || h.traits.includes(f.trait)) && (!h.seasons || h.seasons.includes(seasonOf(g))) && (!h.weather || h.weather.includes(g.sky.now)) && (!h.after || (plotById.has(h.after) ? isBuilt(g, h.after) : g.works.includes(h.after)) && near(f, h.after)) && (!h.before || !g.chapter && !isBuilt(g, h.before) && near(f, h.before)) && (!h.hours || at >= h.hours[0] && at < h.hours[1]) }
 /** Days before the same small thing may happen again: longer where many people live, so that the chronicle stays fresh. */
 const rest = (g: Glen, few: number, many: number) => DAY * (g.chapter ? few : Math.min(many, few + g.folk.length / 7))
 export function small(g: Glen, f: Folk) {
@@ -69,7 +73,7 @@ export function small(g: Glen, f: Folk) {
 }
 /** Changes a friendship on both sides and notices when it becomes something new. */
 export function tie(g: Glen, a: Folk, b: Folk, by: number) {
-  const ease = (g.keep.includes('doors') ? 1.35 : 1) * (mainLevel(g, 'shrine') > 2 ? 1.15 : 1) * (blessed(g, 'swallows') ? 1.5 : 1) * (signed(g, 5) ? 1.15 : 1) * (boughLevel(g, 'swing') > 1 ? 1.1 : 1)
+  const ease = (g.keep.includes('doors') ? 1.35 : 1) * (mainLevel(g, 'shrine') > 2 ? 1.15 : 1) * (blessed(g, 'swallows') ? 1.5 : 1) * (signed(g, 5) ? 1.15 : 1) * (boughLevel(g, 'swing') > 1 ? 1.1 : 1) * bondBoost(g)
   const before = bondOf(a, b.id), warm = by > 0 ? by * ease : by, after = Math.max(-30, Math.min(100, before + warm)); a.bonds[b.id] = b.bonds[a.id] = Math.round(after * 10) / 10
   if (before < 25 && after >= 25) { tell(g, 'life:friend', [a, b], 'life', { big: g.chapter > 0, quiet: often(g, 'friend', g.folk.length / 36) }); g.events.push({ type: 'bond', a: a.id, b: b.id, up: true }); cheer(a, 5); cheer(b, 5) }
   if (before < 55 && after >= 55) { tell(g, 'life:dear', [a, b], 'life', { mark: life => life.filter(m => m.key.startsWith('life:dear')).length < 3, quiet: often(g, 'dear', g.folk.length / 26) }); g.events.push({ type: 'bond', a: a.id, b: b.id, up: true }); cheer(a, 6); cheer(b, 6) }
@@ -187,7 +191,7 @@ export function depart(g: Glen, f: Folk) {
 /** Now and then a letter comes from beyond the clouds. */
 export function mail(g: Glen) {
   // The first letter never takes long: somebody at home is waiting for it.
-  const quiet = g.gone.find(t => !t.letters.length && g.t - t.left > DAY * 1.2); if (!g.gone.length || !quiet && roll(g) > Math.min(.6, .1 + g.gone.length * .03 + (mainLevel(g, 'beacon') > 2 ? .15 : 0) + (isBuilt(g, 'post') ? .12 * tierOf(g, 'post') : 0))) return
+  const quiet = g.gone.find(t => !t.letters.length && g.t - t.left > DAY * 1.2); if (!g.gone.length || !quiet && roll(g) > Math.min(.6, .1 + g.gone.length * .03 + (mainLevel(g, 'beacon') > 2 ? .15 : 0) + (isBuilt(g, 'post') ? .12 * gradeOf(g, 'post') : 0))) return
   const from = quiet ?? pick(g, g.gone), r = roll(g); if (from.letters.length && roll(g) < .4) from.port = Math.floor(roll(g) * PORTS.length)
   // Nobody writes the same letter twice, and no two people write it within a year or so. Some can only come from one port.
   const all = LETTERS.map((_, i) => i).filter(i => LETTERS[i].port === undefined || LETTERS[i].port === from.port), own = all.filter(i => !from.letters.some(l => l.n === i)), fresh = own.filter(i => g.t - (g.told['mail' + i] ?? -1e9) > YEAR), list = fresh.length ? fresh : own.length ? own : all, n = list[Math.floor(r * list.length)]

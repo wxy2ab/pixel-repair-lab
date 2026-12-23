@@ -27,6 +27,8 @@
 
 其他数值按素面处理。对应关系写在 [kit.ts](../../src/web/minigames/firefly-glen/view/kit.ts) 的 `STUFFS`。
 
+会发光的部件，白天看上去像没点的灯。`color=(1,.9,.55)` 和 `color=(.8,.9,1)` 留给月亮、星星和龙珠，它们白天也是亮的，见同一个文件的 `PALE`。
+
 - 下面这几种颜色会按房子或人物重新上色，要换色的部件必须一字不差地用它们。换色表是 [paints.ts](../../src/web/minigames/firefly-glen/view/paints.ts) 的 `PAINTS` 和 [people.ts](../../src/web/minigames/firefly-glen/people.ts) 的 `looksOf`。玩家重新粉刷时用的八种颜色写在 [works.ts](../../src/web/minigames/firefly-glen/works.ts) 的 `COATS`。没有瓦和灰泥的房子（集市、大市集、蜂房、花房）刷哪些部件，写在 `paints.ts` 的 `TAKES`。
 
 | 用途 | 颜色 | 用途 | 颜色 |

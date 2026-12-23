@@ -22,6 +22,14 @@ const HEAD = `${UNIFORMS}\n${TONE}\n vec4 nz(vec2 p) { return texture2D(uNoise, 
     #else
       gl_FragColor = vec4(light, cover);
     #endif
+  }
+  // Smoke, snow and petals lie over the picture. Drawn straight to the screen they would shine if their colour were thinned out first.
+  void lay(vec3 color, float a, float solid) {
+    #ifdef DIRECT
+      gl_FragColor = vec4(toScreen(color) * a, a * (.5 + .5 * solid));
+    #else
+      gl_FragColor = vec4(color * a, a * solid);
+    #endif
   }`
 const loose = (look: Look, options: { vertex: string; fragment: string; extra?: Record<string, THREE.IUniform>; direct: boolean; side?: THREE.Side; defines?: Record<string, number> }) => new THREE.ShaderMaterial({ uniforms: { ...look, ...options.extra }, defines: { ...options.defines, ...(options.direct ? { DIRECT: 1 } : {}) }, side: options.side ?? THREE.DoubleSide, vertexShader: HEAD + options.vertex, fragmentShader: HEAD + SHOW + options.fragment, ...OVER })
 
@@ -50,9 +58,9 @@ class Motes {
         void main() {
           float d = length(vP), k = vWay.x, a; vec3 col = vTone.rgb; if (d > 1.) discard;
           if (k < .5) { a = pow(1. - d, 2.6) * .55 + exp(-d * d * 34.) * 1.6; show(col * a * vWay.z, a * vTone.a * vWay.z); return; }
-          if (k < 1.5) { float n = nz(vP * .14 + vWay.w * 7.).r, m = nz(vP * .32 + vWay.w * 3.).g; a = smoothstep(1., .3, d + (n - .45) * 1.05 + (m - .5) * .25) * vWay.z; vec3 light = uSky * (.62 + .3 * vP.y) + uSunCol * .3 * clamp(.55 + .6 * dot(vP, vec2(.35, .8)) + (n - .5) * .8, 0., 1.); show(col * light * a, a * vTone.a); return; }
-          if (k < 2.5) { a = smoothstep(1., .82, length(vec2(vP.x * (1.9 - .5 * vP.y), vP.y))) * vWay.z; show(col * (uSky * .75 + uSunCol * .42) * (.8 + .3 * vP.y) * a, a); return; }
-          if (k < 3.5) { a = smoothstep(1., .2, d) * vWay.z; show(col * (uSky * .9 + uSunCol * .35) * a, a * vTone.a); return; }
+          if (k < 1.5) { float n = nz(vP * .14 + vWay.w * 7.).r, m = nz(vP * .32 + vWay.w * 3.).g; a = smoothstep(1., .3, d + (n - .45) * 1.05 + (m - .5) * .25) * vWay.z; vec3 light = uSky * (.62 + .3 * vP.y) + uSunCol * .3 * clamp(.55 + .6 * dot(vP, vec2(.35, .8)) + (n - .5) * .8, 0., 1.); lay(col * light, a, vTone.a); return; }
+          if (k < 2.5) { a = smoothstep(1., .82, length(vec2(vP.x * (1.9 - .5 * vP.y), vP.y))) * vWay.z; lay(col * (uSky * .75 + uSunCol * .42) * (.8 + .3 * vP.y), a, 1.); return; }
+          if (k < 3.5) { a = smoothstep(1., .2, d) * vWay.z; lay(col * (uSky * .9 + uSunCol * .35), a, vTone.a); return; }
           if (k < 4.5) { vec2 q = abs(vP); a = max(0., 1. - d) * (1. / (1. + 46. * q.x * q.y * 4. + 5. * d * d)); a = (a * 1.7 + exp(-d * d * 60.)) * vWay.z; show(col * a, a * vTone.a * .5); return; }
           a = (smoothstep(.16, 0., abs(d - .84)) + .2 * smoothstep(.2, .84, d) * step(d, .84)) * vWay.z; show(col * a, a * vTone.a);
         }` })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 60
@@ -170,6 +178,9 @@ export class Air {
       fragment: 'varying vec2 vP; uniform vec3 uHue; uniform float uPower; void main() { float d = length(vP), a = atan(vP.y, vP.x), dash = smoothstep(-.25, .1, sin(a * 18. + uTime * 1.6)); float ring = smoothstep(.055, .015, abs(d - .955)) * mix(.35, 1., dash) + .1 * smoothstep(.2, 1., d) * step(d, .955) + .5 * smoothstep(.04, 0., abs(d - fract(uTime * .45) * .95)) * (1. - fract(uTime * .45)); float c = ring * uPower; show(uHue * c, c * .25); }' })); this.aimRing.visible = false; this.aimRing.renderOrder = 57; this.aimRing.frustumCulled = false; this.group.add(this.aimRing)
   }
   private ground(x: number, z: number) { return Math.max(0, this.relief.at(x, z)) }
+  /** A small cloud, for one frame. It is drawn with the next one. */
+  readonly puff = (x: number, y: number, z: number, size: number, alpha: number, own: number) => { this.puffs.push([x, y, z, size, alpha, own]) }
+  private readonly puffs: [number, number, number, number, number, number][] = []
 
   // ---- What the player and the valley set off ----
   /** Shows where a miracle would land; `to` is the far end of a gust. */
@@ -196,7 +207,7 @@ export class Air {
   /** One spark of the thread of light behind a finger. */
   spark(x: number, y: number, z: number, size: number) { this.motes.add({ x, y, z, vy: -.2, life: .55, from: size, to: size * .3, kind: MOTE.glow, r: 1.9, g: 1.6, b: .5, fade: 0 }) }
   gather(ids: readonly number[]) { for (const id of ids) this.taken.add(id) }
-  burst(kind: 'granted' | 'spark' | 'built' | 'fresh' | 'level' | 'hall' | 'lamp' | 'dust' | 'splash' | 'song' | 'bloom' | 'star', x: number, y: number, z: number, size = 1) {
+  burst(kind: 'granted' | 'spark' | 'built' | 'fresh' | 'level' | 'hall' | 'lamp' | 'dust' | 'splash' | 'song' | 'bloom' | 'star' | 'luck', x: number, y: number, z: number, size = 1) {
     const add = this.motes.add.bind(this.motes), r = Math.random, round = (n: number, make: (a: number) => void) => { for (let i = 0; i < n; i++) make(r() * 6.283) }
     if (kind === 'granted') { round(20, a => add({ x, y: y + .9, z, vx: Math.cos(a) * (.6 + r() * 1.5), vz: Math.sin(a) * (.6 + r() * 1.5), vy: 1.4 + r() * 2.2, life: 1.1 + r() * .8, from: .2 + r() * .12, to: .05, kind: MOTE.star, r: 2.6, g: 1.7, b: .55, fade: 1.7, spin: 1.5 })); add({ x, y: y + .12, z, life: 1, from: .3, to: 3.2, kind: MOTE.ring, r: 1.6, g: 1.05, b: .4, solid: .1 }) }
     if (kind === 'spark') { round(18, a => add({ x: x + Math.cos(a) * .3, y: y + r() * .5, z: z + Math.sin(a) * .3, vx: Math.cos(a) * (.4 + r()), vz: Math.sin(a) * (.4 + r()), vy: .6 + r() * 1.6, life: .8 + r() * .9, from: .24, to: .04, kind: MOTE.star, r: 2.8, g: 2, b: .5, fade: .9, spin: 3 })) }
@@ -208,6 +219,8 @@ export class Air {
     if (kind === 'song') { for (let i = 0; i < 4; i++) add({ x, y: y + .2, z, age: -i * .45, life: 2 + i * .45, from: .5, to: 7.5, kind: MOTE.ring, r: 1, g: .8, b: 1.6, solid: .08 }); round(30, a => add({ x: x + Math.cos(a) * (.6 + r() * 4), y: y + .4 + r(), z: z + Math.sin(a) * (.6 + r() * 4), vx: -Math.sin(a) * 1.5, vz: Math.cos(a) * 1.5, vy: .9 + r() * 1.3, life: 2.2 + r() * 1.6, from: .22, to: .06, kind: MOTE.star, ...(r() < .5 ? { r: 1.7, g: 1.2, b: 2.6 } : { r: 2.6, g: 1.9, b: .8 }), fade: -.2, spin: 1 })) }
     if (kind === 'bloom') { add({ x, y: y + .12, z, life: 1.6, from: .4, to: 5.4, kind: MOTE.ring, r: 1.2, g: .6, b: .75, solid: .1 }); round(64, a => { const d = Math.sqrt(r()) * 4.4, h = r(); add({ x: x + Math.cos(a) * d, y: y + .15, z: z + Math.sin(a) * d, age: -d * .16, vy: .5 + r() * 1.1, vx: Math.cos(a) * .3, vz: Math.sin(a) * .3, life: 2.4 + r() * 1.8, from: .15, to: .1, kind: MOTE.petal, r: 1, g: h < .5 ? .55 : h < .8 ? .85 : .95, b: h < .5 ? .68 : h < .8 ? .42 : .9, solid: 1, sway: .5, spin: 2 + r() * 2 }) }) }
     if (kind === 'level') { round(90, a => add({ x: x + Math.cos(a) * (1 + r() * 4) * size, y: y + r() * 10 * size, z: z + Math.sin(a) * (1 + r() * 4) * size, vx: Math.cos(a) * .6, vz: Math.sin(a) * .6, vy: .8 + r() * 1.6, life: 2 + r() * 2, from: .3, to: .06, kind: r() < .5 ? MOTE.glow : MOTE.star, r: 2.4, g: 1.9, b: .6, fade: -.1, spin: 1 })); for (let i = 0; i < 3; i++) add({ x, y: y + .2, z, age: -i * .35, life: 2.4 + i * .35, from: 1, to: 17 * size, kind: MOTE.ring, r: 1.6, g: 1.25, b: .45, solid: .1 }) }
+    // Good luck has arrived: red and gold in all directions, and petals that take their time.
+    if (kind === 'luck') { round(70, a => { const up = r() * 2 - 1, k = Math.sqrt(1 - up * up), v = (2.2 + r() * 4.4) * size; add({ x, y, z, vx: Math.cos(a) * k * v, vz: Math.sin(a) * k * v, vy: up * v + 1, life: 1.7 + r() * 1.8, from: (.26 + r() * .16) * size, to: .05, kind: MOTE.star, ...(r() < .4 ? { r: 2.7, g: .8, b: .42 } : { r: 2.7, g: 1.9, b: .6 }), fade: 1.1, spin: 2 }) }); round(46, a => { const d = r() * 3.4 * size; add({ x: x + Math.cos(a) * d, y: y + (r() * 3 - .6) * size, z: z + Math.sin(a) * d, age: -r() * 1.4, vy: -.5 - r() * .4, life: 4 + r() * 2.6, from: .13 * size, to: .1 * size, kind: MOTE.petal, r: .95, g: r() < .5 ? .5 : .8, b: r() < .5 ? .6 : .4, solid: 1, sway: .9, drag: 1.6, spin: 2 + r() * 2 }) }) }
     if (kind === 'dust') round(5, a => add({ x: x + Math.cos(a) * .4, y: y + .1, z: z + Math.sin(a) * .4, vx: Math.cos(a) * .5, vz: Math.sin(a) * .5, vy: .2, life: .9, from: .15, to: .5, kind: MOTE.puff, r: .85, g: .78, b: .66, solid: .55 }))
     if (kind === 'splash') { add({ x, y: .04, z, life: 1.1, from: .1, to: .75 * size, kind: MOTE.ring, r: .5, g: .62, b: .7, solid: .2 }); round(Math.round(5 * size), a => add({ x, y: .1, z, vx: Math.cos(a) * .5, vz: Math.sin(a) * .5, vy: 1 + r(), life: .5, from: .07, to: .03, kind: MOTE.flake, r: 1, g: 1.05, b: 1.1, solid: .6 })) }
   }
@@ -216,7 +229,7 @@ export class Air {
 
   update(g: Glen, s: { now: number; dt: number; dark: number; year: number; wind: THREE.Vector3; rain: number; snow: number; town: Town; folk: readonly Folk[]; place: (id: number) => { x: number; y: number; z: number; shown: boolean } | undefined; meter: THREE.Vector3; /** The part of the sky the picture shows. */ over: Area }) {
     const { now, dt, dark, wind, over } = s, motes = this.motes, r = Math.random, season = Math.floor(s.year) % 4; this.lamps.length = 0; motes.begin()
-    this.targets.meter.copy(s.meter); this.targets.tree.set(TREE.x, this.relief.at(TREE.x, TREE.z) + 8, TREE.z)
+    this.targets.meter.copy(s.meter); this.targets.tree.set(TREE.x, this.relief.at(TREE.x, TREE.z) + Math.max(8, s.town.tree.full * .62), TREE.z)
     this.sky.fall((over.x0 + over.x1) / 2, (over.z0 + over.z1) / 2, over.x1 - over.x0 + 6, over.z1 - over.z0 + 6, Math.max(s.rain, s.snow), s.snow > s.rain)
     // Smoke where somebody keeps a fire, steam over the bath, spray under the falls.
     for (const c of s.town.smoke) { const busy = s.folk.some(f => f.inside === c.plot && (dark > .1 || s.year > 3 || f.act === 'eat' || f.act === 'bake' || f.act === 'pot')) || c.plot === 'smithy' && s.folk.some(f => f.act === 'forge') || c.plot === 'bakery' && g.t % 1440 < 1080 && g.t % 1440 > 300 || c.plot[0] !== 'h' && s.folk.some(f => f.job === c.plot && !f.way.length && (f.inside === c.plot || f.act === 'stir' || f.act === 'blow')); if (busy) for (let i = this.due('c' + c.plot, 1.15 * (.5 + .5 * this.rich), dt); i > 0; i--) motes.add({ x: c.x, y: c.y, z: c.z, vx: (r() - .5) * .15, vy: .75 + r() * .25, vz: (r() - .5) * .15, life: 4.4 + r() * 1.6, from: .2, to: 1.15 + r() * .4, kind: MOTE.puff, r: .92, g: .9, b: .9, solid: .62, drag: 1.5, spin: .25 }) }
@@ -229,6 +242,7 @@ export class Air {
     // Halos of standing lamps.
     if (dark > .06) for (const [i, h] of s.town.heads.entries()) motes.put(h.x, h.y, h.z, .95 * h.soft * (1 + .05 * Math.sin(now * 3 + i)), 1.25, .72, .28, 0, MOTE.glow, 0, dark * .75, 0)
     for (const f of s.folk) if (f.held === 'lamp' && !f.inside) { const p = s.place(f.id); if (p?.shown) { if (f.deep < -90) this.lamps.push({ x: p.x, z: p.z, r: 3.6, color: [1, .7, .34], power: .8 * dark }); motes.put(p.x, p.y + .5, p.z, .7, 1.4, .85, .34, 0, MOTE.glow, 0, .4 + .5 * dark, 0) } }
+    for (const [x, y, z, size, alpha, own] of this.puffs) motes.put(x, y, z, size, 1.05, 1.06, 1.1, .9, MOTE.puff, own * 6, alpha, own); this.puffs.length = 0
     this.lanternsUp(now, dt, dark, wind); this.boatsOut(g, now, dt); this.leaving(now, dt, wind); this.kitesUp(s.folk, s.place, now, wind)
     motes.move(dt, now, wind, this.targets); motes.end()
   }
@@ -250,7 +264,7 @@ export class Air {
   }
   private fireflies(g: Glen, now: number, dt: number, dark: number) {
     const live = new Set<number>()
-    for (const f of g.flies) { live.add(f.id); if (!this.bugs.has(f.id)) this.bugs.set(f.id, this.hatch(f, now)) }
+    for (const f of g.flies) { live.add(f.id); if (!this.bugs.has(f.id)) this.bugs.set(f.id, this.hatch(f, now, g.form)) }
     let n = 0
     for (const [id, b] of this.bugs) {
       if (!live.has(id)) {
@@ -263,8 +277,8 @@ export class Air {
     }
     void dt
   }
-  private hatch(f: Fly, now: number): Bug {
-    const p = plotById.get(f.home) ?? { x: TREE.x, z: TREE.z }, a = f.n * 2.39996, r = 1.8 + (f.n % 97) / 97 * 5.4, y = this.ground(p.x, p.z) + 3.4; let cx = p.x + Math.cos(a) * r, cz = p.z + Math.sin(a) * r * .9
+  private hatch(f: Fly, now: number, form: number): Bug {
+    const p = plotById.get(f.home) ?? { x: TREE.x, z: TREE.z, wide: form * .9 }, a = f.n * 2.39996, r = 1.8 + ('wide' in p ? p.wide : 0) + (f.n % 97) / 97 * 5.4, y = this.ground(p.x, p.z) + 3.4; let cx = p.x + Math.cos(a) * r, cz = p.z + Math.sin(a) * r * .9
     const isle = isleById.get(landOfPlot(f.home) as 'wish'); if (isle) { const d = Math.max(1, Math.hypot((cx - isle.x) / isle.rx, (cz - isle.z) / isle.rz) / .86); cx = isle.x + (cx - isle.x) / d; cz = isle.z + (cz - isle.z) / d } else { cx = Math.max(BOX.x0 + 2, Math.min(BOX.x1 - 2, cx)); cz = Math.max(BOX.z0 + 4, Math.min(BOX.z1 - 1.4, cz)) }
     return { x: p.x, y, z: p.z, gold: f.gold, n: f.n, born: now, ox: p.x, oy: y, oz: p.z, cx, cz, high: 2 + (f.n % 11) * .27 }
   }

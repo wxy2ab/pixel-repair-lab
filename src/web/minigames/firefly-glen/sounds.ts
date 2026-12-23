@@ -3,8 +3,12 @@ import { gameSoundEnabled, subscribeChallengeSound } from '../../challengeSound'
 
 export type Air = { night: number; rain: number; wind: number; winter: boolean; below: boolean; moving: boolean }
 /** Steps of a five-note scale; every little signal in the game is a phrase of it. */
-const CUES = { tap: [4], paint: [5, 7], carve: [9, 5], open: [2, 5], cast: [0, 2, 4, 7], rain: [7, 5, 4, 2, 0], sun: [0, 2, 4, 5, 7], breeze: [2, 4, 7, 9], spark: [5, 9, 12], thread: [0, 4, 2, 5], lamp: [0, 5, 7], song: [4, 5, 7, 5, 9, 7, 12], bloom: [0, 4, 5, 9, 11], raise: [0, 2, 5, 4, 7, 9], stage: [0, 2, 4, 7, 9, 12, 9, 12, 14, 16], boat: [-5, 0, 2, 4], star: [9, 12, 14, 17], bell: [-5, 2, 0, 4], grant: [2, 4, 5, 7, 9], gather: [7], build: [0, 0, 2, 4], built: [0, 2, 4, 7, 9, 12], level: [0, 4, 7, 9, 12, 14], hall: [-5, -3, 0, 2, 5], won: [0, 2, 4, 5, 7, 9, 12, 14], no: [0, -3], lantern: [4, 9], page: [4, 2] } as const
+const CUES = { tap: [4], paint: [5, 7], carve: [9, 5], open: [2, 5], cast: [0, 2, 4, 7], rain: [7, 5, 4, 2, 0], sun: [0, 2, 4, 5, 7], breeze: [2, 4, 7, 9], spark: [5, 9, 12], thread: [0, 4, 2, 5], lamp: [0, 5, 7], song: [4, 5, 7, 5, 9, 7, 12], bloom: [0, 4, 5, 9, 11], raise: [0, 2, 5, 4, 7, 9], stage: [0, 2, 4, 7, 9, 12, 9, 12, 14, 16], boat: [-5, 0, 2, 4], star: [9, 12, 14, 17], bell: [-5, 2, 0, 4], grant: [2, 4, 5, 7, 9], gather: [7], build: [0, 0, 2, 4], built: [0, 2, 4, 7, 9, 12], level: [0, 4, 7, 9, 12, 14], hall: [-5, -3, 0, 2, 5], won: [0, 2, 4, 5, 7, 9, 12, 14], no: [0, -3], lantern: [4, 9], page: [4, 2],
+  // The great tree outgrows itself, and every good omen has a little tune of its own.
+  form: [-10, -5, -3, 0, 2, 4, 5, 7, 9, 12, 14], goldfish: [7, 9, 8, 10, 7, 12], cranes: [9, 11, 10, 12, 11, 14], lotus: [0, 4, 2, 7, 5, 9], cat: [9, 9, 12, 9, 14, 14], turtle: [-10, -8, -5, -3, 0], phoenix: [0, 2, 4, 5, 7, 9, 10, 12, 14, 15], dragon: [-5, -3, 0, -2, 2, 4, 2, 5, 7, 5, 9, 12], islets: [3, 8, 7, 12, 10, 14] } as const
 export type Cue = keyof typeof CUES
+/** Seconds from note to note in phrases that take their time. */
+const PACE: Partial<Record<Cue, number>> = { form: .13, goldfish: .12, cranes: .1, lotus: .2, cat: .11, turtle: .26, islets: .17 }
 const SCALE = [0, 2, 4, 7, 9], hz = (step: number, root: number) => root * 2 ** ((Math.floor(step / 5) * 12 + SCALE[((step % 5) + 5) % 5]) / 12)
 
 export class Sounds {
@@ -29,12 +33,14 @@ export class Sounds {
   private note(f: number, at: number, loud: number, long = 1.5) {
     const a = this.audio!; for (const [k, v, t] of [[1, 1, 1], [3.01, .22, .3], [5.4, .07, .12]] as const) if (f * k < 16_000) { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(loud * v, at + .006); g.gain.exponentialRampToValueAtTime(.0001, at + long * t); o.connect(g); g.connect(this.out); if (k === 1) g.connect(this.echo); o.start(at); o.stop(at + long * t + .05); o.onended = () => { o.disconnect(); g.disconnect() } }
   }
-  play(cue: Cue) {
-    const a = this.audio; if (!a || a.state !== 'running') return; const steps = CUES[cue], quick = cue === 'gather' || cue === 'tap'; if (cue === 'gather') { this.pitch = a.currentTime - this.left < .8 ? Math.min(9, this.pitch + 1) : 0; if (a.currentTime - this.left < .05) return; this.left = a.currentTime }
+  /** Plays a phrase. An omen that has grown plays it with a second voice, later with a closing chord; at level 0 it only hums the first notes. */
+  play(cue: Cue, level = 1) {
+    const a = this.audio; if (!a || a.state !== 'running') return; const steps: readonly number[] = level ? CUES[cue] : CUES[cue].slice(0, 3), pace = PACE[cue] ?? .085, quick = cue === 'gather' || cue === 'tap'; if (cue === 'gather') { this.pitch = a.currentTime - this.left < .8 ? Math.min(9, this.pitch + 1) : 0; if (a.currentTime - this.left < .05) return; this.left = a.currentTime }
     if (cue === 'paint') for (let i = 0; i < 3; i++) this.swish(a.currentTime + .02 + i * .21, i % 2 ? 1500 : 1050, .19, .5)
     if (cue === 'carve') for (let i = 0; i < 4; i++) this.swish(a.currentTime + .02 + i * .15 + (i === 3 ? .06 : 0), 3100 + i * 160, .035, 1.5)
     const late = cue === 'paint' || cue === 'carve' ? .72 : 0
-    steps.forEach((s, i) => this.note(hz(s + (cue === 'gather' ? this.pitch - 5 : 0), 523), a.currentTime + .01 + late + i * .085, quick ? .035 : .055, quick ? .5 : 1.3))
+    steps.forEach((s, i) => { const at = a.currentTime + .01 + late + i * pace; this.note(hz(s + (cue === 'gather' ? this.pitch - 5 : 0), 523), at, quick ? .035 : .055, quick ? .5 : 1.3); if (level > 1) this.note(hz(s - 5, 523), at, .025, 1.6) })
+    if (level > 2) for (const down of [0, 2, 5]) this.note(hz(steps[steps.length - 1] - down, 523), a.currentTime + .01 + steps.length * pace + .12, .04, 2.6)
   }
   /** Follows the hour and the weather; call it a few times a second. */
   update(s: Air) {

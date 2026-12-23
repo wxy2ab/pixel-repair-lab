@@ -1,6 +1,8 @@
 // Promises and the small things that happen every day. The engine picks them, the chronicle retells them.
-import { T, type Text } from './words'
+import type { ExtraId } from './lofts'
+import type { OmenId } from './omens'
 import type { Age, Trait } from './people'
+import { T, type Text } from './words'
 import type { LandId, WorkId } from './world'
 
 export type Weather = 'clear' | 'cloud' | 'rain' | 'mist' | 'snow'
@@ -88,7 +90,9 @@ export const STORIES: readonly StoryDef[] = [
 export const storyById = new Map(STORIES.map(s => [s.id, s]))
 
 // ---- Everyday happenings ---------------------------------------------------------------------------------------------
-export type Happening = { id: string; acts?: readonly Act[]; ages?: readonly Age[]; traits?: readonly Trait[]; seasons?: readonly number[]; weather?: readonly string[]; hours?: readonly [number, number]; /** Only once this stands. */ after?: WorkId; /** Only where this will stand one day. */ before?: WorkId; /** Only in an endless town. The chapters are balanced without it. */ free?: boolean; joy: number; bond?: number; text: Text }
+/** Something that has to be there to be talked about: a good omen, a tree of this size, a floor or a garden somewhere in town, or at somebody's own home. */
+export type Sight = { omen?: OmenId; form?: number; loft?: ExtraId; own?: ExtraId }
+export type Happening = Sight & { id: string; acts?: readonly Act[]; ages?: readonly Age[]; traits?: readonly Trait[]; seasons?: readonly number[]; weather?: readonly string[]; hours?: readonly [number, number]; /** Only once this stands. */ after?: WorkId; /** Only where this will stand one day. */ before?: WorkId; /** Only in an endless town. The chapters are balanced without it. */ free?: boolean; joy: number; bond?: number; text: Text }
 export const SOLO: readonly Happening[] = [
   { id: 'salt', acts: ['bake'], joy: -1, text: T('{a}把盐当成了糖，烤出一整炉咸面包。鸭子们很满意。', '{a} mistook salt for sugar. The ducks approved of the whole batch.') },
   { id: 'boot', acts: ['fish'], joy: 2, text: T('{a}钓上来一只旧靴子，里面住着一条小鱼。', '{a} reeled in an old boot with a small fish living in it.') },
@@ -241,6 +245,29 @@ export const SOLO: readonly Happening[] = [
   { id: 'sprout', acts: ['walk', 'stroll', 'rest'], ages: ['old'], joy: 2, text: T('{a}的拐杖在路边插了一会儿，好像要发芽。', '{a} left a walking stick in the ground for a moment, and it looked about to sprout.') },
   { id: 'highstep', acts: ['walk', 'stroll'], ages: ['old'], joy: 1, text: T('{a}说现在的台阶比从前高。有人去量了，还真是。', '{a} says steps used to be lower. Somebody measured, and it is true.') },
   { id: 'samejoke', acts: ['rest', 'sip', 'chat'], ages: ['old'], joy: 3, text: T('{a}又讲了那个老笑话。大家早就会背了，还是一起笑到最后。', '{a} told the old joke again. Everybody knows it by heart, and everybody laughed.') },
+  // ---- With something in the air, a very tall tree or a new floor to talk about
+  { id: 'fishshadow', omen: 'goldfish', acts: ['walk', 'stroll', 'play'], joy: 2, text: T('{a}踩着金鱼的影子走，影子拐弯，{a}也拐弯，最后走进了河里。', '{a} followed the shadow of a goldfish, turned whenever it turned, and ended up in the river.') },
+  { id: 'fishcount', omen: 'goldfish', acts: ['rest', 'view', 'eat'], joy: 2, text: T('{a}数金鱼数睡着了，梦里还在接着数。一共一百零一条。', '{a} fell asleep counting goldfish and went on in the dream. There are a hundred and one.') },
+  { id: 'cranenote', omen: 'cranes', acts: ['rest', 'view', 'read', 'sip'], joy: 3, text: T('一只纸鹤落在{a}膝盖上。拆开一看，里面写着：请再折回去。', 'A paper crane settled on {a}\'s knee. Inside it said: please fold me up again.') },
+  { id: 'lotuswave', omen: 'lotus', acts: ['view', 'stroll', 'walk', 'fish'], hours: [18, 23], joy: 2, text: T('{a}跟每一盏漂过的莲灯都说了声慢走。', '{a} wished every lotus lamp that floated by a safe journey.') },
+  { id: 'beckonback', omen: 'cat', acts: ['walk', 'stroll', 'sell', 'rest'], joy: 2, text: T('大猫朝{a}招手，{a}也朝它招手，就这么招了一下午。', 'The big cat beckoned to {a}, and {a} beckoned back. It went on all afternoon.') },
+  { id: 'turtlenews', omen: 'turtle', acts: ['view', 'rest', 'stroll'], joy: 3, text: T('{a}问老龟将来会怎么样。老龟想了很久，说：会有晚饭。', '{a} asked the old turtle about the future. It thought for a long time and said: there will be supper.') },
+  { id: 'phoenixshade', omen: 'phoenix', acts: ['walk', 'stroll'], seasons: [3], joy: 3, text: T('天冷的时候，{a}专挑凤凰的影子底下走，说那里暖和。', 'On cold days {a} walks in the shadow of the phoenix. It is warmer there.') },
+  { id: 'dragonshade', omen: 'dragon', acts: ['farm', 'view', 'rest', 'stroll'], seasons: [1], hours: [9, 17], joy: 3, text: T('{a}抬头说了句“好热”，小龙就挪过来，替{a}遮了一会儿太阳。', '{a} looked up and said that it was hot. The little dragon moved over and gave some shade.') },
+  { id: 'isletapple', omen: 'islets', acts: ['view', 'stroll', 'rest'], joy: 3, text: T('{a}朝浮岛喊了一声“有人吗”。过了一会儿，掉下来一只苹果。', '{a} called up to the islets to ask if anybody was there. After a while an apple came down.') },
+  { id: 'losthat', form: 1, acts: ['view', 'rest', 'stroll', 'picnic'], joy: 2, text: T('{a}仰头看树顶，看得太久，帽子掉了。帽子倒是被小鸟捡去住了。', '{a} looked up at the top of the tree for so long that a hat fell off. Some birds have moved into it.') },
+  { id: 'rootchair', form: 2, acts: ['rest', 'read', 'eat', 'stroll'], joy: 3, text: T('{a}在大树的根上找到一个坑，坐进去刚好，像是量着做的。', '{a} found a hollow in the roots of the great tree that fits as if it had been made to measure.') },
+  { id: 'halfumbrella', form: 3, acts: ['walk', 'stroll', 'view'], joy: 3, text: T('大树上面在下雨，下面出着太阳。{a}站在中间，撑了半把伞。', 'It was raining at the top of the great tree and sunny at the bottom. {a} stood in between with half an umbrella up.') },
+  { id: 'rosehair', own: 'roses', acts: ['walk', 'stroll'], hours: [6, 12], joy: 2, text: T('{a}头发里有一朵花。不是别上去的，是出门的时候挂上的。', 'There was a rose in {a}\'s hair this morning. Nobody had put it there. It had caught on the way out of the door.') },
+  { id: 'koilunch', own: 'pond', acts: ['eat', 'rest'], joy: 2, text: T('{a}端着碗坐在池边吃饭。锦鲤排成一排，看着勺子。', '{a} had lunch beside the pond at home. The koi lined up and watched the spoon.') },
+  { id: 'lampcount', own: 'lamps', acts: ['rest', 'eat', 'walk'], hours: [18, 23], joy: 2, text: T('{a}每晚都要数一遍院子里的灯，少一盏睡不着，多一盏也睡不着。', 'Every night {a} counts the lamps in the yard. One too few, and there is no sleeping. One too many is just as bad.') },
+  { id: 'grapebasket', own: 'arbor', acts: ['rest', 'eat', 'walk'], seasons: [1, 2], joy: 2, text: T('{a}摘葡萄，一颗进嘴，一颗进篮子，然后把篮子里那颗也吃了。', '{a} was picking grapes: one for the mouth, one for the basket, and then the one from the basket as well.') },
+  { id: 'wrongpoem', own: 'doves', acts: ['rest', 'read', 'walk'], joy: 3, text: T('{a}家的鸽子送错了一首诗，结果整条街都很感动。', 'One of {a}\'s doves took a poem to the wrong address. The whole street was moved.') },
+  { id: 'tallflowers', own: 'meadow', acts: ['walk', 'rest', 'stroll'], seasons: [0, 1, 2], joy: 2, text: T('{a}家门口的花长得太高，客人得先喊一声，才知道门在哪边。', 'The flowers at {a}\'s have grown so tall that guests have to call out to find the door.') },
+  { id: 'vinebell', loft: 'garden', acts: ['walk', 'stroll'], seasons: [0, 1, 2], joy: 2, text: T('空中花园垂下来一根藤。{a}拉了一下，楼上有人说：来啦。', 'A vine was hanging down from the hanging garden. {a} pulled it, and a voice upstairs said: coming!') },
+  { id: 'steamcloud', loft: 'terrace', acts: ['sip', 'rest', 'view'], joy: 2, text: T('{a}在露台上喝茶。一朵云路过，把杯子里的热气带走了。', '{a} was having tea on the terrace when a cloud came by and took the steam along.') },
+  { id: 'secondway', loft: 'nursery', ages: ['kid'], joy: 3, text: T('{a}找到了童话屋的第二条路，是一根滑竿。大人说，那是晾衣服用的。', '{a} has found the second way down from the playroom. It is a pole. The grown-ups say that it is for the washing.') },
+  { id: 'telescopehair', loft: 'stars', acts: ['walk', 'eat', 'rest'], hours: [6, 11], joy: 2, text: T('{a}眼睛周围有一圈黑，是昨晚看望远镜看的，洗了三遍还在。', '{a} has a black ring round one eye from last night\'s telescope. It is still there after three washes.') },
   // ---- For towns without a last page
   { id: 'spoonmusic', free: true, acts: ['eat'], joy: 2, text: T('{a}喝汤的时候勺子碰了碗，觉得好听，又碰了一遍。', '{a}\'s spoon touched the bowl, and it sounded so nice that {a} did it again.') },
   { id: 'otherroad', free: true, acts: ['walk', 'stroll'], joy: 2, text: T('{a}今天换了一条路走，到了同一个地方，心情不一样。', '{a} took another road today and got to the same place in a better mood.') },
@@ -354,6 +381,19 @@ export const PAIRS: readonly Happening[] = [
   { id: 'eachothersname', after: 'tower', joy: 3, bond: 6, text: T('{a}和{b}在塔上找自己的名字，结果都先找到了对方的。', '{a} and {b} looked for their own names on the tower, and each found the other\'s first.') },
   { id: 'thatwinter', after: 'tower', joy: 2, bond: 5, text: T('{a}指着塔上冬天的一圈，问{b}那年到底有多冷。{b}说，暖和得很。', '{a} pointed to a winter course of the tower and asked {b} how cold it had really been. "Quite warm," said {b}.') },
   { id: 'thumbmoon', after: 'dome', joy: 3, bond: 5, text: T('{a}和{b}轮流看望远镜。{b}看了半天月亮，看的是{a}的大拇指。', '{a} and {b} took turns at the telescope. {b} admired the moon for a long time. It was {a}\'s thumb.') },
+  // ---- With something in the air, a very tall tree or a new floor to talk about
+  { id: 'fishorcloud', omen: 'goldfish', joy: 2, bond: 5, text: T('{a}说那是鱼，{b}说那是云。后来它吐了个泡泡，两个人各对了一半。', '{a} said it was a fish, and {b} said it was a cloud. Then it blew a bubble, and both of them were half right.') },
+  { id: 'cranesecret', omen: 'cranes', joy: 3, bond: 6, text: T('{a}和{b}各放飞了一只纸鹤，约好谁的先回来，谁就先说秘密。', '{a} and {b} each let a paper crane go. Whoever\'s comes back first has to tell a secret first.') },
+  { id: 'twolotus', omen: 'lotus', hours: [18, 23], joy: 3, bond: 7, text: T('{a}的莲灯和{b}的莲灯碰了一下，后来就并排走了。', '{a}\'s lotus lamp bumped into {b}\'s, and after that they went on side by side.') },
+  { id: 'goodbeckon', omen: 'cat', joy: 2, bond: 5, text: T('{a}和{b}学大猫招手，学得太像，真的招来了一个卖糖的。', '{a} and {b} beckoned like the big cat, and so well that somebody selling sweets came over.') },
+  { id: 'turtlebet', omen: 'turtle', joy: 2, bond: 5, text: T('{a}和{b}打赌老龟今天能游多远。答案是：跟昨天差不多。', '{a} and {b} had a bet on how far the old turtle would get today. It was about as far as yesterday.') },
+  { id: 'sharedfeather', omen: 'phoenix', joy: 3, bond: 7, text: T('{a}捡到一根暖羽毛，和{b}一人捂一只手。', '{a} found a warm feather and shared it with {b}, one hand each.') },
+  { id: 'dragonknot', omen: 'dragon', joy: 2, bond: 5, text: T('{a}说小龙像一根面条，{b}说像一条河。小龙听见了，给自己打了个结。', '{a} said that the dragon looks like a noodle, and {b} said like a river. The dragon heard it and tied itself in a knot.') },
+  { id: 'isletpicnic', omen: 'islets', joy: 2, bond: 5, text: T('{a}和{b}商量好了去浮岛上野餐，计划很周全，只差两双翅膀。', '{a} and {b} have a plan for a picnic on the floating islets. It is complete except for two pairs of wings.') },
+  { id: 'treehug', form: 1, joy: 3, bond: 6, text: T('{a}和{b}想一起抱住大树，还差十一个人。', '{a} and {b} tried to put their arms round the great tree. They are eleven people short.') },
+  { id: 'rootshelter', form: 2, weather: ['rain'], joy: 3, bond: 7, text: T('{a}和{b}在树根底下躲雨。雨停了一个钟头，两个人还在聊。', '{a} and {b} took shelter under the roots of the great tree. The rain stopped an hour ago, and they are still talking.') },
+  { id: 'terracewave', loft: 'terrace', joy: 2, bond: 5, text: T('{a}在露台上挥手，{b}在街上挥手，都以为对方是来借盐的。', '{a} waved from the terrace, and {b} waved from the street. Each of them thought that the other wanted to borrow some salt.') },
+  { id: 'topshelf', loft: 'books', joy: 3, bond: 6, text: T('书阁最高那排，{a}够不着，{b}也够不着。{a}踩着{b}的肩膀拿下来一本，是菜谱。', 'Neither {a} nor {b} can reach the top shelf of the reading room. So {a} stood on {b}\'s shoulders. The book was about soup.') },
   // ---- For towns without a last page
   { id: 'oddgloves', free: true, joy: 2, bond: 5, text: T('{a}捡到一只手套，{b}正好丢了一只。不是同一只，{b}还是戴上了。', '{a} had found a glove, and {b} had lost one. It is not the same glove. {b} is wearing it anyway.') },
   { id: 'recipeswap', free: true, ages: ['grown', 'old'], joy: 2, bond: 5, text: T('{a}和{b}交换了菜谱，回家一看，是同一张。', '{a} and {b} swapped recipes and found out at home that they were the same.') },
@@ -575,7 +615,9 @@ export const LIFE: Readonly<Record<string, Text | readonly Text[]>> = {
     T('公鸡叫了三遍，第三遍是给起得晚的人听的。', 'The rooster crowed three times. The third time was for late risers.')],
   site: [
     T('镇上决定盖一样新东西：{n}。', 'The town has decided to build something new: {n}.'), T('桩子和绳子已经拉好，{n}动工了。', 'Pegs and string are in place, and work has begun: {n}.'), T('锤子响起来了，这回做的是{n}。', 'The hammers are at it again. This time it is for: {n}.'),
-    T('大家围着图纸看了一早上，最后都点了头：{n}。', 'Everybody stood round the drawing all morning, and in the end everybody nodded: {n}.'), T('第一块石头放好了。不久以后，这里就是{n}。', 'The first stone is down. Before long this will be here: {n}.'), T('木料运到了，鸟先来坐了一排。{n}开工了。', 'The timber has arrived, and the birds were the first to sit on it. Work has begun: {n}.')],
+    T('大家围着图纸看了一早上，最后都点了头：{n}。', 'Everybody stood round the drawing all morning, and in the end everybody nodded: {n}.'), T('第一块石头放好了。不久以后，这里就是{n}。', 'The first stone is down. Before long this will be here: {n}.'), T('木料运到了，鸟先来坐了一排。{n}开工了。', 'The timber has arrived, and the birds were the first to sit on it. Work has begun: {n}.'),
+    T('{n}的图纸画好了。画图的人说，背面那只鸭子不算。', 'The drawing is ready, and work begins: {n}. The duck on the back does not count.'), T('{n}开始挖地基了。到现在为止，挖出了三只靴子和一条蚯蚓。', 'The digging has begun: {n}. So far it has turned up three boots and an earthworm.'), T('{n}动工了。最早到的人带了早饭，最晚到的人带了借口。', 'Work has begun: {n}. The first to arrive brought breakfast, and the last brought an excuse.'),
+    T('大家数了一二三，抬起第一根木头。{n}就从这里开始。', 'One, two, three, and up went the first beam. This is how it begins: {n}.'), T('{n}要盖起来了。孩子们已经用树枝和石头做好了一座小的。', 'It is going to be built: {n}. The children have already made a small one out of sticks and stones.'), T('工地上第一件事是烧水泡茶，第二件事才是{n}。', 'First they put the kettle on, and then they set to work: {n}.')],
   built: [
     T('{n}建成了。钉子还是热的，大家已经挤在门口。', 'Finished: {n}. The nails are still warm, and everyone is already there to look.'), T('{n}完工了。大家走出很远，又有人回来擦了擦最后一颗钉子。', 'Finished: {n}. Everybody was halfway home when somebody went back to polish the last nail.'), T('{n}建成了。第一个来参观的是一只猫，看完没有发表意见。', 'Finished: {n}. The first visitor was a cat, who made no comment.'),
     T('{n}可以用了。大家轮流说了一遍“真不错”。', 'Ready at last: {n}. Everybody took a turn at saying how nice it is.'), T('{n}完工了，剩下的木板做了一只摇摇木马。', 'Finished: {n}. The boards that were left over became a rocking horse.'), T('{n}建成了，燕子当天就来看过。', 'Finished: {n}. The swallows came to inspect it the same day.'),
@@ -602,6 +644,54 @@ export const LIFE: Readonly<Record<string, Text | readonly Text[]>> = {
     T('从桥上就能认出{a}家：窗户最亮的那一座。', 'You can tell {a}\'s home from the bridge. It is the one with the brightest windows.'), T('{a}家的烟囱换了新的，烟圈一个比一个圆。', '{a}\'s home has a new chimney, and the smoke rings are getting rounder.'),
     T('{a}家盖了一座小露台。晚饭以后，那里比饭桌边还热闹。', '{a}\'s home has a little terrace now. After supper there are more people on it than at the table.'), T('{a}家的屋檐下挂了一排灯，晚归的人都绕到这边来走。', 'A row of lamps hangs under the eaves at {a}\'s home. People who come home late go round that way.'),
     T('{a}家全都盖好了。{a}在门口看了半天，又搬出一把椅子，给路过的人坐。', '{a}\'s home is finished at last. {a} stood and looked at it for a long time, and then put out a chair for whoever comes by.')],
+  // Floors that a house has put on, and what has made the small ones prettier.
+  // The tree outgrows itself, and good omens arrive and grow.
+  form1: [T('夜里大树响了一声，像伸了个懒腰。早上推开窗，树顶已经高过所有的屋顶。大家叫它{n}。', 'The great tree creaked in the night as if it were stretching. In the morning its top stood above every roof. People call it {n} now.')],
+  form2: [T('大树把根从路上跨了过去。昨天还绕着走的人，今天排着队从树根底下钻。大家叫它{n}。', 'The great tree has stepped right across the road with its roots. Whoever walked round it yesterday queues up today to go underneath. It is {n} now.')],
+  form3: [T('云从大树的枝丫中间穿过去了。最高那间树屋里有人探出头来喊，说看见了明天的太阳。它长成了{n}。', 'Clouds pass between the branches now. Somebody leaned out of the topmost hut and called down that tomorrow\'s sun was in sight. The tree has become {n}.')],
+  grew: [T('大树把攒了好些年的力气，一夜之间全用在长高上。早上大家推开窗，才发现几座老房子也跟着多了一层楼。', 'Overnight the great tree spent the strength it had been saving for years, all of it on growing. When people opened their windows in the morning, some of the old houses had put on a floor as well.')],
+  grewTree: [T('大树把攒了好些年的力气，一夜之间全用在长高上。早上大家推开窗，第一眼看见的都是它。', 'Overnight the great tree spent the strength it had been saving for years, all of it on growing. It was the first thing anybody saw when they opened their windows in the morning.')],
+  grewUp: [T('有几座老房子早就想再长高一点。昨天夜里，它们没有再等。', 'Some of the old houses had long wanted to be a little taller. Last night they stopped waiting.')],
+  ogoldfish1: [T('一条金鱼跟着炊烟游出了水面，后面跟着它全家。孩子们仰着头走路，撞在了一起。', 'A goldfish followed the chimney smoke right out of the river, and its whole family came after it. The children walked about with their heads back and bumped into each other.')],
+  ogoldfish2: [T('又来了几群金鱼，是邻岛的亲戚。它们从田地上面游过去，麦子都弯下腰让路。', 'More schools of goldfish have come, relations from the next isles. When they swim across the fields, the wheat bows to let them pass.')],
+  ogoldfish3: [T('金鱼里最老的那条来了，比屋子还长。它绕着大树游过去的时候，全镇都把声音放轻了。', 'The oldest goldfish of all has come. It is longer than a house. While it swam round the great tree the whole town lowered its voice.')],
+  ocranes1: [T('大家为心愿折的纸鹤，今天早上自己飞了起来。数的人数到一半，又有新的飞上去。', 'The paper cranes that people folded for their wishes took off by themselves this morning. Whoever tried to count them was half way through when more went up.')],
+  ocranes2: [T('纸鹤排成人字，往远处的岛飞。最后一只飞得有点歪，是最小的孩子折的。', 'The paper cranes fly to the far isles in a wedge. The last one flies a little crooked. The youngest child folded it.')],
+  ocranes3: [T('满天都是纸鹤。谁也说不准哪一只是自己折的，就都当成自己的。', 'The sky is full of paper cranes. Nobody can tell which one is their own, so everybody counts them all as theirs.')],
+  olotus1: [T('第一排莲灯顺着河漂下来，在桥底下停了停，好像在等人。', 'The first lotus lamps came down the river. Under the bridge they stopped for a moment, as if they were waiting for somebody.')],
+  olotus2: [T('莲灯漂满了半条河。夜里过桥的人，脚步都放得很慢。', 'Lotus lamps cover half the river. People who cross the bridge at night take their time.')],
+  olotus3: [T('整条河都是莲灯，连瀑布下面的云也亮了。远方来信说，在那边都看得见。', 'The whole river is full of lotus lamps, and even the clouds below the falls are aglow. A letter from far away says that they can see it from there.')],
+  ocat1: [T('集市上空升起一只招手的猫。当天下午就有人来问路，说是被猫叫来的。', 'A beckoning cat has gone up over the market. That same afternoon somebody asked the way and said that a cat had called them over.')],
+  ocat2: [T('招手猫旁边多了两只小猫。三只一起招手，没有一只合得上拍子。', 'The beckoning cat has two small ones beside it. All three of them wave, and no two of them keep time.')],
+  ocat3: [T('招手猫现在比屋子还大。船长说，隔着三片云就看见它在打招呼。', 'The beckoning cat is bigger than a house now. The captain says that you can see it say hello from three clouds away.')],
+  oturtle1: [T('云海里浮上来一座长着草的小岛。它眨了眨眼，大家才看出那是一只老龟。', 'A small green isle came up out of the sea of clouds. Then it blinked, and everybody saw that it was an old turtle.')],
+  oturtle2: [T('老龟背上的树开了花。有人划着小船去浇水，它很有礼貌，一动也不动。', 'The tree on the turtle\'s back is in blossom. Somebody rowed over to water it, and the turtle was very polite and did not move at all.')],
+  oturtle3: [T('老龟背上的小屋亮起了灯。问它谁住在里面，它想了三天，说：以后的人。', 'There is a light on in the little house on the turtle\'s back. Asked who lives there, the turtle thought for three days and said: whoever comes later.')],
+  ophoenix1: [T('大树上落下一只凤凰，挑了最高的一根枝。小鸟们排队去看它，回来都不说话。', 'A phoenix has settled in the great tree and chosen the topmost bough. The small birds queued up to see it, and came back without a word.')],
+  ophoenix2: [T('凤凰的尾羽又长了。到了夜里，它像一条会拐弯的晚霞。', 'The phoenix has grown longer feathers. At night it looks like a sunset that can turn corners.')],
+  ophoenix3: [T('凤凰在世界树上安了家，巢里有三颗暖洋洋的蛋。要等多久才孵出来，没有人敢问。', 'The phoenix has made its home in the world tree. There are three warm eggs in the nest, and nobody dares to ask how long they will take.')],
+  odragon1: [T('雨后有一朵云没有散，反而长出了鳞片。它绕着小镇飞了一圈，打了个喷嚏，正好浇了菜地。', 'After the rain one cloud stayed behind and grew scales. It flew once round the town and sneezed, which watered the vegetables nicely.')],
+  odragon2: [T('小龙长长了一倍。它最喜欢从云里忽然探出头，看看大家有没有吓一跳。', 'The little dragon is twice as long now. What it likes best is to put its head out of a cloud and see whether anybody jumps.')],
+  odragon3: [T('云龙绕着整座小镇飞，鳞片映着太阳。要不要下雨，它会先低头看一眼晒着的被子。', 'The cloud dragon flies round the whole town with the sun on its scales. Before it makes any rain it looks down to see whether the quilts are out.')],
+  oislets1: [T('两座小岛从云里飘过来，停在山后面。其中一座有瀑布，水落到一半就变成了雾。', 'Two little isles have drifted out of the clouds and stopped behind the hills. One of them has a waterfall, and the water turns to mist half way down.')],
+  oislets2: [T('又飘来几座浮岛，上面有亭子，还有一盏没人点过、却一直亮着的灯。', 'More floating islets have come. There is a pavilion on one of them and a lamp that is always lit, though nobody has ever lit it.')],
+  oislets3: [T('浮岛围住了半边天，瀑布一条接着一条。有人听见上面在下棋，一步要想一百年。', 'Floating islets fill half the sky, one waterfall after another. Somebody has heard a game of chess going on up there. Every move takes a hundred years.')],
+  saw: [T('{a}是全镇第一个抬头看见{n}的人，后来逢人就讲。', '{a} was the first in town to look up and see this, and has told everybody since: {n}.'), T('{n}来的那天，{a}正好在外面，把每个人都叫了出来。', '{a} was out of doors on the day of the arrival and called everybody else out as well: {n}.')],
+  omens: [T('八种祥瑞都到齐了。从此小镇的人抬头时，先笑，再看天上是什么。', 'All eight good omens are here. From now on people in this town smile first when they look up, and then see what it is.')],
+  xroom: [T('{n}楼上多了一层卧房。被子晒成一排，从桥上都看得见。', '{n} has a new floor of bedrooms. The quilts are airing in a row, and you can see them from the bridge.'), T('{n}加盖了卧房。第一个睡上去的是猫，挑了最靠窗的那张床。', '{n} has bedrooms on top now. The cat was the first to move in and chose the bed by the window.')],
+  xgarden: [T('{n}上面多了一层花园。浇花的时候，楼下的人都说在下小雨。', 'There is a garden on top of {n} now. When it is being watered, the people below say it is drizzling.'), T('{n}的空中花园种好了，藤蔓第二天就垂到了窗口，像是来打招呼。', 'The hanging garden on {n} is planted. By the next day the vines had reached the window below, as if to say hello.')],
+  xbooks: [T('{n}盖起一层书阁。大家一本一本往上传，每个人都先偷看两页。', '{n} has a reading room now. The books went up from hand to hand, and everybody read two pages first.'), T('{n}的书阁开了，靠窗的小圆塔里只坐得下一个人和一本书。', 'The reading room on {n} is open. The little round turret holds one person and one book.')],
+  xterrace: [T('{n}多了一层露台。傍晚有人端着茶上去，忘了下来吃饭。', '{n} has a terrace now. Somebody took a cup of tea up there at dusk and forgot to come down for supper.'), T('{n}的露台完工了，雨棚是红白条的，云飘过的时候会慢下来。', 'The terrace on {n} is finished. It has a striped awning, and passing clouds slow down for it.')],
+  xcraft: [T('{n}上面多了一间工坊，吊上去的第一箱东西是大家的午饭。', 'There is a workshop on top of {n} now. The first crate to go up the hoist was everybody\'s lunch.'), T('{n}的新工坊装好了齿轮，咔嗒咔嗒地转，孩子们都跟着点头。', 'The wheels of the new workshop on {n} are turning, and all the children nod along with the clatter.')],
+  xmusic: [T('{n}挂上了一排铃铛。试音那天，整条街的人都走成了一个拍子。', '{n} has a row of bells now. On the day they were tried out the whole street walked in step.'), T('{n}盖好了乐阁，小阳台刚好站得下一个唱歌的人。', '{n} has a music loft now, with a small balcony just big enough for one singer.')],
+  xnursery: [T('{n}多了一层童话屋，还有一条滑梯。木匠说要再试一次才放心，已经试了九次。', '{n} has a playroom now, with a slide. The carpenter has to test it once more to be sure, and has said so nine times.'), T('{n}的童话屋盖好了。墙角的积木是孩子们排的，少的那块被谁拿去当了枕头。', 'The playroom on {n} is finished. The children arranged the blocks at the corners, and somebody uses the missing one as a pillow.')],
+  xstars: [T('{n}最上面多了一层观星台。今晚的第一颗星，有十一个人说是自己先看见的。', '{n} has a star floor on top. Eleven people say that they were the first to see tonight\'s first star.'), T('{n}的铜环转起来了，从望远镜里看得见云鲸打哈欠。', 'The brass rings on {n} are turning, and through the telescope you can watch the cloud whale yawn.')],
+  xroses: [T('{n}的花藤爬过了屋顶，又从另一边探出头来。', 'The roses at {n} have climbed over the roof and are looking down on the other side.'), T('{n}开满了花，一直开到屋脊上，连风经过都要多停一会儿。', '{n} is in flower right up to the ridge, and even the wind stays a little longer there.'), T('{n}被花藤抱住了。燕子绕了三圈，才找到自己的家。', 'The roses have put their arms round {n}. The swallows had to fly round it three times to find their nest.')],
+  xmeadow: [T('{n}门前成了一片花海，送信的人踮着脚走进来。', 'There is a sea of flowers in front of {n}, and the post is delivered on tiptoe.'), T('{n}门前的花全开了。蜜蜂分成两班，一班管早上，一班管下午。', 'All the flowers in front of {n} are out. The bees work in two shifts, one for the morning and one for the afternoon.')],
+  xlamps: [T('{n}的小院挂满了灯。天一黑，飞蛾和邻居一起到了。', 'The yard of {n} is full of lamps. As soon as it was dark the moths and the neighbours arrived together.'), T('{n}拉起了灯串。最后一盏挂歪了，大家都说歪着好看。', 'There are strings of lamps at {n} now. The last one hangs crooked, and everybody says it looks better that way.')],
+  xpond: [T('{n}旁边挖了一个小池子。三条锦鲤搬进来，先绕着石灯游了一圈。', '{n} has a small pond now. Three koi have moved in, and they began with a lap round the stone lantern.'), T('{n}的小池开了第一朵睡莲，青蛙坐在旁边，神气得像是它种的。', 'The first water lily is out on the pond at {n}. A frog sits next to it, as proud as if it had planted it.')],
+  xarbor: [T('{n}搭好了葡萄架。葡萄还青着，已经有人搬了椅子在下面等。', '{n} has a grape arbour. The grapes are still green, and somebody is already waiting underneath with a chair.'), T('{n}的葡萄架下摆了一张桌子，叶子的影子就是桌布。', 'There is a table under the new grape arbour at {n}. The shadow of the leaves is the tablecloth.')],
+  xdoves: [T('{n}旁边立起一座鸽舍。鸽子挨个看了房间，当天下午就住满了。', 'There is a dovecote by {n} now. The doves looked at every room, and by the afternoon it was full.'), T('{n}的鸽舍收到了第一封信，信封上写着：谁先看见，就是谁的。', 'The first letter has come to the dovecote at {n}. It is addressed to whoever sees it first.')],
   deco: [
     T('路边多了一样新东西：{n}。路过的人都要摸一下。', 'There is something new by the road: {n}. Everybody who passes has to touch it.'), T('{n}摆好了，退后三步看，正好。', 'Something new is in place, and from three steps back it looks just right: {n}.'), T('那个空着的角落，现在有了{n}。', 'The empty corner is not empty any more: {n}.'), T('有人路过{n}，又绕回来看了一次。', 'Somebody walked past, turned round, and came back for another look: {n}.'),
     T('{n}搬来的时候，半条街的人都来扶了一把。', 'Half the street lent a hand with the new arrival: {n}.'), T('麻雀在{n}旁边开过会了，一致同意留下。', 'The sparrows held a meeting about the newcomer and agreed that it may stay: {n}.'), T('有了{n}以后，这条路好像变短了。', 'The road seems shorter now that there is something to look at: {n}.'),
@@ -619,7 +709,10 @@ export const LIFE: Readonly<Record<string, Text | readonly Text[]>> = {
     T('{m}，盼了好几天，成了！每家都分到一点好东西。', '{m}: it came true after all those days, and there was a treat for every home.'), T('愿望板上又划掉一行：{m}。', 'One more line has been crossed off the board: {m}.'), T('“{m}”，说到做到。大家给自己鼓了掌。', '"{m}." Said and done, and the town gave itself a round of applause.'),
     T('盼了好几天，终于成了：{m}。晚饭加了一道菜。', 'After days of looking forward it is done: {m}. There was one more dish at supper.'), T('{m}，成了！消息是跑着传遍全镇的。', '{m}: done! The news went round the town at a run.'), T('大家盼的事又成了一件：{m}。负责划掉那一行的人，手有点抖。', '{m}: done. The hand that crossed it off the board was shaking a little.'),
     T('“{m}”，昨天还只是板上的一行字，今天就是真的了。', 'Yesterday it was only a line on the board, and today it is true: {m}.'), T('{m}，做到了！有人把帽子扔上了天，到现在还没找着。', '{m}: done! Somebody threw a hat in the air. It has not been found yet.'),
-    T('大家盼的事成了：{m}。愿望板擦得干干净净，等着下一件。', 'What everybody hoped for is done: {m}. The board has been wiped clean and is ready for the next one.')],
+    T('大家盼的事成了：{m}。愿望板擦得干干净净，等着下一件。', 'What everybody hoped for is done: {m}. The board has been wiped clean and is ready for the next one.'),
+    T('{m}，成了。板上那行字旁边，不知道谁画了一颗大星星。', '{m}: done. Somebody has drawn a big star next to the line on the board.'), T('{m}，办到了。最高兴的，是那个一直说“不可能”的人。', '{m}: done. The happiest of all is the one who always said that it could not be.'), T('说好了，{m}，成了就放半天假。今天下午没有人上工。', '{m}: the town had promised itself an afternoon off for that. Nobody is at work today.'),
+    T('{m}，成了！钟没有响，是大家一起敲了锅。', '{m}: done! It was not the bell that rang. It was everybody\'s saucepans.'), T('今天最好的消息：{m}，成了。连路过的云都停下来听了一遍。', 'The best news of the day: {m}, all done. Even a passing cloud stopped to hear it.'), T('{m}，真的做到了。有人想把它写进歌里，可是怎么都不押韵。', '{m}: it is really done. They wanted to put it in a song, but it will not rhyme.'),
+    T('{m}，成了。划掉它的那支粉笔，被当成纪念品收了起来。', '{m}: done. The piece of chalk that crossed it off has been kept as a souvenir.'), T('又做成一件：{m}。大家排着队，在板上按了手印。', 'One more thing done: {m}. Everybody queued up to leave a handprint on the board.')],
   // ---- Light and the great tree
   tree: [
     T('大树又长高了一截，树上多了几盏灯。', 'The great tree has grown again, and there are new lamps in its branches.'), T('大树夜里长高了，早上鸟儿都在找自己的窝。', 'The great tree grew in the night, and in the morning the birds had to look for their nests.'), T('大树的影子又大了一圈，凉快的地方多了三个座位。', 'The shadow of the great tree is wider now. There is room in the shade for three more.'), T('大树又亮了几盏灯，天黑好像也晚了一点。', 'A few more lamps have lit up in the great tree, and nightfall seems a little further off.')],
@@ -712,8 +805,11 @@ export const LIFE: Readonly<Record<string, Text | readonly Text[]>> = {
     T('第 {n} 圈刻好了。晚上有人提着灯来，把它背下来，回去讲给走不动的老人听。', 'Course {n} is carved. In the evening somebody came with a lamp to learn it by heart for the old ones at home.'), T('第 {n} 圈的那行字，每个人念出来的语气都不一样。', 'Course {n} has its line, and everybody reads it out in a different voice.'),
     T('刻完第 {n} 圈，刻刀钝了一点，大家的眼睛亮了一点。', 'After course {n} the chisel was a little duller, and everybody\'s eyes a little brighter.'), T('第 {n} 圈说的那一天，人人都说自己在场，不在场的也这么说。', 'Everybody was there on the day that course {n} tells about, including those who were not.')],
   quietdays: T('那几天什么大事也没有。这也值得刻下来。', 'Nothing much happened in those days, and that is worth carving too.'),
-  paint: [T('{a}家刷成了{n}。猫在门口想了半天，才敢进去。', '{a}\'s house is {n} now. The cat thought it over for some time before going in.'), T('{a}家换了新颜色：{n}。傍晚看过去，整座房子好像在笑。', 'A new colour for {a}\'s house: {n}. In the evening light the whole place seems to smile.'), T('{a}把屋子刷成了{n}，鼻尖上也有一点。', '{a} painted the house {n}, and one nose as well.'), T('{a}家的新颜色是{n}。邮差走过了头，又笑着走回来。', 'The new colour of {a}\'s house is {n}. The post went straight past and came back laughing.')],
-  paintWork: [T('刚刷了新漆：{n}。老主顾从门前走过去，又倒着走回来。', 'Freshly painted: {n}. Old customers walk past and then walk back again.'), T('{n}换了颜色，大家都说早该这样。', 'A new coat of paint: {n}. Everybody says it was high time.'), T('{n}焕然一新，连门口的影子都好看了一点。', 'As good as new: {n}. Even the shadow by the door looks smarter.')],
+  paint: [T('{a}家刷成了{n}。猫在门口想了半天，才敢进去。', '{a}\'s house is {n} now. The cat thought it over for some time before going in.'), T('{a}家换了新颜色：{n}。傍晚看过去，整座房子好像在笑。', 'A new colour for {a}\'s house: {n}. In the evening light the whole place seems to smile.'), T('{a}把屋子刷成了{n}，鼻尖上也有一点。', '{a} painted the house {n}, and one nose as well.'), T('{a}家的新颜色是{n}。邮差走过了头，又笑着走回来。', 'The new colour of {a}\'s house is {n}. The post went straight past and came back laughing.'),
+    T('{a}家刷成{n}以后，麻雀专程飞来站了一排，像在合影。', 'Now that {a}\'s house is {n}, the sparrows have come specially and sit in a row as if for a photograph.'), T('{a}家的新漆是{n}，还没干。门上有一个小手印，决定留着。', 'The new paint at {a}\'s is {n} and still wet. There is a small handprint on the door, and it is going to stay.'),
+    T('{a}在五种颜色里挑了一早上，最后选了{n}，因为中午饿了。', '{a} spent the morning choosing between five colours. It became {n}, because by then it was time for lunch.'), T('{a}家现在是{n}的。对门的人搬了椅子出来，说这边风景更好了。', '{a}\'s house is {n} now. The people across the way have put chairs outside and say that the view has improved.')],
+  paintWork: [T('刚刷了新漆：{n}。老主顾从门前走过去，又倒着走回来。', 'Freshly painted: {n}. Old customers walk past and then walk back again.'), T('{n}换了颜色，大家都说早该这样。', 'A new coat of paint: {n}. Everybody says it was high time.'), T('{n}焕然一新，连门口的影子都好看了一点。', 'As good as new: {n}. Even the shadow by the door looks smarter.'),
+    T('{n}刷好了。剩下的半桶漆，刷了门口那条长凳。', 'The painting is done: {n}. The half pot that was left over went on the bench outside.'), T('{n}换了一身新衣服，站在街上，有点不好意思。', 'All dressed up and a little shy about it: {n}.')],
 }
 /** Letters from those who have gone to see the world. */
 export const LETTERS: readonly (Text & { /** Only from this port, counted as in PORTS. */ port?: number })[] = [

@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { CHAPTERS, freeSetup } from '../src/web/minigames/firefly-glen/chapters'
 import { act, createGlen, FEATURES, festive, hourOf, step, type Glen } from '../src/web/minigames/firefly-glen/glen'
 import { help } from '../src/web/minigames/firefly-glen/helper'
+import { omenLight } from '../src/web/minigames/firefly-glen/omens'
 import { NAMES } from '../src/web/minigames/firefly-glen/people'
 
 test.use({ viewport: { width: 1000, height: 700 }, launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
@@ -157,6 +158,34 @@ test('the town book leads to every house: a colour is tried, paid for and kept, 
   await expect(card.locator('.fg-rings li').first()).toContainText(chosen)
 })
 
+test('a good omen comes when its light is full, its card makes way for the view, and one button leads back to it', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  const g = city(); g.omens = {}; g.tally.harvest = 400; g.given.omengoldfish = omenLight('goldfish', 1) - 5
+  const game = await open(page, 0, { saved: g })
+  await game.getByRole('button', { name: '接着上次' }).click()
+  await page.keyboard.press('Space')
+  const book = game.getByRole('dialog', { name: '小镇手册' }), card = game.locator('.fg-card[data-kind=omen]'), before = await glow(game)
+  const find = async (name: RegExp) => { await page.keyboard.press('b'); await book.getByRole('tab', { name: '建设' }).click(); await book.getByRole('button', { name }).click() }
+  // Another one is still on its way: the card says what it is waiting for.
+  await find(/^招手猫/)
+  await expect(card).toContainText('四方来客')
+  await expect(card.locator('.fg-needs li').first()).toContainText('来过 14 位访客')
+  await find(/^空中金鱼/)
+  await expect(card).toContainText('年年有余')
+  await expect(card.getByRole('button', { name: '去看看它' })).toHaveCount(0)
+  await card.getByRole('button', { name: /献上 5 点光/ }).click()
+  await expect(game.locator('.fg-banner')).toContainText('空中金鱼')
+  await expect(card).toHaveCount(0)
+  await expect.poll(() => glow(game)).toBe(before - 5)
+  await find(/^空中金鱼/)
+  await expect(card.locator('.fg-boons li[data-on]')).toContainText('每天多 5 份粮食')
+  await card.getByRole('button', { name: '去看看它' }).click()
+  await page.keyboard.press('b')
+  await expect(book.locator('.fg-notes li').first()).toContainText('金鱼')
+  expect(errors).toEqual([])
+})
+
 test('every person has a page with a family, a way so far, and links to the people they know', async ({ page }) => {
   const g = city(); for (let i = 0; i < 1440 * 14; i++) { step(g); if (g.t % 60 === 0) help(g) } g.events = []
   // Somebody who was born here and somebody who has set out.
@@ -178,10 +207,15 @@ test('every person has a page with a family, a way so far, and links to the peop
   await expect(book.locator('.fg-folk').first()).toBeVisible()
 })
 
-test('the page says so when the device cannot draw in 3D', async ({ page }) => {
-  await page.addInitScript(() => { const make = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return kind.startsWith('webgl') ? null : make.call(this, kind as '2d', ...rest as []) } as typeof make })
+test('the page says so when the device cannot draw in 3D, and opens the valley once it can', async ({ page }) => {
+  await page.addInitScript(() => { const make = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return kind.startsWith('webgl') && !('mended' in window) ? null : make.call(this, kind as '2d', ...rest as []) } as typeof make })
   await page.goto('/#minigames/firefly-glen/1')
-  await expect(page.getByTestId('firefly-glen').getByRole('alert')).toContainText('此设备无法启动 3D 画面', { timeout: 60_000 })
+  const game = page.getByTestId('firefly-glen'), alert = game.getByRole('alert')
+  await expect(alert).toContainText('3D 画面没能打开', { timeout: 60_000 })
+  await page.evaluate(() => { Object.assign(window, { mended: true }) })
+  await alert.getByRole('button', { name: '再试一次' }).click()
+  await expect(game).toHaveAttribute('data-ready', 'true', { timeout: 90_000 })
+  await expect(alert).toHaveCount(0)
 })
 
 test.describe('with a finger', () => {

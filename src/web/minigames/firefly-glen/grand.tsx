@@ -1,15 +1,18 @@
 // Cards about what the town builds and grows: homes and workshops, the notice board, main buildings, the great tree,
 // pretty corners, skyboats, bridges, and how far the town has come.
 import { useEffect, useState, type ReactNode } from 'react'
-import { able, affords, blessRoom, boatEvery, boughLevel, boughRoom, boughSum, canGrow, canPaint, canRaise, canRing, carvings, DAY, dayOf, decoPrice, designs, folkById, homesIn, hopeProgress, improves, isBuilt, isHome, larder, LEVELS, mainLevel, mainNeeds, mayBuild, nameOf, nextLevel, opens, pays, priceOf, prosperity, seasonCount, seasonOf, seasonsOf, signName, siteRoom, stands, starPrice, storeys, tellEntry, tierOf, tierStage, towerLight, uncarved, workAt, workName, type Glen, type Site } from './glen'
+import { able, affords, blessRoom, boatEvery, boughLevel, boughRoom, boughSum, canGrow, canPaint, canRaise, canRing, carvings, DAY, dayOf, decoPrice, designs, folkById, homesIn, hopeProgress, improves, isBuilt, isHome, larder, LEVELS, mainLevel, mainNeeds, mayBuild, mostTier, nameOf, nextLevel, nextStage, opens, pays, priceOf, raisePrice, prosperity, seasonCount, seasonOf, seasonsOf, signName, siteRoom, stands, starPrice, storeys, tellEntry, tierOf, towerLight, uncarved, workAt, workName, type Glen, type Site } from './glen'
 import { hopeByKey } from './hopes'
 import { Icon, type IconName } from './icons'
 import { isleById } from './isles'
-import { Badge, Bar, cap, Cost, doing, Feast, giftIcon, giftWords, houseName, Person, Pic, Pips, Sheet, words, type Desk } from './panels'
-import { BLESSINGS, BOUGHS, boughLight, COATS, DECOS, FLOOR, decoById, isCivic, isMain, isSpan, PAINT_PRICE, PORTS, ringLight, SIGN_STARS, SIGNS, stageOf, STAGES, TOP_MAIN, TOP_TIER, WORKS, type StageDef } from './works'
+import { growsUp } from './lofts'
+import { FORMS } from './omens'
+import { Badge, Bar, cap, Cost, doing, Feast, giftIcon, giftWords, GoThere, houseName, Person, Pic, picOf, Pips, Sheet, words, type Desk } from './panels'
+import { BLESSINGS, BOUGHS, boughLight, COATS, DECOS, FLOOR, decoById, isCivic, isSpan, mainStage, PAINT_PRICE, PORTS, ringLight, SIGN_STARS, SIGNS, stageOf, STAGES, TOP_MAIN, topTier, WORKS, type StageDef } from './works'
 import { roofOf } from './view/paints'
 import { ACT_WORDS, MAIN_WORDS, MIRACLE_WORDS, SEASONS, UI, WORK_WORDS } from './words'
 import { wishById } from './wishes'
+import { Extras, FormPart, Ideas, Omens, Pour, Someday } from './wonders'
 import { LAND_NAMES, landOfPlot, LANDS, plotById, slotById, type LandId, type MainId, type WorkId } from './world'
 
 export const LAND_ICONS: Readonly<Record<LandId, IconName>> = { glen: 'tree', wish: 'promise', herb: 'leaf', mount: 'temple', haven: 'boat', star: 'star' }
@@ -24,11 +27,9 @@ export function news(g: Glen, land: LandId): number {
 }
 
 // ---- Building --------------------------------------------------------------------------------------------------------
-/** A picture's name for a building in the state it is in, or in the next one. */
-export const picOf = (g: Glen, id: string, tier = isMain(id) ? Math.max(1, mainLevel(g, id)) : tierOf(g, id)) => id === 'tower' ? `work:tower:${seasonsOf(g) || seasonOf(g)}` : `work:${isHome(id) ? id : workAt(id)}:${tier}${g.coats[id] ? ':' + g.coats[id] : ''}`
 export function SiteLine({ desk, s }: { desk: Desk; s: Site }) {
   const { locale } = desk, say = words(locale), home = isHome(s.plot), name = home && s.tier > 1 ? houseName(desk.g, s.plot, locale) : say(workName(s.work))
-  return <div className="fg-siteline"><Pic desk={desk} name={s.plot === 'tower' ? `work:tower:${seasonsOf(desk.g)}${seasonOf(desk.g)}` : picOf(desk.g, s.plot, s.tier)} icon="build" size={46} /><span><b>{s.plot === 'tower' && s.tier > 1 ? say(UI.laying, { n: s.tier }) : say(s.tier > 1 ? UI.raising : UI.site, { n: name })}</b><span className="fg-joy" data-kind="build"><Bar share={s.done / s.need} label={`${Math.round(s.done / s.need * 100)}%`} /><b>{Math.min(99, Math.round(s.done / s.need * 100))}%</b></span></span></div>
+  return <div className="fg-siteline"><Pic desk={desk} name={s.plot === 'tower' ? `work:tower:${seasonsOf(desk.g)}${seasonOf(desk.g)}` : picOf(desk.g, s.plot, s.tier, undefined, s.loft && [...desk.g.lofts[s.plot] ?? [], s.loft])} icon="build" size={46} /><span><b>{s.plot === 'tower' && s.tier > 1 ? say(UI.laying, { n: s.tier }) : say(s.tier > 1 ? UI.raising : UI.site, { n: name })}</b><span className="fg-joy" data-kind="build"><Bar share={s.done / s.need} label={`${Math.round(s.done / s.need * 100)}%`} /><b>{Math.min(99, Math.round(s.done / s.need * 100))}%</b></span></span></div>
 }
 /** One plan with its price. `land` asks for a home on a certain isle. */
 export function Plan({ desk, w, land }: { desk: Desk; w: WorkId; land?: LandId }) {
@@ -46,10 +47,13 @@ export function BoardCard({ desk }: { desk: Desk }) {
 /** What the next improvement of a building would cost and bring. */
 export function Improve({ desk, id }: { desk: Desk; id: string }) {
   const { g, locale } = desk, say = words(locale); if (!g.can.includes('tier') || !improves(id)) return null
-  const tier = tierOf(g, id), work = workAt(id), site = g.sites.find(s => s.plot === id), next = tier + 1, price = tier < TOP_TIER ? priceOf(work, next) : null, late = tier < TOP_TIER && g.stage < tierStage(id, next), full = g.sites.length >= siteRoom(g), what = work === 'home' ? UI.raiseHome : isCivic(id) ? UI.raiseTown : WORKS[work].gives ? UI.raiseShop : UI.raisePlace
-  return <section className="fg-improve"><h4>{say(UI.raise)} <Pips n={tier} of={TOP_TIER} label={say(UI.tier, { n: tier })} /></h4>
-    {site ? <SiteLine desk={desk} s={site} /> : !price ? <p className="fg-quiet">{say(UI.raiseTop)}</p> : <>
-      <button type="button" className="fg-deal" data-glow={canRaise(g, id) && !full && pays(g, price) || undefined} disabled={!canRaise(g, id) || full || !pays(g, price)} onClick={() => desk.ask({ type: 'raise', id })}><Pic desk={desk} name={picOf(g, id, next)} icon="up" size={58} /><span><b>{say(UI.raise)} · {say(UI.tier, { n: next })}</b><small>{say(late ? UI.raiseStage : full ? UI.raiseFull : what, { n: tierStage(id, next) })}</small></span><Cost desk={desk} cost={price} /></button></>}
+  const tier = tierOf(g, id), work = workAt(id), site = g.sites.find(s => s.plot === id), next = tier + 1, most = mostTier(id), price = tier < most ? raisePrice(g, id) : null, late = tier < most && g.stage < nextStage(g, id), full = g.sites.length >= siteRoom(g), what = work === 'home' ? UI.raiseHome : isCivic(id) ? UI.raiseTown : WORKS[work].gives ? UI.raiseShop : UI.raisePlace
+  const beyond = tier >= topTier(id)
+  return <section className="fg-improve"><h4>{say(beyond && most > tier ? growsUp(id) ? UI.loft : UI.grace : UI.raise)} <Pips n={tier} of={most} label={say(UI.tier, { n: tier })} /></h4>
+    <Extras desk={desk} id={id} />
+    {site ? <SiteLine desk={desk} s={site} /> : !price ? <p className="fg-quiet">{say(UI.raiseTop)}</p> : beyond ? <Ideas desk={desk} id={id} late={late ? say(UI.raiseStage, { n: nextStage(g, id) }) : ''} full={full} /> : <>
+      <button type="button" className="fg-deal" data-glow={canRaise(g, id) && !full && pays(g, price) || undefined} disabled={!canRaise(g, id) || full || !pays(g, price)} onClick={() => desk.ask({ type: 'raise', id })}><Pic desk={desk} name={picOf(g, id, next)} icon="up" size={58} /><span><b>{say(UI.raise)} · {say(UI.tier, { n: next })}</b><small>{say(late ? UI.raiseStage : full ? UI.raiseFull : what, { n: nextStage(g, id) })}</small></span><Cost desk={desk} cost={price} /></button></>}
+    {!beyond && <Someday desk={desk} id={id} />}
   </section>
 }
 export function HouseCard({ desk, id }: { desk: Desk; id: string }) {
@@ -100,16 +104,12 @@ export function TowerCard({ desk }: { desk: Desk }) {
 }
 
 // ---- Light for the great things --------------------------------------------------------------------------------------
-/** A jar that is being filled, with a button that pours in what there is. */
-function Pour({ desk, given, need, label, onPour }: { desk: Desk; given: number; need: number; label: string; onPour: () => void }) {
-  const { g, locale } = desk, say = words(locale), n = Math.max(0, Math.min(Math.floor(g.glow), need - given))
-  return <><p className="fg-joy" data-kind="glow"><Icon name="glow" size={18} /><Bar share={given / need} label={`${given} / ${need}`} /><b>{given}/{need}</b></p><button type="button" className="fg-main" data-glow={g.glow >= need - given || undefined} disabled={n < 1} onClick={onPour} aria-label={`${label}: ${say(UI.offer, { n })}`}><Icon name="glow" size={22} />{say(UI.offer, { n })}</button></>
-}
 export function TreeCard({ desk }: { desk: Desk }) {
   const { g, locale } = desk, say = words(locale), need = nextLevel(g), next = LEVELS[g.level] ?? [], boughs = g.can.includes('bough') && g.level > 2, [pick, setPick] = useState<string>(''), light = boughLight(boughSum(g)), room = boughRoom(g) - BOUGHS.filter(b => boughLevel(g, b.id)).length, busy = BOUGHS.find(b => (g.given['bough' + b.id] ?? 0) > 0 && canGrow(g, b.id)), chosen = BOUGHS.find(b => b.id === (pick || busy?.id))
-  return <Sheet kind="tree" desk={desk} title={say(UI.tree)} lead={<Badge name="tree" tone="tree" />} sub={<>{say(UI.treeLevel, { n: g.level })} <Pips n={g.level} of={5} label={say(UI.treeLevel, { n: g.level })} />{g.rings > 0 && <> · {say(UI.rings)} {g.rings}</>}</>}>
+  return <Sheet kind="tree" desk={desk} title={say(g.form ? FORMS[g.form].name : UI.tree)} lead={<Badge name="tree" tone="tree" />} sub={<>{say(UI.treeLevel, { n: g.level })} <Pips n={g.level} of={5} label={say(UI.treeLevel, { n: g.level })} />{g.rings > 0 && <span className="fg-beside">{say(UI.rings)} {g.rings}</span>}</>}>
     {need > 0 ? <><p>{say(UI.treeSay)}</p><p className="fg-quiet">{g.level === 3 ? `${say(UI.unlocks, { n: say(MIRACLE_WORDS.lamp.name) })} · ${say(UI.unlockGate)}` : next.length ? say(UI.unlocks, { n: next.map(k => say(MIRACLE_WORDS[k].name)).join(' + ') }) : say(UI.unlockCheap)}</p>
       <Pour desk={desk} given={g.fed} need={need} label={say(UI.tree)} onPour={desk.offer} /></> : !boughs ? <p>{say(UI.treeFull)}</p> : null}
+    {boughs && <FormPart desk={desk} />}
     {boughs && <><h4>{say(UI.boughs)}</h4>
       <ul className="fg-tiles">{BOUGHS.map(b => { const l = boughLevel(g, b.id), can = canGrow(g, b.id); return <li key={b.id}><button type="button" data-on={l > 0 || undefined} data-can={can || undefined} aria-pressed={chosen?.id === b.id} onClick={() => setPick(b.id)}><Pic desk={desk} name={'bough:' + b.id} icon="bough" size={54} /><b>{say(b.name)}</b><Pips n={l} of={2} label={`${l} / 2`} /></button></li> })}</ul>
       {chosen && <div className="fg-chosen"><p><b>{say(chosen.name)}</b> {say(boughLevel(g, chosen.id) ? chosen.more : chosen.boon)}</p>{boughLevel(g, chosen.id) > 1 ? <p className="fg-quiet">{say(UI.mainFull)}</p> : canGrow(g, chosen.id) ? <Pour desk={desk} given={g.given['bough' + chosen.id] ?? 0} need={light} label={say(chosen.name)} onPour={() => desk.ask({ type: 'grow', id: chosen.id })} /> : <p className="fg-quiet">{say(UI.boughWait)}</p>}</div>}
@@ -121,10 +121,11 @@ export function MainCard({ desk, id }: { desk: Desk; id: MainId }) {
   const { g, locale } = desk, say = words(locale), w = MAIN_WORDS[id], level = mainLevel(g, id), need = mainNeeds(g, id), stage = STAGES.find(s => s.main === id)!
   return <Sheet kind="main" desk={desk} title={say(w.name)} lead={<Pic desk={desk} name={`work:${id}:${Math.max(1, level)}`} icon="temple" size={72} />} sub={<>{say(stage.name)} <Pips n={level} of={TOP_MAIN} label={say(UI.treeLevel, { n: level })} /></>}>
     <p className="fg-say">{say(w.say)}</p>
-    <ol className="fg-boons">{w.boons.map((b, i) => <li key={i} data-on={i < level || undefined} data-next={i === level || undefined}><Icon name={i < level ? 'check' : 'lock'} size={17} /><span>{say(b)}</span></li>)}</ol>
-    {need > 0 ? <Pour desk={desk} given={g.given[id] ?? 0} need={need} label={say(w.name)} onPour={() => desk.ask({ type: 'lift', id })} /> : level >= TOP_MAIN ? <p className="fg-quiet">{say(UI.mainFull)}</p> : null}
+    {level < TOP_MAIN ? <div className="fg-chosen"><p><b>{say(UI.mainRise, { n: level + 1 })}</b> {say(w.boons[level])}</p>
+      {need > 0 ? <Pour desk={desk} given={g.given[id] ?? 0} need={need} label={say(w.name)} onPour={() => desk.ask({ type: 'lift', id })} /> : <p className="fg-quiet">{say(UI.mainStage, { n: mainStage(level + 1) })}</p>}</div> : <p className="fg-quiet">{say(UI.mainFull)}</p>}
     {level > 0 && (id === 'temple' ? <Blessings desk={desk} /> : id === 'dome' ? <Stars desk={desk} /> : id === 'beacon' ? <p className="fg-quiet"><Icon name="boat" size={18} />{g.boat ? say(UI.boatIn) : say(UI.boatNext, { n: Math.max(1, Math.min(boatEvery(g), g.boatDay - dayOf(g))) })}</p> : null)}
     {id === 'beacon' && g.boat && <button type="button" className="fg-soft" onClick={() => desk.open({ kind: 'boat', id: '' })}><Icon name="boat" size={19} />{say(UI.boat)}</button>}
+    {level > 0 && <><h4>{say(UI.mainGives)}</h4><ol className="fg-boons">{w.boons.slice(0, level).reverse().map((b, i) => <li key={i} data-on><Icon name="check" size={17} /><span>{say(b)}</span></li>)}</ol></>}
   </Sheet>
 }
 function Blessings({ desk }: { desk: Desk }) {
@@ -186,7 +187,8 @@ export function TownCard({ desk }: { desk: Desk }) {
     {at.kind === 'far' ? <><p className="fg-joy"><span>{say(UI.prosper)}</span><Bar share={at.share} label={say(UI.prosper)} /><b>{prosperity(g)}/{next!.needs}</b></p><p className="fg-quiet">{say(g.stage < 2 && at.share < .5 ? UI.stageTree : UI.isleFar)}</p></>
       : at.kind === 'near' ? <button type="button" className="fg-deal" data-glow onClick={() => desk.open({ kind: 'span', id: next!.span! })}><Icon name="span" size={28} /><span><b>{say(WORK_WORDS[next!.span!].name)}</b><small>{say(UI.isleNear, { n: say(isleById.get(next!.land as 'wish')!.name) })}</small></span></button>
         : at.kind === 'main' && main ? isBuilt(g, main) ? null : <><p>{say(UI.mainNext, { n: say(isleById.get(next!.land as 'wish')!.name), m: say(MAIN_WORDS[main].name) })}</p>{g.sites.some(s => s.work === main) ? <SiteLine desk={desk} s={g.sites.find(s => s.work === main)!} /> : <Plan desk={desk} w={main} />}</> : <p className="fg-quiet">{say(UI.stageAll)}</p>}
-    {g.can.includes('hope') && <><h4>{say(UI.hopes)}</h4>{g.hopes.length ? <ul className="fg-goals">{g.hopes.map(h => { const def = hopeByKey.get(h.key); return def && <li key={h.id}><Icon name="goal" size={20} /><span>{say(def.text, { n: h.n })}<small><Icon name={giftIcon(h.gift)} size={14} />{giftWords(h.gift, locale)}</small></span><b>{Math.floor(hopeProgress(g, h))}/{h.n}</b></li> })}</ul> : <p className="fg-quiet">{say(UI.noHope)}</p>}</>}
+    {g.can.includes('hope') && <><h4>{say(UI.hopes)}</h4>{g.hopes.length ? <ul className="fg-goals">{g.hopes.map(h => { const def = hopeByKey.get(h.key); return def && <li key={h.id}><Icon name="goal" size={20} /><span>{say(def.text, { n: h.n })}<small><Icon name={giftIcon(h.gift)} size={14} />{giftWords(h.gift, locale)}</small></span><b>{Math.floor(hopeProgress(g, h))}/{h.n}</b><GoThere desk={desk} aim={def} name={say(def.text, { n: h.n })} /></li> })}</ul> : <p className="fg-quiet">{say(UI.noHope)}</p>}</>}
+    <Omens desk={desk} />
     <Feast desk={desk} />
   </Sheet>
 }

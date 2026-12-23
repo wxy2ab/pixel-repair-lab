@@ -1,18 +1,19 @@
 // The town book: the journal and the yearbook, a page for everybody's life, what stands on every land, the old halls,
 // pictures and settings.
 import { useState, type ReactNode } from 'react'
-import { able, affords, canRaise, DAY, folkById, hallNeeds, hallOpen, homeLand, homesIn, improves, isHome, larder, mainLevel, nameOf, nextHome, rankOf, relation, bondOf, siteRoom, tellEntry, tierOf, workAt, type Folk, type Glen, type Memory, type Traveller } from './glen'
-import { LAND_ICONS, picOf, Plan, SiteLine } from './grand'
+import { able, canRaise, DAY, folkById, hallNeeds, hallOpen, homeLand, homesIn, improves, isHome, larder, mainLevel, nameOf, nextHome, rankOf, relation, bondOf, mostTier, pays, raisePrice, siteRoom, tellEntry, tierOf, type Folk, type Glen, type Memory, type Traveller } from './glen'
+import { LAND_ICONS, Plan, SiteLine } from './grand'
 import { Icon, type IconName } from './icons'
 import { bio, dateAt, farewell, kin } from './life'
 import { dreamById } from './dreams'
-import { cap, Craft, doing, Face, Guide, houseName, jobOf, Person, Pic, Pips, words, type Desk, type Tab } from './panels'
+import { cap, Craft, doing, Face, Guide, houseName, jobOf, Person, Pic, picOf, Pips, words, type Desk, type Tab } from './panels'
 import { AGES, NAMES, TRAITS } from './people'
 import { captionOf, clock, dateOf } from './postcard'
 import type { Finish, Photo } from './save'
 import { storyById } from './tales'
 import { BONDS, HALLS, JOB_WORDS, RANKS, SEASONS, UI, WORK_WORDS, type Locale, type Text } from './words'
-import { CIVIC_IDS, isMain, MAIN_IDS, ORDER, PORTS, SPAN_IDS, TOP_MAIN, TOP_TIER, WORKS } from './works'
+import { CIVIC_IDS, isMain, MAIN_IDS, ORDER, PORTS, SPAN_IDS, TOP_MAIN, WORKS } from './works'
+import { Omens } from './wonders'
 import { LAND_NAMES, landOfPlot, ROOMS, type LandId, type WorkId } from './world'
 
 const TABS: readonly (readonly [Tab, IconName, Text])[] = [['story', 'book', UI.story], ['people', 'folk', UI.folkBook], ['works', 'build', UI.works], ['below', 'under', UI.below], ['album', 'photo', UI.album], ['settings', 'gear', UI.settings]]
@@ -86,7 +87,7 @@ function Works({ desk }: { desk: Desk }) {
   const { g, locale } = desk, say = words(locale), [land, setLand] = useState<LandId>(desk.land === 'all' ? 'glen' : desk.land), on = desk.lands.includes(land) ? land : 'glen', free = g.can.includes('tier'), full = g.sites.length >= siteRoom(g)
   const plans = [...SPAN_IDS, ...MAIN_IDS, ...ORDER].filter(w => w !== 'cottage' && WORKS[w].land === on && able(g, w) && (free || g.offers.includes(w))), home = able(g, 'cottage') && !!nextHome(g, on) && (free || g.offers.includes('cottage') && landOfPlot(nextHome(g)) === on)
   const built = g.built.filter(b => landOfPlot(b) === on), stood = [...built.filter(isMain), ...built.filter(b => !isMain(b) && !isHome(b)), ...homesIn(g).filter(h => landOfPlot(h) === on)], shared = CIVIC_IDS.filter(w => g.works.includes(w))
-  const tile = (id: string, name: string) => { const main = isMain(id), n = main ? mainLevel(g, id) : tierOf(g, id), up = !main && !full && canRaise(g, id) && affords(g, workAt(id), n + 1); return <li key={id}><button type="button" data-can={up || undefined} onClick={() => desk.open(main ? { kind: 'main', id } : { kind: 'house', id })}><Pic desk={desk} name={picOf(g, id)} icon={isHome(id) ? 'home' : 'build'} size={58} /><b>{name}</b>{id === 'tower' ? <small>{say(UI.courses, { n })}</small> : (main || free && improves(id)) && <Pips n={n} of={main ? TOP_MAIN : TOP_TIER} label={say(UI.tier, { n })} />}{up && <em><Icon name="up" size={15} /></em>}</button></li> }
+  const tile = (id: string, name: string) => { const main = isMain(id), n = main ? mainLevel(g, id) : tierOf(g, id), up = !main && !full && canRaise(g, id) && pays(g, raisePrice(g, id)); return <li key={id}><button type="button" data-can={up || undefined} onClick={() => desk.open(main ? { kind: 'main', id } : { kind: 'house', id })}><Pic desk={desk} name={picOf(g, id)} icon={isHome(id) ? 'home' : 'build'} size={58} /><b>{name}</b>{id === 'tower' ? <small>{say(UI.courses, { n })}</small> : (main || free && improves(id)) && <Pips n={n} of={main ? TOP_MAIN : mostTier(id)} label={say(UI.tier, { n })} />}{up && <em><Icon name="up" size={15} /></em>}</button></li> }
   return <>
     {desk.lands.length > 1 && <Switch label={say(UI.lands)} now={on} list={desk.lands.map(l => [l, say(LAND_NAMES[l]), LAND_ICONS[l]] as const)} onPick={setLand} />}
     <p className="fg-quiet"><Icon name="food" size={16} />{say(UI.larder, { n: Math.floor(larder(g)) })}</p>
@@ -94,6 +95,7 @@ function Works({ desk }: { desk: Desk }) {
     {(plans.length > 0 || home) && <><h3>{say(UI.canBuild)}</h3>{full && <p className="fg-quiet">{say(UI.raiseFull)}</p>}<ul className="fg-offers">{home && <li><Plan desk={desk} w="cottage" land={on} /></li>}{plans.map(w => <li key={w}><Plan desk={desk} w={w} /></li>)}</ul></>}
     {stood.length > 0 && <><h3>{say(UI.built)}</h3><ul className="fg-tiles">{stood.map(id => tile(id, isMain(id) || !isHome(id) ? say(WORK_WORDS[id as WorkId].name) : houseName(g, id, locale)))}</ul></>}
     {shared.length > 0 && on === 'glen' && <><h3>{say(UI.town)}</h3><ul className="fg-tiles">{shared.map(id => tile(id, say(WORK_WORDS[id].name)))}</ul></>}
+    {on === 'glen' && <Omens desk={desk} />}
     {g.marks.length > 0 && on === 'glen' && <><h3>{say(UI.promise)}</h3><ul className="fg-list">{g.marks.map(m => <li key={m} data-kind="mark"><b><Icon name="heart" size={15} />{say(storyById.get(m)!.name)}</b><small>{say(storyById.get(m)!.perk)}</small></li>)}</ul></>}
     {!stood.length && !plans.length && !home && <p className="fg-quiet">{say(UI.noOffer)}</p>}</>
 }

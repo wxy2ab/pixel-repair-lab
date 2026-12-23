@@ -14,14 +14,15 @@ export const towerLight = (g: Pick<Glen, 'tower'>) => storeys(g).reduce((sum, f)
 // ---- Carving ---------------------------------------------------------------------------------------------------------
 /** What people would want to remember, and how much. Whatever is not listed here is news for a day. */
 const WORTH: Readonly<Record<string, number>> = {
-  wed: 9, child: 9, love: 8, leave: 8, leave2: 8, rank3: 8, signOf: 8, dear: 5, moveout: 6, grown: 6, rank2: 6, hallFound: 6, sign: 6, older: 4, peace: 5, arrive: 4, arrive2: 4, kin: 5, friend: 3, hallWoken: 4, shrine: 4, banquet: 5, fest0: 5, fest1: 5, fest2: 5, fest3: 5, year: 3, ring: 2, hungry: 3, healed: 2, rainbow: 2, petals: 2, boat: 1,
+  wed: 9, child: 9, love: 8, leave: 8, leave2: 8, rank3: 8, signOf: 8, dear: 5, moveout: 6, grown: 6, rank2: 6, hallFound: 6, sign: 6, older: 4, peace: 5, arrive: 4, arrive2: 4, kin: 5, friend: 3, hallWoken: 4, shrine: 4, banquet: 5, fest0: 5, fest1: 5, fest2: 5, fest3: 5, year: 3, ring: 2, hungry: 3, healed: 2, rainbow: 2, petals: 2, boat: 1, grew: 9, grewTree: 9, grewUp: 7, omens: 10,
   // Only the page of a person has these.
-  word: 2, steps: 2, school: 3, count: 2, tooth: 2, helper: 2, taller: 2, trade: 4, mentor: 5, anniversary: 3, elder: 3,
+  saw: 5, word: 2, steps: 2, school: 3, count: 2, tooth: 2, helper: 2, taller: 2, trade: 4, mentor: 5, anniversary: 3, elder: 3,
 }
 export function worth(e: Pick<Entry, 'key'> & { big?: boolean }): number {
   const [kind, id, part] = e.key.split(':')
   switch (kind) {
-    case 'life': return WORTH[id] ?? 0
+    // The tree has a new shape, an omen has come or grown, a house has something new.
+    case 'life': return WORTH[id] ?? (/^form\d$/.test(id) ? 10 : /^o[a-z]+\d$/.test(id) ? 9 : /^x[a-z]+$/.test(id) ? 2 : 0)
     case 'story': case 'dream': return part === 'end' ? 10 : part === 'say' ? 0 : 3
     case 'stage': return 10
     case 'guest': return part && part !== 'back' ? 5 : 0

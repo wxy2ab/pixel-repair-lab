@@ -14,7 +14,7 @@ const TORSO = 0, HEAD = 1, ARM_L = 2, ARM_R = 3, LEG_L = 4, LEG_R = 5, SIX = 6
 /** Which hat somebody wears today: their own, one for the job, or a woolly one in winter. */
 export const hatFor = (look: Looks, job: string, cold: boolean) => cold ? 'wool' : job === 'farm' || job === 'greenhouse' ? 'straw' : job === 'bakery' ? 'toque' : look.hat
 export function personLimbs(kit: Kit, look: Looks, hat: string, scarf: boolean): Limb[] {
-  const paint: Paint = { skin: look.skin, hair: look.hairColor, cloth: look.cloth, trim: look.trim }, build = (parts: Part[], more?: Paint) => kit.build(parts.map(p => ({ ...p, paint: { ...paint, ...more } })), { shelter: false, ground: false, split: 3 })
+  const paint: Paint = { skin: look.skin, hair: look.hairColor, cloth: look.cloth, trim: look.trim }, build = (parts: Part[], more?: Paint) => kit.build(parts.map(p => ({ ...p, paint: { ...paint, ...more } })), { shelter: false, ground: false, split: 3, cells: [.045, .09] })
   const body = look.wear === 'tunic' ? 'folk' : look.wear === 'dress' ? 'folk-dress' : 'folk-coat', limbs: Limb[] = [
     { bone: TORSO, g: build([{ m: body, j: ['torso'] }, ...(scarf ? [{ m: 'wear-scarf', j: ['torso'] }] : [])]) },
     { bone: HEAD, g: build([{ m: 'folk', j: ['head'] }, { m: 'hair-' + look.hair, j: ['head'] }, ...(hat ? [{ m: 'hat-' + hat, j: ['head'] }] : [])], { c9544a: look.trim }) },
@@ -111,10 +111,11 @@ export class People {
   /** Remembers where everybody was before the next step of the simulation. */
   before(folk: readonly Folk[]) { for (const f of folk) { const w = this.actors.get(f.id); if (w) { w.px = f.x; w.pz = f.z; w.pd = f.deep } } }
   update(folk: readonly Folk[], options: { now: number; dt: number; part: number; cold: boolean; raining: boolean; peek: string; /** Whether a place is in the picture; people elsewhere are not drawn. */ sees(x: number, y: number, z: number): boolean; /** Too far away for anybody's shadow to show. */ far: boolean }) {
-    const { now, dt, part, cold, raining, peek, sees, far } = options, used = new Set<number>(), counts = new Map<Held, number>(), ease = 1 - Math.exp(-dt * 9), inside = new Map<string, number>()
+    const { now, dt, part, cold, raining, peek, sees, far } = options, used = new Set<number>(), counts = new Map<Held, number>(), ease = 1 - Math.exp(-dt * 9), inside = new Map<string, number>(); let changing = 0
     for (const f of folk) {
       used.add(f.id); let w = this.actors.get(f.id); const look = w?.look ?? lookOf(f), dress = `${hatFor(look, f.job, cold)}|${cold}|${f.age}`
-      if (!w || w.dress !== dress) {
+      // Winter clothes come out of the chests one after the other.
+      if (!w || w.dress !== dress && changing++ < 4) {
         const now = w && w.dress.endsWith(f.age) ? look : lookOf(f); w?.puppet.remove()
         const puppet = this.puppets.add(personLimbs(this.kit, now, hatFor(now, f.job, cold), cold), SIX)
         w = { puppet, look: now, dress: `${hatFor(now, f.job, cold)}|${cold}|${f.age}`, pose: w?.pose ?? new Float32Array(P.N), yaw: w?.yaw ?? f.face, stride: 0, x: f.x, y: 0, z: f.z, px: f.x, pz: f.z, pd: f.deep, py: 0, seen: w?.seen ?? { id: f.id, x: f.x, y: 0, z: f.z, face: 0, size: now.size, shown: false, below: false, room: '' }, fresh: true }; this.actors.set(f.id, w); this.seen.set(f.id, w.seen)
@@ -145,7 +146,7 @@ export class People {
     for (const [h, mesh] of this.held) { mesh.count = counts.get(h) ?? 0; if (mesh.count) mesh.instanceMatrix.needsUpdate = true }
   }
   /** Draws everybody again who is outdoors, for a picture taken from somewhere else. */
-  reveal() { for (const w of this.actors.values()) w.puppet.visible = w.seen.shown }
+  reveal() { for (const w of this.actors.values()) w.puppet.visible = w.seen.shown; this.puppets.flush() }
   private readonly hand = new THREE.Matrix4()
   private apply(w: Actor, p: Pose, x: number, y: number, z: number, place: number) {
     const s = w.look.size, u = w.puppet
