@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Bot } from '../src/web/minigames/hero-towers/bot'
+import { CheckpointEngine, isCheckpoint, restoreCheckpoint, saveCheckpoint } from '../src/web/minigames/hero-towers/checkpoint'
+import { enemyIntel, tacticsStage } from '../src/web/minigames/hero-towers/enemyTactics'
 import { ENDLESS_BIOMES, endlessLevel, endlessWave } from '../src/web/minigames/hero-towers/endless'
 import { ENEMIES } from '../src/web/minigames/hero-towers/enemies'
 import { Engine, STEP } from '../src/web/minigames/hero-towers/engine'
@@ -62,6 +64,83 @@ test('endless armies grow on every difficulty with exactly one mini or great bos
       hp = def.hp!
     }
   }
+})
+
+test('coordinated orders grow in number, variety and skill coverage without rerolling the bosses', () => {
+  for (const seed of [1,719,2019,0xffffffff]) for (const lanes of [1,2,3,4]) {
+    const sets = [new Set<string>(),new Set<string>()]
+    const kinds = [0,0]
+    const wave = (w: number) => endlessWave(seed,lanes,'normal',w)
+    for (let w = 1; w <= 125; w++) {
+      const def = wave(w)
+      const { groups, plan } = def
+      const stage = w < 21 ? 0 : w > 80 && w <= 100 ? 1 : -1
+      if (stage >= 0) {
+        const roster = new Set(groups.map(g => g.kind).filter(id => !ENEMIES[id].boss))
+        kinds[stage] += roster.size
+        for (const id of roster) sets[stage].add(id)
+      }
+      for (const g of groups) {
+        assert.ok(ENEMIES[g.kind] && g.path >= 0 && g.path < lanes && Number.isInteger(g.count) && g.count > 0)
+        if (g.drop) assert.ok(w >= 51 && g.drop[1] <= .55 && !g.horde)
+      }
+      if (w % 5 === 0) {
+        const old = endlessWave(seed,lanes,'normal',w,true,true,true,false)
+        const boss = (g: typeof groups[number]) => ENEMIES[g.kind].boss
+        assert.deepEqual(groups.filter(boss),old.groups.filter(boss))
+      }
+      if (w <= 20) { assert.equal(plan,undefined); continue }
+      const attacks = plan!.attacks
+      const count = w < 36 ? 1 : w < 61 ? 2 : w < 86 ? 3 : w < 111 ? 4 : 5
+      assert.equal(attacks.length,count)
+      assert.equal(new Set(attacks.map(a => a.name.en)).size,count)
+      assert.equal(new Set(attacks.map(a => a.path)).size,Math.min(lanes,count))
+      for (const a of attacks) {
+        assert.ok(a.name.en && a.name.zh && a.counter.en && a.counter.zh)
+        assert.ok(groups.some(g => g.path === a.path && g.delay === a.delay))
+      }
+    }
+    assert.ok(kinds[1] > kinds[0] * 2 && sets[1].size >= 34)
+    const preview = wave(100)
+    wave(153)
+    assert.deepEqual(wave(100),preview)
+    assert.ok(wave(100).groups.reduce((s,g) => s + g.count,0) >= 600)
+    assert.ok(wave(100).hp! < 15)
+    assert.ok(wave(51).groups.some(g => g.kind === 'crossbow' && g.drop))
+    const riders = (n: number) => wave(n).groups.find(g => g.kind === 'boarrider' && g.drop)?.count
+    assert.deepEqual([91,96,101,106,111,116].map(riders), [3,4,5,6,7,7])
+  }
+})
+
+test('late drills retain existing resistances and old saves keep their original endless rules', () => {
+  const opts = { seed:719, biome:'meadow', lanes:1 } as const
+  const current = endlessLevel(opts)
+  const old = endlessLevel(opts,'normal',true,true,true,true,false)
+  assert.deepEqual(current.map,old.map)
+  for (const [kind, debut, ability] of [
+    ['drummer',51,'march'], ['mosshulk',61,'warcry'], ['wraith',71,'veil'],
+    ['gargoyle',81,'march'], ['raider',91,'warcry'], ['wolf',101,'march'],
+  ] as const) {
+    const intel = (w: number) => enemyIntel(kind,tacticsStage(current,w)).map(s => s.kind)
+    assert.deepEqual(intel(debut),[ability,...intel(debut - 1)])
+    assert.deepEqual(enemyIntel(kind,tacticsStage(old,200)).map(s => s.kind),intel(debut - 1))
+    const e = new Engine(current)
+    e.wave = debut
+    assert.equal(e.spawnEnemy(kind,0,1).combat?.kit.ability,ability)
+  }
+  const before = new CheckpointEngine(old)
+  const bot = new Bot(before)
+  for (let tick = 0; tick < 1800; tick++) { bot.think(STEP); before.step(); before.drainEvents() }
+  const save = JSON.parse(JSON.stringify(saveCheckpoint(before)))
+  assert.equal(save.formations,undefined)
+  assert.equal(isCheckpoint({...save,formations:2}),false)
+  assert.equal(isCheckpoint({...save,formations:true,endless:undefined}),false)
+  const loaded = restoreCheckpoint(current,save)!
+  assert.equal(loaded.gold,before.gold)
+  assert.deepEqual(loaded.upcoming(99),before.upcoming(99))
+  assert.equal(loaded.upcoming(99)!.plan,undefined)
+  assert.equal(saveCheckpoint(loaded).formations,undefined)
+  assert.equal(saveCheckpoint(new CheckpointEngine(current)).formations,true)
 })
 
 test('the bot fights beyond the preview and the wave-20 boss can call in airborne reinforcements', () => {

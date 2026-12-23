@@ -2,6 +2,7 @@
 // headless bot both drive this class; nothing here touches the DOM or three.js.
 import { ENEMIES, ENEMY_UNLOCK } from './enemies'
 import { endlessWave } from './endless'
+import { endlessPay } from './endlessArmies'
 import { BossBattle } from './bossBattle'
 import type { BossDuel, BossEvent } from './bossDuels'
 import { EnemyTactics, tacticsStage, train, type EnemyCombat, type TacticEvent, type Resistance } from './enemyTactics'
@@ -445,7 +446,7 @@ export class Engine {
   get waveCount() { return this.level.endless ? Infinity : this.level.waves.length }
   private waveAt(index: number) {
     const { endless, waves, difficulty, map } = this.level
-    return endless && index >= waves.length ? endlessWave(endless.seed, map.lanes, difficulty, index + 1, this.level.antiSplash, this.level.tactics, !!this.level.reinforced) : waves[index]
+    return endless && index >= waves.length ? endlessWave(endless.seed, map.lanes, difficulty, index + 1, this.level.antiSplash, this.level.tactics, !!this.level.reinforced, !!this.level.formations) : waves[index]
   }
   get spawning() { return this.queue.length > 0 }
   drainEvents() { const out = this.events; this.events = []; return out }
@@ -1087,7 +1088,7 @@ export class Engine {
   spawnEnemy(kind: string, path: number, dist: number, lateral?: number, horde = false) {
     const def = ENEMIES[kind]
     let hp = def.hp * this.level.hpMul * this.waveHp * (horde ? .4 : 1)
-    const attack = (1 + .025 * (this.n - 1)) * this.level.dmgMul * (this.level.endless ? 1 + .035 * Math.max(0, this.wave - 1) : 1)
+    const attack = (1 + .025 * (this.n - 1)) * this.level.dmgMul * (this.level.endless ? 1 + (this.level.formations ? .02 : .035) * Math.max(0, this.wave - 1) : 1)
     const stage = tacticsStage(this.level, this.wave)
     if (this.level.reinforced) hp *= troopHealth(def, stage, horde)
     if (def.boss) hp *= bossHealthScale(this.n, def.boss) * (this.level.bossHpMul ?? 1)
@@ -1108,6 +1109,7 @@ export class Engine {
       guard: 0, ward: 0, wardT: 0, mendT: 0, mends: 0, hurtT: 9, resistT: 9, resist: 'armor',
       flash: 0, moving: true, dead: false, age: 0, dmgMul: attack, bounty: def.boss ? Math.round(def.bounty * this.level.bountyMul) : def.bounty * this.level.bountyMul / (this.level.crowd ?? 1),
     }
+    if (this.level.formations && !def.boss) e.bounty *= endlessPay(this.wave, this.level.difficulty)
     if (horde) { e.horde = true; e.bounty *= .1 }
     if (this.level.reinforced && !horde) e.openingGuard = openingGuard(def, stage)
     if (this.level.tactics) train(e, stage)
@@ -3454,7 +3456,7 @@ export class Engine {
     if (!def) return null
     const counts = new Map<string, number>()
     for (const g of def.groups) counts.set(g.kind, (counts.get(g.kind) ?? 0) + g.count)
-    return { index, tactics: !!this.level.tactics, tacticsStage: tacticsStage(this.level, index + 1), horde: !!def.horde, boss: def.boss, elite: !!def.elite, theme: def.theme, groups: [...counts.entries()].map(([kind, count]) => ({ kind, count })) }
+    return { index, tactics: !!this.level.tactics, tacticsStage: tacticsStage(this.level, index + 1), horde: !!def.horde, boss: def.boss, elite: !!def.elite, theme: def.theme, plan: def.plan, groups: [...counts.entries()].map(([kind, count]) => ({ kind, count })) }
   }
   boss() {
     let best: Enemy | null = null

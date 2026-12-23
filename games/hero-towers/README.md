@@ -15,6 +15,8 @@
 - 点地图上的城堡、顶栏城堡按钮或按 C 打开城堡面板，按 U 升级。每场从边境堡垒起步，依次花费 2,800、5,800、10,800 金币升级为铁卫城楼、王家要塞和天穹王城。二级起自动向城门前的单个目标射箭，满级每 2.2 秒造成 24 点物理伤害。城堡不增加生命，也不占用塔位。
 - 主线第 5 关起有混编增援。第 6、15、27、41、57 关依次加入盾枪先锋、猎法者、翔空翼骑、攻城号手和暮影督军。第 12 关起，基础生命至少 70、护甲至少 10% 的正规军拥有一次前锋格挡，首次受击若为物理伤害就会减免 55%。可以用快箭消耗格挡或用魔法攻击，敌情手册列出场上还剩多少人能格挡。
 - 无尽模式可选 8 种地形、1 至 4 路进攻和 4 档难度，也可以随机抽取地形和路线。「换张地图」会重新生成道路与塔位。敌军数量、生命和攻击逐波增长，第 5、15、25 等波出现小首领，第 10、20、30 等波出现大首领。无尽模式可以使用故事中培养的英雄和工坊升级，本局获得的经验仅对本局有效。
+- 无尽模式第 21 波起，每波都有协同进攻。第 36、61、86、111 波起分别增至两、三、四、五队。在下一波面板点「敌情」可暂停，查看各队的出发时间、路线和反制方式。第 51 波起有弩手空降，第 71 波起有封塔队，第 91 波起飞骑与空降骑手夹击。第 101 波后仍有新战技。
+- 无尽新战局前期提高普通兵赏金，随后随波次降低单兵赏金。首领保留原赏金。自动布防会在塔位及升级用尽后用余款升级城堡。已保存的旧战局沿用原来的波次、技能和经济规则。
 - 九位英雄分别成长。通关第 3 关招募火焰刺客绯岚，适合灼烧和收割。第 8 关招募飞龙领主苍隼，擅长击退和对空。第 16 关招募暗影统领夜铎，擅长召唤和汲取。每次升级都有特效，5、10、15 级会逐步穿戴新装备，外观本身不加属性。英雄选择页可以查看四个阶段的造型。
 - 战前选择和战斗建造时可查看各塔用途与短板。箭塔克轻甲，普攻独立射击，游侠的副箭伤害为主箭的 50%。箭雨最多命中 5 人，毒云持续 2 秒并同时影响至多 4 个地面目标。魔法塔优先照顾前排重甲，3 级起有一枚 45% 伤害的副弹，暗影专精的汲魂暗球最多弹两次，每跳减半。元素塔未专精时，雷击只额外跳一次，保留 45% 伤害。
 - 炮塔、炸弹塔、爆炸鼠巢适合地面密集路段。气球投弹仅对地溅射，火箭优先追踪空军。地震塔靠近弯道，巨弩对准直道。塔升级和专精会改变发射、飞行或命中特效。连续击退会逐次减半，反复定身、眩晕也会缩短持续时间。
@@ -63,6 +65,7 @@
 - [无尽生成器](../../src/web/minigames/hero-towers/endless.ts) 使用独立的地图与波次随机序列。[战场存档](../../src/web/minigames/hero-towers/checkpoint.ts) 记录战局初值和成功执行的操作。
 - [动作与震动](../../src/web/minigames/hero-towers/motion.ts) 控制首领出场反馈。[成就目录](../../src/web/minigames/hero-towers/achievementCatalog.ts) 定义目标和线索，[战斗记录](../../src/web/minigames/hero-towers/achievements.ts) 累计数据并去除重复读档的计数，[成就殿](Hall.tsx) 展示进度。
 - [奖励表](../../src/web/minigames/hero-towers/rewards.ts) 使用成就 ID 保存领取和装备记录。[奖励库](Rewards.tsx) 与战场共用[皮肤模型](../../src/web/minigames/hero-towers/skins.ts)、[武器和施法特效](../../src/web/minigames/hero-towers/skinCombat.ts)和[击杀特效与光环](../../src/web/minigames/hero-towers/finisher.ts)。修改 [Sculta 模型](../../models/hero-towers)后，先运行 `npm run models:build` 和 `npm run models:check`。调整物品样式或排列后，用 `node scripts/build-hero-towers-wardrobe.mjs` 从实际模型和特效重建[缩略图](art/wardrobe.webp)。脚本使用 Playwright，设置 `PLAYWRIGHT_CHANNEL=chrome` 可选用本机 Chrome。
+- `node --import tsx scripts/hero-towers-endless-run.ts --seed=719 --lanes=1 --difficulty=normal --waves=105` 用真实引擎逐帧自动布防，输出每波收支、兵力、施法、漏怪和首领击杀数的 CSV。默认使用初始骑士、空工坊。加 `--legacy` 可对照上一版无尽规则。换波时可能仍有敌人在场，`onRoad` 为当时存活敌人数，`bossKills` 为实际累计击杀的首领数。
 - 运行 `node --import tsx scripts/hero-towers-economy.ts --all --seeds=3` 可以对照增援前后每关的敌数、总生命、预算、单塔投入、同预算混编测试和各专精普攻首击击杀率。
 - `node --import tsx scripts/check-hero-towers-balance.mjs fresh 1,2,3,4` 以固定种子模拟第一章。末尾加 `legacy` 可对比旧版。把关卡列表改为 `all` 可模拟全战役与可选任务。
 - `node --import tsx --test "tests/hero-towers*.test.ts"` 检查关卡、剧情、无尽波次、读档、成就和特效。

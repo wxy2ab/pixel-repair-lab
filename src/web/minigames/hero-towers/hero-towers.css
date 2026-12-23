@@ -124,6 +124,13 @@
 .ht-next-guide:hover { background: #92682c88; }
 .ht-next-threat { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; padding: 3px 9px 6px; color: #ffe6b2; }
 .ht-next-threat span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ht-next[data-plan] { border-color: #ab995aab; }
+.ht-next[data-plan] .ht-next-bar { color: #ffe29a; }
+.ht-next-more { flex: none; white-space: nowrap; padding: 2px 4px; border-radius: 5px; background: #674330; color: #ffdcb3; font-size: .77rem; }
+.ht-next-plan { display: flex; align-items: flex-start; gap: 6px; min-width: 0; margin: 0; padding: 1px 9px 7px; line-height: 1.4; color: var(--ht-mint); }
+.ht-next-plan svg { flex: none; margin-top: 1px; }
+/* The guide displays the full counter. Leave space for the boss warning and roster on the field. */
+.ht-next-plan span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* Moved by the player: --x and --y are shares of the room left over, so no size of window or panel pushes it off screen. */
 .hero-towers .ht-next[data-placed] { right: auto; bottom: auto; left: calc(var(--x) * 100%); top: calc(var(--ht-next-top) + var(--y) * (100% - var(--ht-next-top) - var(--ht-next-foot)));
   transform: translate(calc(var(--x) * -100%), calc(var(--y) * -100%)); }
@@ -137,6 +144,9 @@
 @container hero-towers (max-width: 460px) {
   .ht-next-bar span { display: none; }
   .ht-next-bar small { display: block; flex: 1; font-size: inherit; white-space: nowrap; }
+  .hero-towers .ht-next[data-plan] { max-width: min(300px, 100% - 16px); }
+  .hero-towers .ht-next[data-plan] .ht-next-bar { gap: 4px; padding-inline: 5px; }
+  .ht-next[data-plan] .ht-next-bar small { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
 .ht-next-bar b { color: var(--ht-gold); }
 .ht-next-bar svg { flex: none; }
@@ -479,6 +489,11 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
   .ht-panel { top: 50px; bottom: 8px; left: auto; right: 8px; width: min(330px, 46cqw); max-height: none; }
   .ht-next { display: none; }
 }
+@container hero-towers (320px <= height <= 460px) and (width >= 560px) {
+  /* Landscape phones keep the plan and intel button until a live boss or panel needs that space. */
+  .hero-towers:not([data-aiming]):not(:has(.ht-panel, .ht-boss)) .ht-next[data-plan] { display: grid; --ht-next-foot: 78px; }
+  .ht-next[data-plan] > div { display: none; }
+}
 @container hero-towers (max-height: 530px) {
   .ht-build { padding: 6px; gap: 4px; }
   .ht-build .ht-info { padding: 5px 7px; gap: 3px; }
@@ -606,6 +621,15 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
 .ht-guide-nav button[aria-pressed=true] { color: var(--ht-mint); }
 .hero-towers .ht-guide-button:hover, .ht-enemy-guide button:hover { background: #454333; border-color: var(--ht-gold); }
 .ht-guide-scroll { overflow: auto; overscroll-behavior: contain; padding: 0 14px 14px; scrollbar-color: #7185a2 #101c32; }
+.ht-guide-plan { margin-bottom: 9px; padding: 9px 12px; border-radius: 9px; border: 1px solid #e5c56c63;
+  background: linear-gradient(115deg,#71512d57,#243b4c66); overflow-wrap: anywhere; }
+.ht-guide-plan h3 small { margin-left: auto; font-weight: 500; }
+.ht-guide-plan ol { list-style: none; padding: 0; margin: 0; }
+.ht-guide-plan li { margin-top: 6px; }
+.ht-guide-plan li + li { padding-top: 6px; border-top: 1px solid #c6cfff27; }
+.ht-guide-plan h4 { flex-wrap: wrap; }
+.ht-guide-plan time, .ht-guide-plan h4 b { font-size: .8rem; color: var(--ht-gold); white-space: nowrap; }
+.ht-guide-plan h4 b { color: #96e2ff; border-radius: 5px; padding: 0 5px; background: #0b1c2aab; }
 .ht-guide-scroll article, .ht-legend section { padding: 12px 14px; border-radius: 10px; background: #324f7833; border: 1px solid var(--ht-line); }
 .ht-guide-scroll article + article, .ht-legend section { margin-top: 9px; }
 .ht-guide-scroll h3, .ht-guide-scroll h4 { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 1rem; color: #fff1d2; }

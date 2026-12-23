@@ -57,8 +57,8 @@ export function Endless({ locale, options, change, start }: {
     <div className="setup-options">
       <small className="kicker">{zh ? '最高纪录 · 第 ' + endlessRecord() + ' 波' : 'Best wave · ' + endlessRecord()}</small>
       <h2>{zh ? '无尽模式' : 'Endless'}</h2>
-      <p>{zh ? '敌军逐波增多、变强。每 5 波迎战小首领，每 10 波改由大首领领军。' :
-        'Each wave is larger and stronger. Face a mini boss every fifth wave and a great boss every tenth.'}</p>
+      <p>{zh ? '每 5 波迎战小首领，每 10 波改由大首领领军。第 21 波起多兵种协同，第 51 波起提防空降。' :
+        'Mini bosses every 5 waves, great bosses every 10. Mixed squads from wave 21, airborne raids from 51.'}</p>
       <label>{zh ? '战场地形' : 'Terrain'}
         <select value={biome} onChange={event => change({...options, biome:event.target.value as Setup['biome']})}>
           <option value="random">{zh ? '随机地形' : 'Random terrain'}</option>

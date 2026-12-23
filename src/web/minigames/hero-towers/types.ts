@@ -389,6 +389,8 @@ export interface SpawnGroup { kind: string; count: number; gap: number; delay: n
   drop?: [number, number] }
 export interface WaveDef { groups: SpawnGroup[]; boss?: 1 | 2 | 3
   horde?: boolean
+  /** Coordinated attacks shown before an endless wave. */
+  plan?: { name: Text; counter: Text; attacks: { name: Text; counter: Text; path: number; delay: number }[] }
   /** Several mini bosses march together. */
   elite?: boolean
   /** What kind of wave it is: rush, swarm, armored, air, siege and so on. */
@@ -415,6 +417,8 @@ export interface LevelDef {
   reinforced?: boolean
   /** In endless play waves is only the opening preview. Later waves come from the seed and wave number. */
   endless?: EndlessOptions
+  /** Mixed endless columns, tactical reserves and the corresponding income curve. */
+  formations?: boolean
   /** Optional missions use their own ID. Their number only controls combat scaling. */
   questId?: string
   /** Earlier expeditions used the main chapter's terrain and resource node placement. */
