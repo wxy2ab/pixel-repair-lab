@@ -97,7 +97,12 @@ export function guess(M,{truth,last,now,start,seat}){
       // Nobody has this hero in service, or another unit is known to be it: an ordinary soldier.
       if(u.type!=='leader'&&u.hero&&(!service.has(u.hero.id)||known.has(u.hero.id)))
         for(const k of ['hero','learned','gear'])delete u[k]
-      if(!hide(u)){assert.ok(u!==lord,'No place for a leader out of sight');continue}
+      if(!hide(u)){
+        // This leader is not in view, and no cell out of sight is left for it: it has fallen. Its side fights on
+        // without it where the whole army has to be beaten. Elsewhere it would be out of the game.
+        assert.ok(u!==lord||map.rules.victory==='eliminate','No place for a leader out of sight')
+        continue
+      }
       Object.assign(u,{id:s.nextId++,side,ffa:true,hp:Math.max(1,Math.min(u.hp,M.stats(u).hp))})
       s.units.push(u)
       if(u.hero&&u.type!=='leader')known.add(u.hero.id)

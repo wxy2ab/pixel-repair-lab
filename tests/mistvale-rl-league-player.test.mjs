@@ -125,6 +125,21 @@ test('a hero in service that nobody has seen is one of the hidden units',()=>{
   assert.deepEqual(seen,[ada({x:7})])
 })
 
+test('a leader that the seat would have to see has fallen',()=>{
+  // Without fog. The rival fights on with two soldiers, while its leader is still alive in the rehearsal.
+  const open=victory=>{
+    const p=point([...own,soldier(8,1,7),soldier(9,1,15,'tank')])
+    p.s.map={...map,rules:{victory}}
+    p.s.fog=null
+    for(const v of p.vaults)v.fog=null
+    return p
+  }
+  const truth=open('eliminate')
+  assert.deepEqual(army(see(truth).s,1),army(truth.s,1))
+  // Where a side is out as soon as its leader falls, there is no such board.
+  assert.throws(()=>see(open('leaders')),/No place for a leader out of sight/)
+})
+
 test('thinking leaves the real game as it was',{skip},async()=>{
   const {runtime}=await import('../scripts/mistvale-evolution-inlet-ladder-arena-game.mjs')
   const {mapAt}=await import('../scripts/mistvale-rl-arena.mjs')

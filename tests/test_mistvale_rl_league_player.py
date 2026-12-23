@@ -14,6 +14,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+from types import SimpleNamespace
 import unittest
 import zipfile
 
@@ -364,6 +366,25 @@ class Commands(unittest.TestCase):
         for name, row in rows[0].items():
             for k in ('thought', 'played', 'picks', 'finalists'):
                 self.assertEqual(row[k], rows[1][name][k])
+
+    def test_a_state_that_ends_after_the_time_is_up_is_kept(self):
+        self.run_.mkdir()
+        states = [dict(name=f'trial-{j}-0', j=j, seat=0) for j in range(5)]
+        args = SimpleNamespace(deadline=time.time() + 60)
+        class Pool:
+            """Three workers. The time is up with the first result, while the other two are still at it."""
+            nodes = range(3)
+            def run(self, tasks, label, enough):
+                done = [dict(j=t['request']['j'], seat=0, total=1000) for t in tasks[:3]]
+                args.deadline = time.time() - 1
+                assert enough(done[0])
+                return [(stats, None) for stats in done] + [(None, league.SKIPPED)] * (len(tasks) - 3)
+            def close(self):
+                pass
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = player.work(self.run_, args, 'trial', states, lambda s: dict(j=s['j']), lambda *_: Pool())
+        self.assertEqual((code, list(player.rows_of(self.run_, 'trial'))), (0, ['trial-0-0', 'trial-1-0', 'trial-2-0']))
+        self.assertIn('stopped with 2 states left', out.getvalue())
 
     def test_a_state_that_fails_twice_is_reported_and_the_rest_is_played(self):
         self.ready()

@@ -153,7 +153,9 @@ def work(run, args, kind, states, request, pool=open_pool, tidy=lambda stats: st
             part = todo()
             for state, (stats, error) in zip(part, workers.run([dict(request=request(s)) for s in part], kind,
                                                                enough=store)):
-                if stats is None and error != league.SKIPPED:
+                if stats is not None and state['name'] not in rows:
+                    store(stats)        # it was under way when the time was up
+                elif stats is None and error != league.SKIPPED:
                     failed[state['name']] = failed.get(state['name'], 0) + 1
                     league.append_json(run / 'errors.jsonl', dict(name=state['name'], error=str(error)[:4000],
                                                                   time=datetime.now().isoformat()))
@@ -168,7 +170,7 @@ def work(run, args, kind, states, request, pool=open_pool, tidy=lambda stats: st
         say(run, f'{kind}: stopped with {len(todo())} states left. Run it again to go on.')
     else:
         say(run, f'{kind}: done, {len(states) - len(gone) - done} new states' +
-            (f', {len(gone)} failed twice' if gone else ''))
+            (f', {len(gone)} failed twice. The later steps go on without them.' if gone else ''))
     return int(any(failed.get(name, 0) > 1 for name in gone))
 
 
