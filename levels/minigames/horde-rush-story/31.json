@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-31",
+  "game": "horde-rush-story",
+  "order": 31,
+  "scenario": 31,
+  "seed": 7159,
+  "title": {
+    "zh": "桥匠的回信",
+    "en": "The Bridgemaker’s Letter"
+  }
+}

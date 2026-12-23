@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-48",
+  "game": "horde-rush-story",
+  "order": 48,
+  "scenario": 48,
+  "seed": 10236,
+  "title": {
+    "zh": "剧团的谢幕",
+    "en": "The Final Curtain"
+  }
+}

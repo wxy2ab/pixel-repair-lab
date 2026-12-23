@@ -1,0 +1,46 @@
+.hr-scout {
+  display: grid; width: 100%; min-width: 0; gap: 10px; color: #f4ead0; text-align: left;
+  font: 14px/1.5 system-ui, "Microsoft YaHei", sans-serif; font-variant-numeric: tabular-nums;
+}
+.hr-scout :is(.hrs-gates, .hrs-nav, .hrs-timing) { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.hr-scout .hrs-nav { flex-wrap: nowrap; }
+.hr-scout :is(.hrs-gates, .hrs-nav) :is(button, select) {
+  min-width: 0; background: #182941; color: #ccdaf0; border: 1px solid #7ca6ce52;
+  min-height: 38px; font-weight: 750; padding: 5px 10px; border-radius: 7px; font-size: 13px;
+}
+.hr-scout .hrs-nav select { flex: 1; cursor: pointer; }
+.hr-scout .hrs-nav button:last-child { font-size: 24px; width: 38px; line-height: 1; }
+.hr-scout :is(.hrs-gates, .hrs-nav) button[aria-pressed=true] {
+  border-color: #e9bb61; background: #443626; color: #ffdf8a;
+}
+.hrs-summary { display: flex; justify-content: space-between; gap: 8px; border-block: 1px solid #ffda8540; padding-block: 8px; }
+.hrs-summary > div { display: grid; align-content: start; }
+.hrs-summary > div:last-child { text-align: right; }
+.hrs-summary strong { color: #ffda85; font-size: 19px; font-weight: 900; }
+.hrs-summary span, .hr-scout small { font-size: 12px; color: #bdcbe2; }
+.hr-scout p { margin: 0; color: #deebff; font: inherit; line-height: 1.5; }
+.hr-scout b { color: #ffda85; }
+.hr-scout .hrs-orders { padding: 6px 10px; border-left: 3px solid #f3a25c; color: #ffe5b2; background: #ed955613; }
+.hrs-list { display: grid; gap: 7px; }
+.hrs-list details { border-radius: 9px; border: 1px solid #56769d6b; background: #0b1425cc; }
+.hrs-list details[open] { border-color: #cfaa686e; }
+.hrs-list summary {
+  display: flex; align-items: center; gap: 9px; cursor: pointer; list-style: none; min-height: 44px; padding: 5px 12px;
+}
+.hrs-list summary::-webkit-details-marker { display: none; }
+.hrs-list summary::after { content: '⌄'; width: 14px; text-align: center; color: #dbbc79; font-size: 16px; }
+.hrs-list details[open] summary::after { transform: rotate(180deg); }
+.hrs-list summary .hr-face { width: 32px; height: 32px; }
+.hrs-list summary span:not(.hr-face) { color: #aacbf1; font-size: 12px; }
+.hrs-list summary b { margin-left: auto; }
+.hrs-list summary > svg { color: #e5cd92; flex: none; }
+.hrs-detail { display: grid; gap: 6px; padding: 0 14px 12px; }
+.hrs-timing { max-height: 120px; overflow: auto; }
+.hrs-timing span { padding: 4px 7px; border-radius: 4px; background: #19304c; color: #c9e7ff; font-size: 12px; }
+.hrs-manual summary { cursor: pointer; padding-block: 9px; border-top: 1px solid #ffda8540; font-weight: 800; color: #ffda85; }
+.hrs-manual p + p { margin-top: 8px; }
+@media (max-width: 440px) {
+  .hr-scout :is(.hrs-gates,.hrs-nav) :is(button,select) { font-size: 12px; padding-inline: 7px; }
+  .hrs-list summary { padding-inline: 8px; gap: 6px; }
+  .hrs-detail { padding-inline: 10px; }
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-32",
+  "game": "horde-rush-story",
+  "order": 32,
+  "scenario": 32,
+  "seed": 7340,
+  "title": {
+    "zh": "失散的羊群",
+    "en": "The Lost Flock"
+  }
+}

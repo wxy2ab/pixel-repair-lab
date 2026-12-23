@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-23",
+  "game": "horde-rush-story",
+  "order": 23,
+  "scenario": 23,
+  "seed": 5711,
+  "title": {
+    "zh": "黑旗试阵",
+    "en": "The Black Flag"
+  }
+}

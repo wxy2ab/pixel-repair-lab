@@ -61,6 +61,7 @@ export class Crowd {
   readonly stunT = new Float32Array(CAP)
   readonly burnT = new Float32Array(CAP)
   readonly burnD = new Float32Array(CAP)
+  readonly burnSource: string[] = []
   /** Extra damage taken while a tower's mark lasts. */
   readonly weakT = new Float32Array(CAP)
   readonly swing = new Float32Array(CAP)
@@ -115,6 +116,7 @@ export class Crowd {
     this.slowK[i] = 1
     this.touch[i] = 0
     this.mark[i] = 0
+    this.burnSource[i] = ''
     this.count[this.layer[i]]++
     return i
   }

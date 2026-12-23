@@ -26,6 +26,10 @@ const FLAT = { direction: [0, 1, 0], spread: .9 } as const, UP = { direction: [0
 
 const CRYSTAL = ['#bff2ff', '#86dcff', '#5cc4ff']
 const THUNDER: Tone = { ...TONES.arcane, smoke: [new THREE.Color('#3b3554'), new THREE.Color('#4a4168')], ash: [new THREE.Color('#5f5680')] }
+// Level stays visible even when decorative particles have been reduced.
+const ARROW = [C.steel, C.core, C.mithril, C.gold, C.green]
+const ARC = [C.violet, C.lilac, C.pink, C.violet, C.core]
+const FLASH = [C.ember, C.fire, C.amber, C.gold, C.holy]
 /** Where something in flight is, from 0 where it set out to 1 where it lands. */
 type Path = (u: number) => readonly [number, number, number]
 
@@ -148,22 +152,41 @@ export class Blasts {
     const was = Math.max(0, u - dt / s.dur), gone = l * (u - was)
     const trail = (kind: Kind, rate: number, t: Tone, o?: Spray) => this.strew(at, was, u, kind, rate * gone, t, o)
     const tail = (metres: number, w: number, hot: readonly number[], cool: readonly number[], a = .9, core = .5) => fx.tail(at, Math.max(0, u - metres / l), u, w, hot, cool, a, core)
+    const rank = (s.s?.level ?? 1) - 1
     switch (s.k) {
-      case 'arrow': { put(this.arrows, 1, pitch, 0); const [a, b, c] = at(Math.max(0, u - 1.7 / l)); fx.beam(a, b, c, x, y, z, .08, C.steel, .75, .3, 0, 1); break }
-      case 'heavy': put(this.arrows, 1.7, pitch, 0, .25); tail(4.5, .17, C.gold, C.amber); break
-      case 'axe': put(this.axes, 1, u * Math.max(6, l * 1.4), 0); break
-      case 'ball': put(this.balls, 1, u * 9, 0); tail(1.8, .17, C.amber, C.ember, .7, .3); trail('smoke', 1.6, TONES.fire, { size: [.3, .5], speed: [.1, .4], lifetime: [.35, .6] }); break
-      case 'shell': put(this.balls, 1.7, u * 9, 0); tail(3.4, .34, C.amber, C.ember); trail('smoke', 2.6, TONES.fire, { size: [.5, .85], speed: [.1, .5] }); trail('ember', .7, TONES.fire); break
-      case 'bomb': case 'quake': {
-        const big = s.k === 'quake'
-        put(this.bombs, big ? 1.6 : 1, u * 7, .4)
-        this.fuse(x, y + (big ? .8 : .5), z, dt)
-        trail('smoke', big ? 2.4 : 1.7, TONES.fire, { size: big ? [.55, .9] : [.35, .6], speed: [.1, .4] })
-        // A shadow under the falling bomb tells everyone where it will land.
-        fx.mark(GLOW, s.x1, s.z1, .6 + u * 1.6, C.soot, .55 * u, 0)
+      case 'arrow': {
+        const burn = !!s.s?.burn, c = burn ? C.fire : ARROW[rank]
+        put(this.arrows, .93 + .13 * rank, pitch, 0, .1 * rank)
+        const [ax, ay, az] = at(Math.max(0, u - (1.5 + rank * .58) / l))
+        fx.beam(ax, ay, az, x, y, z, .08 + .046 * rank, c, .92, .3 + rank * .1, 0, 1)
+        if (burn && s.impact) trail('ember', .88, TONES.fire)
         break
       }
-      case 'pot': put(this.pots, 1, u * 6, .3); tail(3, .34, C.amber, C.ember); trail('flame', 2.6, TONES.fire, { size: [.7, 1.1], speed: [.2, .6], lifetime: [.25, .45] }); break
+      case 'heavy': put(this.arrows, 2.15, pitch, 0, .45); tail(6, .42, C.holy, C.amber); break
+      case 'axe': put(this.axes, 1, u * Math.max(6, l * 1.4), 0); break
+      case 'ball': {
+        put(this.balls, .92 + rank * .23, u * 9, 0, rank * .08)
+        tail(1.6 + rank * .88, .16 + rank * .085, FLASH[rank], C.ember, .94, .34 + rank * .12)
+        trail('smoke', 1.15 + rank * .24, TONES.fire, { size: [.3, .4 + rank * .09], speed: [.1, .4], lifetime: [.35, .6] })
+        if (rank >= 2) trail('ember', .37, TONES.fire)
+        break
+      }
+      case 'shell': put(this.balls, 2.25, u * 9, 0, .27); tail(6, .68, C.holy, C.fire); trail('smoke', 2.4, TONES.fire, { size: [.5, .85], speed: [.1, .5] }); trail('ember', .7, TONES.fire); break
+      case 'bomb': case 'quake': {
+        const big = s.k === 'quake', size = big ? 2.05 : .86 + rank * .175
+        put(this.bombs, size, u * 7, .4, .046 * rank)
+        this.fuse(x, y + size * .5, z, dt)
+        trail('smoke', 1.18 + rank * .25, TONES.fire, { size: [.35, .45 + rank * .14], speed: [.1, .4] })
+        if (rank) tail(1.3 + rank, .13 + rank * .095, big ? C.amber : FLASH[rank], big ? C.soot : C.ember, .85)
+        if (s.shards) for (let i = 0; i < 4; i++) {
+          const a = Math.PI * .5 * i + u * 8
+          this.put(this.balls, x + .74 * Math.cos(a), y + .42 * Math.sin(a), z + .64 * Math.sin(a), .85, yaw, u * 14, 0, .5, HOT)
+        }
+        // A shadow under the falling bomb tells everyone where it will land.
+        fx.mark(GLOW, s.x1, s.z1, .6 + u * (s.s?.splash ?? 2) * .66, C.soot, .55 * u, 0)
+        break
+      }
+      case 'pot': put(this.pots, 1.55, u * 6, .3); tail(4.8, .53, C.amber, C.ember); trail('flame', 2.6, TONES.fire, { size: [.7, 1.1], speed: [.2, .6], lifetime: [.25, .45] }); break
       case 'shard': put(this.balls, .6, u * 14, 0, .3); tail(1.4, .13, C.amber, C.ember); break
       default: tail(3, .3, C.core, C.deep, 1, 1); trail('mote', 1.7, TONES.core, { size: [.3, .6], speed: [.3, 1.1], lifetime: [.25, .45] }); fx.puff(DOT, x, y, z, C.core, { life: .09, size: .42, add: 1 })
     }
@@ -173,14 +196,14 @@ export class Blasts {
   private boom(x: number, z: number, r: number, t: Tone, k = 1, y = .2) {
     const { fx, vfx } = this
     vfx.blast(x, y, z, r, t, k)
-    fx.ring(SHOCK, x, z, r * .25, r * 1.2, t.glow, .34, .95)
+    fx.ring(SHOCK, x, z, r * .25, r, t.glow, .34, .95)
     fx.ring(GLOW, x, z, r, r * 1.4, t.glow, .34, .85, 1)
     vfx.spray('chunk', (1.5 + r * 2) * k, x, y + .2, z, this.soil, { ...FLAT, speed: [4 + r, 7 + r * 1.6], size: [.14, .2 + r * .07] })
     this.land.scorch(x, z, r * .85, .8)
   }
   /** Lightning along a line of points: it flickers along a new way every time, and gets thinner. */
   private lightning(pts: number[], c: readonly number[], w: number, again = 2) {
-    if (again) this.later(.05 + Math.random() * .035, () => this.lightning(pts, c, w * .72, again - 1))
+    if (again && !this.vfx.calm) this.later(.05 + Math.random() * .035, () => this.lightning(pts, c, w * .72, again - 1))
     // Kinks between the links make it look like lightning instead of string.
     const path: number[] = [pts[0], pts[1], pts[2]]
     for (let i = 3; i < pts.length; i += 3) {
@@ -224,6 +247,7 @@ export class Blasts {
   /** Shows one thing the engine reported. */
   event(e: Event) {
     const { fx, vfx, works, crowd, dirt, soil } = this, { x, z } = e
+    const rank = (e.level ?? 1) - 1
     switch (e.k) {
       case 'die': crowd.fell(e); break
       case 'build': case 'ready': case 'upgrade': case 'sell': {
@@ -247,14 +271,37 @@ export class Blasts {
       case 'study': fx.ring(RAYS, x, z, 0, 3.4, C.lilac, .8, .8, 1); vfx.spray('mote', 10, x, 1.4, z, TONES.arcane, { ...UP, speed: [2, 5] }); break
       case 'learnt': { const core = e.kind!.startsWith('core'); this.column(x, z, core ? TONES.core : TONES.arcane, core ? 1.6 : .8); break }
       case 'shoot':
-        if (e.kind === 'ball' || e.kind === 'bomb' || e.kind === 'pot') { const a = e.a ?? 0; works.kick(x, z); this.muzzle(x + Math.sin(a) * 1.35, (e.y ?? 2) + .1, z + Math.cos(a) * 1.35, a, e.kind === 'ball' ? .8 : 1) }
+        if (e.kind === 'ball' || e.kind === 'bomb' || e.kind === 'pot') {
+          const a = e.a ?? 0
+          works.kick(x, z)
+          this.muzzle(x + Math.sin(a) * 1.35, (e.y ?? 2) + .1, z + Math.cos(a) * 1.35, a, (e.kind === 'ball' ? .6 : .71) + .18 * rank)
+        } else if (e.tower === 'arrow') {
+          const a = e.a ?? 0, y = e.y ?? 3, heavy = e.kind === 'heavy'
+          fx.puff(STAR, x + Math.sin(a), y, z + Math.cos(a), heavy ? C.gold : ARROW[rank], { life: .14, size: .32 + rank * .16 })
+          if (rank > 1) vfx.spray('spark', rank + 1, x, y, z, heavy ? TONES.holy : TONES.core, { direction: [Math.sin(a), .04, Math.cos(a)], spread: .22, speed: [6, 11], lifetime: [.12, .2] })
+        }
         else if (e.kind === 'spark') { fx.puff(STAR, x, e.y ?? 1, z, C.core, { life: .1, size: .6, add: 1 }); vfx.spray('mote', 3, x, e.y ?? 1, z, TONES.core, { size: [.2, .4], speed: [1, 3], lifetime: [.2, .4] }) }
+        break
+      case 'pin': {
+        const hot = e.kind === 'fire', heavy = e.kind === 'heavy', y = e.y ?? 1
+        fx.puff(STAR, x, y, z, hot ? C.ember : heavy ? C.gold : ARROW[rank], { life: .13 + rank * .02, size: heavy ? .95 : .28 + rank * .1 })
+        if (rank >= 2) vfx.spray(hot ? 'flame' : 'spark', heavy ? 6 : 2, x, y, z, hot ? TONES.fire : heavy ? TONES.holy : TONES.core, { ...FLAT, speed: [2, 7], lifetime: [.13, .28] })
+        break
+      }
+      case 'jet':
+        fx.puff(DOT, e.x2 ?? x, e.y2 ?? .5, e.z2 ?? z, FLASH[rank], { life: .22, size: .44 + rank * .22, grow: .28, a: .85, add: 1 })
+        if (rank > 0) vfx.spray('ember', rank, e.x2 ?? x, e.y2 ?? .5, e.z2 ?? z, TONES.fire, { ...UP, speed: [2, 5] })
         break
       case 'grape': {
         const a = e.a ?? 0, r = e.r ?? 9, y = e.y ?? 2, d = [Math.sin(a), -.1, Math.cos(a)] as const, mx = x + d[0] * 1.3, mz = z + d[2] * 1.3
         works.kick(x, z)
         this.muzzle(mx, y, mz, a, 1.35)
-        for (let i = 0; i < 26; i++) { const b = a + (Math.random() - .5), v = r / .24 * (.6 + Math.random() * .5); fx.puff(STREAK, mx, y, mz, i % 3 ? C.gold : C.white, { life: .22, size: .07, long: 7, vx: Math.sin(b) * v, vy: -6 + Math.random() * 3, vz: Math.cos(b) * v, add: 1 }) }
+        const half = e.n ?? .5
+        for (let i = -4; i <= 4; i++) {
+          const turn = a + i * half / 4, d = r * (.85 + .15 * Math.abs(i) / 4)
+          fx.line([mx, y, mz, x + Math.sin(turn) * d, .6, z + Math.cos(turn) * d], i % 2 ? .075 : .13, C.amber, .14, .32)
+        }
+        for (let i = 0; i < 22; i++) { const b = a + (Math.random() - .5) * 2 * half, v = (r - 1.3) / .22 * (.6 + Math.random() * .4); fx.puff(STREAK, mx, y, mz, i % 3 ? C.gold : C.white, { life: .22, size: .07, long: 7, vx: Math.sin(b) * v, vy: -6 + Math.random() * 3, vz: Math.cos(b) * v, add: 1 }) }
         vfx.spray('spark', 18, mx, y, mz, TONES.fire, { direction: d, spread: .5, speed: [r * 1.6, r * 3], lifetime: [.2, .4] })
         vfx.spray('smoke', 9, mx, y - .2, mz, STEAM, { direction: d, spread: .5, speed: [r * .4, r * 1.2], size: [.7, 1.2] })
         this.shake(.16, x, z)
@@ -262,25 +309,32 @@ export class Blasts {
       }
       case 'bolt': {
         const p = e.pts!, core = e.kind === 'core', t = core ? TONES.core : TONES.arcane, n = p.length
-        this.lightning(p, t.glow, core ? .24 : .17)
+        this.lightning(p, core ? t.glow : ARC[rank], core ? .24 : .1 + rank * .058, core || rank > 1 ? 2 : 1)
+        if (!core && rank >= 3) this.lightning(p.slice(0, 6), rank === 4 ? C.violet : C.pink, .11, 0)
         for (let i = 3; i < n; i += core ? 6 : 3) {
-          fx.puff(DOT, p[i], p[i + 1], p[i + 2], t.glow, { life: .2, size: core ? .75 : .55, add: 1, a: .9 })
+          fx.puff(DOT, p[i], p[i + 1], p[i + 2], core ? t.glow : ARC[rank], { life: .2, size: core ? .75 : .35 + .15 * rank, add: 1, a: .9 })
+          if (!core && i > 3 && i < n - 3 && i % (rank === 4 ? 9 : 6)) continue
           vfx.spray('spark', core ? 2 : 4, p[i], p[i + 1], p[i + 2], t, { ...FLAT, speed: [3, 8] })
           vfx.spray('mote', 2, p[i], p[i + 1], p[i + 2], t, { size: [.35, .7] })
-          if (!core) vfx.flash(p[i], p[i + 1], p[i + 2], 1.7, t)
+          if (!core) vfx.flash(p[i], p[i + 1], p[i + 2], 1 + .38 * rank, t)
         }
-        vfx.flash(p[0], p[1], p[2], core ? 3.4 : 1.7, t)
+        vfx.flash(p[0], p[1], p[2], core ? 3.4 : 1.2 + rank * .53, t)
         if (core) { vfx.spray('spark', 8, p[n - 3], p[n - 2], p[n - 1], t, { ...FLAT, speed: [4, 10] }); vfx.spray('mote', 5, p[n - 3], p[n - 2], p[n - 1], t); fx.ring(GLOW, p[n - 3], p[n - 1], .8, 1.8, t.glow, .3, .8, 1) }
         break
       }
-      case 'beam':
-        fx.line([x, e.y!, z, e.x2!, e.y2!, e.z2!], .36, C.holy, .26)
-        fx.line([x, e.y!, z, e.x2!, e.y2!, e.z2!], .13, C.amber, .5, .2)
-        vfx.flash(x, e.y!, z, 2, TONES.holy); vfx.flash(e.x2!, e.y2!, e.z2!, 2.8, TONES.holy)
-        fx.ring(RAYS, e.x2!, e.z2!, 0, 1.9, C.holy, .5, .9, 1)
-        vfx.spray('glint', 6, e.x2!, e.y2!, e.z2!, TONES.holy, { ...FLAT, speed: [3, 7], size: [.4, .75], lifetime: [.35, .7] })
-        vfx.spray('mote', 4, e.x2!, e.y2!, e.z2!, TONES.holy)
+      case 'beam': {
+        const tx = e.x2!, ty = e.y2!, tz = e.z2!, path = [x, e.y!, z, tx, ty, tz]
+        fx.line(path, .19 + .16 * rank, C.amber, .21 + rank * .045, .35)
+        fx.line(path, .08 + .063 * rank, C.holy, .28 + rank * .043, .92)
+        vfx.flash(x, e.y!, z, 1.4 + .53 * rank, TONES.holy); vfx.flash(tx, ty, tz, 1.5 + .87 * rank, TONES.holy)
+        if (rank >= 2) vfx.ring(tx, ty, tz, 1.2 + .4 * rank, TONES.holy)
+        if (rank >= 3) fx.line([tx, ty + (rank === 4 ? 6 : 2), tz, tx, ty, tz], rank === 4 ? .49 : .19, C.gold, .26)
+        if (rank === 4) fx.puff(STAR, tx, ty + .48, tz, C.holy, { grow: .9, life: .33, size: .75 })
+        fx.ring(RAYS, tx, tz, 0, .7 + .24 * rank, C.holy, .35 + rank * .06, .9, 1)
+        vfx.spray('glint', 2 + rank * 1.5, tx, ty, tz, TONES.holy, { ...FLAT, speed: [3, 7], size: [.4, .75], lifetime: [.35, .7] })
+        vfx.spray('mote', 2 + rank, tx, ty, tz, TONES.holy)
         break
+      }
       case 'nova':
         if (e.kind === 'frost') {
           fx.ring(FROST, x, z, 0, e.r!, C.ice, .8, .9, .35)
@@ -303,9 +357,12 @@ export class Blasts {
         else if (k === 'pot' || k === 'mine-fire') { this.boom(x, z, r, TONES.fire, .8); vfx.spray('flame', 6 + r * 4, x, .5, z, TONES.fire, { ...FLAT, speed: [2, 6], size: [.8, 1.5] }); this.shake(.2, x, z) }
         else if (k === 'shard') this.boom(x, z, r, TONES.fire, .4)
         else {
-          this.boom(x, z, r, k === 'mine-blast' ? TONES.wrath : TONES.fire, k === 'ball' ? .7 : 1)
-          if (k === 'quake') { fx.ring(SHOCK, x, z, r * .3, r * 1.7, dirt, .6, .9, 0); fx.ring(SHOCK, x, z, r * .1, r * 1.35, C.white, .45, .6); vfx.roll(24, x, z, r * .5, r * 2, 1.2, soil) }
-          this.shake(k === 'ball' ? .14 : k === 'quake' || k === 'mine-blast' ? .5 : .3, x, z)
+          this.boom(x, z, r, k === 'mine-blast' ? TONES.wrath : TONES.fire, e.tower ? .51 + rank * .15 : 1)
+          if (e.tower && rank >= 2) fx.ring(SHOCK, x, z, r * .07, r * .77, FLASH[rank], .48, .92, .2)
+          if (e.tower && rank >= 3) fx.ring(RAYS, x, z, 0, r, C.gold, .52, .78, .3)
+          if (k === 'shell') vfx.spray('spark', 14, x, .45, z, TONES.holy, { ...UP, speed: [6, 13] })
+          if (k === 'quake') { fx.ring(SHOCK, x, z, r * .3, r, dirt, .64, .9, 0); fx.ring(SHOCK, x, z, r * .1, r * .86, C.white, .45, .6); vfx.roll(24, x, z, r * .5, r * 1.4, 1.2, soil) }
+          this.shake(k === 'ball' ? .08 + rank * .05 : k === 'quake' || k === 'mine-blast' ? .5 : .3, x, z)
         }
         break
       }

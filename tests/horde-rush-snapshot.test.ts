@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { isDeepStrictEqual } from 'node:util'
+import { endless, storyDef, type EndlessOptions } from '../games/horde-rush/campaign'
+import { capture, restore } from '../games/horde-rush/snapshot'
+import { Autopilot } from '../src/web/minigames/horde-rush/autopilot'
+import { Battle, DT } from '../src/web/minigames/horde-rush/engine'
+import { siteFor } from '../src/web/minigames/horde-rush/lessons'
+import { towerStats } from '../src/web/minigames/horde-rush/tech'
+import { UNITS } from '../src/web/minigames/horde-rush/units'
+
+function step(b: Battle, p: Autopilot, ticks: number) {
+  for (let i = 0; i < ticks; i++) { p.step(DT); b.step(); b.fx.length = 0 }
+}
+
+// Compare every byte of the simulation, including cached routes, queued attacks and RNG.
+function compare(b: Battle, p: Autopilot, copy: ReturnType<typeof restore>, ticks: number) {
+  step(b, p, ticks)
+  step(copy.battle, copy.pilot, ticks)
+  assert.ok(isDeepStrictEqual(capture(b, p), capture(copy.battle, copy.pilot)), 'simulation diverged at ' + b.clock + ' seconds')
+}
+
+test('Endless snapshot preserves overlapping waves, a wounded chief, a live projectile and its damage attribution', () => {
+  const options: EndlessOptions = { seed: 4321, difficulty: 'hard', gates: 2 }
+  const b = new Battle(endless(options)), p = new Autopilot(b)
+  p.lead('all')
+  b.start()
+  b.wave = 18
+  b.callWave()
+  step(b, p, 1)
+  b.callWave()
+  for (let t = 0; !b.bosses.length && t < 300; t++) step(b, p, 1)
+  const [boss] = b.bosses
+  assert.equal(boss.wave, 20)
+  assert.equal(b.cleared, 18)
+  assert.ok(b.queue.some(g => g.wave === 18) && b.queue.some(g => g.wave === 19))
+  const c = b.crowd, i = boss.i, x = c.x[i], z = c.z[i]
+  c.hp[i] = boss.max * .33
+  c.burnSource[i] = 'flame'
+  c.burnD[i] = 1
+  c.burnT[i] = 8
+  b.pools.push({ kind: 'fire', source: 'mines', x, z, r: 4, left: 3, total: 5, dps: 5, type: 'fire', slow: 0, slowT: 0, tick: 0 })
+  b.shots.push({ k: 'shell', x0: x + 5, y0: 2, z0: z - 3, x1: x, y1: 1, z1: z, t: .99, dur: 1, arc: 2,
+    target: i, gen: c.gen[i], dmg: 25, type: 'blast', s: towerStats('cannon', 5, 1, [2, 2], b.studies), shards: 3, impact: true })
+  const pending = capture(b, p)
+  const restored = restore(endless(options), structuredClone(pending))
+  assert.deepEqual(restored.battle.bosses, b.bosses)
+  assert.equal(restored.battle.crowd.def[i], UNITS[boss.kind])
+  assert.equal(restored.battle.shots[0].s?.level, 5)
+  assert.equal(restored.pilot.mode, 'all')
+  compare(b, p, restored, 0)
+  compare(b, p, restored, 1)
+  assert.ok(b.bosses[0].hp < pending.state.crowd.hp[i])
+  assert.equal(pending.state.shots[0].t, .99)
+  compare(b, p, restored, 115)
+})
+
+test('Campaign snapshot keeps an active research queue, training troops and partial autopilot in sync', () => {
+  const b = new Battle(storyDef(17)), p = new Autopilot(b)
+  b.gold = 8000
+  const at = siteFor(b, 'workshop')!
+  const lab = b.build('workshop', at.x, at.z)!
+  const camp = siteFor(b, 'barracks')!
+  assert.ok(b.build('barracks', camp.x, camp.z))
+  step(b, p, 80)
+  assert.ok(b.study(lab.id, 'weapon'))
+  assert.ok(b.study(lab.id, 'armour'))
+  assert.ok(b.study(lab.id, 'shot'))
+  b.start()
+  p.lead('hero')
+  b.callWave()
+  step(b, p, 120)
+  assert.ok(b.tally.trained > 0)
+  assert.ok(lab.study && lab.study.left < lab.study.total)
+  const restored = restore(storyDef(17), capture(b, p))
+  assert.equal(restored.pilot.mode, 'hero')
+  assert.deepEqual(restored.battle.byId(lab.id)?.next, ['armour', 'shot'])
+  compare(b, p, restored, 450)
+  assert.equal(b.studies.weapon, 1)
+  assert.equal(lab.study?.id, 'armour')
+})
+
+test('A pre-wave save can be restored, but incompatible, corrupted and terminal state cannot', () => {
+  const def = storyDef(1), b = new Battle(def), p = new Autopilot(b)
+  const saved = capture(b, p)
+  assert.equal(restore(def, structuredClone(saved)).battle.phase, 'ready')
+  assert.throws(() => restore(storyDef(2), saved))
+  assert.throws(() => restore(def, { ...saved, rules: -1 }))
+  assert.throws(() => restore(def, { ...saved, state: { ...saved.state, phase: 'won' } }))
+  assert.throws(() => restore(def, { ...saved, state: { ...saved.state, clock: NaN } }))
+  assert.equal(saved.state.phase, 'ready')
+})

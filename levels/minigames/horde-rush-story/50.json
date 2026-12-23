@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-50",
+  "game": "horde-rush-story",
+  "order": 50,
+  "scenario": 50,
+  "seed": 10598,
+  "title": {
+    "zh": "一桌团圆饭",
+    "en": "A Place at the Table"
+  }
+}

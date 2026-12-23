@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-45",
+  "game": "horde-rush-story",
+  "order": 45,
+  "scenario": 45,
+  "seed": 9693,
+  "title": {
+    "zh": "医帐的灯影",
+    "en": "Lanterns at the Infirmary"
+  }
+}

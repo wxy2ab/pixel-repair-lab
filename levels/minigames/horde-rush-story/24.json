@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-24",
+  "game": "horde-rush-story",
+  "order": 24,
+  "scenario": 24,
+  "seed": 5892,
+  "title": {
+    "zh": "雪关最后一响",
+    "en": "Last Toll at Snowgate"
+  }
+}

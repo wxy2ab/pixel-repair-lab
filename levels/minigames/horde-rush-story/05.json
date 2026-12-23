@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-05",
+  "game": "horde-rush-story",
+  "order": 5,
+  "scenario": 5,
+  "seed": 2453,
+  "title": {
+    "zh": "石门旧营",
+    "en": "Stonegate Camp"
+  }
+}

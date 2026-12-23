@@ -3,6 +3,7 @@
 // it, so what it does must not change; the player's own stand-in in autopilot.ts builds on it.
 import type { Battle, Building } from './engine'
 import { nearestOn, type Point, type Route } from './ground'
+import { waveAt } from './levels'
 import { SKILL_RANKS, WALLS, isCamp, isLab, isTower, labNeed, planOf, researchCost, skillCost, topLevel, type BuildKind, type Research } from './tech'
 import { UNITS } from './units'
 import { escape } from './wrath'
@@ -82,7 +83,7 @@ export class Bot {
   }
   protected count(f: (b: Building) => boolean) { return this.b.buildings.filter(f).length }
   private skyAhead() {
-    for (let w = this.b.wave; w < Math.min(this.b.level.waves.length, this.b.wave + 2); w++) if (this.b.level.waves[w].some(g => UNITS[g.kind].air)) return true
+    for (let w = this.b.wave; w < this.b.wave + 2; w++) if (waveAt(this.b.level, w).some(g => UNITS[g.kind].air)) return true
     return this.b.crowd.count[2] > 0
   }
 
@@ -96,7 +97,7 @@ export class Bot {
   }
   protected buy() {
     const { b } = this, towers = this.count(x => isTower(x.kind)), camps = this.count(x => isCamp(x.kind) && !UNITS[x.camp!.unit].air), wings = this.count(x => isCamp(x.kind) && !!UNITS[x.camp!.unit].air)
-    const tier = b.level.tier, late = b.wave / b.level.waves.length
+    const tier = b.level.tier, late = b.unlimited ? Math.min(.8, b.wave / 20) : b.wave / b.level.waves.length
     // Something that must be there comes before anything that would be nice.
     const wantLab = (this.o.labs ?? true) && towers + camps >= 4
     if (wantLab && b.has('workshop') && !this.count(x => x.kind === 'workshop')) return this.purse >= planOf('workshop').cost && !!this.placeYard('workshop')

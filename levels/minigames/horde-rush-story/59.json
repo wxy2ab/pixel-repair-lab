@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-trials-09",
+  "game": "horde-rush-story",
+  "order": 59,
+  "scenario": 59,
+  "seed": 98291,
+  "title": {
+    "zh": "熔岩哨线",
+    "en": "Ashen Sentries"
+  }
+}

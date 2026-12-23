@@ -8,6 +8,8 @@ import { gamePoint, gameRect } from '../gameGeometry'
 import { AUTO_MODES, Autopilot, type AutoMode } from './autopilot'
 import { NEWS, STRUCK, cues, type Cue } from './cues'
 import { Din } from './din'
+import SoundWorker from './sounds.worker?worker&inline'
+import type { Adventure } from '../../../../games/horde-rush/battle'
 import { Battle, DT } from './engine'
 import type { Point } from './ground'
 import { Glyph } from './icons'
@@ -22,14 +24,14 @@ import { clamp } from './rng'
 import { dropBattle, keepBattle, keptBattle, noteRecord, readAuto, readPrefs, readRecords, writeAuto, writePrefs, type Best } from './save'
 import shapes from './sculpts.generated.json'
 import type { Noise } from './sounds'
-import { MINE_PLANS, RESEARCH_BY_ID, WALLS, WALL_PLANS, isTower, planOf, towerStats } from './tech'
+import { MINE_PLANS, RESEARCH_BY_ID, TOWERS, WALLS, WALL_PLANS, isTower, planOf, towerStats } from './tech'
 import { COUNTER, FINGERS, HOW, KEYS, SAY, TEXT } from './text'
 import type { FoeKind, Text } from './types'
 import { UNITS, worth } from './units'
 import { doomed } from './wrath'
 import './horde-rush.css'
 
-type Overlay = 'start' | 'pause' | 'won' | 'lost' | null
+type Overlay = 'start' | 'pause' | 'won' | 'lost' | 'windfall' | 'restart' | 'leave' | 'intel' | null
 type Pick = { do: 'building' | 'wall'; id: number } | { do: 'auto' } | null
 /** Where a tool is held over the field. `set` means a finger has put it down and it waits for the tick; a to b is a drawn line. */
 interface Hold { x: number; z: number; set: boolean; a?: Point; b?: Point }
@@ -37,32 +39,40 @@ interface Aim { text: Text; extra?: Text; tone: 'idle' | 'clear' | 'detour' | 'c
 interface Banner { id: number; title: Text; sub?: string; tone?: 'boss' }
 
 const STEP_CAP = 14, SECRET_TAPS = 11, HERO_KEYS: { [key: string]: [number, number] } = { w: [0, -1], a: [-1, 0], s: [0, 1], d: [1, 0] }
+const OFFLINE_SAVE = { zh: '离线进度已保存。下次请用同一浏览器，从原位置打开游戏文件。', en: 'Offline progress saved. Reopen this file in the same browser and at the same location.' }
 const PAN_KEYS: { [key: string]: [number, number] } = { arrowup: [0, 1], arrowleft: [1, 0], arrowdown: [0, -1], arrowright: [-1, 0] }
 const SHEET = { '--hr-sheet': `${COLUMNS * 100}% ${ROWS * 100}%` } as CSSProperties
 
-export default function HordeRush({ locale, level, onComplete, nextHref }: { locale: Locale; level?: number; onComplete?: () => void; nextHref?: string }) {
+export default function HordeRush({ locale, level, onComplete, nextHref, adventure }: { locale: Locale; level?: number; onComplete?: () => void; nextHref?: string; adventure?: Adventure }) {
   const zh = locale === 'zh', L = useCallback((t: Text) => t[locale], [locale])
-  const [field, setField] = useState(() => readPrefs().field), [session, setSession] = useState(0)
-  const def = useMemo(() => (level ? levelDef(level) : endlessDef(field)), [level, field])
-  const place = level ? String(level) : 'free-' + field, lesson = level && def.tier === 0 ? LESSONS[level - 1] : null
+  const run = adventure?.run
+  const [defaults] = useState(() => run ? { speed: run.controls?.speed ?? 1, map: run.controls?.map ?? true, fold: run.controls?.folded ?? false, field: 1 } : readPrefs())
+  const [field, setField] = useState(defaults.field), [session, setSession] = useState(0)
+  const def = useMemo(() => run?.battle.level ?? (level ? levelDef(level) : endlessDef(field)), [run, level, field])
+  const place = run ? run.slot : level ? String(level) : 'free-' + field
+  const lesson = run ? run.lesson : level && def.tier === 0 ? LESSONS[level - 1] : null
+  const [saving, setSaving] = useState<'idle'|'busy'|'saved'|'error'>('idle')
+  const saveSerial = useRef(0)
+  const campaign = useRef(adventure)
+  useEffect(() => { campaign.current = adventure }, [adventure])
 
   const canvasRef = useRef<HTMLCanvasElement>(null), mapRef = useRef<HTMLCanvasElement>(null), pinRef = useRef<HTMLDivElement>(null), hurtRef = useRef<HTMLDivElement>(null)
   const battleRef = useRef<Battle | null>(null), viewRef = useRef<View | null>(null), dinRef = useRef<Din | null>(null), pilotRef = useRef<Autopilot | null>(null)
   const completed = useRef(onComplete), tongue = useRef(locale)
   useEffect(() => { completed.current = onComplete; tongue.current = locale }, [onComplete, locale])
 
-  const [overlay, setOverlayState] = useState<Overlay>('start'), overlayRef = useRef<Overlay>('start')
+  const [overlay, setOverlayState] = useState<Overlay>(run ? run.controls ? 'pause' : null : 'start'), overlayRef = useRef<Overlay>(overlay)
   const setOverlay = useCallback((o: Overlay) => { overlayRef.current = o; setOverlayState(o) }, [])
   const [ui, setUi] = useState<Ui | null>(null), [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [sheet, setSheet] = useState(''), [resumed, setResumed] = useState(false)
-  const [tab, setTab] = useState<Tab>('towers'), [hint, setHint] = useState<Ware | null>(null), [folded, setFolded] = useState(() => readPrefs().fold)
+  const [tab, setTab] = useState<Tab>('towers'), [hint, setHint] = useState<Ware | null>(null), [folded, setFolded] = useState(defaults.fold)
   const [tool, setToolState] = useState<Tool | null>(null), toolRef = useRef<Tool | null>(null), holdRef = useRef<Hold | null>(null)
   const [aim, setAimState] = useState<Aim | null>(null), aimKey = useRef('')
   const [pick, setPickState] = useState<Pick>(null), pickRef = useRef<Pick>(null)
-  const [speed, setSpeedState] = useState(() => readPrefs().speed), speedRef = useRef(speed)
-  const [roads, setRoads] = useState(false), roadsRef = useRef(false), [follow, setFollow] = useState(false), [mapOn, setMapOn] = useState(() => readPrefs().map)
-  const [auto, setAutoState] = useState<AutoMode>(readAuto), autoRef = useRef(auto)
+  const [speed, setSpeedState] = useState(defaults.speed), speedRef = useRef(speed)
+  const [roads, setRoads] = useState(run?.controls?.roads ?? false), roadsRef = useRef(roads), [follow, setFollow] = useState(run?.controls?.follow ?? false), [mapOn, setMapOn] = useState(defaults.map)
+  const [auto, setAutoState] = useState<AutoMode>(() => run?.pilot.mode ?? readAuto()), autoRef = useRef(auto)
   const [banner, setBanner] = useState<Banner | null>(null), [toast, setToast] = useState<{ id: number; text: string } | null>(null)
-  const [step, setStep] = useState(0), stepRef = useRef(-1), leapRef = useRef(0), seenRef = useRef(nothingSeen()), [record, setRecord] = useState<Best | undefined>(() => readRecords()[place])
+  const [step, setStep] = useState(0), stepRef = useRef(-1), leapRef = useRef(0), seenRef = useRef(nothingSeen()), [record, setRecord] = useState<Best | undefined>(() => run ? undefined : readRecords()[place])
   const [best, setBest] = useState(false), crystalTaps = useRef(0)
 
   const setTool = useCallback((t: Tool | null) => { toolRef.current = t; holdRef.current = null; setToolState(t); if (t) { pickRef.current = null; setPickState(null) } }, [])
@@ -71,14 +81,41 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
   const refresh = useCallback(() => { const b = battleRef.current; if (b) setUi(look(b)) }, [])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), toast.text.length > 24 ? 4200 : 1900); return () => clearTimeout(t) }, [toast])
   useEffect(() => { if (!banner) return; const t = setTimeout(() => setBanner(null), 2600); return () => clearTimeout(t) }, [banner])
+  const hud = useRef({ mapOn, folded, tab }), dialog = useRef<HTMLDivElement>(null)
+  useEffect(() => { hud.current = { mapOn, folded, tab } }, [mapOn, folded, tab])
+  useEffect(() => { if (run && ready && overlay) dialog.current?.focus({ preventScroll: true }) }, [run, ready, overlay])
+  useEffect(() => { campaign.current?.onPause?.(overlay !== null) }, [overlay])
+  useEffect(() => () => { campaign.current?.onPause?.(false); campaign.current?.onBoss?.(false) }, [])
+  const save = useCallback(async (exit = false) => {
+    const view = viewRef.current
+    if (!run || !view) return
+    const id = ++saveSerial.current
+    setSaving('busy')
+    try {
+      await run.save({ camera: view.centre, speed: speedRef.current, map: hud.current.mapOn, tab: hud.current.tab,
+        follow: view.follow, roads: roadsRef.current, tool: toolRef.current, hold: holdRef.current, pick: pickRef.current,
+        folded: hud.current.folded, tutorial: Math.max(0, stepRef.current, leapRef.current) })
+      if (id !== saveSerial.current) return
+      setSaving('saved')
+      if (location.protocol === 'file:') {
+        try {
+          const key = 'horde-rush:offline:save-advice'
+          if (!localStorage.getItem(key) && !overlayRef.current) { say(OFFLINE_SAVE, true); localStorage.setItem(key, '1') }
+        } catch { /* The battle can still be stored in IndexedDB. */ }
+      }
+      if (exit) campaign.current?.onExit()
+    } catch {
+      if (id === saveSerial.current) setSaving('error')
+    }
+  }, [run, say])
 
   // ---- one battle ------------------------------------------------------------------------------------------------------
 
   useEffect(() => {
-    const canvas = canvasRef.current!, kept = lesson ? null : keptBattle(place, def)
+    const canvas = canvasRef.current!, kept = run || lesson ? null : keptBattle(place, def)
     let battle: Battle, view: View, map: MiniMap | null = null
-    try { battle = kept ? Battle.unpack(def, kept) : new Battle(def) } catch { dropBattle(place); battle = new Battle(def) }
-    const din = dinRef.current = new Din()
+    try { battle = run?.battle ?? (kept ? Battle.unpack(def, kept) : new Battle(def)) } catch { dropBattle(place); battle = new Battle(def) }
+    const din = dinRef.current = new Din(() => new SoundWorker())
     try {
       view = new View(canvas, battle, shapes as unknown as Shapes)
       void view.portraits().then(url => setSheet(url))
@@ -87,23 +124,60 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
     } catch { setFailed(true); return }
     battleRef.current = battle
     viewRef.current = view
-    const pilot = pilotRef.current = new Autopilot(battle, { taste: session })
+    const pilot = pilotRef.current = run?.pilot ?? new Autopilot(battle, { taste: session })
     pilot.lead(autoRef.current)
-    setResumed(battle.phase === 'playing'); setReady(true); setTool(null); setPick(null); setBanner(null); setToast(null); setStep(0); setBest(false); setRecord(readRecords()[place])
-    setTab('towers')
+    setResumed(battle.phase === 'playing'); setReady(true); setBanner(null); setToast(null); setBest(false); setRecord(run ? undefined : readRecords()[place])
+    const controls = run?.controls
+    setStep(controls?.tutorial ?? 0)
+    setTab(controls?.tab ?? 'towers')
+    setTool(controls?.tool ?? null)
+    holdRef.current = controls?.hold ?? null
+    setPick(controls?.pick ?? null)
+    view.follow = controls?.follow ?? false
     setUi(look(battle))
     stepRef.current = -1
-    leapRef.current = lesson && autoRef.current === 'all' ? lesson.steps.length : 0
+    leapRef.current = lesson && autoRef.current === 'all' ? lesson.steps.length : run?.controls?.tutorial ?? 0
     crystalTaps.current = 0
     seenRef.current = nothingSeen()
     const size = () => view.resize(canvas.clientWidth, canvas.clientHeight), observer = new ResizeObserver(size)
     size()
     observer.observe(canvas)
     const { core, gates } = battle.map, tall = canvas.clientHeight > canvas.clientWidth
-    view.jump(core.x, core.z - (tall ? 12 : 9), tall ? 66 : 54)
+    const camera = run?.controls?.camera
+    if (camera) view.jump(camera.x, camera.z, camera.dist)
+    else view.jump(core.x, core.z - (tall ? 12 : 9), tall ? 66 : 54)
+    if (run && !run.controls) {
+      din.wake()
+      if (!lesson) battle.start()
+      canvas.focus({ preventScroll: true })
+      void save()
+    }
 
     let raf = 0, last = performance.now(), acc = 0, told = 0, mapped = 0, pinned = 0, ended = 0, entered = 0, pin: Point | null = null, hurtAt = 0, warnedAt = -1e9, walkX = 0, walkZ = 0
-    const keep = () => { if (!lesson && battle.phase === 'playing' && battle.wave > 0) keepBattle(place, battle) }
+    const keep = () => {
+      if (run) { if (!ended && !overlayRef.current) void save(); return }
+      if (!lesson && battle.phase === 'playing' && battle.wave > 0) keepBattle(place, battle)
+    }
+    let settlement: ReturnType<typeof setTimeout> | undefined
+    const settle = (won: boolean, now: number) => {
+      if (ended) return
+      ended = now
+      if (run) {
+        void run.close(true).catch(() => setSaving('error'))
+        campaign.current?.onBoss?.(false)
+      } else {
+        const was = readRecords()[place], result = { stars: battle.stars, slain: battle.tally.slain, wave: battle.wave }
+        dropBattle(place)
+        if (won || def.endless) {
+          setRecord(noteRecord(place, result))
+          setBest(!was || (def.endless ? battle.wave > was.wave : battle.stars > was.stars))
+        }
+        if (won) completed.current?.()
+      }
+      playGameSound(won ? 'win' : 'lose')
+      setTool(null); setPick(null)
+      settlement = setTimeout(() => { if (battleRef.current === battle) setOverlay(won ? 'won' : 'lost') }, won ? 1500 : 2100)
+    }
 
     /** How hard the fighting is, and ruins that burn on. Both are only for the ear. */
     let fray = 0
@@ -135,22 +209,15 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
           case 'poor': if (!pilot.leadsHero) { say(TEXT.poor); playGameSound('blocked') } break
           case 'corehit': if (now - hurtAt > 420) { hurtAt = now; playGameSound('leak'); hurtRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-out' }) } break
           case 'wave': {
-            const kinds = battle.coming(battle.wave - 1), boss = kinds[0] && worth(UNITS[kinds[0].kind]) > 500, final = battle.wave === def.waves.length
-            setBanner({ id: now, title: final ? TEXT.lastWave : SAY.wave(battle.wave), sub: kinds.slice(0, 3).map(k => `${UNITS[k.kind].name[tongue.current]} ×${k.count}`).join(' · '), tone: boss || final ? 'boss' : undefined })
+            const kinds = battle.coming(battle.wave - 1), chief = def.chief?.(battle.wave - 1)
+            const boss = run ? !!chief : kinds[0] && worth(UNITS[kinds[0].kind]) > 500, final = !def.loop && battle.wave === def.waves.length
+            setBanner({ id: now, title: chief?.name ?? (final ? TEXT.lastWave : SAY.wave(battle.wave)), sub: chief ? SAY.wave(battle.wave)[tongue.current] :
+              kinds.slice(0, 3).map(k => `${UNITS[k.kind].name[tongue.current]} ×${k.count}`).join(' · '), tone: boss || final ? 'boss' : undefined })
             if (boss) call(['roar', 1.1, .8, 1.5], 1, e.x)
-            if (battle.wave > 1) keep()
+            if (!run && battle.wave > 1) keep()
             break
           }
-          case 'won': case 'lost': {
-            ended = now
-            const won = e.k === 'won', was = readRecords()[place], now2 = { stars: battle.stars, slain: battle.tally.slain, wave: battle.wave }
-            dropBattle(place)
-            if (won || def.endless) { const all = noteRecord(place, now2); setRecord(all); setBest(!was || (def.endless ? battle.wave > was.wave : battle.stars > was.stars)) }
-            playGameSound(won ? 'win' : 'lose')
-            setTool(null); setPick(null)
-            if (won) completed.current?.()
-            setTimeout(() => { if (battleRef.current === battle) setOverlay(won ? 'won' : 'lost') }, won ? 1500 : 2100)
-          }
+          case 'won': case 'lost': settle(e.k === 'won', now); break
         }
         if (e.k !== 'die' && e.k !== 'shoot') seenRef.current.events.add(e.k)
       }
@@ -222,7 +289,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
         if (!s?.hold) battle.start()
         pin = s?.pin?.(battle) ?? null
         pinned = now
-        if (i === 0) { const at = pointAt(s, battle), home = TABS.find(t => wares(battle, t).some(w => w.id === at)); if (home) { setTab(home); setFolded(false) } }
+        if (i === 0 || run && s?.point) { const at = pointAt(s, battle), home = TABS.find(t => wares(battle, t).some(w => w.id === at)); if (home) { setTab(home); setFolded(false) } }
         if (s?.look === 'gate') view.focus(gates[0].x, 5, 50)
         else if (s?.look === 'core') view.focus(core.x, core.z - 8, 50)
         else if (s?.look === 'hero' && battle.hero.i >= 0) view.focus(battle.crowd.x[battle.hero.i], battle.crowd.z[battle.hero.i] - 3, 38)
@@ -258,7 +325,15 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
         acc += dt * speedRef.current
         let n = 0
         pilot.busy = !!toolRef.current
-        for (; acc >= DT && n < STEP_CAP; n++) { pilot.step(DT); battle.step(); acc -= DT }
+        for (; acc >= DT && n < STEP_CAP; n++) {
+          acc -= DT
+          if (!run) { pilot.step(DT); battle.step(); continue }
+          const wave = battle.wave
+          run.step()
+          // Capture the boundary itself, even at 3x speed and when the FX queue is full.
+          if (battle.phase === 'won' || battle.phase === 'lost') { settle(battle.phase === 'won', now); break }
+          if (wave !== battle.wave) void save()
+        }
         if (acc >= DT) acc = 0
         const i = battle.hero.i
         if (i >= 0) { const x = battle.crowd.x[i], z = battle.crowd.z[i]; if (walkX) seenRef.current.walked += Math.min(1, Math.hypot(x - walkX, z - walkZ)); walkX = x; walkZ = z }
@@ -277,9 +352,9 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
     }
     raf = requestAnimationFrame(frame)
 
-    const pause = () => { keysRef.current.clear(); if (overlayRef.current === null && !ended) { setOverlay('pause'); keep() } }
+    const pause = () => { keysRef.current.clear(); if (overlayRef.current === null && !ended) { keep(); setOverlay('pause') } }
     // With everything handed over the battle goes on while the player looks elsewhere. Out of sight the browser holds it by itself.
-    const blur = () => { if (autoRef.current === 'all') keysRef.current.clear(); else pause() }
+    const blur = () => { if (!run && autoRef.current === 'all') keysRef.current.clear(); else pause() }
     const hidden = () => { if (document.hidden) { blur(); din.frame(false); keep() } }
     const wheel = (e: WheelEvent) => { e.preventDefault(); const at = local(canvas, e); view.zoom(Math.exp(e.deltaY * (e.deltaMode === 1 ? .05 : .0016)), at.x, at.y) }
     const lift = (e: KeyboardEvent) => { keysRef.current.delete(e.key.toLowerCase()) }
@@ -289,7 +364,8 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
     document.addEventListener('visibilitychange', hidden)
     canvas.addEventListener('wheel', wheel, { passive: false })
     return () => {
-      keep()
+      clearTimeout(settlement)
+      if (!run) keep()
       cancelAnimationFrame(raf)
       observer.disconnect()
       window.removeEventListener('blur', blur)
@@ -304,7 +380,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
       pilotRef.current = null
       setReady(false)
     }
-  }, [def, lesson, place, say, session, setOverlay, setPick, setTool])
+  }, [def, lesson, place, say, session, setOverlay, setPick, setTool, run, save])
 
   // ---- commands --------------------------------------------------------------------------------------------------------
 
@@ -321,12 +397,53 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
     // Inside a page the buttons at the bottom of the stage may lie below the fold.
     canvasRef.current?.parentElement?.scrollIntoView({ block: 'nearest' })
   }
-  const restart = () => { dropBattle(place); const b = battleRef.current; if (b) b.phase = 'lost'; setOverlay('start'); setSession(n => n + 1) }
-  const togglePause = () => { if (overlayRef.current === 'pause') { setOverlay(null); dinRef.current?.wake() } else if (overlayRef.current === null && battle && battle.phase !== 'won' && battle.phase !== 'lost') setOverlay('pause') }
+  const restart = () => {
+    if (adventure) {
+      if (overlayRef.current === 'pause') setOverlay('restart')
+      else void adventure.run.close(false).catch(() => setSaving('error')).then(adventure.retry)
+      return
+    }
+    dropBattle(place)
+    if (battleRef.current) battleRef.current.phase = 'lost'
+    setOverlay('start')
+    setSession(n => n + 1)
+  }
+  const resume = () => {
+    setOverlay(null)
+    dinRef.current?.wake()
+    canvasRef.current?.focus({ preventScroll: true })
+  }
+  const togglePause = () => {
+    if (overlayRef.current === 'pause') resume()
+    else if (overlayRef.current === null && battle && battle.phase !== 'won' && battle.phase !== 'lost') {
+      keysRef.current.clear()
+      refresh()
+      setOverlay('pause')
+      if (run) void save()
+    }
+  }
+  const fromPause = useRef(false)
+  const toggleIntel = () => {
+    if (!run || !battle || battle.phase === 'won' || battle.phase === 'lost') return
+    if (overlayRef.current === 'intel') {
+      if (fromPause.current) setOverlay('pause')
+      else resume()
+      return
+    }
+    if (overlayRef.current && overlayRef.current !== 'pause') return
+    fromPause.current = overlayRef.current === 'pause'
+    keysRef.current.clear()
+    refresh()
+    setOverlay('intel')
+    if (!fromPause.current) void save()
+  }
   const callWave = () => {
     const b = battleRef.current
     if (!b || overlayRef.current) return
-    if (b.phase === 'ready') { b.start(); return }
+    if (b.phase === 'ready') {
+      if (!run || !lesson?.steps[stepRef.current]?.hold) b.start()
+      return
+    }
     const more = b.callWave()
     if (more) { say(SAY.bonus(more)); playGameSound('coin') }
     refresh()
@@ -334,23 +451,33 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
   /** A secret: every eleventh tap on the crystal in the corner fills the purse. */
   const tapCrystal = (e: ReactPointerEvent<HTMLElement>) => {
     const b = battleRef.current
-    if (!b || e.button) return
+    if (!b || e.button || run && (overlayRef.current || b.phase === 'lost' || b.phase === 'won')) return
     e.currentTarget.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.2)', offset: .55 }, { transform: 'none' }], { duration: 200, easing: 'ease-out' })
     if (++crystalTaps.current < SECRET_TAPS) return
     crystalTaps.current = 0
-    const more = b.windfall()
-    if (more) { say(SAY.windfall(more)); playGameSound('coin'); refresh() }
+    if (run && !run.tracker.goldUsed) { keysRef.current.clear(); setOverlay('windfall'); return }
+    takeGift()
   }
-  const cycleSpeed = () => { const s = speedRef.current >= 3 ? 1 : speedRef.current + 1; speedRef.current = s; setSpeedState(s); writePrefs({ speed: s }) }
+  const takeGift = () => {
+    const b = battleRef.current
+    if (!b) return
+    const more = b.windfall()
+    if (!more) return
+    if (run) { run.tracker.markGold(); void save(); resume() }
+    say(SAY.windfall(more))
+    playGameSound('coin')
+    refresh()
+  }
+  const cycleSpeed = () => { const s = speedRef.current >= 3 ? 1 : speedRef.current + 1; speedRef.current = s; setSpeedState(s); if (!run) writePrefs({ speed: s }) }
   const toggleRoads = () => { roadsRef.current = !roadsRef.current; setRoads(roadsRef.current) }
   const toggleFollow = () => { const v = viewRef.current; if (v) { v.follow = !v.follow; setFollow(v.follow) } }
-  const toggleMap = () => { setMapOn(!mapOn); writePrefs({ map: !mapOn }) }
-  const toggleFold = () => { setFolded(!folded); setHint(null); writePrefs({ fold: !folded }) }
+  const toggleMap = () => { setMapOn(!mapOn); if (!run) writePrefs({ map: !mapOn }) }
+  const toggleFold = () => { setFolded(!folded); setHint(null); if (!run) writePrefs({ fold: !folded }) }
   /** Hands the battle over, or a part of it. A lesson has nothing left to teach once everything is in other hands. */
   const chooseAuto = (m: AutoMode) => {
     autoRef.current = m
     setAutoState(m)
-    writeAuto(m)
+    if (!run) writeAuto(m)
     pilotRef.current?.lead(m)
     if (lesson && m === 'all') leapRef.current = lesson.steps.length
     setPick(null)
@@ -495,7 +622,14 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
   const onPointerCancel = (e: ReactPointerEvent<HTMLCanvasElement>) => { pointers.current.delete(e.pointerId); if (pointers.current.size < 2) gesture.current.pinch = 0 }
   const onKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
     const target = e.target as HTMLElement, key = e.key.toLowerCase(), b = battleRef.current
-    if (e.altKey || e.metaKey || e.ctrlKey || !b || target.tagName === 'SELECT') return
+    if (e.altKey || e.metaKey || e.ctrlKey || !b) return
+    if (run && (key === 'i' || overlayRef.current === 'intel' && key === 'escape')) {
+      e.preventDefault()
+      e.stopPropagation()
+      if (!e.repeat) toggleIntel()
+      return
+    }
+    if (target.tagName === 'SELECT') return
     if (HERO_KEYS[key] || PAN_KEYS[key]) { if (!overlayRef.current) { e.preventDefault(); keysRef.current.add(key) } return }
     const stop = () => { e.preventDefault(); e.stopPropagation() }
     if (key === ' ' || key === 'enter') {
@@ -504,11 +638,15 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
       if (e.repeat) return
       if (overlayRef.current === 'start') begin()
       else if (overlayRef.current === 'pause') togglePause()
+      else if (overlayRef.current) return
       else if (toolRef.current && holdRef.current?.set) commit(e.shiftKey)
       else callWave()
       return
     }
     if (key === 'escape') {
+      if (overlayRef.current === 'windfall') { stop(); resume(); return }
+      if (overlayRef.current === 'restart' || overlayRef.current === 'leave') { stop(); setOverlay('pause'); return }
+      if (run && overlayRef.current === 'pause') { stop(); resume(); return }
       if (toolRef.current) { stop(); setTool(null) } else if (pickRef.current) { stop(); setPick(null) } else if (overlayRef.current === null || overlayRef.current === 'pause') { stop(); togglePause() }
       return
     }
@@ -545,12 +683,34 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
   const now = lesson && step >= 0 && step < lesson.steps.length ? lesson.steps[step] : null, point = battle ? pointAt(now, battle) : undefined
   const roster = useMemo(() => { const n = new Map<FoeKind, number>(); for (const w of def.waves) for (const g of w) { n.set(g.kind, (n.get(g.kind) ?? 0) + g.count); if (g.vehicle) n.set(g.vehicle, (n.get(g.vehicle) ?? 0) + 1) } return [...n].sort((a, b) => worth(UNITS[a[0]]) - worth(UNITS[b[0]])) }, [def])
   const next = battle && ui && !ended(ui) ? battle.coming(ui.wave) : []
+  const live = run && battle && ui && !ended(ui) ? battle : null
+  const tactics = run && live ? run.tactics(live.wave) : undefined
+  const guideName = zh ? '敌情与策略' : 'Battle intelligence'
+  const bosses = live?.bosses ?? [], boss = bosses[0]
+  const due = live?.queue.find(g => g.chief)
+  const warning = boss ?? due?.chief ?? (live ? def.chief?.(live.wave) : null)
+  const enraged = boss && (boss.kind === 'titan' || boss.kind === 'overlord') && boss.hp < boss.max / 2
+  const inDanger = !!warning
+  useEffect(() => { campaign.current?.onBoss?.(inDanger) }, [inDanger])
+  const focusBoss = () => {
+    const view = viewRef.current
+    if (!live || !view || !warning) return
+    const at = boss ? { x: live.crowd.x[boss.i], z: live.crowd.z[boss.i] } : live.map.gates[warning.gate]
+    view.follow = false
+    setFollow(false)
+    if (at) view.focus(at.x, at.z, Math.min(view.centre.dist, 45))
+    say(warning.hint, true)
+  }
+  const congested = !!def.loop && battle?.queue.some(g => g.wave < battle.wave - 1)
   const quiet = overlay !== null, total = def.waves.length
   const brief = useMemo(() => new Intl.NumberFormat(zh ? 'zh-CN' : 'en', { notation: 'compact', maximumSignificantDigits: 3 }), [zh])
   const shownHint = hint && !tool ? hint : null
   const leaks = overlay === 'lost' && battle ? Object.entries(battle.tally.leaks).sort((a, b) => b[1] * UNITS[b[0] as FoeKind].core - a[1] * UNITS[a[0] as FoeKind].core)[0] : undefined
+  const breach = overlay === 'lost' && run ? Object.entries(run.battle.tally.breaches).sort((a, b) => b[1] - a[1])[0] : undefined
+  const sources = run && ui && ended(ui) ? run.battle.tally.sources : null
 
   return <section className="horde-rush" style={{ ...SHEET, ...(sheet ? { '--hr-faces': `url("${sheet}")` } : {}) } as CSSProperties} data-testid="horde-rush" data-phase={ui?.phase ?? 'loading'} data-overlay={overlay ?? 'none'}
+    data-slot={run?.slot} data-cleared={run?.battle.cleared} data-save={run ? saving : undefined} data-auto-used={run?.tracker.autoUsed} data-gold-used={run?.tracker.goldUsed}
     data-tool={tool ? tool.do : undefined} data-wave={ui?.wave} data-gold={ui?.gold} data-core={ui?.core} data-buildings={battle?.buildings.length} data-walls={ui?.walls} data-mines={ui?.mines} data-foes={ui?.foes} data-allies={ui?.allies}
     data-step={lesson ? step : undefined} data-panel={house || wall ? '' : undefined} data-folded={folded || undefined} onKeyDown={onKeyDown} onContextMenu={e => e.preventDefault()}
     onClick={e => { if (e.detail > 0 && (e.target as HTMLElement).closest('button, .hr-crystal') && !quiet) canvasRef.current?.focus({ preventScroll: true }) }}>
@@ -559,16 +719,18 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
       onPointerLeave={e => { if (e.pointerType === 'mouse' && !pointers.current.size) holdRef.current = null }} />
     <div className="hr-hurt" ref={hurtRef} aria-hidden="true" />
     <div className="hr-pin" ref={pinRef} data-testid="hr-pin" aria-hidden="true" hidden><i /></div>
-    {!ready && <p className="hr-loading" role="status">{L(failed ? TEXT.noGl : TEXT.loading)}</p>}
+    {!ready && <p className="hr-loading" role="status">{L(failed ? TEXT.noGl : TEXT.loading)}
+      {failed && adventure && <button onClick={adventure.onExit}>{zh ? '返回' : 'Go back'}</button>}</p>}
 
-    {ui && <header className="hr-top">
+    {ui && <header className="hr-top" inert={run && quiet}>
       <div className="hr-stat hr-core" title={L(TEXT.core)} aria-label={`${L(TEXT.core)} ${ui.core} / ${ui.coreMax}`} data-low={ui.core < ui.coreMax * .3 || undefined}><i className="hr-crystal" data-act="crystal" onPointerDown={tapCrystal}><Glyph name="core" size={18} fill /></i>
         <span><i style={{ width: `${ui.core / ui.coreMax * 100}%` }} /></span><b>{Math.ceil(ui.core / ui.coreMax * 100)}%</b></div>
       <div className="hr-stat hr-gold" title={L(TEXT.gold)} aria-label={`${L(TEXT.gold)} ${ui.gold}`}><Glyph name="coin" size={18} fill /><b>{ui.gold}</b>{ui.gold >= 1e5 && <b>{brief.format(ui.gold)}</b>}</div>
       <div className="hr-stat hr-wave" title={L(TEXT.wave)}><Glyph name="flag" size={18} /><b>{ui.wave}</b>{!def.endless && <small>/{total}</small>}</div>
       {!quiet && ui.phase === 'ready' && !now?.hold && <button type="button" className="hr-call" data-act="call" onClick={callWave}><Glyph name="horn" size={18} />{L(TEXT.startWaves)}</button>}
-      {!quiet && ui.phase === 'playing' && ui.wave < total && <button type="button" className="hr-call" data-act="call" onClick={callWave} title={L(TEXT.callWave)} aria-label={`${L(ui.wave ? TEXT.callWave : TEXT.firstWave)} · ${Math.ceil(ui.nextIn)}${L(TEXT.seconds)}`}>
-        <Glyph name="horn" size={18} /><span>{L(ui.wave ? TEXT.callWave : TEXT.firstWave)}</span><small>{Math.ceil(ui.nextIn)}{L(TEXT.seconds)}{ui.bonus ? ` · +${ui.bonus}` : ''}</small></button>}
+      {!quiet && ui.phase === 'playing' && (def.loop || ui.wave < total) && <button type="button" className="hr-call" data-act="call" onClick={callWave} disabled={congested} title={L(TEXT.callWave)} aria-label={`${L(ui.wave ? TEXT.callWave : TEXT.firstWave)} · ${Math.ceil(ui.nextIn)}${L(TEXT.seconds)}`}>
+        <Glyph name="horn" size={18} />{congested ? <small>{zh ? '入口拥挤' : 'Gate full'}</small> :
+        <><span>{L(ui.wave ? TEXT.callWave : TEXT.firstWave)}</span><small>{Math.ceil(ui.nextIn)}{L(TEXT.seconds)}{ui.bonus ? ` · +${ui.bonus}` : ''}</small></>}</button>}
       <Forces ui={ui} L={L} />
       <div className="hr-tools">
         <button type="button" className="hr-round hr-wide" data-point={point === 'speed' || undefined} onClick={cycleSpeed} aria-label={`${L(TEXT.speed)} ${speed}×`} title={L(TEXT.speed)}><Glyph name={speed > 1 ? 'fast' : 'play'} size={15} fill />{speed}×</button>
@@ -577,7 +739,22 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
       </div>
     </header>}
 
-    {next.length > 0 && !quiet && !now?.hold && <div className="hr-next"><span>{L(TEXT.coming)}</span>{next.map(k => <button key={k.kind} type="button" title={`${L(UNITS[k.kind].name)} · ${L(UNITS[k.kind].about)}`} aria-label={`${L(UNITS[k.kind].name)} ×${k.count}`}
+    {warning && !quiet && ui && <button className="hr-chief" data-rank={warning.rank} data-act="locate-boss" onClick={focusBoss} title={L(warning.hint)}>
+      <Face name={warning.kind} />
+      <span>
+        <small>{boss ? L(SAY.wave(boss.wave)) : zh ? '即将来袭' : 'Incoming'} · {warning.rank === 'major' ? zh ? '大首领' : 'Boss' : zh ? '小首领' : 'Captain'} · {zh ? '入口' : 'Gate '}{warning.gate + 1}{enraged && (zh ? ' · 狂暴' : ' · Enraged')}</small>
+        <strong>{L(warning.name)}{bosses.length > 1 && ' +' + (bosses.length - 1)}
+          {boss && <b>{Math.ceil(boss.hp / boss.max * 100)}%</b>}</strong>
+        {boss ? <meter min={0} max={boss.max} value={boss.hp} aria-label={L(warning.name)} /> : <em>{L(warning.hint)}</em>}
+      </span>
+    </button>}
+    {run && !quiet && saving === 'error' && <button className="hr-save-error" onClick={togglePause}>{zh ? '未保存 · 暂停重试' : 'Not saved · Pause to retry'}</button>}
+    {live && !quiet && <button className="hr-intel" data-act="intel" aria-label={guideName} aria-keyshortcuts="I" onClick={toggleIntel}
+      title={tactics ? L(tactics) : guideName + ' (I)'}>
+      <Glyph name="horde" size={19}/><strong>{zh ? '敌情' : 'Intel'}</strong><kbd>I</kbd>
+      {tactics && <span>{L(tactics)}</span>}
+    </button>}
+    {next.length > 0 && !warning && !quiet && !now?.hold && <div className="hr-next"><span>{L(TEXT.coming)}</span>{next.map(k => <button key={k.kind} type="button" title={`${L(UNITS[k.kind].name)} · ${L(UNITS[k.kind].about)}`} aria-label={`${L(UNITS[k.kind].name)} ×${k.count}`}
       onClick={() => say(`${L(UNITS[k.kind].name)}${zh ? '：' : ': '}${L(COUNTER[k.kind])}`, true)}><Face name={k.kind} />{k.count}</button>)}</div>}
 
     {now && !quiet && <div className="hr-coach" role="status"><Face name="hero" /><div><p>{L(now.say)}</p>
@@ -618,7 +795,31 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
     {battle && !quiet && wall && <WallPanel battle={battle} wall={wall} L={L} acts={acts} />}
     {battle && !quiet && pick?.do === 'auto' && <AutoPanel mode={auto} L={L} onMode={chooseAuto} onClose={() => setPick(null)} />}
 
-    {overlay && battle && ui && <div className="hr-veil"><div className="hr-sheet" role="dialog" aria-modal="false" aria-label={L(def.title)}>
+    {overlay && battle && ui && <div className="hr-veil"><div className="hr-sheet" ref={dialog} tabIndex={run ? -1 : undefined} role="dialog" aria-modal={!!run} aria-label={overlay === 'intel' ? guideName : L(def.title)}>
+      {adventure && overlay === 'intel' && <>
+        <div className="hr-intel-bar">
+          <strong>{guideName}</strong>
+          <small>{zh ? '已暂停' : 'Paused'} · {clock(battle.clock)}</small>
+          <button data-act="close-intel" onClick={toggleIntel}>{fromPause.current ? zh ? '返回暂停' : 'Back' : L(TEXT.resume)} <Glyph name="close" size={16}/></button>
+        </div>
+        {adventure.guide}
+      </>}
+      {adventure?.banner && (overlay === 'pause' || ended(ui)) && <div className="hr-standard">{adventure.banner}</div>}
+      {adventure && overlay === 'windfall' && <>
+        <small className="hr-brow">{zh ? '核心的秘密' : 'Secret of the core'}</small>
+        <h2>{zh ? '领取隐藏金币？' : 'Claim hidden gold?'}</h2>
+        <p className="hr-lead">{zh ? '领取后，本局仍可推进剧情，但后续战斗不再计入成就与纪录。读档也会保留这个标记。' : 'You can still advance the story. Further combat in this run will no longer count towards achievements or records, even after loading a save.'}</p>
+        <div className="hr-choices"><button className="hr-main" data-act="cancel-gift" onClick={resume}>{zh ? '不领取' : 'No thanks'}</button>
+          <button data-act="claim-gift" onClick={takeGift}>{zh ? '领取金币' : 'Claim gold'}</button></div>
+      </>}
+      {adventure && (overlay === 'restart' || overlay === 'leave') && <>
+        <small className="hr-brow">{L(def.title)}</small>
+        <h2>{overlay === 'restart' ? zh ? '重新开始本局？' : 'Restart this battle?' : zh ? '不保存就离开？' : 'Leave without saving?'}</h2>
+        <p className="hr-lead">{overlay === 'restart' ? zh ? '本局存档将被替换，地图和难度不变。' : 'This save will be replaced. The map and difficulty stay the same.' :
+          zh ? '上次成功保存后的进度会丢失。' : 'Progress since the last successful save will be lost.'}</p>
+        <div className="hr-choices"><button className="hr-main" data-act="back" onClick={() => setOverlay('pause')}>{L(TEXT.cancel)}</button>
+          <button data-act="confirm" onClick={overlay === 'restart' ? restart : adventure.onExit}>{overlay === 'restart' ? L(TEXT.again) : zh ? '离开' : 'Leave'}</button></div>
+      </>}
       {overlay === 'start' && <>
         <small className="hr-brow">{level ? `${L(SAY.level(level))} · ${L(TIERS[def.tier].name)}` : L(TEXT.free)}</small>
         <h2>{L(def.title)}</h2>
@@ -638,26 +839,53 @@ export default function HordeRush({ locale, level, onComplete, nextHref }: { loc
       </>}
       {overlay === 'pause' && <>
         <small className="hr-brow">{L(def.title)}</small><h2>{L(TEXT.paused)}</h2>
-        <div className="hr-choices"><button type="button" className="hr-main" data-act="resume" onClick={togglePause}>{L(TEXT.resume)}</button><button type="button" data-act="restart" onClick={restart}>{L(TEXT.again)}</button>
-          <ChallengeSoundControl locale={locale} className="hr-sound" label={L(TEXT.sound)} /></div>
-        <Help L={L} open />
+        {run && <>
+          <dl className="hr-brief">
+            <div><dt>{L(TEXT.wave)}</dt><dd>{battle.wave}{!def.loop && ' / ' + total}</dd></div>
+            <div><dt>{zh ? '已守住' : 'Cleared'}</dt><dd>{battle.cleared}</dd></div>
+            <div><dt>{L(TEXT.time)}</dt><dd>{clock(battle.clock)}</dd></div>
+          </dl>
+          <p className="hr-save" role="status">{saving === 'busy' ? zh ? '保存中…' : 'Saving…' : saving === 'error'
+            ? zh ? '未能保存。请检查浏览器存储权限和剩余空间。' : 'Save failed. Check storage permissions and available space.'
+            : saving === 'idle' ? zh ? '战场已恢复' : 'Battle restored' : location.protocol === 'file:' ? L(OFFLINE_SAVE) : zh ? '已自动保存到此浏览器' : 'Saved in this browser'}</p>
+        </>}
+        <div className="hr-choices"><button type="button" className="hr-main" data-act="resume" onClick={togglePause}>{L(TEXT.resume)}</button>
+          {run && <button data-act="save-exit" disabled={saving === 'busy'} onClick={() => void save(true)}>{zh ? '保存并返回' : 'Save & leave'}</button>}
+          {run && <button data-act="intel" onClick={toggleIntel}>{guideName} · I</button>}
+          <button type="button" data-act="restart" onClick={restart}>{L(TEXT.again)}</button>
+          {adventure && <button data-act="music" aria-pressed={adventure.music} onClick={adventure.onMusic}>{zh ? '音乐' : 'Music'} · {adventure.music ? zh ? '开' : 'On' : zh ? '关' : 'Off'}</button>}
+          <ChallengeSoundControl locale={locale} className="hr-sound" label={L(TEXT.sound)} />
+          {run && saving === 'error' && <button data-act="leave" onClick={() => setOverlay('leave')}>{zh ? '不保存离开' : 'Leave unsaved'}</button>}
+        </div>
+        <Help L={L} open={!run} />
       </>}
       {(overlay === 'won' || overlay === 'lost') && <>
         <small className="hr-brow">{L(def.title)}</small><h2 data-tone={overlay}>{L(overlay === 'won' ? TEXT.won : def.endless ? TEXT.endlessOver : TEXT.lost)}</h2>
         {overlay === 'won' && !def.endless && <Stars n={battle.stars} big />}
         {def.endless && best && <p className="hr-lead">{L(TEXT.best)} · {L(SAY.wave(battle.wave))}</p>}
         <dl className="hr-brief">
-          {overlay === 'lost' && <div><dt>{L(TEXT.heldTo)}</dt><dd>{battle.wave}{def.endless ? '' : ` / ${total}`}</dd></div>}
+          {overlay === 'lost' && (run ? <div><dt>{zh ? '已守住' : 'Cleared'}</dt><dd>{battle.cleared}{!def.loop && ' / ' + total}</dd></div>
+            : <div><dt>{L(TEXT.heldTo)}</dt><dd>{battle.wave}{def.endless ? '' : ` / ${total}`}</dd></div>)}
           <div><dt>{L(TEXT.slain)}</dt><dd>{battle.tally.slain.toLocaleString('en')}</dd></div>
-          <div><dt>{L(TEXT.slainBy)}</dt><dd>{battle.tally.byTroops.toLocaleString('en')} / {battle.tally.byTowers.toLocaleString('en')}</dd></div>
+          <div><dt>{L(TEXT.slainBy)}</dt><dd>{sources ? <>{(sources.troops ?? 0).toLocaleString('en')} / {TOWERS.reduce((n, kind) => n + (sources[kind] ?? 0), 0).toLocaleString('en')}</> : <>{battle.tally.byTroops.toLocaleString('en')} / {battle.tally.byTowers.toLocaleString('en')}</>}</dd></div>
+          {sources && <div><dt>{zh ? '英雄 / 地雷 / 核心' : 'Hero / mines / core'}</dt><dd>{['hero', 'mines', 'core'].map(k => (sources[k] ?? 0).toLocaleString('en')).join(' / ')}</dd></div>}
           <div><dt>{L(TEXT.trained)}</dt><dd>{battle.tally.trained.toLocaleString('en')}</dd></div>
           <div><dt>{L(TEXT.peak)}</dt><dd>{battle.tally.most.toLocaleString('en')}</dd></div>
           <div><dt>{L(TEXT.time)}</dt><dd>{clock(battle.clock)}</dd></div>
         </dl>
-        {overlay === 'lost' && leaks && <div className="hr-tip"><Face name={leaks[0]} /><p><strong>{L(TEXT.tip)}</strong>{L(COUNTER[leaks[0] as FoeKind])}</p></div>}
-        <div className="hr-choices">{overlay === 'won' && level ? <a className="hr-main" href={nextHref ?? '#minigames'}>{L(nextHref ? TEXT.next : TEXT.all)}</a> : null}
-          <button type="button" className={overlay === 'won' && level ? '' : 'hr-main'} data-act="restart" onClick={restart}>{L(TEXT.replay)}</button></div>
+        {overlay === 'lost' && leaks && <div className="hr-tip"><Face name={leaks[0]} /><p><strong>{run ? <>{L(UNITS[leaks[0] as FoeKind].name)} ×{leaks[1]} · {zh ? '突破防线' : 'broke through'}</> : L(TEXT.tip)}</strong>
+          {breach && (zh ? `入口 ${Number(breach[0]) + 1} 漏过 ${breach[1]} 名敌人。` : `${breach[1]} enemies slipped through gate ${Number(breach[0]) + 1}. `)}
+          {L(COUNTER[leaks[0] as FoeKind])}</p></div>}
+        {adventure?.report}
+        {adventure ? <div className="hr-choices">
+          {overlay === 'won' ? <button className="hr-main" data-act="finish" onClick={() => adventure.onFinish(adventure.run.result())}>{zh ? '继续剧情' : 'Continue story'}</button>
+          : <><button className="hr-main" data-act="restart" onClick={restart}>{def.loop ? zh ? '原图再战' : 'Retry this map' : L(TEXT.replay)}</button>
+            <button data-act="exit" onClick={adventure.onExit}>{def.loop ? zh ? '返回主菜单' : 'Main menu' : zh ? '返回大地图' : 'Campaign map'}</button></>}
+        </div> : <div className="hr-choices">{overlay === 'won' && level ? <a className="hr-main" href={nextHref ?? '#minigames'}>{L(nextHref ? TEXT.next : TEXT.all)}</a> : null}
+          <button type="button" className={overlay === 'won' && level ? '' : 'hr-main'} data-act="restart" onClick={restart}>{L(TEXT.replay)}</button></div>}
       </>}
+      {run && (overlay === 'pause' || ended(ui)) && <p className="hr-command">{run.tracker.autoUsed ? zh ? '使用过托管' : 'Assisted' : zh ? '手动指挥' : 'Manual'}
+        {run.tracker.goldUsed && (zh ? ' · 隐藏金币已领取，后续战斗不计成就与纪录' : ' · Hidden gold claimed. Further combat is unranked.')}</p>}
     </div></div>}
   </section>
 }

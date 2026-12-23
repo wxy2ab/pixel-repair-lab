@@ -21,10 +21,11 @@ let ahead: Piece[] | null = null
 /** Works it out beside the page. Together the sounds take a phone some seconds, and the first pictures of a battle would falter. */
 let helper: Worker | null = null
 
-function prepare() {
+function prepare(startWorker?: () => Worker) {
   const list: Piece[] = [...LOOPS.map((k): Piece => [k, 0]), ...[0, 1, 2, 3, 4].flatMap(v => NOISES.filter(n => v < SOUNDS[n].many).map((n): Piece => [n, v]))]
+  if (!startWorker) return list
   try {
-    const worker = helper = new Worker(new URL('./sounds.worker.ts', import.meta.url), { type: 'module' }), end = () => { worker.terminate(); helper = null }
+    const worker = helper = startWorker(), end = () => { worker.terminate(); helper = null }
     // The answers come in the order of the list, so what is left of it is what the page has to do if the helper fails.
     worker.onmessage = ({ data: { piece, sound } }: MessageEvent<Made>) => {
       const key = piece.join('')
@@ -34,7 +35,7 @@ function prepare() {
     }
     worker.onerror = end
     worker.postMessage(list)
-  } catch { helper = null }
+  } catch { helper?.terminate(); helper = null }
   return list
 }
 
@@ -42,6 +43,8 @@ interface Player { source: AudioBufferSourceNode; gain: GainNode; /** How loud i
 interface Later { at: number; noise: Noise; loud: number; side: number; pitch: number }
 
 export class Din {
+  /** The browser entry bundles the worker inline so that the single HTML also works from file://. */
+  constructor(private startWorker?: () => Worker) {}
   private audio?: AudioContext
   private out!: GainNode
   /** Loops and small sounds go through here. A giant's blow holds them down for a moment, which makes it larger. */
@@ -85,7 +88,7 @@ export class Din {
 
   /** Has the sounds worked out before they are heard. Without a helper it does so itself, until `ms` milliseconds are over. */
   private rehearse(ms: number) {
-    ahead ??= prepare()
+    ahead ??= prepare(this.startWorker)
     if (!helper) for (const end = performance.now() + ms; ahead.length && performance.now() < end;) this.shelve(ahead.shift()!)
   }
   private shelve(piece: Piece) {

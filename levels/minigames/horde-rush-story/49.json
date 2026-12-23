@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-49",
+  "game": "horde-rush-story",
+  "order": 49,
+  "scenario": 49,
+  "seed": 10417,
+  "title": {
+    "zh": "守库人",
+    "en": "The Keyholder"
+  }
+}

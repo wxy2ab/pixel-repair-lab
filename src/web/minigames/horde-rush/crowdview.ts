@@ -18,7 +18,7 @@ import { TONES, stuff, type Vfx } from './vfx'
 
 const KINDS = Object.keys(UNITS) as UnitKind[], TAU = Math.PI * 2
 /** How the giants strike: how high the arms go, where they come to rest after the blow, how far the body turns into it, and how high it leaps before it lands. */
-const POSE: Partial<Record<UnitKind, { up: number; end?: number; twist?: number; hop?: number }>> = {
+export const POSE: Partial<Record<UnitKind, { up: number; end?: number; twist?: number; hop?: number }>> = {
   ogre: { up: 1.1, twist: 1.15 }, golem: { up: 1.8, hop: .35 }, titan: { up: 1.8, hop: .8 }, overlord: { up: 1.5, twist: .7, hop: .2 }, catapult: { up: .9, end: -.3 }, ram: { up: .8 }, drake: { up: .5, hop: .5 },
 }
 const RUNNER = [['iPos', 4], ['iAct', 4], ['iLook', 4]] as const

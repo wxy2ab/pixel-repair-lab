@@ -160,8 +160,9 @@ export class Works {
         v.head.position.set(-Math.sin(v.turn) * v.kick * .24, 0, -Math.cos(v.turn) * v.kick * .24)
         v.head.material = v.base.material
         if (Math.abs(d) > .03) this.moved = true
-        if (o.tower?.style === 'cone' && o.fired < .3) this.breathe(o, v.turn, dt)
       }
+      if (o.breath && o.fired < .24) this.breathe(o, o.turn, dt)
+      if (o.tower?.style === 'aura' && o.raise <= 0) fx.mark(RANGE, o.x, o.z, o.tower.range, TONES.holy.glow, .43)
       if (o.hp < o.max - .5) fx.bar(o.x, v.top + .45, o.z, .9, o.hp / o.max, HURT)
       if (o.hp < o.max * .5 && o.raise <= 0) this.smoulder(o, v.top, 1 - o.hp / (o.max * .5), dt)
       if (o.study) { this.work(o, v.top, dt); if (o.raise <= 0) fx.bar(o.x, v.top + 1, o.z, .9, 1 - o.study.left / o.study.total, VIOLET) }
@@ -194,10 +195,19 @@ export class Works {
 
   /** The tongue of a flame tower, drawn as long as it keeps firing. */
   private breathe(o: Building, turn: number, dt: number) {
-    const s = o.tower!, { vfx } = this, y = muzzleOf(o), x = o.x + Math.sin(turn) * .9, z = o.z + Math.cos(turn) * .9
-    for (let n = dt * (52 + s.range * 6) + Math.random(); n >= 1; n--) {
-      const a = turn + (Math.random() - .5) * s.arc * 1.7, v = s.range / .44 * (.8 + Math.random() * .35)
-      vfx.spray('jet', 1, x, y, z, TONES.fire, { direction: [Math.sin(a), (.7 - y) / s.range * 1.1, Math.cos(a)], spread: .07, speed: [v, v], size: [.9, 1.35] })
+    const s = o.breath!, { vfx, fx } = this, level = s.level ?? 1, rank = level - 1
+    const y = muzzleOf({ kind: 'flame', level, spec: s.spec ?? 0 }), x = o.x + Math.sin(turn) * .9, z = o.z + Math.cos(turn) * .9
+    const fire = s.spec === 1 ? TONES.core : rank >= 3 ? TONES.holy : TONES.fire
+    // Ribbons stay clear even when the game has reduced particle counts. Their
+    // endpoints share the actual attack's origin, bearing, range and cone angle.
+    const rays = rank === 4 ? 2 : rank >= 2 ? 1 : 0
+    for (let i = -rays; i <= rays; i++) {
+      const a = turn + i * s.arc / (rays + .8)
+      fx.beam(x, y, z, o.x + Math.sin(a) * s.range, .65, o.z + Math.cos(a) * s.range, .18 + .094 * rank, fire.glow, .72, .34, .48, 1)
+    }
+    for (let n = dt * (45 + 16 * rank) + Math.random(); n >= 1; n--) {
+      const a = turn + (Math.random() - .5) * s.arc * 1.7, v = (s.range - .9) / .44 * (.82 + Math.random() * .18)
+      vfx.spray('jet', 1, x, y, z, fire, { direction: [Math.sin(a), (.7 - y) / (s.range - .9), Math.cos(a)], spread: .07, speed: [v, v], size: [.6 + .12 * rank, .94 + .17 * rank] })
       if (Math.random() < .09) vfx.spray('smoke', 1, x + Math.sin(a) * s.range * .75, 1, z + Math.cos(a) * s.range * .75, TONES.fire, { size: [.7, 1.2] })
       if (Math.random() < .06) vfx.spray('ember', 1, x + Math.sin(a) * s.range * .6, 1, z + Math.cos(a) * s.range * .6, TONES.fire)
     }

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-41",
+  "game": "horde-rush-story",
+  "order": 41,
+  "scenario": 41,
+  "seed": 8969,
+  "title": {
+    "zh": "沙下档案",
+    "en": "The Buried Archive"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-19",
+  "game": "horde-rush-story",
+  "order": 19,
+  "scenario": 19,
+  "seed": 4987,
+  "title": {
+    "zh": "冻河双锁",
+    "en": "Twin Locks"
+  }
+}

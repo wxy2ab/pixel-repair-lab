@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-39",
+  "game": "horde-rush-story",
+  "order": 39,
+  "scenario": 39,
+  "seed": 8607,
+  "title": {
+    "zh": "驮水人的约定",
+    "en": "A Water Bearer’s Promise"
+  }
+}

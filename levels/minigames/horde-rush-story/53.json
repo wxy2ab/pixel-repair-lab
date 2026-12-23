@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-trials-03",
+  "game": "horde-rush-story",
+  "order": 53,
+  "scenario": 53,
+  "seed": 78665,
+  "title": {
+    "zh": "林间伏击",
+    "en": "Woodland Ambush"
+  }
+}

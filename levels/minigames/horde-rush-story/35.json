@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-35",
+  "game": "horde-rush-story",
+  "order": 35,
+  "scenario": 35,
+  "seed": 7883,
+  "title": {
+    "zh": "峡谷童谣",
+    "en": "A Valley Rhyme"
+  }
+}

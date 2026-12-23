@@ -3,13 +3,13 @@
 import { blast, fireTowers, hurt, moveShots, runCore, runHero, runMines, runPools, type Pool, type Shot } from './combat'
 import { ALLY, ALLY_AIR, CAP, Crowd, FOE, FOE_AIR, TOUCH_WALL } from './crowd'
 import { BLOCKED, FlowField, SQUEEZE, SWAY, layRoute, nearestOn, plankDistance, straightRoute, type Box, type Point, type Route } from './ground'
-import type { Group, LevelDef } from './levels'
+import { waveAt, type Chief, type Group, type LevelDef } from './levels'
 import { buildMap, coreCells, type BattleMap } from './maps'
 import { Rng, clamp } from './rng'
 import { Squads, type Squad } from './squads'
 import {
   CORE, HERO, LIMITS, MINE_PLANS, RESEARCH, RESEARCH_BY_ID, WALLS, WALL_PLANS, campStats, isCamp, isLab, isTower, labNeed, planOf, researchCost, researchTime,
-  skillCost, studyPace, SKILL_RANKS, topLevel, towerStats, upgradeCost, type BuildKind, type CampStats, type Mine, type Research, type Studies, type TowerStats, type Wall,
+  skillCost, studyPace, SKILL_RANKS, topLevel, towerStats, upgradeCost, type BuildKind, type CampStats, type Mine, type Research, type Studies, type TowerKind, type TowerStats, type Wall,
 } from './tech'
 import type { CoverKind, FoeKind, Text } from './types'
 import { UNITS, worth } from './units'
@@ -42,6 +42,7 @@ export interface Building {
   /** Where its door or muzzle looks. */
   turn: number
   tower: TowerStats | null
+  breath?: TowerStats
   camp: CampStats | null
   cool: number
   /** Seconds since it last fired and since it was last hurt, and who dealt the last blow, unless the runners just trample it. */
@@ -112,7 +113,8 @@ export interface Saved {
   mines: [Mine, number, number][]
 }
 /** Something for the screen and the speakers. The engine never reads these back. */
-export interface Fx { k: string; id?: number; x: number; z: number; y?: number; x2?: number; z2?: number; y2?: number; r?: number; a?: number; n?: number; kind?: string; /** Whose blow it was. */ by?: FoeKind; pts?: number[]; vx?: number; vz?: number; side?: number }
+export interface Fx { k: string; id?: number; x: number; z: number; y?: number; x2?: number; z2?: number; y2?: number; r?: number; a?: number; n?: number; kind?: string; /** Whose blow it was. */ by?: FoeKind; pts?: number[]; vx?: number; vz?: number; side?: number; level?: number; spec?: number; tower?: TowerKind }
+export interface Boss extends Chief { i: number; hp: number; max: number; wave: number }
 
 const SHELTER: Record<CoverKind, number> = { shields: 1, ward: 1, vehicle: 1 }
 const BLOW = .1, BIG_BLOW = .2
@@ -153,7 +155,11 @@ export class Battle {
   roads: Route[]
   fx: Fx[] = []
   /** `field` is the part of the gold spent that went into walls and mines. */
-  tally = { slain: 0, byTroops: 0, byTowers: 0, fallen: 0, trained: 0, leaked: 0, spent: 0, field: 0, built: 0, razed: 0, walls: 0, mines: 0, early: 0, most: 0, leaks: {} as Partial<Record<FoeKind, number>> }
+  tally = {
+    slain: 0, byTroops: 0, byTowers: 0, fallen: 0, trained: 0, leaked: 0, spent: 0, field: 0, built: 0, razed: 0, walls: 0, mines: 0, early: 0, most: 0,
+    leaks: {} as Partial<Record<FoeKind, number>>, kinds: {} as Partial<Record<FoeKind, number>>, sources: {} as Record<string, number>,
+    mini: 0, major: 0, heroFalls: 0, peakTroops: 0, research: 0, masters: 0, cleared: 0, breaches: [] as number[],
+  }
   /** Goes up whenever the panels need to look again. */
   revision = 0
   /** Harm on its way to each body, so that towers do not all shoot the same one. */
@@ -188,10 +194,22 @@ export class Battle {
 
   // ---- what the player may do ------------------------------------------------------------------------------------------
 
+  get unlimited() { return !!this.level.loop }
+  get cleared() { return this.tally.cleared }
+  get bosses(): Boss[] {
+    const out: Boss[] = []
+    for (const q of this.squads.list) if (q.chief && q.count) {
+      const i = q.slots.find(j => j >= 0)
+      if (i !== undefined) out.push({ ...q.chief, i, wave: q.wave + 1, hp: this.crowd.hp[i], max: this.crowd.maxHp[i] })
+    }
+    return out
+  }
   start() { if (this.phase === 'ready') { this.phase = 'playing'; this.revision++ } }
+  /** Let waves overlap in the field, but never build an unbounded queue of unpaid-for arrivals. */
+  private get backedUp() { return this.unlimited && this.queue.some(g => g.wave < this.wave - 1) }
   /** Sends the next wave right away and pays for the seconds saved. */
   callWave() {
-    if (this.phase !== 'playing' || this.wave >= this.level.waves.length || this.nextIn < .5) return 0
+    if (this.phase !== 'playing' || (!this.unlimited && this.wave >= this.level.waves.length) || this.nextIn < .5 || this.backedUp) return 0
     const bonus = this.callBonus()
     this.gold += bonus
     this.tally.early++
@@ -295,7 +313,7 @@ export class Battle {
     b.spent += price
     this.tally.spent += price
     b.level++
-    if (b.level === 5) { b.spec = calling; b.skills = planSkills(b).map(() => 0) }
+    if (b.level === 5) { this.tally.masters++; b.spec = calling; b.skills = planSkills(b).map(() => 0) }
     this.retune(b)
     this.emit({ k: 'upgrade', x: b.x, z: b.z, n: b.level, kind: b.kind })
     this.revision++
@@ -394,6 +412,7 @@ export class Battle {
     }
   }
   private learn(id: string) {
+    this.tally.research++
     this.studies = { ...this.studies, [id]: (this.studies[id] ?? 0) + 1 }
     if (id === 'core-hp') { const more = CORE.hp * .2; this.core.max += more; this.core.hp = Math.min(this.core.max, this.core.hp + more) }
     if (id === 'hero-life') {
@@ -554,7 +573,7 @@ export class Battle {
     runMines(this, dt)
     runCore(this, dt)
     this.sweepUp()
-    if (this.phase === 'playing' && this.wave >= this.level.waves.length && !this.queue.length && !this.crowd.count[FOE] && !this.crowd.count[FOE_AIR]) {
+    if (!this.unlimited && this.phase === 'playing' && this.wave >= this.level.waves.length && !this.queue.length && !this.crowd.count[FOE] && !this.crowd.count[FOE_AIR]) {
       this.phase = 'won'
       this.revision++
       this.emit({ k: 'won', x: this.map.core.x, z: this.map.core.z })
@@ -563,26 +582,36 @@ export class Battle {
 
   private runWaves(dt: number) {
     const { waves } = this.level
-    if (this.wave < waves.length) {
+    if (this.unlimited || this.wave < waves.length) {
       this.nextIn -= dt
-      if (this.nextIn <= 0) {
-        for (const g of waves[this.wave]) this.queue.push({ ...g, due: this.clock + g.at, wave: this.wave })
+      if (this.nextIn <= 0 && this.backedUp) this.nextIn = 0
+      else if (this.nextIn <= 0) {
+        for (const g of waveAt(this.level, this.wave)) this.queue.push({ ...g, due: this.clock + g.at, wave: this.wave })
         this.queue.sort((a, b) => a.due - b.due)
         this.wave++
-        this.nextIn = this.wave < waves.length ? this.level.gap : 0
+        this.nextIn = this.unlimited || this.wave < waves.length ? this.level.gap : 0
         if (this.wave > 1) this.gold += this.level.waveGold(this.wave)
         this.emit({ k: 'wave', x: this.map.gates[0].x, z: 2, n: this.wave })
         this.revision++
       }
     }
     // A block that finds its gate busy waits its turn without holding up the other gates.
+    // Give a due chief first refusal at its gate even when old blocks are waiting.
+    if (this.level.chief) {
+      const at = this.queue.findIndex(g => g.chief && g.due <= this.clock)
+      if (at > 0) this.queue.unshift(...this.queue.splice(at, 1))
+    }
     const busy = new Set<string>()
     for (let k = 0; k < this.queue.length && k < 14; k++) {
       const g = this.queue[k]
       if (g.due > this.clock) break
       const air = !!UNITS[g.kind].air, key = `${g.gate % this.map.gates.length}:${air ? 1 : 0}:${air ? 0 : Math.sign(g.lane)}`
       if (busy.has(key)) continue
-      if (this.crowd.count[FOE] + g.count > FIELD_CAP || !this.release(g)) { busy.add(key); continue }
+      const heads = g.count + (g.vehicle ? 1 : 0), count = this.crowd.count
+      const full = this.level.chief
+        ? count[FOE] + count[FOE_AIR] + heads > FIELD_CAP - (g.chief ? 0 : 1) || count[0] + count[1] + count[2] + count[3] + heads >= CAP
+        : count[FOE] + g.count > FIELD_CAP
+      if (full || !this.release(g)) { busy.add(key); continue }
       this.queue.splice(k--, 1)
     }
   }
@@ -606,8 +635,9 @@ export class Battle {
       ? straightRoute(x + gate.dz * g.lane, z - gate.dx * g.lane, core.x, core.z)
       : layRoute(this.map.ground, this.toCore, x, z, 0, { end: core })
     // In the free mode the narrower gates are never empty again after a while. Whoever had to wait there comes in as strong as the wave that is running by then.
-    const k = this.strength(this.level.endless ? this.wave - 1 : g.wave, g.kind)
+    const k = this.strength(this.level.endless && !this.unlimited ? this.wave - 1 : g.wave, g.kind) * (g.chief?.power ?? 1)
     const q = this.squads.make(def, route.x[0], route.z[0], gate.dx, gate.dz, route, files, { lane: air ? 0 : g.lane, off: air ? 0 : g.lane, full: files, entry: g.gate % this.map.gates.length, wave: g.wave, back, rem: 1e5 })
+    if (g.chief) q.chief = g.chief
     if (g.vehicle) {
       const v = UNITS[g.vehicle], i = this.crowd.add(v, x, z, Math.atan2(gate.dx, gate.dz), q.id, v.hp * k * Math.min(k, ENGINE_CAP))
       q.vehicle = i
@@ -1089,12 +1119,12 @@ export class Battle {
     // One against a crowd: in the crush of a charge the hero is struck by more than the one in front.
     c.hp[a] -= df * (hero ? Math.max(t, .45) : t)
     const { x, z } = c
-    if (sheltered) this.batter(q!, force * t, x[f], z[f])
+    if (sheltered) this.batter(q!, force * t, x[f], z[f], hero ? 'hero' : 'troops')
     else {
       c.hp[f] -= force * t
       if (s?.slow) { c.slowT[f] = 1.3; c.slowK[f] = Math.min(c.slowT[f] > 0 ? c.slowK[f] : 1, 1 - s.slow) }
       // Whoever carries a keg goes off at the first touch.
-      if (c.hp[f] <= .01 || c.def[f].powder) this.slay(f, 'clash')
+      if (c.hp[f] <= .01 || c.def[f].powder) this.slay(f, 'clash', 0, 0, hero ? 'hero' : 'troops')
     }
     if (s?.sweep) {
       const m = c.around(c.layer[f], x[a], z[a], 1.7)
@@ -1108,7 +1138,7 @@ export class Battle {
     }
   }
   /** Harm to whatever shelters a block. */
-  batter(q: Squad, dmg: number, x: number, z: number) {
+  batter(q: Squad, dmg: number, x: number, z: number, source?: string) {
     const cover = q.cover
     if (!cover) return
     if (cover.hit > .12) { cover.hit = 0; this.emit({ k: cover.kind === 'ward' ? 'wardhit' : 'shieldhit', x, z, y: 1 }) }
@@ -1118,7 +1148,7 @@ export class Battle {
       this.crowd.hp[v] -= dmg * SHELTER.vehicle
       cover.max = this.crowd.maxHp[v]
       cover.hp = this.crowd.hp[v]
-      if (this.crowd.hp[v] <= 0) this.slay(v, 'blast')
+      if (this.crowd.hp[v] <= 0) this.slay(v, 'blast', 0, 0, source)
       return
     }
     cover.hp -= dmg
@@ -1128,12 +1158,16 @@ export class Battle {
     q.cover = null
   }
   /** A foe is gone: bounty, its place in the ranks, and a puff for the screen. */
-  slay(i: number, how: string, fx = 0, fz = 0) {
+  slay(i: number, how: string, fx = 0, fz = 0, source?: string) {
     const { crowd: c } = this
     if (!c.alive[i]) return
     const d = c.def[i], q = this.squads.byId.get(c.squad[i])
     this.gold += d.bounty * this.level.bounty(q?.wave ?? this.wave - 1)
     this.tally.slain++
+    const kind = d.kind as FoeKind, from = source || (how === 'clash' || how === 'charge' ? 'troops' : 'other')
+    this.tally.kinds[kind] = (this.tally.kinds[kind] ?? 0) + 1
+    this.tally.sources[from] = (this.tally.sources[from] ?? 0) + 1
+    if (q?.chief) this.tally[q.chief.rank]++
     if (how === 'clash' || how === 'charge') this.tally.byTroops++
     else this.tally.byTowers++
     this.emit({ k: 'die', x: c.x[i], z: c.z[i], y: d.y ?? 0, a: c.hd[i], kind: d.kind, vx: fx, vz: fz, side: 0, r: d.r, pts: undefined, n: how === 'clash' || how === 'charge' ? 0 : how === 'blast' ? 1 : how === 'fire' ? 2 : 3 })
@@ -1148,6 +1182,7 @@ export class Battle {
     if (!c.alive[i]) return
     this.emit({ k: 'die', x: c.x[i], z: c.z[i], y: d.y ?? 0, a: c.hd[i], kind: d.kind, side: 1, r: d.r, n: how, id: c.home[i], vx: (c.x[i] - x) * .6, vz: (c.z[i] - z) * .6 })
     if (i === this.hero.i) {
+      this.tally.heroFalls++
       this.hero.i = -1
       this.hero.away = HERO.respawn * .85 ** (this.studies['hero-life'] ?? 0)
       this.hero.work = []
@@ -1162,7 +1197,7 @@ export class Battle {
     if (back && this.rng.next() < back) { const b = this.byId(c.home[i]); if (b && s) b.stock++ }
     this.squads.leave(i)
     c.remove(i)
-    if (s?.burst) { this.emit({ k: 'burst', x: hx, z: hz, y: d.y ?? 0, r: s.burstR, kind: d.kind }); blast(this, hx, hz, s.burstR, s.burst, 'blast', { air: layer === ALLY_AIR, ground: layer === ALLY, push: 1.2 }) }
+    if (s?.burst) { this.emit({ k: 'burst', x: hx, z: hz, y: d.y ?? 0, r: s.burstR, kind: d.kind }); blast(this, hx, hz, s.burstR, s.burst, 'blast', { air: layer === ALLY_AIR, ground: layer === ALLY, push: 1.2, source: 'troops' }) }
   }
 
   private wearOff(dt: number) {
@@ -1177,7 +1212,7 @@ export class Battle {
         const q = this.squads.byId.get(c.squad[i])
         if (q?.cover && i !== q.vehicle) { burnT[i] = 0; continue }
         c.hp[i] -= burnD[i] * dt
-        if (c.hp[i] <= 0) this.slay(i, 'fire')
+        if (c.hp[i] <= 0) this.slay(i, 'fire', 0, 0, c.burnSource[i])
       }
     }
     for (const q of this.squads.list) if (q.cover) {
@@ -1258,6 +1293,8 @@ export class Battle {
         core.hp -= d.core * share * shield * bite
         core.hurt = 0
         this.tally.leaked++
+        const gate = this.squads.byId.get(c.squad[i])?.entry ?? 0
+        this.tally.breaches[gate] = (this.tally.breaches[gate] ?? 0) + 1
         this.tally.leaks[d.kind as FoeKind] = (this.tally.leaks[d.kind as FoeKind] ?? 0) + 1
         this.emit({ k: 'corehit', x: c.x[i], z: c.z[i], y: d.y ?? 0, a: c.hd[i], kind: d.kind, r: d.r })
         this.squads.leave(i)
@@ -1275,14 +1312,19 @@ export class Battle {
   }
   private sweepUp() {
     const { list } = this.squads
+    this.tally.peakTroops = Math.max(this.tally.peakTroops, this.crowd.count[ALLY] + this.crowd.count[ALLY_AIR] - Number(this.hero.i >= 0))
+    let clear = this.wave
+    for (const g of this.queue) clear = Math.min(clear, g.wave)
     this.tally.most = Math.max(this.tally.most, this.crowd.count[FOE] + this.crowd.count[FOE_AIR] + this.crowd.count[ALLY] + this.crowd.count[ALLY_AIR])
     for (let k = list.length - 1; k >= 0; k--) {
       const q = list[k]
-      if (q.count > 0 || q.vehicle >= 0) continue
+      if (q.count > 0 || q.vehicle >= 0) { if (!q.side) clear = Math.min(clear, q.wave); continue }
       const b = q.side ? this.byId(q.home) : undefined
       if (b?.guard === q.id) b.guard = 0
       this.squads.remove(q)
     }
+    // A core destroyed by the very last enemy has not survived that wave.
+    if (this.phase === 'playing') this.tally.cleared = clear
   }
 
   callHero() {
@@ -1385,7 +1427,7 @@ export class Battle {
   /** Everything that still has to come, by kind. */
   coming(wave = this.wave): { kind: FoeKind; count: number; cover?: CoverKind; vehicle?: string }[] {
     const out = new Map<string, { kind: FoeKind; count: number }>()
-    for (const g of this.level.waves[wave] ?? []) {
+    for (const g of waveAt(this.level, wave)) {
       const kinds: [FoeKind, number][] = [[g.kind, g.count]]
       if (g.vehicle) kinds.push([g.vehicle, 1])
       for (const [kind, count] of kinds) { const e = out.get(kind); if (e) e.count += count; else out.set(kind, { kind, count }) }

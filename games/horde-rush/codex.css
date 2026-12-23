@@ -1,0 +1,60 @@
+.panel.rush-codex { display:flex; flex-direction:column; width:min(94vw,1280px); flex:1; min-height:0; margin:0 auto 3dvh; padding:clamp(14px,2vw,28px); gap:16px; overflow:hidden }
+.codex-filters { display:grid; align-items:center; grid-template-columns:24% 1fr 1fr 1.45fr; gap:10px }
+.codex-filters strong { color:var(--gold); font-size:18px }
+.codex-content { display:grid; grid-template-columns:24% minmax(0,1fr); gap:16px; min-height:0; flex:1 }
+.codex-list { display:flex; flex-direction:column; gap:6px }
+.rush-codex .codex-list button { text-align:left; justify-content:start; gap:13px; padding:10px 12px; border-radius:6px; border:1px solid var(--line); background:#0b192c; color:#e3e6e6; font-size:15px }
+.rush-codex .codex-list button[aria-pressed=true] { border-color:#ffe1a1; box-shadow:inset 4px 0 #ffbf4e; background:linear-gradient(95deg,#7d4323,#492f27); color:#ffe4a6 }
+.codex-list button span:first-child { border-radius:50%; color:var(--sub); display:grid; place-items:center; flex:none; width:40px; height:40px; background:linear-gradient(130deg,#132538,#051122); border:1px solid #7f765b }
+.codex-list small { display:block; font-weight:500 }
+.codex-profile { display:grid; grid-template-columns:minmax(0,1.24fr) minmax(265px,1fr); gap:18px; min-height:0 }
+.codex-display { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px 10px; min-height:0; color:#c6aa76; border-radius:6px; border:1px solid #b58a51; overflow:hidden; background:radial-gradient(ellipse at 50% 46%,#59728944 15%,#050f21bf 76%),repeating-linear-gradient(45deg,#abcaef08 0 1px,transparent 1px 14px),linear-gradient(#15283d,#304962 78%,#121f30) }
+.codex-name small { color:var(--gold); letter-spacing:.12em; font-weight:600 }
+.rush-codex .codex-name h2 { line-height:1.25; font-size:clamp(20px,2.1vw,32px); letter-spacing:.02em; margin-top:5px; text-wrap:balance }
+.codex-display canvas { width:100%; min-height:0; height:0; flex:1; display:block; cursor:grab; outline-offset:-4px }
+.codex-display canvas:active { cursor:grabbing }
+.codex-display .codex-caption { font-size:13px; color:#c9d6e2; margin:4px 0 10px; line-height:1.4 }
+.codex-seal { width:75%; flex:1; min-height:0; max-height:390px; margin:15px auto; filter:drop-shadow(0 10px 20px #061128bf) }
+.codex-tools { display:flex; border:1px solid #968364; border-radius:5px; overflow:hidden }
+.codex-tools button { min-width:42px; height:40px; padding:0 10px; font-size:14px; background:#20364f }
+.codex-tools button + button { border-left:1px solid var(--line) }
+.codex-notes { display:flex; flex-direction:column; min-height:0; gap:12px }
+.codex-notes .roll { padding-inline:2px 10px }
+.codex-notes .gold { font-size:16px }
+.codex-notes .roll section { border-top:1px solid var(--line); padding-top:10px; margin-top:11px }
+.codex-notes section > div { display:flex; align-items:center; justify-content:space-between; gap:6px }
+.codex-notes section strong { font-size:15px; color:#ffcf74 }
+.codex-notes section button { color:#ffe1aa; border:1px solid #a78e5f; border-radius:4px; background:#293d56; padding:6px 9px; font-size:13px; gap:4px }
+.codex-notes section button[aria-pressed=true] { background:#955018 }
+.codex-notes .roll p { line-height:1.55; margin:5px 0; font-size:15px }
+.codex-empty { margin:auto; text-align:center }
+@media(max-width:990px) {
+  .codex-content { grid-template-columns:22% minmax(0,1fr); gap:8px }
+  .rush-codex .codex-list button { font-size:14px; gap:7px; padding:8px }
+  .codex-list button span:first-child { display:none }
+  .codex-profile { gap:10px; grid-template-columns:minmax(0,1fr) minmax(230px,1fr) }
+}
+@media(max-width:730px) and (orientation:portrait) {
+  .panel.rush-codex { margin-bottom:10px; gap:10px }
+  .codex-filters { grid-template-columns:1fr 1.2fr; gap:6px }
+  .codex-filters strong { font-size:15px }
+  .rush-codex .codex-filters input,.rush-codex .codex-filters select { height:38px; font-size:14px }
+  .codex-content { display:flex; flex-direction:column; gap:8px }
+  .rush-codex .codex-list { flex:none; flex-direction:row; padding:1px; overflow:auto; max-height:78px }
+  .codex-list button { flex:none; white-space:nowrap }
+  .codex-profile { display:block; overflow:auto }
+  .codex-display { height:36dvh; min-height:280px; padding:10px 4px }
+  .codex-notes { margin-top:12px }
+  .codex-notes .roll { overflow:visible }
+}
+@media(max-height:545px) and (orientation:landscape) {
+  .panel.rush-codex { margin-bottom:8px; padding:10px; gap:7px; width:97vw }
+  .rush-codex .codex-filters input,.rush-codex .codex-filters select { height:34px; font-size:13px; padding:3px 5px }
+  .codex-filters strong { font-size:14px }
+  .codex-display { padding:5px 3px }
+  .codex-profile { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+  .rush-codex .codex-name h2 { font-size:16px; margin:0 }
+  .codex-display .codex-caption { font-size:11px; margin:2px }
+  .codex-tools button { min-width:33px; height:31px; padding:0 6px }
+  .codex-notes .gold { font-size:14px; padding:6px 7px; min-height:35px }
+}

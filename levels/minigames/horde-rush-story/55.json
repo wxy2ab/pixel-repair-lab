@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-trials-05",
+  "game": "horde-rush-story",
+  "order": 55,
+  "scenario": 55,
+  "seed": 85207,
+  "title": {
+    "zh": "沙海铁阵",
+    "en": "Steel and Sand"
+  }
+}

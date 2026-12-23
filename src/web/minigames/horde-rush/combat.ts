@@ -22,8 +22,10 @@ export interface Shot {
   type: DamageType
   s: TowerStats | null
   shards: number
+  /** Only a sample of a volley throws sparks, so a packed screen cannot drown out other events. */
+  impact?: boolean
 }
-export interface Pool { kind: 'fire' | 'storm'; x: number; z: number; r: number; left: number; total: number; dps: number; type: DamageType; slow: number; slowT: number; tick: number; /** 1 when it burns the defenders. */ against?: 0 | 1 }
+export interface Pool { kind: 'fire' | 'storm'; source?: string; x: number; z: number; r: number; left: number; total: number; dps: number; type: DamageType; slow: number; slowT: number; tick: number; /** 1 when it burns the defenders. */ against?: 0 | 1 }
 
 /** How well each shelter stands up to each kind of harm. */
 const TAKES: Record<CoverKind, Record<DamageType, number>> = {
@@ -45,33 +47,36 @@ function mark(b: Battle, i: number, s: TowerStats | null) {
   if (!s || !c.alive[i]) return
   const k = c.big[i] ? .5 : 1
   if (s.slow) { const keep = 1 - s.slow * k; c.slowK[i] = c.slowT[i] > 0 ? Math.min(c.slowK[i], keep) : keep; c.slowT[i] = Math.max(c.slowT[i], s.slowT) }
-  if (s.burn && s.burnT) { c.burnD[i] = c.burnT[i] > 0 ? Math.max(c.burnD[i], s.burn) : s.burn; c.burnT[i] = Math.max(c.burnT[i], s.burnT) }
+  if (s.burn && s.burnT) {
+    if (c.burnT[i] <= 0 || c.burnD[i] <= s.burn) { c.burnSource[i] = s.tower ?? 'other'; c.burnD[i] = s.burn }
+    c.burnT[i] = Math.max(c.burnT[i], s.burnT)
+  }
   if (s.stun) c.stunT[i] = Math.max(c.stunT[i], s.stun * (c.big[i] ? .25 : 1))
   if (s.weak) c.weakT[i] = Math.max(c.weakT[i], s.weak)
 }
 /** Harm to one body, or to whatever its block shelters behind. */
-export function hurt(b: Battle, i: number, dmg: number, type: DamageType, s: TowerStats | null = null, vx = 0, vz = 0) {
+export function hurt(b: Battle, i: number, dmg: number, type: DamageType, s: TowerStats | null = null, vx = 0, vz = 0, source: string | undefined = s?.tower) {
   const c = b.crowd
   if (!c.alive[i]) return
   const q = b.squads.byId.get(c.squad[i])
-  if (q?.cover && i !== q.vehicle) { shelter(b, q, dmg, 1, type, s, c.x[i], c.z[i]); return }
+  if (q?.cover && i !== q.vehicle) { shelter(b, q, dmg, 1, type, s, c.x[i], c.z[i], source); return }
   let d = dmg
   if (q && i === q.vehicle) d *= TAKES.vehicle[type] * (s?.vsCover ?? 1)
   else if (c.big[i]) d *= s?.vsBig ?? 1
   if (c.layer[i] === FOE_AIR) d *= s?.vsAir ?? 1
   if (c.weakT[i] > 0) d *= 1.25
   c.hp[i] -= d
-  if (c.hp[i] <= 0) b.slay(i, CAUSE[type], vx, vz)
+  if (c.hp[i] <= 0) b.slay(i, CAUSE[type], vx, vz, source)
   else mark(b, i, s)
 }
 /** A blow that lands on many sheltered bodies at once counts for more, but not for each of them. */
-function shelter(b: Battle, q: Squad, dmg: number, n: number, type: DamageType, s: TowerStats | null, x: number, z: number) {
+function shelter(b: Battle, q: Squad, dmg: number, n: number, type: DamageType, s: TowerStats | null, x: number, z: number, source?: string) {
   // The first blow of a volley may already have broken it.
   if (!q.cover) return
   const { kind } = q.cover
-  b.batter(q, dmg * n ** .72 * TAKES[kind][type] * (s ? s.vsCover * (kind === 'ward' ? s.vsWard : 1) : 1), x, z)
+  b.batter(q, dmg * n ** .72 * TAKES[kind][type] * (s ? s.vsCover * (kind === 'ward' ? s.vsWard : 1) : 1), x, z, source ?? s?.tower)
 }
-interface BlastOptions { air?: boolean; ground?: boolean; push?: number; s?: TowerStats | null; flat?: boolean }
+interface BlastOptions { air?: boolean; ground?: boolean; push?: number; s?: TowerStats | null; flat?: boolean; source?: string }
 /** Harm to everyone in a circle. */
 export function blast(b: Battle, x: number, z: number, r: number, dmg: number, type: DamageType, o: BlastOptions = {}) {
   const c = b.crowd, hits = new Map<Squad, number>()
@@ -83,11 +88,11 @@ export function blast(b: Battle, x: number, z: number, r: number, dmg: number, t
       const q = b.squads.byId.get(c.squad[i])
       const shove = (o.push ?? 0) * (.35 + near) / Math.sqrt(c.def[i].mass)
       if (q?.cover && i !== q.vehicle) { hits.set(q, (hits.get(q) ?? 0) + 1); continue }
-      hurt(b, i, dmg * (o.flat ? 1 : .6 + .4 * near), type, o.s ?? null, dx / d * (shove + 1), dz / d * (shove + 1))
+      hurt(b, i, dmg * (o.flat ? 1 : .6 + .4 * near), type, o.s ?? null, dx / d * (shove + 1), dz / d * (shove + 1), o.source)
       if (shove > 0 && c.alive[i]) { c.vx[i] += dx / d * shove * 1.6; c.vz[i] += dz / d * shove * 1.6; c.stunT[i] = Math.max(c.stunT[i], .16) }
     }
   }
-  for (const [q, n] of hits) shelter(b, q, dmg, n, type, o.s ?? null, x, z)
+  for (const [q, n] of hits) shelter(b, q, dmg, n, type, o.s ?? null, x, z, o.source)
 }
 
 const best: number[] = [], score: number[] = []
@@ -116,7 +121,9 @@ function leaders(b: Battle, x: number, z: number, s: Pick<TowerStats, 'range' | 
 /** The spot in range where a blast would catch the most. */
 function thickest(b: Battle, t: Building, s: TowerStats) {
   const c = b.crowd, n = c.around(FOE, t.x, t.z, s.range)
-  let at = -1, top = -1
+  // Standalone scenarios define a chief schedule. On a long road even the best
+  // legal target can score below -1. Keep the old cutoff in classic replays.
+  let at = -1, top = b.level.chief ? -Infinity : -1
   const step = Math.max(1, Math.floor(n / 14)), from = n > 14 ? b.rng.int(0, step - 1) : 0
   for (let k = from; k < n; k += step) {
     const i = c.found[k], d = Math.hypot(c.x[i] - t.x, c.z[i] - t.z)
@@ -145,6 +152,7 @@ export function fireTowers(b: Battle, dt: number) {
   }
 }
 function face(b: Battle, t: Building, i: number) { t.turn = Math.atan2(b.crowd.x[i] - t.x, b.crowd.z[i] - t.z); t.fired = 0 }
+const weapon = (s: TowerStats | null) => ({ tower: s?.tower, level: s?.level, spec: s?.spec })
 
 function fire(b: Battle, t: Building, s: TowerStats): boolean {
   const c = b.crowd, y = muzzleOf(t)
@@ -153,8 +161,11 @@ function fire(b: Battle, t: Building, s: TowerStats): boolean {
       const heavy = t.spec === 2, list = leaders(b, t.x, t.z, s, s.shots, s.dmg)
       if (!list.length) return false
       face(b, t, list[0])
-      for (const i of list) shoot(b, heavy ? 'heavy' : 'arrow', t, y, i, heavy ? 40 : 30, Math.min(2.2, Math.hypot(c.x[i] - t.x, c.z[i] - t.z) * .09), s.dmg, 'pierce', s)
-      b.emit({ k: 'shoot', x: t.x, z: t.z, y, kind: heavy ? 'heavy' : 'arrow', n: list.length })
+      for (const i of list) {
+        shoot(b, heavy ? 'heavy' : 'arrow', t, y, i, heavy ? 40 : 30, Math.min(2.2, Math.hypot(c.x[i] - t.x, c.z[i] - t.z) * .09), s.dmg, 'pierce', s)
+        if (i === list[0] || i === list[4] || i === list[10]) b.shots[b.shots.length - 1].impact = true
+      }
+      b.emit({ k: 'shoot', ...weapon(s), x: t.x, z: t.z, y, a: t.turn, kind: heavy ? 'heavy' : 'arrow', n: list.length })
       return true
     }
     case 'cone': case 'grape': {
@@ -179,7 +190,11 @@ function fire(b: Battle, t: Building, s: TowerStats): boolean {
         }
       }
       for (const [q, n] of hits) shelter(b, q, s.dmg, n, s.type, s, q.x, q.z)
-      if (s.style === 'grape') b.emit({ k: 'grape', x: t.x, z: t.z, y, a: t.turn, r: s.range })
+      if (s.style === 'grape') b.emit({ k: 'grape', ...weapon(s), x: t.x, z: t.z, y, a: t.turn, r: s.range, n: s.arc })
+      else {
+        t.breath = s
+        b.emit({ k: 'jet', ...weapon(s), x: t.x, z: t.z, y, a: t.turn, x2: c.x[i], z2: c.z[i], y2: (c.def[i].y ?? 0) + .6 })
+      }
       return true
     }
     case 'chain': {
@@ -206,7 +221,7 @@ function fire(b: Battle, t: Building, s: TowerStats): boolean {
           if (v < near) { near = v; i = j }
         }
       }
-      b.emit({ k: 'bolt', x: t.x, z: t.z, pts })
+      b.emit({ k: 'bolt', ...weapon(s), x: t.x, z: t.z, pts })
       return true
     }
     case 'ball': {
@@ -214,7 +229,7 @@ function fire(b: Battle, t: Building, s: TowerStats): boolean {
       if (i < 0) return false
       face(b, t, i)
       shoot(b, t.spec === 1 ? 'shell' : 'ball', t, y, i, 24, .9, s.dmg, 'blast', s, true)
-      b.emit({ k: 'shoot', x: t.x, z: t.z, y, a: t.turn, kind: 'ball' })
+      b.emit({ k: 'shoot', ...weapon(s), x: t.x, z: t.z, y, a: t.turn, kind: 'ball' })
       return true
     }
     case 'lob': {
@@ -222,9 +237,10 @@ function fire(b: Battle, t: Building, s: TowerStats): boolean {
       if (i < 0) return false
       face(b, t, i)
       const pot = t.kind === 'flame', d = Math.hypot(c.x[i] - t.x, c.z[i] - t.z)
+      if (pot) t.breath = undefined
       shoot(b, pot ? 'pot' : t.spec === 2 ? 'quake' : 'bomb', t, y, i, 9 + d * .35, 3 + d * .28, s.dmg, s.type, s, true)
       b.shots[b.shots.length - 1].shards = s.shards
-      b.emit({ k: 'shoot', x: t.x, z: t.z, y, a: t.turn, kind: pot ? 'pot' : 'bomb' })
+      b.emit({ k: 'shoot', ...weapon(s), x: t.x, z: t.z, y, a: t.turn, kind: pot ? 'pot' : 'bomb', n: s.shards })
       return true
     }
     case 'beam': {
@@ -249,7 +265,7 @@ function fire(b: Battle, t: Building, s: TowerStats): boolean {
       face(b, t, picks[0])
       for (const i of picks) {
         const x = c.x[i], z = c.z[i], h = (c.def[i].y ?? 0) + c.def[i].height * .6
-        b.emit({ k: 'beam', x: t.x, z: t.z, y, x2: x, z2: z, y2: h })
+        b.emit({ k: 'beam', ...weapon(s), x: t.x, z: t.z, y, x2: x, z2: z, y2: h })
         const small = !c.big[i], layer = c.layer[i], spill = s.dmg - c.hp[i]
         hurt(b, i, s.dmg, 'holy', s)
         // On a small body most of the light would be wasted, so it washes over its neighbours.
@@ -261,7 +277,7 @@ function fire(b: Battle, t: Building, s: TowerStats): boolean {
       if (leaders(b, t.x, t.z, s, 1, 0)[0] === undefined) return false
       t.fired = 0
       blast(b, t.x, t.z, s.range, s.dmg, s.type, { air: s.air, s, flat: true })
-      b.emit({ k: 'nova', x: t.x, z: t.z, r: s.range, kind: s.style === 'pulse' ? 'frost' : 'light' })
+      b.emit({ k: 'nova', ...weapon(s), x: t.x, z: t.z, r: s.range, kind: s.style === 'pulse' ? 'frost' : 'light' })
       return true
     }
   }
@@ -287,6 +303,7 @@ function land(b: Battle, p: Shot, homing: boolean) {
       const dx = p.x1 - p.x0, dz = p.z1 - p.z0, l = Math.hypot(dx, dz) || 1
       const layer = c.layer[p.target]
       hurt(b, p.target, p.dmg, 'pierce', s, dx / l * 2, dz / l * 2)
+      if (p.impact) b.emit({ k: 'pin', ...weapon(s), x: p.x1, z: p.z1, y: p.y1, a: Math.atan2(dx, dz), kind: s?.burn ? 'fire' : p.k })
       for (let k = 0, x = p.x1, z = p.z1; k < (s?.pierce ?? 0); k++) {
         x += dx / l * .9; z += dz / l * .9
         const j = c.nearest(layer, x, z, .6)
@@ -298,13 +315,13 @@ function land(b: Battle, p: Shot, homing: boolean) {
     case 'axe': if (homing) harry(b, p.target, p.dmg, p.x0, p.z0); return
     case 'spark':
       b.emit({ k: 'spark', x: p.x1, z: p.z1, y: p.y1 })
-      if (homing) { const layer = c.layer[p.target]; blast(b, p.x1, p.z1, 1.1, p.dmg, 'magic', { air: layer === FOE_AIR, ground: layer === FOE, push: .8 }) }
+      if (homing) { const layer = c.layer[p.target]; blast(b, p.x1, p.z1, 1.1, p.dmg, 'magic', { air: layer === FOE_AIR, ground: layer === FOE, push: .8, source: 'hero' }) }
       return
     case 'ball': case 'shell': case 'bomb': case 'quake': case 'shard': case 'pot': {
       const r = s?.splash ?? 1.6, small = p.k === 'shard'
       blast(b, p.x1, p.z1, small ? r * .55 : r, p.dmg * (small ? .45 : 1), p.type, { push: s?.push, s })
-      b.emit({ k: 'boom', x: p.x1, z: p.z1, r: small ? r * .55 : r, kind: p.k })
-      if (s?.pool && !small) b.pools.push({ kind: 'fire', x: p.x1, z: p.z1, r, left: s.pool, total: s.pool, dps: s.poolDmg, type: 'fire', slow: s.slow, slowT: s.slowT, tick: 0 })
+      b.emit({ k: 'boom', ...weapon(s), x: p.x1, z: p.z1, r: small ? r * .55 : r, kind: p.k, n: p.shards })
+      if (s?.pool && !small) b.pools.push({ kind: 'fire', source: s.tower, x: p.x1, z: p.z1, r, left: s.pool, total: s.pool, dps: s.poolDmg, type: 'fire', slow: s.slow, slowT: s.slowT, tick: 0 })
       for (let k = 0; k < p.shards; k++) {
         const a = k / p.shards * Math.PI * 2 + b.rng.next(), d = r * b.rng.range(.8, 1.25)
         b.shots.push({ k: 'shard', x0: p.x1, y0: .4, z0: p.z1, x1: p.x1 + Math.sin(a) * d, y1: .3, z1: p.z1 + Math.cos(a) * d, t: 0, dur: .45 + b.rng.next() * .15, arc: 1.6, target: -1, gen: 0, dmg: p.dmg, type: 'blast', s, shards: 0 })
@@ -330,7 +347,7 @@ export function runPools(b: Battle, dt: number) {
           for (let m = 0; m < n; m++) if (c.big[c.found[m]] && b.rng.next() < .6) { i = c.found[m]; break }
           const x = c.x[i], z = c.z[i]
           b.emit({ k: 'strike', x, z })
-          blast(b, x, z, 1.7, p.dps, 'magic', { push: 1.6 })
+          blast(b, x, z, 1.7, p.dps, 'magic', { push: 1.6, source: 'mines' })
         }
       } else {
         p.tick = .25
@@ -339,9 +356,9 @@ export function runPools(b: Battle, dt: number) {
         for (let m = 0; m < n; m++) {
           const i = c.found[m], q = b.squads.byId.get(c.squad[i])
           if (q?.cover && i !== q.vehicle) hits.set(q, (hits.get(q) ?? 0) + 1)
-          else { hurt(b, i, p.dps * .25, p.type); if (s) mark(b, i, s) }
+          else { hurt(b, i, p.dps * .25, p.type, null, 0, 0, p.source); if (s) mark(b, i, s) }
         }
-        for (const [q, m] of hits) shelter(b, q, p.dps * .25, m, p.type, null, p.x, p.z)
+        for (const [q, m] of hits) shelter(b, q, p.dps * .25, m, p.type, null, p.x, p.z, p.source)
       }
     }
     if (p.left <= 0) b.pools.splice(k, 1)
@@ -373,14 +390,14 @@ function bigNear(b: Battle, n: number) { for (let k = 0; k < n; k++) if (b.crowd
 function explode(b: Battle, m: MineState, dmg: number, r: number) {
   const c = b.crowd
   b.emit({ k: 'boom', x: m.x, z: m.z, r, kind: `mine-${m.kind}` })
-  if (m.kind === 'blast') blast(b, m.x, m.z, r, dmg, 'blast', { push: 5 })
+  if (m.kind === 'blast') blast(b, m.x, m.z, r, dmg, 'blast', { push: 5, source: 'mines' })
   else if (m.kind === 'frost') {
-    blast(b, m.x, m.z, r, dmg, 'magic')
+    blast(b, m.x, m.z, r, dmg, 'magic', { source: 'mines' })
     const n = c.around(FOE, m.x, m.z, r)
     for (let k = 0; k < n; k++) { const i = c.found[k]; c.stunT[i] = Math.max(c.stunT[i], c.big[i] ? 1 : 2.6); c.slowT[i] = 5; c.slowK[i] = .5; c.weakT[i] = Math.max(c.weakT[i], 2.6) }
   } else if (m.kind === 'fire') {
-    blast(b, m.x, m.z, r, dmg, 'fire', { push: 1.5 })
-    b.pools.push({ kind: 'fire', x: m.x, z: m.z, r, left: 10, total: 10, dps: dmg * .8, type: 'fire', slow: 0, slowT: 0, tick: 0 })
+    blast(b, m.x, m.z, r, dmg, 'fire', { push: 1.5, source: 'mines' })
+    b.pools.push({ kind: 'fire', source: 'mines', x: m.x, z: m.z, r, left: 10, total: 10, dps: dmg * .8, type: 'fire', slow: 0, slowT: 0, tick: 0 })
   } else b.pools.push({ kind: 'storm', x: m.x, z: m.z, r, left: 1.9, total: 1.9, dps: dmg, type: 'magic', slow: 0, slowT: 0, tick: 0 })
 }
 
@@ -399,7 +416,7 @@ export function runCore(b: Battle, dt: number) {
   for (const i of [...list]) {
     const tx = c.x[i], tz = c.z[i], layer = c.layer[i]
     b.emit({ k: 'bolt', x, z, kind: 'core', pts: [x, 4.4, z, (x + tx) / 2 + b.rng.range(-.8, .8), 4.2, (z + tz) / 2 + b.rng.range(-.8, .8), tx, (c.def[i].y ?? 0) + .6, tz] })
-    blast(b, tx, tz, 1.3, s.dmg, 'magic', { air: layer === FOE_AIR, ground: layer === FOE, push: 1.2 })
+    blast(b, tx, tz, 1.3, s.dmg, 'magic', { air: layer === FOE_AIR, ground: layer === FOE, push: 1.2, source: 'core' })
   }
 }
 

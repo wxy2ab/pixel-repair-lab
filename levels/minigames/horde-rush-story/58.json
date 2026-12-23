@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-trials-08",
+  "game": "horde-rush-story",
+  "order": 58,
+  "scenario": 58,
+  "seed": 95020,
+  "title": {
+    "zh": "白夜孤军",
+    "en": "Night Watch"
+  }
+}

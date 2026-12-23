@@ -2,16 +2,19 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { build, type Plugin } from 'vite'
 
-const folder = 'games/hero-towers'
+const games = ['hero-towers', 'horde-rush'] as const
 const entry = '<script type="module" src="./main.tsx"></script>'
 const notices = 'third-party-licenses.md'
 
 /** Use the same page on the site and in the single-file release. A classic script and data URLs let the browser
  * load the game and its WebGL sprite sheets directly from file://, without a server or cross-origin requests. */
-export async function heroTowersPage(root: string) {
+export function heroTowersPage(root: string) { return standaloneGamePage(root, 'hero-towers') }
+
+export async function standaloneGamePage(root: string, game: typeof games[number]) {
+  const folder = 'games/' + game
   const read = (file: string) => readFile(resolve(root, file), 'utf8')
   const html = await read(folder + '/index.html')
-  if (!html.includes(entry)) throw new Error('Cannot find the Hero Towers module entry')
+  if (!html.includes(entry)) throw new Error('Missing module entry in ' + folder)
   const result = await build({
     root, configFile: false, publicDir: false, logLevel: 'warn',
     build: {
@@ -23,15 +26,15 @@ export async function heroTowersPage(root: string) {
       },
     },
   })
-  if (Array.isArray(result) || !('output' in result)) throw new Error('Expected a single Hero Towers bundle')
+  if (Array.isArray(result) || !('output' in result)) throw new Error('Expected a single bundle for ' + game)
   let js = '', css = '', licenses = ''
   for (const file of result.output) {
     if (file.type === 'chunk' && file.isEntry && !file.imports.length && !file.dynamicImports.length) js = file.code
     else if (file.type === 'asset' && file.fileName.endsWith('.css')) css += file.source
     else if (file.type === 'asset' && file.fileName === notices) licenses = String(file.source)
-    else throw new Error('Unbundled Hero Towers resource: ' + file.fileName)
+    else throw new Error('Unbundled resource in ' + game + ': ' + file.fileName)
   }
-  if (!js || !css || !licenses) throw new Error('Incomplete Hero Towers bundle')
+  if (!js || !css || !licenses) throw new Error('Incomplete bundle for ' + game)
   // Vite inventories npm dependencies. Include the vendored VFX adapter and sprite notices in the same file.
   const runtime = '.agents/skills/gamefactory-vfx/assets/runtime/'
   const texts = await Promise.all([read('public/licenses/pixelfx.txt'), read(runtime + 'SOURCE.md'), read(runtime + 'LICENSE')])
@@ -47,8 +50,11 @@ export function heroTowersAssets(): Plugin {
     apply: 'build',
     async buildStart() {
       const root = this.environment.config.root
-      this.addWatchFile(resolve(root, folder))
-      this.emitFile({ type: 'asset', fileName: folder + '/index.html', source: await heroTowersPage(root) })
+      for (const game of games) {
+        const folder = 'games/' + game
+        this.addWatchFile(resolve(root, folder))
+        this.emitFile({ type: 'asset', fileName: folder + '/index.html', source: await standaloneGamePage(root, game) })
+      }
     },
   }
 }
