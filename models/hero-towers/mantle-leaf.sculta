@@ -1,0 +1,9 @@
+# title 森林叶冠 / Canopy mantle
+def leaf(pts,t) = extrude2d(pts,-t,t) | rot(62,0,0) | move(.22,.255,.735) | mirror(x)
+def green(m) = m | mat("jade", color=(.21,.73,.46))
+def gold(m) = m | mat("gold", color=(.94,.87,.31), metallic=.53)
+body__leaf = green(leaf([(0,0),(.027,.29),(.11,.43),(.16,.37),(.19,.55),(.43,.765),(.41,.49),(.3,.32),(.38,.33),(.27,.17)],.032))
+body__vein = gold(leaf([(.07,.075),(.13,.245),(.37,.65),(.19,.23)],.04))
+body__shoot = gold(leaf([(.06,.01),(.34,.18),(.52,.17),(.38,.05),(.275,.04),(.3,.01),(.18,-.016)],.028))
+body__seed = cone(.069,0,.11,segs=5) | rot(62,0,0) | move(.31,.28,.812) | mirror(x)
+  | mat("bud", color=(.91,1,.73), emissive=(.38,.65,.26))

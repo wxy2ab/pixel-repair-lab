@@ -1,0 +1,17 @@
+# title 狮鬃双斧 / Lion Axes
+def steel(m) = m | mat("blue steel", color=(.15,.21,.33), metallic=.72, roughness=.35)
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def pearl(m) = m | mat("ivory", color=(1,.94,.8), metallic=.42)
+def coat(m) = m | mat("enamel", color=(0.733,0.184,0.118), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.988,0.651,0.208), metallic=.48)
+def lit(m) = m | mat("rune", color=(1,0.996,0.737), emissive=(1,0.996,0.737))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+base__handle = steel(box(.083,.083,1.81,rot=(0,24,0),at=(.348,-.279,1.472))) | mirror(x)
+base__head = gold(face(extrude2d([(.239,2.225),(.442,1.942),(.771,1.757),(.821,2.201),(.618,2.118),(.429,2.259)],.211,.342))) | mirror(x)
+base__mane = edge(cone(.343,.29,.15,segs=8,axis=y,at=(0,-.48,1.525)))
+base__cheeks = coat(face(extrude2d([(.038,1.58),(.237,1.746),(.287,1.431),(.146,1.327)],.55,.612))) | mirror(x)
+base__eyes = lit(gem(.059,.08) | rot(0,-34,0) | move(.121,-.625,1.574)) | mirror(x)
+base__muzzle = pearl(cone(.14,.091,.116,segs=6,axis=y,at=(0,-.592,1.405)))
+base__nose = steel(gem(.054,.055) | move(0,-.663,1.44))

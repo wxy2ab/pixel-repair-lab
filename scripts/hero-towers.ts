@@ -1,0 +1,54 @@
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { build, type Plugin } from 'vite'
+
+const folder = 'games/hero-towers'
+const entry = '<script type="module" src="./main.tsx"></script>'
+const notices = 'third-party-licenses.md'
+
+/** Use the same page on the site and in the single-file release. A classic script and data URLs let the browser
+ * load the game and its WebGL sprite sheets directly from file://, without a server or cross-origin requests. */
+export async function heroTowersPage(root: string) {
+  const read = (file: string) => readFile(resolve(root, file), 'utf8')
+  const html = await read(folder + '/index.html')
+  if (!html.includes(entry)) throw new Error('Cannot find the Hero Towers module entry')
+  const result = await build({
+    root, configFile: false, publicDir: false, logLevel: 'warn',
+    build: {
+      write: false, target: 'es2022', modulePreload: false, assetsInlineLimit: () => true,
+      cssCodeSplit: false, license: { fileName: notices }, chunkSizeWarningLimit: 20000,
+      rollupOptions: {
+        input: resolve(root, folder, 'main.tsx'),
+        output: { format: 'iife', inlineDynamicImports: true },
+      },
+    },
+  })
+  if (Array.isArray(result) || !('output' in result)) throw new Error('Expected a single Hero Towers bundle')
+  let js = '', css = '', licenses = ''
+  for (const file of result.output) {
+    if (file.type === 'chunk' && file.isEntry && !file.imports.length && !file.dynamicImports.length) js = file.code
+    else if (file.type === 'asset' && file.fileName.endsWith('.css')) css += file.source
+    else if (file.type === 'asset' && file.fileName === notices) licenses = String(file.source)
+    else throw new Error('Unbundled Hero Towers resource: ' + file.fileName)
+  }
+  if (!js || !css || !licenses) throw new Error('Incomplete Hero Towers bundle')
+  // Vite inventories npm dependencies. Include the vendored VFX adapter and sprite notices in the same file.
+  const runtime = '.agents/skills/gamefactory-vfx/assets/runtime/'
+  const texts = await Promise.all([read('public/licenses/pixelfx.txt'), read(runtime + 'SOURCE.md'), read(runtime + 'LICENSE')])
+  const credits = [licenses, ...texts].join('\n\n')
+  return html.replace('</head>', () => '<style>\n' + css.replace(/<\/style/gi, '<\\/style') + '\n</style>\n  </head>')
+    .replace(entry, () => '<script>\n' + js.replace(/<\/script/gi, '<\\/script') + '\n</script>\n' +
+      '    <script id="third-party-licenses" type="text/plain">\n' + credits.replace(/<\/script/gi, '<\\/script') + '\n</script>')
+}
+
+export function heroTowersAssets(): Plugin {
+  return {
+    name: 'hero-towers-assets',
+    apply: 'build',
+    async buildStart() {
+      const root = this.environment.config.root
+      this.addWatchFile(resolve(root, folder))
+      this.emitFile({ type: 'asset', fileName: folder + '/index.html', source: await heroTowersPage(root) })
+    },
+  }
+}

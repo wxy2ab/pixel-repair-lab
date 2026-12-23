@@ -1,0 +1,20 @@
+# title 火焰刺客晋阶饰件 / Flameblade regalia
+# Cumulative ranks in body space at levels 5, 10 and 15.
+def gold(m) = m | mat("sun gold",color=(1,.735,.253),metallic=.61)
+def enamel(m) = m | mat("enamel",color=(.891,.166,.072))
+def light(m) = m | mat("light",color=(1,.753,.19),emissive=(1,.753,.19))
+def plate(pts,d=.026) = extrude2d(pts,-d,d)
+def pauldron(m) = m | rot(47,0,0) | move(.377,-.122,.838) | mirror(x)
+def plume(m) = m | rot(54,0,0) | move(0,.063,1.292)
+def train(m) = m | rot(60,0,0) | move(.285,.217,.725) | mirror(x)
+
+rank1__spikes = gold(pauldron(plate([(-.063,-.043),(-.04,.127),(.268,.294),(.164,.108),(.26,.092),(.106,-.065)])))
+rank1__blades = enamel(pauldron(plate([(-.069,.04),(.202,.231),(.154,.077),(.033,.003)],.036)))
+
+rank2__silk = enamel(train(plate([(-.095,.117),(.176,.032),(.36,-.204),(.49,-.134),(.46,-.355),(.336,-.549),(.287,-.336),(.097,-.302)])))
+rank2__trail = gold(train(plate([(-.025,.068),(.222,-.093),(.38,-.307),(.206,-.214)],.035)))
+rank2__ember = light(train(plate([(.384,-.25),(.49,-.134),(.434,-.374)],.041)))
+
+rank3__flare = enamel(plume(plate([(-.138,.146),(-.273,.392),(-.094,.332),(.014,.661),(.138,.441),(.341,.556),(.286,.285),(.131,.135)])))
+rank3__blaze = light(plume(plate([(-.026,.152),(-.041,.326),(.019,.551),(.156,.319),(.218,.349),(.151,.216)],.035)))
+rank3__flicker = gold(plume(plate([(.271,.133),(.418,.306),(.39,.156)],.032) | mirror(x)))

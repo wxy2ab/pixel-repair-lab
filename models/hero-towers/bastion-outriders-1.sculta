@@ -1,0 +1,18 @@
+# title 日落苍鹰弓 / Sunset Eagle Bow
+def steel(m) = m | mat("blue steel", color=(.15,.21,.33), metallic=.72, roughness=.35)
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def pearl(m) = m | mat("ivory", color=(1,.94,.8), metallic=.42)
+def coat(m) = m | mat("enamel", color=(0.788,0.341,0.137), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.992,0.616,0.357), metallic=.48)
+def lit(m) = m | mat("rune", color=(1,0.824,0.467), emissive=(1,0.824,0.467))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+base__sun = gold(cyl(.193,.135,segs=8,axis=y,at=(0,-.557,1.283)))
+base__heart = lit(gem(.126,.13) | move(0,-.613,1.283))
+base__plumes = coat(face(extrude2d([(.344,.87),(.776,.895),(.891,1.649),(.714,1.412)],.062,.156))) | mirror(x)
+head__grip = steel(cyl(.082,.927,segs=6,z0=0))
+head__eagle = edge(face(extrude2d([(.039,.511),(.406,.575),(.882,1.17),(.582,.98),(.587,1.197),(.312,.918),(.198,.981)],-.076,.075))) | mirror(x)
+head__pinion = gold(cone(.083,0,.552,segs=4,rot=(0,44,0),at=(.435,-.073,.864))) | mirror(x)
+head__string = pearl(box(1.74,.022,.024,at=(0,0,1.16)))
+head__piercer = lit(gem(.159,.371) | move(0,0,1.076))

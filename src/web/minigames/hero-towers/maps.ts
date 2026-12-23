@@ -1,5 +1,6 @@
 import { distanceToPaths, distanceToSegment, PAD_RADIUS, ROAD_HALF, seeded } from './geo'
 import { CASTLE_SETBACKS, castleFootprint, planScene, type RiversidePlan, type SceneStyle, type Site } from './scenery'
+import type { Route } from './routeAtlas'
 import type { Biome, Cave, Detour, MapDef, Point, TowerKind, TownWall, WallGate } from './types'
 
 export { distanceToPaths, distanceToSegment, PAD_RADIUS, ROAD_HALF, seeded } from './geo'
@@ -99,6 +100,7 @@ function catmull(points: Point[], step = .4): Point[] {
 }
 
 export interface MapRequest {
+  routes?: Route[]
   level: number; template: number; mirrorX: boolean; mirrorZ: boolean; biome: Biome; pads: number; seed: number
   /** Sealed caves whose routes open mid-level, earthquake detours and pre-built neutral towers. */
   caves?: number; detours?: number; neutral?: number
@@ -122,13 +124,15 @@ function clearance(p: Point, routes: Point[][], skip = -1, lo = 0, hi = -1) {
 }
 
 /** Builds a bypass for one stretch of a road; the earthquake closes the old stretch. */
-function makeDetour(rng: () => number, base: Point[][], width: number, height: number, castle: Point, starts: Point[]) {
+function makeDetour(rng: () => number, base: Point[][], width: number, height: number, castle: Point, starts: Point[], tight: boolean) {
   const order = base.map((p, i) => ({ i, len: pathLength(p) })).sort((a, b) => b.len - a.len)
   for (const { i: b } of order) {
     const route = base[b]
     const n = route.length
-    for (let attempt = 0; attempt < 40; attempt++) {
-      const f0 = .18 + rng() * .3, span = .18 + rng() * .2
+    for (let attempt = 0; attempt < (tight ? 180 : 40); attempt++) {
+      // Folded mountain roads sometimes only leave room for a short bypass.
+      // Preserve all clearance checks and try shorter sections in that case.
+      const f0 = .18 + rng() * .3, span = attempt < 40 ? .18 + rng() * .2 : .085 + rng() * .13
       const from = Math.floor(n * f0), to = Math.min(n - 10, Math.floor(n * (f0 + span)))
       if (to - from < 14) continue
       const a = route[from], c = route[to]
@@ -196,14 +200,12 @@ function makeCave(rng: () => number, base: Point[][], all: Point[][], width: num
   return null
 }
 
-export function buildMap({ level, template, mirrorX, mirrorZ, biome, pads: padCount, seed, caves: caveCount = 0, detours: detourCount = 0,
-  neutral: neutralCount = 0, ruins = 0, raise = 0, sink = 0, site, style }: MapRequest): MapDef {
-  const rng = seeded(seed)
+// Legacy saves and procedural maps rely on the original sequence of random draws.
+function templateControls(template: number, mirrorX: boolean, mirrorZ: boolean, width: number, height: number, rng: () => number) {
   const tpl = TEMPLATES[template % TEMPLATES.length]
-  const width = 46 + Math.round(rng() * 4), height = 30 + Math.round(rng() * 3)
   // Shared control points (the same gate and merge points) receive the same jitter.
   const jitter = new Map<string, [number, number]>()
-  const controls = tpl.paths.map(path => path.map(([x, z], i) => {
+  return tpl.paths.map(path => path.map(([x, z], i) => {
     const key = x + ',' + z
     let offset = jitter.get(key)
     if (!offset) {
@@ -216,6 +218,15 @@ export function buildMap({ level, template, mirrorX, mirrorZ, biome, pads: padCo
     if (mirrorZ) nz = 1 - nz
     return { x: nx * width, z: nz * height }
   }))
+}
+
+export function buildMap({ level, template, routes, mirrorX, mirrorZ, biome, pads: padCount, seed, caves: caveCount = 0, detours: detourCount = 0,
+  neutral: neutralCount = 0, ruins = 0, raise = 0, sink = 0, site, style }: MapRequest): MapDef {
+  const rng = seeded(seed)
+  const width = 46 + Math.round(rng() * 4), height = 30 + Math.round(rng() * 3)
+  const controls = routes
+    ? routes.map(path => path.map(([x, z]) => ({ x: width * x / 100, z: height * z / 100 })))
+    : templateControls(template, mirrorX, mirrorZ, width, height, rng)
   const paths = controls.map(c => catmull(c))
   const gate = paths[0][paths[0].length - 1]
   const before = paths[0][paths[0].length - 4] ?? paths[0][0]
@@ -230,7 +241,7 @@ export function buildMap({ level, template, mirrorX, mirrorZ, biome, pads: padCo
   const detours: Detour[] = []
   const caves: Cave[] = []
   for (let d = 0; d < detourCount; d++) {
-    const made = makeDetour(rng, paths, width, height, castle, starts)
+    const made = makeDetour(rng, paths, width, height, castle, starts, !!routes)
     if (!made) break
     all.push(made.path)
     hidden.push(all.length - 1)

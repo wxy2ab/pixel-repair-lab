@@ -1,0 +1,41 @@
+# title 游侠猎刃 / Ranger hunting blades
+# Rack pitch 1 m. Grip centres sit .45 above the bench, forward points to -Y.
+def edge(m) = m | mat("edge",color=(1,.72,.23), metallic=.7)
+def enamel(m) = m | mat("enamel",color=(.2,.45,.92))
+def shadow(m) = m | mat("shadow",color=(.15,.16,.23), metallic=.24)
+def light(m) = m | mat("core",color=(1,.95,.69), emissive=(.62,.43,.3))
+def plate(pts,d=.03) = extrude2d(pts,-d,d)
+def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
+def grip(i,m) = m | rot(0,-18,0) | rot(0,0,207) | move(i-2.5,0,.45)
+def bar(h=.41,t=.062) = box(t,h+.11,t,at=(0,(h-.11)/2,0))
+def stone(r,h) = revolve([(0,0),(r,r),(0,2*r)],segs=6) | move(0,h,-r*.45)
+
+sun__knife = edge(grip(0,plate([(-.035,.05),(.073,.08),(.218,.39),(.171,.534),(.045,.28)])))
+sun__feather = light(grip(0,plate([(-.057,.118),(.01,.36),(-.063,.578),(-.144,.317)])))
+sun__spine = enamel(grip(0,plate([(-.055,.17),(-.061,.436),(-.105,.322)],.034)))
+sun__handle = shadow(grip(0,bar(.22)))
+
+rime__claw = edge(grip(1,plate([(.005,.114),(.122,.126),(.177,.293),(.126,.561),(.054,.346)]) | mirror(x)))
+rime__frost = light(grip(1,plate([(0,.113),(.058,.253),(0,.422),(-.058,.253)],.036)))
+rime__shaft = enamel(grip(1,bar(.15,.08)))
+
+luna__sickle = shadow(grip(2,bar(.34)))
+luna__moon = edge(grip(2,plate([(-.142,.537),(-.22,.372),(-.133,.202),(.042,.167),(.191,.259),(.228,.441),(.061,.594),(.119,.422),(.014,.319),(-.088,.368)])))
+luna__tip = light(grip(2,plate([(0,.334),(.057,.431),(0,.576),(-.057,.431)])))
+luna__handle = enamel(grip(2,stone(.069,.218)))
+
+grove__hilt = shadow(grip(3,bar(.25)))
+grove__leaf = enamel(grip(3,plate([(-.073,.107),(.05,.161),(.114,.354),(.012,.603),(-.101,.44),(-.133,.234)])))
+grove__edge = edge(grip(3,plate([(.012,.603),(-.118,.48),(-.157,.29),(-.075,.111),(-.094,.306)],.031)))
+grove__vein = light(grip(3,plate([(-.024,.18),(.023,.34),(.006,.528)],.036)))
+
+rose__handle = edge(grip(4,bar(.24)))
+rose__hook = enamel(grip(4,plate([(-.1,.083),(.125,.256),(.163,.465),(-.029,.575),(.05,.42),(-.069,.262)])))
+rose__rib = edge(grip(4,plate([(.165,.465),(-.029,.575),(.161,.526),(.21,.444),(.125,.256)],.032)))
+rose__bud = light(grip(4,plate(burst(.136,.074,6),.041) | move(0,.187,0)))
+
+wyrm__hilt = shadow(grip(5,bar(.31)))
+wyrm__quill = edge(grip(5,plate([(.01,.08),(.152,.188),(.196,.38),(.125,.322),(.166,.468),(.03,.608),(.01,.375)]) | mirror(x)))
+wyrm__claws = enamel(grip(5,plate([(.02,.198),(.139,.273),(.093,.302),(.061,.455)],.035) | mirror(x)))
+wyrm__gem = light(grip(5,stone(.071,.229)))
+wyrm__blade = light(grip(5,plate([(0,.346),(.051,.47),(0,.625),(-.051,.47)],.039)))

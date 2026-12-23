@@ -1,0 +1,14 @@
+# title 蜂巢炸轮 / Honeycomb Wheel
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def pearl(m) = m | mat("ivory", color=(1,.94,.8), metallic=.42)
+def coat(m) = m | mat("enamel", color=(0.435,0.239,0.11), metallic=.36)
+def edge(m) = m | mat("inlay", color=(1,0.659,0.18), metallic=.48)
+def lit(m) = m | mat("rune", color=(1,1,0.549), emissive=(1,1,0.549))
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+base__cells = gold(cyl(.155,.151,segs=6,axis=y,at=(.472,-.633,1.436))) | mirror(x)
+base__cores = lit(cyl(.097,.054,segs=6,axis=y,at=(.471,-.722,1.431))) | mirror(x)
+head__cage = edge(pipe(.392,.294,.376,segs=6) | rot(0,90,0))
+head__honey = lit(gem(.258,.34) | rot(0,90,0))
+head__spokes = coat(box(.416,.194,.074,at=(0,.244,0)) | radial(6,axis=x))
+head__wings = pearl(cone(.1,0,.408,segs=4,rot=(0,60,0),at=(.35,0,.311)) | radial(4,axis=x)) | mirror(x)

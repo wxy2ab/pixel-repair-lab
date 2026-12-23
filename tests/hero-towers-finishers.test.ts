@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { InstancedMesh, Matrix4, Mesh, PerspectiveCamera, Vector3 } from 'three'
+import { REWARDS } from '../src/web/minigames/hero-towers/rewards'
+import { BattleVfx } from '../src/web/minigames/hero-towers/vfx'
+
+const camera = new PerspectiveCamera()
+camera.position.set(0, 18, 12)
+camera.lookAt(0, 0, 0)
+camera.updateMatrixWorld()
+const kills = REWARDS.filter(r => r.kind === 'kill')
+const auras = REWARDS.filter(r => r.kind === 'aura')
+const count = (fx: BattleVfx) => [...fx.director.systems.values()].reduce((n, s) => n + s.activeCount, 0)
+const shape = (mesh: Mesh) => {
+  const pos = mesh.geometry.getAttribute('position')
+  assert.ok(pos.count > 0 && pos.count % 3 === 0)
+  assert.equal(mesh.geometry.getAttribute('color').count, pos.count)
+  assert.ok(pos.array.every(Number.isFinite))
+  return pos.array.join(',')
+}
+
+test('the hall and battlefield share sixteen distinct kill marks and twelve different moving auras', () => {
+  const fx = new BattleVfx()
+  const marks = new Set<string>(), rings = new Set<string>()
+  for (const item of kills) {
+    fx.equip(item)
+    fx.finish(11, 3, -7)
+    fx.update(.15, camera)
+    const mesh = fx.group.getObjectByName('kill-marks')
+    assert.ok(mesh instanceof InstancedMesh)
+    marks.add(shape(mesh))
+    assert.equal(mesh.count, 1)
+    const mat = new Matrix4()
+    mesh.getMatrixAt(0, mat)
+    const at = new Vector3().setFromMatrixPosition(mat)
+    assert.ok(at.x === 11 && at.y > 3 && at.z === -7)
+    assert.ok(count(fx) > 0)
+    const frozen = mat.clone()
+    fx.update(0, camera)
+    mesh.getMatrixAt(0, mat)
+    assert.deepEqual(mat, frozen)
+    for (let i = 0; i < 40; i++) fx.update(1 / 30, camera)
+    assert.equal(mesh.count, 0)
+    assert.equal(count(fx), 0)
+  }
+  assert.equal(marks.size, 16)
+  for (const item of auras) {
+    fx.equip(undefined, item)
+    const mesh = fx.group.getObjectByName('hero-aura')
+    assert.ok(mesh instanceof Mesh)
+    rings.add(shape(mesh))
+    fx.auraAt(3, 6)
+    fx.update(.2, camera)
+    assert.ok(mesh.visible && mesh.position.x === 3 && mesh.position.z === 6)
+    const angle = mesh.rotation.y
+    assert.notEqual(angle, 0)
+    fx.update(0, camera)
+    assert.equal(mesh.rotation.y, angle)
+    fx.auraAt(3, 6, false)
+    assert.ok(!mesh.visible)
+    assert.equal(fx.group.children.length, 2)
+  }
+  assert.equal(rings.size, 12)
+  fx.dispose()
+})
+
+test('mass kills are coalesced, leave room for bosses, and restart or unequip removes the effects', () => {
+  const fx = new BattleVfx()
+  fx.equip(kills[15], auras[0])
+  const batch = fx.group.getObjectByName('kill-marks'), ring = fx.group.getObjectByName('hero-aura')
+  assert.ok(batch instanceof InstancedMesh && ring instanceof Mesh)
+  let disposed = 0
+  for (const mesh of [batch, ring]) {
+    mesh.material.addEventListener('dispose', () => disposed++)
+    mesh.geometry.addEventListener('dispose', () => disposed++)
+  }
+  for (let i = 0; i < 1000; i++) fx.finish(2, 0, 3)
+  fx.auraAt(0, 0)
+  fx.update(.03, camera)
+  assert.equal(batch.count, 1)
+  for (let i = 0; i < 1000; i++) fx.finish(i * 2, 0, 0)
+  fx.update(.03, camera)
+  assert.equal(batch.count, 12)
+  fx.finish(1, 0, 1, 3)
+  fx.update(.03, camera)
+  assert.equal(batch.count, 13)
+  assert.ok(count(fx) <= 100)
+  fx.clear()
+  assert.equal(batch.count, 0)
+  assert.ok(!ring.visible)
+  assert.equal(count(fx), 0)
+  fx.equip()
+  fx.finish(0, 0, 0)
+  fx.update(.1, camera)
+  assert.equal(fx.group.children.length, 1)
+  assert.equal(count(fx), 0)
+  assert.equal(disposed, 4)
+  fx.dispose()
+})
+
+test('reduced motion keeps a stationary emblem, without particles, rotation or a rising animation', () => {
+  const fx = new BattleVfx()
+  fx.reduced = true
+  fx.equip(kills[10], auras[2])
+  fx.auraAt(1, 0)
+  fx.finish(2, 0, 3)
+  fx.update(.04, camera)
+  const batch = fx.group.getObjectByName('kill-marks'), ring = fx.group.getObjectByName('hero-aura')
+  assert.ok(batch instanceof InstancedMesh && ring instanceof Mesh)
+  const before = new Matrix4(), after = new Matrix4()
+  batch.getMatrixAt(0, before)
+  fx.update(.22, camera)
+  batch.getMatrixAt(0, after)
+  assert.deepEqual(after, before)
+  assert.equal(ring.rotation.y, 0)
+  assert.equal(count(fx), 0)
+  fx.update(.35, camera)
+  assert.equal(batch.count, 0)
+  fx.dispose()
+})

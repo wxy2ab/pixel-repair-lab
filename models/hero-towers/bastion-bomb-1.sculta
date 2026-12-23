@@ -1,0 +1,16 @@
+# title 熔炉臼炮 / Foundry Mortar
+def steel(m) = m | mat("blue steel", color=(.15,.21,.33), metallic=.72, roughness=.35)
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def coat(m) = m | mat("enamel", color=(0.6,0.235,0.122), metallic=.36)
+def edge(m) = m | mat("inlay", color=(1,0.561,0.078), metallic=.48)
+def lit(m) = m | mat("rune", color=(1,0.788,0.373), emissive=(1,0.788,0.373))
+def gem(r,h) = cone(r,0,h,segs=4,z0=0) | mirror(z)
+
+def aim(m) = m | rot(45,0,0) | move(0,0,.298)
+base__steam = lit(gem(.101,.216) | move(.5,.5,2.1))
+base__vents = edge(box(.285,.089,.183,at=(.43,-.592,.91))) | mirror(x)
+head__socket = steel(cyl(.36,.19,segs=8,z0=0))
+head__furnace = coat(aim(revolve([(0,-.22),(.25,-.11),(.31,.107),(.23,.265),(.295,.462),(0,.462)],segs=6)))
+head__bore = steel(aim(cyl(.244,.049,segs=6,z0=.45)))
+head__heat = lit(aim(cyl(.171,.043,segs=6,z0=.477)))
+head__bolts = gold(aim(cone(.064,0,.2,segs=4,z0=.366) | radial(6,r=.288)))

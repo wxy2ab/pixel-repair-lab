@@ -27,8 +27,8 @@ export const TECH: Record<TechId, TechDef> = {
   },
   artillery: {
     id: 'artillery', name: tx('炮术', 'Artillery'), icon: 'cannon', towers: ['cannon', 'bomb', 'rocket', 'balloon', 'quake', 'ratnest'],
-    desc: r => tx(`炮塔、炸弹塔、火箭塔、气球塔、地震塔、爆炸鼠巢伤害 +${pct(.06 * r)}%${r >= 5 ? '，溅射范围 +12%' : ''}`,
-      `Cannon, bomb, rocket, balloon, quake and bomb rat damage +${pct(.06 * r)}%${r >= 5 ? ', splash +12%' : ''}`),
+    desc: r => tx(`炮塔、炸弹塔、火箭塔、气球塔、地震塔、爆炸鼠巢伤害 +${pct(.06 * r)}%${r >= 5 ? '，有溅射的炮弹范围 +12%' : ''}`,
+      `Cannon, bomb, rocket, balloon, quake and bomb rat damage +${pct(.06 * r)}%${r >= 5 ? ', +12% splash radius where applicable' : ''}`),
   },
   control: {
     id: 'control', name: tx('控场', 'Control'), icon: 'binding', towers: ['binding', 'fire'],

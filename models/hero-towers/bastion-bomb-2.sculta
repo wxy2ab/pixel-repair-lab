@@ -1,0 +1,16 @@
+# title 糖星花火筒 / Sugarstar Launcher
+def pearl(m) = m | mat("ivory", color=(1,.94,.8), metallic=.42)
+def coat(m) = m | mat("enamel", color=(0.957,0.353,0.62), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.427,0.82,0.906), metallic=.48)
+def lit(m) = m | mat("rune", color=(1,0.941,0.561), emissive=(1,0.941,0.561))
+def gem(r,h) = cone(r,0,h,segs=4,z0=0) | mirror(z)
+
+def aim(m) = m | rot(37,0,0) | move(0,0,.3)
+base__candy = edge(cyl(.181,.125,segs=8,axis=y,at=(.5,.5,2.1)))
+base__spiral = lit(gem(.103,.166) | move(.5,.441,2.105))
+head__sled = edge(box(.62,.42,.236,z0=0))
+head__barrel = coat(aim(cone(.193,.268,.622,segs=8,z0=-.19)))
+head__rim = pearl(aim(cyl(.287,.098,segs=8,z0=.284)))
+head__star = lit(aim(extrude2d([((.218+.094*cos(i*pi))*cos(i*pi/5),(.218+.094*cos(i*pi))*sin(i*pi/5)) for i in range(10)],.42,.5)))
+head__bow = edge(aim(extrude2d([(.141,-.116),(.545,-.321),(.487,-.01),(.548,.25),(.139,.136)],-.112,.062))) | mirror(x)
+head__gems = lit(aim(gem(.081,.151) | move(.389,-.018,.086))) | mirror(x)

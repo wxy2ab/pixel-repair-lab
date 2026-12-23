@@ -3,6 +3,11 @@
 // is a fixed pool. Ground rings, spell circles and warnings stay in fx.ts: those tell the player the true reach.
 import * as THREE from 'three'
 import { A3GameTrailRibbon, A3GameVfxPreset as preset, createVfxDirector, type ParticleConfig, type PlayOptions } from '../../../../.agents/skills/gamefactory-vfx/assets/runtime/vfx-kit.js'
+import { Finishers } from './finisher'
+import { TowerPower } from './towerPower'
+import { SkinCombat } from './skinCombat'
+import type { TowerKind } from './types'
+import type { Reward } from './rewards'
 
 export interface Spot { x: number; y: number; z: number }
 type Batch = 'bloom' | 'flash' | 'spark' | 'ray' | 'mote' | 'fire' | 'flame' | 'smoke' | 'dust' | 'rock' | 'shard'
@@ -22,6 +27,8 @@ const TRAILS: Record<string, TrailLook> = {
   dragon: { color: '#ffb02e', end: '#ff3000', width: .7, opacity: .9 },
   balloon: { color: '#ff8fc4', end: '#e0408a', width: .12, opacity: .6 },
   meteor: { color: '#ffb02e', end: '#ff3000', width: 1.1, opacity: .9 },
+  wingtip: { color: '#fff4b0', end: '#ff601d', width: .21, opacity: .86 },
+  slipstream: { color: '#c2faff', end: '#66a3e3', width: .13, opacity: .57 },
 }
 /** Ribbons are a draw call each: thin arrows stop getting one when the sky is full, the rest a little later. */
 const ARROW_TRAILS = 16, MAX_TRAILS = 32
@@ -61,6 +68,8 @@ interface Swirl extends Ribbon { t: number; dur: number; path: (k: number, out: 
 
 export class BattleVfx {
   readonly group = new THREE.Group()
+  readonly power = new TowerPower(this)
+  weapons?: SkinCombat
   /** Reduced motion keeps a third of the dust and rubble and leaves out flashes, ribbons and glitter. */
   reduced = false
   readonly director: ReturnType<typeof createVfxDirector>
@@ -76,6 +85,7 @@ export class BattleVfx {
   private v = new THREE.Vector3()
   private d = new THREE.Vector3()
   private camera: THREE.Camera | null = null
+  private finishers?: Finishers
 
   constructor() {
     const puff: ParticleConfig = this.puff ? { map: this.puff, appearance: 'default' } : { appearance: 'circular' }
@@ -114,6 +124,18 @@ export class BattleVfx {
     } satisfies Record<Batch, ParticleConfig> })
     this.group.add(this.director.container)
   }
+
+  /** Only the renderer and the hall preview know about equipped effects. */
+  equip(kill?: Reward, aura?: Reward) {
+    this.finishers?.dispose()
+    this.finishers = kill || aura ? new Finishers(this, kill, aura) : undefined
+  }
+  equipWeapons(hero?:Reward, towers:Partial<Record<TowerKind,Reward>> = {}) {
+    this.weapons?.dispose()
+    this.weapons = hero || Object.keys(towers).length ? new SkinCombat(this,hero,towers) : undefined
+  }
+  auraAt(x: number, z: number, visible = true) { this.finishers?.auraAt(x, z, visible) }
+  finish(x: number, y: number, z: number, boss = 0) { this.finishers?.finish(x, y, z, boss) }
 
   // ------------------------------------------------------------------ parts
   /** Plays a batch. A pool that is filling up gives each new effect fewer particles instead of cutting old ones short. */
@@ -226,11 +248,12 @@ export class BattleVfx {
     })
   }
   /** Fire breath from a mouth or a nozzle, reaching as far as what it burns. */
-  jet(from: Spot, to: Spot, count = 18) {
+  jet(from: Spot, to: Spot, count = 18, skin?: Reward) {
     const reach = Math.max(.6, Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z))
     const position = [from.x, from.y, from.z] as const, direction = [to.x - from.x, to.y - from.y, to.z - from.z] as const
     for (let i = 0; i < 4; i++) this.after(i * .045, () => {
-      this.play('flame', { position, direction: [direction[0] / reach, direction[1] / reach, direction[2] / reach], spread: .1, count: count / 4, lifetime: [.32, .5], speed: [reach * 2.6, reach * 3.9] })
+      this.play('flame', { position, direction: [direction[0] / reach, direction[1] / reach, direction[2] / reach], spread: .1, count: count / 4, lifetime: [.32, .5], speed: [reach * 2.6, reach * 3.9],
+        ...(skin && { colorStart:[skin.colors[2],skin.colors[0]], colorEnd:skin.colors[0] }) })
       this.play('mote', { position, direction: [direction[0] / reach, direction[1] / reach, direction[2] / reach], spread: .2, count: 1, speed: [reach * 1.5, reach * 3], size: [.08, .15], colorStart: ['#fff0a0', '#ffa63a'], colorEnd: '#ff4a14' })
     })
   }
@@ -272,7 +295,7 @@ export class BattleVfx {
     this.spare[r.trail.segments].push(r.trail)
   }
   /** Draws a shot's ribbon on to its new place, with the smoke, fire or motes it sheds. Call it every frame. */
-  shot(id: number | string, style: string, at: THREE.Vector3, tint: string | null, dt: number) {
+  shot(id: number | string, style: string, at: THREE.Vector3, tint: string | null, dt: number, skin?: Reward) {
     if (dt > 0) {
       if (style === 'rocket') {
         const n = this.due('rocket', 42, dt)
@@ -294,11 +317,17 @@ export class BattleVfx {
     if (this.reduced) return
     let r = this.trails.get(id)
     if (!r) {
-      const look = TRAILS[style]
+      let look = TRAILS[style]
+      if (skin) look = {
+        color:style === 'element' && tint ? tint : skin.colors[2], end:skin.colors[0],
+        width:Math.max(.24,(look?.width ?? .18) * 1.2), opacity:.92,
+      }
       if (!look && !tint) return
       const slim = style === 'arrow' || style === 'elfArrow'
-      if (this.trails.size >= (slim ? ARROW_TRAILS : MAX_TRAILS)) return
-      const trail = this.ribbon(SHORT, look ?? { color: tint!, end: tint!, width: .38, opacity: .85 })
+      // Leave the two wingtip slots available even during a volley. Flocks share a much smaller allowance.
+      const limit = style === 'wingtip' ? MAX_TRAILS + 2 : style === 'slipstream' ? 6 : slim ? ARROW_TRAILS : MAX_TRAILS
+      if (this.trails.size >= limit) return
+      const trail = this.ribbon(SHORT, look ?? { color: tint!, end: tint!, width: style === 'power' ? .16 : .38, opacity: .85 })
       trail.reset(at)
       r = { trail, opacity: trail.material.opacity, at: at.clone(), ending: 0, clock: 0 }
       this.trails.set(id, r)
@@ -366,6 +395,9 @@ export class BattleVfx {
   }
   update(dt: number, camera: THREE.Camera) {
     this.camera = camera
+    this.power.update(dt)
+    this.weapons?.update(dt,camera)
+    this.finishers?.update(dt, camera)
     if (dt > 0) {
       for (let i = 0; i < this.later.length; i++) {
         const job = this.later[i]
@@ -387,6 +419,9 @@ export class BattleVfx {
   }
 
   clear() {
+    this.power.clear()
+    this.weapons?.clear()
+    this.finishers?.clear()
     for (const system of this.director.systems.values()) system.clear()
     for (const r of [...this.trails.values(), ...this.fading, ...this.swirls]) this.drop(r)
     this.trails.clear()
@@ -395,6 +430,9 @@ export class BattleVfx {
   }
   dispose() {
     this.clear()
+    this.equip()
+    this.equipWeapons()
+    this.power.dispose()
     for (const list of Object.values(this.spare)) { for (const trail of list) trail.dispose(); list.length = 0 }
     this.director.dispose()
     this.puff?.dispose()

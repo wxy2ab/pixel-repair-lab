@@ -12,6 +12,7 @@ import { DRESSED, planBackdrop, runOn } from '../src/web/minigames/hero-towers/b
 import { BARRIERS, dragonCost, dragonDuration, HERO_SKILLS, heroLevelFor, HEROES, heroXpFor, type HeroId } from '../src/web/minigames/hero-towers/hero'
 import { DIFFICULTIES, DIFFICULTY_ORDER, DIFFICULTY_TUNE, getLevel, groupSpan, LEVEL_COUNT, LEVEL_TUNE, laneSpread, marchTime, roadFactor, roleOf } from '../src/web/minigames/hero-towers/levels'
 import { distanceToPaths, PAD_RADIUS, pathLength, ROAD_HALF } from '../src/web/minigames/hero-towers/maps'
+import { QUESTS, questLevel } from '../src/web/minigames/hero-towers/quests'
 import { PAVED, planRoads, ROAD_KINDS, ROAD_WIDE, type RoadKind, type RoadReason } from '../src/web/minigames/hero-towers/roads'
 import { CASTLES, GIANTS, WALL } from '../src/web/minigames/hero-towers/scenery'
 import { ModelLibrary, type Shapes } from '../src/web/minigames/hero-towers/models'
@@ -21,6 +22,7 @@ import { keptTowers, MIN_TOWERS, NEUTRAL_TOWERS, TOWER_ORDER, TOWERS } from '../
 import type { JamMode, LevelDef } from '../src/web/minigames/hero-towers/types'
 
 const levels = Array.from({ length: LEVEL_COUNT }, (_, i) => getLevel(i + 1))
+const battlefields = [...levels, ...QUESTS.map(q => questLevel(q))]
 
 /** Steps the engine for up to `seconds`, collecting its events, and stops early once `done` says so. */
 function play(engine: Engine, seconds: number, done?: (events: GameEvent[]) => boolean) {
@@ -249,7 +251,7 @@ test('maps carry harvestable trees and rocks, little NPC scenes, hidden caves, d
 test('every level is one composed picture: a story, a landmark, and scenery, water and bridges that keep clear of the game', () => {
   const shapes = JSON.parse(readFileSync(new URL('../src/web/minigames/hero-towers/sculpts.generated.json', import.meta.url), 'utf8')) as Record<string, unknown>
   const stories = new Set<string>()
-  for (const level of levels) {
+  for (const level of battlefields) {
     const { map } = level
     const scene = map.scene
     const where = `level ${level.number} (${scene.site})`
@@ -280,8 +282,7 @@ test('every level is one composed picture: a story, a landmark, and scenery, wat
     if (/Lake|Oasis|Springs|Shallows/.test(name)) assert.ok(scene.pools.length >= 1 || scene.sea, `${where} is named for water but has none`)
     if (/River|Ford|Brook|Crossing/.test(name)) assert.ok(scene.rivers.length >= 1, `${where} is named for a river but has none`)
   }
-  assert.equal(stories.size, levels.length, 'each level tells its own story')
-  assert.equal(new Set(levels.map(l => l.map.scene.site)).size, levels.length)
+  assert.equal(stories.size, battlefields.length, 'each level tells its own story')
 })
 
 const ROAD_PIECES = new Set(['gatehouse', 'wallbreach', 'plankway'])
@@ -448,7 +449,7 @@ test('neutral towers start on the map, level up with gold and cannot be sold', (
   assert.equal(engine.towers[pad], tower)
 })
 
-test('rocket silos rain a barrage on every enemy, and balloon bombers cross the whole map', () => {
+test('rocket silos can lock distant enemies, and balloon bombers cross the whole map', () => {
   // Both towers are tried before the first wave, so only the test's own target is on the map.
   const engine = new Engine(getLevel(20))
   engine.gold = 1e6
@@ -825,8 +826,8 @@ test('each level brings its own final boss, each chapter its own mini and big bo
   assert.ok(!own.includes(tauntFor(3, 0, 'arrive', own)), 'cameos keep to the stock lines')
 })
 
-test('bosses charge through soldiers, rage when hurt, get back up once, and burrow or blink ahead', () => {
-  const fresh = () => new Engine(getLevel(30))
+test('rules 4 bosses charge, rage, revive and blink immediately without a windup', () => {
+  const fresh = () => new Engine(getLevel(30, 'normal', false, true, true, false))
   const at = (engine: Engine, f: number) => engine.paths[0].length * f
   const shows = (seen: GameEvent[], kind: string) => seen.some(ev => ev.t === 'ability' && ev.kind === kind)
   // A charge shakes off the soldier holding the boss, and no soldier can hold it until the charge ends.
@@ -1020,11 +1021,11 @@ test('stars buy lasting workshop upgrades for every tower family, the treasury a
   }
 })
 
-test('six heroes take turns between levels, each keeping the experience it earned', () => {
+test('nine heroes take turns between levels, each keeping the experience it earned', () => {
   const ids = Object.keys(HEROES) as HeroId[]
-  assert.equal(ids.length, 6)
-  assert.deepEqual(ids.map(id => HEROES[id].unlock), [0, 5, 12, 20, 30, 40])
-  assert.equal(new Set(ids.map(id => HEROES[id].model)).size, 6, 'each hero has its own look')
+  assert.equal(ids.length, 9)
+  assert.deepEqual(ids.map(id => HEROES[id].unlock), [0, 5, 12, 20, 30, 40, 3, 8, 16])
+  assert.equal(new Set(ids.map(id => HEROES[id].model)).size, 9, 'each hero has its own look')
   for (const id of ids) {
     const def = HEROES[id]
     assert.ok(def.name.zh && def.name.en && def.title.zh && def.title.en && def.role.en, id)
@@ -1043,6 +1044,70 @@ test('six heroes take turns between levels, each keeping the experience it earne
   const boosted = new Engine(getLevel(3), 1, { hero: { id: 'knight', xp: 0, xpBoost: 1.5 } })
   ;(boosted as unknown as { gainXp(xp: number): void }).gainXp(100)
   assert.equal(boosted.hero.xp, 150)
+})
+
+test('all 100 battlefields have distinct road silhouettes even after reflection and minor lane shifts', () => {
+  const fields = battlefields.map(l => l.map)
+  assert.equal(fields.length, 100)
+  assert.equal(new Set(fields.map(m => m.scene.site)).size, fields.length)
+  // A new name or a prop in front of the campaign's landscape is not a new battlefield.
+  // Compare the actual terrain and horizon without relying on IDs, lighting or random positions.
+  const scenery = (m: LevelDef['map']) => {
+    const s = m.scene
+    return JSON.stringify([s.road, s.street, !!s.massif, !!s.wall, s.sea?.fluid, s.rivers[0]?.fluid,
+      m.decor.filter(d => GIANTS[d.model]).map(d => d.model).sort()])
+  }
+  const landscapes = new Set(fields.slice(0, LEVEL_COUNT).map(scenery))
+  const towerSites = new Set(fields.slice(0, LEVEL_COUNT).map(m => JSON.stringify(m.pads)))
+  for (const map of fields.slice(LEVEL_COUNT)) {
+    const view = scenery(map), pads = JSON.stringify(map.pads)
+    assert.ok(!landscapes.has(view), map.scene.site + ' repeats a landscape')
+    assert.ok(!towerSites.has(pads), map.scene.site + ' repeats a tower layout')
+    landscapes.add(view)
+    towerSites.add(pads)
+  }
+  // Compare road footprints at roughly one metre per cell. Ignore path order,
+  // temporary detours and cave branches, and thicken the lines to absorb jitter.
+  function footprint(map: LevelDef['map'], flip: number) {
+    const cells = new Set<number>()
+    for (const path of map.paths.slice(0, map.lanes)) for (const point of path) {
+      const x = Math.round(48 * point.x / map.width), z = Math.round(32 * point.z / map.height)
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+        cells.add(((flip & 1 ? 48 - x : x) + dx) * 64 + (flip & 2 ? 32 - z : z) + dz)
+      }
+    }
+    return cells
+  }
+  const originals = fields.map(map => footprint(map, 0))
+  fields.forEach((map, i) => {
+    const gate = map.paths[0].at(-1)!
+    for (const road of map.paths.slice(0, map.lanes)) {
+      const end = road.at(-1)!
+      assert.ok(Math.hypot(end.x - gate.x, end.z - gate.z) < .1, map.scene.site)
+      assert.ok(map.pads.some(pad => distanceToPaths(pad, [road]) < 6), map.scene.site)
+    }
+    for (let flip = 0; flip < 4; flip++) {
+      const cells = footprint(map, flip)
+      for (let j = 0; j < i; j++) {
+        let shared = 0
+        for (const cell of cells) if (originals[j].has(cell)) shared++
+        assert.ok(2 * shared / (cells.size + originals[j].size) < .75,
+          `${map.scene.site} and ${fields[j].scene.site} follow the same roads`)
+      }
+    }
+  })
+})
+
+test('the atlas cache shares maps between difficulties but preserves pre-duel roads for replays', () => {
+  const current = getLevel(47)
+  const old = getLevel(47, 'normal', false, true, true, false)
+  assert.notDeepEqual(old.map.paths, current.map.paths)
+  assert.equal(getLevel(47, 'hard').map, current.map)
+  assert.equal(getLevel(47, 'normal', true).map, old.map)
+  const q = QUESTS.find(quest => quest.id === 'reed-sluice')!
+  const previous = questLevel(q, false, true, true, false)
+  assert.notDeepEqual(questLevel(q).map.paths, previous.map.paths)
+  assert.deepEqual(questLevel(q, true).map, previous.map)
 })
 
 test('twenty themed chapters shape their maps: winding roads, mountainsides, rivers, coasts, town walls and city streets', () => {
@@ -1269,7 +1334,8 @@ test('bosses heal themselves a few times, harden their allies and call in airdro
   for (const skill of ['selfHeal', 'fortify', 'drop', 'summon', 'disable', 'hurl'] as const)
     assert.ok(bosses.filter(d => d[skill]).length >= 5, `at least five bosses know ${skill}`)
   // The cure works, a stun breaks it, and each one is weaker than the last until none are left.
-  let engine = new Engine(getLevel(30))
+  // Check the original uninterrupted heal schedule independently of the new phase change.
+  let engine = new Engine(getLevel(30, 'normal', false, true, true, false))
   engine.lives = 1e6
   engine.callWave()
   engine.hero.unit.hp = 0

@@ -1,0 +1,14 @@
+# title 雪峰长戟 / Frostpeak Halberds
+def steel(m) = m | mat("blue steel", color=(.15,.21,.33), metallic=.72, roughness=.35)
+def pearl(m) = m | mat("ivory", color=(1,.94,.8), metallic=.42)
+def edge(m) = m | mat("inlay", color=(0.573,0.78,0.98), metallic=.48)
+def lit(m) = m | mat("rune", color=(0.58,1,1), emissive=(0.58,1,1))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+base__shaft = steel(cyl(.04,1.369,segs=6,z0=.26) | move(.695,.3,0)) | mirror(x)
+base__pikes = lit(gem(.114,.417) | move(.695,.3,1.881)) | mirror(x)
+base__hooks = edge(face(extrude2d([(.46,1.666),(.835,1.488),(.864,1.88),(.722,1.741),(.49,1.858)],-.36,-.241))) | mirror(x)
+base__peaks = edge(cone(.174,0,1.062,segs=5,rot=(0,8,0),at=(.478,-.198,1.307))) | mirror(x)
+base__ice = pearl(cone(.132,0,.81,segs=6,rot=(0,12,0),at=(.324,-.419,1.241))) | mirror(x)
+base__rune = lit(gem(.165,.26) | move(0,-.484,1.458))

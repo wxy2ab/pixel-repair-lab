@@ -1,0 +1,13 @@
+# title 金丝困兽笼 / Gilded Snare
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def edge(m) = m | mat("inlay", color=(0.988,0.8,0.259), metallic=.48)
+def lit(m) = m | mat("rune", color=(1,0.91,0.616), emissive=(1,0.91,0.616))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = cone(r,0,h,segs=4,z0=0) | mirror(z)
+
+base__hooks = gold(face(extrude2d([(.63,.41),(.895,.405),(.92,1.62),(.8,1.29)],-.098,.098))) | mirror(x)
+base__glints = lit(gem(.064,.18) | move(.894,0,1.67)) | mirror(x)
+head__ribs = gold(face(extrude2d([(.091,-.135),(.406,.223),(.091,.66),(.3,.216)],-.046,.046)) | radial(4,r=0))
+head__captive = lit(gem(.18,.247) | move(0,0,.22))
+head__cap = gold(gem(.135,.168) | move(0,0,.655))
+head__trim = edge(gem(.05,.104) | move(.38,0,.23) | radial(4,r=0))

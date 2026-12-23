@@ -1,0 +1,32 @@
+# title 六境冠饰 / Crowns of the six realms
+def edge(m) = m | mat("edge",color=(1,.72,.23), metallic=.7)
+def enamel(m) = m | mat("enamel",color=(.2,.45,.92))
+def shadow(m) = m | mat("shadow",color=(.15,.16,.23), metallic=.24)
+def light(m) = m | mat("core",color=(1,.95,.69), emissive=(.62,.43,.3))
+def plate(pts,d=.03) = extrude2d(pts,-d,d)
+def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
+# Place on the brow. XZ front plane leans back away from the face.
+def mount(i,m) = m | rot(65,0,0) | move(i-2.5,-.278,.015)
+
+sun__rays = edge(mount(0,plate([(-.339,.24),(-.172,.117),(-.168,.28),(-.061,.151),(0,.363),(.061,.151),(.168,.28),(.172,.117),(.339,.24),(.232,.041),(0,0),(-.232,.041)])))
+sun__sun = light(mount(0,cyl(.076,.047,segs=8,at=(0,.119,.041))))
+
+rime__peaks = enamel(mount(1,plate([(.018,.026),(.196,.022),(.391,.335),(.201,.238),(.123,.398),(.059,.235)]) | mirror(x)))
+rime__diadem = edge(mount(1,plate([(-.274,.091),(0,0),(.274,.091),(.167,.13),(0,.088),(-.167,.13)],.042)))
+rime__shard = light(mount(1,plate([(0,.015),(.071,.157),(0,.362),(-.071,.157)],.046)))
+
+luna__moon = edge(mount(2,plate([(-.263,.312),(-.304,.146),(-.181,.027),(0,0),(.181,.027),(.304,.146),(.263,.312),(.155,.137),(0,.097),(-.155,.137)])))
+luna__star = light(mount(2,plate(burst(.137,.044,4),.035) | move(0,.211,0)))
+
+grove__sprout = enamel(mount(3,plate([(.012,.037),(.085,.221),(.341,.342),(.295,.21),(.417,.185),(.223,.048)]) | mirror(x)))
+grove__branch = edge(mount(3,plate([(-.366,.135),(0,0),(.366,.135),(.171,.12),(0,.07),(-.171,.12)],.042)))
+grove__seed = light(mount(3,plate([(0,.029),(.055,.149),(0,.224),(-.055,.149)],.047)))
+
+rose__buds = enamel(mount(4,plate(burst(.146,.079,5),.026) | move(.215,.149,0) | mirror(x)))
+rose__centres = light(mount(4,cyl(.058,.058,segs=6) | move(.215,.149,.018) | mirror(x)))
+rose__branches = edge(mount(4,plate([(-.189,.15),(0,0),(.189,.15),(0,.086)],.035)))
+rose__bud = light(mount(4,plate(burst(.082,.045,5),.041) | move(0,.113,0)))
+
+wyrm__crown = edge(mount(5,plate([(-.338,.34),(-.147,.15),(0,.383),(.147,.15),(.338,.34),(.235,.043),(0,0),(-.235,.043)])))
+wyrm__inset = enamel(mount(5,plate([(-.198,.08),(-.056,.132),(0,.267),(.056,.132),(.198,.08),(0,.034)],.034)))
+wyrm__eye = light(mount(5,plate([(0,.05),(.035,.104),(0,.212),(-.035,.104)],.041)))

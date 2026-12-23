@@ -7,6 +7,8 @@ import { Line2 } from 'three/addons/lines/Line2.js'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { BattleVfx } from './vfx'
+import { EnemyVfx } from './enemyVfx'
+import { BossVfx } from './bossVfx'
 
 const FRAMES = 16
 const sheetUrls = import.meta.glob('./pixelfx/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
@@ -287,6 +289,8 @@ interface Bolt { glow: Line2; core: Line2; t: number; dur: number; active: boole
 export class Effects {
   readonly group = new THREE.Group()
   readonly vfx = new BattleVfx()
+  readonly foes = new EnemyVfx(this)
+  readonly bosses = new BossVfx(this)
   private sheets = new Map<string, SpriteSheet>()
   private glow: Particles
   private dust: Particles
@@ -294,7 +298,7 @@ export class Effects {
   private runes: Rune[] = []
   private runeMap: THREE.Texture | null
   private bolts: Bolt[] = []
-  private texts: { el: HTMLSpanElement; x: number; y: number; z: number; t: number; dur: number; active: boolean }[] = []
+  private texts: { el: HTMLSpanElement; x: number; y: number; z: number; t: number; dur: number; active: boolean; bounty?: number }[] = []
   private v = new THREE.Vector3()
   private c = new THREE.Color()
   get reduced() { return this.vfx.reduced }
@@ -317,7 +321,7 @@ export class Effects {
     }
     this.glow = new Particles(1400, true)
     this.dust = new Particles(1000, false)
-    this.group.add(this.glow.points, this.dust.points, this.vfx.group)
+    this.group.add(this.glow.points, this.dust.points, this.vfx.group, this.foes.group, this.bosses.group)
     const ringGeometry = new THREE.RingGeometry(.86, 1, 48).rotateX(-Math.PI / 2)
     for (let i = 0; i < 28; i++) {
       const mesh = new THREE.Mesh(ringGeometry, new THREE.MeshBasicMaterial({
@@ -449,6 +453,19 @@ export class Effects {
     bolt.active = true
   }
 
+  /** A volley can drop a whole formation. Sum nearby payouts above the kill marks without changing the actual rewards. */
+  bounty(amount: number, x: number, y: number, z: number) {
+    const near = this.texts.find(t => t.active && t.bounty && t.t < .38 && (t.x-x)**2 + (t.z-z)**2 < 8)
+    if (near) {
+      near.bounty = (near.bounty ?? 0) + amount
+      near.el.textContent = '+' + near.bounty
+      near.y = Math.max(near.y, y + 3)
+      return
+    }
+    const slot = this.text('+' + amount, x, y + 2.2, z, 'ht-gold')
+    if (slot) slot.bounty = amount
+  }
+
   text(content: string, x: number, y: number, z: number, className: string, dur = .9) {
     if (!this.overlay) return
     let slot = this.texts.find(t => !t.active)
@@ -463,8 +480,10 @@ export class Effects {
     }
     slot.el.textContent = content
     slot.el.className = 'ht-float ' + className
+    slot.bounty = undefined
     slot.x = x; slot.y = y; slot.z = z; slot.t = 0; slot.dur = dur; slot.active = true
     slot.el.style.display = ''
+    return slot
   }
 
   update(dt: number, camera: THREE.Camera, width: number, height: number) {
@@ -520,6 +539,8 @@ export class Effects {
     this.glow.clear()
     this.dust.clear()
     this.vfx.clear()
+    this.foes.clear()
+    this.bosses.clear()
     for (const r of this.rings) { r.active = false; r.mesh.visible = false }
     for (const q of this.runes) { q.active = false; q.mesh.visible = false }
     for (const b of this.bolts) { b.active = false; b.glow.visible = false; b.core.visible = false }
@@ -529,6 +550,8 @@ export class Effects {
   dispose() {
     this.clear()
     this.vfx.dispose()
+    this.foes.dispose()
+    this.bosses.dispose()
     this.group.traverse(o => {
       const mesh = o as THREE.Mesh
       mesh.geometry?.dispose()

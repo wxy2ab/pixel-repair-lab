@@ -1,0 +1,22 @@
+# title 风语游侠晋阶饰件 / Windwhisper regalia
+# Cumulative ranks in body space at levels 5, 10 and 15.
+def gold(m) = m | mat("sun gold",color=(1,.735,.253),metallic=.61)
+def pale(m) = m | mat("pearl",color=(.888,.921,1),metallic=.52)
+def enamel(m) = m | mat("enamel",color=(.122,.596,.358))
+def light(m) = m | mat("light",color=(.736,.976,.33),emissive=(.736,.976,.33))
+def plate(pts,d=.026) = extrude2d(pts,-d,d)
+def pauldron(m) = m | rot(47,0,0) | move(.377,-.122,.838) | mirror(x)
+def plume(m) = m | rot(54,0,0) | move(0,.063,1.292)
+def train(m) = m | rot(60,0,0) | move(.285,.217,.725) | mirror(x)
+
+rank1__leaves = enamel(pauldron(plate([(-.104,.041),(.085,.264),(.19,.38),(.16,.168),(.261,.192),(.106,-.037),(-.051,-.075)])))
+rank1__midrib = gold(pauldron(plate([(-.087,-.009),(.164,.278),(.037,.017)],.034)))
+rank1__seed = light(pauldron(cone(.076,.018,.067,segs=5,at=(-.021,.067,.037))))
+
+rank2__quiver = gold(train(plate([(-.051,.147),(.123,.132),(.474,-.326),(.38,-.544),(.149,-.372)])))
+rank2__leather = enamel(train(plate([(.012,.083),(.101,.071),(.395,-.316),(.303,-.436)],.035)))
+rank2__fletching = pale(train(plate([(.098,-.144),(.254,-.116),(.34,-.207),(.178,-.244)],.043)))
+
+rank3__hawk = gold(plume(plate([(0,.071),(.227,.394),(.563,.531),(.473,.252),(.23,.094),(.381,.116),(.284,-.026)],.023) | mirror(x)))
+rank3__shaft = enamel(plume(plate([(.057,.056),(.245,.318),(.482,.441),(.359,.244)],.032) | mirror(x)))
+rank3__flash = light(plume(plate([(.181,.156),(.417,.337),(.242,.14)],.04) | mirror(x)))

@@ -1,0 +1,8 @@
+# title 双星法衣 / Twin astral compass
+def crest(pts,t) = extrude2d(pts,-t,t) | rot(58,0,0) | move(.515,.465,1.1) | mirror(x)
+body__star = crest([(0,.31),(.05,.075),(.21,0),(.05,-.075),(0,-.31),(-.05,-.075),(-.21,0),(-.05,.075)],.025)
+  | mat("gold", color=(1,.75,.31), metallic=.56)
+body__gem = cone(.085,.025,.07,segs=4) | rot(58,0,0) | move(.515,.425,1.125) | mirror(x)
+  | mat("starlight", color=(.94,.89,1), emissive=(.54,.35,.88))
+body__streamer = crest([(-.245,-.36),(-.04,-.11),(.012,-.29),(.09,-.39),(-.07,-.34),(-.13,-.44)],.034)
+  | mat("silk", color=(.57,.26,.95))

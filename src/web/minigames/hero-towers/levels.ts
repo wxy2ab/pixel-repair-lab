@@ -1,7 +1,9 @@
 import { CHAPTER_SIZE, CHAPTERS, chapterIndex, chapterLevel } from './chapters'
 import { bossPlanFor, type BossPlan } from './bosses'
 import { ENEMIES, ENEMY_UNLOCK } from './enemies'
+import { addCampaignHordes, HORDE_COMMANDERS } from './hordeWaves'
 import { buildMap, pathLength, seeded, TEMPLATE_COUNT, TEMPLATE_PATHS } from './maps'
+import { CAMPAIGN_ROUTES } from './routeAtlas'
 import type { SceneStyle, Site } from './scenery'
 import { SITE_BY_KEY } from './sites'
 import { TOWER_ORDER } from './towers'
@@ -18,6 +20,7 @@ export const THREAT: Record<string, number> = {
   // Swarm units cost little each, so a swarm wave fields dozens of them.
   rat: .32, scarab: .42, gremlin: .45, crow: .55, slime: .5, drummer: 4.5,
   pikeling: .36, legionary: .5, terracotta: .57, mosshulk: 14, bloodlord: 10,
+  absorbguard: 5.5, wardweaver: 4, windbanner: 5, tidepriest: 5.5, stormchief: 12,
 }
 /** Swarm units light enough to come by the dozen. */
 export const isTiny = (kind: string) => (THREAT[kind] ?? 2) < .6
@@ -177,7 +180,7 @@ export function roadFactor(map: Pick<MapDef, 'paths' | 'lanes'>) {
  * same factor (see LevelDef.crowd), so a level pays out the same however many come. Set by running the autopilot over the
  * campaign: see scripts/tune-hero-towers.mjs, which rewrites this table. */
 export const LEVEL_TUNE: number[] = [
-  0.64, 0.42, 0.6, 0.75, 0.54, 0.5, 0.57, 0.46, 0.3, 0.5, 0.6, 0.86, 0.81, 0.47, 0.83, 0.82, 0.73, 0.96, 0.8, 0.98,
+  1, 1, 0.92, 0.75, 0.54, 0.5, 0.57, 0.46, 0.3, 0.5, 0.6, 0.86, 0.81, 0.47, 0.83, 0.82, 0.73, 0.96, 0.8, 0.98,
   1, 0.89, 0.66, 0.92, 1, 0.93, 1.19, 1.05, 1.05, 0.76, 0.7, 1.09, 0.96, 1.22, 1.18, 0.94, 1.44, 1.01, 0.98, 1.02,
   1.15, 1, 0.89, 1.2, 1.05, 1.47, 0.55, 0.83, 0.96, 0.66, 1.02, 1, 0.96, 0.94, 2.45, 0.98, 1.09, 1.32, 1.02, 1.66,
   0.98, 1.27, 1.21, 1.57, 1.35, 1.08, 1.12, 1.4, 1.39, 0.92, 1.25, 1.35, 0.89, 0.76, 1.35, 0.82, 1.19, 1.61, 0.93, 1.31,
@@ -190,21 +193,27 @@ export const LEVEL_TUNE: number[] = [
  * Set by scripts/tune-hero-towers.mjs, which rewrites these rows. */
 export const DIFFICULTY_TUNE: Record<'hard' | 'expert', number[]> = {
   hard: [
-    1, 1.79, 2.17, 1.17, 1.78, 2.08, 1.89, 2.41, 1.19, 3.66, 2.19, 1, 2.44, 2.91, 1.11, 3, 1, 2.29, 1.09, 1.4,
+    1, 1.05, 1.2, 1.17, 1.78, 2.08, 1.89, 2.41, 1.19, 3.66, 2.19, 1, 2.44, 2.91, 1.11, 3, 1, 2.29, 1.09, 1.4,
     1.99, 1.49, 1.59, 2.76, 2.43, 2.17, 2.08, 1.42, 5.21, 1.39, 2.65, 2.73, 1.59, 1.64, 1.92, 1.35, 2.12, 1.96, 3.03, 1.89,
     2.72, 2.86, 3.33, 1.69, 3.75, 2.53, 3.98, 3.05, 1.6, 2.59, 2.6, 3.32, 2.52, 2.28, 2.7, 2.25, 3.45, 2.22, 2.09, 2.21,
     3.07, 1.67, 1.74, 2.16, 3.36, 2.17, 4.54, 2.35, 2, 2.51, 2.47, 2.99, 2.9, 4.7, 1.53, 4.1, 1.81, 2.28, 2.4, 3.27,
   ],
   expert: [
-    1, 2.04, 2.18, 1.42, 1.87, 1.78, 2.71, 3.46, 3.02, 3.13, 2.08, 1.12, 2.36, 2.49, 1.23, 2.57, 1.97, 1.96, 1, 1.36,
+    1, 1.1, 1.3, 1.42, 1.87, 1.78, 2.71, 3.46, 3.02, 3.13, 2.08, 1.12, 2.36, 2.49, 1.23, 2.57, 1.97, 1.96, 1, 1.36,
     1.71, 1.55, 1.83, 2.36, 2.94, 1.86, 1.78, 1.22, 4.46, 1.19, 2.27, 2.34, 1.36, 1.41, 1.65, 2.04, 1.88, 1.68, 2.6, 1.62,
     2.52, 2.45, 2.85, 1.67, 3.21, 2.17, 3.41, 2.61, 1.37, 2.22, 2.23, 2.84, 2.16, 1.95, 2.31, 1.93, 2.95, 1.9, 1.79, 2.1,
     2.63, 1.67, 1.49, 1.85, 3.58, 2.03, 3.89, 2.01, 1.97, 2.15, 2.12, 2.56, 2.48, 4.02, 1.38, 3.51, 1.55, 1.95, 2.29, 2.8,
   ],
 }
+// Unfinished battles must be able to reconstruct the original waves on every difficulty.
+const LEGACY_OPENING = { density: [.64, .42, .6], hard: [1, 1.79, 2.17], expert: [1, 2.04, 2.18] }
+
 /** A level's extra numbers and health on hard or expert: the square root of its DIFFICULTY_TUNE entry. */
-const veteranFactor = (n: number, difficulty: Difficulty) =>
-  Math.sqrt(difficulty === 'hard' || difficulty === 'expert' ? DIFFICULTY_TUNE[difficulty][n - 1] ?? 1 : 1)
+function veteranFactor(n: number, difficulty: Difficulty, legacy: boolean) {
+  if (difficulty !== 'hard' && difficulty !== 'expert') return 1
+  const original = legacy ? LEGACY_OPENING[difficulty][n - 1] : undefined
+  return Math.sqrt(original ?? DIFFICULTY_TUNE[difficulty][n - 1] ?? 1)
+}
 
 /** First wave of an elite wave (several mini bosses together) by difficulty, and the level they start on. */
 const ELITE_FROM: Record<Difficulty, number> = { easy: 46, normal: 32, hard: 24, expert: 18 }
@@ -307,7 +316,7 @@ function assemble(batches: Batch[], formation: Formation, lanes: number, w: numb
 
 /** Sends drilled troops off in blocks of a few ranks with a pause between them, on every road at once. They keep their
  * distance whatever the wave's size, so units that could not set off by the limit stay at home. */
-function drill(batches: Batch[], start: number, limit: number, lanes: number, w: number) {
+function drill(batches: Batch[], start: number, limit: number, lanes: number, w: number, duels: boolean) {
   const groups: SpawnGroup[] = []
   let t = start
   batches.forEach((b, index) => {
@@ -319,6 +328,8 @@ function drill(batches: Batch[], start: number, limit: number, lanes: number, w:
     let left = amount, longest = 0
     for (let p = 0; p < roads; p++) {
       let men = p === roads - 1 ? left : Math.round(amount / roads / files) * files
+      // On four roads, rounding ten ranks to 3+3+3+1 leaves a solitary row.
+      if (duels) men = Math.min(men, left - (roads-p-1) * 2 * files)
       left -= men
       let at = t + p * .4
       while (men > 0) {
@@ -342,14 +353,17 @@ export const marchTime = (w: number) => 16 + 1.4 * w
 const MIN_GAP = .04
 
 function buildWaves(n: number, flavour: Record<string, number>, bossPlan: BossPlan, pathCount: number, rng: () => number,
-  caves: CaveLane[], diff: Difficulty, spread = 1, tuneF = 1, airdrops = false): WaveDef[] {
+  caves: CaveLane[], diff: Difficulty, spread = 1, tuneF = 1, airdrops = false, duels = false): WaveDef[] {
   // A level tuned harder brings up to half as many units again before the rest of its strength goes into tougher units,
   // so hard levels get bigger crowds rather than only thicker hides.
   const capScale = Math.min(1.5, Math.max(1, tuneF))
   const tune = DIFFICULTIES[diff]
   const count = waveCount(n)
-  const unlocked = Object.keys(ENEMY_UNLOCK).filter(k => ENEMY_UNLOCK[k] <= n)
-  const newest = unlocked.filter(k => ENEMY_UNLOCK[k] === n)
+  // Commanders have a dedicated formation. Keep them out of the automatic
+  // debut groups, particularly when reconstructing a pre-tactics save.
+  const unlocked = Object.keys(ENEMY_UNLOCK).filter(k => ENEMY_UNLOCK[k] <= n && !HORDE_COMMANDERS.includes(k))
+  // Splash counters take existing marching slots after the wave budget and reserves are final.
+  const newest = unlocked.filter(k => ENEMY_UNLOCK[k] === n && !ENEMIES[k].absorb && !ENEMIES[k].ward)
   let early = false
   let swarmPool = false
   // Fast runners are rare in the first waves, where a few leaks hurt most; swarm waves favour the lightest units.
@@ -548,7 +562,7 @@ function buildWaves(n: number, flavour: Record<string, number>, bossPlan: BossPl
     let end = assembled.end * squeeze
     if (drilled.length) {
       const heavies = formation === 'vanguard' ? groups.filter(g => roleOf(g.kind) === 'heavy').map(g => g.delay) : []
-      const army = drill(drilled, heavies.length ? Math.max(...heavies) + 2 : 0, marchTime(w), pathCount, w)
+      const army = drill(drilled, heavies.length ? Math.max(...heavies) + 2 : 0, marchTime(w), pathCount, w, duels)
       groups.push(...army.groups)
       end = Math.max(end, army.end)
     }
@@ -617,7 +631,7 @@ const TIPS: Record<number, Text> = {
   10: tx('这一关的地震会震断一段道路，敌人会改走新路。看到裂缝警告就提前在新路旁建塔。',
     'An earthquake will break a stretch of road and enemies will take a new one. Build beside it when the cracks appear.'),
   11: tx('元素塔有五种专精。前 14 种防御塔已经解锁。', 'The elemental tower has five specializations. The first 14 towers are now unlocked.'),
-  12: tx('火箭塔解锁！选择「末日发射井」专精后，会定时发射命中全图敌人的火箭。', 'Rocket towers unlocked! The Doomsday Silo specialization fires a salvo that hits every enemy on the map.'),
+  12: tx('火箭塔解锁！选择「末日发射井」专精后，会在全图锁定至多 5 个目标，优先对空。', 'Rocket towers unlocked! The Doomsday Silo specialization locks up to 5 targets anywhere, prioritizing flyers.'),
   13: tx('气球塔解锁！轰炸气球飘得很慢，但能飞到地图上任何地方投弹。幽影是虚体，士兵和城墙拦不住它们。',
     'Balloon towers unlocked! Their bombers drift slowly but reach the whole map. Wraiths are ethereal: soldiers and walls cannot stop them.'),
   14: tx('爆炸鼠巢解锁！老鼠会背着炸弹顺着路冲向敌人。绿洲毒蝎会钻进沙里，从前方的路上冒出来，士兵和城墙都拦不住它。',
@@ -673,38 +687,56 @@ function siteFor(n: number): Site {
     story: stage.story ?? base.story }
 }
 
-// The map does not depend on the difficulty, so every difficulty of a level shares one.
-const maps = new Map<number, MapDef>()
-function mapFor(n: number): MapDef {
-  const hit = maps.get(n)
-  if (hit) return hit
+/** Keep each landscape's landmarks, terrain and weather together, even when endless play rolls new roads. */
+export function chapterScenery(n: number) {
   const region = chapterIndex(n), chapter = CHAPTERS[region], stage = chapterLevel(n)
-  const template = stage.template % TEMPLATE_COUNT
-  const caves = CAVE_LEVELS.has(n) ? 1 : 0
-  const pads = Math.min(16, 9 + Math.floor(n / 6)) + (n > 30 ? 1 : 0) + (TEMPLATE_PATHS[template] - 1) * 2 + caves
   const style: SceneStyle = { features: stage.features, look: chapter.look, fluid: stage.fluid ?? chapter.fluid, road: stage.road ?? chapter.road,
     street: chapter.street, giants: chapter.giants,
     castle: stage.castle ?? castleFor(region, (n - 1) % CHAPTER_SIZE), swap: stage.swap }
-  const map = buildMap({ level: n, template, mirrorX: (n + region) % 3 === 2, mirrorZ: n % 2 === 0, biome: chapter.biome, pads,
+  return { biome: chapter.biome, site: siteFor(n), style }
+}
+
+// The map does not depend on the difficulty, so every difficulty of a level shares one.
+const maps = new Map<string, MapDef>()
+function mapFor(n: number, duels: boolean): MapDef {
+  const routes = duels ? CAMPAIGN_ROUTES[n] : undefined
+  const key = (routes ? 'atlas:' : 'template:') + n
+  const hit = maps.get(key)
+  if (hit) return hit
+  const region = chapterIndex(n), stage = chapterLevel(n)
+  const template = stage.template % TEMPLATE_COUNT
+  const caves = CAVE_LEVELS.has(n) ? 1 : 0
+  const pads = Math.min(16, 9 + Math.floor(n / 6)) + (n > 30 ? 1 : 0) + (TEMPLATE_PATHS[template] - 1) * 2 + caves
+  const map = buildMap({ level: n, template, routes, mirrorX: (n + region) % 3 === 2, mirrorZ: n % 2 === 0, pads,
     seed: 9173 + n * 7919, caves, detours: DETOUR_LEVELS.has(n) ? 1 : 0, neutral: NEUTRAL_LEVELS[n] ?? 0, ruins: ruinCount(n),
-    raise: RAISE_LEVELS.has(n) ? 2 : 0, sink: SINK_LEVELS.has(n) ? (n > 40 ? 2 : 1) : 0, site: siteFor(n), style })
-  maps.set(n, map)
+    raise: RAISE_LEVELS.has(n) ? 2 : 0, sink: SINK_LEVELS.has(n) ? (n > 40 ? 2 : 1) : 0, ...chapterScenery(n) })
+  maps.set(key, map)
   return map
 }
 
+// On the new routes, separate first approaches require earlier coverage.
+// Applied before difficulty scaling. Existing saves retain the old purse.
+const ROAD_SUPPLIES: Partial<Record<number, number>> = {
+  26:65, 33:35, 38:35, 42:45, 56:85, 60:180, 66:100, 69:50,
+}
+// Keep the regenerative and heavily shielded duels from dragging on for
+// several minutes on a long road. Does not affect regular waves or old saves.
+const DUEL_HEALTH: Partial<Record<number,number>> = {
+  1:.22, 2:.15, 6:.31, 16:.32, 25:.35, 32:.54, 37:.56, 52:.6, 64:.68, 67:.4, 68:.67, 69:.78, 75:.39,
+}
 const cache = new Map<string, LevelDef>()
 /** Forget built levels, after LEVEL_TUNE changes. */
 export function clearLevelCache() {
   cache.clear()
 }
-export function getLevel(n: number, difficulty: Difficulty = 'normal'): LevelDef {
-  const key = n + ':' + difficulty
+export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = false, antiSplash = !legacy, tactics = antiSplash, duels = tactics): LevelDef {
+  const key = n + ':' + difficulty + (legacy ? ':legacy' : '') + (antiSplash ? '' : ':original') + (tactics ? ':tactics' : '') + (duels ? ':duels' : '')
   const hit = cache.get(key)
   if (hit) return hit
   const tune = DIFFICULTIES[difficulty]
   const region = chapterIndex(n), chapter = CHAPTERS[region], stage = chapterLevel(n)
   const rng = seeded(9173 + n * 7919)
-  const map = mapFor(n)
+  const map = mapFor(n, duels)
   const count = waveCount(n)
   const events: MapEvent[] = []
   const taken = new Set<number>()
@@ -726,22 +758,43 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal'): LevelDef
   events.sort((a, b) => a.wave - b.wave)
   const bossPlan = bossPlanFor(n)
   const spread = laneSpread(map)
-  const veteran = veteranFactor(n, difficulty)
-  const tuneF = (LEVEL_TUNE[n - 1] ?? 1) * roadFactor(map) * veteran
+  const veteran = veteranFactor(n, difficulty, legacy)
+  const density = (legacy ? LEGACY_OPENING.density[n - 1] : undefined) ?? LEVEL_TUNE[n - 1] ?? 1
+  const tuneF = density * roadFactor(map) * veteran
   const airdrops = AIRDROP_LEVELS.has(n)
-  const waves = buildWaves(n, FACTIONS[chapter.faction], bossPlan, map.lanes, rng, caveLanes, difficulty, spread, tuneF, airdrops)
+  const waves = buildWaves(n, FACTIONS[chapter.faction], bossPlan, map.lanes, rng, caveLanes, difficulty, spread, tuneF, airdrops, duels)
+  if (!legacy) addReserves(waves, n, difficulty, map.lanes)
+  if (antiSplash && n >= ENEMY_UNLOCK.absorbguard) {
+    // Leave the opening, bosses and at least one regular wave between protected columns clear.
+    // Allow one or two extra waves to establish single-target coverage on these maps.
+    // Alternate the lead escort on roads where the first shielded charge overlaps the next rush.
+    const reverseLead = tactics && [49, 60, 61, 67].includes(n)
+    let next = n === 62 ? 5 : [39, 46, 63, 72, 78].includes(n) || (n === 67 && !tactics) ? 4 : 3
+    let weaver = n >= ENEMY_UNLOCK.wardweaver && (n % 2 === 1) !== reverseLead
+    for (const [i, wave] of waves.entries()) {
+      if (i + 1 < next || !mixSplashCounters(wave, weaver, n < 49 ? 1 : n < 65 ? 2 : 3)) continue
+      next = i + 1 + (n < ENEMY_UNLOCK.wardweaver ? 4 : n < 49 ? 3 : 2)
+      if (n >= ENEMY_UNLOCK.wardweaver) weaver = !weaver
+    }
+  }
+  if (tactics) addCampaignHordes(waves, n, map.lanes, tune.count, marchTime)
+  // A little more opening room before the crow swarm and the massed boar charge.
+  const supplies = (tactics ? n === 47 ? 20 : n === 64 ? 40 : 0 : 0) + (duels ? ROAD_SUPPLIES[n] ?? 0 : 0)
   const level: LevelDef = {
+    ...(legacy && { legacy: true }),
+    antiSplash, tactics, duels,
     number: n,
     title: tx(`${chapter.name.zh} · ${stage.name.zh}`, `${chapter.name.en} · ${stage.name.en}`),
     difficulty,
     region,
     map,
     waves,
-    gold: Math.round((250 + 14 * Math.round(effective(n)) + (map.lanes - 1) * 80 + map.caves.length * 60) * tune.gold / 5) * 5,
+    gold: Math.round((250 + 14 * Math.round(effective(n)) + (map.lanes - 1) * 80 + map.caves.length * 60 + supplies) * tune.gold / 5) * 5,
     lives: tune.lives,
     towers: TOWER_ORDER.filter(k => TOWER_UNLOCK[k] <= n),
     hpMul: hpMultiplier(n) * veteran,
     bossHpMul: tuneF / (1 + BOSS_LANE_TAX * (spread - 1)),
+    finalHpMul: legacy ? undefined : duels ? DUEL_HEALTH[n] ?? FINALE[n] : FINALE[n],
     bountyMul: (1 + .025 * (effective(n) - 1)) * tune.bounty,
     crowd: tuneF,
     dmgMul: tune.dmg,
@@ -756,7 +809,90 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal'): LevelDef
   return level
 }
 
-/** Free play: any map with every tower, endless escalation handled by the engine. */
+/** Exchange individual ground troops for counters without drawing random numbers, touching drilled
+ * ranks or moving a single spawn. On crowded late waves, spread alternating counters along the file. */
+export function mixSplashCounters(wave: WaveDef, weaver: boolean, limit: number): boolean {
+  if (wave.boss || wave.elite) return false
+  const candidates = wave.groups.filter(g => {
+    const d = ENEMIES[g.kind]
+    return g.count >= 2 && !g.drop && (g.ranks ?? 1) === 1 && !d.flying && !d.fuse && !d.boss
+      && !isTiny(g.kind) && !(wave.formation === 'vanguard' && roleOf(g.kind) === 'heavy')
+  })
+  if (!candidates.length) return false
+  // Prefer a column with similar durability and speed so the counter stays with its allies.
+  const cost = (g: SpawnGroup) => Math.abs(THREAT[g.kind] - 4.5) + Math.abs(ENEMIES[g.kind].speed - 1)
+  const file = candidates.reduce((a, b) => cost(b) < cost(a) ? b : a)
+  const count = Math.min(limit, 1 + Math.floor(file.count / 12))
+  const groups: SpawnGroup[] = []
+  let start = 0
+  for (let i = 1; i <= count; i++) {
+    const slot = Math.floor(file.count * i / (count + 1))
+    const kind = weaver ? 'wardweaver' : 'absorbguard'
+    groups.push({ ...file, count: slot - start, delay: file.delay + start * file.gap })
+    groups.push({ ...file, kind, count: 1, delay: file.delay + slot * file.gap })
+    start = slot + 1
+    weaver = !weaver
+  }
+  if (start < file.count) groups.push({ ...file, count: file.count - start, delay: file.delay + start * file.gap })
+  wave.groups.splice(wave.groups.indexOf(file), 1, ...groups)
+  return true
+}
+
+// Exchange a long, lone boss duel for two tactical problems. A short column in close ranks rewards splash;
+// a second group arrives on the other lane during skill cooldowns. The escorts match the local enemy roster.
+const FINALE: Record<number, number> = {
+  1: .28, 2: .19, 3: .36, 4: .75, 5: .62, 6: .4, 8: .65, 9: .53, 10: .63, 12: .72, 13: .75, 14: .82, 15: .8, 16: .39,
+  17: .78, 18: .5, 19: .83, 21: .4, 23: .76, 25: .47, 27: .7, 29: .66, 32: .65, 34: .68, 37: .69, 41: .75,
+  43: .68, 49: .82, 52: .76, 53: .73, 55: .41, 64: .8, 67: .78, 75: .46,
+}
+// A few roads are sheltered enough that a hero alone can cover every approach. Commit fast scouts in a second push.
+const SCOUTS: Record<number, [kind: string, count: number]> = {
+  1: ['grunt', 10], 2: ['wolf', 14], 3: ['wolf', 8], 4: ['bat', 6],
+  5: ['wolf', 12], 6: ['boarrider', 5], 8: ['crow', 29], 9: ['wolf', 20], 10: ['boarrider', 6],
+  14: ['gargoyle', 6], 16: ['wolf', 24], 17: ['boarrider', 8], 18: ['crow', 48], 19: ['wolf', 24],
+  23: ['spider', 14], 49: ['spider', 26], 55: ['crow', 75], 73: ['wraith', 28],
+}
+const EARLY_RANKS = [
+  [0, 3, 6, 8, 12, 18],
+  [0, 5, 10, 12, 15, 22],
+  [0, 0, 12, 20, 20, 34],
+]
+
+function addReserves(waves: WaveDef[], n: number, difficulty: Difficulty, lanes: number) {
+  const factor = difficulty === 'easy' ? .5 : DIFFICULTIES[difficulty].count
+  const size = (wave: WaveDef) => wave.groups.reduce((s, g) => s + g.count, 0)
+  for (const [i, wave] of waves.entries()) {
+    const w = i + 1
+    if (w === 1) {
+      if (n === 4) wave.groups.push({ kind: 'grunt', count: Math.round(4 * factor), gap: .4, delay: 3, path: 1 })
+      continue
+    }
+    const final = w === waves.length
+    const count = EARLY_RANKS[n - 1]?.[i] ?? (n <= 10 && wave.boss ? 30
+      : final && FINALE[n] ? Math.min(96, 20 + n * 2) : 0)
+    const scout = SCOUTS[n]
+    const rear = (kind: string, amount: number, at: number, path: number, ranks: number) => {
+      const count = Math.round(amount * factor)
+      const heavy = wave.groups.filter(g => roleOf(g.kind) === 'heavy' && !ENEMIES[g.kind].boss)
+      const delay = Math.max(at, ...heavy.map(g => g.delay + .4))
+      const gap = Math.min(ranks === 1 ? .38 : .65, (marchTime(w) - delay) / Math.ceil(count / ranks))
+      if (gap >= MIN_GAP) wave.groups.push({ kind, count, ranks, path, delay, gap })
+    }
+    if (count) rear(n <= 2 ? 'grunt' : n < 11 ? 'rat' : n < 18 ? 'scarab' : 'gremlin', count, final ? 6 : 3, w % lanes, n <= 2 ? 3 : 5)
+    if (scout && (final || w === 4 || w === 8))
+      rear(scout[0], scout[1], final ? marchTime(w) - 6 : 9, (w + 1) % lanes, n === 1 ? 3 : 2)
+    if (n === 9 && w === 3) rear('wolf', 12, 12, 0, 1)
+    if (size(wave) === size(waves[i - 1])) {
+      const group = wave.groups.find(g => {
+        const d = ENEMIES[g.kind]
+        return !d.boss && !d.heal && !d.summon && !d.disable && !g.drop
+      })
+      if (group) group.count++
+    }
+  }
+}
+
+/** Free play: any campaign map with every tower. */
 export function freePlayLevel(n: number, difficulty: Difficulty = 'normal'): LevelDef {
   const base = getLevel(n, difficulty)
   return { ...base, towers: [...TOWER_ORDER], gold: base.gold + 200 }

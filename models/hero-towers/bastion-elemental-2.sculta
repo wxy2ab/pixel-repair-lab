@@ -1,0 +1,9 @@
+# title 虹光法环 / Prismatic Rings
+def coat(m) = m | mat("enamel", color=(0.047,0.553,0.573), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.973,0.561,0.847), metallic=.48)
+def lit(m) = m | mat("rune", color=(0.996,0.965,0.784), emissive=(0.996,0.965,0.784))
+def gem(r,h) = cone(r,0,h*2,segs=4,z0=-h)
+
+base__finials = lit(gem(.106,.233) | move(.705,0,1.079)) | mirror(x)
+head__meridian = coat(pipe(.49,.428,.033,segs=6) | rot(68,0,35))
+head__equator = edge(pipe(.491,.433,.033,segs=6) | rot(103,0,-40))

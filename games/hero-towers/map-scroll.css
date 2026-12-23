@@ -1,0 +1,77 @@
+.atlas {
+  display:grid; place-items:center; isolation:isolate; padding:clamp(8px,1.9vh,18px) .85%;
+}
+.continent {
+  width:min(100%,119vh); position:relative; isolation:isolate; aspect-ratio:3/2;
+  touch-action:pinch-zoom; user-select:none; -webkit-touch-callout:none;
+  background:#e3be7e; box-shadow:0 0 0 1px #48271c,0 8px 16px #0a071388; border-radius:2px;
+}
+.vellum,.map-border,.vellum::after,.vellum::before,.map-light,.map-ink {
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none; user-select:none;
+}
+.vellum {
+  overflow:hidden; isolation:isolate;
+  background:
+    radial-gradient(ellipse at 8% 60%,#de9f4f82,transparent 27%),
+    radial-gradient(ellipse at 88% 10%,#f8cb8291,transparent 35%),
+    radial-gradient(ellipse at 74% 75%,#dca45185,transparent 35%),
+    linear-gradient(110deg,#ffe5b4,#ffefc6 36%,#f7deb0 67%,#ffeaba);
+}
+.vellum::before {
+  content:""; background:repeating-linear-gradient(88deg,#c97b230a,transparent 2px 4px,#9755130f 5px 6px);
+}
+.vellum .map-ink {
+  filter:grayscale(1) sepia(1) contrast(.76) brightness(1.17); mix-blend-mode:multiply; opacity:.62;
+}
+.continent[data-chart=islands] .map-ink { opacity:.80 }
+.map-light {
+  --radius:16% 24%; opacity:0; transition:opacity .32s ease-out; filter:saturate(.85);
+  -webkit-mask-image:radial-gradient(ellipse var(--radius) at var(--x,50%) var(--y,50%),black 20%,#000d 44%,#0006 70%,transparent 100%);
+  mask-image:radial-gradient(ellipse var(--radius) at var(--x,50%) var(--y,50%),black 20%,#000d 44%,#0006 70%,transparent 100%);
+}
+@supports (mask-image:radial-gradient(black,transparent)) or (-webkit-mask-image:radial-gradient(black,transparent)) {
+  .map-light[data-lit] { opacity:1; transition:opacity .12s ease-in }
+}
+.vellum::after {
+  content:""; opacity:.76; mix-blend-mode:multiply;
+  background:
+    linear-gradient(90deg,#57250996,#7135002d 1.3%,transparent 7% 92%,#94511840 99%,#602806ba),
+    linear-gradient(#351400c2,#a9580930 2.5%,transparent 13% 87%,#a95c133b 97%,#522305c2),
+    url(./art/paper-grain.svg) center / 260px 260px repeat;
+  box-shadow:inset 0 0 36px 4px #bc611944;
+}
+.map-roll {
+  position:absolute; z-index:4; left:-.7%; width:101.4%; height:2.9%; min-height:6px; border-radius:5px; pointer-events:none;
+  background:linear-gradient(90deg,#9e511b55,transparent 5% 93%,#9e511b55),
+    linear-gradient(#643113,#e49643 11%,#ffe69a 28%,#efbd6c 44%,#b2692e 73%,#673414 95%,#4c270e);
+  box-shadow:0 1px 1px #280f079c,0 4px 5px #43240494;
+}
+.map-roll.top { top:-1.5% }
+.map-roll.bottom { bottom:-1.5%; box-shadow:0 -2px 4px #4123059c,0 2px 2px #381306 }
+.map-roll::before,.map-roll::after {
+  content:""; position:absolute; top:-13%; width:3.5%; height:126%; left:-.16%; border-radius:18%;
+  background:linear-gradient(90deg,#73380e 0 5%,#ffe68d77 6% 14%,#54240888 15% 23%,transparent 24% 72%,#491608a3 73% 83%,#fff9a84d 84% 96%,#74350e 97%),
+    linear-gradient(#511f08,#bd7024 20%,#ffe999 38%,#ac5d1e 56%,#803a08 70%,#461904 88%,#a45914);
+  box-shadow:inset 0 0 0 1px #5a2c13;
+}
+.map-roll::after { left:auto; right:-.16%; transform:scaleX(-1) }
+.routes .route-halo { stroke:#ffedbcad; stroke-width:8 }
+.routes .route-line { stroke:#66341c; stroke-width:5; stroke-dasharray:3 14 }
+.routes .route-passed { stroke:#9e331d; stroke-width:6; stroke-dasharray:12 10 }
+.routes .spur { stroke:#462d29; stroke-width:4; stroke-dasharray:5 12 }
+.continent button.beacon[data-state=locked] svg { filter:saturate(.9) brightness(.98) drop-shadow(0 1px 1px #fff3c5) drop-shadow(0 2px 1px #3f1a0b92) }
+.continent button.beacon[aria-current] svg,.continent button.beacon[aria-pressed=true] svg,.continent button.quest-pin[aria-pressed=true] svg {
+  filter:drop-shadow(0 0 2px #fff6b3) drop-shadow(0 3px 2px #4f1702);
+}
+.continent[data-chart=islands] :is(button.quest-pin,button.quest-sealed) { width:clamp(30px,7.5%,81px) }
+.continent[data-chart=islands] button.quest-sealed svg { filter:grayscale(.7) brightness(.88) drop-shadow(0 2px 2px #3f2014) }
+.continent button:is(.beacon,.quest-pin,.quest-sealed):is([aria-pressed=true],[aria-current],:hover,:focus-visible)::before {
+  background:radial-gradient(closest-side,#fffad7 25%,#ffea97c9 46%,#ffc03875 66%,transparent 90%);
+}
+@media(max-aspect-ratio:6/5) {
+  .atlas { padding:10px 1% }
+  .map-light { --radius:20% 30% }
+}
+@media(prefers-reduced-motion:reduce) {
+  .vellum .map-light { transition:none }
+}

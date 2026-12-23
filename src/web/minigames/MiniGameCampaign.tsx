@@ -29,11 +29,12 @@ function readStars(game: string): Record<number, number> {
 function readProgress() {
   const cleared = new Set<string>(), recent: Record<string, string> = {}
   const favorites = new Set<string>(), freeGames = new Set<string>()
-  let lastGame = '', lastFree = false
+  let lastGame = '', lastFree = false, lastFull = false
   try {
     lastGame = localStorage.getItem(storagePrefix + 'last') ?? ''
     lastFree = lastGame.endsWith('/free')
-    if (lastFree) lastGame = lastGame.slice(0, -5)
+    lastFull = lastGame.endsWith('/full')
+    if (lastFree || lastFull) lastGame = lastGame.slice(0, -5)
     if (lastFree) freeGames.add(lastGame)
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i)
@@ -43,7 +44,7 @@ function readProgress() {
       if (key?.startsWith(storagePrefix + 'recent:')) recent[key.slice((storagePrefix + 'recent:').length)] = localStorage.getItem(key) ?? ''
     }
   } catch { /* Progress still works for the current visit. */ }
-  return { cleared, recent, favorites, lastGame, lastFree, freeGames }
+  return { cleared, recent, favorites, lastGame, lastFree, lastFull, freeGames }
 }
 function save(key: string, value: string | null) {
   try {
@@ -51,6 +52,7 @@ function save(key: string, value: string | null) {
     else localStorage.setItem(storagePrefix + key, value)
   } catch { /* Limited-storage browser. */ }
 }
+export const recordMiniGameWin = (id: string) => save('won:' + id, '1')
 export function useMiniGameProgress() {
   const [progress, setProgress] = useState(readProgress)
   useEffect(() => {
@@ -58,7 +60,12 @@ export function useMiniGameProgress() {
       if (e.key === null || e.key.startsWith(storagePrefix)) setProgress(readProgress())
     }
     window.addEventListener('storage', update)
-    return () => window.removeEventListener('storage', update)
+    const restore = (e: PageTransitionEvent) => { if (e.persisted) setProgress(readProgress()) }
+    window.addEventListener('pageshow', restore)
+    return () => {
+      window.removeEventListener('storage', update)
+      window.removeEventListener('pageshow', restore)
+    }
   }, [])
   const remember = useCallback((game: string, id?: string) => {
     save('last', game + (id ? '' : '/free'))
@@ -68,9 +75,14 @@ export function useMiniGameProgress() {
       const freeGames = new Set(old.freeGames)
       if (id) freeGames.delete(game)
       else freeGames.add(game)
-      return { ...old, lastGame: game, lastFree: !id, freeGames, recent: id ? { ...old.recent, [game]: id } : old.recent }
+      return { ...old, lastGame: game, lastFree: !id, lastFull: false, freeGames, recent: id ? { ...old.recent, [game]: id } : old.recent }
     })
   }, [])
+  /** A full game manages its own saves. Keep the player's classic level and free-play choice intact. */
+  function rememberFull(game: string) {
+    save('last', game + '/full')
+    setProgress(old => ({ ...old, lastGame: game, lastFree: false, lastFull: true }))
+  }
   function toggleFavorite(game: string) {
     const favorites = new Set(progress.favorites)
     if (!favorites.delete(game)) favorites.add(game)
@@ -78,10 +90,10 @@ export function useMiniGameProgress() {
     setProgress(old => ({ ...old, favorites }))
   }
   const complete = useCallback((id: string) => {
-    save('won:' + id, '1')
+    recordMiniGameWin(id)
     setProgress(old => old.cleared.has(id) ? old : { ...old, cleared: new Set([...old.cleared, id]) })
   }, [])
-  return { ...progress, remember, complete, toggleFavorite }
+  return { ...progress, remember, rememberFull, complete, toggleFavorite }
 }
 
 /** Keep unfinished saves at the current stage. After a win, wrap around to fill any gaps. */

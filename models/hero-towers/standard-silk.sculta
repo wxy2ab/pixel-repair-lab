@@ -1,0 +1,10 @@
+# title 双旌战旗 / Forked tower standards
+# At the rear corners of the tower pad. Poles scale with the tower.
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6)
+def silk(m,d) = m | rot(90,0,-18) | move(.665,.62,d) | mirror(x)
+base__poles = gold(cyl(.032,2.06,segs=6,z0=0) | move(.665,.62,0) | mirror(x))
+base__tips = cone(.092,0,.17,segs=5,z0=2.05) | move(.665,.62,0) | mirror(x)
+  | mat("fire", color=(1,.91,.55), emissive=(.67,.46,.12))
+base__flag = silk(extrude2d([(0,0),(-.48,.067),(-.38,-.22),(-.5,-.5),(0,-.43)],-.025,.025),1.96)
+  | mat("silk", color=(.26,.57,.91))
+base__rune = gold(silk(extrude2d([(-.09,-.2),(-.2,-.04),(-.31,-.2),(-.2,-.36)],-.033,.033),1.96))

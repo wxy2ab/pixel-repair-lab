@@ -1,14 +1,16 @@
 // The panel naming the enemies of the next wave. Its title bar folds it to one line when pressed and moves it when
-// dragged; both choices are kept. Only the bar takes the pointer, so the battlefield under the list stays playable.
+// dragged; both choices are kept. Only the header takes the pointer, so the battlefield under the list stays playable.
 import { useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import type { Locale } from '../../../shared/types'
 import { ENEMIES, TRAIT_TEXT } from './enemies'
+import { NextThreat } from './EnemyGuide'
 import type { Engine } from './engine'
 import { GameIcon } from './icons'
 import { T, THEME_TEXT } from './text'
 import type { Point, Text } from './types'
 
 const key = 'pixel-repair-lab:minigames:hero-towers:next-wave'
+const COMPACT_GROUPS = 5
 /** `at` is a share of the free room, 0 to 1 each way, so the panel stays on screen whatever its size or the window's. */
 interface Layout { folded: boolean; at: Point | null }
 /** The panel leaves the screen while the game is paused, so the choice also lives here for browsers that store nothing. */
@@ -26,7 +28,9 @@ function readLayout(): Layout {
 }
 const STEPS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 
-export function NextWave({ wave, locale }: { wave: NonNullable<ReturnType<Engine['upcoming']>>; locale: Locale }) {
+export function NextWave({ wave, locale, onIntel, duels = false }: {
+  wave: NonNullable<ReturnType<Engine['upcoming']>>; locale: Locale; onIntel: () => void; duels?: boolean
+}) {
   const L = (text: Text) => text[locale]
   const [layout, setLayout] = useState(readLayout)
   const [dragging, setDragging] = useState(false)
@@ -86,9 +90,11 @@ export function NextWave({ wave, locale }: { wave: NonNullable<ReturnType<Engine
   const { folded, at } = layout
   const total = wave.groups.reduce((n, g) => n + g.count, 0)
   const boss = wave.boss ? L(wave.elite ? T.eliteWave : wave.boss === 3 ? T.bossFinal : wave.boss === 2 ? T.bossBig : T.bossMini) : ''
-  const title = [L(T.incoming) + ' ' + (wave.index + 1), wave.theme && THEME_TEXT[wave.theme] ? L(THEME_TEXT[wave.theme]) : '', boss].filter(Boolean).join(' · ')
+  const theme = wave.horde ? (locale === 'zh' ? '军团' : 'Horde') : wave.theme && THEME_TEXT[wave.theme] ? L(THEME_TEXT[wave.theme]) : ''
+  const title = [L(T.incoming) + ' ' + (wave.index + 1), theme, boss].filter(Boolean).join(' · ')
   return <aside className="ht-next" ref={panel} aria-label={L(T.incoming)} data-folded={folded || undefined} data-placed={at ? true : undefined} data-dragging={dragging || undefined}
     style={at ? { '--x': at.x, '--y': at.z } as CSSProperties : undefined}>
+    <header>
     <button type="button" className="ht-next-bar" aria-expanded={!folded} title={L(folded ? T.nextUnfold : T.nextFold)}
       aria-label={`${title} · ${L(T.nextTotal(total))}`} aria-describedby="ht-next-hint"
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onKeyDown={onKeyDown}
@@ -97,12 +103,26 @@ export function NextWave({ wave, locale }: { wave: NonNullable<ReturnType<Engine
         if (event.detail > 0 && dragged.current) { dragged.current = false; return }
         change({ ...latest.current, folded: !folded })
       }}>
-      <GameIcon name="grip" size={14} /><span>{title}</span><b>×{total}</b><GameIcon name={folded ? 'unfold' : 'fold'} size={16} /></button>
+      <GameIcon name="grip" size={14} /><span>{title}</span>
+      <small>{locale === 'zh' ? '第 ' + (wave.index + 1) + ' 波' : 'Wave ' + (wave.index + 1)}</small>
+      <b>×{total}</b><GameIcon name={folded ? 'unfold' : 'fold'} size={16} /></button>
+    <button type="button" className="ht-next-guide" aria-haspopup="dialog" onClick={onIntel}
+      title={locale === 'zh' ? '敌情手册 (I)' : 'Enemy intel (I)'}>{locale === 'zh' ? '敌情' : 'Intel'}</button>
+    </header>
     <span id="ht-next-hint" hidden>{L(folded ? T.nextUnfold : T.nextFold)}</span>
-    {!folded && <div>{wave.groups.map(g => {
+    {!folded && (wave.tactics || duels) && <NextThreat wave={wave} locale={locale} duels={duels} />}
+    {!folded && <div>{wave.groups.map((g, i) => {
       const en = ENEMIES[g.kind]
-      return <span key={g.kind} className="ht-chip" data-boss={en.boss ? true : undefined} title={L(en.name) + ' · ' + en.traits.map(t => L(TRAIT_TEXT[t])).join(' · ')}>
-        {L(en.name)}<b>×{g.count}</b>{en.flying && <em>{locale === 'zh' ? '飞' : 'air'}</em>}</span>
-    })}</div>}
+      const counter = en.absorb ? T.pierceGuard : en.ward ? T.shootWeaver : undefined
+      const hint = counter && en.blurb ? L(en.blurb) : en.traits.map(t => L(TRAIT_TEXT[t])).join(' · ')
+      return <span key={g.kind} className="ht-chip" data-extra={i >= COMPACT_GROUPS || undefined} data-boss={en.boss ? true : undefined} title={L(en.name) + ' · ' + hint}>
+        {counter && <GameIcon name={g.kind} size={15} />}
+        <span>{L(en.name)}</span><b>×{g.count}</b>{en.flying && <em>{locale === 'zh' ? '飞' : 'air'}</em>}
+        {counter && <em>{L(counter)}</em>}</span>
+    })}
+      {wave.groups.length > COMPACT_GROUPS && <span className="ht-next-rest">
+        +{wave.groups.length - COMPACT_GROUPS}{locale === 'zh' ? ' 种' : ' more'}
+      </span>}
+    </div>}
   </aside>
 }

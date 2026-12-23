@@ -1,0 +1,18 @@
+# title 逐日双翼弹 / Sunwing Rockets
+def steel(m) = m | mat("blue steel", color=(.15,.21,.33), metallic=.72, roughness=.35)
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def coat(m) = m | mat("enamel", color=(0.831,0.22,0.094), metallic=.36)
+def edge(m) = m | mat("inlay", color=(1,0.784,0.216), metallic=.48)
+def lit(m) = m | mat("rune", color=(1,0.996,0.671), emissive=(1,0.996,0.671))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+def paired(m) = m | rot(59,0,0) | move(.184,-.106,.403) | mirror(x)
+base__fins = edge(face(extrude2d([(.615,.544),(.956,.336),(.777,1.281),(.581,1.342)],-.132,.132))) | mirror(x)
+base__rudders = lit(gem(.078,.175) | move(.823,-.119,.817)) | mirror(x)
+head__mount = steel(cone(.333,.209,.317,segs=6,z0=0))
+head__barrels = gold(paired(cyl(.151,.741,segs=6)))
+head__blades = coat(extrude2d([(.2,-.36),(.686,.217),(.334,.06),(.33,.341),(.153,.153)],.313,.426)) | mirror(x)
+head__trim = lit(extrude2d([(.266,-.189),(.582,.15),(.247,-.061)],.431,.471)) | mirror(x)
+head__nose = lit(paired(cone(.136,0,.334,segs=6,z0=.366)))
+head__exhaust = steel(paired(cone(.163,.112,.145,segs=6,z0=-.507)))

@@ -1,0 +1,44 @@
+# title 工匠机巧 / Engineer machines
+# Rack pitch 1 m. Grip centres sit .45 above the bench, forward points to -Y.
+def edge(m) = m | mat("edge",color=(1,.72,.23), metallic=.7)
+def enamel(m) = m | mat("enamel",color=(.2,.45,.92))
+def shadow(m) = m | mat("shadow",color=(.15,.16,.23), metallic=.24)
+def light(m) = m | mat("core",color=(1,.95,.69), emissive=(.62,.43,.3))
+def plate(pts,d=.03) = extrude2d(pts,-d,d)
+def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
+def grip(i,m) = m | rot(0,-18,0) | rot(0,0,207) | move(i-2.5,0,.45)
+def bar(h=.41,t=.062) = box(t,h+.11,t,at=(0,(h-.11)/2,0))
+def stone(r,h) = revolve([(0,0),(r,r),(0,2*r)],segs=6) | move(0,h,-r*.45)
+
+sun__handle = shadow(grip(0,bar(.479,.08)))
+sun__forge = enamel(grip(0,box(.385,.196,.198,at=(0,.432,0))))
+sun__caps = edge(grip(0,box(.069,.233,.231) | move(.197,.433,0) | mirror(x)))
+sun__coal = light(grip(0,plate([(-.067,.332),(.062,.372),(.082,.433),(.005,.522),(-.062,.468)],.108)))
+
+rime__grip = shadow(grip(1,bar(.286)))
+rime__motor = enamel(grip(1,cyl(.134,.243,segs=8,axis=y,at=(0,.251,0))))
+rime__collar = edge(grip(1,cyl(.153,.054,segs=8,axis=y,at=(0,.297,0))))
+rime__bit = edge(grip(1,cone(.15,.071,.163,segs=6) | rot(-90,0,0) | move(0,.411,0)))
+rime__tip = light(grip(1,cone(.112,0,.174,segs=6) | rot(-90,0,0) | move(0,.52,0)))
+
+luna__shaft = edge(grip(2,bar(.311)))
+luna__cell = shadow(grip(2,box(.212,.214,.151,at=(0,.269,0))))
+luna__rails = enamel(grip(2,box(.092,.259,.15) | move(.142,.39,0) | mirror(x)))
+luna__prongs = edge(grip(2,cone(.082,0,.155,segs=4) | rot(-90,0,0) | move(.143,.495,0) | mirror(x)))
+luna__bolt = light(grip(2,plate([(.002,.198),(.062,.391),(.012,.391),(.055,.58),(-.081,.359),(-.022,.359)],.081)))
+
+grove__grip = shadow(grip(3,bar(.363)))
+grove__gear = edge(grip(3,plate(burst(.226,.162,10),.058) | move(0,.382,0)))
+grove__wheel = enamel(grip(3,cyl(.126,.138,segs=8,at=(0,.382,0))))
+grove__axle = light(grip(3,cyl(.071,.164,segs=6,at=(0,.382,0))))
+
+rose__shaft = shadow(grip(4,bar(.451)))
+rose__haft = enamel(grip(4,plate([(-.166,.222),(-.085,.293),(.107,.321),(.127,.504),(-.113,.47),(-.232,.402)],.079)))
+rose__blade = edge(grip(4,plate([(.085,.28),(.224,.155),(.25,.41),(.196,.556),(.066,.493)],.051)))
+rose__flower = light(grip(4,plate(burst(.092,.046,5),.089) | move(-.025,.379,0)))
+
+wyrm__grip = shadow(grip(5,bar(.44,.09)))
+wyrm__forge = enamel(grip(5,plate([(-.184,.21),(-.11,.32),(-.219,.461),(-.105,.55),(.105,.55),(.219,.461),(.11,.32),(.184,.21),(0,.296)],.1)))
+wyrm__teeth = edge(grip(5,plate([(.134,.257),(.271,.193),(.255,.433),(.105,.55),(.073,.474),(.134,.376)],.12) | mirror(x)))
+wyrm__core = light(grip(5,plate([(0,.315),(.092,.425),(0,.537),(-.092,.425)],.115)))
+wyrm__butt = edge(grip(5,box(.194,.07,.116,at=(0,.111,0))))

@@ -1,0 +1,12 @@
+# title 风暴音叉 / Storm Fork
+def coat(m) = m | mat("enamel", color=(0.094,0.337,0.647), metallic=.36)
+def edge(m) = m | mat("inlay", color=(0.569,0.863,0.925), metallic=.48)
+def lit(m) = m | mat("rune", color=(0.502,1,1), emissive=(0.502,1,1))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = cone(r,0,h,segs=4,z0=0) | mirror(z)
+
+base__insulators = coat(gem(.154,.525) | move(.634,0,.95)) | mirror(x)
+base__sparks = lit(gem(.09,.131) | move(.633,0,1.528)) | mirror(x)
+head__fork = edge(face(extrude2d([(.001,-.146),(.391,.025),(.346,.621),(.22,.43),(.23,.12),(.001,.034)],-.07,.07))) | mirror(x)
+head__bolt = lit(face(extrude2d([(.108,.627),(-.171,.254),(-.029,.26),(-.086,.021),(.156,.349),(.012,.349)],-.041,.041)))
+head__charge = lit(gem(.08,.115) | move(.294,0,.605)) | mirror(x)

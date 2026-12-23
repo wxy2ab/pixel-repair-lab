@@ -1,0 +1,10 @@
+# title 晶冠星杖 / Crystal Crown
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def edge(m) = m | mat("inlay", color=(0.651,0.286,1), metallic=.48)
+def lit(m) = m | mat("rune", color=(0.737,0.937,1), emissive=(0.737,0.937,1))
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+base__wings = edge(cone(.128,0,.885,segs=4,rot=(0,20,0),at=(.693,0,1.103))) | mirror(x)
+base__stars = lit(gem(.081,.198) | move(.82,0,1.581)) | mirror(x)
+head__crown = gold(cone(.113,0,.585,segs=4,rot=(0,19,0),at=(.257,0,.682)) | radial(4,r=0))
+head__star = lit(gem(.17,.361) | move(0,0,.832))

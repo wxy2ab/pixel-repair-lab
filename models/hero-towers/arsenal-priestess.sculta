@@ -1,0 +1,45 @@
+# title 祭司圣器 / Priestess relics
+# Rack pitch 1 m. Grip centres sit .45 above the bench, forward points to -Y.
+def edge(m) = m | mat("edge",color=(1,.72,.23), metallic=.7)
+def enamel(m) = m | mat("enamel",color=(.2,.45,.92))
+def shadow(m) = m | mat("shadow",color=(.15,.16,.23), metallic=.24)
+def light(m) = m | mat("core",color=(1,.95,.69), emissive=(.62,.43,.3))
+def plate(pts,d=.03) = extrude2d(pts,-d,d)
+def burst(r,q,n) = [(((r+q)/2+(r-q)/2*cos(rad(180*i)))*cos(rad(90+180*i/n)), ((r+q)/2+(r-q)/2*cos(rad(180*i)))*sin(rad(90+180*i/n))) for i in range(2*n)]
+def grip(i,m) = m | rot(0,-18,0) | rot(0,0,207) | move(i-2.5,0,.45)
+def bar(h=.41,t=.062) = box(t,h+.11,t,at=(0,(h-.11)/2,0))
+def stone(r,h) = revolve([(0,0),(r,r),(0,2*r)],segs=6) | move(0,h,-r*.45)
+
+sun__stem = shadow(grip(0,bar(.294)))
+sun__ray = edge(grip(0,plate(burst(.224,.12,8),.048) | move(0,.38,0)))
+sun__sphere = enamel(grip(0,cyl(.131,.118,segs=8,at=(0,.38,0))))
+sun__cross = light(grip(0,plate(burst(.133,.04,4),.066) | move(0,.38,0)))
+
+rime__stem = edge(grip(1,bar(.33)))
+rime__lyre = enamel(grip(1,plate([(.011,.159),(.124,.22),(.224,.437),(.12,.509),(.093,.316),(.007,.266)]) | mirror(x)))
+rime__string = edge(grip(1,box(.023,.253,.041) | move(.071,.38,0) | mirror(x)))
+rime__crystal = light(grip(1,plate([(0,.296),(.057,.467),(0,.602),(-.057,.467)],.045)))
+rime__hip = edge(grip(1,stone(.056,.226)))
+
+luna__stem = enamel(grip(2,bar(.362)))
+luna__wings = edge(grip(2,plate([(.004,.227),(.124,.272),(.263,.45),(.142,.398),(.221,.522),(.034,.412)]) | mirror(x)))
+luna__heart = light(grip(2,plate(burst(.137,.059,5),.041) | move(0,.47,0)))
+luna__bind = shadow(grip(2,stone(.071,.25)))
+
+grove__stem = shadow(grip(3,bar(.28)))
+grove__petal = enamel(grip(3,plate([(.009,.18),(.182,.307),(.223,.494),(.106,.45),(.043,.35)]) | mirror(x)))
+grove__bud = light(grip(3,plate([(0,.238),(.079,.387),(0,.62),(-.079,.387)],.041)))
+grove__knot = edge(grip(3,plate([(-.129,.256),(.129,.256),(0,.143)],.048)))
+
+rose__stem = shadow(grip(4,bar(.32)))
+rose__lotus = enamel(grip(4,plate([(.001,.151),(.141,.199),(.244,.39),(.112,.321),(.151,.536),(.056,.411),(.012,.308)]) | mirror(x)))
+rose__lamp = light(grip(4,cyl(.09,.232,segs=8,axis=y,at=(0,.399,0))))
+rose__roof = edge(grip(4,plate([(-.14,.484),(.14,.484),(0,.62)],.064)))
+rose__base = edge(grip(4,box(.226,.049,.09,at=(0,.269,0))))
+
+wyrm__stem = shadow(grip(5,bar(.33)))
+wyrm__disk = edge(grip(5,cyl(.213,.069,segs=12,at=(0,.401,0))))
+wyrm__eclipse = enamel(grip(5,cyl(.166,.091,segs=12,at=(0,.393,0))))
+wyrm__ring = light(grip(5,plate(burst(.18,.088,4),.049) | move(0,.397,0)))
+wyrm__heart = shadow(grip(5,stone(.097,.398)))
+wyrm__feathers = edge(grip(5,plate([(.076,.219),(.226,.267),(.277,.414),(.205,.353),(.143,.318)]) | mirror(x)))

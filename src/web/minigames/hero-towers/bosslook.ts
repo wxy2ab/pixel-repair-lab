@@ -68,6 +68,20 @@ export function extentOf(lib: ModelLibrary, model: string): Extent {
     }
   }
   let trunk: THREE.BufferGeometry | null
+  if (model.startsWith('lord')) {
+    // All rigid parts share a single bind pose. Include weapons and luminous crests.
+    const xyz: number[] = []
+    for (const joint of lib.joints(model)) {
+      const { solid, glow } = lib.get(model, joint)
+      for (const mesh of [solid, glow]) {
+        if (!mesh) continue
+        add(mesh)
+        for (const v of mesh.getAttribute('position').array) xyz.push(v)
+      }
+    }
+    const w = hi[0] - lo[0]
+    return { w, h: hi[1], l: hi[2] - lo[2], front: hi[2], low: lo[1], crest: crestOf(new THREE.Float32BufferAttribute(xyz, 3), w) }
+  }
   if (wing) {
     const body = lib.get(model, 'body'), right = lib.get(model, 'wing')
     add(body.solid); add(body.glow)

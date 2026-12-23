@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".48 .76" seed="82" numOctaves="3" stitchTiles="stitch" result="fibres"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".019 .024" seed="27" numOctaves="4" stitchTiles="stitch"/>
+    <feComposite in2="fibres" operator="arithmetic" k2=".58" k3=".42"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 .28  0 0 0 0 .105  0 0 0 0 .01  1 1 0 0 -.82"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#grain)"/>
+</svg>

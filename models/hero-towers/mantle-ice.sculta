@@ -1,0 +1,8 @@
+# title 冰棱肩铠 / Rime shard pauldrons
+def shard(d,h,tilt,dx) = revolve([(.03,0),(d,.13),(d,h*.65),(0,h)],segs=5)
+  | rot(-28,tilt,0) | move(dx,.25,.75) | mirror(x)
+body__high = shard(.11,.74,14,.31) | mat("ice", color=(.18,.67,.98))
+body__middle = shard(.075,.57,34,.338) | mat("frost", color=(.73,.97,1), emissive=(.22,.52,.65))
+body__edge = shard(.069,.45,57,.34) | mat("silver", color=(.82,.93,1), metallic=.56)
+body__brace = cone(.12,.17,.11,segs=6) | rot(-23,32,0) | move(.36,.28,.83) | mirror(x)
+  | mat("silver", color=(.82,.93,1), metallic=.56)

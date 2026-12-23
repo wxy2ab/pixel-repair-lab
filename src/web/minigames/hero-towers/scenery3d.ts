@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { DRESSED, flooded, planBackdrop, runOn } from './backdrop'
 import { fallbackGeometry, type ModelLibrary } from './models'
 import { edgeAt } from './geo'
-import { BRIDGE_INNER, DECK_HALF, type RoadLayout } from './roads'
+import { BRIDGE_INNER, bridgeFrame, DECK_HALF, type RoadLayout } from './roads'
 import { groundHeight } from './scenery'
 import type { Biome, Decor, Fluid, MapDef, Mood, PatchKind, Point, SceneDef } from './types'
 
@@ -324,6 +324,7 @@ export class SceneryView {
   private decor: Decor[]
   /** The planned scene with its rivers carried on beyond the map. */
   private scene: SceneDef
+  private water: WaterField
   /** Pieces that stood where a river now runs on; they are not drawn. */
   private drowned = new Set<number>()
 
@@ -331,6 +332,7 @@ export class SceneryView {
     private world: THREE.Group, private solid: THREE.Material, private glow: THREE.Material, private roads?: RoadLayout) {
     const { scene, added } = runOn(map)
     this.scene = scene
+    this.water = new WaterField(scene, 1.6)
     const { width: W, height: H } = map
     this.decor = map.decor.map((d, i) => {
       const moved = roads?.kerbside.get(i)
@@ -349,6 +351,17 @@ export class SceneryView {
     this.buildGlows()
   }
 
+  /** Use the painted shoreline for footfalls. Bridge decks and ice carry solid tracks. */
+  splashAt(p: Point) {
+    const [d, fluid] = this.water.sample(p.x, p.z)
+    if (d >= 0 || !fluid || fluid === 'ice' || fluid === 'quicksand') return null
+    for (let i = 0; i < this.scene.bridges.length; i++) {
+      const b = this.scene.bridges[i], f = bridgeFrame(b, p)
+      if (Math.abs(f.along) <= b.length / 2 && f.side <= (this.roads?.bridges[i] ?? BRIDGE_INNER)) return null
+    }
+    return FLUIDS[fluid]
+  }
+
   private buildGround() {
     const { width: W, height: H, biome } = this.map
     const scene = this.scene
@@ -362,7 +375,7 @@ export class SceneryView {
     const xs = axis(W), zs = axis(H)
     const nx = xs.length, nz = zs.length
     const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3)
-    const water = new WaterField(scene, 1.6)
+    const water = this.water
     const a = new THREE.Color(this.palette.ground[0]), b = new THREE.Color(this.palette.ground[1])
     const dim = DIM[biome] ?? 1
     const patchColors = new Map<PatchKind, THREE.Color>()

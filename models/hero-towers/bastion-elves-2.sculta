@@ -1,0 +1,15 @@
+# title 银月长弓 / Moonlit Longbow
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def pearl(m) = m | mat("ivory", color=(1,.94,.8), metallic=.42)
+def edge(m) = m | mat("inlay", color=(0.459,0.525,0.925), metallic=.48)
+def lit(m) = m | mat("rune", color=(0.941,0.867,1), emissive=(0.941,0.867,1))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+base__crescent = pearl(face(extrude2d([(-.854,2.733),(-.784,2.217),(-.451,1.797),(0,1.624),(.451,1.797),(.784,2.217),(.854,2.733),(.643,2.392),(.359,2.127),(0,2.014),(-.359,2.127),(-.643,2.392)],.153,.283)))
+base__rune = lit(face(extrude2d([(.142,1.86),(.506,2.099),(.702,2.409),(.422,2.11)],.277,.305))) | mirror(x)
+base__feathers = edge(face(extrude2d([(.212,1.56),(.488,2.361),(.526,2.157),(.68,2.582),(.701,2.039)],-.311,-.132))) | mirror(x)
+base__cord = edge(box(1.714,.023,.022,at=(0,-.25,2.66)))
+base__arrow = gold(cyl(.049,1.348,segs=6,z0=1.731) | move(0,-.288,0))
+base__star = lit(gem(.177,.291) | move(0,-.288,2.973))
+base__shards = lit(gem(.082,.187) | move(.488,-.23,2.482)) | mirror(x)

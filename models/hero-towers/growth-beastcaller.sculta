@@ -1,0 +1,22 @@
+# title 兽语者晋阶饰件 / Beastcaller regalia
+# Cumulative ranks in body space at levels 5, 10 and 15.
+def gold(m) = m | mat("sun gold",color=(1,.735,.253),metallic=.61)
+def pale(m) = m | mat("pearl",color=(.888,.921,1),metallic=.52)
+def enamel(m) = m | mat("enamel",color=(.056,.529,.657))
+def light(m) = m | mat("light",color=(1,.715,.172),emissive=(1,.715,.172))
+def plate(pts,d=.026) = extrude2d(pts,-d,d)
+def pauldron(m) = m | rot(47,0,0) | move(.377,-.122,.838) | mirror(x)
+def plume(m) = m | rot(54,0,0) | move(0,.063,1.292)
+def train(m) = m | rot(60,0,0) | move(.285,.217,.725) | mirror(x)
+
+rank1__pelt = enamel(pauldron(plate([(-.106,.114),(.035,.205),(.189,.138),(.234,-.063),(.11,-.025),(.049,-.103),(-.069,-.007)])))
+rank1__tusks = pale(pauldron(plate([(-.065,.071),(.03,.121),(-.007,-.117)],.06)))
+rank1__fang = pale(pauldron(plate([(.067,.115),(.153,.081),(.136,-.124)],.055)))
+
+rank2__horns = pale(train(plate([(.02,.114),(.24,.088),(.45,-.103),(.493,-.359),(.314,-.244),(.07,-.214)])))
+rank2__bind = gold(train(plate([(.042,-.116),(.167,.106),(.281,.04),(.201,-.232)],.035)))
+rank2__stone = enamel(train(plate([(.161,.031),(.223,-.065),(.196,-.16),(.127,-.065)],.046)))
+
+rank3__plumes = enamel(plume(plate([(.063,-.031),(.199,.181),(.314,.483),(.526,.674),(.492,.336),(.402,.223),(.497,.218),(.27,.019)]) | mirror(x)))
+rank3__barb = light(plume(plate([(.287,.397),(.526,.674),(.466,.467)],.035) | mirror(x)))
+rank3__ribbon = gold(plume(plate([(.132,.008),(.273,.251),(.338,.107)],.038) | mirror(x)))

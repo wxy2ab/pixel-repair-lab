@@ -1,0 +1,10 @@
+# title 日轮羽翼 / Sunpinion mantle
+# Three swept feathers rise behind each shoulder. The base colour is enamel,
+# metal picks up the skin's edging colour, and luminous stones its light colour.
+def pinion(pts) = extrude2d(pts,-.028,.028) | rot(65,0,0) | move(.22,.24,.78) | mirror(x)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.4)
+body__leading = gold(pinion([(0,0),(.035,.29),(.39,.69),(.35,.4),(.225,.2)]))
+body__middle = pinion([(.025,.01),(.245,.23),(.49,.43),(.425,.2),(.29,.08)]) | mat("red", color=(.94,.23,.15))
+body__lower = gold(pinion([(.04,-.02),(.28,.042),(.465,.15),(.39,.015),(.275,-.052)]))
+body__stud = cone(.085,.025,.085,segs=6) | rot(65,0,0) | move(.322,.225,.847) | mirror(x)
+  | mat("spark", color=(1,.93,.6), emissive=(.65,.5,.35))

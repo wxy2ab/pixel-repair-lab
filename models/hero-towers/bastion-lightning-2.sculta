@@ -1,0 +1,13 @@
+# title 金雷战矛 / Thunder Lance
+def steel(m) = m | mat("blue steel", color=(.15,.21,.33), metallic=.72, roughness=.35)
+def gold(m) = m | mat("gold", color=(1,.73,.26), metallic=.72, roughness=.31)
+def edge(m) = m | mat("inlay", color=(1,0.784,0.243), metallic=.48)
+def lit(m) = m | mat("rune", color=(1,0.831,0.337), emissive=(1,0.831,0.337))
+def face(m) = m | rot(90,0,0)
+def gem(r,h) = cone(r,0,h,segs=4,z0=0) | mirror(z)
+
+base__blade = gold(face(extrude2d([(.48,.34),(.88,1.083),(.68,1.006),(.652,1.5),(.482,.771)],-.043,.043))) | mirror(x)
+base__thunder = lit(gem(.108,.202) | move(.72,0,1.67)) | mirror(x)
+head__shaft = steel(cyl(.113,.628,segs=6,z0=-.199))
+head__volts = edge(cone(.076,0,.266,segs=4,rot=(0,64,0),at=(.204,0,.104)) | radial(4,r=0))
+head__blade = lit(face(extrude2d([(0,.854),(.171,.331),(.05,.367),(0,.21),(-.05,.367),(-.171,.331)],-.062,.062)))
