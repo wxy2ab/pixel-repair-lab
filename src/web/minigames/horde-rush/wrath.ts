@@ -163,9 +163,13 @@ function target(b: Battle, i: number, s: Strike): Point | null {
   for (const w of b.walls) if (w.hurt < 1.5) weigh(w.x, w.z, .9)
   return best
 }
+export function volleySize(s: Pick<Strike, 'k' | 'many'>, wounded: boolean) {
+  const base = s.many ?? 1
+  return s.k === 'bomb' ? base : Math.round(base * (wounded ? 1.6 : 1))
+}
 /** Something thrown at a target, or a row of bombs let go over whatever is below. */
 function hurl(b: Battle, i: number, s: Strike) {
-  const c = b.crowd, { rng } = b, wild = c.hp[i] < c.maxHp[i] * .5 ? 1.6 : 1, many = Math.round((s.many ?? 1) * wild)
+  const c = b.crowd, { rng } = b, many = volleySize(s, c.hp[i] < c.maxHp[i] * .5)
   if (s.k === 'bomb') {
     const dx = Math.sin(c.hd[i]), dz = Math.cos(c.hd[i]), row = s.many ?? 1, step = s.r, mid = 1 + (row - 1) * step / 2, x = c.x[i] + dx * mid, z = c.z[i] + dz * mid
     const prey = c.around(ALLY, x, z, mid + .8) > 4 || b.buildings.some(o => edge(o, x, z) < mid + .4)
@@ -271,7 +275,9 @@ function drum(b: Battle, i: number) {
 function exhume(b: Battle, i: number) {
   const c = b.crowd, q = b.squads.byId.get(c.squad[i])
   c.rest[i] = GRAVE.rest * b.rng.range(.85, 1.15)
-  if (!q || c.mark[i] >= GRAVE.times || c.count[FOE] > 2400) return
+  // In the independent game airborne foes share the field limit and the chief's reserve.
+  const foes = c.count[FOE] + (b.level.chief ? c.count[FOE_AIR] : 0)
+  if (!q || c.mark[i] >= GRAVE.times || foes > 2400) return
   c.mark[i]++
   c.swing[i] = .3
   const bones = UNITS.skeleton, k = c.maxHp[i] / c.def[i].hp, x = c.x[i], z = c.z[i]

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-47",
+  "game": "horde-rush-story",
+  "order": 47,
+  "scenario": 47,
+  "seed": 10055,
+  "title": {
+    "zh": "铁匠的炉火",
+    "en": "A Smith’s Fire"
+  }
+}

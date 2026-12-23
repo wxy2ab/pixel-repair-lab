@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-trials-04",
+  "game": "horde-rush-story",
+  "order": 54,
+  "scenario": 54,
+  "seed": 81936,
+  "title": {
+    "zh": "逆风哨所",
+    "en": "Windward Post"
+  }
+}

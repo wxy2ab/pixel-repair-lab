@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-07",
+  "game": "horde-rush-story",
+  "order": 7,
+  "scenario": 7,
+  "seed": 2815,
+  "title": {
+    "zh": "回声渡口",
+    "en": "Echo Ford"
+  }
+}

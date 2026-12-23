@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-06",
+  "game": "horde-rush-story",
+  "order": 6,
+  "scenario": 6,
+  "seed": 2634,
+  "title": {
+    "zh": "断桥者",
+    "en": "The Bridge Breaker"
+  }
+}

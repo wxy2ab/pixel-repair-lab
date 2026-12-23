@@ -54,7 +54,7 @@ const games = [
   { id: 'gate-legion', zh: '草原军团', en: 'Gate Legion', rule: ['带队穿过算术门，在终点击败敌军。', 'Lead your squad through arithmetic gates to defeat the final army.'] },
   { id: 'sky-runner', zh: '霓虹天际跑者', en: 'Sky Runner', rule: ['在三条高架轨道间换道，收金币、躲路障。', 'Switch sky lanes, collect coins and dodge obstacles.'] },
   { id: 'hero-towers', zh: '英雄塔防', en: 'Hero Towers', rule: ['跟随艾琳点亮烽火，征战 20 章故事，或在随机地图上迎战无尽大军。', 'Light the beacons with Aileen across 20 chapters, or face endless armies on random maps.'] },
-  { id: 'horde-rush', zh: '酷跑塔防', en: 'Horde Rush', rule: ['成千上万的敌军列队狂奔，冲向魔法核心。随处建塔、开兵营，让自家大军迎头对撞，再派英雄筑墙埋雷。', 'Thousands of runners charge the magic core in step. Build anywhere, train an army that charges back, and send the hero to wall roads and lay mines.'] },
+  { id: 'horde-rush', zh: '军团塔防', en: 'Legion TD', rule: ['成千上万的敌军列队狂奔，冲向魔法核心。随处建塔、开兵营，让自家大军迎头对撞，再派英雄筑墙埋雷。', 'Thousands of runners charge the magic core in step. Build anywhere, train an army that charges back, and send the hero to wall roads and lay mines.'] },
   { id: 'dragon-claw', zh: '龙爪军团', en: 'Dragon Claw Legion', rule: ['率领蓝方攻城或红方守城，建兵营、养飞龙，用千军万马的兵海攻下敌方核心。', 'Storm the city in blue or hold it in red. Raise camps and dragons and flood the enemy core.'] },
   { id: 'firefly-glen', zh: '萤谷小镇', en: 'Firefly Glen', rule: ['守护云海上的微缩小镇。收集萤火虫的光，用细雨、暖阳和清风实现心愿，看几间小屋长成五座云岛上的城市，大树高过所有屋顶，四季之神也会来送祝福。', 'Look after a tiny town above the clouds. Gather firefly light, grant wishes with rain, sun and wind, and see a few cottages become a city on five isles under a giant tree, blessed by the spirits of the four seasons.'] },
   { id: 'p0nic', zh: '公司修罗场生存', en: 'P0NIC', rule: ['在办公室中抵御一波波敌人，搭配武器与道具生存下去。', 'Survive waves of enemies in the office with weapons and upgrades.'] },
@@ -68,6 +68,7 @@ const groups = {
 type Group = keyof typeof groups
 const fullGames: Partial<Record<MiniGameId, string>> = {
   'hero-towers': 'games/hero-towers/index.html',
+  'horde-rush': 'games/horde-rush/index.html',
 }
 const categories: Record<MiniGameId, Exclude<Group, 'all' | 'favorites' | 'full'>> = {
   '1024': 'puzzle', sudoku: 'puzzle', kenken: 'puzzle', 'glyph-garden': 'puzzle', 'sort-stack': 'puzzle', 'merge-bakery': 'puzzle', 'firefly-glen': 'puzzle',
@@ -87,9 +88,11 @@ function cover(game: typeof games[number]) {
     src={import.meta.env.BASE_URL + 'games/jianghan/art/title.webp'} alt="" />
   if (game.id === 'cinderwatch') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={import.meta.env.BASE_URL + 'minigames/cinderwatch/cover.svg'} alt="" />
+  if (game.id === 'horde-rush') return <img className="mini-cover mini-cover-art" loading="lazy"
+    src={new URL('../../../games/horde-rush/art/hero.webp', import.meta.url).href} alt="" />
   if (game.id === 'hero-towers') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={new URL('../../../games/hero-towers/art/keyart.webp', import.meta.url).href} alt="" />
-  if (game.id === 'horde-rush' || game.id === 'dragon-claw' || game.id === 'firefly-glen') return <img className="mini-cover mini-cover-art" loading="lazy"
+  if (game.id === 'dragon-claw' || game.id === 'firefly-glen') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={import.meta.env.BASE_URL + 'minigames/' + game.id + '/cover.webp'} alt="" />
   return 'layout' in game || game.id === 'glyph-garden' || game.id === 'gate-legion' || game.id === 'sky-runner'
     ? <img className="mini-cover mini-cover-art" loading="lazy" src={import.meta.env.BASE_URL + 'minigames/opengame/' + game.id + '.webp'} alt="" />
@@ -139,16 +142,19 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
         <div className="mini-card-copy">
           <h2>{game[locale]}</h2>
           {group === 'full' && game.id === 'hero-towers' && <b>{zh ? '烽火之誓' : 'Oath of the Beacons'}</b>}
+          {group === 'full' && game.id === 'horde-rush' && <b>{zh ? '烽火归途' : 'Road of Embers'}</b>}
           <p>{game.rule[zh ? 0 : 1]}</p>
           {group === 'full' && game.id === 'hero-towers' && <p>{zh ? '挑战支线任务，收集首领图鉴，在成就殿领取奖励。' :
             'Take on side quests, fill your boss codex and claim rewards in the Hall of Achievements.'}</p>}
-          <small className="mini-card-progress">{free && !full && freeName(game.id, zh) + ' · '}{list ? progress + ' ' + count + ' / ' + list.length
+          {group === 'full' && game.id === 'horde-rush' && <p>{zh ? '从双桥镇启程，收集战旗和首领图鉴，挑战十道军令与无尽大军。' :
+            'Collect banners and boss records, master ten trials and defend against an endless army.'}</p>}
+          <small className="mini-card-progress">{game.id === 'horde-rush' && (zh ? '经典版 · ' : 'Classic · ')}{free && !full && freeName(game.id, zh) + ' · '}{list ? progress + ' ' + count + ' / ' + list.length
             : game.id === 'p0nic' || game.id === 'jianghan' ? freeName(game.id, zh) : zh ? '无尽模式' : 'Endless play'}
             {list && <progress value={count} max={list.length} aria-hidden="true" />}
           </small>
           {group === 'full' ? <span className="mini-full-play">{zh ? '进入完整游戏' : 'Play full game'}<Icon name="next" /></span> : <Icon name="next" />}</div>
       </a>
-      {game.id === 'hero-towers' && <a className="mini-classic" href={miniGameLink(game.id, last)}>{zh ? '经典选关' : 'Classic levels'}</a>}
+      {full && <a className="mini-classic" href={miniGameLink(game.id, last)}>{zh ? '经典选关' : 'Classic levels'}</a>}
       <button type="button" className="mini-favorite" onClick={() => toggleFavorite(game.id)} title={label} aria-label={label} aria-pressed={pinned}>
         <Icon name="pin" size={19} />
       </button>
@@ -180,18 +186,20 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
     </section>
   }
   const campaign = levels && <MiniGameCampaign locale={locale} game={current.id} levels={levels} selected={stage} recent={recent[current.id]} cleared={cleared} />
+  const classicTitle = current.id === 'horde-rush' ? (zh ? '酷跑塔防' : 'Horde Rush') : current[locale]
   const nextHref = next && miniGameLink(current.id, next)
   const loading = <p className="loading" role="status">{zh ? '正在打开游戏…' : 'Opening game…'}</p>
   return <section className="mini-workbench" data-level={stage?.scenario} key={stage?.id ?? current.id}>
     <a className="mini-back" href="#minigames"><Icon name="previous" />{zh ? '返回小游戏' : 'All mini games'}</a>
     {current.id === 'hero-towers' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开英雄塔防独立版' : 'Open standalone Hero Towers'}<Icon name="next" /></a>}
+    {current.id === 'horde-rush' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开军团塔防独立版' : 'Open standalone Legion TD'}<Icon name="next" /></a>}
     {'layout' in current ? <>
       <h1>{current[locale]}</h1>{campaign}
       <Suspense fallback={loading}><OpenGamePlayer game={current} locale={locale} stage={stage} nextHref={nextHref} onComplete={mode.onComplete} /></Suspense>
-    </> : <MiniGameScreen title={current[locale]} locale={locale} level={stage?.scenario} campaign={campaign} cardWins={cardTable ? cardWins : undefined}
+    </> : <MiniGameScreen title={classicTitle} locale={locale} level={stage?.scenario} campaign={campaign} cardWins={cardTable ? cardWins : undefined}
       supportsLandscape={cardTable || categories[current.id] === 'board' || current.id === 'hero-towers' || current.id === 'horde-rush' || current.id === 'dragon-claw' || current.id === 'firefly-glen' || current.id === 'p0nic'}
       cleared={Boolean(stage && cleared.has(stage.id))} nextHref={nextHref}>
-      <Suspense fallback={loading}><ClassicGame id={current.id} title={current[locale]} locale={locale} seed={stage?.seed} nextHref={nextHref} {...mode} /></Suspense>
+      <Suspense fallback={loading}><ClassicGame id={current.id} title={classicTitle} locale={locale} seed={stage?.seed} nextHref={nextHref} {...mode} /></Suspense>
     </MiniGameScreen>}
   </section>
 }

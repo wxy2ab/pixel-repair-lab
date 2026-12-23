@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-43",
+  "game": "horde-rush-story",
+  "order": 43,
+  "scenario": 43,
+  "seed": 9331,
+  "title": {
+    "zh": "冰下渔网",
+    "en": "Nets Under Ice"
+  }
+}

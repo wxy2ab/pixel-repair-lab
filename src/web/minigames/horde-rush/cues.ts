@@ -26,6 +26,9 @@ export const NEWS: ReadonlySet<string> = new Set(['build', 'ready', 'upgrade', '
 
 export function cues(e: Fx): readonly Cue[] {
   const r = e.r ?? 1, n = e.n ?? 0
+  // Keep a recognizable instrument for each family. Heavier shots sound lower,
+  // with a second harmonic, release or detonation for the specialized weapon.
+  const pitch = 1.14 - .085 * ((e.level ?? 3) - 1)
   switch (e.k) {
     // ---- who falls ----
     case 'die': {
@@ -46,21 +49,24 @@ export function cues(e: Fx): readonly Cue[] {
     // ---- what the defenders shoot ----
     case 'shoot':
       switch (e.kind) {
-        case 'arrow': return [['arrow', Math.min(1.2, .7 + n * .08)]]
-        case 'heavy': return [['bow']]
-        case 'ball': return [['gun']]
-        case 'bomb': return [['mortar']]
-        case 'pot': return [['toss']]
+        case 'arrow': return e.spec ? [['arrow', 1, 1.12], ['bow', .6, 1.3]] : [['arrow', Math.min(1.2, .7 + n * .08), pitch]]
+        case 'heavy': return [['bow', 1.1, pitch]]
+        case 'ball': return e.spec ? [['gun', 1.1, pitch], ['mortar', .65, .92]] : [['gun', 1, pitch]]
+        case 'bomb': return n ? [['mortar', 1, 1.1], ['whistle', .5, 1.25]] : [['mortar', 1, pitch]]
+        case 'pot': return [['toss', 1, .86]]
         default: return [['pew']]
       }
-    case 'grape': return [['grape']]
-    case 'bolt': return [[e.kind === 'core' ? 'surge' : 'zap']]
-    case 'beam': return [['beam']]
+    case 'pin': return [['clang', e.spec === 2 ? .56 : .32, pitch * 1.17]]
+    case 'jet': return [['whoosh', e.spec ? .46 : .32, pitch * 1.14]]
+    case 'grape': return [['grape', 1, .89]]
+    case 'bolt': return e.kind === 'core' ? [['surge']] : e.spec ? [['zap', 1, pitch], ['thunder', .44, 1.28]] : [['zap', 1, pitch]]
+    case 'beam': return e.spec ? [['beam', 1, pitch], ['bless', .55, 1.2]] : [['beam', 1, pitch]]
     case 'nova': return [[e.kind === 'frost' ? 'frost' : 'bless']]
     case 'strike': return [['thunder']]
     case 'boom':
       switch (e.kind) {
-        case 'ball': return [['burst', 1, clamp(1.35 - r * .15, .85, 1.2)]]
+        case 'ball': return [['burst', 1, pitch]]
+        case 'bomb': return [['boom', 1, n ? 1.07 : pitch]]
         case 'shard': return [['pop']]
         case 'shell': return [['boom', .8, 1.15]]
         case 'quake': return [['quake']]

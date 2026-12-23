@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-16",
+  "game": "horde-rush-story",
+  "order": 16,
+  "scenario": 16,
+  "seed": 4444,
+  "title": {
+    "zh": "白骨邮路",
+    "en": "The Bone Road"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-26",
+  "game": "horde-rush-story",
+  "order": 26,
+  "scenario": 26,
+  "seed": 6254,
+  "title": {
+    "zh": "城墙上的脚印",
+    "en": "Footprints on the Wall"
+  }
+}

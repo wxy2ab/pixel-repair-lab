@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-12",
+  "game": "horde-rush-story",
+  "order": 12,
+  "scenario": 12,
+  "seed": 3720,
+  "title": {
+    "zh": "山腹里的耳朵",
+    "en": "The Listening Mountain"
+  }
+}

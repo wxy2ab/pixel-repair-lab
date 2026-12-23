@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-33",
+  "game": "horde-rush-story",
+  "order": 33,
+  "scenario": 33,
+  "seed": 7521,
+  "title": {
+    "zh": "面包房夜班",
+    "en": "The Night Bakers"
+  }
+}

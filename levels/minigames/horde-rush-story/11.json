@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-11",
+  "game": "horde-rush-story",
+  "order": 11,
+  "scenario": 11,
+  "seed": 3539,
+  "title": {
+    "zh": "两份路书",
+    "en": "Two Itineraries"
+  }
+}

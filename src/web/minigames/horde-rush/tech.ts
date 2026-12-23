@@ -20,6 +20,10 @@ export const isLab = (k: BuildKind): k is LabKind => (LABS as readonly string[])
 /** How a tower delivers its harm. */
 export type Style = 'volley' | 'cone' | 'chain' | 'ball' | 'lob' | 'beam' | 'pulse' | 'grape' | 'aura'
 export interface TowerStats {
+  /** Snapshot retained by flying shots, even when the building changes or is sold. */
+  tower?: TowerKind
+  level?: number
+  spec?: number
   style: Style
   type: DamageType
   range: number
@@ -555,6 +559,7 @@ const rank = (s: Studies, id: string) => s[id] ?? 0
 
 export function towerStats(kind: TowerKind, level: number, spec: number, skills: readonly number[], studies: Studies): TowerStats {
   const plan = TOWER_PLANS[kind], s = plan.base(level)
+  s.tower = kind; s.level = level; s.spec = spec
   if (spec) {
     const c = plan.callings[spec - 1]
     c.apply(s)

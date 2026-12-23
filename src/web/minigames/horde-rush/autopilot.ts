@@ -6,6 +6,7 @@ import { Bot, type Dam } from './bot'
 import { FOE } from './crowd'
 import type { Building, Work } from './engine'
 import { nearestOn, type Point, type Route } from './ground'
+import { waveAt } from './levels'
 import { CORE, HERO, LIMITS, MINES, MINE_PLANS, WALLS, isCamp, isLab, isTower, planOf, researchCost, RESEARCH_BY_ID, topLevel, type BuildKind, type Mine } from './tech'
 import { UNITS } from './units'
 import { escape } from './wrath'
@@ -115,7 +116,7 @@ export class Autopilot extends Bot {
   protected placeYard(kind: BuildKind) { return this.note(super.placeYard(kind)) }
   /** Drakes and airships shrug off a few towers. With some of them on the way and nobody to meet them in the air, a camp of flyers comes before everything else. */
   private get grounded() {
-    const { b } = this, { waves } = b.level, raid = (w: number) => waves[w]?.some(g => g.kind === 'drake' || g.kind === 'airship')
+    const { b } = this, raid = (w: number) => waveAt(b.level, w).some(g => g.kind === 'drake' || g.kind === 'airship')
     return (raid(b.wave - 1) || raid(b.wave) || raid(b.wave + 1)) && !b.buildings.some(o => o.camp && UNITS[o.camp.unit].air)
   }
   protected buy() {

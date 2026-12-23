@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-trials-10",
+  "game": "horde-rush-story",
+  "order": 60,
+  "scenario": 60,
+  "seed": 101562,
+  "title": {
+    "zh": "最后的号角",
+    "en": "The Last Horn"
+  }
+}

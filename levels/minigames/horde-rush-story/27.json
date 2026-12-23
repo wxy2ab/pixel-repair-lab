@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-27",
+  "game": "horde-rush-story",
+  "order": 27,
+  "scenario": 27,
+  "seed": 6435,
+  "title": {
+    "zh": "一座城的影子",
+    "en": "A City of Shadows"
+  }
+}

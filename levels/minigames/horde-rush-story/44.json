@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-44",
+  "game": "horde-rush-story",
+  "order": 44,
+  "scenario": 44,
+  "seed": 9512,
+  "title": {
+    "zh": "迷路的邮差",
+    "en": "The Lost Postman"
+  }
+}

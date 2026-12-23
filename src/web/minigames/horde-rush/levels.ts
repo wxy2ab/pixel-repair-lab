@@ -6,8 +6,17 @@ import { BUILDS, MINES, WALLS, type BuildKind, type Mine, type Research, type Wa
 import type { FoeKind, Text } from './types'
 import { UNITS } from './units'
 
+export interface Chief {
+  rank: 'mini' | 'major'
+  kind: FoeKind
+  name: Text
+  hint: Text
+  gate: number
+  /** Strength relative to an ordinary enemy of this kind. */
+  power: number
+}
 /** One block of runners: when it comes after its wave starts, through which gate, and what shelters it. */
-export interface Group { at: number; kind: FoeKind; count: number; files: number; gate: number; lane: number; cover?: 'shields' | 'ward'; vehicle?: 'ram' | 'wagon' }
+export interface Group { at: number; kind: FoeKind; count: number; files: number; gate: number; lane: number; cover?: 'shields' | 'ward'; vehicle?: 'ram' | 'wagon'; chief?: Chief }
 export interface LevelDef {
   id: number
   tier: number
@@ -36,6 +45,13 @@ export interface LevelDef {
   bite(wave: number): number
   /** Free play: more waves than anyone is likely to live through. */
   endless?: boolean
+  /** The independent game generates waves on demand. All wave indices here start at zero. */
+  loop?(wave: number): Group[]
+  chief?(wave: number): Chief | null
+}
+
+export function waveAt(level: LevelDef, wave: number): Group[] {
+  return wave < 0 ? [] : level.loop ? level.loop(wave) : level.waves[wave] ?? []
 }
 
 const T = (zh: string, en: string): Text => ({ zh, en })
@@ -97,7 +113,7 @@ const EARLY: BuildKind[] = ['arrow', 'flame', 'magic', 'barracks', 'warriors', '
 
 // ---- waves -------------------------------------------------------------------------------------------------------------
 
-type Beat = 'flood' | 'swift' | 'powder' | 'raid' | 'shield' | 'siege' | 'sky' | 'ward' | 'grave' | 'giant' | 'charge' | 'finale'
+export type Beat = 'flood' | 'swift' | 'powder' | 'raid' | 'shield' | 'siege' | 'sky' | 'ward' | 'grave' | 'giant' | 'charge' | 'finale'
 /** What a kind costs a wave, counted in grunts. Shields and wards are part of the price of those who walk under them. */
 const PRICE: Record<FoeKind, number> = {
   grunt: 1, runner: .9, bomber: 1.5, hurler: 3.2, berserker: 6.5, legion: 3, acolyte: 3, rider: 5, brute: 8, drummer: 9, necromancer: 17, skeleton: .8,
@@ -105,7 +121,7 @@ const PRICE: Record<FoeKind, number> = {
 }
 const LIGHT = new Set<FoeKind>(['grunt', 'runner', 'bat'])
 
-class Score {
+export class Score {
   out: Group[] = []
   constructor(private rng: Rng, private gates: number, private gap: number, private tier: number) {}
   /** Spreads a number of bodies over blocks that come one behind the other, two abreast where the road is wide. */
@@ -147,7 +163,7 @@ class Score {
 }
 
 /** `flames` hands the last word of a finale to the flame overlord instead of the titan. */
-function compose(s: Score, beat: Beat, budget: number, last: boolean, tier: number, late: number, flames: boolean) {
+export function compose(s: Score, beat: Beat, budget: number, last: boolean, tier: number, late: number, flames: boolean) {
   const b = budget * s.jitter, e = s.end
   // Whatever is not light costs up to twice as much early on, when few towers can deal with it.
   const dear = 1 + clamp(1 - late / .32, 0, 1), some = (share: number, kind: FoeKind) => b * share / (PRICE[kind] * (LIGHT.has(kind) ? 1 : dear))

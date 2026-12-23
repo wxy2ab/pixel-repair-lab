@@ -2,6 +2,7 @@
 // behind, so ranks and files bend round corners like a train. Whatever scatters a block, its slots pull it straight again.
 import { TOUCH_BOX, TOUCH_WALL, type Crowd } from './crowd'
 import { nearestOn, type FlowField, type Ground, type Route } from './ground'
+import type { Chief } from './levels'
 import { clamp } from './rng'
 import type { Cover, Side, UnitDef } from './types'
 
@@ -75,6 +76,7 @@ export interface Squad {
   dirty: boolean
   engaged: boolean
   wave: number
+  chief?: Chief
   home: number
   age: number
   /** Metres it started behind its gate. */

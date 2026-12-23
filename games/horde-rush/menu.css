@@ -1,0 +1,233 @@
+* { box-sizing: border-box }
+html, body, #root { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #08131f; color: #fff2cf; font-family: "Segoe UI","Microsoft YaHei",sans-serif }
+button, a, select, input { font: inherit; color: inherit; touch-action: manipulation }
+button, a { cursor: pointer; -webkit-tap-highlight-color: transparent }
+button { border: 0; padding: 0; background: none }
+.rush-ui, .rush-toast, .rush-warning { --gold:#ffcf74; --pale:#fff0c8; --rim:#ac8753; --sub:#b9cbd6; --line:#a4bada38; --glass:#091525ec; --cut:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px); --serif: Georgia, "STZhongsong", "Songti SC", "SimSun", serif }
+.rush-ui { display: flex; flex-direction: column; align-items:center; position:relative; height:100dvh; overflow:hidden; isolation:isolate; background:#091627 url(./art/hero.webp) 50% 50% / cover no-repeat }
+.rush-ui::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg, #0513289c, #05132673 26%, #0410210a 57%, transparent 80%), linear-gradient(0deg,#050b1f88,transparent 22%); pointer-events:none }
+.rush-ui.interior::before { background:linear-gradient(#081523c7,#0a1c30db 60%,#020d1bf0); backdrop-filter:blur(7px) }
+.rush-ui button, .rush-ui a { display:inline-flex; align-items:center; justify-content:center; gap:9px; text-decoration:none; font-weight:700; transition:filter .17s, transform .17s, background-color .17s }
+.rush-ui button:hover:not(:disabled), .rush-ui a:hover { filter:brightness(1.24) }
+.rush-ui button:active:not(:disabled) { transform:scale(.97) }
+.rush-ui button:focus-visible, .rush-ui a:focus-visible { outline:3px solid #91eeff; outline-offset:-4px }
+.rush-ui button:disabled { opacity:.65; filter:saturate(.25); cursor:default }
+.rush-ui svg { flex:none; vertical-align:middle }
+.rush-ui h1, .rush-ui h2, .rush-ui h3, .rush-ui h4, .rush-ui p { margin:0 }
+.rush-ui h2, .rush-nav h1 { font-family:var(--serif); color:var(--pale); font-weight:900; font-size:clamp(23px,2.3vw,34px); letter-spacing:.05em }
+.rush-ui h3 { font-size:18px; margin-block:3px; color:var(--pale) }
+.rush-ui p { line-height:1.75; margin:.8em 0; color:#f3e8d5; text-wrap:pretty }
+.rush-ui small { color:var(--sub); line-height:1.6; font-size:13px }
+.rush-ui .space { flex:1 }
+.rush-ui button.coin { width:42px; height:42px; background:linear-gradient(145deg,#213957fa,#0b1529ea); border-radius:50%; color:#ffe2a0; border:1px solid #bf9762; box-shadow:inset 0 0 0 3px #07142791,0 3px 8px #02070f5c }
+.rush-nav { display:flex; width:100%; gap:13px; align-items:center; padding:clamp(12px,2.5dvh,26px) clamp(16px,3vw,55px); padding-top:max(env(safe-area-inset-top),clamp(12px,2.5dvh,26px)); z-index:3; flex:none }
+.home .rush-nav { position:absolute; inset:0 0 auto }
+.rush-nav h1 { font-size:clamp(21px,2.2vw,32px); color:var(--gold); text-shadow:0 2px 6px #000 }
+.rush-nav .quick-music[aria-pressed=false]::after { content:""; width:2px; height:29px; transform:rotate(-45deg); background:#ffdf9b; position:absolute; box-shadow:0 0 3px #020813 }
+.rush-title { --width:min(39vw,69dvh,700px); width:var(--width); position:absolute; top:50%; left:6%; transform:translateY(-49%); text-align:center; display:flex; flex-direction:column; align-items:center; gap:min(2.1dvh,20px); animation:arrival .75s ease-out both }
+.rush-title h1 { width:100%; font:italic 1000 min(7.4vw,13dvh) / 1 Impact,Georgia,serif; text-transform:uppercase; letter-spacing:-.04em; color:#ffcf58; text-shadow:0 4px #68250d,0 7px #060c16 }
+.rush-title h1 img { width:100%; display:block; filter:drop-shadow(0 7px 7px #010916b8) }
+.subtitle { color:#ffe39f; font-weight:800; text-shadow:0 2px 4px #000; display:flex; gap:1.1em; align-items:center; justify-content:center; width:100% }
+.subtitle { font:900 clamp(16px,min(2.1vw,3.6dvh),38px)/1.2 var(--serif); letter-spacing:.65em; margin:-.25em 0 min(3.5dvh,35px) .65em }
+:lang(en) .subtitle { letter-spacing:.18em; margin-left:.18em; font-size:clamp(14px,min(1.45vw,3.3dvh),26px); text-transform:uppercase }
+.subtitle::before,.subtitle::after { content:""; width:19%; height:10px; background:linear-gradient(90deg,transparent,#ffcd70); clip-path:polygon(0 43%,80% 43%,84% 15%,88% 43%,91% 43%,95% 0,100% 50%,95% 100%,91% 57%,88% 57%,84% 85%,80% 57%,0 57%) }
+.subtitle::after { transform:rotate(180deg) }
+.subtitle::after { margin-left:-.65em }
+.rush-title nav { display:grid; gap:clamp(10px,1.75dvh,19px); width:70%; filter:drop-shadow(0 5px 5px #0007) }
+.rush-title nav button { --slice:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%); clip-path:var(--slice); padding:2px; height:clamp(48px,min(5.3vw,8.6dvh),88px); color:#ffedbe; background:linear-gradient(#ffe29c,#ab7742 48%,#d8b576); font-size:clamp(18px,min(1.95vw,3.2dvh),35px); font-weight:900; text-shadow:0 2px 3px #000; letter-spacing:.18em }
+.rush-title nav span { position:relative; clip-path:var(--slice); display:flex; align-items:center; justify-content:center; flex:1; height:100%; background:linear-gradient(105deg,#44638352,transparent 30% 70%,#39587557),linear-gradient(#213956,#10253e 50%,#0e1a30 50%,#152a43); box-shadow:inset 0 0 0 3px #061524,inset 0 0 0 4px #eec77054 }
+.rush-title nav button:first-child { color:#55230a; background:#fff4aa; text-shadow:0 1px 1px #fff99a }
+.rush-title nav button:first-child span { background:linear-gradient(107deg,transparent 40%,#fff4 45%,transparent 60%) 0 0 / 320% 100%,linear-gradient(#fff4a1,#ffc440 50%,#ffae22 51%,#eb7810); box-shadow:inset 0 0 0 3px #9c490c,inset 0 0 0 4px #fff199; animation:shine 6s infinite }
+.rush-title nav button:hover { transform:translateX(6px) }
+.rush-title nav svg { position:absolute; left:12%; width:1.2em; height:1.2em }
+.rush-title nav svg + svg { left:auto; right:11%; width:.8em; opacity:.8 }
+:lang(en) .rush-title nav button { letter-spacing:.01em; font-size:clamp(16px,min(1.62vw,3dvh),29px) }
+.home-records { display:flex; width:max(79%,325px); max-width:100%; align-items:center; justify-content:center; position:relative; background:linear-gradient(90deg,transparent,#051323dc 12% 88%,transparent); padding:4px 0 }
+.home-records button { gap:.36em; position:relative; flex:1; color:#ffe4aa; font-size:clamp(14px,min(1.28vw,2.3dvh),21px); min-height:44px; filter:drop-shadow(1px 1px 3px #000) }
+.home-records button+button { border-left:1px solid #ffd28377 }
+.home-records small { font-size:.8em; color:#ffda8e }
+.home-records b { position:absolute; right:1%; top:-6px; min-width:1.5em; line-height:1.5; padding:0 3px; background:#b63319; color:white; border:1px solid #ffdc74; border-radius:1em; font-size:12px }
+.home-records svg { width:1.34em }
+:lang(en) .rush-title h1 { font-size:min(5.6vw,10dvh) }
+.horde-rush:not([data-overlay=none]) ~ .rush-toast { top:10px }
+.honors .rush-banner { width:1.6em; height:2em }
+.firelight { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:-1 }
+.firelight i { width:3px; height:7px; position:absolute; background:#ffeaa1; box-shadow:0 0 4px 1px #ff7012,0 0 11px 1px #ff4500; opacity:0; animation:embers linear infinite }
+.firelight i:nth-child(3n) { width:2px; height:3px }
+.firelight b { position:absolute; top:-7%; background:linear-gradient(#ff620000,#ff7b00 70%,#fffeda); height:13dvh; width:3px; border-radius:50%; filter:drop-shadow(0 0 4px #ff681c); animation:arrow 8s infinite linear; opacity:0 }
+@keyframes arrival { from { opacity:0; margin-left:-2vw } }
+@keyframes embers { 0% { transform:rotate(35deg) } 22%,46% {opacity:.88} 100% {transform:translate(18vw,-55vh) rotate(70deg); opacity:0} }
+@keyframes arrow { from {transform:rotate(48deg)} 2%,9% { opacity:1 } 13%,100% { opacity:0;transform:translate(-39dvh,35dvh) rotate(48deg) } }
+@keyframes shine { 0%,60% {background-position:110% 0,0 0} 85%,100% {background-position:-10% 0,0 0} }
+.rush-ui.still *, .rush-ui.still *::after { animation:none!important; transition:none!important }
+.panel { color:var(--pale); background:linear-gradient(145deg,#192e46f7,#091526fa 63%); border:1px solid var(--rim); box-shadow:0 15px 45px #030a167d,inset 0 0 0 4px #071321,inset 0 0 0 5px #c3924738; border-radius:10px; padding:clamp(20px,3.5vw,45px); scrollbar-width:thin; scrollbar-color:#c4a470 #091422 }
+.rush-ui .plain,.rush-ui .gold { min-height:43px; border-radius:5px; padding:9px 18px; border:1px solid #d1ac69; background:#152943e8; color:var(--pale) }
+.rush-ui .gold { padding:12px 20px; background:linear-gradient(#ffdf74,#ef9520); border:1px solid #ffe2a0; color:#472409; font-size:19px; font-weight:900; box-shadow:inset 0 0 0 2px #ad641b,0 3px 10px #050b1888; clip-path:var(--cut) }
+.rush-ui .gold:disabled { background:#8493a4; color:#0b1722; border-color:#b6c7d2; box-shadow:none }
+.eyebrow,.map-counter { color:var(--gold); font-weight:700; letter-spacing:.1em }
+.rush-ui .eyebrow { font-size:15px; margin-bottom:12px }
+.rush-ui .popup { width:min(440px,93vw); max-height:90dvh; padding:34px 28px; margin:auto }
+.rush-ui .popup h2 { margin-right:30px; margin-bottom:20px }
+.rush-ui .popup .plain,.rush-ui .popup .gold { width:100%; margin-top:13px }
+.rush-ui .dismiss { position:absolute; top:12px; right:12px; width:35px!important; height:35px!important }
+.popup::backdrop { background:#020713bb; backdrop-filter:blur(5px) }
+.popup .ending { color:var(--gold); border-top:1px solid var(--rim); padding-top:15px }
+.rush-ui button.option { width:100%; padding:18px 0; border-bottom:1px solid var(--line); justify-content:space-between }
+.option i { width:44px; height:24px; padding:3px; background:#50647b; border-radius:25px }
+.option i::after { content:""; display:block; width:18px; height:18px; border-radius:100%; background:#fffdeb }
+.option[aria-checked=true] i {background:#dc9732}
+.option[aria-checked=true] i::after {margin-left:auto}
+.rush-toast,.rush-warning { position:fixed; z-index:99; top:14%; left:50%; transform:translateX(-50%); padding:12px 24px; background:#0b182ef5; color:#ffe4a1; border:1px solid #e6ac51; box-shadow:0 6px 25px #04081788; border-radius:8px; font-size:14px; display:flex; gap:16px; align-items:center }
+.rush-toast { pointer-events:none; animation:arrival .24s both; width:max-content; max-width:95vw }
+.rush-toast strong { color:white; display:block; font-size:18px }
+.rush-warning { top:auto; bottom:12%; background:#6f2e21; min-width:min(420px,95vw) }
+
+/* Caravan atlas */
+.atlas { display:flex; flex:auto; flex-direction:column; width:min(95%,1700px); min-height:0; margin-bottom:3dvh; gap:12px }
+.atlas-nav,.segments { display:flex; background:#071424c9; border:1px solid #967745; border-radius:5px; overflow:hidden; flex:none }
+.atlas-nav button,.segments button { flex:1; min-height:45px; padding:6px; border-right:1px solid #b89b595c; text-align:center; font-size:clamp(13px,1.23vw,18px) }
+.atlas-nav button[aria-pressed=true], .segments button[aria-pressed=true] { background:linear-gradient(#99581d,#562c1c); color:#ffecbb; box-shadow:inset 0 -3px #fbc25b }
+.atlas-body { display:grid; flex:auto; min-height:0; gap:14px; grid-template-columns:1fr clamp(320px,28vw,465px); grid-template-rows:100% }
+.briefing { display:flex; flex-direction:column; padding:clamp(19px,2vw,37px); gap:10px; min-height:0; overflow:auto }
+.brief-body { flex:auto; overflow:auto; scrollbar-width:thin; min-height:100px }
+.briefing h4 { color:#ffaf65; padding-top:16px }
+.briefing h4 svg { margin-right:6px }
+.facts { border-bottom:1px solid var(--line); padding:12px 0 16px; color:var(--sub); font-size:14px }
+.tactic { display:flex; align-items:flex-start; background:#08152594; padding:13px; color:#c0dde9; gap:9px; font-size:15px; line-height:1.65; margin-bottom:12px; border-left:2px solid #569cae }
+.tactic svg { margin-top:2px; color:#ffc565 }
+.tactic:has(.rush-banner) { color:var(--gold); border-color:#ffd56c }
+.briefing .plain { width:100% }
+/* Field scouting */
+.siege,.saves,.hall { width:min(93vw,960px); min-height:0; margin:auto auto 6dvh; margin-block:auto; max-height:calc(93dvh - 70px); overflow:auto }
+.siege { display:grid; grid-template-columns:38% 1fr; gap:5%; align-items:center }
+.preview { display:flex; flex-direction:column; align-items:center; border:1px solid #bd9859; border-radius:6px; padding:10px; background:#0a1520; overflow:hidden }
+.preview small { margin-top:12px }
+.preview small b {color:#ff7767}
+.preview strong {color:#77e1ff}
+.scout { width:100%; max-height:min(44dvh,430px); filter:drop-shadow(0 2px 7px #0006) }
+.siege-form p { color:var(--sub); font-size:15px }
+.siege-head { display:flex; align-items:baseline; justify-content:space-between }
+.siege-head button { font-size:14px; color:var(--gold); padding-block:8px }
+.rush-ui label { display:grid; flex:1; gap:6px; color:var(--gold); font-size:14px }
+.fields,.seed,.filters { display:flex; align-items:flex-end; gap:12px; margin:16px 0 }
+.rush-ui select,.rush-ui input { font:600 16px/1.3 "Segoe UI","Microsoft YaHei",sans-serif; border:1px solid #617585; border-radius:5px; padding:8px; height:43px; background:#091626; width:100%; min-width:0; color:#fff2d4; color-scheme:dark }
+.siege-actions { display:flex; gap:9px; margin-top:15px }
+.siege .gold { flex:1; margin:0; padding-inline:7px }
+.siege-actions .plain { padding-inline:10px }
+.saves { width:min(93vw,760px) }
+.saves article { display:flex; gap:16px; align-items:center; padding:19px 0; border-top:1px solid var(--line) }
+.saves article > svg { color:var(--gold) }
+.saves article div { flex:1 }
+.saves article .remove { width:34px; height:40px; color:#e7ab97 }
+.saves > small { display:block; border-top:1px solid var(--line); padding-top:18px }
+/* Medals and records */
+.hall { width:min(94vw,1260px); margin:0 auto 3dvh; flex:1; display:flex; flex-direction:column; padding:clamp(20px,2.5vw,36px); overflow:hidden }
+.filters { align-items:center }
+.filters select { width:auto }
+.roll { overflow:auto; flex:1; min-height:0; padding-right:8px; scrollbar-width:thin }
+.medals,.wardrobe,.records { display:grid; align-content:start; grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr)); gap:12px }
+.medals article,.wardrobe button,.records article { display:flex; align-items:center; padding:18px 14px; gap:18px; border:1px solid var(--line); border-radius:6px; background:linear-gradient(125deg,#31486666,#12213577) }
+.medals article > div { flex:1 }
+.medals p,.records p { font-size:14px; line-height:1.55; margin:7px 0 }
+.medals time { font-size:13px; color:#ffd072 }
+.medals .bar { display:flex; align-items:center; font-size:12px; gap:10px; color:#c4d2dd }
+.medals progress { flex:1; width:0; height:7px; accent-color:#ffd06a }
+.rush-medal { display:grid; place-items:center; flex:none; width:52px; height:52px; background:linear-gradient(135deg,#465e72,#12202d); border-radius:50%; border:3px double #728292; color:#99adbf; box-shadow:0 3px 7px #030e19,inset 0 0 0 3px #132338 }
+.rush-medal.earned { color:#ffde80; background:linear-gradient(120deg,#d78929,#6b3013); border-color:#ffcd5f; box-shadow:0 2px 13px #e1993445,inset 0 0 0 3px #673117 }
+.wardrobe { grid-template-columns:repeat(auto-fill,minmax(min(41%,145px),1fr)) }
+.wardrobe button { flex-direction:column }
+.wardrobe .rush-banner { width:58px; height:78px }
+.wardrobe [aria-pressed=true] { border-color:#edc575; background:#49331c }
+.records { grid-template-columns:1fr 1fr }
+.records article { display:block; padding:24px }
+.records dl { display:grid; grid-template-columns:1fr auto; line-height:2.1 }
+.records dl div { display:contents }
+.records dd { margin:0; text-align:right; color:var(--gold) }
+
+/* Compact phones keep the art above the controls. Short landscape screens keep the two columns. */
+@media (max-aspect-ratio: 6/5) {
+  .rush-ui.home { background-position:65% top }
+  .rush-title { --width:min(54vw,61dvh); left:3% }
+  .rush-title nav { width:78% }
+}
+@media (max-aspect-ratio: 4/5) {
+  .rush-ui.home { background-position:77% top; background-size:auto 67%; background-color:#061627 }
+  .rush-ui.home::before { background:linear-gradient(0deg,#061323 0%,#0d2139 33%,#091b2beb 38%,#07132866 55%,transparent 69%) }
+  .rush-title { --width:min(86vw,44dvh); top:auto; left:50%; bottom:max(3dvh,env(safe-area-inset-bottom)); transform:translateX(-50%); gap:1.5dvh }
+  .rush-title h1 { font-size:min(13vw,7.6dvh) }
+  .subtitle { margin-bottom:1.4dvh; font-size:clamp(16px,2.4dvh,25px) }
+  .rush-title nav { width:90%; gap:1.25dvh }
+  .rush-title nav button { height:clamp(44px,6.7dvh,75px); font-size:clamp(17px,2.45dvh,28px) }
+  .rush-title nav button:hover { transform:none }
+}
+@media (max-width:1000px) {
+  .rush-nav { gap:9px }
+  .hall .segments button,.atlas-nav button { font-size:14px }
+  .atlas-body { grid-template-columns:1fr min(36vw,340px); gap:8px }
+  .siege { gap:3%; grid-template-columns:33% 1fr; padding:20px }
+  .fields,.seed { gap:7px }
+  .siege .fields label { min-width:0 }
+}
+@media (max-width:730px), (max-aspect-ratio: 9/10) {
+  .rush-nav { padding:12px; padding-top:max(12px,env(safe-area-inset-top)) }
+  .rush-nav .coin { width:37px; height:37px }
+  .rush-nav .plain { font-size:14px; padding:5px 10px; min-height:37px }
+  .rush-nav .expand { display:none }
+  .map-counter { font-size:13px }
+  .rush-ui h2 { font-size:23px }
+  .rush-ui p { line-height:1.6; font-size:15px }
+  .atlas { margin-bottom:12px; gap:8px }
+  .atlas-nav button { min-height:37px }
+  .atlas-body { grid-template-columns:1fr; grid-template-rows:51% 1fr }
+  .briefing { display:grid; grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; gap:5px; padding:14px; min-height:0 }
+  .brief-body { min-height:0; grid-column:1/-1 }
+  .brief-body .eyebrow { margin-bottom:6px; font-size:13px }
+  .brief-body h2,.brief-body .facts { display:inline-block; border:none; padding:0; vertical-align:middle; margin-right:8px }
+  .brief-body h2 { font-size:20px }
+  .brief-body .facts { font-size:12px }
+  .briefing .gold { min-height:40px; font-size:17px; padding:8px }
+  .tactic { padding:9px; font-size:14px }
+  .siege { display:block; padding:16px }
+  .preview { display:grid; grid-template-columns:1fr 45%; justify-items:center; gap:5px }
+  .preview .eyebrow { text-align:center; font-size:13px; margin:0 }
+  .preview small { font-size:12px; margin:0 }
+  .scout { grid-area:1/2/3/3; max-height:20dvh }
+  .siege-form h2 { margin-top:14px }
+  .siege-form p { font-size:14px }
+  .siege-form .siege-actions { margin-top:10px }
+  .siege-form .plain { font-size:14px }
+  .fields,.seed { margin:10px 0 }
+  .hall { padding:12px; margin-bottom:12px }
+  .filters { flex-wrap:wrap; gap:6px; margin:10px 0 }
+  .filters select { flex:1; font-size:14px }
+  .filters small { flex:0 0 100%; font-size:12px }
+  .hall .segments button { font-size:13px; padding:4px }
+  .roll { padding:0 1px }
+  .medals article { padding:13px }
+  .records { grid-template-columns:1fr }
+  .saves { padding:18px }
+  .saves article { gap:6px }
+  .saves article > svg { display:none }
+  .saves article .plain { padding:8px; font-size:14px }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  .rush-nav { padding:6px 12px }
+  .rush-nav .coin { width:35px; height:35px }
+  .rush-title { --width:63dvh; top:52%; left:7%; gap:1.6dvh }
+  .rush-title nav { width:85%; gap:1.9dvh }
+  .rush-title nav button { height:10.4dvh; min-height:31px; font-size:clamp(14px,4.3dvh,20px) }
+  .rush-title .subtitle { font-size:4dvh; margin-bottom:2dvh }
+  .home-records button { min-height:8dvh; font-size:13px }
+  .rush-nav a.plain { font-size:13px; min-height:30px; padding:4px 8px }
+  .atlas { gap:5px; margin-bottom:5px }
+  .atlas-nav button { min-height:29px; padding:3px }
+  .atlas-body { grid-template-columns:1fr 36%; grid-template-rows:100% }
+  .atlas .briefing { display:flex; padding:11px; gap:3px }
+  .brief-body { min-height:57px }
+  .brief-body h2 { font-size:18px }
+  .briefing p,.tactic,.brief-body .eyebrow,.brief-body .facts { font-size:13px; padding:2px; margin:2px }
+  .briefing .gold,.briefing .plain { min-height:34px; font-size:15px; padding:7px }
+  .hall { padding:12px }
+  .filters { margin:6px }
+  .filters select { height:36px; padding:4px }
+}

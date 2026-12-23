@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-trials-02",
+  "game": "horde-rush-story",
+  "order": 52,
+  "scenario": 52,
+  "seed": 75394,
+  "title": {
+    "zh": "火线封锁",
+    "en": "Firebreak"
+  }
+}

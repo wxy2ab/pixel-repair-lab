@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-17",
+  "game": "horde-rush-story",
+  "order": 17,
+  "scenario": 17,
+  "seed": 4625,
+  "title": {
+    "zh": "琉璃作坊",
+    "en": "The Glassworks"
+  }
+}

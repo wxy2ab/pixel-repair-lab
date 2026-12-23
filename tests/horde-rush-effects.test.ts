@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import * as THREE from 'three'
 import { Blasts } from '../src/web/minigames/horde-rush/blasts'
+import { fireTowers, moveShots, runCore, runHero, runMines, runPools } from '../src/web/minigames/horde-rush/combat'
 import { CrowdView } from '../src/web/minigames/horde-rush/crowdview'
 import { cues, NEWS, QUIET, STRUCK } from '../src/web/minigames/horde-rush/cues'
 import { Din, STAGE } from '../src/web/minigames/horde-rush/din'
@@ -14,7 +15,7 @@ import { levelDef } from '../src/web/minigames/horde-rush/levels'
 import { ModelLibrary, type Shapes } from '../src/web/minigames/horde-rush/models'
 import { LOOPS, loop, loudness, make, NOISES, RATE, render, SOUNDS, type Noise, type Piece } from '../src/web/minigames/horde-rush/sounds'
 import type { Made } from '../src/web/minigames/horde-rush/sounds.worker'
-import { BUILDS, MINES, WALLS } from '../src/web/minigames/horde-rush/tech'
+import { BUILDS, MINES, TOWERS, WALLS, type TowerKind } from '../src/web/minigames/horde-rush/tech'
 import { UNITS } from '../src/web/minigames/horde-rush/units'
 import { TONES, Vfx } from '../src/web/minigames/horde-rush/vfx'
 import { Works } from '../src/web/minigames/horde-rush/works'
@@ -89,6 +90,83 @@ test('a battle runs the same whether anybody watches it or not', () => {
   const watched = play(true), alone = play(false)
   for (const k of ['shoot', 'boom', 'die']) assert.ok(watched.seen.has(k), `no ${k} in the battle`)
   assert.deepEqual(watched.state, alone.state)
+})
+
+function range(kind: TowerKind, level: number, spec = 0) {
+  const b = new Battle({ ...levelDef(1), open: [...BUILDS], gold: 1e6 })
+  const o = b.build(kind, 24.5, 65.5)!
+  o.raise = 0
+  for (let n = 2; n <= level; n++) assert.ok(b.upgrade(o.id, n === 5 ? spec : 0))
+  const i = b.crowd.add(UNITS.grunt, o.x + 5.3, o.z, 0, -1, 1)
+  b.crowd.move(DT)
+  b.fx.length = 0
+  fireTowers(b, DT)
+  return { b, o, i }
+}
+
+test('artillery can fire on a lone enemy far from the core in standalone battles and retains the classic cutoff in replays', () => {
+  for (const kind of ['cannon', 'bomb'] as const) for (const standalone of [false, true]) {
+    const b = new Battle({ ...levelDef(1), open: [...BUILDS], gold: 1e6, chief: standalone ? () => null : undefined })
+    const o = b.build(kind, 19.5, 42.5)!
+    o.raise = 0
+    const target = b.crowd.add(UNITS.grunt, o.x + 5.3, o.z, 0, -1, 1)
+    b.crowd.move(DT)
+    assert.ok(b.left(target) > 20)
+    fireTowers(b, DT)
+    assert.equal(b.shots.length, Number(standalone), kind)
+  }
+})
+
+test('six towers by six forms keep their own launch and hit profiles, sound and kill credit', () => {
+  for (const kind of TOWERS) {
+    const signature = new Set<string>()
+    for (const [level, spec] of [[1,0], [2,0], [3,0], [4,0], [5,1], [5,2]]) {
+      const { b, o, i } = range(kind, level, spec)
+      const launch = b.fx.find(x => x.tower === kind)!
+      assert.ok(launch, [kind,level,spec].join(' '))
+      assert.deepEqual([launch.level, launch.spec], [level, spec])
+      signature.add(JSON.stringify(cues(launch)))
+      for (const [, volume = 1, pitch = 1] of cues(launch)) assert.ok(volume > .3 && pitch >= .7 && pitch <= 1.35)
+      if (b.shots.length) {
+        const shot = b.shots[0]
+        assert.equal(shot.s, o.tower)
+        if (level < 5) assert.ok(b.upgrade(o.id, level === 4 ? 1 : 0))
+        assert.equal(shot.s?.level, level)
+        b.sell(o.id)
+        b.shots = structuredClone(b.shots)
+        moveShots(b, 3)
+        const hit = b.fx.find(e => e.k === 'boom' || e.k === 'pin')
+        assert.deepEqual([hit?.level, hit?.spec, hit?.tower], [level, spec, kind])
+        for (const p of b.shots) assert.equal(p.s?.spec, spec, 'child projectile inherits the same specialization')
+      } else if (o.tower?.style === 'cone') {
+        const flame = o.tower
+        if (level < 5) b.upgrade(o.id, 1)
+        assert.equal(o.breath, flame)
+      }
+      assert.equal(b.crowd.alive[i], 0, kind + ' ' + level)
+      assert.equal(b.tally.sources[kind], 1, kind + ' ' + level)
+    }
+    assert.equal(signature.size, 6, kind + ' has six audible forms')
+  }
+})
+
+test('mines, lingering fire, the hero and the core receive separate credit', () => {
+  for (const source of ['mines', 'hero', 'core', 'bomb']) {
+    const b = new Battle(levelDef(1)), { x, z } = b.map.core
+    b.crowd.add(UNITS.grunt, x, z - 4, 0, -1, 1)
+    b.crowd.move(DT)
+    if (source === 'core') { b.core.cool = 0; runCore(b, DT) }
+    if (source === 'hero') { b.hero.cool = 0; runHero(b, DT); moveShots(b, 2) }
+    if (source === 'mines') {
+      b.mines.push({ id: 1, x, z: z - 4, kind: 'blast', arm: 0, fuse: 0 })
+      runMines(b, DT)
+    }
+    if (source === 'bomb') {
+      b.pools.push({ x, z: z - 4, kind: 'fire', source, left: 1, total: 1, tick: 0, dps: 10, slow: 0, slowT: 0, r: 2, type: 'fire' })
+      runPools(b, DT)
+    }
+    assert.equal(b.tally.sources[source], 1, source)
+  }
 })
 
 test('a flood of blasts stays within the room there is for particles, and a held battle keeps them where they are', () => {
@@ -327,34 +405,31 @@ test('the sounds are worked out beside the page, and what a broken helper leaves
     answer(n: number) { for (const piece of this.list.splice(0, n)) this.onmessage({ data: { piece, sound: make(piece) } }) }
   }
   // Each has a shelf of its own, as after a reload.
-  const visit = async (name: string) => { const { Din } = await import(`../src/web/minigames/horde-rush/din.ts?${name}`) as typeof import('../src/web/minigames/horde-rush/din'); return () => { const din = new Din(); din.wake(); return { din, speaker: Speaker.all.at(-1)! } } }
-  Object.assign(globalThis, { Worker: Helper })
-  try {
-    const battle = await visit('helped'), { din, speaker } = battle()
-    din.frame(true, { feet: 1 })
-    const [helper] = Helper.all
-    assert.equal(new Set(helper.list.map(String)).size, LOOPS.length + NOISES.reduce((n, k) => n + SOUNDS[k].many, 0))
-    assert.equal(speaker.begun.length, 0, 'the page works out no loop')
-    din.play('boom')
-    assert.equal(speaker.begun.length, 1, 'a sound that is needed at once is not left out')
-    helper.answer(1)
-    din.frame(true, { feet: 1 })
-    assert.equal(speaker.live.filter(x => x.loop).length, 1, 'the feet are heard as soon as they are there')
-    helper.answer(1e9)
-    assert.ok(helper.ended)
-    const next = battle()
-    next.din.frame(true, { feet: 1, wings: 1, fire: 1, fray: 1 })
-    assert.equal(next.speaker.live.filter(x => x.loop).length, LOOPS.length)
-    assert.equal(Helper.all.length, 1, 'once a visit is enough')
+  const visit = async (name: string) => { const { Din } = await import(`../src/web/minigames/horde-rush/din.ts?${name}`) as typeof import('../src/web/minigames/horde-rush/din'); return () => { const din = new Din(() => new Helper() as unknown as Worker); din.wake(); return { din, speaker: Speaker.all.at(-1)! } } }
+  const battle = await visit('helped'), { din, speaker } = battle()
+  din.frame(true, { feet: 1 })
+  const [helper] = Helper.all
+  assert.equal(new Set(helper.list.map(String)).size, LOOPS.length + NOISES.reduce((n, k) => n + SOUNDS[k].many, 0))
+  assert.equal(speaker.begun.length, 0, 'the page works out no loop')
+  din.play('boom')
+  assert.equal(speaker.begun.length, 1, 'a sound that is needed at once is not left out')
+  helper.answer(1)
+  din.frame(true, { feet: 1 })
+  assert.equal(speaker.live.filter(x => x.loop).length, 1, 'the feet are heard as soon as they are there')
+  helper.answer(1e9)
+  assert.ok(helper.ended)
+  const next = battle()
+  next.din.frame(true, { feet: 1, wings: 1, fire: 1, fray: 1 })
+  assert.equal(next.speaker.live.filter(x => x.loop).length, LOOPS.length)
+  assert.equal(Helper.all.length, 1, 'once a visit is enough')
 
-    const alone = (await visit('alone'))()
-    alone.din.frame(true, { feet: 1 })
-    const broken = Helper.all[1]
-    broken.answer(1)
-    broken.onerror()
-    assert.ok(broken.ended)
-    alone.din.frame(true, { feet: 1, wings: 1, fire: 1, fray: 1 })
-    assert.equal(alone.speaker.live.filter(x => x.loop).length, LOOPS.length)
-    for (const d of [din, next.din, alone.din]) d.dispose()
-  } finally { Reflect.deleteProperty(globalThis, 'Worker') }
+  const alone = (await visit('alone'))()
+  alone.din.frame(true, { feet: 1 })
+  const broken = Helper.all[1]
+  broken.answer(1)
+  broken.onerror()
+  assert.ok(broken.ended)
+  alone.din.frame(true, { feet: 1, wings: 1, fire: 1, fray: 1 })
+  assert.equal(alone.speaker.live.filter(x => x.loop).length, LOOPS.length)
+  for (const d of [din, next.din, alone.din]) d.dispose()
 })

@@ -13,6 +13,7 @@ import { portraits, Studio } from './portraits'
 import { clamp } from './rng'
 import { Scenery } from './scenery'
 import { Vfx } from './vfx'
+import { aura, battleLivery, dress, flourish, type Livery } from './wardrobe'
 import { Works } from './works'
 
 const FOV = 34, NEAREST = 17, FARTHEST = 96
@@ -36,6 +37,7 @@ export class View {
   private scene = new THREE.Scene()
   private camera = new THREE.PerspectiveCamera(FOV, 1, 1, 260)
   private lib: ModelLibrary
+  private readonly outfit: Livery
   private studio: Studio
   private scenery: Scenery
   private critters: CritterView
@@ -70,7 +72,8 @@ export class View {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     renderer.shadowMap.autoUpdate = false
     const { map } = battle
-    this.lib = new ModelLibrary(shapes)
+    this.outfit = battle.level.chief ? battleLivery() : {}
+    this.lib = new ModelLibrary(dress(shapes, this.outfit))
     this.studio = new Studio(renderer, this.lib)
     this.land = new Land(map)
     const p = this.land.palette
@@ -239,7 +242,14 @@ export class View {
     vfx.calm = this.still.matches
     vfx.age(live, this.camera)
     if (b.fx.length) {
-      for (const e of b.fx) { this.blasts.event(e); this.critters.hear(e) }
+      let decorations = vfx.calm ? 1 : fx.thrift < .6 ? 2 : 5
+      for (const e of b.fx) {
+        this.blasts.event(e); this.critters.hear(e)
+        if (this.outfit.kill && decorations && e.k === 'die' && e.side === 0 && this.eye.sees(e.x, e.y ?? 0, e.z, 1)) {
+          flourish(fx, this.outfit.kill, e.x, e.y ?? 0, e.z, vfx.calm)
+          decorations--
+        }
+      }
       b.fx.length = 0
     }
     if (this.follow && b.hero.i >= 0) { const i = b.hero.i; this.gx += (b.crowd.x[i] - this.gx) * Math.min(1, dt * 4); this.gz += (b.crowd.z[i] - 2 - this.gz) * Math.min(1, dt * 4); this.confine() }
@@ -283,6 +293,7 @@ export class View {
     const { hero, crowd } = this.battle, { fx } = this, t = this.land.time.value
     if (hero.i >= 0) {
       const x = crowd.x[hero.i], z = crowd.z[hero.i]
+      if (this.outfit.aura) aura(fx, this.outfit.aura, x, z, this.vfx.calm)
       fx.mark(SPOT, x, z, .92 + Math.sin(t * 4) * .05, HERO, .85)
       if (hero.hp < hero.max - 1) fx.bar(x, 2.2, z, .75, hero.hp / hero.max, HEALTH)
       if (hero.route && this.goal) { fx.mark(SPOT, this.goal.x, this.goal.z, .5 + .1 * Math.sin(t * 7), HERO, .8); fx.beam(x, .15, z, this.goal.x, .15, this.goal.z, .05, HERO, .25, 0) }

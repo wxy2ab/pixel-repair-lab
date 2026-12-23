@@ -96,6 +96,13 @@ function gameFactoryNotices(): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
+  // Generated offline HTML contains the whole game. Scan the source entries only.
+  optimizeDeps: { entries: ['index.html', 'games/horde-rush/index.html', 'games/hero-towers/index.html'] },
+  // The training replay trees and generated builds can contain millions of files on a development machine.
+  server: { watch: { ignored: [
+    '**/release/**', '**/test-results*/**', '**/.local-data/**', '**/.portable-cache/**', '**/dist-standalone/**',
+    '**/training/mistvale/evolution*/**', '**/labs/.venv/**', '**/labs/.cache/**',
+  ] } },
   plugins: [react(), miniGameLevels(), mistvaleAssets(), jianghanAssets(), heroTowersAssets(), gameFactoryNotices(), mode === 'standalone' && {
     name: 'standalone-app-entry',
     transformIndexHtml: {

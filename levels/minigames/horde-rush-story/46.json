@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-46",
+  "game": "horde-rush-story",
+  "order": 46,
+  "scenario": 46,
+  "seed": 9874,
+  "title": {
+    "zh": "无人吹响的号角",
+    "en": "The Silent Horn"
+  }
+}

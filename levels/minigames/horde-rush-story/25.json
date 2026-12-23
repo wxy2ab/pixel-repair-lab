@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-25",
+  "game": "horde-rush-story",
+  "order": 25,
+  "scenario": 25,
+  "seed": 6073,
+  "title": {
+    "zh": "暗渠入口",
+    "en": "Aqueduct Mouth"
+  }
+}

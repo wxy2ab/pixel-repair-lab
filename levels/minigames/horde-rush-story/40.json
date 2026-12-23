@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-40",
+  "game": "horde-rush-story",
+  "order": 40,
+  "scenario": 40,
+  "seed": 8788,
+  "title": {
+    "zh": "环湖星图",
+    "en": "Stars over Salt"
+  }
+}

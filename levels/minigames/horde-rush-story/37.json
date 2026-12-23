@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-37",
+  "game": "horde-rush-story",
+  "order": 37,
+  "scenario": 37,
+  "seed": 8245,
+  "title": {
+    "zh": "山路茶摊",
+    "en": "A Cup on the Trail"
+  }
+}

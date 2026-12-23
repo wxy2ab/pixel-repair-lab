@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-trials-01",
+  "game": "horde-rush-story",
+  "order": 51,
+  "scenario": 51,
+  "seed": 72123,
+  "title": {
+    "zh": "孤桥箭雨",
+    "en": "Bridge of Arrows"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-38",
+  "game": "horde-rush-story",
+  "order": 38,
+  "scenario": 38,
+  "seed": 8426,
+  "title": {
+    "zh": "河床上的琴",
+    "en": "A Lute in the Riverbed"
+  }
+}

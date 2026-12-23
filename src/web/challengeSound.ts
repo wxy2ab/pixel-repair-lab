@@ -38,10 +38,14 @@ const sounds = {
 } satisfies Record<string, Voice[]>
 
 export type GameSoundCue = keyof typeof sounds
-const key = 'pixel-repair-lab:challenge-sound'
+const independent = typeof document !== 'undefined' && document.documentElement.dataset.game === 'horde-rush'
+const key = independent ? 'horde-rush:' + (location.protocol === 'file:' ? 'offline' : 'web') + ':sound' : 'pixel-repair-lab:challenge-sound'
 const oldKey = 'pixel-repair-lab:warehouse-sound'
 const gameKey = 'pixel-repair-lab:game-sound'
 function readEnabled(fallback = true) {
+  if (independent) {
+    try { return localStorage.getItem(key) !== 'off' } catch { return fallback }
+  }
   try { return (localStorage.getItem(key) ?? localStorage.getItem(gameKey) ?? localStorage.getItem(oldKey)) !== 'off' } catch { return fallback }
 }
 let enabled = readEnabled()

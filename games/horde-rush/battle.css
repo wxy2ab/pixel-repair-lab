@@ -1,0 +1,124 @@
+/* The station has a padded play area. The independent game owns its viewport. */
+.hr-entry {
+  min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px;
+  color: #fff1c5; background: #0e1725; text-align: center;
+}
+.hr-entry button, .horde-rush[data-slot] .hr-loading button {
+  border: 1px solid #f0c878; border-radius: 9px; background: #32281e; color: #fff1c5;
+  min-height: 44px; padding: 0 28px; cursor: pointer;
+}
+.horde-rush[data-slot] {
+  position: fixed; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  width: auto; height: auto; min-height: 0; border: 0; border-radius: 0;
+  --hr-glass: #0e1c30ee; --hr-line: #e2bd7359; --hr-gold: #ffda85;
+}
+.horde-rush[data-slot] * { box-sizing: border-box; }
+.horde-rush[data-slot] .hr-next { max-width: calc(100% - 16px); overflow: auto; scrollbar-width: thin; }
+.horde-rush[data-slot] .hr-call:disabled { opacity: 1; background: #3d3041f5; color: #ffdeaa; }
+.horde-rush[data-slot] .hr-sound { padding-inline: 10px; justify-content: center; }
+.horde-rush[data-slot] .hr-sound[aria-pressed=true] { color: #b1f8d6; }
+.hr-chief {
+  position: absolute; left: 8px; top: 56px; display: flex; align-items: center; gap: 8px;
+  max-width: min(340px, 49cqw); padding: 8px 13px 8px 6px; border: 1px solid #fbca6e;
+  background: linear-gradient(110deg, #522030f2, #1a1825f7); border-radius: 9px;
+  color: #fff5de; text-align: left; box-shadow: inset 0 0 0 3px #130f1e77, 0 4px 12px #0c101f77;
+}
+.hr-chief[data-rank=major] { border-color: #ff906f; background: linear-gradient(110deg, #7f2027f5, #220f1ef7); }
+.hr-chief > span { display: grid; gap: 2px; flex: 1; min-width: min(175px, 36cqw); }
+.hr-chief small { font-size: 12px; color: #ffd185; font-weight: 750; }
+.hr-chief strong { display: flex; justify-content: space-between; gap: 8px; font-size: 16px; }
+.hr-chief em { font-size: 12px; color: #f4dedc; }
+.hr-chief meter { appearance: none; background: #1c101a; width: 100%; height: 8px; border: 0; border-radius: 3px; }
+.hr-chief meter::-webkit-meter-bar { background: none; border: 0; height: 8px; }
+.hr-chief meter::-webkit-meter-optimum-value { background: linear-gradient(90deg, #e34251, #ffa869); }
+.hr-chief meter::-moz-meter-bar { background: linear-gradient(90deg, #e34251, #ffa869); }
+.hr-save-error {
+  position: absolute; right: 8px; top: 56px; color: #ffe1b8; font-weight: 800;
+  padding: 7px 12px; background: #661f27f5; border-radius: 8px; border: 1px solid #ff9c82;
+}
+.horde-rush[data-slot] .hr-veil { background: #0b101db5; backdrop-filter: blur(4px); }
+.horde-rush[data-slot] .hr-sheet {
+  position: relative; border-radius: 15px; border: 1px solid #d4ac64; padding: 26px; gap: 14px;
+  background: radial-gradient(ellipse at top, #294367 0, transparent 65%), #101c2e;
+  box-shadow: inset 0 0 0 4px #0f192a, inset 0 0 0 5px #efd49344, 0 24px 50px #070d1ddd;
+  scrollbar-width: thin; scrollbar-color: #b99758 transparent;
+}
+.horde-rush[data-slot] .hr-sheet:focus-visible { outline: none; }
+.hr-standard { position: absolute; top: 5px; left: 22px; filter: drop-shadow(0 2px 4px #070d1d99); }
+.hr-standard ~ .hr-brow { max-width: calc(100% - 80px); }
+.horde-rush[data-slot] .hr-brow { letter-spacing: .06em; }
+.horde-rush[data-slot] .hr-brief { align-items: stretch; width: 100%; }
+.horde-rush[data-slot] .hr-brief > div {
+  min-width: 0; flex: 1 1 28%; padding: 8px 4px; border-radius: 6px; background: #09121f99;
+}
+.horde-rush[data-slot] .hr-choices { width: 100%; gap: 11px; }
+.horde-rush[data-slot] .hr-choices > * { flex: 1; min-width: 30%; padding: 6px; border-radius: 8px; }
+.horde-rush[data-slot] .hr-choices button:hover { filter: brightness(1.15); }
+.horde-rush[data-slot] .hr-choices button[aria-pressed=true] { color: #b1f8d6; border-color: #729e8e; }
+.hr-command { font-size: 12px; color: var(--hr-dim); }
+.hr-save { color: #b1f8d6; }
+.horde-rush[data-save=error] .hr-save { color: #ffc2ac; }
+.horde-rush[data-slot] .hr-help { border-top: 1px solid #d4ac6440; }
+.horde-rush[data-slot] .hr-help[open] summary { color: var(--hr-gold); }
+.horde-rush[data-slot] .hr-next { max-width: calc(100% - 142px); }
+.horde-rush[data-slot]:has(.hr-coach) :is(.hr-intel, .hr-next) { display: none; }
+.hr-intel {
+  position: absolute; top: 56px; right: 8px; display: flex; align-items: center; gap: 7px;
+  min-height: 42px; padding: 6px 12px; color: #ffe4ab; background: var(--hr-glass); border: 1px solid #d3b773;
+  box-shadow: 0 3px 0 #0a112299; border-radius: 11px;
+}
+.hr-intel kbd { border: 1px solid #ebb65480; padding: 3px 5px; border-radius: 4px; }
+.hr-intel span {
+  position: absolute; top: calc(100% + 6px); right: 0; padding: 6px 9px;
+  width: min(240px, 34cqw); text-align: left; font-size: 12px;
+  border-radius: 7px; color: #ffdb89; background: #101827ee; pointer-events: none;
+}
+.horde-rush[data-slot][data-save=error] .hr-intel { display: none; }
+.horde-rush[data-slot][data-overlay=intel] .hr-sheet {
+  width: min(650px,100%); padding: 0 20px 20px; align-content: start; grid-auto-rows: max-content;
+}
+.hr-intel-bar {
+  position: sticky; top: 0; z-index: 1; background: #192944;
+  display: flex; gap: 10px; justify-content: space-between; align-items: center; width: 100%;
+  padding: 13px 0 10px; border-bottom: 1px solid #d4ac6461;
+}
+.hr-intel-bar strong { font-size: 17px; color: #ffda85; }
+.hr-intel-bar small { color: var(--hr-dim); }
+.hr-intel-bar button {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 38px;
+  padding: 0 11px; color: #241501; background: #ffcf74; font-weight: 900; border-radius: 7px;
+}
+.hr-results { display: grid; gap: 6px; width: 100%; color: #c3d7eb; font-size: 13px; }
+.hr-record { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; color: #fff1d7; }
+.hr-record strong { color: #ffda85; }
+.hr-results summary { cursor: pointer; font-weight: 700; padding: 9px; background: #080f2059; color: #ffe7af; border-radius: 6px; }
+.hr-results details > :is(p,small) { display: block; margin-top: 8px; }
+.hr-damage { display: grid; grid-template-columns: minmax(6em, 1fr) 2fr 5em; align-items: center; margin-top: 5px; text-align: left; }
+.hr-damage i { height: 7px; border-radius: 5px; overflow: hidden; background: #060e28; }
+.hr-damage i b { display: block; height: 100%; background: linear-gradient(90deg,#d68d39,#ffde93); }
+.hr-damage > b { text-align: right; }
+@container horde-rush (max-width: 640px) {
+  .hr-chief { top: 92px; max-width: calc(100% - 102px); padding: 4px 9px; }
+  .hr-chief > span { min-width: 0; }
+  .hr-intel { top: 92px; right: 6px; padding: 5px 9px; }
+  .hr-intel :is(kbd, span) { display: none; }
+  .horde-rush[data-slot] .hr-next { max-width: calc(100% - 101px); }
+  .horde-rush[data-slot][data-overlay=intel] .hr-sheet { padding-inline: 12px; }
+  .hr-intel-bar { gap: 5px; }
+  .hr-intel-bar strong { font-size: 14px; }
+  .hr-intel-bar button { padding-inline: 8px; }
+  .hr-chief strong { font-size: 14px; }
+  .hr-save-error { top: 92px; }
+  .horde-rush[data-slot] .hr-sheet { padding: 18px 14px; gap: 10px; }
+  .horde-rush[data-slot] .hr-choices > * { min-width: 42%; }
+  .horde-rush[data-slot] .hr-choices .hr-main { flex-basis: 100%; }
+  .horde-rush[data-tool] .hr-chief { display: none; }
+}
+@container horde-rush (max-height: 500px) {
+  .horde-rush[data-slot] .hr-sheet { padding: 15px; gap: 8px; }
+  .horde-rush[data-slot] .hr-choices > * { min-width: 17%; min-height: 40px; }
+  .hr-chief em { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .horde-rush[data-slot] :is(.hr-sheet, .hr-banner, .hr-toast, .hr-pin i, [data-point]) { animation: none; }
+}

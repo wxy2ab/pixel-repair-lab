@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-trials-07",
+  "game": "horde-rush-story",
+  "order": 57,
+  "scenario": 57,
+  "seed": 91749,
+  "title": {
+    "zh": "霜谷碎甲",
+    "en": "Frostbreak"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "mini-game",
+  "id": "mini-horde-rush-story-13",
+  "game": "horde-rush-story",
+  "order": 13,
+  "scenario": 13,
+  "seed": 3901,
+  "title": {
+    "zh": "沙湖上空",
+    "en": "Above the Salt Lake"
+  }
+}
