@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { Biome, LevelDef } from './types'
+import { CHAPTER_INTERVAL } from './endlessBosses'
 import type { BattleVfx } from './vfx'
 
 /** The back tree in the eastern orchard. Select by position so rearranging the decor list is harmless. */
@@ -16,12 +17,15 @@ export function strangeTree(level: LevelDef): number {
 /** A deliberate drop and rebound, independent of the smaller shakes from individual blows. */
 export class BossEntrance {
   private elapsed = -1
+  private arrivedWave = 0
   x = 0
   y = 0
   roll = 0
 
   arrive(level: LevelDef, wave: number, tier: number, reduced: boolean) {
-    if (reduced || this.elapsed !== -1 || level.endless || level.region < 4 || tier !== 3 || wave !== level.waves.length) return false
+    if (reduced || tier !== 3 || wave === this.arrivedWave) return false
+    if (level.endless ? !level.bossTeams || wave % CHAPTER_INTERVAL !== 0 : level.region < 4 || wave !== level.waves.length) return false
+    this.arrivedWave = wave
     this.elapsed = 0
     return true
   }

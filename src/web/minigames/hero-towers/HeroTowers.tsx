@@ -515,7 +515,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
             if (endless) endlessRecord(ev.index + 1)
             const boss = ev.boss
             const wave = engine.upcoming(ev.index)
-            const label = boss ? L(wave?.elite ? T.eliteWave : boss === 3 ? T.bossFinal : boss === 2 ? T.bossBig : T.bossMini) : ''
+            const label = boss ? L(wave?.encounter?.name ?? (wave?.elite ? T.eliteWave : boss === 3 ? T.bossFinal : boss === 2 ? T.bossBig : T.bossMini)) : ''
             const horde = wave?.horde ? (zh ? '军团来袭' : 'Horde') + ' ×' + wave.groups.reduce((n, g) => n + g.count, 0) : ''
             const sub = [label, horde, ev.bonus ? L(T.early) + ' +' + ev.bonus : ''].filter(Boolean).join(' · ')
             setBanner({ id: now + ev.index, text: L(T.waveStart(ev.index + 1)), tone: boss ? 'boss' : 'wave', sub })
@@ -536,7 +536,12 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
           } else if (ev.t === 'boss') {
             const profile = engine.level.duels && bossProfile(ev.kind)
             const name = L(ENEMIES[ev.kind].name)
-            setBanner({ id: now + 1000, text: profile ? name : L(T.bossArrives), tone: 'boss',
+            const team = engine.level.bossTeams && engine.upcoming(engine.wave - 1)?.encounter
+            if (team) {
+              // Keep one stable introduction while the companions march in.
+              if (ev.kind === team.members[0].kind) setBanner({ id: now + 1000, tone:'boss',
+                text: L(team.name) + ' · ' + name, sub: L(team.counter) })
+            } else setBanner({ id: now + 1000, text: profile ? name : L(T.bossArrives), tone: 'boss',
               sub: profile ? 'Ⅰ · ' + L(profile.first.name) + ' · ' + L(profile.first.counter) : name })
           } else if (ev.t === 'heroLevel') {
             setToast({ id: now, text: (zh ? '英雄升到 ' : 'Hero reached level ') + ev.level + (zh ? ' 级，获得技能点' : ' · skill point earned') })

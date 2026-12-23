@@ -6,6 +6,9 @@ export type BossArt = 'crush'|'volley'|'nova'|'bind'|'silence'|'charge'|'summon'
 export interface BossZone { x: number; z: number; r: number }
 export interface BossEvent {
   t: 'duel'
+  cooperation?: boolean
+  partners?: number[]
+  finisher?: boolean
   stage: 'enter' | 'windup' | 'release' | 'impact' | 'interrupt' | 'transform' | 'death'
   by: number; kind: string; tier: 1|2|3; phase: 1|2; aspect: BossAspect; art: BossArt
   chapter: boolean; x: number; y: number; z: number; zones: BossZone[]; duration: number
@@ -26,6 +29,8 @@ export interface BossProfile {
   siege?: BossSkill
 }
 export interface BossCast {
+  /** Endless bonus casts record their linked IDs. A solo cast has an empty list. */
+  partners?: number[]
   skill: BossSkill
   remaining: number
   duration: number
@@ -38,6 +43,9 @@ export interface BossCast {
 }
 export const ASCEND_SECONDS = 1.25
 export interface BossDuel {
+  bond?: import('./endlessBosses').BossBond
+  /** Actual HP recovered through passive regeneration in an endless boss run. */
+  regrown?: number
   /** Simulation age when the last spell fired. Keeps its follow-through distinct from melee. */
   releasedAt?: number
   phase: 1 | 2

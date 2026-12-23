@@ -4,6 +4,7 @@ import { useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboa
 import type { Locale } from '../../../shared/types'
 import { ENEMIES, TRAIT_TEXT } from './enemies'
 import { additionalSquads, NextThreat } from './EnemyGuide'
+import { chapterTitle, encounterTitle } from './BossHud'
 import type { Engine } from './engine'
 import { GameIcon } from './icons'
 import { T, THEME_TEXT } from './text'
@@ -89,12 +90,20 @@ export function NextWave({ wave, locale, onIntel, duels = false }: {
 
   const { folded, at } = layout
   const total = wave.groups.reduce((n, g) => n + g.count, 0)
-  const boss = wave.boss ? L(wave.elite ? T.eliteWave : wave.boss === 3 ? T.bossFinal : wave.boss === 2 ? T.bossBig : T.bossMini) : ''
+  const { encounter, plan } = wave
+  const boss = encounter ? encounterTitle(encounter, wave.boss, locale)
+    : wave.boss ? L(wave.elite ? T.eliteWave : wave.boss === 3 ? T.bossFinal : wave.boss === 2 ? T.bossBig : T.bossMini) : ''
   const theme = wave.horde ? (locale === 'zh' ? '军团' : 'Horde') : wave.theme && THEME_TEXT[wave.theme] ? L(THEME_TEXT[wave.theme]) : ''
-  const plan = wave.plan
   const more = additionalSquads(plan, locale)
-  const title = [L(T.incoming) + ' ' + (wave.index + 1), plan ? L(plan.name) : theme, boss].filter(Boolean).join(' · ')
+  const title = [L(T.incoming) + ' ' + (wave.index + 1), encounter ? boss : plan ? L(plan.name) : theme, encounter ? L(encounter.name) : boss].filter(Boolean).join(' · ')
+  // Keep the leader and escort count legible even when the intel bar starts folded.
+  const escorts = encounter ? encounter.members.length - 1 : 0
+  const compactBoss = wave.boss === 3 && escorts ? (locale === 'zh' ? L(chapterTitle) : 'Chapter') + ' +' + escorts : boss
+  const badge = encounter && '#' + (wave.index + 1) + ' · ' + compactBoss
+  // Keep every boss among the visible chips even in waves with many infantry groups.
+  const groups = encounter ? [...wave.groups].sort((a,b) => (ENEMIES[b.kind].boss ?? 0) - (ENEMIES[a.kind].boss ?? 0)) : wave.groups
   return <aside className="ht-next" ref={panel} aria-label={L(T.incoming)} data-plan={!!plan || undefined}
+    data-encounter={encounter?.members.length}
     data-folded={folded || undefined} data-placed={at ? true : undefined} data-dragging={dragging || undefined}
     style={at ? { '--x': at.x, '--y': at.z } as CSSProperties : undefined}>
     <header>
@@ -106,17 +115,18 @@ export function NextWave({ wave, locale, onIntel, duels = false }: {
         if (event.detail > 0 && dragged.current) { dragged.current = false; return }
         change({ ...latest.current, folded: !folded })
       }}>
-      <GameIcon name="grip" size={14} /><span>{title}</span>
-      <small>{locale === 'zh' ? '第 ' + (wave.index + 1) + ' 波' : 'Wave ' + (wave.index + 1)}{plan && ' · ' + L(plan.name)}</small>
-      {more && <strong className="ht-next-more">{more}</strong>}
+      <GameIcon name="grip" size={14} /><span>{badge ?? title}</span>
+      <small>{badge ?? (locale === 'zh' ? '第 ' + (wave.index + 1) + ' 波' : 'Wave ' + (wave.index + 1)) + (plan ? ' · ' + L(plan.name) : '')}</small>
+      {!encounter && more && <strong className="ht-next-more">{more}</strong>}
       <b>×{total}</b><GameIcon name={folded ? 'unfold' : 'fold'} size={16} /></button>
     <button type="button" className="ht-next-guide" aria-haspopup="dialog" onClick={onIntel}
       title={locale === 'zh' ? '敌情手册 (I)' : 'Enemy intel (I)'}>{locale === 'zh' ? '敌情' : 'Intel'}</button>
     </header>
     <span id="ht-next-hint" hidden>{L(folded ? T.nextUnfold : T.nextFold)}</span>
-    {!folded && (wave.tactics || duels) && <NextThreat wave={wave} locale={locale} duels={duels} />}
-    {!folded && plan && <p className="ht-next-plan"><GameIcon name="sword" size={16} /><span>{L(plan.counter)}</span></p>}
-    {!folded && <div>{wave.groups.map((g, i) => {
+    {!folded && (encounter || wave.tactics || duels) && <NextThreat wave={wave} locale={locale} duels={duels} />}
+    {!folded && plan && <p className="ht-next-plan"><GameIcon name="sword" size={16} /><span>
+      {encounter && L(plan.name) + ' · '}{L(plan.counter)}</span></p>}
+    {!folded && <div>{groups.map((g, i) => {
       const en = ENEMIES[g.kind]
       const counter = en.absorb ? T.pierceGuard : en.ward ? T.shootWeaver : undefined
       const hint = (counter || !en.traits.length) && en.blurb ? L(en.blurb) : en.traits.map(t => L(TRAIT_TEXT[t])).join(' · ')

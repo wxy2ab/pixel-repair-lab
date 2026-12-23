@@ -70,7 +70,7 @@
 @keyframes ht-glow { 50% { box-shadow: 0 3px 20px #ffd16699; } }
 
 /* ------------------------------------------------------------ boss and wave */
-.ht-boss { --boss-hue: #ff7884; box-sizing: border-box; justify-self: center; width: min(460px, 100%); padding: 4px 9px 7px;
+.ht-boss { --boss-hue: #ff7884; container: boss-hud / inline-size; box-sizing: border-box; justify-self: center; width: min(460px, 100%); padding: 4px 9px 7px;
   border-radius: 11px; background: linear-gradient(110deg,#281827f5,#0d1324f2); border: 1px solid var(--boss-hue); box-shadow: 0 3px 16px #0008;
   font-size: .86rem; line-height: 1.25; font-weight: 700; }
 .ht-boss header { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
@@ -84,9 +84,30 @@
 .ht-boss-life { position: relative; height: 8px; border-radius: 5px; background: #050610; box-shadow: 0 0 0 1px #ffffff26; }
 .ht-boss-life i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#d51951,#ff5660 56%,var(--boss-hue));
   box-shadow: inset 0 2px 1px #fff4; transition: width .1s linear; }
-.ht-boss[data-phase] .ht-boss-life::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: #fff3bc; box-shadow: 0 0 2px #000; }
+.ht-boss[data-phase] > .ht-boss-life::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: #fff3bc; box-shadow: 0 0 2px #000; }
 .ht-boss[data-ascending] { box-shadow: 0 0 14px var(--boss-hue), inset 0 0 14px #ffeab333; }
 .ht-boss-glyph { flex: none; width: 20px; height: 20px; }
+.ht-boss-quarter { position: absolute; top: -2px; bottom: -2px; width: 3px; background: #ffdb62; box-shadow: 0 0 3px #431015; }
+.ht-boss-judgment { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; color: #ffe09d; }
+.ht-boss-role { color: #ffdb93; font-size: .75rem; }
+.ht-boss-buff { display: inline-flex; }
+.ht-boss-buff .ht-boss-glyph, .ht-boss-ally .ht-boss-glyph { width: 14px; height: 14px; }
+.ht-boss-team { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 9px; margin-top: 6px; }
+.ht-boss-ally { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; font-size: .77rem; }
+.ht-boss-ally[data-linked] { color: #ffdf8a; }
+.ht-boss-ally[data-linked] .ht-boss-life { box-shadow: 0 0 0 1px #ffdc75, 0 0 6px #ffd16688; }
+.ht-boss-ally strong { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.ht-boss-ally time { display: inline-flex; align-items: center; gap: 2px; color: var(--ht-gold); white-space: nowrap; }
+.ht-boss-ally .ht-boss-life { flex: 0 0 100%; height: 4px; }
+@container boss-hud (max-width: 410px) {
+  .ht-boss header small, .ht-boss-hp, .ht-boss-ally .ht-boss-role { display: none; }
+  .ht-boss-ally { font-size: .72rem; column-gap: 3px; }
+}
+@container boss-hud (max-width: 315px) {
+  .ht-boss-ally[data-casting] .ht-boss-buff { display: none; }
+  .ht-boss-cast small { display: none; }
+  .ht-boss .ht-boss-cast .ht-boss-counter { grid-column: 2 / -1; }
+}
 .ht-boss-change { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 7px; color: #ffe3a7; }
 .ht-boss-cast { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 4px 8px; margin-top: 8px; }
 .ht-cast-clock { position: relative; grid-row: 1 / 3; align-self: center; display: grid; place-items: center; width: 36px; height: 36px;
@@ -126,6 +147,10 @@
 .ht-next-threat span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ht-next[data-plan] { border-color: #ab995aab; }
 .ht-next[data-plan] .ht-next-bar { color: #ffe29a; }
+.ht-next[data-encounter] { border-color: #f19073bc; }
+.ht-next[data-encounter] .ht-next-bar, .ht-next-encounter b { color: #ffc7af; }
+.ht-next-encounter span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+.ht-next[data-encounter] .ht-next-plan span { -webkit-line-clamp: 1; }
 .ht-next-more { flex: none; white-space: nowrap; padding: 2px 4px; border-radius: 5px; background: #674330; color: #ffdcb3; font-size: .77rem; }
 .ht-next-plan { display: flex; align-items: flex-start; gap: 6px; min-width: 0; margin: 0; padding: 1px 9px 7px; line-height: 1.4; color: var(--ht-mint); }
 .ht-next-plan svg { flex: none; margin-top: 1px; }
@@ -144,9 +169,9 @@
 @container hero-towers (max-width: 460px) {
   .ht-next-bar span { display: none; }
   .ht-next-bar small { display: block; flex: 1; font-size: inherit; white-space: nowrap; }
-  .hero-towers .ht-next[data-plan] { max-width: min(300px, 100% - 16px); }
-  .hero-towers .ht-next[data-plan] .ht-next-bar { gap: 4px; padding-inline: 5px; }
-  .ht-next[data-plan] .ht-next-bar small { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .hero-towers .ht-next:is([data-plan],[data-encounter]) { max-width: min(300px, 100% - 16px); }
+  .hero-towers .ht-next:is([data-plan],[data-encounter]) .ht-next-bar { gap: 4px; padding-inline: 5px; }
+  .ht-next:is([data-plan],[data-encounter]) .ht-next-bar small { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
 .ht-next-bar b { color: var(--ht-gold); }
 .ht-next-bar svg { flex: none; }
@@ -491,8 +516,9 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
 }
 @container hero-towers (320px <= height <= 460px) and (width >= 560px) {
   /* Landscape phones keep the plan and intel button until a live boss or panel needs that space. */
-  .hero-towers:not([data-aiming]):not(:has(.ht-panel, .ht-boss)) .ht-next[data-plan] { display: grid; --ht-next-foot: 78px; }
-  .ht-next[data-plan] > div { display: none; }
+  .hero-towers:not([data-aiming]):not(:has(.ht-panel, .ht-boss)) .ht-next:is([data-plan],[data-encounter]) { display: grid; --ht-next-foot: 78px; }
+  .ht-next:is([data-plan],[data-encounter]) > div { display: none; }
+  .ht-next-encounter, .ht-next[data-encounter] .ht-next-plan { padding-block: 1px 3px; line-height: 1.2; }
 }
 @container hero-towers (max-height: 530px) {
   .ht-build { padding: 6px; gap: 4px; }
@@ -623,6 +649,7 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
 .ht-guide-scroll { overflow: auto; overscroll-behavior: contain; padding: 0 14px 14px; scrollbar-color: #7185a2 #101c32; }
 .ht-guide-plan { margin-bottom: 9px; padding: 9px 12px; border-radius: 9px; border: 1px solid #e5c56c63;
   background: linear-gradient(115deg,#71512d57,#243b4c66); overflow-wrap: anywhere; }
+.ht-guide-encounter { border-color: #fb927177; background: linear-gradient(120deg,#702e3159,#301c2d70); }
 .ht-guide-plan h3 small { margin-left: auto; font-weight: 500; }
 .ht-guide-plan ol { list-style: none; padding: 0; margin: 0; }
 .ht-guide-plan li { margin-top: 6px; }
@@ -680,6 +707,19 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
   .ht-boss-cast { grid-template-columns: 30px minmax(0,1fr) auto; gap: 3px 5px; margin-top: 6px; }
   .ht-cast-clock { width: 30px; height: 30px; }
   .ht-boss-break { font-size: .71rem; min-width: 70px; }
+}
+@container hero-towers (height <= 460px) {
+  .ht-boss { padding-block: 2px 4px; line-height: 1.15; }
+  .ht-boss header { margin-bottom: 2px; gap: 4px; }
+  .ht-boss-team, .ht-boss-cast { margin-top: 4px; row-gap: 2px; }
+  .ht-boss-ally { row-gap: 1px; }
+}
+@container hero-towers (height <= 460px) and (width >= 760px) {
+  /* Use the space beside the main health meter for escorts. Keep the warning full width. */
+  .ht-boss:has(.ht-boss-team) { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: 12px; }
+  .ht-boss-team { grid-area: 1 / 2 / 3 / 3; grid-auto-flow: row; align-content: center; margin: 0; gap: 3px; }
+  .ht-boss-ally .ht-boss-role { display: none; }
+  .ht-boss-cast, .ht-boss-change, .ht-boss-judgment { grid-column: 1 / -1; }
 }
 @media (max-width: 480px), (max-height: 450px) {
   .ht-enemy-guide[open] { font-size: .85rem; }

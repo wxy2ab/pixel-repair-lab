@@ -2,7 +2,8 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Locale } from '../../../shared/types'
 import { ENEMIES, TRAIT_TEXT } from './enemies'
 import { bossProfile } from './bossDuels'
-import { BossGlyph, BossMechanics } from './BossHud'
+import { BossGlyph, BossMechanics, bossRole, chapterTitle, encounterTitle } from './BossHud'
+import type { EndlessEncounter } from './endlessBosses'
 import { ENEMY_GLYPHS, enemyStatuses, type EnemyGlyph } from './enemyGlyphs'
 import { enemyIntel, interruptHint, tacticName, tacticsStage } from './enemyTactics'
 import type { Enemy, Engine } from './engine'
@@ -54,11 +55,13 @@ export function EnemyStatus({ enemy, locale }: { enemy: Enemy; locale: Locale })
   const cast = enemy.combat?.cast
   const duel = enemy.duel
   const ability = duel?.cast?.skill ?? (duel?.phase === 1 ? duel.profile.first : duel?.profile.second)
+  const bond = duel?.bond
   const kit = enemy.combat?.kit
   const icons = enemyStatuses(enemy)
   return <>
     {duel && ability && <div className="ht-casting">
-      <BossGlyph art={ability.art} />{duel.phase === 1 ? 'Ⅰ' : 'Ⅱ'} · {ability.name[locale]}
+      <BossGlyph art={ability.art} />{bond && ability === bond.member.skill ? bossRole(bond.member, locale)
+        : ability === bond?.encounter.finisher ? (locale === 'zh' ? '终裁' : 'Final strike') : duel.phase === 1 ? 'Ⅰ' : 'Ⅱ'} · {ability.name[locale]}
       {duel.cast && <progress max={duel.cast.duration} value={duel.cast.duration - duel.cast.remaining} />}
     </div>}
     {cast && <div className="ht-casting">
@@ -87,6 +90,11 @@ function warning(groups: Group[], stage: number) {
 }
 
 export function NextThreat({ wave, locale, duels }: { wave: Wave; locale: Locale; duels: boolean }) {
+  if (wave.encounter) {
+    const lead = wave.encounter.members.find(m => m.role === 'leader') ?? wave.encounter.members[0]
+    return <p className="ht-next-threat ht-next-encounter"><BossGlyph art={lead.skill.art} />
+      <span><b>{wave.encounter.name[locale]}</b> · {wave.encounter.counter[locale]}</span></p>
+  }
   if (duels && wave.boss) {
     const boss = wave.groups.find(g => ENEMIES[g.kind].boss === wave.boss)
     const opener = boss && bossProfile(boss.kind)?.first
@@ -183,10 +191,20 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
     return groups.map(g => {
       const skills = enemyIntel(g.kind, g.stage)
       const profile = engine.level.duels ? bossProfile(g.kind) : undefined
-      const rank = profile ? 3 : skills.some(isCast) ? 2 : skills.length ? 1 : 0
-      return { ...g, profile, skills, rank }
+      const bond = g.boss?.duel?.bond
+      const encounter = bond?.encounter ?? wave?.encounter
+      const member = bond?.member ?? wave?.encounter?.members.find(m => m.kind === g.kind)
+      const rank = member && profile?.chapter ? 5 : member?.role === 'leader' ? 4 : profile ? 3 : skills.some(isCast) ? 2 : skills.length ? 1 : 0
+      return { ...g, profile, skills, rank, member, finisher:encounter?.finisher }
     }).sort((a, b) => b.priority - a.priority || b.rank - a.rank || (ENEMIES[b.kind].boss ?? 0) - (ENEMIES[a.kind].boss ?? 0))
   }, [wave, field, engine])
+  // A wave can start before the previous group falls. Never group live teams by boss kind.
+  const encounters = new Map<number, EndlessEncounter>()
+  if (wave?.encounter) encounters.set(wave.index + 1, wave.encounter)
+  for (const { boss } of rows) {
+    const bond = boss?.duel?.bond
+    if (bond) encounters.set(bond.wave, bond.encounter)
+  }
 
   return <dialog ref={dialog} className="ht-enemy-guide" aria-label={L(heading)}
     onCancel={event => { event.preventDefault(); onClose() }}
@@ -206,9 +224,10 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
       <select aria-label={L(T.wave)} value={page} onChange={e => { setPage(Number(e.target.value)); setLegend(false) }}>
         {field.length > 0 && <option value={-1}>{zh ? '场上敌军' : 'On the field'} · ×{field.reduce((n, g) => n + g.count, 0)}</option>}
         {waves.map(w => <option key={w.index} value={w.index}>
-          {[L(waveLabel(w.index + 1)), w.plan && L(w.plan.name), additionalSquads(w.plan, locale),
+          {[L(waveLabel(w.index + 1)), w.encounter && encounterTitle(w.encounter, w.boss, locale), w.encounter && L(w.encounter.name),
+            w.plan && L(w.plan.name), additionalSquads(w.plan, locale),
             '×' + w.groups.reduce((n, g) => n + g.count, 0), w.horde && (zh ? '军团' : 'Horde'),
-            w.boss && (zh ? '首领' : 'Boss'), w.danger && L(w.danger.name), engine.wave > 0 && w.index === engine.wave && L(T.incoming)].filter(Boolean).join(' · ')}
+            w.boss && !w.encounter && (zh ? '首领' : 'Boss'), w.danger && L(w.danger.name), engine.wave > 0 && w.index === engine.wave && L(T.incoming)].filter(Boolean).join(' · ')}
         </option>)}
       </select>
       <button type="button" aria-pressed={showLegend} onClick={() => setLegend(!showLegend)}>
@@ -216,6 +235,11 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
       </button>
     </div>
     <div key={showLegend ? 'legend' : page} tabIndex={0} className="ht-guide-scroll">
+      {!showLegend && [...encounters].map(([number, encounter]) => <section key={number} className="ht-guide-plan ht-guide-encounter">
+        <h3><GameIcon name="skull" size={18} />{L(encounter.name)}<small>{L(waveLabel(number))}</small></h3>
+        <p>{L(encounter.detail)}</p>
+        <p className="ht-guide-counter"><GameIcon name="sword" size={16} />{L(encounter.counter)}</p>
+      </section>)}
       {!showLegend && wave?.plan && <section className="ht-guide-plan">
         <h3><GameIcon name="flag" size={18} />{zh ? '进攻顺序' : 'Attack order'}
           <small>{zh ? '从本波开始计时' : 'Time from wave start'}</small></h3>
@@ -228,14 +252,17 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
           <p className="ht-guide-counter"><GameIcon name="sword" size={16} />{L(attack.counter)}</p>
         </li>)}</ol>
       </section>}
-      {showLegend ? <StatusLegend locale={locale} duels={!!engine.level.duels} /> : rows.map(({ kind, stage, count, skills, profile, boss, guarded }) => {
+      {showLegend ? <StatusLegend locale={locale} duels={!!engine.level.duels} /> : rows.map(({ kind, stage, count, skills, profile, boss, guarded, member, finisher }) => {
         const def = ENEMIES[kind]
         const showGuard = guarded === undefined ? engine.level.reinforced && openingGuard(def, stage) > 0 : guarded > 0
         return <article key={kind + '-' + (boss?.id ?? stage)}>
           <h3>{L(def.name)} <b>{boss ? Math.ceil(100 * boss.hp / boss.maxHp) + '%' : '×' + count}</b>
-            {def.boss && <small>{L(def.boss === 1 ? T.bossMini : def.boss === 2 ? T.bossBig : T.bossFinal)}</small>}
+            {def.boss && <small>{member && profile?.chapter ? L(chapterTitle)
+              : L(def.boss === 1 ? T.bossMini : def.boss === 2 ? T.bossBig : T.bossFinal)}</small>}
             {def.flying && <small>{L(TRAIT_TEXT.air)}</small>}</h3>
           <div className="ht-guide-stats">
+            {member && <span className="ht-boss-role">{boss?.duel?.bond && L(waveLabel(boss.duel.bond.wave)) + ' · '}
+              {bossRole(member, locale)} · {zh ? '第 ' + (member.path + 1) + ' 路' : 'Lane ' + (member.path + 1)}</span>}
             <span>{zh ? '护甲' : 'Armor'} {Math.round(def.armor * 100)}%</span>
             <span>{zh ? '魔抗' : 'Magic resist'} {Math.round(def.mr * 100)}%</span>
             <span>{zh ? '漏怪扣血' : 'Lives lost'} {def.lives}</span>
@@ -247,7 +274,8 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
             {zh ? ' · 首次受击若为物理伤害，减免 55%。先用快箭破防，或用魔法穿过格挡。'
               : ' · If the first hit is physical, it deals 55% less damage. Lead with a quick arrow or bypass the guard with magic.'}
           </p>}
-          {profile && def.boss && <BossMechanics profile={profile} tier={def.boss} live={boss} rate={rate} locale={locale} />}
+          {profile && def.boss && <BossMechanics profile={profile} tier={def.boss} live={boss} rate={rate} locale={locale}
+            member={member} finisher={finisher} />}
           {skills.map(skill => <section key={skill.kind}>
             <h4><SkillGlyph skill={skill} />{L(skill.name)}</h4>
             <p>{L(skill.detail)}</p>

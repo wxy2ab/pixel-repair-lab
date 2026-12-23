@@ -43,15 +43,23 @@ test('all eight landscapes accept custom lane counts with usable tower pads and 
   })
 })
 
-test('endless armies grow on every difficulty with exactly one mini or great boss on the appropriate wave', () => {
+test('endless armies grow on every difficulty and add duos, trios and chapter finales on schedule', () => {
   for (const difficulty of DIFFICULTY_ORDER) {
     let size = 0, hp = 0
     for (let w = 1; w <= 200; w++) {
       const def = endlessWave(1234, 4, difficulty, w)
-      const tier = w % 10 === 0 ? 2 : w % 5 === 0 ? 1 : undefined
+      const tier = w % 25 === 0 ? 3 : w % 10 === 0 ? 2 : w % 5 === 0 ? 1 : undefined
       assert.equal(def.boss, tier)
       const bosses = def.groups.filter(g => ENEMIES[g.kind].boss)
-      assert.equal(bosses.length, tier ? 1 : 0)
+      const sizeOfTeam = !tier ? 0 : w >= 90 && tier > 1 ? 3 : w >= 55 || w >= 30 && w % 10 === 0 ? 2 : 1
+      assert.equal(bosses.length,sizeOfTeam)
+      assert.equal(new Set(bosses.map(g => g.kind)).size,sizeOfTeam)
+      assert.equal(new Set(bosses.map(g => g.path)).size,sizeOfTeam)
+      if (w < 25 || !tier) assert.equal(def.encounter,undefined)
+      else {
+        assert.deepEqual(def.encounter!.members.map(m => m.kind),bosses.map(g => g.kind))
+        assert.equal(!!def.encounter!.finisher,tier === 3)
+      }
       if (tier) {
         assert.equal(bosses[0].count, 1)
         assert.equal(ENEMIES[bosses[0].kind].boss, tier)
@@ -66,7 +74,7 @@ test('endless armies grow on every difficulty with exactly one mini or great bos
   }
 })
 
-test('coordinated orders grow in number, variety and skill coverage without rerolling the bosses', () => {
+test('coordinated orders grow in number, variety and skill coverage while preserving non-chapter leaders', () => {
   for (const seed of [1,719,2019,0xffffffff]) for (const lanes of [1,2,3,4]) {
     const sets = [new Set<string>(),new Set<string>()]
     const kinds = [0,0]
@@ -87,7 +95,11 @@ test('coordinated orders grow in number, variety and skill coverage without rero
       if (w % 5 === 0) {
         const old = endlessWave(seed,lanes,'normal',w,true,true,true,false)
         const boss = (g: typeof groups[number]) => ENEMIES[g.kind].boss
-        assert.deepEqual(groups.filter(boss),old.groups.filter(boss))
+        if (w % 25) assert.deepEqual(groups.find(boss),old.groups.find(boss))
+        const single = endlessWave(seed,lanes,'normal',w,true,true,true,true,false)
+        assert.deepEqual(single.groups.filter(boss),old.groups.filter(boss))
+        const heads = (d: typeof def) => d.groups.reduce((total,g) => total + g.count,0)
+        assert.equal(heads(def),heads(single))
       }
       if (w <= 20) { assert.equal(plan,undefined); continue }
       const attacks = plan!.attacks
@@ -154,7 +166,7 @@ test('the bot fights beyond the preview and the wave-20 boss can call in airborn
   let aboard = 0, dropped = 0, landed = 0
   assert.equal(e.waveCount, Infinity)
   const preview = e.upcoming(19)
-  assert.equal(e.upcoming(999)?.boss, 2)
+  assert.equal(e.upcoming(999)?.boss, 3)
   for (let i = 0; i < 30 * 1800 && e.wave < 21; i++) {
     bot.think(STEP)
     e.step()

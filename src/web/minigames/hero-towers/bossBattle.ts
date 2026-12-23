@@ -1,4 +1,5 @@
 import { ASCEND_SECONDS, bossProfile, breakPercent, type BossCast, type BossDuel, type BossEvent, type BossSkill, type BossZone } from './bossDuels'
+import { FINISHER_HP, type BossBond } from './endlessBosses'
 import type { Engine, Enemy, Unit } from './engine'
 import type { Point } from './types'
 
@@ -25,14 +26,18 @@ export class BossBattle {
     const {phase,profile} = e.duel!
     const skill = cast?.skill ?? (phase === 1 ? profile.first : profile.second)
     this.actions.emit({t:'duel',stage,by:e.id,kind:e.kind,tier:e.def.boss!,phase,aspect:profile.aspect,
+      cooperation:!!cast?.partners?.length, partners:cast?.partners,
+      finisher:!!cast && cast.skill === e.duel!.bond?.encounter.finisher,
       art:skill.art,chapter:profile.chapter,x:e.x,y:e.y,z:e.z,zones,
       duration:cast?.duration ?? (stage === 'transform' ? ASCEND_SECONDS : 0)})
   }
 
-  enter(e: Enemy) {
+  enter(e: Enemy, bond?: BossBond) {
     const profile = bossProfile(e.kind)
     if (!profile) return
-    e.duel = {profile, phase:1, cooldown:2.2, ascendT:0, casts:0}
+    // Staged entrances give the guard the first ward and leave room for the leader.
+    const cooldown = bond?.member.role === 'shield' ? 1.45 : bond?.member.role === 'herald' ? 3 : 2.2
+    e.duel = {profile, phase:1, cooldown, ascendT:0, casts:0, bond}
     this.show(e,'enter')
   }
 
@@ -62,7 +67,18 @@ export class BossBattle {
 
   damage(e: Enemy, damage: number) {
     const d = e.duel!
-    if (e.hp <= 0) { d.cast = undefined; d.rush = undefined; return }
+    if (e.hp <= 0) {
+      if (d.cast?.partners) this.cancel(e)
+      if (d.bond) {
+        // Dropping either end breaks the link, even if that boss can revive.
+        for (const ally of this.game.enemies) {
+          if (ally.duel?.cast?.partners?.includes(e.id)) this.cancel(ally)
+        }
+      }
+      d.cast = undefined
+      d.rush = undefined
+      return
+    }
     if (e.hp <= e.maxHp * .5 && d.phase === 1) this.transform(e)
     else if (d.cast && (d.cast.broken += damage) >= d.cast.threshold) this.cancel(e)
   }
@@ -90,11 +106,11 @@ export class BossBattle {
       return true
     }
     if (d.cast) {
-      if (e.stunT > 0) this.cancel(e)
+      if (e.stunT > 0 || d.cast.partners?.some(id => this.game.enemy(id)?.dead !== false)) this.cancel(e)
       else if ((d.cast.remaining -= dt) <= 0) {
         const cast = d.cast
         d.cast = undefined
-        d.cooldown = d.phase === 2 ? 6.2 : 8.1
+        d.cooldown = cast.partners ? 4.5 : d.phase === 2 ? 6.2 : 8.1
         e.attackAnim = 0
         d.releasedAt = e.age
         this.show(e,'release',cast)
@@ -103,19 +119,41 @@ export class BossBattle {
       return true
     }
     if (d.profile.siege) e.cds.jam -= dt
-    if ((d.cooldown -= dt) > 0 || e.pauseT > 0 || e.stunT > 0 || e.mendT > 0 || e.combat?.cast) return false
+    const bond = d.bond
+    const finisher = bond?.member.role === 'leader' && !bond.finisherUsed && e.hp <= e.maxHp * FINISHER_HP
+      ? bond.encounter.finisher : undefined
+    if (((d.cooldown -= dt) > 0 && !finisher) || e.pauseT > 0 || e.stunT > 0 || e.mendT > 0 || e.combat?.cast) return false
     if (this.game.enemies.some(o => !o.dead && o !== e && o.duel?.cast)) return false
-    const siege = d.casts > 0 && d.profile.siege && e.cds.jam <= 0 ? d.profile.siege : undefined
-    if (siege) e.cds.jam = e.def.jam!.cd
-    const skill = d.phase === 1 ? d.profile.first : d.profile.second
-    d.cast = (siege && this.aim(e,d,siege)) || this.aim(e,d,skill)
+    // Preserve each boss's signature opening after transforming. An interrupt
+    // consumes the linked cast for this phase, even if the other ally survives.
+    if (bond && finisher) {
+      d.cast = this.aim(e,d,finisher,[])
+      bond.finisherUsed = true
+    } else if (bond && d.phase === 2 && d.casts === 0) {
+      // If a silence or a dash has no valid target, a link is still possible.
+      d.cast = this.aim(e,d,d.profile.second)
+    }
+    if (!d.cast && bond && bond.usedPhase !== d.phase) {
+      const allies = this.game.enemies.filter(o => !o.dead && o !== e && o.duel?.bond?.wave === bond.wave &&
+        (bond.member.role === 'leader' || o.duel.bond.member.role === 'leader'))
+      if (allies.length || bond.encounter.members.length === 1) {
+        d.cast = this.aim(e,d,bond.member.skill,allies)
+        bond.usedPhase = d.phase
+      }
+    }
+    if (!d.cast) {
+      const siege = d.casts > 0 && d.profile.siege && e.cds.jam <= 0 ? d.profile.siege : undefined
+      if (siege) e.cds.jam = e.def.jam!.cd
+      const skill = d.phase === 1 ? d.profile.first : d.profile.second
+      d.cast = (siege && this.aim(e,d,siege)) || this.aim(e,d,skill)
+    }
     if (!d.cast) { d.cooldown = 1; return false }
     d.casts++
     this.show(e,'windup',d.cast)
     return true
   }
 
-  private aim(e: Enemy, d: BossDuel, skill: BossSkill): BossCast | undefined {
+  private aim(e: Enemy, d: BossDuel, skill: BossSkill, partners?: Enemy[]): BossCast | undefined {
     const game = this.game
     const tier = e.def.boss!, radius = 1.7 + tier * .32
     const zones: BossZone[] = []
@@ -135,14 +173,34 @@ export class BossBattle {
       }
       for (let i = 0; zones.length < n; i++) zones.push(circle(this.actions.road(e,road(2+i*3)),r))
     }
-    const batteries = (n: number, r: number) => {
+    const batteries = (n: number, r: number, source = e) => {
       const pads = game.level.map.pads
-      const order = pads.map((_,i)=>i).filter(i => distance(e,pads[i]) <= 11 && !game.jamOf(i) &&
+      const order = pads.map((_,i)=>i).filter(i => distance(source,pads[i]) <= 11 && !game.jamOf(i) && !cast.pads?.includes(i) &&
         (game.towers[i] || (skill === d.profile.siege && e.def.jam?.mode !== 'ice' && game.padState[i] === 'open')))
       order.sort((a,b) => (game.towers[b]?.damage ?? -1) - (game.towers[a]?.damage ?? -1)
-        || distance(e,pads[a])-distance(e,pads[b]))
-      cast.pads = order.slice(0,n)
-      for (const i of cast.pads) zones.push(circle(pads[i],r))
+        || distance(source,pads[a])-distance(source,pads[b]))
+      const selected = order.slice(0,n)
+      cast.pads = [...(cast.pads ?? []), ...selected]
+      for (const i of selected) zones.push(circle(pads[i],r))
+    }
+    if (partners) {
+      cast.partners = partners.map(o => o.id)
+      if (skill === d.bond!.encounter.finisher) {
+        if (skill.art === 'drain') hunt(4,2.25)
+        else {
+          batteries(3,2.1)
+          zones.push(circle(target(),2.45))
+        }
+      } else if (skill.art === 'ward' || skill.art === 'haste') {
+        zones.push(circle(partners[0],4))
+      } else {
+        zones.push(circle(target(),2))
+        for (const source of [e,...partners]) {
+          if (skill.art === 'storm') batteries(1,2,source)
+          else zones.push(circle(this.actions.road(source,Math.min(game.paths[source.path].length,source.dist + 3)),2))
+        }
+      }
+      return cast
     }
     if (skill === d.profile.siege) {
       batteries(e.def.jam!.count,1.35)
@@ -221,6 +279,27 @@ export class BossBattle {
       return u
     })
     const siphon = (count: number) => { e.hp = Math.min(e.maxHp,e.hp + e.maxHp * Math.min(3,count)*.02) }
+    if (cast.partners) {
+      if (skill === d.bond!.encounter.finisher) {
+        if (skill.art === 'drain') siphon(this.strike(e,zones,1.1,.35))
+        else { this.strike(e,zones,1.25,1); silence(3) }
+      } else if (skill.art === 'ward' || skill.art === 'haste') {
+        const leader = game.enemy(cast.partners[0])!
+        const empower = (o: Enemy) => {
+          if (skill.art === 'ward') ward(o)
+          else { o.slowF = 1; o.slowT = 0; haste(o) }
+        }
+        empower(leader)
+        let remaining = 6
+        for (const o of game.enemies) {
+          if (o.dead || o.def.boss || !inside(o,zones)) continue
+          empower(o)
+          if (!--remaining) break
+        }
+      } else if (skill.art === 'bind') this.strike(e,zones,.65,1.5)
+      else { this.strike(e,zones,.95,.35); silence(2) }
+      return
+    }
     switch (skill.art) {
       case 'crush':
         if (this.strike(e,zones,1,special ? 1.45 : .8) && special === 'thornshard') ward(e)

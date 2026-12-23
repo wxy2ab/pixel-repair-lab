@@ -338,6 +338,7 @@ export class Engine {
   prepHarvest = 0
   /** Health multiplier of the wave now marching, from the difficulty's ramp. */
   private waveHp = 1
+  private encounter?: import('./endlessBosses').EndlessEncounter
   /** Which routes enemies can use now, and where new spawns for each route go after detours. */
   live: boolean[]
   lane: number[]
@@ -446,7 +447,7 @@ export class Engine {
   get waveCount() { return this.level.endless ? Infinity : this.level.waves.length }
   private waveAt(index: number) {
     const { endless, waves, difficulty, map } = this.level
-    return endless && index >= waves.length ? endlessWave(endless.seed, map.lanes, difficulty, index + 1, this.level.antiSplash, this.level.tactics, !!this.level.reinforced, !!this.level.formations) : waves[index]
+    return endless && index >= waves.length ? endlessWave(endless.seed, map.lanes, difficulty, index + 1, this.level.antiSplash, this.level.tactics, !!this.level.reinforced, !!this.level.formations, !!this.level.bossTeams) : waves[index]
   }
   get spawning() { return this.queue.length > 0 }
   drainEvents() { const out = this.events; this.events = []; return out }
@@ -483,6 +484,7 @@ export class Engine {
     const def = this.waveAt(this.wave)
     const number = this.wave + 1
     this.waveHp = def.hp ?? 1
+    this.encounter = def.encounter
     this.emit({ t: 'wave', index: this.wave, boss: def.boss, bonus })
     // Map events fire before the wave's enemies are queued, so they already use new routes.
     for (const ev of this.level.events) {
@@ -1087,7 +1089,10 @@ export class Engine {
 
   spawnEnemy(kind: string, path: number, dist: number, lateral?: number, horde = false) {
     const def = ENEMIES[kind]
-    let hp = def.hp * this.level.hpMul * this.waveHp * (horde ? .4 : 1)
+    const encounter = def.boss ? this.encounter : undefined
+    const member = encounter?.members.find(m => m.kind === kind)
+    if (member) lateral = member.lateral
+    let hp = (member?.hp ?? def.hp) * this.level.hpMul * this.waveHp * (horde ? .4 : 1)
     const attack = (1 + .025 * (this.n - 1)) * this.level.dmgMul * (this.level.endless ? 1 + (this.level.formations ? .02 : .035) * Math.max(0, this.wave - 1) : 1)
     const stage = tacticsStage(this.level, this.wave)
     if (this.level.reinforced) hp *= troopHealth(def, stage, horde)
@@ -1107,7 +1112,7 @@ export class Engine {
         selfHeal: def.selfHeal ? 4 : 0, fortify: def.fortify ? 5 + rand() * 3 : 0, drop: def.drop ? 6 + rand() * 4 : 0 },
       reserve: hp * (def.absorb?.capacity ?? 0), counterAt: 0,
       guard: 0, ward: 0, wardT: 0, mendT: 0, mends: 0, hurtT: 9, resistT: 9, resist: 'armor',
-      flash: 0, moving: true, dead: false, age: 0, dmgMul: attack, bounty: def.boss ? Math.round(def.bounty * this.level.bountyMul) : def.bounty * this.level.bountyMul / (this.level.crowd ?? 1),
+      flash: 0, moving: true, dead: false, age: 0, dmgMul: attack, bounty: def.boss ? Math.round((member?.bounty ?? def.bounty) * this.level.bountyMul) : def.bounty * this.level.bountyMul / (this.level.crowd ?? 1),
     }
     if (this.level.formations && !def.boss) e.bounty *= endlessPay(this.wave, this.level.difficulty)
     if (horde) { e.horde = true; e.bounty *= .1 }
@@ -1119,7 +1124,7 @@ export class Engine {
     if (def.ward || def.absorb) this.escorts.add(e)
     if (def.boss) {
       this.emit({ t: 'boss', kind, tier: def.boss })
-      if (this.level.duels) this.duels.enter(e)
+      if (this.level.duels) this.duels.enter(e, encounter && member ? { wave:this.wave, encounter, member } : undefined)
     }
     return e
   }
@@ -1176,7 +1181,16 @@ export class Engine {
       }
       if (e.dead) continue
       // A boss regrows its share of the health it was given; others scale with the level. Fire and poison keep wounds open.
-      if (e.def.regen && e.burnT <= 0 && e.poisonT <= 0) e.hp = Math.min(e.maxHp, e.hp + e.def.regen * (e.def.boss ? e.maxHp / e.def.hp : this.level.hpMul) * dt)
+      if (e.def.regen && e.burnT <= 0 && e.poisonT <= 0) {
+        const regen = e.def.regen * (e.def.boss ? e.maxHp / e.def.hp : this.level.hpMul) * dt
+        if (this.level.bossTeams && e.duel) {
+          // A tank stalled on a long road can otherwise heal through several boss waves.
+          const used = e.duel.regrown ?? 0
+          const heal = Math.max(0, Math.min(regen, e.maxHp - e.hp, e.maxHp * .2 - used))
+          e.duel.regrown = used + heal
+          e.hp += heal
+        } else e.hp = Math.min(e.maxHp, e.hp + regen)
+      }
       const casting = e.duel ? this.duels.update(e,dt) : false
       if (!casting && e.combat) this.commands.update(e, dt, this.time, this.enemies)
       if (!casting && !e.combat?.cast && (!this.level.tactics || e.stunT <= 0 || !!e.def.boss)) this.enemyAbilities(e, dt)
@@ -3456,7 +3470,7 @@ export class Engine {
     if (!def) return null
     const counts = new Map<string, number>()
     for (const g of def.groups) counts.set(g.kind, (counts.get(g.kind) ?? 0) + g.count)
-    return { index, tactics: !!this.level.tactics, tacticsStage: tacticsStage(this.level, index + 1), horde: !!def.horde, boss: def.boss, elite: !!def.elite, theme: def.theme, plan: def.plan, groups: [...counts.entries()].map(([kind, count]) => ({ kind, count })) }
+    return { index, tactics: !!this.level.tactics, tacticsStage: tacticsStage(this.level, index + 1), horde: !!def.horde, boss: def.boss, elite: !!def.elite, theme: def.theme, plan: def.plan, encounter: def.encounter, groups: [...counts.entries()].map(([kind, count]) => ({ kind, count })) }
   }
   boss() {
     let best: Enemy | null = null
