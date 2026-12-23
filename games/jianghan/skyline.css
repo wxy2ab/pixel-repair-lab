@@ -1,0 +1,42 @@
+/* Four columns, three tiers. Ports and watchtowers use a dedicated sheet. */
+.structure{display:inline-block;flex:none;width:50px;height:50px;vertical-align:middle;
+ background-size:400% 300%;background-repeat:no-repeat;pointer-events:none}
+.block-1{background-image:url(art/blocks1.webp)}
+.block-2{background-image:url(art/blocks2.webp)}
+.block-3{background-image:url(art/blocks3.webp)}
+.block-4{background-image:url(art/blocks4.webp)}
+.block-5{background-image:url(art/blocks5.webp)}
+.sky-view,.local-banner{position:relative;overflow:hidden;isolation:isolate}
+.sky-view{width:100%;aspect-ratio:16/9;border-radius:6px;border:1px solid var(--edge);background-color:#112421}
+.sky-view.original{background-size:100% 100%}
+.local-banner>div{position:relative}
+.local-banner button+button{margin-left:7px}
+.sky-building{position:absolute;display:block;transform:translate(-50%,-50%);pointer-events:none}
+.sky-building:before{content:"";position:absolute;inset:51% 0 2%;background:radial-gradient(ellipse closest-side,#271507bf,#351e0f6b 53%,transparent);transform:skew(-16deg)}
+.sky-building .structure{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(2px 4px 3px #1a0d0680) saturate(.92) brightness(.97)}
+.atlas-04 .sky-building .structure,.atlas-13 .sky-building .structure{filter:drop-shadow(2px 4px 3px #17233399) saturate(.77)}
+.atlas-09.lower .sky-building .structure{filter:drop-shadow(2px 5px 4px #130921aa) brightness(.77) sepia(.14) saturate(1.3)}
+.sky-building.ruin .finished{filter:grayscale(.83) sepia(.2) brightness(.68) drop-shadow(0 3px 2px #1a110ba8);transform:rotate(-4deg) scaleY(.87);transform-origin:50% 85%}
+.sky-building.ruin .scorch{position:absolute;inset:0 6% 5%;background:radial-gradient(ellipse at 46% 55%,#1c100dd1,transparent 52%);clip-path:polygon(0 15%,40% 24%,31% 39%,63% 54%,39% 49%,59% 85%,23% 51%,26% 35%)}
+.sky-building.ruin:after{content:"";position:absolute;inset:-20% 21% 41% 5%;background:radial-gradient(ellipse at 46% 55%,#27221dcc,transparent 62%);transform:rotate(-18deg)}
+.sky-building .scaffold:not(.vacant){inset:35% 0 0 37%;width:66%;height:66%}
+.sky-building.paused .scaffold{filter:saturate(.3) brightness(.8)}
+.sky-building.underway:not(.paused):after{content:"";position:absolute;inset:68% 10% 14% 37%;
+ background:radial-gradient(ellipse,#ffda85a3,transparent 70%);animation:jh-sawdust 2.7s ease-out infinite}
+@keyframes jh-sawdust{0%,100%{opacity:0}32%{opacity:.95}80%{transform:translate(-13%,-47%) scale(1.3);opacity:.21}}
+.sky-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));gap:7px}
+.sky-list button{justify-content:flex-start;text-align:start;font-size:14px;padding:3px 8px}
+.sky-done{background:#5e4b232b;border:1px solid #e8c77947;padding:4px 12px;border-radius:5px}
+.sky-done .structure{width:64px;height:64px}
+.ec-card .build-sketch{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--gold)}
+.ec-card .build-sketch .structure{width:58px;height:58px}
+.ec-card .build-sketch .previous{width:38px;height:38px;opacity:.8}
+.ec-card .build-sketch .structure+.icon{color:var(--muted)}
+@media(max-width:600px){
+ .sky-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sky-list button{font-size:13px;padding:3px 4px;gap:4px}
+ .sky-list small{font-size:11px}
+ .sky-list .structure,.sky-done .structure{width:40px;height:40px}
+ .local-banner button+button{margin-left:3px}
+ .local-banner button{padding:5px 7px;font-size:13px;min-height:33px}
+}

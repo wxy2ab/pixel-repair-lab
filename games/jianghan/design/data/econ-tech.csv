@@ -1,0 +1,13 @@
+id,zh,en,requires,points,cash,effect,add
+plow,铁犁,Iron Plow,-,12,240,cropPct,6
+census,户籍册,Land Register,-,12,220,taxPct,5
+tools,规矩,Standard Tools,-,14,260,craftPct,10
+wells,净井,Clean Wells,-,12,180,healthTarget,5
+reserve,通风仓,Ventilated Granary,plow,20,360,grainCapacity,4000
+archive,郡志,Prefectural Records,census,22,380,researchPerCity,1
+loom,织机,Mechanical Loom,tools,24,440,goodsPct,20
+ward,乡保,Village Watch,wells,20,320,orderTarget,5
+seed,选种,Seed Selection,reserve|wells,32,620,cropPct,8
+ledger,均输,Public Accounting,archive|tools,34,680,taxPct,6
+mill,水力锯,Watermill Saw,loom|reserve,30,570,woodStonePct,15
+charity,社仓,Community Stores,ward|archive,32,540,approvalTarget,5

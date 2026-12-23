@@ -1,5 +1,6 @@
 import { defineConfig, normalizePath, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { build as bundle } from 'esbuild'
 import { readFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { readMiniGameCatalog } from './src/server/miniGameCatalog'
@@ -48,6 +49,36 @@ function mistvaleAssets(): Plugin {
   }
 }
 
+// Serve ES modules during development. Bundle the same entry as one classic
+// script so offline WebViews can load the game without fetching module imports.
+function jianghanAssets(): Plugin {
+  const folder = 'games/jianghan'
+  let root: string
+  return {
+    name: 'jianghan-assets',
+    apply: 'build',
+    configResolved(config) { root = resolve(config.root, folder) },
+    async buildStart() {
+      this.addWatchFile(root)
+      const html = await readFile(resolve(root, 'index.html'), 'utf8')
+      const entry = '<script type="module" src="game.js"></script>'
+      if (!html.includes(entry)) this.error('Cannot find the Jianghan module entry in ' + folder + '/index.html')
+      const result = await bundle({
+        entryPoints: [resolve(root, 'game.js')], bundle: true, format: 'iife',
+        target: 'es2020', minify: true, write: false,
+      })
+      this.emitFile({ type: 'asset', fileName: folder + '/index.html',
+        source: html.replace(entry, '<script defer src="game.js"></script>') })
+      this.emitFile({ type: 'asset', fileName: folder + '/game.js', source: result.outputFiles[0].contents })
+      for (const entry of await readdir(root, { recursive: true })) {
+        const path = normalizePath(entry)
+        if (!/^(?:[\w-]+\.css|art\/[\w-]+\.webp)$/.test(path)) continue
+        this.emitFile({ type: 'asset', fileName: folder + '/' + path, source: await readFile(resolve(root, path)) })
+      }
+    },
+  }
+}
+
 // Vite's license report only scans node_modules. The vendored adapter ships with its own notices.
 function gameFactoryNotices(): Plugin {
   return {
@@ -64,7 +95,7 @@ function gameFactoryNotices(): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), miniGameLevels(), mistvaleAssets(), gameFactoryNotices(), mode === 'standalone' && {
+  plugins: [react(), miniGameLevels(), mistvaleAssets(), jianghanAssets(), gameFactoryNotices(), mode === 'standalone' && {
     name: 'standalone-app-entry',
     transformIndexHtml: {
       order: 'pre',

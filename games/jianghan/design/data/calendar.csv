@@ -1,0 +1,7 @@
+id,zh,en,forecast_month,start_month,duration,region_offset,scope,effect
+W1,春旱,Spring drought,1,2,3,0,district,crop-35
+W2,山洪,Flash flood,5,6,1,3,district,crop-60
+W3,汛急,Rising water,6,7,1,3,one_water_edge,closed
+W4,秋蝗,Autumn locusts,7,8,1,6,district,crop-25
+W5,冬寒,Winter chill,10,11,2,1,district,winter
+W6,行商大会,Merchant fair,8,9,1,5,district,fair

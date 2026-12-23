@@ -65,19 +65,19 @@
 .mini-game-screen[data-fullscreen] .mini-play-content { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain;
   padding: clamp(5px, 1.5vmin, 16px); }
 .mini-game-screen[data-fullscreen] .mini-play-content > * { margin-inline: auto; }
-.mistvale-game { display: block; width: 100%; height: min(74svh, 900px); background: #101a23; scroll-margin-bottom: 10px;
+.mini-strategy-frame { display: block; width: 100%; height: min(74svh, 900px); background: #101a23; scroll-margin-bottom: 10px;
   border: 1px solid var(--border-strong); border-radius: var(--radius); }
 @media (max-width: 440px) {
   .mini-game-screen:has(.mistvale-game) .mini-campaign { column-gap: 8px; padding-inline: 8px; }
   .mini-game-screen:has(.mistvale-game) .mini-stage-bar { column-gap: 6px; }
 }
 @media (max-height: 720px) {
-  .mini-game-screen:not([data-fullscreen]):has(.mistvale-game) .mini-play-heading {
+  .mini-game-screen:not([data-fullscreen]):has(.mini-strategy-frame) .mini-play-heading {
     position: sticky; top: 0; z-index: 1; padding-block: 4px; background: var(--background); }
-  .mistvale-game { height: calc(100svh - 68px); }
+  .mini-strategy-frame { height: calc(100svh - 68px); }
 }
-.mini-game-screen[data-fullscreen] .mini-play-content:has(.mistvale-game) { padding: 0; }
-.mini-game-screen[data-fullscreen] .mistvale-game { height: 100%; border: 0; border-radius: 0; }
+.mini-game-screen[data-fullscreen] .mini-play-content:has(.mini-strategy-frame) { padding: 0; }
+.mini-game-screen[data-fullscreen] .mini-strategy-frame { height: 100%; border: 0; border-radius: 0; }
 @media (max-width: 560px) {
   .mini-game-screen[data-fullscreen]:not([data-landscape]) .mini-play-heading:has(.mini-landscape-toggle) {
     flex-wrap: wrap; gap: 2px 5px; }

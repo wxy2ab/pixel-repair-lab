@@ -1,0 +1,13 @@
+day,west_type,west_force,east_type,east_force,boat,auto_spear,auto_bow,auto_add_spear,auto_add_bow,auto_fire
+1,horse,3,-,0,0,1,0,0,0,0
+2,-,0,spear,4,1,3,2,0,0,0
+3,bow,6,-,0,0,1,3,0,0,0
+4,horse,4,spear,5,1,1,2,0,0,0
+5,spear,5,-,0,0,0,1,0,0,0
+6,horse,5,bow,7,1,0,3,0,0,1
+7,bow,5,-,0,0,3,0,0,0,0
+8,spear,5,horse,6,1,2,1,0,0,0
+9,horse,5,-,0,0,3,1,0,0,0
+10,horse,5,spear,6,1,1,2,0,0,0
+11,spear,7,-,0,0,5,1,0,3,0
+12,horse,8,bow,7,1,1,2,2,1,0

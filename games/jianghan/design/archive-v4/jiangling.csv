@@ -1,0 +1,13 @@
+scenario,seed,thirdCityMonth,fourthCityMonth,xinheMonth,xinheOwner,chiyanMonth,chiyanOwner,lastMonth,winner,route
+standard,0,30,0,0,-,10,F6,60,F3,economy
+standard,1,0,0,8,F1,15,F6,43,F5,economy
+standard,2,0,0,12,F1,13,F6,43,F5,economy
+standard,3,0,0,42,F2,15,F6,58,F2,economy
+standard,4,26,0,47,F2,14,F6,57,F3,economy
+standard,5,0,0,8,F1,10,F6,43,F5,economy
+standard,6,30,0,10,F1,12,F6,57,F2,politics
+standard,7,27,0,8,F1,11,F6,50,F3,economy
+standard,8,0,0,8,F1,10,F6,62,F6,military
+standard,9,26,0,43,F2,13,F6,67,F6,military
+standard,10,26,0,0,-,10,F6,45,F3,military
+standard,11,0,0,8,F1,18,F6,57,F1,politics
