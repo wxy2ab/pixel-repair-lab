@@ -1,0 +1,57 @@
+// The openings that a seat thinks through in round 6, and how it picks one.
+// Nothing here needs the engine: mistvale-rl-league-player-worker.mjs plays the
+// openings, and the driver finds every pick once more from the stored playouts.
+import assert from 'node:assert/strict'
+
+// An opening is a name, or several joined by `+`. A route of the archive acts first in every turn and leaves the rest
+// of the turn to the name on its right, at last to v13.12. `plan/x`: v13.12 with x as the first strategic plan of the
+// seat, which it chooses in round 5 or as soon as the routes let it, if x is on offer there. `old/x`: the older
+// controller x moves the seat until v13.12 takes over in round HANDOVER. So every opening ends in v13.12, which is
+// what the value network has learned to expect.
+export const HANDOVER=12
+export const plans=Object.freeze(['plan/reserve','plan/levy','plan/guard','plan/battery','plan/finish'])
+export const older=Object.freeze(['old/v136','old/v13'])
+// What the wider choice adds to the routes of the archive. Where the actions of a town are limited, the archive has two
+// ways to recruit and two ways to build. They get along with each other.
+export function wider(group){
+  const pairs=['guild','line'].flatMap(a=>['caravan','foundry'].map(b=>a+'+'+b))
+  return [...group.includes('/limited/')?pairs:[],...plans,...older]
+}
+
+// The best options first. The usual choice gets a bonus, since a playout is a rough judge. A tie goes to it as well,
+// then to the order of the menu.
+export function ranked(menu,mean,usual,bonus){
+  const worth=o=>mean(o)+(o===usual?bonus:0)
+  return menu.slice().sort((a,b)=>worth(b)-worth(a)||(b===usual)-(a===usual)||menu.indexOf(a)-menu.indexOf(b))
+}
+// The first `keep` of a ranking that have not led to the same games as one before them. `games` names the playouts of
+// an option. More dice could not tell such twins apart.
+export function distinct(order,games,keep){
+  const seen=new Set()
+  return order.filter(o=>!seen.has(games(o))&&seen.add(games(o))).slice(0,keep)
+}
+
+// How the seat chooses. `dice` counts the streams for every option and those that only the `keep` best ones get too.
+//   1. The routes of the archive under the first streams, the best of them under all. The winner is one pick.
+//   2. The `extra` options under the first streams, then the best of both lists under all. The best of everything that
+//      was played under all streams is the other pick.
+// `play(option,d)` thinks an option through under stream d and returns {chance,hash,...}.
+export function choose({archived,extra,usual,dice:[first,second],keep,bonus},play){
+  const options=[...archived,...extra],found=new Map(options.map(o=>[o,[]]))
+  const early=Array.from({length:first},(_,d)=>d),all=Array.from({length:first+second},(_,d)=>d)
+  assert.ok(archived.includes(usual)&&found.size===options.length,'Invalid menu')
+  // One stream after the other, so that a slow spell of the machine meets every option alike.
+  const think=(list,dice)=>{for(const d of dice)for(const o of list)found.get(o)[d]??=play(o,d)}
+  const mean=dice=>o=>dice.reduce((a,d)=>a+found.get(o)[d].chance,0)/dice.length
+  const games=o=>early.map(d=>found.get(o)[d].hash).join()
+  const best=list=>distinct(ranked(list,mean(early),usual,bonus),games,keep)
+  const top=list=>ranked(list,mean(all),usual,bonus)[0]
+  const finalists={},picks={}
+  think(archived,early)
+  think(finalists.archived=best(archived),all)
+  picks.archived=top(finalists.archived)
+  think(extra,early)
+  think(finalists.wide=best(options),all)
+  picks.wide=top(options.filter(o=>found.get(o).length===all.length))
+  return {options,finalists,picks}
+}

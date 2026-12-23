@@ -1,4 +1,4 @@
-"""Value network for the playouts of round 5: every seat's chance to win, from the whole board of a playout.
+"""Value network for the playouts of rounds 5 and 6: every seat's chance to win, from the whole board of a playout.
 
 The input is the record of scripts/mistvale-rl-league-ledger.mjs. One small network scores each living seat from its
 own numbers, its share of the totals, its lead over the strongest rival and the setting of the match. A softmax over
@@ -150,41 +150,82 @@ def prepare(board, seats, winner, state, fields):
     return dict(x=x, alive=alive, c=c, target=target, weight=weight / weight.mean(), names=names)
 
 
+def scales(d, rows):
+    """Mean and spread of every input over the living seats of the given rows, then the same for `nobody`."""
+    x, c = d['x'][rows][d['alive'][rows]], d['c'][rows]
+    return dict(mean=x.mean(0, dtype=np.float64), sd=x.std(0, dtype=np.float64),
+                cm=c.mean(0, dtype=np.float64), cs=c.std(0, dtype=np.float64))
+
+
+def scaled(x, alive, c, by):
+    """Inputs of mean 0 and spread 1. A column that never changed in the rows behind `by` stays at zero."""
+    even = lambda sd: np.where(sd > 1e-6, sd, np.inf)
+    return (np.where(alive[:, :, None], (x - by['mean']) / even(by['sd']), 0).astype(np.float32),
+            ((c - by['cm']) / even(by['cs'])).astype(np.float32))
+
+
 def standardized(d, rows):
     """d with columns of mean 0 and spread 1 over the living seats of the given rows."""
-    alive = d['alive'][rows]
-    x = d['x'][rows][alive]
-    mean, sd = x.mean(0, dtype=np.float64), x.std(0, dtype=np.float64)
-    c = d['c'][rows]
-    cm, cs = c.mean(0, dtype=np.float64), c.std(0, dtype=np.float64)
-    out = dict(d)
-    # A column that never changes in these rows carries nothing: it stays at zero.
-    out['x'] = np.where(d['alive'][:, :, None], (d['x'] - mean) / np.where(sd > 1e-6, sd, np.inf), 0).astype(np.float32)
-    out['c'] = ((d['c'] - cm) / np.where(cs > 1e-6, cs, np.inf)).astype(np.float32)
-    return out
+    x, c = scaled(d['x'], d['alive'], d['c'], scales(d, rows))
+    return dict(d, x=x, c=c)
 
 
-def out_of_sample(d, fold, folds=5, sizes=(0, 32, 96), seed=1, log=lambda text: None, **options):
-    """Chances of every row from networks that saw no row of its fold.
+def committee(d, fold, f, folds=5, sizes=(0, 32, 96), seed=1, **options):
+    """Networks for the positions of fold f, from all others. No position has the fold `folds`: that uses them all.
 
-    The positions of a fold are valued by the mean of folds - 1 networks. Each of them left out one more fold to
-    decide when to stop. Their average loss there also picks the size of the network, without a look at the fold.
+    Each network leaves out one more fold to decide when to stop. Their average loss there also picks the size of the
+    network, without a look at fold f. The chances of a committee are the mean over its networks.
     """
+    rows = np.flatnonzero(fold != f)
+    by = scales(d, rows)
+    x, c = scaled(d['x'], d['alive'], d['c'], by)
+    data, trials = dict(d, x=x, c=c), []
+    for size in sizes:
+        members = [fit(data, np.flatnonzero((fold != f) & (fold != v)), np.flatnonzero(fold == v), size,
+                       [seed, f, v, size], **options) for v in range(folds) if v != f and np.any(fold == v)]
+        trials.append((float(np.mean([m[1] for m in members])), size, members))
+    loss, size, members = min(trials, key=lambda t: t[0])
+    return dict(members=[m[0] for m in members], by=by, data=data,
+                chosen=dict(fold=f, hidden=size, inner=loss, tried={str(t[1]): t[0] for t in trials},
+                            epochs=[m[2] for m in members]))
+
+
+def out_of_sample(d, fold, folds=5, sizes=(0, 32, 96), seed=1, log=lambda text: None, keep=lambda f, team: None,
+                  **options):
+    """Chances of every row from networks that saw no row of its fold. `keep` gets the committee of each fold."""
     result, chosen = np.zeros((len(fold), SEATS + 1), np.float32), []
     for f in range(folds):
-        test, others = np.flatnonzero(fold == f), [v for v in range(folds) if v != f]
+        test = np.flatnonzero(fold == f)
         if not len(test):
             continue
-        scaled, trials = standardized(d, np.flatnonzero(fold != f)), []
-        for size in sizes:
-            members = [fit(scaled, np.flatnonzero((fold != f) & (fold != v)), np.flatnonzero(fold == v), size,
-                           [seed, f, v, size], **options) for v in others if np.any(fold == v)]
-            trials.append((float(np.mean([m[1] for m in members])), size, members))
-        loss, size, members = min(trials, key=lambda t: t[0])
-        result[test] = np.mean([chances(m[0], scaled['x'][test], scaled['alive'][test], scaled['c'][test])[0]
-                                for m in members], 0)
-        chosen.append(dict(fold=f, rows=len(test), hidden=size, inner=loss,
-                           tried={str(t[1]): t[0] for t in trials}, epochs=[m[2] for m in members]))
-        log(f"fold {f + 1} of {folds}: hidden {size}, loss on the inner folds " +
-            ', '.join(f'{t[1]}: {t[0]:.4f}' for t in trials))
+        team = committee(d, fold, f, folds, sizes, seed, **options)
+        data = team.pop('data')
+        result[test] = np.mean([chances(p, data['x'][test], data['alive'][test], data['c'][test])[0]
+                                for p in team['members']], 0)
+        row = team['chosen']
+        chosen.append(dict(fold=f, rows=len(test), **{k: row[k] for k in ('hidden', 'inner', 'tried', 'epochs')}))
+        keep(f, team)
+        log(f"fold {f + 1} of {folds}: hidden {row['hidden']}, loss on the inner folds " +
+            ', '.join(f'{k}: {v:.4f}' for k, v in row['tried'].items()))
     return result, chosen
+
+
+# --- Networks in a file, for the game workers and the browser -----------------------------------------------------
+
+def export(team, fields, names, **about):
+    """A committee as plain numbers. scripts/mistvale-rl-league-chances.mjs reads the same file."""
+    plain = lambda v: np.asarray(v, np.float64).tolist()
+    return dict(about, board=list(fields['board']), seat=list(fields['seat']), names=list(names),
+                nobody=[*names[names.index('race/5') + 1:], 'topPower', 'last'],
+                **{k: plain(v) for k, v in team['by'].items()},
+                members=[{k: plain(v) for k, v in p.items()} for p in team['members']])
+
+
+def judge(file, board, seats):
+    """Chances of every seat and of nobody (n, 5) from an exported committee."""
+    x, alive, c, names = design(board, seats, file)
+    if names != file['names']:
+        raise ValueError('The network has other inputs than this version computes')
+    x, c = scaled(x, alive, c, {k: np.array(file[k]) for k in ('mean', 'sd', 'cm', 'cs')})
+    return np.mean([chances({k: np.asarray(v, np.float32) for k, v in p.items()}, x, alive, c)[0]
+                    for p in file['members']], 0)
