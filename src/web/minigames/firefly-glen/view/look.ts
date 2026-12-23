@@ -16,6 +16,10 @@ export function sharedLook() {
     /** Direction and strength of the wind, then the middle, reach and strength of a gust. */
     uWind: { value: new THREE.Vector3(.8, .6, .35) }, uGust: { value: new THREE.Vector4(0, 0, 1, 0) },
     uCloud: { value: new THREE.Vector4(0, 0, .3, 0) }, uBox: { value: new THREE.Vector4(BOX.x0, BOX.z0, 1 / (BOX.x1 - BOX.x0), 1 / (BOX.z1 - BOX.z0)) },
+    /** Leaves in front of somebody the picture is about give way: how much, up to which distance, and how far around. */
+    uPeep: { value: new THREE.Vector3(0, 1, 1) },
+    /** The house whose roof is off: where its middle is and which way it is turned; then half its width and depth, the height of its eaves and how far the roof is gone. */
+    uOpen: { value: new THREE.Vector4(0, 0, 1, 0) }, uRoof: { value: new THREE.Vector4(0, 0, 0, 0) },
     uLamp: { value: blank as THREE.Texture }, uAo: { value: open as THREE.Texture }, uNoise: { value: noiseTexture() as THREE.Texture },
   }
 }
@@ -45,12 +49,20 @@ function noiseTexture() {
   return texture
 }
 
+/** 1 for whatever would block the view into the open house. */
+export const OVER_ROOM = /* glsl */`
+  uniform vec4 uOpen, uRoof;
+  float overRoom(vec3 p) {
+    if (uRoof.w <= 0. || p.y < uRoof.z || p.y > uRoof.z + 7.) return 0.;
+    vec2 q = p.xz - uOpen.xy; q = abs(vec2(q.x * uOpen.z - q.y * uOpen.w, q.x * uOpen.w + q.y * uOpen.z)); return q.x < uRoof.x && q.y < uRoof.y ? uRoof.w : 0.;
+  }`
 export const UNIFORMS = /* glsl */`
   #define SNOW vec3(.56, .63, .74)
   uniform float uTime, uNight, uSnow, uWet, uExposure;
   uniform vec3 uSun, uSunCol, uSky, uBounce, uFocus, uWind;
   uniform vec4 uHaze, uCloud, uBox, uGust;
-  uniform sampler2D uLamp, uAo, uNoise;`
+  uniform sampler2D uLamp, uAo, uNoise;
+  ${OVER_ROOM}`
 /** Tone and colour, used by the last pass or, on slow devices, by every material itself. */
 export const TONE = /* glsl */`
   vec3 toScreen(vec3 c) {
@@ -101,7 +113,14 @@ export const LIGHT = /* glsl */`
   // From far off even an isle that is still on its way keeps an outline.
   float blurFor(float depth) { return clamp((abs(depth - uFocus.x) - uFocus.y) * uFocus.z, 0., mix(1., .5, smoothstep(60., 100., uFocus.x))); }
   vec3 hazed(vec3 c) { return mix(c, uHaze.rgb, clamp((vDepth - uFocus.x + 8.) * min(.013, 1.1 / uFocus.x), 0., 1.) * uHaze.w); }
+  // Whatever flies about the town steps aside when it is right before the camera and somebody looks at something near, and always when they look into a house.
+  #ifdef SHY
+    float inWay() { return smoothstep(mix(.68, .99, uRoof.w), mix(.58, .92, uRoof.w), vDepth / uFocus.x) * smoothstep(36., 32., uFocus.x); }
+  #endif
   void finish(vec3 c) {
+    #ifdef SHY
+      if (inWay() > rnd(floor(gl_FragCoord.xy) + 5.)) discard;
+    #endif
     c = hazed(c);
     #ifdef DIRECT
       gl_FragColor = vec4(toScreen(c), 1.);
@@ -130,6 +149,8 @@ export const VERTEX = /* glsl */`
 
 export type GlenMaterial = THREE.ShaderMaterial
 /** A shader that knows the valley's light. `extra` uniforms keep their references, so callers can change them later. */
+/** For things in the air, see `finish`. */
+export const SHY = { SHY: 1 } as const
 export function glenMaterial(look: Look, options: { vertex: string; fragment: string; extra?: Record<string, THREE.IUniform>; defines?: Record<string, string | number>; direct?: boolean; side?: THREE.Side; vertexColors?: boolean }): GlenMaterial {
   const uniforms = THREE.UniformsUtils.clone(THREE.UniformsLib.lights) as Record<string, THREE.IUniform>
   Object.assign(uniforms, look, options.extra)
@@ -198,11 +219,11 @@ export const BONES = /* glsl */`
     vec4 a = texelFetch(uBones, p, 0), b = texelFetch(uBones, p + ivec2(1, 0), 0), c = texelFetch(uBones, p + ivec2(2, 0), 0); vOwn = texelFetch(uBones, p + ivec2(3, 0), 0);
     return mat4(a.x, b.x, c.x, 0., a.y, b.y, c.y, 0., a.z, b.z, c.z, 0., a.w, b.w, c.w, 1.);
   }`
-/** Sculpted things. Per corner: colour, and `kind` = what it is made of, how much it glows, how sheltered it is. */
-export function solidMaterial(look: Look, options: { direct?: boolean; snow?: boolean; sway?: boolean; ghost?: boolean; cut?: boolean; bones?: THREE.IUniform; halls?: THREE.IUniform; lamp?: THREE.IUniform; extra?: Record<string, THREE.IUniform>; inside?: boolean; side?: THREE.Side } = {}) {
+/** Sculpted things. Per corner: colour, and `kind` = what it is made of, how much it glows (2 is a moon or a star, which is pale by day), how sheltered it is. */
+export function solidMaterial(look: Look, options: { direct?: boolean; snow?: boolean; sway?: boolean; ghost?: boolean; cut?: boolean; bones?: THREE.IUniform; halls?: THREE.IUniform; lamp?: THREE.IUniform; /** Gives way when somebody looks into the house below. */ yields?: boolean; /** Something large in the air that never blocks a close look at the town. */ shy?: boolean; extra?: Record<string, THREE.IUniform>; inside?: boolean; side?: THREE.Side } = {}) {
   return glenMaterial(look, {
     direct: options.direct, vertexColors: true, side: options.side, extra: { uFlame: options.lamp ?? { value: 1 }, uGhost: { value: 0 }, uCut: { value: 99 }, uTint: { value: new THREE.Color(1, 1, 1) }, ...(options.bones ? { uBones: options.bones } : {}), ...(options.halls ? { uHalls: options.halls } : {}), ...options.extra },
-    defines: { ...(options.snow === false ? {} : { SNOWY: 1 }), ...(options.sway ? { SWAY: 1 } : {}), ...(options.ghost ? { GHOST: 1 } : {}), ...(options.inside ? { INSIDE: 1 } : {}), ...(options.cut ? { CUT: 1 } : {}), ...(options.bones ? { WITH_BONES: 1 } : {}), ...(options.halls ? { HALLS: 1 } : {}) },
+    defines: { ...(options.snow === false ? {} : { SNOWY: 1 }), ...(options.sway ? { SWAY: 1 } : {}), ...(options.ghost ? { GHOST: 1 } : {}), ...(options.inside ? { INSIDE: 1 } : {}), ...(options.cut ? { CUT: 1 } : {}), ...(options.bones ? { WITH_BONES: 1 } : {}), ...(options.halls ? { HALLS: 1 } : {}), ...(options.yields ? { YIELDS: 1 } : {}), ...(options.shy ? SHY : {}) },
     vertex: /* glsl */`
       #ifdef WITH_BONES
         ${BONES}
@@ -238,6 +259,9 @@ export function solidMaterial(look: Look, options: { direct?: boolean; snow?: bo
         #ifdef GHOST
           if (uGhost > 0. && rnd(floor(gl_FragCoord.xy)) < uGhost) discard;
         #endif
+        #ifdef YIELDS
+          if (overRoom(vWorld) > rnd(floor(gl_FragCoord.xy)) * .5) discard;
+        #endif
         #ifdef CUT
           if (vWorld.y > uCut + (nz(vWorld.xz * .3).g - .5) * .5) discard;
         #endif
@@ -271,7 +295,7 @@ export function solidMaterial(look: Look, options: { direct?: boolean; snow?: bo
         vec3 eye = normalize(cameraPosition - vWorld); float rim = pow(1. - clamp(dot(eye, keep), 0., 1.), 3.);
         light += uSky * rim * .22 * ao * (.4 + .6 * keep.y);
         if (vKind.x > 6.5 && vKind.x < 7.5) light += (uSky * .5 + uSunCol * .5 * pow(max(dot(reflect(-eye, n), uSun), 0.), 60.)) * (.3 + .7 * rim);
-        light = mix(light, vCol * (.34 + 3.1 * uFlame), step(.5, vKind.y) * vKind.y);
+        vec3 shine = vCol * (.34 + 3.1 * uFlame); light = vKind.y > 1.5 ? max(light, max(shine, (vCol * .63 + .27) * (1. - uNight))) : mix(light, shine, step(.5, vKind.y) * vKind.y);
         finish(light);
       }`,
   })

@@ -36,7 +36,7 @@ root__walls = plaster(box(2.7,3.2,1.8) | bevel(vertical,.14) | cut(box(2.32,2.82
 root__posts = beam(slab(.18,.18,1.8) | move(-2.0,-1.56,1.2) | add(slab(.18,.18,1.8), at=(.58,-1.56,1.2)) | mirror(y))
 root__kiln = warmstone(loft([(.2,disc(1.16,14)),(.9,disc(1.24,14)),(1.8,disc(1.12,14)),(2.5,disc(.78,14)),(3.2,disc(.44,14)),(4.2,disc(.32,14))]) | move(1.35,.35,0))
 root__collar = warmstone(cyl(.42,.18,segs=12) | move(1.35,.35,4.24))
-root__bands = iron(revolve([(1.1,1.2),(1.26,1.2),(1.26,1.32),(1.1,1.32)],segs=14) | move(1.35,.35,0))
+root__bands = iron(revolve([(1.1,1.2),(1.26,1.2),(1.26,1.32),(1.1,1.32),(1.1,1.2)],segs=14) | move(1.35,.35,0))
 root__mouth = stone(along(archring(.32,.62,.14),-.12,.12) | move(1.35,-.86,.32))
 glow__fire = ember(along(arch(.32,.62),-.06,.06) | move(1.35,-.82,.32))
 root__door = wood(along(arch(.42,1.32),-.06,.06) | move(-1.35,-1.62,.32))

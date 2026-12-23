@@ -5,7 +5,7 @@ import { isleById } from '../isles'
 import { COURTS, dice, FIELDS, noise, POND, rimShare, river, riverGap, ROADS, roadLine, landOf, TREE, type LandId } from '../world'
 import type { Leaf, SeasonLook } from './daylight'
 import type { Turf } from './ground'
-import { glenMaterial, solidMaterial, type Look } from './look'
+import { glenMaterial, OVER_ROOM, solidMaterial, type Look } from './look'
 import { areaOf, BEDS, freeGround, plotsOn, pondGap, roadGap, slotsOn, type Relief } from './maps'
 
 // ---- Leaf pictures ---------------------------------------------------------------------------------------------------
@@ -52,7 +52,7 @@ const CROWNS: Record<Kind, Crown> = {
 }
 const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const
 
-export function crownGeometry(crown: Pick<Crown, 'cell' | 'blobs' | 'cards' | 'size' | 'droop'>, seed: number) {
+export function crownGeometry(crown: Pick<Crown, 'cell' | 'blobs' | 'cards' | 'size' | 'droop'> & { /** Every blob is a cloud of its own, lit from above and dark below; leaves inside another cloud are left out. */ tiers?: boolean; /** More leaves, one by one: place and direction. */ more?: readonly (readonly [number, number, number, number, number, number])[] }, seed: number) {
   const roll = dice(seed), at: number[] = [], corner: number[] = [], normal: number[] = [], uv: number[] = [], own: number[] = [], index: number[] = []
   const area = crown.blobs.map(b => b[3] * (b[3] + b[4])), total = area.reduce((a, b) => a + b, 0), tops = Math.max(...crown.blobs.map(b => b[1] + b[4])), feet = Math.min(...crown.blobs.map(b => b[1] - b[4]))
   const put = (x: number, y: number, z: number, n: THREE.Vector3, size: number, turn: number, shade: number, tall = 1) => {
@@ -66,14 +66,28 @@ export function crownGeometry(crown: Pick<Crown, 'cell' | 'blobs' | 'cards' | 's
       // Evenly spread directions, a little shaken, with few leaves underneath.
       const up = 1 - (k + .5) / n * 1.62, a = k * 2.39996 + i * 1.3 + roll() * .5, flat = Math.sqrt(Math.max(0, 1 - up * up)), d = new THREE.Vector3(Math.cos(a) * flat, up, Math.sin(a) * flat), r = .74 + .26 * roll()
       const x = b[0] + d.x * b[3] * r, y = b[1] + d.y * b[4] * r, z = b[2] + d.z * b[3] * r, high = (y - feet) / (tops - feet)
-      const nn = d.clone().multiplyScalar(.8).add(new THREE.Vector3(x * .35, .35, z * .35)).normalize(), shade = Math.min(1, .42 + .4 * high + .22 * (d.y * .5 + .5))
+      if (crown.tiers && crown.blobs.some(o => o !== b && ((x - o[0]) / o[3]) ** 2 + ((y - o[1]) / o[4]) ** 2 + ((z - o[2]) / o[3]) ** 2 < .5)) continue
+      const wide = crown.tiers ? .35 * 3.4 / tops * 2.2 : .35, nn = d.clone().multiplyScalar(crown.tiers ? 1 : .8).add(new THREE.Vector3(x * wide, .35, z * wide)).normalize(), shade = crown.tiers ? Math.min(1, .3 + .26 * high + .5 * (d.y * .5 + .5)) : Math.min(1, .42 + .4 * high + .22 * (d.y * .5 + .5))
       put(x, y, z, nn, crown.size * (.42 + .2 * roll()), crown.droop ? (roll() - .5) * .5 : roll() * 6.3, shade)
       // Long hanging strands.
       if (crown.droop && d.y < .55) { const fall = 1 + Math.floor(roll() * 3); for (let f = 1; f <= fall; f++) put(x * (1 + f * .05), y - f * .4, z * (1 + f * .05), nn, crown.size * (.38 - f * .03), (roll() - .5) * .3, shade * (.95 - f * .06), 1.25) }
     }
   }
+  for (const q of crown.more ?? []) put(q[0], q[1], q[2], new THREE.Vector3(q[3], q[4], q[5]).normalize(), crown.size * (.2 + .1 * roll()), roll() * 6.3, .55 + .3 * roll())
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3)); g.setAttribute('corner', new THREE.Float32BufferAttribute(corner, 2)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('own', new THREE.Float32BufferAttribute(own, 3)); g.setIndex(index)
   return g
+}
+/** One leaf picture that knows its own colour. */
+export type Card = { x: number; y: number; z: number; n: readonly [number, number, number]; size: number; turn: number; shade: number; tone: readonly [number, number, number] }
+/** Leaves that were placed one by one, for whatever grows over houses and gardens. */
+export function crownCards(cards: readonly Card[], seed: number): THREE.BufferGeometry {
+  const roll = dice(seed), n = cards.length, at = new Float32Array(n * 12), normal = new Float32Array(n * 12), tone = new Float32Array(n * 12), own = new Float32Array(n * 12), corner = new Float32Array(n * 8), uv = new Float32Array(n * 8), index = new Uint32Array(n * 6)
+  for (const [i, q] of cards.entries()) {
+    const c = Math.cos(q.turn), s = Math.sin(q.turn), len = Math.hypot(...q.n) || 1, mine = roll()
+    for (const [k, [u, v]] of CORNERS.entries()) { const j = (i * 4 + k) * 3, h = (i * 4 + k) * 2; at.set([q.x, q.y, q.z], j); normal.set([q.n[0] / len, q.n[1] / len, q.n[2] / len], j); tone.set(q.tone, j); own.set([mine, q.shade, 1], j); corner[h] = (u * c - v * s) * q.size; corner[h + 1] = (u * s + v * c) * q.size; uv[h] = u * .5 + .5; uv[h + 1] = v * .5 + .5 }
+    index.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6)
+  }
+  const g = new THREE.BufferGeometry(); for (const [name, data, size] of [['position', at, 3], ['normal', normal, 3], ['tone', tone, 3], ['own', own, 3], ['corner', corner, 2], ['uv', uv, 2]] as const) g.setAttribute(name, new THREE.BufferAttribute(data, size)); g.setIndex(new THREE.BufferAttribute(index, 1)); if (n) { g.computeBoundingSphere(); g.boundingSphere!.radius += .6 } return g
 }
 /** Round tubes along lines; a couple of sides are enough at this size. */
 export function trunkGeometry(lines: readonly (readonly (readonly [number, number, number, number])[])[], color: readonly [number, number, number], sides = 6) {
@@ -86,24 +100,29 @@ export function trunkGeometry(lines: readonly (readonly (readonly [number, numbe
 }
 
 const LEAF_VERTEX = /* glsl */`
-  attribute vec2 corner; attribute vec3 own; varying vec2 vUv; varying vec3 vOwn; varying float vBare; uniform float uBare, uFlutter;
+  attribute vec2 corner; attribute vec3 own; varying vec2 vUv; varying vec3 vOwn; varying float vBare; uniform float uBare, uFlutter, uSwing;
   vec3 leafPlace(out vec4 mv) {
     mat4 im = modelMatrix;
     #ifdef USE_INSTANCING
       im = modelMatrix * instanceMatrix;
     #endif
     vec4 w = im * vec4(position, 1.); float scale = length(im[1].xyz), high = w.y - im[3].y;
-    w.xyz = swayed(w.xyz, high * .55); vOwn = own; vUv = uv;
+    w.xyz = swayed(w.xyz, high * uSwing); vOwn = own; vUv = uv;
     // Leaves drop one by one; some of the cards stay as bare twigs.
     float gone = step(own.z, uBare * 1.02); vBare = gone * step(.42, fract(own.z * 7.3)); float size = scale * mix(1., vBare, gone);
+    // Vines go up with a roof that is taken off, and so do branches that hang over it.
+    float off = overRoom(w.xyz); w.y += off * 2.6; size *= 1. - off;
     float turn = sin(uTime * 1.9 + own.x * 40. + w.x) * (.05 + uWind.z * .12) * uFlutter; vec2 c = vec2(corner.x * cos(turn) - corner.y * sin(turn), corner.x * sin(turn) + corner.y * cos(turn));
     mv = viewMatrix * w; mv.xy += c * size; mv.z += corner.y * .12 * size; return w.xyz;
   }`
-export function leafMaterial(look: Look, atlas: THREE.Texture, cell: number, tints: readonly [THREE.Color, THREE.Color], bare: { value: number }, direct: boolean, twinkle = false) {
+export function leafMaterial(look: Look, atlas: THREE.Texture, cell: number, tints: readonly [THREE.Color, THREE.Color], bare: { value: number }, direct: boolean, twinkle = false, more: { /** Every card has a colour of its own. */ toned?: boolean; /** How far the leaves lean in the wind. */ swing?: number; /** Between which heights the light of the great tree fades, and how far its leaves open up for whatever lies behind. */ glow?: { value: THREE.Vector2 }; veil?: { value: THREE.Vector3 } } = {}) {
   return glenMaterial(look, {
-    direct, extra: { uLeaf: { value: atlas }, uCell: { value: cell }, uA: { value: tints[0] }, uB: { value: tints[1] }, uBare: bare, uFlutter: { value: 1 } }, defines: twinkle ? { TWINKLE: 1 } : {},
+    direct, extra: { uLeaf: { value: atlas }, uCell: { value: cell }, uA: { value: tints[0] }, uB: { value: tints[1] }, uBare: bare, uFlutter: { value: 1 }, uSwing: { value: more.swing ?? .55 }, ...(twinkle ? { uGlow: more.glow ?? { value: new THREE.Vector2(7.2, 12.5) } } : {}), ...(more.veil ? { uVeil: more.veil } : {}) }, defines: { ...(twinkle ? { TWINKLE: 1 } : {}), ...(more.veil ? { VEIL: 1 } : {}), ...(more.toned ? { TONED: 1 } : {}) },
     vertex: LEAF_VERTEX + /* glsl */`
       varying vec3 vTone;
+      #ifdef TONED
+        attribute vec3 tone;
+      #endif
       void main() {
         vec4 mv; vec3 w = leafPlace(mv); vec3 n = normal;
         #ifdef USE_INSTANCING
@@ -113,11 +132,30 @@ export function leafMaterial(look: Look, atlas: THREE.Texture, cell: number, tin
         #ifdef USE_INSTANCING_COLOR
           vTone = instanceColor;
         #endif
+        #ifdef TONED
+          vTone = tone;
+        #endif
         place(vec4(w, 1.), n); vWorld = w + (vec4(corner, 0., 0.) * viewMatrix).xyz; vDepth = -mv.z; gl_Position = projectionMatrix * mv;
       }`,
     fragment: /* glsl */`
       varying vec2 vUv; varying vec3 vOwn, vTone; varying float vBare; uniform sampler2D uLeaf; uniform float uCell; uniform vec3 uA, uB;
+      #ifdef TWINKLE
+        uniform vec2 uGlow;
+      #endif
+      #ifdef VEIL
+        uniform vec3 uVeil;
+      #endif
+      #ifndef TWINKLE
+        uniform vec3 uPeep;
+      #endif
       void main() {
+        #ifdef VEIL
+          // What the player looks at behind the tree shows through: strength, distance and half the width of the opening.
+          if (uVeil.x > .01) { vec3 q = (viewMatrix * vec4(vWorld, 1.)).xyz; float r = length(q.xy / -q.z) * uVeil.y / uVeil.z; if (-q.z < uVeil.y && rnd(gl_FragCoord.xy + 7.) < uVeil.x * .93 * smoothstep(1.15, .7, r)) discard; }
+        #endif
+        #ifndef TWINKLE
+          if (uPeep.x > .01 && vDepth < uPeep.y) { vec3 q = (viewMatrix * vec4(vWorld, 1.)).xyz; if (rnd(gl_FragCoord.xy + 3.) < uPeep.x * .95 * smoothstep(1.3, .7, length(q.xy / -q.z) * uPeep.y / uPeep.z)) discard; }
+        #endif
         vec2 q = clamp(vUv, .012, .988); float cell = mix(uCell, 3., step(.5, vBare)); vec4 t = texture2D(uLeaf, vec2((q.x + cell) * .25, q.y));
         // Leaf pictures thin out with distance; pull their outline back.
         vec2 d = fwidth(vUv) * ${CELL.toFixed(1)}; float lod = max(0., log2(max(d.x, d.y))); float a = t.a * (1. + lod * .32);
@@ -131,7 +169,7 @@ export function leafMaterial(look: Look, atlas: THREE.Texture, cell: number, tin
         vec3 eye = normalize(vWorld - cameraPosition); float through = pow(max(dot(eye, uSun), 0.), 3.) * .6 + .05; light += col * uSunCol * through * shade * (1. - snow) * cloudShade(vWorld.xz) * vec3(1., 1.05, .7);
         #ifdef TWINKLE
           // The great tree keeps a light of its own, warmest low in the crown.
-          light += col * vec3(1.55, 1.12, .42) * uNight * (.16 + .5 * smoothstep(12.5, 7.2, vWorld.y)) * (.55 + .45 * shade);
+          light += col * vec3(1.55, 1.12, .42) * uNight * (.16 + .5 * smoothstep(uGlow.y, uGlow.x, vWorld.y)) * (.55 + .45 * shade);
           float spark = step(.955, fract(vOwn.z * 53. + floor(uTime * .35 + vOwn.x * 9.) * .37)) * smoothstep(.2, .0, length(vUv - .5)); light += vec3(1.6, 1.25, .45) * spark * uNight * 5.;
         #endif
         finish(light);
@@ -139,10 +177,10 @@ export function leafMaterial(look: Look, atlas: THREE.Texture, cell: number, tin
   })
 }
 /** The shadow of a crown: the same cards, turned to the sun. */
-export function leafDepth(look: Look, atlas: THREE.Texture, cell: number, bare: { value: number }) {
+export function leafDepth(look: Look, atlas: THREE.Texture, cell: number, bare: { value: number }, swing = .55, /** Share of the leaves that let the light through. */ thin: { value: number } = { value: 0 }) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...look, uLeaf: { value: atlas }, uCell: { value: cell }, uBare: bare, uFlutter: { value: 0 } }, side: THREE.DoubleSide,
-    vertexShader: `#include <common>\n uniform float uTime, uNight, uSnow, uWet, uExposure; uniform vec3 uWind; uniform vec4 uGust;\n varying vec2 vZW; vec3 swayed(vec3 w, float h) { return w; } ${LEAF_VERTEX} void main() { vec4 mv; leafPlace(mv); gl_Position = projectionMatrix * mv; vZW = gl_Position.zw; }`,
+    uniforms: { ...look, uLeaf: { value: atlas }, uCell: { value: cell }, uBare: bare, uFlutter: { value: 0 }, uSwing: { value: swing }, uThin: thin }, side: THREE.DoubleSide,
+    vertexShader: `#include <common>\n uniform float uTime, uNight, uSnow, uWet, uExposure; uniform vec3 uWind; uniform vec4 uGust;\n varying vec2 vZW; uniform float uThin; vec3 swayed(vec3 w, float h) { return w; } ${OVER_ROOM} ${LEAF_VERTEX} void main() { vec4 mv; leafPlace(mv); gl_Position = projectionMatrix * mv; if (fract(own.x * 37.7) < uThin) gl_Position = vec4(2., 2., 2., 1.); vZW = gl_Position.zw; }`,
     fragmentShader: `#include <packing>\n varying vec2 vUv; varying vec3 vOwn; varying float vBare; varying vec2 vZW; uniform sampler2D uLeaf; uniform float uCell; void main() { float cell = mix(uCell, 3., step(.5, vBare)); if (texture2D(uLeaf, vec2((clamp(vUv, .012, .988).x + cell) * .25, clamp(vUv.y, .012, .988))).a < .45) discard; gl_FragColor = packDepthToRGBA(.5 * vZW.x / vZW.y + .5); }`,
   })
 }

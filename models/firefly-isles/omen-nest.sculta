@@ -1,0 +1,25 @@
+# title 凤凰巢 / The phoenix's nest
+# A nest of golden twigs with three warm eggs, 2.4 across. Joints: nest, glow.
+def beam(m) = m | mat("beam", color=(.42,.275,.18), roughness=.71)
+def wood(m) = m | mat("wood", color=(.6,.42,.26), roughness=.71)
+def pale(m) = m | mat("pale", color=(.78,.62,.42), roughness=.71)
+def pane(m) = m | mat("pane", color=(1,.76,.4), emissive=(1,.7,.3), roughness=.5)
+def bead(r) = revolve([(0,-r),(r*.87,-r*.42),(r*.87,r*.42),(0,r)],segs=6)
+def globe(r,n=16) = revolve([(0,-r),(r*.383,-r*.924),(r*.707,-r*.707),(r*.924,-r*.383),(r,0),(r*.924,r*.383),(r*.707,r*.707),(r*.383,r*.924),(0,r)],segs=n)
+def ell(a,b,dx=0,dy=0,n=8) = [(a*cos(i*2*pi/n)+dx, b*sin(i*2*pi/n)+dy) for i in range(n)]
+def lock(l,w,c=.3) = loft([(0,ell(w*.55,w*.4)),(l*.3,ell(w,w*.5,0,c*l*.12)),(l*.65,ell(w*.68,w*.36,0,c*l*.5)),(l,ell(w*.09,w*.09,0,c*l*1.15))],segs=10)
+def gold(m) = m | mat("gold", color=(.86,.64,.24), roughness=.6)
+def coral(m) = m | mat("coral", color=(.83,.395,.27), roughness=.6)
+def petal(m) = m | mat("petal", color=(.93,.66,.72), roughness=.95)
+def thatch(m) = m | mat("thatch", color=(.76,.6,.34), roughness=.91)
+def twig(a,r,z,t,l=1.15) = tube([(r,-l,z),(r+.05,0,z+t),(r-.03,l,z+.06)],r=.05,segs=4) | rot(0,0,a)
+
+nest__bowl = thatch(revolve([(0,-.3),(.6,-.26),(1.02,.02),(1.14,.32),(.96,.4),(.74,.16),(0,.02)],segs=16))
+nest__twigs = wood(twig(0,1.0,.12,.12) | add(twig(120,1.08,.1,.14)) | add(twig(240,1.08,.3,-.04)))
+nest__twigsb = beam(twig(40,1.06,.2,-.06) | add(twig(160,1.02,.26,.04)) | add(twig(280,1.02,.12,.16)))
+nest__twigsc = pale(twig(80,1.0,.3,.1) | add(twig(200,1.0,.16,.12)) | add(twig(320,1.06,.24,.06)))
+nest__gold = gold(twig(20,1.1,.34,.06,.9) | add(twig(140,1.12,.36,.04,.9)) | add(twig(262,1.12,.34,.08,.9)))
+nest__goldb = gold(twig(80,1.1,.38,.06,.9) | add(twig(200,1.08,.4,.02,.9)) | add(twig(322,1.12,.36,.05,.9)))
+nest__plumes = coral(lock(.9,.13,.3) | rot(-38,0,60) | move(-.95,.3,.34) | add(lock(.75,.12,.3) | rot(-34,0,-52) | move(.92,.42,.34)) | add(lock(.7,.11,.3) | rot(-30,0,150) | move(-.5,-.95,.34)))
+nest__flowers = petal(bead(.12) | move(.98,-.36,.42) | add(bead(.11), at=[(-.86,-.56,.42),(.2,1.04,.42),(-1.02,.02,.42)]))
+glow__eggs = pane(globe(.32,12) | scale(1,1,1.24) | move(-.28,-.2,.42) | add(globe(.3,12) | scale(1,1,1.24), at=(.32,-.12,.4)) | add(globe(.31,12) | scale(1,1,1.24), at=(.02,.34,.42)))

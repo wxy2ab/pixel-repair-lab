@@ -41,6 +41,15 @@ export function paintOf(id: string, coat = 0): Paint | undefined {
   if (!paint) coated.set(key, paint = TAKES[id]?.(c) ?? { roof: c.roof, trim: c.trim, ...Object.fromEntries(WALLS.map(w => [w, c.wall])), bd9961: blend(c.roof, STRAW, .3), '8f6b40': blend(c.roof, [.2, .14, .1], .42) })
   return paint
 }
+/** Plaster of the houses that are not cream, for the floors that are put on top of them. */
+const PLASTER: Readonly<Record<string, Point>> = { school: [.75, .85, .76], bakery: [.93, .78, .68], loom: [.84, .79, .88], dairy: [.76, .84, .88], herbalist: [.78, .87, .76], jam: [.93, .78, .68] }
+const lofted = new Map<string, Paint>()
+/** The colours of the floors a house has put on: its own roof, woodwork and walls. */
+export function loftPaint(id: string, coat = 0): Paint {
+  const key = id + coat; let paint = lofted.get(key); if (paint) return paint
+  const c = COATS[coat - 1], own = PAINTS[id], wall = c?.wall ?? PLASTER[id]
+  lofted.set(key, paint = { roof: c?.roof ?? own?.roof ?? STRAW, ...(c || own?.trim ? { trim: c?.trim ?? own!.trim } : {}), ...(wall ? { f2e2c1: wall } : {}) }); return paint
+}
 export type Turning = { j: string; at: Point; axis: 'x' | 'y' | 'z'; /** Moved to here instead, and turned about the upright: the same hands on every side of a clock. */ copies?: readonly { at: Point; turn: number }[]; from?: number }
 /** Turning parts: which joint, the point it turns about, and around what. */
 export const TURNS: Readonly<Record<string, readonly Turning[]>> = {

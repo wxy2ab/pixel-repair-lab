@@ -26,7 +26,7 @@ export class Critters {
     const wings: Paint[] = [{ edba52: [.95, .62, .3] }, { edba52: [.95, .9, .6] }, { edba52: [.6, .7, .95] }, { edba52: [.96, .95, .92] }, { edba52: [.92, .5, .6] }]
     for (const kind of Object.keys(JOINTS) as Kind[]) {
       const joints = JOINTS[kind], limbs: Limb[] = []
-      for (let i = 0; i < COUNT[kind]; i++) for (const [k, j] of joints.entries()) { const paint = kind === 'butterfly' ? wings[i % 5] : undefined; limbs.push({ bone: i * joints.length + k, g: kit.build([{ m: kind, j: [j], paint }], { split: 9, shelter: kind !== 'butterfly' && kind !== 'fish', ground: false, key: `${kind}:${j}:${kind === 'butterfly' ? i % 5 : ''}` }) }) }
+      for (let i = 0; i < COUNT[kind]; i++) for (const [k, j] of joints.entries()) { const paint = kind === 'butterfly' ? wings[i % 5] : undefined; limbs.push({ bone: i * joints.length + k, g: kit.build([{ m: kind, j: [j], paint }], { split: 9, shelter: kind !== 'butterfly' && kind !== 'fish', ground: false, cells: [.045, .09], key: `${kind}:${j}:${kind === 'butterfly' ? i % 5 : ''}` }) }) }
       const puppet = puppets.add(limbs, joints.length * COUNT[kind]); if (kind === 'butterfly' || kind === 'fish') puppet.mesh.castShadow = false
       this.packs.set(kind, { puppet, list: Array.from({ length: COUNT[kind] }, (_, i) => this.born(kind, i)) })
     }
@@ -114,7 +114,7 @@ export class Visitors {
   /** Where to point at and tap; null when nobody is visiting. */
   readonly spot = { x: 0, y: 0, z: 0, r: 0 }
   constructor(private readonly kit: Kit, private readonly puppets: Puppets, private readonly relief: Relief) {}
-  update(guest: Guest | null, s: { now: number; dt: number; dark: number; site: XZ | null; kids: readonly XZ[]; /** Water or a tune in the air. */ puff(kind: 'splash' | 'song', x: number, y: number, z: number): void }) {
+  update(guest: Guest | null, s: { now: number; dt: number; dark: number; site: XZ | null; kids: readonly XZ[]; /** Water or a tune in the air. */ puff(kind: 'splash' | 'song', x: number, y: number, z: number): void; /** Where somebody with wings sits down on the great tree. */ roost: { x: number; y: number; z: number } }) {
     if (guest && guest.id !== this.id) this.welcome(guest.id)
     if (!guest && this.id) { this.leaving += s.dt; if (this.leaving > 3.4) { this.puppet?.remove(); this.puppet = null; this.id = ''; this.spot.r = 0; return } }
     const p = this.puppet, id = this.id; if (!p || !id) return
@@ -133,7 +133,7 @@ export class Visitors {
       const y = this.relief.at(st.x, st.z), beat = s.now * (said ? 7 : 3)
       for (let i = 0; i < 3; i++) { const x = st.x + (i - 1) * 1.05, z = st.z + (i === 1 ? .3 : 0), hop = Math.abs(Math.sin(beat + i * .5)) * (said ? .12 : .03); at(b, x, y + hop, z, st.face + 180 + (i - 1) * -16 + (said ? 12 * Math.sin(beat * .5 + i) : 0), 1.25, 0, 4 * Math.sin(beat + i)); p.set(i * 3, b); p.set(i * 3 + 1, hinge(limb, b, 0, .48, 0, 8 * Math.sin(beat + i), 10 * Math.sin(beat * .5 + i))); p.set(i * 3 + 2, hinge(limb, b, 0, .2, -.14, 0, 26 * Math.sin(beat * .7 + i))); if (i === 1) p.set(9, b) } this.point(st.x, y + .8, st.z, 1.6)
     } else if (id === 'owl') {
-      const come = Math.min(1, t / 5), m = come * come * (3 - 2 * come), away = this.leaving / 3, x = st.x + (1 - m) * 16 + away * away * 26, y = 7.6 + (1 - m) * 9 + away * away * 9 + this.relief.at(TREE.x, TREE.z), z = st.z + (1 - m) * 14 - away * away * 12, flies = come < 1 || away > 0, flap = flies ? 50 * Math.sin(s.now * 8) + 30 : 0
+      const come = Math.min(1, t / 5), m = come * come * (3 - 2 * come), away = this.leaving / 3, x = s.roost.x + (1 - m) * 16 + away * away * 26, y = s.roost.y + (1 - m) * 9 + away * away * 9, z = s.roost.z + (1 - m) * 14 - away * away * 12, flies = come < 1 || away > 0, flap = flies ? 50 * Math.sin(s.now * 8) + 30 : 0
       at(b, x, y, z, flies ? away ? 120 : 220 : st.face, 1.1, flies ? 24 : 0); p.set(0, b); p.set(1, hinge(limb, b, 0, .95, 0, 4 * Math.sin(s.now), flies ? 0 : 60 * Math.sin(s.now * .3))); p.set(2, hinge(limb, b, -.32, .95, 0, 0, 0, -flap)); p.set(3, hinge(limb, b, .32, .95, 0, 0, 0, flap)); this.point(x, y + .7, z, 1.3)
     } else if (id === 'turtle') {
       // Slow enough for the garden on its back not to notice.
@@ -164,7 +164,7 @@ export class Visitors {
   private point(x: number, y: number, z: number, r: number) { this.spot.x = x; this.spot.y = y; this.spot.z = z; this.spot.r = r }
   private welcome(id: GuestId) {
     this.puppet?.remove(); this.id = id; this.clock = 0; this.leaving = 0; this.step = 0; this.leg = 0; this.puffed = 0; const st = STATION[id], from = COMES_FROM[id]; Object.assign(this.here, { x: from?.[0] ?? st.x, z: from?.[1] ?? st.z, y: from?.[2] ?? this.relief.at(from?.[0] ?? st.x, from?.[1] ?? st.z), yaw: st.face })
-    const limbs: Limb[] = []; let n = 0; for (const [m, joints] of PARTS[id]) for (const j of joints) limbs.push({ bone: n++, g: this.kit.build([{ m, j: [j] }], { split: 2, key: `${m}:${j}` }) })
+    const limbs: Limb[] = []; let n = 0; for (const [m, joints] of PARTS[id]) for (const j of joints) limbs.push({ bone: n++, g: this.kit.build([{ m, j: [j] }], { split: 2, cells: [.045, .09], key: `${m}:${j}` }) })
     this.puppet = this.puppets.add(limbs, n)
   }
 }

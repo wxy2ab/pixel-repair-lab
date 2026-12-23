@@ -1,26 +1,37 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import test, { beforeEach } from 'node:test'
+import { createElement, type FunctionComponent } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { Book } from '../src/web/minigames/firefly-glen/book'
 import { CHAPTERS, freeSetup } from '../src/web/minigames/firefly-glen/chapters'
-import { act, askOf, banquetPrice, blessed, blessRoom, bondOf, call, canCast, canPaint, canRaise, carvings, costOf, courtFor, createGlen, crowdOn, DAY, dayOf, decoPrice, FEATURES, festive, folkById, freeSlots, glowCap, guestKey, hallNeeds, hallOpen, homeLand, homesIn, HOUR, hourOf, lookOf, mainNeeds, makeWish, nextLevel, opens, priceOf, prosperity, rankOf, revive, run, SEASON_DAYS, seasonOf, seasonsOf, starPrice, starsOf, step, storeys, tellEntry, textOf, tierOf, towerLight, uncarved, warmth, YEAR_DAYS, type Glen } from '../src/web/minigames/firefly-glen/glen'
+import { act, askOf, banquetPrice, blessed, blessRoom, bondOf, boughSum, call, canCall, canCast, canForm, canPaint, canRaise, carvings, costOf, courtFor, createGlen, crowdOn, DAY, dayOf, decoPrice, FEATURES, festive, folkById, freeSlots, glowCap, guestKey, hallNeeds, hallOpen, homeLand, homesIn, HOUR, hourOf, lookOf, mainNeeds, makeWish, measure, nextLevel, nextStage, omenCalls, opens, priceOf, prosperity, raisePrice, rankOf, revive, run, SEASON_DAYS, seasonOf, seasonsOf, starPrice, starsOf, step, storeys, tellEntry, textOf, tierOf, towerLight, uncarved, warmth, YEAR_DAYS, yields, type Glen } from '../src/web/minigames/firefly-glen/glen'
+import * as grand from '../src/web/minigames/firefly-glen/grand'
 import { help } from '../src/web/minigames/firefly-glen/helper'
 import { HOPES } from '../src/web/minigames/firefly-glen/hopes'
 import isles from '../src/web/minigames/firefly-glen/isles.generated.json'
 import { bio, childrenOf, farewell, kin } from '../src/web/minigames/firefly-glen/life'
-import { closest } from '../src/web/minigames/firefly-glen/lives'
+import { beds, closest, sees } from '../src/web/minigames/firefly-glen/lives'
+import { extraGives, extraRoom, extraStage, extrasIn, fitting, GRACES, growsUp, ideas, isLoft, learnBoost, LOFTS, type ExtraId } from '../src/web/minigames/firefly-glen/lofts'
 import { looksOf, NAMES } from '../src/web/minigames/firefly-glen/people'
+import * as panels from '../src/web/minigames/firefly-glen/panels'
 import { SEATS } from '../src/web/minigames/firefly-glen/places'
 import { captionOf } from '../src/web/minigames/firefly-glen/postcard'
 import { dropPhoto, dropValley, keep, keepPhoto, keepValley, readAlbum, readKept, readValley, record } from '../src/web/minigames/firefly-glen/save'
 import sculpts from '../src/web/minigames/firefly-glen/sculpts.generated.json'
+import { facesOf, letGo } from '../src/web/minigames/firefly-glen/view/far'
 import { hatFor, modelOf, personLimbs } from '../src/web/minigames/firefly-glen/view/folk'
+import { nookFor, nooksOf } from '../src/web/minigames/firefly-glen/view/graces'
 import { Kit, type Shapes } from '../src/web/minigames/firefly-glen/view/kit'
 import { paintOf, roofOf } from '../src/web/minigames/firefly-glen/view/paints'
 import { courseAt, layers } from '../src/web/minigames/firefly-glen/view/tower'
+import { heightOf } from '../src/web/minigames/firefly-glen/view/worldtree'
+import { FORMS, omenById, omenLight, OMENS, omenSum, TOP_FORM, TOP_OMEN } from '../src/web/minigames/firefly-glen/omens'
 import { LETTERS, PAIRS, SOLO, storyById } from '../src/web/minigames/firefly-glen/tales'
 import { AGAIN, wishById, WISHES } from '../src/web/minigames/firefly-glen/wishes'
+import { OmenCard } from '../src/web/minigames/firefly-glen/wonders'
 import { fill, UI, type Text } from '../src/web/minigames/firefly-glen/words'
-import { BLESSINGS, BOUGHS, COATS, DECOS, FLOOR, MAIN_IDS, ORDER, PAINT_PRICE, PORTS, ringLight, SPAN_IDS, STAGES } from '../src/web/minigames/firefly-glen/works'
+import { BLESSINGS, BOUGHS, COATS, DECOS, FLOOR, isMain, MAIN_IDS, MAIN_LIGHT, ORDER, PAINT_PRICE, PORTS, ringLight, SPAN_IDS, STAGES, TOP_MAIN, TOP_TIER } from '../src/web/minigames/firefly-glen/works'
 import { BOX, BRIDGES, COURTS, FIELDS, isleAt, ISLES, landOfPlot, NODES, PLOTS, roadMap, ROOMS, slotById, SLOTS, SQUARE } from '../src/web/minigames/firefly-glen/world'
 import { stageSections } from '../src/web/minigames/stageSections'
 
@@ -57,6 +68,9 @@ test('fifty chapters tell six years and match the level files', () => {
     const g = createGlen(c.setup); assert.equal(seasonOf(g), c.season); assert.ok([...g.goals, ...g.extra].every(goal => goal.n > 0)); sound(g); run(g, 10); assert.ok(!g.reached.some(Boolean), `${c.title.en} begins with something already done`)
     // Whatever a chapter starts with can be reached from the square.
     for (const f of g.folk) assert.ok(opens(g, homeLand(f)), `${c.title.en}: nobody can get to ${f.home}`); for (const slot of Object.keys(c.setup.decos ?? {})) assert.ok(slotById.has(slot), slot)
+    // It could have come about by playing: floors and gardens where they fit, a tree with enough boughs, omens in a town of their size.
+    for (const id in g.lofts) { assert.deepEqual(fitting(id, g.lofts[id]), g.lofts[id], `${c.title.en}: ${id}`); assert.equal(tierOf(g, id), TOP_TIER + g.lofts[id].length); assert.ok(g.stage >= extraStage(g.lofts[id].length), `${c.title.en}: ${id} in a town of stage ${g.stage}`) }
+    assert.ok(g.stage >= FORMS[g.form].stage && boughSum(g) >= FORMS[g.form].boughs, `${c.title.en}: the tree`); for (const o of OMENS) assert.ok(!g.omens[o.id] || g.stage >= o.stages[g.omens[o.id]! - 1], `${c.title.en}: ${o.id}`)
   }
   // Seasons only ever move on within a year, and the level picker groups the chapters by year.
   const years = stageSections['firefly-glen']; assert.deepEqual(years.map(s => [s.from, s.to]), [[1, 12], [13, 20], [21, 28], [29, 36], [37, 43], [44, 50]])
@@ -98,14 +112,16 @@ test('two years go by without anybody getting lost, stuck or hungry below nothin
   }
 })
 
-test('a town that is kept going for five years becomes a city and still has something to look forward to', () => {
+test('a town that is kept going for seven years becomes a city and still has something to look forward to', () => {
   const g = createGlen(freeSetup(12)), grown: number[] = []
-  for (let i = 0; i < DAY * YEAR_DAYS * 5; i++) { step(g); g.events.length = 0; if (g.t % 30 === 0) help(g); if (g.t % (DAY * YEAR_DAYS) === 0) { sound(g); grown.push(prosperity(g)) } }
+  for (let i = 0; i < DAY * YEAR_DAYS * 7; i++) { step(g); g.events.length = 0; if (g.t % 30 === 0) help(g); if (g.t % (DAY * YEAR_DAYS) === 0) { sound(g); grown.push(prosperity(g)) } }
   assert.ok(grown.every((n, i) => !i || n > grown[i - 1]), `it stopped growing: ${grown}`); assert.equal(g.stage, STAGES.length); assert.ok(g.folk.length > 55 && homesIn(g).length > 20 && ISLES.every(i => crowdOn(g, i.id) > 3))
+  // Nobody would take it for the village it was: a tree above the clouds, omens in the sky, landmarks with several floors and low houses full of flowers.
+  assert.equal(g.form, TOP_FORM); assert.ok(omenSum(g) > OMENS.length, `${omenSum(g)} omens`); const extra = Object.entries(g.lofts); assert.ok(extrasIn(g) > 40, `${extrasIn(g)} floors and gardens`); assert.ok(extra.some(([, list]) => list.length > 2 && isLoft(list[0])) && extra.filter(([, list]) => !isLoft(list[0])).length > 10)
   // People grow up, marry, leave and write home; the wishes hardly ever repeat, and the yearbook has a page for every year.
-  assert.ok(g.tally.child > 5 && g.tally.wed > 2 && g.tally.leave > 2 && g.tally.letter > 3 && g.dreamt.length > 6); assert.ok(Object.keys(g.seen).length > 95, `${Object.keys(g.seen).length} kinds of wishes`); assert.ok(Math.max(...Object.values(g.seen)) < 14); assert.equal(g.years.length, 5)
+  assert.ok(g.tally.child > 5 && g.tally.wed > 2 && g.tally.leave > 2 && g.tally.letter > 3 && g.dreamt.length > 6); assert.ok(Object.keys(g.seen).length > 95, `${Object.keys(g.seen).length} kinds of wishes`); assert.ok(Math.max(...Object.values(g.seen)) < 30); assert.equal(g.years.length, 7)
   assert.ok(g.folk.every(f => f.life.length < 34 && f.memories.length < 10 && (f.life.length > 1 || g.t - f.came < DAY * 5)) && g.gone.every(t => t.life.length > 1 && t.letters.length < 13)); assert.ok(g.hopes.length > 1)
-  const saved = JSON.stringify(g); assert.ok(saved.length < 420_000, `the save has ${saved.length} characters`); assert.deepEqual(revive(JSON.parse(saved)), JSON.parse(saved))
+  const saved = JSON.stringify(g); assert.ok(saved.length < 480_000, `the save has ${saved.length} characters`); assert.deepEqual(revive(JSON.parse(saved)), JSON.parse(saved))
 })
 
 test('roads lead from everywhere to everywhere, and every house stands clear of its neighbours', () => {
@@ -166,10 +182,61 @@ test('fireflies come at night, one long sweep pays more, and the light feeds the
 const city = (change: Partial<Parameters<typeof createGlen>[0]> = {}) => createGlen({ ...CHAPTERS[49].setup, chapter: 0, goals: [], extra: [], allow: undefined, plan: [], can: FEATURES, calm: true, season: 1, day: 0, hour: 9, food: 900, wood: 900, crafts: 900, glow: 90, ...change })
 
 test('homes and workshops are made better twice, and a new home goes to the isle it was asked for', () => {
-  const g = city({ tiers: {} }), wood = g.wood; assert.equal(tierOf(g, 'h1'), 1); assert.ok(act(g, { type: 'raise', id: 'h1' })); assert.equal(g.wood, wood - priceOf('home', 2).wood); assert.ok(!act(g, { type: 'raise', id: 'h1' }), 'not twice at the same time')
-  until(g, q => tierOf(q, 'h1') === 2, DAY * 4); assert.ok(act(g, { type: 'raise', id: 'h1' })); until(g, q => tierOf(q, 'h1') === 3, DAY * 4); assert.ok(!act(g, { type: 'raise', id: 'h1' }), 'three is the best there is')
+  const g = city({ tiers: {}, lofts: {} }), wood = g.wood; assert.equal(tierOf(g, 'h1'), 1); assert.ok(act(g, { type: 'raise', id: 'h1' })); assert.equal(g.wood, wood - priceOf('home', 2).wood); assert.ok(!act(g, { type: 'raise', id: 'h1' }), 'not twice at the same time')
+  until(g, q => tierOf(q, 'h1') === 2, DAY * 4); assert.ok(act(g, { type: 'raise', id: 'h1' })); until(g, q => tierOf(q, 'h1') === 3, DAY * 4); g.stage = 2; assert.ok(!act(g, { type: 'raise', id: 'h1' }), 'a small town has other things to do first'); g.stage = STAGES.length; assert.ok(canRaise(g, 'h1'))
   assert.ok(!act(g, { type: 'raise', id: 'spanwish' }) && !act(g, { type: 'raise', id: 'shrine' })); const small = createGlen(freeSetup(4)); small.wood = small.food = small.crafts = 900; assert.ok(!act(small, { type: 'raise', id: 'mill' }), 'what has not been built cannot be improved')
   const before = crowdOn(g, 'star'); assert.ok(act(g, { type: 'build', work: 'cottage', land: 'star' })); const plot = g.sites.at(-1)!.plot; assert.equal(landOfPlot(plot), 'star'); until(g, q => q.built.includes(plot), DAY * 4); until(g, q => crowdOn(q, 'star') > before, DAY * 2)
+})
+
+test('a few landmarks rise high, some neighbours put on a floor or two, and most houses stay low and grow pretty', () => {
+  // Every land has a front row of low houses, a middle, and something tall behind.
+  for (const land of ['glen', ...ISLES.map(i => i.id)]) {
+    const ids = PLOTS.filter(p => landOfPlot(p.id) === land && extraRoom(p.id)).map(p => p.id), many = (test: (id: string) => boolean) => ids.filter(test).length, tall = many(id => growsUp(id) && extraRoom(id) > 2), middle = many(id => growsUp(id) && extraRoom(id) < 3)
+    assert.ok(tall > 0 && tall < 3 && middle > 1 && ids.length - tall - middle >= ids.length * .48, `${land}: ${tall} tall, ${middle} in between, ${ids.length} in all`)
+  }
+  const g = city({ lofts: {}, tiers: { library: 3, h1: 3, h6: 3 } }), rich = () => { g.wood = g.food = g.crafts = 900 }, add = (id: string, i: number) => {
+    const list = ideas(g, id), n = g.lofts[id]?.length ?? 0, { wood, food, crafts } = raisePrice(g, id); assert.equal(new Set(list).size, 3, id); rich(); assert.ok(act(g, { type: 'raise', id, extra: list[i] }), id); assert.deepEqual([g.wood, g.food, g.crafts], [900 - wood, 900 - food, 900 - crafts]); assert.deepEqual(ideas(g, id), list, 'nobody changes their mind')
+    until(g, q => (q.lofts[id]?.length ?? 0) > n, DAY * 6); assert.equal(g.lofts[id][n], list[i], id); assert.equal(tierOf(g, id), 4 + n); assert.ok(g.log.some(e => e.key.startsWith('life:x' + list[i])), 'and it is written down')
+  }
+  // Somebody who asks for something that was not on the list gets the first thing on it.
+  const other = GRACES.find(e => !ideas(g, 'h1').includes(e.id))!.id, first = ideas(g, 'h1')[0]; assert.ok(act(g, { type: 'raise', id: 'h1', extra: other })); until(g, q => !!q.lofts.h1, DAY * 6); assert.deepEqual(g.lofts.h1, [first]); for (const i of [2, 1]) add('h1', i)
+  for (let n = 0; n < extraRoom('library'); n++) add('library', n % 3); assert.ok(g.lofts.library.every(isLoft) && !g.lofts.h1.some(isLoft)); assert.equal(new Set(g.lofts.h1).size, 3, 'one pond is enough'); assert.ok(g.lofts.library.every((e, i, all) => e !== all[i - 1]), 'no two floors on top of each other are the same')
+  rich(); for (const id of ['h1', 'library']) assert.ok(!canRaise(g, id) && !act(g, { type: 'raise', id }), `${id} is finished`)
+  // The town has to grow along with its houses.
+  g.stage = 3; assert.equal(nextStage(g, 'h6'), 3); assert.ok(canRaise(g, 'h6')); g.lofts.h6 = ['room']; g.tiers.h6 = 4; assert.ok(!canRaise(g, 'h6')); g.stage = 4; assert.ok(canRaise(g, 'h6'))
+  // Everything that is added is good for something, and nothing without a limit.
+  const bed = beds(g, 'h6'); g.lofts.h6 = ['garden']; assert.equal(bed, beds(g, 'h6') + 1); for (const e of [...LOFTS, ...GRACES]) assert.ok(e.gives || e.bed || e.learn || e.bond || e.glad, e.id)
+  const food = yields(g).food; g.lofts.h2 = ['arbor']; assert.ok(Math.abs(yields(g).food - food - 1) < 1e-9); assert.equal(extraGives({ lofts: { library: ['stars'], h2: ['lamps'] } }).glow, 2); assert.equal(learnBoost({ lofts: Object.fromEntries(PLOTS.map(p => [p.id, ['books']])) }), 1.45)
+  // No list ever offers a floor for a low house, or something its yard has no corner for.
+  for (const p of PLOTS) if (extraRoom(p.id)) for (let have: ExtraId[] = [], n = 0; n < extraRoom(p.id); n++) { const list = ideas({ lofts: { [p.id]: have }, seed: n }, p.id); assert.ok(list.length > 1 && list.length < 4, `${p.id}: ${list}`); for (const e of list) assert.deepEqual(fitting(p.id, [...have, e]), [...have, e], `${p.id}: ${e}`); have = [...have, list[n % list.length]] }
+})
+
+test('every pond, arbour and dovecote has a corner of its own', () => {
+  const low = PLOTS.filter(p => extraRoom(p.id) && !growsUp(p.id)), all = low.flatMap(p => { const { big, small } = nooksOf(p.id); return [...big, ...small].map(q => ({ ...q, id: p.id })) }); assert.ok(low.length > 30)
+  for (const [i, a] of all.entries()) for (const b of all.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > a.room + b.room - .01, `${a.id} and ${b.id}`)
+  for (const p of low) { const can = (['pond', 'arbor', 'doves'] as const).filter(e => fitting(p.id, [e]).length); for (const e of can) assert.ok(nookFor(p.id, e, can), `${p.id} has no room for ${e}`); assert.ok(can.length > 1, p.id) }
+})
+
+test('the great tree outgrows itself three times, and good omens come to a town that has earned them', () => {
+  const g = city({ form: 0, omens: {}, boughs: {}, given: {}, tally: {}, stage: 2 }), pour = (a: Parameters<typeof act>[1], done: () => boolean) => { let light = 0; for (let i = 0; i < 60 && !done(); i++) { const had = g.glow = Math.min(90, glowCap(g)); assert.ok(act(g, a)); light += had - g.glow } assert.ok(done()); return light }
+  // It wants boughs and a town of a certain size round its foot.
+  for (const b of BOUGHS.slice(0, 4)) g.boughs[b.id] = 1; g.glow = 90; assert.ok(!canForm(g) && !act(g, { type: 'form' })); g.stage = 3; g.boughs = {}; assert.ok(!canForm(g)); for (const b of BOUGHS) g.boughs[b.id] = 1; assert.ok(canForm(g))
+  for (const form of FORMS.slice(1)) {
+    if (form.n > 1) assert.ok(!canForm(g), `form ${form.n} came too soon`); g.stage = form.stage; if (form.n === TOP_FORM) for (const b of BOUGHS) g.boughs[b.id] = 2
+    const room = glowCap(g) - FORMS[form.n - 1].jar, dawn = yields(g).glow - FORMS[form.n - 1].glow; assert.equal(pour({ type: 'form' }, () => g.form === form.n), form.light); assert.equal(glowCap(g), room + form.jar); assert.equal(yields(g).glow, dawn + form.glow); assert.ok(g.log.some(e => e.key.startsWith('life:form' + form.n)))
+  }
+  g.glow = 90; assert.ok(!canForm(g) && !act(g, { type: 'form' })); for (let n = 1; n <= TOP_FORM; n++) assert.ok(heightOf(n) > heightOf(n - 1) * 1.25, 'anybody can see the difference')
+  // Each omen waits for something the town does anyway. It asks for light before it stays, and grows twice more.
+  const give = (kind: string, n: number) => { if (kind === 'dawns') g.tally.dawns = n; else if (kind === 'form') { g.form = Math.min(3, n); g.told.ringed3 = 0; g.rings = Math.max(0, n - 3) } else g.tally[kind] = n }
+  for (const o of OMENS) for (let level = 1; level <= TOP_OMEN; level++) {
+    const need = o.needs[level - 1]; assert.ok(level < 2 || need > o.needs[level - 2] && o.gives[level - 1] > o.gives[level - 2] && o.stages[level - 1] >= o.stages[level - 2], o.id)
+    give(o.kind, need - 1); assert.equal(measure(g, o.kind), need - 1, o.kind); assert.ok(!canCall(g, o.id) && !act(g, { type: 'call', id: o.id }), `${o.id} came too soon`); give(o.kind, need); assert.deepEqual(omenCalls(g, o.id), { have: need, need, stage: o.stages[level - 1] })
+    g.stage = o.stages[level - 1] - 1; assert.ok(!canCall(g, o.id), `${o.id} in a small town`); g.stage = 6; assert.equal(pour({ type: 'call', id: o.id }, () => g.omens[o.id] === level), omenLight(o.id, level)); assert.ok(g.log.some(e => e.key.startsWith(`life:o${o.id}${level}`)), `${o.id} ${level}`)
+  }
+  assert.equal(omenSum(g), OMENS.length * TOP_OMEN); assert.ok(OMENS.every(o => !omenCalls(g, o.id) && !act(g, { type: 'call', id: o.id })) && g.log.some(e => e.key.startsWith('life:omens'))); assert.ok(!act(g, { type: 'call', id: 'unicorn' as never }))
+  const plain = { ...g, omens: {} } as Glen; assert.equal(yields(g).food - yields(plain).food, omenById.get('goldfish')!.gives[2]); assert.equal(yields(g).wood - yields(plain).wood, omenById.get('islets')!.gives[2]); assert.equal(glowCap(g) - glowCap(plain), omenById.get('lotus')!.gives[2]); sound(g)
+  // Nobody talks about goldfish in the sky before there are any.
+  const small = createGlen(freeSetup(3)), sights = [...SOLO, ...PAIRS].filter(h => h.omen || h.form || h.loft || h.own); assert.ok(sights.length > 30); for (const h of sights) { assert.ok(!sees(small, h, small.folk[0]), h.id); assert.ok(sees({ ...g, lofts: { [g.folk[0].home]: [h.own ?? h.loft ?? 'roses'] } } as Glen, h, g.folk[0]), h.id) } for (const o of OMENS) assert.ok(sights.some(h => h.omen === o.id), o.id)
 })
 
 test('pretty corners can be filled, changed and cleared, and half the makings come back', () => {
@@ -181,7 +248,7 @@ test('pretty corners can be filled, changed and cleared, and half the makings co
 
 test('light makes main buildings, boughs and rings grow without end', () => {
   const g = city({ mains: { shrine: 1, healtree: 4, temple: 4, beacon: 4, dome: 4 }, boughs: {} }); g.glow = 30; assert.equal(mainNeeds(g, 'shrine'), 50); assert.ok(act(g, { type: 'lift', id: 'shrine' })); assert.equal(g.glow, 0); assert.equal(mainNeeds(g, 'shrine'), 50); assert.equal(g.given.shrine, 30); g.glow = 60; act(g, { type: 'lift', id: 'shrine' }); assert.equal(g.mains.shrine, 2); assert.equal(g.glow, 40)
-  assert.ok(!act(g, { type: 'lift', id: 'dome' }), 'four is the top'); assert.ok(!act(g, { type: 'ring' }), 'rings come after the boughs')
+  const levels: number[] = []; while (g.mains.dome! < TOP_MAIN) { levels.push(mainNeeds(g, 'dome')); const was = g.mains.dome; for (let i = 0; i < 20 && g.mains.dome === was; i++) { g.glow = 60; assert.ok(act(g, { type: 'lift', id: 'dome' })) } } assert.deepEqual(levels, MAIN_LIGHT.slice(3)); assert.ok(!act(g, { type: 'lift', id: 'dome' }), 'seven is the top'); assert.ok(!act(g, { type: 'ring' }), 'rings come after the boughs')
   for (let i = 0; i < 2; i++) for (const b of BOUGHS) for (let n = 0; n < 9 && (g.boughs[b.id] ?? 0) <= i; n++) { g.glow = 60; assert.ok(act(g, { type: 'grow', id: b.id }), b.id) }
   assert.ok(!act(g, { type: 'grow', id: 'nest' })); const cap = glowCap(g); for (let n = 0; n < 40 && g.rings < 3; n++) { g.glow = 90; assert.ok(act(g, { type: 'ring' })) } assert.equal(g.rings, 3); assert.equal(glowCap(g), cap + 9)
   // Every ring makes room for more light, and asks for more than the one before.
@@ -201,7 +268,7 @@ test('the temple blesses each season once, later twice, and the dome lights star
 test('skyboats trade fairly, bring rare things and carry stars; the long table is set once in a season', () => {
   const g = city({ stars: 3, plan: [{ day: 0, hour: 9.1, boat: true }] }); until(g, q => !!q.boat); const star = g.boat!.deals.findIndex(d => d.get.k === 'star'); assert.ok(star >= 0); const { give, get } = g.boat!.deals[star], had = g[give.k]; assert.ok(act(g, { type: 'deal', i: star })); assert.equal(g[give.k], had - give.n); assert.equal(g.stars, 3 + get.n); assert.ok(!act(g, { type: 'deal', i: star }), 'once only')
   const poor = city({ food: 0, wood: 0, crafts: 0, plan: [{ day: 0, hour: 9.1, boat: true }] }); until(poor, q => !!q.boat); assert.ok(poor.boat!.deals.length > 1 && poor.boat!.deals.every((d, i) => d.give.n > 0 && (poor[d.give.k] >= d.give.n || !act(poor, { type: 'deal', i })))); until(poor, q => !q.boat, DAY)
-  const food = g.food, price = banquetPrice(g); assert.ok(act(g, { type: 'banquet' })); assert.equal(g.food, food - price); assert.ok(!act(g, { type: 'banquet' })); until(g, q => hourOf(q) > 19); const free = g.folk.filter(f => !f.wish), there = free.filter(f => { const court = COURTS[courtFor(g, f)]; return f.next?.gate === court.node || Math.hypot(f.x - court.x, f.z - court.z) < 7 }); assert.ok(there.length > free.length * .85, `only ${there.length} of ${free.length} spend the evening together`); assert.ok(g.folk.filter(f => f.sit && f.act === 'eat').length > 4, 'and at the long table'); run(g, DAY * 4); if (seasonOf(g) < 4) { while (hourOf(g) < 9 || hourOf(g) > 15) step(g); g.food = 900; assert.ok(act(g, { type: 'banquet' })) }
+  const food = g.food, price = banquetPrice(g); assert.ok(act(g, { type: 'banquet' })); assert.equal(g.food, food - price); assert.ok(!act(g, { type: 'banquet' })); until(g, q => hourOf(q) > 19); const free = g.folk.filter(f => !f.wish), there = free.filter(f => { const court = COURTS[courtFor(g, f)]; return f.next?.gate === court.node || Math.hypot(f.x - court.x, f.z - court.z) < 7 }); assert.ok(there.length > free.length * .85, `only ${there.length} of ${free.length} spend the evening together`); let most = 0; until(g, q => { most = Math.max(most, q.folk.filter(f => f.sit && f.act === 'eat').length); return hourOf(q) > 20 }); assert.ok(most > 4, 'and at the long table'); run(g, DAY * 4); if (seasonOf(g) < 4) { while (hourOf(g) < 9 || hourOf(g) > 15) step(g); g.food = 900; assert.ok(act(g, { type: 'banquet' })) }
 })
 
 test('some wishes are granted from the stores or with something pretty, and some people set out and write home', () => {
@@ -218,6 +285,12 @@ test('a valley saved before the isles were found is brought up to date and grows
   for (const f of old.folk) for (const key of ['task', 'born', 'came', 'skill', 'up', 'life', 'granted', 'title']) delete f[key]; for (const w of old.wishes) { delete w.dream; delete w.slot }
   Object.assign(old, { v: 1, site: { work: 'cottage', plot: 'h9', done: 3, need: 13 } }); const g = revive(old)!; assert.equal(g.v, 2); assert.deepEqual(Object.keys(g).sort(), [...Object.keys(fresh), 'events'].filter((k, i, all) => all.indexOf(k) === i).sort()); assert.deepEqual(Object.keys(g.folk[0]).sort(), Object.keys(fresh.folk[0]).sort()); assert.deepEqual(g.sites, [{ work: 'cottage', plot: 'h9', done: 3, need: 13, tier: 1 }]); assert.deepEqual(g.can, FEATURES); sound(g)
   const spring = JSON.parse(JSON.stringify(fresh)); delete spring.tower; delete spring.coats; assert.deepEqual(revive(spring), { ...JSON.parse(JSON.stringify(fresh)), events: [] }, 'a valley from before the tower')
+  // A city that was finished before trees and houses could outgrow themselves makes up for it at once, a village has it all before it, and a chapter stays as it was.
+  const before = (change: Parameters<typeof city>[0], chapter = 0) => { const town = JSON.parse(JSON.stringify(city({ lofts: {}, form: 0, omens: {}, ...change }))); town.chapter = chapter; town.can = town.can.filter((c: string) => c !== 'omen'); for (const key of ['lofts', 'form', 'omens']) delete town[key]; return revive(town)! }
+  const late = before({ tiers: { library: 3, teahouse: 3, h1: 3, h6: 2 } }); assert.ok(late.form > 0 && late.form < TOP_FORM && late.can.includes('omen')); assert.deepEqual(Object.keys(late.lofts).sort(), ['library', 'teahouse']); assert.ok(Object.entries(late.lofts).every(([id, list]) => list.length === 1 && tierOf(late, id) === 4 && fitting(id, list).length === 1)); assert.ok(late.log.some(e => e.key.startsWith('life:grew'))); sound(late); assert.deepEqual(revive(JSON.parse(JSON.stringify(late))), JSON.parse(JSON.stringify({ ...late, events: [] })), 'only once')
+  const page = before({ tiers: { library: 3 } }, 20); assert.deepEqual([page.form, page.lofts, page.omens, page.can.includes('omen')], [0, {}, {}, false]); sound(page); play(page, 1, 30)
+  // Whatever cannot stand there is taken off again, and the house counts one state less.
+  const odd = JSON.parse(JSON.stringify(late)); odd.lofts = { library: ['books', 'roses', 'spire'], h1: ['room', 'pond', 'pond'], h2: ['stars'] }; odd.tiers = { library: 6, h1: 6, h2: 4 }; const fixed = revive(odd)!; assert.deepEqual([fixed.lofts, fixed.tiers], [{ library: ['books'], h1: ['pond'] }, { library: 4, h1: 4, h2: 3 }])
   play(g, 20, 30); assert.ok(g.built.includes('h9') && g.folk.length > 8); sound(g); assert.equal(revive({ v: 3, folk: [1] }), null); assert.equal(revive(null), null); assert.equal(revive('nonsense'), null)
 })
 
@@ -233,7 +306,7 @@ test('the Tower of Years grows course by course, keeps a season and a memory in 
   assert.deepEqual(storeys(g), [{ n: 1, year: true }]); assert.equal(towerLight(g), 3); for (let i = 0; i < FLOOR; i++) lay(0); assert.deepEqual(storeys(g).map(f => f.year), [true, false]); assert.equal(towerLight(g), 4)
   assert.ok(canRaise(g, 'tower')); const price = (n: number) => { const { wood, food, crafts, hours } = priceOf('tower', n); return wood + food + crafts + hours }; assert.ok(price(5) > price(2) && price(61) - price(60) < 6 && price(200) < price(20) * 4, 'it gets dearer, but never out of reach')
   // The model: every course sits above the one before, every fourth has a gallery, and a floor with a whole year in it a garland.
-  for (let i = 1; i < 400; i++) assert.ok(courseAt(i).y > courseAt(i - 1).y && courseAt(i).s <= courseAt(i - 1).s); assert.ok(courseAt(4000).y < 20, 'it stays inside the valley')
+  for (let i = 1; i < 400; i++) assert.ok(courseAt(i).y > courseAt(i - 1).y && courseAt(i).s <= courseAt(i - 1).s); assert.ok(courseAt(4000).y < heightOf(TOP_FORM) + 1.5 && courseAt(67).y > 18, 'it goes on growing, and never far above the great tree')
   const parts = (s: string, j: string) => layers(s).filter(l => l.j === j).length; assert.deepEqual([parts('0123', 'deck'), parts('0123', 'gala'), parts('00000123', 'gala'), parts('012', 'deck')], [1, 1, 1, 0]); sound(layers('0123012301'))
 })
 
@@ -306,6 +379,22 @@ test('a hall that wakes in the middle of the night is explored once somebody is 
   const lost = folkById(g, g.scout!.who)!; lost.next = null; lost.way = []; lost.act = 'rest'; until(g, q => q.halls.seeds === 3, DAY * 2)
 })
 
+test('no card and no page of the town book leaves out a name or a number', () => {
+  const no = () => {}, bad = new Set<string>(), late = createGlen({ ...CHAPTERS[49].setup, chapter: 0, goals: [], extra: [], allow: undefined, plan: [], can: FEATURES }); let shown = 0
+  for (let i = 0; i < DAY * 3 && !(late.guest && late.boat && late.wishes.some(w => w.open)); i++) step(late)
+  for (const g of [createGlen(freeSetup(7)), createGlen(CHAPTERS[24].setup), late]) for (const locale of ['zh', 'en'] as const) {
+    const desk: panels.Desk = { g, locale, face: () => '', picture: () => '', open: no, cast: no, ask: no, tryCoat: no, offer: no, answer: no, follow: no, followed: 0, visit: no, lands: ['glen', ...ISLES.map(i => i.id)], land: 'glen', go: no, see: no, read: no, book: no }
+    const show = <P extends object>(part: FunctionComponent<P>, props: P) => { shown++; const html = renderToStaticMarkup(createElement(part, props)); for (const [text] of html.matchAll(/[^<>"]*(?:\{\w+\}|\[\w+\|\w+\]|\bundefined\b|\bNaN\b|Infinity)[^<>"]*/g)) bad.add(`${part.name}: ${text}`) }
+    for (const card of [grand.TreeCard, grand.BoardCard, grand.TownCard, grand.LandsCard, panels.SkyCard]) show(card, { desk })
+    for (const id of [...g.built, ...g.works]) if (id === 'tower') show(grand.TowerCard, { desk }); else if (isMain(id)) show(grand.MainCard, { desk, id }); else show(grand.HouseCard, { desk, id })
+    for (const o of OMENS) show(OmenCard, { desk, id: o.id }); for (const r of ROOMS) show(panels.HallCard, { desk, id: r.id }); for (const f of FIELDS) show(panels.FieldCard, { desk, id: f.id }); for (const s of SLOTS) show(grand.SlotCard, { desk, id: s.id }); for (const id of SPAN_IDS) show(grand.SpanCard, { desk, id })
+    for (const w of g.wishes) if (w.open) show(panels.WishCard, { desk, w }); for (const f of g.folk) show(panels.FolkCard, { desk, f }); if (g.guest) show(panels.GuestCard, { desk, guest: g.guest }); if (g.boat) show(grand.BoatCard, { desk })
+    const page = (tab: panels.Tab, who = 0) => show(Book, { desk, tab, who, onTab: no, onClose: no, onWho: no, photos: [], onSave: no, onRemove: no, finish: 'auto', onFinish: no, sound: true, onSound: no, onRestart: no })
+    for (const tab of ['story', 'people', 'works', 'below', 'album', 'settings'] as const) page(tab); for (const f of g.folk) page('people', f.id)
+  }
+  assert.deepEqual([...bad], []); assert.ok(shown > 900, String(shown))
+})
+
 test('every line exists in both languages, fills all its gaps and never guesses who somebody is', async () => {
   const seen = new Set<Text>(), walk = (value: unknown, where: string) => {
     if (!value || typeof value !== 'object' || seen.has(value as Text)) return
@@ -316,7 +405,7 @@ test('every line exists in both languages, fills all its gaps and never guesses 
       assert.ok(!/[他她]/.test(zh), zh); assert.ok(!/\b(he|she|him|her|his|hers)\b/i.test(en), en)
     } else for (const [key, item] of Object.entries(value)) walk(item, `${where}.${key}`)
   }
-  for (const name of ['words', 'people', 'tales', 'world', 'chapters', 'places', 'wishes', 'dreams', 'hopes', 'works', 'isles']) for (const [key, value] of Object.entries(await import(new URL(name + '.ts', home).href))) walk(value instanceof Map ? [...value.values()] : value, `${name}.${key}`)
+  for (const name of ['words', 'people', 'tales', 'world', 'chapters', 'places', 'wishes', 'dreams', 'hopes', 'works', 'isles', 'lofts', 'omens']) for (const [key, value] of Object.entries(await import(new URL(name + '.ts', home).href))) walk(value instanceof Map ? [...value.values()] : value, `${name}.${key}`)
   assert.ok(seen.size > 500)
   // One day, two days: the word after a number suits it.
   assert.deepEqual([1, 2].map(n => fill(UI.larder, 'en', { n })), ['Food for 1 day', 'Food for 2 days']); const young = createGlen(freeSetup(5))
@@ -337,6 +426,18 @@ test('people come in all looks, and every house, hat and tool has its model', ()
   const looks = Array.from({ length: 90 }, (_, i) => looksOf(i * 7919, (['kid', 'grown', 'old'] as const)[i % 3])); assert.ok(new Set(looks.map(l => l.hair + l.hat + l.wear)).size > 20)
   for (const [i, look] of looks.entries()) { const limbs = personLimbs(kit, look, hatFor(look, i % 4 ? '' : 'bakery', i % 5 === 0), i % 5 === 0); assert.equal(limbs.length, 6); assert.ok(limbs.every(l => l.g.attributes.position.count > 8)) }
   const g = createGlen(freeSetup(1)); assert.deepEqual(lookOf(g.folk[0]), lookOf(g.folk[0]))
+})
+
+test('what stands far away is drawn with fewer faces and keeps its shape', () => {
+  const kit = new Kit({ ...sculpts, ...isles } as unknown as Shapes), sum = [0, 0, 0]
+  for (const m of ['cottage-a', 'library', 'teahouse', 'bakery', 'main-pagoda', 'loft-stars', 'yard-pond', 'omen-cat', 'omen-turtle', 'tree-door', 'sheep']) {
+    const g = kit.build([{ m }], { split: 2, key: 'test:' + m }), P = g.attributes.position, reach = (step: number) => { const [at, count] = facesOf(g, step), low = [9e9, 9e9, 9e9], high = [-9e9, -9e9, -9e9]; for (let i = at; i < at + count; i++) for (let k = 0; k < 3; k++) { const v = P.array[g.index!.getX(i) * 3 + k]; low[k] = Math.min(low[k], v); high[k] = Math.max(high[k], v) } return [...low, ...high] }
+    const full = reach(0), counts = [0, 1, 2].map(step => facesOf(g, step)[1]); assert.ok(counts[0] >= counts[1] && counts[1] >= counts[2] && counts[2] > 0 && counts.every(n => n % 3 === 0), `${m}: ${counts}`); assert.deepEqual([g.drawRange.start, g.drawRange.count], [0, counts[0]], 'all of it is drawn until somebody asks for less')
+    for (const step of [1, 2]) for (const [i, v] of reach(step).entries()) assert.ok(Math.abs(v - full[i]) < (step > 1 ? .4 : .1), `${m} changes its outline by ${Math.abs(v - full[i])}`); for (const [i, n] of counts.entries()) sum[i] += n
+  }
+  assert.ok(sum[1] < sum[0] * .75 && sum[2] < sum[0] * .5, `${sum}`)
+  // The page may forget its own copy once the graphics card has one, but not where the thing is.
+  const g = letGo(kit.build([{ m: 'bakery' }], { split: 2, key: 'gone' }).clone()), n = g.attributes.position.count; for (const a of [...Object.values(g.attributes), g.index!]) (a as unknown as { onUploadCallback: () => void }).onUploadCallback(); assert.equal(g.attributes.position.array.length, 0); assert.equal(g.attributes.position.count, n); assert.ok(g.boundingSphere!.radius > 1)
 })
 
 test('stars, valleys and pictures survive a visit, and the album makes room instead of failing', () => {

@@ -2,6 +2,8 @@
 // be saved, sent through JSON and replayed.
 import { NAMES, type Age, type Trait } from './people'
 import { hopeByKey } from './hopes'
+import { extraById, type ExtraId } from './lofts'
+import { FORMS, omenById, type OmenId } from './omens'
 import { CREATIONS, LETTERS, LIFE, PAIRS, QUARRELS, QUIET, SOLO, storyById, type Act, type MiracleId, type StoryId, type Weather } from './tales'
 import { dreamById, type DreamId } from './dreams'
 import { AGAIN, wishById } from './wishes'
@@ -45,20 +47,20 @@ export type Entry = { id: number; t: number; key: string; who: number[]; more?: 
 /** `back` is what was asked of the same guest last time, `more` whether the answer turns out the other way. */
 export type Guest = { id: GuestId; until: number; answer: '' | 'a' | 'b'; back?: 'a' | 'b'; more?: boolean }
 /** Something being built. `tier` is 1 for something new, 2 or 3 for an improvement. */
-export type Site = { work: WorkId | 'home'; plot: string; done: number; need: number; tier: number }
+export type Site = { work: WorkId | 'home'; plot: string; done: number; need: number; tier: number; /** The floor that goes in under the roof, or what is made of the yard. */ loft?: ExtraId }
 /** One course of the Tower of Years: when it was laid, in which season, and what is carved on it. */
 export type Course = { t: number; s: number; note: Memory }
 export type Deal = { give: { k: Store; n: number }; get: Gift; done: boolean }
 export type Boat = { port: number; until: number; deals: Deal[] }
 export type GoalKind = 'gather' | 'grant' | 'build' | 'homes' | 'folk' | 'joy' | 'friends' | 'dear' | 'story' | 'lit' | 'keep' | 'harvest' | 'guest' | 'lantern' | 'level' | 'rainbow' | 'cast' | 'wake'
-  | 'raise' | 'deco' | 'main' | 'stage' | 'bough' | 'ring' | 'skilled' | 'master' | 'dream' | 'bless' | 'trade' | 'star' | 'sign' | 'heal' | 'crafts' | 'prosper' | 'love' | 'wed' | 'child' | 'settle' | 'gift' | 'leave' | 'letter' | 'banquet' | 'grown' | 'paint'
+  | 'raise' | 'deco' | 'main' | 'stage' | 'bough' | 'ring' | 'skilled' | 'master' | 'dream' | 'bless' | 'trade' | 'star' | 'sign' | 'heal' | 'crafts' | 'prosper' | 'love' | 'wed' | 'child' | 'settle' | 'gift' | 'leave' | 'letter' | 'banquet' | 'grown' | 'paint' | 'loft' | 'form' | 'omen' | 'dawns'
 export type Goal = { kind: GoalKind; n: number; id?: string; text: Text }
 export type Gift = { k: Store | 'glow' | 'deco' | 'star'; n: number; deco?: DecoId }
 /** What the town looks forward to next: a goal that counts from the day it was set, and a small reward. */
 export type Hope = { id: number; key: string; n: number; from: number; gift: Gift }
 /** Parts of the game a chapter may leave out. The free valley has them all. */
-export type Feature = 'tier' | 'deco' | 'bough' | 'lives' | 'dream' | 'hope' | 'stage' | 'gift'
-export const FEATURES: readonly Feature[] = ['tier', 'deco', 'bough', 'lives', 'dream', 'hope', 'stage', 'gift']
+export type Feature = 'tier' | 'deco' | 'bough' | 'lives' | 'dream' | 'hope' | 'stage' | 'gift' | 'omen'
+export const FEATURES: readonly Feature[] = ['tier', 'deco', 'bough', 'lives', 'dream', 'hope', 'stage', 'gift', 'omen']
 export type YearNote = { y: number; folk: number; homes: number; built: number; grant: number; child: number; wed: number; joy: number; star: number; best: number }
 /** Somebody who went to see what lies beyond the clouds. */
 export type Traveller = { id: number; name: number; look: number; age: Age; trait: Trait; quirk: number; born: number; came: number; left: number; title: DreamId | ''; job: Job; skill: number; granted: number; port: number; life: Memory[]; letters: { t: number; n: number; port: number }[] }
@@ -66,7 +68,7 @@ export type GlenEvent =
   | { type: 'log'; entry: Entry } | { type: 'cast'; cast: Cast } | { type: 'wish'; id: number } | { type: 'granted'; x: number; z: number; who: number; glow: number } | { type: 'gone'; who: number } | { type: 'gather'; n: number; bonus: number }
   | { type: 'bond'; a: number; b: number; up: boolean } | { type: 'feel'; who: number; icon: Feel } | { type: 'site'; work: WorkId | 'home'; plot: string } | { type: 'built'; plot: string; work: WorkId | 'home'; tier: number } | { type: 'level' } | { type: 'hall'; room: RoomId; state: number } | { type: 'guest'; id: GuestId; answer: '' | 'a' | 'b' }
   | { type: 'festival'; season: number } | { type: 'season'; season: number } | { type: 'arrive'; who: number[] } | { type: 'mark'; id: StoryId } | { type: 'rainbow'; x: number; z: number } | { type: 'petals'; x: number; z: number; x2: number; z2: number } | { type: 'goal'; i: number } | { type: 'won' } | { type: 'dawn'; got: Partial<Record<Store | 'glow', number>> } | { type: 'offers' }
-  | { type: 'main'; id: MainId; level: number } | { type: 'bough'; id: BoughId } | { type: 'ring'; n: number } | { type: 'deco'; slot: string; id: DecoId | '' } | { type: 'stage'; n: number } | { type: 'land'; id: LandId } | { type: 'near'; id: LandId } | { type: 'bless'; id: BlessId } | { type: 'boat'; here: boolean } | { type: 'deal' } | { type: 'star'; n: number } | { type: 'sign'; i: number } | { type: 'hope'; key: string; gift: Gift } | { type: 'year'; y: number } | { type: 'skill'; who: number; rank: number } | { type: 'dream'; who: number; id: DreamId; end: boolean } | { type: 'leave'; x: number; z: number; name: number } | { type: 'banquet' } | { type: 'song'; x: number; z: number } | { type: 'bloom'; x: number; z: number } | { type: 'paint'; plot: string } | { type: 'carve'; n: number }
+  | { type: 'main'; id: MainId; level: number } | { type: 'bough'; id: BoughId } | { type: 'ring'; n: number } | { type: 'form'; n: number } | { type: 'omen'; id: OmenId; level: number } | { type: 'deco'; slot: string; id: DecoId | '' } | { type: 'stage'; n: number } | { type: 'land'; id: LandId } | { type: 'near'; id: LandId } | { type: 'bless'; id: BlessId } | { type: 'boat'; here: boolean } | { type: 'deal' } | { type: 'star'; n: number } | { type: 'sign'; i: number } | { type: 'hope'; key: string; gift: Gift } | { type: 'year'; y: number } | { type: 'skill'; who: number; rank: number } | { type: 'dream'; who: number; id: DreamId; end: boolean } | { type: 'leave'; x: number; z: number; name: number } | { type: 'banquet' } | { type: 'song'; x: number; z: number } | { type: 'bloom'; x: number; z: number } | { type: 'paint'; plot: string } | { type: 'carve'; n: number }
 export type Feel = 'heart' | 'note' | 'idea' | 'sweat' | 'cross' | 'zzz' | 'star' | 'food' | 'leaf'
 
 export type Glen = {
@@ -84,12 +86,16 @@ export type Glen = {
   can: Feature[]; stage: number
   /** Improved homes, workshops and shared works; what is not listed is still in its first state. */
   tiers: Record<string, number>
+  /** Floors that a few houses have put on since, the lowest first, and what has made the others prettier. */
+  lofts: Record<string, ExtraId[]>
   /** Courses of the Tower of Years, the lowest first, and the houses that have been painted another colour. */
   tower: Course[]; coats: Record<string, number>
   /** Levels of the main buildings, and light given towards the next one. */
   mains: Partial<Record<MainId, number>>; given: Record<string, number>
   /** Boughs of the great tree. */
-  boughs: Partial<Record<BoughId, number>>; /** Rings the tree has put on since all its boughs were full. */ rings: number
+  boughs: Partial<Record<BoughId, number>>; /** Rings the tree has put on since all its boughs were full. */ rings: number; /** How often the tree has outgrown itself: from the firefly tree to the world tree. */ form: number
+  /** Good omens that have come to stay, and how far each has grown. */
+  omens: Partial<Record<OmenId, number>>
   /** What stands on the free corners, and the special things the town has been given. */
   decos: Record<string, DecoId>; gifts: DecoId[]
   bless: { at: number; ids: BlessId[] }; boat: Boat | null; boatDay: number; /** Stars lit, and people that constellations are named after. */ stars: number; signs: number[]
@@ -130,6 +136,8 @@ export const nameOf = (f: Pick<Folk, 'name'> | undefined, locale: Locale) => f ?
 export const isBuilt = (g: Glen, id: string) => g.built.includes(id)
 /** How far a home, a workshop or a shared work has been improved: 1 when it is new. */
 export const tierOf = (g: Glen, id: string) => g.tiers[id] ?? 1
+/** The same without floors and gardens: how good a place is at what it does. */
+export const gradeOf = (g: Glen, id: string) => Math.min(3, tierOf(g, id))
 export const mainLevel = (g: Glen, id: MainId) => g.mains[id] ?? 0
 export const boughLevel = (g: Glen, id: BoughId) => g.boughs[id] ?? 0
 /** The temple's blessing of this season. */
@@ -184,12 +192,16 @@ export const moreWord = (more: string | undefined, part: 'n' | 'm'): Text | unde
   const [kind, id, extra] = more.split(':')
   switch (kind) {
     case 'work': return part === 'n' ? workName(id as WorkId) : extra ? T(extra, extra) : undefined
+    case 'at': { const name = NAMES[+extra], work = extra ? undefined : workName(id as WorkId); return part === 'm' ? undefined : work ? { zh: work.zh, en: 'the ' + work.en } : name && { zh: name.zh + '家', en: name.en + (name.en.endsWith('s') ? "'" : "'s") + ' house' } }
+    case 'extra': return part === 'n' ? extraById.get(id)?.name : undefined
     case 'hall': return part === 'n' ? roomById.get(id as RoomId)!.name : HALLS[id as RoomId].keep
     case 'field': return id === 'field1' ? T('河边田', 'The river field') : id === 'field2' ? T('西边田', 'The west field') : T('南边田', 'The south field')
     case 'hope': { const text = hopeByKey.get(id)?.text; return text && { zh: fill(text, 'zh', { n: extra ?? '' }), en: fill(text, 'en', { n: extra ?? '' }) } }
     case 'main': return part === 'n' ? MAIN_WORDS[id as MainId].name : T(extra ?? '', extra ?? '')
     case 'deco': return decoById.get(id as DecoId)?.name
     case 'bough': return boughById.get(id as BoughId)?.name
+    case 'form': return FORMS[+id]?.name
+    case 'omen': return omenById.get(id)?.name
     case 'bless': return blessById.get(id as BlessId)?.name
     case 'land': return LAND_NAMES[id as LandId]
     case 'stage': return STAGES[+id - 1].name

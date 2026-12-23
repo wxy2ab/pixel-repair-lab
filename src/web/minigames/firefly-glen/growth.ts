@@ -1,16 +1,18 @@
 // How the town grows: building and improving, the main buildings, boughs and pretty corners, blessings, stars, skyboats,
 // and what everybody is looking forward to next.
-import { between, blessed, boughLevel, cheer, CRAFT, DAY, dayOf, hasDeco, HOUR, hourOf, isBuilt, lastDay, mainLevel, often, pick, rankOf, roll, seasonCount, seasonOf, signed, tally, tell, tierOf, warmth, yearOf, type Deal, type Folk, type Gift, type Glen, type Goal, type GoalKind, type Hope, type Job, type Site } from './core'
+import { between, blessed, boughLevel, cheer, CRAFT, DAY, dayOf, FEATURES, gradeOf, hasDeco, HOUR, hourOf, isBuilt, lastDay, mainLevel, often, pick, rankOf, roll, seasonCount, seasonOf, signed, tally, tell, tierOf, warmth, yearOf, type Deal, type Folk, type Gift, type Glen, type Goal, type GoalKind, type Hope, type Job, type Site } from './core'
 import { gateOfSite, homeLand, reaches } from './going'
 import { hopeByKey, HOPES } from './hopes'
 import { beds, begins, designs, emptyHomes, family, HOMES, homesIn, household, isHome } from './lives'
+import { extraGives, extraPrice, extraRoom, extraStage, growsUp, ideas, type ExtraId } from './lofts'
+import { FORMS, omenById, omenGives, omenLevel, omenLight, OMENS, omenSum, TOP_FORM, TOP_OMEN, type OmenId } from './omens'
 import type { StoryId } from './tales'
 import { carveAnyway, layCourse, storeys, towerLight } from './years'
-import { blessById, boughById, boughLight, BOUGHS, ringLight, charmOf, COATS, decoById, DECOS, isCivic, isGrand, isMain, isShared, isSpan, MAIN_IDS, MAIN_LIGHT, ORDER, PAINT_PRICE, PORTS, SIGN_STARS, SIGNS, SPAN_IDS, STAGES, starLight, tierPrice, TOP_MAIN, topTier, WORKS, WORTH, type BlessId, type BoughId, type DecoId, type Store } from './works'
+import { blessById, boughById, boughLight, BOUGHS, ringLight, charmOf, COATS, decoById, DECOS, isCivic, isGrand, isMain, isShared, isSpan, MAIN_IDS, MAIN_LIGHT, mainStage, ORDER, PAINT_PRICE, PORTS, SIGN_STARS, SIGNS, SPAN_IDS, STAGES, starLight, tierPrice, TOP_MAIN, TOP_TIER, topTier, WORKS, WORTH, type BlessId, type BoughId, type DecoId, type Store } from './works'
 import { LANDS, landOfPlot, plotById, ROOMS, slotById, SLOTS, type LandId, type MainId, type RoomId, type WorkId } from './world'
 
 // ---- Light -----------------------------------------------------------------------------------------------------------
-export const glowCap = (g: Glen) => 30 + 12 * (g.level - 1) + 15 * boughLevel(g, 'lantern') + 3 * g.rings + 5 * Math.min(12, storeys(g).length) + (blessed(g, 'longnight') ? 25 : 0)
+export const glowCap = (g: Glen) => 30 + 12 * (g.level - 1) + 15 * boughLevel(g, 'lantern') + 3 * g.rings + 5 * Math.min(12, storeys(g).length) + FORMS[g.form].jar + omenGives(g, 'lotus') + (blessed(g, 'longnight') ? 25 : 0)
 export function gain(g: Glen, n: number) { const before = g.glow; g.glow = Math.max(g.glow, Math.min(glowCap(g), g.glow + n)); return g.glow - before }
 
 // ---- Prices ----------------------------------------------------------------------------------------------------------
@@ -71,10 +73,20 @@ export const stands = (g: Glen, id: string) => isCivic(id) ? g.works.includes(id
 /** The stage a town has to reach before something can be improved to this tier. */
 export const tierStage = (id: string, tier: number) => isCivic(id) ? tier > 2 ? 4 : 2 : tier > 2 ? 3 : 1
 export const workAt = (id: string): WorkId | 'home' => isHome(id) ? 'home' : id as WorkId
-export const canRaise = (g: Glen, id: string) => g.can.includes('tier') && improves(id) && stands(g, id) && tierOf(g, id) < topTier(id) && g.stage >= tierStage(id, tierOf(g, id) + 1) && !g.sites.some(s => s.plot === id)
-export function raise(g: Glen, id: string): boolean {
-  const tier = tierOf(g, id) + 1, work = workAt(id); if (!canRaise(g, id) || g.sites.length >= siteRoom(g) || !affords(g, work, tier)) return false
-  const cost = priceOf(work, tier); pay(g, cost); g.sites.push({ work, plot: id, done: 0, need: cost.hours, tier }); g.events.push({ type: 'site', work, plot: id }); if (g.sites.length >= siteRoom(g)) g.offers = []; return true
+/** Beyond the third state come floors for a few houses and gardens for the others. */
+export const mostTier = (id: string) => topTier(id) + (id === 'tower' ? 0 : extraRoom(id))
+export const nextStage = (g: Glen, id: string) => { const next = tierOf(g, id) + 1; return next > topTier(id) ? extraStage(next - TOP_TIER) : tierStage(id, next) }
+/** What the next improvement of a building costs. */
+export function raisePrice(g: Glen, id: string): Cost & { hours: number } {
+  const next = tierOf(g, id) + 1; if (next <= topTier(id)) return priceOf(workAt(id), next)
+  const [wood, food, crafts, hours] = extraPrice(id, next - TOP_TIER); return { wood, food, crafts, hours }
+}
+export const canRaise = (g: Glen, id: string) => g.can.includes('tier') && improves(id) && stands(g, id) && tierOf(g, id) < mostTier(id) && g.stage >= nextStage(g, id) && !g.sites.some(s => s.plot === id)
+/** `extra` is the floor or the garden that was chosen; without a choice the people do what they thought of first. */
+export function raise(g: Glen, id: string, extra?: ExtraId): boolean {
+  const tier = tierOf(g, id) + 1, work = workAt(id); if (!canRaise(g, id) || g.sites.length >= siteRoom(g)) return false
+  const cost = raisePrice(g, id), list = tier > topTier(id) ? ideas(g, id) : [], loft = extra && list.includes(extra) ? extra : list[0]; if (!pays(g, cost) || tier > topTier(id) && !loft) return false
+  pay(g, cost); g.sites.push({ work, plot: id, done: 0, need: cost.hours, tier, ...(loft ? { loft } : {}) }); g.events.push({ type: 'site', work, plot: id }); if (g.sites.length >= siteRoom(g)) g.offers = []; return true
 }
 
 // ---- Paint -----------------------------------------------------------------------------------------------------------
@@ -89,7 +101,7 @@ export function paint(g: Glen, id: string, coat: number): boolean {
 }
 
 // ---- Building --------------------------------------------------------------------------------------------------------
-export const craftsmen = (g: Glen) => (isBuilt(g, 'smithy') ? 1.25 + .1 * tierOf(g, 'smithy') : 1) * (isBuilt(g, 'clock') ? 1.08 + .07 * tierOf(g, 'clock') : 1) * (signed(g, 3) ? 1.2 : 1) * (blessed(g, 'quietsnow') ? 1.5 : 1) * (mainLevel(g, 'temple') > 2 ? 1.2 : 1) * (g.marks.includes('stonepair') ? 1.1 : 1)
+export const craftsmen = (g: Glen) => (isBuilt(g, 'smithy') ? 1.25 + .1 * gradeOf(g, 'smithy') : 1) * (isBuilt(g, 'clock') ? 1.08 + .07 * gradeOf(g, 'clock') : 1) * (signed(g, 3) ? 1.2 : 1) * (blessed(g, 'quietsnow') ? 1.5 : 1) * (mainLevel(g, 'temple') > 6 ? 1.4 : mainLevel(g, 'temple') > 2 ? 1.2 : 1) * (g.marks.includes('stonepair') ? 1.1 : 1)
 /** Ten minutes of work on every site. */
 export function building(g: Glen) {
   const k = craftsmen(g), h = hourOf(g)
@@ -106,7 +118,10 @@ function complete(g: Glen, site: Site) {
   const done = () => g.events.push({ type: 'built', plot: site.plot, work: site.work, tier: site.tier })
   if (site.tier > 1) {
     g.tiers[site.plot] = site.tier; tally(g, 'raise')
-    if (site.work === 'tower') layCourse(g)
+    if (site.loft) {
+      (g.lofts[site.plot] ??= []).push(site.loft); tally(g, 'loft'); const who = site.work === 'home' ? family(g, site.plot).find(f => f.age !== 'kid') : g.folk.find(f => f.job === site.plot), home = site.work === 'home' && who
+      tell(g, 'life:x' + site.loft, home ? [who] : [], 'town', { big: site.tier === mostTier(site.plot), mark: !!home, more: `at:${site.plot}${home ? ':' + who.name : ''}` })
+    } else if (site.work === 'tower') layCourse(g)
     else if (site.work === 'home') { const who = family(g, site.plot).find(f => f.age !== 'kid'); if (who) tell(g, 'life:home' + site.tier, [who], 'town', { mark: true }) } else tell(g, 'life:tier' + site.tier, [], 'town', { big: site.tier > 2, more: 'work:' + site.work })
     hire(g); done(); return
   }
@@ -138,14 +153,14 @@ export function prosperity(g: Glen) {
   let n = g.folk.length * 2 + charmOf(Object.values(g.decos)) + (g.level - 1) * 6 + g.marks.length * 6 + g.keep.length * 4 + g.friends.length * 2 + Math.floor(g.stars / SIGN_STARS) * 12 + warmth(g) / 2
   for (const b of g.built) n += isHome(b) ? 4 + 3 * tierOf(g, b) : isMain(b) ? 15 + 10 * mainLevel(g, b) : 6 + 5 * (tierOf(g, b) - 1)
   for (const w of g.works) n += 5 * tierOf(g, w); n += (g.fields.length - 1) * 4
-  for (const b of BOUGHS) n += 5 * boughLevel(g, b.id); n += 6 * g.rings
+  for (const b of BOUGHS) n += 5 * boughLevel(g, b.id); n += 6 * g.rings + 15 * g.form + 8 * omenSum(g)
   for (const f of g.folk) n += (rankOf(f.skill) > 1 ? 3 : 0) + (f.title ? 4 : 0)
   return Math.round(n)
 }
 
 // ---- Main buildings and the great tree -------------------------------------------------------------------------------
-/** Light still asked for by the next level of a main building or the next state of a bough. */
-export const mainNeeds = (g: Glen, id: MainId) => { const l = mainLevel(g, id); return !l || l >= TOP_MAIN ? 0 : MAIN_LIGHT[l - 1] }
+/** The light a main building asks for before it grows; nothing while the town is not ready for it. */
+export const mainNeeds = (g: Glen, id: MainId) => { const l = mainLevel(g, id); return !l || l >= TOP_MAIN || g.stage < mainStage(l + 1) ? 0 : MAIN_LIGHT[l - 1] }
 export function lift(g: Glen, id: MainId): boolean {
   const need = mainNeeds(g, id); if (!need || g.glow < 1) return false
   const n = Math.min(Math.floor(g.glow), need - (g.given[id] ?? 0)); g.glow -= n; g.given[id] = (g.given[id] ?? 0) + n; tally(g, 'offered', n)
@@ -170,13 +185,46 @@ export function ring(g: Glen): boolean {
   if (g.given.ring >= need) { const grant = g.tally.grant ?? 0; g.given.ring = 0; g.rings++; tally(g, 'ring'); for (const f of g.folk) cheer(f, 4); tell(g, 'life:ring', [], 'town', { big: true, more: `num:${g.rings}:${grant - (g.told.ringed ?? 0)}` }); g.told.ringed = grant; g.events.push({ type: 'ring', n: g.rings }) }
   return true
 }
+/** Three times the tree outgrows itself. It wants to be strong enough for that, and a town of a certain size round its foot. */
+export const canForm = (g: Glen) => { const f = FORMS[g.form + 1]; return !!f && g.can.includes('bough') && g.level > 4 && g.stage >= f.stage && boughSum(g) >= f.boughs }
+export function outgrow(g: Glen): boolean {
+  if (!canForm(g) || g.glow < 1) return false
+  const next = FORMS[g.form + 1], n = Math.min(Math.floor(g.glow), next.light - (g.given.form ?? 0)); g.glow -= n; g.given.form = (g.given.form ?? 0) + n; tally(g, 'offered', n)
+  if (g.given.form >= next.light) { g.given.form = 0; g.form++; if (g.form === 3) g.told.ringed3 = g.rings; for (const f of g.folk) cheer(f, 8); tell(g, 'life:form' + g.form, [], 'town', { big: true, more: 'form:' + g.form }); g.events.push({ type: 'form', n: g.form }) }
+  return true
+}
+/** A town from before trees and houses could outgrow themselves makes up for lost time in a single night. */
+export function catchUp(g: Glen) {
+  g.can = [...FEATURES]; g.form = FORMS.filter(f => f.n < TOP_FORM && g.level > 4 && g.stage >= f.stage && boughSum(g) >= f.boughs * 2).length - 1; if (g.form < 1) g.form = 0
+  if (g.stage >= extraStage(1)) for (const id of [...g.built, ...g.works]) if (growsUp(id) && tierOf(g, id) === topTier(id)) { g.lofts[id] = [ideas(g, id)[0]]; g.tiers[id] = topTier(id) + 1 }
+  const houses = Object.keys(g.lofts).length > 0; if (g.form || houses) tell(g, !g.form ? 'life:grewUp' : houses ? 'life:grew' : 'life:grewTree', [], 'town', { big: true })
+}
+
+// ---- Good omens ------------------------------------------------------------------------------------------------------
+/** How far the town has come with what an omen is waiting for, and how much it wants to see. Nothing more to ask once it has grown up. */
+export function omenCalls(g: Glen, id: OmenId): { have: number; need: number; stage: number } | null {
+  const o = omenById.get(id)!, l = omenLevel(g, id); return l >= TOP_OMEN ? null : { have: Math.min(o.needs[l], measure(g, o.kind)), need: o.needs[l], stage: o.stages[l] }
+}
+export const canCall = (g: Glen, id: OmenId) => { const c = g.can.includes('omen') ? omenCalls(g, id) : null; return !!c && g.stage >= c.stage && c.have >= c.need }
+/** Gives light to an omen until it comes, or grows. */
+export function callOmen(g: Glen, id: OmenId): boolean {
+  if (!omenById.has(id) || !canCall(g, id) || g.glow < 1) return false
+  const key = 'omen' + id, level = omenLevel(g, id) + 1, need = omenLight(id, level), n = Math.min(Math.floor(g.glow), need - (g.given[key] ?? 0)); g.glow -= n; g.given[key] = (g.given[key] ?? 0) + n; tally(g, 'offered', n)
+  if (g.given[key] < need) return true
+  g.given[key] = 0; g.omens[id] = level; tally(g, 'omen'); for (const f of g.folk) cheer(f, 6); tell(g, `life:o${id}${level}`, [], 'town', { big: true, more: 'omen:' + id }); g.events.push({ type: 'omen', id, level })
+  // Somebody always looks up first.
+  const out = level < 2 ? g.folk.filter(f => !f.inside && f.act !== 'sleep') : []; if (out.length) tell(g, 'life:saw', [pick(g, out)], 'life', { more: 'omen:' + id, mark: true, quiet: true })
+  if (omenSum(g) === OMENS.length * TOP_OMEN) tell(g, 'life:omens', [], 'town', { big: true })
+  return true
+}
+
 /** Blessings the temple can give this season: one, later two. */
-export const blessRoom = (g: Glen) => { const l = mainLevel(g, 'temple'); return !l ? 0 : (l > 3 ? 2 : 1) - (g.bless.at === seasonCount(g) ? g.bless.ids.length : 0) }
+export const blessRoom = (g: Glen) => { const l = mainLevel(g, 'temple'); return !l ? 0 : (l > 5 ? 3 : l > 3 ? 2 : 1) - (g.bless.at === seasonCount(g) ? g.bless.ids.length : 0) }
 export function bless(g: Glen, id: BlessId): boolean {
   if (blessRoom(g) < 1 || blessById.get(id)?.season !== seasonOf(g) || blessed(g, id)) return false
   g.bless = { at: seasonCount(g), ids: g.bless.at === seasonCount(g) ? [...g.bless.ids, id] : [id] }; tally(g, 'bless'); tell(g, 'life:bless', [], 'town', { big: true, more: 'bless:' + id }); g.events.push({ type: 'bless', id }); for (const f of g.folk) cheer(f, 3); return true
 }
-export const starPrice = (g: Glen) => Math.max(8, starLight(g.stars) - (mainLevel(g, 'dome') > 1 ? 4 : 0))
+export const starPrice = (g: Glen) => Math.max(8, starLight(g.stars) - (mainLevel(g, 'dome') > 6 ? 8 : mainLevel(g, 'dome') > 1 ? 4 : 0))
 export function lightStar(g: Glen, free = false): boolean {
   if (!mainLevel(g, 'dome') || !free && g.glow < starPrice(g)) return false
   if (!free) g.glow -= starPrice(g); g.stars++; tally(g, 'star'); g.events.push({ type: 'star', n: g.stars }); for (const f of g.folk) cheer(f, 1)
@@ -256,10 +304,11 @@ export function yields(g: Glen): Record<Store | 'glow', number> {
   for (const id of g.built) {
     const def = isHome(id) ? undefined : WORKS[id as WorkId]; if (!def?.gives || def.rests && winter) continue
     let best = -1; for (const f of g.folk) if (f.job === id) best = Math.max(best, rankOf(f.skill))
-    const k = [1, 1.5, 2][tierOf(g, id) - 1] * (best < 0 ? .5 : CRAFT[best]) * (blessed(g, 'longday') ? 1.3 : 1); for (const s in def.gives) sum[s as Store] += def.gives[s as Store]! * k
+    const k = [1, 1.5, 2][gradeOf(g, id) - 1] * (best < 0 ? .5 : CRAFT[best]) * (blessed(g, 'longday') ? 1.3 : 1); for (const s in def.gives) sum[s as Store] += def.gives[s as Store]! * k
   }
   if (g.marks.includes('lamb')) sum.food += 1; if (g.marks.includes('redsail') && !winter) sum.food += 1.2; if (signed(g, 1)) sum.food += 4
-  sum.food += 4 * boughLevel(g, 'honey'); sum.crafts += 2 * boughLevel(g, 'nest') + (mainLevel(g, 'dome') > 3 ? 3 : 0); if (mainLevel(g, 'healtree') > 3) sum.food += appetite(g) * .4; if (mainLevel(g, 'beacon') > 3) sum.glow += 12; sum.glow += towerLight(g)
+  sum.food += 4 * boughLevel(g, 'honey'); sum.crafts += 2 * boughLevel(g, 'nest') + (mainLevel(g, 'dome') > 5 ? 6 : mainLevel(g, 'dome') > 3 ? 3 : 0); if (mainLevel(g, 'healtree') > 3) sum.food += appetite(g) * (mainLevel(g, 'healtree') > 4 ? .6 : .4); if (mainLevel(g, 'beacon') > 3) sum.glow += mainLevel(g, 'beacon') > 5 ? 24 : 12; if (mainLevel(g, 'temple') > 4) sum.glow += 10; sum.glow += towerLight(g)
+  const more = extraGives(g); sum.food += more.food + omenGives(g, 'goldfish'); sum.wood += omenGives(g, 'islets'); sum.crafts += more.crafts; sum.glow += more.glow + FORMS[g.form].glow
   return sum
 }
 /** What everybody eats in a day. The further a town has come, the longer its tables and the more guests at them. */
@@ -282,7 +331,7 @@ export function banquet(g: Glen): boolean {
 // ---- Skyboats --------------------------------------------------------------------------------------------------------
 export const boatEvery = (g: Glen) => 4 - (mainLevel(g, 'beacon') > 1 ? 1 : 0) - (isBuilt(g, 'boatyard') ? 1 : 0) - (g.marks.includes('anchor') ? 1 : 0)
 export function landBoat(g: Glen) {
-  const luck = 1.25 * (signed(g, 4) ? 1.2 : 1) * (isBuilt(g, 'bazaar') ? 1.05 + .07 * tierOf(g, 'bazaar') : 1), deals: Deal[] = [], stores: Store[] = ['food', 'wood', 'crafts'], n = 2 + (mainLevel(g, 'beacon') > 1 ? 1 : 0)
+  const luck = 1.25 * (mainLevel(g, 'beacon') > 6 ? 1.2 : 1) * (signed(g, 4) ? 1.2 : 1) * (isBuilt(g, 'bazaar') ? 1.05 + .07 * gradeOf(g, 'bazaar') : 1), deals: Deal[] = [], stores: Store[] = ['food', 'wood', 'crafts'], n = 2 + (mainLevel(g, 'beacon') > 1 ? 1 : 0) + (mainLevel(g, 'beacon') > 4 ? 1 : 0)
   const rare = DECOS.find(d => d.from === 'boat' && !g.gifts.includes(d.id)); if (rare && g.can.includes('deco') && roll(g) < .6) deals.push({ give: { k: 'crafts', n: 14 }, get: { k: 'deco', n: 1, deco: rare.id }, done: false })
   // They ask for what the town has most of, and bring what it is short of.
   const rich = [...stores].sort((a, b) => g[b] * WORTH[b] - g[a] * WORTH[a])
@@ -307,6 +356,9 @@ export function measure(g: Glen, kind: GoalKind, id?: string): number {
     case 'wake': return id ? g.halls[id as RoomId] > 1 ? 1 : 0 : ROOMS.filter(r => g.halls[r.id] > 1).length
     case 'build': return id ? doneWork(g, id as WorkId) ? 1 : 0 : g.tally.built ?? 0
     case 'raise': return id ? tierOf(g, id) : g.tally.raise ?? 0
+    case 'loft': return id ? g.lofts[id]?.length ?? 0 : g.tally.loft ?? 0
+    case 'form': return g.form < 3 ? g.form : 3 + g.rings - (g.told.ringed3 ?? 0)
+    case 'omen': return id ? omenLevel(g, id as OmenId) : omenSum(g)
     case 'main': return id ? mainLevel(g, id as MainId) : g.tally.main ?? 0
     case 'bough': return id ? boughLevel(g, id as BoughId) : g.tally.bough ?? 0
     case 'deco': return id ? hasDeco(g, id as DecoId) ? 1 : 0 : g.tally.deco ?? 0
@@ -332,11 +384,19 @@ function reward(g: Glen): Gift {
   const rare = DECOS.find(d => d.from === 'hope' && !g.gifts.includes(d.id)); if (rare && g.can.includes('deco') && roll(g) < .35) return { k: 'deco', n: 1, deco: rare.id }
   const r = roll(g); return r < .3 ? { k: 'glow', n: 20 + 5 * g.stage } : r < .55 ? { k: 'wood', n: 12 + 6 * g.stage } : r < .75 || g.stage < 2 && !(g.tally.crafts > 4) ? { k: 'food', n: 14 + 8 * g.stage } : { k: 'crafts', n: 5 + 4 * g.stage }
 }
+/** Whether the town could do something about a hope at the moment. Nobody should look forward to a bough on a tree that has them all. */
+const RIPE: Readonly<Record<string, (g: Glen) => boolean>> = {
+  bough: g => BOUGHS.some(b => canGrow(g, b.id)), main: g => MAIN_IDS.some(m => mainNeeds(g, m) > 0), form: canForm, ring: canRing, heal: g => !blessed(g, 'hearth'),
+  loft: g => [...g.built, ...g.works].some(id => id !== 'tower' && tierOf(g, id) >= topTier(id) && canRaise(g, id)) || g.sites.some(s => s.loft),
+  omen: g => g.can.includes('omen') && OMENS.some(o => { const c = omenCalls(g, o.id); return !!c && g.stage >= c.stage && c.have >= c.need * .9 }),
+}
+const ripe = (g: Glen, key: string) => RIPE[key]?.(g) ?? true
 /** Three things to look forward to. Whoever reaches one finds the next on the list the morning after. */
 export function hopes(g: Glen) {
   if (!g.can.includes('hope')) return
+  g.hopes = g.hopes.filter(h => ripe(g, h.key))
   while (g.hopes.length < 3) {
-    const list = HOPES.filter(h => !g.hopes.some(q => q.key === h.key) && g.t - (g.told['hope' + h.key] ?? -1e9) > DAY * 5 && (!h.ok || h.ok(g))); if (!list.length) return
+    const list = HOPES.filter(h => !g.hopes.some(q => q.key === h.key) && g.t - (g.told['hope' + h.key] ?? -1e9) > DAY * 5 && ripe(g, h.key) && (!h.ok || h.ok(g))); if (!list.length) return
     const def = pick(g, list); g.hopes.push({ id: ++g.count, key: def.key, n: def.n(g), from: def.count ? measure(g, def.kind, def.id) : 0, gift: reward(g) })
   }
 }

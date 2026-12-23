@@ -26,7 +26,8 @@
 .fg-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .fg-canvas:active { cursor: grabbing; }
 .firefly-glen[data-aim] .fg-canvas { cursor: crosshair; }
-.fg-broken { position: absolute; inset: 0; display: grid; place-items: center; background: var(--fg-paper); font-size: 1.1rem; }
+.fg-broken { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; background: var(--fg-paper); font-size: 1.1rem; }
+.fg-broken p { max-width: 30em; margin: 0; line-height: 1.7; text-wrap: balance; }
 
 /* ---------------------------------------------------------------- marks */
 .fg-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
@@ -45,7 +46,7 @@
 .fg-mark[data-away='true']::after { left: 50%; top: 50%; width: 0; height: 0; margin: 0; border: 7px solid transparent; border-left: 11px solid var(--k, #e0a52a); border-radius: 0; background: none; rotate: none; transform: translate(-50%, -50%) rotate(var(--turn, 0rad)) translateX(33px); }
 .fg-mark[data-away='true'] { opacity: .94; }
 .firefly-glen .fg-call > svg { width: 48px; height: 48px; padding: 11px; border-radius: 50%; border: 2.5px solid var(--t, #e0a52a); color: var(--t, #a86f00); filter: drop-shadow(0 3px 5px #1c223a55); animation: fg-pop .42s cubic-bezier(.3, 1.7, .5, 1) backwards, fg-bob 2.4s ease-in-out .5s infinite; }
-.fg-call[data-tone='tree'] { --t: #3d7a35; } .fg-call[data-tone='guest'] { --t: #7a4fb0; } .fg-call[data-tone='gate'] { --t: #2c6a8c; } .fg-call[data-tone='span'] { --t: #5a4fb8; } .fg-call[data-tone='boat'] { --t: #2f6f9f; }
+.fg-call[data-tone='tree'] { --t: #3d7a35; } .fg-call[data-tone='guest'] { --t: #7a4fb0; } .fg-call[data-tone='gate'] { --t: #2c6a8c; } .fg-call[data-tone='span'] { --t: #5a4fb8; } .fg-call[data-tone='boat'] { --t: #2f6f9f; } .fg-call[data-tone='form'] { --t: #2f7a3c; } .fg-call[data-tone='goldfish'] { --t: #c8441b; } .fg-call[data-tone='cranes'] { --t: #a8385f; } .fg-call[data-tone='lotus'] { --t: #b23a78; } .fg-call[data-tone='cat'] { --t: #a96200; } .fg-call[data-tone='turtle'] { --t: #2c7561; } .fg-call[data-tone='phoenix'] { --t: #b2470e; } .fg-call[data-tone='dragon'] { --t: #256a94; } .fg-call[data-tone='islets'] { --t: #5a5ab0; }
 .firefly-glen .fg-call > svg { background: var(--fg-paper); }
 .firefly-glen .fg-site { display: flex; align-items: center; gap: 5px; height: 30px; margin: -30px 0 0 -40px; padding: 0 9px 0 7px; border-radius: 15px; background: var(--fg-paper); color: var(--fg-gold); box-shadow: var(--fg-shade); }
 .fg-site u { width: 46px; height: 7px; border-radius: 4px; background: linear-gradient(90deg, #e2a21c calc(var(--done) * 100%), #ead9b5 0); }
@@ -71,7 +72,7 @@
 .firefly-glen :is(.fg-clock, .fg-stats, .fg-aims, .fg-pace, .fg-booked) { display: flex; align-items: center; height: 46px; border-radius: 23px; background: var(--fg-paper); }
 .firefly-glen .fg-clock { gap: 8px; padding: 0 14px 0 6px; }
 .fg-clock span, .fg-clock b, .fg-clock small { display: block; line-height: 1.15; white-space: nowrap; }
-.fg-clock b { font-size: 16px; } .fg-clock small { color: var(--fg-soft); font-size: 13px; }
+.fg-clock b { font-size: 16px; } .fg-clock small { color: var(--fg-soft); font-size: 13px; } .fg-clock i { font-style: normal; }
 .firefly-glen .fg-stats { gap: 12px; padding: 0 15px; }
 .fg-stats span { display: inline-flex; align-items: center; gap: 4px; }
 .fg-stats span:nth-child(1) svg { color: #3b6fa3; } .fg-stats span:nth-child(2) svg { color: #cc3f60; } .fg-stats span:nth-child(3) svg { color: #a77500; } .fg-stats span:nth-child(4) svg { color: #8a5a34; } .fg-stats span:nth-child(5) svg { color: #1f6e80; }
@@ -137,6 +138,7 @@
 .fg-card h4, .fg-page h3 { margin-top: 5px; font-size: 14px; font-weight: 700; color: var(--fg-soft); }
 .firefly-glen .fg-x { display: grid; place-items: center; flex: none; align-self: start; width: 44px; height: 44px; margin: -4px 0 -4px auto; border-radius: 50%; color: var(--fg-soft); }
 .fg-badge { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 50%; background: var(--l, var(--fg-paper-2)); color: var(--k, var(--fg-gold)); }
+.fg-badge[data-kind='goldfish'] { --k: #c8441b; --l: #ffe3d1; } .fg-badge[data-kind='cranes'] { --k: #a8385f; --l: #fde3ec; } .fg-badge[data-kind='lotus'] { --k: #b23a78; --l: #fde1ef; } .fg-badge[data-kind='cat'] { --k: #a96200; --l: #ffefc4; } .fg-badge[data-kind='turtle'] { --k: #2c7561; --l: #d8f1e5; } .fg-badge[data-kind='phoenix'] { --k: #b2470e; --l: #ffe6c0; } .fg-badge[data-kind='dragon'] { --k: #256a94; --l: #d9edf9; } .fg-badge[data-kind='islets'] { --k: #5a5ab0; --l: #e6e6fb; }
 .fg-badge[data-kind='tree'] { background: #dff0d3; color: var(--fg-leaf); } .fg-badge[data-kind='guest'] { background: #eadff8; color: #6b41a1; }
 .fg-face { display: grid; place-items: center; flex: none; width: var(--size); height: var(--size); border-radius: 50%; overflow: hidden; border: 2px solid #fff; background: #f0dcae; box-shadow: 0 0 0 1.5px var(--fg-line); font-size: 17px; }
 .fg-face img { width: 100%; height: 100%; }
@@ -163,7 +165,7 @@
 .fg-notes { display: grid; gap: 7px; font-family: var(--fg-serif); font-size: 16px; line-height: 1.42; }
 .fg-notes small { margin-right: 9px; color: var(--fg-soft); font-family: system-ui, sans-serif; font-size: 13px; }
 .fg-notes li[data-big] { padding: 5px 10px; margin: 0 -10px; border-radius: 10px; background: #fdeebc; font-weight: 600; }
-.fg-pips { display: inline-flex; gap: 4px; margin-left: 5px; } .fg-pips i { width: 10px; height: 10px; border-radius: 50%; background: #e6d5ae; } .fg-pips i[data-on] { background: #f0ae22; }
+.fg-pips { display: inline-flex; gap: 4px; margin-left: 5px; } .fg-pips i { width: 10px; height: 10px; border-radius: 50%; background: #e6d5ae; } .fg-pips i[data-on] { background: #f0ae22; } .fg-pips:has(+ .fg-beside) { margin-right: 11px; } .fg-beside { white-space: nowrap; }
 .fg-offers { display: grid; gap: 8px; }
 .firefly-glen .fg-deal { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 58px; padding: 6px 13px 6px 8px; border-radius: 15px; border: 1.5px solid var(--fg-line); background: var(--fg-paper-2); }
 @media (hover: hover) { .firefly-glen .fg-deal:not(:disabled):hover { background: #e9f1d9; border-color: #a5c486; } } .firefly-glen .fg-deal:is([aria-pressed='true'], [data-on]) { background: #dcebc9; border-color: #a5c486; }
@@ -193,6 +195,13 @@
 .fg-tiles b { font-size: 13.5px; line-height: 1.25; font-weight: 650; overflow-wrap: anywhere; } .fg-tiles .fg-pips { margin: 0; } .fg-tiles small { color: var(--fg-soft); font-size: 13px; line-height: 1.2; } .fg-tiles .fg-pips i { width: 8px; height: 8px; } .fg-tiles em { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px; background: var(--fg-leaf); color: #fff; font-style: normal; font-size: 13px; font-weight: 750; }
 .fg-chosen { display: grid; gap: 8px; padding: 9px 11px; border-radius: 14px; border: 1.5px solid #a5c486; background: #f1f7e5; } .fg-chosen p b { margin-right: 4px; }
 .fg-boons { display: grid; gap: 6px; } .fg-boons li { display: flex; gap: 8px; color: var(--fg-soft); font-size: 14.5px; line-height: 1.38; } .fg-boons svg { margin-top: 2px; opacity: .55; } .fg-boons li[data-on] { color: var(--fg-ink); } .fg-boons li[data-on] svg { color: var(--fg-leaf); opacity: 1; } .fg-boons li[data-next] { padding: 6px 10px; margin: 0 -10px; border-radius: 11px; background: #fdeebc; color: var(--fg-ink); }
+.fg-needs { display: grid; gap: 5px; } .fg-needs li { display: flex; align-items: center; gap: 7px; font-size: 15px; line-height: 1.35; } .fg-needs span { flex: 1; } .fg-needs svg { flex: none; color: var(--fg-gold); } .fg-needs li[data-on] { color: var(--fg-leaf); } .fg-needs li[data-on] svg { color: var(--fg-leaf); }
+.fg-forms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 8px 6px 7px; border-radius: 14px; background: linear-gradient(#d9ecf6, #eef6e4 74%, #dcebc4 74%); } .fg-forms li { display: grid; justify-items: center; gap: 5px; font-size: 13.5px; line-height: 1.2; text-align: center; color: var(--fg-soft); } .fg-forms svg { width: 100%; max-width: 78px; height: auto; }
+.fg-stem { fill: #8a6546; } .fg-crown { fill: #6ba34d; stroke: #4f8a3a; stroke-width: .8; } .fg-cloud { fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; } .fg-hut { fill: #c25f3f; } .fg-forms li:not([data-on]) :is(.fg-stem, .fg-crown) { fill: #ffffff80; stroke: #7d9aa0; stroke-width: 1; stroke-dasharray: 2.4 2; } .fg-forms li[data-now] { color: var(--fg-ink); font-weight: 750; } .fg-forms li[data-next] { color: var(--fg-leaf); font-weight: 650; }
+.fg-extras { display: flex; flex-wrap: wrap; gap: 6px; } .fg-extras li { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 7px; border-radius: 13px; background: #e2f1d6; color: #33622d; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.fg-soon { display: flex; align-items: center; gap: 11px; color: var(--fg-soft); font-size: 14.5px; line-height: 1.45; } .fg-soon .fg-pic { flex: none; }
+.fg-idea .fg-cost { display: flex; gap: 10px; } .fg-ideas { grid-template-columns: repeat(3, 1fr); } .fg-ideas .fg-pic { width: 100%; height: auto; aspect-ratio: 1; }
+.fg-omens { grid-template-columns: repeat(4, 1fr); } .fg-omens .fg-badge { width: 46px; height: 46px; } .fg-omens button:not([data-on]) .fg-badge { background: #efe6d0; color: #a5947a; } .fg-omens button:not([data-on]) b { color: var(--fg-soft); font-weight: 550; }
 .fg-sky { position: relative; height: 78px; border-radius: 14px; background: linear-gradient(#141b45, #35408a 70%, #6a5aa0); overflow: hidden; } .fg-sky i { position: absolute; width: 9px; height: 9px; margin: -4px; border-radius: 50%; border: 1.5px solid #aab4ea88; } .fg-sky i[data-on] { border-color: #fff6c0; background: #fff3b0; box-shadow: 0 0 10px 3px #ffe58a99; }
 .firefly-glen .fg-main small { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; }
 .fg-title { display: flex; align-items: center; gap: 5px; color: var(--fg-gold); font-weight: 700; } .fg-craft svg { color: #1f6e80 !important; } .fg-craft .fg-meter i { background: linear-gradient(90deg, #6fc0cc, #2c8ba0); }
@@ -200,6 +209,7 @@
 .firefly-glen .fg-choices button { min-height: 50px; padding: 8px 16px; border-radius: 16px; border: 1.5px solid #cdb6ea; background: #f3ebfd; font-weight: 650; }
 .fg-days { display: flex; gap: 8px; } .fg-days li { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 8px 2px; border-radius: 13px; background: var(--fg-paper-2); } .fg-days small { font-size: 13px; text-align: center; }
 .fg-goals { display: grid; gap: 7px; } .fg-goals li { display: flex; align-items: center; gap: 9px; } .fg-goals span { flex: 1; } .fg-goals svg { color: var(--fg-gold); } .fg-goals li[data-done] { color: var(--fg-leaf); } .fg-goals li[data-done] svg { color: #dd9a10; } .fg-goals li[data-late] { opacity: .6; } .fg-goals small { display: flex; align-items: center; gap: 4px; margin-top: 1px; color: var(--fg-soft); font-size: 13.5px; }
+.firefly-glen .fg-goals button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -8px -4px; border-radius: 12px; color: var(--fg-soft); } .firefly-glen .fg-goals button svg { color: inherit; }
 
 /* ----------------------------------------------------------------- book */
 .fg-books { position: absolute; z-index: 5; top: 9px; right: 9px; bottom: 9px; width: min(440px, 52cqw); animation: fg-book .3s ease-out both; }
@@ -255,13 +265,14 @@
 .fg-flash { position: absolute; z-index: 7; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: fg-flash .45s ease-out; } @keyframes fg-flash { from { opacity: .9; } to { opacity: 0; } }
 
 /* ---------------------------------------------------- a phone held upright */
-@container firefly-glen (max-width: 619px) {
+@container firefly-glen ((max-width: 559px) or ((max-width: 619px) and (min-height: 480px))) {
   .fg-top { gap: 6px; padding: 7px; }
   .firefly-glen :is(.fg-clock, .fg-stats, .fg-aims, .fg-pace, .fg-booked) { height: 44px; }
   .firefly-glen .fg-clock { padding: 0 12px 0 5px; gap: 6px; } .fg-pace { order: 1; } .firefly-glen .fg-booked { order: 2; width: 44px; } .firefly-glen .fg-stats { order: 3; height: 36px; gap: 11px; padding: 0 13px; } .firefly-glen .fg-aims { order: 4; height: 36px; }
   .firefly-glen .fg-pace button { height: 44px; }
   .fg-side { top: 100px; right: 7px; gap: 5px; } .firefly-glen .fg-side button { width: 44px; height: 44px; }
   .fg-line { top: 142px; max-width: calc(100% - 122px); padding: 6px 14px; border-radius: 15px; font-size: 15px; } .fg-line[data-big] { font-size: 16px; }
+  .fg-forms svg { max-width: 60px; }
   .fg-cards { left: 7px; right: 7px; top: auto; bottom: calc(var(--fg-rows) + 37px + var(--fg-safe)); width: auto; max-height: 47cqh; }
   .fg-books { inset: 7px; bottom: calc(7px + var(--fg-safe)); width: auto; }
   .fg-pages { left: 10px; right: 10px; top: auto; bottom: calc(10px + var(--fg-safe)); width: auto; max-height: 74cqh; align-items: flex-end; } .fg-letter { max-height: 74cqh; padding: 17px 18px; border-radius: 21px; } .fg-letter h2 { font-size: 28px; } .fg-letter-body { font-size: 16px; line-height: 1.5; }
@@ -276,9 +287,15 @@
 @container firefly-glen (max-width: 899px) { .fg-marks[data-whole] :is(.fg-wish, .fg-call) > * { scale: .74; transform-origin: 50% 100%; } .fg-marks[data-whole] :is(.fg-wish, .fg-call)::after { scale: .74; } .firefly-glen .fg-marks[data-whole] .fg-site { height: 24px; margin-left: -28px; padding: 0 6px 0 4px; gap: 3px; } .fg-marks[data-whole] .fg-site u { width: 26px; height: 5px; } }
 /* the container cannot style itself, so the page tells it whether a card is open */
 @container firefly-glen (max-width: 380px) { .firefly-glen .fg-stats { gap: 8px; padding: 0 10px; } .fg-clock small { font-size: 12.5px; } .firefly-glen .fg-book [role='tab'] { font-size: 11.5px; } }
+/* On a narrow phone six miracles stand in two rows as well. */
+@container firefly-glen (max-width: 360px) {
+  .firefly-glen[data-six] :is(.fg-cards, .fg-late, .fg-bar) { --fg-tool: 46px; --fg-rows: calc(var(--fg-tool) * 2 + 6px); } .firefly-glen[data-six] .fg-tools { border-radius: 30px; } .firefly-glen[data-six] .fg-miracles { display: grid; grid-template-columns: repeat(3, auto); gap: 6px 14px; } .firefly-glen[data-six] .fg-jar { height: calc(var(--fg-tool) * 1.5); }
+}
+/* The English date is longer; the season can be seen all around, and the card behind the clock names it. */
+@container firefly-glen (max-width: 330px) { :lang(en) .fg-clock i { display: none; } .fg-top { gap: 4px; padding: 7px 5px; } .firefly-glen .fg-stats { gap: 5px; padding: 0 7px; font-size: 14.5px; } .fg-stats span { gap: 2px; } .firefly-glen .fg-clock { gap: 5px; padding: 0 7px 0 4px; } .firefly-glen[data-many] .fg-miracles { gap: 6px 4px; } .firefly-glen[data-many] .fg-tools { padding-inline: 5px; } }
 
 /* ------------------------------------------------- a phone on its side */
-@container firefly-glen (min-width: 620px) and (max-height: 479px) {
+@container firefly-glen (min-width: 560px) and (max-height: 479px) {
   .fg-top { gap: 6px; padding: 6px; } .firefly-glen :is(.fg-clock, .fg-stats, .fg-aims, .fg-pace, .fg-booked) { height: 44px; } .firefly-glen .fg-pace button { height: 44px; }
   .fg-side { top: 56px; right: 6px; gap: 5px; } .firefly-glen .fg-side button { width: 44px; height: 44px; } .fg-side:has(> :nth-child(5)) { grid-template-columns: 44px 44px; direction: rtl; }
   .firefly-glen .fg-got { top: 55px; left: 6px; } .fg-banner { top: 16%; padding: 8px 46px; }
@@ -294,10 +311,18 @@
   .fg-watch { gap: 7px; padding-bottom: 8px; } .firefly-glen .fg-watch .fg-shutter { width: 58px; height: 58px; }
 }
 /* A small phone on its side: the upper bar stays on one line, and the picture alone says how far the town has come. */
-@container firefly-glen (min-width: 620px) and (max-width: 829px) and (max-height: 479px) { .firefly-glen .fg-aims:has(u) { justify-content: center; width: 52px; padding: 0 0 5px; } .fg-aims:has(u) b { display: none; } }
-@container firefly-glen (min-width: 620px) and (max-width: 719px) and (max-height: 479px) { .fg-clock small { display: none; } .firefly-glen .fg-stats { gap: 9px; padding: 0 11px; } }
-/* On the smallest of them eight miracles find room beside an open card only in two rows. */
-@container firefly-glen (min-width: 620px) and (max-width: 779px) and (max-height: 479px) {
+@container firefly-glen (min-width: 560px) and (max-width: 829px) and (max-height: 479px) { .firefly-glen .fg-aims:has(u) { justify-content: center; width: 52px; padding: 0 0 5px; } .fg-aims:has(u) b { display: none; } }
+@container firefly-glen (min-width: 560px) and (max-width: 719px) and (max-height: 479px) { .fg-clock small { display: none; } .firefly-glen .fg-clock { padding-right: 11px; } .firefly-glen .fg-stats { gap: 7px; padding: 0 9px; } }
+/* The narrowest of them: everything in the upper bar moves closer together, and so do an open card and the miracles. */
+@container firefly-glen (min-width: 560px) and (max-width: 629px) and (max-height: 479px) {
+  .fg-top { gap: 5px; } .firefly-glen .fg-clock { gap: 6px; padding: 0 9px 0 5px; } .firefly-glen .fg-stats { gap: 6px; padding: 0 8px; font-size: 14px; } .firefly-glen .fg-aims:has(u) { width: 46px; }
+  .fg-cards { width: 288px; } .firefly-glen[data-card] .fg-bar { left: 290px; }
+}
+/* Beside an open card eight miracles find room only in two rows, and on a smaller phone so do six. */
+@container firefly-glen (min-width: 560px) and (max-width: 719px) and (max-height: 479px) {
+  .firefly-glen[data-six][data-card] .fg-bar { justify-content: flex-start; } .firefly-glen[data-six][data-card] .fg-tools { border-radius: 30px; } .firefly-glen[data-six][data-card] .fg-miracles { display: grid; grid-template-columns: repeat(3, auto); gap: 5px 12px; } .firefly-glen[data-six][data-card] .fg-jar { height: calc(var(--fg-tool) * 1.5); }
+}
+@container firefly-glen (min-width: 560px) and (max-width: 829px) and (max-height: 479px) {
   .firefly-glen[data-many][data-card] .fg-bar { justify-content: flex-start; } .firefly-glen[data-many][data-card] .fg-tools { border-radius: 30px; } .firefly-glen[data-many][data-card] .fg-miracles { display: grid; grid-template-columns: repeat(4, auto); gap: 5px 8px; } .firefly-glen[data-many][data-card] .fg-jar { height: calc(var(--fg-tool) * 1.5); }
 }
 /* Beside an open card the news moves over. */
@@ -308,14 +333,21 @@
   .fg-line { top: 117px; } .firefly-glen .fg-got { top: 113px; } .fg-cards { top: 117px; max-height: calc(100% - 212px); }
 }
 /* The valley lives on beside an open book: the clock and the pace move over, whatever finds no room steps aside. */
-@container firefly-glen (min-width: 620px) and (max-width: 1080px) {
+@container firefly-glen (((min-width: 620px) or ((min-width: 560px) and (max-height: 479px))) and (max-width: 1080px)) {
   .firefly-glen[data-book] :is(.fg-bar, .fg-late, .fg-side, .fg-line, .fg-got, .fg-booked) { display: none; }
   .firefly-glen[data-book] .fg-top { right: calc(min(440px, 52cqw) + 9px); } .firefly-glen[data-book] .fg-pace { order: 1; } .firefly-glen[data-book] .fg-stats { order: 2; } .firefly-glen[data-book] .fg-aims { order: 3; }
 }
-@container firefly-glen (min-width: 620px) and (max-width: 1080px) and (max-height: 479px) { .firefly-glen[data-book] .fg-top { right: calc(min(430px, 56cqw) + 6px); } }
+@container firefly-glen (min-width: 830px) and (max-width: 1080px) and (min-height: 480px) { .firefly-glen[data-book] .fg-cards { top: 112px; max-height: calc(100% - 122px); } }
+@container firefly-glen (min-width: 560px) and (max-width: 1080px) and (max-height: 479px) { .firefly-glen[data-book] .fg-top { right: calc(min(430px, 56cqw) + 6px); } }
+@container firefly-glen (min-width: 560px) and (max-width: 719px) and (max-height: 479px) { .firefly-glen[data-book] .fg-stats { gap: 5px; padding: 0 8px; font-size: 13px; } .firefly-glen[data-book] .fg-stats svg { width: 15px; height: 15px; } .firefly-glen .fg-book [role='tab'] { font-size: 12px; letter-spacing: -.01em; } }
 @container firefly-glen (min-width: 1081px) {
   .firefly-glen[data-book] .fg-late { display: none; } .firefly-glen[data-book] :is(.fg-top, .fg-bar) { right: 449px; } .firefly-glen[data-book] .fg-side { right: 458px; }
   .firefly-glen[data-book] .fg-line { left: calc(50% - 224px); max-width: min(560px, calc(100% - 620px)); }
+}
+/* Beside a book the upper bar may be too long for one line; then it takes two, like on a tablet standing up. */
+@container firefly-glen (min-width: 1081px) and (max-width: 1319px) and (min-height: 480px) {
+  .firefly-glen[data-book] .fg-top::after { content: ''; order: 2; flex-basis: 100%; margin-top: -7px; } .firefly-glen[data-book] .fg-pace { order: 1; } .firefly-glen[data-book] .fg-booked { display: none; } .firefly-glen[data-book] .fg-stats { order: 3; } .firefly-glen[data-book] .fg-aims { order: 4; }
+  .firefly-glen[data-book] :is(.fg-line, .fg-side) { top: 117px; } .firefly-glen[data-book] .fg-got { top: 113px; } .firefly-glen[data-book] .fg-cards { top: 117px; max-height: calc(100% - 212px); }
 }
 /* With eight miracles the bar reaches further to the side, and the evening buttons sit above it. */
 @container firefly-glen (min-width: 620px) and (max-width: 899px) and (min-height: 480px) { .firefly-glen[data-many] .fg-late { bottom: calc(var(--fg-tool) + 32px + var(--fg-safe)); flex-direction: column; } }

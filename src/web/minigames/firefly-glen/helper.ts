@@ -1,9 +1,11 @@
 // A patient keeper who plays by the rules. Tests use it to make sure every chapter can be finished and that a town can go
 // on growing for years.
-import { act, affords, blessed, blessRoom, canCast, canFeast, canGrow, canPaint, canRaise, canRing, carvings, courting, decoPrice, designs, doneWork, feeds, festive, freeSlots, glowCap, hasDeco, hallNeeds, hallOpen, hallReady, homesIn, hopeProgress, hourOf, isBuilt, isHome, larder, mainLevel, mainNeeds, mayBuild, nextLevel, opens, pays, priceOf, progress, reachOf, seasonOf, siteRoom, starPrice, tierOf, uncarved, workAt, type Glen, type Goal, type GoalKind } from './glen'
+import { act, affords, blessed, blessRoom, canCall, canCast, canFeast, canForm, canGrow, canPaint, canRaise, canRing, carvings, courting, decoPrice, designs, doneWork, feeds, festive, freeSlots, glowCap, hasDeco, hallNeeds, hallOpen, hallReady, homesIn, hopeProgress, hourOf, isBuilt, isHome, larder, mainLevel, mainNeeds, mayBuild, nextLevel, opens, pays, priceOf, progress, raisePrice, reachOf, seasonOf, siteRoom, starPrice, tierOf, uncarved, type Action, type Glen, type Goal, type GoalKind } from './glen'
 import { hopeByKey } from './hopes'
+import { extraRoom, growsUp } from './lofts'
+import { OMENS } from './omens'
 import { wishById } from './wishes'
-import { BLESSINGS, BOUGHS, COATS, decoById, isMain, isSpan, MAIN_IDS, PAINT_PRICE, type BoughId, type DecoId } from './works'
+import { BLESSINGS, BOUGHS, COATS, decoById, isMain, isSpan, MAIN_IDS, PAINT_PRICE, topTier, type BoughId, type DecoId } from './works'
 import { FIELDS, landOfPlot, ROOMS, slotById, type LandId, type MainId, type WorkId } from './world'
 
 export type Habit = { /** Fireflies one sweep can reach. */ sweep?: number; /** Also works on the extra goal. */ extra?: boolean }
@@ -42,12 +44,12 @@ function builds(g: Glen, open: readonly Want[]): boolean {
   const few = !g.chapter && g.offers.includes('cottage') && homesIn(g).length < 3 + 3 * g.stage
   if (g.sites.length < siteRoom(g)) {
     // What a chapter asks for is done in the order it is asked for, and saved up for if need be.
-    const cheapest = () => [...g.built, ...g.works].filter(b => canRaise(g, b)).sort((a, b) => priceOf(workAt(a), tierOf(g, a) + 1).wood - priceOf(workAt(b), tierOf(g, b) + 1).wood)[0]
+    const cheapest = (high = false) => [...g.built, ...g.works].filter(b => canRaise(g, b) && (!high || tierOf(g, b) >= topTier(b))).sort((a, b) => raisePrice(g, a).wood - raisePrice(g, b).wood)[0]
     for (const o of open) {
       const home = o.kind === 'homes' || o.kind === 'folk', land = o.kind === 'settle' && opens(g, o.id as LandId) && ![...g.built, ...g.sites.map(s => s.plot)].some(p => isHome(p) && landOfPlot(p) === o.id) ? o.id as LandId : undefined
       if (land) { if (act(g, { type: 'build', work: 'cottage', land })) return true; if (g.chapter) return false }
       const work = (o.kind === 'build' ? o.id : home ? 'cottage' : undefined) as WorkId | undefined; if (work && mayBuild(g, work) && !doneWork(g, work)) { if (affords(g, work) && act(g, { type: 'build', work })) return true; if (g.chapter) return false }
-      const id = o.kind === 'raise' && g.chapter ? o.id && canRaise(g, o.id) ? o.id : cheapest() : undefined; if (id) return act(g, { type: 'raise', id })
+      const id = (o.kind === 'raise' || o.kind === 'loft') && g.chapter ? o.id && canRaise(g, o.id) ? o.id : cheapest(o.kind === 'loft') : undefined; if (id) return act(g, { type: 'raise', id })
     }
     // Bridges and main buildings are saved up for once there are enough workshops to live on; the larder comes before both.
     const big = g.offers.find(w => isSpan(w) || isMain(w)), shops = g.built.filter(b => !isHome(b) && !isMain(b)).length, poor = larder(g) < 5
@@ -57,8 +59,10 @@ function builds(g: Glen, open: readonly Want[]): boolean {
     if (!big || poor && g.offers.some(feeds) || shops < 3 * g.stage || shops < 5 * g.stage && g.t % 5 === 0) {
       const list = poor ? [...g.offers].sort((a, b) => +feeds(b) - +feeds(a)) : g.offers, work = list.find(w => affords(g, w) && (!g.chapter && poor && feeds(w) || g.food - priceOf(w).food > (g.chapter ? 0 : spare * .5))); if (work && act(g, { type: 'build', work })) return true
       if (poor && !g.chapter && g.offers.some(feeds)) return false
-      const raises = !big && open.some(o => o.kind === 'raise'), id = wish('raise').find(q => canRaise(g, q)) ?? ((raises || !g.offers.length || g.t % 7 === 0) ? [...g.built, ...g.works].filter(b => canRaise(g, b) && affords(g, workAt(b), tierOf(g, b) + 1)).sort((a, b) => tierOf(g, a) - tierOf(g, b))[0] : undefined)
-      if (id && (raises || g.food - priceOf(workAt(id), tierOf(g, id) + 1).food > spare * .5) && act(g, { type: 'raise', id })) return true
+      // Every other day goes to the places that everybody can see from afar, so that they rise while their neighbours are still small.
+      const proud = !g.chapter && g.stage > 1 && Math.floor(g.t / 1440) % 2 > 0, dear = (id: string) => +(proud && growsUp(id) && extraRoom(id) > 2)
+      const lofts = open.some(o => o.kind === 'loft'), raises = !big && (lofts || open.some(o => o.kind === 'raise')), id = wish('raise').find(q => canRaise(g, q)) ?? ((raises || !g.offers.length || g.t % 7 === 0) ? [...g.built, ...g.works].filter(b => canRaise(g, b) && pays(g, raisePrice(g, b))).sort((a, b) => dear(b) - dear(a) || (lofts ? +(tierOf(g, b) >= topTier(b)) - +(tierOf(g, a) >= topTier(a)) : 0) || tierOf(g, a) - tierOf(g, b))[0] : undefined)
+      if (id && (raises || g.food - raisePrice(g, id).food > spare * .5) && act(g, { type: 'raise', id })) return true
     }
   }
   const asked = wish('deco').find(id => !hasDeco(g, id as DecoId)) as DecoId | undefined; if (asked) { const spot = freeSlots(g).find(s => !!s.big === !!decoById.get(asked)!.big); if (spot && act(g, { type: 'deco', slot: spot.id, id: asked })) return true; if (decoPrice(g, asked).crafts > 8) return false }
@@ -69,23 +73,27 @@ function builds(g: Glen, open: readonly Want[]): boolean {
   }
   return false
 }
-const BRIGHT: readonly GoalKind[] = ['level', 'bough', 'main', 'star', 'sign']
-/** Where the light goes that nobody needs today: the great tree, its boughs, the main buildings and the stars. */
+const BRIGHT: readonly GoalKind[] = ['level', 'bough', 'form', 'ring', 'main', 'omen', 'star', 'sign']
+/** Where the light goes that nobody needs today: the great tree, its boughs, good omens, the main buildings and the stars. */
 function shine(g: Glen, open: readonly Want[]): boolean {
-  const main = (id?: string) => (id ? [id as MainId] : MAIN_IDS).find(m => mainNeeds(g, m) > 0), bough = (id?: string) => (id ? [id as BoughId] : BOUGHS.map(b => b.id)).find(b => canGrow(g, b))
+  const omen = (id?: string) => OMENS.map(o => o.id).find(o => (!id || o === id) && canCall(g, o)), main = (id?: string) => (id ? [id as MainId] : MAIN_IDS).find(m => mainNeeds(g, m) > 0), bough = (id?: string) => (id ? [id as BoughId] : BOUGHS.map(b => b.id)).find(b => canGrow(g, b))
   // What was asked for first gets the light first.
   for (const o of open) {
     if (o.kind === 'level' && nextLevel(g)) return act(g, { type: 'offer' })
     const m = o.kind === 'main' && main(o.id); if (m) return act(g, { type: 'lift', id: m })
     const b = o.kind === 'bough' && bough(o.id); if (b) return act(g, { type: 'grow', id: b })
+    if (o.kind === 'form' && canForm(g)) return act(g, { type: 'form' }); if (o.kind === 'ring' && canRing(g)) return act(g, { type: 'ring' })
+    const c = o.kind === 'omen' && omen(o.id); if (c) return act(g, { type: 'call', id: c })
     if ((o.kind === 'star' || o.kind === 'sign') && isBuilt(g, 'dome')) return g.glow >= starPrice(g) && act(g, { type: 'star' })
   }
   if (nextLevel(g)) return act(g, { type: 'offer' })
   if (g.chapter) return false
-  const begun = MAIN_IDS.find(q => (g.given[q] ?? 0) > 0 && mainNeeds(g, q) > 0), half = BOUGHS.find(q => (g.given['bough' + q.id] ?? 0) > 0 && canGrow(g, q.id))?.id, star = isBuilt(g, 'dome') && g.glow >= starPrice(g)
-  if (half) return act(g, { type: 'grow', id: half }); if (begun) return act(g, { type: 'lift', id: begun }); if (g.t % 3 === 0 && star) return act(g, { type: 'star' })
-  const next = bough(), up = main(); if (canRing(g) && g.t % 5 < 3) return act(g, { type: 'ring' })
-  if (next && (g.t % 2 === 0 || !up)) return act(g, { type: 'grow', id: next }); if (up) return act(g, { type: 'lift', id: up }); return star && act(g, { type: 'star' })
+  // Then whatever has been begun, and after that everything has its turn: a new bough, a taller tree, an omen, a main building, a ring.
+  const given = (key: string) => (g.given[key] ?? 0) > 0, star = isBuilt(g, 'dome') && g.glow >= starPrice(g), half = BOUGHS.find(b => given('bough' + b.id) && canGrow(g, b.id))?.id, met = OMENS.find(o => given('omen' + o.id) && canCall(g, o.id))?.id, begun = MAIN_IDS.find(m => given(m) && mainNeeds(g, m) > 0)
+  if (half) return act(g, { type: 'grow', id: half }); if (given('form') && canForm(g)) return act(g, { type: 'form' }); if (met) return act(g, { type: 'call', id: met }); if (begun) return act(g, { type: 'lift', id: begun })
+  if (g.t % 3 === 0 && star) return act(g, { type: 'star' })
+  const next = bough(), sign = omen(), up = main(), list: Action[] = []; if (next) list.push({ type: 'grow', id: next }); if (canForm(g)) list.push({ type: 'form' }); if (sign) list.push({ type: 'call', id: sign }); if (up) list.push({ type: 'lift', id: up }); if (canRing(g)) list.push({ type: 'ring' })
+  return list.length ? act(g, list[Math.floor(g.t / 360) % list.length]) : star && act(g, { type: 'star' })
 }
 /** The place out of doors with the most company. */
 function busiest(g: Glen, r: number) { const out = g.folk.filter(f => !f.inside && f.deep < -50); let best = out[0], most = 0; for (const a of out) { const n = out.filter(b => Math.hypot(a.x - b.x, a.z - b.z) < r).length; if (n > most) { most = n; best = a } } return best }

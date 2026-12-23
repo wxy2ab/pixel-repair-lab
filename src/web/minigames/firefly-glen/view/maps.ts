@@ -177,8 +177,9 @@ const LINES = byLand([...ROADS.map(r => ({ land: landOf(r.a), line: roadLine(r),
 export function roadGap(x: number, z: number) {
   let best = 99
   for (const { line, half } of LINES[landAt(x, z)] ?? []) for (let i = 1; i < line.length; i++) {
-    const a = line[i - 1], b = line[i], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t) - half
-    if (d < best) best = d
+    const a = line[i - 1], b = line[i], dx = b.x - a.x, dz = b.z - a.z, px = x - a.x, pz = z - a.z, t = Math.max(0, Math.min(1, (px * dx + pz * dz) / (dx * dx + dz * dz || 1))), u = px - dx * t, v = pz - dz * t, near = best + half
+    // Only a stretch that is nearer than all the others is worth a square root.
+    if (near > 0 && u * u + v * v < near * near) best = Math.sqrt(u * u + v * v) - half
   }
   return best
 }

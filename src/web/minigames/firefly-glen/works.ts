@@ -55,8 +55,10 @@ export const tierPrice = (work: WorkId | 'home', next: number): Price => {
   return isShared(work) ? [Math.round(w * (next === 2 ? 1 : 1.5)), Math.round(f * (next === 2 ? 2 : 3)), next === 2 ? 8 : 16, Math.round(h * (next === 2 ? 1 : 1.4))] : [Math.round(w * k), Math.round(f * k * (land === 'glen' ? 2 : 1)), Math.round(5 + c * .5 + (next === 3 ? 9 : 0)), Math.round(h * k)]
 }
 /** Light a main building asks for before it grows to level 2, 3 and 4. */
-export const MAIN_LIGHT = [50, 90, 140] as const
-export const TOP_MAIN = 4
+export const MAIN_LIGHT = [50, 90, 140, 240, 380, 560] as const
+export const TOP_MAIN = 7
+/** The stage a town has to reach before a main building can grow to a level: from the fifth on, each one is a storey more. */
+export const mainStage = (level: number) => level > 5 ? 6 : level > 4 ? 5 : 1
 
 // ---- Boughs of the great tree ----------------------------------------------------------------------------------------
 export type BoughId = 'lantern' | 'nest' | 'swing' | 'blossom' | 'honey' | 'house' | 'chime' | 'moon'

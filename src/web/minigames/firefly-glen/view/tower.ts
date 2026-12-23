@@ -1,12 +1,12 @@
 // The Tower of Years, stacked from sculpted pieces: the ground floor, a course for every season somebody carved, a gallery
 // above every fourth, and the lantern room on top. Each floor is a little smaller than the one it stands on, so that the
-// tower may grow for ever without outgrowing the valley.
+// tower may grow for ever, and everybody can see it grow, without ever passing the great tree.
 import { FLOOR } from '../works'
 
-const FOOT = 1.9, DECK = .14, SHRINK = .88, JOINTS = ['spring', 'summer', 'autumn', 'winter'] as const
+const FOOT = 1.9, DECK = .14, SHRINK = .94, JOINTS = ['spring', 'summer', 'autumn', 'winter'] as const
 export const COURSE = .42
 /** Below this size nobody can see what is written on a course, so it is left out. */
-const FINE = .3
+const FINE = .45
 /** Where course number `i` lies, counted from 0: how high above the ground, and how large. The roof sits where the next one would. */
 export function courseAt(i: number): { y: number; s: number } { const s = SHRINK ** Math.floor(i / FLOOR); return { y: FOOT + (FLOOR * COURSE + DECK) * (1 - s) / (1 - SHRINK) + i % FLOOR * COURSE * s, s } }
 export type Layer = { j: string; y: number; s: number; turn: number }
