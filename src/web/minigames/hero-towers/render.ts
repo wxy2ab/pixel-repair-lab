@@ -1141,7 +1141,7 @@ export class HeroTowersRenderer {
       if ('towerLevel' in ev && ev.towerLevel && ev.towerLevel > 1) vfx.power.event(ev,ev.towerLevel,turret)
       switch (ev.t) {
         case 'duel':
-          fx.bosses.event(ev, this.lastEnemies.get(ev.by))
+          fx.bosses.event(ev, this.lastEnemies.get(ev.by), this.lastEnemies)
           break
         case 'tactic':
           fx.foes.event(ev, this.engine)
@@ -3183,7 +3183,7 @@ export class HeroTowersRenderer {
       bar(x, y, z, ratio, last?.body ? 1.6 + last.body.tier * .8 : .9, _c2.setHSL(ratio * .33, .85, .5))
     }
     foes.end()
-    this.fx.bosses.end()
+    this.fx.bosses.end(this.camera, this.engine.enemies.length > 72)
     for (const u of this.engine.units) {
       if (u.dead || u.hp >= u.maxHp) continue
       const top = u.role === 'hero' ? (this.engine.hero.dragonT > 0 ? 4.4 : 2.25 * HERO_LOOK * u.scale) : 1.35 * UNIT_LOOK * u.scale

@@ -60,7 +60,7 @@ test('reserves arrive on schedule without replacing regular waves or changing bo
 test('endless reinforcements increase beyond the initial ten waves and preserve boss cadence', () => {
   let added = 0
   for (let wave = 1; wave <= 120; wave++) {
-    const def = endlessWave(719,2,'normal',wave)
+    const def = endlessWave(719,2,'normal',wave,true,true,true,true,false)
     const old = endlessWave(719,2,'normal',wave,true,true,false)
     const delta = units([def]) - units([old])
     assert.ok(delta >= added)

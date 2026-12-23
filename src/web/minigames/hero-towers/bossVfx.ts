@@ -11,7 +11,10 @@ const TAU = Math.PI * 2
 const arts = Object.keys(BOSS_GLYPHS) as BossArt[]
 const tones = arts.map(art => new THREE.Color(BOSS_GLYPHS[art].color))
 const broken = new THREE.Color('#86ffff')
+const pearl = new THREE.Color('#fff8cf')
+const linkGlyph = 'M8 4H6a6 6 0 0 0 0 12h2v-3H6a3 3 0 0 1 0-6h2ZM12 4h2a6 6 0 0 1 0 12h-2v-3h2a3 3 0 0 0 0-6h-2ZM5 8.5h10v3H5Z'
 type Anchor = { x: number; y: number; z: number; body: BossBody | null }
+type Member = { x: number; y: number; z: number; offset: number; duel: BossDuel }
 
 // The outside edge marks the actual area. A clock fills the fixed outer band
 // while the inner ring converges. Both remain readable without motion.
@@ -68,10 +71,14 @@ const obscured = `
 export class BossVfx {
   readonly group = new THREE.Group()
   private readonly mantle = new BossMantle()
-  private readonly atlas = glyphAtlas([...arts.map(id => BOSS_GLYPHS[id].path), ENEMY_GLYPHS.interrupt.path])
+  private readonly atlas = glyphAtlas([...arts.map(id => BOSS_GLYPHS[id].path), ENEMY_GLYPHS.interrupt.path, linkGlyph])
   private readonly zones = new Marks(128, true, this.atlas, warning)
   private readonly edges = new Marks(128, true, null, obscured)
   private readonly crests = new Marks(64, false, this.atlas)
+  private readonly links = new Marks(256, false, this.atlas)
+  private readonly members = new Map<number, Member>()
+  private readonly start = new THREE.Vector3()
+  private readonly finish = new THREE.Vector3()
   private readonly interrupted = new Map<number, number>()
   private time = 0
   private step = 0
@@ -84,7 +91,9 @@ export class BossVfx {
     this.edges.mesh.material.depthFunc = THREE.GreaterDepth
     this.crests.mesh.name = 'Boss cast progress'
     this.crests.mesh.renderOrder = 23
-    this.group.add(this.mantle.mesh, this.zones.mesh, this.crests.mesh, this.edges.mesh)
+    this.links.mesh.name = 'Boss cooperation links'
+    this.links.mesh.renderOrder = 21
+    this.group.add(this.mantle.mesh, this.zones.mesh, this.crests.mesh, this.edges.mesh, this.links.mesh)
   }
   begin(dt: number, width: number, height: number) {
     this.mantle.begin()
@@ -92,11 +101,17 @@ export class BossVfx {
     this.edges.begin()
     this.crests.begin()
     this.crests.pixel.set(2/width, 2/height)
+    this.links.begin()
+    this.links.pixel.copy(this.crests.pixel)
+    this.members.clear()
     this.step = Math.max(0, dt)
     this.time += this.step
     for (const [id, expiry] of this.interrupted) if (expiry <= this.time) this.interrupted.delete(id)
   }
-  end() {
+  end(camera?: THREE.Camera, crowded = false) {
+    // All markers now have their final pose, including status rows and flying mounts.
+    if (camera && this.members.size > 1) this.linkCasts(camera, crowded)
+    this.links.end()
     this.mantle.end()
     this.crests.end()
     this.zones.end()
@@ -115,6 +130,7 @@ export class BossVfx {
     this.zones.dispose()
     this.edges.dispose()
     this.crests.dispose()
+    this.links.dispose()
     this.atlas?.dispose()
   }
 
@@ -154,6 +170,7 @@ export class BossVfx {
   marker(id: number, duel: BossDuel, x: number, y: number, z: number, offset: number) {
     const cast = duel.cast
     const radius = duel.profile.chapter ? 19 : 15
+    if (duel.bond) this.members.set(id, { x,y,z,offset,duel })
     if (!cast && !duel.rush) {
       if (this.interrupted.has(id)) this.crests.put(broken, x,y,z,radius, 0,offset+radius,arts.length,1)
       return
@@ -167,7 +184,51 @@ export class BossVfx {
     }
   }
 
-  event(ev: BossEvent, actor?: Anchor) {
+  /** A dotted arc above the troops. Both ends use the same live cast clock,
+   * including after restoring a save. Don't draw across a whole battlefield. */
+  private linkCasts(camera: THREE.Camera, crowded: boolean) {
+    const { pixel } = this.links
+    const quiet = this.fx.reduced
+    for (const [id, a] of this.members) {
+      const cast = a.duel.cast
+      if (!cast?.partners?.length) continue
+      const color = tones[arts.indexOf(cast.skill.art)]
+      const progress = THREE.MathUtils.clamp(1 - cast.remaining/cast.duration, 0, 1)
+      const top = a.offset + (a.duel.profile.chapter ? 19 : 15)
+      this.start.set(a.x,a.y,a.z).project(camera)
+      for (const partner of cast.partners) {
+        const b = this.members.get(partner)
+        if (!b || partner === id) continue
+        this.finish.set(b.x,b.y,b.z).project(camera)
+        const dx = (this.finish.x-this.start.x)/pixel.x
+        const dy = (this.finish.y-this.start.y)/pixel.y + b.offset + 11 - top
+        // Separate a companion's small chain badge from an independent cast
+        // or a caster occupying the same patch of road.
+        const side = dx < 0 || (!dx && partner < id) ? -1 : 1
+        const shift = b.duel.cast || this.interrupted.has(partner) || Math.hypot(dx,dy) < 33 ? side*33 : 0
+        this.crests.put(color,b.x,b.y,b.z,11,shift,b.offset+11,arts.length+1,progress)
+        const span = Math.hypot(dx+shift,dy)
+        const split = span > Math.min(300,.9/pixel.x)
+        const stride = crowded || quiet ? 12 : 8
+        const count = Math.min(40,Math.floor(span/stride))
+        const rise = Math.min(31,span*.19)
+        for (let i=0; i<count; i++) {
+          const along = split ? 16 + Math.floor(i/2)*stride : (i+.5)*stride
+          if (split && along > 62) break
+          const t = split && i%2 ? 1-along/span : along/span
+          if (t*span < 16 || (1-t)*span < 12) continue
+          const x = (dx+shift)*t, y = top + dy*t + 4*rise*t*(1-t)
+          const pulse = !quiet && Math.abs(t-progress) < .06
+          const size = pulse ? 4.4 : 2.9
+          // Empty atlas cell for the dark rim, then a soft coloured core.
+          this.links.put(color,a.x,a.y,a.z,size,x,y,24,-1)
+          this.links.put(pulse ? pearl : color,a.x,a.y,a.z,size*.82,x,y,0,-2)
+        }
+      }
+    }
+  }
+
+  event(ev: BossEvent, actor?: Anchor, actors?: ReadonlyMap<number, Anchor>) {
     const { vfx, reduced } = this.fx
     const { tier, aspect, stage } = ev
     const color = BOSS_HUES[aspect], rim = BOSS_GLYPHS[ev.art].color
@@ -177,6 +238,24 @@ export class BossVfx {
     const y = (actor?.y ?? ev.y) + high*.62
     if (stage === 'interrupt') this.interrupted.set(ev.by, this.time+.84)
     else if (stage !== 'transform') this.interrupted.delete(ev.by)
+    if (ev.cooperation && ev.partners && (stage === 'interrupt' || stage === 'release')) {
+      const cut = stage === 'interrupt'
+      const ink = cut ? '#86ffff' : rim
+      for (const id of ev.partners) {
+        const ally = actors?.get(id)
+        if (!ally?.body || id === ev.by) continue
+        const r = Math.max(ally.body.w,ally.body.l)*.56
+        const h = ally.y + ally.body.h*.7
+        this.fx.ring(ally.x,ally.z,reduced || cut ? r : .1,reduced || !cut ? r : .1,ink,.4,.85)
+        if (reduced) continue
+        if (cut) {
+          vfx.play('shard',{position:[ally.x,h,ally.z],count:8,speed:[3,6],colorStart:['#ffffff',rim],colorEnd:ink})
+        } else {
+          vfx.glow(ally.x,h,ally.z,r*1.2,ink,.26)
+          vfx.rise(ally.x,ally.z,r,ink,8,r*.65,1.3)
+        }
+      }
+    }
     if (reduced) {
       if (stage === 'release' || stage === 'impact') {
         for (const zone of ev.zones) this.fx.ring(zone.x, zone.z, zone.r, zone.r, rim, .4, .64)

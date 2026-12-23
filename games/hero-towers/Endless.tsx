@@ -57,8 +57,8 @@ export function Endless({ locale, options, change, start }: {
     <div className="setup-options">
       <small className="kicker">{zh ? '最高纪录 · 第 ' + endlessRecord() + ' 波' : 'Best wave · ' + endlessRecord()}</small>
       <h2>{zh ? '无尽模式' : 'Endless'}</h2>
-      <p>{zh ? '每 5 波迎战小首领，每 10 波改由大首领领军。第 21 波起多兵种协同，第 51 波起提防空降。' :
-        'Mini bosses every 5 waves, great bosses every 10. Mixed squads from wave 21, airborne raids from 51.'}</p>
+      <p>{zh ? '每 5 波迎战小首领，每 10 波改由大首领领军，每 25 波由章节首领登场。第 30 波起可能遇到双首领，第 90 波起当心三首领联手。' :
+        'Mini bosses every 5 waves, great bosses every 10. Chapter bosses take priority every 25 waves. Duos can appear from wave 30 and trios from wave 90.'}</p>
       <label>{zh ? '战场地形' : 'Terrain'}
         <select value={biome} onChange={event => change({...options, biome:event.target.value as Setup['biome']})}>
           <option value="random">{zh ? '随机地形' : 'Random terrain'}</option>
@@ -74,7 +74,8 @@ export function Endless({ locale, options, change, start }: {
           onClick={() => change({...options, difficulty:d})}>{DIFFICULTIES[d].name[locale]}</button>)}
       </fieldset>
       <button className="action" onClick={start}>{zh ? '进入战场' : 'Enter battle'}</button>
-      <small>{zh ? '可用全部防御塔。英雄在本局获得的经验仅本局有效。' : 'All towers available. Experience earned stays in this run.'}</small>
+      <small>{zh ? '第 21 波起多兵种协同，第 51 波起提防空降。可用全部防御塔，英雄经验仅本局有效。' :
+        'Mixed squads from wave 21, airborne raids from 51. All towers available. Experience earned stays in this run.'}</small>
     </div>
   </div>
 }
