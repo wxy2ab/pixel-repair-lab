@@ -4,16 +4,17 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type 
 import type { Locale } from '../../../shared/types'
 import { ChallengeSoundControl } from '../../ChallengeSoundControl'
 import { Icon } from '../../icons'
-import { aidById, AIDS, BASTION, BASTION_WEAPON, BASTIONS, buildById, BUILDS, CORE_INCOME, coreForLevel, LEVEL_OUTPUT, MAX_CORE, researchById, resortById, RESORTS, resortsOf, SKILLS, skillById, unitById, UNITS } from './content'
+import { aidById, AIDS, BASTION, BASTION_WEAPON, BASTIONS, buildById, BUILDS, CORE_INCOME, coreForLevel, LEVEL_OUTPUT, MAX_CORE, MAX_LEVEL, researchById, resortById, RESORTS, resortsOf, SKILLS, skillById, unitById, UNITS } from './content'
 import type { Deed } from './commander'
-import { BURNING, DECISIVE, HAND_REPAIR_DELAY, PERIL, RELIEF_SHARE, SOUND, STAND, type Battle, type Refusal, type Struct } from './engine'
+import { BURNING, DECISIVE, HAND_REPAIR_DELAY, MUSTER_CAMPS, PERIL, RELIEF_SHARE, SOUND, STAND, type Battle, type Refusal, type Struct } from './engine'
 import { AID_GLYPH, Glyph, KIND_GLYPH, RESORT_GLYPH, SKILL_GLYPH, type GlyphName } from './glyphs'
 import { BANDS, freeBattle, newcomers, TWISTS, type FreeSetup, type LevelSpec } from './levels'
 import { mapById, MAPS } from './maps'
+import { artById, artSeconds, pathsOf, perkOf, tell, times } from './paths'
 import { atLevel, portraitStyle, type Portraits } from './portraits'
 import type { LevelRecord } from './save'
 import { ARMORS, clock, count, KINDS, PREY, REFUSED, SIDES } from './text'
-import type { BuildDef, BuildKind, ResearchDef, Side, Text } from './types'
+import type { ArtDef, BuildDef, BuildKind, PathDef, ResearchDef, Side, Text } from './types'
 
 /** What every panel needs to know. `glow` is the thing the tutorial wants pressed next. */
 export interface Desk { battle: Battle; side: Side; locale: Locale; sheet: Portraits | null; glow: (key: string) => true | undefined }
@@ -89,8 +90,8 @@ export function Orders({ battle, side, locale, glow, speed, paused, piloted, onA
 export function deedText(deed: Deed | null, locale: Locale) {
   const s = say(locale)
   if (!deed) return s('正在察看战场', 'Studying the field')
-  const name = (deed.k === 'research' ? researchById : deed.k === 'cast' ? skillById : deed.k === 'aid' ? aidById : deed.k === 'resort' ? resortById : buildById).get(deed.id)?.name[locale] ?? s('核心', 'the core')
-  return { build: s('建了', 'Built '), upgrade: s('升级了', 'Upgraded '), research: s('开始研发', 'Researching '), demolish: s('拆掉用完的', 'Cleared away '), cast: s('施放', 'Cast '), aid: s('召唤', 'Called '), resort: s('绝境动用', 'Last resort: ') }[deed.k] + name
+  const name = deed.k === 'art' ? artById.get(deed.id)!.art.name[locale] : (deed.k === 'research' ? researchById : deed.k === 'cast' ? skillById : deed.k === 'aid' ? aidById : deed.k === 'resort' ? resortById : buildById).get(deed.id)?.name[locale] ?? s('核心', 'the core')
+  return { art: s('开始修炼', 'Training '), build: s('建了', 'Built '), upgrade: s('升级了', 'Upgraded '), research: s('开始研发', 'Researching '), demolish: s('拆掉用完的', 'Cleared away '), cast: s('施放', 'Cast '), aid: s('召唤', 'Called '), resort: s('绝境动用', 'Last resort: ') }[deed.k] + name
 }
 /** Shown while the armies stand still: go on, or start this battle over after a second press. */
 export function PauseBar({ locale, onResume, onAgain, onSetup }: { locale: Locale; onResume: () => void; onAgain: () => void; onSetup?: () => void }) {
@@ -148,7 +149,7 @@ export function Brink({ battle, side, locale, onResort }: Omit<Desk, 'glow' | 's
       return <button type="button" key={def.id} disabled={!!why} data-spent={why === 'spent' || undefined} onClick={() => onResort(def.id)}
         title={def.name[locale] + ' (' + RESORT_KEYS[i].toUpperCase() + ')' + s('：', ': ') + def.tip[locale]}>
         <Glyph name={RESORT_GLYPH[def.effect]} size={26} /><span><b>{def.name[locale]}</b><small>{def.tip[locale]}</small></span>
-        {why === 'spent' ? <em>{s('已用过', 'Used')}</em> : left > 0 ? <em>{Math.ceil(left)}{s(' 秒', ' s')}</em> : <Price value={def.cost} short={why === 'gold'} />}</button>
+        {why === 'spent' ? <em>{s('已用过', 'Used')}</em> : why === 'camps' ? <em>{s('缺兵营', 'No camp')}</em> : left > 0 ? <em>{Math.ceil(left)}{s(' 秒', ' s')}</em> : <Price value={def.cost} short={why === 'gold'} />}</button>
     })}
   </div>
 }
@@ -199,45 +200,49 @@ export function BuildSheet({ battle, side, locale, sheet, glow, index, onBuild, 
 }
 let lastKind: BuildKind = 'camp'
 
-export function StructSheet({ battle, side, locale, sheet, glow, struct, onUpgrade, onRepair, onDemolish, onResearch, onChange, onClose }: Desk & {
-  struct: Struct; onUpgrade: () => void; onRepair: () => void; onDemolish: () => void; onResearch: (id: string) => void; onChange: () => void; onClose: () => void
+export function StructSheet({ battle, side, locale, sheet, glow, struct, onUpgrade, onStudy, onRepair, onDemolish, onResearch, onChange, onClose }: Desk & {
+  struct: Struct; onUpgrade: (path?: string) => void; onStudy: (id: string) => void; onRepair: () => void; onDemolish: () => void; onResearch: (id: string) => void; onChange: () => void; onClose: () => void
 }) {
   const s = say(locale), own = battle.sides[side], mine = struct.side === side, { def } = struct
-  const [sure, setSure] = useState(false)
+  const [sure, setSure] = useState(false), [way, setWay] = useState<string>()
   useEffect(() => { if (!sure) return; const id = setTimeout(() => setSure(false), 3000); return () => clearTimeout(id) }, [sure])
   const name = def ? def.name[locale] : struct.kind === 'core' ? s('龙爪核心', 'Dragon claw core') : struct.kind === 'bastion' ? BASTION.name[struct.side][locale] : struct.kind === 'gate' ? s('城门', 'Gate') : s('城墙', 'Wall')
   const share = struct.hp / struct.max, pace = Math.round(battle.efficiency(struct) * 100), price = battle.upgradePrice(struct)
-  const lines: ReactNode[] = []
+  const lines: ReactNode[] = [], { path } = struct, perk = path && perkOf(path, struct.ranks)
+  // The last level is a choice, and it is final.
+  const ways = def && mine && struct.level === MAX_LEVEL - 1 ? pathsOf(def.id) : []
+  if (path) lines.push(<span key="way" className="dc-way"><b>{path.name[locale]}</b> {path.tip[locale]}</span>)
   if (def?.unit) {
-    const unit = unitById.get(def.unit)!, seconds = def.period! / (LEVEL_OUTPUT[struct.level - 1] * own.mods.produce) * 100 / pace
+    const unit = unitById.get(def.unit)!, seconds = def.period! / (LEVEL_OUTPUT[struct.level - 1] * own.mods.produce * (1 + (perk?.pace ?? 0))) * 100 / pace
     // A squad of 9.9 means nine and, most of the time, a tenth.
-    const squad = +(def.squad! * own.mods.squad).toFixed(2)
+    const squad = +(def.squad! * own.mods.squad * (1 + (perk?.squad ?? 0))).toFixed(2)
     lines.push(mine ? s(`每 ${seconds.toFixed(1)} 秒派出 ${squad} 名${unit.name.zh}`, `${squad} × ${unit.name.en} every ${seconds.toFixed(1)} s`) : def.tip[locale], unit.tip[locale])
-    if (unit.charge) lines.push(struct.level >= unit.charge.level ? <b key="charge" className="dc-charge">{s('撞击：第一下弹开一片敌军', 'Charge: the first blow throws a crowd back')}</b>
+    if (unit.charge && !path) lines.push(struct.level >= unit.charge.level ? <b key="charge" className="dc-charge">{s('撞击：第一下弹开一片敌军', 'Charge: the first blow throws a crowd back')}</b>
       : s(`${unit.charge.level} 级起学会撞击，第一下弹开一片敌军`, `From level ${unit.charge.level} their first blow throws a crowd back`))
   } else if (def?.weapon) lines.push(PREY[def.weapon.prey][locale] + s('，', '. ') + def.tip[locale])
   else if (struct.kind === 'core') lines.push(mine ? s(`每秒产出 ${battle.income(side).toFixed(1)} 龙晶`, `Earns ${battle.income(side).toFixed(1)} crystals a second`) : s('攻下它就赢了', 'Take it to win'))
   else if (struct.kind === 'bastion') lines.push(PREY[BASTION_WEAPON[struct.side].prey][locale], s(`被毁后 ${BASTION.again} 秒自动重建，等级跟着核心走`, `Rises again ${BASTION.again} s after it falls and grows with the core`))
   else if (struct.wall) lines.push(s('地面部队要先打破它，飞行单位直接越过', 'Ground troops have to break it. Fliers pass over'))
   if (def && battle.sides[struct.side].towers) lines.push(struct.side ? s('旁边的火塔会反击', 'Guarded by a fire tower') : s('旁边的箭塔会反击', 'Guarded by an arrow tower'))
-  if (mine && def && pace < 100) lines.push(<em key="slow">{s(`失修，工作速度只有 ${pace}%`, `Worn: working at ${pace}% speed`)}</em>)
-  if (mine && struct.jamUntil > battle.time) lines.push(<em key="jam">{s('被骨龙震慑，暂时停工', 'Halted by a bone dragon')}</em>)
+  if (mine && def && pace < 100) lines.push(<em key="slow">{battle.time < struct.snagUntil ? s(`正被围攻，工作速度只有 ${pace}%`, `Under attack: working at ${pace}% speed`) : s(`失修，工作速度只有 ${pace}%`, `Worn: working at ${pace}% speed`)}</em>)
+  if (mine && struct.jamUntil > battle.time) lines.push(<em key="jam">{s('受到震慑，暂时停工', 'Stunned, all work has stopped')}</em>)
   const tooHigh = def && own.core.level < coreForLevel(struct.level + 1)
   const spires = struct.kind === 'core' ? BASTIONS[Math.min(MAX_CORE - 1, struct.level)] : 0
   const nextLines = struct.kind === 'core' ? (spires ? s(`自动升起 ${spires} 座${BASTION.name[side].zh}，`, `Raises ${spires} ${BASTION.name[side].en}s. `) : '') + s(`产出 ×${(CORE_INCOME[Math.min(MAX_CORE - 1, struct.level)] / CORE_INCOME[struct.level - 1]).toFixed(1)}，回复耐久`, `Income ×${(CORE_INCOME[Math.min(MAX_CORE - 1, struct.level)] / CORE_INCOME[struct.level - 1]).toFixed(1)}, restores durability`)
-    : def?.weapon ? s('伤害和耐久提高', 'More damage and durability') : def?.unit && unitById.get(def.unit)!.charge?.level === struct.level + 1 ? s('出兵更快，学会撞击', 'Faster, and troops learn to charge') : s('出兵更快，换上新装', 'Faster, with better gear')
+    : ways.length ? (way ? s('方向：', 'Direction: ') + ways.find(p => p.id === way)!.name[locale] : s('先在下面选一个方向', 'Pick a direction below')) : def?.weapon ? s('伤害和耐久提高', 'More damage and durability') : def?.unit && unitById.get(def.unit)!.charge?.level === struct.level + 1 ? s('出兵更快，学会撞击', 'Faster, and troops learn to charge') : s('出兵更快，换上新装', 'Faster, with better gear')
   const hand = battle.repairPrice(struct), waiting = Math.max(0, struct.mendedAt + HAND_REPAIR_DELAY - battle.time)
   return <Sheet locale={locale} far={!mine} title={name + (struct.wall ? '' : ' · ' + s(struct.level + ' 级', 'level ' + struct.level))} onClose={onClose}
-    pic={<Pic sheet={sheet} id={def ? atLevel(def.id, struct.level) : (struct.kind === 'core' ? atLevel('core' + struct.side, struct.level) : struct.kind === 'bastion' ? 'bastion' + struct.side : 'bureau')} />}
+    pic={<Pic sheet={sheet} id={def ? atLevel(def.id, struct.level, path?.id) : (struct.kind === 'core' ? atLevel('core' + struct.side, struct.level) : struct.kind === 'bastion' ? 'bastion' + struct.side : 'bureau')} />}
     sub={<>{!mine && <b className="dc-foe">{s('敌方', 'Enemy')}</b>}{lines.map((line, i) => <span key={i}>{line}</span>)}</>}>
     <div className="dc-hp" data-low={share < SOUND || undefined}><i style={{ width: share * 100 + '%' }} /><span>{s('耐久 ', 'Durability ')}{Math.ceil(struct.hp)} / {Math.round(struct.max)}</span></div>
     {mine && <div className="dc-tools">
-      {price !== null && <button type="button" className="dc-main" data-glow={glow('upgrade')} disabled={own.gold < price || !!tooHigh} onClick={onUpgrade}><Glyph name="up" />
+      {price !== null && <button type="button" className="dc-main" data-glow={glow('upgrade')} disabled={own.gold < price || !!tooHigh || ways.length > 0 && !way} onClick={() => onUpgrade(way)}><Glyph name="up" />
         <span><b>{s('升到 ' + (struct.level + 1) + ' 级', 'Upgrade to ' + (struct.level + 1))}</b><small>{tooHigh ? s('先把核心升到 ' + coreForLevel(struct.level + 1) + ' 级', 'Needs core level ' + coreForLevel(struct.level + 1)) : nextLines}</small></span><Price value={price} short={own.gold < price} /></button>}
+      {ways.length > 0 && <Ways def={def!} ways={ways} way={way} locale={locale} sheet={sheet} onPick={setWay} />}
       {price === null && struct.kind !== 'support' && struct.kind !== 'bastion' && !struct.wall && <span className="dc-top-level">{s('已经满级', 'Top level')}</span>}
       {struct.kind === 'core' && <button type="button" className="dc-relief" aria-pressed={own.relief} data-charging={!battle.charged || undefined} style={{ '--done': battle.charge } as CSSProperties} onClick={() => { own.relief = !own.relief; onChange() }}><Glyph name={own.relief ? 'flag' : 'tower'} />
         <span><b>{s('核心援兵：', 'Core relief: ')}{own.relief ? s('开', 'on') : s('关，核心死守', 'off, last stand')}</b>
-          <small>{!battle.charged && s(`充能 ${charge(battle)}，最少需要 ${PERIL.after / 60} 分钟。`, `Charging, ${charge(battle)}. It takes at least ${PERIL.after / 60} minutes. `)}{own.relief ? s(`兵力占比低于 ${RELIEF_SHARE * 100}% 时，核心自动出兵。关掉它，核心改为死守`, `Below ${RELIEF_SHARE * 100}% of all troops the core sends help. Switch it off and the core fights for itself`)
+          <small>{!battle.charged && s(`充能 ${charge(battle)}，最少需要 ${PERIL.after / 60} 分钟。`, `Charging, ${charge(battle)}. It takes at least ${PERIL.after / 60} minutes. `)}{own.relief ? s(`兵力占比低于 ${RELIEF_SHARE * 100}% 时，核心从兵营抽调援兵，${MUSTER_CAMPS} 座兵营满员，现有 ${battle.camps(side)} 座。关掉它，核心改为死守`, `Below ${RELIEF_SHARE * 100}% of all troops the core calls help from your camps: ${MUSTER_CAMPS} camps send a full squad, you have ${battle.camps(side)}. Switch it off and the core fights for itself`)
             : s(`反击伤害 ×${STAND.power}、更快更远，核心受伤 −${Math.round((1 - STAND.hurt) * 100)}%，但不再派援兵`, `Strikes ×${STAND.power}, faster and further. Takes ${Math.round((1 - STAND.hurt) * 100)}% less damage, but sends no help`)}</small></span></button>}
       {struct.kind !== 'core' && <>
         <button type="button" data-glow={glow('hand')} disabled={share >= .995 || waiting > 0 || own.gold < hand} onClick={onRepair}><Glyph name="hammer" />
@@ -251,8 +256,43 @@ export function StructSheet({ battle, side, locale, sheet, glow, struct, onUpgra
         {[-1, ...battle.field.lanes.keys()].map(lane => <button type="button" key={lane} aria-pressed={struct.lane === lane} onClick={() => { struct.lane = lane; onChange() }}>
           {lane < 0 ? s('就近', 'Nearest') : battle.field.lanes[lane].name[locale]}</button>)}</div>}
     </div>}
+    {path && (mine ? <Arts battle={battle} locale={locale} struct={struct} path={path} gold={own.gold} onStudy={onStudy} />
+      : <p className="dc-note">{path.arts.some(art => struct.ranks[art.id]) ? s('已练成：', 'Learned: ') + path.arts.filter(art => struct.ranks[art.id]).map(art => art.name[locale] + (art.ranks > 1 ? ' ' + ROMAN[struct.ranks[art.id]] : '')).join(s('、', ', ')) : s('还没有练成独特技能', 'No unique skills learned yet')}</p>)}
     {mine && def?.research && <Research battle={battle} locale={locale} struct={struct} gold={own.gold} glow={glow} onResearch={onResearch} />}
   </Sheet>
+}
+const ROMAN = ['', 'I', 'II', 'III']
+/** The two or three things a building can become at the last level. */
+function Ways({ def, ways, way, locale, sheet, onPick }: { def: BuildDef; ways: readonly PathDef[]; way?: string; locale: Locale; sheet: Portraits | null; onPick: (id: string) => void }) {
+  const s = say(locale)
+  return <div className="dc-branch" role="group" aria-label={s('升级方向', 'Directions')}>
+    <p className="dc-note">{s('选定后不能更改，每个方向有自己的独特技能。', 'The choice is final. Each has skills of its own.')}</p>
+    {ways.map(path => <button type="button" key={path.id} className="dc-direction" aria-pressed={way === path.id} data-school={path.school} onClick={() => onPick(path.id)}>
+      <Pic sheet={sheet} id={atLevel(def.id, MAX_LEVEL, path.id)} fallback={KIND_GLYPH[def.kind]} />
+      <span><b>{path.name[locale]}</b><span>{path.tip[locale]}</span><small>{tell(path.perk, def, path)[locale]}</small><small className="dc-arts">{s('技能：', 'Skills: ')}{path.arts.map(art => art.name[locale]).join(s('、', ', '))}</small></span></button>)}
+  </div>
+}
+/** What a building is working on and what comes after that. */
+function Line({ struct, locale, pace, name }: { struct: Struct; locale: Locale; pace: number; name: (id: string) => string }) {
+  const s = say(locale), { queue } = struct
+  if (!queue.length) return null
+  return <ol className="dc-line" aria-label={s('升级队列', 'Queue')}>{queue.map((p, i) => <li key={p.id + i} data-active={i === 0 || undefined} style={i ? undefined : { '--done': 1 - p.left / p.total } as CSSProperties}>
+    <b>{i + 1}</b>{name(p.id)}<span>{Math.ceil(p.left / pace)}{s(' 秒', ' s')}</span></li>)}</ol>
+}
+/** The unique skills of the chosen direction. */
+function Arts({ battle, locale, struct, path, gold, onStudy }: { battle: Battle; locale: Locale; struct: Struct; path: PathDef; gold: number; onStudy: (id: string) => void }) {
+  const s = say(locale), def = struct.def!, study = battle.sides[struct.side].mods.study
+  const card = (art: ArtDef) => {
+    const known = struct.ranks[art.id] ?? 0, ordered = battle.rankOf(struct, art.id), price = battle.artPrice(struct, art.id), active = struct.queue[0]?.id === art.id
+    return <button type="button" key={art.id} className="dc-project" data-done={known === art.ranks || undefined} data-active={active || undefined} disabled={price === null || gold < price} onClick={() => onStudy(art.id)}
+      style={active ? { '--done': 1 - struct.queue[0].left / struct.queue[0].total } as CSSProperties : undefined}>
+      <strong>{art.name[locale]}{art.ranks > 1 && <i className="dc-steps" aria-hidden="true">{Array.from({ length: art.ranks }, (_, i) => <i key={i} data-on={i < known || undefined} data-next={i >= known && i < ordered || undefined} />)}</i>}</strong>
+      <small>{tell(times(art.perk, Math.min(art.ranks, ordered + 1)), def, path)[locale]}</small>
+      <span>{price !== null ? <><Price value={price} short={gold < price} /> {Math.ceil(artSeconds(art, ordered) / study)}{s(' 秒', ' s')}</> : known === art.ranks ? s('✓ 已练成', '✓ Mastered') : s('已在队列里', 'In line')}</span>
+    </button>
+  }
+  return <><p className="dc-note">{s('独特技能只对这座建筑有效，可以一次选好几项，按顺序练成。', 'These skills count for this building only. Pick as many as you can pay for; they are learned in turn.')}</p>
+    <Line struct={struct} locale={locale} pace={study} name={id => { const { art } = artById.get(id)!; return art.name[locale] }} /><div className="dc-projects">{path.arts.map(card)}</div></>
 }
 /** Projects that build on one another share a card, which shows the step that comes next. */
 function chains(def: BuildDef) {
@@ -264,21 +304,24 @@ function chains(def: BuildDef) {
   return lines
 }
 function Research({ battle, locale, struct, gold, glow, onResearch }: { battle: Battle; locale: Locale; struct: Struct; gold: number; glow: Desk['glow']; onResearch: (id: string) => void }) {
-  const s = say(locale), { done, core, mods } = battle.sides[struct.side], running = struct.project
+  const s = say(locale), { done, core, mods } = battle.sides[struct.side], [running] = struct.queue
+  const here = (id?: string) => struct.queue.some(p => p.id === id), elsewhere = (id?: string) => !here(id) && battle.structs.some(o => o.side === struct.side && o.queue.some(p => p.id === id))
   const card = (line: ResearchDef[]) => {
-    const steps = line.filter(p => done.has(p.id)).length, project = line[Math.min(steps, line.length - 1)]
-    const finished = done.has(project.id), active = running?.id === project.id, low = core.level < (project.core ?? 1)
-    return <button type="button" key={project.id} className="dc-project" data-done={finished || undefined} data-active={active || undefined} data-glow={glow('research:' + project.id)}
-      disabled={finished || !!running || low || gold < project.cost} onClick={() => onResearch(project.id)} style={active ? { '--done': 1 - running.left / running.total } as CSSProperties : undefined}>
-      <strong>{project.name[locale]}{line.length > 1 && <i className="dc-steps" aria-hidden="true">{line.map((p, i) => <i key={p.id} data-on={i < steps || undefined} />)}</i>}</strong><small>{project.tip[locale]}</small>
-      <span>{finished ? s('✓ 永久有效', '✓ Permanent') : active ? s(`研发中 ${Math.ceil(running.left / mods.study)} 秒`, `${Math.ceil(running.left / mods.study)} s left`)
+    // The first step nobody has ordered yet; the ones before it may still be in line.
+    const next = line.find(p => !done.has(p.id) && !here(p.id) && !elsewhere(p.id)), project = next ?? line[line.length - 1], active = line.some(p => p.id === running?.id)
+    const finished = done.has(project.id), low = core.level < (project.core ?? 1), away = line.some(p => elsewhere(p.id))
+    return <button type="button" key={line[0].id} className="dc-project" data-done={finished || undefined} data-active={active || undefined} data-glow={glow('research:' + project.id)}
+      disabled={!next || away || low || gold < project.cost} onClick={() => onResearch(project.id)} style={active ? { '--done': 1 - running.left / running.total } as CSSProperties : undefined}>
+      <strong>{project.name[locale]}{line.length > 1 && <i className="dc-steps" aria-hidden="true">{line.map(p => <i key={p.id} data-on={done.has(p.id) || undefined} data-next={here(p.id) || undefined} />)}</i>}</strong><small>{project.tip[locale]}</small>
+      <span>{finished ? s('✓ 永久有效', '✓ Permanent') : away ? s('另一座正在研发', 'Under way in another hall') : !next ? s('已在队列里', 'In line')
         : low ? s('核心 ' + project.core + ' 级解锁', 'Needs core level ' + project.core) : <><Price value={project.cost} short={gold < project.cost} /> {Math.ceil(project.seconds / mods.study)}{s(' 秒', ' s')}</>}</span>
     </button>
   }
   // What is finished makes room for what is left.
   const all = chains(struct.def!), over = (line: ResearchDef[]) => Number(line.every(p => done.has(p.id)))
   all.sort((a, b) => over(a) - over(b))
-  return <><p className="dc-note">{s('研发完成后永久有效，拆掉这座建筑也不受影响。', 'Finished research is permanent, even after this building is gone.')}</p><div className="dc-projects">{all.map(card)}</div></>
+  return <><p className="dc-note">{s('可以一次选好几项，按顺序研发。完成后永久有效，拆掉这座建筑也不受影响。', 'Pick as many as you can pay for; they are researched in turn. Finished research is permanent, even after this building is gone.')}</p>
+    <Line struct={struct} locale={locale} pace={mods.study} name={id => researchById.get(id)!.name[locale]} /><div className="dc-projects">{all.map(card)}</div></>
 }
 
 // ------------------------------------------------------------------ cards over the field
@@ -373,11 +416,13 @@ export function Codex({ battle, side, locale, sheet, onClose }: Omit<Desk, 'glow
         {BUILDS.filter(b => b.side === who && b.kind === kind).map(def => <li key={def.id} data-shut={!open(def.id) || undefined}>
           <Pic sheet={sheet} id={def.id} fallback={KIND_GLYPH[kind]} /><div><p><b>{def.name[locale]}</b><Price value={def.cost} /></p><p>{def.tip[locale]}{s('。', '. ')}{def.research ? '' : gist(def, locale)}</p>
             <small>{!open(def.id) ? s('这一关没有开放', 'Not in this battle') : [def.core > 1 && s('核心 ' + def.core + ' 级', 'Core level ' + def.core), def.after && s('先建过', 'After ') + BUILDS.find(b => b.id === def.after)!.name[locale], def.limit && s('只能有一座', 'Only one')].filter(Boolean).join(' · ')}</small>
-            {def.research && <ol>{def.research.map(id => { const r = researchById.get(id)!; return <li key={id} data-done={own.done.has(id) || undefined}><b>{r.name[locale]}</b> {r.tip[locale]}{r.core && <em>{s('核心 ' + r.core + ' 级', 'Core level ' + r.core)}</em>}<Price value={r.cost} /></li> })}</ol>}</div></li>)}</ul></section>)}
+            {def.research && <ol>{def.research.map(id => { const r = researchById.get(id)!; return <li key={id} data-done={own.done.has(id) || undefined}><b>{r.name[locale]}</b> {r.tip[locale]}{r.core && <em>{s('核心 ' + r.core + ' 级', 'Core level ' + r.core)}</em>}<Price value={r.cost} /></li> })}</ol>}
+            {pathsOf(def.id).length > 0 && <details className="dc-tree"><summary>{s(`5 级方向（${pathsOf(def.id).length} 选 1）`, `Level 5: ${pathsOf(def.id).length} directions`)}</summary>{pathsOf(def.id).map(path => <div key={path.id}><Pic sheet={sheet} id={atLevel(def.id, MAX_LEVEL, path.id)} fallback={KIND_GLYPH[kind]} />
+              <div><b>{path.name[locale]}</b> {tell(path.perk, def, path)[locale]}<ul>{path.arts.map(art => <li key={art.id}><b>{art.name[locale]}</b> {tell(art.perk, def, path)[locale]}{art.ranks > 1 && <em>{s(`共 ${art.ranks} 级`, `${art.ranks} ranks`)}</em>}</li>)}</ul></div></div>)}</details>}</div></li>)}</ul></section>)}
       {page === 'units' && <section><ul>{UNITS.filter(u => u.side === who).map(unit => <li key={unit.id}><Pic sheet={sheet} id={'unit:' + unit.id} fallback="swords" /><div><p><b>{unit.name[locale]}</b><span>{ARMORS[unit.armor][locale]}</span></p><p>{unit.tip[locale]}</p>
         <small>{s(`体力 ${unit.hp} · 每秒伤害 ${unit.suicide ? '自爆 ' + unit.blast![0] : unit.dps} · 射程 ${unit.range} · 速度 ${unit.speed}`, `Health ${unit.hp} · damage ${unit.suicide ? 'blast ' + unit.blast![0] : unit.dps + '/s'} · reach ${unit.range} · speed ${unit.speed}`)}</small>
         {unit.charge && <p className="dc-charge">{s(`${unit.charge.level} 级兵营起：撞击，第一下弹开周围敌军`, `From level ${unit.charge.level} camps: a charge that throws a crowd back`)}</p>}
-        <p className="dc-ranks">{[['', s('1 级', 'Level 1')], ['1', s('2 级起', 'From 2')], ['2', s('4 级', 'Level 4')]].map(([look, name]) => <span key={look}><Pic sheet={sheet} id={'unit:' + unit.id + look} fallback="swords" />{name}</span>)}</p>
+        <p className="dc-ranks">{[['', s('1 级', 'Level 1')], ['1', s('2 级起', 'From 2')], ['2', s('4 级起', 'From 4')]].map(([look, name]) => <span key={look}><Pic sheet={sheet} id={'unit:' + unit.id + look} fallback="swords" />{name}</span>)}</p>
         <p className="dc-versus">{vs(unit).filter(([, v]) => v !== 1).map(([kind, v]) => <span key={kind} data-good={v > 1 || undefined}>{s('对', 'vs ')}{names[kind][locale]} ×{v}</span>)}</p></div></li>)}</ul></section>}
       {page === 'orders' && <><section><h3>{s(`绝境技能（需要充能，最少 ${PERIL.after / 60} 分钟。充满后，己方人数低于全场 ${PERIL.share * 100}% 时开放）`, `Last resorts (they charge for at least ${PERIL.after / 60} minutes, then open with under ${PERIL.share * 100}% of all soldiers)`)}</h3><ul>{RESORTS.filter(x => x.side === who).map(def => <li key={def.id}><i className="dc-pic"><Glyph name={RESORT_GLYPH[def.effect]} size={28} /></i>
           <div><p><b>{def.name[locale]}</b><Price value={def.cost} /></p><p>{def.tip[locale]}</p><small>{def.cooldown ? s('冷却 ' + def.cooldown + ' 秒', def.cooldown + ' s recharge') : s('一局只能用一次', 'Once per battle')}</small></div></li>)}</ul></section><section><h3>{s('技能（在祭坛研发）', 'Skills (researched at the altar)')}</h3><ul>{SKILLS.filter(x => x.side === who).map(def => <li key={def.id}><i className="dc-pic"><Glyph name={SKILL_GLYPH[def.id]} size={28} /></i><div><p><b>{def.name[locale]}</b></p><p>{def.tip[locale]}</p><small>{s('冷却 ' + def.cooldown + ' 秒', def.cooldown + ' s recharge')}</small></div></li>)}</ul></section>

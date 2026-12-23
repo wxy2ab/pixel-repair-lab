@@ -1,5 +1,7 @@
 // What each building looks like: a handful of models put together, growing with its level.
 import type { Dye, Idle, Part } from './kit'
+import { CROWN, SCHOOLS } from './schools'
+import type { School } from './types'
 
 type Vec = readonly [number, number, number]
 /** Where the moving top of a tower model sits, in model units. */
@@ -59,13 +61,16 @@ export const PREFABS: Record<string, (level: number) => Part[]> = {
   court: () => [{ m: 'palace', s: .55, dye: 'red' }, ...banners('red', 2, 1.95, 1.2, .75)],
 }
 /** Every level makes a building bigger and sets it on a richer base. */
-export const GROWTH = [1, 1.06, 1.13, 1.2] as const
-export const terrace = (side: number, level: number): Part[] => {
+export const GROWTH = [1, 1.06, 1.13, 1.2, 1.26] as const
+export const terrace = (side: number, level: number, school?: School): Part[] => {
   const dye: Dye = side ? 'red' : 'none', on = (joint: string, idle?: Idle): Part => ({ m: 'terrace', j: [joint], dye, idle })
-  return [...(level > 1 ? [on('tier2')] : []), ...(level > 2 ? [on('tier3', 'flicker')] : []), ...(level > 3 ? [on('tier4')] : [])]
+  return [...(level > 1 ? [on('tier2')] : []), ...(level > 2 ? [on('tier3', 'flicker')] : []), ...(level === 4 ? [on('tier4')] : []),
+    ...(level > 4 ? (['base', 'spires'] as const).map((joint): Part => ({ m: 'summit', j: [joint], dye, hue: school && SCHOOLS[school].hue })) : [])]
 }
-/** A building of a level as it stands on its site: raised onto its base and in finer materials. */
-export const dressed = (id: string, side: number, level: number): Part[] => [...terrace(side, level).map(p => ({ ...p, grade: level, crimson: side === 1 })),
+/** Gems turning above the roof of a building at the last level. */
+export const crown = (school: School): Part[] => [{ m: 'summit', j: ['halo'], at: [0, CROWN, 0], s: 1.1, hue: SCHOOLS[school].hue, idle: 'float' }]
+/** A building of a level as it stands on its site: raised onto its base, in finer materials and with the ornaments of its direction. */
+export const dressed = (id: string, side: number, level: number, school?: School): Part[] => [...terrace(side, level, school).map(p => ({ ...p, grade: level, crimson: side === 1 })), ...(school ? SCHOOLS[school].crest(side) : []),
   ...PREFABS[id](level).map(p => ({ ...p, grade: level, crimson: side === 1, at: [p.at?.[0] ?? 0, (p.at?.[1] ?? 0) + STEP_UP(level), p.at?.[2] ?? 0] as const }))]
 /** Height of the base: the floor of a cave has to lie on top of the paving. */
 export const STEP_UP = (level: number) => level > 3 ? .31 : level > 1 ? .25 : 0

@@ -1,9 +1,10 @@
 // The opposing general. It plays by the player's rules through the same commands. The player can hand their own army to
 // one, and the level checks use it to play the human side, so `wit` runs from a beginner (0) to a sharp general (1).
-import { aidById, BUILDS, coreForLevel, CORE_COST, researchById, resortsOf, skillById, UNITS } from './content'
+import { aidById, BUILDS, coreForLevel, CORE_COST, MAX_LEVEL, researchById, resortsOf, skillById, UNITS } from './content'
 import { HAND_REPAIR_DELAY, type Battle, type SideState, type Struct } from './engine'
 import { W } from './maps'
-import type { BuildDef, Side } from './types'
+import { pathsOf } from './paths'
+import type { BuildDef, PathDef, Perk, Side } from './types'
 
 /** Preferences on top of the plain plan: a weight per building, 1 when left out. */
 export type Doctrine = Readonly<Record<string, number>>
@@ -12,7 +13,7 @@ export interface CommanderOptions {
   /** Works for the player: leaves the switches the player set alone. */
   steward?: boolean
 }
-export type Deed = { k: 'build' | 'upgrade' | 'research' | 'demolish' | 'cast' | 'aid' | 'resort'; id: string }
+export type Deed = { k: 'art' | 'build' | 'upgrade' | 'research' | 'demolish' | 'cast' | 'aid' | 'resort'; id: string }
 
 const RESEARCH_VALUE: Record<string, number> = {
   edge1: 1.25, edge2: 1.1, edge3: .9, scale1: 1.2, scale2: 1.05, scale3: .9, march: .5, breaker: 1,
@@ -46,6 +47,8 @@ export class Commander {
   private readonly doctrine: Doctrine
   private seed: number
   private wake: number
+  /** The direction picked for a building, so saving up for it does not end in second thoughts. */
+  private readonly chosen = new Map<number, PathDef>()
   /** What the general is saving up for, and until when. */
   private saving = 0
   private readonly steward: boolean
@@ -228,9 +231,14 @@ export class Commander {
       const price = battle.upgradePrice(s)
       if (price !== null && own.core.level >= coreForLevel(s.level + 1)) {
         const worth = this.taste(s.def!.id) * (s.kind === 'camp' ? 1.05 : .8) * (open.length ? .62 : 1.25)
-        plans.push({ price, score: worth * (1.15 - s.level * .12), run: () => this.did('upgrade', s.def!.id, battle.upgrade(s)) })
+        plans.push({ price, score: worth * (1.15 - s.level * .12), run: () => this.did('upgrade', s.def!.id, battle.upgrade(s, s.level === MAX_LEVEL - 1 ? this.direction(s).id : undefined)) })
       }
-      if (s.kind === 'support' && !s.project) {
+      // The skills of a grown building, one at a time.
+      if (s.path && !s.queue.length) for (const art of s.path.arts) {
+        const cost = battle.artPrice(s, art.id)
+        if (cost !== null) plans.push({ price: cost, score: this.taste(s.def!.id) * .72 * (open.length ? .62 : 1), run: () => this.did('art', art.id, battle.study(s, art.id)) })
+      }
+      if (s.kind === 'support' && !s.queue.length) {
         for (const project of battle.projects(s)) {
           if (project.after && !own.done.has(project.after) || own.core.level < (project.core ?? 1)) continue
           plans.push({ price: project.cost, score: (RESEARCH_VALUE[project.id] ?? .5) * (camps >= 3 ? 1.35 : .5), run: () => this.did('research', project.id, battle.research(s, project.id)) })
@@ -240,6 +248,31 @@ export class Commander {
       }
     }
     return plans
+  }
+  /** Picks what a building becomes at the last level: mostly what hurts the enemy's mix, with a whim of its own. */
+  private direction(s: Struct): PathDef {
+    const known = this.chosen.get(s.id)
+    if (known) return known
+    const { battle } = this
+    let air = 0, heavy = 0, light = 0, dragons = 0
+    for (const o of battle.structs) {
+      if (o.side === this.side || !o.def) continue
+      if (o.kind === 'battery') dragons++
+      if (o.kind !== 'camp') continue
+      const { armor } = UNITS.find(u => u.id === o.def!.unit)!
+      if (armor === 'air') air++
+      else if (armor === 'heavy') heavy++
+      else light++
+    }
+    const lean: Partial<Record<keyof Perk, number>> = { flak: air * .25 - .2, pierce: heavy * .2 - .2, sweep: light * .06, area: light * .05, chain: light * .06, blast: light * .05, burn: light * .04, screen: dragons * .15 - .25 }
+    let best = pathsOf(s.def!.id)[0], top = -Infinity
+    for (const path of pathsOf(s.def!.id)) {
+      const keys = new Set([path.perk, ...path.arts.map(a => a.perk)].flatMap(perk => Object.keys(perk) as (keyof Perk)[]))
+      const score = [...keys].reduce((sum, key) => sum + (lean[key] ?? 0) * this.wit, 0) + this.random()
+      if (score > top) { top = score; best = path }
+    }
+    this.chosen.set(s.id, best)
+    return best
   }
   /** Leans towards what beats the enemy's current mix. */
   private counter(def: BuildDef) {

@@ -155,7 +155,7 @@ test('the AI pilot builds for the player, and the core can stop sending help', a
   await game.getByRole('button', { name: /^龙爪核心|^核心/ }).first().click()
   const relief = game.locator('.dc-relief')
   await expect(relief).toHaveAttribute('aria-pressed', 'true')
-  await expect(relief).toContainText(/充能 \d{1,2}%，最少需要 3 分钟。兵力占比低于 10%/)
+  await expect(relief).toContainText(/充能 \d{1,2}%，最少需要 3 分钟。兵力占比低于 10% 时，核心从兵营抽调援兵，3 座兵营满员，现有 \d+ 座/)
   await relief.click()
   await expect(relief).toContainText('核心死守')
   await expect(game.locator('.dc-army[data-own]')).toContainText(/核心死守，充能 \d{1,2}%/)
@@ -178,6 +178,49 @@ test('the core grows to level 6 and raises its own towers from level 4 on', asyn
   await expect(sheet).toContainText('已经满级')
 })
 
+test('level 5 asks for a direction, and skills and projects queue up instead of greying out', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  const game = await open(page, 30)
+  await game.getByRole('button', { name: '开战' }).click()
+  const corner = game.locator('.dc-army').first(), sheet = game.locator('.dc-sheet'), main = sheet.locator('.dc-main')
+  for (let i = 0; i < 11; i++) await corner.click()
+  await game.locator('.dc-site-core').click()
+  for (let i = 0; i < 4 && (await main.count()) > 0 && await main.isEnabled(); i++) { await main.click(); await page.waitForTimeout(150) }
+  await game.getByRole('button', { name: '空地 1', exact: true }).click()
+  await game.getByRole('button', { name: /^龙爪兵营/ }).click()
+  await game.getByRole('button', { name: /^龙爪兵营 1 级/ }).click()
+  for (const level of [2, 3, 4]) { await expect(main).toContainText(`升到 ${level} 级`); await main.click() }
+  const ways = sheet.getByRole('group', { name: '升级方向' }).getByRole('button')
+  await expect(ways).toHaveCount(3)
+  await expect(main).toBeDisabled()
+  await expect(main).toContainText('先在下面选一个方向')
+  await ways.filter({ hasText: '龙鳞盾阵' }).click()
+  await expect(main).toContainText('方向：龙鳞盾阵')
+  await main.click()
+  await expect(sheet.getByRole('heading')).toContainText('5 级')
+  await expect(ways).toHaveCount(0)
+  // Three skills of the shield wall; the same one can be ordered twice in a row.
+  const skill = (name: string) => sheet.locator('.dc-project').filter({ hasText: name }), line = sheet.getByRole('list', { name: '升级队列' }).getByRole('listitem')
+  await expect(sheet.locator('.dc-project')).toHaveCount(3)
+  await skill('叠鳞').click(); await skill('倒刺').click(); await skill('叠鳞').click()
+  await expect(line).toHaveCount(3)
+  await expect(line.nth(1)).toContainText('倒刺')
+  await expect(skill('不倒')).toBeEnabled()
+
+  await game.getByRole('button', { name: '空地 2', exact: true }).click()
+  await game.getByRole('tab', { name: '辅助' }).click()
+  await game.getByRole('button', { name: /^锻爪工坊/ }).click()
+  await game.getByRole('button', { name: /^锻爪工坊/ }).click()
+  const purse = await crystals(game), cards = sheet.locator('.dc-project')
+  await cards.nth(0).click(); await cards.nth(1).click(); await cards.nth(2).click()
+  await expect(line).toHaveCount(3)
+  expect(await crystals(game)).toBeLessThan(purse - 200)
+  // Only what is already in line and cannot be ordered again is shut.
+  expect(await cards.evaluateAll(list => list.filter(card => !(card as HTMLButtonElement).disabled).length)).toBeGreaterThan(3)
+  expect(errors).toEqual([])
+})
+
 test('an army on the brink gets three last resorts, by click and by key', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
@@ -193,7 +236,16 @@ test('an army on the brink gets three last resorts, by click and by key', async 
   // It opens as soon as the enemy has soldiers.
   await expect(brink.getByRole('button')).toHaveCount(3, { timeout: 45_000 })
   for (let i = 0; i < 11; i++) await game.locator('.dc-army').first().click()
-  await brink.getByRole('button', { name: /背水征召/ }).click()
+  // Soldiers come from camps: without one the muster has nobody to call.
+  const muster = brink.getByRole('button', { name: /背水征召/ })
+  await expect(muster).toBeDisabled()
+  await expect(muster).toContainText('缺兵营')
+  for (const n of [1, 2, 3]) {
+    await game.getByRole('button', { name: `空地 ${n}`, exact: true }).press('Enter')
+    await game.getByRole('region', { name: '在这块地上建造' }).getByRole('button', { name: /^龙爪兵营/ }).press('Enter')
+  }
+  await expect(muster).toBeEnabled()
+  await muster.press('Enter')
   // The message only stays for three seconds, so it comes first.
   await expect(game.locator('.dc-toasts')).toContainText('绝境反击：背水征召')
   await expect.poll(army).toBeGreaterThan(70)

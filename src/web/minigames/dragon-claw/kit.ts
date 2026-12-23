@@ -17,6 +17,8 @@ export interface Part {
   /** Turn about the sideways and the forward axis in degrees, before `r`. */
   tilt?: readonly [x: number, z: number]
   dye?: Dye
+  /** Hue and saturation for whatever glows, and for the cloth of a banner. */
+  hue?: readonly [h: number, s: number]
   /** How it moves while nothing happens; taken from IDLE by model name when left out. */
   idle?: Idle
   /** The point it moves about, when that is not its own place: parts of one figure share theirs. */
@@ -92,6 +94,13 @@ function precious(color: THREE.Color, grade: number, red: boolean) {
   else if (grade > 3 && between(h, .03, .125) && s > .2 && l < .56) set(.112, .68, Math.min(.56, .27 + l * .56))
 }
 
+/** Gives light the colour of a direction, and the cloth of its banners too; poles and fittings keep theirs. */
+function rehue(color: THREE.Color, [hue, vivid]: readonly [number, number], lit: boolean, cloth: boolean) {
+  const { h, s, l } = color.getHSL(HSL, THREE.SRGBColorSpace)
+  if (lit) color.setHSL(hue, vivid, Math.min(.78, Math.max(.52, l * .86)), THREE.SRGBColorSpace)
+  else if (cloth && s > .35 && !between(h, .05, .15)) color.setHSL(hue, vivid * .85, Math.min(.62, l * 1.1), THREE.SRGBColorSpace)
+}
+
 const HIDDEN = new Set(['eyes', 'seal'])
 export class Kit {
   private cache = new Map<string, THREE.BufferGeometry>()
@@ -118,6 +127,7 @@ export class Kit {
         for (const piece of pieces) {
           const lit = piece.glow ?? 0
           dyed(c.setHex(piece.color), part.dye ?? 'none', joint, lit > .05)
+          if (part.hue) rehue(c, part.hue, lit > .05, part.m === 'standard')
           if ((part.grade ?? 0) > 2 && lit <= .05) precious(c, part.grade!, part.crimson ?? part.dye === 'red')
           // Neighbouring faces share their corners: without a graphics card every corner costs time.
           const first = glow.length

@@ -4,7 +4,7 @@
 // with a little echo and a limiter, are placed left and right by where they happen on the screen, and give way
 // to more important ones when too much goes on. Hundreds of soldiers are heard as one crowd, not one by one.
 import { gameAudio } from '../../challengeSound'
-import { aidById, resortById, UNITS } from './content'
+import { aidById, MAX_LEVEL, resortById, UNITS } from './content'
 import type { Battle, Fx } from './engine'
 
 interface Shape {
@@ -109,6 +109,10 @@ export const CUES = {
   build: cue(3, .1, .25, ...hammer(.13), ...hammer(.1, .11, 1.12), ...hammer(.13, .22, .94), tone('sine', 130, 58, .22, .15, .3, { rise: .003 }), air('lowpass', 700, 140, .6, .22, .07, .3)),
   upgrade: cue(3, .1, .5, ...hammer(.08), ...chord(.05, [392, 523.3, 659.3, 784], .42, .075, .05), air('highpass', 5000, 8200, .7, .6, .018, .1, { rise: .25 })),
   coreup: cue(3, .2, .65, ...drum(.2), ...chord(.055, [261.6, 392, 523.3, 659.3, 784, 1046.5], .75, .09, .05), ...bell(.05, 523.3, 1.5, .5), air('highpass', 4600, 8600, .7, 1.1, .022, .1, { rise: .5 })),
+  summit: cue(3, .3, .7, ...drum(.22), ...drum(.18, .2), ...horn(.06, 261.6, .4, .2), ...horn(.07, 392, 1, .5), ...chord(.05, [523.3, 659.3, 784, 1046.5, 1318.5, 1568], .8, .07, .5), ...bell(.05, 1046.5, 1.6, .95), air('highpass', 4200, 9000, .7, 1.4, .022, .3, { rise: .7 })),
+  screen: cue(1, .15, .35, ...crack(.1, 0, .28), air('highpass', 5200, 2400, .7, .2, .03, .02, { rise: .001 })),
+  arc: cue(0, .2, .25, air('highpass', 5600, 2600, .7, .1, .04, 0, { rise: .001, shake: [61, .8] }), tone('sawtooth', 1500, 420, .1, .018, 0, { rise: .001, cut: 3400 })),
+  gust: cue(1, .3, .35, air('bandpass', 340, 1100, .8, .5, .1, 0, { rise: .14, hold: .2 })),
   mend: cue(3, .1, .2, ...hammer(.09, 0, 1.2), ...hammer(.07, .13, 1.3), ...hammer(.09, .3, 1.16)),
   demolish: cue(3, .1, .4, ...hammer(.1, 0, .7), ...boom(.12, .08, .6, 90), ...rubble(.09, .14, 8, .6)),
   research: cue(3, .2, .6, ...bell(.05, 659.3, .9), ...bell(.05, 880, .9, .12), ...bell(.055, 1318.5, 1.2, .24)),
@@ -134,7 +138,7 @@ const TRIM: Partial<Record<CueName, number>> = {
   steel: 6.2, arrows: 4.6, fall: 2.6, thunder: 2.79, firestorm: 2.62, renewal: 1.25, bulwark: 1.02, rally: 1.1, howl: 1.01, rage: 1.28, dragon: 1.39, hex: 1.13,
   treasure: 1.65, 'wrath:0': 1.05, 'wrath:1': 0.89, soul: 1.23, charge: 1.13, raze: 1.34, gate: 1.43, ruin: 4.05, corefall: 1.7, build: 1.39, upgrade: 1.32,
   coreup: 1.29, mend: 2.58, demolish: 1.21, research: 1.29, coin: 2.75, bastion: 1.12, start: 1.21, relief: 1.14, alarm: 1.15, moon: 0.85, whistle: 1.48, heart: 1.28,
-  victory: 1.24, defeat: 1.09,
+  victory: 1.24, defeat: 1.09, summit: 1.2, screen: 2.6, arc: 5, gust: 4.4,
 }
 
 /** What one event of the battle sounds like to the player of `side`; shots and falls are heard as a crowd instead. */
@@ -155,7 +159,10 @@ export function cueFor({ k, id, a, b, side, n }: Fx, own: number): CueName | nul
     case 'moon': return 'moon'
     case 'gift': return 'treasure'
     case 'build': return mine ? 'build' : null
-    case 'upgrade': return mine ? id === 'core' ? 'coreup' : 'upgrade' : null
+    case 'upgrade': return mine ? id === 'core' ? 'coreup' : a >= MAX_LEVEL ? 'summit' : 'upgrade' : null
+    case 'art': return mine ? 'research' : null
+    case 'twin': return cueFor({ k: 'launch', id, a, b, side, n } as Fx, own)
+    case 'arc': case 'screen': case 'gust': return k
     case 'mend': return mine ? id === 'demolish' ? 'demolish' : 'mend' : null
     case 'research': return mine ? 'research' : null
     case 'bastion': return mine ? 'bastion' : null

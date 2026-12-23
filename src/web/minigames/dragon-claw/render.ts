@@ -3,20 +3,26 @@
 import * as THREE from 'three'
 import { BREATH, Flyer, Loong } from './dragons'
 import { aidById, buildById, resortById, UNITS } from './content'
-import { bastionParts, coreParts, dressed, DRIFTS, GROWTH, GUARD_AT, guardParts, HALO, haloParts, LIFE, MUZZLE, ORB, orbHeight, RIDERS, STEP_UP } from './buildings'
+import { bastionParts, coreParts, crown, dressed, DRIFTS, GROWTH, GUARD_AT, guardParts, HALO, haloParts, LIFE, MUZZLE, ORB, orbHeight, RIDERS, STEP_UP, type Drift } from './buildings'
 import { towerX, type Battle, type Fx, type Struct } from './engine'
 import { Effects, TEAM } from './fx'
 import { buildGround, shore, type Ground } from './ground'
 import { Kit, paintMaterial, type Shapes } from './kit'
 import { H, W } from './maps'
+import { artById } from './paths'
+import { SCHOOLS } from './schools'
 import { Army, TILT } from './sprites'
 import { ELEMENT, Spectacle, type Element, type Tail } from './vfx'
 
 type RGB = readonly [number, number, number]
 export interface Insets { top: number; right: number; bottom: number; left: number }
-interface Look { id: number; struct: Struct; group: THREE.Group; level: number; born: number; hit: number; heat: { value: number }; material: THREE.MeshLambertMaterial; flyer?: Flyer; loong?: Loong; orb?: THREE.Mesh; smoke: number; hp: number
+interface Look { id: number; struct: Struct; group: THREE.Group; level: number; born: number; hit: number; heat: { value: number }; material: THREE.MeshLambertMaterial; flyer?: Flyer; loong?: Loong; wing?: Flyer[]; orb?: THREE.Mesh; smoke: number; hp: number
   /** Runs a little differently for every building, so no two move in step. */
   time: { value: number }; phase: number
+  /** What rises from it: its own smoke and the lights of its direction. */
+  drifts?: readonly Drift[]
+  /** How many of the wingmen have been sent out so far. */
+  sent?: number
   /** Crystals adrift around a core. */
   halo?: [THREE.Mesh, THREE.Mesh]
   /** How much bigger than a fresh building it stands. */
@@ -266,10 +272,13 @@ export class BattleView {
       add(this.kit.build(bastionParts(struct.side, struct.level), 'bastion' + struct.side + struct.level))
     } else {
       look.size = GROWTH[struct.level - 1]
-      const lift = STEP_UP(struct.level)
-      add(this.kit.build(dressed(struct.def!.id, struct.side, struct.level), struct.def!.id + struct.level))
+      const lift = STEP_UP(struct.level), school = struct.path?.school
+      add(this.kit.build(dressed(struct.def!.id, struct.side, struct.level, school), struct.def!.id + struct.level + (school ?? '')))
       enliven(struct.def!.id)
+      if (school) add(this.kit.build(crown(school), 'crown' + school)).castShadow = false
       look.flyer?.grow(look.size, lift * look.size)
+      this.muster(look)
+      look.drifts = undefined
       if (struct.def!.id === 'guild') { const sails = add(this.kit.build([{ m: 'windmill', j: ['sails'], dye: 'blue', s: .82 }], 'sails')); sails.position.set(Math.sin(.35) * .86, 3.03, Math.cos(.35) * .86); sails.rotation.y = .35; look.orb = sails }
       look.tower = this.towerOf(struct)
       if (look.tower) {
@@ -280,7 +289,19 @@ export class BattleView {
     }
     this.shadowsDirty = true
   }
+  /** A nest that sends several dragons at once shows them all. */
+  private muster(look: Look) {
+    const { struct } = look, want = Math.round(struct.arms?.twin ?? 0), rider = RIDERS[struct.def!.id]
+    if (!look.flyer || !rider) return
+    look.wing ??= []
+    for (let n = look.wing.length; n < want; n++) {
+      const flyer = new Flyer(this.kit, { ...rider, s: rider.s * .62, seat: [n % 2 ? -2.1 : 2.1, 1.9 + n * .5, -.9 - n * .3] }, struct.x, struct.y, struct.side, struct.def!.weapon!.look, this.paint)
+      flyer.grow(look.size, STEP_UP(struct.level) * look.size)
+      look.wing.push(flyer); this.scene.add(flyer.group)
+    }
+  }
   private clear(look: Look) {
+    for (const flyer of look.wing ?? []) { this.scene.remove(flyer.group); flyer.dispose() }
     this.scene.remove(look.group); look.material.dispose()
     if (look.flyer) { this.scene.remove(look.flyer.group); look.flyer.dispose() }
     if (look.loong) { this.scene.remove(look.loong.group); look.loong.dispose() }
@@ -322,7 +343,23 @@ export class BattleView {
         fx.dart(x, air, y, a + Math.random() * .5 - .25, .6, b + Math.random() * .5 - .25, side ? [1, .62, .3] : [.62, .86, 1], .1 + d * .035, d * .1)
       } else if (k === 'blast') this.explode(x, y, a, side ? FIRE : [.45, .75, 1], a > 3 ? 1 : .55, own)
       else if (k === 'launch') this.launch(event)
-      else if (k === 'impact') this.impact(event)
+      else if (k === 'twin') {
+        const look = this.looks.get(n), wing = look?.wing, weapon = look?.struct.arms
+        if (wing?.length) { look!.sent = (look!.sent ?? 0) + 1; wing[look!.sent % wing.length].launch(fx.now, a, b, weapon!.flight, weapon!.cooldown) } else this.launch(event)
+      } else if (k === 'impact') this.impact(event)
+      else if (k === 'art') {
+        const style = SCHOOLS[artById.get(id)!.path.school], { tone, element } = style
+        fx.mark('rune', x, y, 4, tone, 1.4); fx.motes(x, y, 2.6, 36, tone, .8, 1.5); fx.column(x, y, 2.9, 7, tone, 1.3); vfx.pillar(x, y, 2.5, element, 12); vfx.embers(x, 2.2, y, element, 18, 2.2)
+      } else if (k === 'arc') { fx.lightning(x, .9, y, a, .9, b, .3, .1, VOLT, 0, 1); fx.glow(a, .9, b, 2, VOLT, .6, .9, .3) }
+      else if (k === 'screen') {
+        // Shot down before it lands: a flash high over the spot and splinters raining down.
+        const tone: RGB = side ? FIRE : GOLD, high = (MUZZLE[side ? 'meteors' : 'storms'] ?? 3) * 1.26
+        for (let i = 0; i < 5; i++) fx.dart(a, high, b, x + Math.random() * 1.6 - .8, 3.6, y + Math.random() * 1.6 - .8, tone, .12 + i * .03, .8)
+        fx.mark('ring', x, y, 4, tone, .45); fx.shards(x, 3.6, y, 14, tone, 5, .32, .7); fx.smoke(x, 3.4, y, 4, [.5, .47, .46], 1, 1.6, .9); vfx.burst(x, y, 1.5, 'gold', .7, 3.4)
+      } else if (k === 'raise') { const { tone } = SCHOOLS.soul; fx.mark('rune', x, y, 1.6, tone, 1); fx.smoke(x, .3, y, 3, [.28, .42, .3], .6, 1.5, 1); vfx.embers(x, .5, y, 'soul', 6, .7) }
+      else if (k === 'rise') { if (Math.random() < crowded) { fx.column(x, y, .7, 2.6, GOLD, .6); fx.glow(x, .8, y, 2, GOLD, .6, 1.1, .4) } }
+      else if (k === 'gust') { fx.mark('ring', x, y, a * 2, SCHOOLS.wind.tone, .5); fx.smoke(x, .4, y, 7, DUST, a * .8, 2, .9); vfx.puff(x, y, 12, a) }
+      else if (k === 'rain') { const { tone } = SCHOOLS.life; fx.mark('rune', x, y, a, tone, 1.2); fx.motes(x, y, a * .8, 40, tone, .7, 1.5); vfx.embers(x, 1.4, y, 'soul', 24, a * .7) }
       else if (k === 'turret') {
         // A core that makes its stand strikes harder.
         const high = orbHeight(battle.sides[side].core.level), tone: RGB = side ? FIRE : VOLT
@@ -349,7 +386,14 @@ export class BattleView {
       else if (k === 'gift') { fx.mark('rune', x, y, 6, GOLD, 2); for (let i = 0; i < 4; i++) fx.mark('ring', x, y, 7 + i * 5, GOLD, .7 + i * .25); fx.motes(x, y, 5, 160, GOLD, 1, 2); fx.shards(x, orbHeight(battle.sides[side].core.level), y, 60, GOLD, 8, .4, 1.4); fx.column(x, y, 5, 13, GOLD, 2.2); fx.column(x, y, 2.6, 17, GOLD, 2, .15); vfx.pillar(x, y, 5, 'gold', 30, 1.5); vfx.embers(x, 2, y, 'gold', 50, 5) }
       else if (k === 'raze' || k === 'ruin') this.fall(event)
       else if (k === 'build') { fx.smoke(x, .3, y, 10, DUST, 2.6, 2.2, 1); fx.mark('ring', x, y, 3.6, team, .5); vfx.puff(x, y, 14, 2); fx.chunks(x, .6, y, 5, BRICKS[side === 1 ? 1 : 0], 4, .3, 1.2, 1.6) }
-      else if (k === 'upgrade') { const r = id === 'core' ? 4.6 : 2.7; fx.motes(x, y, 2.4, 26, GOLD, .7); fx.mark('rune', x, y, id === 'core' ? 5 : 3.4, GOLD, 1.1); fx.mark('ring', x, y, 4.4, GOLD, .5); fx.column(x, y, r * 1.12, id === 'core' ? 10 : 5.5, GOLD, 1.2); vfx.pillar(x, y, r, 'gold', id === 'core' ? 24 : 12, id === 'core' ? 1.3 : 1); vfx.embers(x, 1.6, y, 'gold', 14, r) }
+      else if (k === 'upgrade' && this.looks.get(n)?.struct.path) {
+        // The last level: light in the colour of the direction runs up the whole building.
+        const { tone, element } = SCHOOLS[this.looks.get(n)!.struct.path!.school]
+        fx.mark('rune', x, y, 6, tone, 1.8); for (let i = 0; i < 3; i++) fx.mark('ring', x, y, 5 + i * 3, i % 2 ? GOLD : tone, .5 + i * .22)
+        fx.motes(x, y, 3.2, 70, tone, .9, 1.7); fx.shards(x, 4.5, y, 26, GOLD, 6, .34, 1); fx.column(x, y, 3.6, 12, tone, 1.8); fx.column(x, y, 1.9, 15, GOLD, 1.6, .12)
+        vfx.gather(x, y, 5, element, 26); vfx.after(.22, () => { vfx.burst(x, y, 3, element, 1.1, 3); vfx.pillar(x, y, 3, element, 26, 1.4); vfx.embers(x, 3, y, 'gold', 26, 3) })
+        this.shake = Math.max(this.shake, .2)
+      } else if (k === 'upgrade') { const r = id === 'core' ? 4.6 : 2.7; fx.motes(x, y, 2.4, 26, GOLD, .7); fx.mark('rune', x, y, id === 'core' ? 5 : 3.4, GOLD, 1.1); fx.mark('ring', x, y, 4.4, GOLD, .5); fx.column(x, y, r * 1.12, id === 'core' ? 10 : 5.5, GOLD, 1.2); vfx.pillar(x, y, r, 'gold', id === 'core' ? 24 : 12, id === 'core' ? 1.3 : 1); vfx.embers(x, 1.6, y, 'gold', 14, r) }
       else if (k === 'research') { fx.motes(x, y, 2.4, 34, side ? [1, .6, .3] : [.5, .85, 1], .8, 1.5); fx.mark('rune', x, y, 3.6, team, 1.5); fx.column(x, y, 2.9, 6, team, 1.4); vfx.pillar(x, y, 2.4, own, 10); vfx.embers(x, 2, y, own, 16, 2) }
       else if (k === 'mend') { if (id === 'demolish') { fx.smoke(x, .5, y, 14, DUST, 2.8, 2.6, 1.2); fx.shards(x, 1.5, y, 12, [.6, .5, .38], 4, .4); vfx.collapse(x, y, 2, own, false); fx.chunks(x, 1.4, y, 12, BRICKS[side === 1 ? 1 : 0], 4.5, .4, 1.8, 1.4) } else { fx.motes(x, y, 2, 16, [.6, 1, .55], .6, .9); fx.shards(x, 1.6, y, 6, GOLD, 2.6, .22, .5); for (let i = 0; i < 4; i++) vfx.after(i * .12, () => vfx.clash(x + Math.random() * 2.4 - 1.2, 1.4 + Math.random(), y + .8)) } }
       else if (k === 'zone') fx.mark('burn', x, y, a, side ? [1, .42, .08] : [.4, .7, 1], b)
@@ -425,7 +469,7 @@ export class BattleView {
     this.shake = 1
   }
   private launch({ x, y, a, b, id, n, side }: Fx) {
-    const look = this.looks.get(n), { fx, vfx } = this, weapon = look?.struct.def?.weapon ?? look?.struct.arms
+    const look = this.looks.get(n), { fx, vfx } = this, weapon = look?.struct.arms ?? look?.struct.def?.weapon
     if (!look || !weapon) return
     const k = look.size
     if (look.flyer) { look.flyer.launch(fx.now, a, b, weapon.flight, weapon.cooldown); vfx.puff(x, y, 7, 1.5) }
@@ -440,6 +484,8 @@ export class BattleView {
   private impact({ x, y, a: r, b: sweep, id, n }: Fx) {
     const { fx, vfx } = this, tone = BREATH[id] ?? FIRE, element = ELEMENT[id] ?? 'fire'
     this.explode(x, y, r, tone, id === 'flame' ? .4 : id === 'spark' || id === 'ember' ? .7 : 1.2, element)
+    const school = this.looks.get(n)?.struct.path?.school
+    if (school) { const { tone } = SCHOOLS[school]; fx.mark('ring', x, y, r * 1.7, tone, .5); fx.motes(x, y, r, id === 'flame' ? 3 : 12, tone, .7, 1) }
     if (id === 'spark') {
       // The arc jumps straight from the spire, or from the sky once the spire has fallen.
       const from = this.looks.get(n)
@@ -539,17 +585,19 @@ export class BattleView {
       look.material.color.setRGB(1 - worn * .42, 1 - worn * .5, 1 - worn * .52)
       if (look.orb) {
         if (struct.kind === 'core') { look.orb.rotation.y = now * .8; look.orb.position.y = orbHeight(struct.level) + Math.sin(now * 1.6) * .1; look.orb.scale.setScalar(.8 + .2 * Math.max(.2, share) + Math.sin(now * 3) * .02) }
-        else look.orb.rotation.z = now * .9 * (struct.project ? 2.4 : 1)
+        else look.orb.rotation.z = now * .9 * (struct.queue.length ? 2.4 : 1)
       }
       if (look.halo) this.adrift(look, now, step)
-      if (struct.def) for (const drift of DRIFTS[struct.def.id] ?? []) {
+      if (struct.def) for (const drift of look.drifts ??= [...DRIFTS[struct.def.id] ?? [], ...(struct.path ? SCHOOLS[struct.path.school].drifts : [])]) {
         const [dx, dy, dz] = drift.at.map(v => v * look.size), { tone, size } = drift, n = step * drift.rate * (this.calm ? .4 : 1)
         if (drift.k === 'smoke') fx.smoke(struct.x + dx, dy, struct.y + dz, n, tone, .35, size, 1.9)
         else if (drift.k === 'glow') fx.glow(struct.x + dx, dy, struct.y + dz, n, tone, .9, size, .9)
         else fx.motes(struct.x + dx, struct.y + dz, drift.r!, n, tone, size, 1.6)
       }
+      if (look.flyer && struct.path && (look.wing?.length ?? 0) < Math.round(struct.arms?.twin ?? 0)) this.muster(look)
+      for (const flyer of look.wing ?? []) flyer.update(now, step, fx, this.vfx)
       look.flyer?.update(now, step, fx, this.vfx); look.loong?.update(now, step, fx, this.vfx)
-      if (struct.project && Math.random() < step * 7) fx.motes(struct.x, struct.y, 1.6, 1, struct.side ? [1, .7, .35] : [.5, .85, 1], .6, 1.2)
+      if (struct.queue.length && Math.random() < step * 7) fx.motes(struct.x, struct.y, 1.6, 1, struct.side ? [1, .7, .35] : [.5, .85, 1], .6, 1.2)
     }
     for (let i = this.crossings.length - 1; i >= 0; i--) {
       this.crossings[i].update(now, step, fx, this.vfx)

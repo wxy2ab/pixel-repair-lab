@@ -246,13 +246,13 @@ export const AIDS: readonly AidDef[] = [
 
 /** Last resorts: cheap, and open only while the army is close to being wiped out. */
 export const RESORTS: readonly ResortDef[] = [
-  { id: 'horde', side: BLUE, name: t('背水征召', 'Last muster'), tip: t('核心前一口气涌出 90 名士兵', '90 soldiers pour out in front of the core'),
+  { id: 'horde', side: BLUE, name: t('背水征召', 'Last muster'), tip: t('每座兵营送来 30 名士兵，3 座封顶', 'Each camp sends 30 soldiers, up to 3 camps'),
     effect: 'horde', cost: 60, cooldown: 60, troops: [['talon', 60], ['galer', 20], ['wolf', 10]] },
   { id: 'wrath', side: BLUE, name: t('万雷天罚', 'Wrath of heaven'), tip: t('雷霆击中全场每一个敌军，不伤建筑', 'Lightning strikes every enemy soldier on the field, never buildings'),
     effect: 'wrath', cost: 100, cooldown: 0 },
   { id: 'soul', side: BLUE, name: t('龙魂附体', 'Dragon souls'), tip: t('全军回满体力，14 秒内伤害 +80%、受伤 −45%', 'Full health for all, +80% damage and 45% less taken for 14 s'),
     effect: 'soul', cost: 50, cooldown: 70, seconds: 14 },
-  { id: 'citizens', side: RED, name: t('全城皆兵', 'City in arms'), tip: t('核心前一口气涌出 76 名士兵', '76 soldiers pour out in front of the core'),
+  { id: 'citizens', side: RED, name: t('全城皆兵', 'City in arms'), tip: t('每座兵营送来约 25 名士兵，3 座封顶', 'Each camp sends about 25 soldiers, up to 3 camps'),
     effect: 'horde', cost: 60, cooldown: 60, troops: [['warden', 52], ['gunner', 18], ['boar', 6]] },
   { id: 'doomsday', side: RED, name: t('焚天灭地', 'Sky on fire'), tip: t('天火烧遍全场每一个敌军，不伤建筑', 'Fire rains on every enemy soldier on the field, never buildings'),
     effect: 'wrath', cost: 100, cooldown: 0 },
@@ -270,15 +270,16 @@ export const aidsOf = (side: number) => AIDS.filter(a => a.side === side)
 export const resortsOf = (side: number) => RESORTS.filter(r => r.side === side)
 export const skillsOf = (side: number) => SKILLS.filter(s => s.side === side)
 
-export const MAX_LEVEL = 4, MAX_CORE = 6
-/** Output of a building at levels 1 to 4. */
-export const LEVEL_OUTPUT = [1, 1.5, 2.1, 2.8] as const
-export const LEVEL_HP = [1, 1.3, 1.65, 2.1] as const
-const LEVEL_COST = [.8, 1.3, 2] as const
+/** The last level comes with a direction, see paths.ts. */
+export const MAX_LEVEL = 5, MAX_CORE = 6
+/** Output of a building at levels 1 to 5. */
+export const LEVEL_OUTPUT = [1, 1.5, 2.1, 2.8, 3.4] as const
+export const LEVEL_HP = [1, 1.3, 1.65, 2.1, 2.6] as const
+const LEVEL_COST = [.8, 1.3, 2, 2.6] as const
 /** What it costs to raise a building from the given level to the next one. */
 export const upgradeCost = (build: BuildDef, level: number) => Math.round(build.cost * LEVEL_COST[level - 1] / 5) * 5
 /** The core level needed before a building can reach the given level. */
-export const coreForLevel = (level: number) => Math.max(1, level - 1)
+export const coreForLevel = (level: number) => Math.max(1, Math.min(3, level - 1))
 export const CORE_INCOME = [6.5, 9.5, 13.5, 18.5, 25, 33] as const
 export const CORE_HP = [12000, 14500, 17500, 21000, 25000, 30000] as const
 export const CORE_COST = [200, 380, 620, 950, 1400] as const
@@ -295,7 +296,7 @@ export const baseMods = (): Mods => ({ damage: 1, hp: 1, speed: 1, siege: 1, hom
   pierce: 1, flak: 1, reach: 1, leech: 0, thorns: 0, ward: 1, squad: 1, guard: 1, dome: 1, core: 1, thrift: 1, study: 1, area: 1 })
 /** Mods that shrink something: their steps multiply, so they never reach zero. */
 export const SHRINKING: ReadonlySet<keyof Mods> = new Set(['cooldown', 'wear', 'aid', 'ward', 'dome', 'thrift'])
-/** What a core at each level sends when its army is nearly gone. */
+/** What a core at each level sends when its army is nearly gone, while enough camps stand, see `MUSTER_CAMPS`. */
 export const RELIEF: readonly [readonly (readonly [unit: string, count: number])[][], readonly (readonly [unit: string, count: number])[][]] = [
   [[['talon', 9], ['galer', 3]], [['talon', 11], ['galer', 4]], [['talon', 12], ['galer', 5], ['wolf', 2]], [['talon', 14], ['galer', 6], ['wolf', 4]], [['talon', 15], ['galer', 7], ['wolf', 5], ['colossus', 1]], [['talon', 17], ['galer', 8], ['wolf', 6], ['colossus', 1]]],
   [[['warden', 7], ['gunner', 3]], [['warden', 9], ['gunner', 4]], [['warden', 10], ['gunner', 5], ['boar', 1]], [['warden', 11], ['gunner', 6], ['boar', 2]], [['warden', 12], ['gunner', 7], ['boar', 3], ['magma', 1]], [['warden', 14], ['gunner', 8], ['boar', 4], ['magma', 1]]],

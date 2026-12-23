@@ -157,6 +157,8 @@
 .dragon-claw[data-side='1'] .dc-sheet, .dragon-claw[data-side='0'] .dc-sheet[data-far] { right: auto; left: var(--dc-left, 8px); }
 .dragon-claw[data-side='1'] .dc-sheet[data-far] { left: auto; right: var(--dc-right, 8px); }
 .dragon-claw[data-tall='true'] .dc-sheet { left: 6px; right: 6px; width: auto; max-height: max(220px, var(--dc-room, 54%)); }
+/* Three directions side by side matter more than the yard behind them. */
+.dragon-claw[data-tall='true'] .dc-sheet:has(.dc-branch) { max-height: max(350px, var(--dc-room, 54%)); }
 .dragon-claw[data-tall='true'] .dc-sheet[data-far] { max-height: 54%; top: auto; bottom: calc(var(--dc-under, 80px) + 4px); }
 @keyframes dc-up { from { transform: translateY(26px); opacity: 0; } }
 .dc-sheet header { display: flex; align-items: center; gap: 10px; }
@@ -207,9 +209,22 @@
 .dc-project small { color: var(--dc-dim); font-size: .8rem; } .dc-project > span { font-size: .82rem; color: #ffc27a; font-weight: 650; }
 .dc-project:not(:disabled):hover { border-color: #ffe27a; }
 .dc-project:disabled:not([data-done], [data-active]) { opacity: .55; }
-.dc-steps { display: inline-flex; gap: 3px; margin-left: 7px; vertical-align: middle; } .dc-steps i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid #ffffff80; } .dc-steps [data-on] { background: var(--dc-green); border-color: var(--dc-green); }
+.dc-steps { display: inline-flex; gap: 3px; margin-left: 7px; vertical-align: middle; } .dc-steps i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid #ffffff80; } .dc-steps [data-on] { background: var(--dc-green); border-color: var(--dc-green); } .dc-steps [data-next] { background: linear-gradient(90deg, #8fe9ff 50%, #0000 50%); border-color: #8fe9ff; }
 .dc-project[data-done] { background: #1f3a2a; border-color: #7be08a66; } .dc-project[data-done] > span { color: var(--dc-green); }
 .dc-project[data-active] { border-color: #8fe9ff; } .dc-project[data-active]::after { content: ''; position: absolute; left: 0; bottom: 0; height: 5px; width: calc(var(--done) * 100%); background: #8fe9ff; }
+
+/* What a hall or a grown building works on, in the order it was paid for. */
+.dc-line { display: flex; flex-wrap: wrap; gap: 5px; } .dc-line li { position: relative; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 4px 4px; border-radius: 8px; background: #ffffff12; border: 1px solid var(--dc-line); font-size: .84rem; font-weight: 700; overflow: hidden; }
+.dc-line li b { display: grid; place-items: center; min-width: 18px; height: 18px; border-radius: 5px; background: #ffffff24; font-size: .74rem; } .dc-line li span { color: var(--dc-dim); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dc-line li[data-active] { border-color: #8fe9ff; } .dc-line li[data-active] b { background: #8fe9ff; color: #0f2530; } .dc-line li[data-active]::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--done) * 100%); background: #8fe9ff; }
+/* The directions of level 5. */
+.dc-branch { flex: 1 1 100%; display: grid; gap: 7px; }
+.dc-direction { --way: #ffd166; display: flex; align-items: center; gap: 9px; padding: 5px 11px 6px 5px; border-radius: 12px; border: 1px solid #ffffff2e; border-left: 4px solid var(--way); background: #262c44; text-align: left; }
+.dc-direction .dc-pic { width: 74px; } .dc-direction > span { display: grid; gap: 1px; min-width: 0; } .dc-direction b { font-weight: 800; } .dc-direction span span { font-size: .88rem; } .dc-direction small { color: #ffe0a0; font-size: .8rem; font-weight: 650; line-height: 1.3; } .dc-direction .dc-arts { color: var(--dc-dim); font-weight: 500; }
+.dc-direction:hover { border-color: var(--way); } .dc-direction[aria-pressed='true'] { border-color: var(--way); background: color-mix(in srgb, var(--way) 24%, #262c44); box-shadow: 0 0 0 2px var(--way); }
+.dc-direction[data-school='blood'] { --way: #ff5d6c; } .dc-direction[data-school='fury'] { --way: #ff9a3d; } .dc-direction[data-school='guard'] { --way: #ffd98a; } .dc-direction[data-school='wind'] { --way: #7df0c8; } .dc-direction[data-school='storm'] { --way: #7db8ff; } .dc-direction[data-school='frost'] { --way: #a8ecff; }
+.dc-direction[data-school='fire'] { --way: #ff7a35; } .dc-direction[data-school='dark'] { --way: #b58cff; } .dc-direction[data-school='soul'] { --way: #7dffb0; } .dc-direction[data-school='siege'] { --way: #d9b48a; } .dc-direction[data-school='life'] { --way: #9cf07a; }
+.dc-way b { color: var(--dc-gold); }
 
 /* ------------------------------------------------- cards over the field */
 .dc-veil { position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; padding: 12px; background: #090b13a6; overflow: auto; }
@@ -252,6 +267,8 @@
 .dc-codex ol em { margin-left: 5px; padding: 0 6px; border-radius: 5px; background: #ffffff1a; color: var(--dc-gold); font-style: normal; font-size: .74rem; font-weight: 700; white-space: nowrap; }
 .dc-codex small { color: var(--dc-dim); } .dc-codex [data-shut] { opacity: .5; } .dc-codex .dc-pic { width: 60px; align-self: start; }
 .dc-codex ol { display: grid; gap: 2px; margin-top: 5px; font-size: .82rem; color: var(--dc-dim); } .dc-codex ol b { color: var(--dc-ink); } .dc-codex ol .dc-price { float: right; } .dc-codex ol [data-done] { color: var(--dc-green); }
+.dc-tree { margin-top: 6px; } .dc-tree summary { min-height: 34px; display: list-item; padding: 5px 0; color: var(--dc-gold); font-weight: 700; cursor: pointer; } .dc-tree > div { display: flex; gap: 8px; padding: 6px 0; border-top: 1px solid var(--dc-line); } .dc-tree > div > div { flex: 1; min-width: 0; } .dc-codex .dc-tree .dc-pic { width: 56px; }
+.dc-tree ul { display: grid; gap: 2px; margin-top: 3px; color: var(--dc-dim); font-size: .82rem; } .dc-tree li b { color: var(--dc-ink); } .dc-tree em { margin-left: 5px; font-style: normal; color: var(--dc-gold); font-size: .76rem; white-space: nowrap; }
 .dc-versus { display: flex; flex-wrap: wrap; gap: 2px 10px; } .dragon-claw .dc-versus span { color: #ff9d92; } .dragon-claw .dc-versus [data-good] { color: var(--dc-green); }
 
 /* --------------------------------------------------------------- sizes */
@@ -272,6 +289,8 @@
   .dc-dock { flex-wrap: wrap; justify-content: flex-start; gap: 5px; padding-inline: 5px; } .dc-row { max-width: 100%; } .dc-purse { flex-direction: row; gap: 14px; min-height: 40px; padding: 3px 12px; }
 }
 @container dragon-claw (max-width: 620px) {
+  /* Choosing a direction needs the room more than the description of the camp does. */
+  .dc-sheet:has(.dc-branch) header p { display: none; }
   .dc-top { padding: 5px; gap: 5px; } .dc-score { grid-template-columns: 1fr 1fr; gap: 5px; } .dc-tug { grid-column: 1 / -1; grid-row: 2; height: 24px; margin: 0 2px; }
   .dc-army .dc-pic { width: 34px; } .dc-army b { font-size: 1.12rem; } .dc-army p span { font-size: .72rem; } .dc-effects { top: auto; bottom: -104px; z-index: 2; pointer-events: none; }
   .dc-tug time { top: 2px; background: #0009; } .dc-orders > button { flex: 1; } .dragon-claw .dc-orders > button { height: 40px; } .dc-orders .dc-auto { flex: 1.4; } .dc-orders .dc-pilot { flex: 2.4; }
@@ -286,6 +305,7 @@
 }
 /* A phone held sideways: purse, coach and skills on the left, summons on the right, the whole height for the field. */
 @container dragon-claw (max-height: 460px) and (min-width: 640px) {
+  .dc-sheet:has(.dc-branch) header p { display: none; }
   .dc-top { padding: 5px 6px; } .dc-army { padding-block: 2px 3px; } .dc-army .dc-pic { width: 34px; } .dc-army b { font-size: 1.12rem; line-height: 1.05; } .dc-tug time { top: 4px; background: #0009; } .dragon-claw .dc-orders > button { min-width: 38px; height: 38px; padding: 0 7px; }
   .dc-dock { --dc-flank: 1; inset: var(--dc-over, 48px) 0 0; display: grid; grid-template: auto 1fr / auto 1fr auto; gap: 6px; padding: 2px 6px calc(6px + var(--dc-safe)); }
   .dc-purse { width: max-content; min-width: 146px; min-height: 54px; padding: 3px 8px; } .dc-army[data-side='0'] .dc-effects { left: 190px; } .dc-row { display: grid; grid-template-columns: 1fr 1fr; align-self: end; justify-self: start; overflow: visible; } .dc-aids { grid-area: 1 / 3 / 3 / 4; align-self: center; } .dc-act { width: 64px; }
@@ -297,7 +317,7 @@
   .dc-sheet { padding: 7px 8px 9px; gap: 6px; } .dc-sheet h2 { font-size: 1rem; line-height: 1.2; } .dc-sheet header p { font-size: .78rem; } .dc-close { width: 38px; height: 38px; }
   .dc-sheet:has(.dc-tabs) { display: grid; grid-template-columns: 1fr auto; } .dc-sheet:has(.dc-tabs) > * { grid-column: 1 / -1; } .dc-sheet > header:has(+ .dc-tabs) { grid-area: 1 / 2; } .dc-sheet > header:has(+ .dc-tabs) > div { display: none; } .dc-sheet > .dc-tabs { grid-area: 1 / 1; gap: 4px; }
   .dc-tabs button { flex: 1; justify-content: center; padding: 0 4px; } .dc-tabs button svg { display: none; }
-  .dc-cards { gap: 5px; } .dc-card { min-height: 62px; padding-block: 2px 4px; } .dc-card .dc-pic { width: 48px; } .dc-tools { gap: 6px; } .dc-tools > button { flex-basis: 100%; min-height: 42px; padding: 3px 9px; }
+  .dc-cards { gap: 5px; } .dc-card { min-height: 62px; padding-block: 2px 4px; } .dc-card .dc-pic { width: 48px; } .dc-tools { gap: 6px; } .dc-tools > button { flex-basis: 100%; min-height: 42px; padding: 3px 9px; } .dc-direction .dc-pic { width: 54px; } .dc-direction .dc-arts { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dragon-claw *, .dragon-claw *::before, .dragon-claw *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
