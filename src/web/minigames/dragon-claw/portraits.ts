@@ -1,19 +1,21 @@
 // Small pictures of every building and soldier for buttons and panels, photographed once from the real models.
 import * as THREE from 'three'
-import { bastionParts, coreParts, dressed, ORB, orbHeight, PREFABS, RIDERS, STEP_UP } from './buildings'
+import { bastionParts, coreParts, crown, dressed, ORB, orbHeight, PREFABS, RIDERS, STEP_UP } from './buildings'
 import { buildById, MAX_CORE, MAX_LEVEL } from './content'
 import { Kit, paintMaterial, type Dye, type Part, type Shapes } from './kit'
+import { pathsOf } from './paths'
 import { LOOKS, VETERANS } from './sprites'
+import type { School } from './types'
 
 const COLS = 10, CELL = 128
 export interface Portraits { url: string; at: ReadonlyMap<string, number>; rows: number }
 let ready: Promise<Portraits | null> | undefined
 
 /** Name of the picture that shows a building at its level. */
-export const atLevel = (id: string, level: number) => level > 1 ? id + '@' + level : id
+export const atLevel = (id: string, level: number, path?: string) => level > 1 ? id + '@' + level + (path ? '.' + path : '') : id
 
-function nest(id: string, level = 1): Part[] {
-  const parts = [...dressed(id, buildById.get(id)!.side, level)], rider = RIDERS[id], lift = STEP_UP(level)
+function nest(id: string, level = 1, school?: School): Part[] {
+  const parts = [...dressed(id, buildById.get(id)!.side, level, school), ...(school ? crown(school) : [])], rider = RIDERS[id], lift = STEP_UP(level)
   if (rider) {
     const { m, dye, s, seat, wing } = rider, [x, , z] = seat, y = seat[1] + lift
     parts.push({ m, dye, s, at: [x, y, z], j: ['body'] },
@@ -43,7 +45,8 @@ async function shoot(shapes: Shapes): Promise<Portraits> {
     ...Object.entries(LOOKS).map(([id, look]): [string, Part[]] => ['unit:' + id, look.parts(12)]),
     ...Object.entries(VETERANS).flatMap(([id, looks]) => looks.map((look, i): [string, Part[]] => ['unit:' + id + (i + 1), look.parts(12)])),
     ...[0, 1].map((side): [string, Part[]] => ['bastion' + side, bastionParts(side, 2)]),
-    ...Object.keys(PREFABS).filter(id => buildById.get(id)!.kind !== 'support').flatMap(id => Array.from({ length: MAX_LEVEL - 1 }, (_, i): [string, Part[]] => [atLevel(id, i + 2), nest(id, i + 2)])),
+    ...Object.keys(PREFABS).filter(id => buildById.get(id)!.kind !== 'support').flatMap(id => [...Array.from({ length: MAX_LEVEL - 2 }, (_, i): [string, Part[]] => [atLevel(id, i + 2), nest(id, i + 2)]),
+      ...pathsOf(id).map((p): [string, Part[]] => [atLevel(id, MAX_LEVEL, p.id), nest(id, MAX_LEVEL, p.school)])]),
     ...[0, 1].flatMap(side => Array.from({ length: MAX_CORE }, (_, i): [string, Part[]] => [atLevel('core' + side, i + 1), [...coreParts(side, i + 1), { ...ORB(side, i + 1)[0], at: [0, orbHeight(i + 1), 0] }]])),
   ]
   const rows = Math.ceil(jobs.length / COLS), canvas = document.createElement('canvas')

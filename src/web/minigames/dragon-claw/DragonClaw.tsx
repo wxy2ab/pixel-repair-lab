@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type CSS
 import type { Locale } from '../../../shared/types'
 import { playGameSound, whenAudible } from '../../challengeSound'
 import { Commander } from './commander'
-import { aidById, buildById, researchById, resortById, resortsOf, skillById } from './content'
+import { aidById, buildById, coreForLevel, researchById, resortById, resortsOf, skillById } from './content'
 import { Battle, BURNING, DECISIVE, SOUND, STEP, type Fx, type Outcome, type Struct } from './engine'
 import { Glyph } from './glyphs'
 import type { Shapes } from './kit'
@@ -10,6 +10,7 @@ import { LESSON_STEPS, prepareLesson } from './lessons'
 import { getLevel, type FreeSetup, type LevelSpec } from './levels'
 import { aidKey, Brink, BuildSheet, Codex, deedText, Dock, FreeForm, freeLevel, Orders, PauseBar, resortKey, ResultCard, Score, StartCard, StructSheet, type Desk, type Verdict } from './panels'
 import { portraits, type Portraits } from './portraits'
+import { artById } from './paths'
 import { BattleView, weaponReach } from './render'
 import { readSave, record, writeSave } from './save'
 import sculpts from './sculpts.generated.json'
@@ -148,6 +149,12 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
           else if (def.effect === 'gold') float(e.x, e.y, '+' + battle.aidAmount(side, e.id))
         } else if ((e.k as string) === 'research') {
           if (own) say(researchById.get(e.id)!.name[locale] + (zh ? '研发完成，永久有效' : ' is finished and permanent'), 'good')
+        } else if (e.k === 'art') {
+          const { art } = artById.get(e.id)!
+          if (own) say(art.name[locale] + (art.ranks > 1 ? (zh ? ` ${e.a} 级练成了` : ` reached rank ${e.a}`) : zh ? '练成了' : ' is mastered'), 'good')
+        } else if (e.k === 'upgrade') {
+          const grown = own && battle.structById(e.n)
+          if (grown && grown.path) say(zh ? `${grown.def!.name.zh}升到顶级：${grown.path.name.zh}` : `${grown.def!.name.en}, top level: ${grown.path.name.en}`, 'good')
         } else if (e.k === 'relief') {
           // One word per crisis, not one per squad.
           if (own && battle.time > helped + 15) say(zh ? '兵力不足一成，核心派出援兵' : 'The army is nearly gone. The core sends help', 'good')
@@ -180,14 +187,14 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
       }
       if (battle.time < battle.sides[side].perilUntil) {
         // One word per crisis.
-        if (battle.time > warned + 25) { sound.play('alarm'); say(at.locale === 'zh' ? '陷入绝境！绝境技能已经开放' : 'On the brink! The last resorts are open', 'bad') }
+        if (battle.time > warned + 25) { sound.play('alarm'); say(battle.camps(side) ? at.locale === 'zh' ? '陷入绝境！绝境技能已经开放' : 'On the brink! The last resorts are open' : at.locale === 'zh' ? '陷入绝境！没有兵营，没人能来支援' : 'On the brink! Without a camp no help comes', 'bad') }
         warned = battle.time
       }
       at.nextStep()
       if (battle.winner !== null && !over) over = now
       const chosen = at.struct ?? (at.site !== null ? battle.slots[side][at.site] : null)
       made.showChosen(chosen ? { x: chosen.x, y: chosen.y, r: at.struct?.kind === 'core' ? 5 : at.struct?.kind === 'bastion' ? 2.4 : at.struct?.wall ? 3.4 : 3.3 } : null)
-      const reach = at.struct?.def?.weapon?.range ?? (at.peek ? weaponReach(at.peek) : 0)
+      const reach = at.struct?.arms?.range ?? at.struct?.def?.weapon?.range ?? (at.peek ? weaponReach(at.peek) : 0)
       made.showReach(chosen && reach ? { x: chosen.x, y: chosen.y, r: reach } : null)
       made.showTarget(at.aim && spot.current ? { x: spot.current[0], y: spot.current[1], r: skillById.get(at.aim)!.area! } : null)
       linger.current = Math.max(0, linger.current - dt)
@@ -349,14 +356,14 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
     <div className="dc-sites" ref={sites} hidden={!sending || !!aim}>
       {battle.slots[side].map(slot => {
         const s = slot.struct, share = s ? s.hp / s.max : 0, worn = s && share < SOUND && !s.mending
-        const price = s && battle.upgradePrice(s), able = !!price && own.gold >= price && own.core.level >= s.level
+        const price = s && battle.upgradePrice(s), able = !!price && own.gold >= price && own.core.level >= coreForLevel(s.level + 1)
         const name = s ? s.def!.name[locale] + (zh ? ` ${s.level} 级，耐久 ${Math.round(share * 100)}%` : `, level ${s.level}, durability ${Math.round(share * 100)}%`)
           : (slot.ruin ? (zh ? '废墟 ' : 'Ruin ') : zh ? '空地 ' : 'Empty site ') + (slot.index + 1)
         const lit = seekSite ? !s && (!rubble || slot.ruin) : !atHand && !!s && s.def?.id === lesson?.at && !!mark
         return <button type="button" key={slot.index} className="dc-site" data-x={slot.x} data-y={slot.y} aria-label={name} data-empty={!s || undefined} data-glow={lit || undefined}
           data-open={(s ? struct === s : site === slot.index) || undefined} onClick={() => select({ kind: 'site', index: slot.index })}>
           {!s && <Glyph name={slot.ruin ? 'hammer' : 'plus'} />}
-          {s?.project && <i className="dc-ring" style={{ '--done': 1 - s.project.left / s.project.total } as CSSProperties} />}
+          {s?.queue.length ? <i className="dc-ring" style={{ '--done': 1 - s.queue[0].left / s.queue[0].total } as CSSProperties} /> : null}
           {worn ? <em className="dc-worn"><Glyph name="hammer" size={16} /></em> : able && <em className="dc-able"><Glyph name="up" size={16} /></em>}
         </button>
       })}
@@ -377,7 +384,7 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
     {aim && <div className="dc-aim"><span>{zh ? '点选「' + skillById.get(aim)!.name.zh + '」的落点' : 'Pick a spot for ' + skillById.get(aim)!.name.en}</span><button type="button" onClick={() => setAim(null)}>{zh ? '取消' : 'Cancel'}</button></div>}
     {zoomed && <button type="button" className="dc-wide" onClick={() => view.current?.zoomTo(1)}>{zh ? '看全图' : 'Whole field'}</button>}
     {sending && site !== null && <BuildSheet key={'site' + site} {...desk} index={site} onPeek={setPeek} onClose={close} onBuild={id => { if (order(battle.build(side, site, id))) { close(); root.current?.focus({ preventScroll: true }) } }} />}
-    {sending && struct && <StructSheet key={struct.id} {...desk} struct={struct} onClose={close} onChange={() => { playGameSound('activate'); refresh() }} onUpgrade={() => { order(battle.upgrade(struct)) }} onRepair={() => { order(battle.repair(struct)) }}
+    {sending && struct && <StructSheet key={struct.id} {...desk} struct={struct} onClose={close} onChange={() => { playGameSound('activate'); refresh() }} onUpgrade={path => { order(battle.upgrade(struct, path)) }} onStudy={id => { if (order(battle.study(struct, id))) playGameSound('activate') }} onRepair={() => { order(battle.repair(struct)) }}
       onResearch={id => { if (order(battle.research(struct, id))) playGameSound('activate') }} onDemolish={() => { if (order(battle.demolish(struct))) close() }} />}
     {!started && <StartCard key={spec.config.map} level={spec} locale={locale} sheet={sheet} best={best} onStart={begin}>{setup && <FreeForm setup={setup.value} locale={locale} onChange={setup.change} />}</StartCard>}
     {verdict && <ResultCard battle={battle} side={side} level={spec} locale={locale} verdict={verdict} nextHref={nextHref} onAgain={onAgain} onSetup={setup?.reopen} />}

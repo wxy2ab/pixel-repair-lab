@@ -58,6 +58,15 @@ export interface Weapon {
   jam?: number
   /** Chance to hurt buildings next to the target too. */
   spread?: number
+  // ---- only from the directions of level 5, see paths.ts
+  /** Extra shots at other targets, leaps of lightning after a hit, and metres the enemy is thrown back. */
+  twin?: number; chain?: number; push?: number
+  /** Extra damage enemies take after a hit, and extra damage to the core. */
+  mark?: number; core?: number
+  /** Chance to shoot down what is aimed nearby, health own troops regain at the impact, soldiers that rise there. */
+  screen?: number; mend?: number; raise?: [unit: string, count: number]
+  /** Made by a direction. With `hush` its jam also silences attack buildings and halls, not only camps. */
+  forged?: boolean; hush?: boolean
   look: 'wyvern' | 'frost' | 'black' | 'bolt' | 'loong' | 'drake' | 'flame' | 'bone' | 'meteor' | 'emperor' | 'spark' | 'ember'
 }
 export interface BuildDef {
@@ -79,6 +88,27 @@ export interface BuildDef {
   period?: number
   weapon?: Weapon
   research?: string[]
+}
+
+/** Effects of a direction and its skills. Zero changes nothing; ranks add up. Most are shares, the rest amounts or seconds. */
+export interface Perk {
+  // ---- troops of a camp
+  hp: number; damage: number; speed: number; reach: number; squad: number; pace: number; siege: number; pierce: number; flak: number
+  leech: number; guard: number; thorns: number; regen: number; rage: number; finish: number; slow: number; burn: number
+  sweep: number; slam: number; again: number; area: number; blast: number; rise: number
+  heal: number; aura: number; drive: number; shelter: number; snag: number; escort: number
+  // ---- shots of an attack building, which also use damage, pace, reach, area, slow and burn
+  raze: number; twin: number; chain: number; mark: number; push: number; jam: number; spread: number; core: number; raise: number; screen: number; mend: number
+}
+/** What a direction looks and feels like: its colour, its ornaments and its element. */
+export type School = 'blood' | 'fury' | 'guard' | 'wind' | 'storm' | 'frost' | 'fire' | 'dark' | 'soul' | 'siege' | 'life'
+export interface ArtDef { id: string; name: Text; perk: Partial<Perk>; ranks: number }
+export interface PathDef {
+  id: string; build: string; school: School; name: Text; tip: Text
+  perk: Partial<Perk>
+  arts: readonly ArtDef[]
+  /** Unit that `escort` or `raise` brings along. */
+  escort?: string
 }
 
 export interface Mods {

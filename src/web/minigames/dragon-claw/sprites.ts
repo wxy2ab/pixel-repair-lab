@@ -6,6 +6,7 @@ import { UNITS } from './content'
 import { figure } from './buildings'
 import { FLING, type Battle } from './engine'
 import type { Dye, Kit, Part } from './kit'
+import { SCHOOLS } from './schools'
 
 /** How far the camera looks down, in radians. */
 export const TILT = 54 * Math.PI / 180
@@ -76,11 +77,11 @@ export const VETERANS: Record<string, readonly [Pose, Pose]> = {
   magma: [{ size: 4.2, hem: .66, swing: .36, parts: still([{ m: 'magmabrute', s: 1.78 }, { m: 'lavarock', s: .55, at: [1.05, 2.1, 0] }, { m: 'lavarock', s: .55, at: [-1.05, 2.1, 0] }]) },
     { size: 5.1, hem: .75, swing: .38, parts: still([{ m: 'demon', s: 1.2 }, ...marks('redtroop', 2.1, ['halo'], [0, .8, 0])]) }],
 }
-/** Three looks: recruits from level 1 camps, veterans from levels 2 and 3, the elite from level 4. */
-export const LOOK_AT = [0, 1, 1, 2] as const
+/** Three looks: recruits from level 1 camps, veterans from levels 2 and 3, the elite from level 4. Level 5 adds the glowing ring of its direction. */
+export const LOOK_AT = [0, 1, 1, 2, 2] as const
 export const lookOf = (id: string, look: number) => look ? VETERANS[id][look - 1] : LOOKS[id]
 /** Soldiers of every level also stand a little taller. */
-const STATURE = [1, 1, 1.08, 1.06] as const
+const STATURE = [1, 1, 1.08, 1.06, 1.14] as const
 
 /** Bends the legs of a standing model into a step and leans it into a blow. */
 function pose(geometry: THREE.BufferGeometry, look: Pose, frame: number) {
@@ -204,6 +205,7 @@ export function bakeAtlas(renderer: THREE.WebGLRenderer, kit: Kit, rank = 0): Sh
 }
 
 const LIMIT = 3000
+const SCHOOL_TONE: Readonly<Record<string, readonly [number, number, number] | undefined>> = Object.fromEntries(Object.entries(SCHOOLS).map(([id, school]) => [id, school.tone]))
 const FLY = 3.1
 export class Army {
   readonly group = new THREE.Group()
@@ -212,6 +214,8 @@ export class Army {
   private readonly look = new THREE.InstancedBufferAttribute(new Float32Array(LIMIT * 4), 4).setUsage(THREE.DynamicDrawUsage)
   private readonly tint = new THREE.InstancedBufferAttribute(new Float32Array(LIMIT * 4), 4).setUsage(THREE.DynamicDrawUsage)
   private readonly bulk = new THREE.InstancedBufferAttribute(new Float32Array(LIMIT * 3), 3).setUsage(THREE.DynamicDrawUsage)
+  /** Colour of the ring at a soldier's feet; black for none. */
+  private readonly ring = new THREE.InstancedBufferAttribute(new Float32Array(LIMIT * 3), 3).setUsage(THREE.DynamicDrawUsage)
   private readonly uniforms = { atlas: { value: null as THREE.Texture | null }, atlas1: { value: null as THREE.Texture | null }, atlas2: { value: null as THREE.Texture | null }, mixing: { value: 1 }, enlarge: { value: 1 }, sway: { value: 0 } }
   private readonly gaze = new Float32Array(8192)
   private readonly materials: THREE.ShaderMaterial[] = []
@@ -228,7 +232,7 @@ export class Army {
     this.geometry.index = quad.index
     this.geometry.setAttribute('position', quad.attributes.position)
     this.geometry.setAttribute('uv', quad.attributes.uv)
-    this.geometry.setAttribute('path', this.path); this.geometry.setAttribute('look', this.look); this.geometry.setAttribute('tint', this.tint); this.geometry.setAttribute('bulk', this.bulk)
+    this.geometry.setAttribute('path', this.path); this.geometry.setAttribute('look', this.look); this.geometry.setAttribute('tint', this.tint); this.geometry.setAttribute('bulk', this.bulk); this.geometry.setAttribute('ring', this.ring)
     this.geometry.instanceCount = 0
     const place = `attribute vec4 path; attribute vec4 look; attribute vec4 tint; attribute vec3 bulk;
       uniform float mixing; uniform float enlarge;
@@ -252,14 +256,17 @@ export class Army {
           gl_FragColor = vec4(mix(c.rgb, vTint.rgb, vTint.a), 1.);
         }` })
     const shade = new THREE.ShaderMaterial({ uniforms: this.uniforms, side: THREE.DoubleSide, transparent: true, depthWrite: false,
-      vertexShader: `${place} varying vec2 vUv; varying float vDim;
+      vertexShader: `${place} attribute vec3 ring; varying vec2 vUv; varying float vDim; varying vec3 vRing;
         void main() {
           vec3 p = spot(); float high = p.y;
-          vec2 r = position.xy * bulk.z * enlarge * (high > 1. ? .5 : .56);
-          gl_Position = projectionMatrix * viewMatrix * vec4(p.x + r.x * 1.1 + .1 + high * .35, .05, p.z + r.y * .82 + .04 + high * .2, 1.);
+          vRing = ring; bool lit = ring.x + ring.y + ring.z > 0.;
+          vec2 r = position.xy * bulk.z * enlarge * (high > 1. ? .5 : .56) * (lit ? 1.25 : 1.);
+          gl_Position = projectionMatrix * viewMatrix * vec4(p.x + r.x * 1.1 + .1 + high * .35, .05, p.z + r.y * (lit ? 1.02 : .82) + .04 + high * .2, 1.);
           vUv = uv - .5; vDim = high > 1. ? .24 : .4;
         }`,
-      fragmentShader: 'varying vec2 vUv; varying float vDim; void main() { gl_FragColor = vec4(.03, .04, .09, vDim * smoothstep(.5, .16, length(vUv))); }' })
+      fragmentShader: `varying vec2 vUv; varying float vDim; varying vec3 vRing; void main() {
+        float r = length(vUv); gl_FragColor = vec4(.03, .04, .09, vDim * smoothstep(.5, .16, r));
+        float on = smoothstep(.09, .02, abs(r - .39)); if (vRing.x + vRing.y + vRing.z > 0.) gl_FragColor = mix(gl_FragColor, vec4(vRing, .8), on); }` })
     this.materials.push(body, shade)
     const shadows = new THREE.Mesh(this.geometry, shade), bodies = new THREE.Mesh(this.geometry, body)
     shadows.renderOrder = 3; bodies.renderOrder = 4
@@ -283,7 +290,7 @@ export class Army {
 
   /** Copies the state of the battle after a step. */
   sync(battle: Battle) {
-    const { x, y, px, py, type, side, alive, heading, fighting, slow, drum, gen, time, sides, rank, primed, flung } = battle
+    const { x, y, px, py, type, side, alive, heading, fighting, slow, drum, gen, time, sides, rank, primed, flung, brood, kin, burning, marked } = battle, ring = this.ring.array as Float32Array
     const path = this.path.array as Float32Array, look = this.look.array as Float32Array, tint = this.tint.array as Float32Array, bulk = this.bulk.array as Float32Array
     let n = 0
     for (let i = 0; i < battle.top && n < LIMIT; i++) {
@@ -309,6 +316,8 @@ export class Army {
       let r = 1, g = 1, b = 1, a = 0
       if (time < own.safeUntil) { r = 1; g = .88; b = .45; a = .34 + .14 * Math.sin(time * 12 + i) }
       else if (time < slow[i]) { r = .62; g = .9; b = 1; a = .42 }
+      else if (time < burning[i]) { r = 1; g = .5; b = .12; a = .24 + .12 * Math.sin(time * 14 + i) }
+      else if (time < marked[i]) { r = .72; g = .4; b = 1; a = .28 }
       else if (time < own.rageUntil) { if (side[i]) { r = 1; g = .3; b = .1 } else { r = .4; g = 1; b = 1 } a = .26 + .12 * Math.sin(time * 10 + i) }
       else if (time < own.guardUntil) { r = 1; g = .75; b = .5; a = .22 }
       else if (time < drum[i]) { r = 1; g = .85; b = .5; a = .1 }
@@ -317,10 +326,12 @@ export class Army {
       tint[k] = r; tint[k + 1] = g; tint[k + 2] = b; tint[k + 3] = a
       const [size, lift] = this.sheets[which]!.frames[type[i]]
       bulk[n * 3] = size * stature; bulk[n * 3 + 1] = lift * stature; bulk[n * 3 + 2] = pose.size * stature
+      const tone = SCHOOL_TONE[kin[brood[i]]?.school ?? '']
+      ring[n * 3] = tone?.[0] ?? 0; ring[n * 3 + 1] = tone?.[1] ?? 0; ring[n * 3 + 2] = tone?.[2] ?? 0
       n++
     }
     this.geometry.instanceCount = n
-    for (const attribute of [this.path, this.look, this.tint, this.bulk]) {
+    for (const attribute of [this.path, this.look, this.tint, this.bulk, this.ring]) {
       attribute.clearUpdateRanges(); attribute.addUpdateRange(0, n * attribute.itemSize); attribute.needsUpdate = true
     }
   }

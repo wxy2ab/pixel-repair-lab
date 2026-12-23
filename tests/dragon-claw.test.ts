@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { Commander, playOut } from '../src/web/minigames/dragon-claw/commander'
 import { AIDS, baseMods, BASTION, BASTIONS, BUILDS, buildById, CORE_INCOME, MAX_CORE, RELIEF, RESEARCH, researchById, RESORTS, resortsOf, SKILLS, skillById, unitById, UNITS, WRATH } from '../src/web/minigames/dragon-claw/content'
-import { Battle, PERIL, STAND, STEP, towerX, type Struct } from '../src/web/minigames/dragon-claw/engine'
+import { Battle, MUSTER_CAMPS, PERIL, STAND, STEP, towerX, type Struct } from '../src/web/minigames/dragon-claw/engine'
 import { LESSON_STEPS, prepareLesson } from '../src/web/minigames/dragon-claw/lessons'
 import { freeBattle, getLevel, LESSONS, LEVEL_COUNT, TWISTS } from '../src/web/minigames/dragon-claw/levels'
 import { buildField, distanceToSegment, H, MAPS, W } from '../src/web/minigames/dragon-claw/maps'
@@ -19,6 +19,10 @@ function field(blue: Partial<SideSetup> = {}, red: Partial<SideSetup> = {}, chan
 const put = (battle: Battle, side: Side, id: string, index = battle.slots[side].findIndex(s => !s.struct)): Struct => {
   assert.equal(battle.build(side, index, id), null, id)
   return battle.slots[side][index].struct!
+}
+/** Camps that stand but do not train, so every soldier who turns up came from elsewhere. */
+const camps = (battle: Battle, side: Side, count: number) => {
+  for (let k = 0; k < count; k++) { battle.sides[side].gold += 200; put(battle, side, side ? 'wardens' : 'talons').jamUntil = Infinity }
 }
 
 test('fifty-five battles: five lessons on both sides, then five easy, five medium, five hard and ten expert for each army', () => {
@@ -161,7 +165,7 @@ test('finished research and skills outlive the building that found them', () => 
   const smith = put(battle, 0, 'smith'), altar = put(battle, 0, 'altar')
   assert.equal(battle.research(smith, 'edge2'), 'after')
   assert.equal(battle.research(smith, 'edge1'), null)
-  assert.equal(battle.research(smith, 'scale1'), 'busy')
+  assert.equal(battle.research(smith, 'edge1'), 'busy')
   assert.equal(battle.research(altar, 'thunder'), null)
   const damage = battle.sides[0].mods.damage
   run(battle, 24)
@@ -241,7 +245,7 @@ const learn = (battle: Battle, side: Side, ...ids: string[]) => {
     const hall = put(battle, side, BUILDS.find(b => b.research?.includes(id))!.id)
     battle.sides[side].gold = 1e6
     assert.equal(battle.research(hall, id), null, id)
-    hall.project!.left = 0
+    hall.queue[0].left = 0
     battle.step()
     assert.ok(battle.sides[side].done.has(id), id)
     battle.demolish(hall); battle.step()
@@ -362,6 +366,7 @@ test('the core sends help when the army is nearly gone, and makes a stand when t
   const crisis = (relief: boolean) => {
     const battle = field()
     battle.sides[0].relief = relief
+    camps(battle, 0, MUSTER_CAMPS)
     battle.time = PERIL.after
     for (let k = 0; k < 40; k++) battle.spawn('warden', 1, 90, 12 + k * .5)
     battle.spawn('talon', 0, 40, 20)
@@ -375,6 +380,7 @@ test('the core sends help when the army is nearly gone, and makes a stand when t
   assert.equal(alone.sides[0].count, 1)
   // One tenth is the border: with more troops than that nobody is sent.
   const calm = field()
+  camps(calm, 0, MUSTER_CAMPS)
   calm.time = PERIL.after
   for (let k = 0; k < 40; k++) calm.spawn('warden', 1, 90, 12 + k * .5)
   for (let k = 0; k < 8; k++) calm.spawn('talon', 0, 40, 20 + k)
@@ -399,14 +405,51 @@ test('the core sends help when the army is nearly gone, and makes a stand when t
   assert.ok(hard.hurt < soft.hurt * (STAND.hurt + .05), JSON.stringify([soft, hard]))
 })
 
+test('help from the core and the last muster draw on the camps that stand, so defences alone get no soldiers', () => {
+  for (const side of [0, 1] as const) {
+    const foe = (1 - side) as Side, horde = resortsOf(side).find(r => r.effect === 'horde')!
+    const crisis = (standing: number) => {
+      const battle = field()
+      camps(battle, side, standing)
+      // An attack building is no camp.
+      battle.sides[side].gold += 400; put(battle, side, side ? 'flames' : 'wyverns')
+      battle.time = PERIL.after
+      for (let k = 0; k < 40; k++) battle.spawn(foe ? 'warden' : 'talon', foe, battle.sides[foe].core.x, 12 + k * .5)
+      return battle
+    }
+    const relief = (standing: number) => { const battle = crisis(standing); run(battle, .2); return battle.sides[side].stats.made }
+    const muster = (standing: number) => {
+      const battle = crisis(standing), own = battle.sides[side]
+      own.relief = false; own.perilUntil = Infinity; own.gold = 500
+      const why = battle.resort(side, horde.id)
+      assert.equal(own.gold, why ? 500 : 500 - horde.cost, 'whoever gets nobody pays nothing')
+      assert.equal(why, standing ? null : 'camps')
+      return own.stats.made
+    }
+    for (const [name, sent, full] of [['relief', relief, RELIEF[side][0].reduce((sum, [, n]) => sum + n, 0)], ['muster', muster, horde.troops!.reduce((sum, [, n]) => sum + n, 0)]] as const) {
+      const men = [0, 1, 2, 3, 4].map(sent)
+      assert.equal(men[0], 0, `${name}: no camp, no soldiers`)
+      assert.ok(Math.abs(men[1] - full / 3) <= 1 && Math.abs(men[2] - full * 2 / 3) <= 1, `${name}: ${men}`)
+      assert.deepEqual(men.slice(3), [full, full], `${name}: ${MUSTER_CAMPS} camps send everybody, more add nothing`)
+    }
+    // The camps of the other army do not count, and neither do those that fell.
+    const battle = crisis(1)
+    camps(battle, foe, 2)
+    assert.deepEqual([battle.camps(side), battle.camps(foe)], [1, 2])
+    assert.equal(battle.demolish(battle.structs.find(s => s.side === side && s.kind === 'camp')!), null)
+    assert.equal(battle.camps(side), 0)
+  }
+})
+
 test('help from the core and its stand charge for three minutes at least, so camps cannot be skipped', () => {
   assert.ok(PERIL.after >= 180 && PERIL.after <= 300)
   for (const side of [0, 1] as const) {
     const foe = (1 - side) as Side
-    // An opening without a single camp, against an enemy that has soldiers.
+    // An opening whose camps train nobody, against an enemy that has soldiers.
     const opening = (relief: boolean, time: number) => {
       const battle = field(), { core } = battle.sides[side]
       battle.sides[side].relief = relief
+      camps(battle, side, MUSTER_CAMPS)
       battle.time = time
       for (let k = 0; k < 24; k++) battle.spawn(foe ? 'warden' : 'talon', foe, core.x + (side ? -5 - k % 4 : 5 + k % 4), core.y - 4 + k * .35)
       run(battle, 4)
@@ -451,7 +494,10 @@ test('from level 4 on the core raises towers that reach the whole field and spar
   }
   for (const side of [0, 1] as const) {
     const battle = field({ gold: 99999 }, { gold: 99999 }), foe = (1 - side) as Side, enemy = battle.sides[foe].core
-    // Late enough for the core to send help, which clears away the giants further down.
+    // Late enough for the core to call help from its camps, which clears away the giants further down.
+    // Nobody repairs them, so whatever is paid here would be for the towers.
+    camps(battle, side, MUSTER_CAMPS)
+    battle.sides[side].auto = false
     battle.time = PERIL.after
     // One enemy building far away, and enemies that stand right against their own core.
     const camp = put(battle, foe, foe ? 'wardens' : 'talons')
@@ -525,7 +571,10 @@ test('last resorts charge for three minutes, then open to an army under a fifth 
       assert.equal(brink(foe).resort(foe, def.id), 'unknown', 'it belongs to the other army')
     }
     // A cheap crowd.
-    const crowd = brink(side), many = resortsOf(side)[0].troops!.reduce((sum, [, n]) => sum + n, 0), count = crowd.sides[side].count
+    const crowd = brink(side)
+    camps(crowd, side, MUSTER_CAMPS)
+    crowd.sides[side].gold = 500
+    const many = resortsOf(side)[0].troops!.reduce((sum, [, n]) => sum + n, 0), count = crowd.sides[side].count
     assert.equal(crowd.resort(side, id('horde')), null)
     assert.ok(crowd.sides[side].count === count + many && many >= 70)
     assert.equal(crowd.sides[side].gold, 500 - resortsOf(side)[0].cost)

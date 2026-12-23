@@ -5,11 +5,11 @@ import type { Prey, Text } from './types'
 const t = (zh: string, en: string): Text => ({ zh, en })
 export const SIDES: readonly [Text, Text] = [t('龙爪军团', 'Claw Legion'), t('赤城守军', 'Crimson city')]
 export const REFUSED: Record<Refusal, Text> = {
-  over: t('战斗已经结束', 'The battle is over'), gold: t('龙晶不够', 'Not enough crystals'), locked: t('这一关还没有开放', 'Not available in this battle'),
+  path: t('先选一个方向', 'Pick a direction first'), over: t('战斗已经结束', 'The battle is over'), gold: t('龙晶不够', 'Not enough crystals'), locked: t('这一关还没有开放', 'Not available in this battle'),
   core: t('要先升级核心', 'Upgrade the core first'), after: t('还缺前置建筑或研发', 'Something else has to come first'), limit: t('同一时间只能有一座', 'Only one at a time'),
-  taken: t('这块地已经有建筑了', 'This site is taken'), max: t('已经满级', 'Already at the top level'), busy: t('正在研发', 'Research is under way'),
+  taken: t('这块地已经有建筑了', 'This site is taken'), max: t('已经满级', 'Already at the top level'), busy: t('已经在队列里了', 'Already in line'),
   cooling: t('还在冷却', 'Still recharging'), points: t('战略点数不够', 'Not enough strategy points'), done: t('已经研发过了', 'Already researched'),
-  calm: t('要到绝境才能用', 'Only for an army on the brink'), spent: t('一局只能用一次', 'Once per battle only'),
+  calm: t('要到绝境才能用', 'Only for an army on the brink'), spent: t('一局只能用一次', 'Once per battle only'), camps: t('没有兵营，召不来人。先造一座兵营', 'No camp stands, so nobody comes. Build a camp first'),
   whole: t('不需要维修', 'Nothing to repair'), unknown: t('现在不能这样做', 'Not possible right now'),
 }
 export const PREY: Record<Prey, Text> = { units: t('打军队', 'Hits troops'), camps: t('毁出兵建筑', 'Razes camps'), batteries: t('毁攻击建筑', 'Razes attack buildings'), all: t('军队建筑都打', 'Hits everything'), field: t('军队建筑都打，不打核心', 'Hits all but the core') }

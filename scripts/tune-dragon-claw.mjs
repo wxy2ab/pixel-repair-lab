@@ -18,6 +18,7 @@ import { cpus } from 'node:os'
 import { isMainThread, parentPort, Worker } from 'node:worker_threads'
 import { Commander, playOut } from '../src/web/minigames/dragon-claw/commander.ts'
 import { Battle, BURNING } from '../src/web/minigames/dragon-claw/engine.ts'
+import { pathsOf } from '../src/web/minigames/dragon-claw/paths.ts'
 import { getLevel, LESSONS, LEVEL_COUNT, LEVEL_TUNE } from '../src/web/minigames/dragon-claw/levels.ts'
 
 const PLAYER = { lesson: 0, easy: 0, medium: .6, hard: .85, expert: 1 }
@@ -38,7 +39,8 @@ class Novice {
       return
     }
     const low = battle.structs.filter(s => s.side === side && s.kind !== 'core' && battle.upgradePrice(s) !== null).sort((a, b) => a.level - b.level)[0]
-    if (!low || battle.upgrade(low) === 'core') battle.upgrade(battle.sides[side].core)
+    // The last level takes a direction: a novice simply takes the first one.
+    if (!low || battle.upgrade(low, pathsOf(low.def.id)[0]?.id) === 'core') battle.upgrade(battle.sides[side].core)
   }
 }
 const GOAL = { easy: [.95, .85], medium: [.8, .7], hard: [.66, .55], expert: [.5, .35] }

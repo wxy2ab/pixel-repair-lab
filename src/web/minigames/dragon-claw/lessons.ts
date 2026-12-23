@@ -55,7 +55,7 @@ export const LESSON_STEPS: Readonly<Record<number, readonly LessonStep[]>> = {
   4: [
     { hold: true, mark: 'card:furnace', done: has('furnace'),
       text: t('锻炉不出兵，它让全军变强。先建一座「赤铁锻炉」。', 'A forge sends no troops, it makes all of them stronger. Build a Redsteel forge.') },
-    { hold: true, mark: 'research:blade1', at: 'furnace', done: (battle, side) => battle.sides[side].done.has('blade1') || !!find(battle, side, 'furnace')?.project,
+    { hold: true, mark: 'research:blade1', at: 'furnace', done: (battle, side) => battle.sides[side].done.has('blade1') || !!find(battle, side, 'furnace')?.queue.length,
       text: t('点开锻炉，研发「炽刃 I」，全军伤害提高 15%。', 'Open the forge and research Searing blade I for 15% more damage.') },
     { mark: 'card:gunners', done: has('gunners'),
       text: t('研发需要一点时间，出兵不能停。趁现在再建一座「火弩楼」。', 'Research takes a moment and the camps must not rest. Add a Fire range meanwhile.') },
