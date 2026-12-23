@@ -1,0 +1,8 @@
+group,id,zh,en,levy,approvalTarget,orderTarget,ration
+tax,exempt,免税,Remission,0,85,75,-
+tax,light,轻税,Low Tax,25,75,70,-
+tax,standard,常税,Normal Tax,40,65,65,-
+tax,heavy,重税,High Tax,55,48,52,-
+food,full,足食,Full Ration,-,-,-,100
+food,short,节粮,Reduced Ration,-,-,-,90
+food,crisis,限粮,Emergency Ration,-,-,-,75

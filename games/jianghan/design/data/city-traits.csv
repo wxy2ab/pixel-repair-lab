@@ -1,0 +1,28 @@
+city,zh,en,zone,size,industry,unit,guard,guardEn,tuition,upgrade,crop,commerce,craft,study
+C01,清江粮行,Qing river granaries,south,M,trade,bow,江堤弓手,Levee archers,18,granary,4,6,3,ledger
+C02,陂塘水车,Chain pumps,south,S,farm,spear,禾垄长枪,Paddy spears,23,canal,11,2,4,plow
+C03,九津船埠,Nine quays,south,M,trade,navy,石津舟师,Jetty marines,22,dock,4,10,4,reserve
+C04,中陵官市,Court exchange,central,L,trade,shield,丹门宿卫,Vermilion guard,18,hall,3,7,4,census
+C05,青铜炉场,Bronze foundries,central,M,craft,crossbow,铜牙劲弩,Bronze crossbows,25,works,2,3,14,tools
+C06,长虹桥作,Bridgewrights,central,S,craft,engine,架桥营,Bridge company,23,armory,4,5,12,mill
+C07,朔野牧监,Imperial stud,north,L,farm,horse,朔风铁骑,Northwind lancers,24,stable,8,3,5,seed
+C08,寒关垒石,Winter rampart,north,M,craft,shield,雪岭重盾,Frost shields,25,wall,3,2,16,ward
+C09,苍野马集,Pasture fair,north,S,trade,horse,逐草轻骑,Steppe riders,26,stable,5,9,3,wells
+C10,江夏漕仓,Canal granary,south,L,farm,navy,巡江水师,River patrol,20,housing,8,4,4,charity
+C11,柳溪梯田,Willow terraces,south,S,farm,bow,柳枝猎弓,Willow hunters,20,farm,12,2,2,seed
+C12,白沙盐畦,Salt pans,south,M,craft,spear,盐丁长枪,Salt wardens,17,works,3,5,12,ledger
+C13,东海百舶,Ocean emporium,south,L,trade,navy,帆影楼船,Ocean fleet,26,market,2,11,3,archive
+C14,龙骨船坊,Keel yards,south,M,craft,navy,破浪斗舰,Wave cutters,24,dock,3,4,15,tools
+C15,潮汐鱼塍,Tidal ponds,south,S,farm,bow,潮汐弓队,Tide archers,23,canal,10,4,3,wells
+C16,西峡石垒,Gorge citadel,west,L,craft,shield,巴山藤盾,Rattan guard,22,wall,2,5,13,ward
+C17,松涛木排,Cedar rafts,west,S,craft,crossbow,松弦山弩,Pine arbalests,24,armory,4,3,16,mill
+C18,朱岩石窟,Vermilion quarry,west,M,craft,engine,赤岩砲营,Redstone siege,26,works,2,4,17,tools
+C19,水巷夜市,Canal lantern fair,south,L,trade,crossbow,泽畔连弩,Marsh crossbows,18,market,4,9,2,ledger
+C20,长窑瓷埠,Dragon kilns,south,S,craft,navy,湖防水师,Lake patrol,19,works,3,5,14,loom
+C21,荷泽稻乡,Lotus paddies,south,M,farm,spear,莲塘枪队,Lotus spears,20,granary,11,3,2,plow
+C22,丝道驼市,Caravan gate,west,L,trade,horse,陇西突骑,Longxi lancers,21,tavern,3,8,6,census
+C23,泉眼沃田,Oasis orchards,west,S,farm,horse,沙泉游骑,Oasis outriders,22,canal,10,3,5,wells
+C24,悬栈商道,Cliff caravans,west,M,trade,crossbow,悬梯劲弩,Cliff crossbows,20,watch,5,8,5,archive
+C25,辽野粟仓,Millet plain,north,L,farm,spear,白穗枪阵,Millet phalanx,24,farm,9,4,3,reserve
+C26,金台锻坊,Golden forge,north,S,craft,engine,金台机造,Forge engineers,25,armory,3,3,18,mill
+C27,冰河渔埠,Winter fishery,north,M,trade,bow,冰川弓骑,Frost archers,21,market,5,7,4,loom

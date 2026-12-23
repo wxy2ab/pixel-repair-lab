@@ -1,0 +1,10 @@
+node,zh,en,output,amount,other
+field,田庄,Farmstead,grain,80,-
+fish,渔场,Fishery,grain,60,-
+wood,林场,Logging camp,wood,22,-
+stone,石场,Quarry,stone,18,-
+iron,矿脉,Iron mine,iron,14,-
+horse,牧场,Ranch,horse,4,-
+salt,盐市,Salt market,goods,10,-
+ferry,渡口,Ferry,-,0,water-cap+200
+pass,关隘,Pass,-,0,ridge

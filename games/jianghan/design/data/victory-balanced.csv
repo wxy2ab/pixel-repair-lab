@@ -1,0 +1,4 @@
+id,zh,en,open_month,streak,clock,condition_a,target_a,condition_b,target_b,condition_c,target_c,condition_d,target_d,condition_e,target_e
+economy,四海通商,Merchant League,25,6,month,value12,10000,sold12,4000,peers12,5,regions12,6,treasury,42000
+military,山河一统,Unification,25,3,month,seats,3,cities,10,secure_seats,3,-,0,-,0
+welfare,万民来归,People's Mandate,25,9,month,qualified,4,approval,75,order,70,health,75,food_months,3

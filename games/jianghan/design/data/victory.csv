@@ -1,0 +1,5 @@
+id,zh,en,open_month,streak,clock,condition_a,target_a,condition_b,target_b,condition_c,target_c,condition_d,target_d,condition_e,target_e
+military,山河一统,Unification,25,3,month,seats,4,cities,10,secure_seats,4,-,0,-,0
+politics,九郡共主,High Protector,25,2,september,votes,6,own_seat,1,reputation,60,-,0,-,0
+economy,四海通商,Merchant League,25,3,month,value12,6000,sold12,1800,peers12,3,regions12,5,treasury,18000
+welfare,万民来归,People's Mandate,25,6,month,qualified,4,approval,75,order,70,health,75,food_months,3

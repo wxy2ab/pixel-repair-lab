@@ -1,0 +1,85 @@
+
+.pol-surface { line-height:1.52; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.pol-surface :where(.jh-section,.stack,.row,.pol-card,.pol-line) { min-width:0 }
+.pol-surface .stack { align-content:start }
+.pol-surface .row { margin-top:7px }
+.pol-surface .row:empty { display:none }
+.pol-surface label { display:grid; gap:5px; min-width:0; font-size:.88em; color:var(--muted); margin-bottom:7px }
+.pol-surface select,.pol-surface input {
+  border-radius:6px; border:1px solid var(--line); background:#0c2423; color:var(--ink);
+  padding:8px 10px; font:inherit; font-size:16px; width:100%; min-width:0; max-width:100%; min-height:42px;
+}
+.pol-surface button { min-height:38px; max-width:100%; text-wrap:pretty }
+.pol-surface select:focus-visible,.pol-surface input:focus-visible { outline:2px solid var(--teal); outline-offset:1px }
+.pol-line,.pol-bio,.pol-metrics { display:flex; align-items:center; flex-wrap:wrap; gap:7px; justify-content:space-between }
+.pol-line { padding:7px 0 }
+.pol-line + .pol-line { border-top:1px solid var(--line) }
+.pol-line .row { margin:0 }
+.pol-metrics { margin:9px 0; gap:5px; align-items:stretch }
+.pol-metrics .jh-stat { flex:1 1 64px; display:flex; flex-direction:column; gap:1px; text-align:center; padding:6px 5px }
+.pol-metrics .jh-stat span:first-child,.pol-note { font-size:.88em }
+.pol-note { margin:7px 0; line-height:1.6 }
+.pol-card { border:1px solid var(--line); padding:11px 14px; border-radius:9px; background:linear-gradient(125deg,#8fcabd0a,#071c2050) }
+.pol-card .pol-line:first-child { padding:0 }
+.pol-duo,.pol-split,.pol-units,.pol-abilities,.pol-market { display:grid; gap:10px }
+.pol-duo { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.pol-split { grid-template-columns:minmax(180px,28%) minmax(0,1fr); gap:14px; align-items:start }
+.pol-units { grid-template-columns:1fr 1fr 1.3fr; gap:6px }
+.pol-units label { align-content:end; margin-bottom:0 }
+.pol-abilities { grid-template-columns:repeat(5,minmax(0,1fr)); margin:14px 0; gap:8px }
+.pol-abilities div { color:var(--muted); font-size:.87em }
+.pol-abilities b { color:var(--ink); display:block; font-size:1.32em; margin-bottom:4px }
+.pol-abilities i { display:block; height:4px; background:linear-gradient(90deg,var(--teal) var(--a),var(--line) var(--a)); border-radius:2px }
+.pol-bio { justify-content:start; flex-wrap:nowrap; gap:14px; font-size:.93em }
+.pol-bio .portrait { flex:none; box-shadow:0 0 0 1px var(--gold),0 4px 15px #06161770 }
+.pol-bio strong { font-size:1.4em; letter-spacing:.04em; margin-right:.7em; color:var(--gold) }
+.pol-roster { display:grid; align-content:start; gap:7px; max-height:55vh; overflow:auto; padding:2px }
+.pol-roster button { display:flex; align-items:center; gap:10px; text-align:left; padding:9px }
+.pol-roster .portrait { flex:none }
+.pol-roster button small { display:block; margin-top:2px; font-size:.81em; color:var(--muted) }
+.pol-roster button { justify-content:flex-start; }
+.pol-roster button.active { border-left:3px solid var(--gold) }
+.pol-star { font-size:.72em; font-style:normal; color:var(--gold) }
+.pol-tabs { margin:0 0 13px }
+.pol-life { font-family:var(--serif); line-height:1.85; font-size:1.06em; letter-spacing:.03em; margin-top:11px; padding:9px 0 0; border-top:1px solid var(--line) }
+html:lang(en) .pol-life { letter-spacing:0; font-size:1em; line-height:1.55 }
+.pol-letter {
+  padding:15px 18px; border:1px solid #caa96c88; border-radius:6px;
+  background:linear-gradient(135deg,#5f48224d,#291d1259);
+  box-shadow:inset 0 0 0 4px #ac814c12;
+}
+.pol-letter h3 { color:var(--gold); margin:7px 0 }
+.pol-past { line-height:1.6 }
+.pol-past summary { color:var(--gold); cursor:pointer; padding:7px 0 }
+.pol-past p,.pol-past h4 { margin:4px 0 }
+.pol-letter>small,.pol-letter>p { margin:5px 0; line-height:1.7 }
+.pol-replies { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:11px 0 }
+.pol-reply { flex-direction:column;gap:1px;padding:9px 5px }
+.pol-reply strong { font-size:1em;color:var(--gold) }
+.pol-reply small { color:var(--ink); font-size:.83em }
+.pol-index { max-height:59vh }
+.pol-market { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px }
+.pol-market button { display:flex; align-items:center; flex-direction:column; padding:9px 3px; gap:2px; font-size:.95em }
+.pol-market button b { font-size:1.15em }
+.pol-market button small { font-size:.82em }
+@media (max-width:760px) {
+  .pol-split,.pol-duo { grid-template-columns:minmax(0,1fr) }
+  .pol-market { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .pol-roster { display:flex; overflow-x:auto; scrollbar-width:thin; scroll-snap-type:x proximity }
+  .pol-roster button { flex:none; min-width:125px; max-width:204px; scroll-snap-align:start }
+  .pol-surface button { min-height:43px }
+  .pol-surface .jh-section { max-width:100% }
+  .pol-surface .jh-stat { padding:4px 3px }
+  .pol-bio { gap:10px }
+  .pol-card { padding:11px }
+}
+@media (max-width:430px) {
+  .pol-surface { font-size:.91em }
+  .pol-abilities { gap:5px }
+  .pol-abilities div { font-size:.78em }
+  .pol-bio .portrait { --size:72px!important }
+  .pol-units label { font-size:.82em }
+  .pol-letter { padding:10px 12px }
+  .pol-replies { grid-template-columns:1fr }
+  .pol-tabs button { padding:5px 8px }
+}

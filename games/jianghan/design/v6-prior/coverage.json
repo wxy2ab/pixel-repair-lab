@@ -1,0 +1,245 @@
+{
+  "C01": {
+    "games": 1800,
+    "fought": 1800,
+    "affected": 1800,
+    "participations": 3833,
+    "main": 4459,
+    "drill": 0,
+    "cover": 0
+  },
+  "C02": {
+    "games": 1800,
+    "fought": 1400,
+    "affected": 1393,
+    "participations": 3461,
+    "main": 332,
+    "drill": 2379,
+    "cover": 379
+  },
+  "C03": {
+    "games": 1800,
+    "fought": 1051,
+    "affected": 340,
+    "participations": 1273,
+    "main": 216,
+    "drill": 655,
+    "cover": 0
+  },
+  "C04": {
+    "games": 1800,
+    "fought": 1208,
+    "affected": 540,
+    "participations": 4265,
+    "main": 2192,
+    "drill": 0,
+    "cover": 0
+  },
+  "C05": {
+    "games": 1800,
+    "fought": 1134,
+    "affected": 1119,
+    "participations": 3701,
+    "main": 6918,
+    "drill": 0,
+    "cover": 0
+  },
+  "C06": {
+    "games": 1800,
+    "fought": 508,
+    "affected": 242,
+    "participations": 829,
+    "main": 83,
+    "drill": 627,
+    "cover": 185
+  },
+  "C07": {
+    "games": 1800,
+    "fought": 1799,
+    "affected": 1014,
+    "participations": 8513,
+    "main": 2442,
+    "drill": 0,
+    "cover": 0
+  },
+  "C08": {
+    "games": 1800,
+    "fought": 1720,
+    "affected": 955,
+    "participations": 6840,
+    "main": 5175,
+    "drill": 0,
+    "cover": 0
+  },
+  "C09": {
+    "games": 1800,
+    "fought": 1478,
+    "affected": 357,
+    "participations": 2852,
+    "main": 904,
+    "drill": 0,
+    "cover": 0
+  },
+  "C10": {
+    "games": 1800,
+    "fought": 675,
+    "affected": 327,
+    "participations": 1162,
+    "main": 1440,
+    "drill": 0,
+    "cover": 0
+  },
+  "C11": {
+    "games": 1800,
+    "fought": 1255,
+    "affected": 959,
+    "participations": 2924,
+    "main": 3576,
+    "drill": 0,
+    "cover": 0
+  },
+  "C12": {
+    "games": 1800,
+    "fought": 1422,
+    "affected": 393,
+    "participations": 3317,
+    "main": 379,
+    "drill": 53,
+    "cover": 306
+  },
+  "C13": {
+    "games": 1800,
+    "fought": 683,
+    "affected": 682,
+    "participations": 810,
+    "main": 3226,
+    "drill": 0,
+    "cover": 0
+  },
+  "C14": {
+    "games": 1800,
+    "fought": 749,
+    "affected": 369,
+    "participations": 798,
+    "main": 617,
+    "drill": 667,
+    "cover": 0
+  },
+  "C15": {
+    "games": 1800,
+    "fought": 532,
+    "affected": 532,
+    "participations": 779,
+    "main": 1798,
+    "drill": 0,
+    "cover": 0
+  },
+  "C16": {
+    "games": 1800,
+    "fought": 1541,
+    "affected": 588,
+    "participations": 4043,
+    "main": 3998,
+    "drill": 0,
+    "cover": 0
+  },
+  "C17": {
+    "games": 1800,
+    "fought": 1722,
+    "affected": 1008,
+    "participations": 4267,
+    "main": 3149,
+    "drill": 0,
+    "cover": 0
+  },
+  "C18": {
+    "games": 1800,
+    "fought": 1681,
+    "affected": 1422,
+    "participations": 4806,
+    "main": 3336,
+    "drill": 0,
+    "cover": 0
+  },
+  "C19": {
+    "games": 1800,
+    "fought": 812,
+    "affected": 370,
+    "participations": 1643,
+    "main": 1343,
+    "drill": 0,
+    "cover": 0
+  },
+  "C20": {
+    "games": 1800,
+    "fought": 919,
+    "affected": 765,
+    "participations": 1984,
+    "main": 1944,
+    "drill": 0,
+    "cover": 0
+  },
+  "C21": {
+    "games": 1800,
+    "fought": 861,
+    "affected": 489,
+    "participations": 1902,
+    "main": 1924,
+    "drill": 0,
+    "cover": 0
+  },
+  "C22": {
+    "games": 1800,
+    "fought": 1773,
+    "affected": 1194,
+    "participations": 8066,
+    "main": 4719,
+    "drill": 0,
+    "cover": 0
+  },
+  "C23": {
+    "games": 1800,
+    "fought": 1573,
+    "affected": 534,
+    "participations": 3070,
+    "main": 854,
+    "drill": 0,
+    "cover": 0
+  },
+  "C24": {
+    "games": 1800,
+    "fought": 1723,
+    "affected": 1719,
+    "participations": 5749,
+    "main": 17825,
+    "drill": 0,
+    "cover": 0
+  },
+  "C25": {
+    "games": 1800,
+    "fought": 1637,
+    "affected": 703,
+    "participations": 5056,
+    "main": 2407,
+    "drill": 0,
+    "cover": 0
+  },
+  "C26": {
+    "games": 1800,
+    "fought": 1357,
+    "affected": 743,
+    "participations": 3216,
+    "main": 1185,
+    "drill": 0,
+    "cover": 0
+  },
+  "C27": {
+    "games": 1800,
+    "fought": 1288,
+    "affected": 306,
+    "participations": 2644,
+    "main": 430,
+    "drill": 43,
+    "cover": 0
+  }
+}

@@ -1,0 +1,8 @@
+id,zh,en,style,aim,frontReady,rearguard,attackPct,marketBias,pactBias,warBias,giftInterval
+F1,临川,Linchuan,balanced,politics,300,60,100,0,0,0,3
+F2,安陵,Anling,intrigue,politics,300,60,110,2,6,4,3
+F3,朔原,Shuoyuan,expansion,military,340,60,110,-4,-6,10,8
+F4,江陵,Jiangling,steward,welfare,280,80,120,6,4,-3,4
+F5,临海,Linhai,merchant,economy,280,60,120,10,2,-5,4
+F6,巴山,Bashan,sentinel,military,320,80,120,2,5,0,5
+N,独立城,Independent,local,local,140,100,0,0,0,-8,0
