@@ -1,0 +1,7 @@
+item,zh,en,base,target,reserve,load,cap0
+grain,粮食,Grain,2,6H,4H,1,18000
+wood,木材,Timber,6,300,180,2,1000
+stone,石料,Stone,6,200,120,3,1000
+iron,铁矿,Iron,12,120,72,3,500
+horse,战马,Horses,40,50,30,10,150
+goods,商品,Goods,10,120,72,1,500

@@ -1,0 +1,201 @@
+/* The battle sheet contains a 9×5 board in every orientation. Commands flow
+   below it when the sheet itself is narrow, independent of the viewport. */
+.war-panel, .wb-arena {
+  width:100%;
+  min-width:0;
+  container:war / inline-size;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+  line-height:1.5;
+}
+:is(.war-panel,.wb-arena) :is(.stack,.grid2,.row,.jh-section,button,select,label) {
+  min-width:0;
+  max-width:100%;
+}
+:is(.war-panel,.wb-arena) .grid2 { align-items:start; }
+:is(.war-panel,.wb-arena) :is(button,summary) {
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  cursor:pointer;
+}
+:is(.war-panel,.wb-arena) button { min-height:38px; line-height:1.25; white-space:normal; }
+.war-panel button:disabled { opacity:.48; cursor:default; }
+.war-band { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr)); }
+.war-band .jh-stat { border-left:2px solid #dab07163; background:#f9db9d08; padding:6px 10px; display:grid; gap:2px; }
+.war-band .jh-stat span:last-child { font-size:1.12em; color:var(--gold); font-weight:700; }
+.war-control,.war-count { display:grid; grid-template-columns:minmax(5em,auto) minmax(0,1fr); align-items:center; gap:8px; }
+.war-count { grid-template-columns:minmax(0,1fr) minmax(4em,6em) 3.4em; }
+.war-count small,.war-log,.war-hint { font-size:13px; line-height:1.6; color:var(--muted); }
+.war-control select,.war-count input {
+  width:100%;
+  min-width:0;
+  min-height:38px;
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:6px;
+  background:#0e2424;
+  font-size:16px;
+  padding:5px 8px;
+}
+.war-record { border-bottom:1px solid var(--line); }
+.war-record summary,.war-log summary { color:var(--gold); padding:8px 0; }
+.war-log ol { padding:0; margin:0; max-height:16em; overflow:auto; }
+.war-log li { list-style:none; display:flex; align-items:baseline; gap:8px; padding:4px 0; border-top:1px solid var(--line); }
+.war-log li span { flex:0 0 2em; text-align:center; background:#d6a65b12; color:var(--gold); }
+.wb-arena { max-width:1180px; margin:0 auto; }
+.wb-header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0 12px; color:var(--gold); }
+.wb-header h2 { font:600 clamp(18px,3cqw,25px)/1.25 "STKaiti","KaiTi",serif; margin:0; }
+.wb-header b { font-size:14px; white-space:nowrap; }
+.wb-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,31%); align-items:start; gap:18px; }
+.wb-table,.wb-controls { min-width:0; display:grid; align-content:start; gap:10px; }
+.wb-table { container:board / inline-size; }
+.wb-team-0 { --flag:#78e7cd; --base:#0d554c; --deep:#092f2d; }
+.wb-team-1 { --flag:#ffab90; --base:#902f26; --deep:#522019; }
+.wb-armies { display:grid; gap:6px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.wb-roster {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 12px;
+  line-height:1.45;
+  font-size:clamp(12px,2.4cqw,15px);
+  background:linear-gradient(100deg,var(--deep),transparent);
+  border-left:3px solid var(--flag);
+}
+.wb-roster .portrait { flex-shrink:0; }
+.wb-roster>div { flex:1; min-width:0; }
+.wb-roster b { color:var(--flag); }
+.wb-meter { margin-top:5px; height:3px; background:#f5eee12e; }
+.wb-meter i { display:block; height:100%; background:var(--flag); }
+.wb-board {
+  display:grid;
+  grid-template-columns:repeat(9,minmax(0,1fr));
+  grid-template-rows:repeat(5,minmax(0,1fr));
+  aspect-ratio:9/5.4;
+  min-width:0;
+  padding:clamp(3px,1.1cqw,9px);
+  gap:1px;
+  isolation:isolate;
+  border:1px solid #dfbc77;
+  border-radius:5px;
+  box-shadow:0 10px 25px #0004,inset 0 0 0 3px #312e24,inset 0 0 0 4px #a47c45;
+  background:radial-gradient(ellipse at 35% 20%,#998964,#615542);
+}
+.wb-board button.wb-tile {
+  position:relative;
+  display:grid;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  gap:0;
+  place-items:center;
+  margin:0;
+  padding:0;
+  min-width:0;
+  min-height:0;
+  height:100%;
+  width:100%;
+  color:#303f32;
+  border:none;
+  border-radius:0;
+  box-shadow:none;
+  background:linear-gradient(115deg,#ffedba33,#65562d0a),var(--ground,#c6b68c);
+  transform:none;
+  overflow:hidden;
+  line-height:1;
+}
+.wb-board button.wb-tile:nth-child(3n+1) { background-image:linear-gradient(55deg,#86714614,#ffe9b414); }
+.wb-board button.wb-tile:hover,.wb-board button.wb-tile:focus-visible { filter:brightness(1.1); outline:2px solid var(--gold); outline-offset:-2px; }
+.wb-ground-x { --ground:#8a8875; }
+.wb-ground-g { --ground:#b58652; }
+.wb-ground-h { --ground:#c0aa79; }
+.wb-ground-f { --ground:#94a878; }
+.wb-ground-w { --ground:#7ca5a1; }
+.wb-ground-s { --ground:#99bab0; }
+.wb-tile svg { position:absolute; width:88%; fill:#233f3233; stroke:#233528; stroke-width:1.6; opacity:.75; pointer-events:none; }
+.wb-coord { position:absolute; top:5%; left:7%; color:#443317aa; font:600 clamp(9px,1.65cqw,13px)/1.2 serif; }
+.wb-gate { padding:3px 5px; font-size:clamp(12px,3cqw,21px); color:#f9d592; position:absolute; bottom:0; background:#422510; border-radius:3px; }
+.wb-piece {
+  position:relative;
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  width:86%;
+  max-height:94%;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle at 40% 25%,var(--base) 30%,var(--deep));
+  color:#fff5d9;
+  font:700 clamp(13px,4cqw,30px)/1 "STKaiti","KaiTi",serif;
+  text-shadow:0 1px 2px #100b04;
+  box-shadow:0 2px 3px #2013008a,inset 0 0 0 1px var(--deep),inset 0 0 0 2px var(--flag);
+}
+.wb-piece small { font:700 clamp(10px,2.5cqw,20px)/1 system-ui,sans-serif; color:#fff2ce; }
+.wb-guard { border-radius:20% 20% 45% 45%; }
+.wb-board button.wb-reachable { --ground:#7dc1a6; box-shadow:inset 0 0 0 1px #00695ead; }
+.wb-dot { color:#0b544a; font-size:clamp(14px,4cqw,30px); font-weight:700; }
+.wb-board button.wb-hit { box-shadow:inset 0 0 0 clamp(2px,.55cqw,4px) #ac301b; }
+.wb-board button.wb-deploy { --ground:#e5cb91; }
+.wb-board button.wb-selected { outline:clamp(2px,.55cqw,4px) solid #ffe279; outline-offset:-3px; z-index:1; }
+.wb-board .wb-active .wb-piece { box-shadow:inset 0 0 0 2px #ffeb9c,0 0 0 2px #594216,0 0 10px #ffdb6a; }
+.wb-note { min-height:1.7em; color:var(--gold); text-align:center; font-size:14px; }
+.wb-orders { display:grid; gap:6px; }
+.wb-order { display:flex; gap:8px; align-items:center; padding:9px 12px; }
+.wb-order small { opacity:.89; }
+.wb-damage { padding:8px 12px; color:var(--ink); background:#fa805d17; border-left:2px solid var(--red); }
+.wb-damage b { color:var(--red); }
+.wf-river {
+  display:flex;
+  justify-content:space-evenly;
+  gap:6px;
+  background:repeating-linear-gradient(-7deg,#b1eed508 0 2px,transparent 3px 8px),linear-gradient(#103939,#1a5755);
+  border-block:1px solid #b6dac24d;
+  padding:10px;
+}
+.wf-river svg { display:block; width:min(9cqw,62px); fill:#bcd0bc3d; stroke:#bcd0bc77; stroke-width:1; }
+.wf-rescued svg { fill:var(--gold); }
+.wf-missed svg { fill:var(--red); }
+.wf-lanes { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.wf-lane { display:grid; gap:5px; background:#fff4cf0a; padding:10px; border:1px solid var(--line); }
+.wf-lane b { color:var(--gold); }
+.wf-lane small { color:var(--muted); }
+.wf-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+@container war (max-width:820px) {
+  .wb-layout { grid-template-columns:1fr; gap:6px; }
+  .wb-table { gap:6px; }
+  .wb-controls .jh-section { padding:10px; }
+  .wb-controls .stack { gap:8px; }
+  .wb-orders { grid-template-columns:repeat(auto-fit,minmax(122px,1fr)); }
+  .wb-order { display:grid; text-align:left; gap:3px; padding:7px; }
+}
+@container war (max-width:580px) {
+  .war-panel .grid2,.wb-arena .grid2 { grid-template-columns:1fr; gap:8px; }
+  .war-panel .row,.wb-arena .row { gap:6px; }
+  .war-band { grid-template-columns:repeat(2,1fr); gap:5px; }
+  .wb-roster { padding:6px 7px; }
+  .wb-roster .portrait { display:none; }
+  .wb-header { padding:3px 0 8px; }
+  .wb-note { font-size:12px; }
+  .wb-board { aspect-ratio:9/5.9; }
+  .wb-controls,.wb-controls .war-hint { font-size:13px; }
+  .wb-arena :is(.row,.wf-actions) button { padding:6px 9px; }
+}
+@container board (max-width:365px) {
+  .wb-board { aspect-ratio:9/6.3; }
+  .wb-piece { width:96%; }
+  .wb-gate { font-size:11px; padding:2px; }
+}
+
+.war-doctrine {
+  min-width:0;
+  padding:7px 10px;
+  background:linear-gradient(100deg,#936b2929,#e8c38308);
+  border-inline-start:2px solid var(--gold);
+  overflow-wrap:anywhere;
+}
+.war-doctrine b { font-size:14px; color:var(--gold); }
+.war-doctrine small { font-size:13px; color:var(--ink); }
+.wb-piece.wb-local { box-shadow:inset 0 0 0 2px #eaca7c, 0 2px 3px #2013008a; }
+.wb-local:before {
+  position:absolute; content:""; right:2%; top:3%;
+  width:24%; aspect-ratio:1; background:#ffe2a0;
+  border:1px solid #49351b; transform:rotate(45deg);
+}

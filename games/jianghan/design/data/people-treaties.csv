@@ -1,0 +1,9 @@
+id,zh,en,months,fee,minRelation,minReputation,threshold,bias
+commerce,通商,Trade,12,60,-20,0,2,market
+passage,过境,Transit,12,60,-10,0,10,market
+truce,停战,Ceasefire,6,0,-100,0,0,pact
+alliance,结盟,Alliance,12,120,25,45,32,pact
+endorse,拥立,Endorsement,24,240,50,60,58,pact
+campaign,合攻,Joint Campaign,3,120,25,40,40,war
+ransom,赎回,Ransom,0,300,-100,0,0,none
+accede,归附,Accession,0,600,80,65,88,pact

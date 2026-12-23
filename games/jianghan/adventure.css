@@ -1,0 +1,119 @@
+.adv-root {
+  container: realm-adventure / inline-size;
+  --adv-edge:#d9c08b38;
+  --adv-paper:linear-gradient(110deg,#2b4942aa,#122c2c99);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+  line-height:1.55;
+}
+.adv-root :is(.stack,.row,.jh-section,.adv-two,.adv-choice>div,.adv-route>div,.adv-rider>div,.adv-select) {
+  min-width:0;
+  max-width:100%;
+}
+.adv-root :is(.adv-select,.adv-route p,.adv-story p,.adv-rider) { margin:0 }
+.adv-root small { font-size:13px;line-height:1.55 }
+.adv-root :is(button,select) { min-height:40px }
+.adv-root .jh-section>.stack { gap:9px }
+.adv-root .jh-section>.row { margin-top:10px }
+.adv-root h3 { font-family:var(--serif);font-size:20px }
+.adv-root .adv-route b,.adv-story h3 { font-size:22px;font-family:var(--serif);font-weight:600;letter-spacing:.05em }
+.adv-select { display:flex;align-items:center;gap:10px }
+.adv-select>span { color:var(--muted);flex-shrink:0 }
+.adv-select select { flex:1;min-width:0;max-width:430px }
+.adv-rider { display:flex;align-items:center;gap:12px }
+.adv-root .jh-section>.adv-rider { padding-block:10px }
+.adv-rider small { margin-top:3px }
+.adv-root .adv-two,.adv-vault { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px }
+.adv-vault { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start }
+.adv-root .adv-two>.jh-section { display:flex;flex-direction:column }
+.adv-root .adv-two>.jh-section>.stack { flex:1;display:flex;flex-direction:column;align-items:stretch }
+.adv-root .adv-two>.jh-section>.stack>:is(.row,button):last-child { margin-top:auto }
+.adv-story,.adv-route,.adv-choice {
+  background:var(--adv-paper);
+  border:1px solid var(--adv-edge);
+  border-radius:5px;
+  padding:16px;
+}
+.adv-story {
+  position:relative;
+  overflow:hidden;
+  box-shadow:inset 3px 0 #c7a66f;
+  padding:18px 22px;
+  background:radial-gradient(ellipse 45% 125% at 100% 0,#92703c45,transparent 75%),var(--adv-paper);
+}
+.adv-story h3 { color:var(--gold);margin:6px 0 }
+.adv-story p { max-width:70ch;line-height:1.8;letter-spacing:.025em;margin-top:4px }
+.adv-story .adv-rider { margin-top:12px;padding-top:12px;border-top:1px solid var(--line) }
+.adv-route,.adv-choice { display:flex;align-items:center;gap:13px }
+.adv-route>div,.adv-choice>div { flex:1 }
+.adv-route>button,.adv-choice>button { flex:none }
+.adv-route p { color:#e1e8db;font-size:14px }
+.adv-route>div small { color:var(--teal);margin-top:8px }
+.adv-route { border-color:var(--adv-edge);background:radial-gradient(circle at 8% 15%,var(--glow,#a2652236),transparent 60%),var(--adv-paper) }
+.adv-place-inn { --glow:#58967136 }
+.adv-place-ruins { --glow:#8168bc2d }
+.adv-place-bandit { --glow:#aa4d4038 }
+.adv-stamp {
+  color:#f4d5a0;
+  line-height:1;
+  display:grid;
+  place-items:center;
+  width:41px;
+  height:48px;
+  flex:none;
+  font:600 24px var(--serif);
+  background:linear-gradient(145deg,#a84032,#66231c);
+  outline:1px solid #f4d5a0;
+  outline-offset:-4px;
+  border-radius:3px;
+  transform:rotate(-3deg);
+}
+.adv-log { padding:6px 10px;background:#0a201d55;border:1px solid var(--line);border-radius:3px }
+.adv-log .route { font-size:14px }
+.adv-meter { display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted) }
+.adv-meter progress { width:auto;flex:1;height:8px;accent-color:var(--teal) }
+.adv-shelves { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px }
+.adv-shelves .adv-relic {
+  flex-direction:column;
+  position:relative;
+  font-size:13px;
+  padding:6px 1px;
+  gap:5px;
+  line-height:1.25;
+  background:#071c1cb3;
+  border-color:#b1ceae50;
+  transition:filter .15s;
+  min-width:0;
+}
+.adv-shelves .adv-relic.active { border-color:var(--gold);background:#6e57386b;box-shadow:inset 0 0 0 1px #e9bf7647 }
+.adv-shelves .adv-relic.empty .portrait { filter:grayscale(.8);opacity:.55 }
+.adv-shelves .adv-relic.empty:not(.active) { color:var(--muted) }
+.adv-shelves .adv-relic small { font-size:11px;margin-top:2px }
+.adv-shelves .adv-relic:not(.empty) small { color:var(--gold) }
+.adv-shelves .adv-relic .portrait { width:min(100%,var(--size));height:auto;aspect-ratio:1 }
+@container realm-adventure (max-width:710px) {
+  .adv-root .adv-two,.adv-vault { grid-template-columns:minmax(0,1fr) }
+  .adv-story,.adv-route,.adv-choice { padding:12px;gap:10px }
+  .adv-root .adv-route b,.adv-story h3 { font-size:19px }
+  .adv-root .adv-shelves .adv-relic { font-size:12px }
+  .adv-root .adv-shelves .portrait { width:35px }
+  .adv-root .adv-shelves .adv-relic:not(.empty) small { line-height:1.15 }
+  .adv-root .adv-shelves .adv-relic.empty small { display:none }
+  .adv-root .adv-shelves .adv-relic { padding:4px 2px;gap:3px }
+}
+@container realm-adventure (max-width:415px) {
+  .adv-select { gap:6px }
+  .adv-select select { font-size:13px;padding-inline:5px }
+  .adv-stamp { width:32px;height:40px;font-size:18px }
+  .adv-route p { font-size:13px }
+  .adv-route>button,.adv-choice>button { padding:5px 8px }
+  .adv-choice { flex-wrap:wrap }
+  .adv-choice>div { min-width:130px }
+  .adv-choice>button { flex:0 0 auto;min-width:74px;margin-inline-start:auto }
+  .adv-rider { gap:8px }
+  .adv-rider .portrait { width:min(45px,var(--size));height:auto;aspect-ratio:1 }
+  .adv-meter progress { min-width:0 }
+  .adv-root small { font-size:12px }
+  .adv-root .adv-shelves .adv-relic small { font-size:10px }
+  .adv-root .adv-shelves { gap:4px }
+}

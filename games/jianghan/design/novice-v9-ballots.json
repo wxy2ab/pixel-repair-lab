@@ -1,0 +1,1032 @@
+[
+  {
+    "seed": 2,
+    "old": {
+      "month": 45,
+      "winner": "F3",
+      "paths": [
+        "military"
+      ],
+      "orders": 430,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 56,
+          "supporters": [],
+          "score": 50
+        },
+        {
+          "month": 21,
+          "counties": [
+            "清江",
+            "西峡",
+            "云泽"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 70,
+          "supporters": [
+            "F1",
+            "N20",
+            "N21"
+          ],
+          "score": 62
+        },
+        {
+          "month": 33,
+          "counties": [
+            "清江",
+            "朔野",
+            "江夏",
+            "西峡",
+            "云泽",
+            "陇山"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 81,
+          "supporters": [
+            "F1",
+            "F3",
+            "F4",
+            "N20",
+            "N21"
+          ],
+          "score": 50
+        },
+        {
+          "month": 45,
+          "counties": [
+            "清江",
+            "朔野",
+            "江夏",
+            "东海",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 94,
+          "supporters": [
+            "F1",
+            "F3",
+            "F4",
+            "F5",
+            "N20",
+            "N21"
+          ],
+          "score": 56
+        }
+      ]
+    },
+    "current": {
+      "month": 45,
+      "winner": "F6",
+      "paths": [
+        "politics"
+      ],
+      "orders": 533,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡",
+            "陇山"
+          ],
+          "owned": 5,
+          "seats": 2,
+          "reputation": 52,
+          "supporters": [],
+          "score": 51
+        },
+        {
+          "month": 21,
+          "counties": [
+            "朔野",
+            "西峡",
+            "陇山"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 64,
+          "supporters": [
+            "F3",
+            "N20"
+          ],
+          "score": 64
+        },
+        {
+          "month": 33,
+          "counties": [
+            "朔野",
+            "江夏",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 78,
+          "supporters": [
+            "F3",
+            "F4",
+            "N20",
+            "N21"
+          ],
+          "score": 62
+        },
+        {
+          "month": 45,
+          "counties": [
+            "朔野",
+            "江夏",
+            "东海",
+            "西峡",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 89,
+          "supporters": [
+            "F3",
+            "F4",
+            "F5"
+          ],
+          "score": 63
+        }
+      ]
+    }
+  },
+  {
+    "seed": 3049500302,
+    "old": {
+      "month": 40,
+      "winner": "F3",
+      "paths": [
+        "military"
+      ],
+      "orders": 382,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 57,
+          "supporters": [],
+          "score": 48
+        },
+        {
+          "month": 21,
+          "counties": [
+            "西峡",
+            "云泽"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 73,
+          "supporters": [
+            "N20",
+            "N21"
+          ],
+          "score": 60
+        },
+        {
+          "month": 33,
+          "counties": [
+            "朔野",
+            "江夏",
+            "东海",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 82,
+          "supporters": [
+            "F3",
+            "F4",
+            "F5",
+            "N20",
+            "N21"
+          ],
+          "score": 50
+        }
+      ]
+    },
+    "current": {
+      "month": 45,
+      "winner": "F6",
+      "paths": [
+        "politics"
+      ],
+      "orders": 503,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡",
+            "陇山"
+          ],
+          "owned": 5,
+          "seats": 2,
+          "reputation": 53,
+          "supporters": [],
+          "score": 47
+        },
+        {
+          "month": 21,
+          "counties": [
+            "清江",
+            "朔野",
+            "西峡",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 68,
+          "supporters": [
+            "F1",
+            "F3"
+          ],
+          "score": 68
+        },
+        {
+          "month": 33,
+          "counties": [
+            "清江",
+            "朔野",
+            "江夏",
+            "东海",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 79,
+          "supporters": [
+            "F1",
+            "F3",
+            "F4",
+            "F5",
+            "N20",
+            "N21"
+          ],
+          "score": 63
+        },
+        {
+          "month": 45,
+          "counties": [
+            "清江",
+            "朔野",
+            "江夏",
+            "东海",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 90,
+          "supporters": [
+            "F1",
+            "F3",
+            "F4",
+            "F5"
+          ],
+          "score": 68
+        }
+      ]
+    }
+  },
+  {
+    "seed": 396733842,
+    "old": {
+      "month": 44,
+      "winner": "F3",
+      "paths": [
+        "military"
+      ],
+      "orders": 414,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 57,
+          "supporters": [],
+          "score": 40
+        },
+        {
+          "month": 21,
+          "counties": [
+            "西峡",
+            "云泽"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 73,
+          "supporters": [
+            "N20",
+            "N21"
+          ],
+          "score": 60
+        },
+        {
+          "month": 33,
+          "counties": [
+            "清江",
+            "朔野",
+            "东海",
+            "西峡",
+            "云泽"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 85,
+          "supporters": [
+            "F1",
+            "F3",
+            "F5",
+            "N20",
+            "N21",
+            "N22"
+          ],
+          "score": 67
+        }
+      ]
+    },
+    "current": {
+      "month": 45,
+      "winner": "F6",
+      "paths": [
+        "politics"
+      ],
+      "orders": 502,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡"
+          ],
+          "owned": 4,
+          "seats": 2,
+          "reputation": 54,
+          "supporters": [],
+          "score": 47
+        },
+        {
+          "month": 21,
+          "counties": [
+            "清江",
+            "朔野",
+            "西峡"
+          ],
+          "owned": 5,
+          "seats": 2,
+          "reputation": 66,
+          "supporters": [
+            "F1",
+            "F3",
+            "N20"
+          ],
+          "score": 63
+        },
+        {
+          "month": 33,
+          "counties": [
+            "清江",
+            "朔野",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 77,
+          "supporters": [
+            "F1",
+            "F3",
+            "N21"
+          ],
+          "score": 71
+        },
+        {
+          "month": 45,
+          "counties": [
+            "清江",
+            "朔野",
+            "东海",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 88,
+          "supporters": [
+            "F1",
+            "F3",
+            "F5"
+          ],
+          "score": 71
+        }
+      ]
+    }
+  },
+  {
+    "seed": 709939492,
+    "old": {
+      "month": 25,
+      "winner": "F6",
+      "paths": [
+        "economy"
+      ],
+      "orders": 281,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 56,
+          "supporters": [],
+          "score": 47
+        },
+        {
+          "month": 21,
+          "counties": [
+            "西峡",
+            "云泽"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 73,
+          "supporters": [
+            "N20",
+            "N21"
+          ],
+          "score": 60
+        }
+      ]
+    },
+    "current": {
+      "month": 43,
+      "winner": "F5",
+      "paths": [
+        "economy"
+      ],
+      "orders": 504,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡",
+            "陇山"
+          ],
+          "owned": 5,
+          "seats": 2,
+          "reputation": 50,
+          "supporters": [],
+          "score": 54
+        },
+        {
+          "month": 21,
+          "counties": [
+            "朔野",
+            "西峡",
+            "陇山"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 66,
+          "supporters": [
+            "F3",
+            "N20"
+          ],
+          "score": 64
+        },
+        {
+          "month": 33,
+          "counties": [
+            "朔野",
+            "江夏",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 80,
+          "supporters": [
+            "F3",
+            "F4",
+            "N20",
+            "N21"
+          ],
+          "score": 63
+        }
+      ]
+    }
+  },
+  {
+    "seed": 2687479394,
+    "old": {
+      "month": 45,
+      "winner": "F6",
+      "paths": [
+        "politics"
+      ],
+      "orders": 420,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 55,
+          "supporters": [],
+          "score": 49
+        },
+        {
+          "month": 21,
+          "counties": [
+            "西峡",
+            "云泽"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 71,
+          "supporters": [
+            "N20",
+            "N21"
+          ],
+          "score": 60
+        },
+        {
+          "month": 33,
+          "counties": [
+            "清江",
+            "朔野",
+            "江夏",
+            "东海",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 82,
+          "supporters": [
+            "F1",
+            "F3",
+            "F4",
+            "F5",
+            "N20",
+            "N21"
+          ],
+          "score": 55
+        },
+        {
+          "month": 45,
+          "counties": [
+            "清江",
+            "朔野",
+            "江夏",
+            "东海",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 91,
+          "supporters": [
+            "F1",
+            "F3",
+            "F4",
+            "F5",
+            "N20",
+            "N21"
+          ],
+          "score": 54
+        }
+      ]
+    },
+    "current": {
+      "month": 45,
+      "winner": "F6",
+      "paths": [
+        "politics"
+      ],
+      "orders": 516,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡"
+          ],
+          "owned": 4,
+          "seats": 2,
+          "reputation": 49,
+          "supporters": [],
+          "score": 47
+        },
+        {
+          "month": 21,
+          "counties": [
+            "清江",
+            "朔野",
+            "西峡",
+            "陇山"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 62,
+          "supporters": [
+            "F1",
+            "F3"
+          ],
+          "score": 66
+        },
+        {
+          "month": 33,
+          "counties": [
+            "清江",
+            "朔野",
+            "江夏",
+            "西峡",
+            "云泽",
+            "陇山"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 79,
+          "supporters": [
+            "F1",
+            "F3",
+            "F4",
+            "N20",
+            "N21"
+          ],
+          "score": 64
+        },
+        {
+          "month": 45,
+          "counties": [
+            "清江",
+            "朔野",
+            "江夏",
+            "东海",
+            "西峡",
+            "云泽",
+            "陇山"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 88,
+          "supporters": [
+            "F1",
+            "F3",
+            "F4",
+            "F5",
+            "N21"
+          ],
+          "score": 61
+        }
+      ]
+    }
+  },
+  {
+    "seed": 1249592732,
+    "old": {
+      "month": 54,
+      "winner": "F3",
+      "paths": [
+        "military"
+      ],
+      "orders": 472,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 56,
+          "supporters": [],
+          "score": 49
+        },
+        {
+          "month": 21,
+          "counties": [
+            "西峡",
+            "云泽"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 74,
+          "supporters": [
+            "N20",
+            "N21"
+          ],
+          "score": 60
+        },
+        {
+          "month": 33,
+          "counties": [
+            "江夏",
+            "西峡",
+            "云泽"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 86,
+          "supporters": [
+            "F4",
+            "N20",
+            "N21"
+          ],
+          "score": 44
+        },
+        {
+          "month": 45,
+          "counties": [
+            "江夏",
+            "西峡",
+            "云泽"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 95,
+          "supporters": [
+            "F4",
+            "N20",
+            "N21"
+          ],
+          "score": 44
+        }
+      ]
+    },
+    "current": {
+      "month": 45,
+      "winner": "F6",
+      "paths": [
+        "politics"
+      ],
+      "orders": 511,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡",
+            "陇山"
+          ],
+          "owned": 5,
+          "seats": 2,
+          "reputation": 49,
+          "supporters": [],
+          "score": 49
+        },
+        {
+          "month": 21,
+          "counties": [
+            "朔野",
+            "西峡",
+            "云泽",
+            "陇山"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 66,
+          "supporters": [
+            "F3",
+            "N20",
+            "N21"
+          ],
+          "score": 66
+        },
+        {
+          "month": 33,
+          "counties": [
+            "朔野",
+            "江夏",
+            "东海",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 79,
+          "supporters": [
+            "F3",
+            "F4",
+            "F5",
+            "N20",
+            "N21"
+          ],
+          "score": 66
+        },
+        {
+          "month": 45,
+          "counties": [
+            "清江",
+            "朔野",
+            "江夏",
+            "东海",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 88,
+          "supporters": [
+            "F1",
+            "F3",
+            "F4",
+            "F5",
+            "N20"
+          ],
+          "score": 66
+        }
+      ]
+    }
+  },
+  {
+    "seed": 4228234545,
+    "old": {
+      "month": 44,
+      "winner": "F3",
+      "paths": [
+        "military"
+      ],
+      "orders": 397,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 57,
+          "supporters": [],
+          "score": 47
+        },
+        {
+          "month": 21,
+          "counties": [
+            "西峡",
+            "云泽"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 73,
+          "supporters": [
+            "N20",
+            "N21"
+          ],
+          "score": 60
+        },
+        {
+          "month": 33,
+          "counties": [
+            "朔野",
+            "东海",
+            "西峡",
+            "云泽",
+            "辽东"
+          ],
+          "owned": 4,
+          "seats": 1,
+          "reputation": 83,
+          "supporters": [
+            "F3",
+            "F5",
+            "N20",
+            "N21"
+          ],
+          "score": 53
+        }
+      ]
+    },
+    "current": {
+      "month": 45,
+      "winner": "F6",
+      "paths": [
+        "politics"
+      ],
+      "orders": 531,
+      "ballots": [
+        {
+          "month": 9,
+          "counties": [
+            "西峡",
+            "陇山"
+          ],
+          "owned": 5,
+          "seats": 2,
+          "reputation": 56,
+          "supporters": [],
+          "score": 49
+        },
+        {
+          "month": 21,
+          "counties": [
+            "清江",
+            "朔野",
+            "西峡",
+            "陇山"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 67,
+          "supporters": [
+            "F1",
+            "F3"
+          ],
+          "score": 66
+        },
+        {
+          "month": 33,
+          "counties": [
+            "清江",
+            "朔野",
+            "东海",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 80,
+          "supporters": [
+            "F1",
+            "F3",
+            "F5",
+            "N20",
+            "N21"
+          ],
+          "score": 65
+        },
+        {
+          "month": 45,
+          "counties": [
+            "清江",
+            "朔野",
+            "东海",
+            "西峡",
+            "云泽",
+            "陇山",
+            "辽东"
+          ],
+          "owned": 6,
+          "seats": 2,
+          "reputation": 89,
+          "supporters": [
+            "F1",
+            "F3",
+            "F5",
+            "N20"
+          ],
+          "score": 58
+        }
+      ]
+    }
+  }
+]

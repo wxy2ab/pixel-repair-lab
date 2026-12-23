@@ -1,0 +1,60 @@
+id,zh,en,level,branch,cash,wood,stone,iron,months,labor,extra,effect
+hall,县衙,County Office,1,-,0,0,0,0,0,0,start,slots3
+hall,郡府,Prefecture Office,2,-,900,120,100,10,3,100,-,slots5
+hall,州府,Provincial Office,3,-,1800,220,180,35,4,140,archive,slots7
+housing,民居,Housing,1,-,0,0,0,0,0,0,start,house1200
+housing,坊里,Residential Ward,2,-,480,95,35,0,2,80,-,house1600
+housing,新城,Outer Ward,3,-,980,180,90,10,3,120,-,house2000
+granary,粮仓,Granary,1,-,0,0,0,0,0,0,start,grain18000
+granary,义仓,Relief Granary,2,-,450,90,35,0,2,70,-,grain26000
+granary,常平仓,Reserve Granary,3,-,950,160,90,10,3,100,-,grain36000
+farm,农田,Fields,1,-,0,0,0,0,0,0,start,farm600
+farm,垦田,Reclaimed Fields,2,-,520,60,20,10,2,100,-,farm750
+farm,沃野,Expanded Fields,3,-,1080,120,65,25,3,150,plow,farm900
+market,集市,Market,1,-,0,0,0,0,0,0,start,trade120
+market,商行,Trading House,2,-,600,90,35,0,2,80,-,trade200
+market,商会,Merchant Guild,3,-,1400,180,80,20,3,120,-,trade280
+works,工坊,Workshop,1,-,0,0,0,0,0,0,start,craft150
+works,匠作坊,Artisan Hall,2,-,530,70,50,20,2,70,-,craft200
+works,百工坊,Great Workshop,3,-,1150,160,100,40,3,110,-,craft250
+barracks,兵营,Barracks,1,-,0,0,0,0,0,0,start,war
+barracks,大营,Field Camp,2,-,650,100,50,20,2,90,-,war
+barracks,都督营,Command Camp,3,-,1400,160,130,40,3,120,-,war
+wall,城墙,City Wall,1,-,0,0,0,0,0,0,start,war
+wall,砖城,Brick Rampart,2,-,700,55,140,10,3,100,-,war
+wall,重城,Inner Rampart,3,-,1550,100,260,25,4,150,-,war
+canal,水渠,Canal,1,-,370,30,55,0,2,60,-,shield10
+canal,渠堰,Weir,2,-,620,55,95,5,2,85,-,shield20
+canal,水网,Canal Network,3,-,1180,105,175,15,3,120,-,shield30
+clinic,医馆,Clinic,1,-,330,45,20,0,1,50,-,health1
+clinic,药局,Dispensary,2,-,650,90,40,0,2,70,-,health2
+clinic,济民院,Public Infirmary,3,-,1250,155,75,10,3,100,-,health3
+academy,书院,Academy,1,-,480,70,25,0,2,60,-,study2
+academy,藏书阁,Library,2,-,850,130,60,0,2,90,-,study4
+academy,学宫,College,3,-,1500,205,115,10,3,130,-,study6
+tavern,酒馆,Tavern,1,-,320,50,15,0,1,50,-,hire8
+tavern,客栈,Inn,2,-,720,110,30,0,2,75,-,hire16
+dock,码头,Wharf,1,-,460,95,25,10,2,80,water,wharf
+dock,商业港,Trade Port,2,commercial,760,140,45,10,2,90,-,trade
+dock,商埠,Trade Hub,3,commercial,1450,210,100,20,3,120,-,trade
+dock,运输港,Freight Port,2,transport,700,125,50,15,2,90,-,haul
+dock,漕运总署,Shipping Office,3,transport,1380,190,110,25,3,120,-,haul
+dock,渔港,Fishing Port,2,fish,640,115,35,5,2,80,-,fish90
+dock,渔市,Fish Market,3,fish,1280,165,75,15,3,110,-,fish150
+dock,军港,Naval Base,2,navy,900,145,65,35,2,95,-,war
+dock,水军都督府,Naval Command,3,navy,1650,230,120,55,3,140,-,war
+recruit,募兵所,Recruitment Hall,1,-,400,60,25,5,1,60,-,war
+recruit,招募院,Recruitment Office,2,-,750,115,55,10,2,85,-,war
+recruit,征募署,Enlistment Bureau,3,-,1360,170,95,20,3,115,-,war
+drill,校场,Drill Ground,1,-,360,60,15,10,1,60,-,war
+drill,演武场,Training Field,2,-,690,85,40,20,2,80,-,war
+drill,讲武堂,Military Academy,3,-,1270,150,75,35,3,110,-,war
+stable,马厩,Stable,1,-,460,85,15,5,2,70,-,war
+stable,牧场,Paddock,2,-,780,125,35,10,2,85,-,war
+stable,骏马监,Stud Farm,3,-,1460,185,70,20,3,120,-,war
+armory,军械坊,Armory,1,-,530,75,35,25,2,80,-,war
+armory,机弩坊,Crossbow Works,2,-,880,120,60,40,2,90,-,war
+armory,器械监,Ordnance Office,3,-,1620,210,130,70,3,130,-,war
+watch,巡检司,Watch Post,1,-,320,45,30,5,1,50,-,order1
+watch,营巡所,Guard Station,2,-,610,80,65,10,2,75,-,order2
+watch,治安署,City Guard Office,3,-,1220,150,130,20,3,110,-,order3

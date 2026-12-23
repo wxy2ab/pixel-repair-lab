@@ -1,0 +1,8 @@
+attacker_id,spear,shield,bow,horse,crossbow,engine,navy
+spear,0,-10,0,40,0,10,0
+shield,0,0,10,-10,10,0,0
+bow,25,-35,0,-15,0,0,0
+horse,-30,5,35,0,30,35,0
+crossbow,0,20,0,15,0,5,0
+engine,-15,-15,-15,-20,-15,0,-15
+navy,0,-10,0,0,0,5,0

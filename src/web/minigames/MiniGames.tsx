@@ -11,7 +11,7 @@ import './minigames.css'
 const NumberGames = lazy(() => import('./NumberGames'))
 const RoyalGames = lazy(() => import('./RoyalGames'))
 const StoneGames = lazy(() => import('./StoneGames'))
-const MistvaleGame = lazy(() => import('./MistvaleGame'))
+const StrategyGame = lazy(() => import('./StrategyGame'))
 const JumpGame = lazy(() => import('./JumpGame'))
 const CardGames = lazy(() => import('./cards/CardGames'))
 const HoldemGame = lazy(() => import('./holdem/HoldemGame'))
@@ -38,6 +38,7 @@ const games = [
   { id: 'go', zh: '围棋', en: 'Go', rule: ['在九路棋盘上围地、提子。', 'Surround territory on a nine-line board.'] },
   { id: 'halma', zh: '跳棋', en: 'Chinese checkers', rule: ['借棋子搭桥，先把全队送入对营。', 'Hop your whole team into the opposite camp.'] },
   { id: 'mistvale', zh: '雾河战记', en: 'Mistvale', rule: ['占领村庄，招募部队，带领老兵穿越三界。', 'Capture villages and lead veterans across three realms.'] },
+  { id: 'jianghan', zh: '江汉春秋', en: 'Jianghan Chronicles', rule: ['经营城池，调度粮草，在江汉九郡结盟或征战。', 'Govern cities, manage grain and forge alliances or wage war across nine commanderies.'] },
   { id: 'jump', zh: '跳一跳', en: 'Hop Along', rule: ['按住蓄力，松手跃向下一座平台。', 'Hold to charge and release to land on the next pad.'] },
   { id: 'doudizhu', zh: '斗地主', en: 'Dou Dizhu', rule: ['叫分争地主，或与另一位农民搭档出牌。', 'Bid for landlord or team up with the other farmer.'] },
   { id: 'guandan', zh: '掼蛋', en: 'Guan Dan', rule: ['巧用红心级牌，和对家从 2 打到 A。', 'Use heart wildcards to climb from 2 to ace with your partner.'] },
@@ -67,7 +68,7 @@ const groups = {
 type Group = keyof typeof groups
 const categories: Record<MiniGameId, Exclude<Group, 'all' | 'favorites'>> = {
   '1024': 'puzzle', sudoku: 'puzzle', kenken: 'puzzle', 'glyph-garden': 'puzzle', 'sort-stack': 'puzzle', 'merge-bakery': 'puzzle', 'firefly-glen': 'puzzle',
-  gomoku: 'board', go: 'board', chess: 'board', xiangqi: 'board', halma: 'board', mistvale: 'board',
+  gomoku: 'board', go: 'board', chess: 'board', xiangqi: 'board', halma: 'board', mistvale: 'board', jianghan: 'board',
   doudizhu: 'cards', guandan: 'cards', shuangkou: 'cards', 'big-two': 'cards', tractor: 'cards',
   bridge: 'cards', spider: 'cards', 'three-kingdoms': 'cards', freecell: 'cards', holdem: 'cards',
   jump: 'action', 'gate-legion': 'action', 'sky-runner': 'action', 'hero-towers': 'action', 'horde-rush': 'action', 'dragon-claw': 'action', 'lantern-hop': 'action', 'castle-crush': 'action',
@@ -79,6 +80,8 @@ function cover(game: typeof games[number]) {
     src={import.meta.env.BASE_URL + 'open-games/p0nic/icon-512.png'} alt="" />
   if (game.id === 'mistvale') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={import.meta.env.BASE_URL + 'games/mistvale/art/valley.png'} alt="" />
+  if (game.id === 'jianghan') return <img className="mini-cover mini-cover-art" loading="lazy"
+    src={import.meta.env.BASE_URL + 'games/jianghan/art/title.webp'} alt="" />
   if (game.id === 'cinderwatch') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={import.meta.env.BASE_URL + 'minigames/cinderwatch/cover.svg'} alt="" />
   if (game.id === 'hero-towers' || game.id === 'horde-rush' || game.id === 'dragon-claw' || game.id === 'firefly-glen') return <img className="mini-cover mini-cover-art" loading="lazy"
@@ -119,7 +122,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
         {cover(game)}
         <div className="mini-card-copy"><h2>{game[locale]}</h2><p>{game.rule[zh ? 0 : 1]}</p>
           <small className="mini-card-progress">{free && freeName(game.id, zh) + ' · '}{list ? progress + ' ' + count + ' / ' + list.length
-            : game.id === 'p0nic' ? (zh ? '自由模式' : 'Free play') : zh ? '无尽模式' : 'Endless play'}
+            : game.id === 'p0nic' || game.id === 'jianghan' ? freeName(game.id, zh) : zh ? '无尽模式' : 'Endless play'}
             {list && <progress value={count} max={list.length} aria-hidden="true" />}
           </small><Icon name="next" /></div>
       </a>
@@ -138,7 +141,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
         {last && <a className="mini-continue" href={miniGameLink(last.id, resume)}>
           <span>{zh ? '接着玩' : 'Continue'}</span>
           <strong>{resume?.title[locale] ?? last[locale]}</strong>
-          {!resume && (list || last.id === 'p0nic' ? freeName(last.id, zh) : zh ? '无尽模式' : 'Endless play')}
+          {!resume && (list || last.id === 'p0nic' || last.id === 'jianghan' ? freeName(last.id, zh) : zh ? '无尽模式' : 'Endless play')}
           <Icon name="next" />
         </a>}
       </header>
@@ -161,16 +164,16 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
     </> : <MiniGameScreen title={current[locale]} locale={locale} level={stage?.scenario} campaign={campaign} cardWins={cardTable ? cardWins : undefined}
       supportsLandscape={cardTable || categories[current.id] === 'board' || current.id === 'hero-towers' || current.id === 'horde-rush' || current.id === 'dragon-claw' || current.id === 'firefly-glen' || current.id === 'p0nic'}
       cleared={Boolean(stage && cleared.has(stage.id))} nextHref={nextHref}>
-      <Suspense fallback={loading}><ClassicGame id={current.id} locale={locale} seed={stage?.seed} nextHref={nextHref} {...mode} /></Suspense>
+      <Suspense fallback={loading}><ClassicGame id={current.id} title={current[locale]} locale={locale} seed={stage?.seed} nextHref={nextHref} {...mode} /></Suspense>
     </MiniGameScreen>}
   </section>
 }
 
-function ClassicGame({ id, seed, nextHref, ...props }: {
-  id: Exclude<MiniGameId, typeof openGameShelf[number]['id']>; locale: Locale; level?: number; seed?: number; nextHref?: string; onComplete?: () => void
+function ClassicGame({ id, title, seed, nextHref, ...props }: {
+  id: Exclude<MiniGameId, typeof openGameShelf[number]['id']>; title: string; locale: Locale; level?: number; seed?: number; nextHref?: string; onComplete?: () => void
 }) {
   if (id === '1024' || id === 'sudoku' || id === 'kenken') return <NumberGames game={id} {...props} />
-  if (id === 'mistvale') return <MistvaleGame nextHref={nextHref} {...props} />
+  if (id === 'mistvale' || id === 'jianghan') return <StrategyGame id={id} title={title} nextHref={nextHref} {...props} />
   if (id === 'glyph-garden') return <GlyphGarden {...props} nextHref={nextHref} />
   if (id === 'gate-legion') return <GateLegion {...props} nextHref={nextHref} />
   if (id === 'sky-runner') return <SkyRunner {...props} nextHref={nextHref} />
