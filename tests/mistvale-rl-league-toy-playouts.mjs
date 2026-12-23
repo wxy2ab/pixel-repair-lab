@@ -1,21 +1,28 @@
-// Engine-free stand-in for scripts/mistvale-rl-league-playout-worker.mjs, used
-// only by tests/test_mistvale_rl_league_playouts.py. It speaks the same
-// protocol and returns real records.
+// Engine-free stand-in for scripts/mistvale-rl-league-playout-worker.mjs and
+// scripts/mistvale-rl-league-player-worker.mjs, used only by the tests
+// test_mistvale_rl_league_playouts.py and test_mistvale_rl_league_player.py.
+// It speaks the same protocol and returns real records.
 //
 // Every option of a state has a fixed chance to win, drawn from the map, the
 // seat and the round. MISTVALE_TOY sets the spread of these chances (`spread`:
 // 0 makes all options equal) and what goes wrong (`fail`: the name of a state
 // or of a release that always fails, `out`: share of the middle states that
-// never come up, `wrong`: the reference game of the preflight is another one).
+// never come up, `wrong`: the games and the boards that a preflight compares
+// are other ones, `leaky`: guessed boards depend on what is hidden).
 // In a playout the `power` of the seat grows with the chance of its option, so
 // a network that reads the board can tell a good option from a bad one. With
-// `clear` 0 the power has nothing to do with the chance.
+// `clear` 0 the power has nothing to do with the chance. `dull` names the way
+// of the fast playouts for which that is so.
 import {createInterface} from 'node:readline'
+import {readFileSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
 import {random} from '../scripts/mistvale-rl-menu.mjs'
 import {boardFields,seatFields} from '../scripts/mistvale-rl-league-ledger.mjs'
+import {reader} from '../scripts/mistvale-rl-league-chances.mjs'
+import {choose,wider} from '../scripts/mistvale-rl-league-choice.mjs'
 
-const {spread=.25,fail='',out=0,clear=1,slow=0,wrong=false}=JSON.parse(process.env.MISTVALE_TOY??'{}')
+const {spread=.25,fail='',out=0,clear=1,slow=0,wrong=false,leaky=false,dull=''}=
+  JSON.parse(process.env.MISTVALE_TOY??'{}')
 const mix=(...keys)=>keys.reduce((h,k)=>Math.imul(h^k,16777619)>>>0,2166136261)
 const markFields=['play','after','ms']
 const playFields=['option','stage','salt','win','winner','rounds','reason','out','hash','ms']
@@ -42,20 +49,74 @@ function outcome(j,seat,at,p,salt,tag){
 }
 // With the dice of the map the game of v13.12 is the same whichever seat is looked at.
 const control=j=>outcome(j,0,1,.4,0,0)
+const nap=()=>{if(slow)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,slow)}
+const pack=rows=>gzipSync(Buffer.from(Float32Array.from(rows.flat()).buffer)).toString('base64')
+const FOG=['off','partial','all'],KIND=['eliminate/limited/','leaders/open/']
+const about=(j,seat)=>({j,seat,players:2+j%3,group:KIND[j%2]+(2+j%3),mode:'war',fog:FOG[j%7%3]})
+const width=j=>markFields.length+boardFields.length+(2+j%3)*seatFields.length
+// The playouts of round 6 with their boards. `clearly`: the boards tell the good options from the bad ones.
+function sheet(j,seat,at,options,usual,marks,look,clearly=clear){
+  const list=[],rows=[]
+  return {plays:list,data:()=>pack(rows),play(i,d,salt,read){
+    const p=chance(j,seat,at,i,options.indexOf(usual)),r=outcome(j,seat,at,p,salt,i+1)
+    const sign=clearly*(p-.35)+(1-clearly)*.5*(random(mix(j,seat,at,i,8))()-.5)
+    const board=h=>record(j,seat,2+j%3,at+h,100*Math.exp(6*sign)),over=look===null||at+look>=r.rounds
+    for(const h of marks)if(at+h<r.rounds)rows.push([list.length,h,h/10,...board(h)])
+    const x={chance:over?+(r.winner===seat):read?Math.round(read(board(look))[seat]*1e6)/1e6:null,hash:r.hash}
+    list.push([i,d,over?r.out?'out':'end':'look',x.chance,over?r.rounds:at+look,r.hash.slice(0,16),r.ms])
+    return x
+  }}
+}
+const network=file=>reader(JSON.parse(readFileSync(file.path)))
 
 const operations={
   // The game worker of the league, for the reference games of the preflight.
   play:({j})=>({j,...control(j),hash:wrong?hash(j):control(j).hash}),
   game({j,seat=0,arm='base',salt=0}){
-    const named=arm==='shoal'?shoalOf(j,seat):arm
-    const r=named==='base'&&!salt?control(j):outcome(j,seat,1,.35,salt,ROUTES.indexOf(named))
-    return {j,seat,arm,salt,shoal:shoalOf(j,seat),...r}
+    const named=arm==='shoal'?shoalOf(j,seat):arm,i=ROUTES.indexOf(named),usual=ROUTES.indexOf(shoalOf(j,seat))
+    const r=named==='base'&&!salt?control(j):outcome(j,seat,1,chance(j,seat,1,i,usual),salt,i+1)
+    return {j,seat,arm,salt,shoal:shoalOf(j,seat),...r,...wrong?{hash:hash(j)}:{}}
   },
+  // The three requests of round 6 and its checks. The options have the chances that `measure` gives them.
+  trial({j,seat,value,look,first,second,keep,bonus,score,marks}){
+    if(['trial',j,seat].join('-')===fail)throw Error('This seat always fails')
+    nap()
+    const usual=shoalOf(j,seat),extra=wider('eliminate/limited/2'),options=[...ROUTES,...extra],read=network(value)
+    const streams=[...first,...second],thought=sheet(j,seat,1,options,usual,[look],look)
+    const found=choose({archived:ROUTES,extra,usual,dice:[first.length,second.length],keep,bonus},
+      (o,d)=>thought.play(options.indexOf(o),d,streams[d],read))
+    const played=sheet(j,seat,1,options,usual,marks,null)
+    for(const [d,salt] of score.entries())for(const o of new Set(['base',usual,...Object.values(found.picks)]))
+      played.play(options.indexOf(o),d,salt)
+    return {...about(j,seat),...found,archived:ROUTES.length,usual,look,streams,score,thinking:7,
+      thought:thought.plays,played:played.plays,width:width(j),data:{thought:thought.data(),played:played.data()}}
+  },
+  fast({j,seat,streams,marks}){
+    nap()
+    const usual=shoalOf(j,seat),look=Math.max(...marks)
+    const sheets=['mixed','all'].map(k=>[k,sheet(j,seat,1,ROUTES,usual,marks,look,k===dull?0:clear)])
+    for(const [,x] of sheets)for(const [d,salt] of streams.entries())for(const i of ROUTES.keys())x.play(i,d,salt)
+    return {...about(j,seat),options:ROUTES,usual,streams,width:width(j),
+      ways:Object.fromEntries(sheets.map(([k,x])=>[k,x.plays])),
+      data:Object.fromEntries(sheets.map(([k,x])=>[k,x.data()]))}
+  },
+  middle({j,seat,round,worlds=[],dice=[],known=[],marks}){
+    nap()
+    const usual=PLANS[mix(j,seat,round,3)%4],look=Math.max(...marks)
+    const [guessed,real]=[0,+wrong].map(late=>sheet(j,seat,round+late,PLANS,usual,marks,look))
+    for(const [d,salt] of dice.entries())for(const i of PLANS.keys())guessed.play(i,d,salt)
+    for(const [d,salt] of known.entries())for(const i of PLANS.keys())real.play(i,d,salt)
+    return {...about(j,seat),target:round,round,options:PLANS,usual,worlds,dice,near:dice.map(()=>round),
+      waits:dice.map(()=>5),plays:guessed.plays,known,real:real.plays,width:width(j),
+      data:{guessed:guessed.data(),...known.length?{real:real.data()}:{}}}
+  },
+  blind:({j,seat,round})=>({...about(j,seat),round,equal:!leaky,apart:true}),
+  read:({value,rows})=>({chances:rows.map(network(value))}),
   measure({kind,j,seat,round=1,first=[],second=[],also=[],marks=[]}){
-    const players=2+j%3,about={kind,j,seat,target:round,players,group:'toy',mode:'war',fog:'all'}
+    const players=2+j%3,common={kind,target:round,...about(j,seat)}
     if([kind,j,seat,round].join('-')===fail)throw Error('This state always fails')
-    if(slow)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,slow)
-    if(kind==='middle'&&random(mix(j,seat,round,99))()<out)return {...about,skipped:'out',rounds:round-1}
+    nap()
+    if(kind==='middle'&&random(mix(j,seat,round,99))()<out)return {...common,skipped:'out',rounds:round-1}
     const options=kind==='opening'?ROUTES:PLANS
     const usual=kind==='opening'?shoalOf(j,seat):PLANS[mix(j,seat,round,3)%4]
     const at=round,salts=[...first,...second],plays=[],rows=[[-1,0,0,...record(j,seat,players,at,100)]]
@@ -74,8 +135,8 @@ const operations={
     const top=Math.max(...wins),pick=first.length?[usual,...options].find(o=>wins[options.indexOf(o)]===top):null
     const rivals=[...new Set([...(pick?[pick,usual]:[]),...also])]
     if(rivals.length>1||!pick)for(const d of second.keys())for(const o of rivals)one(o,2,first.length+d)
-    return {...about,round:at,options,usual,pick,wins,salts,first:first.length,plays,prefix:1,records:rows.length,
-      width:rows[0].length,data:gzipSync(Buffer.from(Float32Array.from(rows.flat()).buffer)).toString('base64')}
+    return {...common,round:at,options,usual,pick,wins,salts,first:first.length,plays,prefix:1,records:rows.length,
+      width:rows[0].length,data:pack(rows)}
   },
   release({j}){
     if('release-'+j===fail)throw Error('This map always fails')
@@ -88,7 +149,7 @@ const operations={
   }
 }
 const send=x=>process.stdout.write(JSON.stringify(x)+'\n')
-send({ready:true,playouts:1,shoal:'toy',boardFields,seatFields,markFields,playFields,pid:process.pid,
+send({ready:true,playouts:1,player:1,shoal:'toy',boardFields,seatFields,markFields,playFields,pid:process.pid,
   node:process.version})
 for await(const line of createInterface({input:process.stdin,crlfDelay:Infinity})){
   if(!line.trim())continue
