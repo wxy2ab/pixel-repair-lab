@@ -11,14 +11,18 @@ const mirrorFlag=process.argv.includes('--mirror')
 const pairs=process.argv.includes('--pairs')
 const old=process.argv.includes('--previous')
 const comparison=process.argv.includes('--unmanaged')
-const fronts=process.argv.includes('--fronts')
+const pursuit=process.argv.includes('--pursuit')
+const fronts=pursuit || process.argv.includes('--fronts')
+const previousPursuit=process.argv.includes('--before-pursuit')
 const combined=fronts || process.argv.includes('--siege')
 const previousFronts=process.argv.includes('--before-fronts')
 const prior=process.argv.includes('--prior')
 const routes=combined||process.argv.includes('--routes')||process.argv.includes('--valley')
 // Use identical seeds and orientations across maps. Reserve the last two seeds for validation.
 // --fronts --mirror repeats each pair with the opposite north/south orientation.
-const seeds=fronts ? [[27641,false],[29327,true],[31469,true],[33703,false],[35831,true],[37951,false]]
+// For each new seed run both maps, both orientations and both command roles.
+const seeds=pursuit ? [40213,42841,45131,47963,50627,53819].flatMap(seed=>['bridges','lava'].flatMap(map=>[false,true].map(flip=>[map,seed,flip])))
+  : fronts ? [[27641,false],[29327,true],[31469,true],[33703,false],[35831,true],[37951,false]]
     .flatMap(([seed,flip])=>['bridges','lava'].map(map=>[map,seed,mirrorFlag?!flip:flip]))
   : combined && process.argv.includes('--extra') ? [['bridges',21179,true],['lava',22751,false],['bridges',24317,false],['lava',25913,true]]
   : combined?[["bridges",14033,false],["lava",15137,false],["bridges",16651,true],["lava",17581,true],["bridges",18211,false],["lava",19309,false]]
@@ -32,7 +36,7 @@ const area=()=>({samples:0,close:0,queued:0,peak:0})
 function run(map,seed,side=0,mirrored=mirrorFlag) {
   const mission={free:{mass:3000,map,side,band:'medium',mirror:mirrored,twist:'none'},seed}
   // --previous predates field reserves. --unmanaged replays the first field reserve rules.
-  const game=new Sortie(mission,old||comparison||prior||previousFronts?{version:3,march:true,jointAdvance:previousFronts,rightOfWay:prior||previousFronts,fieldReserves:!old,tick:0,mission,commands:[]}:undefined)
+  const game=new Sortie(mission,old||comparison||prior||previousFronts||previousPursuit?{version:3,march:true,pairedFronts:previousPursuit,jointAdvance:previousFronts||previousPursuit,rightOfWay:prior||previousFronts||previousPursuit,fieldReserves:!old,tick:0,mission,commands:[]}:undefined)
   const orders={relief:0,advance:0,wing:0},wait=[],line=[],timing=[]
   let last=0
   const b=game.battle
@@ -57,8 +61,14 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
   const periods=[0,0],split=[0,0]
   const attacked=new Set(),observed=new Set(),cover=new Set()
   const frames=[]
+  const follow={first:spans.map(()=>[null,null]),mid15:[0,0],ram:0,escorted:0,seconds:0,arrivals:0,waves:[0,0,0,0,0,0],roads:roads.map(()=>0),vehicles:0,screen:0}
+  const inbound=new Set(),through=new Set(),rams=new Set()
   function observe(){
     const sec=b.ticks/15
+    if(!push.breach && b.structs.filter(s=>s.alive && s.wall?.kind==='gate').length<gates.length)push.breach=sec
+    const elapsed=push.breach===null?-1:sec-push.breach
+    const relief=pursuit && elapsed>=0 && elapsed<60
+    if(relief)follow.seconds++
     const counts=[roads.map(()=>0),roads.map(()=>0)]
     for(let i=0;i<b.top;i++){
       if(!b.alive[i]||UNITS[b.type[i]].armor==='air')continue
@@ -68,13 +78,35 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
         for(let n=1;n<roads.length;n++)if(Math.abs(y-roads[n].way[0][1])<Math.abs(y-roads[near].way[0][1]))near=n
         counts[team][near]++
       }
+      if(relief && !team){
+        const key=b.gen[i]*4096+i
+        // Count a new arrival only after seeing the same soldier upstream since the breach.
+        if(x<44)inbound.add(key)
+        if(x>=50 && inbound.has(key) && !through.has(key)){
+          through.add(key)
+          follow.arrivals++
+          follow.waves[Math.floor(elapsed/10)]++
+          let road=0
+          for(let n=1;n<roads.length;n++)if(Math.abs(y-roads[n].way[0][1])<Math.abs(y-roads[road].way[0][1]))road=n
+          follow.roads[road]++
+        }
+      }
+      if(pursuit && !team && UNITS[b.type[i]].id==='ram' && x>=W/2 && x<60){
+        const key=b.gen[i]*4096+i,first=x>=50 && !rams.has(key)
+        if(first||relief){
+          let escort=false
+          for(let j=0;j<b.top;j++)if(b.alive[j]&&!b.side[j]&&UNITS[b.type[j]].armor!=='air'&&!UNITS[b.type[j]].siege &&
+             Math.abs(y-b.y[j])<3.5 && b.x[j]-x>0 && b.x[j]-x<5){escort=true;break}
+          if(first){rams.add(key);follow.ram++;if(escort)follow.escorted++}
+          if(relief){follow.vehicles++;if(escort)follow.screen++}
+        }
+      }
       if(!team && UNITS[b.type[i]].id==='ram' && x>=W/2 && !cover.has(b.gen[i]*4096+i)){
         cover.add(b.gen[i]*4096+i);push.ram++
         for(let j=0;j<b.top;j++)if(b.alive[j]&&!b.side[j]&&UNITS[b.type[j]].armor!=='air'&&!UNITS[b.type[j]].siege &&
           Math.abs(y-b.y[j])<3.5 && b.x[j]-x>0 && b.x[j]-x<5){push.escorted++;break}
       }
     }
-    if(!push.breach && b.structs.filter(s=>s.alive && s.wall?.kind==='gate').length<gates.length)push.breach=sec
     for(const team of [0,1]){
       const order=b.sides[team].siege
       if(order){
@@ -148,6 +180,10 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
       }
       const deck=spans.findIndex(p=>Math.abs(x-p.at[0])<=p.length*.5+2 && Math.abs(y-p.at[1])<=p.width*.5+2)
       if(deck>=0 && !crossings.has(key) && Math.abs(x-spans[deck].at[0])<1) {
+        if(pursuit){
+          follow.first[deck][b.side[i]]??=+b.time.toFixed(2)
+          if(b.ticks<=225)follow.mid15[b.side[i]]++
+        }
         lanes[deck][b.side[i]]++
         crossings.add(key)
         if(b.ticks<=900){decks[deck].mid[b.side[i]]++;traffic.clearance++;push.mid60[b.side[i]]++}
@@ -193,7 +229,7 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
   for(const a of [all,bridge,gate,...decks])for(const name of ['close','queued'])a[name+'Pct']=+(a[name]*100/(a.samples||1)).toFixed(2)
   traffic.yielding=avoiding.size
   traffic.rerouted=rerouted.size
-  const result={map,seed,side,mirrored,traffic,...(fronts?{decks,periods,split,wings:sorties.map(s=>s.size)}:{}),...(combined?{push,frames}:{}),orders,last:timing.length===atStart?last:null,median:timing[Math.floor(atStart/2)]??null,wait,line,atStart,peak,seconds:+b.time.toFixed(2),winner:b.winner,lanes,all,bridge,gate,longestStop:+(slowest/3).toFixed(2),
+  const result={map,seed,side,mirrored,traffic,...(pursuit?{follow}:{}),...(fronts?{decks,periods,split,wings:sorties.map(s=>s.size)}:{}),...(combined?{push,frames}:{}),orders,last:timing.length===atStart?last:null,median:timing[Math.floor(atStart/2)]??null,wait,line,atStart,peak,seconds:+b.time.toFixed(2),winner:b.winner,lanes,all,bridge,gate,longestStop:+(slowest/3).toFixed(2),
     flanking:wing.size,sweeps:sweeps.size,rear:rear.size,staged:holding.size,releaseSeconds:waves.size,cover:covering.size,
     slams,switched:switched.size,assemblies:assemblies.size,repeatRiders:repeats.size}
   console.log(JSON.stringify(result))

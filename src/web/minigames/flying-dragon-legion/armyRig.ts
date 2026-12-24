@@ -36,6 +36,17 @@ export const sizeOf = (id:string) => id === 'magma' || id === 'colossus' ? 1.74 
 const clamp = (t:number) => Math.max(0, Math.min(1,t))
 const ramp = (t:number) => { const f = clamp(t); return f*f*(3-2*f) }
 const sin = Math.sin, cos = Math.cos
+// Offsets in metres from the front and rear sockets over a full bound.
+// The trailing pair pushes off first, then the two forefeet catch the
+// weight. Offset the two sides in time to avoid a rocking-horse stride.
+const foreTravel=[-.178,.111,.487,.683,.58,.359,.082,-.251,-.27,-.224,-.224,-.221]
+const foreLift=[.243,.334,.39,.43,.269,.048,0,0,.112,.252,.301,.256]
+const hindTravel=[-.264,-.516,-.679,-.691,-.521,-.196,.103,.227,.223,.26,.273,.121]
+const hindLift=[0,.16,.327,.304,.256,.234,.211,.217,.194,.142,.042,0]
+function track(a:number[],i:number,f:number) {
+  const p=a[(i+11)%12],q=a[i],r=a[(i+1)%12],s=a[(i+2)%12]
+  return q+.5*f*(r-p+f*(2*p-5*q+4*r-s+f*(3*(q-r)+s-p)))
+}
 // A gathered stride has a hard anatomical limit where the hind feet would
 // otherwise overtake the fronts. Ease into that limit without clipping the
 // outward extension of the gallop.
@@ -208,6 +219,10 @@ export class LegionRig {
     // A shield can intercept during recovery or the wind-up, but never
     // pull a committed sword swing or a couched lance off its contact beat.
     const catchBlow=incoming*(1-drive*thrust)*(1-brace)
+    const absorb=duel && !rider ? hit*catchBlow:0
+    // The guard takes the impact on the rim, rolls over the wrist, then
+    // pushes away. The shield arm leads, while the braced rear boot stays down.
+    const rebound=absorb*(1-hit)*4
     const aim=elevation*attack
     const bash=id==='warden' && alternate>0
     const rush=Math.max(brace,charge*(1-attack)*(1-regroup))
@@ -236,12 +251,18 @@ export class LegionRig {
 
     this.bend(J.root,-fall*1.51,0,fall*.16,0,fall*.23-ramp((fallen-.68)*3.2)*.45,-fall*.32)
     const gallop=id==='wolf' ? 1:.817
-    const saddlePitch=rider ? -(.085+.078*rush)*sin(step)*stride*gallop-.11*swing-.11*regroup+.145*compress-.12*raise-.14*hit+.081*land:0
+    const saddlePitch=rider ? -(.085+.028*rush)*sin(step)*stride*gallop-.11*swing-.11*regroup+.116*compress-.093*raise-.14*hit+.072*land:0
+    // Project each socket on the same support plane. Drive the shoulders
+    // down on impact, transfer weight to the rear and recover without a hop.
+    const planted=rider ? ramp(collision*4):0
+    const reachGround=rider ? Math.max(planted,bound):0
+    const sink=reachGround ? .067+.045*land+.035*gather+.093*compress+.043*raise+.011*brace:0
+    const pitchY=reachGround ? cos(saddlePitch):1,pitchZ=reachGround ? sin(saddlePitch):0
     // A gallop has a brief phase with all four paws clear of the ground.
     // The hind legs push off as the front legs extend. End it on impact.
-    this.suspension=bound && collision===0 ? (id==='wolf' ? .189:.132)*Math.max(0,sin(step))**2*bound:0
+    this.suspension=bound && collision===0 ? (id==='wolf' ? .312:.217)*Math.max(0,sin(step))**2*bound:0
     this.bend(J.saddle,saddlePitch,0,-bank*.093-.076*wheel,0,
-      rider ? bob+.035*stride*sin(step) : 0)
+      rider ? bob+.035*stride*sin(step) : 0,rider ? .064*compress-.029*raise:0)
     if (airborne(id)) {
       const flap = sin(step)
       this.bend(J.saddle,.1*sin(step-.7)+.45*swing,0,.12*sin(breath)-bank*.28,0,
@@ -275,8 +296,8 @@ export class LegionRig {
       return
     }
     const march=stride*(1-.81*drive)
-    const crouch=.061*attack+drive*(.057*back+.042*push+.042*follow)+.072*hit+.042*wall+.038*tread+.04*load+.022*check
-    const height=rider ? .615+(.052+.055*rush)*stride*sin(step-.9)-.067*compress+.031*raise-.061*land :
+    const crouch=.061*attack+drive*(.057*back+.042*push+.042*follow)+.072*hit+.042*wall+.038*tread+.04*load+.022*check+.078*absorb
+    const height=rider ? .651+(.041+.031*rush)*stride*sin(step-.9)-.047*compress+.031*raise-.039*land :
        -crouch-march*(.045+.029*sin(step)**2)+.023*march*cos(step*2)
     const weight=rider ? .126*swing+.114*rush-.101*hit-.096*raise+.044*stretch-.07*check:
       drive*((bash ? .252:.171)*push-.107*back+.052*follow)-.131*hit+.041*tread-.056*load-.069*check
@@ -285,7 +306,7 @@ export class LegionRig {
     this.bend(J.waist,.31*lean,hipTurn,0,shift,height,weight)
     this.hip.copyFrom(this.q)
     this.bend(J.chest,.69*lean+.025*sin(breath),twist-hipTurn+.03*sin(breath)+.31*bank,
-      .04*stride*sin(step)+.143*swing*alternate-.22*bank-.124*hit,0,.013*sin(breath))
+      .04*stride*sin(step)+.143*swing*alternate-.22*bank-.124*hit+.156*absorb,0,.013*sin(breath))
     this.bend(J.head,-.64*lean+.055*sin(breath+.6)+.1*hit-.65*aim+.087*catchBlow,
       -.74*twist+scan+.44*bank+.231*wheel,-.055*swing+.157*hit+.183*wheel)
     if(duel)this.cry(clamp(Math.max(.73*rush+.21*stretch,.78*hit,drive*thrust-.53*check)))
@@ -304,9 +325,12 @@ export class LegionRig {
     for (let side=0;side<2;side++) {
       const sign = side ? 1 : -1, kick = sin(step)*sign*stride
       if(rider) {
-        this.bend(J.thighL+side,-.94+.096*rush+.107*wheel*sign,0,.7*sign-.074*wheel)
-        this.bend(J.shinL+side,1.13+.072*regroup-.151*wheel*sign,0,-.36*sign)
-        this.bend(J.footL+side,-.19-.071*rush)
+        // Rise in the stirrups over the flying stride. The knee follows
+        // the outside of the saddle cloth, then closes against it on landing.
+        this.bend(J.thighL+side,-.89+.084*rush+.107*wheel*sign-.112*compress,0,
+          (.93-.04*land)*sign-.074*wheel,.096*sign)
+        this.bend(J.shinL+side,1.13+.072*regroup-.151*wheel*sign+.119*stretch,0,-.65*sign)
+        this.bend(J.footL+side,-.19-.071*rush-.14*stretch,0,-.19*sign)
       } else {
         const plant=ramp((t-.238)/.205)-ramp((t-.764)/.213)
         const lead=bash ? side===0:side===1
@@ -320,13 +344,34 @@ export class LegionRig {
       if (rider) for (let k=0;k<2;k++) {
         const phase=step+side*(.76-.28*rush)+k*(3.83-.26*rush), leg=2*k+side
         const bend=k ? -1:1
-        const knee=foldLeg(-(.71+.419*rush-.231*regroup-.419*gather-.152*wheel*sign)*stride*sin(phase)*gallop-.14*swing
+        let knee=foldLeg(-(.71+.419*rush-.231*regroup-.419*gather-.152*wheel*sign)*stride*sin(phase)*gallop-.14*swing
           + (k ? .32:-.411)*brace+(k ? -.24:-.21)*compress+.104*sign*brace,bend)
-        const hock=foldLeg(knee+(k ? -.81:.9)*stride*(1+.24*rush)*Math.max(0,cos(phase))+
+        let hock=foldLeg(knee+(k ? -.81:.9)*stride*(1+.24*rush)*Math.max(0,cos(phase))+
           (k ? -.31:.64)*compress+(k ? -.28:.57)*land+(k ? .27:-.37)*gather,bend)-knee
+        let toe=.09*(saddlePitch+knee+hock)+stride*.343*Math.max(0,cos(phase))
+        if(reachGround) {
+          const raw=cycle+sign*(k ? .041:.035)+(id==='boar' ? .034:0)
+          const index=(raw-Math.floor(raw))*12, i=Math.floor(index),f=index-i
+          const travel=track(k ? hindTravel:foreTravel,i,f)*gallop
+          const lift=Math.max(0,track(k ? hindLift:foreLift,i,f))*gallop*(1-planted)
+          // A broad stance for the first braking beat. Leave the planted
+          // end of the leg in place while the chest travels over the toes.
+          const stop=(k ? -.146:.228)*brace+sign*(k ? .057:-.05)*brace
+          const advance=travel*(1-planted)+planted*(stop-.064*compress+.029*raise)
+          const dz=advance-.06*pitchZ+bend*.49*(1-pitchY)
+          const dy=.739+.06*pitchY-bend*.49*pitchZ-sink-lift
+          // Two rigid links, .52 and .279 m. The front elbow flexes
+          // behind the shoulder, the hind stifle ahead of the hock.
+          const cosine=(dz*dz+dy*dy-.52*.52-.279*.279)/(2*.52*.279)
+          const lower=-bend*Math.acos(Math.max(-.98,Math.min(1,cosine)))
+          const upper=Math.atan2(-dz,dy)-Math.atan2(.279*sin(lower),.52+.279*cos(lower))-saddlePitch
+          knee+=(upper-knee)*reachGround
+          hock+=(lower-hock)*reachGround
+          toe+=((k ? .73:.43-.59*ramp(travel*1.62))*ramp(lift*4.3)-toe)*reachGround
+        }
         this.bend(J.foreL+leg,knee,bank*(k ? -.17:.26),.071*bank*sign)
         this.bend(J.ankleFL+leg,hock)
-        this.bend(J.pawFL+leg,-.91*(saddlePitch+knee+hock)+stride*.343*Math.max(0,cos(phase)))
+        this.bend(J.pawFL+leg,toe-saddlePitch-knee-hock)
       }
       const lift = side ? attack*(1.53*back+.91*thrust+.26*guard) : attack*(.31+.49*guard-.22*thrust)
       const reach = side ? attack*(.25*back+.72*thrust) : .09
@@ -378,9 +423,10 @@ export class LegionRig {
             -(hook ? .068:.23)*load-(hook ? .127:.337)*check,
           .01+(.54+.2*alternate)*cut-(hook ? .78:.17)*pass-.17*wall+.294*check,
           -.14-(hook ? 1.23:-.316)*wind+(hook ? .67:.367)*pass-.21*wall)
-        this.grip(0,-.353-.12*cut+.203*block+.137*wall,1.021+.196*block+.087*wind+.06*pump*(1-wall)+.256*wall+.048*tread+.141*aim*block-.119*catchBlow,
-          .377+.206*block-.088*cut+.078*pump*(1-wall)-.131*hit+.234*wall+.025*tread,
-          -.11-.137*block-.194*wall,-.297+.256*block-.74*twist+.21*wall,-.077*cut)
+        this.grip(0,-.353-.12*cut+.203*block+.137*wall-.094*absorb,
+          1.021+.196*block+.087*wind+.06*pump*(1-wall)+.256*wall+.048*tread+.141*aim*block-.119*catchBlow+.081*rebound,
+          .377+.206*block-.088*cut+.078*pump*(1-wall)-.131*hit+.234*wall+.025*tread+.101*rebound-.078*absorb,
+          -.11-.137*block-.194*wall+.207*absorb,-.297+.256*block-.74*twist+.21*wall-.335*absorb,-.077*cut+.235*rebound)
       }
     }
     if(id==='tide') {

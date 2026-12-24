@@ -227,6 +227,23 @@ function soldier(a:Armoury,id:string,team:number[],rank:number) {
       }
       a.face(J.waist,trim,[s*.126,.795,.242],[s*.243,.775,.132],[s*.299,.559,.121],[s*.177,.502,.197])
       a.rod(J.waist,crest,[s*.295,.568,.139],[s*.173,.503,.206],.014,.017,5)
+      if(duelist) {
+        // Bridged breastplate. The outer lames return behind the upper
+        // arm so even a raised buckler leaves the collar in silhouette.
+        const plateAt=(x:number,y:number,z:number):P=>[x*s,y,z]
+        const throat=plateAt(0,1.178,.268),tip=plateAt(.249,1.386,.127)
+        const flare=plateAt(.291,1.265,.157),wing=plateAt(.19,1.234,.235)
+        a.face(J.chest,crest,throat,tip,flare,wing)
+        a.face(J.chest,trim,throat,wing,plateAt(.221,1.173,.189),plateAt(0,1.114,.269))
+        a.face(J.chest,bright,throat,wing,plateAt(.221,1.263,.215))
+        a.rod(J.chest,gold,wing,flare,.011,.022,5)
+        for(let l=0;l<2;l++) {
+          const z=.216-.012*l
+          a.face(J.waist,l ? trim:coat,plateAt(.115,.807-.108*l,z),plateAt(.254,.783-.092*l,z-.071),
+            plateAt(.293,.673-.096*l,z-.079),plateAt(.191,.637-.108*l,z+.019))
+          a.rod(J.waist,crest,plateAt(.293,.673-.096*l,z-.079),plateAt(.191,.637-.108*l,z+.019),.011,.015,5)
+        }
+      }
     }
   }
   // The cape follows the shoulders before it flares over the back of the
@@ -493,6 +510,34 @@ function soldier(a:Armoury,id:string,team:number[],rank:number) {
           a.rod(shoulder,bright,below,back,.013,.005,5)
           a.rod(shoulder,crest,lame(.184+lift,1.266-lift,.039),lame(.226+lift,1.266-lift,.039),.029,.016,5)
         }
+      }
+      if(duelist) {
+        // A three-piece sabot follows the toe, independent of the greave.
+        const toe=(u:number,y:number,z:number):P=>[leg+u,y,z]
+        for(const dir of [-1,1]) {
+          const outer=toe(.135*dir,.084,.191),tip=toe(.086*dir,.066,.281)
+          const arch=toe(0,.203,.216),seam=toe(.103*dir,.173,.194)
+          a.face(foot,crest,arch,seam,outer,tip)
+          a.face(foot,plate,arch,toe(0,.073,.304),tip)
+          a.rod(foot,bright,arch,seam,.011,.006,4)
+          a.rod(foot,trim,toe(0,.069,.299),tip,.019,.013,5)
+          const crestAt=toe(.1*dir,.358,.087)
+          a.face(shin,trim,crestAt,toe(0,.389,.153),toe(0,.167,.127),toe(.073*dir,.222,.091))
+          a.face(shin,crest,crestAt,toe(0,.319,.168),toe(0,.167,.127))
+        }
+        a.rod(shin,bright,toe(0,.416,.168),toe(0,.179,.139),.02,.006,4)
+        // Vambrace extending onto the back of the hand. Keep the fingers
+        // separate from the grip as the wrist snaps around a shield.
+        const cuff=(u:number,y:number,z:number):P=>[x+s*u,.965+y,.33+z]
+        a.rod(palm,trim,cuff(0,0,-.102),cuff(0,0,-.041),.112,.118,7)
+        a.rod(palm,crest,cuff(0,0,-.07),cuff(0,0,-.047),.118,.124,7)
+        for(const axis of [-1,1]) {
+          const pin=cuff(.124,0,.054)
+          const knuckle=cuff(.081,.079*axis,.081)
+          a.face(palm,axis===1 ? crest:plate,cuff(.081,.068*axis,-.073),knuckle,pin,cuff(.117,0,-.078))
+          a.rod(palm,bright,pin,knuckle,.011,.008,4)
+        }
+        a.rod(palm,gem,cuff(.119,0,.002),cuff(.145,0,.002),.038,.006,4)
       }
       if(rider) {
         const ankle=J.footL+k
@@ -765,7 +810,33 @@ function weapons(a:Armoury,id:string,[coat,trim,gem]:number[],rank:number) {
     a.face(L,gold,shield(0,.286,.198),shield(.091,.005,.2),shield(0,-.297,.198),shield(-.091,.005,.2))
     a.rod(L,gold,shield(0,0,.197),shield(0,0,.237),.139,.121,8)
     if(f) a.rod(L,trim,shield(0,0,.236),shield(0,0,.257),.104,.093,8)
-    a.rod(L,gem,shield(0,0,.243),shield(0,0,.309),.09,.017,5)
+    a.rod(L,trim,shield(0,.011,.232),shield(0,.011,.271),.126,.112,8)
+    // Repoussé dragon head around the central boss. High swept horns
+    // distinguish the garrison's kite from the winged round shield.
+    for(const sign of [-1,1]) {
+      const at=(x:number,y:number,z:number):P=>shield(sign*x,y,z)
+      const bridge=at(0,.062,.319),ear=at(.141,.141,.252)
+      const brow=at(.09,.065,.306),cheek=at(.136,-.021,.272)
+      const nose=at(0,-.119,.314),jaw=at(.071,-.103,.269)
+      const horn=at(fierce ? .112:.216,fierce ? .283:.159,.224)
+      a.face(L,trim,at(0,.046,.281),ear,cheek,jaw,at(0,-.113,.276))
+      a.face(L,gold,bridge,ear,horn,at(.059,.128,.231))
+      a.face(L,bright,bridge,ear,brow)
+      a.face(L,gold,cheek,jaw,nose,at(.069,-.033,.293))
+      a.face(L,gem,at(.018,.021,.306),at(.127,.066,.289),at(.104,.012,.298),at(.053,-.012,.302))
+      a.face(L,sign>0 ? bright:gold,bridge,at(.042,-.035,.302),nose,at(0,-.054,.341))
+      if(f) {
+        a.face(L,silk,at(.043,.03,.309),at(.097,.051,.301),at(.062,.018,.309))
+        a.face(L,fierce ? bright:steel,at(.089,.083,.289),horn,ear)
+        a.rod(L,gold,bridge,brow,.013,.02,5)
+        a.rod(L,bright,brow,ear,.016,.007,5)
+        a.rod(L,gold,ear,horn,.021,.002,6)
+        a.rod(L,silk,jaw,at(.057,-.169,.228),.024,.003,5)
+        a.face(L,bright,at(0,-.054,.341),nose,at(.068,-.073,.294))
+        a.rod(L,trim,at(.025,-.076,.315),at(.025,-.076,.333),.009,.008,5)
+      }
+    }
+    if(f)a.rod(L,gem,shield(0,.128,.252),shield(0,.128,.308),.043,.011,4)
     // The camera follows the cavalry through a pass. The reverse side
     // should still show how the shield is strapped and which unit owns it.
     if(f) {
@@ -976,8 +1047,35 @@ function mount(a:Armoury,boar:boolean,[coat,trim,gem]:number[]) {
   // High-backed saddle above a scalloped saddlecloth with hanging gold braid.
   a.hide(B,coat,coat,trim,[[-.641,1.064,.351,.158],[-.458,1.048,.459,.267],[.201,1.07,.467,.279],[.338,1.119,.393,.208]])
   if(f) a.hide(B,wood,belt,mantle,[[-.451,1.336,.322,.134],[-.271,1.284,.393,.109],[.039,1.261,.37,.126],[.26,1.324,.28,.133]],9)
+  // Flared cantle and a rolled wool blanket strapped across the croup.
+  a.rod(B,trim,[-.384,1.321,-.479],[.384,1.321,-.479],.123,.123,f ? 10:5)
+  if(f) {
+    a.hide(B,coat,trim,wood,[[-.433,1.361,.383,.093],[-.369,1.391,.368,.132],[-.273,1.344,.351,.103]],9)
+    for(const s of [-1,1]) {
+      a.rod(B,coat,[s*.355,1.321,-.479],[s*.417,1.321,-.479],.126,.104,10)
+      a.rod(B,belt,[s*.224,1.321,-.479],[s*.286,1.321,-.479],.134,.134,10)
+      a.rod(B,gold,[s*.261,1.284,-.578],[s*.261,1.284,-.632],.049,.022,5)
+      a.rod(B,gold,[s*.404,1.321,-.479],[s*.424,1.321,-.479],.074,.059,10)
+      a.rod(B,gem,[s*.422,1.321,-.479],[s*.441,1.321,-.479],.042,.006,6)
+    }
+  }
   for(let k=0;k<2;k++) {
     const s=k ? 1:-1
+    // Tailguard scales flare clear of the rear leg on the extended stride.
+    // A single bevel keeps the same silhouette in the instanced regiments.
+    for(let h=0;h<(f ? 3:1);h++) {
+      const pos=(x:number,y:number,z:number):P=>[s*(x+.009*h),y-.107*h,z+.019*h]
+      const point=pos(.315,1.062,-.922),edge=pos(.436,1.241,-.575)
+      const fold=pos(.386,1.214,-.768),bottom=pos(.442,1.113,-.586)
+      a.face(B,h===1 ? coat:trim,edge,fold,point,bottom)
+      a.face(B,h===1 ? trim:coat,fold,pos(.155,1.208,-.826),point)
+      a.face(B,gold,bottom,point,pos(.41,1.126,-.679))
+      if(f) {
+        a.rod(B,gold,bottom,point,.018,.007,4)
+        a.rod(B,boar ? bright:steel,fold,point,.016,.002,5)
+        a.rod(B,gold,pos(.424,1.163,-.643),pos(.474,1.163,-.643),.037,.019,5)
+      }
+    }
     if(boar) {
       // Wide folded pinnae and recurved lower tusks.
       a.rod(N,mantle,[s*.262,1.474,.753],[s*.589,1.673,.601],.136,.006,5)

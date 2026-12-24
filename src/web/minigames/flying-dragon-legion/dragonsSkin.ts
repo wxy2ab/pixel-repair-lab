@@ -141,7 +141,7 @@ class Sculpt {
     }
   }
   private oval(j: number, color: number, x: number, y: number, z: number, w: number, h: number, d: number, n = this.fine ? 9 : 6, light = 1) {
-    const rows = this.fine ? 5 : 3
+    const rows = this.fine ? n<=6 ? 4 : 5 : 3
     const pole=this.vertex(x,y,z-d,color,j,light)
     for (let i = 1; i < rows; i++) {
       const a = Math.PI * (i / rows - .5), r = Math.cos(a), base = this.xyz.length / 3
@@ -208,7 +208,7 @@ class Sculpt {
     }
   }
   private eye(head:number, s:number, y:number, z:number) {
-    const [skin,deep,,,,iris]=this.dye
+    const [skin,deep,crest,,,iris]=this.dye
     const center: P=[s*.536,y+.159,z+.548]
     const lens=this.joint('iris'+s,head,...center)
     const n=this.fine ? 20 : 10
@@ -216,25 +216,37 @@ class Sculpt {
     // forward into an elongated vertical pupil with two raised catchlights.
     const surface=(u:number,v:number,d:number):P =>
       [center[0]+s*(d*.83-u*.557),center[1]+v-u*.28,center[2]+d*.557+u*.83]
+    // The outer socket stays on the skull through a blink. A recessed
+    // floor hides the facial scales when the moving cornea closes.
     const layers=[
-      [.341,.243,-.042,skin,.88],[.301,.214,.014,deep,.63],
-      [.275,.189,.043,ink,.79],[.226,.161,.078,ink,1],
-      [.211,.152,.083,wash(iris,deep,.48),1.03],[.171,.14,.116,iris,1.6],
-      [.128,.141,.134,wash(iris,ivory,.27),1.87],[.058,.143,.144,iris,1.26],
-      [.038,.133,.149,ink,.38],[.002,.003,.152,ink,.44]
+      [.349,.248,-.042,skin,.88],[.31,.226,.019,deep,.73],
+      [.274,.187,.062,ink,.72],[.215,.126,.049,ink,.34],
+      [.232,.156,.074,wash(iris,deep,.68),.88],[.193,.145,.112,iris,1.67],
+      [.128,.138,.134,wash(iris,ivory,.31),2.06],[.066,.123,.144,iris,1.52],
+      [.042,.119,.15,ink,.32],[.002,.002,.152,ink,.38]
     ]
     for (let l=0;l<layers.length;l++) {
       const [w,h,d,c,light]=layers[l], base=this.xyz.length/3
       for (let k=0;k<n;k++) {
         const a=-s*tau*k/n,x=Math.cos(a),v=Math.sin(a)
         const point=surface(w*x,h*v*(1-.31*Math.abs(x)),d)
-        const ray=(l===5 || l===6) && k%2 ? .71 : 1
-        this.vertex(...point,c,lens,light*(1-.49*v)*ray)
+        const ray=(l===5 || l===6) && k%2 ? .55 : 1
+        const shade=v<0 && l===1 ? wash(skin,crest,.29) : v<0 && l===2 ? deep : c
+        this.vertex(...point,shade,l<4 ? head : lens,light*(1-.54*v)*ray)
       }
-      if (l) this.stitch(base-n,n)
+      if (l && l!==4) this.stitch(base-n,n)
+      if (l===3) {
+        const floor=this.vertex(...surface(0,0,.042),ink,head,.28)
+        for(let i=0;i<n;i++)this.index.push(base+i,base+(i+1)%n,floor)
+      }
     }
-    this.oval(lens,0xffffff,...surface(.065,.076,.134),.036,.029,.029,6,3.4)
-    if (this.fine) this.oval(lens,ivory,...surface(-.073,-.042,.129),.016,.016,.013,5,2.7)
+    this.oval(lens,0xffffff,...surface(.058,.061,.144),.034,.031,.031,6,3.9)
+    if (this.fine) {
+      this.oval(lens,ivory,...surface(-.079,-.052,.136),.016,.016,.016,5,3)
+      this.ridge(head,[[surface(.236,.021,.053),.01,deep],[surface(.097,.151,.069),.031,ink],
+        [surface(-.087,.165,.066),.04,deep],[surface(-.252,.085,.061),.049,skin],
+        [surface(-.444,.106,.023),.004,crest]],5)
+    }
   }
   // Overlapping diamond-shaped scutes. A raised medial ridge and a beveled
   // trailing edge catch the sun even when the scale is only a few pixels wide.
@@ -291,16 +303,16 @@ class Sculpt {
   private nostril(j:number,s:number,y:number,z:number) {
     const [skin,deep,crest]=this.dye, n=this.fine ? 10 : 6
     const first=this.xyz.length/3
-    const breadth=this.kind==='drake' ? .101 : .091
-    const lip=wash(skin,crest,.29)
+    const breadth=this.kind==='drake' ? .098 : .086
+    const lip=wash(skin,crest,.46)
     for (const [r,d,c] of [[1.48,-.081,skin],[1.27,.019,skin],[.91,.076,lip],
       [.61,.071,deep],[.51,.061,ink],[.29,.035,ink]]) {
       const row=this.xyz.length/3
       for(let i=0;i<n;i++) {
         const a=i*s*tau/n,v=Math.sin(a)*.135*r
-        const u=Math.cos(a)*breadth*r*(1-.35*Math.abs(Math.sin(a)))+.318*v
+        const u=Math.cos(a)*breadth*r*(1-.39*Math.sin(a))+.265*v
         this.vertex(s*(.219+.71*u-.47*v+.534*d),y+.17+.75*v+.661*d,
-          z+1.342-.71*u-.47*v+.534*d,c,j,c===ink ? .25 : .96+2*v)
+          z+1.342-.71*u-.47*v+.534*d,c,j,c===ink ? .23 : 1+3.7*v)
       }
       if(row>first)this.stitch(row-n,n)
     }
@@ -314,8 +326,8 @@ class Sculpt {
     const face = (x: number, dy: number, dz: number): P => [x, y+dy, z+dz]
     this.loft([[z-.29,y,.28,.3,j],[z,y+.04,.59,.51,j],[z+.34,y+.06,.63,.48,j],
       [z+.68,y,.48,.31,j], [z+.99,y-.02,fire ? .422 : .38,.22,j], [z+1.27,y+.008,.427,.247,j],
-      [z+1.451,y-.012,fire ? .41 : .364,.189,j],[z+1.54,y-.053,fire ? .284 : .214,.112,j],
-      [z+1.594,y-.085,.022,.017,j]],skin)
+      [z+1.451,y-.012,fire ? .41 : .364,.189,j],[z+1.552,y-.053,fire ? .284 : .214,.119,j,wash(skin,deep,.23)],
+      [z+1.598,y-.086,.015,.012,j,wash(skin,deep,.57)]],skin)
     this.loft([[z+.05,y-.21,.27,.14,chin],[z+.37,y-.26,.51,.19,chin],[z+.91,y-.32,.37,.12,chin],
       [z+1.29,y-.31,.344,.119,chin],[z+1.48,y-.27,.223,.09,chin],[z+1.53,y-.263,.041,.032,chin]],belly)
     this.oval(chin,0x6d2644,0,y-.225,z+.97,.34,.074,.49)
@@ -436,9 +448,7 @@ class Sculpt {
       this.fin(j,face(.129*s,.356,.583),face(.323*s,.576,.39),
         face(.437*s,.882,-.211),face(.121*s,.46,.124),.065,this.long ? gold : crest)
       if(this.fine) {
-        // A lower lid and a ladder of small scales complete the eye socket.
-        this.ridge(j,[[face(.375*s,.041,.793),.019,skin],[face(.533*s,.004,.603),.035,deep],
-          [face(.643*s,.043,.414),.052,wash(crest,skin,.51)],[face(.721*s,.131,.23),.009,skin]],5)
+        // A row of scales flows from the nose to the inner eye corner.
         for(let i=0;i<4;i++) {
           const h=i*.112
           this.scute(j,face(s*(.309+.27*h),.145+.148*h,1.148-h),
@@ -461,6 +471,15 @@ class Sculpt {
         [face(.732*s,.016,-.081),.174,skin],
         [face(.982*s,.095,-.473),.109,wash(crest,skin,.36)],[face(1.093*s,.241,-.781),.003,crest]],6,.64)
       if(this.fine && (blue || fire)) {
+        // A rolled muzzle edge and the narrow gum behind it follow the
+        // upper jaw. The centre of the mouth stays clear for the breath.
+        this.ridge(j,[[face(0,-.146,1.555),.031,deep],[face(s*.19,-.122,1.512),.052,skin],
+          [face(s*.343,-.11,1.373),.054,wash(skin,crest,.28)],
+          [face(s*.411,-.064,1.209),.041,skin],[face(s*.41,.014,.951),.004,deep]],5)
+        this.ridge(j,[[face(0,-.184,1.465),.024,0x542033],[face(s*.23,-.18,1.415),.034,0x843444],
+          [face(s*.33,-.158,1.29),.046,0xa45245],[face(s*.336,-.154,.838),.042,0x782439]],5)
+        for(let i=0;i<3;i++) this.scute(chin,face(s*(.229+.048*i),-.345-.038*i,1.352-.159*i),
+          wash(belly,skin,.135+i*.191),.091,.205,2.264*s)
         // Raised lip and chin rails stop the lower fangs floating above
         // the gums when the throat is stretched all the way open.
         this.ridge(chin,[[face(s*.167,-.271,1.469),.034,belly],[face(s*.307,-.262,1.297),.067,belly],
@@ -584,16 +603,29 @@ class Sculpt {
     this.rod(k,bronze,lerp(knee,heel,.64),lerp(knee,heel,.732),.19,.181,7)
     this.rod(k,ivory,[knee[0],knee[1],knee[2]-.13],[s*(x+.24),-.86,z-.53],.077)
     const raptor=!back && (this.kind==='wyvern' || this.kind==='drake')
+    if(raptor && this.fine) {
+      // Overlap the heel and wrist with a fan of hinged gauntlet plates.
+      // The upper edge follows the hock even while the talons turn back.
+      const palm=lerp(knee,heel,.74)
+      for(let n=-1;n<=1;n++) {
+        this.ridge(k,[[[palm[0]+n*.094,palm[1]+.073,palm[2]+.13],.082,deep],
+          [[heel[0]+n*.141,-1.267,z+.267],.109,n ? skin : gold,claw],
+          [[heel[0]+n*.186,-1.311,z+.387],.09,n ? crest : this.dye[3],claw],
+          [[heel[0]+n*.236,-1.348,z+.54],.006,n ? skin : gold,claw]],5)
+      }
+    }
     for (let toe = -1; toe <= 1; toe++) {
       const tx = heel[0] + toe*(raptor ? .213 : .184), tip=z+.69-.071*Math.abs(toe)
       this.oval(claw,deep,tx,-1.46,z+.31,.115,.142,.235,6)
       this.scute(claw,[tx,-1.335,z+.321],wash(skin,crest,.45),.105,.245,0)
       if(raptor) {
         // Splayed toes with a raised knuckle and a recurved cutting edge.
-        this.ridge(claw,[[[tx,-1.452,z+.385],.115,skin],[[tx+toe*.048,-1.405,tip-.157],.117,gold],
-          [[tx+toe*.114,-1.399,tip-.008],.091,ivory],[[tx+toe*.157,-1.46,tip+.096],.074,ivory],
-          [[tx+toe*.181,-1.546,tip+.146],.042,ivory],[[tx+toe*.19,-1.627,tip+.121],.003,ivory]],6,.87)
-        this.scute(claw,[tx+toe*.022,-1.324,z+.431],crest,.089,.211,0)
+        const fire=this.kind==='drake', tipColor=fire ? 0xffecbe : 0xd6faff
+        this.ridge(claw,[[[tx,-1.452,z+.385],.121,deep],[[tx+toe*.048,-1.395,tip-.146],.143,gold],
+          [[tx+toe*.128,-1.364,tip-.037],.121,fire ? 0xd68a4e : 0x80bee3],
+          [[tx+toe*.189,-1.382,tip+.105],.098,ivory],
+          [[tx+toe*.222,-1.482,tip+.192],.059,tipColor],[[tx+toe*.218,-1.627,tip+.147],.003,ivory]],6,fire ? .87 : .69)
+        this.scute(claw,[tx+toe*.057,-1.269,tip-.131],crest,.089,.179,0)
       } else this.ridge(claw,[[[tx,-1.454,z+.411],.105,0xe2ac67],[[tx+toe*.041,-1.43,tip-.124],.088,ivory],
         [[tx+toe*.069,-1.479,tip-.035],.062,ivory],[[tx+toe*.073,-1.59,tip],.027,ivory],
         [[tx+toe*.069,-1.627,tip-.009],.002,ivory]],5)
@@ -683,21 +715,27 @@ class Sculpt {
           this.spur(f,...knot,.212)
         }
       }
-      const u = this.fine ? 9 : 4, v = this.fine ? 11 : 5
+      const u = this.fine ? i<5 ? 9 : 5 : 4, v = this.fine ? 11 : 5
       for (let row = 0; row <= v; row++) for (let col = 0; col <= u; col++) {
-        const t = col/u, along = row/v, wave = Math.sin(t*Math.PI)
+        const t = col/u, wave = Math.sin(t*Math.PI)
+        // Concentrate the penultimate loop at the hem to turn the edge
+        // back against the airflow. Keep matching samples on every rib.
+        const along = this.fine ? row===v ? 1 : .963*row/(v-1) : row/v
+        const scallop = fire ? .038*Math.sin(Math.PI*(3*t+.56*i)) : panel===0 ? .042*(1-2*t) : 0
         const edge = i < 5 ? dip*wave+(bone ? .113*Math.abs(Math.sin(t*Math.PI*4)) :
-          ice ? .063*Math.abs(Math.sin(t*Math.PI*3)) : 0) : 0
+          ice ? .063*Math.abs(Math.sin(t*Math.PI*3)) : scallop*wave) : 0
         const snap = along * (1-edge*along**2)
         const [x,y,z] = lerp(wrist,lerp(p,q,t),snap)
         const bow = Math.sin(along*Math.PI)
-        const curl = i<5 ? wave*along**3*(.052*Math.cos(t*Math.PI*4)-.106) : 0
-        const ribs=i<5 ? wave*.047*Math.sin(t*Math.PI*5)*along : 0
-        const dy = bow*(wave*.294+(i<5 ? .116*(i===4 ? 1-t : 1) : 0))+curl+ribs
+        const curl = i<5 ? wave*along**3*(.073*Math.cos(t*Math.PI*4)-.117+(row===v ? .081 : 0)) : 0
+        const ribs=i<5 ? wave*.068*Math.sin(t*Math.PI*5)*along : 0
+        const billow=i>4 ? .217 : fire ? .423 : .351
+        const dy = bow*(wave*billow+(i<5 ? .116*(i===4 ? 1-t : 1) : 0))+curl+ribs
         // Pigment follows each web rather than the whole span: suspended veins,
         // a pale chevron and a darker reinforced seam along the scallop.
         const bar = Math.abs(along-.75+.132*wave)
-        const primary = i > 4 ? wash(deep,skin,.54+.31*wave) : row===v ? wash(deep,membrane,.39) :
+        const primary = i > 4 ? wash(deep,skin,.54+.31*wave) : row===v ? wash(deep,membrane,.18) :
+          row===v-1 && this.fine && (fire || panel===0) ? wash(crest,ivory,.32*wave) :
           fire ? wash(skin,crest,.89*wave*along) : ice ? wash(0x749be2,ivory,.29+.55*wave) :
           dark ? wash(deep,membrane,.25+.42*wave+.23*along) : bone ? wash(deep,membrane,.23+.53*wave) :
           bar<.064 ? wash(membrane,ivory,.63) : wash(deep,membrane,.36+.35*wave+.29*along)
@@ -730,8 +768,15 @@ class Sculpt {
           if (bone && i<4 && col<u && col>1 &&
             (row===v && (i+col)%3 || row===v-1 && col===2+i%2 || row===v-3 && col===u-2)) continue
           const m = h-u-1
-          if (s > 0) this.index.push(m-1,h-1,h,m-1,h,m)
-          else this.index.push(m-1,h,h-1,m-1,m,h)
+          // The wrist is the common apex. Its first strip is a triangle
+          // fan, so a second triangle there would have zero area.
+          if (s > 0) {
+            this.index.push(m-1,h-1,h)
+            if(row>1)this.index.push(m-1,h,m)
+          } else {
+            this.index.push(m-1,h,h-1)
+            if(row>1)this.index.push(m-1,m,h)
+          }
         }
       }
     }

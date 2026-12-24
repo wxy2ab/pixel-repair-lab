@@ -8,7 +8,7 @@ import { mobilize } from '../src/web/minigames/flying-dragon-legion/reserves'
 import { countQueues, orders, stations } from '../src/web/minigames/flying-dragon-legion/crossings'
 import { bridgeStation } from '../src/web/minigames/flying-dragon-legion/formations'
 import { attackRoad, assignColumns, defenceRoad, defendColumns } from '../src/web/minigames/flying-dragon-legion/columns'
-import { MAPS } from '../src/web/minigames/flying-dragon-legion/maps'
+import { MAPS, H } from '../src/web/minigames/flying-dragon-legion/maps'
 
 function plain() {
   const side = { gold:0, eco:0, points:0, slots:0 }
@@ -631,4 +631,101 @@ test('three cavalry camps hold the centre and send separate flanking companies',
   defendColumns(b,camps,1)
   assert.equal(camps[0].lane,1)
   assert.deepEqual(new Set(camps.map(s=>s.lane)),new Set([0,1,2]))
+})
+
+test('forward riders take the wide approaches, with the same roster and mirrored deployment',()=>{
+  const setup={map:'bridges',side:0,mass:3000,band:'medium',twist:'none'} as const
+  const run=(mirror:boolean)=>new Sortie({free:{...setup,mirror},seed:40213})
+  const game=run(false),reflected=run(true),tape=game.orders()
+  assert.equal(tape.pursuit,true)
+  assert.equal(new Sortie(tape.mission,tape).battle.config.pursuit,true)
+  delete tape.pursuit
+  const old=new Sortie(tape.mission,tape).battle
+  assert.equal(old.config.pairedFronts,true)
+  assert.equal(old.config.pursuit,undefined)
+  const roster=(b:Battle)=>Array.from(b.type.slice(0,b.top)).sort((a,b)=>a-b)
+  assert.deepEqual(roster(game.battle),roster(old))
+  for(const [n,army] of [game,reflected].entries()){
+    const b=army.battle
+    for(const span of b.field.bridges){
+      const riders=Array.from({length:b.top},(_,i)=>i).filter(i=>{
+        const c=b.formationOf(i)
+        return !b.side[i] && c?.drill==='wedge' && c.echelon===0 && Math.abs(c.y-span.at[1])<1
+      })
+      assert.equal(riders.length,10)
+      const support=Array.from({length:b.top},(_,i)=>i).filter(i=>{
+        const c=b.formationOf(i)
+        return !b.side[i] && c?.echelon===1 && Math.abs(c.y-span.at[1])<1
+      })
+      assert.equal(support.length,10)
+      assert.ok(support.every(i=>UNITS[b.type[i]].id==='galer'))
+      const unit=riders[0],file=b.formationOf(unit)!,original=game.battle.formationOf(unit)!
+      assert.equal(file.release,original.release)
+      for(const i of riders){
+        assert.ok(Math.abs(b.x[i]-game.battle.x[i])<.01)
+        const expected=n?H-game.battle.y[i]:game.battle.y[i]
+        assert.ok(Math.abs(b.y[i]-expected)<.01)
+        assert.equal(b.file[i],(n?-1:1)*game.battle.file[i])
+      }
+      assert.equal(file.road,n?1-original.road:original.road)
+    }
+  }
+})
+
+test('a new breach triggers immediate orders through the gap and a separate flanking route',()=>{
+  for(const mirror of [false,true]){
+    const game=new Sortie({free:{map:'lava',side:0,mass:3000,band:'medium',mirror,twist:'none'},seed:42})
+    const b=game.battle
+    b.sides[0].gold=5000
+    b.sides[0].core.level=2
+    const camps=['talons','galers','rams','wolves','talons','galers'].map((id,i)=>{
+      assert.equal(b.build(0,i,id),null)
+      return b.slots[0][i].struct!
+    })
+    const direct=mirror?2:0,opposite=2-direct
+    assert.equal(game.issue(['lane',camps[5].id,opposite]),null)
+    const gate=b.structs.find(s=>s.kind==='gate' && Math.abs(s.y-b.field.lanes[direct].way[1][1])<.01)!
+    game.aide.restore({...game.aide.state(),wake:0,columnsAt:16})
+    gate.alive=false
+    game.aide.update()
+    assert.equal(game.aide.state().breaches,1)
+    assert.ok(game.aide.state().columnsAt!<=7)
+    assignColumns(b,camps,direct)
+    assert.ok(camps.some(c=>c.def?.unit==='talon' && c.lane===direct && c.duty==='relief'))
+    assert.equal(camps[1].lane,direct)
+    assert.equal(camps[2].lane,direct)
+    assert.equal(camps[3].lane,1)
+    assert.equal(camps[3].duty,'wing')
+    assert.equal(camps[5].lane,opposite)
+    assert.equal(camps[5].duty,undefined)
+    const state=game.aide.state()
+    game.aide.restore(state)
+    assert.deepEqual(game.aide.state(),state)
+  }
+})
+
+test('an exposed ram calls a nearby escort, keeps the deck clear and drops stale unit slots',()=>{
+  const side={gold:0,eco:0,points:0,slots:0}
+  for(const x of [40,50]){
+    const b=new Battle({map:'lava',pursuit:true,sides:[side,side]},42)
+    const ram=b.deploy('ram',0,x,23,1,1)!
+    const guard=b.deploy('talon',0,x-3,23,3,1)!
+    const assigned=b.deploy('talon',0,x-4,23,2,1)!
+    ram.duty='breach'
+    guard.duty='relief'
+    b.step()
+    assert.equal(guard.escort?.ram,ram.members[0])
+    assert.equal(assigned.escort,undefined)
+    assert.equal(ram.easing,x===50)
+    const save=Battle.resume(b.checkpoint())
+    const j=ram.members[0],i=guard.members[0]
+    for(let k=0;k<16;k++){b.step();save.step()}
+    assert.deepEqual([b.x[j],b.x[i],b.y[i]],[save.x[j],save.x[i],save.y[i]])
+    b.hp[j]=0
+    b.step()
+    const next=b.spawn('talon',0,27,23)
+    assert.equal(next,j)
+    b.step()
+    assert.equal(guard.escort,undefined)
+  }
 })

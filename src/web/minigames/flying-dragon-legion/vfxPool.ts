@@ -11,6 +11,7 @@ import type { Scene } from '@babylonjs/core/scene'
 export enum Shape {
   Spark, Smoke, Flame, Beam, Arrow, Wave, Seal, Scorch, Shard, Flash, Cut, Crystal, Focus, Jet,
   Gust, Bash, BowWave, Skid, Cinders, Spall, Shock, FireFront, EarthFront, Ember, Clash, Scoria,
+  Backwash, Slipstream, Splinter,
 }
 
 // Only the declarations and stage inputs differ between the two little
@@ -67,7 +68,19 @@ void main() {
   ${vec(4,'point')} = eye*vec4(center,1.0);
   ${vec(2,'uv')} = quad;
   ${num('opacity')} = attrs.w*(1.0-age);
-  if (form == 25.0) {
+  if (form == 10.0) {
+    ${vec(3,'forward')} = vec3(velocity.x,0.0,velocity.z);
+    ${vec(3,'blade')} = vec3(velocity.z*attrs.y,velocity.y,-velocity.x*attrs.y);
+    ${num('reach')} = quad.y-0.68+0.11*age;
+    point = eye*vec4(anchor.xyz+width*(forward*reach+blade*quad.x),1.0);
+  } else if (form == 26.0) {
+    ${num('travel')} = quad.x*0.5+0.5;
+    ${num('lift')} = quad.y*0.5+0.5;
+    ${vec(3,'side')} = vec3(-velocity.z,0.0,velocity.x)*attrs.y*lift;
+    point = eye*vec4(anchor.xyz+velocity.xyz*travel+side+vec3(0.0,width*lift,0.0),1.0);
+    opacity = attrs.w*(1.0-smoothstep(0.19,1.0,age));
+    uv = vec2(travel,lift);
+  } else if (form == 25.0) {
     ${num('radial')} = quad.y*0.5+0.5;
     ${vec(2,'push')} = normalize(velocity.xz+vec2(0.00001,0.0));
     ${vec(2,'side')} = vec2(-push.y,push.x)*width*quad.x;
@@ -84,9 +97,10 @@ void main() {
     point = eye*vec4(anchor.xyz+velocity.xyz*travel+vec3(sweep.x,rise,sweep.y),1.0);
     opacity = attrs.w*(1.0-smoothstep(0.33,1.0,age));
     uv = vec2(quad.x,lift);
-  } else if (form == 19.0) {
+  } else if (form == 19.0 || form == 28.0) {
     ${num('angle')} = attrs.y+age*5.2;
     ${vec(2,'chip')} = vec2(quad.x,quad.y*0.72);
+    if (form == 28.0) { chip = vec2(quad.x*1.76,quad.y*0.27); }
     point += vec4(width*vec2(chip.x*cos(angle)-chip.y*sin(angle),chip.x*sin(angle)+chip.y*cos(angle)),0.0,0.0);
     opacity = attrs.w*(1.0-smoothstep(0.71,1.0,age));
   } else if (form == 20.0) {
@@ -104,12 +118,22 @@ void main() {
     if (form == 6.0) { opacity = attrs.w*(1.0-smoothstep(0.61,1.0,age)); }
     if (form == 14.0) { width *= 0.25+age*(1.48-0.73*age); }
     if (form == 18.0) { width *= 0.23+0.77*smoothstep(0.0,0.16,age); }
-    point = eye*vec4(center+width*vec3(quad.x,0.0,quad.y),1.0);
-  } else if (form == 3.0 || form == 13.0) {
+    if ((form == 7.0 || form == 18.0) && attrs.z != 0.0) {
+      uv = vec2(0.5*(quad.x+attrs.z),quad.y);
+      ${num('grade')} = velocity.y*abs(uv.x)*width/max(0.001,dye.w);
+      point = eye*vec4(anchor.xyz+vec3(width*uv.x,grade,width*uv.y),1.0);
+    } else {
+      point = eye*vec4(center+width*vec3(quad.x,0.0,quad.y),1.0);
+    }
+  } else if (form == 3.0 || form == 13.0 || form == 27.0) {
     ${vec(4,'base')} = eye*vec4(anchor.xyz,1.0);
     ${vec(4,'tip')} = eye*vec4(anchor.xyz+velocity.xyz,1.0);
     ${vec(2,'axis')} = normalize(tip.xy-base.xy+vec2(0.00001,0.0));
-    if (form == 13.0) {
+    if (form == 27.0) {
+      ${num('growth')} = 0.34+0.66*smoothstep(0.0,0.53,age);
+      ${num('reach')} = (quad.x*0.5+0.5)*growth+age*attrs.y;
+      point = mix(base,tip,reach)+vec4(width*vec2(-axis.y,axis.x)*quad.y,0.0,0.0);
+    } else if (form == 13.0) {
       point = mix(base,tip,quad.x*0.5+0.5)+vec4(width*vec2(-axis.y,axis.x)*quad.y,0.0,0.0);
       age = attrs.y+age*0.8;
     } else {
@@ -128,9 +152,6 @@ void main() {
         point = eye*vec4(anchor.xyz+0.16*velocity.xyz*age,1.0);
         offset *= 0.58+1.05*age;
       }
-    } else if (form == 10.0) {
-      ${num('swing')} = attrs.y*(1.51-2.18*age);
-      offset = width*(0.78+0.43*age)*vec2(quad.x*cos(swing)-quad.y*sin(swing),quad.x*sin(swing)+quad.y*cos(swing));
     } else if (form == 15.0) {
       offset *= 0.34+age*0.91;
     } else if (form < 3.0 || form == 8.0) {
@@ -198,6 +219,21 @@ void main() {
     ${num('strand')} = 1.0-smoothstep(0.018,0.19,abs(dist-0.54-0.15*twist));
     color = mix(color,vec3(1.0,0.94,0.68),0.78*core+0.42*strand);
     opacity *= (1.0-smoothstep(0.23,1.0,dist)+0.38*strand)*(1.0-smoothstep(0.66,1.04,travel+tongue+twist*0.064));
+  } else if (form == 26.0) {
+    ${num('u')} = uv.x+0.21*uv.y-age*1.51;
+    ${num('eddy')} = sin(17.0*u+5.0*uv.y)+0.58*sin(32.0*u-9.0*uv.y+color.g*23.0);
+    ${num('slope')} = 0.14+uv.x*0.64+0.129*eddy;
+    ${num('flame')} = uv.y/max(0.086,slope);
+    ${num('flow')} = uv.x+0.27*uv.y-age*1.12;
+    opacity *= (1.0-smoothstep(0.47,1.0,flame))*smoothstep(-0.17,0.08,flow);
+    opacity *= 1.0-smoothstep(0.19,0.52,flow+0.041*eddy);
+    opacity *= smoothstep(0.0,0.06,uv.y)*(1.0-smoothstep(0.73,1.0,uv.x));
+    color = mix(color,vec3(1.0,0.87,0.31),1.0-smoothstep(0.13,0.61,flame));
+  } else if (form == 27.0) {
+    ${num('s')} = uv.x*0.5+0.5;
+    ${num('bend')} = abs(uv.y-0.45*uv.x*uv.x+0.18);
+    opacity *= smoothstep(0.0,0.33,s)*(1.0-smoothstep(0.67,1.0,s));
+    opacity *= 1.0-smoothstep(0.015,0.05+0.63*s,bend);
   } else if (form == 25.0) {
     ${num('reach')} = min(1.0,age*3.7);
     ${num('hot')} = abs(uv.x+0.14*sin(17.0*uv.y+color.g*19.0)+0.06*cos(41.0*uv.y));
@@ -228,7 +264,7 @@ void main() {
     ${num('edge')} = 1.0-smoothstep(0.018,0.16,abs(uv.y)+0.13*abs(uv.x));
     color = mix(color,vec3(1.0,0.98,0.79),0.74*edge);
     opacity *= (1.0-smoothstep(0.36,1.0,d))*(edge+0.81*barb+0.44*(1.0-smoothstep(0.04,0.43,d)));
-  } else if (form == 19.0) {
+  } else if (form == 19.0 || form == 28.0) {
     if (abs(uv.x-0.16*uv.y)+0.67*abs(uv.y+0.23)>1.22 || uv.x+uv.y>1.17) { discard; }
     if (uv.y<0.24*uv.x-0.18) { color *= 0.55; }
     else if (uv.y-0.36*uv.x>0.52) { color = mix(color,vec3(1.0,0.94,0.81),0.49); }
@@ -274,7 +310,7 @@ void main() {
     color = mix(color,vec3(1.0,0.97,0.86),0.86*(1.0-smoothstep(0.015,0.049,blade)));
     ${num('glint')} = 1.0-smoothstep(0.005,0.046,abs(d-0.575+0.12*uv.x));
     opacity *= (1.0-smoothstep(0.009,0.027+0.122*taper,blade)+glint*0.66)*smoothstep(-0.07,0.48,uv.y);
-    opacity *= 1.0-smoothstep(0.14,1.13,abs(uv.x-age*1.17+0.47));
+    opacity *= 1.0-smoothstep(0.27,1.09,abs(uv.x-age*1.44+0.55));
   } else if (form == 12.0) {
     ${num('core')} = 1.0-smoothstep(0.12,0.63,d);
     color = mix(color,vec3(1.0,0.96,0.8),0.67*core);

@@ -382,3 +382,54 @@ test('front and rear paws keep clearance during the gathered phase of a gallop',
     }
   } finally {scene.dispose();engine.dispose()}
 })
+
+test('all four feet stay planted while the shoulders compress, including the baked impact rows',()=>{
+  const engine=new NullEngine(),scene=new Scene(engine)
+  try {
+    const rig=new LegionRig(scene,'Four point support')
+    for(const unit of UNITS.filter(u=>mounted(u.id))) {
+      const mesh=figure(unit,1,false),{width,atlas}=bake(rig,unit.id,mesh)
+      const paw=[0,1,2,3].map(leg=>mesh.matricesIndices!.findIndex((joint,k)=>k%4===0 && joint===J.pawFL+leg)/4)
+      let startY=0
+      const stance:number[]=[]
+      for(let frame=0;frame<=2;frame++) {
+        rig.pose(unit.id,.21,0,0,0,0,0,0,0,0,0,1-frame/impactFrames)
+        rig.skeleton.prepare(true)
+        const m=rig.skeleton.getTransformMatrices(null),ground=rig.sole(unit.id,m)
+        const shoulder=m[J.saddle*16+5]+.49*m[J.saddle*16+9]+m[J.saddle*16+13]-ground
+        if(frame===0)startY=shoulder
+        if(frame===2)assert.ok(shoulder<startY-.113,unit.id+' absorbs the collision on the front pair')
+        for(let leg=0;leg<4;leg++) {
+          const i=paw[leg],k=(J.pawFL+leg)*16
+          assert.ok(i>=0)
+          const height=m[k+1]*mesh.positions![3*i]+m[k+5]*mesh.positions![3*i+1]+m[k+9]*mesh.positions![3*i+2]+m[k+13]-ground
+          const offset=((clips.impact+frame)*width+i)*4
+          assert.ok(Math.abs(height-.003)<.001,unit.id+' leg '+leg+' planted')
+          assert.ok(Math.abs(height-atlas[offset+1])<.0001)
+          if(frame===0)stance.push(atlas[offset+2])
+          else assert.ok(Math.abs(stance[leg]-atlas[offset+2])<.002,unit.id+' leg '+leg+' holds')
+        }
+      }
+    }
+  } finally {scene.dispose();engine.dispose()}
+})
+
+test('a braced shield rolls under contact while the knees take the blow',()=>{
+  const engine=new NullEngine(),scene=new Scene(engine)
+  try {
+    const rig=new LegionRig(scene,'Receiving a cut')
+    for(const id of ['talon','warden']) {
+      const stance=(hit:number,guard:number)=>{
+        rig.pose(id,0,.16,0,1,0,hit,0,0,0,0,0,guard)
+        rig.skeleton.prepare(true)
+        const m=rig.skeleton.getTransformMatrices(null)
+        const height=m[J.waist*16+5]*.82+m[J.waist*16+13]
+        return {height,normal:new Vector3(...m.slice(J.handL*16+8,J.handL*16+11))}
+      }
+      const braced=stance(.87,1),exposed=stance(.87,0),recover=stance(0,1)
+      assert.ok(braced.height<exposed.height-.046)
+      assert.ok(recover.height>braced.height+.1)
+      assert.ok(Vector3.Distance(braced.normal,recover.normal)>.16)
+    }
+  } finally {scene.dispose();engine.dispose()}
+})

@@ -40,9 +40,18 @@ function scoutRoads(b:Battle) {
   return roads
 }
 
+// The physical gate disappears from the live list when it falls. Several
+// roads may lead to it, so count gates rather than routes.
+export function openings(b:Battle) {
+  return b.field.walls.filter(w=>w.kind==='gate').length -
+    b.structs.filter(s=>s.alive && s.kind==='gate').length
+}
+
 export function attackRoad(b:Battle) {
+  const follow=b.config.pursuit && openings(b)>0
   const score=(r:ReturnType<typeof scoutRoads>[number])=>
-    Math.min(42,r.head)*1.4+Math.min(15,r.guard)*.36-r.foe*.64-r.gate*19
+    Math.min(42,r.head)*1.4+Math.min(15,r.guard)*.36-r.foe*.64-r.gate*19+
+    (follow && !r.gate ? 30+Math.min(16,r.rams)-Math.min(24,r.invasion) : 0)
   return scoutRoads(b).reduce((best,r)=>score(r)>score(best)?r:best).index
 }
 
@@ -55,7 +64,12 @@ export function assignColumns(b:Battle,camps:Struct[],main:number) {
   const roads=scoutRoads(b),others=roads.filter(r=>r.index!==main)
   if(!others.length)return
   const danger=(r:typeof roads[number])=>r.invasion*2+r.foe-r.guard*.45
-  const flank=others.reduce((a,r)=>r.foe<a.foe?r:a).index
+  const follow=b.config.pursuit && openings(b)>0
+  // A parallel span into the same breach lets riders approach the defending
+  // crossbows from the other side. A single approach still needs a diversion.
+  const feeders=others.filter(r=>r.exit===roads[main].exit)
+  const flank=(follow && !roads[main].gate && feeders.length?feeders:others)
+    .reduce((a,r)=>r.foe<a.foe?r:a).index
   // Two spans can converge on one gate. Pick a different destination
   // for the second siege train, even if riders use the nearer span.
   const exits=others.filter(r=>r.exit!==roads[main].exit)
@@ -66,12 +80,18 @@ export function assignColumns(b:Battle,camps:Struct[],main:number) {
     .sort((a,b)=>Math.abs(a.y-roads[lane].y)-Math.abs(b.y-roads[lane].y))[0]
   const pair=[nearest('talon',main),nearest('galer',main)]
   const ram=available.find(s=>s.id===lead?.camp && s.def?.unit==='ram') ?? available.find(s=>s.def?.unit==='ram')
+  const advance=follow && !roads[main].gate
+  const relief=advance?available.find(s=>!pair.includes(s) && s.def?.unit==='talon'):undefined
   let held=0
   for(const s of available) {
     if(s.id===lead?.camp || pair.includes(s) || s.def?.unit==='colossus' || s===ram){
-      s.lane=main;s.duty='breach'
+      s.lane=main;s.duty=advance && s.def?.unit!=='ram'?'relief':'breach'
     }else if(s.def?.unit==='ram'){
-      s.lane=second;s.duty='breach'
+      const train=roads[second]
+      const supported=train.head-train.rams>5 && train.head>=train.defenders*.5
+      s.lane=advance && !supported?main:second;s.duty='breach'
+    }else if(s===relief && danger(roads[screen])<28){
+      s.lane=roads[main].rams>4?main:flank;s.duty='relief'
     }else if(s.def?.unit==='wolf'){
       s.lane=flank;s.duty='wing'
     }else{

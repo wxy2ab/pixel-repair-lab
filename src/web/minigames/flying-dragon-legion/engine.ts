@@ -445,7 +445,7 @@ export class Battle {
 
   /** A batch has one road, a shared pace and an individual place for every
    * soldier. Anchors are reconstructed from survivors, never a ghost leader. */
-  deploy(type:string,side:Side,x:number,y:number,count:number,road=-1,level=1,brood=0,wing=0) {
+  deploy(type:string,side:Side,x:number,y:number,count:number,road=-1,level=1,brood=0,wing=0,reflect=1) {
     const unit=UNITS[unitIndex.get(type)!], drill=drillFor(unit), automatic=road<0 && unit.armor!=='air'
     const dir=side?-1:1
     // Send whole reinforcements to a quieter crossing before the road forks.
@@ -460,7 +460,8 @@ export class Battle {
     }
     let c: Company | undefined
     for(let n=0;n<count;n++){
-      const {file,depth}=station(drill,n,count,unit.r)
+      const {file:offset,depth}=station(drill,n,count,unit.r)
+      const file=reflect*offset
       let u=x-dir*depth,v=y+file
       if(unit.armor!=='air'&&!this.passable(side,u,v)) {
         const ox=u, oy=v
@@ -492,7 +493,7 @@ export class Battle {
     if(c && this.config.pairedFronts && drill!=='column' && this.field.bridges.some(p=>p.width<5)){
       for(let k=0;k<c.members.length;k++){
         const i=c.members[k],slot=bridgeStation(drill,k,c.members.length)
-        this.deckFile[i]=slot.file
+        this.deckFile[i]=reflect*slot.file
         this.deckDepth[i]=slot.depth
       }
     }
@@ -624,6 +625,33 @@ export class Battle {
     }
   }
 
+  /** Attach an existing infantry file to an exposed ram, briefly. A wagon
+   * never stops on the deck, waits for a missing unit or turns a column back. */
+  private escortRam(c:Company,i:number) {
+    const x=this.x[i],y=this.y[i]
+    c.easing=false
+    const way=this.roads[0][c.road]
+    if(x<way[0][0]-12 || x>way[way.length-1][0]+1 || this.fighting[i])return
+    let screen=0,score=Infinity,guard:Company|undefined
+    this.around(0,x,y,9,j=>{
+      const dx=this.x[j]-x,dy=Math.abs(this.y[j]-y)
+      const unit=UNITS[this.type[j]],file=this.company[j]
+      if(unit.siege || unit.armor==='air' || dy>4.5)return
+      if(dx>0 && dx<5 && dy<3.5)screen++
+      if(!file || file.road!==c.road || file.drill!=='line' || file.maneuver || file.detour ||
+         file.waiting || this.fighting[j] || dx>5 || (!file.duty && !file.automatic))return
+      if(file.escort && file.escort.until>this.ticks && file.escort.ram!==i)return
+      const d=Math.abs(dx-2)+dy
+      if(d<score){guard=file;score=d}
+    })
+    if(!guard || screen>=4)return
+    guard.escort={ram:i,gen:this.gen[i],until:this.ticks+15}
+    if(screen<2 && !this.crossings.some(p=>Math.abs(x-p.x)<p.half+1.5 && p.routes[c.road]>=0)){
+      c.easing=true
+      c.pace=Math.min(c.pace,screen ? .85 : .54)
+    }
+  }
+
   private guide(c:Company) {
     if(c.passing)c.passing=false
     c.index=this.ticks
@@ -685,6 +713,9 @@ export class Battle {
         c.bound=!c.cover
       }
     }
+    if(this.config.pursuit && !side && this.ticks%9===1 && c.duty==='breach' && UNITS[this.type[first]].siege){
+      this.escortRam(c,first)
+    }
     const road=c.road
     if(c.maneuver===1||c.maneuver===2){
       if(this.ticks>=c.end)c.maneuver=3
@@ -721,6 +752,23 @@ export class Battle {
       tx=opening.x+dir*(opening.half+2)
       ty=opening.y+Math.max(-edge,Math.min(edge,desired))
       break
+    }
+    if(c.escort){
+      const {ram,gen,until}=c.escort
+      if(until<=this.ticks || !this.alive[ram] || this.gen[ram]!==gen || x>this.x[ram]+4 || c.road!==this.lane[ram]){
+        c.escort=undefined
+      }else if(!engaged && !c.maneuver && !c.detour){
+        // The escort can close from behind, but must not run right past the wagon.
+        const gap=x-this.x[ram]
+        if(gap>1.8 && !this.crossings.some(p=>p.routes[c.road]>=0 && Math.abs(p.x-x)<p.half+1)){
+          c.pace=Math.min(c.pace,Math.max(.5,.89-(gap-1.8)*.3))
+        }
+        const target=this.y[ram]+(c.parity?1:-1)*1.05
+        if(clearRoute(this.stop[side],x,y,this.x[ram]+3,target)){
+          tx=this.x[ram]+3
+          ty=target
+        }
+      }
     }
     if(c.maneuver===4){tx=c.rallyX;ty=c.rallyY}
     else if(c.maneuver===5){tx=c.preyX;ty=c.preyY}
