@@ -3,7 +3,7 @@ import type { Locale } from '../../../shared/types'
 import { playGameSound, whenAudible } from '../../challengeSound'
 import { Commander } from './commander'
 import { aidById, buildById, coreForLevel, researchById, resortById, resortsOf, skillById } from './content'
-import { Battle, BURNING, DECISIVE, SIEGE, SOUND, STEP, type Fx, type Outcome, type Struct } from './engine'
+import { Battle, BURNING, DECISIVE, DISRUPTION, OVERRUN, SIEGE, SOUND, STEP, type Fx, type Outcome, type Struct } from './engine'
 import { Glyph } from './glyphs'
 import type { Shapes } from './kit'
 import { LESSON_STEPS, prepareLesson } from './lessons'
@@ -203,6 +203,9 @@ export function Match({ locale, spec, seed, nextHref, onComplete, onAgain, start
         else if (e.k === 'raze' || (e.k as string) === 'ruin') {
           const name = buildById.get(e.id)?.name[locale]
           if (e.id === 'gate') say(own ? (zh ? '城门被攻破了！' : 'A gate has fallen!') : zh ? '城门撞开了！' : 'The gate is open!', own ? 'bad' : 'good')
+          else if (name && e.b > 0) say(zh
+            ? `${own ? '我方' : '敌方'}${name}被摧毁，附近 ${e.b} 座设施停工 ${DISRUPTION.duration} 秒`
+            : `${own ? 'Our' : 'Enemy'} ${name} destroyed. Nearby facilities halted for ${DISRUPTION.duration}s (${e.b}).`, own ? 'bad' : 'good')
           else if (own && name) say(name + (e.k === 'raze' ? (zh ? '被摧毁了' : ' was destroyed') : zh ? '年久失修，垮成了废墟' : ' fell to ruin from wear'), 'bad')
         }
       }
@@ -228,7 +231,15 @@ export function Match({ locale, spec, seed, nextHref, onComplete, onAgain, start
           say(at.locale === 'zh' ? '攻坚令已开放。选兵营和路线，夺桥引导集火。' : 'Assault ready. Choose a camp and road, then hold the crossing to focus fire.')
         }
         if (battle.time > DECISIVE && told < 1) { told = 1; say(at.locale === 'zh' ? '进入决战，建筑和核心承受的攻击逐渐增强' : 'Decisive hour. Hits on structures and cores grow stronger.') }
-        if (battle.time > BURNING && told < 2) { told = 2; say(at.locale === 'zh' ? '两座核心烧起来了，战线靠后的一方烧得更快' : 'Both cores burn, faster for the side that was pushed back', 'bad') }
+        if (battle.time >= OVERRUN.after && told < 2) {
+          told = 2
+          const lead = OVERRUN.lead
+          const extra = battle.openApproach
+            ? at.locale === 'zh' ? `。击毁兵营或炮台可让附近敌营与炮台停工 ${DISRUPTION.duration} 秒` : ` Destroy a camp or battery to halt nearby enemy camps and batteries for ${DISRUPTION.duration}s.`
+            : ''
+          say((at.locale === 'zh' ? `战线越过中线 ${lead} 格或前哨引导攻坚时，拆城伤害翻倍，核心除外` : `Push ${lead} tiles past midfield or spot for an assault to double damage to non-core structures.`) + extra)
+        }
+        if (battle.time > BURNING && told < 3) { told = 3; say(at.locale === 'zh' ? '两座核心烧起来了，战线靠后的一方烧得更快' : 'Both cores burn, faster for the side that was pushed back', 'bad') }
       }
       if (battle.time < battle.sides[side].perilUntil) {
         // One word per crisis.
@@ -261,13 +272,18 @@ export function Match({ locale, spec, seed, nextHref, onComplete, onAgain, start
       }
       if (signal.current && link) {
         const report = general.reports.at(-1)
-        const point = report && battle.field.lanes[report.lane]?.way[0]
+        const point = report && battle.field.lanes[report.lane]?.way[report.gate === 'inner' ? 1 : 0]
         const phase = report?.phase
         const operation = battle.sides[foe].siege
         const attacking = operation && !operation.broken && battle.time < operation.until && (phase === 'siege' || phase === 'push')
         signal.current.hidden = !point || (!attacking && phase !== 'prepare' && phase !== 'watch' && phase !== 'counter')
-        if (!signal.current.hidden && point) {
-          if (signal.current.dataset.phase !== phase) signal.current.dataset.phase = phase
+        if (!signal.current.hidden && point && report) {
+          if (signal.current.dataset.phase !== phase || signal.current.getAttribute('aria-label') !== report.text[at.locale]) {
+            signal.current.dataset.phase = phase
+            if (report.gate) signal.current.dataset.gate = report.gate
+            else delete signal.current.dataset.gate
+            signal.current.setAttribute('aria-label', report.text[at.locale])
+          }
           const [x,y] = made.project(point[0],point[1],1)
           signal.current.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-120%)'
         }
@@ -428,7 +444,7 @@ export function Match({ locale, spec, seed, nextHref, onComplete, onAgain, start
     <canvas ref={canvas} className="dc-canvas" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={event => { pointers.current.delete(event.pointerId); drag.current.pinch = 0 }} aria-hidden="true" />
     {broken && <p className="dc-broken" role="alert">{zh ? '此设备无法启动 3D 画面' : 'This device could not start 3D graphics'}</p>}
     <div className="dc-floats" ref={floats} aria-hidden="true" />
-    {link && <div className="dl-signal" ref={signal} hidden><Glyph name="flag" size={16}/>
+    {link && <div className="dl-signal" ref={signal} role="img" hidden><Glyph name="flag" size={16}/>
       <span data-for="prepare">{zh?'敌军集结':'Muster'}</span>
       <span data-for="watch">{zh?'敌哨警戒':'Scouts alert'}</span>
       <span data-for="counter">{zh?'敌军拦截':'Intercept'}</span>

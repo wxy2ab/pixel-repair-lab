@@ -1,0 +1,605 @@
+{
+  "maps": [
+    "bridges",
+    "fork",
+    "pass",
+    "double",
+    "meadow"
+  ],
+  "styles": [
+    "rush",
+    "fort",
+    "sky",
+    "feint",
+    "trade"
+  ],
+  "before": {
+    "escort": {
+      "n": 25,
+      "wins": 25,
+      "wonUnder120": 17,
+      "wonUnder165": 18,
+      "medianSeconds": 104.27,
+      "medianWinSeconds": 104.27,
+      "burning": 0,
+      "siege": 7,
+      "medianPeak": 341,
+      "at120": {
+        "blueAdvance": [
+          15.93,
+          18.27,
+          18.81
+        ],
+        "furthest": 20.43,
+        "redLostStructures": 131,
+        "blueLostStructures": 1,
+        "redSitesRazed": 72,
+        "blueSitesRazed": 1,
+        "redLostSites": 74,
+        "blueLostSites": 1,
+        "redLostAtLeastOne": 21,
+        "blueLostAtLeastOne": 1,
+        "redCoreHits": 21,
+        "medianFirstRedCoreHit": 44.53,
+        "redCorePercent": 0,
+        "blueCorePercent": 100,
+        "redCoreDamage": 232747.95,
+        "rams": 774,
+        "engaged": 541,
+        "intercepted": 128,
+        "interceptPercent": 19.13
+      },
+      "screen": {
+        "watch": 0,
+        "counter": 0,
+        "release": 0,
+        "escort": 0,
+        "double": 0,
+        "medianWatch": null,
+        "medianCounter": null
+      },
+      "convoy": {
+        "ram": {
+          "spawn": {
+            "n": 25,
+            "medianSeconds": 1.33
+          },
+          "cross": {
+            "n": 25,
+            "medianSeconds": 8
+          },
+          "structure": {
+            "n": 25,
+            "medianSeconds": 12.27
+          },
+          "core": {
+            "n": 20,
+            "medianSeconds": 70.94
+          }
+        },
+        "wolf": {
+          "spawn": {
+            "n": 25,
+            "medianSeconds": 28.13
+          },
+          "cross": {
+            "n": 25,
+            "medianSeconds": 33.07
+          },
+          "structure": {
+            "n": 25,
+            "medianSeconds": 36.8
+          },
+          "core": {
+            "n": 20,
+            "medianSeconds": 54.87
+          }
+        },
+        "stable": {
+          "n": 25,
+          "medianSeconds": 26.8
+        },
+        "twoRamsFourWolves": {
+          "n": 25,
+          "medianSeconds": 29.6
+        },
+        "secondsUntilWolfCrossing": {
+          "n": 25,
+          "medianSeconds": 3.47
+        },
+        "secondsUntilFirstCoreHit": {
+          "n": 21,
+          "medianSeconds": 14
+        },
+        "wolfAtFirstHit": 10,
+        "ramAtFirstHit": 1,
+        "interceptBeforeCrossing": 0,
+        "bombCampBefore60": 15,
+        "twoSummonsDuringCounter": 0
+      },
+      "losses": [],
+      "byMap": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "byStyle": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "double": {
+      "n": 25,
+      "wins": 22,
+      "wonUnder120": 6,
+      "wonUnder165": 8,
+      "medianSeconds": 261.4,
+      "medianWinSeconds": 235.5,
+      "burning": 0,
+      "siege": 17,
+      "medianPeak": 804,
+      "at120": {
+        "blueAdvance": [
+          9.82,
+          -6.46,
+          -6.99
+        ],
+        "furthest": 19.57,
+        "redLostStructures": 70,
+        "blueLostStructures": 13,
+        "redSitesRazed": 36,
+        "blueSitesRazed": 13,
+        "redLostSites": 36,
+        "blueLostSites": 16,
+        "redLostAtLeastOne": 8,
+        "blueLostAtLeastOne": 5,
+        "redCoreHits": 9,
+        "medianFirstRedCoreHit": 50.67,
+        "redCorePercent": 100,
+        "blueCorePercent": 100,
+        "redCoreDamage": 87782.41,
+        "rams": 1112,
+        "engaged": 343,
+        "intercepted": 648,
+        "interceptPercent": 65.39
+      },
+      "screen": {
+        "watch": 25,
+        "counter": 25,
+        "release": 25,
+        "escort": 0,
+        "double": 25,
+        "medianWatch": 20.93,
+        "medianCounter": 26.27
+      },
+      "losses": [
+        [
+          8001,
+          "bridges",
+          "red-rush",
+          310
+        ],
+        [
+          8083,
+          "pass",
+          "red-sky",
+          366.4
+        ],
+        [
+          8220,
+          "pass",
+          "red-feint",
+          394.4
+        ]
+      ],
+      "byMap": [
+        4,
+        5,
+        3,
+        5,
+        5
+      ],
+      "byStyle": [
+        4,
+        5,
+        4,
+        4,
+        5
+      ]
+    },
+    "pure": {
+      "n": 25,
+      "wins": 23,
+      "wonUnder120": 11,
+      "wonUnder165": 12,
+      "medianSeconds": 177.27,
+      "medianWinSeconds": 135.6,
+      "burning": 0,
+      "siege": 13,
+      "medianPeak": 573,
+      "at120": {
+        "blueAdvance": [
+          14.98,
+          11.98,
+          10.4
+        ],
+        "furthest": 19.62,
+        "redLostStructures": 105,
+        "blueLostStructures": 0,
+        "redSitesRazed": 52,
+        "blueSitesRazed": 0,
+        "redLostSites": 53,
+        "blueLostSites": 0,
+        "redLostAtLeastOne": 14,
+        "blueLostAtLeastOne": 0,
+        "redCoreHits": 19,
+        "medianFirstRedCoreHit": 44.53,
+        "redCorePercent": 95.51,
+        "blueCorePercent": 100,
+        "redCoreDamage": 148763.7,
+        "rams": 824,
+        "engaged": 537,
+        "intercepted": 184,
+        "interceptPercent": 25.52
+      },
+      "screen": {
+        "watch": 0,
+        "counter": 0,
+        "release": 0,
+        "escort": 0,
+        "double": 0,
+        "medianWatch": null,
+        "medianCounter": null
+      },
+      "losses": [
+        [
+          8220,
+          "pass",
+          "red-feint",
+          421.13
+        ],
+        [
+          8357,
+          "pass",
+          "red-trade",
+          455.87
+        ]
+      ],
+      "byMap": [
+        5,
+        5,
+        3,
+        5,
+        5
+      ],
+      "byStyle": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ]
+    }
+  },
+  "after": {
+    "escort": {
+      "n": 25,
+      "wins": 23,
+      "wonUnder120": 7,
+      "wonUnder165": 9,
+      "medianSeconds": 271.87,
+      "medianWinSeconds": 258.53,
+      "burning": 0,
+      "siege": 16,
+      "medianPeak": 970,
+      "at120": {
+        "blueAdvance": [
+          12.12,
+          5.77,
+          7.15
+        ],
+        "furthest": 19.9,
+        "redLostStructures": 86,
+        "blueLostStructures": 5,
+        "redSitesRazed": 43,
+        "blueSitesRazed": 5,
+        "redLostSites": 43,
+        "blueLostSites": 5,
+        "redLostAtLeastOne": 11,
+        "blueLostAtLeastOne": 3,
+        "redCoreHits": 15,
+        "medianFirstRedCoreHit": 42.33,
+        "redCorePercent": 99.46,
+        "blueCorePercent": 100,
+        "redCoreDamage": 101625.94,
+        "rams": 849,
+        "engaged": 393,
+        "intercepted": 370,
+        "interceptPercent": 48.49
+      },
+      "screen": {
+        "watch": 25,
+        "counter": 25,
+        "release": 25,
+        "escort": 25,
+        "double": 0,
+        "medianWatch": 30.8,
+        "medianCounter": 33.6
+      },
+      "convoy": {
+        "ram": {
+          "spawn": {
+            "n": 25,
+            "medianSeconds": 1.33
+          },
+          "cross": {
+            "n": 25,
+            "medianSeconds": 8
+          },
+          "structure": {
+            "n": 25,
+            "medianSeconds": 12.27
+          },
+          "core": {
+            "n": 9,
+            "medianSeconds": 80.73
+          }
+        },
+        "wolf": {
+          "spawn": {
+            "n": 25,
+            "medianSeconds": 28.13
+          },
+          "cross": {
+            "n": 25,
+            "medianSeconds": 33.07
+          },
+          "structure": {
+            "n": 17,
+            "medianSeconds": 36.67
+          },
+          "core": {
+            "n": 13,
+            "medianSeconds": 61
+          }
+        },
+        "stable": {
+          "n": 25,
+          "medianSeconds": 26.8
+        },
+        "twoRamsFourWolves": {
+          "n": 25,
+          "medianSeconds": 29.6
+        },
+        "secondsUntilWolfCrossing": {
+          "n": 25,
+          "medianSeconds": 3.47
+        },
+        "secondsUntilFirstCoreHit": {
+          "n": 15,
+          "medianSeconds": 11.6
+        },
+        "wolfAtFirstHit": 7,
+        "ramAtFirstHit": 2,
+        "interceptBeforeCrossing": 5,
+        "bombCampBefore60": 25,
+        "twoSummonsDuringCounter": 12
+      },
+      "losses": [
+        [
+          8590,
+          "fork",
+          "red-rush",
+          392.93
+        ],
+        [
+          8083,
+          "pass",
+          "red-sky",
+          413.67
+        ]
+      ],
+      "byMap": [
+        5,
+        4,
+        4,
+        5,
+        5
+      ],
+      "byStyle": [
+        4,
+        5,
+        4,
+        5,
+        5
+      ],
+      "paired": {
+        "winToLoss": 2,
+        "lossToWin": 0,
+        "fastToSlow": 10,
+        "slowToFast": 0,
+        "slower": 22,
+        "identical": 0,
+        "sameEarlySamples": 0,
+        "medianTimeDelta": 60.87
+      }
+    },
+    "double": {
+      "n": 25,
+      "wins": 22,
+      "wonUnder120": 6,
+      "wonUnder165": 8,
+      "medianSeconds": 261.4,
+      "medianWinSeconds": 235.5,
+      "burning": 0,
+      "siege": 16,
+      "medianPeak": 804,
+      "at120": {
+        "blueAdvance": [
+          9.82,
+          -6.46,
+          -6.99
+        ],
+        "furthest": 19.57,
+        "redLostStructures": 70,
+        "blueLostStructures": 13,
+        "redSitesRazed": 36,
+        "blueSitesRazed": 13,
+        "redLostSites": 36,
+        "blueLostSites": 16,
+        "redLostAtLeastOne": 8,
+        "blueLostAtLeastOne": 5,
+        "redCoreHits": 9,
+        "medianFirstRedCoreHit": 50.67,
+        "redCorePercent": 100,
+        "blueCorePercent": 100,
+        "redCoreDamage": 87782.41,
+        "rams": 1112,
+        "engaged": 343,
+        "intercepted": 648,
+        "interceptPercent": 65.39
+      },
+      "screen": {
+        "watch": 25,
+        "counter": 25,
+        "release": 25,
+        "escort": 0,
+        "double": 25,
+        "medianWatch": 20.93,
+        "medianCounter": 26.27
+      },
+      "losses": [
+        [
+          8001,
+          "bridges",
+          "red-rush",
+          310
+        ],
+        [
+          8083,
+          "pass",
+          "red-sky",
+          366.4
+        ],
+        [
+          8220,
+          "pass",
+          "red-feint",
+          394.4
+        ]
+      ],
+      "byMap": [
+        4,
+        5,
+        3,
+        5,
+        5
+      ],
+      "byStyle": [
+        4,
+        5,
+        4,
+        4,
+        5
+      ],
+      "paired": {
+        "winToLoss": 0,
+        "lossToWin": 0,
+        "fastToSlow": 0,
+        "slowToFast": 0,
+        "slower": 1,
+        "identical": 21,
+        "sameEarlySamples": 25,
+        "medianTimeDelta": 0
+      }
+    },
+    "pure": {
+      "n": 25,
+      "wins": 23,
+      "wonUnder120": 11,
+      "wonUnder165": 12,
+      "medianSeconds": 177.27,
+      "medianWinSeconds": 135.6,
+      "burning": 0,
+      "siege": 13,
+      "medianPeak": 573,
+      "at120": {
+        "blueAdvance": [
+          14.98,
+          11.98,
+          10.4
+        ],
+        "furthest": 19.62,
+        "redLostStructures": 105,
+        "blueLostStructures": 0,
+        "redSitesRazed": 52,
+        "blueSitesRazed": 0,
+        "redLostSites": 53,
+        "blueLostSites": 0,
+        "redLostAtLeastOne": 14,
+        "blueLostAtLeastOne": 0,
+        "redCoreHits": 19,
+        "medianFirstRedCoreHit": 44.53,
+        "redCorePercent": 95.51,
+        "blueCorePercent": 100,
+        "redCoreDamage": 148763.7,
+        "rams": 824,
+        "engaged": 537,
+        "intercepted": 184,
+        "interceptPercent": 25.52
+      },
+      "screen": {
+        "watch": 0,
+        "counter": 0,
+        "release": 0,
+        "escort": 0,
+        "double": 0,
+        "medianWatch": null,
+        "medianCounter": null
+      },
+      "losses": [
+        [
+          8220,
+          "pass",
+          "red-feint",
+          421.13
+        ],
+        [
+          8357,
+          "pass",
+          "red-trade",
+          455.87
+        ]
+      ],
+      "byMap": [
+        5,
+        5,
+        3,
+        5,
+        5
+      ],
+      "byStyle": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "paired": {
+        "winToLoss": 0,
+        "lossToWin": 0,
+        "fastToSlow": 0,
+        "slowToFast": 0,
+        "slower": 1,
+        "identical": 22,
+        "sameEarlySamples": 25,
+        "medianTimeDelta": 0
+      }
+    }
+  }
+}

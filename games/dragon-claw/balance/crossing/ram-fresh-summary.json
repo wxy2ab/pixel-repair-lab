@@ -1,0 +1,902 @@
+{
+  "maps": [
+    "bridges",
+    "fork",
+    "pass",
+    "double",
+    "meadow"
+  ],
+  "styles": [
+    "rush",
+    "fort",
+    "sky",
+    "feint",
+    "trade"
+  ],
+  "before": {
+    "all": {
+      "n": 20,
+      "wins": 18,
+      "wonUnder120": 10,
+      "wonUnder165": 11,
+      "medianSeconds": 125.44,
+      "thousand": 3,
+      "burning": 0,
+      "burnFinish": 0,
+      "long": 0,
+      "city": {
+        "n": 0,
+        "wins": 0,
+        "wonUnder120": 0,
+        "wonUnder165": 0,
+        "medianSeconds": null,
+        "firstGateLost": 0,
+        "secondGateLost": 0,
+        "redHit": 0,
+        "thousand": 0,
+        "long": 0,
+        "burning": 0
+      }
+    },
+    "crossings": {
+      "all": {
+        "n": 20,
+        "wins": 18,
+        "wonUnder120": 10,
+        "wonUnder165": 11,
+        "medianSeconds": 125.44,
+        "thousand": 3,
+        "burning": 0,
+        "burnFinish": 0,
+        "long": 0,
+        "medianWatch": 30.37,
+        "medianCounter": 33.17,
+        "medianWolfSpawn": 28.13,
+        "watchBeforeWolfSpawn": 0,
+        "gateRepairs": 0,
+        "spentOnGates": 0,
+        "sabotageBefore18": 8,
+        "raidBefore18": 4,
+        "redCoreHitBy45": 10,
+        "redBuildingLostBy45": 20,
+        "redAheadAt90": 5,
+        "redWonAfterLead": 2,
+        "redUpgradedBy120": 16
+      },
+      "byMap": {
+        "bridges": {
+          "n": 10,
+          "wins": 10,
+          "wonUnder120": 6,
+          "wonUnder165": 7,
+          "medianSeconds": 108.9,
+          "thousand": 0,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 29.9,
+          "medianCounter": 32.37,
+          "medianWolfSpawn": 28.13,
+          "watchBeforeWolfSpawn": 0,
+          "gateRepairs": 0,
+          "spentOnGates": 0,
+          "sabotageBefore18": 4,
+          "raidBefore18": 2,
+          "redCoreHitBy45": 6,
+          "redBuildingLostBy45": 10,
+          "redAheadAt90": 1,
+          "redWonAfterLead": 0,
+          "redUpgradedBy120": 8
+        },
+        "fork": {
+          "n": 10,
+          "wins": 8,
+          "wonUnder120": 4,
+          "wonUnder165": 4,
+          "medianSeconds": 208.77,
+          "thousand": 3,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 31.9,
+          "medianCounter": 34.64,
+          "medianWolfSpawn": 28.13,
+          "watchBeforeWolfSpawn": 0,
+          "gateRepairs": 0,
+          "spentOnGates": 0,
+          "sabotageBefore18": 4,
+          "raidBefore18": 2,
+          "redCoreHitBy45": 4,
+          "redBuildingLostBy45": 10,
+          "redAheadAt90": 4,
+          "redWonAfterLead": 2,
+          "redUpgradedBy120": 8
+        }
+      },
+      "byStyle": {
+        "rush": {
+          "n": 4,
+          "wins": 3,
+          "wonUnder120": 0,
+          "wonUnder165": 0,
+          "medianSeconds": 224.47,
+          "thousand": 0,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 30.37,
+          "medianCounter": 33.17,
+          "medianWolfSpawn": 28.13,
+          "watchBeforeWolfSpawn": 0,
+          "gateRepairs": 0,
+          "spentOnGates": 0,
+          "sabotageBefore18": 4,
+          "raidBefore18": 0,
+          "redCoreHitBy45": 0,
+          "redBuildingLostBy45": 4,
+          "redAheadAt90": 3,
+          "redWonAfterLead": 1,
+          "redUpgradedBy120": 4
+        },
+        "fort": {
+          "n": 4,
+          "wins": 4,
+          "wonUnder120": 3,
+          "wonUnder165": 3,
+          "medianSeconds": 107.87,
+          "thousand": 1,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 28,
+          "medianCounter": 30.67,
+          "medianWolfSpawn": 26.07,
+          "watchBeforeWolfSpawn": 0,
+          "gateRepairs": 0,
+          "spentOnGates": 0,
+          "sabotageBefore18": 0,
+          "raidBefore18": 0,
+          "redCoreHitBy45": 3,
+          "redBuildingLostBy45": 4,
+          "redAheadAt90": 0,
+          "redWonAfterLead": 0,
+          "redUpgradedBy120": 2
+        },
+        "sky": {
+          "n": 4,
+          "wins": 4,
+          "wonUnder120": 0,
+          "wonUnder165": 1,
+          "medianSeconds": 191.2,
+          "thousand": 2,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 28.6,
+          "medianCounter": 31.27,
+          "medianWolfSpawn": 26.07,
+          "watchBeforeWolfSpawn": 0,
+          "gateRepairs": 0,
+          "spentOnGates": 0,
+          "sabotageBefore18": 0,
+          "raidBefore18": 0,
+          "redCoreHitBy45": 2,
+          "redBuildingLostBy45": 4,
+          "redAheadAt90": 1,
+          "redWonAfterLead": 0,
+          "redUpgradedBy120": 3
+        },
+        "feint": {
+          "n": 4,
+          "wins": 3,
+          "wonUnder120": 3,
+          "wonUnder165": 3,
+          "medianSeconds": 94.63,
+          "thousand": 0,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 31.17,
+          "medianCounter": 34.03,
+          "medianWolfSpawn": 28.13,
+          "watchBeforeWolfSpawn": 0,
+          "gateRepairs": 0,
+          "spentOnGates": 0,
+          "sabotageBefore18": 4,
+          "raidBefore18": 0,
+          "redCoreHitBy45": 2,
+          "redBuildingLostBy45": 4,
+          "redAheadAt90": 1,
+          "redWonAfterLead": 1,
+          "redUpgradedBy120": 3
+        },
+        "trade": {
+          "n": 4,
+          "wins": 4,
+          "wonUnder120": 4,
+          "wonUnder165": 4,
+          "medianSeconds": 101.13,
+          "thousand": 0,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 38.74,
+          "medianCounter": 41.57,
+          "medianWolfSpawn": 36.27,
+          "watchBeforeWolfSpawn": 0,
+          "gateRepairs": 0,
+          "spentOnGates": 0,
+          "sabotageBefore18": 0,
+          "raidBefore18": 4,
+          "redCoreHitBy45": 3,
+          "redBuildingLostBy45": 4,
+          "redAheadAt90": 0,
+          "redWonAfterLead": 0,
+          "redUpgradedBy120": 4
+        }
+      },
+      "otherOpenings": {
+        "pure": {
+          "n": 0,
+          "wins": 0,
+          "wonUnder120": 0,
+          "wonUnder165": 0,
+          "medianSeconds": null,
+          "thousand": 0,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0
+        },
+        "double": {
+          "n": 0,
+          "wins": 0,
+          "wonUnder120": 0,
+          "wonUnder165": 0,
+          "medianSeconds": null,
+          "thousand": 0,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0
+        }
+      },
+      "outside": {
+        "n": 0,
+        "wins": 0,
+        "wonUnder120": 0,
+        "wonUnder165": 0,
+        "medianSeconds": null,
+        "thousand": 0,
+        "burning": 0,
+        "burnFinish": 0,
+        "long": 0
+      }
+    },
+    "escort": {
+      "n": 20,
+      "wins": 18,
+      "wonUnder120": 10,
+      "wonUnder165": 11,
+      "medianSeconds": 125.44,
+      "medianWinSeconds": 113.54,
+      "burning": 0,
+      "siege": 8,
+      "medianPeak": 344.5,
+      "thousand": 3,
+      "long": 0,
+      "redFirstCore": 4,
+      "redThirdCore": 3,
+      "drakesBefore60": 11,
+      "drakesBefore120": 12,
+      "drakesDuringScreen": 8,
+      "blueFourthCore": 14,
+      "redOverHalfAt90": 5,
+      "lostAfterRedAdvance": 2,
+      "city": {
+        "n": 0,
+        "wins": 0,
+        "wonUnder120": 0,
+        "wonUnder165": 0,
+        "medianSeconds": null,
+        "firstGateLost": 0,
+        "secondGateLost": 0,
+        "redHit": 0,
+        "thousand": 0,
+        "long": 0,
+        "burning": 0
+      },
+      "at120": {
+        "blueAdvance": [
+          7.71,
+          8.34,
+          11.54
+        ],
+        "furthest": 20.22,
+        "redLostStructures": 95,
+        "blueLostStructures": 6,
+        "redSitesRazed": 52,
+        "blueSitesRazed": 6,
+        "redLostSites": 54,
+        "blueLostSites": 6,
+        "redLostAtLeastOne": 13,
+        "blueLostAtLeastOne": 2,
+        "redCoreHits": 16,
+        "medianFirstRedCoreHit": 39.63,
+        "redCorePercent": 38.66,
+        "blueCorePercent": 100,
+        "redCoreDamage": 143850.23,
+        "rams": 646,
+        "engaged": 402,
+        "intercepted": 166,
+        "interceptPercent": 29.23
+      },
+      "screen": {
+        "watch": 20,
+        "counter": 20,
+        "release": 20,
+        "escort": 20,
+        "double": 0,
+        "medianWatch": 30.37,
+        "medianCounter": 33.17
+      },
+      "convoy": {
+        "ram": {
+          "spawn": {
+            "n": 20,
+            "medianSeconds": 1.33
+          },
+          "cross": {
+            "n": 20,
+            "medianSeconds": 7.64
+          },
+          "structure": {
+            "n": 20,
+            "medianSeconds": 12.27
+          },
+          "core": {
+            "n": 11,
+            "medianSeconds": 66.53
+          }
+        },
+        "wolf": {
+          "spawn": {
+            "n": 20,
+            "medianSeconds": 28.13
+          },
+          "cross": {
+            "n": 20,
+            "medianSeconds": 32.74
+          },
+          "structure": {
+            "n": 18,
+            "medianSeconds": 37.2
+          },
+          "core": {
+            "n": 14,
+            "medianSeconds": 48.17
+          }
+        },
+        "stable": {
+          "n": 20,
+          "medianSeconds": 26.8
+        },
+        "twoRamsFourWolves": {
+          "n": 20,
+          "medianSeconds": 29.44
+        },
+        "secondsUntilWolfCrossing": {
+          "n": 20,
+          "medianSeconds": 3.27
+        },
+        "secondsUntilFirstCoreHit": {
+          "n": 16,
+          "medianSeconds": 11.87
+        },
+        "wolfAtFirstHit": 5,
+        "ramAtFirstHit": 0,
+        "interceptBeforeCrossing": 8,
+        "bombCampBefore60": 20,
+        "twoSummonsDuringCounter": 7
+      },
+      "losses": [
+        [
+          128590,
+          "fork",
+          "red-rush",
+          296.73
+        ],
+        [
+          128316,
+          "fork",
+          "red-feint",
+          333.47
+        ]
+      ],
+      "byMap": [
+        10,
+        8,
+        0,
+        0,
+        0
+      ],
+      "byStyle": [
+        3,
+        4,
+        4,
+        3,
+        4
+      ]
+    }
+  },
+  "after": {
+    "all": {
+      "n": 20,
+      "wins": 10,
+      "wonUnder120": 1,
+      "wonUnder165": 1,
+      "medianSeconds": 314.03,
+      "thousand": 14,
+      "burning": 0,
+      "burnFinish": 0,
+      "long": 0,
+      "city": {
+        "n": 0,
+        "wins": 0,
+        "wonUnder120": 0,
+        "wonUnder165": 0,
+        "medianSeconds": null,
+        "firstGateLost": 0,
+        "secondGateLost": 0,
+        "redHit": 0,
+        "thousand": 0,
+        "long": 0,
+        "burning": 0
+      }
+    },
+    "crossings": {
+      "all": {
+        "n": 20,
+        "wins": 10,
+        "wonUnder120": 1,
+        "wonUnder165": 1,
+        "medianSeconds": 314.03,
+        "thousand": 14,
+        "burning": 0,
+        "burnFinish": 0,
+        "long": 0,
+        "medianWatch": 15.83,
+        "medianCounter": 18.57,
+        "medianWolfSpawn": 46.27,
+        "watchBeforeWolfSpawn": 20,
+        "gateRepairs": 25,
+        "spentOnGates": 625,
+        "sabotageBefore18": 20,
+        "raidBefore18": 20,
+        "redCoreHitBy45": 1,
+        "redBuildingLostBy45": 3,
+        "redAheadAt90": 16,
+        "redWonAfterLead": 9,
+        "redUpgradedBy120": 20
+      },
+      "byMap": {
+        "bridges": {
+          "n": 10,
+          "wins": 5,
+          "wonUnder120": 0,
+          "wonUnder165": 0,
+          "medianSeconds": 320,
+          "thousand": 7,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 16.2,
+          "medianCounter": 19.24,
+          "medianWolfSpawn": 46.27,
+          "watchBeforeWolfSpawn": 10,
+          "gateRepairs": 13,
+          "spentOnGates": 325,
+          "sabotageBefore18": 10,
+          "raidBefore18": 10,
+          "redCoreHitBy45": 0,
+          "redBuildingLostBy45": 1,
+          "redAheadAt90": 9,
+          "redWonAfterLead": 4,
+          "redUpgradedBy120": 10
+        },
+        "fork": {
+          "n": 10,
+          "wins": 5,
+          "wonUnder120": 1,
+          "wonUnder165": 1,
+          "medianSeconds": 314.03,
+          "thousand": 7,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 15.4,
+          "medianCounter": 18,
+          "medianWolfSpawn": 46.27,
+          "watchBeforeWolfSpawn": 10,
+          "gateRepairs": 12,
+          "spentOnGates": 300,
+          "sabotageBefore18": 10,
+          "raidBefore18": 10,
+          "redCoreHitBy45": 1,
+          "redBuildingLostBy45": 2,
+          "redAheadAt90": 7,
+          "redWonAfterLead": 5,
+          "redUpgradedBy120": 10
+        }
+      },
+      "byStyle": {
+        "rush": {
+          "n": 4,
+          "wins": 1,
+          "wonUnder120": 0,
+          "wonUnder165": 0,
+          "medianSeconds": 335.6,
+          "thousand": 3,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 15.2,
+          "medianCounter": 17.97,
+          "medianWolfSpawn": 46.27,
+          "watchBeforeWolfSpawn": 4,
+          "gateRepairs": 4,
+          "spentOnGates": 100,
+          "sabotageBefore18": 4,
+          "raidBefore18": 4,
+          "redCoreHitBy45": 0,
+          "redBuildingLostBy45": 0,
+          "redAheadAt90": 4,
+          "redWonAfterLead": 3,
+          "redUpgradedBy120": 4
+        },
+        "fort": {
+          "n": 4,
+          "wins": 2,
+          "wonUnder120": 0,
+          "wonUnder165": 0,
+          "medianSeconds": 368.43,
+          "thousand": 4,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 16.2,
+          "medianCounter": 19.13,
+          "medianWolfSpawn": 46.27,
+          "watchBeforeWolfSpawn": 4,
+          "gateRepairs": 5,
+          "spentOnGates": 125,
+          "sabotageBefore18": 4,
+          "raidBefore18": 4,
+          "redCoreHitBy45": 0,
+          "redBuildingLostBy45": 0,
+          "redAheadAt90": 4,
+          "redWonAfterLead": 2,
+          "redUpgradedBy120": 4
+        },
+        "sky": {
+          "n": 4,
+          "wins": 1,
+          "wonUnder120": 0,
+          "wonUnder165": 0,
+          "medianSeconds": 339.83,
+          "thousand": 3,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 15.7,
+          "medianCounter": 18.57,
+          "medianWolfSpawn": 45.27,
+          "watchBeforeWolfSpawn": 4,
+          "gateRepairs": 3,
+          "spentOnGates": 75,
+          "sabotageBefore18": 4,
+          "raidBefore18": 4,
+          "redCoreHitBy45": 0,
+          "redBuildingLostBy45": 1,
+          "redAheadAt90": 4,
+          "redWonAfterLead": 3,
+          "redUpgradedBy120": 4
+        },
+        "feint": {
+          "n": 4,
+          "wins": 2,
+          "wonUnder120": 1,
+          "wonUnder165": 1,
+          "medianSeconds": 344.97,
+          "thousand": 2,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 16.17,
+          "medianCounter": 18.8,
+          "medianWolfSpawn": 42.27,
+          "watchBeforeWolfSpawn": 4,
+          "gateRepairs": 8,
+          "spentOnGates": 200,
+          "sabotageBefore18": 4,
+          "raidBefore18": 4,
+          "redCoreHitBy45": 1,
+          "redBuildingLostBy45": 2,
+          "redAheadAt90": 1,
+          "redWonAfterLead": 1,
+          "redUpgradedBy120": 4
+        },
+        "trade": {
+          "n": 4,
+          "wins": 4,
+          "wonUnder120": 0,
+          "wonUnder165": 0,
+          "medianSeconds": 268.77,
+          "thousand": 2,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0,
+          "medianWatch": 15.47,
+          "medianCounter": 18.34,
+          "medianWolfSpawn": 46.27,
+          "watchBeforeWolfSpawn": 4,
+          "gateRepairs": 5,
+          "spentOnGates": 125,
+          "sabotageBefore18": 4,
+          "raidBefore18": 4,
+          "redCoreHitBy45": 0,
+          "redBuildingLostBy45": 0,
+          "redAheadAt90": 3,
+          "redWonAfterLead": 0,
+          "redUpgradedBy120": 4
+        }
+      },
+      "otherOpenings": {
+        "pure": {
+          "n": 0,
+          "wins": 0,
+          "wonUnder120": 0,
+          "wonUnder165": 0,
+          "medianSeconds": null,
+          "thousand": 0,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0
+        },
+        "double": {
+          "n": 0,
+          "wins": 0,
+          "wonUnder120": 0,
+          "wonUnder165": 0,
+          "medianSeconds": null,
+          "thousand": 0,
+          "burning": 0,
+          "burnFinish": 0,
+          "long": 0
+        }
+      },
+      "outside": {
+        "n": 0,
+        "wins": 0,
+        "wonUnder120": 0,
+        "wonUnder165": 0,
+        "medianSeconds": null,
+        "thousand": 0,
+        "burning": 0,
+        "burnFinish": 0,
+        "long": 0
+      }
+    },
+    "escort": {
+      "n": 20,
+      "wins": 10,
+      "wonUnder120": 1,
+      "wonUnder165": 1,
+      "medianSeconds": 314.03,
+      "medianWinSeconds": 273.84,
+      "burning": 0,
+      "siege": 19,
+      "medianPeak": 1183,
+      "thousand": 14,
+      "long": 0,
+      "redFirstCore": 0,
+      "redThirdCore": 6,
+      "drakesBefore60": 0,
+      "drakesBefore120": 19,
+      "drakesDuringScreen": 19,
+      "blueFourthCore": 1,
+      "redOverHalfAt90": 16,
+      "lostAfterRedAdvance": 9,
+      "city": {
+        "n": 0,
+        "wins": 0,
+        "wonUnder120": 0,
+        "wonUnder165": 0,
+        "medianSeconds": null,
+        "firstGateLost": 0,
+        "secondGateLost": 0,
+        "redHit": 0,
+        "thousand": 0,
+        "long": 0,
+        "burning": 0
+      },
+      "at120": {
+        "blueAdvance": [
+          5.28,
+          -5.91,
+          -16.01
+        ],
+        "furthest": 20.55,
+        "redLostStructures": 10,
+        "blueLostStructures": 2,
+        "redSitesRazed": 5,
+        "blueSitesRazed": 2,
+        "redLostSites": 5,
+        "blueLostSites": 2,
+        "redLostAtLeastOne": 2,
+        "blueLostAtLeastOne": 1,
+        "redCoreHits": 1,
+        "medianFirstRedCoreHit": 43,
+        "redCorePercent": 100,
+        "blueCorePercent": 100,
+        "redCoreDamage": 14500,
+        "rams": 677,
+        "engaged": 143,
+        "intercepted": 520,
+        "interceptPercent": 78.43
+      },
+      "screen": {
+        "watch": 20,
+        "counter": 20,
+        "release": 20,
+        "escort": 20,
+        "double": 0,
+        "medianWatch": 15.83,
+        "medianCounter": 18.57
+      },
+      "convoy": {
+        "ram": {
+          "spawn": {
+            "n": 20,
+            "medianSeconds": 11.33
+          },
+          "cross": {
+            "n": 20,
+            "medianSeconds": 17.63
+          },
+          "structure": {
+            "n": 20,
+            "medianSeconds": 22
+          },
+          "core": {
+            "n": 1,
+            "medianSeconds": 73.07
+          }
+        },
+        "wolf": {
+          "spawn": {
+            "n": 20,
+            "medianSeconds": 46.27
+          },
+          "cross": {
+            "n": 15,
+            "medianSeconds": 50.87
+          },
+          "structure": {
+            "n": 2,
+            "medianSeconds": 59.17
+          },
+          "core": {
+            "n": 1,
+            "medianSeconds": 55.13
+          }
+        },
+        "stable": {
+          "n": 20,
+          "medianSeconds": 44.93
+        },
+        "twoRamsFourWolves": {
+          "n": 20,
+          "medianSeconds": 47.53
+        },
+        "secondsUntilWolfCrossing": {
+          "n": 15,
+          "medianSeconds": 3.34
+        },
+        "secondsUntilFirstCoreHit": {
+          "n": 1,
+          "medianSeconds": 2.33
+        },
+        "wolfAtFirstHit": 0,
+        "ramAtFirstHit": 0,
+        "interceptBeforeCrossing": 15,
+        "bombCampBefore60": 20,
+        "twoSummonsDuringCounter": 0
+      },
+      "losses": [
+        [
+          98001,
+          "bridges",
+          "red-rush",
+          345.27
+        ],
+        [
+          98138,
+          "bridges",
+          "red-fort",
+          430.6
+        ],
+        [
+          98275,
+          "bridges",
+          "red-sky",
+          428.8
+        ],
+        [
+          98412,
+          "bridges",
+          "red-feint",
+          404.6
+        ],
+        [
+          98590,
+          "fork",
+          "red-rush",
+          415.6
+        ],
+        [
+          98042,
+          "fork",
+          "red-fort",
+          424.53
+        ],
+        [
+          98179,
+          "fork",
+          "red-sky",
+          296.33
+        ],
+        [
+          128412,
+          "bridges",
+          "red-feint",
+          374.2
+        ],
+        [
+          128590,
+          "fork",
+          "red-rush",
+          325.93
+        ],
+        [
+          128179,
+          "fork",
+          "red-sky",
+          383.33
+        ]
+      ],
+      "byMap": [
+        5,
+        5,
+        0,
+        0,
+        0
+      ],
+      "byStyle": [
+        1,
+        2,
+        1,
+        2,
+        4
+      ],
+      "paired": {
+        "winToLoss": 9,
+        "lossToWin": 1,
+        "fastToSlow": 9,
+        "slowToFast": 0,
+        "slower": 19,
+        "sameOutcomeAndPeak": 0,
+        "sameEarlySamples": 0,
+        "medianTimeDelta": 159.6
+      }
+    }
+  }
+}

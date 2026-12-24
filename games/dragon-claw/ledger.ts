@@ -26,6 +26,7 @@ export interface Checkpoint {
   battle: ReturnType<Battle['checkpoint']>
   general: CommanderState; aide: CommanderState
   step:number; piloted:boolean; assisted:boolean; journal:Journal; trace:Sample[]
+  peakHost?:number
   offensives?: Offensive[]
 }
 interface Offensive { side:number; time:number }
@@ -75,6 +76,7 @@ export class Front implements MatchLink {
   readonly mission:ReturnType<typeof mission>
   readonly journal:Journal
   readonly trace:Sample[]
+  peakHost:number
   readonly offensives:Offensive[]
   readonly resumed:boolean
   step:number
@@ -108,11 +110,16 @@ export class Front implements MatchLink {
     this.piloted = snapshot?.piloted ?? pilot
     this.journal = snapshot?.journal ?? createJournal()
     this.trace = snapshot?.trace ?? []
+    // Old saves have five-second chart samples and the current armies only.
+    this.peakHost = snapshot?.peakHost ?? this.trace.reduce((peak,s)=>Math.max(peak,s.counts[0]+s.counts[1]),
+      this.battle.sides[0].count + this.battle.sides[1].count)
     this.offensives = snapshot?.offensives?.slice() ?? []
     if (!snapshot) this.observe([])
   }
   observe(events:Parameters<MatchLink['observe']>[0]) {
     const { battle,mission:{spec} } = this
+    // Waves can meet and disperse between two samples. Count both sides on the same tick.
+    this.peakHost = Math.max(this.peakHost,battle.sides[0].count+battle.sides[1].count)
     for (const {siege,side} of battle.sides) {
       if (!siege) continue
       const time = siege.starts - SIEGE.prepare
@@ -133,14 +140,16 @@ export class Front implements MatchLink {
     if (!report || report.time === this.lastReport) return
     this.lastReport = report.time
     const road = this.battle.field.lanes[report.lane]
-    const lane = road?.name[locale]
-    return this.mission.general.name[locale] + (lane && !report.text[locale].startsWith(lane) ? ' · ' + lane : '') + '  ' + report.text[locale]
+    const lane = report.gate === 'outer' ? (locale === 'zh' ? '外城门' : 'Outer gate') : road?.name[locale]
+    const name = this.mission.general.name[locale], text = report.text[locale]
+    const labels = [name, lane].filter(label => label && !text.startsWith(label))
+    return (labels.length ? labels.join(' · ') + '  ' : '') + text
   }
   snapshot(slot:Slot = this.mission.mode):Save {
     const {step,piloted,assisted,journal,trace} = this
     return { slot, version:1, kind:'battle', at:Date.now(), order:this.order,
       snapshot:{battle:this.battle.checkpoint(),general:this.general.state(),aide:this.aide.state(),
-        step,piloted,assisted,journal:structuredClone(journal),trace:trace.slice(),offensives:this.offensives.slice()} }
+        step,piloted,assisted,journal:structuredClone(journal),trace:trace.slice(),peakHost:this.peakHost,offensives:this.offensives.slice()} }
   }
   save() {
     if (this.battle.winner === null) void storeSave(this.snapshot()).catch(this.onError)

@@ -4,9 +4,9 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type 
 import type { Locale } from '../../../shared/types'
 import { ChallengeSoundControl } from '../../ChallengeSoundControl'
 import { Icon } from '../../icons'
-import { aidById, AIDS, BASTION, BASTION_WEAPON, BASTIONS, buildById, BUILDS, CORE_INCOME, coreForLevel, LEVEL_OUTPUT, MAX_CORE, MAX_LEVEL, researchById, resortById, RESORTS, resortsOf, SKILLS, skillById, unitById, UNITS } from './content'
+import { aidById, AIDS, BASTION, BASTION_WEAPON, BASTIONS, buildById, BUILDS, CORE_INCOME, coreForLevel, MAX_CORE, MAX_LEVEL, researchById, resortById, RESORTS, resortsOf, SKILLS, skillById, unitById, UNITS } from './content'
 import type { Deed } from './commander'
-import { BURNING, DECISIVE, HAND_REPAIR_DELAY, MUSTER_CAMPS, PERIL, RELIEF_SHARE, SIEGE, SOUND, STAND, type Battle, type Refusal, type Struct } from './engine'
+import { BREACH, BURNING, CONVOY, DECISIVE, DISRUPTION, HAND_REPAIR_DELAY, MOBILIZE, MUSTER_CAMPS, OPEN_MUSTER, OVERRUN, PERIL, RELIEF_SHARE, SIEGE, SOUND, STAND, type Battle, type Refusal, type Struct } from './engine'
 import { AID_GLYPH, Glyph, KIND_GLYPH, RESORT_GLYPH, SKILL_GLYPH, type GlyphName } from './glyphs'
 import { BANDS, freeBattle, newcomers, TWISTS, type FreeSetup, type LevelSpec } from './levels'
 import { mapById, MAPS } from './maps'
@@ -63,7 +63,7 @@ export function Score({ battle, side, locale, sheet, glow, onKnock }: Desk & { o
       </div>
     </div>
   }
-  const stage = battle.time > BURNING ? s('核心燃烧', 'Cores burning') : battle.time > DECISIVE ? s('决战', 'Decisive hour') : battle.moonlit() ? s('血月', 'Blood moon') : ''
+  const stage = battle.mobilizing ? s('会战动员', 'Muster') : battle.time > BURNING ? s('核心燃烧', 'Cores burning') : battle.time > DECISIVE ? s('决战', 'Decisive hour') : battle.moonlit() ? s('血月', 'Blood moon') : ''
   return <div className="dc-score">
     {army(0)}
     <div className="dc-tug" data-glow={glow('tug')} style={{ '--share': share + '%' } as CSSProperties}>
@@ -176,8 +176,16 @@ function hurdle(battle: Battle, def: BuildDef, why: Refusal, locale: Locale) {
   if (why === 'after') { const name = BUILDS.find(b => b.id === def.after)!.name[locale]; return s('先建过' + name, 'Build a ' + name + ' first') }
   return REFUSED[why][locale]
 }
-function gist(def: BuildDef, locale: Locale) {
+function gist(def: BuildDef, locale: Locale, battle?: Battle) {
   const s = say(locale)
+  if (def.unit === 'ram' && battle) {
+    const seconds = (def.period! / battle.trainingRate(def)).toFixed(1)
+    const squad = +(def.squad! * battle.sides[def.side].mods.squad).toFixed(2)
+    const rate = battle.convoyRate(def)
+    const supply = Math.min(99, Math.round(rate * 100))
+    return <>{s(`每 ${seconds} 秒 ${squad} 辆`, `${squad} every ${seconds} s`)}
+      {rate < 1 && <><br/>{s(`补给 ${supply}% · ${CONVOY.full} 秒满速`, `Supply ${supply}% · Full at ${CONVOY.full}s`)}</>}</>
+  }
   if (def.unit) return s(`每 ${def.period} 秒 ${def.squad} 名`, `${def.squad} every ${def.period} s`)
   return def.weapon ? PREY[def.weapon.prey][locale] : s(def.research!.length + ' 项研发', def.research!.length + ' projects')
 }
@@ -199,7 +207,7 @@ export function BuildSheet({ battle, side, locale, sheet, glow, index, onBuild, 
       return <button type="button" key={def.id} className="dc-card" disabled={!!why || poor} data-locked={why || undefined} data-glow={glow('card:' + def.id)}
         onClick={() => onBuild(def.id)} onPointerEnter={() => onPeek(def.id)} onPointerLeave={() => onPeek(null)} onFocus={() => onPeek(def.id)} onBlur={() => onPeek(null)}>
         <Pic sheet={sheet} id={def.id} fallback={KIND_GLYPH[def.kind]} />
-        <span className="dc-card-text"><strong>{def.name[locale]}</strong><small>{def.tip[locale]}</small><small className="dc-gist">{gist(def, locale)}</small></span>
+        <span className="dc-card-text"><strong>{def.name[locale]}</strong><small>{def.tip[locale]}</small><small className="dc-gist">{gist(def, locale, battle)}</small></span>
         {why ? <span className="dc-why"><Glyph name="lock" size={13} />{hurdle(battle, def, why, locale)}</span> : <Price value={price} short={poor} />}
       </button>
     })}</div>
@@ -237,10 +245,13 @@ export function StructSheet({ battle, side, locale, sheet, glow, struct, onUpgra
   const ways = def && mine && struct.level === MAX_LEVEL - 1 ? pathsOf(def.id) : []
   if (path) lines.push(<span key="way" className="dc-way"><b>{path.name[locale]}</b> {path.tip[locale]}</span>)
   if (def?.unit) {
-    const unit = unitById.get(def.unit)!, seconds = def.period! / (LEVEL_OUTPUT[struct.level - 1] * own.mods.produce * (1 + (perk?.pace ?? 0))) * 100 / pace
+    const unit = unitById.get(def.unit)!, seconds = def.period! / battle.trainingRate(struct)
     // A squad of 9.9 means nine and, most of the time, a tenth.
     const squad = +(def.squad! * own.mods.squad * (1 + (perk?.squad ?? 0))).toFixed(2)
     lines.push(mine ? s(`每 ${seconds.toFixed(1)} 秒派出 ${squad} 名${unit.name.zh}`, `${squad} × ${unit.name.en} every ${seconds.toFixed(1)} s`) : def.tip[locale], unit.tip[locale])
+    const rate = battle.convoyRate(struct)
+    if (rate < 1) lines.push(<em key="convoy">{s(`车队补给 ${Math.min(99, Math.round(rate * 100))}%，第 ${CONVOY.full} 秒恢复满速`, `Convoy supply ${Math.min(99, Math.round(rate * 100))}%. Full speed at ${CONVOY.full}s.`)}</em>)
+    if (battle.mobilizing) lines.push(<b key="mobilize" className="dc-charge">{s('会战动员，出兵加速', 'Muster speed') + ' ×' + battle.musterRate + ' · ' + Math.ceil(battle.mobilizedUntil - battle.time) + s(' 秒', 's')}</b>)
     if (unit.charge && !path) lines.push(struct.level >= unit.charge.level ? <b key="charge" className="dc-charge">{s('撞击：第一下弹开一片敌军', 'Charge: the first blow throws a crowd back')}</b>
       : s(`${unit.charge.level} 级起学会撞击，第一下弹开一片敌军`, `From level ${unit.charge.level} their first blow throws a crowd back`))
   } else if (def?.weapon) lines.push(PREY[def.weapon.prey][locale] + s('，', '. ') + def.tip[locale])
@@ -249,7 +260,10 @@ export function StructSheet({ battle, side, locale, sheet, glow, struct, onUpgra
   else if (struct.wall) lines.push(s('地面部队要先打破它，飞行单位直接越过', 'Ground troops have to break it. Fliers pass over'))
   if (def && battle.sides[struct.side].towers) lines.push(struct.side ? s('旁边的火塔会反击', 'Guarded by a fire tower') : s('旁边的箭塔会反击', 'Guarded by an arrow tower'))
   if (mine && def && pace < 100) lines.push(<em key="slow">{battle.time < struct.snagUntil ? s(`正被围攻，工作速度只有 ${pace}%`, `Under attack: working at ${pace}% speed`) : s(`失修，工作速度只有 ${pace}%`, `Worn: working at ${pace}% speed`)}</em>)
-  if (mine && struct.jamUntil > battle.time) lines.push(<em key="jam">{s('受到震慑，暂时停工', 'Stunned, all work has stopped')}</em>)
+  if (mine && struct.jamUntil > battle.time) {
+    const left = Math.ceil(struct.jamUntil - battle.time)
+    lines.push(<em key="jam">{s(`暂时停工，还剩 ${left} 秒`, `Work halted for ${left}s`)}</em>)
+  }
   const operation = battle.sides[struct.side].siege
   if (operation?.camp === struct.id && battle.time < operation.until) lines.push(<b key="staging" className="dc-charge">{s('主攻营 · 摧毁后攻坚中断','Staging camp · Destroy it to break the assault')}</b>)
   if (mine && def && battle.underFire(struct)) lines.push(<em key="fire">{s('受袭，脱战 5 秒后恢复自动维修','Under fire. Auto-repair resumes after 5s out of combat.')}</em>)
@@ -452,9 +466,21 @@ export function Codex({ battle, side, locale, sheet, onClose }: Omit<Desk, 'glow
         {unit.charge && <p className="dc-charge">{s(`${unit.charge.level} 级兵营起：撞击，第一下弹开周围敌军`, `From level ${unit.charge.level} camps: a charge that throws a crowd back`)}</p>}
         <p className="dc-ranks">{[['', s('1 级', 'Level 1')], ['1', s('2 级起', 'From 2')], ['2', s('4 级起', 'From 4')]].map(([look, name]) => <span key={look}><Pic sheet={sheet} id={'unit:' + unit.id + look} fallback="swords" />{name}</span>)}</p>
         <p className="dc-versus">{vs(unit).filter(([, v]) => v !== 1).map(([kind, v]) => <span key={kind} data-good={v > 1 || undefined}>{s('对', 'vs ')}{names[kind][locale]} ×{v}</span>)}</p></div></li>)}</ul></section>}
-      {page === 'orders' && <><section><h3>{s('攻坚令 · 两座兵营起','Assault order · Requires two camps')}</h3>
+      {page === 'orders' && <><section><h3>{s('会战动员','Mass mobilization')}</h3>
+        <p>{s('开局 75 秒内，红方指挥官可能发现狼骑护车。两辆破城车和三名苍狼骑在同一路中段集结时，留意爆弹截击预警。分路或错开出兵能引开守军。', 'In the first 75 seconds, two rams and three wolf riders near midfield on the same road can alert a red commander. Watch for a bomber warning. Split or stagger your waves to draw the guards away.')}</p>
+        <p>{s(`第 ${MOBILIZE.after} 至 ${DECISIVE} 秒之间，双方各有至少 ${MUSTER_CAMPS} 座兵营、各不少于 ${MOBILIZE.each} 人且合计达到 ${MOBILIZE.total} 人，所有兵营以 ${MOBILIZE.rate} 倍速度出兵 ${MOBILIZE.duration} 秒。晨露草原到第 ${OPEN_MUSTER.after} 秒还未动员时，人数要求降到各 ${OPEN_MUSTER.each} 人、合计 ${OPEN_MUSTER.total} 人，出兵速度提高到 ${OPEN_MUSTER.rate} 倍。每场仅一次，封营仍能阻断增援。`,
+          `Between ${MOBILIZE.after}s and ${DECISIVE}s, each army needs ${MUSTER_CAMPS} camps and ${MOBILIZE.each} troops, with ${MOBILIZE.total} troops in total. Both sides train at ${MOBILIZE.rate}× speed for ${MOBILIZE.duration}s once per battle. On Dewy Meadow from ${OPEN_MUSTER.after}s, the troop requirement drops to ${OPEN_MUSTER.each} each and ${OPEN_MUSTER.total} total, and both armies train at ${OPEN_MUSTER.rate}× speed. Blockades still stop reinforcements.`)}</p>
+        <p>{s(`晨露草原的雷霆巨弩和陨星炮从首轮攻坚起就能集火前哨标记的兵营。其他单路或单外城门战场从第 ${BREACH.after} 秒起开放集火。它们和黑龙、骨龙集火时装填速度翻倍。对标记兵营发射时，整轮攻城伤害提高 ${(BREACH.multiplier - 1) * 100}%，包括溅射和分裂弹。对士兵的伤害不变。击退前哨即可阻断集火。`,
+          `Scouts can direct ballistas and meteor cannons onto camps from the first assault on Dewy Meadow, or from ${BREACH.after}s on other single-road or single-gate maps. These weapons and black and bone dragons reload twice as fast when focused. Firing at a marked camp boosts structure damage for the entire volley by ${(BREACH.multiplier - 1) * 100}%, including splash and split shots. Damage to troops stays the same. Drive back the scouts to break focus.`)}</p>
+      </section><section><h3>{s('攻坚令 · 两座兵营起','Assault order · Requires two camps')}</h3>
         <p>{s('第 165 秒起，在兵营选择主攻路线并支付 140 龙晶。准备 10 秒后，同路部队移速提升 18%，常规攻击提升 25%，对建筑的普通攻击合计翻倍。持续 34 秒，下令后 70 秒可再次发动。','From 2:45 choose a camp and road, then spend 140 crystals. After 10s, troops on that road gain 18% speed, 25% regular attack and double normal damage against structures for 34s. Orders recharge in 70s.')}</p>
         <p>{s('兵力抵达桥头后，护核塔和可对付该目标的攻城火力会集中打击敌方兵营或炮台。封营能暂时压制攻坚，拆掉主攻营可中断。第 180 秒起，建筑受击后暂停自动维修 5 秒，手动维修降至 12%。','Hold the crossing to direct spires and compatible siege batteries at camps or batteries. Blockade suppresses the order. Destroying its camp cancels it. From 3:00 hits suspend auto-repair for 5s and limit hand repairs to 12%.')}</p></section>
+        <section><h3>{s('后期破城', 'Late siege')}</h3>
+          <p>{s(`第 ${OVERRUN.after} 秒起，战线越过中线至少 ${OVERRUN.lead} 格，或攻坚令有前哨引导时，对敌方城防和建筑的伤害翻倍。两项同时满足不叠加，核心和士兵不受影响。抢回中线并击退前哨可解除威胁。`,
+            `From ${OVERRUN.after}s, advance ${OVERRUN.lead} tiles beyond midfield or keep scouts in position during an assault to double damage to walls and buildings. These bonuses do not stack. Cores and soldiers take normal damage. Retake midfield and drive back scouts to end the threat.`)}</p>
+          <p>{s(`晨露草原等单路直通的战场上，满足上述条件时，击毁敌方兵营或炮台还会让其周围 ${DISRUPTION.radius} 格内的敌军兵营和炮台停工 ${DISRUPTION.duration} 秒。分散布置能降低损失。主动拆除不会触发停工。`,
+            `On straight, single-road fields such as Dewy Meadow, destroying an enemy camp or battery under these conditions halts enemy camps and batteries within ${DISRUPTION.radius} tiles for ${DISRUPTION.duration}s. Spread them out to limit losses. Demolition has no such effect.`)}</p>
+        </section>
         <section><h3>{s(`绝境技能（需要充能，最少 ${PERIL.after / 60} 分钟。充满后，己方人数低于全场 ${PERIL.share * 100}% 时开放）`, `Last resorts (they charge for at least ${PERIL.after / 60} minutes, then open with under ${PERIL.share * 100}% of all soldiers)`)}</h3><ul>{RESORTS.filter(x => x.side === who).map(def => <li key={def.id}><i className="dc-pic"><Glyph name={RESORT_GLYPH[def.effect]} size={28} /></i>
           <div><p><b>{def.name[locale]}</b><Price value={def.cost} /></p><p>{def.tip[locale]}</p><small>{def.cooldown ? s('冷却 ' + def.cooldown + ' 秒', def.cooldown + ' s recharge') : s('一局只能用一次', 'Once per battle')}</small></div></li>)}</ul></section><section><h3>{s('技能（在祭坛研发）', 'Skills (researched at the altar)')}</h3><ul>{SKILLS.filter(x => x.side === who).map(def => <li key={def.id}><i className="dc-pic"><Glyph name={SKILL_GLYPH[def.id]} size={28} /></i><div><p><b>{def.name[locale]}</b></p><p>{def.tip[locale]}</p><small>{s('冷却 ' + def.cooldown + ' 秒', def.cooldown + ' s recharge')}</small></div></li>)}</ul></section>
         <section><h3>{s('战略召唤（消耗战略点数）', 'Summons (cost strategy points)')}</h3><ul>{AIDS.filter(x => x.side === who).map(def => <li key={def.id} data-shut={!own.aids.includes(def.id) || undefined}>{def.unit ? <Pic sheet={sheet} id={'unit:' + def.unit} /> : <i className="dc-pic"><Glyph name={AID_GLYPH[def.effect]} size={28} /></i>}

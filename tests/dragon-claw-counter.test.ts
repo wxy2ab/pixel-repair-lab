@@ -115,5 +115,11 @@ test('a veteran pays for a blockade against a standing shield and crossbow line,
     playOut(b,[pilot],1.2)
     assert.equal(!!b.sides[0].aidReady.blockade,n===25)
     if(n===25) assert.equal(before-b.sides[0].points,aidById.get('blockade')!.points)
+    playOut(b,[pilot],5)
+    assert.equal(!!b.sides[0].aidReady.famine,n===25)
+    if(n===25) {
+      assert.ok(b.sides[1].starveUntil > b.time && b.sides[1].jamUntil > b.time)
+      assert.equal(before-b.sides[0].points,aidById.get('blockade')!.points + aidById.get('famine')!.points)
+    }
   }
 })

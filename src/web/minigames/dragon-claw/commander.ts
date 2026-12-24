@@ -1,7 +1,7 @@
 // The opposing general. It plays by the player's rules through the same commands. The player can hand their own army to
 // one, and the level checks use it to play the human side, so `wit` runs from a beginner (0) to a sharp general (1).
 import { aidById, buildById, BUILDS, coreForLevel, CORE_COST, MAX_LEVEL, researchById, resortsOf, skillById, UNITS } from './content'
-import { BURNING, HAND_REPAIR_DELAY, SIEGE, type Battle, type SideState, type Struct } from './engine'
+import { BREACH, BURNING, DECISIVE, HAND_REPAIR_DELAY, SIEGE, type Battle, type SideState, type Struct } from './engine'
 import { GENERALS, type General, type Style } from './generals'
 import { W } from './maps'
 import { pathsOf, PATHS } from './paths'
@@ -16,10 +16,14 @@ export interface CommanderOptions {
   general?: string
   grand?: boolean
 }
-export interface Dispatch { time: number; text: Text; lane: number; phase: 'opening' | 'prepare' | 'advance' | 'abort' | 'watch' | 'counter' | 'release' | 'siege' | 'push' | 'refit' }
+export interface Dispatch { time: number; text: Text; lane: number; gate?: 'outer' | 'inner'; phase: 'opening' | 'prepare' | 'advance' | 'abort' | 'watch' | 'counter' | 'release' | 'siege' | 'push' | 'refit' }
 interface CampaignRead { at:number; x:number; lost:number; razed:number; next:number; active?:number; waiting?:number; batteryUntil?:number }
 interface Muster { start: number; lane: number; key: number; order: string; site: number; price: number }
 interface Screen {
+  rams?: boolean
+  escort?: boolean
+  relief?: boolean
+  inner?: number
   lane: number; ready: number; until: number; lastSeen: number
   active: boolean; reserve: boolean; previous: [number, number][]
 }
@@ -27,6 +31,8 @@ export interface CommanderState {
   seed: number; wake: number; saving: number; chosen: [number, string][]; deed: Deed | null
   reports: Dispatch[]; transitions: number; recon: number; focus: number; muster: Muster | null; setbacks: number
   screen?: Screen | null
+  recoveryUntil?: number
+  foughtConvoy?: boolean
   siege?: CampaignRead
 }
 export type Deed = { k: 'art' | 'build' | 'upgrade' | 'research' | 'demolish' | 'cast' | 'aid' | 'resort' | 'siege'; id: string }
@@ -54,7 +60,7 @@ const BUILD_VALUE: Record<string, number> = {
   flames: .8, drakes: 1, bones: .85, meteors: .6, emperors: 1.2,
   smith: .85, guild: .75, altar: .9, council: .8, furnace: .85, bureau: .75, pyre: .9, court: .8,
 }
-interface Plan { score: number; price: number; run: () => unknown }
+interface Plan { score: number; price: number; run: () => unknown; reserve?: boolean }
 
 // Preferred opening, development and research. These multiply the local garrison's existing doctrine.
 const EMPHASIS: Record<Style, Doctrine> = {
@@ -86,6 +92,8 @@ export class Commander {
   private recon = 0
   private setbacks = 0
   private screen: Screen | null = null
+  private recoveryUntil = 0
+  private foughtConvoy = false
   private campaign?: CampaignRead
   /** The latest order that was carried out. */
   deed: Deed | null = null
@@ -109,6 +117,8 @@ export class Commander {
     const { seed, wake, saving, deed, transitions, recon, focus, setbacks } = this
     return { seed, wake, saving, deed, transitions, recon, focus, setbacks, reports: this.reports.slice(), screen: structuredClone(this.screen),
       ...(this.campaign && { siege: { ...this.campaign } }),
+      ...(this.recoveryUntil && { recoveryUntil: this.recoveryUntil }),
+      ...(this.foughtConvoy && { foughtConvoy: true }),
       muster: this.muster && { ...this.muster }, chosen: [...this.chosen].map(([id, p]) => [id, p.build + '.' + p.id]) }
   }
   restore(state: CommanderState) {
@@ -116,6 +126,8 @@ export class Commander {
     this.transitions = state.transitions; this.recon = state.recon; this.focus = state.focus; this.muster = state.muster; this.setbacks = state.setbacks
     this.reports.splice(0, this.reports.length, ...state.reports)
     this.screen = structuredClone(state.screen ?? null)
+    this.recoveryUntil = state.recoveryUntil ?? 0
+    this.foughtConvoy = state.foughtConvoy ?? false
     this.campaign = state.siege && { ...state.siege }
     this.chosen.clear()
     for (const [id, path] of state.chosen) {
@@ -124,7 +136,9 @@ export class Commander {
     }
   }
   private report(phase: Dispatch['phase'], text: Text, lane: number) {
-    this.reports.push({ time: this.battle.time, phase, text, lane })
+    const gate = this.innerCity && (phase === 'watch' || phase === 'counter')
+      ? this.screen?.inner === undefined ? 'outer' : 'inner' : undefined
+    this.reports.push({ time: this.battle.time, phase, text, lane, ...(gate && {gate}) })
     if (this.reports.length > 16) this.reports.shift()
   }
   // Its own dice, so its whims never change the battle's.
@@ -141,41 +155,202 @@ export class Commander {
     this.skills()
     this.summons()
     this.upkeep()
+    // Keep the purse free during the short warning. Otherwise a planned hall
+    // can consume all the crystals needed for a screen before the scouts return.
+    if (this.screen?.escort && !this.screen.active) return
+    if (this.recoveryUntil > this.battle.time && this.rebuildIncome()) return
     if (this.wit >= .55 && this.battle.time >= SIEGE.after - 15 && this.breakthrough()) return
-    if (this.screen || !this.general || !this.operation(this.general.style)) this.spend()
+    // Keep the treasury on the counterattack instead of financing another
+    // short-range garrison. Finish any muster already announced to the player.
+    if (!this.muster && this.mixedConvoy()) {
+      if (!this.fundCounterattack()) this.spend()
+    } else if (this.screen || !this.general || !this.operation(this.general.style)) this.spend()
+  }
+  /** A screen alone is inconclusive. Redirect investment only while the
+   * invader still has both the siege yard and the riders to escort it. */
+  private mixedConvoy() {
+    if (this.general?.style !== 'trade' || !this.splitGates ||
+        !(this.foughtConvoy || (this.screen?.escort && this.screen.active))) return false
+    const enemy = this.battle.structs
+    return enemy.some(s => !s.side && s.alive && s.def?.unit === 'wolf') &&
+      enemy.some(s => !s.side && s.alive && s.def?.unit === 'ram')
+  }
+  private fundCounterattack() {
+    const { battle:b, own, side } = this
+    if (b.time >= 240 || b.front >= W / 2 - 4 || own.count < 80 || b.camps(side) < 5 ||
+        own.core.hp < own.core.max * .7 || own.jamUntil > b.time || own.starveUntil > b.time) return false
+    // A level-three core and a bureau unlock giants. Spend normal prices
+    // from the current purse, one purchase per decision. Never displace a camp.
+    if (own.core.level < 3) {
+      if (own.gold < b.upgradePrice(own.core)!) return true
+      return this.did('upgrade', 'core', b.upgrade(own.core))
+    }
+    const open = b.slots[side].filter(site => !site.struct)
+    if (open.length) for (const id of ['bureau','magmas']) {
+      if (own.built.has(id) || b.unlocked(side,id)) continue
+      const def = buildById.get(id)!
+      if (own.gold < b.buildPrice(side,def)) return true
+      const slot = this.site(def, open)
+      if (!this.did('build',id,b.build(side,slot.index,id))) return false
+      const lane = this.frontage('trade')
+      if (slot.struct?.kind === 'camp') slot.struct.lane = lane
+      this.report('refit', id === 'bureau'
+        ? {zh:'金穗趁反推建起城防司，正为熔岩炉攒钱。可断粮拖慢增援。',en:'Jin Sui builds a bureau to field magma giants. Cut his income to delay reinforcements.'}
+        : {zh:'金穗建成熔岩炉，巨人将迎击车队。可转攻另一道城门。',en:'Jin Sui fields magma giants against the convoy. Attack another gate.'}, lane)
+      return true
+    }
+    return false
+  }
+  // A repelled column gives the defender a short window to invest before
+  // another muster. Never cut off recruitment during a siege of the core.
+  private rebuildIncome() {
+    const { battle, own, side } = this
+    if (own.core.level >= 3 || own.core.hp < own.core.max * .7 || own.jamUntil > battle.time) return false
+    const camps = battle.camps(side)
+    const aggressive = this.general?.style === 'rush' || this.general?.style === 'feint'
+    const cavalry = battle.openApproach && !battle.structs.some(s => !s.side && s.alive && s.def?.unit === 'ram')
+    if (cavalry) {
+      // Aggressive officers take the early counterattack rather than funding
+      // a second upgrade under pressure from a massed cavalry force.
+      if (own.core.level === 2 && aggressive) return false
+      if (camps < 3 || battle.front > W / 2 + (own.core.level === 1 ? 12 : 5)) return false
+    } else if (this.foughtConvoy && !this.innerCity && aggressive && battle.front < W / 2 - 4) {
+      // Raiders can use a successful countercharge to finance reinforcements
+      // before adding a fourth camp. Keep the reserves at a shared gate.
+      if (camps < 3 || own.count < 50) return false
+    } else {
+      const advancing = battle.front < W / 2 - 8 && own.count >= 120
+      if (camps < (own.core.level === 1 || advancing ? 4 : 5) || own.count < 80 ||
+          battle.front > W / 2 + (own.core.level === 1 ? 3 : 0)) return false
+    }
+    const price = battle.upgradePrice(own.core)!
+    if (own.gold < price) return price - own.gold <= battle.income(side) * (own.core.level === 1 ? 18 : 45)
+    return this.did('upgrade', 'core', battle.upgrade(own.core))
+  }
+  private get innerCity() {
+    const { map, lanes } = this.battle.field
+    return this.side === 1 && map.walls?.[0]?.gates.length === 1 && map.walls.length > 1 &&
+      lanes.length > 1 && lanes.every(lane => lane.way.length > 1)
+  }
+  // Split gates expose more than one route. A lone siege yard with both
+  // troop types behind it can break through before riders even leave camp.
+  private get splitGates() { return this.side === 1 && !this.battle.bottleneck }
+  private siegeTrain(tracking = false) {
+    if (!this.splitGates) return false
+    const camps = this.battle.structs.filter(s => !s.side && s.alive && s.kind === 'camp')
+    const yards = camps.filter(s => s.def?.unit === 'ram').length
+    // A second yard can trigger its own warning. It cannot erase contact
+    // with an escort that the guards are already watching.
+    return (tracking ? yards > 0 : yards === 1) &&
+      camps.some(s => s.def?.unit === 'talon') && camps.some(s => s.def?.unit === 'galer')
+  }
+  /** The first waypoint is shared by both roads. Wait for the column to
+   * actually turn inside the city before concentrating the guards. */
+  private innerRoad() {
+    const b = this.battle, lanes = b.field.lanes
+    const [x, y] = lanes[0].way[0]
+    const pressure = lanes.map(() => 0)
+    for (let i = 0; i < b.top; i++) {
+      if (!b.alive[i] || b.side[i] === this.side || b.x[i] < x + 2 || Math.abs(b.y[i] - y) < 2) continue
+      const unit = UNITS[b.type[i]]
+      if (unit.armor === 'air') continue
+      let road = 0
+      for (let j = 1; j < lanes.length; j++) {
+        if (Math.abs(lanes[j].way[1][1] - b.y[i]) < Math.abs(lanes[road].way[1][1] - b.y[i])) road = j
+      }
+      pressure[road] += unit.bounty
+    }
+    const peak = Math.max(...pressure)
+    return peak >= 2 ? pressure.indexOf(peak) : undefined
   }
   /** Scouts see buildings and soldiers on the field. A single summon or empty camp is
    * insufficient evidence. Never use an enemy barracks' selected road or its queue. */
-  private scoutRush(style: Style) {
-    const { battle, side, screen } = this, now = battle.time
-    if (!screen && (now > 75 || this.muster || this.transitions || this.reports.some(r => r.phase === 'release'))) return
-    const threat = side ? 'wolf' : 'bomber'
-    const works = battle.structs.filter(s => s.side !== side && s.alive && s.def?.unit === threat).length
-    if (!screen && works < (side ? 2 : 3)) return
+  private column(threat: 'ram' | 'wolf' | 'bomber' | 'escort') {
+    const { battle, side } = this
+    const escort = threat === 'escort'
+    const yards = (unit: string) => battle.structs.filter(s => s.side !== side && s.alive && s.def?.unit === unit).length
+    const supported = escort && this.siegeTrain(this.screen?.escort)
+    const works = supported ? 1 : escort ? Math.min(yards('ram'), yards('wolf')) : yards(threat)
+    const required = escort || (threat === 'ram' && this.innerCity) ? 1 : side ? 2 : 3
+    if (works < required) return { works, lane: 0, seen: false }
     let force = 0
     const roads = battle.field.lanes, pressure = roads.map(() => 0)
+    const riders = roads.map(() => 0)
+    const infantry = roads.map(() => 0)
     for (let i = 0; i < battle.top; i++) {
-      if (!battle.alive[i] || battle.side[i] === side || UNITS[battle.type[i]].id !== threat) continue
+      if (!battle.alive[i] || battle.side[i] === side) continue
+      const unit = UNITS[battle.type[i]].id
+      const foot = supported && (unit === 'talon' || unit === 'galer')
+      if (escort ? unit !== 'ram' && unit !== 'wolf' && !foot : unit !== threat) continue
       force++
       if (Math.abs(battle.x[i] - W / 2) > 21) continue
       let lane = 0
       for (let j = 1; j < roads.length; j++) {
         if (Math.abs(roads[j].way[0][1]-battle.y[i]) < Math.abs(roads[lane].way[0][1]-battle.y[i])) lane = j
       }
-      pressure[lane]++
+      if (foot) infantry[lane]++
+      else if (escort && unit === 'wolf') riders[lane]++
+      else pressure[lane]++
+    }
+    if (escort) {
+      const lane = pressure.findIndex((n, j) => n >= 2 && (riders[j] >= 3 || infantry[j] >= 8))
+      return { works, lane, seen: lane >= 0, foot: infantry[lane] >= 8 && riders[lane] < 3 }
     }
     const lane = pressure.indexOf(Math.max(...pressure))
-    const seen = works >= (side ? 2 : 3) && force >= (side ? 8 : 10) && pressure[lane] >= 4
+    const seen = threat === 'ram' ? pressure[lane] >= 2 : force >= (side ? 8 : 10) && pressure[lane] >= 4
+    return { works, lane, seen }
+  }
+  private scoutRush(style: Style) {
+    const { battle, side, screen } = this, now = battle.time
+    if (!screen && (now > 75 || this.reports.some(r => r.phase === 'release'))) return
+    // Empty yards must not mask a visible cavalry rush. Once committed, the
+    // screen keeps tracking its original threat until it withdraws.
+    const convoy = side && (!screen || screen.rams) ? this.column('ram') : undefined
+    const rams = screen ? screen.rams : convoy?.seen
+    const mixed = side && (screen ? screen.escort : !rams) ? this.column('escort') : undefined
+    const escort = screen ? screen.escort : mixed?.seen
+    if (!screen && !rams && !escort && (this.muster || this.transitions)) return
+    const column = (rams && convoy) || (escort && mixed) || this.column(side ? 'wolf' : 'bomber')
+    const { works, lane, seen } = column
     if (!screen) {
       if (!seen) return
-      const ready = now + 6 - 3 * this.wit
-      this.screen = { lane, ready, until: ready + 33, lastSeen:now, active:false, reserve:false, previous:[] }
-      this.report('watch', side
+      const ready = now + (escort ? 3 - 1.5 * this.wit : 6 - 3 * this.wit)
+      if (this.muster) {
+        this.muster = null
+        this.report('abort', { zh:'敌军暂停集结，物资转回守备。', en:'Enemy muster called off to fund the defence.' }, lane)
+      }
+      this.screen = { ...(rams && { rams }), ...(escort && { escort }), lane, ready, until: ready + 33, lastSeen:now, active:false, reserve:false, previous:[] }
+      this.report('watch', this.innerCity && rams
+        ? { zh:'敌哨发现车队，守军正抢修外门、分守内门。', en:'Scouts spotted rams. The defenders will repair the outer gate and cover both inner roads.' }
+        : escort && mixed?.foot
+        ? { zh:'敌哨发现步弩护车，正调兵守门。可让狼骑改走另一条路。', en:'Scouts spotted infantry escorting rams. Send riders down another road while the guards respond.' }
+        : escort
+        ? { zh:'敌哨发现狼骑护车，正调爆弹截击。可分路或延后增援。', en:'Scouts spotted riders escorting rams. Split up or stagger reinforcements to avoid the bomb screen.' }
+        : rams
+        ? { zh:'敌哨发现破城车队，火弩手将赶来截击。可分路牵制。', en:'Scouts spotted the ram column. Crossbows are coming. Try another road.' }
+        : side
         ? { zh:'敌哨发现狼骑集结，正调集拦截部队。可分路牵制。', en:'Scouts spotted massed riders. A screen is forming. Try another road.' }
         : { zh:'敌哨发现爆弹纵队，正调集重甲和远程火力。可分路牵制。', en:'Scouts spotted the bomb column. Heavy and ranged troops are gathering. Try another road.' }, lane)
       return
     }
     if (seen) screen.lastSeen = now
+    // A visible stable can keep supplying the same convoy. Keep covering
+    // that gate briefly, but never renew a screen after the opening.
+    if (this.splitGates && screen.escort && screen.active && seen && lane === screen.lane &&
+        now < 90 && battle.structs.some(s => !s.side && s.alive && s.def?.unit === 'wolf')) {
+      screen.until = Math.max(screen.until, now + 12)
+    }
+    if (this.innerCity && screen.active && screen.inner === undefined) {
+      const road = this.innerRoad()
+      if (road !== undefined) {
+        screen.inner = screen.lane = road
+        for (const [id] of screen.previous) {
+          const camp = battle.structById(id)
+          if (camp) camp.lane = road
+        }
+        this.report('counter', {zh:'敌军看清进城路线，新兵转守内门。',en:'Scouts saw the turn. Fresh guards are moving to the inner gate.'}, road)
+      }
+    }
     // Pull the guard off the road after losing sight of the column. Time and money
     // spent on the detour are not returned. A feint can leave the other road exposed.
     if (now >= screen.until || !works || now - screen.lastSeen >= (screen.active ? 9 : 4)) {
@@ -183,9 +358,15 @@ export class Commander {
         const camp = battle.structById(id)
         if (camp) camp.lane = previous
       }
+      if (side && screen.active && (screen.escort || (screen.rams ? this.innerCity : battle.openApproach))) {
+        this.foughtConvoy = !!(screen.escort || screen.rams)
+        this.recoveryUntil = Math.min(now + 95, SIEGE.after - 15)
+      }
       this.screen = null
       this.recon = Math.max(this.recon, now + 4)
-      this.report('release', { zh:'敌方结束拦截，兵营恢复原路线。', en:'The screen withdraws. Camps return to their former roads.' }, screen.lane)
+      this.report('release', this.recoveryUntil > now
+        ? { zh:'敌方撤防，恢复原路线。战线一稳就会攒钱升级核心。', en:'The guards return to their roads. A stable line lets the enemy save for a core upgrade.' }
+        : { zh:'敌方结束拦截，兵营恢复原路线。', en:'The screen withdraws. Camps return to their former roads.' }, screen.lane)
       return
     }
     if (screen.active || now < screen.ready || !seen) return
@@ -193,7 +374,7 @@ export class Commander {
     screen.lane = lane
     this.saving = 0
     for (const camp of this.camps) this.screenRoad(camp)
-    const action = side ? (style === 'sky' ? 'drakes' : style === 'fort' ? 'flames' : 'bombers') : battle.unlocked(side, 'wyverns') ? 'galers' : 'wyverns'
+    const action = escort ? 'bombers' : rams ? 'gunners' : side ? (style === 'sky' ? 'drakes' : style === 'fort' ? 'flames' : 'bombers') : battle.unlocked(side, 'wyverns') ? 'galers' : 'wyverns'
     const unit = battle.unlocked(side, action) ? null : buildById.get(action)!.name
     this.report('counter', {
       zh: '敌方调新兵拦截。' + (unit ? '优先投资' + unit.zh + '。' : ''),
@@ -202,9 +383,14 @@ export class Commander {
   }
   private screenRoad(camp: Struct) {
     const guard = this.screen!
-    if (camp.kind !== 'camp' || guard.previous.length >= 3) return
-    const flank = this.general?.style === 'feint' && guard.previous.length === 2 && this.battle.field.lanes.length > 1
+    const hold = guard.escort && this.splitGates
+    if (camp.kind !== 'camp' || guard.previous.length >= (hold ? 5 : 3)) return
+    const flank = !hold && this.general?.style === 'feint' && guard.previous.length === 2 && this.battle.field.lanes.length > 1
     guard.previous.push([camp.id, camp.lane])
+    if (this.innerCity) {
+      camp.lane = guard.inner ?? (guard.previous.length - 1) % this.battle.field.lanes.length
+      return
+    }
     camp.lane = flank ? (guard.lane + 1) % this.battle.field.lanes.length : guard.lane
   }
   private get camps() { return this.battle.structs.filter(s => s.side === this.side && s.kind === 'camp') }
@@ -270,12 +456,28 @@ export class Commander {
   }
   private summons() {
     const { battle, own, side, foe } = this
-    // A veteran facing an established shield line with crossbow support buys
-    // time to deploy. Both camps must already be standing on the first decision.
-    if (!side && this.wit >= .8 && battle.time < 2 && !own.stats.aids &&
+    // Stop the next wave while our camps are blocked. The treasury scales
+    // with core level, so buy the upgrade before claiming it when possible.
+    if (this.general && this.wit >= .55 && battle.time < 18 &&
+        (own.jamUntil > battle.time || this.screen?.escort) && this.siegeTrain()) {
+      if (this.summon('sabotage')) {
+        if (own.core.level === 1 && !battle.aidState(side, 'treasury')) {
+          if (own.gold >= battle.upgradePrice(own.core)!) this.did('upgrade', 'core', battle.upgrade(own.core))
+          this.summon('treasury')
+        }
+        return
+      }
+      if (this.summon('raid')) return
+    }
+    // Against an established shield line with crossbow support, buy time to
+    // deploy, then cut its income before the camps can resume training.
+    if (!side && this.wit >= .8 && battle.time < 8 &&
         battle.structs.some(s => s.side && s.alive && s.def?.id === 'wardens' && s.level >= 2) &&
-        battle.structs.some(s => s.side && s.alive && s.def?.id === 'gunners') &&
-        this.summon('blockade')) return
+        battle.structs.some(s => s.side && s.alive && s.def?.id === 'gunners')) {
+      if (battle.time < 2 && !own.stats.aids && this.summon('blockade')) return
+      if (battle.time >= 2 && own.stats.aids === 1 && own.aidReady.blockade &&
+          foe.jamUntil > battle.time && this.summon('famine')) return
+    }
     if (!side && this.screen) {
       if (!own.stats.aids && this.summon('statues')) return
       if (!this.screen.active) return
@@ -285,12 +487,20 @@ export class Commander {
       }
       if (own.gold < 200 && this.summon('airdrop')) return
     } else if (this.screen?.active && !this.screen.reserve) {
-      const order = this.aid(this.general!.style === 'trade' ? 'starve' : 'jam')
+      const order = this.screen.rams || this.screen.escort ? this.aid('troops','magma') : this.aid(this.general!.style === 'trade' ? 'starve' : 'jam')
       this.screen.reserve = true
       if (order && this.summon(order)) return
       if (this.reinforce()) return
     }
     if (side && this.screen) {
+      // Commit the last reserve only when the column is still advancing at
+      // the gate. A feint leaves these points available for the next threat.
+      if (this.screen.escort && this.screen.active && !this.screen.relief &&
+          battle.time >= this.screen.ready + 3 && this.screen.lastSeen === battle.time &&
+          battle.front > W / 2 + 5) {
+        this.screen.relief = true
+        if (this.summon('sabotage') || this.summon('tuskers')) return
+      }
       // A stationary battery and a relief column still work when the camps are blocked.
       if (battle.time >= 2.5 && own.jamUntil > battle.time && !own.stats.aids) {
         if (this.reinforce()) return
@@ -343,8 +553,10 @@ export class Commander {
     if (!this.steward) own.auto = this.wit > .15 || battle.time < 60
     if (this.wit < .5) return
     // A hammer blow is cheaper than automatic repairs, so shaken buildings get one.
+    const defend = (this.screen?.rams && this.innerCity) || (this.screen?.escort && this.splitGates)
     for (const s of battle.structs) {
-      if (s.side !== side || !s.def || s.hp > s.max * .6 || battle.time < s.mendedAt + HAND_REPAIR_DELAY) continue
+      const gate = s.kind === 'gate' && defend && battle.time < 90 && s.mendedAt < 0
+      if (s.side !== side || (!s.def && !gate) || s.hp > s.max * .6 || battle.time < s.mendedAt + HAND_REPAIR_DELAY) continue
       if (own.gold > battle.repairPrice(s) * 1.5) battle.repair(s)
     }
   }
@@ -365,15 +577,33 @@ export class Commander {
     }
     // If the line holds but no battery can reach the opposing camps, trade
     // surplus production for a long-range weapon. Never scrap the staging camp.
-    if (now >= 420 && now < BURNING && !this.muster && !this.screen && (read.batteryUntil ?? Infinity) > now &&
-        (!siege || siege.broken || now >= siege.until) && Math.abs(x) <= 16 && own.count >= 40 &&
-        own.core.hp >= own.core.max * .5 && own.jamUntil <= now && b.camps(side) >= 5 &&
+    // On an open approach the attackers have no side road around the gate.
+    // Buy covering fire while the first assault is assembling.
+    const exposed = !side && b.openApproach &&
+      now < BREACH.after && x > -7 && stats.lost >= 100 && b.structs.some(s => s.side && s.alive && s.wall)
+    const blocked = b.bottleneck && now >= BREACH.after && stats.lost - read.lost >= 70 &&
+      x < read.x + 5 && stats.razed === read.razed
+    if ((exposed || blocked || now >= 420) && now < BURNING && !this.muster && !this.screen && (read.batteryUntil ?? Infinity) > now &&
+        (!siege || siege.broken || now >= siege.until) && (exposed || Math.abs(x) <= 16) && own.count >= 40 &&
+        own.core.hp >= own.core.max * .5 && own.jamUntil <= now && b.camps(side) >= (exposed ? 4 : 5) &&
         !b.structs.some(s => s.side === side && s.def?.weapon?.raze && s.def.weapon.range >= W)) {
       const id = side ? 'meteors' : 'storms'
       if (!b.unlocked(side,id)) {
         const result = this.refit(id,style,true)
         if (result === 'built') { read.batteryUntil = 0; return true }
         if (result === 'saving') { read.batteryUntil ??= now+22; return true }
+      }
+    }
+    // Once the column is driven back, a second short-range tower sits idle.
+    // Convert it once to silence camps while the cannon duels enemy batteries.
+    if (this.foughtConvoy && now >= DECISIVE && now < BURNING && x > 4 && own.count >= 80 &&
+        own.core.hp >= own.core.max * .7 && own.jamUntil <= now && !this.muster &&
+        !own.built.has('bones') && !b.unlocked(side, 'bones') &&
+        b.structs.some(s => s.side === side && s.def?.id === 'meteors')) {
+      const towers = b.structs.filter(s => s.side === side && s.def?.id === 'flames').sort((a,b) => a.invested - b.invested)
+      if (towers.length > 1 && towers[0].level <= 3 && !towers[0].path) {
+        const result = this.refit('bones', style, false, towers[0])
+        if (result === 'built' || (result === 'saving' && own.gold >= SIEGE.price)) return true
       }
     }
     if (this.muster || this.screen || now < read.next || (siege && now < siege.ready)) return false
@@ -422,12 +652,12 @@ export class Commander {
     }, lane)
     return true
   }
-  private refit(id:string, style:Style, late:boolean) {
+  private refit(id:string, style:Style, late:boolean, surplus?:Struct) {
     const {battle:b,side,own,camps} = this, unit = buildById.get(id)!
     const open = b.slots[side].filter(site => !site.struct)
     // Only trade in a duplicate on the same road. Keep trained specialists,
     // research queues and the last camp serving a road.
-    const replace = open.length ? undefined : camps.filter(s => s.level <= (late ? 4 : 3) && !s.path && !s.queue.length &&
+    const replace = open.length ? undefined : surplus ?? camps.filter(s => s.level <= (late ? 4 : 3) && !s.path && !s.queue.length &&
       camps.some(other => other !== s && other.def === s.def && other.lane === s.lane))
       .sort((a,b) => a.invested - b.invested)[0]
     const site = open.length ? this.site(unit, open).index : replace?.slot
@@ -469,7 +699,8 @@ export class Commander {
       nearest.weight += UNITS[battle.type[i]].bounty
     }
     if (style === 'feint' && roads.length > 1) roads[this.focus].weight = Infinity
-    const rank = roads.map(r => r.weight * (style === 'fort' ? -1 : 1))
+    const intercept = style === 'fort' || this.mixedConvoy()
+    const rank = roads.map(r => r.weight * (intercept ? -1 : 1))
     return rank.indexOf(Math.min(...rank))
   }
   /** A column must hold a real camp and pay for a new building or upgrade. The budget it sets aside
@@ -546,9 +777,19 @@ export class Commander {
       this.saving += this.battle.time > 5 ? 1 : 0
       const patience = 4 + this.wit * 14
       const now = plans.find(plan => this.own.gold >= plan.price)
+      if (best.reserve && best.price - this.own.gold <= this.battle.income(this.side) * 14) return
       if (!now || (this.saving < patience && best.score > now.score * 1.15 && this.wit > .3)) return
       now.run()
     }
+  }
+  private needsAirCover(built: Struct[]) {
+    const { battle, own } = this
+    if (!battle.openApproach || this.wit < .55 || battle.time < 60 || battle.time >= 150 ||
+        own.built.has('wyverns') || built.filter(s => s.def?.id === 'talons').length < 3) return false
+    // After a breach riders can reach the back line themselves. Pure infantry
+    // still need a dive to disrupt defenders instead of a fourth infantry camp.
+    const stables = built.filter(s => s.def?.id === 'wolves').length
+    return stables === 0 || (stables === 1 && battle.structs.some(s => s.side === 1 && s.alive && s.kind === 'gate'))
   }
   private plans(): Plan[] {
     const { battle, own, side } = this, plans: Plan[] = []
@@ -583,17 +824,36 @@ export class Commander {
         }
         if (def.kind === 'camp' && def.unit) score *= this.counter(def)
         if (style === 'sky' && camps && !batteries && ['wyverns', 'drakes'].includes(def.id)) score = 5
+        const cover = !side && def.id === 'wyverns' && this.needsAirCover(built)
+        if (cover) score = 5
+        if (def.id === 'bombers' && same < 2 && this.general && this.wit >= .55 &&
+            battle.time < 16 && own.starveUntil > battle.time && this.siegeTrain()) score = 12
         if (this.screen?.active) {
           if (!side && def.id === 'wyverns' && !same) score = 9
           if (!side && def.id === 'wolves') score *= .2
           // Funding a screen delays income, tech and siege. Keep the specialised
           // investment bounded so an opponent who switches arms can exploit it.
-          if (def.id === (side ? 'bombers' : 'galers') && same < 2) score *= same ? 2.3 : 4
+          if (this.screen.rams && def.id === 'gunners' && same < 2) score = same ? 4 : 9
+          if (def.id === (side ? 'bombers' : 'galers') && same < 2 && (!this.screen.rams || !same)) score *= same ? 2.3 : 4
+          if (this.screen.escort) {
+            if (def.id === 'bombers' && same < 2) score = same ? 3 : 10
+            // One mobile screen stops the front. The next purchase should
+            // reach the ranged support advancing behind the siege engines.
+            if (def.id === 'drakes' && !same && built.some(s => s.def?.unit === 'bomber')) score = 7
+          }
           if (side && !same && (def.id === 'flames' && style !== 'rush' && style !== 'feint' || (style === 'sky' && def.id === 'drakes'))) score *= 3
           if (def.kind === 'support') score *= .4
+          // Hold the threatened gate with a ground column before paying
+          // for a nest or a research hall.
+          if (this.screen.escort && this.splitGates) {
+            if (def.id === 'bombers' && same < 2) score = 12
+            if (def.id === 'wardens' && same < 2) score = same ? 5 : 10
+            if (def.id === 'gunners' && !same) score = 6
+            if (def.kind !== 'camp' && camps < 5) score *= .15
+          }
         }
         const slot = this.site(def, open)
-        plans.push({ price: battle.buildPrice(side, def), score, run: () => {
+        plans.push({ price: battle.buildPrice(side, def), score, reserve: cover, run: () => {
           this.did('build', def.id, battle.build(side, slot.index, def.id))
           if (slot.struct) {
             this.route(slot.struct)

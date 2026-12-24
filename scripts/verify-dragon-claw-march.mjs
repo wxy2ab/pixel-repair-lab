@@ -3,6 +3,7 @@
 // the real pilot replace the player. Compare each final state before leaving for the next map.
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { setTimeout as wait } from 'node:timers/promises'
 import { Front, camp } from '../games/dragon-claw/ledger.ts'
 import { advance, startExpedition } from '../src/web/minigames/dragon-claw/expedition.ts'
 import { BURNING, STEP } from '../src/web/minigames/dragon-claw/engine.ts'
@@ -10,21 +11,49 @@ import { BURNING, STEP } from '../src/web/minigames/dragon-claw/engine.ts'
 const seed = Number(process.argv[2] ?? 2026)
 const side = Number(process.argv[3] ?? 1)
 assert.ok(side === 0 || side === 1)
-const root = new URL('../games/dragon-claw/balance/siege/', import.meta.url)
-const source = new URL('march-' + seed + '-' + side + '-column.jsonl', root)
+const harvest = process.argv.includes('--harvest')
+const crossing = harvest || process.argv.includes('--crossing')
+const bastion = crossing || process.argv.includes('--bastion')
+const flank = bastion || process.argv.includes('--flank')
+const muster = flank || process.argv.includes('--muster')
+const strategy = side === 0 && muster ? (crossing ? 'vanguard' : flank ? 'adaptive' : 'escort') : 'column'
+const root = new URL('../games/dragon-claw/balance/' + (harvest ? 'harvest/' : crossing ? 'crossing/' : bastion ? 'bastion/' : flank ? 'flank/' : muster ? 'muster/' : 'siege/'), import.meta.url)
+const source = new URL('march-' + seed + '-' + side + '-' + strategy + '.jsonl', root)
 const out = new URL('verified-' + (side ? 'red-' : 'blue-') + seed + '.jsonl', root)
 const rounded = n => Math.round(n * 100) / 100
 let run = startExpedition({seed, side, band: 'medium', terrain: 'random', lanes: 2})
-const records = readFileSync(source, 'utf8').trim().split('\n').map(JSON.parse)
-assert.equal(records.length, 100)
+// With --follow, verify each completed battle as the benchmark appends it.
+// Publish only after re-reading the complete source and checking every row.
+const follow = process.argv.includes('--follow')
+const records = []
+function readOrders() {
+  const text = readFileSync(source, 'utf8')
+  const complete = follow ? text.slice(0, text.lastIndexOf('\n') + 1) : text
+  return complete.trim().split('\n').filter(Boolean).map(JSON.parse)
+}
+if (!follow) {
+  records.push(...readOrders())
+  assert.equal(records.length, 100)
+}
 const results = []
 for (let stage = 1; stage <= 100; stage++) {
+  if (follow) {
+    const started = Date.now()
+    while (records.length < stage) {
+      const orders = readOrders()
+      assert.deepEqual(orders.slice(0, records.length), records, 'Orders changed during verification')
+      records.push(...orders.slice(records.length))
+      if (records.length >= stage) break
+      assert.ok(Date.now() - started < 300000, 'No orders received for battle ' + stage)
+      await wait(1000)
+    }
+  }
   const row = records[stage - 1]
   assert.equal(row.stage, run.round)
   assert.equal(row.runSeed, seed)
   assert.equal(row.side, side)
   assert.equal(row.band, 'medium')
-  assert.equal(row.strategy, 'column')
+  assert.equal(row.strategy, strategy)
   assert.equal(row.route, 0)
   assert.equal(row.supply, run.supply)
   const front = new Front({run, assisted: false})
@@ -38,7 +67,7 @@ for (let stage = 1; stage <= 100; stage++) {
   assert.equal(row.wit, rounded(spec.wit))
   assert.deepEqual(row.sides.map(s=>s.eco), battle.sides.map(s=>s.eco))
   const own = battle.sides[side]
-  let index = 0, road = 0, peak = 0
+  let index = 0, road = 0, peak = 0, massTicks = 0, clashTicks = 0
   const replay = () => {
     while (index < row.manual && row.orders[index]?.[0] === battle.ticks) {
       const [,action, id, kind] = row.orders[index]
@@ -71,7 +100,12 @@ for (let stage = 1; stage <= 100; stage++) {
     battle.step()
     front.observe(battle.fx)
     battle.fx.length = 0
-    peak = Math.max(peak, battle.sides[1-side].count + own.count)
+    const foe = battle.sides[1-side].count
+    peak = Math.max(peak, foe + own.count)
+    if (foe + own.count >= 1000) {
+      massTicks++
+      if (Math.min(foe, own.count) >= 300) clashTicks++
+    }
   }
   assert.equal(index,row.manual)
   assert.equal(road,row.lanes.length)
@@ -89,6 +123,8 @@ for (let stage = 1; stage <= 100; stage++) {
   assert.equal(battle.ticks,row.endTick)
   assert.equal(rounded(STEP * battle.ticks),row.time)
   assert.equal(peak,row.peak)
+  assert.equal(front.peakHost,peak)
+  if (muster) assert.equal(row.mobilizedUntil,battle.mobilizedUntil)
   assert.equal(row.won,true)
   assert.deepEqual(front.general.reports.map(r=>[rounded(r.time),r.phase,r.lane]),row.shifts)
   for (const s of battle.sides) {
@@ -101,9 +137,12 @@ for (let stage = 1; stage <= 100; stage++) {
   }
   const saved = structuredClone(camp(front.order))
   const verified = {stage,seed:spec.seed,endTick:battle.ticks,playerOrders:index,lanes:road,pilot:front.piloted,
-    winner:battle.winner,core:battle.sides.map(s=>rounded(Math.max(0,s.core.hp)/s.core.max)),peak}
+    winner:battle.winner,core:battle.sides.map(s=>rounded(Math.max(0,s.core.hp)/s.core.max)),peak,
+    ...(muster && {massTicks,clashTicks})}
   results.push(JSON.stringify(verified))
   console.log(stage,spec.seed,battle.ticks,peak)
   run = advance(saved.order.run,row.route)
 }
+assert.equal(records.length, 100)
+assert.deepEqual(readFileSync(source,'utf8').trim().split('\n').map(JSON.parse), records)
 writeFileSync(out, results.join('\n') + '\n')
