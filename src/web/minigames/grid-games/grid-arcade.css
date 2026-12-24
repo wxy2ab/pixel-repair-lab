@@ -240,7 +240,8 @@
   .grid-tools, .grid-controls { gap: 4px; }
   .grid-help { display: none; }
 }
-@container arcade (max-width: 635px) and (aspect-ratio < 5/4), arcade (aspect-ratio < 4/5) {
+/* Keep a single query for mobile WebViews that discard comma-separated @container lists. */
+@container arcade ((max-width: 635px) and (aspect-ratio < 5/4)) or (aspect-ratio < 4/5) {
   .grid-console {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr) auto auto;
