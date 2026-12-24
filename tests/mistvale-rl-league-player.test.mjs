@@ -114,6 +114,19 @@ test('a guessed board does not depend on what is hidden',()=>{
   assert.deepEqual([army(gone.s,1),gone.s.villages,gone.s.eco.owners],[[],{'5,0':0},[0,-1]])
 })
 
+test('what belongs to the seat stays its own, also where it has never been',()=>{
+  const truth=point([...own,soldier(8,1,7)])
+  truth.s.eco.owners=[0,0]
+  truth.s.eco.sites=[{side:0},{side:0,kind:'mill'}]
+  const {eco}=see(truth).s
+  assert.deepEqual([eco.owners,eco.sites],[[0,0],[{side:0},{side:0,kind:'mill'}]])
+  // The rival took both of them in the rehearsal. The seat only knows that they are no longer its own.
+  truth.s.eco.owners=[0,-1]
+  truth.s.eco.sites=[{side:0},null]
+  const lost=see(truth).s.eco
+  assert.deepEqual([lost.owners,lost.sites],[[0,1],[{side:0},{side:1,kind:'mill'}]])
+})
+
 test('a hero in service that nobody has seen is one of the hidden units',()=>{
   const ada=o=>soldier(9,1,15,'mage',{hero:{id:'ada',level:3},...o})
   const {s,vaults}=see(point([...own,soldier(8,1,7),ada()])),found=s.units.filter(u=>u.hero)
