@@ -96,8 +96,20 @@ export function orders(list:Crossing[],c:Company,b:Battle,ordered:boolean) {
   let best=pressure+Math.hypot(dist,y-stop.y),choice:Crossing|undefined,lane=road
   for(const p of list){
     if(p===stop || p.gate!==stop.gate || Math.abs(p.x-stop.x)>5)continue
-    const route=p.routes.findIndex(k=>k>=0)
+    let route=p.routes.findIndex(k=>k>=0)
     if(route<0 || route===road)continue
+    if(b.config.pairedFronts && p.gate && side && p.routes.filter(k=>k>=0).length>1){
+      // After a shared gate, choose the deck with the shortest approach
+      // including the queues and the ranks which have just been redirected.
+      let bestExit=Infinity
+      for(const span of list){
+        if(span.gate || span.x>=p.x)continue
+        const n=p.routes.findIndex((k,j)=>k>=0 && span.routes[j]>=0)
+        if(n<0)continue
+        const delay=cost(span,side,rider)+Math.abs(span.y-y)
+        if(delay<bestExit){bestExit=delay;route=n}
+      }
+    }
     const d=(p.x-x)*dir-p.half
     if(d<2.6)continue
     const delay=Math.hypot(d,y-p.y)+cost(p,side,rider)+(rider?10:14)+pressure*.13
@@ -111,6 +123,11 @@ export function orders(list:Crossing[],c:Company,b:Battle,ordered:boolean) {
   c.turnX=x+dir*Math.min(4.5,Math.max(0,dist-4))
   c.turnY=choice.y
   const count=c.members.length
+  if(b.config.pairedFronts && choice.gate && side && choice.routes.filter(k=>k>=0).length>1){
+    const gateX=choice.x
+    const next=list.find(p=>!p.gate && p.routes[lane]>=0 && p.x<gateX)
+    if(next)next.bookings[side]+=count
+  }
   choice.bookings[side]+=count*3+12
   stop.bookings[side]-=Math.min(count*2+6,stop.load[side]+stop.bookings[side])
   c.pace=1

@@ -4,7 +4,7 @@ import { aidById, buildById, BUILDS, coreForLevel, CORE_COST, MAX_LEVEL, researc
 import { BREACH, BURNING, HAND_REPAIR_DELAY, SIEGE, type Battle, type SideState, type Struct } from './engine'
 import { GENERALS, type General, type Style } from './generals'
 import { W } from './maps'
-import { assignColumns,attackRoad } from './columns'
+import { assignColumns,attackRoad,defenceRoad,defendColumns,frontAxis } from './columns'
 import { pathsOf, PATHS } from './paths'
 import type { BuildDef, PathDef, Perk, Side, Text } from './types'
 
@@ -99,6 +99,11 @@ export class Commander {
       !order.broken && this.battle.time<order.until)
   }
   private get coordinated(){return !this.side && this.battle.config.jointAdvance && this.battle.field.lanes.length>1}
+  private get twoFronts(){return this.battle.config.pairedFronts && this.battle.field.lanes.length>1}
+  private formColumns(camps:Struct[],lane:number){
+    if(this.side)defendColumns(this.battle,camps,lane)
+    else assignColumns(this.battle,camps,lane)
+  }
   /** The latest order that was carried out. */
   deed: Deed | null = null
   constructor(private readonly battle: Battle, readonly side: Side, options: CommanderOptions = {}) {
@@ -158,11 +163,11 @@ export class Commander {
     // Keep the purse free during the short warning. Otherwise a planned hall
     // can consume all the crystals needed for a screen before the scouts return.
     if (this.screen?.escort && !this.screen.active) return
-    if(this.coordinated && !this.screen && this.battle.time>=this.columnsAt && this.camps.length>=3){
+    if((this.coordinated || this.twoFronts) && !this.screen && this.battle.time>=this.columnsAt && this.camps.length>=3){
       const order=this.own.siege
       const committed=order && !order.broken && this.battle.time<order.until
-      this.focus=committed?order.lane:attackRoad(this.battle)
-      assignColumns(this.battle,this.camps,this.focus)
+      this.focus=committed?order.lane:this.side?defenceRoad(this.battle):attackRoad(this.battle)
+      this.formColumns(this.camps,this.focus)
       this.columnsAt=this.battle.time+16
     }
     if (this.wit >= .55 && this.battle.time >= SIEGE.after - 15 && this.breakthrough()) return
@@ -180,6 +185,7 @@ export class Commander {
     let force = 0
     const roads = battle.field.lanes, pressure = roads.map(() => 0)
     const riders = roads.map(() => 0)
+    const axes=roads.map((r,i)=>this.twoFronts?frontAxis(battle,i):r.way[0][1])
     for (let i = 0; i < battle.top; i++) {
       if (!battle.alive[i] || battle.side[i] === side) continue
       const unit = UNITS[battle.type[i]].id
@@ -188,7 +194,7 @@ export class Commander {
       if (Math.abs(battle.x[i] - W / 2) > 21) continue
       let lane = 0
       for (let j = 1; j < roads.length; j++) {
-        if (Math.abs(roads[j].way[0][1]-battle.y[i]) < Math.abs(roads[lane].way[0][1]-battle.y[i])) lane = j
+        if (Math.abs(axes[j]-battle.y[i]) < Math.abs(axes[lane]-battle.y[i])) lane = j
       }
       if (escort && unit === 'wolf') riders[lane]++
       else pressure[lane]++
@@ -485,7 +491,7 @@ export class Commander {
     if (!key || !this.did('siege',key.def!.id,b.besiege(side,key.slot,lane))) return false
     this.focus = lane
     const reserve = style === 'feint' || style === 'fort' ? 2 : 1
-    if(this.coordinated)assignColumns(b,camps,lane)
+    if(this.coordinated || this.twoFronts)this.formColumns(camps,lane)
     else group.slice(1,Math.max(2,group.length-reserve)).forEach(camp => { camp.lane = lane })
     Object.assign(read, { at:now, x, lost:stats.lost, razed:stats.razed, next:now+SIEGE.cooldown,
       active:own.siege!.starts, waiting:undefined })
@@ -536,6 +542,7 @@ export class Commander {
   private frontage(style: Style) {
     const { battle, side } = this
     if(this.coordinated)return attackRoad(battle)
+    if(this.twoFronts)return defenceRoad(battle)
     const roads = battle.field.lanes.map(lane => ({ y: lane.way[0][1], weight: 0 }))
     for (let i = 0; i < battle.top; i++) {
       if (!battle.alive[i] || battle.side[i] === side || Math.abs(battle.x[i] - W / 2) > 18) continue
@@ -572,9 +579,9 @@ export class Commander {
       const line = battle.field.lanes[lane].name
       // New squads use these roads. Soldiers already marching stay where they are.
       const camps = this.camps
-      if(this.coordinated)assignColumns(battle,camps,lane)
+      if(this.coordinated || this.twoFronts)this.formColumns(camps,lane)
       else camps.forEach((s, i) => { if(!this.reserved(s)) s.lane = this.transitions >= 2 && camps.length > 2 && i === 0 ? (lane + 1) % battle.field.lanes.length : lane })
-      if (!this.coordinated && slot?.struct?.kind === 'camp' && !this.reserved(slot.struct)) slot.struct.lane = lane
+      if (!this.coordinated && !this.twoFronts && slot?.struct?.kind === 'camp' && !this.reserved(slot.struct)) slot.struct.lane = lane
       this.report('advance', { zh: line.zh + '集结完成，新兵正赶往前线。', en: line.en + ' muster complete. New squads are marching.' }, lane)
       return false
     }
@@ -663,8 +670,12 @@ export class Commander {
         }
         // Save the early slots for escorts and a first ram. A second yard
         // for the other gate pays normal costs and shares the convoy cap.
+        // A retreating army needs a fighting screen before another siege train.
         if(this.coordinated && def.id==='rams' && same===1 && camps>=4 && battle.time>=45 &&
-           battle.field.walls.filter(w=>w.kind==='gate').length>=2)score=Math.max(score,2.55)
+           battle.field.walls.filter(w=>w.kind==='gate').length>=2 &&
+           (!this.twoFronts || battle.front>=W/2 && camps>=5))score=Math.max(score,2.55)
+        if(this.twoFronts && !side && !same && def.id==='titans' && camps>=4 &&
+           battle.structs.some(s=>s.side && s.def?.unit==='bomber'))score=Math.max(score,2.65)
         if (style === 'sky' && camps && !batteries && ['wyverns', 'drakes'].includes(def.id)) score = 5
         if (this.screen?.active) {
           if (!side && def.id === 'wyverns' && !same) score = 9
@@ -682,7 +693,7 @@ export class Commander {
           this.did('build', def.id, battle.build(side, slot.index, def.id))
           if (slot.struct) {
             this.route(slot.struct)
-            if(this.coordinated && def.kind==='camp')this.columnsAt=0
+            if((this.coordinated || this.twoFronts) && def.kind==='camp')this.columnsAt=0
             if (this.screen?.active) this.screenRoad(slot.struct)
           }
         } })

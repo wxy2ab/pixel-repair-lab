@@ -1,0 +1,8078 @@
+{
+  "before": [
+    {
+      "map": "bridges",
+      "seed": 27641,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 224.87,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 33616,
+        "close": 476,
+        "queued": 1547,
+        "peak": 258,
+        "closePct": 1.42,
+        "queuedPct": 4.6
+      },
+      "gate": {
+        "samples": 20643,
+        "close": 14,
+        "queued": 541,
+        "peak": 262,
+        "closePct": 0.07,
+        "queuedPct": 2.62
+      },
+      "mid60": [
+        134,
+        836
+      ],
+      "split": [
+        121,
+        26
+      ],
+      "periods": [
+        121,
+        28
+      ],
+      "breach": 95,
+      "rams": 133,
+      "escorted": 126,
+      "sweeps": [
+        101,
+        63
+      ],
+      "median": 19.07,
+      "waitingAt20": 1162,
+      "rear": 32,
+      "repeatRiders": 40,
+      "decks": [
+        {
+          "mid": [
+            130,
+            298
+          ],
+          "samples": 17407,
+          "close": 142,
+          "queued": 849,
+          "waiting": [
+            339,
+            510
+          ]
+        },
+        {
+          "mid": [
+            4,
+            538
+          ],
+          "samples": 16209,
+          "close": 334,
+          "queued": 698,
+          "waiting": [
+            23,
+            675
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          153,
+          105
+        ],
+        [
+          131,
+          146
+        ],
+        100,
+        100,
+        389,
+        299,
+        "galers:0,talons:0,wolves:1,rams:0,galers:1,rams:1",
+        "wardens:-1,gunners:-1,boars:1,bombers:-1,bombers:0"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 27641,
+      "side": 1,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 132,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 31677,
+        "close": 611,
+        "queued": 1440,
+        "peak": 256,
+        "closePct": 1.93,
+        "queuedPct": 4.55
+      },
+      "gate": {
+        "samples": 22482,
+        "close": 17,
+        "queued": 746,
+        "peak": 261,
+        "closePct": 0.08,
+        "queuedPct": 3.32
+      },
+      "mid60": [
+        177,
+        733
+      ],
+      "split": [
+        69,
+        14
+      ],
+      "periods": [
+        73,
+        14
+      ],
+      "breach": 82,
+      "rams": 44,
+      "escorted": 44,
+      "sweeps": [
+        56,
+        54
+      ],
+      "median": 18.67,
+      "waitingAt20": 1117,
+      "rear": 21,
+      "repeatRiders": 9,
+      "decks": [
+        {
+          "mid": [
+            175,
+            259
+          ],
+          "samples": 17374,
+          "close": 131,
+          "queued": 809,
+          "waiting": [
+            277,
+            532
+          ]
+        },
+        {
+          "mid": [
+            2,
+            474
+          ],
+          "samples": 14303,
+          "close": 480,
+          "queued": 631,
+          "waiting": [
+            15,
+            616
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          102,
+          137
+        ],
+        [
+          118,
+          127
+        ],
+        100,
+        100,
+        396,
+        278,
+        "talons:1,galers:1,wolves:0,rams:1,galers:0,rams:0",
+        "wardens:1,gunners:-1,boars:-1,bombers:-1,bombers:-1"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 27641,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 188.87,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 40431,
+        "close": 788,
+        "queued": 2508,
+        "peak": 299,
+        "closePct": 1.95,
+        "queuedPct": 6.2
+      },
+      "gate": {
+        "samples": 26778,
+        "close": 32,
+        "queued": 1124,
+        "peak": 216,
+        "closePct": 0.12,
+        "queuedPct": 4.2
+      },
+      "mid60": [
+        300,
+        646
+      ],
+      "split": [
+        121,
+        79
+      ],
+      "periods": [
+        121,
+        121
+      ],
+      "breach": 107,
+      "rams": 90,
+      "escorted": 84,
+      "sweeps": [
+        70,
+        56
+      ],
+      "median": 17.2,
+      "waitingAt20": 1063,
+      "rear": 30,
+      "repeatRiders": 42,
+      "decks": [
+        {
+          "mid": [
+            82,
+            178
+          ],
+          "samples": 14423,
+          "close": 107,
+          "queued": 961,
+          "waiting": [
+            258,
+            703
+          ]
+        },
+        {
+          "mid": [
+            218,
+            65
+          ],
+          "samples": 13327,
+          "close": 300,
+          "queued": 925,
+          "waiting": [
+            774,
+            151
+          ]
+        },
+        {
+          "mid": [
+            0,
+            403
+          ],
+          "samples": 12681,
+          "close": 381,
+          "queued": 622,
+          "waiting": [
+            16,
+            606
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          98,
+          149,
+          146
+        ],
+        [
+          103,
+          136,
+          93
+        ],
+        100,
+        100,
+        418,
+        406,
+        "galers:1,talons:1,wolves:0,rams:1,galers:2,rams:2",
+        "wardens:-1,gunners:-1,boars:2,bombers:-1,bombers:-1,wardens:1"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 27641,
+      "side": 1,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 593.53,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 38597,
+        "close": 421,
+        "queued": 2037,
+        "peak": 303,
+        "closePct": 1.09,
+        "queuedPct": 5.28
+      },
+      "gate": {
+        "samples": 26725,
+        "close": 24,
+        "queued": 1262,
+        "peak": 211,
+        "closePct": 0.09,
+        "queuedPct": 4.72
+      },
+      "mid60": [
+        282,
+        712
+      ],
+      "split": [
+        121,
+        21
+      ],
+      "periods": [
+        121,
+        39
+      ],
+      "breach": 102,
+      "rams": 548,
+      "escorted": 470,
+      "sweeps": [
+        190,
+        222
+      ],
+      "median": 16.07,
+      "waitingAt20": 1028,
+      "rear": 116,
+      "repeatRiders": 169,
+      "decks": [
+        {
+          "mid": [
+            127,
+            137
+          ],
+          "samples": 14534,
+          "close": 133,
+          "queued": 911,
+          "waiting": [
+            484,
+            427
+          ]
+        },
+        {
+          "mid": [
+            155,
+            129
+          ],
+          "samples": 13351,
+          "close": 171,
+          "queued": 745,
+          "waiting": [
+            569,
+            176
+          ]
+        },
+        {
+          "mid": [
+            0,
+            446
+          ],
+          "samples": 10712,
+          "close": 117,
+          "queued": 381,
+          "waiting": [
+            0,
+            381
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          104,
+          200,
+          56
+        ],
+        [
+          115,
+          113,
+          91
+        ],
+        100,
+        100,
+        447,
+        363,
+        "talons:0,galers:2,wolves:1,rams:0,galers:0,rams:2",
+        "wardens:1,gunners:-1,boars:-1,bombers:-1,bombers:-1"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 29327,
+      "side": 0,
+      "mirror": true,
+      "winner": 0,
+      "seconds": 351.4,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 37668,
+        "close": 2659,
+        "queued": 2222,
+        "peak": 306,
+        "closePct": 7.06,
+        "queuedPct": 5.9
+      },
+      "gate": {
+        "samples": 36819,
+        "close": 272,
+        "queued": 2704,
+        "peak": 307,
+        "closePct": 0.74,
+        "queuedPct": 7.34
+      },
+      "mid60": [
+        49,
+        910
+      ],
+      "split": [
+        73,
+        41
+      ],
+      "periods": [
+        121,
+        121
+      ],
+      "breach": 148,
+      "rams": 209,
+      "escorted": 197,
+      "sweeps": [
+        120,
+        89
+      ],
+      "median": 14.6,
+      "waitingAt20": 1193,
+      "rear": 59,
+      "repeatRiders": 26,
+      "decks": [
+        {
+          "mid": [
+            45,
+            425
+          ],
+          "samples": 19145,
+          "close": 995,
+          "queued": 1047,
+          "waiting": [
+            137,
+            910
+          ]
+        },
+        {
+          "mid": [
+            4,
+            485
+          ],
+          "samples": 18523,
+          "close": 1664,
+          "queued": 1175,
+          "waiting": [
+            24,
+            1151
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          108,
+          132
+        ],
+        [
+          305,
+          284
+        ],
+        100,
+        100,
+        363,
+        640,
+        "talons:1,galers:0,wolves:0,rams:1,galers:1,rams:0",
+        "wardens:-1,gunners:-1,boars:1,bombers:0,bombers:-1"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 29327,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 397.8,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 36924,
+        "close": 2020,
+        "queued": 2153,
+        "peak": 295,
+        "closePct": 5.47,
+        "queuedPct": 5.83
+      },
+      "gate": {
+        "samples": 39270,
+        "close": 366,
+        "queued": 3227,
+        "peak": 296,
+        "closePct": 0.93,
+        "queuedPct": 8.22
+      },
+      "mid60": [
+        81,
+        900
+      ],
+      "split": [
+        79,
+        36
+      ],
+      "periods": [
+        90,
+        121
+      ],
+      "breach": 124,
+      "rams": 86,
+      "escorted": 77,
+      "sweeps": [
+        135,
+        140
+      ],
+      "median": 14.73,
+      "waitingAt20": 1200,
+      "rear": 56,
+      "repeatRiders": 59,
+      "decks": [
+        {
+          "mid": [
+            77,
+            427
+          ],
+          "samples": 18478,
+          "close": 682,
+          "queued": 1012,
+          "waiting": [
+            229,
+            783
+          ]
+        },
+        {
+          "mid": [
+            4,
+            473
+          ],
+          "samples": 18446,
+          "close": 1338,
+          "queued": 1141,
+          "waiting": [
+            31,
+            1110
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          85,
+          98
+        ],
+        [
+          311,
+          313
+        ],
+        100,
+        100,
+        295,
+        710,
+        "talons:0,galers:0,wolves:1,rams:0,galers:1,rams:1",
+        "wardens:1,gunners:-1,bombers:-1,bombers:0"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 29327,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 631.73,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 42311,
+        "close": 878,
+        "queued": 2510,
+        "peak": 310,
+        "closePct": 2.08,
+        "queuedPct": 5.93
+      },
+      "gate": {
+        "samples": 27569,
+        "close": 16,
+        "queued": 1485,
+        "peak": 230,
+        "closePct": 0.06,
+        "queuedPct": 5.39
+      },
+      "mid60": [
+        289,
+        702
+      ],
+      "split": [
+        121,
+        49
+      ],
+      "periods": [
+        121,
+        64
+      ],
+      "breach": 101,
+      "rams": 226,
+      "escorted": 206,
+      "sweeps": [
+        308,
+        218
+      ],
+      "median": 15.13,
+      "waitingAt20": 1151,
+      "rear": 112,
+      "repeatRiders": 101,
+      "decks": [
+        {
+          "mid": [
+            0,
+            360
+          ],
+          "samples": 13426,
+          "close": 439,
+          "queued": 846,
+          "waiting": [
+            40,
+            806
+          ]
+        },
+        {
+          "mid": [
+            190,
+            139
+          ],
+          "samples": 15360,
+          "close": 251,
+          "queued": 1014,
+          "waiting": [
+            617,
+            397
+          ]
+        },
+        {
+          "mid": [
+            99,
+            203
+          ],
+          "samples": 13525,
+          "close": 188,
+          "queued": 650,
+          "waiting": [
+            337,
+            313
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          169,
+          117,
+          157
+        ],
+        [
+          101,
+          159,
+          102
+        ],
+        100,
+        100,
+        455,
+        413,
+        "talons:2,galers:0,wolves:0,rams:2,galers:2,rams:0",
+        "wardens:-1,gunners:-1,boars:2,bombers:-1,bombers:-1"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 29327,
+      "side": 1,
+      "mirror": true,
+      "winner": 0,
+      "seconds": 290.47,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 40887,
+        "close": 919,
+        "queued": 2408,
+        "peak": 334,
+        "closePct": 2.25,
+        "queuedPct": 5.89
+      },
+      "gate": {
+        "samples": 29588,
+        "close": 37,
+        "queued": 1694,
+        "peak": 244,
+        "closePct": 0.13,
+        "queuedPct": 5.73
+      },
+      "mid60": [
+        514,
+        543
+      ],
+      "split": [
+        121,
+        94
+      ],
+      "periods": [
+        121,
+        121
+      ],
+      "breach": 134,
+      "rams": 240,
+      "escorted": 223,
+      "sweeps": [
+        121,
+        67
+      ],
+      "median": 14.67,
+      "waitingAt20": 1083,
+      "rear": 55,
+      "repeatRiders": 71,
+      "decks": [
+        {
+          "mid": [
+            6,
+            276
+          ],
+          "samples": 13891,
+          "close": 199,
+          "queued": 979,
+          "waiting": [
+            95,
+            884
+          ]
+        },
+        {
+          "mid": [
+            191,
+            158
+          ],
+          "samples": 14690,
+          "close": 293,
+          "queued": 882,
+          "waiting": [
+            544,
+            338
+          ]
+        },
+        {
+          "mid": [
+            317,
+            109
+          ],
+          "samples": 12306,
+          "close": 427,
+          "queued": 547,
+          "waiting": [
+            398,
+            149
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          102,
+          135,
+          83
+        ],
+        [
+          119,
+          171,
+          102
+        ],
+        100,
+        100,
+        367,
+        481,
+        "talons:2,galers:0,wolves:0,rams:2,galers:2,rams:0",
+        "wardens:1,gunners:-1,bombers:-1,bombers:-1,boars:0,wardens:2,wardens:-1"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 31469,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 298,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 37259,
+        "close": 1838,
+        "queued": 2352,
+        "peak": 280,
+        "closePct": 4.93,
+        "queuedPct": 6.31
+      },
+      "gate": {
+        "samples": 38426,
+        "close": 488,
+        "queued": 2977,
+        "peak": 321,
+        "closePct": 1.27,
+        "queuedPct": 7.75
+      },
+      "mid60": [
+        33,
+        1026
+      ],
+      "split": [
+        17,
+        42
+      ],
+      "periods": [
+        118,
+        121
+      ],
+      "breach": 140,
+      "rams": 39,
+      "escorted": 29,
+      "sweeps": [
+        91,
+        117
+      ],
+      "median": 13.73,
+      "waitingAt20": 1218,
+      "rear": 52,
+      "repeatRiders": 39,
+      "decks": [
+        {
+          "mid": [
+            29,
+            509
+          ],
+          "samples": 18602,
+          "close": 804,
+          "queued": 1132,
+          "waiting": [
+            64,
+            1068
+          ]
+        },
+        {
+          "mid": [
+            4,
+            517
+          ],
+          "samples": 18657,
+          "close": 1034,
+          "queued": 1220,
+          "waiting": [
+            55,
+            1165
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          21,
+          64
+        ],
+        [
+          346,
+          319
+        ],
+        100,
+        100,
+        290,
+        696,
+        "talons:1,galers:0,wolves:0,rams:1,galers:1,rams:0",
+        "wardens:-1,gunners:-1,boars:-1,bombers:-1,bombers:-1"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 31469,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 389.93,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 37029,
+        "close": 1865,
+        "queued": 2244,
+        "peak": 302,
+        "closePct": 5.04,
+        "queuedPct": 6.06
+      },
+      "gate": {
+        "samples": 38487,
+        "close": 441,
+        "queued": 3114,
+        "peak": 303,
+        "closePct": 1.15,
+        "queuedPct": 8.09
+      },
+      "mid60": [
+        137,
+        784
+      ],
+      "split": [
+        65,
+        39
+      ],
+      "periods": [
+        121,
+        121
+      ],
+      "breach": 130,
+      "rams": 126,
+      "escorted": 117,
+      "sweeps": [
+        117,
+        145
+      ],
+      "median": 13.67,
+      "waitingAt20": 1147,
+      "rear": 54,
+      "repeatRiders": 56,
+      "decks": [
+        {
+          "mid": [
+            137,
+            335
+          ],
+          "samples": 19584,
+          "close": 896,
+          "queued": 1041,
+          "waiting": [
+            318,
+            723
+          ]
+        },
+        {
+          "mid": [
+            0,
+            449
+          ],
+          "samples": 17445,
+          "close": 969,
+          "queued": 1203,
+          "waiting": [
+            52,
+            1151
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          105,
+          150
+        ],
+        [
+          268,
+          294
+        ],
+        100,
+        100,
+        365,
+        606,
+        "talons:1,galers:0,wolves:0,rams:1,galers:1,rams:0",
+        "wardens:0,gunners:0,bombers:-1,bombers:-1,magmas:-1"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 31469,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 630.27,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 42189,
+        "close": 1175,
+        "queued": 2417,
+        "peak": 323,
+        "closePct": 2.79,
+        "queuedPct": 5.73
+      },
+      "gate": {
+        "samples": 27877,
+        "close": 29,
+        "queued": 1392,
+        "peak": 225,
+        "closePct": 0.1,
+        "queuedPct": 4.99
+      },
+      "mid60": [
+        487,
+        609
+      ],
+      "split": [
+        121,
+        30
+      ],
+      "periods": [
+        121,
+        76
+      ],
+      "breach": 112,
+      "rams": 432,
+      "escorted": 387,
+      "sweeps": [
+        251,
+        224
+      ],
+      "median": 16.27,
+      "waitingAt20": 1156,
+      "rear": 105,
+      "repeatRiders": 76,
+      "decks": [
+        {
+          "mid": [
+            0,
+            336
+          ],
+          "samples": 13440,
+          "close": 291,
+          "queued": 896,
+          "waiting": [
+            50,
+            846
+          ]
+        },
+        {
+          "mid": [
+            178,
+            159
+          ],
+          "samples": 14243,
+          "close": 289,
+          "queued": 851,
+          "waiting": [
+            522,
+            329
+          ]
+        },
+        {
+          "mid": [
+            309,
+            114
+          ],
+          "samples": 14506,
+          "close": 595,
+          "queued": 670,
+          "waiting": [
+            429,
+            241
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          96,
+          141,
+          145
+        ],
+        [
+          117,
+          140,
+          53
+        ],
+        100,
+        100,
+        396,
+        380,
+        "talons:2,galers:0,wolves:0,rams:2,galers:2,rams:0",
+        "wardens:-1,gunners:-1,bombers:-1,bombers:-1"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 31469,
+      "side": 1,
+      "mirror": true,
+      "winner": 0,
+      "seconds": 422.87,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 42134,
+        "close": 1755,
+        "queued": 2712,
+        "peak": 331,
+        "closePct": 4.17,
+        "queuedPct": 6.44
+      },
+      "gate": {
+        "samples": 27512,
+        "close": 33,
+        "queued": 1394,
+        "peak": 228,
+        "closePct": 0.12,
+        "queuedPct": 5.07
+      },
+      "mid60": [
+        531,
+        503
+      ],
+      "split": [
+        121,
+        61
+      ],
+      "periods": [
+        121,
+        76
+      ],
+      "breach": 99,
+      "rams": 330,
+      "escorted": 322,
+      "sweeps": [
+        148,
+        42
+      ],
+      "median": 15.67,
+      "waitingAt20": 1156,
+      "rear": 30,
+      "repeatRiders": 115,
+      "decks": [
+        {
+          "mid": [
+            0,
+            272
+          ],
+          "samples": 13828,
+          "close": 382,
+          "queued": 1005,
+          "waiting": [
+            75,
+            930
+          ]
+        },
+        {
+          "mid": [
+            213,
+            136
+          ],
+          "samples": 15059,
+          "close": 501,
+          "queued": 998,
+          "waiting": [
+            590,
+            408
+          ]
+        },
+        {
+          "mid": [
+            318,
+            95
+          ],
+          "samples": 13247,
+          "close": 872,
+          "queued": 709,
+          "waiting": [
+            595,
+            114
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          150,
+          120,
+          141
+        ],
+        [
+          140,
+          179,
+          94
+        ],
+        100,
+        100,
+        424,
+        453,
+        "talons:2,galers:0,wolves:1,rams:2,galers:2,rams:0",
+        "wardens:0,gunners:0,bombers:-1,bombers:-1"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 33703,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 121.27,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 31749,
+        "close": 962,
+        "queued": 1189,
+        "peak": 259,
+        "closePct": 3.03,
+        "queuedPct": 3.74
+      },
+      "gate": {
+        "samples": 22215,
+        "close": 29,
+        "queued": 776,
+        "peak": 266,
+        "closePct": 0.13,
+        "queuedPct": 3.49
+      },
+      "mid60": [
+        296,
+        765
+      ],
+      "split": [
+        59,
+        7
+      ],
+      "periods": [
+        62,
+        13
+      ],
+      "breach": 86,
+      "rams": 34,
+      "escorted": 33,
+      "sweeps": [
+        55,
+        38
+      ],
+      "median": 19,
+      "waitingAt20": 1134,
+      "rear": 28,
+      "repeatRiders": 16,
+      "decks": [
+        {
+          "mid": [
+            292,
+            223
+          ],
+          "samples": 16624,
+          "close": 361,
+          "queued": 695,
+          "waiting": [
+            342,
+            353
+          ]
+        },
+        {
+          "mid": [
+            4,
+            542
+          ],
+          "samples": 15125,
+          "close": 601,
+          "queued": 494,
+          "waiting": [
+            13,
+            481
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          101,
+          146
+        ],
+        [
+          134,
+          112
+        ],
+        100,
+        100,
+        375,
+        280,
+        "talons:0,galers:1,wolves:1,rams:0,galers:0,rams:1",
+        "wardens:-1,gunners:0,bombers:1,bombers:1"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 33703,
+      "side": 1,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 209.13,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 32474,
+        "close": 985,
+        "queued": 1594,
+        "peak": 274,
+        "closePct": 3.03,
+        "queuedPct": 4.91
+      },
+      "gate": {
+        "samples": 21192,
+        "close": 14,
+        "queued": 664,
+        "peak": 268,
+        "closePct": 0.07,
+        "queuedPct": 3.13
+      },
+      "mid60": [
+        60,
+        883
+      ],
+      "split": [
+        121,
+        18
+      ],
+      "periods": [
+        121,
+        61
+      ],
+      "breach": 98,
+      "rams": 97,
+      "escorted": 94,
+      "sweeps": [
+        89,
+        33
+      ],
+      "median": 19.07,
+      "waitingAt20": 1150,
+      "rear": 29,
+      "repeatRiders": 20,
+      "decks": [
+        {
+          "mid": [
+            59,
+            401
+          ],
+          "samples": 16927,
+          "close": 346,
+          "queued": 925,
+          "waiting": [
+            135,
+            790
+          ]
+        },
+        {
+          "mid": [
+            1,
+            482
+          ],
+          "samples": 15547,
+          "close": 639,
+          "queued": 669,
+          "waiting": [
+            24,
+            645
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          179,
+          63
+        ],
+        [
+          120,
+          141
+        ],
+        100,
+        100,
+        339,
+        288,
+        "talons:0,galers:1,wolves:1,rams:0,galers:0,rams:1",
+        "wardens:-1,gunners:-1,bombers:1,bombers:0,magmas:-1"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 33703,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 313.2,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 40709,
+        "close": 614,
+        "queued": 2324,
+        "peak": 290,
+        "closePct": 1.51,
+        "queuedPct": 5.71
+      },
+      "gate": {
+        "samples": 26590,
+        "close": 34,
+        "queued": 1097,
+        "peak": 221,
+        "closePct": 0.13,
+        "queuedPct": 4.13
+      },
+      "mid60": [
+        234,
+        819
+      ],
+      "split": [
+        121,
+        26
+      ],
+      "periods": [
+        121,
+        26
+      ],
+      "breach": 94,
+      "rams": 232,
+      "escorted": 186,
+      "sweeps": [
+        126,
+        41
+      ],
+      "median": 14.53,
+      "waitingAt20": 1104,
+      "rear": 49,
+      "repeatRiders": 91,
+      "decks": [
+        {
+          "mid": [
+            53,
+            212
+          ],
+          "samples": 13722,
+          "close": 214,
+          "queued": 793,
+          "waiting": [
+            187,
+            606
+          ]
+        },
+        {
+          "mid": [
+            181,
+            128
+          ],
+          "samples": 14921,
+          "close": 181,
+          "queued": 1060,
+          "waiting": [
+            720,
+            340
+          ]
+        },
+        {
+          "mid": [
+            0,
+            479
+          ],
+          "samples": 12066,
+          "close": 219,
+          "queued": 471,
+          "waiting": [
+            3,
+            468
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          127,
+          182,
+          2
+        ],
+        [
+          99,
+          114,
+          153
+        ],
+        100,
+        100,
+        437,
+        416,
+        "talons:0,galers:2,wolves:1,rams:0,galers:0,rams:2",
+        "wardens:-1,gunners:0,bombers:2,bombers:-1"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 33703,
+      "side": 1,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 500.47,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 40140,
+        "close": 671,
+        "queued": 2294,
+        "peak": 294,
+        "closePct": 1.67,
+        "queuedPct": 5.71
+      },
+      "gate": {
+        "samples": 26133,
+        "close": 42,
+        "queued": 1120,
+        "peak": 224,
+        "closePct": 0.16,
+        "queuedPct": 4.29
+      },
+      "mid60": [
+        277,
+        714
+      ],
+      "split": [
+        121,
+        46
+      ],
+      "periods": [
+        121,
+        75
+      ],
+      "breach": 110,
+      "rams": 176,
+      "escorted": 167,
+      "sweeps": [
+        208,
+        97
+      ],
+      "median": 14.8,
+      "waitingAt20": 1108,
+      "rear": 76,
+      "repeatRiders": 84,
+      "decks": [
+        {
+          "mid": [
+            54,
+            232
+          ],
+          "samples": 14435,
+          "close": 144,
+          "queued": 947,
+          "waiting": [
+            383,
+            564
+          ]
+        },
+        {
+          "mid": [
+            223,
+            64
+          ],
+          "samples": 14070,
+          "close": 304,
+          "queued": 849,
+          "waiting": [
+            652,
+            197
+          ]
+        },
+        {
+          "mid": [
+            0,
+            418
+          ],
+          "samples": 11635,
+          "close": 223,
+          "queued": 498,
+          "waiting": [
+            11,
+            487
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          111,
+          196,
+          36
+        ],
+        [
+          82,
+          90,
+          123
+        ],
+        100,
+        100,
+        400,
+        322,
+        "talons:1,galers:1,wolves:0,rams:1,galers:2,rams:2",
+        "wardens:-1,gunners:-1,bombers:2,bombers:0"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 35831,
+      "side": 0,
+      "mirror": true,
+      "winner": 0,
+      "seconds": 595.8,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 37689,
+        "close": 2366,
+        "queued": 2076,
+        "peak": 287,
+        "closePct": 6.28,
+        "queuedPct": 5.51
+      },
+      "gate": {
+        "samples": 34076,
+        "close": 333,
+        "queued": 1835,
+        "peak": 312,
+        "closePct": 0.98,
+        "queuedPct": 5.39
+      },
+      "mid60": [
+        26,
+        1138
+      ],
+      "split": [
+        86,
+        58
+      ],
+      "periods": [
+        121,
+        121
+      ],
+      "breach": 176,
+      "rams": 326,
+      "escorted": 303,
+      "sweeps": [
+        231,
+        200
+      ],
+      "median": 14.87,
+      "waitingAt20": 1201,
+      "rear": 89,
+      "repeatRiders": 105,
+      "decks": [
+        {
+          "mid": [
+            26,
+            626
+          ],
+          "samples": 19121,
+          "close": 1202,
+          "queued": 908,
+          "waiting": [
+            46,
+            862
+          ]
+        },
+        {
+          "mid": [
+            0,
+            512
+          ],
+          "samples": 18568,
+          "close": 1164,
+          "queued": 1168,
+          "waiting": [
+            28,
+            1140
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          9,
+          122
+        ],
+        [
+          261,
+          265
+        ],
+        100,
+        100,
+        308,
+        571,
+        "talons:1,galers:0,wolves:0,rams:1,galers:1,rams:0",
+        "wardens:-1,gunners:-1,boars:-1,bombers:-1,bombers:0"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 35831,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 175.67,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 36747,
+        "close": 1607,
+        "queued": 2341,
+        "peak": 295,
+        "closePct": 4.37,
+        "queuedPct": 6.37
+      },
+      "gate": {
+        "samples": 35046,
+        "close": 465,
+        "queued": 2180,
+        "peak": 305,
+        "closePct": 1.33,
+        "queuedPct": 6.22
+      },
+      "mid60": [
+        21,
+        1053
+      ],
+      "split": [
+        2,
+        48
+      ],
+      "periods": [
+        58,
+        116
+      ],
+      "breach": null,
+      "rams": 3,
+      "escorted": 1,
+      "sweeps": [
+        78,
+        71
+      ],
+      "median": 13.93,
+      "waitingAt20": 1182,
+      "rear": 49,
+      "repeatRiders": 27,
+      "decks": [
+        {
+          "mid": [
+            18,
+            539
+          ],
+          "samples": 18370,
+          "close": 651,
+          "queued": 1077,
+          "waiting": [
+            57,
+            1020
+          ]
+        },
+        {
+          "mid": [
+            3,
+            514
+          ],
+          "samples": 18377,
+          "close": 956,
+          "queued": 1264,
+          "waiting": [
+            9,
+            1255
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          16,
+          77
+        ],
+        [
+          312,
+          286
+        ],
+        100,
+        100,
+        285,
+        630,
+        "talons:0,galers:0,wolves:1,rams:0,galers:1,rams:1",
+        "gunners:1,wardens:1,boars:-1,bombers:-1,bombers:-1"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 35831,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 616.67,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 42678,
+        "close": 1385,
+        "queued": 2477,
+        "peak": 353,
+        "closePct": 3.25,
+        "queuedPct": 5.8
+      },
+      "gate": {
+        "samples": 28549,
+        "close": 20,
+        "queued": 1576,
+        "peak": 227,
+        "closePct": 0.07,
+        "queuedPct": 5.52
+      },
+      "mid60": [
+        442,
+        611
+      ],
+      "split": [
+        111,
+        44
+      ],
+      "periods": [
+        121,
+        62
+      ],
+      "breach": 100,
+      "rams": 257,
+      "escorted": 235,
+      "sweeps": [
+        269,
+        137
+      ],
+      "median": 15,
+      "waitingAt20": 1132,
+      "rear": 77,
+      "repeatRiders": 94,
+      "decks": [
+        {
+          "mid": [
+            5,
+            357
+          ],
+          "samples": 12992,
+          "close": 413,
+          "queued": 739,
+          "waiting": [
+            56,
+            683
+          ]
+        },
+        {
+          "mid": [
+            225,
+            108
+          ],
+          "samples": 15003,
+          "close": 486,
+          "queued": 954,
+          "waiting": [
+            616,
+            338
+          ]
+        },
+        {
+          "mid": [
+            212,
+            146
+          ],
+          "samples": 14683,
+          "close": 486,
+          "queued": 784,
+          "waiting": [
+            463,
+            321
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          61,
+          151,
+          147
+        ],
+        [
+          131,
+          143,
+          85
+        ],
+        100,
+        100,
+        420,
+        421,
+        "talons:2,galers:0,wolves:1,rams:2,galers:2,rams:0",
+        "wardens:-1,gunners:-1,bombers:-1,bombers:-1"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 35831,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 361.87,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 41250,
+        "close": 1166,
+        "queued": 2645,
+        "peak": 327,
+        "closePct": 2.83,
+        "queuedPct": 6.41
+      },
+      "gate": {
+        "samples": 26556,
+        "close": 28,
+        "queued": 1602,
+        "peak": 225,
+        "closePct": 0.11,
+        "queuedPct": 6.03
+      },
+      "mid60": [
+        291,
+        616
+      ],
+      "split": [
+        121,
+        34
+      ],
+      "periods": [
+        121,
+        42
+      ],
+      "breach": 110,
+      "rams": 158,
+      "escorted": 141,
+      "sweeps": [
+        156,
+        131
+      ],
+      "median": 15.2,
+      "waitingAt20": 1120,
+      "rear": 78,
+      "repeatRiders": 70,
+      "decks": [
+        {
+          "mid": [
+            1,
+            311
+          ],
+          "samples": 14007,
+          "close": 516,
+          "queued": 970,
+          "waiting": [
+            40,
+            930
+          ]
+        },
+        {
+          "mid": [
+            208,
+            111
+          ],
+          "samples": 14800,
+          "close": 369,
+          "queued": 850,
+          "waiting": [
+            544,
+            306
+          ]
+        },
+        {
+          "mid": [
+            82,
+            194
+          ],
+          "samples": 12443,
+          "close": 281,
+          "queued": 825,
+          "waiting": [
+            341,
+            484
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          153,
+          153,
+          108
+        ],
+        [
+          132,
+          202,
+          99
+        ],
+        100,
+        100,
+        431,
+        485,
+        "talons:2,galers:1,wolves:0,rams:2,galers:2,rams:0",
+        "gunners:2,wardens:2,boars:-1,bombers:-1,bombers:-1"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 37951,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 335.73,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 33539,
+        "close": 985,
+        "queued": 1699,
+        "peak": 245,
+        "closePct": 2.94,
+        "queuedPct": 5.07
+      },
+      "gate": {
+        "samples": 25779,
+        "close": 29,
+        "queued": 1074,
+        "peak": 267,
+        "closePct": 0.11,
+        "queuedPct": 4.17
+      },
+      "mid60": [
+        60,
+        895
+      ],
+      "split": [
+        80,
+        29
+      ],
+      "periods": [
+        121,
+        121
+      ],
+      "breach": 103,
+      "rams": 215,
+      "escorted": 212,
+      "sweeps": [
+        132,
+        137
+      ],
+      "median": 17.47,
+      "waitingAt20": 1141,
+      "rear": 88,
+      "repeatRiders": 57,
+      "decks": [
+        {
+          "mid": [
+            58,
+            415
+          ],
+          "samples": 17114,
+          "close": 468,
+          "queued": 796,
+          "waiting": [
+            130,
+            666
+          ]
+        },
+        {
+          "mid": [
+            2,
+            480
+          ],
+          "samples": 16425,
+          "close": 517,
+          "queued": 903,
+          "waiting": [
+            32,
+            871
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          94,
+          83
+        ],
+        [
+          173,
+          234
+        ],
+        100,
+        100,
+        309,
+        465,
+        "talons:0,galers:1,wolves:1,rams:0,galers:0,rams:1",
+        "wardens:-1,gunners:-1,bombers:-1,bombers:0,boars:-1,wardens:0"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 37951,
+      "side": 1,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 355.4,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 30202,
+        "close": 565,
+        "queued": 1380,
+        "peak": 259,
+        "closePct": 1.87,
+        "queuedPct": 4.57
+      },
+      "gate": {
+        "samples": 26712,
+        "close": 35,
+        "queued": 1247,
+        "peak": 264,
+        "closePct": 0.13,
+        "queuedPct": 4.67
+      },
+      "mid60": [
+        86,
+        852
+      ],
+      "split": [
+        121,
+        19
+      ],
+      "periods": [
+        121,
+        50
+      ],
+      "breach": 94,
+      "rams": 118,
+      "escorted": 100,
+      "sweeps": [
+        85,
+        124
+      ],
+      "median": 17.47,
+      "waitingAt20": 1183,
+      "rear": 57,
+      "repeatRiders": 22,
+      "decks": [
+        {
+          "mid": [
+            85,
+            329
+          ],
+          "samples": 15683,
+          "close": 244,
+          "queued": 847,
+          "waiting": [
+            171,
+            676
+          ]
+        },
+        {
+          "mid": [
+            1,
+            523
+          ],
+          "samples": 14519,
+          "close": 321,
+          "queued": 533,
+          "waiting": [
+            38,
+            495
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          97,
+          148
+        ],
+        [
+          187,
+          144
+        ],
+        100,
+        100,
+        338,
+        378,
+        "talons:1,galers:1,wolves:0,rams:1,galers:0,rams:0",
+        "wardens:-1,gunners:-1,boars:-1,bombers:1,bombers:0"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 37951,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 313.53,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 47228,
+        "close": 1966,
+        "queued": 3368,
+        "peak": 345,
+        "closePct": 4.16,
+        "queuedPct": 7.13
+      },
+      "gate": {
+        "samples": 34836,
+        "close": 143,
+        "queued": 2303,
+        "peak": 289,
+        "closePct": 0.41,
+        "queuedPct": 6.61
+      },
+      "mid60": [
+        263,
+        825
+      ],
+      "split": [
+        111,
+        50
+      ],
+      "periods": [
+        121,
+        121
+      ],
+      "breach": 134,
+      "rams": 230,
+      "escorted": 213,
+      "sweeps": [
+        129,
+        90
+      ],
+      "median": 13.73,
+      "waitingAt20": 1100,
+      "rear": 56,
+      "repeatRiders": 44,
+      "decks": [
+        {
+          "mid": [
+            73,
+            289
+          ],
+          "samples": 17111,
+          "close": 471,
+          "queued": 1200,
+          "waiting": [
+            287,
+            913
+          ]
+        },
+        {
+          "mid": [
+            190,
+            103
+          ],
+          "samples": 14775,
+          "close": 563,
+          "queued": 1080,
+          "waiting": [
+            844,
+            236
+          ]
+        },
+        {
+          "mid": [
+            0,
+            433
+          ],
+          "samples": 15342,
+          "close": 932,
+          "queued": 1088,
+          "waiting": [
+            1,
+            1087
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          101,
+          192,
+          68
+        ],
+        [
+          177,
+          169,
+          205
+        ],
+        100,
+        100,
+        433,
+        640,
+        "talons:1,galers:1,wolves:0,rams:1,galers:2,rams:2",
+        "wardens:-1,gunners:-1,boars:-1,bombers:0,bombers:-1"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 37951,
+      "side": 1,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 273.6,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 45478,
+        "close": 1926,
+        "queued": 3094,
+        "peak": 358,
+        "closePct": 4.24,
+        "queuedPct": 6.8
+      },
+      "gate": {
+        "samples": 35401,
+        "close": 130,
+        "queued": 2546,
+        "peak": 301,
+        "closePct": 0.37,
+        "queuedPct": 7.19
+      },
+      "mid60": [
+        271,
+        781
+      ],
+      "split": [
+        40,
+        55
+      ],
+      "periods": [
+        61,
+        121
+      ],
+      "breach": null,
+      "rams": 4,
+      "escorted": 3,
+      "sweeps": [
+        68,
+        115
+      ],
+      "median": 13,
+      "waitingAt20": 1106,
+      "rear": 57,
+      "repeatRiders": 58,
+      "decks": [
+        {
+          "mid": [
+            16,
+            277
+          ],
+          "samples": 16010,
+          "close": 503,
+          "queued": 1213,
+          "waiting": [
+            198,
+            1015
+          ]
+        },
+        {
+          "mid": [
+            248,
+            89
+          ],
+          "samples": 14533,
+          "close": 521,
+          "queued": 973,
+          "waiting": [
+            725,
+            248
+          ]
+        },
+        {
+          "mid": [
+            7,
+            415
+          ],
+          "samples": 14935,
+          "close": 902,
+          "queued": 908,
+          "waiting": [
+            74,
+            834
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          109,
+          203,
+          71
+        ],
+        [
+          185,
+          149,
+          161
+        ],
+        100,
+        100,
+        401,
+        588,
+        "talons:1,galers:1,wolves:0,rams:1,galers:2,rams:2",
+        "wardens:-1,gunners:-1,boars:-1,bombers:-1,bombers:0"
+      ]
+    }
+  ],
+  "after": [
+    {
+      "map": "bridges",
+      "seed": 27641,
+      "side": 0,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 573.87,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 33343,
+        "close": 586,
+        "queued": 1640,
+        "peak": 244,
+        "closePct": 1.76,
+        "queuedPct": 4.92
+      },
+      "gate": {
+        "samples": 23429,
+        "close": 3,
+        "queued": 684,
+        "peak": 267,
+        "closePct": 0.01,
+        "queuedPct": 2.92
+      },
+      "mid60": [
+        97,
+        841
+      ],
+      "split": [
+        121,
+        43
+      ],
+      "periods": [
+        121,
+        86
+      ],
+      "breach": 217,
+      "rams": 276,
+      "escorted": 253,
+      "sweeps": [
+        284,
+        276
+      ],
+      "median": 17.6,
+      "waitingAt20": 1130,
+      "rear": 84,
+      "repeatRiders": 90,
+      "decks": [
+        {
+          "mid": [
+            30,
+            475
+          ],
+          "samples": 16403,
+          "close": 399,
+          "queued": 894,
+          "waiting": [
+            98,
+            796
+          ]
+        },
+        {
+          "mid": [
+            67,
+            366
+          ],
+          "samples": 16940,
+          "close": 187,
+          "queued": 746,
+          "waiting": [
+            154,
+            592
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          142,
+          115
+        ],
+        [
+          150,
+          134
+        ],
+        100,
+        100,
+        330,
+        315,
+        "galers:1,talons:1,wolves:0,rams:1,galers:0",
+        "wardens:1,gunners:1,boars:0,bombers:0,bombers:1"
+      ],
+      "browser": {
+        "backend": "WebGPU",
+        "time": 573,
+        "winner": 1,
+        "errors": []
+      }
+    },
+    {
+      "map": "bridges",
+      "seed": 27641,
+      "side": 1,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 426.07,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 34249,
+        "close": 369,
+        "queued": 1799,
+        "peak": 261,
+        "closePct": 1.08,
+        "queuedPct": 5.25
+      },
+      "gate": {
+        "samples": 26406,
+        "close": 10,
+        "queued": 1254,
+        "peak": 265,
+        "closePct": 0.04,
+        "queuedPct": 4.75
+      },
+      "mid60": [
+        115,
+        824
+      ],
+      "split": [
+        97,
+        51
+      ],
+      "periods": [
+        121,
+        111
+      ],
+      "breach": 246,
+      "rams": 200,
+      "escorted": 199,
+      "sweeps": [
+        159,
+        144
+      ],
+      "median": 18.33,
+      "waitingAt20": 1142,
+      "rear": 80,
+      "repeatRiders": 54,
+      "decks": [
+        {
+          "mid": [
+            111,
+            275
+          ],
+          "samples": 18126,
+          "close": 138,
+          "queued": 965,
+          "waiting": [
+            213,
+            752
+          ]
+        },
+        {
+          "mid": [
+            4,
+            549
+          ],
+          "samples": 16123,
+          "close": 231,
+          "queued": 834,
+          "waiting": [
+            23,
+            811
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          176,
+          21
+        ],
+        [
+          195,
+          168
+        ],
+        100,
+        100,
+        317,
+        436,
+        "talons:0,galers:1,wolves:1,rams:0,galers:0",
+        "wardens:1,gunners:1,boars:0,bombers:0,bombers:0"
+      ],
+      "browser": {
+        "backend": "WebGPU",
+        "time": 426,
+        "winner": 0,
+        "errors": []
+      }
+    },
+    {
+      "map": "lava",
+      "seed": 27641,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 324,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 39059,
+        "close": 517,
+        "queued": 2482,
+        "peak": 314,
+        "closePct": 1.32,
+        "queuedPct": 6.35
+      },
+      "gate": {
+        "samples": 24445,
+        "close": 2,
+        "queued": 876,
+        "peak": 217,
+        "closePct": 0.01,
+        "queuedPct": 3.58
+      },
+      "mid60": [
+        189,
+        781
+      ],
+      "split": [
+        121,
+        33
+      ],
+      "periods": [
+        121,
+        36
+      ],
+      "breach": 107,
+      "rams": 270,
+      "escorted": 234,
+      "sweeps": [
+        120,
+        102
+      ],
+      "median": 15.8,
+      "waitingAt20": 1022,
+      "rear": 44,
+      "repeatRiders": 54,
+      "decks": [
+        {
+          "mid": [
+            21,
+            262
+          ],
+          "samples": 14386,
+          "close": 150,
+          "queued": 960,
+          "waiting": [
+            218,
+            742
+          ]
+        },
+        {
+          "mid": [
+            165,
+            106
+          ],
+          "samples": 13065,
+          "close": 172,
+          "queued": 1012,
+          "waiting": [
+            841,
+            171
+          ]
+        },
+        {
+          "mid": [
+            3,
+            413
+          ],
+          "samples": 11608,
+          "close": 195,
+          "queued": 510,
+          "waiting": [
+            7,
+            503
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          108,
+          211,
+          127
+        ],
+        [
+          84,
+          103,
+          64
+        ],
+        100,
+        100,
+        504,
+        285,
+        "galers:1,talons:1,wolves:0,rams:1,galers:2",
+        "wardens:1,gunners:1,boars:0,bombers:2,bombers:2"
+      ],
+      "browser": {
+        "backend": "WebGPU",
+        "time": 324,
+        "winner": 0,
+        "errors": []
+      }
+    },
+    {
+      "map": "lava",
+      "seed": 27641,
+      "side": 1,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 315.47,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 40111,
+        "close": 382,
+        "queued": 2425,
+        "peak": 307,
+        "closePct": 0.95,
+        "queuedPct": 6.05
+      },
+      "gate": {
+        "samples": 25323,
+        "close": 8,
+        "queued": 1109,
+        "peak": 209,
+        "closePct": 0.03,
+        "queuedPct": 4.38
+      },
+      "mid60": [
+        346,
+        665
+      ],
+      "split": [
+        121,
+        22
+      ],
+      "periods": [
+        121,
+        22
+      ],
+      "breach": 141,
+      "rams": 243,
+      "escorted": 218,
+      "sweeps": [
+        102,
+        121
+      ],
+      "median": 15.8,
+      "waitingAt20": 1070,
+      "rear": 52,
+      "repeatRiders": 52,
+      "decks": [
+        {
+          "mid": [
+            154,
+            152
+          ],
+          "samples": 14443,
+          "close": 86,
+          "queued": 900,
+          "waiting": [
+            514,
+            386
+          ]
+        },
+        {
+          "mid": [
+            192,
+            93
+          ],
+          "samples": 13625,
+          "close": 132,
+          "queued": 890,
+          "waiting": [
+            697,
+            193
+          ]
+        },
+        {
+          "mid": [
+            0,
+            420
+          ],
+          "samples": 12043,
+          "close": 164,
+          "queued": 635,
+          "waiting": [
+            0,
+            635
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          139,
+          151,
+          95
+        ],
+        [
+          102,
+          67,
+          127
+        ],
+        100,
+        100,
+        446,
+        332,
+        "talons:0,galers:2,wolves:1,rams:0,galers:0",
+        "wardens:1,gunners:1,boars:2,bombers:0,bombers:0"
+      ],
+      "browser": {
+        "backend": "WebGPU",
+        "time": 315,
+        "winner": 0,
+        "errors": []
+      }
+    },
+    {
+      "map": "bridges",
+      "seed": 29327,
+      "side": 0,
+      "mirror": true,
+      "winner": 0,
+      "seconds": 580,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 30563,
+        "close": 242,
+        "queued": 1405,
+        "peak": 232,
+        "closePct": 0.79,
+        "queuedPct": 4.6
+      },
+      "gate": {
+        "samples": 26229,
+        "close": 10,
+        "queued": 1251,
+        "peak": 269,
+        "closePct": 0.04,
+        "queuedPct": 4.77
+      },
+      "mid60": [
+        69,
+        886
+      ],
+      "split": [
+        2,
+        94
+      ],
+      "periods": [
+        121,
+        121
+      ],
+      "breach": 298,
+      "rams": 246,
+      "escorted": 242,
+      "sweeps": [
+        223,
+        355
+      ],
+      "median": 17.53,
+      "waitingAt20": 1130,
+      "rear": 156,
+      "repeatRiders": 168,
+      "decks": [
+        {
+          "mid": [
+            57,
+            438
+          ],
+          "samples": 15235,
+          "close": 62,
+          "queued": 660,
+          "waiting": [
+            86,
+            574
+          ]
+        },
+        {
+          "mid": [
+            12,
+            448
+          ],
+          "samples": 15328,
+          "close": 180,
+          "queued": 745,
+          "waiting": [
+            70,
+            675
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          16,
+          177
+        ],
+        [
+          187,
+          159
+        ],
+        100,
+        100,
+        314,
+        378,
+        "talons:1,galers:0,wolves:0,rams:1,galers:1",
+        "wardens:1,gunners:1,boars:0,bombers:1,bombers:0"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 29327,
+      "side": 1,
+      "mirror": true,
+      "winner": 0,
+      "seconds": 658.2,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 36663,
+        "close": 665,
+        "queued": 2212,
+        "peak": 291,
+        "closePct": 1.81,
+        "queuedPct": 6.03
+      },
+      "gate": {
+        "samples": 39070,
+        "close": 138,
+        "queued": 3413,
+        "peak": 294,
+        "closePct": 0.35,
+        "queuedPct": 8.74
+      },
+      "mid60": [
+        90,
+        844
+      ],
+      "split": [
+        44,
+        71
+      ],
+      "periods": [
+        121,
+        115
+      ],
+      "breach": 546,
+      "rams": 50,
+      "escorted": 43,
+      "sweeps": [
+        267,
+        102
+      ],
+      "median": 14.47,
+      "waitingAt20": 1212,
+      "rear": 46,
+      "repeatRiders": 56,
+      "decks": [
+        {
+          "mid": [
+            46,
+            438
+          ],
+          "samples": 18303,
+          "close": 309,
+          "queued": 1097,
+          "waiting": [
+            179,
+            918
+          ]
+        },
+        {
+          "mid": [
+            44,
+            406
+          ],
+          "samples": 18360,
+          "close": 356,
+          "queued": 1115,
+          "waiting": [
+            177,
+            938
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          113,
+          196
+        ],
+        [
+          276,
+          237
+        ],
+        100,
+        100,
+        387,
+        584,
+        "talons:1,galers:0,wolves:0,rams:1,galers:1",
+        "wardens:0,gunners:0,bombers:1,bombers:1"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 29327,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 524.73,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 40315,
+        "close": 671,
+        "queued": 2400,
+        "peak": 314,
+        "closePct": 1.66,
+        "queuedPct": 5.95
+      },
+      "gate": {
+        "samples": 26994,
+        "close": 7,
+        "queued": 1287,
+        "peak": 223,
+        "closePct": 0.03,
+        "queuedPct": 4.77
+      },
+      "mid60": [
+        369,
+        699
+      ],
+      "split": [
+        121,
+        26
+      ],
+      "periods": [
+        121,
+        26
+      ],
+      "breach": 140,
+      "rams": 139,
+      "escorted": 128,
+      "sweeps": [
+        200,
+        198
+      ],
+      "median": 15.53,
+      "waitingAt20": 1059,
+      "rear": 77,
+      "repeatRiders": 64,
+      "decks": [
+        {
+          "mid": [
+            1,
+            383
+          ],
+          "samples": 12656,
+          "close": 183,
+          "queued": 750,
+          "waiting": [
+            24,
+            726
+          ]
+        },
+        {
+          "mid": [
+            194,
+            130
+          ],
+          "samples": 14584,
+          "close": 233,
+          "queued": 930,
+          "waiting": [
+            547,
+            383
+          ]
+        },
+        {
+          "mid": [
+            174,
+            186
+          ],
+          "samples": 13075,
+          "close": 255,
+          "queued": 720,
+          "waiting": [
+            439,
+            281
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          67,
+          156,
+          172
+        ],
+        [
+          127,
+          135,
+          79
+        ],
+        100,
+        100,
+        436,
+        406,
+        "talons:2,galers:0,wolves:0,rams:2,galers:2",
+        "wardens:1,gunners:1,boars:0,bombers:2,bombers:2"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 29327,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 411.93,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 41229,
+        "close": 508,
+        "queued": 2544,
+        "peak": 329,
+        "closePct": 1.23,
+        "queuedPct": 6.17
+      },
+      "gate": {
+        "samples": 23008,
+        "close": 6,
+        "queued": 836,
+        "peak": 235,
+        "closePct": 0.03,
+        "queuedPct": 3.63
+      },
+      "mid60": [
+        245,
+        663
+      ],
+      "split": [
+        119,
+        64
+      ],
+      "periods": [
+        121,
+        70
+      ],
+      "breach": 98,
+      "rams": 38,
+      "escorted": 36,
+      "sweeps": [
+        159,
+        31
+      ],
+      "median": 17.47,
+      "waitingAt20": 1091,
+      "rear": 38,
+      "repeatRiders": 19,
+      "decks": [
+        {
+          "mid": [
+            12,
+            316
+          ],
+          "samples": 14192,
+          "close": 178,
+          "queued": 989,
+          "waiting": [
+            174,
+            815
+          ]
+        },
+        {
+          "mid": [
+            211,
+            114
+          ],
+          "samples": 14517,
+          "close": 282,
+          "queued": 917,
+          "waiting": [
+            664,
+            253
+          ]
+        },
+        {
+          "mid": [
+            22,
+            233
+          ],
+          "samples": 12520,
+          "close": 48,
+          "queued": 638,
+          "waiting": [
+            131,
+            507
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          174,
+          175,
+          88
+        ],
+        [
+          80,
+          66,
+          74
+        ],
+        100,
+        100,
+        456,
+        276,
+        "talons:0,galers:0,wolves:2,rams:0,galers:2",
+        "wardens:1,gunners:1,bombers:0,bombers:2"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 31469,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 504.33,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 29851,
+        "close": 280,
+        "queued": 1255,
+        "peak": 232,
+        "closePct": 0.94,
+        "queuedPct": 4.2
+      },
+      "gate": {
+        "samples": 26236,
+        "close": 20,
+        "queued": 1144,
+        "peak": 267,
+        "closePct": 0.08,
+        "queuedPct": 4.36
+      },
+      "mid60": [
+        77,
+        882
+      ],
+      "split": [
+        97,
+        21
+      ],
+      "periods": [
+        121,
+        43
+      ],
+      "breach": null,
+      "rams": 74,
+      "escorted": 71,
+      "sweeps": [
+        174,
+        227
+      ],
+      "median": 18.33,
+      "waitingAt20": 1165,
+      "rear": 89,
+      "repeatRiders": 42,
+      "decks": [
+        {
+          "mid": [
+            66,
+            413
+          ],
+          "samples": 14692,
+          "close": 69,
+          "queued": 604,
+          "waiting": [
+            113,
+            491
+          ]
+        },
+        {
+          "mid": [
+            11,
+            469
+          ],
+          "samples": 15159,
+          "close": 211,
+          "queued": 651,
+          "waiting": [
+            75,
+            576
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          64,
+          158
+        ],
+        [
+          195,
+          141
+        ],
+        100,
+        100,
+        350,
+        374,
+        "talons:1,galers:0,wolves:0,rams:1,galers:1",
+        "wardens:1,gunners:1,boars:0,bombers:0,bombers:1"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 31469,
+      "side": 1,
+      "mirror": true,
+      "winner": 0,
+      "seconds": 129.4,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 31652,
+        "close": 422,
+        "queued": 1420,
+        "peak": 235,
+        "closePct": 1.33,
+        "queuedPct": 4.49
+      },
+      "gate": {
+        "samples": 25352,
+        "close": 8,
+        "queued": 1098,
+        "peak": 267,
+        "closePct": 0.03,
+        "queuedPct": 4.33
+      },
+      "mid60": [
+        138,
+        879
+      ],
+      "split": [
+        46,
+        8
+      ],
+      "periods": [
+        70,
+        14
+      ],
+      "breach": 80,
+      "rams": 31,
+      "escorted": 31,
+      "sweeps": [
+        64,
+        39
+      ],
+      "median": 18.73,
+      "waitingAt20": 1163,
+      "rear": 31,
+      "repeatRiders": 30,
+      "decks": [
+        {
+          "mid": [
+            22,
+            485
+          ],
+          "samples": 15464,
+          "close": 161,
+          "queued": 732,
+          "waiting": [
+            40,
+            692
+          ]
+        },
+        {
+          "mid": [
+            116,
+            394
+          ],
+          "samples": 16188,
+          "close": 261,
+          "queued": 688,
+          "waiting": [
+            211,
+            477
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          13,
+          213
+        ],
+        [
+          162,
+          99
+        ],
+        100,
+        100,
+        336,
+        297,
+        "talons:1,galers:0,wolves:0,rams:1,galers:1",
+        "wardens:1,gunners:1,bombers:0,bombers:0"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 31469,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 306.53,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 40401,
+        "close": 319,
+        "queued": 2727,
+        "peak": 337,
+        "closePct": 0.79,
+        "queuedPct": 6.75
+      },
+      "gate": {
+        "samples": 28797,
+        "close": 19,
+        "queued": 1317,
+        "peak": 237,
+        "closePct": 0.07,
+        "queuedPct": 4.57
+      },
+      "mid60": [
+        210,
+        725
+      ],
+      "split": [
+        115,
+        79
+      ],
+      "periods": [
+        121,
+        79
+      ],
+      "breach": null,
+      "rams": 46,
+      "escorted": 39,
+      "sweeps": [
+        102,
+        37
+      ],
+      "median": 15.07,
+      "waitingAt20": 1032,
+      "rear": 35,
+      "repeatRiders": 27,
+      "decks": [
+        {
+          "mid": [
+            20,
+            265
+          ],
+          "samples": 15143,
+          "close": 158,
+          "queued": 1385,
+          "waiting": [
+            266,
+            1119
+          ]
+        },
+        {
+          "mid": [
+            187,
+            125
+          ],
+          "samples": 15039,
+          "close": 89,
+          "queued": 999,
+          "waiting": [
+            645,
+            354
+          ]
+        },
+        {
+          "mid": [
+            3,
+            335
+          ],
+          "samples": 10219,
+          "close": 72,
+          "queued": 343,
+          "waiting": [
+            20,
+            323
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          138,
+          143,
+          152
+        ],
+        [
+          112,
+          143,
+          148
+        ],
+        100,
+        100,
+        445,
+        443,
+        "talons:0,galers:0,wolves:2,rams:0,galers:2",
+        "wardens:1,gunners:1,bombers:0,bombers:2"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 31469,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 374.6,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 40461,
+        "close": 637,
+        "queued": 2609,
+        "peak": 325,
+        "closePct": 1.57,
+        "queuedPct": 6.45
+      },
+      "gate": {
+        "samples": 25775,
+        "close": 10,
+        "queued": 1234,
+        "peak": 220,
+        "closePct": 0.04,
+        "queuedPct": 4.79
+      },
+      "mid60": [
+        366,
+        597
+      ],
+      "split": [
+        111,
+        47
+      ],
+      "periods": [
+        121,
+        50
+      ],
+      "breach": 107,
+      "rams": 47,
+      "escorted": 37,
+      "sweeps": [
+        127,
+        106
+      ],
+      "median": 16.73,
+      "waitingAt20": 1030,
+      "rear": 75,
+      "repeatRiders": 58,
+      "decks": [
+        {
+          "mid": [
+            3,
+            320
+          ],
+          "samples": 12616,
+          "close": 204,
+          "queued": 799,
+          "waiting": [
+            52,
+            747
+          ]
+        },
+        {
+          "mid": [
+            220,
+            89
+          ],
+          "samples": 14224,
+          "close": 150,
+          "queued": 978,
+          "waiting": [
+            676,
+            302
+          ]
+        },
+        {
+          "mid": [
+            143,
+            188
+          ],
+          "samples": 13621,
+          "close": 283,
+          "queued": 832,
+          "waiting": [
+            412,
+            420
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          68,
+          149,
+          166
+        ],
+        [
+          86,
+          159,
+          94
+        ],
+        100,
+        100,
+        410,
+        370,
+        "talons:2,galers:0,wolves:0,rams:2,galers:2",
+        "wardens:1,gunners:1,bombers:2,bombers:0,magmas:2"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 33703,
+      "side": 0,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 372.6,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 35572,
+        "close": 473,
+        "queued": 1734,
+        "peak": 267,
+        "closePct": 1.33,
+        "queuedPct": 4.87
+      },
+      "gate": {
+        "samples": 20738,
+        "close": 0,
+        "queued": 615,
+        "peak": 263,
+        "closePct": 0,
+        "queuedPct": 2.97
+      },
+      "mid60": [
+        185,
+        766
+      ],
+      "split": [
+        121,
+        27
+      ],
+      "periods": [
+        121,
+        38
+      ],
+      "breach": 87,
+      "rams": 134,
+      "escorted": 128,
+      "sweeps": [
+        150,
+        88
+      ],
+      "median": 19.53,
+      "waitingAt20": 1162,
+      "rear": 43,
+      "repeatRiders": 44,
+      "decks": [
+        {
+          "mid": [
+            159,
+            324
+          ],
+          "samples": 18109,
+          "close": 164,
+          "queued": 814,
+          "waiting": [
+            306,
+            508
+          ]
+        },
+        {
+          "mid": [
+            26,
+            442
+          ],
+          "samples": 17463,
+          "close": 309,
+          "queued": 920,
+          "waiting": [
+            143,
+            777
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          173,
+          134
+        ],
+        [
+          107,
+          131
+        ],
+        100,
+        100,
+        395,
+        266,
+        "talons:0,galers:1,wolves:1,rams:0,galers:0",
+        "wardens:1,gunners:1,bombers:0,bombers:0"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 33703,
+      "side": 1,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 165.6,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 32960,
+        "close": 629,
+        "queued": 1451,
+        "peak": 254,
+        "closePct": 1.91,
+        "queuedPct": 4.4
+      },
+      "gate": {
+        "samples": 20352,
+        "close": 3,
+        "queued": 545,
+        "peak": 264,
+        "closePct": 0.01,
+        "queuedPct": 2.68
+      },
+      "mid60": [
+        265,
+        791
+      ],
+      "split": [
+        106,
+        10
+      ],
+      "periods": [
+        106,
+        14
+      ],
+      "breach": 84,
+      "rams": 49,
+      "escorted": 49,
+      "sweeps": [
+        64,
+        36
+      ],
+      "median": 19,
+      "waitingAt20": 1143,
+      "rear": 26,
+      "repeatRiders": 19,
+      "decks": [
+        {
+          "mid": [
+            262,
+            213
+          ],
+          "samples": 17019,
+          "close": 174,
+          "queued": 803,
+          "waiting": [
+            434,
+            369
+          ]
+        },
+        {
+          "mid": [
+            3,
+            578
+          ],
+          "samples": 15941,
+          "close": 455,
+          "queued": 648,
+          "waiting": [
+            11,
+            637
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          115,
+          128
+        ],
+        [
+          91,
+          104
+        ],
+        100,
+        100,
+        399,
+        224,
+        "talons:0,galers:1,wolves:1,rams:0,galers:0",
+        "wardens:0,gunners:0,bombers:1,bombers:1"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 33703,
+      "side": 0,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 304.27,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 39645,
+        "close": 398,
+        "queued": 2280,
+        "peak": 301,
+        "closePct": 1,
+        "queuedPct": 5.75
+      },
+      "gate": {
+        "samples": 27497,
+        "close": 8,
+        "queued": 1434,
+        "peak": 223,
+        "closePct": 0.03,
+        "queuedPct": 5.22
+      },
+      "mid60": [
+        261,
+        766
+      ],
+      "split": [
+        121,
+        60
+      ],
+      "periods": [
+        121,
+        63
+      ],
+      "breach": 107,
+      "rams": 31,
+      "escorted": 29,
+      "sweeps": [
+        96,
+        79
+      ],
+      "median": 14.93,
+      "waitingAt20": 1068,
+      "rear": 71,
+      "repeatRiders": 59,
+      "decks": [
+        {
+          "mid": [
+            82,
+            223
+          ],
+          "samples": 13715,
+          "close": 104,
+          "queued": 788,
+          "waiting": [
+            335,
+            453
+          ]
+        },
+        {
+          "mid": [
+            179,
+            106
+          ],
+          "samples": 13962,
+          "close": 166,
+          "queued": 870,
+          "waiting": [
+            595,
+            275
+          ]
+        },
+        {
+          "mid": [
+            0,
+            437
+          ],
+          "samples": 11968,
+          "close": 128,
+          "queued": 622,
+          "waiting": [
+            0,
+            622
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          115,
+          173,
+          0
+        ],
+        [
+          73,
+          145,
+          174
+        ],
+        100,
+        100,
+        398,
+        437,
+        "talons:1,galers:1,wolves:0,rams:1,galers:2",
+        "wardens:1,gunners:1,bombers:0,bombers:2"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 33703,
+      "side": 1,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 590.47,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 38493,
+        "close": 227,
+        "queued": 2127,
+        "peak": 300,
+        "closePct": 0.59,
+        "queuedPct": 5.53
+      },
+      "gate": {
+        "samples": 29152,
+        "close": 6,
+        "queued": 1644,
+        "peak": 229,
+        "closePct": 0.02,
+        "queuedPct": 5.64
+      },
+      "mid60": [
+        207,
+        780
+      ],
+      "split": [
+        121,
+        71
+      ],
+      "periods": [
+        121,
+        71
+      ],
+      "breach": 98,
+      "rams": 199,
+      "escorted": 185,
+      "sweeps": [
+        168,
+        154
+      ],
+      "median": 13.93,
+      "waitingAt20": 1091,
+      "rear": 87,
+      "repeatRiders": 115,
+      "decks": [
+        {
+          "mid": [
+            105,
+            175
+          ],
+          "samples": 13257,
+          "close": 117,
+          "queued": 819,
+          "waiting": [
+            537,
+            282
+          ]
+        },
+        {
+          "mid": [
+            102,
+            165
+          ],
+          "samples": 13344,
+          "close": 36,
+          "queued": 800,
+          "waiting": [
+            390,
+            410
+          ]
+        },
+        {
+          "mid": [
+            0,
+            440
+          ],
+          "samples": 11892,
+          "close": 74,
+          "queued": 508,
+          "waiting": [
+            0,
+            508
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          152,
+          174,
+          33
+        ],
+        [
+          84,
+          91,
+          148
+        ],
+        100,
+        100,
+        467,
+        411,
+        "talons:0,galers:2,wolves:1,rams:0,galers:0",
+        "wardens:1,gunners:1,bombers:0,bombers:2"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 35831,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 357,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 32038,
+        "close": 416,
+        "queued": 1693,
+        "peak": 243,
+        "closePct": 1.3,
+        "queuedPct": 5.28
+      },
+      "gate": {
+        "samples": 26035,
+        "close": 21,
+        "queued": 1306,
+        "peak": 267,
+        "closePct": 0.08,
+        "queuedPct": 5.02
+      },
+      "mid60": [
+        74,
+        879
+      ],
+      "split": [
+        2,
+        77
+      ],
+      "periods": [
+        121,
+        84
+      ],
+      "breach": 97,
+      "rams": 49,
+      "escorted": 40,
+      "sweeps": [
+        150,
+        67
+      ],
+      "median": 18.67,
+      "waitingAt20": 1173,
+      "rear": 51,
+      "repeatRiders": 37,
+      "decks": [
+        {
+          "mid": [
+            74,
+            401
+          ],
+          "samples": 16353,
+          "close": 153,
+          "queued": 756,
+          "waiting": [
+            122,
+            634
+          ]
+        },
+        {
+          "mid": [
+            0,
+            478
+          ],
+          "samples": 15685,
+          "close": 263,
+          "queued": 937,
+          "waiting": [
+            26,
+            911
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          32,
+          136
+        ],
+        [
+          226,
+          153
+        ],
+        100,
+        100,
+        288,
+        402,
+        "talons:1,galers:0,wolves:0,rams:1,galers:1",
+        "wardens:1,gunners:1,bombers:0,bombers:1"
+      ],
+      "browser": {
+        "backend": "WebGL2",
+        "time": 357,
+        "winner": 1,
+        "errors": []
+      }
+    },
+    {
+      "map": "bridges",
+      "seed": 35831,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 542.33,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 36215,
+        "close": 894,
+        "queued": 2262,
+        "peak": 304,
+        "closePct": 2.47,
+        "queuedPct": 6.25
+      },
+      "gate": {
+        "samples": 35329,
+        "close": 173,
+        "queued": 2209,
+        "peak": 300,
+        "closePct": 0.49,
+        "queuedPct": 6.25
+      },
+      "mid60": [
+        36,
+        1036
+      ],
+      "split": [
+        88,
+        63
+      ],
+      "periods": [
+        89,
+        89
+      ],
+      "breach": 167,
+      "rams": 139,
+      "escorted": 131,
+      "sweeps": [
+        250,
+        249
+      ],
+      "median": 14.4,
+      "waitingAt20": 1161,
+      "rear": 79,
+      "repeatRiders": 77,
+      "decks": [
+        {
+          "mid": [
+            36,
+            494
+          ],
+          "samples": 18186,
+          "close": 267,
+          "queued": 1015,
+          "waiting": [
+            140,
+            875
+          ]
+        },
+        {
+          "mid": [
+            0,
+            542
+          ],
+          "samples": 18029,
+          "close": 627,
+          "queued": 1247,
+          "waiting": [
+            8,
+            1239
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          33,
+          47
+        ],
+        [
+          266,
+          316
+        ],
+        100,
+        100,
+        258,
+        607,
+        "talons:0,galers:0,wolves:1,rams:0,galers:1",
+        "gunners:0,wardens:0,boars:1,bombers:1,bombers:0"
+      ],
+      "browser": {
+        "backend": "WebGL2",
+        "time": 542,
+        "winner": 1,
+        "errors": []
+      }
+    },
+    {
+      "map": "lava",
+      "seed": 35831,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 376.47,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 41324,
+        "close": 406,
+        "queued": 2468,
+        "peak": 312,
+        "closePct": 0.98,
+        "queuedPct": 5.97
+      },
+      "gate": {
+        "samples": 26798,
+        "close": 6,
+        "queued": 1122,
+        "peak": 230,
+        "closePct": 0.02,
+        "queuedPct": 4.19
+      },
+      "mid60": [
+        253,
+        724
+      ],
+      "split": [
+        121,
+        47
+      ],
+      "periods": [
+        121,
+        47
+      ],
+      "breach": 102,
+      "rams": 112,
+      "escorted": 89,
+      "sweeps": [
+        125,
+        140
+      ],
+      "median": 14.33,
+      "waitingAt20": 1063,
+      "rear": 90,
+      "repeatRiders": 67,
+      "decks": [
+        {
+          "mid": [
+            30,
+            333
+          ],
+          "samples": 14478,
+          "close": 151,
+          "queued": 953,
+          "waiting": [
+            221,
+            732
+          ]
+        },
+        {
+          "mid": [
+            199,
+            118
+          ],
+          "samples": 14871,
+          "close": 198,
+          "queued": 968,
+          "waiting": [
+            648,
+            320
+          ]
+        },
+        {
+          "mid": [
+            24,
+            273
+          ],
+          "samples": 11975,
+          "close": 57,
+          "queued": 547,
+          "waiting": [
+            117,
+            430
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          108,
+          171,
+          116
+        ],
+        [
+          130,
+          122,
+          90
+        ],
+        100,
+        100,
+        419,
+        368,
+        "talons:1,galers:1,wolves:2,rams:1,galers:0,rams:0",
+        "wardens:1,gunners:1,boars:0,bombers:2,bombers:0"
+      ],
+      "browser": {
+        "backend": "WebGL2",
+        "time": 376,
+        "winner": 1,
+        "errors": []
+      }
+    },
+    {
+      "map": "lava",
+      "seed": 35831,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 455.13,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 42326,
+        "close": 532,
+        "queued": 2336,
+        "peak": 322,
+        "closePct": 1.26,
+        "queuedPct": 5.52
+      },
+      "gate": {
+        "samples": 26720,
+        "close": 2,
+        "queued": 1357,
+        "peak": 226,
+        "closePct": 0.01,
+        "queuedPct": 5.08
+      },
+      "mid60": [
+        409,
+        706
+      ],
+      "split": [
+        121,
+        49
+      ],
+      "periods": [
+        121,
+        49
+      ],
+      "breach": null,
+      "rams": 103,
+      "escorted": 95,
+      "sweeps": [
+        172,
+        166
+      ],
+      "median": 14.6,
+      "waitingAt20": 1098,
+      "rear": 102,
+      "repeatRiders": 70,
+      "decks": [
+        {
+          "mid": [
+            1,
+            406
+          ],
+          "samples": 13493,
+          "close": 164,
+          "queued": 693,
+          "waiting": [
+            37,
+            656
+          ]
+        },
+        {
+          "mid": [
+            236,
+            121
+          ],
+          "samples": 15404,
+          "close": 137,
+          "queued": 892,
+          "waiting": [
+            526,
+            366
+          ]
+        },
+        {
+          "mid": [
+            172,
+            179
+          ],
+          "samples": 13429,
+          "close": 231,
+          "queued": 751,
+          "waiting": [
+            426,
+            325
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          140,
+          132,
+          133
+        ],
+        [
+          93,
+          140,
+          96
+        ],
+        100,
+        100,
+        418,
+        365,
+        "talons:2,galers:1,wolves:0,rams:2,galers:2",
+        "gunners:1,wardens:1,boars:0,bombers:2,bombers:2"
+      ],
+      "browser": {
+        "backend": "WebGL2",
+        "time": 455,
+        "winner": 1,
+        "errors": []
+      }
+    },
+    {
+      "map": "bridges",
+      "seed": 37951,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 115.47,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 31908,
+        "close": 540,
+        "queued": 1507,
+        "peak": 252,
+        "closePct": 1.69,
+        "queuedPct": 4.72
+      },
+      "gate": {
+        "samples": 20048,
+        "close": 4,
+        "queued": 482,
+        "peak": 259,
+        "closePct": 0.02,
+        "queuedPct": 2.4
+      },
+      "mid60": [
+        93,
+        880
+      ],
+      "split": [
+        56,
+        9
+      ],
+      "periods": [
+        56,
+        9
+      ],
+      "breach": 74,
+      "rams": 25,
+      "escorted": 24,
+      "sweeps": [
+        58,
+        36
+      ],
+      "median": 20,
+      "waitingAt20": 1174,
+      "rear": 22,
+      "repeatRiders": 14,
+      "decks": [
+        {
+          "mid": [
+            77,
+            421
+          ],
+          "samples": 17031,
+          "close": 293,
+          "queued": 763,
+          "waiting": [
+            98,
+            665
+          ]
+        },
+        {
+          "mid": [
+            16,
+            459
+          ],
+          "samples": 14877,
+          "close": 247,
+          "queued": 744,
+          "waiting": [
+            46,
+            698
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          155,
+          159
+        ],
+        [
+          67,
+          102
+        ],
+        100,
+        100,
+        396,
+        198,
+        "talons:1,galers:1,wolves:0,rams:1,galers:0",
+        "wardens:0,gunners:0,bombers:1,bombers:1"
+      ],
+      "browser": {
+        "backend": "WebGPU",
+        "time": 115,
+        "winner": 0,
+        "errors": []
+      }
+    },
+    {
+      "map": "bridges",
+      "seed": 37951,
+      "side": 1,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 584.67,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 35209,
+        "close": 351,
+        "queued": 2112,
+        "peak": 293,
+        "closePct": 1,
+        "queuedPct": 6
+      },
+      "gate": {
+        "samples": 34469,
+        "close": 80,
+        "queued": 2102,
+        "peak": 305,
+        "closePct": 0.23,
+        "queuedPct": 6.1
+      },
+      "mid60": [
+        138,
+        858
+      ],
+      "split": [
+        117,
+        74
+      ],
+      "periods": [
+        121,
+        121
+      ],
+      "breach": 150,
+      "rams": 262,
+      "escorted": 241,
+      "sweeps": [
+        37,
+        225
+      ],
+      "median": 14.07,
+      "waitingAt20": 1147,
+      "rear": 86,
+      "repeatRiders": 32,
+      "decks": [
+        {
+          "mid": [
+            136,
+            356
+          ],
+          "samples": 18781,
+          "close": 201,
+          "queued": 1083,
+          "waiting": [
+            292,
+            791
+          ]
+        },
+        {
+          "mid": [
+            2,
+            502
+          ],
+          "samples": 16428,
+          "close": 150,
+          "queued": 1029,
+          "waiting": [
+            24,
+            1005
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          154,
+          54
+        ],
+        [
+          201,
+          238
+        ],
+        100,
+        100,
+        385,
+        462,
+        "talons:1,galers:1,rams:1,galers:0",
+        "wardens:0,gunners:0,boars:1,bombers:0"
+      ],
+      "browser": {
+        "backend": "WebGPU",
+        "time": 584,
+        "winner": 0,
+        "errors": []
+      }
+    },
+    {
+      "map": "lava",
+      "seed": 37951,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 500.33,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 40903,
+        "close": 584,
+        "queued": 2362,
+        "peak": 314,
+        "closePct": 1.43,
+        "queuedPct": 5.77
+      },
+      "gate": {
+        "samples": 23953,
+        "close": 6,
+        "queued": 917,
+        "peak": 206,
+        "closePct": 0.03,
+        "queuedPct": 3.83
+      },
+      "mid60": [
+        248,
+        726
+      ],
+      "split": [
+        121,
+        65
+      ],
+      "periods": [
+        121,
+        74
+      ],
+      "breach": 139,
+      "rams": 407,
+      "escorted": 390,
+      "sweeps": [
+        142,
+        137
+      ],
+      "median": 16,
+      "waitingAt20": 1103,
+      "rear": 74,
+      "repeatRiders": 80,
+      "decks": [
+        {
+          "mid": [
+            103,
+            280
+          ],
+          "samples": 14402,
+          "close": 163,
+          "queued": 692,
+          "waiting": [
+            230,
+            462
+          ]
+        },
+        {
+          "mid": [
+            145,
+            101
+          ],
+          "samples": 13836,
+          "close": 46,
+          "queued": 854,
+          "waiting": [
+            526,
+            328
+          ]
+        },
+        {
+          "mid": [
+            0,
+            345
+          ],
+          "samples": 12665,
+          "close": 375,
+          "queued": 816,
+          "waiting": [
+            4,
+            812
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          123,
+          162,
+          112
+        ],
+        [
+          67,
+          133,
+          109
+        ],
+        100,
+        100,
+        410,
+        351,
+        "talons:0,galers:2,wolves:1,rams:0,galers:0",
+        "wardens:1,gunners:1,boars:2,bombers:0,bombers:1"
+      ],
+      "browser": {
+        "backend": "WebGPU",
+        "time": 500,
+        "winner": 0,
+        "errors": []
+      }
+    },
+    {
+      "map": "lava",
+      "seed": 37951,
+      "side": 1,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 148.47,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 40003,
+        "close": 239,
+        "queued": 2331,
+        "peak": 294,
+        "closePct": 0.6,
+        "queuedPct": 5.83
+      },
+      "gate": {
+        "samples": 28361,
+        "close": 10,
+        "queued": 1379,
+        "peak": 227,
+        "closePct": 0.04,
+        "queuedPct": 4.86
+      },
+      "mid60": [
+        257,
+        798
+      ],
+      "split": [
+        89,
+        21
+      ],
+      "periods": [
+        89,
+        21
+      ],
+      "breach": 96,
+      "rams": 33,
+      "escorted": 32,
+      "sweeps": [
+        63,
+        66
+      ],
+      "median": 13.6,
+      "waitingAt20": 1035,
+      "rear": 33,
+      "repeatRiders": 43,
+      "decks": [
+        {
+          "mid": [
+            120,
+            180
+          ],
+          "samples": 14279,
+          "close": 79,
+          "queued": 950,
+          "waiting": [
+            554,
+            396
+          ]
+        },
+        {
+          "mid": [
+            137,
+            107
+          ],
+          "samples": 13672,
+          "close": 97,
+          "queued": 882,
+          "waiting": [
+            632,
+            250
+          ]
+        },
+        {
+          "mid": [
+            0,
+            511
+          ],
+          "samples": 12052,
+          "close": 63,
+          "queued": 499,
+          "waiting": [
+            1,
+            498
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          118,
+          195,
+          1
+        ],
+        [
+          94,
+          124,
+          131
+        ],
+        100,
+        100,
+        421,
+        428,
+        "talons:0,galers:2,wolves:1,rams:0,galers:0",
+        "wardens:1,gunners:1,boars:2,bombers:0,bombers:0"
+      ],
+      "browser": {
+        "backend": "WebGPU",
+        "time": 148,
+        "winner": 0,
+        "errors": []
+      }
+    }
+  ],
+  "revisit": [
+    {
+      "map": "bridges",
+      "seed": 14033,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 160.73,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 33012,
+        "close": 264,
+        "queued": 1566,
+        "peak": 252,
+        "closePct": 0.8,
+        "queuedPct": 4.74
+      },
+      "gate": {
+        "samples": 20859,
+        "close": 6,
+        "queued": 546,
+        "peak": 260,
+        "closePct": 0.03,
+        "queuedPct": 2.62
+      },
+      "mid60": [
+        272,
+        638
+      ],
+      "breach": 88,
+      "rams": 53,
+      "escorted": 52,
+      "median": 19.6,
+      "waitingAt20": 1172,
+      "rear": 23,
+      "repeatRiders": 17,
+      "previousWinner": 1,
+      "previousSeconds": 507.53
+    },
+    {
+      "map": "bridges",
+      "seed": 14033,
+      "side": 1,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 621.8,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 34789,
+        "close": 484,
+        "queued": 1822,
+        "peak": 261,
+        "closePct": 1.39,
+        "queuedPct": 5.24
+      },
+      "gate": {
+        "samples": 21129,
+        "close": 4,
+        "queued": 570,
+        "peak": 260,
+        "closePct": 0.02,
+        "queuedPct": 2.7
+      },
+      "mid60": [
+        115,
+        758
+      ],
+      "breach": 226,
+      "rams": 340,
+      "escorted": 325,
+      "median": 19.33,
+      "waitingAt20": 1156,
+      "rear": 105,
+      "repeatRiders": 110,
+      "previousWinner": 1,
+      "previousSeconds": 563.07
+    },
+    {
+      "map": "lava",
+      "seed": 15137,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 668.2,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 41065,
+        "close": 230,
+        "queued": 2307,
+        "peak": 308,
+        "closePct": 0.56,
+        "queuedPct": 5.62
+      },
+      "gate": {
+        "samples": 25935,
+        "close": 12,
+        "queued": 1080,
+        "peak": 213,
+        "closePct": 0.05,
+        "queuedPct": 4.16
+      },
+      "mid60": [
+        227,
+        765
+      ],
+      "breach": 110,
+      "rams": 469,
+      "escorted": 382,
+      "median": 15.93,
+      "waitingAt20": 1041,
+      "rear": 107,
+      "repeatRiders": 95,
+      "previousWinner": 0,
+      "previousSeconds": 470.33
+    },
+    {
+      "map": "lava",
+      "seed": 15137,
+      "side": 1,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 420.67,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 39361,
+        "close": 237,
+        "queued": 2114,
+        "peak": 296,
+        "closePct": 0.6,
+        "queuedPct": 5.37
+      },
+      "gate": {
+        "samples": 27760,
+        "close": 4,
+        "queued": 1326,
+        "peak": 238,
+        "closePct": 0.01,
+        "queuedPct": 4.78
+      },
+      "mid60": [
+        218,
+        797
+      ],
+      "breach": 90,
+      "rams": 63,
+      "escorted": 61,
+      "median": 15.2,
+      "waitingAt20": 1144,
+      "rear": 98,
+      "repeatRiders": 98,
+      "previousWinner": 0,
+      "previousSeconds": 171.87
+    },
+    {
+      "map": "bridges",
+      "seed": 16651,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 668.07,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 36003,
+        "close": 1123,
+        "queued": 2309,
+        "peak": 275,
+        "closePct": 3.12,
+        "queuedPct": 6.41
+      },
+      "gate": {
+        "samples": 36707,
+        "close": 111,
+        "queued": 2564,
+        "peak": 304,
+        "closePct": 0.3,
+        "queuedPct": 6.99
+      },
+      "mid60": [
+        16,
+        994
+      ],
+      "breach": 203,
+      "rams": 312,
+      "escorted": 302,
+      "median": 14,
+      "waitingAt20": 1171,
+      "rear": 71,
+      "repeatRiders": 54,
+      "previousWinner": 1,
+      "previousSeconds": 328.6
+    },
+    {
+      "map": "bridges",
+      "seed": 16651,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 374.6,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 36298,
+        "close": 1155,
+        "queued": 2112,
+        "peak": 304,
+        "closePct": 3.18,
+        "queuedPct": 5.82
+      },
+      "gate": {
+        "samples": 37853,
+        "close": 97,
+        "queued": 2819,
+        "peak": 298,
+        "closePct": 0.26,
+        "queuedPct": 7.45
+      },
+      "mid60": [
+        36,
+        925
+      ],
+      "breach": null,
+      "rams": 22,
+      "escorted": 22,
+      "median": 14.53,
+      "waitingAt20": 1184,
+      "rear": 64,
+      "repeatRiders": 53,
+      "previousWinner": 1,
+      "previousSeconds": 311.8
+    },
+    {
+      "map": "lava",
+      "seed": 17581,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 552.27,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 41830,
+        "close": 681,
+        "queued": 2534,
+        "peak": 328,
+        "closePct": 1.63,
+        "queuedPct": 6.06
+      },
+      "gate": {
+        "samples": 29596,
+        "close": 20,
+        "queued": 2012,
+        "peak": 240,
+        "closePct": 0.07,
+        "queuedPct": 6.8
+      },
+      "mid60": [
+        416,
+        568
+      ],
+      "breach": 107,
+      "rams": 124,
+      "escorted": 121,
+      "median": 15.27,
+      "waitingAt20": 1122,
+      "rear": 41,
+      "repeatRiders": 48,
+      "previousWinner": 1,
+      "previousSeconds": 530.27
+    },
+    {
+      "map": "lava",
+      "seed": 17581,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 611.27,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 38314,
+        "close": 524,
+        "queued": 2405,
+        "peak": 302,
+        "closePct": 1.37,
+        "queuedPct": 6.28
+      },
+      "gate": {
+        "samples": 28119,
+        "close": 13,
+        "queued": 1533,
+        "peak": 236,
+        "closePct": 0.05,
+        "queuedPct": 5.45
+      },
+      "mid60": [
+        209,
+        656
+      ],
+      "breach": 142,
+      "rams": 190,
+      "escorted": 167,
+      "median": 14.8,
+      "waitingAt20": 1035,
+      "rear": 154,
+      "repeatRiders": 114,
+      "previousWinner": 0,
+      "previousSeconds": 343.07
+    },
+    {
+      "map": "bridges",
+      "seed": 18211,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 114.73,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 35684,
+        "close": 463,
+        "queued": 1752,
+        "peak": 261,
+        "closePct": 1.3,
+        "queuedPct": 4.91
+      },
+      "gate": {
+        "samples": 23648,
+        "close": 6,
+        "queued": 727,
+        "peak": 265,
+        "closePct": 0.03,
+        "queuedPct": 3.07
+      },
+      "mid60": [
+        335,
+        701
+      ],
+      "breach": 75,
+      "rams": 31,
+      "escorted": 30,
+      "median": 18.67,
+      "waitingAt20": 1171,
+      "rear": 15,
+      "repeatRiders": 14,
+      "previousWinner": 0,
+      "previousSeconds": 409
+    },
+    {
+      "map": "bridges",
+      "seed": 18211,
+      "side": 1,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 505.93,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 34136,
+        "close": 381,
+        "queued": 1718,
+        "peak": 241,
+        "closePct": 1.12,
+        "queuedPct": 5.03
+      },
+      "gate": {
+        "samples": 24732,
+        "close": 14,
+        "queued": 993,
+        "peak": 264,
+        "closePct": 0.06,
+        "queuedPct": 4.02
+      },
+      "mid60": [
+        110,
+        813
+      ],
+      "breach": 349,
+      "rams": 207,
+      "escorted": 203,
+      "median": 17.87,
+      "waitingAt20": 1153,
+      "rear": 113,
+      "repeatRiders": 138,
+      "previousWinner": 0,
+      "previousSeconds": 566.33
+    },
+    {
+      "map": "lava",
+      "seed": 19309,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 233.8,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 39541,
+        "close": 179,
+        "queued": 2058,
+        "peak": 313,
+        "closePct": 0.45,
+        "queuedPct": 5.2
+      },
+      "gate": {
+        "samples": 25329,
+        "close": 13,
+        "queued": 938,
+        "peak": 226,
+        "closePct": 0.05,
+        "queuedPct": 3.7
+      },
+      "mid60": [
+        209,
+        837
+      ],
+      "breach": 98,
+      "rams": 91,
+      "escorted": 87,
+      "median": 14.33,
+      "waitingAt20": 980,
+      "rear": 47,
+      "repeatRiders": 51,
+      "previousWinner": 0,
+      "previousSeconds": 435.27
+    },
+    {
+      "map": "lava",
+      "seed": 19309,
+      "side": 1,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 383.93,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 41013,
+        "close": 213,
+        "queued": 2262,
+        "peak": 304,
+        "closePct": 0.52,
+        "queuedPct": 5.52
+      },
+      "gate": {
+        "samples": 25528,
+        "close": 2,
+        "queued": 930,
+        "peak": 221,
+        "closePct": 0.01,
+        "queuedPct": 3.64
+      },
+      "mid60": [
+        227,
+        867
+      ],
+      "breach": 94,
+      "rams": 55,
+      "escorted": 50,
+      "median": 14.4,
+      "waitingAt20": 973,
+      "rear": 77,
+      "repeatRiders": 81,
+      "previousWinner": 0,
+      "previousSeconds": 583.47
+    },
+    {
+      "map": "bridges",
+      "seed": 21179,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 314.67,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 31786,
+        "close": 191,
+        "queued": 1563,
+        "peak": 227,
+        "closePct": 0.6,
+        "queuedPct": 4.92
+      },
+      "gate": {
+        "samples": 27772,
+        "close": 10,
+        "queued": 1402,
+        "peak": 267,
+        "closePct": 0.04,
+        "queuedPct": 5.05
+      },
+      "mid60": [
+        133,
+        774
+      ],
+      "breach": null,
+      "rams": 56,
+      "escorted": 35,
+      "median": 18.67,
+      "waitingAt20": 1157,
+      "rear": 87,
+      "repeatRiders": 84,
+      "previousWinner": 1,
+      "previousSeconds": 440.87
+    },
+    {
+      "map": "bridges",
+      "seed": 21179,
+      "side": 1,
+      "mirror": true,
+      "winner": 0,
+      "seconds": 140.47,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 33178,
+        "close": 220,
+        "queued": 1510,
+        "peak": 258,
+        "closePct": 0.66,
+        "queuedPct": 4.55
+      },
+      "gate": {
+        "samples": 28032,
+        "close": 53,
+        "queued": 1697,
+        "peak": 268,
+        "closePct": 0.19,
+        "queuedPct": 6.05
+      },
+      "mid60": [
+        167,
+        668
+      ],
+      "breach": 86,
+      "rams": 33,
+      "escorted": 33,
+      "median": 18.73,
+      "waitingAt20": 1159,
+      "rear": 17,
+      "repeatRiders": 25,
+      "previousWinner": 1,
+      "previousSeconds": 397.67
+    },
+    {
+      "map": "lava",
+      "seed": 22751,
+      "side": 0,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 527.93,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 36604,
+        "close": 293,
+        "queued": 2036,
+        "peak": 318,
+        "closePct": 0.8,
+        "queuedPct": 5.56
+      },
+      "gate": {
+        "samples": 26019,
+        "close": 4,
+        "queued": 1227,
+        "peak": 210,
+        "closePct": 0.02,
+        "queuedPct": 4.72
+      },
+      "mid60": [
+        300,
+        677
+      ],
+      "breach": 101,
+      "rams": 170,
+      "escorted": 152,
+      "median": 15.73,
+      "waitingAt20": 1041,
+      "rear": 62,
+      "repeatRiders": 75,
+      "previousWinner": 0,
+      "previousSeconds": 507.87
+    },
+    {
+      "map": "lava",
+      "seed": 22751,
+      "side": 1,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 415.13,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 37626,
+        "close": 307,
+        "queued": 2060,
+        "peak": 295,
+        "closePct": 0.82,
+        "queuedPct": 5.47
+      },
+      "gate": {
+        "samples": 24750,
+        "close": 2,
+        "queued": 982,
+        "peak": 209,
+        "closePct": 0.01,
+        "queuedPct": 3.97
+      },
+      "mid60": [
+        373,
+        711
+      ],
+      "breach": 96,
+      "rams": 59,
+      "escorted": 57,
+      "median": 15.87,
+      "waitingAt20": 1016,
+      "rear": 76,
+      "repeatRiders": 50,
+      "previousWinner": 0,
+      "previousSeconds": 163.27
+    },
+    {
+      "map": "bridges",
+      "seed": 24317,
+      "side": 0,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 550.07,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 33815,
+        "close": 436,
+        "queued": 1528,
+        "peak": 256,
+        "closePct": 1.29,
+        "queuedPct": 4.52
+      },
+      "gate": {
+        "samples": 21331,
+        "close": 4,
+        "queued": 597,
+        "peak": 259,
+        "closePct": 0.02,
+        "queuedPct": 2.8
+      },
+      "mid60": [
+        162,
+        870
+      ],
+      "breach": 92,
+      "rams": 317,
+      "escorted": 299,
+      "median": 19.33,
+      "waitingAt20": 1158,
+      "rear": 99,
+      "repeatRiders": 69,
+      "previousWinner": 0,
+      "previousSeconds": 147.6
+    },
+    {
+      "map": "bridges",
+      "seed": 24317,
+      "side": 1,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 181.53,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 32439,
+        "close": 558,
+        "queued": 1422,
+        "peak": 254,
+        "closePct": 1.72,
+        "queuedPct": 4.38
+      },
+      "gate": {
+        "samples": 20460,
+        "close": 4,
+        "queued": 462,
+        "peak": 259,
+        "closePct": 0.02,
+        "queuedPct": 2.26
+      },
+      "mid60": [
+        142,
+        862
+      ],
+      "breach": 142,
+      "rams": 74,
+      "escorted": 71,
+      "median": 19.87,
+      "waitingAt20": 1158,
+      "rear": 25,
+      "repeatRiders": 16,
+      "previousWinner": 1,
+      "previousSeconds": 373.07
+    },
+    {
+      "map": "lava",
+      "seed": 25913,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 517.6,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 40202,
+        "close": 508,
+        "queued": 2436,
+        "peak": 309,
+        "closePct": 1.26,
+        "queuedPct": 6.06
+      },
+      "gate": {
+        "samples": 26563,
+        "close": 8,
+        "queued": 1146,
+        "peak": 223,
+        "closePct": 0.03,
+        "queuedPct": 4.31
+      },
+      "mid60": [
+        346,
+        664
+      ],
+      "breach": 101,
+      "rams": 222,
+      "escorted": 178,
+      "median": 16,
+      "waitingAt20": 1091,
+      "rear": 80,
+      "repeatRiders": 94,
+      "previousWinner": 1,
+      "previousSeconds": 280.53
+    },
+    {
+      "map": "lava",
+      "seed": 25913,
+      "side": 1,
+      "mirror": true,
+      "winner": 0,
+      "seconds": 178.6,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 41174,
+        "close": 322,
+        "queued": 2417,
+        "peak": 332,
+        "closePct": 0.78,
+        "queuedPct": 5.87
+      },
+      "gate": {
+        "samples": 27227,
+        "close": 12,
+        "queued": 1216,
+        "peak": 231,
+        "closePct": 0.04,
+        "queuedPct": 4.47
+      },
+      "mid60": [
+        278,
+        673
+      ],
+      "breach": 92,
+      "rams": 69,
+      "escorted": 67,
+      "median": 15.93,
+      "waitingAt20": 1111,
+      "rear": 31,
+      "repeatRiders": 38,
+      "previousWinner": 1,
+      "previousSeconds": 481.4
+    }
+  ],
+  "mirror": [
+    {
+      "map": "bridges",
+      "seed": 27641,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 583.73,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 35684,
+        "close": 751,
+        "queued": 2091,
+        "peak": 290,
+        "closePct": 2.1,
+        "queuedPct": 5.86
+      },
+      "gate": {
+        "samples": 36103,
+        "close": 107,
+        "queued": 2432,
+        "peak": 294,
+        "closePct": 0.3,
+        "queuedPct": 6.74
+      },
+      "mid60": [
+        90,
+        915
+      ],
+      "split": [
+        89,
+        67
+      ],
+      "periods": [
+        95,
+        83
+      ],
+      "breach": 217,
+      "rams": 192,
+      "escorted": 181,
+      "sweeps": [
+        263,
+        284
+      ],
+      "median": 14.07,
+      "waitingAt20": 1144,
+      "rear": 76,
+      "repeatRiders": 81,
+      "decks": [
+        {
+          "mid": [
+            89,
+            354
+          ],
+          "samples": 18652,
+          "close": 250,
+          "queued": 1147,
+          "waiting": [
+            271,
+            876
+          ]
+        },
+        {
+          "mid": [
+            1,
+            561
+          ],
+          "samples": 17032,
+          "close": 501,
+          "queued": 944,
+          "waiting": [
+            3,
+            941
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          149,
+          51
+        ],
+        [
+          287,
+          263
+        ],
+        100,
+        100,
+        304,
+        599,
+        "galers:1,talons:1,wolves:0,rams:1,galers:0",
+        "wardens:1,gunners:1,boars:0,bombers:0,bombers:0"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 27641,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 350.47,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 33966,
+        "close": 319,
+        "queued": 1651,
+        "peak": 270,
+        "closePct": 0.94,
+        "queuedPct": 4.86
+      },
+      "gate": {
+        "samples": 26404,
+        "close": 26,
+        "queued": 1226,
+        "peak": 271,
+        "closePct": 0.1,
+        "queuedPct": 4.64
+      },
+      "mid60": [
+        72,
+        884
+      ],
+      "split": [
+        22,
+        100
+      ],
+      "periods": [
+        121,
+        111
+      ],
+      "breach": null,
+      "rams": 32,
+      "escorted": 28,
+      "sweeps": [
+        86,
+        144
+      ],
+      "median": 17.6,
+      "waitingAt20": 1137,
+      "rear": 47,
+      "repeatRiders": 43,
+      "decks": [
+        {
+          "mid": [
+            62,
+            448
+          ],
+          "samples": 17127,
+          "close": 149,
+          "queued": 663,
+          "waiting": [
+            120,
+            543
+          ]
+        },
+        {
+          "mid": [
+            10,
+            436
+          ],
+          "samples": 16839,
+          "close": 170,
+          "queued": 988,
+          "waiting": [
+            137,
+            851
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          10,
+          166
+        ],
+        [
+          194,
+          163
+        ],
+        100,
+        100,
+        280,
+        378,
+        "talons:1,galers:0,wolves:0,rams:1,galers:1",
+        "wardens:1,gunners:1,boars:0,bombers:1,bombers:0"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 27641,
+      "side": 0,
+      "mirror": true,
+      "winner": 0,
+      "seconds": 646,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 41097,
+        "close": 841,
+        "queued": 2744,
+        "peak": 309,
+        "closePct": 2.05,
+        "queuedPct": 6.68
+      },
+      "gate": {
+        "samples": 25593,
+        "close": 2,
+        "queued": 1230,
+        "peak": 223,
+        "closePct": 0.01,
+        "queuedPct": 4.81
+      },
+      "mid60": [
+        390,
+        669
+      ],
+      "split": [
+        121,
+        102
+      ],
+      "periods": [
+        121,
+        113
+      ],
+      "breach": 352,
+      "rams": 468,
+      "escorted": 414,
+      "sweeps": [
+        172,
+        132
+      ],
+      "median": 15.47,
+      "waitingAt20": 1105,
+      "rear": 60,
+      "repeatRiders": 61,
+      "decks": [
+        {
+          "mid": [
+            1,
+            284
+          ],
+          "samples": 13387,
+          "close": 273,
+          "queued": 1033,
+          "waiting": [
+            56,
+            977
+          ]
+        },
+        {
+          "mid": [
+            239,
+            165
+          ],
+          "samples": 15097,
+          "close": 380,
+          "queued": 1095,
+          "waiting": [
+            708,
+            387
+          ]
+        },
+        {
+          "mid": [
+            150,
+            220
+          ],
+          "samples": 12613,
+          "close": 188,
+          "queued": 616,
+          "waiting": [
+            337,
+            279
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          118,
+          178,
+          127
+        ],
+        [
+          102,
+          132,
+          68
+        ],
+        100,
+        100,
+        446,
+        374,
+        "galers:0,talons:2,wolves:0,rams:2,galers:2,rams:0",
+        "wardens:1,gunners:1,boars:2,bombers:0,bombers:2"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 27641,
+      "side": 1,
+      "mirror": true,
+      "winner": 0,
+      "seconds": 590.07,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 39583,
+        "close": 695,
+        "queued": 2323,
+        "peak": 320,
+        "closePct": 1.76,
+        "queuedPct": 5.87
+      },
+      "gate": {
+        "samples": 26013,
+        "close": 10,
+        "queued": 1195,
+        "peak": 229,
+        "closePct": 0.04,
+        "queuedPct": 4.59
+      },
+      "mid60": [
+        262,
+        749
+      ],
+      "split": [
+        121,
+        44
+      ],
+      "periods": [
+        121,
+        45
+      ],
+      "breach": 90,
+      "rams": 293,
+      "escorted": 273,
+      "sweeps": [
+        278,
+        186
+      ],
+      "median": 15.67,
+      "waitingAt20": 1042,
+      "rear": 79,
+      "repeatRiders": 83,
+      "decks": [
+        {
+          "mid": [
+            27,
+            304
+          ],
+          "samples": 13473,
+          "close": 205,
+          "queued": 1003,
+          "waiting": [
+            111,
+            892
+          ]
+        },
+        {
+          "mid": [
+            223,
+            126
+          ],
+          "samples": 14652,
+          "close": 443,
+          "queued": 848,
+          "waiting": [
+            603,
+            245
+          ]
+        },
+        {
+          "mid": [
+            12,
+            319
+          ],
+          "samples": 11458,
+          "close": 47,
+          "queued": 472,
+          "waiting": [
+            122,
+            350
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          125,
+          134,
+          128
+        ],
+        [
+          98,
+          119,
+          84
+        ],
+        100,
+        100,
+        420,
+        326,
+        "talons:2,galers:0,wolves:0,rams:2,galers:2",
+        "wardens:1,gunners:1,boars:0,bombers:2,bombers:1"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 29327,
+      "side": 0,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 582.8,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 30872,
+        "close": 299,
+        "queued": 1318,
+        "peak": 247,
+        "closePct": 0.97,
+        "queuedPct": 4.27
+      },
+      "gate": {
+        "samples": 20154,
+        "close": 4,
+        "queued": 477,
+        "peak": 259,
+        "closePct": 0.02,
+        "queuedPct": 2.37
+      },
+      "mid60": [
+        93,
+        839
+      ],
+      "split": [
+        106,
+        34
+      ],
+      "periods": [
+        121,
+        60
+      ],
+      "breach": 96,
+      "rams": 384,
+      "escorted": 351,
+      "sweeps": [
+        351,
+        281
+      ],
+      "median": 19.6,
+      "waitingAt20": 1160,
+      "rear": 113,
+      "repeatRiders": 85,
+      "decks": [
+        {
+          "mid": [
+            92,
+            366
+          ],
+          "samples": 15817,
+          "close": 129,
+          "queued": 718,
+          "waiting": [
+            202,
+            516
+          ]
+        },
+        {
+          "mid": [
+            1,
+            473
+          ],
+          "samples": 15055,
+          "close": 170,
+          "queued": 600,
+          "waiting": [
+            37,
+            563
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          168,
+          97
+        ],
+        [
+          49,
+          116
+        ],
+        100,
+        100,
+        389,
+        198,
+        "talons:0,galers:1,wolves:1,rams:0,galers:0",
+        "wardens:1,gunners:1,boars:0,bombers:0,bombers:1"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 29327,
+      "side": 1,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 367.27,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 35430,
+        "close": 267,
+        "queued": 1975,
+        "peak": 278,
+        "closePct": 0.75,
+        "queuedPct": 5.57
+      },
+      "gate": {
+        "samples": 28680,
+        "close": 7,
+        "queued": 1591,
+        "peak": 266,
+        "closePct": 0.02,
+        "queuedPct": 5.55
+      },
+      "mid60": [
+        231,
+        631
+      ],
+      "split": [
+        113,
+        61
+      ],
+      "periods": [
+        121,
+        63
+      ],
+      "breach": 108,
+      "rams": 81,
+      "escorted": 78,
+      "sweeps": [
+        119,
+        39
+      ],
+      "median": 17.6,
+      "waitingAt20": 1164,
+      "rear": 31,
+      "repeatRiders": 12,
+      "decks": [
+        {
+          "mid": [
+            109,
+            325
+          ],
+          "samples": 18051,
+          "close": 145,
+          "queued": 1159,
+          "waiting": [
+            279,
+            880
+          ]
+        },
+        {
+          "mid": [
+            122,
+            306
+          ],
+          "samples": 17379,
+          "close": 122,
+          "queued": 816,
+          "waiting": [
+            268,
+            548
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          193,
+          112
+        ],
+        [
+          219,
+          199
+        ],
+        100,
+        100,
+        395,
+        457,
+        "talons:1,galers:1,wolves:0,rams:1,galers:0",
+        "wardens:1,gunners:1,bombers:0,bombers:0"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 29327,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 160.07,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 38684,
+        "close": 266,
+        "queued": 2197,
+        "peak": 291,
+        "closePct": 0.69,
+        "queuedPct": 5.68
+      },
+      "gate": {
+        "samples": 24658,
+        "close": 4,
+        "queued": 978,
+        "peak": 207,
+        "closePct": 0.02,
+        "queuedPct": 3.97
+      },
+      "mid60": [
+        286,
+        721
+      ],
+      "split": [
+        94,
+        20
+      ],
+      "periods": [
+        101,
+        20
+      ],
+      "breach": 98,
+      "rams": 59,
+      "escorted": 51,
+      "sweeps": [
+        79,
+        65
+      ],
+      "median": 15.27,
+      "waitingAt20": 1063,
+      "rear": 51,
+      "repeatRiders": 58,
+      "decks": [
+        {
+          "mid": [
+            109,
+            207
+          ],
+          "samples": 12732,
+          "close": 68,
+          "queued": 645,
+          "waiting": [
+            294,
+            351
+          ]
+        },
+        {
+          "mid": [
+            177,
+            79
+          ],
+          "samples": 13712,
+          "close": 88,
+          "queued": 944,
+          "waiting": [
+            702,
+            242
+          ]
+        },
+        {
+          "mid": [
+            0,
+            435
+          ],
+          "samples": 12240,
+          "close": 110,
+          "queued": 608,
+          "waiting": [
+            1,
+            607
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          90,
+          208,
+          15
+        ],
+        [
+          104,
+          72,
+          152
+        ],
+        100,
+        100,
+        454,
+        356,
+        "talons:1,galers:1,wolves:0,rams:1,galers:2",
+        "wardens:1,gunners:1,boars:2,bombers:0,bombers:0"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 29327,
+      "side": 1,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 356.07,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 38347,
+        "close": 414,
+        "queued": 2045,
+        "peak": 288,
+        "closePct": 1.08,
+        "queuedPct": 5.33
+      },
+      "gate": {
+        "samples": 26695,
+        "close": 8,
+        "queued": 1218,
+        "peak": 222,
+        "closePct": 0.03,
+        "queuedPct": 4.56
+      },
+      "mid60": [
+        475,
+        685
+      ],
+      "split": [
+        113,
+        44
+      ],
+      "periods": [
+        121,
+        44
+      ],
+      "breach": 98,
+      "rams": 70,
+      "escorted": 59,
+      "sweeps": [
+        119,
+        96
+      ],
+      "median": 15.67,
+      "waitingAt20": 1105,
+      "rear": 62,
+      "repeatRiders": 69,
+      "decks": [
+        {
+          "mid": [
+            341,
+            91
+          ],
+          "samples": 12355,
+          "close": 234,
+          "queued": 571,
+          "waiting": [
+            465,
+            106
+          ]
+        },
+        {
+          "mid": [
+            134,
+            113
+          ],
+          "samples": 13498,
+          "close": 75,
+          "queued": 819,
+          "waiting": [
+            559,
+            260
+          ]
+        },
+        {
+          "mid": [
+            0,
+            481
+          ],
+          "samples": 12494,
+          "close": 105,
+          "queued": 655,
+          "waiting": [
+            1,
+            654
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          71,
+          162,
+          23
+        ],
+        [
+          73,
+          107,
+          146
+        ],
+        100,
+        100,
+        365,
+        356,
+        "talons:0,galers:2,wolves:1,rams:0,galers:0",
+        "wardens:1,gunners:1,bombers:2,bombers:0"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 31469,
+      "side": 0,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 303.4,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 31593,
+        "close": 345,
+        "queued": 1543,
+        "peak": 251,
+        "closePct": 1.09,
+        "queuedPct": 4.88
+      },
+      "gate": {
+        "samples": 24634,
+        "close": 22,
+        "queued": 776,
+        "peak": 276,
+        "closePct": 0.09,
+        "queuedPct": 3.15
+      },
+      "mid60": [
+        36,
+        938
+      ],
+      "split": [
+        110,
+        87
+      ],
+      "periods": [
+        121,
+        103
+      ],
+      "breach": null,
+      "rams": 62,
+      "escorted": 55,
+      "sweeps": [
+        123,
+        113
+      ],
+      "median": 16.67,
+      "waitingAt20": 1131,
+      "rear": 66,
+      "repeatRiders": 40,
+      "decks": [
+        {
+          "mid": [
+            34,
+            452
+          ],
+          "samples": 16101,
+          "close": 189,
+          "queued": 763,
+          "waiting": [
+            99,
+            664
+          ]
+        },
+        {
+          "mid": [
+            2,
+            486
+          ],
+          "samples": 15492,
+          "close": 156,
+          "queued": 780,
+          "waiting": [
+            15,
+            765
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          133,
+          68
+        ],
+        [
+          189,
+          180
+        ],
+        100,
+        100,
+        337,
+        387,
+        "talons:1,galers:1,wolves:0,rams:1,galers:0",
+        "wardens:0,gunners:0,boars:1,bombers:1,bombers:1"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 31469,
+      "side": 1,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 136.27,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 35466,
+        "close": 656,
+        "queued": 1898,
+        "peak": 267,
+        "closePct": 1.85,
+        "queuedPct": 5.35
+      },
+      "gate": {
+        "samples": 23029,
+        "close": 6,
+        "queued": 810,
+        "peak": 265,
+        "closePct": 0.03,
+        "queuedPct": 3.52
+      },
+      "mid60": [
+        195,
+        692
+      ],
+      "split": [
+        77,
+        12
+      ],
+      "periods": [
+        77,
+        19
+      ],
+      "breach": 79,
+      "rams": 48,
+      "escorted": 48,
+      "sweeps": [
+        52,
+        33
+      ],
+      "median": 17.6,
+      "waitingAt20": 1131,
+      "rear": 19,
+      "repeatRiders": 10,
+      "decks": [
+        {
+          "mid": [
+            39,
+            395
+          ],
+          "samples": 18052,
+          "close": 408,
+          "queued": 1027,
+          "waiting": [
+            151,
+            876
+          ]
+        },
+        {
+          "mid": [
+            156,
+            297
+          ],
+          "samples": 17414,
+          "close": 248,
+          "queued": 871,
+          "waiting": [
+            339,
+            532
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          162,
+          203
+        ],
+        [
+          205,
+          82
+        ],
+        100,
+        100,
+        467,
+        319,
+        "talons:1,galers:1,wolves:0,rams:1,galers:0",
+        "wardens:1,gunners:1,bombers:0,bombers:0"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 31469,
+      "side": 0,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 655.53,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 39433,
+        "close": 184,
+        "queued": 2148,
+        "peak": 280,
+        "closePct": 0.47,
+        "queuedPct": 5.45
+      },
+      "gate": {
+        "samples": 26362,
+        "close": 0,
+        "queued": 1158,
+        "peak": 233,
+        "closePct": 0,
+        "queuedPct": 4.39
+      },
+      "mid60": [
+        268,
+        736
+      ],
+      "split": [
+        121,
+        28
+      ],
+      "periods": [
+        121,
+        30
+      ],
+      "breach": 89,
+      "rams": 183,
+      "escorted": 155,
+      "sweeps": [
+        259,
+        122
+      ],
+      "median": 14.6,
+      "waitingAt20": 1040,
+      "rear": 67,
+      "repeatRiders": 86,
+      "decks": [
+        {
+          "mid": [
+            76,
+            221
+          ],
+          "samples": 13768,
+          "close": 41,
+          "queued": 768,
+          "waiting": [
+            342,
+            426
+          ]
+        },
+        {
+          "mid": [
+            192,
+            75
+          ],
+          "samples": 14086,
+          "close": 33,
+          "queued": 876,
+          "waiting": [
+            550,
+            326
+          ]
+        },
+        {
+          "mid": [
+            0,
+            440
+          ],
+          "samples": 11579,
+          "close": 110,
+          "queued": 504,
+          "waiting": [
+            11,
+            493
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          113,
+          120,
+          187
+        ],
+        [
+          74,
+          128,
+          87
+        ],
+        100,
+        100,
+        448,
+        340,
+        "talons:0,galers:2,wolves:2,rams:0,galers:0",
+        "wardens:1,gunners:1,bombers:0,bombers:2"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 31469,
+      "side": 1,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 585.53,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 36604,
+        "close": 301,
+        "queued": 1910,
+        "peak": 276,
+        "closePct": 0.82,
+        "queuedPct": 5.22
+      },
+      "gate": {
+        "samples": 28948,
+        "close": 0,
+        "queued": 1735,
+        "peak": 218,
+        "closePct": 0,
+        "queuedPct": 5.99
+      },
+      "mid60": [
+        483,
+        607
+      ],
+      "split": [
+        121,
+        50
+      ],
+      "periods": [
+        121,
+        51
+      ],
+      "breach": 95,
+      "rams": 346,
+      "escorted": 303,
+      "sweeps": [
+        211,
+        117
+      ],
+      "median": 17,
+      "waitingAt20": 1106,
+      "rear": 85,
+      "repeatRiders": 137,
+      "decks": [
+        {
+          "mid": [
+            334,
+            120
+          ],
+          "samples": 12514,
+          "close": 157,
+          "queued": 508,
+          "waiting": [
+            316,
+            192
+          ]
+        },
+        {
+          "mid": [
+            149,
+            105
+          ],
+          "samples": 13008,
+          "close": 69,
+          "queued": 882,
+          "waiting": [
+            673,
+            209
+          ]
+        },
+        {
+          "mid": [
+            0,
+            382
+          ],
+          "samples": 11082,
+          "close": 75,
+          "queued": 520,
+          "waiting": [
+            0,
+            520
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          56,
+          173,
+          114
+        ],
+        [
+          60,
+          101,
+          86
+        ],
+        100,
+        100,
+        380,
+        342,
+        "talons:0,galers:2,wolves:2,rams:0,galers:0,rams:2",
+        "wardens:1,gunners:1,bombers:0,bombers:2"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 33703,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 172.93,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 36008,
+        "close": 620,
+        "queued": 2025,
+        "peak": 280,
+        "closePct": 1.72,
+        "queuedPct": 5.62
+      },
+      "gate": {
+        "samples": 38789,
+        "close": 194,
+        "queued": 2962,
+        "peak": 299,
+        "closePct": 0.5,
+        "queuedPct": 7.64
+      },
+      "mid60": [
+        157,
+        876
+      ],
+      "split": [
+        0,
+        102
+      ],
+      "periods": [
+        70,
+        113
+      ],
+      "breach": null,
+      "rams": 7,
+      "escorted": 7,
+      "sweeps": [
+        65,
+        44
+      ],
+      "median": 14.87,
+      "waitingAt20": 1236,
+      "rear": 28,
+      "repeatRiders": 28,
+      "decks": [
+        {
+          "mid": [
+            43,
+            489
+          ],
+          "samples": 17028,
+          "close": 242,
+          "queued": 913,
+          "waiting": [
+            68,
+            845
+          ]
+        },
+        {
+          "mid": [
+            114,
+            387
+          ],
+          "samples": 18980,
+          "close": 378,
+          "queued": 1112,
+          "waiting": [
+            222,
+            890
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          34,
+          147
+        ],
+        [
+          314,
+          272
+        ],
+        100,
+        100,
+        286,
+        633,
+        "talons:1,galers:0,wolves:0,rams:1,galers:1",
+        "wardens:1,gunners:1,bombers:0,bombers:0"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 33703,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 160.27,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 37014,
+        "close": 748,
+        "queued": 2241,
+        "peak": 288,
+        "closePct": 2.02,
+        "queuedPct": 6.05
+      },
+      "gate": {
+        "samples": 37399,
+        "close": 129,
+        "queued": 2688,
+        "peak": 299,
+        "closePct": 0.34,
+        "queuedPct": 7.19
+      },
+      "mid60": [
+        115,
+        958
+      ],
+      "split": [
+        0,
+        97
+      ],
+      "periods": [
+        71,
+        101
+      ],
+      "breach": null,
+      "rams": 9,
+      "escorted": 8,
+      "sweeps": [
+        78,
+        47
+      ],
+      "median": 14.2,
+      "waitingAt20": 1184,
+      "rear": 39,
+      "repeatRiders": 25,
+      "decks": [
+        {
+          "mid": [
+            28,
+            564
+          ],
+          "samples": 18813,
+          "close": 434,
+          "queued": 1107,
+          "waiting": [
+            39,
+            1068
+          ]
+        },
+        {
+          "mid": [
+            87,
+            394
+          ],
+          "samples": 18201,
+          "close": 314,
+          "queued": 1134,
+          "waiting": [
+            223,
+            911
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          10,
+          173
+        ],
+        [
+          315,
+          245
+        ],
+        100,
+        100,
+        319,
+        622,
+        "talons:1,galers:0,wolves:0,rams:1,galers:1",
+        "wardens:1,gunners:1,bombers:0,bombers:0"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 33703,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 459.6,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 41185,
+        "close": 760,
+        "queued": 2454,
+        "peak": 317,
+        "closePct": 1.85,
+        "queuedPct": 5.96
+      },
+      "gate": {
+        "samples": 28580,
+        "close": 11,
+        "queued": 1454,
+        "peak": 240,
+        "closePct": 0.04,
+        "queuedPct": 5.09
+      },
+      "mid60": [
+        311,
+        684
+      ],
+      "split": [
+        115,
+        20
+      ],
+      "periods": [
+        121,
+        20
+      ],
+      "breach": 93,
+      "rams": 225,
+      "escorted": 166,
+      "sweeps": [
+        226,
+        137
+      ],
+      "median": 12.73,
+      "waitingAt20": 1051,
+      "rear": 63,
+      "repeatRiders": 100,
+      "decks": [
+        {
+          "mid": [
+            4,
+            333
+          ],
+          "samples": 13782,
+          "close": 401,
+          "queued": 868,
+          "waiting": [
+            43,
+            825
+          ]
+        },
+        {
+          "mid": [
+            261,
+            107
+          ],
+          "samples": 14603,
+          "close": 275,
+          "queued": 900,
+          "waiting": [
+            606,
+            294
+          ]
+        },
+        {
+          "mid": [
+            46,
+            244
+          ],
+          "samples": 12800,
+          "close": 84,
+          "queued": 686,
+          "waiting": [
+            170,
+            516
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          122,
+          187,
+          111
+        ],
+        [
+          94,
+          69,
+          83
+        ],
+        100,
+        100,
+        435,
+        332,
+        "talons:1,galers:1,wolves:2,rams:1,galers:0,rams:0",
+        "wardens:1,gunners:1,bombers:2,bombers:0"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 33703,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 372.8,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 39768,
+        "close": 311,
+        "queued": 2270,
+        "peak": 289,
+        "closePct": 0.78,
+        "queuedPct": 5.71
+      },
+      "gate": {
+        "samples": 27165,
+        "close": 17,
+        "queued": 1346,
+        "peak": 236,
+        "closePct": 0.06,
+        "queuedPct": 4.95
+      },
+      "mid60": [
+        316,
+        746
+      ],
+      "split": [
+        121,
+        49
+      ],
+      "periods": [
+        121,
+        51
+      ],
+      "breach": 91,
+      "rams": 66,
+      "escorted": 59,
+      "sweeps": [
+        160,
+        92
+      ],
+      "median": 13.13,
+      "waitingAt20": 1135,
+      "rear": 85,
+      "repeatRiders": 46,
+      "decks": [
+        {
+          "mid": [
+            3,
+            379
+          ],
+          "samples": 13363,
+          "close": 133,
+          "queued": 756,
+          "waiting": [
+            47,
+            709
+          ]
+        },
+        {
+          "mid": [
+            265,
+            104
+          ],
+          "samples": 13826,
+          "close": 95,
+          "queued": 788,
+          "waiting": [
+            532,
+            256
+          ]
+        },
+        {
+          "mid": [
+            48,
+            263
+          ],
+          "samples": 12579,
+          "close": 83,
+          "queued": 726,
+          "waiting": [
+            319,
+            407
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          69,
+          147,
+          172
+        ],
+        [
+          137,
+          82,
+          97
+        ],
+        100,
+        100,
+        406,
+        351,
+        "talons:2,galers:0,wolves:1,rams:2,galers:2",
+        "wardens:1,gunners:1,bombers:2,bombers:0"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 35831,
+      "side": 0,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 228.53,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 34763,
+        "close": 806,
+        "queued": 2473,
+        "peak": 267,
+        "closePct": 2.32,
+        "queuedPct": 7.11
+      },
+      "gate": {
+        "samples": 36305,
+        "close": 146,
+        "queued": 2788,
+        "peak": 308,
+        "closePct": 0.4,
+        "queuedPct": 7.68
+      },
+      "mid60": [
+        22,
+        903
+      ],
+      "split": [
+        0,
+        110
+      ],
+      "periods": [
+        120,
+        121
+      ],
+      "breach": null,
+      "rams": 3,
+      "escorted": 1,
+      "sweeps": [
+        100,
+        94
+      ],
+      "median": 14.07,
+      "waitingAt20": 1162,
+      "rear": 59,
+      "repeatRiders": 38,
+      "decks": [
+        {
+          "mid": [
+            15,
+            458
+          ],
+          "samples": 18112,
+          "close": 416,
+          "queued": 1314,
+          "waiting": [
+            67,
+            1247
+          ]
+        },
+        {
+          "mid": [
+            7,
+            445
+          ],
+          "samples": 16651,
+          "close": 390,
+          "queued": 1159,
+          "waiting": [
+            43,
+            1116
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          112,
+          21
+        ],
+        [
+          297,
+          303
+        ],
+        100,
+        100,
+        289,
+        657,
+        "talons:1,galers:1,wolves:0,rams:1,galers:0",
+        "wardens:0,gunners:0,boars:1,bombers:0,bombers:1"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 35831,
+      "side": 1,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 389.73,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 36006,
+        "close": 424,
+        "queued": 2148,
+        "peak": 267,
+        "closePct": 1.18,
+        "queuedPct": 5.97
+      },
+      "gate": {
+        "samples": 28384,
+        "close": 22,
+        "queued": 1422,
+        "peak": 271,
+        "closePct": 0.08,
+        "queuedPct": 5.01
+      },
+      "mid60": [
+        180,
+        760
+      ],
+      "split": [
+        114,
+        28
+      ],
+      "periods": [
+        121,
+        33
+      ],
+      "breach": 124,
+      "rams": 115,
+      "escorted": 109,
+      "sweeps": [
+        145,
+        167
+      ],
+      "median": 16.73,
+      "waitingAt20": 1172,
+      "rear": 82,
+      "repeatRiders": 24,
+      "decks": [
+        {
+          "mid": [
+            143,
+            351
+          ],
+          "samples": 18640,
+          "close": 222,
+          "queued": 1165,
+          "waiting": [
+            318,
+            847
+          ]
+        },
+        {
+          "mid": [
+            37,
+            409
+          ],
+          "samples": 17366,
+          "close": 202,
+          "queued": 983,
+          "waiting": [
+            186,
+            797
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          202,
+          131
+        ],
+        [
+          190,
+          197
+        ],
+        100,
+        100,
+        437,
+        411,
+        "talons:1,galers:1,wolves:0,rams:1,galers:0",
+        "gunners:1,wardens:1,boars:0,bombers:0,bombers:1"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 35831,
+      "side": 0,
+      "mirror": false,
+      "winner": 1,
+      "seconds": 434.07,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 41758,
+        "close": 408,
+        "queued": 2492,
+        "peak": 332,
+        "closePct": 0.98,
+        "queuedPct": 5.97
+      },
+      "gate": {
+        "samples": 25893,
+        "close": 6,
+        "queued": 1088,
+        "peak": 228,
+        "closePct": 0.02,
+        "queuedPct": 4.2
+      },
+      "mid60": [
+        244,
+        868
+      ],
+      "split": [
+        105,
+        55
+      ],
+      "periods": [
+        121,
+        60
+      ],
+      "breach": 102,
+      "rams": 37,
+      "escorted": 32,
+      "sweeps": [
+        157,
+        36
+      ],
+      "median": 14.93,
+      "waitingAt20": 1105,
+      "rear": 49,
+      "repeatRiders": 35,
+      "decks": [
+        {
+          "mid": [
+            71,
+            260
+          ],
+          "samples": 14207,
+          "close": 73,
+          "queued": 896,
+          "waiting": [
+            195,
+            701
+          ]
+        },
+        {
+          "mid": [
+            173,
+            111
+          ],
+          "samples": 13870,
+          "close": 98,
+          "queued": 927,
+          "waiting": [
+            513,
+            414
+          ]
+        },
+        {
+          "mid": [
+            0,
+            497
+          ],
+          "samples": 13681,
+          "close": 237,
+          "queued": 669,
+          "waiting": [
+            1,
+            668
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          39,
+          188,
+          14
+        ],
+        [
+          106,
+          107,
+          136
+        ],
+        100,
+        100,
+        343,
+        381,
+        "talons:1,galers:1,wolves:0,rams:1,galers:2",
+        "wardens:1,gunners:1,bombers:2,bombers:0"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 35831,
+      "side": 1,
+      "mirror": false,
+      "winner": 0,
+      "seconds": 679.4,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 43026,
+        "close": 455,
+        "queued": 2575,
+        "peak": 318,
+        "closePct": 1.06,
+        "queuedPct": 5.98
+      },
+      "gate": {
+        "samples": 25700,
+        "close": 4,
+        "queued": 1082,
+        "peak": 224,
+        "closePct": 0.02,
+        "queuedPct": 4.21
+      },
+      "mid60": [
+        189,
+        835
+      ],
+      "split": [
+        121,
+        47
+      ],
+      "periods": [
+        121,
+        48
+      ],
+      "breach": 102,
+      "rams": 362,
+      "escorted": 318,
+      "sweeps": [
+        277,
+        187
+      ],
+      "median": 15.47,
+      "waitingAt20": 1039,
+      "rear": 103,
+      "repeatRiders": 83,
+      "decks": [
+        {
+          "mid": [
+            27,
+            276
+          ],
+          "samples": 14792,
+          "close": 124,
+          "queued": 887,
+          "waiting": [
+            150,
+            737
+          ]
+        },
+        {
+          "mid": [
+            162,
+            118
+          ],
+          "samples": 14220,
+          "close": 89,
+          "queued": 889,
+          "waiting": [
+            556,
+            333
+          ]
+        },
+        {
+          "mid": [
+            0,
+            441
+          ],
+          "samples": 14014,
+          "close": 242,
+          "queued": 799,
+          "waiting": [
+            3,
+            796
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          101,
+          175,
+          38
+        ],
+        [
+          85,
+          131,
+          128
+        ],
+        100,
+        100,
+        409,
+        384,
+        "talons:0,galers:2,wolves:1,rams:0,galers:0",
+        "gunners:1,wardens:1,boars:2,bombers:0,bombers:1"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 37951,
+      "side": 0,
+      "mirror": true,
+      "winner": 0,
+      "seconds": 178.53,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 33202,
+        "close": 291,
+        "queued": 1620,
+        "peak": 262,
+        "closePct": 0.88,
+        "queuedPct": 4.88
+      },
+      "gate": {
+        "samples": 27967,
+        "close": 8,
+        "queued": 1503,
+        "peak": 269,
+        "closePct": 0.03,
+        "queuedPct": 5.37
+      },
+      "mid60": [
+        249,
+        692
+      ],
+      "split": [
+        95,
+        24
+      ],
+      "periods": [
+        119,
+        41
+      ],
+      "breach": 112,
+      "rams": 75,
+      "escorted": 75,
+      "sweeps": [
+        83,
+        76
+      ],
+      "median": 17.47,
+      "waitingAt20": 1120,
+      "rear": 46,
+      "repeatRiders": 26,
+      "decks": [
+        {
+          "mid": [
+            57,
+            389
+          ],
+          "samples": 16037,
+          "close": 108,
+          "queued": 714,
+          "waiting": [
+            111,
+            603
+          ]
+        },
+        {
+          "mid": [
+            192,
+            303
+          ],
+          "samples": 17165,
+          "close": 183,
+          "queued": 906,
+          "waiting": [
+            452,
+            454
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          78,
+          207
+        ],
+        [
+          184,
+          173
+        ],
+        100,
+        100,
+        397,
+        400,
+        "talons:1,galers:0,wolves:0,rams:1,galers:1",
+        "wardens:1,gunners:1,boars:0,bombers:0,bombers:0"
+      ]
+    },
+    {
+      "map": "bridges",
+      "seed": 37951,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 517.13,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 36339,
+        "close": 616,
+        "queued": 2119,
+        "peak": 280,
+        "closePct": 1.7,
+        "queuedPct": 5.83
+      },
+      "gate": {
+        "samples": 37686,
+        "close": 130,
+        "queued": 2806,
+        "peak": 288,
+        "closePct": 0.34,
+        "queuedPct": 7.45
+      },
+      "mid60": [
+        124,
+        861
+      ],
+      "split": [
+        98,
+        93
+      ],
+      "periods": [
+        121,
+        110
+      ],
+      "breach": null,
+      "rams": 152,
+      "escorted": 144,
+      "sweeps": [
+        237,
+        248
+      ],
+      "median": 12.6,
+      "waitingAt20": 1156,
+      "rear": 100,
+      "repeatRiders": 67,
+      "decks": [
+        {
+          "mid": [
+            95,
+            396
+          ],
+          "samples": 18707,
+          "close": 184,
+          "queued": 1070,
+          "waiting": [
+            261,
+            809
+          ]
+        },
+        {
+          "mid": [
+            29,
+            465
+          ],
+          "samples": 17632,
+          "close": 432,
+          "queued": 1049,
+          "waiting": [
+            69,
+            980
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          122,
+          90
+        ],
+        [
+          268,
+          287
+        ],
+        100,
+        100,
+        347,
+        601,
+        "talons:0,galers:0,wolves:1,rams:0,galers:1",
+        "wardens:0,gunners:0,boars:1,bombers:1,bombers:0"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 37951,
+      "side": 0,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 461.6,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 39560,
+        "close": 390,
+        "queued": 2199,
+        "peak": 298,
+        "closePct": 0.99,
+        "queuedPct": 5.56
+      },
+      "gate": {
+        "samples": 26383,
+        "close": 4,
+        "queued": 1238,
+        "peak": 223,
+        "closePct": 0.02,
+        "queuedPct": 4.69
+      },
+      "mid60": [
+        378,
+        653
+      ],
+      "split": [
+        121,
+        67
+      ],
+      "periods": [
+        121,
+        67
+      ],
+      "breach": 93,
+      "rams": 118,
+      "escorted": 111,
+      "sweeps": [
+        215,
+        105
+      ],
+      "median": 15.4,
+      "waitingAt20": 1074,
+      "rear": 62,
+      "repeatRiders": 91,
+      "decks": [
+        {
+          "mid": [
+            0,
+            392
+          ],
+          "samples": 12748,
+          "close": 152,
+          "queued": 751,
+          "waiting": [
+            9,
+            742
+          ]
+        },
+        {
+          "mid": [
+            233,
+            110
+          ],
+          "samples": 13596,
+          "close": 89,
+          "queued": 775,
+          "waiting": [
+            582,
+            193
+          ]
+        },
+        {
+          "mid": [
+            145,
+            151
+          ],
+          "samples": 13216,
+          "close": 149,
+          "queued": 673,
+          "waiting": [
+            394,
+            279
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          54,
+          167,
+          85
+        ],
+        [
+          106,
+          105,
+          79
+        ],
+        100,
+        100,
+        346,
+        335,
+        "talons:1,galers:1,wolves:2,rams:1,galers:0",
+        "wardens:1,gunners:1,bombers:2,bombers:0"
+      ]
+    },
+    {
+      "map": "lava",
+      "seed": 37951,
+      "side": 1,
+      "mirror": true,
+      "winner": 1,
+      "seconds": 501,
+      "atStart": 3000,
+      "bridge": {
+        "samples": 40872,
+        "close": 693,
+        "queued": 2516,
+        "peak": 310,
+        "closePct": 1.7,
+        "queuedPct": 6.16
+      },
+      "gate": {
+        "samples": 26294,
+        "close": 16,
+        "queued": 1173,
+        "peak": 236,
+        "closePct": 0.06,
+        "queuedPct": 4.46
+      },
+      "mid60": [
+        223,
+        711
+      ],
+      "split": [
+        119,
+        56
+      ],
+      "periods": [
+        121,
+        56
+      ],
+      "breach": 93,
+      "rams": 62,
+      "escorted": 54,
+      "sweeps": [
+        275,
+        152
+      ],
+      "median": 15.67,
+      "waitingAt20": 1093,
+      "rear": 89,
+      "repeatRiders": 54,
+      "decks": [
+        {
+          "mid": [
+            0,
+            320
+          ],
+          "samples": 13929,
+          "close": 360,
+          "queued": 914,
+          "waiting": [
+            42,
+            872
+          ]
+        },
+        {
+          "mid": [
+            209,
+            124
+          ],
+          "samples": 14671,
+          "close": 232,
+          "queued": 984,
+          "waiting": [
+            616,
+            368
+          ]
+        },
+        {
+          "mid": [
+            14,
+            267
+          ],
+          "samples": 12272,
+          "close": 101,
+          "queued": 618,
+          "waiting": [
+            122,
+            496
+          ]
+        }
+      ],
+      "firstMinute": [
+        60,
+        [
+          147,
+          156,
+          63
+        ],
+        [
+          120,
+          145,
+          118
+        ],
+        100,
+        100,
+        384,
+        422,
+        "talons:1,galers:1,wolves:0,rams:1,galers:2",
+        "wardens:1,gunners:1,boars:0,bombers:2,bombers:0"
+      ]
+    }
+  ]
+}

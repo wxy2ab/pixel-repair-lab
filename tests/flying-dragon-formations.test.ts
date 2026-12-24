@@ -6,7 +6,8 @@ import { Sortie } from '../src/web/minigames/flying-dragon-legion/sortie'
 import { bound } from '../src/web/minigames/flying-dragon-legion/maneuvers'
 import { mobilize } from '../src/web/minigames/flying-dragon-legion/reserves'
 import { countQueues, orders, stations } from '../src/web/minigames/flying-dragon-legion/crossings'
-import { attackRoad, assignColumns } from '../src/web/minigames/flying-dragon-legion/columns'
+import { bridgeStation } from '../src/web/minigames/flying-dragon-legion/formations'
+import { attackRoad, assignColumns, defenceRoad, defendColumns } from '../src/web/minigames/flying-dragon-legion/columns'
 import { MAPS } from '../src/web/minigames/flying-dragon-legion/maps'
 
 function plain() {
@@ -532,4 +533,102 @@ test('scouts follow the fork beyond a common outer gate',()=>{
     b.deploy('talon',0,57,b.field.lanes[1].way[1][1],10,1)
     assert.equal(attackRoad(b),1)
   }
+})
+
+test('paired fronts use the recorded movement rules when reopening a joint advance',()=>{
+  const game=new Sortie({free:{map:'lava',side:1,mass:3000,band:'medium',mirror:true,twist:'none'},seed:33703})
+  const tape=game.orders()
+  assert.equal(tape.pairedFronts,true)
+  assert.equal(new Sortie(tape.mission,tape).battle.config.pairedFronts,true)
+  delete tape.pairedFronts
+  const before=new Sortie(tape.mission,tape)
+  assert.equal(before.battle.config.jointAdvance,true)
+  assert.equal(before.battle.config.pairedFronts,undefined)
+})
+
+test('a narrow deck takes three infantry files or two riders and releases the formation on exit',()=>{
+  for(const drill of ['line','volley','wedge'] as const){
+    const slots=Array.from({length:10},(_,k)=>bridgeStation(drill,k,10))
+    assert.equal(slots.filter(s=>s.depth===0).length,drill==='wedge'?2:3)
+    for(const [i,a] of slots.entries()){
+      assert.ok(Math.abs(a.file)<=1.03)
+      for(const b of slots.slice(i+1))assert.ok(Math.hypot(a.file-b.file,a.depth-b.depth)>=1)
+    }
+  }
+  const setup={gold:0,eco:0,points:0,slots:0}
+  for(const side of [0,1] as const){
+    const b=new Battle({map:'lava',pairedFronts:true,sides:[setup,setup]},63)
+    const c=b.deploy(side?'warden':'talon',side,side?46:34,23,7,1)!
+    b.step()
+    assert.equal(c.fold,1)
+    const copy=Battle.resume(b.checkpoint())
+    for(let i=0;i<180 && c.fold;i++){b.step();copy.step()}
+    assert.equal(c.fold,0)
+    assert.ok(side?c.x<33:c.x>47)
+    for(const i of c.members)assert.deepEqual([copy.x[i],copy.y[i]],[b.x[i],b.y[i]])
+  }
+})
+
+test('a red column picks the physical span after a shared gate and books its exit on a detour',()=>{
+  const setup={gold:0,eco:0,points:0,slots:0}
+  for(const mirror of [false,true]){
+    const b=new Battle({map:'lava',mirror,pairedFronts:true,sides:[setup,setup]},81)
+    const fresh=()=>new Battle({map:'lava',mirror,pairedFronts:true,sides:[setup,setup]},81)
+    const advance=(lane:number)=>{
+      const single=fresh()
+      const i=single.spawn('gunner',1,72,mirror?25:21,lane)
+      for(let tick=0;tick<145;tick++)single.step()
+      return [single.x[i],single.y[i]]
+    }
+    assert.deepEqual(advance(-1),advance(1))
+    assert.notDeepEqual(advance(-1),advance(mirror?2:0))
+    const c=b.deploy('gunner',1,67,mirror?25:21,6)!
+    assert.equal(c.road,1)
+    const list=stations(b.field)
+    const single=mirror?0:2,far=2-single
+    const group=b.deploy('warden',1,71,mirror?15:31,6)!
+    assert.equal(group.road,single)
+    const gate=list.find(p=>p.gate && p.routes[single]>=0)!
+    gate.load[1]=160
+    list.find(p=>!p.gate && p.routes[far]>=0)!.load[1]=120
+    assert.equal(orders(list,group,b,false),0)
+    assert.equal(group.road,1)
+    assert.equal(list.find(p=>!p.gate && p.routes[1]>=0)!.bookings[1],group.members.length)
+  }
+})
+
+test('defenders reinforce the ram crossing, send riders around it and respect manually assigned camps',()=>{
+  for(const mirror of [false,true]){
+    const setup={gold:5000,eco:0,points:0,slots:8}
+    const b=new Battle({map:'lava',mirror,pairedFronts:true,sides:[setup,setup]},31)
+    b.sides[1].core.level=2
+    const camps=['wardens','gunners','boars','bombers','wardens'].map((id,i)=>{
+      assert.equal(b.build(1,i,id),null)
+      return b.slots[1][i].struct!
+    })
+    const fixed=camps[4]
+    fixed.fixedRoad=true
+    fixed.lane=0
+    const lanes=b.field.lanes
+    b.deploy('ram',0,47,lanes[2].way[0][1],4,2)
+    b.deploy('galer',0,28,lanes[1].way[0][1],8,1)
+    const front=defenceRoad(b)
+    assert.equal(front,2)
+    defendColumns(b,camps,front)
+    assert.deepEqual(camps.map(c=>c.lane),[2,2,1,0,0])
+    assert.deepEqual(camps.map(c=>c.duty),['screen','screen','wing','wing',undefined])
+  }
+})
+
+test('three cavalry camps hold the centre and send separate flanking companies',()=>{
+  const setup={gold:5000,eco:0,points:0,slots:8}
+  const b=new Battle({map:'lava',pairedFronts:true,sides:[setup,setup]},22)
+  b.sides[1].core.level=2
+  const camps=[0,1,2].map(i=>{
+    assert.equal(b.build(1,i,'boars'),null)
+    return b.slots[1][i].struct!
+  })
+  defendColumns(b,camps,1)
+  assert.equal(camps[0].lane,1)
+  assert.deepEqual(new Set(camps.map(s=>s.lane)),new Set([0,1,2]))
 })

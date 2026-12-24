@@ -8,7 +8,7 @@ import { Army } from '../src/web/minigames/flying-dragon-legion/army'
 import { Battle, STEP } from '../src/web/minigames/flying-dragon-legion/engine'
 import { armourSwatches, figure, silhouette } from '../src/web/minigames/flying-dragon-legion/armyFigures'
 import { J, LegionRig, mounted, contactPose } from '../src/web/minigames/flying-dragon-legion/armyRig'
-import { bake, clips, frames, impactFrames, alternates, packDirection } from '../src/web/minigames/flying-dragon-legion/armyVat'
+import { bake, clips, frames, impactFrames, alternates, packDirection, strikeFrame } from '../src/web/minigames/flying-dragon-legion/armyVat'
 import { UNITS } from '../src/web/minigames/flying-dragon-legion/content'
 
 test('every legion unit has skinned close geometry, a smaller animated mesh and a distant silhouette',()=>{
@@ -276,6 +276,66 @@ test('hit stop preserves the shared contact and recovery beats',()=>{
     }
   }
   assert.ok(Math.abs(contactPose(.58,1)-.51)<.001)
+})
+
+test('shield, sword and lance arrive on the same contact frame in the near and middle tiers',()=>{
+  const engine=new NullEngine(),scene=new Scene(engine)
+  try {
+    const rig=new LegionRig(scene,'Contact samples')
+    assert.equal(strikeFrame(0),0)
+    assert.equal(strikeFrame(1),frames)
+    assert.equal(strikeFrame(.51),7)
+    for(let j=1;j<=100;j++)assert.ok(strikeFrame(j*.01)>strikeFrame((j-1)*.01))
+    for(const def of UNITS.filter(u=>alternates(u.id)||mounted(u.id))) {
+      const mesh=figure(def,1,false)
+      const {width,atlas}=bake(rig,def.id,mesh)
+      for(const clip of alternates(def.id)?[clips.swing,clips.hook]:[clips.swing]) {
+        for(const t of [.34,.51,.66]) {
+          rig.pose(def.id,t,clip===clips.hook ? 1+t:t,0,1,t*Math.PI*2)
+          rig.skeleton.prepare(true)
+          const m=rig.skeleton.getTransformMatrices(null),floor=rig.sole(def.id,m)
+          const row=(clip+strikeFrame(t))*width
+          for(let i=0;i<width;i++) {
+            const bone=mesh.matricesIndices![4*i]
+            if(bone!==J.handL&&bone!==J.handR)continue
+            const p=mesh.positions!
+            for(let axis=0;axis<3;axis++) {
+              const k=bone*16+axis
+              const near=p[3*i]*m[k]+p[3*i+1]*m[k+4]+p[3*i+2]*m[k+8]+m[k+12]-(axis===1?floor:0)
+              assert.ok(Math.abs(near-atlas[(row+i)*4+axis])<.0001,def.id+' phase '+t)
+            }
+          }
+        }
+      }
+    }
+  } finally {scene.dispose();engine.dispose()}
+})
+
+test('pooled sockets follow the lip and the jaw hinge through a charge after carrying a ram',()=>{
+  const engine=new NullEngine(),scene=new Scene(engine)
+  try {
+    const rig=new LegionRig(scene,'Charge')
+    for(const id of ['wolf','boar']) {
+      rig.pose('ram',0,.51,0,1,0)
+      const sample=(rush:number)=>{
+        rig.pose(id,.25,0,1,0,.37,0,0,rush,0,.45)
+        rig.skeleton.prepare(true)
+        const m=rig.skeleton.getTransformMatrices(null)
+        const point=(j:J,x:number,y:number,z:number)=>Vector3.FromArray([0,1,2].map(i=>{
+          const k=16*j+i
+          return x*m[k]+y*m[k+4]+z*m[k+8]+m[k+12]
+        }))
+        assert.ok(Vector3.Distance(point(J.neck,0,1.073,.977),point(J.yoke,0,1.073,.977))<.0001)
+        const lip=point(J.arrow,-.33,.965,.16)
+        assert.ok(Vector3.Distance(lip,point(J.head,0,1.493,.269))<.0001)
+        return {cry:Vector3.Distance(lip,point(J.arrow,-.33,.891,.16)),
+          gape:Vector3.Distance(point(J.neck,0,1.21,1.36),point(J.yoke,0,1.09,1.36))}
+      }
+      const walk=sample(0),rush=sample(1)
+      assert.ok(rush.cry>walk.cry+.047)
+      assert.ok(rush.gape>walk.gape+.043)
+    }
+  } finally {scene.dispose();engine.dispose()}
 })
 
 test('mounted impact plants the hooves before lifting the lance back to guard',()=>{

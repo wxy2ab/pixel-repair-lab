@@ -39,6 +39,7 @@ test('dragon plume follows the mouth, reaches its mark and only then raises grou
   assert.ok(Math.abs(jet[4] - 7) < .001)
   assert.equal(instances(solid, Shape.Gust).length, 0)
   assert.equal(instances(solid, Shape.Cinders).length, 0)
+  assert.equal(instances(solid, Shape.FireFront).length, 0)
   battle.fx.push({ k: 'impact', x: 28, y: 18, side: 1, a: 2, b: 0, n: 1, id: 'drake' })
   fx.begin(1.23, STEP)
   fx.breath(mouth, target, 'drake', 1, STEP, 0)
@@ -52,6 +53,14 @@ test('dragon plume follows the mouth, reaches its mark and only then raises grou
   assert.equal(mark[2], 36)
   assert.ok(Math.abs(mark[3] - 1.23) < .001)
   assert.deepEqual([...mark.slice(4, 7)], [0, 0, 0])
+  const lip = instances(solid, Shape.FireFront)
+  assert.ok(lip.length >= 7)
+  assert.ok(lip.every(row => row[0] === 56 && row[2] === 36 && row[3] >= 1.23))
+  const farthest = lip.sort((a,b)=>Math.hypot(b[4],b[6])-Math.hypot(a[4],a[6]))[0]
+  assert.ok(farthest[4] > 0 && Math.abs(farthest[6]/farthest[4] - 6/14) < .001)
+  const embers = instances(fx['sparks'], Shape.Ember)
+  assert.equal(embers.length, lip.length)
+  assert.ok(embers.every(row => row[3] > 1.36 && row[5] > 0))
   battle.fx.length = 0
   const pause = solid['data'].slice()
   fx.begin(1.23, 0); fx.finish()
@@ -60,6 +69,21 @@ test('dragon plume follows the mouth, reaches its mark and only then raises grou
   fx.begin(8, STEP); fx.finish()
   assert.equal(scene.meshes.length, 2)
   assert.ok(scene.meshes.every(m => !m.isVisible))
+})
+
+test('fire sweeps follow uphill and downhill surfaces and cap concurrent impacts', t => {
+  const {battle,fx,solid,sparks} = fixture(t)
+  fx['ctx'].ground = (x:number) => (x-28)*.4
+  for (let i=0;i<3000;i++) {
+    battle.fx.push({k:'impact',x:28,y:18,side:1,a:2,b:0,n:1,id:'drake'})
+  }
+  fx.begin(1, STEP); fx.finish()
+  const lip = instances(solid, Shape.FireFront)
+  assert.equal(lip.length, 3*9)
+  assert.ok(lip.some(row => row[5] > 0) && lip.some(row => row[5] < 0))
+  assert.ok(lip.every(row => Math.abs(row[5]-row[4]*.2) < .001))
+  assert.equal(instances(solid, Shape.Scoria).length, lip.length)
+  assert.ok(solid['count'] < 260 && sparks['count'] < 260)
 })
 
 test('lightning branches land in sequence and leave the troops visible', t => {
@@ -71,6 +95,7 @@ test('lightning branches land in sequence and leave the troops visible', t => {
   assert.ok(bolts.every(row => row[3] >= 1 && row[3] < 1.3))
   assert.equal(instances(solid, Shape.Cinders).length, 1)
   assert.equal(instances(solid, Shape.Flame).length, 0)
+  assert.equal(instances(solid, Shape.FireFront).length, 0)
 })
 
 test('the second warden strike switches from a sword arc to a shield ring at contact', t => {
@@ -85,6 +110,9 @@ test('the second warden strike switches from a sword arc to a shield ring at con
   fx.begin(1.02, .05); fx.finish()
   assert.equal(instances(sparks, Shape.Cut).length, 1)
   assert.equal(instances(sparks, Shape.Bash).length, 1)
+  const contacts = instances(sparks, Shape.Clash)
+  assert.equal(contacts.length, 2)
+  assert.ok(contacts.every(row => row[4]<0) && contacts[0][5] > contacts[1][5])
   assert.ok(instances(sparks, Shape.Spark).length > 0)
   assert.ok(instances(sparks, Shape.Spark).some(row => row[3] > 1.02 && row[4] > 0))
 })
@@ -159,10 +187,13 @@ test('reduced motion retains hit location while suppressing the billowing dust a
   assert.equal(instances(sparks, Shape.Wave).length, 1)
   assert.equal(instances(solid, Shape.Skid).length, 0)
   assert.equal(instances(sparks, Shape.BowWave).length, 0)
+  assert.equal(instances(solid, Shape.EarthFront).length, 0)
   battle.fx.length = 0
   battle.fx.push({ k: 'impact', x: 28, y: 18, side: 1, a: 2, b: 0, n: 1, id: 'drake' })
   fx.begin(.5, STEP); fx.finish()
   assert.equal(instances(solid, Shape.Cinders).length, 0)
+  assert.equal(instances(solid, Shape.FireFront).length, 0)
+  assert.equal(instances(sparks, Shape.Ember).length, 0)
 })
 
 test('wingtip condensation follows each continuous dive independently', t => {
@@ -198,13 +229,20 @@ test('a galloping rider pushes the impact forward and thrown troops kick up dust
   assert.ok(Math.abs(wave[0][4] - Math.cos(angle)) < .00001)
   assert.ok(Math.abs(wave[0][6] - Math.sin(angle)) < .00001)
   const wash = instances(solid, Shape.BowWave)[0]
+  const roll = instances(solid, Shape.EarthFront)
+  assert.equal(roll.length, 3)
+  assert.ok(roll.every(row => row[4]*Math.cos(angle)+row[6]*Math.sin(angle)>0))
+  assert.ok(roll[0][14] > roll[1][14] && roll[2][14] > roll[1][14])
   const skid = instances(solid, Shape.Skid)[0]
   assert.deepEqual(wash.slice(4, 7), wave[0].slice(4, 7))
   assert.deepEqual(skid.slice(4, 7), wave[0].slice(4, 7))
   assert.ok(wash[3] > wave[0][3] && wash[11] > wave[0][11])
   assert.equal(instances(sparks, Shape.Wave).length, 0)
   assert.equal(instances(solid, Shape.Gust).length, 0)
+  battle.px[i] = battle.x[i]-.3
   fx.begin(.91, STEP); fx.finish()
   fx.begin(.94, .03); fx.finish()
   assert.equal(instances(solid, Shape.Gust).length, 1)
+  const landing = instances(solid, Shape.Skid).find(row => row[3] > .9)
+  assert.equal(landing?.[4], 1)
 })

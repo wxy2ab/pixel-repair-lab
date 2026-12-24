@@ -92,8 +92,8 @@
 
 ```sh
 node --import tsx scripts/verify-flying-dragon-host.mjs test-results-siege/before.json 900 --siege --prior
-node --import tsx scripts/verify-flying-dragon-host.mjs test-results-siege/after.json 900 --siege
-node --import tsx scripts/verify-flying-dragon-host.mjs test-results-siege/extra.json 900 --siege --extra
+node --import tsx scripts/verify-flying-dragon-host.mjs test-results-siege/after.json 900 --siege --before-fronts
+node --import tsx scripts/verify-flying-dragon-host.mjs test-results-siege/extra.json 900 --siege --extra --before-fronts
 ```
 
-在游戏地址后加 `?mass=3000&watch=1&map=lava&seed=15137&side=red` 可观战页首对局。改成 `side=blue` 换边。用 `map=bridges` 进入双桥河谷，追加 `&mirror=1` 翻转南北。
+在游戏地址后加 `?mass=3000&watch=1&map=lava&seed=15137&side=red` 可用当前规则重开页首种子。改成 `side=blue` 换边。用 `map=bridges` 进入双桥河谷，追加 `&mirror=1` 翻转南北。

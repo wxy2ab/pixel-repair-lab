@@ -282,6 +282,12 @@ class Flight {
     const leadSide = kind==='drake' ? 1 : kind==='wyvern' ? -1 : 0
     const sweep = leadSide && !dropping ? ease((.415-hit)*5.83)*ease((hit+.244)*5.16) : 0
     const trim = leadSide*(.124*stoop-.172*brake+.132*drive)
+    // Keep these poses relative to the actual landing tick. The shoulder
+    // leads the folding wing and the wrist only catches up on the way out.
+    const load=leadSide ? charge*ease((.818-hit)*5.7) : 0
+    const punch=leadSide ? release*(kind==='drake' ? 1.13 : .94) : 0
+    const spread=leadSide ? catchWing+.728*brake : 0
+    const kick=leadSide ? drive*(kind==='drake' ? 1.08 : .85) : 0
     const vent = charge*(.5+.5*cos(timeToFire*31))
     const stroke=(t-this.firstStroke)*cadence[kind]+.24
     const wingbeat=stroke-.212*cos(stroke)
@@ -297,27 +303,30 @@ class Flight {
       this.follow(t,strike,charge,lock,aimYaw,slope,recoil)
     } else {
       const lean=this.pitch-.218*recovery-.097*hurt+.238*dive-.141*thrust-.148*charge-.129*recoil+.12*stoop+.084*release-.086*catchWing
+        -.059*load+.093*punch-.137*kick
       const bank=this.bank*(1-.73*lock)+trim
       mesh.rotation.set(lean,this.yaw,bank)
       // Sweep back, then present the primaries as the downstroke takes the load.
       const tuck = 1-flap
       mesh.position.y += -.332*force*beat-.062*hurt-.213*crouch*this.size+.602*recoil+.471*drive-.217*stoop
-      const pull=this.size*(.472*charge+(kind==='drake' ? 1.023 : .842)*recoil-.421*strike*(1-recoil)-.318*release)
+        +.392*load-.415*punch+.44*kick
+      const pull=this.size*(.472*charge+(kind==='drake' ? 1.023 : .842)*recoil-.421*strike*(1-recoil)-.318*release
+        +.234*load-.322*punch)
       mesh.position.x-=sin(this.yaw)*pull
       mesh.position.z-=cos(this.yaw)*pull
       joint.chest.setScale(local.set(1+.025*breathe+.097*charge,1+.028*breathe+.115*charge-.053*recoil,1-.037*charge+.074*release))
-      joint.throat.setScale(local.setAll(.64+.683*charge+.143*vent+.5*strike))
+      joint.throat.setScale(local.setAll(.64+.683*charge+.143*vent+.5*strike+.198*load))
       // Share the aiming correction across the cervical chain. Account for
       // the open lower jaw so the breath leaves between the upper fangs.
       const yaw=clamp(aimYaw,-1.36,1.36)*lock
       const nod=clamp(slope-lean-.25,-.54,.963)*lock
       const free=1-lock
       joint.neck.setYawPitchRoll(.112*observation*tuck+yaw*.18,
-        (.06*breathe+.031*beat*force+.12*strike-.15*recovery-.22*charge)*free+.22*nod-.08*recoil,0)
+        (.06*breathe+.031*beat*force+.12*strike-.15*recovery-.22*charge)*free+.22*nod-.08*recoil-.119*load+.117*punch,0)
       joint.nape.setYawPitchRoll(.12*observation*tuck+yaw*.33,
         (.071*sin(t*2.25+this.phase-.45)+strike*.205-.12*recovery-.131*charge)*free+.33*nod,.052*observation-.26*bank)
       joint.head.setYawPitchRoll(.104*sin(t*1.12)*tuck+yaw*.49,
-        (.06+.24*strike-.147*recovery-.055*beat*force-.129*charge)*free+.45*nod+.073*recoil,.11*hurt-.23*bank)
+        (.06+.24*strike-.147*recovery-.055*beat*force-.129*charge)*free+.45*nod+.073*recoil+.142*load-.117*punch,.11*hurt-.23*bank)
       for (let i=0; i<10; i++) {
         const curve = sin(t*2.66+this.phase-i*.56)
         const lash=.119*sin((hit+i*.052)*8.51)*ease((hit+.72)*3)*ease((.39-hit)*4)
@@ -330,15 +339,21 @@ class Flight {
       }
       const flare=kind==='wyvern' ? .34*brake+.128*recoil : .086*brake
       for (const s of sides) {
-        joint['frill'+s].setYawPitchRoll(s*(-.491*charge-.36*strike-.081*recoil-.072*vent),-.177*strike,
+        // The cheek web unfolds towards the camera before the jaw snaps
+        // open and streams aft under the first surge of breath.
+        const frill=joint['frill'+s]
+        if(leadSide)frill.setScale(local.set(1+.126*load,.857+.505*load+.311*strike,1-.129*load+.147*punch))
+        frill.setYawPitchRoll(s*(-.491*charge-.36*strike-.081*recoil-.072*vent-.166*load+.172*punch),-.177*strike,
           s*(.039*breathe+.177*charge-.116*recoil))
-        joint['shoulder'+s].setYawPitchRoll(s*(tuck*.32+.126*beat*force-.168*strike+.405*dive+.164*stoop),
+        joint['shoulder'+s].setYawPitchRoll(s*(tuck*.32+.126*beat*force-.168*strike+.405*dive+.164*stoop+.079*punch-.078*spread),
           -.17*charge+.156*recoil,
-          s*(.79*tuck+.145+.607*beat*force+.035*breathe+.455*charge-.195*dive+.122*brake+.256*recoil-.297*drive+.147*catchWing)-.214*bank+trim*.71)
+          s*(.79*tuck+.145+.607*beat*force+.035*breathe+.455*charge-.195*dive+.122*brake+.256*recoil-.297*drive+.147*catchWing
+            +.155*load+.136*spread-.269*kick)-.214*bank+trim*.71)
         joint['elbow'+s].setYawPitchRoll(s*(.4*tuck+.286*dive-.162*recoil+.121*stoop),0,
-          s*(-.63*tuck+.281*sin(wingbeat-.71)*force+.112*strike+.116*brake))
+          s*(-.63*tuck+.281*sin(wingbeat-.71)*force+.112*strike+.116*brake-.162*punch+.093*spread))
         joint['fan'+s].setYawPitchRoll(s*(tuck*.36+.133*sin(wingbeat-.98)*force+.225*dive+.18*flare),
-          -.126*tuck-.356*dive-.139*strike+flare,s*(-.593*tuck-.103+.313*sin(wingbeat-1.34)*force-.161*recoil))
+          -.126*tuck-.356*dive-.139*strike+flare-.109*punch+.115*kick,
+          s*(-.593*tuck-.103+.313*sin(wingbeat-1.34)*force-.161*recoil-.071*spread+.211*kick))
         joint['tip'+s].setYawPitchRoll(s*(.136*tuck+.057*sin(wingbeat-1.7)*force),
           .11*flap+.105*stoop,s*(-.113*tuck-.089*charge+.216*sin(wingbeat-1.97)*force+.116*drive-.19*catchWing))
       }

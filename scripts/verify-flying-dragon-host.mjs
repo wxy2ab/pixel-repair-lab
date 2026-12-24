@@ -6,26 +6,33 @@ import { W,H } from '../src/web/minigames/flying-dragon-legion/maps.ts'
 import { mkdir,writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
+const [output,seconds]=process.argv.slice(2).filter(s=>!s.startsWith('--'))
 const mirrorFlag=process.argv.includes('--mirror')
 const pairs=process.argv.includes('--pairs')
 const old=process.argv.includes('--previous')
 const comparison=process.argv.includes('--unmanaged')
-const combined=process.argv.includes('--siege')
+const fronts=process.argv.includes('--fronts')
+const combined=fronts || process.argv.includes('--siege')
+const previousFronts=process.argv.includes('--before-fronts')
 const prior=process.argv.includes('--prior')
 const routes=combined||process.argv.includes('--routes')||process.argv.includes('--valley')
-// The extra pairs are reserved for checking the tuned rules on unseen seeds.
-const seeds=combined && process.argv.includes('--extra') ? [['bridges',21179,true],['lava',22751,false],['bridges',24317,false],['lava',25913,true]]
+// Use identical seeds and orientations across maps. Reserve the last two seeds for validation.
+// --fronts --mirror repeats each pair with the opposite north/south orientation.
+const seeds=fronts ? [[27641,false],[29327,true],[31469,true],[33703,false],[35831,true],[37951,false]]
+    .flatMap(([seed,flip])=>['bridges','lava'].map(map=>[map,seed,mirrorFlag?!flip:flip]))
+  : combined && process.argv.includes('--extra') ? [['bridges',21179,true],['lava',22751,false],['bridges',24317,false],['lava',25913,true]]
   : combined?[["bridges",14033,false],["lava",15137,false],["bridges",16651,true],["lava",17581,true],["bridges",18211,false],["lava",19309,false]]
   : process.argv.includes('--valley')? [['bridges',11213,false],['bridges',12739,true]]
   : [['isles',6143,false],['isles',7291,true],['bridges',8647,false],['lava',9781,false]]
 const subset=process.argv.find(s=>s.startsWith('--set='))?.slice(6).split(',').map(Number)
 const slot=Number(process.argv.find(s=>s.startsWith('--slot='))?.slice(7)??-1)
-const limit=Number(process.argv[3]??930)
+const limit=Number(seconds??930)
+if(!Number.isFinite(limit)||limit<=0)throw Error('Expected a positive duration in seconds')
 const area=()=>({samples:0,close:0,queued:0,peak:0})
 function run(map,seed,side=0,mirrored=mirrorFlag) {
   const mission={free:{mass:3000,map,side,band:'medium',mirror:mirrored,twist:'none'},seed}
   // --previous predates field reserves. --unmanaged replays the first field reserve rules.
-  const game=new Sortie(mission,old||comparison||prior?{version:3,march:true,rightOfWay:prior,fieldReserves:!old,tick:0,mission,commands:[]}:undefined)
+  const game=new Sortie(mission,old||comparison||prior||previousFronts?{version:3,march:true,jointAdvance:previousFronts,rightOfWay:prior||previousFronts,fieldReserves:!old,tick:0,mission,commands:[]}:undefined)
   const orders={relief:0,advance:0,wing:0},wait=[],line=[],timing=[]
   let last=0
   const b=game.battle
@@ -43,6 +50,11 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
   const avoiding=new Set(),rerouted=new Set()
   const roads=b.field.lanes
   const push={mid60:[0,0],split:[0,0],sieges:[0,0],spotted:[0,0],breach:null,ram:0,escorted:0,blueFiles:roads.map(()=>0)}
+  // Match the north-to-south lanes even when the map is mirrored.
+  const spans=fronts?[...b.field.bridges].sort((a,b)=>a.at[1]-b.at[1]):b.field.bridges
+  const decks=spans.map(p=>({...area(),y:p.at[1],mid:[0,0],waiting:[0,0]}))
+  const sorties=[new Set(),new Set()]
+  const periods=[0,0],split=[0,0]
   const attacked=new Set(),observed=new Set(),cover=new Set()
   const frames=[]
   function observe(){
@@ -69,6 +81,13 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
         const key=team+'-'+order.starts
         if(!attacked.has(key)){attacked.add(key);push.sieges[team]++}
         if(order.spotted&&!observed.has(key)){observed.add(key);push.spotted[team]++}
+      }
+      if(sec>=60 && sec<=180){
+        const total=counts[team].reduce((a,c)=>a+c,0)
+        if(total>=40){
+          periods[team]++
+          if(Math.max(...counts[team])<=total*.78)split[team]++
+        }
       }
       if(sec<=60){
         const total=counts[team].reduce((a,c)=>a+c,0)
@@ -101,7 +120,7 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
       if(c.cover && b.fighting[i])covering.add(c.id)
       if(c.drill!=='wedge')continue
       if(c.maneuver===1||c.maneuver===2)wing.add(c.id)
-      if(c.maneuver===2)sweeps.add(c.id)
+      if(c.maneuver===2){sweeps.add(c.id);sorties[b.side[i]].add(c.id)}
       const target=b.target[i]
       if(sweeps.has(c.id)&&b.fighting[i]&&target>=0&&b.gen[target]===b.tgen[i]&&UNITS[b.type[target]].range>3)rear.add(c.id)
     }
@@ -117,6 +136,7 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
       live.push(i)
       if(b.ticks<=900)cells[Math.floor(b.y[i])*W+Math.floor(b.x[i])].push(i)
     }
+    const occupancy=decks.map(()=>0)
     let atBridge=0,atGate=0
     for(const i of live) {
       const x=b.x[i],y=b.y[i],c=b.formationOf(i),key=b.gen[i]*4096+i
@@ -126,11 +146,11 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
         if(b.regroup[i])assemblies.add(c.id)
         if(b.charges[i]>1)repeats.add(key)
       }
-      const deck=b.field.bridges.findIndex(p=>Math.abs(x-p.at[0])<=p.length*.5+2 && Math.abs(y-p.at[1])<=p.width*.5+2)
-      if(deck>=0 && !crossings.has(key) && Math.abs(x-b.field.bridges[deck].at[0])<1) {
+      const deck=spans.findIndex(p=>Math.abs(x-p.at[0])<=p.length*.5+2 && Math.abs(y-p.at[1])<=p.width*.5+2)
+      if(deck>=0 && !crossings.has(key) && Math.abs(x-spans[deck].at[0])<1) {
         lanes[deck][b.side[i]]++
         crossings.add(key)
-        if(b.ticks<=900){traffic.clearance++;push.mid60[b.side[i]]++}
+        if(b.ticks<=900){decks[deck].mid[b.side[i]]++;traffic.clearance++;push.mid60[b.side[i]]++}
         if(!b.side[i])push.blueFiles[deck]++
       }
       if(b.ticks>900)continue
@@ -140,6 +160,7 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
         for(let u=Math.max(0,Math.floor(x)-1);u<=Math.min(W-1,Math.floor(x)+1)&&!close;u++)
           for(const j of cells[v*W+u])if(i!==j && (x-b.x[j])**2+(y-b.y[j])**2<.36){close=true;break}
       const stuck=!b.fighting[i] && Math.hypot(x-b.px[i],y-b.py[i])*15<.45
+      if(deck>=0 && stuck)decks[deck].waiting[b.side[i]]++
       if(deck>=0||door){
         // How often is an actual returning rider squeezed against a friendly
         // file advancing into the same opening? Count samples, not pairs.
@@ -156,22 +177,23 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
         stopped.set(key,stuck?(stopped.get(key)??0)+1:0)
         slowest=Math.max(slowest,stopped.get(key))
       }else stopped.delete(key)
-      for(const a of [all,deck>=0?bridge:null,door?gate:null])if(a){
+      for(const a of [all,deck>=0?bridge:null,deck>=0?decks[deck]:null,door?gate:null])if(a){
         a.samples++
         if(close)a.close++
         if(stuck)a.queued++
       }
-      if(deck>=0)atBridge++
+      if(deck>=0){atBridge++;occupancy[deck]++}
       if(door)atGate++
     }
+    for(const [i,n] of occupancy.entries())decks[i].peak=Math.max(decks[i].peak,n)
     bridge.peak=Math.max(bridge.peak,atBridge)
     gate.peak=Math.max(gate.peak,atGate)
     all.peak=Math.max(all.peak,live.length)
   }
-  for(const a of [all,bridge,gate])for(const name of ['close','queued'])a[name+'Pct']=+(a[name]*100/(a.samples||1)).toFixed(2)
+  for(const a of [all,bridge,gate,...decks])for(const name of ['close','queued'])a[name+'Pct']=+(a[name]*100/(a.samples||1)).toFixed(2)
   traffic.yielding=avoiding.size
   traffic.rerouted=rerouted.size
-  const result={map,seed,side,mirrored,traffic,...(combined?{push,frames}:{}),orders,last:timing.length===atStart?last:null,median:timing[Math.floor(atStart/2)]??null,wait,line,atStart,peak,seconds:+b.time.toFixed(2),winner:b.winner,lanes,all,bridge,gate,longestStop:+(slowest/3).toFixed(2),
+  const result={map,seed,side,mirrored,traffic,...(fronts?{decks,periods,split,wings:sorties.map(s=>s.size)}:{}),...(combined?{push,frames}:{}),orders,last:timing.length===atStart?last:null,median:timing[Math.floor(atStart/2)]??null,wait,line,atStart,peak,seconds:+b.time.toFixed(2),winner:b.winner,lanes,all,bridge,gate,longestStop:+(slowest/3).toFixed(2),
     flanking:wing.size,sweeps:sweeps.size,rear:rear.size,staged:holding.size,releaseSeconds:waves.size,cover:covering.size,
     slams,switched:switched.size,assemblies:assemblies.size,repeatRiders:repeats.size}
   console.log(JSON.stringify(result))
@@ -181,7 +203,7 @@ const report=routes ? seeds.flatMap(([map,seed,flip],i)=>(subset?subset.includes
   : pairs ? ['isles','bridges','lava'].flatMap((map,i)=>[0,1].map(side=>run(map,3031+i,side)))
   : mirrorFlag ? [run('isles',4051),run('isles',4052,1)]
   : ['isles','bridges','lava'].map((map,i)=>run(map,3031+i))
-if(process.argv[2]){
-  await mkdir(dirname(process.argv[2]),{recursive:true})
-  await writeFile(process.argv[2],JSON.stringify(report,null,2)+'\n')
+if(output){
+  await mkdir(dirname(output),{recursive:true})
+  await writeFile(output,JSON.stringify(report,null,2)+'\n')
 }

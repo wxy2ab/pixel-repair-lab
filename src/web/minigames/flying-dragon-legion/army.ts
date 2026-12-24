@@ -9,7 +9,7 @@ import { UNITS } from './content'
 import { STEP, FLING, meleePhase } from './engine'
 import { LegionRig, sizeOf, turn, airborne, mounted, contactPose } from './armyRig'
 import { armourSwatches, figure } from './armyFigures'
-import { type Platoon, frames, clips, impactFrames, shadowBatch, vatBatch, alternates } from './armyVat'
+import { type Platoon, frames, clips, impactFrames, strikeFrame, shadowBatch, vatBatch, alternates } from './armyVat'
 
 const near=[14,20,27,33], medium=[39,55,72,84], rigLimit=[6,14,24,36]
 const bodies=80
@@ -278,7 +278,7 @@ export class Army {
         const batch=this.batches[key]??=vatBatch(scene,def,this.baker,far,this.capacity)
         const swing=alternates(id)&&(Math.floor(s.strike)&1) ? clips.hook:clips.swing
         const frame=dead ? clips.fall+frames*s.fall : s.collision>0 ? clips.impact+impactFrames*(1-s.collision):
-          s.attack>.48 ? swing+frames*(s.strike%1):
+          s.attack>.48 ? swing+(alternates(id)||mounted(id) ? strikeFrame(s.strike%1):frames*(s.strike%1)):
           s.regroup>.46 ? clips.regroup+frames*(s.cycle%1):
           alternates(id)&&s.charge>.45 ? clips.wall+frames*(s.cycle%1):
           mounted(id)&&s.charge>.45 ? clips.charge+frames*(s.cycle%1):
