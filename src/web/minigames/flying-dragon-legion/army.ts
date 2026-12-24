@@ -242,6 +242,7 @@ export class Army {
         const frame=dead ? clips.fall+frames*s.fall : s.collision>0 ? clips.impact+impactFrames*(1-s.collision):
           s.attack>.48 ? swing+frames*(s.strike%1):
           s.regroup>.46 ? clips.regroup+frames*(s.cycle%1):
+          alternates(id)&&s.charge>.45 ? clips.wall+frames*(s.cycle%1):
           mounted(id)&&s.charge>.45 ? clips.charge+frames*(s.cycle%1):
           s.stride>.07||airborne(id) ? clips.walk+frames*(s.cycle%1):clips.idle+frames*((now*.52+i*.37)%1)
         batch.put(s.x,s.y,s.z,s.yaw,s.size,frame,tier-1,hot ? .46:s.hit*.32,(cold ? 2:0)+s.hit)

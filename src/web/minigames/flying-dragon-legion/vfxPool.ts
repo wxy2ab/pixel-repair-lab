@@ -8,7 +8,7 @@ import { ShaderLanguage } from '@babylonjs/core/Materials/shaderLanguage'
 import { Constants } from '@babylonjs/core/Engines/constants'
 import type { Scene } from '@babylonjs/core/scene'
 
-export enum Shape { Spark, Smoke, Flame, Beam, Arrow, Wave, Seal, Scorch, Shard, Flash, Cut, Crystal, Focus, Jet, Gust, Bash, BowWave }
+export enum Shape { Spark, Smoke, Flame, Beam, Arrow, Wave, Seal, Scorch, Shard, Flash, Cut, Crystal, Focus, Jet, Gust, Bash, BowWave, Skid, Cinders }
 
 // Only the declarations and stage inputs differ between the two little
 // programs. Generate native WGSL directly, without a remote GLSL transpiler.
@@ -64,15 +64,17 @@ void main() {
   ${vec(4,'point')} = eye*vec4(center,1.0);
   ${vec(2,'uv')} = quad;
   ${num('opacity')} = attrs.w*(1.0-age);
-  if (form == 16.0) {
+  if (form == 16.0 || form == 17.0) {
     ${vec(2,'heading')} = velocity.xz;
     ${vec(2,'fan')} = heading*quad.y+vec2(-heading.y,heading.x)*quad.x;
     ${num('advance')} = width*(0.16+age*(1.72-0.88*age));
+    if (form == 17.0) { advance = width; }
     point = eye*vec4(anchor.xyz+vec3(fan.x*advance,height,fan.y*advance),1.0);
-  } else if ((form >= 5.0 && form <= 7.0) || form == 14.0) {
+  } else if ((form >= 5.0 && form <= 7.0) || form == 14.0 || form == 18.0) {
     if (form == 5.0) { width *= 0.2+0.88*(1.0-(1.0-age)*(1.0-age)); }
     if (form == 6.0) { opacity = attrs.w*(1.0-smoothstep(0.61,1.0,age)); }
     if (form == 14.0) { width *= 0.25+age*(1.48-0.73*age); }
+    if (form == 18.0) { width *= 0.23+0.77*smoothstep(0.0,0.16,age); }
     point = eye*vec4(center+width*vec3(quad.x,0.0,quad.y),1.0);
   } else if (form == 3.0 || form == 13.0) {
     ${vec(4,'base')} = eye*vec4(anchor.xyz,1.0);
@@ -157,9 +159,26 @@ void main() {
     ${num('curl')} = sin(46.0*travel-2.0*age+uv.y*4.0);
     ${num('spread')} = 0.12+travel*(0.79+tongue*1.36+0.084*curl);
     ${num('dist')} = abs(uv.y+travel*tongue)/spread;
-    ${num('core')} = 1.0-smoothstep(0.03,0.31,dist);
-    color = mix(color,vec3(1.0,0.96,0.69),core*0.89+(1.0-core)*0.19*(0.5+0.5*curl));
-    opacity *= (1.0-smoothstep(0.28,1.0,dist))*(1.0-smoothstep(0.72,1.04,travel+tongue));
+    ${num('core')} = 1.0-smoothstep(0.02,0.25,dist);
+    ${num('twist')} = sin(17.0*travel-1.5*age+uv.y*7.0);
+    ${num('strand')} = 1.0-smoothstep(0.018,0.19,abs(dist-0.54-0.15*twist));
+    color = mix(color,vec3(1.0,0.94,0.68),0.78*core+0.42*strand);
+    opacity *= (1.0-smoothstep(0.23,1.0,dist)+0.38*strand)*(1.0-smoothstep(0.66,1.04,travel+tongue+twist*0.064));
+  } else if (form == 17.0) {
+    ${num('run')} = uv.y*0.5+0.5;
+    ${num('rut')} = abs(uv.x+0.022*sin(21.0*uv.y))-0.12-0.51*run*run;
+    ${num('furrow')} = min(abs(rut),abs(uv.x+0.034*cos(16.0*uv.y))+0.068*run);
+    color = mix(color,vec3(0.95,0.76,0.48),smoothstep(0.02,0.11,rut));
+    opacity *= (1.0-smoothstep(0.018,0.162-0.098*run,furrow))*smoothstep(0.0,0.19,run);
+    opacity *= 1.0-smoothstep(0.03,0.32,run-min(0.68,age*5.4));
+  } else if (form == 18.0) {
+    ${num('az')} = ${webgpu?'atan2':'atan'}(uv.y,uv.x+0.00001);
+    ${num('crack')} = 0.94*abs(fract(d*5.2+uv.x*1.6)-0.5)+0.6*abs(fract(d*11.0+uv.y*3.1)-0.5);
+    ${num('fault')} = abs(sin(5.0*az+sin(3.0*az+8.0*d)*0.47+crack))*(d+0.07);
+    ${num('rim')} = abs(d-0.73+0.092*sin(az*8.0)+0.051*cos(az*19.0)+0.11*crack);
+    ${num('heat')} = 1.0-smoothstep(0.003,0.091,min(fault,rim));
+    color = mix(color,vec3(1.0,0.96,0.79),0.68*(1.0-smoothstep(0.0,0.023,min(fault,rim))));
+    opacity *= (0.14+0.86*heat)*(1.0-smoothstep(0.55,0.95,d));
   } else if (form == 16.0) {
     ${num('rim')} = abs(d-0.89);
     ${num('wave')} = 1.0-smoothstep(0.015,0.091,rim);
@@ -171,12 +190,14 @@ void main() {
     ${num('ring')} = abs(d-0.87+0.024*ripple);
     opacity *= (0.32+0.68*smoothstep(-1.1,0.44,ripple))*(1.0-smoothstep(0.016,0.135,ring));
   } else if (form == 15.0) {
-    opacity *= (1.0-smoothstep(0.02,0.147,abs(d-0.73)))+0.78*(1.0-smoothstep(0.0,0.6,d));
+    ${num('rays')} = abs(sin(7.0*${webgpu?'atan2':'atan'}(uv.y,uv.x+0.00001)));
+    opacity *= (1.0-smoothstep(0.01,0.113,abs(d-0.67)))+0.82*(1.0-smoothstep(0.035,0.22,rays))*(1.0-smoothstep(0.38,0.97,d));
   } else if (form == 10.0) {
     ${num('blade')} = abs(d-0.79+0.054*uv.x);
     ${num('taper')} = smoothstep(-0.11,0.85,uv.y);
     color = mix(color,vec3(1.0,0.97,0.86),0.86*(1.0-smoothstep(0.015,0.049,blade)));
-    opacity *= (1.0-smoothstep(0.009,0.027+0.144*taper,blade))*smoothstep(-0.07,0.57,uv.y);
+    ${num('glint')} = 1.0-smoothstep(0.005,0.046,abs(d-0.575+0.12*uv.x));
+    opacity *= (1.0-smoothstep(0.009,0.027+0.122*taper,blade)+glint*0.66)*smoothstep(-0.07,0.48,uv.y);
     opacity *= 1.0-smoothstep(0.14,1.13,abs(uv.x-age*1.17+0.47));
   } else if (form == 12.0) {
     ${num('core')} = 1.0-smoothstep(0.12,0.63,d);

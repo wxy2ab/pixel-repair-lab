@@ -1,6 +1,6 @@
 import { UNITS } from './content'
 import type { Battle } from './engine'
-import type { Field } from './maps'
+import { H, type Field } from './maps'
 import type { Company } from './formations'
 import type { Side } from './types'
 
@@ -9,6 +9,7 @@ import type { Side } from './types'
  * summing the head counts attached to a route name. */
 export interface Crossing {
   x:number; y:number; width:number; half:number; gate:boolean
+  returning?:[number,number]
   routes:number[]
   inside:[number,number]
   load:[number,number]
@@ -23,7 +24,7 @@ export function stations(field:Field) {
       for(const [i,p] of l.way.entries())if(Math.abs(p[0]-x)<3 && Math.abs(p[1]-y)<2.5)index=i
       return index
     })
-    list.push({x,y,width,half,gate,routes,inside:[0,0],load:[0,0],bookings:[0,0]})
+    list.push({x,y,width,half,gate,routes,returning:[0,0],inside:[0,0],load:[0,0],bookings:[0,0]})
   }
   for(const p of field.bridges)add(...p.at,p.width,p.length*.5,false)
   for(const w of field.walls)if(w.kind==='gate')add(w.x,w.y,Math.hypot(w.bx-w.ax,w.by-w.ay),1,true)
@@ -32,12 +33,15 @@ export function stations(field:Field) {
 
 export function countQueues(list:Crossing[],b:Battle) {
   for(const p of list){
+    if(p.returning)p.returning[0]=p.returning[1]=0
     p.inside[0]=p.inside[1]=0
     p.load[0]=p.load[1]=0
     p.bookings[0]*=.72;p.bookings[1]*=.72
     for(let i=0;i<b.top;i++){
       if(!b.alive[i] || Math.abs(b.y[i]-p.y)>p.width*.5+3.5)continue
       const side=b.side[i], ahead=(p.x-b.x[i])*(side?-1:1)
+      if(b.config.rightOfWay && p.returning && Math.abs(ahead)<p.half+5 && b.formationOf(i)?.maneuver===4)
+        p.returning[side]++
       if(ahead< -p.half-1 || ahead>p.half+8 || UNITS[b.type[i]].armor==='air')continue
       if(Math.abs(ahead)<=p.half+1.9 && Math.abs(b.y[i]-p.y)<p.width*.5+1)p.inside[side]++
       // A stopped front row weighs more than a freely moving column.
@@ -46,9 +50,24 @@ export function countQueues(list:Crossing[],b:Battle) {
     }
   }
 }
+// Use a consistent outside file on both the gate and the bridge. A
+// returning troop keeps its shoulder even when the adjacent road clears.
+export const outside=(p:Crossing)=>p.y<H/2?-1:1
+export function openingAt(list:Crossing[],x:number,y:number) {
+  let best=10,opening:Crossing|undefined
+  for(const p of list) {
+    const d=Math.abs(x-p.x)-p.half
+    if(d>=best || Math.abs(y-p.y)>p.width*.5+3.5)continue
+    best=d;opening=p
+  }
+  return opening
+}
+export function returningCost(p:Crossing,side:Side) {
+  return Math.min(26,(p.returning?.[side]??0)*4)
+}
 function cost(p:Crossing,side:Side,rider:boolean) {
   // Convert load to an estimated detour length. A wider span clears faster.
-  return ((p.load[side]+p.bookings[side])*.85+p.load[1-side]*(rider?.84:.4))*5.5/p.width
+  return returningCost(p,side)+((p.load[side]+p.bookings[side])*.85+p.load[1-side]*(rider?.84:.4))*5.5/p.width
 }
 
 /** Check before committing to a span. Reserve room on the alternate road as
@@ -85,6 +104,7 @@ export function orders(list:Crossing[],c:Company,b:Battle,ordered:boolean) {
     if(delay<best){best=delay;choice=p;lane=route}
   }
   if(!choice)return
+  if(returningCost(stop,side)>returningCost(choice,side))c.diverted=true
   c.road=lane
   c.lockUntil=b.ticks+100
   c.detour=true

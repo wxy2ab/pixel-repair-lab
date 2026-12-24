@@ -1,10 +1,10 @@
 import type { Battle } from './engine'
 import type { Company } from './formations'
-import type { Crossing } from './crossings'
+import { returningCost, type Crossing } from './crossings'
 import { W } from './maps'
 import { UNITS } from './content'
 
-const line=()=>({front:0,archers:0,contact:0,marching:0,queue:0})
+const line=()=>({front:0,archers:0,contact:0,marching:0,queue:0,returning:0})
 const depth=(side:number,x:number)=>side?W-x:x
 
 /** Sample both fronts before issuing either army's orders. Strength includes
@@ -38,6 +38,7 @@ export function mobilize(b:Battle,openings:Crossing[],teams:(Company|null)[],lan
     for(const p of openings)for(const [n,r] of own.entries()){
       if(p.routes[n]<0)continue
       const capacity=p.width*(p.gate?4:p.half+3)
+      r.returning=Math.max(r.returning,returningCost(p,side))
       r.queue=Math.max(r.queue,p.inside[side]/capacity)
     }
     // Let the next ranks close up in the space left by the vanguard.
@@ -65,7 +66,7 @@ export function mobilize(b:Battle,openings:Crossing[],teams:(Company|null)[],lan
         const dy=Math.abs(c.y-way[side?way.length-1:0][1])
         const lane=own[n],foe=enemy[n]
         const opportunity=mounted?foe.archers*.65-foe.front*.47-lane.marching*.38:need(n)
-        return opportunity-24*lane.queue-1.65*dy+(n===c.road?10:0)
+        return opportunity-lane.returning-24*lane.queue-1.65*dy+(n===c.road?10:0)
       }
       if(c.automatic && assault?.lane!==road)for(let n=0;n<roads.length;n++){
         if(score(n)>score(road))road=n
@@ -76,6 +77,7 @@ export function mobilize(b:Battle,openings:Crossing[],teams:(Company|null)[],lan
       if(!urgent && e.front+r.contact<6)continue
       const change=road!==c.road
       if(change) {
+        if(own[c.road].returning>r.returning)c.diverted=true
         c.road=road
         c.lockUntil=b.ticks+108
         const way=roads[road].way
