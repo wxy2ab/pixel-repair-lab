@@ -58,6 +58,15 @@ function paint() {
           green=.878
         }
         if(v>.686 && v<.961 && abs(edge-.183-.541*(1-v))<.023) light*=.61
+        // Narrow, branching highlights link the central kite to the two
+        // trailing ribs, with a cool shadow immediately under each edge.
+        const bolt=abs(edge-.165-.54*(v-.249)-.066*sin(v*23))
+        if(v>.245 && v<.673 && edge<.43) {
+          if(bolt<.017) { light=1.14;red=.91;green=1 }
+          else if(bolt<.044) light*=.61
+        }
+        const arclet=abs(edge-.176)*.69+abs(v-.751)
+        if(arclet<.041) {light*=arclet<.018 ? 1.3 : .51; red=.47}
       } else if (panel===1) {
         // Deep garnet scallops with forked, swept tongues of fire.
         const tongue=abs(side-.51+.113*sin(13*v)+.039*sin(v*22))
@@ -80,6 +89,13 @@ function paint() {
         }
         const sparks=abs(edge-.263+.06*sin(21*v))+.54*abs(v-.552)
         if(sparks<.05)light*=sparks<.031 ? .52 : .77
+        const flare=abs(core-.021-.015*sin(42*v))
+        if(v>.278 && flame<.926 && flare<.043) {
+          const heat=(1-flare/.043)*Math.min(1,(v-.278)*7)
+          green+=heat*(1-green)
+          blue*=1-.53*heat
+          light+=.27*heat
+        }
       } else if (panel===2) {
         // Crystalline lattice under the frost dragon's pinions.
         const facet=abs((side*2.5+v*4)%1-.5)+abs(v*4%1-.5)

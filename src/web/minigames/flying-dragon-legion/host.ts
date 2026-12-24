@@ -12,7 +12,10 @@ export function musterHost(b:Battle) {
     const host:Company[]=[]
     const dir=side?-1:1, front=side?W-32:32
     const X=(col:number)=>Math.fround(front-dir*col*pitch)
-    const Y=(row:number)=>Math.fround(H/2+(row-(rows-1)/2)*pitch)
+    // A mirrored battlefield must mirror both the muster order and the
+    // release of each wing, including the first companies at the shared gate.
+    const reflect=b.config.pursuit && b.config.mirror?-1:1
+    const Y=(row:number)=>Math.fround(H/2+reflect*(row-(rows-1)/2)*pitch)
     const free=new Uint8Array(rows*columns)
     const gates=b.field.walls.filter(g=>g.kind==='gate')
     for(let col=0;col<columns;col++)for(let row=0;row<rows;row++){
@@ -26,14 +29,28 @@ export function musterHost(b:Battle) {
     for(let rank=0;rank<15;rank++)for(let file=0;file<10;file++){
       const column=rank*2.5, centre=file*5.6+2.3
       const x=X(column), y=Y(centre)
+      const bridge=b.config.pursuit && b.field.bridges.length>1 &&
+        b.field.bridges.find(p=>Math.abs(y-p.at[1])<2.25)
       const line=side?'warden':'talon'
       const group=(unit:string,n:number,depth=0,rider=false)=>{
-        const c=b.deploy(unit,side,x-dir*depth*pitch,y,n,-1,rider?3:1)
+        const c=b.deploy(unit,side,x-dir*depth*pitch,y,n,-1,rider?3:1,0,0,reflect)
         if(!c)return
         b.sides[side].stats.made+=c.members.length
         host.push(c)
         c.echelon=rank
         dispatch(c,b,rank,file)
+        // Fast scouts on the far wing cover the next wave while the
+        // vanguard takes the first span. Leave narrow decks staggered.
+        if(bridge && bridge.width>=5 && rank===0 && !side && file>=5 && rider){
+          c.release=(c.release??0)+9
+          c.waiting=true
+        }
+        if(bridge && bridge.width<5 && rank===0){
+          c.release=rider && depth?6:0
+          c.waiting=c.release>0
+        }
+        // Y already reflects the whole lattice. Keep the order of riders
+        // inside a wedge so its leader is also reflected exactly once.
         for(let k=0;k<c.members.length;k++){
           const i=c.members[k],col=column+depth+Math.floor(k/5),row=centre+k%5-2
           let best=Infinity,slot=-1
@@ -53,11 +70,13 @@ export function musterHost(b:Battle) {
           b.y[i]=b.py[i]=Y(slot%rows)
         }
       }
-      // On a divided front, leave the fast wolf riders on both wings.
-      // The central files put the heavy line in front of their archers and
-      // send their cavalry through the gap third. Same roster in every block.
+      // Leave fast riders on both outer wings. In a centre file, start
+      // with armour unless it lines up with an open, wide approach.
       const centreGuard=b.config.jointAdvance && !side && b.field.lanes.length>1 && file>=2 && file<=7
-      const role=centreGuard ? [1,2,0,3,4][rank%5] : rank%5
+      const scout=bridge && bridge.width>=5 && rank<5
+      // On the wide approach the adjacent files already supply shields.
+      // Put crossbows directly behind the riders to cover their first turn.
+      const role=centreGuard ? (scout ? [0,2,1,3,4] : [1,2,0,3,4])[rank%5] : rank%5
       if(role===0) {
         group(side?'boar':'wolf',5,0,true)
         group(side?'boar':'wolf',5,1,true)

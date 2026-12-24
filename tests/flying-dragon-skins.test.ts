@@ -5,7 +5,7 @@ import { Scene } from '@babylonjs/core/scene'
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
-import { DragonSkins, skins, type DragonKind } from '../src/web/minigames/flying-dragon-legion/dragonsSkin'
+import { DragonSkins, skins, wingSocket, type DragonKind } from '../src/web/minigames/flying-dragon-legion/dragonsSkin'
 import { Dragons } from '../src/web/minigames/flying-dragon-legion/dragons'
 import { Sortie } from '../src/web/minigames/flying-dragon-legion/sortie'
 import { STEP } from '../src/web/minigames/flying-dragon-legion/engine'
@@ -66,7 +66,7 @@ test('crown and promotion preserve the active jaw, bone order and sibling meshes
   const models=new DragonSkins(scene,true)
   const crown: Award={ id:'test',slot:'dragon',name:{zh:'龙冠',en:'Crown'},color:'#84DAFF',
     hue:[190,210],element:'storm',cut:1 }
-  for (const kind of ['wyvern','loong'] as const) {
+  for (const kind of ['wyvern','drake','loong'] as const) {
     const {mesh,joint,skeleton}=models.make(kind,false,1,crown)
     const sibling=models.make(kind,false,2,crown)
     const decorated=mesh.getTotalVertices()
@@ -76,6 +76,7 @@ test('crown and promotion preserve the active jaw, bone order and sibling meshes
     const upgraded=models.make(kind,true,4,crown)
     assert.equal(mesh.geometry,upgraded.mesh.geometry)
     assert.ok(mesh.getTotalVertices()>decorated)
+    assert.ok(mesh.getTotalIndices()/3<18000)
     assert.equal(sibling.mesh.getTotalVertices(),decorated)
     assert.equal(mesh.skeleton,skeleton)
     assert.deepEqual(Object.keys(upgraded.joint),Object.keys(joint))
@@ -192,7 +193,13 @@ test('each diving dragon opens its gills before the dive, extends the lead paw a
     const bones=body.skeleton!.bones
     const bone=(name:string)=>bones.find(b=>b.name===name)!
     const lead=kind==='drake' ? 1 : -1
-    return {nest,lead,body,front:bone('thigh'+lead+'false'),far:bone('thigh'+(-lead)+'false'),
+    const wingHeight=()=>{
+      body.computeWorldMatrix(true)
+      body.skeleton!.computeAbsoluteMatrices(true)
+      const tip=(s:number)=>bone('tip'+s).getAbsolutePositionFromLocal(wingSocket(kind,s),body)
+      return (tip(-1).y+tip(1).y)*.5-body.position.y
+    }
+    return {nest,lead,body,wingHeight,claw:bone('claw'+lead+'false'),front:bone('thigh'+lead+'false'),far:bone('thigh'+(-lead)+'false'),
       tail:bone('tail9'),jaw:bone('jaw'),web:bone('frill1'),loaded:false,diving:false,hit:-1}
   })
   for(let i=0;i<92;i++) {
@@ -206,7 +213,16 @@ test('each diving dragon opens its gills before the dive, extends the lead paw a
         assert.ok(run.front.rotation.x<run.far.rotation.x-.15)
         run.hit=i
       }
-      if(run.hit>=0 && i===run.hit+1) assert.ok(run.tail.rotation.z*run.lead>.05)
+      if(run.hit>=0 && i===run.hit+1) {
+        assert.ok(run.tail.rotation.z*run.lead>.05)
+        assert.ok(run.wingHeight()>2 && run.claw.rotation.x<.22)
+      }
+      // Both species must finish the loaded downstroke below the chest,
+      // independent of the phase of the free-running cruising animation.
+      if(run.hit>=0 && i===run.hit+5) {
+        assert.ok(run.wingHeight() < -1.4)
+        assert.ok(run.claw.rotation.x>.9)
+      }
       if(run.hit>=0 && i===run.hit+6) {
         assert.ok(run.tail.rotation.z*run.lead<-.03)
         assert.ok(run.body.rotation.x<-.3 && run.web.scaling.y<1 && run.jaw.rotation.x<.2)

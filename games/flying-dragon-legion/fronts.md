@@ -112,10 +112,10 @@ Chrome 在离线版以 5 倍速完整复跑 27641、35831、37951 的首轮战�
 
 ```sh
 node --import tsx scripts/verify-flying-dragon-host.mjs test-results/before.json 900 --fronts --before-fronts
-node --import tsx scripts/verify-flying-dragon-host.mjs test-results/after.json 900 --fronts
-node --import tsx scripts/verify-flying-dragon-host.mjs test-results/other.json 900 --fronts --mirror
-node --import tsx scripts/verify-flying-dragon-host.mjs test-results/revisit.json 900 --siege
-node --import tsx scripts/verify-flying-dragon-host.mjs test-results/extra.json 900 --siege --extra
+node --import tsx scripts/verify-flying-dragon-host.mjs test-results/after.json 900 --fronts --before-pursuit
+node --import tsx scripts/verify-flying-dragon-host.mjs test-results/other.json 900 --fronts --mirror --before-pursuit
+node --import tsx scripts/verify-flying-dragon-host.mjs test-results/revisit.json 900 --siege --before-pursuit
+node --import tsx scripts/verify-flying-dragon-host.mjs test-results/extra.json 900 --siege --extra --before-pursuit
 node scripts/bench-flying-dragon-legion.mjs --gpu --out=test-results/fronts-performance.json
 npm run build:flying-dragon-legion
 ```

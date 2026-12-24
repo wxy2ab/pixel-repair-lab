@@ -1,4 +1,4 @@
-import { meleePhase, arrowTicks, STEP } from './engine'
+import { meleePhase, arrowTicks, FLING, STEP } from './engine'
 import { PointLight } from '@babylonjs/core/Lights/pointLight'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { StageContext } from './stage'
@@ -43,17 +43,28 @@ export class BattlefieldFx {
   private fireBudget = 0
   // Last few dive angles, in world coordinates. A tower's imitated
   // breath has no positive time-to-hit and never occupies a slot.
-  private readonly approaches = Array.from({length:16},()=>({at:-1,x:0,z:0,angle:0,kind:''}))
+  private readonly approaches = Array.from({length:16},()=>({at:-1,x:0,z:0,angle:0,run:0,kind:''}))
   private approachIndex = 0
   private readonly hitTime = new Float32Array(W*H)
   private readonly slamTime = new Float32Array(W*H)
   private readonly dustTime = new Float32Array(W*H)
   private readonly stride:Float64Array
   private readonly riderGeneration:Uint32Array
+  private readonly deck = new Uint8Array(W*H)
   private front = 0
   private readonly strikeColor?: number
   private readonly defeatColor?: number
   constructor(private readonly ctx: StageContext) {
+    // Cache the same traversable cells and decking as landscapeRiver.
+    // 0 = soil, 1 = sawn timber, 2 = masonry.
+    const {bridges,map}=ctx.battle.field
+    for (let i=0;i<bridges.length;i++) {
+      const {at:[x,z],width,length}=bridges[i]
+      const x0=Math.ceil(x-length/2-.5),x1=Math.floor(x+length/2+.5)
+      const material=map.theme==='marsh'||(map.theme==='forest' && i%2) ? 1:2
+      for (let j=Math.ceil(z-width/2-.5);j<Math.floor(z+width/2+.5);j++)
+        this.deck.fill(material,j*W+x0,j*W+x1)
+    }
     this.stride=new Float64Array(ctx.battle.x.length)
     this.riderGeneration=new Uint32Array(this.stride.length)
     const budget = [480,980,1536,2304][ctx.quality]
@@ -204,11 +215,24 @@ export class BattlefieldFx {
       a=ex; b=ey; h=ez
     }
   }
+  /** At a bridge entrance the left and right grades can be quite different.
+   * Preserve a continuous UV at the strike centre and fit the two halves. */
+  private groundMark(form:Shape.Scorch|Shape.Cinders,x:number,y:number,z:number,life:number,color:number,r:number,alpha:number) {
+    const {ground,scale}=this.ctx
+    const lift=form===Shape.Cinders ? .095:.055
+    const left=ground((x-r)/scale,z/scale)-y,right=ground((x+r)/scale,z/scale)-y
+    if(Math.max(Math.abs(left),Math.abs(right))<.055 || r<1) {
+      this.solid.put(this.now,form,x,y+lift,z,0,0,0,life,color,r,alpha)
+      return
+    }
+    this.solid.put(this.now,form,x,y+lift,z,0,Math.min(r*.32,left),0,life,color,r,alpha,1,-1)
+    this.solid.put(this.now,form,x,y+lift,z,0,Math.min(r*.32,right),0,life,color,r,alpha,1,1)
+  }
   private burst(x:number,y:number,z:number,r:number,c:number,dragon=false) {
     this.flash(x,y+1,z,c,dragon ? r*.68:r,dragon ? .57:1.14)
     this.glint(x,y+2,z,c,49)
     this.sparks.put(this.now,Shape.Wave,x,y+.28,z,0,0,0,.46,c,r,dragon ? .57:1.11)
-    this.solid.put(this.now,Shape.Scorch,x,y+.037,z,0,0,0,4,0x291820,r*.97,.57)
+    this.groundMark(Shape.Scorch,x,y,z,4,0x291820,r*.97,.57)
     for (let i=this.count(6+r*1.74);i>0;i--) {
       const a=this.rand()*tau, k=this.rand()*r*.84
       this.solid.put(this.now,Shape.Flame,x,y+.6,z,k*cos(a),.94+this.rand()*2,k*sin(a),
@@ -219,8 +243,9 @@ export class BattlefieldFx {
   }
   /** Each segment travels on its own terrain chord. The edge can climb a
    * convex bridge without lifting the entire effect above the road. */
-  private frontEdge(x:number,y:number,z:number,r:number,angle:number,fire:boolean) {
+  private frontEdge(x:number,y:number,z:number,r:number,angle:number,fire:boolean,run=0) {
     const {scale,ground,quality}=this.ctx
+    const surface=this.deck[Math.floor(x/scale)+W*Math.floor(z/scale)]
     const pieces=fire ? 7+quality*2:3
     for(let i=0;i<pieces;i++) {
       const spread=fire ? (i-(pieces-1)*.5)*tau/pieces:(i-1)*.89
@@ -232,10 +257,18 @@ export class BattlefieldFx {
       const start=this.now+(fire ? .013:.015)+.018*this.rand()
       const life=(fire ? .54:.29)+this.rand()*.092
       const height=(fire ? 1.37+.46*forward:1.13-.37*forward)*(.84+this.rand()*.43)
-      const color=fire ? (i%2 ? 0xff5710:0xff3714):(i%2 ? 0xd5a476:0xe3bc8e)
+      const color=fire ? (i%2 ? 0xff5710:0xff3714):surface===2 ? 0xbeb6a6:(i%2 ? 0xd5a476:0xe3bc8e)
       this.solid.put(start,fire ? Shape.FireFront:Shape.EarthFront,x,y+.093,z,dx,dy,dz,life,
         color,fire ? length*4.32/pieces:length*.59,fire ? .96:.83,height*.67,height)
       if(fire) {
+        // The jet bends forward across the floor. Its footprint is long
+        // for a grazing hit and shorter when a dragon dives almost vertically.
+        if (quality && Math.abs(spread)<.94) {
+          const sign=spread<0 ? -1:1
+          const slide=.62+.5*run
+          this.solid.put(start,Shape.Backwash,x,y+.077,z,dx*slide,dy*slide,dz*slide,.43,
+            i%2 ? 0xff6412:0xff360d,Math.min(3.2,length*.55),.91,.16*sign)
+        }
         if(quality) this.solid.put(start,Shape.Scoria,x,y+.087,z,dx,dy,dz,1.31,color,length*.153,.91)
         // Embers break away from the moving lip, then rise and cool
         // separately from the brief blast and the longer burn zone.
@@ -259,13 +292,14 @@ export class BattlefieldFx {
       // A short fan of embers skims along the heated ground just after
       // contact. The slower pressure front catches it as the jet breaks.
       if(this.intensity>.2 && (id==='drake'||id==='emperor')) {
-        let best=13*13, angle=side ? Math.PI:0
-        for(const approach of this.approaches) {
+        let best=13*13, angle=side ? Math.PI:0, run=.5
+        for(let i=0;i<this.approaches.length;i++) {
+          const approach=this.approaches[(this.approachIndex+this.approaches.length-1-i)%this.approaches.length]
           if (approach.kind!==id || Math.abs(this.now-approach.at)>.26) continue
           const distance=(x-approach.x)**2+(z-approach.z)**2
-          if(distance<=best) { best=distance; angle=approach.angle }
+          if(distance<best) { best=distance; angle=approach.angle; run=approach.run }
         }
-        this.frontEdge(x,y,z,scale,angle,true)
+        this.frontEdge(x,y,z,scale,angle,true,run)
         const count=4+this.ctx.quality*2, turn=this.rand()*tau
         for(let i=0;i<count;i++) {
           const a=turn+tau*i/count, r=scale*(.59+.39*this.rand())
@@ -299,7 +333,7 @@ export class BattlefieldFx {
     if (electric) {
       this.glint(x,y+2,z,c,39)
       this.sparks.put(this.now,Shape.Wave,x,y+.17,z,0,0,0,.37,c,r,.73)
-      this.solid.put(this.now,Shape.Scorch,x,y+.037,z,0,0,0,1.27,0x19213e,r,.62)
+      this.groundMark(Shape.Scorch,x,y,z,1.27,0x19213e,r,.62)
       // Spread the discharge over several frames so the branches can
       // be seen between ranks without covering them in a ball of light.
       if (dragon && this.intensity>.2) {
@@ -315,7 +349,7 @@ export class BattlefieldFx {
     if (dragon && this.intensity>.2) {
       // The radial fissures stay pinned to the impact, underneath the
       // dissipating plume. Lightning cools much faster than burning ground.
-      this.solid.put(this.now,Shape.Cinders,x,y+.082,z,0,0,0,electric ? .66:1.47,
+      this.groundMark(Shape.Cinders,x,y,z,electric ? .66:1.47,
         electric ? 0x47baff:0xff5513,Math.min(7.8,Math.max(2.45,r))*1.14,.97)
     }
   }
@@ -335,14 +369,17 @@ export class BattlefieldFx {
           -dx*.77-dz*lateral,.68,-dz*.77+dx*lateral,.46,0xcfab79,1.11,.62,heading+sign,.22)
       }
     }
+    const surface=this.deck[Math.floor(x/this.ctx.scale)+W*Math.floor(z/this.ctx.scale)]
     const n=this.count(blast ? 12:6), a0=this.rand()*tau
     for(let i=0;i<n;i++) {
       const angle=heading===undefined ? a0+tau*i/n : heading+3.22*((i+this.rand())/n-.5)
       const dx=cos(angle),dz=sin(angle),d=r*(.61+this.rand()*.51)
       const t=.35+this.rand()*.27
+      const chip=surface===1 ? Shape.Splinter:surface===2 ? Shape.Spall:Shape.Shard
+      const color=surface===1 ? 0xb57336:surface===2 ? 0xb5a68e:0x886348
       this.solid.put(this.now+.046,Shape.Smoke,x+dx*r*.19,y+.18,z+dz*r*.19,dx*d,.32+this.rand()*.47,dz*d,t,
-        i%3 ? 0xd6b183:0xb29372,blast ? 1.04:.82,.48,angle,.21)
-      if(i%2===0)this.solid.put(this.now,Shape.Shard,x,y+.35,z,dx*d,-.24,dz*d,t,0x886348,
+        surface===2 ? 0xbfb6af:i%3 ? 0xd6b183:0xb29372,blast ? 1.04:.82,surface ? .33:.48,angle,.21)
+      if(i%2===0)this.solid.put(this.now,chip,x,y+.35,z,dx*d,-.24,dz*d,t,color,
         .063+this.rand()*.092,1.14,angle,.49+this.rand()*(blast ? 1.09:.48))
     }
   }
@@ -406,23 +443,29 @@ export class BattlefieldFx {
     if (force<.12) return
     // The core reaches the ground at the simulation hit, while the
     // widening flame shell follows on its own short ballistic trajectory.
-    const reach=Math.min(1,force*1.65,Math.max(.086,1-hit/.46))
+    const fire=kind==='drake'||kind==='emperor'
+    const release=fire && hit<0
+    const reach=release ? 1:Math.min(1,force*1.65,Math.max(.086,1-hit/.46))
+    // Once the jaw closes, the last length of burning gas is still
+    // travelling toward the surface. Fade and detach at the mouth.
+    const tail=release ? Math.min(.89,(1-force)**2*1.28):0
     const pulseWidth=.96+.085*sin(this.now*31)
     const width=(lightning ? .86:2.11)*(.31+.69*reach)*(.51+.49*force)*pulseWidth
     const opacity=Math.min(1,dt*48)*(this.intensity<.2 ? .48:lightning ? .86:1.04)
-    this.solid.put(this.now,Shape.Jet,a.x,a.y,a.z,dx*reach,dy*reach,dz*reach,
+    this.solid.put(this.now,Shape.Jet,a.x+dx*tail,a.y+dy*tail,a.z+dz*tail,dx*(reach-tail),dy*(reach-tail),dz*(reach-tail),
       Math.max(.033,Math.min(.082,dt*1.46)),c,width,opacity*force,this.now*29%12.566)
     if (pulse && lightning && this.intensity>.2) this.lightning(a.x,a.y,a.z,a.x+dx*reach,a.y+dy*reach,a.z+dz*reach,c,.119)
     const count=Math.min(this.plumeBudget,this.count(Math.min(14,dt*(lightning?68:141))))
     this.plumeBudget-=count
-    const fire=kind==='drake'||kind==='emperor', span=Math.hypot(dx,dz)||1
+    const span=Math.max(.001,Math.hypot(dx,dz))
     if(fire && hit>0 && hit<.27 && this.intensity>.2) {
       const approach=this.approaches[this.approachIndex++%this.approaches.length]
       approach.at=this.now+hit; approach.x=b.x; approach.z=b.z
       approach.kind=kind; approach.angle=Math.atan2(dz,dx)
+      approach.run=span/Math.hypot(dy,span)
     }
     for(let i=count;i>0;i--) {
-      const t=this.rand()*.94*reach, r=.093+1.31*t
+      const t=tail+this.rand()*.94*(reach-tail), r=.093+1.31*t
       const x=a.x+dx*t+r*this.scatter()*.57, y=a.y+dy*t+r*this.scatter()*.51, z=a.z+dz*t+r*this.scatter()*.57
       const len=Math.min(.53*(1-t),reach-t)
       if (kind==='frost') {
@@ -539,7 +582,7 @@ export class BattlefieldFx {
         this.rune(x,y,z,k==='build' ? c:amber,id==='core'?5.5:4.28)
         this.mist(x,y+.2,z,1.72); break
       case 'heal': case 'rise': this.flash(x,y+1.16,z,0x86ffaa,1.38); break
-      case 'zone': this.solid.put(this.now,Shape.Scorch,x,y+.06,z,0,0,0,b,0x321922,a*scale,.75); break
+      case 'zone': this.groundMark(Shape.Scorch,x,y,z,b,0x321922,a*scale,.61); break
       case 'cast':
         if (id==='thunder') {
           this.lightning(x+2,y+25,z+1,x,y+.29,z,ice,.326)
@@ -574,11 +617,14 @@ export class BattlefieldFx {
     this.solid.put(this.now,Shape.Smoke,x,y,z,-dx*1.46+foot*dz,.39,-dz*1.46-foot*dx,.42,
       0xe1c599,.44+.39*rush,.54,this.rand()*tau,.095)
     if(this.ctx.quality && rush>.68) {
-      this.solid.put(this.now,Shape.Shard,x,y,z,-dx*1.95+foot*dz,.03,-dz*1.95-foot*dx,
-        .31,0x99714d,.072,1.19,h,.29)
+      const deck=this.deck[cell]
+      this.solid.put(this.now,deck===1 ? Shape.Splinter:deck===2 ? Shape.Spall:Shape.Shard,x,y,z,
+        -dx*1.95+foot*dz,.03,-dz*1.95-foot*dx,.31,deck===2 ? 0xbcb6b1:0x99714d,.072,1.19,h,.29)
       this.solid.put(this.now,Shape.Smoke,x,y,z,-dx*.74+foot*dz*2,.26,-dz*.74-foot*dx*2,.29,0xc29464,.54,.68,h)
       if (rush>.88) {
-        this.solid.put(this.now,Shape.Skid,x-dx*.57,y-.041,z-dz*.57,-dx,0,-dz,.75,0x53311d,.77,.79)
+        if(!deck) this.solid.put(this.now,Shape.Skid,x-dx*.57,y-.041,z-dz*.57,-dx,0,-dz,.75,0x53311d,.77,.79)
+        else this.sparks.put(this.now,Shape.Spark,x,y,z,-dx*.86+foot*dz,.13,-dz*.86-foot*dx,
+          .16,deck===2 ? 0xffcc76:0xd99f53,.056,.95,3.92,.14)
         this.solid.put(this.now,Shape.Beam,x,y,z,-dx*1.73+foot*dz,.042,-dz*1.73-foot*dx,
           .145,0xffe0ac,.089,.47)
       }
@@ -600,8 +646,6 @@ export class BattlefieldFx {
     this.hitTime[cell]=now+(close ? .074:.158)
     const accent=b.side[i]===this.ctx.player ? this.strikeColor : undefined
     const color=accent ?? (b.side[i]?amber:ice)
-    const eyeSide=dx*(eye.z-z)-dz*(eye.x-x)
-    const slash=(eyeSide<0 ? -1:1)*(rider ? 1.17:odd ? .35:-.84)
     if(this.intensity<.2) {
       this.flash(x,y,z,color,.56,.35)
     } else if (ram) {
@@ -615,7 +659,11 @@ export class BattlefieldFx {
       this.sparks.put(now,Shape.Bash,x,y,z,dx*.27,-.14,dz*.27,.184,color,heavy ? 1.42:.84,1.02)
       if(heavy && close)this.pressure(x,base,z,1.86,0xd7bb8c,false)
     } else {
-      this.sparks.put(now,Shape.Cut,x,y,z,dx*.29,rider ? .69:odd ? -.23:-.66,dz*.29,.173,color,rider ? 1.13:1,1.39,slash)
+      // Sweep in the actual plane of the overhead cut, side cut, or
+      // rising lance. Turning the camera must not reverse the motion.
+      const tilt=rider ? .83:odd ? -.31:-.88
+      const lateral=-Math.sqrt(1-tilt*tilt)
+      this.sparks.put(now,Shape.Cut,x,y,z,dx,tilt,dz,.181,color,rider ? 1.29:1.13,1.23,lateral)
       if(rider && close)this.sparks.put(now,Shape.Beam,x-dx*1.43,y+.15,z-dz*1.43,dx*1.93,.18,dz*1.93,
         .104,color,.117,1.05)
     }
@@ -659,6 +707,7 @@ export class BattlefieldFx {
       const view=this.ctx.scene.getTransformMatrix().m
       let remaining=9+quality*7, hoofBudget=this.intensity<.2 ? 0:4+quality*3
       let landingBudget=this.intensity<.2 ? 0:3+quality
+      let liftBudget=this.intensity<.2 || !quality ? 0:2+quality
       for (let n=0;n<battle.top && remaining>0;n++) {
         if (this.front>=battle.top) this.front=0
         const i=this.front++
@@ -668,6 +717,22 @@ export class BattlefieldFx {
           const w=view[3]*x+view[11]*z+view[15]
           if (w < -8 || Math.abs(view[0]*x+view[8]*z+view[12])>w*1.17+12 ||
               Math.abs(view[1]*x+view[9]*z+view[13])>w*1.17+23) continue
+        }
+        // The same airborne clock drives the model. Draw two short cuts
+        // of displaced air behind the shoulders, only on the launch frame.
+        const start=battle.flung[i]-FLING
+        if(liftBudget>0 && start<=now && start>now-dt && now-start<.13) {
+          const vx=(battle.x[i]-battle.px[i])*scale,vz=(battle.y[i]-battle.py[i])*scale
+          const step=Math.hypot(vx,vz)
+          if(step>.36) {
+            const x=battle.px[i]*scale,z=battle.py[i]*scale,y=ground(battle.px[i],battle.py[i])
+            const reach=Math.min(3.6,step*2.38)
+            for(let side=-1;side<=1;side+=2) {
+              this.sparks.put(start,Shape.Slipstream,x-vz*side*.33/step,y+.86+side*.17,z+vx*side*.33/step,
+                vx*reach/step,1.47+side*.24,vz*reach/step,.19,0xffe1ab,.111,.78,.23)
+            }
+            liftBudget--
+          }
         }
         if(landingBudget>0 && battle.flung[i]>now-dt && battle.flung[i]<=now) {
           const x=battle.x[i]*scale,z=battle.y[i]*scale,y=ground(battle.x[i],battle.y[i])
