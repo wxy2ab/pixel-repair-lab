@@ -75,7 +75,7 @@ export interface Result { front:Front; verdict:Verdict; medals:Text[] }
 export function Review({result,back,next,retry,home,locale}:{result:Result;back:()=>void;next?:()=>void;retry:()=>void;home:()=>void;locale:Locale}){
   const zh=locale==='zh', {front,verdict,medals}=result,{spec,info,general,mode}=front.mission,{battle,trace,order}=front
   const {won,stars}=verdict
-  const own=battle.sides[spec.side], peak=Math.max(...trace.map(i=>i.counts[0]+i.counts[1]))
+  const own=battle.sides[spec.side]
   const target=battle.sides[won?1-spec.side:spec.side].core
   const burned=battle.time>BURNING && target.hurtAt!==battle.time
   const reason=front.failure?.[locale]??(burned?zh?'我方核心燃尽。战线越靠后，核心燃烧越快。':'Your core burned out. The army pushed back burns faster.':
@@ -95,7 +95,7 @@ export function Review({result,back,next,retry,home,locale}:{result:Result;back:
         {medals.length>0&&<p className="dl-gilt">{zh?'新成就':'New honors'} × {medals.length}　{medals.map(m=>m[locale]).join(' · ')}</p>}
       </div>
       <div className="dl-box">
-        <div className="dl-key"><b>{zh?'战线复盘':'Front line'}</b><small>{zh?'在场峰值':'Peak host'} {peak}</small></div>
+        <div className="dl-key"><b>{zh?'战线复盘':'Front line'}</b><small>{zh?'在场峰值':'Peak host'} {front.peakHost}</small></div>
         <svg className="dl-chart" viewBox="0 0 300 62" role="img" aria-label={zh?'战线与双方核心耐久':'Front and core health'}>
           <path d="M0 31H300" stroke="#bab79d" strokeDasharray="2 4"/>
           {front.offensives.map(({side,time},i)=>{

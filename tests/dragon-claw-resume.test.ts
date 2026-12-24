@@ -7,6 +7,31 @@ import { buildById } from '../src/web/minigames/dragon-claw/content'
 import { advance, startExpedition } from '../src/web/minigames/dragon-claw/expedition'
 import { clock, Front } from '../games/dragon-claw/ledger'
 
+test('the debrief counts a short-lived clash between chart samples, even after a save', () => {
+  const front = new Front({
+    free:{map:'bridges',side:1,band:'medium',mirror:false,twist:'none'},seed:8275,general:'blue-sky',
+  },undefined,true)
+  const b = front.battle
+  const total = () => b.sides[0].count + b.sides[1].count
+  let peak = total()
+  while (b.time < 240 && b.winner === null) {
+    front.general.update()
+    front.aide.update()
+    b.step()
+    front.observe(b.fx)
+    b.fx.length = 0
+    peak = Math.max(peak,total())
+  }
+  const sampled = Math.max(total(),...front.trace.map(p=>p.counts[0]+p.counts[1]))
+  assert.ok(peak >= 1000 && peak > sampled)
+  assert.equal(front.peakHost,peak)
+  const save = structuredClone(front.snapshot())
+  assert.ok(save.kind === 'battle')
+  assert.equal(new Front(save.order,save.snapshot).peakHost,peak)
+  delete save.snapshot.peakHost
+  assert.equal(new Front(save.order,save.snapshot).peakHost,sampled)
+})
+
 test('a convoy save preserves paid projects, production, active cooldowns, scouting and the pilot handoff', () => {
   const run = advance(startExpedition({seed:2026,side:0,terrain:'random',band:'medium',lanes:2}),0)
   const front = new Front({run,assisted:false})

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import type { Locale } from '../../src/shared/types'
 import { aidById, buildById } from '../../src/web/minigames/dragon-claw/content'
+import { DISRUPTION, OVERRUN } from '../../src/web/minigames/dragon-claw/engine'
 import { BANDS, getLevel, newcomers, TWISTS, type FreeSetup } from '../../src/web/minigames/dragon-claw/levels'
 import { buildField, MAPS, type Theme } from '../../src/web/minigames/dragon-claw/maps'
 import { readSave, writeSave } from '../../src/web/minigames/dragon-claw/save'
@@ -130,11 +131,18 @@ export function Brief({order,locale,back,play}:{order:Order;locale:Locale;back:(
         <h3>{info?.objective[locale]??(zh?'摧毁敌方核心，保护我方核心。':'Destroy their core and protect yours.')}</h3>
         {mode!=='lesson'&&<><Officer id={general.id} locale={locale}/><p>{general.opening[locale]} {general.signal[locale]}</p>
           <p className="dl-gilt">{general.counter[locale]}</p>
+          {map.lanes.length === 1 && map.lanes[0].way.length === 1 && <p>{zh
+            ? `直通战场 · ${clock(OVERRUN.after)} 后，战线压过中线 ${OVERRUN.lead} 格或攻坚前哨就位时，击毁兵营或炮台会让 ${DISRUPTION.radius} 格内其他同阵营兵营和炮台停工 ${DISRUPTION.duration} 秒。重要设施宜分开建造。`
+            : `Straight road · From ${clock(OVERRUN.after)}, push ${OVERRUN.lead} tiles past midfield or spot for an assault. Destroying an enemy camp or battery then halts other enemy camps and batteries within ${DISRUPTION.radius} tiles for ${DISRUPTION.duration}s. Spread out key buildings.`}</p>}
           {spec.wit>=.55 && sides[spec.side].builds?.includes(spec.side?'bombers':'wolves') &&
             <details><summary>{zh?'敌哨会如何应对速攻？':'How do scouts counter a rush?'}</summary>
               <p>{spec.side
                 ? zh?'三座以上爆弹坊集中出兵时，敌军可能用巨像挡路、封营，再派飞龙轰炸。分路进攻，用火弩掩护。':'Massed imps from three or more works can draw colossi, a blockade and wyvern strikes. Split the column and bring gunners.'
                 : zh?'两座以上狼骑营集中出击会引来拦截。苍狼骑擅长打远程轻甲，拆城可配破城车。敌哨举旗后，改道只影响新出发的军团。':'Massed riders from two or more stables draw a screen. Hunt light archers and use rams for walls. Switching roads after the warning only redirects future squads.'}</p>
+              {!spec.side && <p>{map.lanes.length > 1 && map.walls?.[0]?.gates.length !== 1
+                ? zh?'各路分守城门。步弩掩护两辆破城车同路进军就可能引来爆弹兵。趁敌军集结，让狼骑突袭另一扇门。':'The gates have separate guards. Two rams with infantry support can draw bomb imps. Send your riders to a different gate while the enemy gathers.'
+                : zh?'狼骑护车可能引来爆弹和飞龙。敌军撤防后若有余力，会转投核心升级。趁机施压，迫使对手先补兵。':'Rams escorted by riders may draw bombers and drakes. After the screen withdraws, pressure the enemy into recruiting before they can upgrade the core.'}</p>}
+              {!spec.side && spec.config.map === 'double' && <p>{zh?'两路共用外门，一座攻城坊的车队就可能惊动守军。入城后留意敌旗，守军会向暴露的内门增援。':'Both roads share an outer gate. Even a single yard can alert the guards. Watch the flag as they reinforce the threatened inner gate.'}</p>}
             </details>}</>}
         {unlocks.length>0&&<p>{zh?'新增可用　':'New　'}{unlocks.join(' · ')}</p>}
         {spec.n>=56&&info&&<p>{info.reward[locale]}　◆　{missionReward(spec.n)?.name[locale]}</p>}

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { constants, copyFileSync, existsSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { deserialize, serialize } from 'node:v8'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { isMainThread, workerData } from 'node:worker_threads'
@@ -17,7 +18,8 @@ const round=n=>Math.round(n*100)/100
 const moments=new Set([120,240,360,450,540].map(t=>t*15))
 const archive=resolve('.local-data/dragon-siege-checkpoints')
 const snapshotFile=job=>resolve(archive,job.plan+'-'+job.band+'-'+job.seed+'.bin.gz')
-const save=isMainThread ? process.argv[2]==='before' : workerData.label==='before'
+const direct=process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url
+const save=direct && (isMainThread ? process.argv[2]==='before' : workerData.label==='before')
 if (save) mkdirSync(archive,{recursive:true})
 const digest=parts=>createHash('sha256').update(JSON.stringify(parts,(_,v)=>{
   if (v instanceof Set || v instanceof Map) return Array.from(v)
@@ -64,7 +66,7 @@ function describe(snapshot) {
     })}
 }
 
-function observe(b,general,pilot,job) {
+export function observe(b,general,pilot,job) {
   const first=[null,null], firstCore=[null,null], lastCore=[null,null]
   const damage=[{},{}], destroyed=[{},{}], frames={}, orders=[], refits=[]
   const active=[null,null], issued=[null,null]
@@ -333,8 +335,8 @@ function compare() {
   writeFileSync(resolve(directory,'matrix-summary.json'),JSON.stringify(report,null,2)+'\n')
 }
 
-if (isMainThread && process.argv[2]==='summarize') compare()
-else {
+if (direct && isMainThread && process.argv[2]==='summarize') compare()
+else if (direct) {
   const retained=isMainThread && process.argv.includes('--late') ? retainEarlyGames() : undefined
   await runMatrix({entry:import.meta.url,directory,observe,retained})
 }

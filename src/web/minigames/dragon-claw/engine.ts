@@ -11,8 +11,19 @@ export const SIDE_CAP = 1300
 const CAPACITY = SIDE_CAP * 2 + 400
 /** The decisive phase amplifies damage from actual hits, then both cores eventually burn. */
 export const DECISIVE = 300, BURNING = 540
+/** A foothold or active spotters lets either army finish an entrenched garrison. */
+export const OVERRUN = { after: 390, lead: 4, multiplier: 2 } as const
+/** Losing a camp or battery under pressure interrupts nearby defenders on an open road. */
+export const DISRUPTION = { radius: 10, duration: 5 } as const
 /** A paid camp order. Its road needs a live scouting party to direct building fire. */
 export const SIEGE = { after: 165, price: 140, prepare: 10, duration: 34, cooldown: 70, scouts: 6, repairDelay: 5 } as const
+/** A single wave of reinforcements when two established armies meet. */
+export const MOBILIZE = { after: 150, each: 180, total: 540, duration: 18, rate: 2.25 } as const
+export const OPEN_MUSTER = { after: 260, each: 150, total: 400, rate: 3 } as const
+/** Additional yards share the first convoy's draught animals until the roads open. */
+export const CONVOY = { rate: .25, expand: 90, full: 120 } as const
+/** With no other crossing to turn, scouts can direct the heavy batteries onto a camp. */
+export const BREACH = { after: 230, multiplier: 1.75, rate: 2 } as const
 export interface Siege {
   camp: number; lane: number; starts: number; until: number; ready: number
   target: number; spotted: boolean; broken: boolean
@@ -188,6 +199,14 @@ export class Battle {
   private readonly roads: [number, number][][][] = [[], []]
   private turrets = [0, 0]
   private guard = HOME_GUARD
+  mobilizedUntil = 0
+  get mobilizing() { return this.time < this.mobilizedUntil }
+  // Use the start of the wave so crossing the late threshold never changes an
+  // existing mobilization, even when a game is saved and reloaded mid-wave.
+  get musterRate() {
+    return this.openApproach && this.mobilizedUntil >= OPEN_MUSTER.after + MOBILIZE.duration
+      ? OPEN_MUSTER.rate : MOBILIZE.rate
+  }
   private nextId = 1
   private readonly speedMod: number; private readonly wearMod: number; private readonly incomeMod: number; private readonly bountyMod: number
   private readonly rangeMod: number; private readonly dragonMod: number
@@ -519,12 +538,31 @@ export class Battle {
     if (s.kind === 'core' && this.stands(own.side)) amount *= STAND.hurt
     // Only actual hits benefit. Core fire and the late tie-break keep their original clocks.
     if (this.time > PERIL.after && s.kind !== 'core') amount *= 1 + Math.min(1, (this.time - PERIL.after) / 125)
+    let overrun = false
+    if (this.time >= OVERRUN.after && s.kind !== 'core') {
+      const advance = s.side ? this.front : W - this.front
+      overrun = advance >= W / 2 + OVERRUN.lead || !!this.assault(s.side ? 0 : 1)?.spotted
+      if (overrun) amount *= OVERRUN.multiplier
+    }
     amount *= 1 + Math.max(0, (this.time - DECISIVE) / 30) * .3
     s.hp -= amount
     s.hurtAt = this.time
-    if (s.hp <= 0) this.raze(s, true)
+    if (s.hp <= 0) {
+      let disrupted = 0
+      // Only a killing blow in combat can disrupt a line. Wear and demolition bypass batter().
+      if (overrun && this.openApproach && (s.kind === 'camp' || s.kind === 'battery')) {
+        for (const other of this.structs) {
+          if (other === s || !other.alive || other.side !== s.side || (other.kind !== 'camp' && other.kind !== 'battery')) continue
+          if (Math.hypot(other.x - s.x, other.y - s.y) <= DISRUPTION.radius) {
+            if (other.jamUntil < this.time + DISRUPTION.duration) disrupted++
+            other.jamUntil = Math.max(other.jamUntil, this.time + DISRUPTION.duration)
+          }
+        }
+      }
+      this.raze(s, true, disrupted)
+    }
   }
-  private raze(s: Struct, byEnemy: boolean) {
+  private raze(s: Struct, byEnemy: boolean, disrupted = 0) {
     s.alive = false; s.hp = 0
     this.breakSiege(s)
     // Crystals for work that had not begun are still in the purse.
@@ -549,7 +587,7 @@ export class Battle {
       this.earn((1 - s.side) as Side, prize * foe.mods.bounty)
       if (foe.gold > before) this.note('gold', s.x, s.y, 1 - s.side, foe.gold - before)
     }
-    this.note(byEnemy ? 'raze' : 'ruin', s.x, s.y, s.side, s.r, 0, s.def?.id ?? s.kind, s.id)
+    this.note(byEnemy ? 'raze' : 'ruin', s.x, s.y, s.side, s.r, disrupted, s.def?.id ?? s.kind, s.id)
     this.structs = this.structs.filter(other => other !== s)
     if (s.wall) this.survey()
   }
@@ -1039,6 +1077,14 @@ export class Battle {
       const fallen = a.core.hp / a.core.max <= b.core.hp / b.core.max ? a.core : b.core
       if (fallen.hp <= 0) { this.raze(fallen, true); return }
     }
+    // Constant contact on the open road can prevent either army from gathering
+    // a full reserve. Allow a smaller formation in the final 40 seconds.
+    const muster = this.time >= OPEN_MUSTER.after && this.openApproach ? OPEN_MUSTER : MOBILIZE
+    if (!this.mobilizedUntil && this.time >= MOBILIZE.after && this.time < DECISIVE &&
+        this.sides[0].count + this.sides[1].count >= muster.total &&
+        this.sides.every(s => s.count >= muster.each && this.camps(s.side) >= MUSTER_CAMPS)) {
+      this.mobilizedUntil = this.time + MOBILIZE.duration
+    }
     for (const own of this.sides) { this.rally(own); this.garrison(own) }
     this.guard = HOME_GUARD + (1 - HOME_GUARD) * Math.max(0, Math.min(1, (this.time - PERIL.after) / 165))
     for (const s of [...this.structs]) {
@@ -1112,13 +1158,27 @@ export class Battle {
     this.pay(s.side, price)
     s.hp += s.max * part
   }
+  /** A definition previews a new yard, which comes after every standing one. */
+  convoyRate(s: Struct | BuildDef) {
+    const def = 'level' in s ? s.def : s, id = 'level' in s ? s.id : Infinity
+    if (def?.unit !== 'ram' || this.time >= CONVOY.full ||
+        !this.structs.some(o => o.alive && o.side === s.side && o.def === def && o.id < id)) return 1
+    return CONVOY.rate + (1 - CONVOY.rate) * Math.max(0, this.time - CONVOY.expand) / (CONVOY.full - CONVOY.expand)
+  }
+  trainingRate(s: Struct | BuildDef) {
+    const own = this.sides[s.side], placed = 'level' in s
+    let rate = placed ? LEVEL_OUTPUT[s.level - 1] * own.mods.produce * this.efficiency(s) * (1 + this.broods[s.brood].pace)
+      : LEVEL_OUTPUT[0] * own.mods.produce
+    if (this.time < own.hasteUntil) rate *= 1 + own.hasteBy
+    if (this.moonlit()) rate *= 1.8
+    if ((placed ? s.def : s)?.unit === 'ram') rate *= this.convoyRate(s)
+    if (this.mobilizing) rate *= this.musterRate
+    return rate
+  }
   private train(s: Struct, own: SideState) {
     if (this.time < own.jamUntil || this.time < s.jamUntil) return
     const def = s.def!, perk = this.broods[s.brood]
-    let rate = LEVEL_OUTPUT[s.level - 1] * own.mods.produce * this.efficiency(s) * (1 + perk.pace)
-    if (this.time < own.hasteUntil) rate *= 1 + own.hasteBy
-    if (this.moonlit()) rate *= 1.8
-    s.clock += STEP * rate
+    s.clock += STEP * this.trainingRate(s)
     const wanted = def.squad! * own.mods.squad * (1 + perk.squad) + s.carry, squad = Math.floor(wanted + 1e-6)
     if (s.clock < def.period! || own.count + squad > SIDE_CAP) { s.clock = Math.min(s.clock, def.period!); return }
     s.clock -= def.period!
@@ -1175,14 +1235,21 @@ export class Battle {
       const weapon = s.arms ?? s.def?.weapon
       if (!weapon || !s.alive || this.time < s.jamUntil) continue
       const own = this.sides[s.side]
-      s.clock += STEP * this.efficiency(s) / own.mods.cooldown / (weapon.look === 'flame' || weapon.look === 'bolt' || weapon.look === 'meteor' || s.kind === 'bastion' ? 1 : this.dragonMod)
+      const focus = this.breach(weapon) && this.assault(s.side)
+      const marked = focus && focus.spotted && this.structById(focus.target)
+      // Keep shells landing inside the five-second repair window while observers
+      // hold the crossing. An interrupted order immediately loses the reload bonus.
+      const volley = marked && marked.kind === 'camp' && Math.hypot(marked.x - s.x, marked.y - s.y) <= weapon.range
+      s.clock += STEP * this.efficiency(s) / own.mods.cooldown / (weapon.look === 'flame' || weapon.look === 'bolt' || weapon.look === 'meteor' || s.kind === 'bastion' ? 1 : this.dragonMod) * (volley ? BREACH.rate : 1)
       if (s.clock < weapon.cooldown) continue
       const aim = this.aim(s, weapon)
       if (!aim) { s.clock = weapon.cooldown; continue }
       s.clock = 0
       const power = LEVEL_OUTPUT[s.level - 1] ** .8 * own.mods.battery
+      const focused = volley && aim.struct === marked
       this.strikes.push({ look: weapon.look, side: s.side, x0: s.x, y0: s.y, x: aim.x, y: aim.y, from: s.id, launched: this.time, lands: this.time + weapon.flight,
-        damage: weapon.damage * power, raze: (weapon.raze ?? 0) * power, radius: weapon.radius * own.mods.area, target: aim.struct, weapon })
+        damage: weapon.damage * power, raze: (weapon.raze ?? 0) * power * (focused ? BREACH.multiplier : 1),
+        radius: weapon.radius * own.mods.area, target: aim.struct, weapon })
       this.note('launch', s.x, s.y, s.side, aim.x, aim.y, weapon.look, s.id)
       if (weapon.twin) this.again(s, weapon, aim, this.strikes[this.strikes.length - 1])
     }
@@ -1242,12 +1309,24 @@ export class Battle {
     }
     return best
   }
+  /** Splitting beyond a single outer gate still funnels both armies through it. */
+  get bottleneck() {
+    return this.field.lanes.length === 1 || this.field.map.walls?.[0]?.gates.length === 1
+  }
+  /** An open road runs straight to one gate without intermediate crossings. */
+  get openApproach() {
+    return this.field.lanes.length === 1 && this.field.lanes[0].way.length === 1
+  }
+  private breach(weapon: Weapon) {
+    return (this.time >= BREACH.after || this.openApproach) && this.bottleneck &&
+      (weapon.prey === 'batteries' || weapon.prey === 'camps')
+  }
   private aim(s: Struct, weapon: Weapon): { x: number; y: number; struct: Struct | null } | null {
     const siege = this.assault(s.side)
     if (siege?.spotted && weapon.raze) {
       const target = this.structById(siege.target)
       if (target && Math.hypot(target.x - s.x, target.y - s.y) <= weapon.range &&
-          (weapon.prey !== 'batteries' || target.kind === 'battery') &&
+          (weapon.prey !== 'batteries' || target.kind === 'battery' || this.breach(weapon)) &&
           (weapon.prey !== 'camps' || target.kind === 'camp')) return { x: target.x, y: target.y, struct: target }
     }
     const foes = this.structs.filter(o => o.alive && o.side !== s.side && !o.wall)

@@ -21,9 +21,14 @@ import { freeBattle } from '../src/web/minigames/dragon-claw/levels.ts'
 import { UNITS } from '../src/web/minigames/dragon-claw/content.ts'
 import { pathsOf } from '../src/web/minigames/dragon-claw/paths.ts'
 
-const [mode, ...args] = process.argv.slice(2)
+const [mode, ...args] = process.argv.slice(2).filter(arg => !['--muster','--flank','--bastion','--crossing','--harvest'].includes(arg))
 const cli = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-const dir = resolve('games/dragon-claw/balance/siege')
+const harvest = process.argv.includes('--harvest')
+const crossing = harvest || process.argv.includes('--crossing')
+const bastion = crossing || process.argv.includes('--bastion')
+const flank = bastion || process.argv.includes('--flank')
+const muster = flank || process.argv.includes('--muster')
+const dir = resolve('games/dragon-claw/balance', harvest ? 'harvest' : crossing ? 'crossing' : bastion ? 'bastion' : flank ? 'flank' : muster ? 'muster' : 'siege')
 if (cli) mkdirSync(dir, { recursive: true })
 const rounded = n => Math.round(n * 100) / 100
 
@@ -273,6 +278,7 @@ export function simulate(spec, strategy, goal, createPlayer = controls, trace = 
   const core = b.sides[1 - r.winner].core
   const reason = failed ? 'objective' : r.time > BURNING && core.hurtAt < r.time ? 'burn' : 'assault'
   return { n: spec.n, stage: spec.index, side, seed, map: spec.config.map, twist: spec.config.twist, strategy, commander: general.general?.id,
+    ...(trace && muster && { mobilizedUntil: b.mobilizedUntil }),
     ...(trace && { band: spec.band, orders, lanes:player.lanes, handoff:player.handoff, manual: manual ?? orders.length,
       pilotShifts: aide.reports.map(d => [rounded(d.time), d.phase, d.lane]),
       points: spec.config.sides.map(s=>s.points), endTick: b.ticks }),
@@ -339,9 +345,9 @@ if (cli && !isMainThread) {
 } else if (cli && mode === 'march') {
   const [seed = '2026', side = '1', strategy = 'raid', count = '100'] = args
   if (!['0','1'].includes(side)) throw Error('Expected side 0 or 1')
-  const Column = strategy === 'column' && (side === '1'
+  const Column = (strategy === 'column' || ['combined','battery','escort','flank','line','settle','adaptive','vanguard'].includes(strategy) && side === '0') && (side === '1'
     ? (await import('./dragon-claw-red.mjs')).RedColumn : (await import('./dragon-claw-blue.mjs')).BlueColumn)
-  const player = Column ? (_, b, spec, aide) => new Column(b, spec.side, aide) : controls
+  const player = Column ? (_, b, spec, aide) => new Column(b, spec.side, aide, strategy, spec.general) : controls
   const out = resolve(dir, 'march-' + seed + '-' + side + '-' + strategy + '.jsonl')
   writeFileSync(out, '')
   let run = startExpedition({ seed: Number(seed), side: Number(side), band: 'medium', terrain: 'random', lanes: 2 })

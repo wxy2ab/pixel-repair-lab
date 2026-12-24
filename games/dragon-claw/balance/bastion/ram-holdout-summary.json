@@ -1,0 +1,765 @@
+{
+  "maps": [
+    "bridges",
+    "fork",
+    "pass",
+    "double",
+    "meadow"
+  ],
+  "styles": [
+    "rush",
+    "fort",
+    "sky",
+    "feint",
+    "trade"
+  ],
+  "before": {
+    "all": {
+      "n": 20,
+      "wins": 19,
+      "wonUnder120": 12,
+      "wonUnder165": 15,
+      "medianSeconds": 100.14,
+      "thousand": 4,
+      "burning": 0,
+      "burnFinish": 0,
+      "long": 0,
+      "city": {
+        "n": 12,
+        "wins": 12,
+        "wonUnder120": 10,
+        "wonUnder165": 11,
+        "medianSeconds": 91.37,
+        "firstGateLost": 12,
+        "secondGateLost": 11,
+        "redHit": 11,
+        "thousand": 0,
+        "long": 0,
+        "burning": 0,
+        "repairs": 0,
+        "spentOnGates": 0,
+        "redirected": 0
+      }
+    },
+    "escort": {
+      "n": 10,
+      "wins": 9,
+      "wonUnder120": 3,
+      "wonUnder165": 6,
+      "medianSeconds": 148.03,
+      "medianWinSeconds": 142.53,
+      "burning": 0,
+      "siege": 4,
+      "medianPeak": 394.5,
+      "thousand": 4,
+      "long": 0,
+      "redFirstCore": 6,
+      "redThirdCore": 0,
+      "drakesBefore60": 2,
+      "drakesBefore120": 2,
+      "drakesDuringScreen": 0,
+      "blueFourthCore": 5,
+      "redOverHalfAt90": 3,
+      "lostAfterRedAdvance": 1,
+      "city": {
+        "n": 2,
+        "wins": 2,
+        "wonUnder120": 1,
+        "wonUnder165": 2,
+        "medianSeconds": 111.74,
+        "firstGateLost": 2,
+        "secondGateLost": 2,
+        "redHit": 2,
+        "thousand": 0,
+        "long": 0,
+        "burning": 0,
+        "repairs": 0,
+        "spentOnGates": 0,
+        "redirected": 0
+      },
+      "at120": {
+        "blueAdvance": [
+          12.33,
+          7.91,
+          7.12
+        ],
+        "furthest": 19.99,
+        "redLostStructures": 38,
+        "blueLostStructures": 4,
+        "redSitesRazed": 18,
+        "blueSitesRazed": 4,
+        "redLostSites": 18,
+        "blueLostSites": 5,
+        "redLostAtLeastOne": 6,
+        "blueLostAtLeastOne": 1,
+        "redCoreHits": 6,
+        "medianFirstRedCoreHit": 74.23,
+        "redCorePercent": 96.8,
+        "blueCorePercent": 100,
+        "redCoreDamage": 51810.23,
+        "rams": 330,
+        "engaged": 180,
+        "intercepted": 119,
+        "interceptPercent": 39.8
+      },
+      "screen": {
+        "watch": 10,
+        "counter": 10,
+        "release": 10,
+        "escort": 10,
+        "double": 0,
+        "medianWatch": 31.07,
+        "medianCounter": 33.9
+      },
+      "convoy": {
+        "ram": {
+          "spawn": {
+            "n": 10,
+            "medianSeconds": 1.33
+          },
+          "cross": {
+            "n": 10,
+            "medianSeconds": 7.84
+          },
+          "structure": {
+            "n": 10,
+            "medianSeconds": 12.17
+          },
+          "core": {
+            "n": 4,
+            "medianSeconds": 79.3
+          }
+        },
+        "wolf": {
+          "spawn": {
+            "n": 10,
+            "medianSeconds": 28.13
+          },
+          "cross": {
+            "n": 10,
+            "medianSeconds": 33.33
+          },
+          "structure": {
+            "n": 9,
+            "medianSeconds": 38.33
+          },
+          "core": {
+            "n": 5,
+            "medianSeconds": 78.93
+          }
+        },
+        "stable": {
+          "n": 10,
+          "medianSeconds": 26.8
+        },
+        "twoRamsFourWolves": {
+          "n": 10,
+          "medianSeconds": 29.9
+        },
+        "secondsUntilWolfCrossing": {
+          "n": 10,
+          "medianSeconds": 3.46
+        },
+        "secondsUntilFirstCoreHit": {
+          "n": 6,
+          "medianSeconds": 45.07
+        },
+        "wolfAtFirstHit": 4,
+        "ramAtFirstHit": 0,
+        "interceptBeforeCrossing": 4,
+        "bombCampBefore60": 10,
+        "twoSummonsDuringCounter": 5
+      },
+      "losses": [
+        [
+          18316,
+          "fork",
+          "red-feint",
+          336.07
+        ]
+      ],
+      "byMap": [
+        2,
+        1,
+        2,
+        2,
+        2
+      ],
+      "byStyle": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ]
+    },
+    "double": {
+      "n": 5,
+      "wins": 5,
+      "wonUnder120": 4,
+      "wonUnder165": 4,
+      "medianSeconds": 99.27,
+      "medianWinSeconds": 99.27,
+      "burning": 0,
+      "siege": 1,
+      "medianPeak": 286,
+      "thousand": 0,
+      "long": 0,
+      "redFirstCore": 3,
+      "redThirdCore": 0,
+      "drakesBefore60": 1,
+      "drakesBefore120": 1,
+      "drakesDuringScreen": 0,
+      "blueFourthCore": 3,
+      "redOverHalfAt90": 1,
+      "lostAfterRedAdvance": 0,
+      "city": {
+        "n": 5,
+        "wins": 5,
+        "wonUnder120": 4,
+        "wonUnder165": 4,
+        "medianSeconds": 99.27,
+        "firstGateLost": 5,
+        "secondGateLost": 4,
+        "redHit": 4,
+        "thousand": 0,
+        "long": 0,
+        "burning": 0,
+        "repairs": 0,
+        "spentOnGates": 0,
+        "redirected": 0
+      },
+      "at120": {
+        "blueAdvance": [
+          10.43,
+          18.38,
+          19.93
+        ],
+        "furthest": 19.93,
+        "redLostStructures": 26,
+        "blueLostStructures": 0,
+        "redSitesRazed": 15,
+        "blueSitesRazed": 0,
+        "redLostSites": 15,
+        "blueLostSites": 0,
+        "redLostAtLeastOne": 4,
+        "blueLostAtLeastOne": 0,
+        "redCoreHits": 4,
+        "medianFirstRedCoreHit": 69.77,
+        "redCorePercent": 0,
+        "blueCorePercent": 100,
+        "redCoreDamage": 53000,
+        "rams": 186,
+        "engaged": 104,
+        "intercepted": 53,
+        "interceptPercent": 33.76
+      },
+      "screen": {
+        "watch": 5,
+        "counter": 5,
+        "release": 4,
+        "escort": 0,
+        "double": 5,
+        "medianWatch": 19,
+        "medianCounter": 24.53
+      },
+      "losses": [],
+      "byMap": [
+        0,
+        0,
+        0,
+        5,
+        0
+      ],
+      "byStyle": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "pure": {
+      "n": 5,
+      "wins": 5,
+      "wonUnder120": 5,
+      "wonUnder165": 5,
+      "medianSeconds": 81.13,
+      "medianWinSeconds": 81.13,
+      "burning": 0,
+      "siege": 0,
+      "medianPeak": 338,
+      "thousand": 0,
+      "long": 0,
+      "redFirstCore": 2,
+      "redThirdCore": 0,
+      "drakesBefore60": 1,
+      "drakesBefore120": 1,
+      "drakesDuringScreen": 0,
+      "blueFourthCore": 2,
+      "redOverHalfAt90": 0,
+      "lostAfterRedAdvance": 0,
+      "city": {
+        "n": 5,
+        "wins": 5,
+        "wonUnder120": 5,
+        "wonUnder165": 5,
+        "medianSeconds": 81.13,
+        "firstGateLost": 5,
+        "secondGateLost": 5,
+        "redHit": 5,
+        "thousand": 0,
+        "long": 0,
+        "burning": 0,
+        "repairs": 0,
+        "spentOnGates": 0,
+        "redirected": 0
+      },
+      "at120": {
+        "blueAdvance": [
+          15.97,
+          19.27,
+          19.27
+        ],
+        "furthest": 20.21,
+        "redLostStructures": 32,
+        "blueLostStructures": 0,
+        "redSitesRazed": 21,
+        "blueSitesRazed": 0,
+        "redLostSites": 21,
+        "blueLostSites": 0,
+        "redLostAtLeastOne": 5,
+        "blueLostAtLeastOne": 0,
+        "redCoreHits": 5,
+        "medianFirstRedCoreHit": 47.93,
+        "redCorePercent": 0,
+        "blueCorePercent": 100,
+        "redCoreDamage": 67500,
+        "rams": 123,
+        "engaged": 98,
+        "intercepted": 2,
+        "interceptPercent": 2
+      },
+      "screen": {
+        "watch": 0,
+        "counter": 0,
+        "release": 0,
+        "escort": 0,
+        "double": 0,
+        "medianWatch": null,
+        "medianCounter": null
+      },
+      "losses": [],
+      "byMap": [
+        0,
+        0,
+        0,
+        5,
+        0
+      ],
+      "byStyle": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "after": {
+    "all": {
+      "n": 20,
+      "wins": 17,
+      "wonUnder120": 6,
+      "wonUnder165": 7,
+      "medianSeconds": 270.2,
+      "thousand": 7,
+      "burning": 0,
+      "burnFinish": 0,
+      "long": 1,
+      "city": {
+        "n": 12,
+        "wins": 11,
+        "wonUnder120": 4,
+        "wonUnder165": 4,
+        "medianSeconds": 276.46,
+        "firstGateLost": 12,
+        "secondGateLost": 4,
+        "redHit": 4,
+        "thousand": 6,
+        "long": 1,
+        "burning": 0,
+        "repairs": 12,
+        "spentOnGates": 300,
+        "redirected": 7
+      }
+    },
+    "escort": {
+      "n": 10,
+      "wins": 8,
+      "wonUnder120": 3,
+      "wonUnder165": 4,
+      "medianSeconds": 238.53,
+      "medianWinSeconds": 184.37,
+      "burning": 0,
+      "siege": 6,
+      "medianPeak": 503,
+      "thousand": 2,
+      "long": 0,
+      "redFirstCore": 3,
+      "redThirdCore": 1,
+      "drakesBefore60": 6,
+      "drakesBefore120": 6,
+      "drakesDuringScreen": 4,
+      "blueFourthCore": 6,
+      "redOverHalfAt90": 4,
+      "lostAfterRedAdvance": 2,
+      "city": {
+        "n": 2,
+        "wins": 2,
+        "wonUnder120": 1,
+        "wonUnder165": 1,
+        "medianSeconds": 177.2,
+        "firstGateLost": 2,
+        "secondGateLost": 1,
+        "redHit": 1,
+        "thousand": 1,
+        "long": 0,
+        "burning": 0,
+        "repairs": 2,
+        "spentOnGates": 50,
+        "redirected": 1
+      },
+      "at120": {
+        "blueAdvance": [
+          9.62,
+          5.51,
+          7.05
+        ],
+        "furthest": 20.1,
+        "redLostStructures": 39,
+        "blueLostStructures": 7,
+        "redSitesRazed": 20,
+        "blueSitesRazed": 7,
+        "redLostSites": 20,
+        "blueLostSites": 7,
+        "redLostAtLeastOne": 5,
+        "blueLostAtLeastOne": 1,
+        "redCoreHits": 5,
+        "medianFirstRedCoreHit": 60.27,
+        "redCorePercent": 98.09,
+        "blueCorePercent": 100,
+        "redCoreDamage": 43715.32,
+        "rams": 340,
+        "engaged": 176,
+        "intercepted": 131,
+        "interceptPercent": 42.67
+      },
+      "screen": {
+        "watch": 10,
+        "counter": 10,
+        "release": 10,
+        "escort": 8,
+        "double": 2,
+        "medianWatch": 30.4,
+        "medianCounter": 33.23
+      },
+      "convoy": {
+        "ram": {
+          "spawn": {
+            "n": 10,
+            "medianSeconds": 1.33
+          },
+          "cross": {
+            "n": 10,
+            "medianSeconds": 7.84
+          },
+          "structure": {
+            "n": 10,
+            "medianSeconds": 12.17
+          },
+          "core": {
+            "n": 4,
+            "medianSeconds": 89.5
+          }
+        },
+        "wolf": {
+          "spawn": {
+            "n": 10,
+            "medianSeconds": 28.13
+          },
+          "cross": {
+            "n": 10,
+            "medianSeconds": 33.4
+          },
+          "structure": {
+            "n": 8,
+            "medianSeconds": 40.97
+          },
+          "core": {
+            "n": 5,
+            "medianSeconds": 70.53
+          }
+        },
+        "stable": {
+          "n": 10,
+          "medianSeconds": 26.8
+        },
+        "twoRamsFourWolves": {
+          "n": 10,
+          "medianSeconds": 29.87
+        },
+        "secondsUntilWolfCrossing": {
+          "n": 10,
+          "medianSeconds": 3.57
+        },
+        "secondsUntilFirstCoreHit": {
+          "n": 5,
+          "medianSeconds": 18.47
+        },
+        "wolfAtFirstHit": 3,
+        "ramAtFirstHit": 0,
+        "interceptBeforeCrossing": 6,
+        "bombCampBefore60": 9,
+        "twoSummonsDuringCounter": 3
+      },
+      "losses": [
+        [
+          18316,
+          "fork",
+          "red-feint",
+          290.67
+        ],
+        [
+          18165,
+          "meadow",
+          "red-trade",
+          434.6
+        ]
+      ],
+      "byMap": [
+        2,
+        1,
+        2,
+        2,
+        1
+      ],
+      "byStyle": [
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "paired": {
+        "winToLoss": 1,
+        "lossToWin": 0,
+        "fastToSlow": 0,
+        "slowToFast": 0,
+        "slower": 7,
+        "sameOutcomeAndPeak": 0,
+        "sameEarlySamples": 0,
+        "medianTimeDelta": 14.7
+      }
+    },
+    "double": {
+      "n": 5,
+      "wins": 4,
+      "wonUnder120": 2,
+      "wonUnder165": 2,
+      "medianSeconds": 303.2,
+      "medianWinSeconds": 208.74,
+      "burning": 0,
+      "siege": 3,
+      "medianPeak": 809,
+      "thousand": 2,
+      "long": 1,
+      "redFirstCore": 2,
+      "redThirdCore": 1,
+      "drakesBefore60": 1,
+      "drakesBefore120": 1,
+      "drakesDuringScreen": 1,
+      "blueFourthCore": 2,
+      "redOverHalfAt90": 3,
+      "lostAfterRedAdvance": 1,
+      "city": {
+        "n": 5,
+        "wins": 4,
+        "wonUnder120": 2,
+        "wonUnder165": 2,
+        "medianSeconds": 303.2,
+        "firstGateLost": 5,
+        "secondGateLost": 2,
+        "redHit": 2,
+        "thousand": 2,
+        "long": 1,
+        "burning": 0,
+        "repairs": 5,
+        "spentOnGates": 125,
+        "redirected": 4
+      },
+      "at120": {
+        "blueAdvance": [
+          -0.7,
+          -2.46,
+          7.67
+        ],
+        "furthest": 18.26,
+        "redLostStructures": 16,
+        "blueLostStructures": 0,
+        "redSitesRazed": 6,
+        "blueSitesRazed": 0,
+        "redLostSites": 6,
+        "blueLostSites": 0,
+        "redLostAtLeastOne": 2,
+        "blueLostAtLeastOne": 0,
+        "redCoreHits": 2,
+        "medianFirstRedCoreHit": 76.1,
+        "redCorePercent": 100,
+        "blueCorePercent": 100,
+        "redCoreDamage": 24000,
+        "rams": 228,
+        "engaged": 71,
+        "intercepted": 120,
+        "interceptPercent": 62.83
+      },
+      "screen": {
+        "watch": 5,
+        "counter": 5,
+        "release": 5,
+        "escort": 0,
+        "double": 5,
+        "medianWatch": 6.6,
+        "medianCounter": 12
+      },
+      "losses": [
+        [
+          18672,
+          "double",
+          "red-sky",
+          530.87
+        ]
+      ],
+      "byMap": [
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      "byStyle": [
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "paired": {
+        "winToLoss": 1,
+        "lossToWin": 0,
+        "fastToSlow": 3,
+        "slowToFast": 1,
+        "slower": 4,
+        "sameOutcomeAndPeak": 0,
+        "sameEarlySamples": 0,
+        "medianTimeDelta": 237.93
+      }
+    },
+    "pure": {
+      "n": 5,
+      "wins": 5,
+      "wonUnder120": 1,
+      "wonUnder165": 1,
+      "medianSeconds": 314.4,
+      "medianWinSeconds": 314.4,
+      "burning": 0,
+      "siege": 4,
+      "medianPeak": 1192,
+      "thousand": 3,
+      "long": 0,
+      "redFirstCore": 1,
+      "redThirdCore": 0,
+      "drakesBefore60": 1,
+      "drakesBefore120": 1,
+      "drakesDuringScreen": 1,
+      "blueFourthCore": 4,
+      "redOverHalfAt90": 1,
+      "lostAfterRedAdvance": 0,
+      "city": {
+        "n": 5,
+        "wins": 5,
+        "wonUnder120": 1,
+        "wonUnder165": 1,
+        "medianSeconds": 314.4,
+        "firstGateLost": 5,
+        "secondGateLost": 1,
+        "redHit": 1,
+        "thousand": 3,
+        "long": 0,
+        "burning": 0,
+        "repairs": 5,
+        "spentOnGates": 125,
+        "redirected": 2
+      },
+      "at120": {
+        "blueAdvance": [
+          -1.45,
+          3.82,
+          2.24
+        ],
+        "furthest": 18.26,
+        "redLostStructures": 10,
+        "blueLostStructures": 0,
+        "redSitesRazed": 4,
+        "blueSitesRazed": 0,
+        "redLostSites": 4,
+        "blueLostSites": 0,
+        "redLostAtLeastOne": 1,
+        "blueLostAtLeastOne": 0,
+        "redCoreHits": 1,
+        "medianFirstRedCoreHit": 82.13,
+        "redCorePercent": 100,
+        "blueCorePercent": 100,
+        "redCoreDamage": 12000,
+        "rams": 179,
+        "engaged": 39,
+        "intercepted": 119,
+        "interceptPercent": 75.32
+      },
+      "screen": {
+        "watch": 5,
+        "counter": 5,
+        "release": 5,
+        "escort": 0,
+        "double": 5,
+        "medianWatch": 6.6,
+        "medianCounter": 12
+      },
+      "losses": [],
+      "byMap": [
+        0,
+        0,
+        0,
+        5,
+        0
+      ],
+      "byStyle": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "paired": {
+        "winToLoss": 0,
+        "lossToWin": 0,
+        "fastToSlow": 4,
+        "slowToFast": 0,
+        "slower": 5,
+        "sameOutcomeAndPeak": 0,
+        "sameEarlySamples": 0,
+        "medianTimeDelta": 233.6
+      }
+    }
+  }
+}

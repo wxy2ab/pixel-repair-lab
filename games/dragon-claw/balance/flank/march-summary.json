@@ -1,0 +1,107 @@
+{
+  "band": "medium",
+  "terrain": "random",
+  "lanes": 2,
+  "route": 0,
+  "verifiedWins": 200,
+  "blue": {
+    "seed": 2026,
+    "side": 0,
+    "wins": 100,
+    "verifiedWins": 100,
+    "strategy": "adaptive",
+    "mobilized": 23,
+    "thousand": 36,
+    "contested": 20,
+    "totalSeconds": 16730.53,
+    "meanSeconds": 167.31,
+    "medianSeconds": 164.87,
+    "fastest": {
+      "stage": 40,
+      "seconds": 71.47
+    },
+    "slowest": {
+      "stage": 72,
+      "seconds": 318.13
+    },
+    "peak": 1881,
+    "peakStage": 55,
+    "winsBeforeHandoff": 7,
+    "pilotBattles": 93,
+    "over120Seconds": 70,
+    "decisiveBattles": 3,
+    "burningBattles": 0,
+    "burnWins": 0,
+    "assaultWins": 100,
+    "siege": {
+      "orderBattles": 42,
+      "pushBattles": 38,
+      "pilot": {
+        "orderBattles": 42,
+        "orders": 52,
+        "pushBattles": 37,
+        "pushes": 44,
+        "refitBattles": 6,
+        "refits": 6
+      },
+      "enemy": {
+        "orderBattles": 25,
+        "orders": 30,
+        "pushBattles": 24,
+        "pushes": 29,
+        "refitBattles": 1,
+        "refits": 1
+      }
+    }
+  },
+  "red": {
+    "seed": 2026,
+    "side": 1,
+    "wins": 100,
+    "verifiedWins": 100,
+    "strategy": "column",
+    "mobilized": 16,
+    "thousand": 16,
+    "contested": 11,
+    "totalSeconds": 22553.8,
+    "meanSeconds": 225.54,
+    "medianSeconds": 227.67,
+    "fastest": {
+      "stage": 36,
+      "seconds": 94.8
+    },
+    "slowest": {
+      "stage": 93,
+      "seconds": 344.6
+    },
+    "peak": 1844,
+    "peakStage": 47,
+    "winsBeforeHandoff": 3,
+    "pilotBattles": 97,
+    "over120Seconds": 98,
+    "decisiveBattles": 5,
+    "burningBattles": 0,
+    "burnWins": 0,
+    "assaultWins": 100,
+    "siege": {
+      "orderBattles": 84,
+      "pushBattles": 80,
+      "pilot": {
+        "orderBattles": 84,
+        "orders": 112,
+        "pushBattles": 80,
+        "pushes": 100,
+        "refitBattles": 1,
+        "refits": 1
+      },
+      "enemy": {
+        "orderBattles": 20,
+        "orders": 23,
+        "pushBattles": 20,
+        "pushes": 23,
+        "refitBattles": 0,
+        "refits": 0
+      }
+    }
+  }
+}

@@ -104,8 +104,8 @@ function raid(b,side,plan,pilot) {
 }
 
 // Keep the exact same start, handoff and opponent for optional read-only diagnostics.
-export async function runMatrix({entry=import.meta.url, directory=folder, observe, retained}={}) {
-  const out=resolve(directory,'matrix-'+label+'.jsonl')
+export async function runMatrix({entry=import.meta.url, directory=folder, observe, retained, select, suffix=''}={}) {
+  const out=resolve(directory,'matrix-'+label+suffix+'.jsonl')
   if (!isMainThread) {
     const load = name => import(pathToFileURL(resolve(workerData.root,'src/web/minigames/dragon-claw/'+name+'.ts')).href)
     const { Commander,playOut }=await load('commander')
@@ -151,23 +151,32 @@ export async function runMatrix({entry=import.meta.url, directory=folder, observ
   } else {
     mkdirSync(directory,{recursive:true})
     const rows=retained?.slice()??[]
-    const pending=jobs.filter(job=>!rows.some(row=>Object.keys(job).every(k=>job[k]===row[k])))
-    assert.equal(pending.length+rows.length,jobs.length,'Invalid retained results')
+    const selected=select ? select(jobs.slice()) : jobs
+    const pending=selected.filter(job=>!rows.some(row=>Object.keys(job).every(k=>job[k]===row[k])))
+    assert.equal(pending.length+rows.length,selected.length,'Invalid retained results')
     // Keep a complete run readable until the last replacement has finished.
-    const target=retained ? resolve(directory,'matrix-'+label+'-pending.jsonl') : out
+    const target=retained ? resolve(directory,'matrix-'+label+suffix+'-pending.jsonl') : out
     writeFileSync(target,rows.map(r=>JSON.stringify(r)+'\n').join(''))
-    const threads=options.includes('--serial')?1:options.includes('--three')?3:4
+    const threads=options.includes('--serial')?1:options.includes('--two')?2:options.includes('--three')?3:4
     await Promise.all(Array.from({length:threads},(_,i)=>new Promise((done,fail)=>{
       const worker=new Worker(new URL(entry),{execArgv:['--import','tsx'],workerData:{root,label,jobs:pending.filter((_,j)=>j%threads===i)}})
       worker.on('error',fail)
       worker.on('exit',code=>code?fail(Error('Worker exit '+code)):done())
       worker.on('message',row=>{
         rows.push(row)
-        appendFileSync(target,JSON.stringify(row)+'\n')
+        // A concurrent Windows reader can briefly deny new file handles.
+        // Retry only the open, never a possibly partial write.
+        for(let retry=0;;retry++) {
+          try { appendFileSync(target,JSON.stringify(row)+'\n'); break }
+          catch(error) {
+            if(error.syscall!=='open' || error.code!=='EBUSY' || retry===60) throw error
+            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,250)
+          }
+        }
         console.log(rows.length,row.plan,row.band,row.general,row.map,row.won?'win':'loss',row.time)
       })
     })))
-    assert.equal(rows.length,jobs.length)
+    assert.equal(rows.length,selected.length)
     rows.sort((a,b)=>a.seed-b.seed||a.plan.localeCompare(b.plan)||a.band.localeCompare(b.band))
     writeFileSync(target,rows.map(row=>JSON.stringify(row)).join('\n')+'\n')
     if (target!==out) renameSync(target,out)

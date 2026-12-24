@@ -103,7 +103,8 @@ test('under fire only suppresses late repairs and charges for the amount repaire
 })
 
 test('a normal commander refits and pays, broadcasts the order and resumes the same assault after saving',()=>{
-  const front=new Front(order,undefined,true)
+  const meadow = {...order,seed:8142,free:{...order.free,map:'meadow'}}
+  const front=new Front(meadow,undefined,true)
   function until(f:Front,seconds:number) {
     while(f.battle.time<seconds && f.battle.winner===null) {
       f.general.update()
@@ -115,21 +116,26 @@ test('a normal commander refits and pays, broadcasts the order and resumes the s
   }
   until(front,150)
   assert.equal(front.offensives.length,0)
-  until(front,181)
+  until(front,190)
   const {general,battle}=front
-  assert.ok(general.reports.some(r=>r.phase==='refit'))
   assert.equal(general.reports.at(-1)?.phase,'siege')
-  assert.equal(front.offensives.length,1)
-  assert.equal(front.offensives[0].side,1)
+  assert.deepEqual(front.offensives.map(o=>o.side),[0,1])
+  assert.ok(battle.assault(0))
   assert.equal(battle.assault(1),undefined)
   const save=front.snapshot()
   assert.equal(save.kind,'battle')
-  const loaded=new Front(order,save.snapshot)
+  const loaded=new Front(meadow,save.snapshot)
   until(front,215)
   until(loaded,215)
   assert.ok(loaded.general.reports.some(r=>r.phase==='push'))
   assert.deepEqual(loaded.offensives,front.offensives)
   assert.equal(loaded.offensives.length,2)
+  until(front,320)
+  until(loaded,320)
+  assert.ok(battle.mobilizedUntil > 0)
+  assert.ok(general.reports.some(r=>r.phase==='refit' && r.text.zh.includes('陨星炮')))
+  assert.ok(loaded.battle.sides[1].built.has('meteors'))
+  assert.deepEqual(loaded.offensives,front.offensives)
   assert.deepEqual(loaded.general.state(),general.state())
   assert.deepEqual(loaded.battle.checkpoint(),battle.checkpoint())
 })

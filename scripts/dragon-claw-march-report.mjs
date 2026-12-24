@@ -9,7 +9,12 @@ import { GENERALS } from '../src/web/minigames/dragon-claw/generals.ts'
 import { TWISTS } from '../src/web/minigames/dragon-claw/levels.ts'
 import { buildField } from '../src/web/minigames/dragon-claw/maps.ts'
 
-const dir = new URL('../games/dragon-claw/balance/siege/', import.meta.url)
+const harvest = process.argv.includes('--harvest')
+const crossing = harvest || process.argv.includes('--crossing')
+const bastion = crossing || process.argv.includes('--bastion')
+const flank = bastion || process.argv.includes('--flank')
+const muster = flank || process.argv.includes('--muster')
+const dir = new URL('../games/dragon-claw/balance/' + (harvest ? 'harvest/' : crossing ? 'crossing/' : bastion ? 'bastion/' : flank ? 'flank/' : muster ? 'muster/' : 'siege/'), import.meta.url)
 const rounded = n => Math.round(n * 100) / 100
 const seconds = ticks => rounded(ticks * STEP)
 const yes = value => value ? '是' : '否'
@@ -41,7 +46,8 @@ function totals(records) {
 
 function verify(seed, side) {
   const faction = side ? 'red' : 'blue'
-  const battles = load('march-' + seed + '-' + side + '-column')
+  const strategy = side === 0 && muster ? (crossing ? 'vanguard' : flank ? 'adaptive' : 'escort') : 'column'
+  const battles = load('march-' + seed + '-' + side + '-' + strategy)
   const replays = load('verified-' + faction + '-' + seed)
   let run = startExpedition({ seed, side, band: 'medium', terrain: 'random', lanes: 2 })
   const pilot = [], enemy = []
@@ -53,7 +59,7 @@ function verify(seed, side) {
     assert.equal(b.band, run.band)
     assert.equal(b.supply, run.supply)
     assert.equal(b.route, 0)
-    assert.equal(b.strategy, 'column')
+    assert.equal(b.strategy, strategy)
     assert.equal(b.seed, spec.seed)
     assert.equal(b.map, config.map)
     assert.equal(b.twist, config.twist)
@@ -91,6 +97,7 @@ function verify(seed, side) {
       a.orders, a.pushes, a.refits, e.orders, e.pushes, e.refits, own.start, b.points[side], own.made, own.lost,
       own.razed, own.ruined, own.earned, own.spent, own.repairs, own.research.length, own.coreLevel,
       Math.round(own.core * 100) + '%', Math.round(replay.core[1 - side] * 100) + '%', replay.endTick, b.map,
+      ...(muster ? [yes(b.mobilizedUntil > 0), seconds(replay.massTicks), seconds(replay.clashTicks)] : []),
     ])
     run = advance(run, b.route)
   }
@@ -101,6 +108,8 @@ function verify(seed, side) {
   const games = predicate => battles.filter(predicate).length
   return {
     seed, side, wins: battles.length, verifiedWins: replays.length,
+    ...(muster && { strategy, mobilized: games(b => b.mobilizedUntil > 0), thousand: games(b => b.peak >= 1000),
+      contested: games((_, i) => replays[i].clashTicks > 0) }),
     totalSeconds: seconds(ticks), meanSeconds: seconds(ticks / battles.length),
     medianSeconds: seconds((time[49].endTick + time[50].endTick) / 2),
     fastest: { stage: time[0].stage, seconds: time[0].time },
@@ -118,9 +127,10 @@ function verify(seed, side) {
   }
 }
 
-const blue = verify(8451, 0), red = verify(2026, 1)
+if (muster) table[0].push('会战动员','千人秒数','千人且双方各至少300人秒数')
+const blue = verify(muster ? 2026 : 8451, 0), red = verify(2026, 1)
 const summary = {
-  band: 'medium', strategy: 'column', terrain: 'random', lanes: 2, route: 0,
+  band: 'medium', ...(!muster && { strategy: 'column' }), terrain: 'random', lanes: 2, route: 0,
   verifiedWins: blue.verifiedWins + red.verifiedWins, blue, red,
 }
 assert.equal(table.length, 201)

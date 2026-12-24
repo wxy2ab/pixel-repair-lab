@@ -1,0 +1,61 @@
+{
+  "errors": [],
+  "external": [],
+  "profile": [
+    {
+      "clock": "0:44",
+      "fps": 8.5,
+      "heap": 97400000,
+      "documents": 1,
+      "nodes": 295,
+      "jsEventListeners": 1325
+    },
+    {
+      "clock": "0:54",
+      "fps": 8.2,
+      "heap": 97400000,
+      "documents": 1,
+      "nodes": 297,
+      "jsEventListeners": 1812
+    },
+    {
+      "clock": "1:04",
+      "fps": 9,
+      "heap": 97400000,
+      "documents": 1,
+      "nodes": 300,
+      "jsEventListeners": 2252
+    },
+    {
+      "clock": "1:17",
+      "fps": 8.4,
+      "heap": 97400000,
+      "documents": 1,
+      "nodes": 316,
+      "jsEventListeners": 2968
+    },
+    {
+      "clock": "1:27",
+      "fps": 8,
+      "heap": 97400000,
+      "documents": 1,
+      "nodes": 330,
+      "jsEventListeners": 3602
+    },
+    {
+      "clock": "1:37",
+      "fps": 8.5,
+      "heap": 97400000,
+      "documents": 1,
+      "nodes": 333,
+      "jsEventListeners": 4186
+    },
+    {
+      "fps": 8.4,
+      "heap": 97400000,
+      "documents": 1,
+      "nodes": 436,
+      "jsEventListeners": 4645
+    }
+  ]
+}

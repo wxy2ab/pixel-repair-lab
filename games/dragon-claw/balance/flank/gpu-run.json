@@ -1,0 +1,174 @@
+{
+  "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": {
+    "width": 1180,
+    "height": 680
+  },
+  "low": false,
+  "samples": [
+    {
+      "time": "0:11",
+      "fps": 32.14,
+      "documents": 1,
+      "nodes": 435,
+      "jsEventListeners": 1294,
+      "heap": 16407676,
+      "afterGC": {
+        "documents": 1,
+        "nodes": 272,
+        "jsEventListeners": 225
+      }
+    },
+    {
+      "time": "0:22",
+      "fps": 32.1,
+      "documents": 1,
+      "nodes": 287,
+      "jsEventListeners": 1126,
+      "heap": 17607032
+    },
+    {
+      "time": "0:31",
+      "fps": 29.33,
+      "documents": 1,
+      "nodes": 288,
+      "jsEventListeners": 1929,
+      "heap": 18828828
+    },
+    {
+      "time": "0:43",
+      "fps": 32.23,
+      "documents": 1,
+      "nodes": 265,
+      "jsEventListeners": 387,
+      "heap": 17472152
+    },
+    {
+      "time": "0:53",
+      "fps": 31.27,
+      "documents": 1,
+      "nodes": 272,
+      "jsEventListeners": 1228,
+      "heap": 18984344
+    },
+    {
+      "time": "1:04",
+      "fps": 31.92,
+      "documents": 1,
+      "nodes": 278,
+      "jsEventListeners": 2268,
+      "heap": 17528160,
+      "afterGC": {
+        "documents": 1,
+        "nodes": 265,
+        "jsEventListeners": 213
+      }
+    },
+    {
+      "time": "1:15",
+      "fps": 31.78,
+      "documents": 1,
+      "nodes": 267,
+      "jsEventListeners": 1141,
+      "heap": 19561008
+    },
+    {
+      "time": "1:25",
+      "fps": 31.65,
+      "documents": 1,
+      "nodes": 272,
+      "jsEventListeners": 2023,
+      "heap": 19774100
+    },
+    {
+      "time": "1:35",
+      "fps": 31.92,
+      "documents": 1,
+      "nodes": 263,
+      "jsEventListeners": 847,
+      "heap": 19558716
+    },
+    {
+      "time": "1:45",
+      "fps": 32.16,
+      "documents": 1,
+      "nodes": 268,
+      "jsEventListeners": 1750,
+      "heap": 18974536
+    },
+    {
+      "time": "1:55",
+      "fps": 31.01,
+      "documents": 1,
+      "nodes": 290,
+      "jsEventListeners": 2667,
+      "heap": 17882804,
+      "afterGC": {
+        "documents": 1,
+        "nodes": 260,
+        "jsEventListeners": 212
+      }
+    },
+    {
+      "time": "2:05",
+      "fps": 31.59,
+      "documents": 1,
+      "nodes": 260,
+      "jsEventListeners": 1183,
+      "heap": 19329724
+    },
+    {
+      "time": "2:15",
+      "fps": 31.84,
+      "documents": 1,
+      "nodes": 263,
+      "jsEventListeners": 2120,
+      "heap": 18779464
+    },
+    {
+      "time": "2:27",
+      "fps": 32.19,
+      "documents": 1,
+      "nodes": 252,
+      "jsEventListeners": 1200,
+      "heap": 19403528
+    },
+    {
+      "time": "2:37会战动员",
+      "fps": 31.89,
+      "documents": 1,
+      "nodes": 258,
+      "jsEventListeners": 2133,
+      "heap": 20851892
+    },
+    {
+      "time": "2:47会战动员",
+      "fps": 31.89,
+      "documents": 1,
+      "nodes": 308,
+      "jsEventListeners": 3128,
+      "heap": 17302412,
+      "afterGC": {
+        "documents": 1,
+        "nodes": 259,
+        "jsEventListeners": 218
+      }
+    },
+    {
+      "time": "2:57",
+      "fps": 31.86,
+      "documents": 1,
+      "nodes": 311,
+      "jsEventListeners": 1296,
+      "heap": 18835732
+    },
+    {
+      "fps": 32.14,
+      "documents": 1,
+      "nodes": 369,
+      "jsEventListeners": 647,
+      "heap": 17765916
+    }
+  ],
+  "errors": []
+}

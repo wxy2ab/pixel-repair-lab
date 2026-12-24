@@ -118,8 +118,8 @@ function samples<T = Sample>(name: string): T[] {
   return readFileSync(file, 'utf8').trim().split('\n').map(row => JSON.parse(row))
 }
 
-test('saved battle reports include a winning original-seed run on all 75 fields', () => {
-  const rows = samples('siege/story-replay')
+for (const version of ['siege', 'muster', 'flank', 'bastion', 'crossing', 'harvest']) test(version + ' reports include a winning original-seed run on all 75 fields', () => {
+  const rows = samples(version + '/story-replay')
   for (let n = 1; n <= 75; n++) {
     const spec = campaignLevel(n)
     const winner = rows.find(row => row.n === n && row.seed === spec.seed && row.won && row.side === spec.side && row.map === spec.config.map)
@@ -137,6 +137,11 @@ interface MarchSample extends Sample {
 }
 test('both armies and archived streaks follow the exact maps, weather, funds and difficulty over 100 consecutive wins', () => {
   for (const [folder, seed, side, strategy, route] of [
+    ['harvest/', 2026, 0, 'vanguard', 0], ['harvest/', 2026, 1, 'column', 0],
+    ['crossing/', 2026, 0, 'vanguard', 0], ['crossing/', 2026, 1, 'column', 0],
+    ['bastion/', 2026, 0, 'adaptive', 0], ['bastion/', 2026, 1, 'column', 0],
+    ['flank/', 2026, 0, 'adaptive', 0], ['flank/', 2026, 1, 'column', 0],
+    ['muster/', 2026, 0, 'escort', 0], ['muster/', 2026, 1, 'column', 0],
     ['siege/', 8451, 0, 'column', 0], ['siege/', 2026, 1, 'column', 0],
     ['rebalance/', 2026, 1, 'column', 0], ['rebalance/', 8451, 1, 'column', 0],
     ['', 2026, 0, 'scout', 2], ['', 8451, 0, 'raid', 0],
@@ -159,7 +164,7 @@ test('both armies and archived streaks follow the exact maps, weather, funds and
         assert.equal(row.sides![team].eco, spec.config.sides[team].eco)
       }
       assert.ok(row.won && row.time > 0 && row.sides![1 - side].core === 0)
-      if (strategy === 'column') {
+      if (strategy === 'column' || strategy === 'escort' || strategy === 'adaptive' || strategy === 'vanguard') {
         assert.equal(row.strategy, strategy)
         assert.equal(row.runSeed, seed)
         assert.equal(row.route, route)
@@ -176,12 +181,28 @@ test('both armies and archived streaks follow the exact maps, weather, funds and
           assert.ok(tick >= (row.orders[i-1]?.[0] ?? 0) && tick < row.endTick)
           assert.ok(['summon','build','upgrade','research','cast','resort','study','demolish','besiege'].includes(action))
         }
-        if (folder === 'siege/') {
+        if (folder && folder !== 'rebalance/') {
           assert.ok(row.manual >= opening.length && row.manual <= row.orders.length)
           const manual = row.orders.slice(0,row.manual)
           assert.ok(manual.every(([tick]) => tick <= (row.handoff ?? row.endTick)))
           assert.ok(row.orders.slice(row.manual).every(([tick]) => tick >= (row.handoff ?? row.endTick)))
           if (!side) assert.ok(manual.filter(([,action,,id]) => action === 'build' && id === 'wolves').length <= 1)
+          if (strategy === 'escort') assert.ok(manual.filter(([,action,,id]) => action === 'build' && id === 'rams').every(([, ,slot]) => slot === 2))
+          if (strategy === 'adaptive') {
+            const builds = manual.filter(([, action]) => action === 'build').map(([, , , id]) => id)
+            assert.ok(!builds.includes('wolves'))
+            const siege = spec.general === 'red-fort' || spec.general === 'red-trade'
+            assert.equal(builds[0], siege ? 'rams' : 'talons')
+            assert.equal(builds.filter(id => id === 'rams').length, Number(siege))
+          }
+          if (strategy === 'vanguard') {
+            const builds = manual.filter(([,action]) => action === 'build').map(([, , , id]) => id)
+            assert.deepEqual(builds.slice(0,3), ['talons','galers','talons'])
+            assert.ok(!builds.includes('wolves'))
+            const yard = spec.general === 'red-fort' ? 3 : spec.general === 'red-trade' ? 4 : -1
+            assert.equal(builds.indexOf('rams'), yard)
+            assert.equal(builds.lastIndexOf('rams'), yard)
+          }
           assert.equal(row.orders.filter(([,a]) => a === 'besiege').length, row.pilotShifts.filter(([,p]) => p === 'siege').length)
         }
         for (const [tick,slot,lane] of row.lanes) {
@@ -191,7 +212,38 @@ test('both armies and archived streaks follow the exact maps, weather, funds and
       }
       run = advance(run, route)
     }
-    if (folder === 'siege/') assert.ok(rows.some(r => r.pilotShifts.some(([,phase]) => phase === 'push')))
+    if (folder && folder !== 'rebalance/') assert.ok(rows.some(r => r.pilotShifts.some(([,phase]) => phase === 'push')))
   }
   for (const side of [0, 1]) assert.equal(samples('march-2026-' + side + '-pilot').at(-1)?.won, false)
+})
+
+for (const [version, blue] of [['muster', 'escort'], ['flank', 'adaptive'], ['bastion', 'adaptive'], ['crossing', 'vanguard'], ['harvest', 'vanguard']]) test(version + ' offline controller replays agree with both unassisted marches', () => {
+  for (const side of [0, 1] as const) {
+    const battles = samples<MarchSample>(version + '/march-2026-' + side + '-' + (side ? 'column' : blue))
+    const replays = samples<{
+      stage: number; seed: number; endTick: number; winner: number; peak: number; massTicks: number; clashTicks: number
+    }>(version + '/verified-' + (side ? 'red' : 'blue') + '-2026')
+    assert.equal(replays.length, 100)
+    for (const [i, replay] of replays.entries()) {
+      const battle = battles[i]
+      assert.equal(replay.stage, i + 1)
+      assert.equal(replay.seed, battle.seed)
+      assert.equal(replay.winner, side)
+      assert.equal(replay.endTick, battle.endTick)
+      assert.equal(replay.peak, battle.peak)
+      assert.equal(replay.massTicks > 0, battle.peak >= 1000)
+      assert.ok(replay.clashTicks >= 0 && replay.clashTicks <= replay.massTicks && replay.massTicks <= replay.endTick)
+    }
+  }
+})
+
+for (const opening of ['muster/march-8451-0-column', 'flank/march-2026-0-escort', 'flank/march-8451-0-escort', 'crossing/trial-2026-0-adaptive']) test(opening + ' stops at the first loss and records the interception', () => {
+  const rows = samples<MarchSample & {shifts: [number, string, number][]}>(opening)
+  assert.ok(rows.length && rows.length < 100)
+  assert.ok(rows.slice(0, -1).every(r => r.won))
+  const last = rows.at(-1)!
+  assert.equal(last.won, false)
+  assert.equal(last.stage, rows.length)
+  assert.ok(last.shifts.some(([, phase]) => phase === 'counter'))
+  assert.equal(last.sides![0].core, 0)
 })
