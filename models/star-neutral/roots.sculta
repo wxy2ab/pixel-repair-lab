@@ -1,0 +1,22 @@
+# title 盘根墙 / Root wall
+# One piece of a wall, 4.4 m along X, 2.6 m deep and 3 m high: two thick twisted roots cross over a dark mound and dive into
+# the ground at both ends, thinner ones wind up to them, so that copies knot into one tangle. Moss lies on top, three small
+# caps glow on the bark.
+def moss(m) = m | mat("moss", color=(.42,.5,.28), roughness=.95, faces=top)
+def bark(m) = moss(m | mat("bark", color=(.42,.32,.26), roughness=.9))
+def pale(m) = moss(m | mat("pale bark", color=(.56,.46,.37), roughness=.9))
+def dark(m) = m | mat("dark bark", color=(.21,.18,.16), roughness=.95)
+def pink(m) = m | mat("pink light", color=(.85,.48,.6), emissive=(.4,.17,.25), roughness=.8)
+def amber(m) = m | mat("amber light", color=(.88,.62,.34), emissive=(.4,.23,.09), roughness=.8)
+# A five-sided root of radius r along a path; it ends k times as thick and turns by w degrees.
+def root(r,k,w,p) = sweep([(.59*r,-.81*r),(.95*r,.31*r),(0,r),(-.95*r,.31*r),(-.59*r,-.81*r)],p,scale_end=k,twist=w)
+def cap(r) = revolve([(r,0),(.68*r,.42*r),(0,.66*r)],segs=6)
+
+body__core = dark(sweep([(-1.8,-.1),(-1.0,-.75),(1.0,-.75),(1.8,.1),(1.0,.75),(-1.0,.75)],[(0,0,-.05),(0,0,2.0)],scale_end=.42) | rot(0,0,-90))
+body__a = bark(root(.56,.5,130,[(-1.72,-.15,.02),(-1.62,-.25,.68),(-1.02,-.35,1.55),(-.18,-.25,2.1),(.65,.15,2.15),(1.36,.5,1.35),(1.6,.6,-.04)]))
+body__b = pale(root(.54,.5,-130,[(1.76,-.15,.02),(1.63,-.3,.72),(.97,-.5,1.55),(.18,-.45,2.3),(-.6,.0,2.6),(-1.3,.45,1.65),(-1.6,.6,-.04)]))
+body__c = pale(root(.37,.5,90,[(-.95,-.95,-.04),(-.8,-.95,.6),(-.2,-.75,1.15),(.7,-.3,1.3)]))
+body__d = bark(root(.38,.5,90,[(.95,.95,-.04),(.8,.95,.65),(.1,.75,1.3),(-.8,.35,1.4)]))
+body__cap1 = pink(cap(.3) | rot(14,0,0) | move(-1.1,-.8,1.42))
+body__cap3 = pink(cone(.21,0,.15,segs=5) | rot(16,0,0) | move(-1.5,-.7,.98))
+body__cap2 = amber(cap(.28) | rot(-14,0,0) | move(-1.32,.8,1.45))

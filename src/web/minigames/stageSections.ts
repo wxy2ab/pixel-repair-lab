@@ -11,6 +11,9 @@ function dragonClaw(): StageSection[] {
   }
   return sections
 }
+/** Five lessons, then a journey for every race. */
+const starClaw = (): StageSection[] => [{ from: 1, to: 5, name: { zh: '教学', en: 'Lessons' } }, ...([['星际人族 · 归航', 'Star Humans · The way home'], ['不灭虫族 · 迁徙', 'Undying Swarm · A new nest'], ['光辉星族 · 点灯', 'Radiant Kin · Relighting the lamps'], ['机械暗族 · 回收', 'Dark Machines · The last order'], ['流星光族 · 回家', 'Meteor Folk · Back to the sky']] as const)
+  .map(([zh, en], k) => ({ from: 6 + k * 10, to: 15 + k * 10, name: { zh, en } }))]
 /** One year in the valley, and one for every isle that drifts in after it. */
 function fireflyGlen(): StageSection[] {
   let to = 0
@@ -19,7 +22,7 @@ function fireflyGlen(): StageSection[] {
 }
 /** Headings in the level picker, by scenario number. Games without an entry show one plain grid. */
 export const stageSections: Readonly<Record<string, readonly StageSection[]>> = {
-  'dragon-claw': dragonClaw(), 'firefly-glen': fireflyGlen(),
+  'dragon-claw': dragonClaw(), 'star-claw': starClaw(), 'firefly-glen': fireflyGlen(),
   'flying-dragon-legion': [...dragonClaw(), { from: 56, to: 65, name: { zh: '支线', en: 'Side missions' } },
     { from: 66, to: 75, name: { zh: '挑战', en: 'Trials' } }],
 }

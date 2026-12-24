@@ -1,0 +1,66 @@
+# title 流萤梭 / Star minnow
+# A little flying fish, 2.5 m long: a stone head with big white eyes, a body of crystal lit from the gills by a pink heart,
+# two swept fins in army colour and a comet for a tail. Level 2 adds a second pair of fins and long crystal tips, level 3 a
+# tall sail like that of a sailfish, level 4 a crown, a burning comet before its nose and ribbons of light behind.
+# Palette of the Meteor Folk, the same block in every file of this folder; ice is a crystal large enough to show facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.1,.25,.3), metallic=.5, roughness=.3)
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: stone, bead and gem are round to pointed bodies of the given half sizes, shard is a splinter r wide and h long that
+# stands on its foot, blade a flat one, ngon a profile for sweeps. twinkle is the four-pointed star that all of them wear
+# where the rock has cracked over the heart; it faces -Y.
+def stone(a,b,c,n=7) = revolve([(.55,-1),(.96,-.4),(1,.3),(.55,1)],segs=n) | scale(a,b,c)
+def bead(a,b,c) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=6) | scale(a,b,c)
+def gem(a,b,c) = revolve([(0,-1),(1,0),(0,1)],segs=6) | scale(a,b,c)
+def shard(r,h) = cone(r,0,h,segs=5,z0=0)
+def blade(r,t,h) = revolve([(.5,0),(1,.55),(0,1)],segs=6) | scale(r,t,h)
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+def twinkle(w,h) = extrude2d([(0,h),(.24*w,.24*h),(w,0),(.24*w,-.24*h),(0,-h),(-.24*w,-.24*h),(-w,0),(-.24*w,.24*h)],0,.06) | rot(90,0,0)
+
+# The fish is drawn upright, nose down, and laid along the line of flight.
+def back(m) = m | rot(-90,0,0) | move(0,0,.38)
+body__head = crust(back(revolve([(.09,-.96),(.23,-.82),(.31,-.54),(.27,-.3)],segs=8) | scale(1,1.1,1)))
+body__gills = rose(back(cone(.23,.23,.18,segs=8) | move(0,0,-.24)))
+body__body = ice(back(revolve([(.28,-.19),(.28,.04),(.17,.38),(.06,.7)],segs=8) | scale(.95,1.15,1)))
+body__eyes = star(bead(.09,.12,.12) | move(.235,-.68,.47) | mirror(x))
+body__nose = star(gem(.1,.16,.1) | move(0,-1.0,.38))
+body__crest = crystal(shard(.09,.4) | rot(-58,0,0) | move(0,-.62,.66) | add(shard(.075,.34) | rot(-60,0,-28) | move(.13,-.54,.62) | mirror(x)))
+# Fins: a field in army colour that runs out into glass, with a spine of crystal in front.
+def fin(a,b,c) = sheet([a,b,c],t=.045)
+body__fins = team(fin([(.18,-.44,.4),(.22,-.16,.38),(.18,.14,.36)],[(.48,-.36,.47),(.5,.0,.45),(.38,.3,.41)],[(.8,-.1,.54),(.76,.26,.51),(.58,.54,.46)]) | mirror(x))
+body__rims = ice(sheet([[(.79,-.11,.54),(.75,.26,.51),(.57,.53,.46)],[(1.12,.36,.63),(.98,.64,.59),(.72,.88,.53)]],t=.035) | mirror(x))
+body__spines = crystal(sweep(ngon(.05,4),[(.18,-.48,.4),(.48,-.4,.48),(.81,-.13,.55),(1.18,.4,.65)],scale_end=.3) | mirror(x))
+body__dorsal = team(extrude2d([(-.14,0),(.16,.3),(.4,.36),(.34,0)],-.045,.045) | rot(90,0,90) | move(0,-.02,.6))
+body__keel = crystal(shard(.08,.4) | rot(-130,0,0) | move(0,-.1,.27) | add(shard(.06,.3) | rot(-120,0,0) | move(.1,.2,.24) | mirror(x)))
+body__muzzle = muzzle() | move(0,-1.2,.38)
+
+tail__pivot = pivot() | move(0,.56,.38)
+tail__flukes = ice(fin([(.01,.6,.4),(.05,.72,.4),(.01,.84,.4)],[(.26,.84,.44),(.24,.98,.44),(.12,1.02,.42)],[(.52,1.26,.5),(.4,1.32,.48),(.24,1.26,.45)]) | mirror(x))
+tail__comet = crystal(back(shard(.1,.7)) | move(0,.6,.02))
+
+# Level 2.
+a2__fins = team(fin([(.12,.12,.32),(.14,.26,.31),(.1,.42,.31)],[(.42,.42,.3),(.42,.52,.3),(.34,.62,.3)],[(.72,.96,.3),(.7,1.0,.3),(.64,1.04,.3)]) | mirror(x))
+a2__rays = crystal(sweep(ngon(.045,4),[(.12,.1,.33),(.44,.4,.31),(.8,1.06,.31)],scale_end=.3) | mirror(x))
+a2__tips = ice(blade(.1,.07,.66) | rot(-68,0,-32) | move(.98,.42,.58) | mirror(x))
+
+# Level 3.
+a3__sail = ice(sheet([[(0,-.42,.62),(0,-.24,1.06),(0,.06,1.46)],[(0,-.1,.64),(0,.14,1.14),(0,.42,1.66)],[(0,.24,.6),(0,.46,1.02),(0,.72,1.5)],[(0,.52,.5),(0,.66,.72),(0,.9,1.06)]],t=.05))
+a3__masts = star(sweep(ngon(.055,4),[(0,-.46,.6),(0,-.28,1.08),(0,.06,1.6)],scale_end=.2) | add(sweep(ngon(.05,4),[(0,-.08,.6),(0,.16,1.14),(0,.5,1.86)],scale_end=.2)) | add(sweep(ngon(.045,4),[(0,.26,.56),(0,.48,1.04),(0,.82,1.68)],scale_end=.2)))
+
+# Level 4.
+a4__comet = rose(back(revolve([(.05,-.32),(.23,-.14),(.25,.04),(.12,.2)],segs=8) | move(0,0,-1.26)))
+a4__flames = star(back(shard(.09,.5) | rot(0,16,0) | move(.21,0,0) | radial(5) | move(0,0,-1.26)))
+a4__crown = star(shard(.07,.46) | rot(-52,0,0) | move(0,-.56,.62) | add(shard(.065,.4) | rot(-52,0,-32) | move(.15,-.52,.56) | mirror(x)))
+a4__crown2 = star(shard(.06,.34) | rot(-58,0,-64) | move(.24,-.46,.44) | mirror(x))
+a4_tail__pivot = pivot() | move(0,.56,.38)
+a4_tail__ribbons = rose(sheet([[(.06,.74,.44),(.2,.7,.46)],[(.16,1.12,.52),(.36,1.06,.54)],[(.14,1.48,.48),(.32,1.48,.5)],[(.4,1.92,.44),(.44,1.96,.44)]],t=.04) | mirror(x))
+a4_tail__stars = star(gem(.08,.15,.08) | move(0,1.5,.5) | add(gem(.06,.11,.06) | move(0,1.86,.44)))

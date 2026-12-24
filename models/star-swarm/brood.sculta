@@ -1,0 +1,111 @@
+# title 巢云母体 / Cloud matron
+# A nautilus the size of a whale, 6.5 m long and 3.6 m high, floating: a tall coiled shell striped in army colour, the
+# head and its feelers under the mouth of the shell, a broad mantle with a lit belly, breathing sacs, six larva pods with
+# glowing mouths, wide glowing fins and a train of tentacles. Level 4 spreads a second, longer pair of fins, sets a crest of
+# golden horns along the shell and two on the hood, and carries a clutch of glowing eggs on the back.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def gilt(m) = m | mat("bone gold", color=(1,.8,.36), emissive=(.38,.27,.08), metallic=.6, roughness=.3)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+# Mantle under the shell, lit from below, with a row of lights along the side.
+body__hull = husk(loft([(-2.2,oval(0,1.0,.26,.2)),(-1.5,oval(0,1.1,.78,.44)),(-.5,oval(0,1.2,1.22,.6)),(.5,oval(0,1.2,1.24,.62)),(1.3,oval(0,1.2,.96,.6)),(1.9,oval(0,1.25,.66,.52))],segs=12) | rot(90,0,0))
+body__belly = bulb(loft([(-1.7,oval(0,.86,.5,.3)),(-.4,oval(0,.8,1.12,.44)),(.7,oval(0,.8,1.1,.42)),(1.7,oval(0,.95,.56,.34))],segs=10) | rot(90,0,0))
+def dot(px,py,pz) = gem(.12,5) | move(px,py,pz)
+body__lights = acid(dot(1.21,-.55,1.36) | add(dot(1.07,-1.02,1.38)) | add(dot(.83,-1.46,1.42)) | mirror(x))
+
+# Head: a hood, big eyes, feelers.
+body__head = ridge(loft([(1.5,oval(0,1.4,.6,.5)),(2.1,oval(0,1.36,.62,.46)),(2.6,oval(0,1.2,.44,.32)),(2.85,oval(0,1.08,.2,.16))],segs=10) | rot(90,0,0))
+body__hood = team(revolve([(1,0),(.86,.5),(.45,.88),(0,1)],segs=8) | scale(.6,.62,.4) | rot(22,0,0) | move(0,-2.1,1.58))
+body__eyes = acid(bead(.17,.2,.2) | move(.62,-2.2,1.36) | mirror(x))
+def palp(s,out,low) = sweep(ngon(.12,5),[(s*.26,-2.6,1.08),(s*(.3+out),-3.0,1.0),(s*(.26+out*1.2),-3.3,low+.2),(s*(.1+out),-3.4,low)],scale_end=.25)
+body__palps = coral(palp(1,.42,.6) | add(palp(-1,.42,.6)) | add(palp(1,0,.44)) | add(palp(-1,0,.44)))
+
+# The coiled shell stands in the YZ plane, its mouth down in front; bands in army colour lie on the pale coil.
+def ang(i) = (214 - i*34)*pi/180
+def far(i) = .8 - .045*i
+def wide(i) = .7 - .05*i
+def cy(i) = -.1 + far(i)*cos(ang(i))
+def cz(i) = 2.14 + far(i)*sin(ang(i))
+body__coil = ivory(sweep(ngon(.7,10),[(0,cy(i),cz(i)) for i in range(8)],scale_end=.5))
+def band(i) = cone(wide(i)*1.1,wide(i)*1.17,.42-.025*i,segs=10) | rot(214-i*34,0,0) | move(0,cy(i),cz(i))
+body__bands = team(band(.9) | add(band(2.5)) | add(band(4.1)) | add(band(5.7)))
+body__umbo = husk(egg(.74,.5,.5) | move(0,-.1,2.12))
+body__boss = acid(gem(.2,6) | move(.7,-.1,2.14) | mirror(x))
+
+# Sacs that breathe on the back behind the shell.
+pulse__sacs1 = veil(bead(.36,.5,.36,8) | move(.42,1.3,1.62))
+pulse__sacs2 = veil(bead(.36,.5,.36,8) | move(-.42,1.3,1.62))
+
+# Larva pods: three on either side, mouths up and outward.
+def place(m,s,px,py,pz,tilt,size) = m | scale(size,size,size) | rot(-10,s*tilt,0) | move(s*px,py,pz)
+def pod(s,px,py,pz,tilt,size) = place(revolve([(0,0),(.26,.06),(.35,.34),(.26,.62),(.18,.54),(0,.44)],segs=7),s,px,py,pz,tilt,size)
+def larva(s,px,py,pz,tilt,size) = place(bead(.18,.18,.17) | move(0,0,.54),s,px,py,pz,tilt,size)
+body__pods1 = coral(pod(1,1.02,.1,1.4,48,1.05) | add(pod(1,.87,.84,1.4,46,1)) | add(pod(1,.76,1.52,1.3,42,.92)))
+body__pods2 = coral(pod(-1,1.02,.1,1.4,48,1.05) | add(pod(-1,.87,.84,1.4,46,1)) | add(pod(-1,.76,1.52,1.3,42,.92)))
+body__larvae1 = acid(larva(1,1.02,.1,1.4,48,1.05) | add(larva(1,.87,.84,1.4,46,1)) | add(larva(1,.76,1.52,1.3,42,.92)))
+body__larvae2 = acid(larva(-1,1.02,.1,1.4,48,1.05) | add(larva(-1,.87,.84,1.4,46,1)) | add(larva(-1,.76,1.52,1.3,42,.92)))
+body__muzzles = box(.02,.02,.02,at=[(1.54,.2,1.87),(1.37,.94,1.88),(1.18,1.62,1.8),(-1.54,.2,1.87),(-1.37,.94,1.88),(-1.18,1.62,1.8)]) | mat("muzzle", color=(0,0,1))
+
+# Fins: a glowing web inside, a swept blade in army colour outside.
+def fin(s) = sheet([[(s*.8,-1.7,1.16),(s*1.3,-1.86,1.16),(s*1.8,-1.6,1.1)],[(s*.9,-1.1,1.28),(s*1.4,-1.1,1.3),(s*1.86,-.9,1.2)],[(s*1.0,-.4,1.14),(s*1.4,-.36,1.14),(s*1.76,-.24,1.08)]],t=.1)
+def tip(s) = sheet([[(s*1.24,-1.96,1.17),(s*1.82,-1.74,1.11),(s*2.2,-1.1,1.0),(s*2.36,-.2,.84)],[(s*1.28,-1.66,1.24),(s*1.72,-1.44,1.2),(s*2.0,-.86,1.1),(s*2.3,.02,.86)],[(s*1.3,-1.44,1.2),(s*1.6,-1.24,1.18),(s*1.8,-.7,1.1),(s*2.2,.2,.86)]],t=.1)
+wingl__pivot = pivot() | move(.9,-1.0,1.2)
+wingl__fin = veil(fin(1))
+wingl__tip = team(tip(1))
+wingr__pivot = pivot() | move(-.9,-1.0,1.2)
+wingr__fin = veil(fin(-1))
+wingr__tip = team(tip(-1))
+
+# Train of tentacles.
+tail__pivot = pivot() | move(0,1.9,1.05)
+def arm(px,out,low,long) = sweep(ngon(.14,5),[(px,1.8,1.05),(px*1.4+out*.5,2.25,.98),(px*1.4+out,2.65,low+.34),(px+out*.6,2.95,low+.1),(px+out*.9,long,low)],scale_end=.15)
+tail__arms = coral(arm(.14,.14,.56,3.3) | add(arm(-.16,-.2,.4,3.2)) | add(arm(.36,.4,.3,3.05)) | add(arm(-.36,-.36,.5,3.1)))
+def lash(s) = sweep(ngon(.08,3),[(s*.5,1.6,.9),(s*1.0,2.0,.7),(s*.9,2.4,.36),(s*1.2,2.8,.02)],scale_end=.3)
+tail__threads = plasma(lash(1) | add(lash(-1)))
+
+# Level 4: a crest of golden horns follows the coil and sweeps back, golden rings lie on the bands.
+def beyond(i,out,turn) = (0,-.1+(far(i)+wide(i)+out)*cos(ang(i)-turn*pi/180),2.14+(far(i)+wide(i)+out)*sin(ang(i)-turn*pi/180))
+def spike(i,k) = sweep(ngon(.2,4),[beyond(i,-.1,0),beyond(i,.5*k,5),beyond(i,.95*k,19)],scale_end=.08)
+a4__crest = gilt(spike(1.7,.8) | add(spike(2.5,1)) | add(spike(3.3,1.1)) | add(spike(4.1,1.1)) | add(spike(4.9,1)) | add(spike(5.7,.8)))
+def hoop(i) = cone(wide(i)*1.2,wide(i)*1.22,.1,segs=10) | rot(214-i*34,0,0) | move(0,cy(i),cz(i))
+a4__hoops = gilt(hoop(.9) | add(hoop(2.5)) | add(hoop(4.1)))
+a4__horns = gilt(sweep(ngon(.16,4),[(.4,-2.16,1.72),(.92,-2.56,2.0),(1.3,-2.36,2.5),(1.26,-1.86,2.9)],scale_end=.1) | mirror(x))
+# A clutch of glowing eggs rides behind the shell and breathes with the sacs.
+a4_pulse__eggs = bulb(bead(.4,.4,.5) | rot(-14,0,0) | move(0,1.44,2.18) | add(bead(.32,.32,.42) | rot(-18,26,0) | move(.66,1.84,1.88)) | add(bead(.32,.32,.42) | rot(-18,-26,0) | move(-.66,1.84,1.88)))
+a4_pulse__cups = gilt(cone(.2,.45,.36,segs=6) | rot(-14,0,0) | move(0,1.38,1.9) | add(cone(.16,.37,.32,segs=6) | rot(-18,26,0) | move(.56,1.78,1.66)) | add(cone(.16,.37,.32,segs=6) | rot(-18,-26,0) | move(-.56,1.78,1.66)))
+# A second pair of fins, longer than the first and swept back, golden edges on all four.
+def hind(s) = sheet([[(s*.86,.3,1.12),(s*1.5,.4,1.16)],[(s*.95,.85,1.16),(s*1.52,1.0,1.215)],[(s*.8,1.36,1.1),(s*1.38,1.54,1.12)]],t=.07)
+def hindtip(s) = sheet([[(s*1.44,.34,1.17),(s*2.12,.62,1.14),(s*2.72,1.3,1.02),(s*3.0,2.3,.86)],[(s*1.46,.96,1.23),(s*2.0,1.22,1.22),(s*2.42,1.74,1.1),(s*2.94,2.4,.88)],[(s*1.3,1.5,1.13),(s*1.72,1.76,1.13),(s*2.12,2.1,1.04),(s*2.84,2.5,.87)]],t=.12)
+def edge(s) = sweep(ngon(.09,4),[(s*1.3,.26,1.18),(s*2.14,.58,1.15),(s*2.75,1.28,1.03),(s*3.01,2.3,.87),(s*2.94,2.8,.8)],scale_end=.2)
+def foreedge(s) = sweep(ngon(.09,4),[(s*1.2,-1.98,1.17),(s*1.84,-1.76,1.11),(s*2.21,-1.1,1.0),(s*2.36,-.2,.84),(s*2.28,.42,.79)],scale_end=.2)
+a4_wingl__pivot = pivot() | move(.9,-1.0,1.2)
+a4_wingl__hind = veil(hind(1))
+a4_wingl__hindtip = team(hindtip(1))
+a4_wingl__edges = gilt(edge(1) | add(foreedge(1)))
+a4_wingr__pivot = pivot() | move(-.9,-1.0,1.2)
+a4_wingr__hind = veil(hind(-1))
+a4_wingr__hindtip = team(hindtip(-1))
+a4_wingr__edges = gilt(edge(-1) | add(foreedge(-1)))

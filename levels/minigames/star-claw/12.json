@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-12",
+  "game": "star-claw",
+  "order": 12,
+  "scenario": 12,
+  "title": {
+    "zh": "千年夜班",
+    "en": "The Thousand-Year Shift"
+  }
+}

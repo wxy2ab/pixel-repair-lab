@@ -1,0 +1,103 @@
+# title 光羽 / Sunwing
+# A bird of mirrors and petals, 2.3 m from tip to tip: a porcelain body with a glowing heart on its back, a golden beak and
+# wings of broad porcelain feathers, painted in army colour but for their tips, with mirror feathers between them. The
+# wings beat, the tail sways. Level 2 grows long outer feathers, level 3 raises a lyre of tail feathers with glowing eyes,
+# level 4 sets a wheel of rays round the heart, lights the tips of the long feathers and lets it carry a small sun.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def silver(m) = m | mat("mirror", color=(.8,.88,.95), metallic=.9, roughness=.12)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: petal() and spike() stand along Z, w half wide, t half thick and l long; coin() and gem() lie flat, fwd() turns
+# them to the front and back() to the rear.
+def petal(w,t,l) = cone(.45,1,.58,segs=4) | move(0,0,.29) | add(cone(1,0,.42,segs=4) | move(0,0,.79)) | scale(w,t,l)
+def spike(w,t,l) = cone(1,0,1,segs=4) | move(0,0,.5) | scale(w,t,l)
+def coin(r,h,n=10) = cyl(r,h,segs=n)
+def gem(r,t,n=6) = revolve([(0,-t),(r,0),(0,t)],segs=n)
+def fwd(m) = m | rot(90,0,0)
+def back(m,up,turn) = m | rot(up-90,0,0) | rot(0,0,turn)
+
+# Body, head and the heart.
+body__trunk = ivory(fwd(revolve([(0,-.78),(.13,-.44),(.22,.0),(.17,.4),(.07,.72)],segs=8)) | scale(1,1,.9) | move(0,0,.32))
+body__belly = honey(gem(.17,.12,8) | scale(1,1.6,1) | move(0,-.02,.13))
+body__head = ivory(fwd(revolve([(.05,-.2),(.14,-.04),(.1,.14)],segs=8)) | move(0,-.78,.38))
+body__beak = gold(fwd(spike(.07,.07,.34)) | move(0,-.88,.37))
+body__eyes = honey(gem(.05,.05) | rot(0,90,0) | move(.105,-.82,.42) | mirror(x))
+body__crest = team(back(petal(.09,.04,.44),32,0) | move(0,-.76,.46))
+body__seat = gold(coin(.27,.09) | move(0,-.02,.49))
+body__heart = honey(gem(.225,.13,10) | move(0,-.02,.535))
+body__core = sunlit(gem(.11,.05) | move(0,-.02,.625))
+
+# Wings: s is 1 for the left one (+X) and -1 for the right one; yaw turns a feather backwards.
+def feather(m,s,tilt,yaw,y,z) = m | rot(0,0,90) | rot(0,tilt,0) | rot(0,0,90-s*(90-yaw)) | move(s*.14,y,z)
+wingl__pivot = pivot() | move(.14,-.05,.36)
+wingl__front = ivory(feather(petal(.17,.05,1.02),1,85,-7,-.14,.42))
+wingl__frontrim = gold(feather(petal(.2,.026,1.07),1,85,-7,-.14,.415))
+wingl__fronttop = team(feather(petal(.155,.07,.85),1,85,-7,-.14,.424))
+wingl__middle = ivory(feather(petal(.17,.05,.92),1,86,21,-.04,.41))
+wingl__middlerim = gold(feather(petal(.2,.026,.97),1,86,21,-.04,.405))
+wingl__middletop = team(feather(petal(.155,.07,.76),1,86,21,-.04,.414))
+wingl__rear = ivory(feather(petal(.15,.05,.74),1,87,48,.06,.4))
+wingl__rearrim = gold(feather(petal(.18,.026,.79),1,87,48,.06,.395))
+wingl__reartop = team(feather(petal(.135,.07,.62),1,87,48,.06,.404))
+wingl__mirror1 = silver(feather(petal(.13,.035,1.03),1,88,7,-.09,.36))
+wingl__mirror2 = silver(feather(petal(.13,.035,.9),1,88,35,.01,.35))
+wingr__pivot = pivot() | move(-.14,-.05,.36)
+wingr__front = ivory(feather(petal(.17,.05,1.02),-1,85,-7,-.14,.42))
+wingr__frontrim = gold(feather(petal(.2,.026,1.07),-1,85,-7,-.14,.415))
+wingr__fronttop = team(feather(petal(.155,.07,.85),-1,85,-7,-.14,.424))
+wingr__middle = ivory(feather(petal(.17,.05,.92),-1,86,21,-.04,.41))
+wingr__middlerim = gold(feather(petal(.2,.026,.97),-1,86,21,-.04,.405))
+wingr__middletop = team(feather(petal(.155,.07,.76),-1,86,21,-.04,.414))
+wingr__rear = ivory(feather(petal(.15,.05,.74),-1,87,48,.06,.4))
+wingr__rearrim = gold(feather(petal(.18,.026,.79),-1,87,48,.06,.395))
+wingr__reartop = team(feather(petal(.135,.07,.62),-1,87,48,.06,.404))
+wingr__mirror1 = silver(feather(petal(.13,.035,1.03),-1,88,7,-.09,.36))
+wingr__mirror2 = silver(feather(petal(.13,.035,.9),-1,88,35,.01,.35))
+
+# Tail.
+tail__pivot = pivot() | move(0,.55,.34)
+tail__middle = ivory(back(petal(.13,.05,.72),6,0) | move(0,.5,.34))
+tail__middlerim = gold(back(petal(.16,.026,.77),6,0) | move(0,.5,.335))
+tail__sides = silver(back(petal(.11,.04,.62),3,28) | move(-.05,.5,.32) | mirror(x))
+
+# Its voice comes from the beak.
+u3__muzzle = muzzle() | move(0,-1.24,.36)
+
+# Level 2: long outer feathers.
+a2_wingl__pivot = pivot() | move(.14,-.05,.36)
+a2_wingl__long = ivory(feather(petal(.13,.045,1.42),1,83,1,-.1,.36))
+a2_wingl__longrim = gold(feather(petal(.16,.024,1.48),1,83,1,-.1,.355))
+a2_wingl__longtop = team(feather(petal(.115,.065,1.02),1,83,1,-.1,.364))
+a2_wingl__quill = silver(feather(petal(.12,.035,1.3),1,85,15,-.04,.33))
+a2_wingr__pivot = pivot() | move(-.14,-.05,.36)
+a2_wingr__long = ivory(feather(petal(.13,.045,1.42),-1,83,1,-.1,.36))
+a2_wingr__longrim = gold(feather(petal(.16,.024,1.48),-1,83,1,-.1,.355))
+a2_wingr__longtop = team(feather(petal(.115,.065,1.02),-1,83,1,-.1,.364))
+a2_wingr__quill = silver(feather(petal(.12,.035,1.3),-1,85,15,-.04,.33))
+
+# Level 3: a lyre of raised tail feathers with glowing eyes.
+def lyre(m,turn) = m | rot(-34,0,0) | rot(0,turn,0) | move(turn*.002,.5,.36)
+def eye(l) = gem(.05,.05) | move(0,0,l)
+a3_tail__pivot = pivot() | move(0,.55,.34)
+a3_tail__middle = ivory(lyre(petal(.15,.045,1.05),0))
+a3_tail__middlerim = gold(lyre(petal(.18,.024,1.11),0))
+a3_tail__middletop = team(lyre(petal(.135,.065,.8),0))
+a3_tail__inner = silver(lyre(petal(.12,.04,.96),26) | mirror(x))
+a3_tail__outer = ivory(lyre(petal(.13,.045,.88),52) | mirror(x))
+a3_tail__outerrim = gold(lyre(petal(.16,.024,.94),52) | mirror(x))
+a3_tail__outertop = team(lyre(petal(.115,.065,.68),52) | mirror(x))
+a3_tail__eyes = honey(lyre(eye(.82),0) | add(lyre(eye(.69),52) | mirror(x)))
+
+# Level 4: rays round the heart, glowing tips on the long feathers and a small sun in the beak.
+a4__rays = honey(spike(.03,.07,.27) | rot(0,74,0) | radial(12,r=.25) | move(0,-.02,.53))
+a4__sun = sunlit(revolve([(0,-.18),(.15,-.09),(.15,.09),(0,.18)],segs=8) | move(0,-1.28,.37))
+a4__ring = gold(coin(.23,.035) | rot(14,0,0) | move(0,-1.28,.37))
+a4__muzzle = muzzle() | move(0,-1.5,.37)
+a4_wingl__pivot = pivot() | move(.14,-.05,.36)
+a4_wingl__tips = honey(feather(petal(.07,.06,.46) | move(0,0,1.0),1,83,1,-.1,.36) | add(feather(petal(.065,.06,.42) | move(0,0,.92),1,85,15,-.04,.33)))
+a4_wingr__pivot = pivot() | move(-.14,-.05,.36)
+a4_wingr__tips = honey(feather(petal(.07,.06,.46) | move(0,0,1.0),-1,83,1,-.1,.36) | add(feather(petal(.065,.06,.42) | move(0,0,.92),-1,85,15,-.04,.33)))

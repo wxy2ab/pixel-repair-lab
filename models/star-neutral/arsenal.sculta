@@ -1,0 +1,72 @@
+# title 古代军械库 / Ancient arsenal
+# A stepped stone vault with giant guns laid out on its roof, pointing forward, racks of upright shells at both sides and
+# a turquoise targeting lens that looks around. Level 2 adds two mortars and more shells; level 3 a third step under a
+# battery of four guns; level 4 a tower with a huge lens and guns pointing out all around.
+def sand(m) = m | mat("sandstone", color=(.74,.65,.49), roughness=.85)
+def pale(m) = m | mat("pale sandstone", color=(.86,.78,.61), roughness=.8)
+def shade(m) = m | mat("dark sandstone", color=(.5,.43,.32), roughness=.9)
+def bronze(m) = m | mat("bronze", color=(.64,.44,.21), metallic=.6, roughness=.38)
+def gold(m) = m | mat("gold", color=(.98,.74,.32), metallic=.7, roughness=.3)
+def iron(m) = m | mat("gun iron", color=(.22,.24,.3), metallic=.7, roughness=.35)
+def bore(m) = m | mat("bore", color=(.05,.05,.07), roughness=.9)
+def tip(m) = m | mat("shell tip", color=(1,.36,.12), emissive=(.3,.1,.03), roughness=.5)
+def glow(m) = m | mat("relic light", color=(.35,1,.88), emissive=(.35,1,.88))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def ahead(m) = m | rot(90,0,0)
+def octo(a,b,c) = [(-a+c,-b),(a-c,-b),(a,-b+c),(a,b-c),(a-c,b),(-a+c,b),(-a,b-c),(-a,-b+c)]
+
+# Level 1: two steps, a porch with a round vault door.
+a1__edge = team(extrude2d(octo(1.96,1.96,.68),0,.18))
+a1__step = shade(extrude2d(octo(1.76,1.76,.6),0,.72) | bevel(top_rim,.12))
+a1__vault = sand(extrude2d(octo(1.22,1.3,.36),.66,1.36) | bevel(top_rim,.12))
+a1__porch = sand(box(1.36,.7,1.16) | bevel(top_rim,.12) | move(0,-1.5,.58))
+a1__lintel = team(box(1.5,.2,.2) | move(0,-1.84,1.04))
+a1__door = bronze(ahead(cyl(.4,.16,segs=8)) | move(0,-1.88,.5))
+a1__lock = glow(ahead(cyl(.17,.1,segs=6)) | move(0,-1.98,.5))
+# The two great guns lie in cradles, noses up a little.
+def gun(m) = m | rot(-9,0,0) | move(.46,-.1,1.72) | mirror(x)
+u2__barrels = iron(gun(ahead(cone(.25,.17,1.9,segs=8)) | move(0,-.5,0)))
+u2__breeches = bronze(gun(box(.6,.62,.56) | move(0,.62,0)))
+u2__mouths = bronze(gun(ahead(cone(.2,.27,.24,segs=8)) | move(0,-1.52,0)))
+u2__bores = bore(gun(ahead(cyl(.15,.06,segs=6)) | move(0,-1.63,0)))
+a1__cradles = shade(box(1.7,.24,.3,at=[(0,-.62,1.44),(0,.42,1.44)]))
+def racks(m) = m | mirror(x)
+a1__trays = bronze(racks(box(.52,1.5,.14) | move(1.44,.1,.78)))
+a1__shells = gold(racks(cyl(.19,.5,segs=6,at=[(1.44,-.4,1.06),(1.44,.1,1.06),(1.44,.6,1.06)])))
+a1__tips = tip(racks(cone(.19,.03,.38,segs=6,at=[(1.44,-.4,1.5),(1.44,.1,1.5),(1.44,.6,1.5)])))
+u2__post = shade(cone(.3,.2,.7,segs=6) | move(0,.86,1.62))
+u2_scan__frame = bronze(ahead(pipe(.46,.32,.2,segs=8)) | rot(-30,0,0) | move(0,.86,2.3))
+u2_scan__lens = glow(ahead(cyl(.35,.12,segs=8)) | rot(-30,0,0) | move(0,.86,2.3))
+u2_scan__pivot = pivot() | move(0,.86,2.3)
+
+# Level 2: two mortars on the lower step and two huge shells behind.
+def mortar(m) = m | rot(-40,0,0) | rot(0,0,34) | move(1.2,-1.16,1.0) | mirror(x)
+a2__mortars = iron(mortar(ahead(cone(.36,.28,1.0,segs=8)) | move(0,-.2,0)))
+a2__rings = bronze(mortar(ahead(cone(.29,.37,.22,segs=8)) | move(0,-.72,0)))
+a2__pits = bore(mortar(ahead(cyl(.22,.06,segs=6)) | move(0,-.82,0)))
+a2__beds = team(box(.76,.6,.3) | rot(0,0,34) | move(1.2,-1.12,.84) | mirror(x))
+a2__cases = gold(cyl(.33,.95,segs=6) | move(1.0,1.36,1.18) | mirror(x))
+a2__noses = tip(cone(.33,.04,.66,segs=6) | move(1.0,1.36,1.98) | mirror(x))
+
+# Level 3: a third step, a battery of four and a bigger lens on a mast.
+a3__deck = pale(extrude2d(octo(.98,1.06,.3),1.3,1.94) | bevel(top_rim,.12))
+a3__trim = team(extrude2d(octo(1.06,1.14,.34),1.36,1.56))
+def battery(m) = m | rot(-9,0,0) | move(0,-.06,2.36)
+a3__barrels = iron(battery(ahead(cone(.21,.15,1.9,segs=6)) | move(0,-.56,0) | array(2,(.52,0,0)) | array(2,(0,0,.46)) | move(-.26,0,-.12)))
+a3__block = bronze(battery(box(1.1,.7,1.02) | move(0,.5,.12)))
+a3__clamp = gold(battery(box(1.0,.2,.92) | move(0,-1.0,.12)))
+a3__bores = bore(battery(ahead(cyl(.11,.06,segs=6)) | move(0,-1.51,0) | array(2,(.52,0,0)) | array(2,(0,0,.46)) | move(-.26,0,-.12)))
+a3__mast = shade(cone(.4,.24,1.9,segs=6) | move(0,1.02,2.5))
+def lens(m) = m | rot(-30,0,0) | move(0,.98,3.66)
+a3_scan__frame = gold(lens(ahead(pipe(.66,.46,.26,segs=10))))
+a3_scan__lens = glow(lens(ahead(cyl(.5,.16,segs=10))))
+a3_scan__pivot = pivot() | move(0,.98,3.66)
+
+# Level 4: the lens opens into a great wheel, and guns look out to all sides.
+a4_scan__pivot = pivot() | move(0,.98,3.66)
+a4_scan__wheel = team(lens(ahead(pipe(1.3,1.1,.16,segs=12))))
+a4_scan__spokes = gold(lens(ahead(box(.5,.14,.14) | move(.87,0,0) | radial(3) | rot(0,0,90))))
+a4_scan__eyes = glow(lens(ahead(box(.28,.28,.32) | rot(0,0,45) | move(1.2,0,0) | radial(6) | rot(0,0,30))))
+def flank(a) = cone(.2,.13,1.1,segs=6) | rot(0,80,0) | move(1.3,0,1.66) | rot(0,0,a)
+a4__flank = iron(flank(-24) | add(flank(24)) | add(flank(70)) | add(flank(110)) | add(flank(156)) | add(flank(204)))

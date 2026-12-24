@@ -1,0 +1,81 @@
+# title 琉璃窑 / Glaze kiln
+# Bottle-shaped porcelain kilns: a fat belly, a slender neck with a golden lip and a glow inside, glaze in army colour that
+# has run down over the shoulders in long tongues, a fire mouth in front. Glazed plates dry on racks round them. The kilns
+# count the levels: level 1 is one low bottle; level 2 sets a tall slim one beside it on the right; level 3 a third one on
+# the left, while the first grows into a gourd with a chimney; level 4 puts the great chimney on it, a flame on top and
+# plates that circle round its neck.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def arch(w,s) = [(-w,0),(w,0),(w,s),(w*.707,s+w*.707),(0,s+w),(-w*.707,s+w*.707),(-w,s)]
+def gate(w,s,q,d) = extrude2d(arch(w,s),0,d) | rot(90,0,0) | move(0,q+d,.1)
+def at2(r,a) = (r*cos(a*pi/180), r*sin(a*pi/180))
+def arc(r0,r1,a,b,n) = [at2((r0+r1)/2-(r1-r0)/2*(i-n-.5)/abs(i-n-.5), a+(b-a)*(n+.5-abs(i-n-.5))/n) for i in range(2*n+2)]
+def block(r0,r1,a,b,n,h0,h1) = extrude2d(arc(r0,r1,a,b,n),h0,h1)
+# A bottle, b wide and h high, with n sides: foot, belly and shoulder in porcelain, the neck already under the glaze.
+def belly(b,h,n) = revolve([(b*.78,0),(b,h*.2),(b*.98,h*.36),(b*.48,h*.64)],segs=n)
+def neck(b,h,n) = revolve([(b*.53,h*.63),(b*.33,h*.76),(b*.26,h*.92)],segs=n)
+def lip(r,n) = cone(r*.6,r,r*.5,segs=n)
+# Drops of glaze that ran down the shoulder: l long, lying flat on m of the n sides.
+def drops(b,h,l,w,n,m) = extrude2d([(0,-w*.62),(l*.8,-w),(l,-w*.5),(l,w*.5),(l*.8,w),(0,w*.62)],-.04,.045) | rot(0,deg(atan(.28*h/(.48*b*cos(pi/n)))),0) | move(b*.49*cos(pi/n),0,h*.64) | radial(m) | rot(0,0,180/n)
+def drips(b,h,l,w,n,m) = extrude2d([(0,-w*.62),(l*.74,-w),(l,0),(l*.74,w),(0,w*.62)],-.04,.045) | rot(0,deg(atan(.28*h/(.48*b*cos(pi/n)))),0) | move(b*.49*cos(pi/n),0,h*.64) | radial(m) | rot(0,0,180/n)
+# A plate, r wide, facing up, with a golden middle.
+def plate(r) = cone(r*.62,r,.1,segs=7,z0=0)
+def middle(r) = cone(r*.42,0,.06,segs=4,z0=0) | move(0,0,.1)
+def at3(m,r,a,h) = m | move(r*cos(a*pi/180),r*sin(a*pi/180),h)
+
+# The first kiln, all levels: a bowl of embers, the belly, the glaze, the fire mouth.
+a1__foot = umber(cone(1.28,1.34,.2,segs=12) | move(0,0,.1))
+a1__embers = honey(cyl(1.19,.08,segs=12) | move(0,0,.18))
+a1__belly = ivory(belly(1.17,1.86,12) | move(0,0,.08))
+a1__neck = team(neck(1.17,1.86,12) | move(0,0,.08))
+a1__drops = team(drops(1.17,1.86,.62,.22,12,6) | move(0,0,.08))
+a1__drips = team(drips(1.17,1.86,.32,.18,12,6) | rot(0,0,30) | move(0,0,.08))
+a1__hood = umber(gate(.5,.36,-1.5,.6))
+a1__trim = gold(gate(.4,.34,-1.54,.3))
+a1__fire = sunlit(gate(.3,.32,-1.57,.2))
+a1__racks = umber(block(1.62,2.16,206,250,3,.0,.34) | mirror(x))
+a1__platesA = ivory(at3(plate(.27),1.9,212,.32) | add(at3(plate(.27),1.9,244,.32)) | mirror(x))
+a1__platesB = team(at3(plate(.27),1.9,228,.32) | mirror(x))
+a1__middles = gold(at3(middle(.27),1.9,212,.32) | add(at3(middle(.27),1.9,228,.32)) | add(at3(middle(.27),1.9,244,.32)) | mirror(x))
+u2__lip = gold(lip(.5,12) | move(0,0,1.86))
+u2__glow = sunlit(cone(.37,.1,.12,segs=7) | move(0,0,2.02))
+
+# Level 2: a tall slim kiln on the right with a mouth of its own.
+def right(m) = m | move(1.44,.32,0)
+a2__foot = umber(right(cyl(.72,.2,segs=10) | move(0,0,.1)))
+a2__belly = ivory(right(belly(.7,2.5,10) | move(0,0,.14)))
+a2__neck = team(right(neck(.7,2.5,10) | move(0,0,.14)))
+a2__drops = team(right(drops(.7,2.5,.72,.17,10,5) | move(0,0,.14)))
+a2__lip = gold(right(lip(.38,10) | move(0,0,2.52)))
+a2__glow = sunlit(right(cone(.28,.06,.1,segs=7) | move(0,0,2.64)))
+a2__door = honey(gate(.2,.3,-.44,.2) | move(1.44,0,.1))
+
+# Level 3: a third kiln on the left; a second belly and a chimney grow out of the neck of the first.
+def left(m) = m | move(-1.46,.34,0)
+a3__foot = umber(left(cyl(.7,.2,segs=10) | move(0,0,.1)))
+a3__side = ivory(left(belly(.66,1.9,10) | move(0,0,.14)))
+a3__sideneck = team(left(neck(.66,1.9,10) | move(0,0,.14)))
+a3__sidedrops = team(left(drops(.66,1.9,.5,.16,10,5) | move(0,0,.14)))
+a3__sidelip = gold(left(lip(.36,10) | move(0,0,1.96)))
+a3__sideglow = sunlit(left(cone(.27,.06,.1,segs=7) | move(0,0,2.08)))
+a3__door = honey(gate(.2,.3,-.38,.2) | move(-1.46,0,.1))
+a3__collar = gold(cone(.52,.7,.14,segs=10) | move(0,0,1.58))
+a3__belly = ivory(belly(.8,1.24,10) | move(0,0,1.62))
+a3__neck = team(neck(.8,1.24,10) | move(0,0,1.62))
+a3__drops = team(drops(.8,1.24,.4,.18,10,5) | move(0,0,1.62))
+a3__chimney = ivory(cone(.23,.17,.56,segs=8) | move(0,0,2.94))
+a3__lip = gold(lip(.38,10) | move(0,0,3.26))
+a3u3__glow = sunlit(cone(.28,.06,.1,segs=7) | move(0,0,3.38))
+
+# Level 4: the great chimney with its flame, plates circle round it; the small kilns burn as well.
+a4__chimney = team(cone(.34,.2,.7,segs=8) | move(0,0,3.5))
+a4__lip = gold(lip(.46,10) | move(0,0,3.88))
+a4_bob__flame = sunlit(revolve([(.1,3.96),(.3,4.18),(0,4.7)],segs=6))
+a4_bob__flames = sunlit(revolve([(.08,2.62),(.2,2.76),(0,3.08)],segs=5) | move(1.44,.32,0) | add(revolve([(.08,2.06),(.2,2.2),(0,2.6)],segs=5) | move(-1.46,.34,0)))
+a4_spin__platesA = ivory(plate(.42) | rot(0,22,0) | move(1.2,0,3.46) | radial(2))
+a4_spin__platesB = team(plate(.42) | rot(0,22,0) | move(1.2,0,3.46) | radial(2) | rot(0,0,90))
+a4_spin__middles = gold(middle(.42) | rot(0,22,0) | move(1.2,0,3.46) | radial(4))

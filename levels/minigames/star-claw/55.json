@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-55",
+  "game": "star-claw",
+  "order": 55,
+  "scenario": 55,
+  "title": {
+    "zh": "再成彗星",
+    "en": "A Comet Again"
+  }
+}

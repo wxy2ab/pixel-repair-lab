@@ -1,0 +1,129 @@
+# title 母巢之心 / Hive heart
+# A living whelk, 9.2 m across, that grows from 5 m to 10 m: a pale shell striped in army colour and dotted with lights
+# winds round a violet glow, and a heart with a star in it beats in the flared lip at its foot, between two jaws of
+# bone. Every level adds one more turn of the shell and something round it: 2 a mantle of leaves, 3 a cage of ribs, 4 a
+# wreath of lashes, 5 a pair of great fins, 6 a crown that holds a burning star in a turning ring of lights.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+def ring(r,wave,n) = [((r+wave*cos(i*pi))*cos(i*2*pi/n), (r+wave*cos(i*pi))*sin(i*2*pi/n)) for i in range(n)]
+# The spiral: ten steps to a turn, step 0 right of the front. After i steps the shell has shrunk to g(i); its axis
+# leans a little and stands at height 10.17 - 9.27 g.
+def e(x) = 1/(1+x*(1+x*(.5+x*(.1667+x*.0417))))
+def g(i) = e(.0301*i)
+def spot(a,g,r,z) = (1.2*(1-g)*(1-g)+r*g*cos(a), 1.04-.5*g+r*g*sin(a), 10.17+(z-9.27)*g)
+def at1(i,r,z) = spot((i*36-60)*pi/180, g(i), r, z)
+# A length of n steps from step a: seam, shoulder and wall of the whorl; `more` lifts a stripe off its neighbours. The
+# small upper turns do with one face.
+def whorl(a,n,more,t) = sheet([[at1(a+j,2.02,.66) for j in range(n+1)],[at1(a+j,3.42+more,.12) for j in range(n+1)],[at1(a+j,3.68+more,-.72) for j in range(n+1)]],t=t)
+def small(a,n,more,t) = sheet([[at1(a+j,2.02,.7) for j in range(n+1)],[at1(a+j,3.7+more,-.44) for j in range(n+1)]],t=t)
+# The light within, and the dome that closes the spire where a level ends.
+def axis1(g) = (1.2*(1-g)*(1-g), 1.04-.5*g, 10.17-9.27*g)
+def trunk(g0,g1) = sweep(ngon(2.3*g0,9),[axis1(g0),axis1(g1)],scale_end=g1/g0)
+def tip(g,h) = revolve([(2.4*g,-.1),(1.86*g,h*.36),(.5*g,h*.66),(0,h)],segs=8) | move(1.2*(1-g)*(1-g),1.04-.5*g,10.17-9.27*g)
+def dot(i,r) = cone(r,0,.2,segs=6) | rot(0,24,0) | rot(0,0,i*36-60) | move(at1(i,2.86,.44))
+
+# Ground, light within, first turn of the shell.
+a1__foot = ridge(extrude2d(ring(4.2,.24,24),0,.18))
+a1__mound = husk(revolve([(3.7,.05),(3.3,.7),(2.4,1.15),(0,1.2)],segs=12) | move(0,.4,0))
+a1__trunk = plasma(trunk(1,.69))
+a1__shell1 = ivory(whorl(0,2,0,.16) | add(whorl(3,2,0,.16)) | add(whorl(6,2,0,.16)) | add(whorl(9,2,0,.16)))
+a1__stripes = team(whorl(2,1,.08,.24) | add(whorl(5,1,.08,.24)) | add(whorl(8,1,.08,.24)) | add(whorl(11,1,.08,.24)))
+a1__dots = plasma(dot(1,.36) | add(dot(4,.36)) | add(dot(7,.34)) | add(dot(10,.32)))
+u1__tip = ivory(tip(.7,1.4))
+
+# The lip and the heart.
+def face(m) = m | rot(48,0,0) | move(0,-2.75,1.62)
+def lipring(r,w,z,dz) = [((r+w*cos(i*pi))*cos(i*pi/7),(r+w*cos(i*pi))*sin(i*pi/7),z+dz*cos(i*pi)) for i in range(14)]
+a1__lip = coral(face(sheet([lipring(1.14,0,-.5,0),lipring(1.34,0,.12,0),lipring(1.9,.16,.46,.1)],t=.14,closed=true) | rot(0,0,-90)))
+a1_pulse__pivot = pivot() | move(0,-2.75,1.62)
+a1_pulse__heart = veil(face(egg(1.14,1.14,.95,10)))
+def ray1(turn) = revolve([(0,0),(.3,.62),(0,1.2)],segs=6) | scale(1,.6,1) | rot(62,0,0) | move(0,-.1,.94) | rot(0,0,turn)
+a1_pulse__star = plasma(face(ray1(0) | add(ray1(72)) | add(ray1(144)) | add(ray1(216)) | add(ray1(288))))
+a1__jaws = ivory(sweep(ngon(.44,5),[(1.8,-2.5,.42),(2.42,-3.3,.8),(2.05,-4.2,1.4),(1.0,-4.55,1.95)],scale_end=.12) | mirror(x))
+
+# Two lashes beside the lip: a coral stem, a burning bud, the spot where the bolts leave.
+def stem(h,r) = sweep(ngon(r,5),[(0,-3.8,.2),(0,-4.4,h*.3),(0,-4.2,h*.62),(0,-4.38,h*.88)],scale_end=.4)
+def bud(h,r) = gem(r,6) | move(0,-4.42,h)
+a1_sway__pivot = pivot() | move(0,-2.8,.1)
+a1_sway__stems = coral(stem(3.3,.32) | rot(0,0,44) | mirror(x))
+a1_sway__buds = plasma(bud(3.3,.44) | rot(0,0,44) | mirror(x))
+a1_sway__muzzles = muzzle() | move(0,-4.42,3.3) | rot(0,0,44) | mirror(x)
+
+# Level 2: a mantle of leaves round the foot, the second turn.
+a2__mantle = team(loft([(.2,ring(4.1,.46,24)),(1.0,ring(3.4,.1,24))],segs=24))
+a2__trunk = plasma(trunk(.7,.51))
+a2__shell1 = ivory(whorl(12,2,0,.14) | add(whorl(15,2,0,.14)) | add(whorl(18,2,0,.12)) | add(whorl(21,1,0,.12)))
+a2__stripes = team(whorl(14,1,.08,.2) | add(whorl(17,1,.08,.2)) | add(whorl(20,1,.08,.18)))
+a2__dots = plasma(dot(13,.28) | add(dot(16,.26)) | add(dot(19,.24)))
+a2u2__tip = ivory(tip(.52,1.15))
+
+# Level 3: a cage of ribs, the third turn.
+a3__trunk = plasma(trunk(.52,.38))
+a3__shell1 = ivory(small(22,1,0,.12) | add(small(24,2,0,.12)) | add(small(27,2,0,.1)) | add(small(30,2,0,.1)))
+a3__stripes = team(small(23,1,.1,.18) | add(small(26,1,.1,.16)) | add(small(29,1,.1,.16)))
+a3u3__tip = ivory(tip(.385,1.0))
+def rib1(turn) = sweep(ngon(.46,4),[(0,-3.96,.22),(0,-4.56,1.7),(0,-4.58,3.4),(0,-4.1,4.9),(0,-3.5,5.95)],scale_end=.1) | rot(0,0,turn)
+a3__ribs = ivory(rib1(60) | add(rib1(97)) | add(rib1(148)) | mirror(x))
+
+# Level 4: a wreath of lashes between the ribs, the fourth turn.
+a4__trunk = plasma(trunk(.385,.28))
+a4__shell1 = ivory(small(33,2,0,.1) | add(small(36,2,0,.09)) | add(small(39,2,0,.09)))
+a4__stripes = team(small(32,1,.12,.15) | add(small(35,1,.12,.14)) | add(small(38,1,.12,.14)) | add(small(41,1,.12,.14)))
+a4u4__tip = ivory(tip(.285,.95))
+def pair(m,turn) = m | rot(0,0,turn) | mirror(x)
+a4_sway__pivot1 = pivot() | move(0,-.9,.1)
+a4_sway__pivot2 = pivot() | move(0,1.8,.1)
+a4_sway__stems1 = coral(pair(stem(5.0,.36),78))
+a4_sway__stems2 = coral(pair(stem(5.8,.36),114))
+a4_sway__buds1 = plasma(pair(bud(5.0,.5),78))
+a4_sway__buds2 = plasma(pair(bud(5.8,.5),114))
+a4_sway__muzzles1 = muzzle() | move(0,-4.42,5.0) | rot(0,0,78) | mirror(x)
+a4_sway__muzzles2 = muzzle() | move(0,-4.42,5.8) | rot(0,0,114) | mirror(x)
+
+# Level 5: great fins behind the spire, webs in army colour between spars of bone; the fifth turn.
+a5__trunk = plasma(trunk(.285,.2))
+a5__shell1 = ivory(small(42,2,0,.08) | add(small(45,2,0,.08)) | add(small(48,2,0,.07)) | add(small(51,1,0,.07)))
+a5__stripes = team(small(44,1,.14,.12) | add(small(47,1,.14,.12)) | add(small(50,1,.14,.1)))
+a5u5__tip = ivory(tip(.21,.9))
+def fin(m) = m | rot(-14,0,0) | move(.9,1.7,1.4) | mirror(x)
+def spar(turn,l,w) = cone(w,0,l,segs=4,z0=.2) | rot(0,turn,0)
+def edge(l,a) = (l*sin(a*pi/180),0,l*cos(a*pi/180))
+a5__spars = ivory(fin(spar(3,7.2,.34) | add(spar(20,6.7,.32)) | add(spar(36,5.2,.3)) | add(spar(52,4.1,.28))))
+a5__webs = team(fin(sheet([[edge(1.2,3),edge(1.2,11),edge(1.2,20),edge(1.2,28),edge(1.2,36),edge(1.2,44),edge(1.2,52)],[edge(6.6,3),edge(5.3,11),edge(6.1,20),edge(4.7,28),edge(4.7,36),edge(3.6,44),edge(3.8,52)]],t=.12)))
+
+# Level 6: a crown of blades, the star over it and the lights that go round it.
+def top(m) = m | move(.76,.94,8.1)
+a6__blades = ivory(top(sweep(ngon(.36,4),[(0,-.4,-.1),(0,-1.5,.4),(0,-1.75,1.2),(0,-1.35,2.0)],scale_end=.1) | radial(5) | rot(0,0,36)))
+def beam(l,r) = revolve([(0,-l),(r,0),(0,l)],segs=6)
+a6_bob__pivot = top(pivot())
+a6_bob__star1 = teamlamp(top(beam(1.35,.46) | move(0,0,1.1)))
+a6_bob__star2 = teamlamp(top(beam(1.35,.46) | rot(90,0,30) | move(0,0,1.1)))
+a6_bob__star3 = teamlamp(top(beam(1.35,.46) | rot(90,0,120) | move(0,0,1.1)))
+a6_bob__muzzle = top(muzzle() | move(0,0,1.1))
+a6_spin__pivot = top(pivot())
+a6_spin__lights = plasma(top(gem(.32,6) | move(0,-2.6,.7) | radial(6)))
+a6_spin__halo = plasma(top(sweep(ngon(.11,3),[(2.6*cos(i*pi/7),2.6*sin(i*pi/7),.7) for i in range(14)],closed=true)))

@@ -1,0 +1,71 @@
+# title 晶洞 / Geode
+# An egg of stone as large as a house, 4.6 m across, cracked open towards the front: a painted shell with pale edges and,
+# inside, cyan crystals round a beating pink heart. The halves fall further apart at levels 2 and 3 while the crystals
+# grow out of the top; at level 4 giants stand over the open bowl and painted splinters of the shell float round them.
+# Palette of the meteor folk, the same block in every building of this folder. `ice` and `glass` are the crystal, `opal` the
+# star and `blush` the rose with less light of their own, so that the sun can draw their facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.03,.08,.1), metallic=.5, roughness=.25)
+def glass(m) = m | mat("glass", color=(.5,.93,1), emissive=(.14,.3,.34))
+def opal(m) = m | mat("opal", color=(.88,1,1), emissive=(.28,.32,.32))
+def blush(m) = m | mat("blush", color=(1,.5,.86), emissive=(.34,.15,.28))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: put() places a part at heading a (0 = front, 90 = +X), distance r and height h; grow() also leans it outwards.
+def put(m,a,r,h) = m | move(0,-r,h) | rot(0,0,a)
+def grow(m,a,tilt,r,h) = m | rot(tilt,0,0) | move(0,-r,h) | rot(0,0,a)
+def ngon(r,n) = [(r*cos((i+.5)*2*pi/n), r*sin((i+.5)*2*pi/n)) for i in range(n)]
+def spike(r,h) = revolve([(r*.72,0),(r,h*.5),(0,h)],segs=6)
+def shard(r,h) = cone(r,0,h,segs=5) | move(0,0,h/2)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=6)
+def pebble(w,d,h) = revolve([(0,-.5),(.5,-.43),(.43,.18),(0,.5)],segs=6) | scale(w,d,h)
+# A point of the shell: heading th, radius rr and height zz; k is how far the halves lean apart, o half the crack.
+def at1(th,rr,zz,k) = (rr*sin(th*pi/180)+k*zz, .14-rr*cos(th*pi/180), zz)
+def row(th,rr,zz,k) = [at1(th+(180-th)*j/3,rr,zz,k) for j in range(4)]
+def low(o,k) = sheet([row(o+4,1.56,.07,k),row(o-4,1.96,.62,k),row(o+7,1.86,1.16,k),row(o+13,1.44,1.62,k)],t=.16) | mirror(x)
+def brow(o,k) = sheet([row(o+13,1.46,1.62,k),row(o+34,.62,1.96,k)],t=.18) | mirror(x)
+def edge(o,k) = sweep(ngon(.15,4),[at1(o+2,1.58,.13,k),at1(o-6,1.98,.62,k),at1(o+5,1.88,1.16,k),at1(o+11,1.42,1.68,k),at1(o+32,.64,1.97,k)]) | mirror(x)
+
+# Level 1: closed but for a crack.
+a1__bed = rock(revolve([(1.62,0),(1.4,.3),(0,.36)],segs=9) | move(0,.1,0))
+u1__low = crust(low(32,0))
+u1__brow = team(brow(32,0))
+u1__edge = pale(edge(32,0))
+a1__step = pale(pebble(.9,.5,.2) | move(0,-1.95,.1) | add(pebble(.7,.42,.2) | move(.1,-1.5,.3)))
+a1_pulse__heart = blush(gem(.55,.62) | move(0,-.55,.92))
+a1_pulse__spark = star(gem(.17,.24) | move(0,-.98,1.0))
+a1__ice = ice(grow(spike(.3,1.15),68,20,.8,.2) | add(grow(spike(.32,1.25),-62,18,.8,.2)) | add(grow(spike(.34,1.45),150,6,.5,.2)) | add(grow(spike(.32,1.35),-135,10,.6,.2)))
+a1__buds = glass(grow(shard(.22,.8),30,40,1.0,.24) | add(grow(shard(.22,.75),-28,42,1.0,.24)) | add(grow(shard(.24,1.0),100,-24,1.5,.2)) | add(grow(shard(.24,1.0),-98,-24,1.5,.2)))
+a1__roots = blush(grow(shard(.2,.8),50,24,.62,.3) | add(grow(shard(.2,.8),-46,24,.62,.3)))
+a1__crumbs = crust(put(pebble(.62,.5,.4),140,2.02,.2) | add(put(pebble(.5,.4,.32),160,2.06,.16)) | add(put(pebble(.6,.5,.4),-128,2.0,.2)))
+
+# Level 2: the halves lean apart.
+a2u2__low = crust(sheet([row(48,1.56,.07,.16),row(40,1.96,.62,.16),row(51,1.86,1.16,.16)],t=.16) | mirror(x))
+a2u2__brow = team(sheet([row(51,1.87,1.14,.16),row(57,1.44,1.64,.16),row(78,.62,1.97,.16)],t=.18) | mirror(x))
+a2u2__edge = pale(edge(44,.16))
+a2__ice = glass(grow(spike(.36,2.45),180,0,.3,.2))
+a2__sprouts = ice(grow(shard(.2,.7),122,30,1.9,.12) | add(grow(shard(.16,.5),110,44,1.95,.12)) | add(grow(shard(.2,.7),-150,30,1.9,.12)) | add(grow(shard(.16,.5),-138,44,1.95,.12)))
+a2__ice2 = ice(grow(spike(.3,1.9),108,16,.45,.2) | add(grow(spike(.3,2.0),-104,14,.45,.2)))
+
+# Level 3: an open bowl, painted higher up, its walls lined with small crystals.
+a3__low = crust(sheet([row(58,1.52,.07,.4),row(50,1.9,.62,.4)],t=.16) | mirror(x))
+a3__brow = team(sheet([row(50,1.92,.6,.4),row(61,1.84,1.16,.4),row(68,1.38,1.68,.4),row(90,.62,1.98,.4)],t=.18) | mirror(x))
+a3__edge = pale(edge(54,.4))
+a3__ice = ice(grow(spike(.42,3.1),168,5,.55,.2) | add(grow(spike(.34,2.5),68,20,.7,.2)) | add(grow(spike(.34,2.45),-66,20,.7,.2)))
+a3__buds = glass(grow(shard(.25,1.08),84,-34,1.94,.72) | add(grow(shard(.23,1.0),112,-30,1.94,.72)) | add(grow(shard(.25,1.08),-84,-34,1.94,.72)) | add(grow(shard(.23,1.0),-112,-30,1.94,.72)))
+
+# Level 4: giants over the bowl, splinters of the shell afloat round them.
+a4__giant = opal(grow(spike(.56,4.05),180,-2,.45,.2))
+a4_blink__glint = star(revolve([(0,-.55),(.12,0),(0,.55)],segs=6) | move(0,.55,4.15) | add(revolve([(0,-.42),(.12,0),(0,.42)],segs=6) | rot(0,90,0) | move(0,.55,4.15)))
+a4__ice = ice(grow(spike(.42,3.4),124,13,.95,.2) | add(grow(spike(.42,3.5),-122,13,.95,.2)))
+a4__roots = blush(grow(spike(.26,1.7),30,24,.5,.3) | add(grow(spike(.26,1.6),-34,26,.5,.3)))
+a4_spin__pivot = pivot() | move(0,.3,3.2)
+a4_spin__shell = team(sheet([[(-.42,-1.9,2.75),(.34,-1.96,2.68)],[(-.34,-1.78,3.25),(.42,-1.82,3.32)],[(-.08,-1.55,3.64),(.18,-1.55,3.7)]],t=.13) | radial(4) | move(0,.3,0))

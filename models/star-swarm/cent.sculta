@@ -1,0 +1,92 @@
+# title 百节蜈蚣 / Hundredfold
+# A long armoured crawler, 3.1 m: seven overlapping rings in a slight curve, every other one in army colour, each with a
+# bone nozzle that glows at the tip, legs swinging ring by ring, pincers in front and two spikes behind. Level 2 grows a
+# pair of swept blades on every ring, level 3 raises a scorpion's tail with a lobster's fan, level 4 brings golden horns,
+# great jaws, golden tips on the blades and big acid orbs in golden cups along the back.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def gilt(m) = m | mat("bone gold", color=(1,.8,.36), emissive=(.38,.27,.08), metallic=.6, roughness=.3)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+# Ring i sits at way(i) along the body and side(i) to the side; the head is ring 0.
+def way(i) = -.98 + .36*i
+def side(i) = .13*sin(i*1.25)
+def ring(i,r0,r1) = cone(r1,r0,.42,segs=8) | rot(90,0,0) | scale(1,1,.72) | rot(-4,0,0) | move(side(i),way(i),.44)
+body__plates = husk(ring(1,.3,.42) | add(ring(3,.3,.42)) | add(ring(5,.24,.34)))
+body__crests = team(ring(2,.3,.44) | add(ring(4,.28,.4)) | add(ring(6,.16,.27)))
+body__head = team(loft([(-.14,oval(0,.42,.32,.2)),(.1,oval(0,.42,.3,.2)),(.34,oval(0,.34,.16,.12))],segs=8) | rot(90,0,0) | move(0,way(0),0))
+body__eyes = acid(gem(.08) | move(.17,-1.24,.52) | mirror(x))
+u3__pincers = ivory(sweep(ngon(.07,4),[(.12,-1.22,.3),(.3,-1.42,.28),(.14,-1.62,.22)],scale_end=.15) | mirror(x))
+body__feelers = husk(sweep(ngon(.03,3),[(.1,-1.24,.46),(.34,-1.5,.66),(.62,-1.56,.52)],scale_end=.2) | mirror(x))
+u2__stings = ivory(cone(.05,0,.46,segs=4) | rot(-104,0,24) | move(.16,1.42,.38) | add(cone(.05,0,.46,segs=4) | rot(-104,0,-24) | move(-.1,1.42,.38)))
+
+# Nozzles lean forward; their mouths glow.
+def nozzle(i,s) = cone(.1*s,.06*s,.24,segs=5) | rot(38,0,0) | move(side(i),way(i)-.02,.44+.4*s)
+def tip(i,s) = gem(.075*s,5) | move(side(i),way(i)-.12,.44+.4*s+.12)
+u3__nozzles = ivory(nozzle(1,.92) | add(nozzle(2,.96)) | add(nozzle(3,.92)) | add(nozzle(4,.88)) | add(nozzle(5,.76)) | add(nozzle(6,.62)))
+u3__tips = acid(tip(1,.92) | add(tip(2,.96)) | add(tip(3,.92)) | add(tip(4,.88)) | add(tip(5,.76)) | add(tip(6,.62)))
+u3__muzzles = box(.02,.02,.02,at=[(side(i),way(i)-.2,1) for i in range(1,7)]) | mat("muzzle", color=(0,0,1))
+
+# One pair of legs per ring, each pair turning about its own ring.
+def pair(i,out) = sweep(ngon(.07,3),[(.2,0,.36),(out,-.06,.44),(out+.18,.02,.01)],scale_end=.4) | mirror(x) | move(side(i),way(i)+.02,0)
+crawla__legs1 = husk(pair(1,.54))
+crawla__pivot1 = pivot() | move(side(1),way(1),.3)
+crawla__legs3 = husk(pair(3,.54))
+crawla__pivot3 = pivot() | move(side(3),way(3),.3)
+crawla__legs5 = husk(pair(5,.46))
+crawla__pivot5 = pivot() | move(side(5),way(5),.3)
+crawlb__legs2 = husk(pair(2,.56))
+crawlb__pivot2 = pivot() | move(side(2),way(2),.3)
+crawlb__legs4 = husk(pair(4,.52))
+crawlb__pivot4 = pivot() | move(side(4),way(4),.3)
+crawlb__legs6 = husk(pair(6,.38))
+crawlb__pivot6 = pivot() | move(side(6),way(6),.3)
+
+# Level 2: every ring grows a pair of blades that sweep back, as on a trilobite, in the colour of its ring.
+def outer(i,h,m) = m | rot(0,13,0) | mirror(x) | move(side(i),way(i)-.03,h)
+def blade(i,w,h) = outer(i,h,extrude2d([(.2*w,-.16),(.6*w,-.08),(1.08*w,.24),(.68*w,.2),(.2*w,.16)],-.03,.03))
+a2__blades = husk(blade(1,.98,.66) | add(blade(3,1,.66)) | add(blade(5,.84,.6)))
+a2__fins = team(blade(2,1.05,.67) | add(blade(4,.96,.64)) | add(blade(6,.68,.54)))
+
+# Level 3: the rear end rises like the tail of a scorpion and spreads a fan in army colour.
+a3_tail__pivot = pivot() | move(.12,1.2,.42)
+a3_tail__stem = husk(sweep(ngon(.2,6),[(.12,1.16,.42),(.08,1.62,.5),(.02,1.92,.9),(0,1.86,1.36),(0,1.6,1.66)],scale_end=.5))
+def paddle(turn,long,q) = extrude2d([(-.05,.1),(.05,.1),(.17,.48*long),(.1,.78*long),(-.1,.78*long),(-.17,.48*long)],q-.025,q+.025) | rot(14,0,-turn) | move(0,1.56,1.66)
+a3_tail__fan = team(paddle(0,1,.03) | add(paddle(78,.92,.03)) | add(paddle(-78,.92,.03)))
+a3_tail__fan2 = team(paddle(39,.98,-.03) | add(paddle(-39,.98,-.03)))
+a3_tail__sting = acid(bead(.16,.18,.17) | move(0,1.52,1.77))
+
+# Level 4: horns on the head, great jaws, golden tips on every blade, and big acid orbs that lie in golden cups.
+def far3(dx,dy,dz) = sqrt(dx*dx+dy*dy+dz*dz)
+def thorn(r,px,py,pz,dx,dy,dz) = cone(r,0,far3(dx,dy,dz),segs=4,z0=0) | rot(acos(dz/far3(dx,dy,dz))*180/pi,0,atan2(dx,-dy)*180/pi) | move(px,py,pz)
+a4__horns = gilt(sweep(ngon(.11,4),[(.2,-.84,.56),(.52,-.72,.9),(.66,-.86,1.3),(.54,-1.14,1.58)],scale_end=.1) | add(thorn(.09,.1,-.74,.58,.16,.3,.5)) | mirror(x))
+a4__jaws = ivory(sweep(ngon(.1,5),[(.14,-1.18,.32),(.5,-1.46,.3),(.42,-1.84,.26),(.12,-1.98,.22)],scale_end=.15) | mirror(x))
+def barb(i,w,h) = outer(i,h,thorn(.055,.86*w,.1,0,.4*w,.27,.03))
+a4__barbs = gilt(barb(1,.98,.66) | add(barb(2,1.05,.67)) | add(barb(3,1,.66)) | add(barb(4,.96,.64)) | add(barb(5,.84,.6)) | add(barb(6,.68,.54)))
+def cup(i,s) = cone(.1*s,.21*s,.22,segs=6) | rot(24,0,0) | move(side(i),way(i)-.02,.42+.4*s)
+def orb(i,s) = bead(.175*s,.175*s,.18*s) | move(side(i),way(i)-.09,.56+.4*s)
+a4__cups = gilt(cup(1,.92) | add(cup(2,.98)) | add(cup(3,.95)) | add(cup(4,.9)) | add(cup(5,.8)) | add(cup(6,.66)))
+a4__orbs = acid(orb(1,.92) | add(orb(2,.98)) | add(orb(3,.95)) | add(orb(4,.9)) | add(orb(5,.8)) | add(orb(6,.66)))
+a4__muzzles = box(.02,.02,.02,at=[(side(i),way(i)-.2,1.12) for i in range(1,7)]) | mat("muzzle", color=(0,0,1))

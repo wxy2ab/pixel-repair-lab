@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-40",
+  "game": "star-claw",
+  "order": 40,
+  "scenario": 40,
+  "title": {
+    "zh": "编号重复",
+    "en": "Duplicate Numbers"
+  }
+}

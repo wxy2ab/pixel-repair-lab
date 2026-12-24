@@ -1,0 +1,27 @@
+# title 灯桅 / Light mast
+# A slim three-legged lattice mast, 4.8 m high, on a foot with a yellow edge. Three small flood lamps hang from its head,
+# two on one side and one on the other, and a red lamp blinks at the top.
+def steel(m) = m | mat("steel", color=(.55,.59,.64), roughness=.6)
+def dark(m) = m | mat("dark steel", color=(.3,.33,.38), roughness=.7)
+def yellow(m) = m | mat("hazard yellow", color=(.84,.65,.24), roughness=.7)
+def warm(m) = m | mat("flood light", color=(1,.85,.58), emissive=(.9,.68,.36))
+# A bar r thick between two points.
+def bar(r,ax,ay,az,bx,by,bz) = sweep([(r,0),(-.5*r,.87*r),(-.5*r,-.87*r)],[(ax,ay,az),(bx,by,bz)])
+# A lamp at x that looks towards +Y or, turned by a, elsewhere: its hood and its light.
+def hood(x,a) = box(.46,.2,.34) | rot(-14,0,0) | move(x,.2,4.24) | rot(0,0,a)
+def shine(x,a) = box(.36,.1,.24) | rot(-14,0,0) | move(x,.33,4.21) | rot(0,0,a)
+
+body__foot = yellow(cyl(.8,.2,segs=6,z0=0))
+body__plate = dark(cone(.7,.6,.2,segs=6,z0=.16))
+body__legs = steel(bar(.09,.5,0,.3,.13,0,4.3) | radial(3,r=0))
+body__zig1 = steel(bar(.05,.49,0,.5,-.21,.36,1.5) | radial(3,r=0))
+body__zig2 = steel(bar(.05,.4,0,1.5,-.16,.28,2.5) | radial(3,r=0))
+body__zig3 = steel(bar(.05,.31,0,2.5,-.11,.2,3.5) | radial(3,r=0))
+body__head = dark(cyl(.24,.24,segs=6,z0=4.3))
+body__arm = dark(box(1.3,.12,.12) | move(0,0,4.42))
+body__hood1 = dark(hood(-.5,0))
+body__hood2 = dark(hood(.5,0))
+body__hood3 = dark(hood(0,180))
+body__shine = warm(shine(-.5,0) | add(shine(.5,0)) | add(shine(0,180)))
+blink__pivot = box(.02,.02,.02) | mat("pivot", color=(0,1,0)) | move(0,0,4.66)
+blink__lamp = cone(.1,.05,.26,segs=5,z0=4.54) | mat("red lamp", color=(.95,.3,.24), emissive=(.8,.16,.1))

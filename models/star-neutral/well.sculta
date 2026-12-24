@@ -1,0 +1,62 @@
+# title 星能井 / Star well
+# A wide round stone well full of turquoise light, with a pillar of light rising through stone rings that turn above it.
+# Level 2 plants four obelisks around it and adds a bronze ring; level 3 bends ribs up to a crown in army colour and the
+# pillar climbs through it; level 4 lets a circle of great stones float around a pillar twice as high.
+def sand(m) = m | mat("sandstone", color=(.74,.65,.49), roughness=.85)
+def pale(m) = m | mat("pale sandstone", color=(.86,.78,.61), roughness=.8)
+def shade(m) = m | mat("dark sandstone", color=(.5,.43,.32), roughness=.9)
+def bronze(m) = m | mat("bronze", color=(.64,.44,.21), metallic=.6, roughness=.38)
+def glow(m) = m | mat("relic light", color=(.35,1,.88), emissive=(.35,1,.88))
+def gold(m) = m | mat("gold", color=(.98,.74,.32), metallic=.7, roughness=.3)
+def deep(m) = m | mat("deep light", color=(.12,.66,.66), emissive=(.1,.6,.6))
+def hot(m) = m | mat("star light", color=(.85,1,.96), emissive=(.85,1,.96))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def ngon(n,r) = [(r*cos(rad(360*i/n+45)),r*sin(rad(360*i/n+45))) for i in range(n)]
+def rod(n,r,k,p) = sweep(ngon(n,r),p,scale_end=k)
+def four(m) = m | radial(4)
+
+# Level 1: base, drum, bowl of light and the first ring.
+a1__edge = team(cyl(2.36,.18,segs=12,at=(0,0,.09)))
+a1__plinth = shade(cyl(2.08,.3,segs=12,at=(0,0,.16)))
+a1__drum = sand(cone(1.62,1.46,.86,segs=12) | move(0,0,.7))
+a1__blocks = pale(box(.34,.52,.7) | move(1.56,0,.66) | radial(6) | rot(0,0,30))
+u2__rim = bronze(pipe(1.62,1.18,.26,segs=12) | move(0,0,1.2))
+a1__pool = deep(cyl(1.24,.1,segs=12,at=(0,0,1.14)))
+a1__swirl = glow(cyl(.86,.1,segs=8,at=(0,0,1.18)))
+u2_pulse__core = hot(cone(.3,.08,2.5,segs=6) | move(0,0,2.4))
+a1_bob__low = glow(cyl(.56,.08,segs=8) | move(0,0,1.6))
+a1_bob__high = glow(cyl(.4,.08,segs=8) | move(0,0,2.55))
+a1_bob__pivot = pivot() | move(0,0,1.6)
+a1_bob__pivot_high = pivot() | move(0,.5,2.55)
+a1_spin__ring = sand(pipe(1.42,1.1,.2,segs=8) | move(0,0,1.98))
+a1_spin__runes = glow(four(box(.16,.46,.24) | move(1.22,0,1.98)))
+
+# Level 2: four obelisks and a bronze ring.
+def corner(m) = m | move(1.86,0,0) | radial(4) | rot(0,0,45)
+a2__feet = shade(corner(box(.62,.62,.3) | move(0,0,.36)))
+a2__obelisks = pale(corner(cone(.36,.22,1.9,segs=4) | rot(0,0,45) | move(0,0,1.42)))
+a2__bands = team(corner(cone(.37,.35,.26,segs=4) | rot(0,0,45) | move(0,0,1.0)))
+a2__tips = glow(corner(cone(.25,0,.42,segs=4) | rot(0,0,45) | move(0,0,2.58)))
+a2_spin__hoop = bronze(pipe(1.6,1.46,.12,segs=12) | rot(9,0,0) | move(0,0,2.6))
+a2_spin__beads = glow(box(.2,.2,.2) | move(1.53,0,0) | mirror(x) | rot(9,0,0) | move(0,0,2.6))
+
+# Level 3: a golden rim, ribs that carry a crown, and the pillar climbing through it.
+a3__rim = gold(pipe(1.66,1.18,.3,segs=12) | move(0,0,1.22))
+a3__windows = glow(box(.12,.3,.34) | move(1.53,0,.72) | radial(6))
+a3__ribs = gold(corner(rod(4,.13,.8,[(-.16,0,1.9),(-.14,0,3.1),(-.86,0,3.7)])))
+a3__crown = team(pipe(1.16,.8,.3,segs=8) | move(0,0,3.74))
+a3__gems = glow(cone(.2,0,.36,segs=4) | move(.98,0,4.06) | radial(4))
+a3u3_pulse__core = hot(cone(.36,.1,4.0,segs=6) | move(0,0,3.1))
+a3_bob__disc = glow(cyl(.52,.1,segs=8) | move(0,0,3.2))
+a3_bob__top = glow(cyl(.4,.1,segs=8) | move(0,0,4.4))
+a3_bob__pivot = pivot() | move(0,-.4,3.2)
+a3_bob__pivot_top = pivot() | move(0,.4,4.4)
+
+# Level 4: great stones float around a pillar that ends in a star.
+a4_pulse__core = hot(cone(.42,.14,4.7,segs=6) | move(0,0,3.45))
+a4_spin__stones = sand(cone(.3,.44,.62,segs=5) | rot(0,0,20) | move(2.28,0,3.1) | radial(6))
+a4_spin__tops = team(cone(.45,.3,.16,segs=5) | rot(0,0,20) | move(2.28,0,3.49) | radial(6))
+a4_spin__keels = glow(cone(.02,.24,.34,segs=5) | rot(0,0,20) | move(2.28,0,2.62) | radial(6))
+a4_bob__star = hot(revolve([(0,5.0),(.42,5.5),(0,6.1)],segs=6) | add(cone(.13,0,.62,segs=4,z0=.2) | rot(0,90,0) | radial(4) | move(0,0,5.5)))
+a4_bob__ring = glow(pipe(.86,.68,.1,segs=8) | move(0,0,5.1))

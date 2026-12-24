@@ -1,0 +1,62 @@
+# title 至日晷 / Solstice dial
+# A giant sundial: a round stepped floor with hour sectors in army colour, and on it one very tall, leaning pointer of light
+# over a curved gnomon fin; the pointer is the gun. Level 1 is a plain dial with a short pointer; level 2 rings it with
+# standing hour stones; level 3 lays a lintel ring in army colour on the stones and raises the pointer on a round of steps;
+# level 4 has a pointer nearly 5 m high with a sun and its corona on it, and golden spikes on the ring.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+def at2(r,a) = (r*cos(a*pi/180), r*sin(a*pi/180))
+def star(r0,r1,n) = [(((r0+r1)/2+(r1-r0)/2*cos(i*pi))*cos(i*pi/n),((r0+r1)/2+(r1-r0)/2*cos(i*pi))*sin(i*pi/n)) for i in range(2*n)]
+# The pointer is built standing up; aim() leans it 20 degrees to the front, its root behind the middle at height h.
+def aim(m,h) = m | rot(20,0,0) | move(0,.42,h)
+def shaft(w,d,l) = sweep([(w,0),(0,d),(-w,0),(0,-d)],[(0,0,0),(0,0,l*.72),(0,0,l)],scale_end=.12)
+def sheath(w,d,l) = sweep([(w,d*.4),(w*.4,d),(-w*.4,d),(-w,d*.4),(-w,-d*.4),(-w*.4,-d),(w*.4,-d),(w,-d*.4)],[(0,0,-.1),(0,0,l)],scale_end=.78)
+def fin(l,f,h) = extrude2d([(.3,h),(-f,h),(-f*.64,h+l*.2),(-f*.36,h+l*.55),(-f*.26,h+l)],-.09,.09) | rot(90,0,0) | rot(0,0,90)
+
+# The dial, all levels.
+a1__step = umber(cyl(2.24,.16,segs=20) | move(0,0,.08))
+a1__rim = gold(cyl(2.1,.1,segs=20) | move(0,0,.2))
+a1__floor = ivory(revolve([(2.0,.2),(2.0,.36),(1.9,.42),(0,.44)],segs=20))
+a1__sectors = team(extrude2d([at2(.86,-13),at2(1.78,-14),at2(1.8,0),at2(1.78,14),at2(.86,13)],.4,.5) | radial(6))
+a1__hours = honey(box(.62,.1,.1) | move(1.42,0,.44) | radial(6) | rot(0,0,30))
+a1_turret__table = gold(cyl(.74,.16,segs=12) | move(0,0,.52))
+
+# Level 1.
+u1_turret__fin = team(fin(.96,.88,.44))
+u1_turret__shaft = sunlit(aim(shaft(.24,.2,2.4),.5))
+u1_turret__sheath = ivory(aim(sheath(.33,.31,.9),.5))
+u1_turret__collar = gold(aim(cyl(.33,.14,segs=8) | move(0,0,.92),.5))
+u1_turret__spot = aim(muzzle() | move(0,0,2.42),.5)
+
+# Level 2: hour stones round the dial, a longer pointer.
+a2__stones = ivory(cone(.25,.18,.86,segs=4) | rot(0,0,45) | move(1.92,0,.76) | radial(8) | rot(0,0,22.5))
+a2__caps = honey(cone(.2,.08,.18,segs=4) | rot(0,0,45) | move(1.92,0,1.28) | radial(8) | rot(0,0,22.5))
+a2u2_turret__fin = team(fin(1.22,1.0,.44))
+a2u2_turret__shaft = sunlit(aim(shaft(.28,.23,3.1),.5))
+a2u2_turret__sheath = ivory(aim(sheath(.38,.35,1.2),.5))
+a2u2_turret__collar = gold(aim(cyl(.38,.16,segs=8) | move(0,0,1.22),.5))
+a2u2_turret__spot = aim(muzzle() | move(0,0,3.12),.5)
+
+# Level 3: a golden lintel ring on the stones, the pointer on a raised round of steps.
+a3__lintel = team(sweep([(-.14,-.08),(.14,-.08),(.14,.08),(-.14,.08)],[(1.88*cos(i*pi/8),1.88*sin(i*pi/8),1.16) for i in range(16)],closed=true))
+a3__drum = ivory(cone(1.04,.86,.5,segs=16) | move(0,0,.7))
+a3__edge = gold(cyl(.98,.1,segs=16) | move(0,0,.96))
+a3_turret__fin = team(fin(1.46,.94,1.0))
+a3u3_turret__shaft = sunlit(aim(shaft(.31,.25,3.3),1.0))
+a3u3_turret__sheath = ivory(aim(sheath(.42,.38,1.5),1.0))
+a3u3_turret__collar = gold(aim(cyl(.42,.18,segs=8) | move(0,0,1.52),1.0))
+a3u3_turret__spot = aim(muzzle() | move(0,0,3.32),1.0)
+
+# Level 4: the great pointer, a sun in a halo on it.
+a4_turret__shaft = sunlit(aim(shaft(.34,.28,4.2),1.0))
+a4_turret__sheath = ivory(aim(sheath(.46,.42,1.9),1.0))
+a4_turret__collar = gold(aim(cyl(.46,.2,segs=8) | move(0,0,1.92),1.0))
+a4_turret__sun = honey(aim(revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=8) | scale(.46,.46,.46) | move(0,0,3.2),1.0))
+a4_turret__corona = gold(aim(extrude2d(star(.56,1.06,12),3.16,3.24),1.0))
+a4_turret__spot = aim(muzzle() | move(0,0,4.22),1.0)
+a4__spikes = gold(cone(.1,0,.62,segs=4) | rot(0,0,45) | move(1.92,0,1.66) | radial(8) | rot(0,0,22.5))

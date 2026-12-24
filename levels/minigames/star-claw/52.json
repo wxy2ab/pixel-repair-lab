@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-52",
+  "game": "star-claw",
+  "order": 52,
+  "scenario": 52,
+  "title": {
+    "zh": "萤火认亲",
+    "en": "Cousins in the Dark"
+  }
+}

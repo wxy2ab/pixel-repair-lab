@@ -1,0 +1,112 @@
+# title 曙光圣坛 / Dawn sanctum
+# The command core of the Radiant Kin, 9 m across: a round sanctuary on six buttresses in army colour out of whose roof
+# grows a lotus of porcelain and gold, and in the lotus floats a sun. Every second level the bud on top opens, every other
+# one a new storey with a new bud grows out of it: level 1 closed bud, level 2 one open flower, level 3 flower and bud,
+# level 4 two flowers, level 5 two flowers and a bud inside a ring of five towers with wide roofs, level 6 three flowers
+# under a great sun with two turning rings and a small sun over every tower. The lens guns stand like stamens in the flowers.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def muzzle(p) = box(.02,.02,.02,at=p) | mat("muzzle", color=(0,0,1))
+def ring(r,h,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n), h) for i in range(n)]
+def arch(w,s) = [(-w,0),(w,0),(w,s),(w*.707,s+w*.707),(0,s+w),(-w*.707,s+w*.707),(-w,s)]
+def gate(w,s,q,d) = extrude2d(arch(w,s),0,d) | rot(90,0,0) | move(0,q+d,.1)
+def ball(r,h,n) = revolve([(0,h-r),(.72*r,h-.68*r),(r,h),(.72*r,h+.68*r),(0,h+r)],segs=n)
+# The upper half of a sun that sits in a bud.
+def cap(r,h) = revolve([(r,h-.2*r),(.76*r,h+.62*r),(0,h+r)],segs=8)
+# A petal is a bent sheet along x; its rows are given by the distance from the middle, half the width and the height. six()
+# sets six petals round the axis, the first turned by a degrees.
+def row(r,w,h) = [(r,-w,h),(r,w,h)]
+def six(m,a) = m | radial(6) | rot(0,0,a)
+# A closed bud: r wide and l high on the height h.
+def bud(r,l,h) = sheet([row(.84*r,.44*r,h),row(r,.545*r,h+.36*l),row(.79*r,.41*r,h+.72*l),row(.5*r,.05*r,h+l)],t=.09)
+def smallbud(r,l,h) = sheet([row(.84*r,.44*r,h),row(.98*r,.53*r,h+.45*l),row(.56*r,.08*r,h+l)],t=.09)
+# A petal of an open flower: root at radius r and height h, l long, 2w wide, its tip u higher.
+# face() is the painted field on it.
+def bloom(r,h,l,w,u) = sheet([row(r,w*.45,h),row(r+l*.36,w,h+u*.12),row(r+l*.78,w*.8,h+u*.5),row(r+l,w*.1,h+u)],t=.1)
+def face(r,h,l,w,u) = sheet([row(r+l*.08,w*.2,h+u*.02+.1),row(r+l*.37,w*.6,h+u*.12+.1),row(r+l*.74,w*.4,h+u*.45+.11)],t=.07)
+# A lens gun points to the front from (p,q) at height h, k is its size: porcelain horn, golden rim, glowing lens.
+def horn(k,p,q,h) = cone(.12*k,.26*k,.8*k,segs=6,axis=y) | rot(180,0,0) | move(p,q-.4*k,h)
+def rim(k,p,q,h) = cyl(.34*k,.14*k,segs=6,axis=y) | move(p,q-.82*k,h)
+def lens(k,p,q,h) = cone(.26*k,0,.16*k,segs=6,z0=0) | rot(90,0,0) | move(p,q-.88*k,h)
+def window() = extrude2d([(-.44,0),(.44,0),(.44,.66),(0,1.1),(-.44,.66)],0,.2) | rot(90,0,0) | move(0,-2.92,.42)
+
+# Sanctuary, all levels.
+a1__foot = umber(cone(3.5,3.35,.36,segs=12) | rot(0,0,15) | move(0,0,.18))
+a1__drum = ivory(cyl(3.12,1.8,segs=12) | rot(0,0,15) | move(0,0,1.1))
+a1__cornice = gold(cyl(3.34,.16,segs=12) | rot(0,0,15) | move(0,0,2.02))
+a1__roof = ivory(cone(3.2,1.5,.66,segs=12) | rot(0,0,15) | move(0,0,2.4))
+a1__panes = honey(extrude2d([(1.92,-.32),(2.8,-.52),(2.8,.52),(1.92,.32)],0,.1) | rot(0,21.8,0) | move(0,0,3.36) | radial(6) | rot(0,0,30))
+a1__windows = honey(window() | rot(0,0,60) | add(window() | rot(0,0,120)) | mirror(x) | add(window() | rot(0,0,180)))
+a1__portal = ivory(gate(.98,.8,-3.7,.9))
+a1__trim = gold(gate(.8,.78,-3.76,.4))
+a1__glow = sunlit(gate(.62,.74,-3.8,.3))
+a1__steps = umber(box(1.96,.5,.2) | move(0,-3.94,.1))
+a1__buttresses = team(extrude2d([(2.9,.0),(4.55,0),(4.42,1.0),(3.8,1.86),(2.9,2.4)],-.32,.32) | rot(90,0,0) | radial(6))
+a1__feet = gold(box(.5,.8,.3) | move(4.28,0,.15) | radial(6))
+
+# Level 1: the closed bud with the sun in it, two lens guns on the roof.
+u1__bud = ivory(six(bud(1.86,2.0,2.56),0))
+u1_bob__sun = sunlit(cap(1.2,3.8))
+u1_turret__ring = gold(cyl(2.2,.16,segs=12) | move(0,0,2.7))
+u1_turret__horns = ivory(horn(1.1,1.3,-1.6,2.98) | mirror(x))
+u1_turret__rims = gold(rim(1.1,1.3,-1.6,2.98) | mirror(x))
+u1_turret__lenses = sunlit(lens(1.1,1.3,-1.6,2.98) | mirror(x))
+u1_turret__muzzles = muzzle([(-1.3,-2.74,2.98),(1.3,-2.74,2.98)])
+
+# Level 2: the bud has opened into a flower as wide as the building, the sun floats above its middle.
+a2__petals = gold(six(bloom(1.6,2.6,2.95,1.22,1.3),0))
+a2__faces = team(six(face(1.6,2.6,2.95,1.22,1.3),0))
+a2__stalk = ivory(cone(1.5,1.1,1.2,segs=10,z0=0) | move(0,0,2.5))
+a2_turret__ring = gold(cyl(1.36,.18,segs=10) | move(0,0,3.7))
+a2_turret__horns = ivory(horn(1.1,1.05,-.8,4.02) | mirror(x))
+a2_turret__rims = gold(rim(1.1,1.05,-.8,4.02) | mirror(x))
+a2_turret__lenses = sunlit(lens(1.1,1.05,-.8,4.02) | mirror(x))
+a2_turret__muzzles = muzzle([(-1.05,-1.94,4.02),(1.05,-1.94,4.02)])
+a2u2_bob__sun = sunlit(ball(1.0,4.98,8))
+
+# Level 3: a second storey grows out of the flower and carries a new bud.
+a3__storey = ivory(cone(1.16,1.0,1.6,segs=10,z0=0) | move(0,0,3.7))
+a3__windows = honey(box(.12,.34,.7) | move(1.02,0,4.56) | radial(6))
+a3__cornice = gold(cyl(1.26,.16,segs=10) | move(0,0,5.3))
+a3u3__bud = ivory(six(smallbud(1.42,1.5,5.34),30))
+a3u3_bob__sun = sunlit(cap(1.0,6.0))
+
+# Level 4: the second flower with glass in its petals, two more guns, a ring round the sun.
+a4__petals = ivory(six(bloom(.9,5.4,2.2,.86,1.1),30))
+a4__faces = honey(six(face(.9,5.4,2.2,.86,1.1),30))
+a4__stalk = ivory(cone(.86,.7,.8,segs=8,z0=0) | move(0,0,5.36))
+a4_turret__ring = gold(cyl(.92,.14,segs=9) | move(0,0,6.16))
+a4_turret__horns = ivory(horn(.9,.72,-.5,6.42) | mirror(x))
+a4_turret__rims = gold(rim(.9,.72,-.5,6.42) | mirror(x))
+a4_turret__lenses = sunlit(lens(.9,.72,-.5,6.42) | mirror(x))
+a4_turret__muzzles = muzzle([(-.72,-1.42,6.42),(.72,-1.42,6.42)])
+a4u4_bob__sun = sunlit(ball(.84,7.14,8))
+a4u4_spin__ring = gold(sweep([(.08,0),(-.04,.07),(-.04,-.07)],ring(1.24,0,14),closed=true) | rot(22,0,0) | move(0,0,7.14))
+
+# Level 5: a third storey with its bud, lamps on the tips of the great petals, and five towers with wide roofs that stand
+# round the sanctuary in the gaps between the petals, by turns low and high; the gate takes the place of the sixth.
+# five() gives the places of the towers, h is the height at the low ones.
+a5__storey = ivory(cone(.7,.56,1.1,segs=8,z0=0) | move(0,0,6.2))
+a5__cornice = gold(cyl(.76,.14,segs=8) | move(0,0,7.34))
+a5__lamps = sunlit(six(cone(.2,0,.4,segs=5,z0=0) | move(4.4,0,3.86),0))
+def five(h) = [(4.06*cos((60*i-30)*pi/180),4.06*sin((60*i-30)*pi/180),h+.5-.5*cos(pi*i)) for i in range(5)]
+def shaft(l,a) = cone(.52,.4,l,segs=8,z0=0) | move(4.06*cos(a*pi/180),4.06*sin(a*pi/180),0)
+a5__towers = ivory(shaft(3.1,-30) | add(shaft(4.1,30)) | mirror(x) | add(shaft(3.1,90)))
+a5__slits = honey(box(.24,1.0,.7,at=five(2.1)))
+a5__lights = honey(cyl(.36,.5,segs=8,at=five(3.32)))
+a5__eaves = gold(cyl(.88,.12,segs=8,at=five(3.62)))
+a5__roofs = team(cone(.8,.16,.86,segs=8,at=five(4.1)))
+a5u5__finials = sunlit(revolve([(0,4.44),(.25,4.8),(0,5.28)],segs=5,at=five(0)))
+a5u5__bud = ivory(six(smallbud(.98,1.1,7.38),0))
+a5u5_bob__sun = sunlit(cap(.72,8.24))
+
+# Level 6: the third flower under the great sun and its rings, a small sun over every tower.
+a6__petals = team(six(bloom(.56,7.42,1.6,.64,.8),0))
+a6_bob__sun = sunlit(ball(1.3,8.72,10))
+a6_spin__ringA = gold(sweep([(.13,0),(-.065,.12),(-.065,-.12)],ring(1.75,0,16),closed=true) | rot(24,0,0) | move(0,0,8.72))
+a6_spin__ringB = gold(sweep([(.12,0),(-.06,.11),(-.06,-.11)],ring(2.36,0,16),closed=true) | rot(-16,0,0) | move(0,0,8.72))
+a6_bob__suns = sunlit(revolve([(0,-.52),(.38,-.36),(.52,0),(.38,.36),(0,.52)],segs=8,at=five(5.1)))

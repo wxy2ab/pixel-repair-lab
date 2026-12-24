@@ -1,0 +1,71 @@
+# title 毒腺室 / Venom chamber
+# A bunch of glowing green glands held in a cage of ribs, 4.4 m across. First look: one big gland under a cap in army
+# colour; second: five more crowd round it, behind a pair of fangs; third: a scorpion's tail arches over the bunch with
+# a drop at its sting; fourth: two more tails and a great drop floating between the stings.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+def ring(r,wave,n) = [((r+wave*cos(i*pi))*cos(i*2*pi/n), (r+wave*cos(i*pi))*sin(i*2*pi/n)) for i in range(n)]
+def limpet(w,l,h,n=7) = revolve([(1,0),(.62,.42),(.2,.82),(0,1)],segs=n) | scale(w,l,h)
+def cap(px,py,pz,r) = loft([(0,ring(.74,.16,10)),(.4,ring(.22,0,10))],segs=10) | scale(r,r,r) | move(px,py,pz)
+
+# Bed, glands, ribs; all looks.
+a1__foot = ridge(extrude2d(ring(1.94,.16,16),0,.16))
+a1__bed = husk(revolve([(1.72,.05),(1.5,.42),(.9,.62),(0,.64)],segs=12))
+a1_pulse__gland = bulb(egg(.94,.94,.9,10) | move(0,.2,1.16))
+a1__cap = team(cap(0,.2,1.82,1.05))
+a1__stem = husk(cone(.2,.08,.4,segs=5) | move(0,.2,2.3))
+def rib(turn) = sweep(ngon(.15,4),[(1.62,0,.2),(1.86,0,1.0),(1.52,0,1.78),(.92,0,2.14)],scale_end=.25) | rot(0,0,turn)
+a1__ribs = ivory(rib(-52) | add(rib(0)) | add(rib(52)) | add(rib(128)) | add(rib(180)) | add(rib(232)))
+
+# Second look: five more glands, fangs in front.
+a2_pulse__gland1 = bulb(egg(.56,.56,.54) | move(.98,-.86,.84))
+a2_pulse__gland2 = bulb(egg(.56,.56,.54) | move(-.98,-.86,.84))
+a2_pulse__gland3 = sac(egg(.56,.56,.56,7) | move(1.42,.5,1.1))
+a2_pulse__gland4 = sac(egg(.56,.56,.56,7) | move(-1.42,.5,1.1))
+a2_pulse__gland5 = sac(egg(.46,.46,.46,7) | move(0,-1.34,.76))
+a2__caps1 = team(cap(.98,-.86,1.22,.64) | mirror(x))
+a2__caps2 = team(cap(1.42,.5,1.48,.64) | mirror(x) | add(cap(0,-1.34,1.08,.54)))
+a2__fangs = ivory(sweep(ngon(.2,5),[(.6,-1.4,.3),(.94,-1.76,.8),(.8,-2.02,1.4),(.36,-2.06,1.76)],scale_end=.1) | mirror(x))
+
+# Third look: the tail, one bent body under plates in army colour.
+def plate(py,pz,r,tilt) = limpet(r*1.16,r*1.02,r*.66,6) | move(0,0,r*.5) | rot(tilt,0,0) | move(0,py-.16,pz)
+a3__tail = husk(sweep(ngon(.44,6),[(0,1.34,.4),(0,1.7,1.3),(0,1.46,2.3),(0,.74,2.96),(0,0,2.98)],scale_end=.55))
+a3__plates = team(plate(1.88,1.0,.42,-84) | add(plate(1.8,1.72,.4,-66)) | add(plate(1.44,2.42,.36,-42)) | add(plate(.92,2.94,.33,-14)) | add(plate(.34,3.02,.3,8)))
+a3__sting = ivory(sweep(ngon(.22,5),[(0,.04,2.96),(0,-.36,2.88),(0,-.62,2.5)],scale_end=.1))
+a3_bob__drop = acid(revolve([(0,-1),(.8,-.6),(.86,0),(0,1.4)],segs=6) | scale(.22,.22,.22) | move(0,-.64,2.2))
+
+# Fourth look: a tail from either side, a great drop floating between the three stings.
+def side(m,s) = m | rot(0,0,s*112) | move(0,.2,0)
+def tail1() = sweep(ngon(.38,6),[(0,1.34,.4),(0,1.68,1.4),(0,1.5,2.4),(0,.9,3.2),(0,.3,3.42)],scale_end=.55)
+def plates() = plate(1.84,1.1,.38,-84) | add(plate(1.8,1.8,.36,-70)) | add(plate(1.5,2.54,.33,-46)) | add(plate(1.02,3.18,.3,-24)) | add(plate(.54,3.44,.28,-4))
+a4__tail1 = husk(side(tail1(),1))
+a4__tail2 = husk(side(tail1(),-1))
+a4__plates1 = team(side(plates(),1))
+a4__plates2 = team(side(plates(),-1))
+def sting() = sweep(ngon(.19,5),[(0,.34,3.4),(0,0,3.44),(0,-.24,3.16)],scale_end=.1)
+a4__stings = ivory(side(sting(),1) | add(side(sting(),-1)))
+a4_bob__great = acid(revolve([(0,-1),(.8,-.6),(.92,0),(.5,.8),(0,1.7)],segs=8) | scale(.42,.42,.42) | move(0,.1,3.8))

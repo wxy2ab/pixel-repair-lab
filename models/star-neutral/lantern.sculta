@@ -1,0 +1,25 @@
+# title 灯笼草 / Lantern plant
+# A tall alien plant, 2.6 m: three hooked stalks out of a whorl of leaves, each with a big glowing bulb at its tip.
+def stalk(m) = m | mat("stalk", color=(.4,.36,.5), roughness=.8)
+def leaf(m) = m | mat("leaf", color=(.2,.44,.44), roughness=.8)
+def young(m) = m | mat("young leaf", color=(.4,.66,.56), roughness=.8)
+def bulb(m) = m | mat("lantern light", color=(.92,.66,.35), emissive=(1,.72,.38))
+def quad(r) = [(r,0),(0,r),(0-r,0),(0,0-r)]
+# A stalk h high that leans out by d towards heading a and hangs its tip over.
+def hook(r,h,d,a) = sweep(quad(r),[(0,0,0),(-.1*d,0,h*.55),(d*.45,0,h),(d,0,h*.93)],scale_end=.5) | rot(0,0,a)
+def lamp(k,h,d,a) = revolve([(0,-.8*k),(.84*k,-.36*k),(.8*k,.28*k),(0,.62*k)],segs=6) | move(d,0,h*.86) | rot(0,0,a)
+def cap(k,h,d,a) = cone(.56*k,0,.42*k,segs=4) | move(d,0,h*.86+.62*k) | rot(0,0,a)
+def blade(l,w,a) = sweep([(0-w,0),(0,-.03),(w,0),(0,.06)],[(.08,0,.05),(l*.55,0,l*.5),(l,0,l*.28)],scale_end=.12) | rot(0,0,a)
+
+sway__pivot = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+sway__stalka = stalk(hook(.13,2.6,.85,250))
+sway__stalkb = stalk(hook(.11,1.9,.78,20))
+sway__stalkc = stalk(hook(.1,1.35,.76,140))
+sway__lamps = bulb(lamp(.44,2.6,.85,250) | add(lamp(.37,1.9,.78,20)) | add(lamp(.32,1.35,.76,140)))
+sway__caps = young(cap(.44,2.6,.85,250) | add(cap(.37,1.9,.78,20)) | add(cap(.32,1.35,.76,140)))
+body__leafa = leaf(blade(1.25,.26,75))
+body__leafb = leaf(blade(1.1,.24,195))
+body__leafc = leaf(blade(1.2,.26,315))
+body__leafd = young(blade(.9,.22,15))
+body__leafe = young(blade(.95,.22,130))
+body__leaff = young(blade(.85,.22,255))

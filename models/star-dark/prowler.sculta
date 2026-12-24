@@ -1,0 +1,66 @@
+# title 夜行车 / Night prowler
+# Stealth car folded like a paper wedge, 2.1 m long and knee high: a sharp nose with two red lasers and a slit of light
+# wrapped around it, a black canopy, four six-sided wheels and a great folded plate in army colour over the back. Level 2
+# grows wide fenders, level 3 a tall pair of tail fins, level 4 long glowing guns and a crown behind the canopy.
+# Palette of the dark machines, the same block in every file of this folder.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: side() sweeps an outline [(y,z)] across x, front() an outline [(x,z)] along y; plate() is a sheet of armour with
+# bright chamfered edges around a face in army colour, steel() the same in gunmetal.
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def rimmed(p,h,rim,rise) = edge(extrude2d(p,0,h*8) | inset(top,rim,rise*8))
+def plate(p,h=.03,rim=.035,rise=.02) = rimmed(p,h,rim,rise) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces=top) | scale(1,1,.125)
+def steel(p,h=.03,rim=.03,rise=.02) = rimmed(p,h,rim,rise) | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4, faces=top) | scale(1,1,.125)
+
+def glass(p,h=.03,rim=.03,rise=.02) = rimmed(p,h,rim,rise) | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35, faces=top) | scale(1,1,.125)
+
+# The hull is where its outlines from above, from the side and from the front meet; folded sheets lie on top.
+_plan = extrude2d([(-.13,-1.06),(.13,-1.06),(.42,-.52),(.6,.3),(.54,.94),(.26,1.04),(-.26,1.04),(-.54,.94),(-.6,.3),(-.42,-.52)],0,1)
+_face = front([(-.5,.1),(.5,.1),(.62,.28),(.26,.52),(-.26,.52),(-.62,.28)],2)
+body__hull = gun(side([(-1.07,.16),(-1.05,.24),(-.3,.42),(.3,.5),(1.04,.4),(1.06,.22),(.8,.12),(-.86,.1)],.8) | intersect(_plan) | intersect(_face))
+body__slit = eye(extrude2d([(-.12,-1.13),(.12,-1.13),(.49,-.5),(.46,-.4),(.1,-1.02),(-.1,-1.02),(-.46,-.4),(-.49,-.5)],.2,.26))
+body__hood = steel([(.012,-1.0),(.09,-1.0),(.36,-.5),(.34,-.02),(.21,-.12),(.012,-.62)],.035,.028,.02) | rot(0,18,0) | mirror(x) | rot(15,0,0) | move(0,.0,.52)
+body__canopy = glass([(0,-.44),(.19,-.04),(.13,.3),(-.13,.3),(-.19,-.04)],.12,.03,.05) | rot(8,0,0) | move(0,-.08,.48)
+body__plate = plate([(.02,-.22),(.3,-.24),(.62,.3),(.56,.8),(.2,.86),(.02,.66)],.05,.04,.03) | rot(0,24,0) | mirror(x) | rot(-6,0,0) | move(0,.2,.67)
+def wheel(k,b) = cyl(.2,.15,segs=6,axis=x) | rot(30,0,0) | move(k,b,.174)
+body__wheels = black(wheel(.5,-.5) | add(wheel(.56,.66)) | mirror(x))
+body__hubs = edge(cyl(.1,.05,segs=6,axis=x,at=[(.58,-.5,.174),(.64,.66,.174)]) | mirror(x))
+body__spine = copper(box(.03,1.0,.1) | rot(-6,0,0) | move(0,.5,.58))
+body__jets = ember(box(.3,.05,.07) | move(.2,1.05,.3) | mirror(x))
+
+gun__pivot = pivot() | move(0,-.7,.3)
+gun__barrels = edge(box(.07,.44,.07) | move(.17,-1.02,.32) | mirror(x))
+u3_gun__tips = ember(box(.085,.09,.085) | move(.17,-1.26,.32) | mirror(x))
+u3_gun__pivot = pivot() | move(0,-.7,.3)
+u3_gun__muzzle = muzzle() | move(.17,-1.34,.32)
+u3_gun__muzzle2 = muzzle() | move(-.17,-1.34,.32)
+
+# Level 2: wide fenders over all four wheels, swept to a point behind.
+def fender(m) = m | rot(-3,22,0) | move(.58,.0,.42) | mirror(x)
+a2__noses = fender(steel([(-.02,-.62),(.16,-.56),(.26,-.17),(-.01,-.25)],.05,.035,.03))
+a2__fenders = fender(plate([(-.01,-.2),(.275,-.12),(.36,.2),(.3,.98),(.06,.72),(.0,.1)],.05,.04,.03))
+a2__skirts = black(side([(-.5,.2),(-.3,.36),(.7,.36),(.9,.28),(.6,.16),(-.4,.14)],.09) | move(.68,0,0) | mirror(x))
+
+# Level 3: a tall pair of tail fins that lean outwards, joined by a red line of light.
+a3__fins = edge(sweep([(.22,0),(0,-.04),(-.24,0),(0,.04)],[(.34,.76,.46),(.5,1.0,.96),(.7,1.24,1.44)],scale_end=.12) | mirror(x))
+a3__finlights = ember(sweep([(.035,-.055),(-.035,-.055),(-.035,.055),(.035,.055)],[(.37,.78,.6),(.52,1.0,1.02)],scale_end=.5) | mirror(x))
+a3__bar = eye(box(.8,.05,.05) | move(0,.9,.78))
+
+# Level 4: long guns with a glowing heart, a crown of spikes around a hot core.
+a4_gun__pivot = pivot() | move(0,-.7,.3)
+a4_gun__rails = edge(box(.04,.86,.09) | move(.062,0,0) | mirror(x) | move(.17,-1.3,.33) | mirror(x))
+a4_gun__cores = ember(box(.08,.9,.12) | move(.17,-1.32,.33) | mirror(x))
+a4_gun__muzzle = muzzle() | move(.17,-1.8,.33)
+a4_gun__muzzle2 = muzzle() | move(-.17,-1.8,.33)
+a4__crown = edge(cone(.09,0,.5,segs=4,z0=0) | rot(0,28,0) | move(.15,0,0) | radial(6) | rot(0,0,30) | move(0,.42,.62))
+a4__core = ember(revolve([(0,-.1),(.13,.03),(0,.24)],segs=6) | move(0,.42,.74))

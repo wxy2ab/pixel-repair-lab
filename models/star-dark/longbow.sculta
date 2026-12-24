@@ -1,0 +1,100 @@
+# title 长轨炮 / Long rail
+# A very long gun of two parallel rails with red light between them, tilted up on four spread legs like a field gun. Level 1
+# is the bare gun; level 2 longer, in silver frames, with a gun shield and a sighting eye; level 3 stands higher and spreads
+# the limbs of a crossbow with glowing strings; level 4 has four rails, double limbs and tall fins over a turning ring of
+# red light.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+# Black walls whose upward facets are a lighter grey.
+def hull(m) = black(m) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top)
+# A plate of outline p and thickness t with a silver border of width w: field in army colour, in black.
+def plate(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def flag(p,t,w) = plate(p,t,w) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+# Army colour with a duller finish, for plates that would mirror the sun.
+def dull(m) = m | mat("team dull", color=(1,0,1), metallic=.5, roughness=.75, faces="inner")
+def bright(m) = m | mat("team bright", color=(1,0,1), metallic=.1, roughness=.8, faces="inner")
+def muzzle(y,h) = aim(box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(0,y,0),h)
+# The gun is built level, then tilted up by 25 degrees over its trunnion at height h.
+def aim(m,h) = m | rot(-25,0,0) | move(0,0,h)
+# Right rail from the breech to y = -l, red on its inner side; its bright upper edge; the light between the rails.
+def rail(l) = hull(side([(.7,-.2),(.7,.2),(-l*.5,.22),(-l,.08),(-l,-.12),(-l*.5,-.2)],.1)) | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1), faces=left) | move(.27,0,0)
+def spine(l) = edge(side([(.5,.2),(-l*.5,.225),(-l,.085),(-l,.14),(-l*.5,.29),(.5,.27)],.05)) | move(.27,0,0)
+def light(l) = ember(box(.12,l+.3,.08) | move(0,-l*.5+.35,-.02))
+# Breech and its cover from y = .35 back to y = b.
+def breech(b) = black(side([(.35,-.36),(.35,.36),(b-.45,.42),(b,.12),(b-.15,-.36)],.46)) | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24), faces=back)
+def cover(b) = flag([(-.4,.3),(.4,.3),(.6,.8),(.48,b-.5),(-.48,b-.5),(-.6,.8)],.07,.08) | move(0,0,.38)
+def cradle(h) = gun(side([(-.62,.7),(.72,.7),(.42,h+.2),(-.12,h+.2)],.1) | move(.56,0,0)) | mirror(x)
+def frame(y) = extrude2d([(-.5,-.34),(.5,-.34),(.44,.36),(-.44,.36)],-.08,.08,holes=[[(-.4,-.26),(.4,-.26),(.36,.29),(-.36,.29)]]) | rot(90,0,0) | move(0,y,0)
+# One limb of the crossbow, s its size, and the string from its tip back to the breech.
+def limb(s,z) = flag([(.38,-1.58),(1.34*s,-1.48),(2.16*s,-.36*s),(1.14*s,-.96),(.38,-1.0)],.09,.07) | move(0,0,z) | mirror(x)
+def string(s,z) = eye(sweep([(-.035,0),(.035,0),(0,-.06)],[(2.06*s,-.42*s,z+.05),(.34,1.0,z+.3)])) | mirror(x)
+
+# Four legs with spades, all levels.
+def legs(m) = m | radial(4) | rot(0,0,45)
+a1__legs = legs(black(side([(-2.1,0),(-2.1,.2),(-.6,.74),(-.4,.74),(-.4,0)],.27)))
+a1__plates = legs(bright(flag([(-.17,-.74),(.17,-.74),(.3,.66),(-.3,.66)],.05,.08)) | rot(19.8,0,0) | move(0,-1.33,.47))
+a1__spades = legs(edge(front([(-.42,.0),(.42,.0),(.3,.4),(-.3,.4)],.09) | move(0,-2.16,.005)))
+a1__hub = hull(cone(1.0,.74,.72,segs=8) | rot(0,0,22.5) | move(0,0,.36))
+a1__slits = eye(box(.42,.1,.12) | move(0,-.84,.4) | radial(4))
+a1_turret__table = gun(cyl(.7,.2,segs=8) | move(0,0,.8))
+
+# Level 1.
+u1_turret__cradle = cradle(1.4)
+u1_turret__breech = aim(breech(1.9),1.4)
+u1_turret__cover = aim(cover(1.9),1.4)
+u1_barrel__rails = aim(rail(2.5) | mirror(x),1.4)
+u1_barrel__spines = aim(spine(2.5) | mirror(x),1.4)
+u1_barrel__light = aim(light(2.5),1.4)
+u1_barrel__muzzle = muzzle(-2.55,1.4)
+
+# Level 2: longer, framed, with a gun shield, a sighting eye over the breech and capacitors at its sides.
+a2u2_turret__cradle = cradle(1.62)
+a2u2_turret__breech = aim(breech(2.2),1.62)
+a2u2_turret__cover = aim(cover(2.2),1.62)
+a2u2_turret__scope = aim(gun(side([(-.35,.36),(.5,.36),(.55,.95),(.1,1.12),(-.35,.92)],.2)) | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1), faces=front),1.62)
+a2u2_turret__cells = aim(copper(cyl(.17,1.3,segs=6,axis=y)) | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24), faces=back) | move(.64,1.35,-.06) | mirror(x),1.62)
+a2u2_turret__shields = aim(dull(flag([(-.06,-.42),(.56,-.34),(.98,.2),(.74,.56),(0,.66)],.08,.07)) | rot(60,0,0) | rot(0,0,-14) | move(.6,-.42,.1) | mirror(x),1.62)
+a2u2_barrel__rails = aim(rail(2.82) | mirror(x),1.62)
+a2u2_barrel__spines = aim(spine(2.82) | mirror(x),1.62)
+a2u2_barrel__light = aim(light(2.82),1.62)
+a2u2_barrel__frames = aim(edge(frame(-1.0) | add(frame(-1.7)) | add(frame(-2.4))),1.62)
+a2u2_barrel__muzzle = muzzle(-2.86,1.62)
+
+# Level 3: higher, with the limbs of a crossbow.
+a3u3_turret__cradle = cradle(2.15)
+a3u3_turret__column = black(cone(.66,.4,1.0,segs=4) | rot(0,0,45) | move(0,0,1.3))
+a3u3_turret__breech = aim(breech(2.4),2.15)
+a3u3_turret__cover = aim(cover(2.4),2.15)
+a3u3_turret__scope = aim(gun(side([(-.35,.36),(.5,.36),(.55,1.05),(.1,1.25),(-.35,1.0)],.22)) | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1), faces=front),2.15)
+a3u3_turret__limbs = aim(limb(1,.24),2.15)
+a3u3_turret__strings = aim(string(1,.24),2.15)
+a3u3_barrel__rails = aim(rail(2.74) | mirror(x),2.15)
+a3u3_barrel__spines = aim(spine(2.74) | mirror(x),2.15)
+a3u3_barrel__light = aim(light(2.74),2.15)
+a3u3_barrel__frames = aim(edge(frame(-2.0) | add(frame(-2.5))),2.15)
+a3u3_barrel__muzzle = muzzle(-2.8,2.15)
+
+# Level 4: four rails, double limbs, fins, and the ring of light under the gun.
+a4_turret__cradle = cradle(2.65)
+a4_turret__column = black(cone(.66,.34,1.5,segs=4) | rot(0,0,45) | move(0,0,1.55))
+a4_turret__breech = aim(breech(2.5) | add(breech(2.1) | move(0,0,.62)),2.65)
+a4_turret__cover = aim(cover(2.1) | move(0,0,.64),2.65)
+a4_turret__limbs = aim(limb(1.02,.0),2.65)
+a4_turret__limbs2 = aim(limb(.76,.62),2.65)
+a4_turret__strings = aim(string(1.02,.0) | add(string(.76,.62)),2.65)
+a4_turret__fins = flag([(-.3,0),(.3,0),(.42,.8),(.0,1.9),(-.34,.9)],.08,.08) | rot(90,0,0) | rot(0,26,0) | rot(-20,0,0) | move(.42,1.15,2.95) | mirror(x)
+a4_barrel__rails = aim(rail(2.82) | add(rail(2.6) | move(0,0,.58)) | mirror(x),2.65)
+a4_barrel__spines = aim(spine(2.6) | move(0,0,.58) | mirror(x),2.65)
+a4_barrel__light = aim(light(2.82) | add(light(2.6) | move(0,0,.58)),2.65)
+a4_barrel__muzzle = muzzle(-2.86,2.65)
+a4_spin__ring = eye(pipe(1.32,1.22,.08,segs=8) | move(0,0,1.5))
+a4_spin__gems = ember(cone(0,.15,.3,segs=4) | move(1.27,0,-.16) | radial(4) | move(0,0,1.5))

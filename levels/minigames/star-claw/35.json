@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-35",
+  "game": "star-claw",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "最初的灯",
+    "en": "The Very First Lamp"
+  }
+}

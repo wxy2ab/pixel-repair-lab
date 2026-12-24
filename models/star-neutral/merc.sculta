@@ -1,0 +1,55 @@
+# title 佣兵枪手 / Hired gun
+# Scruffy soldier of fortune, 1.5 m: helmet and scarf in army colour, amber goggles, one big rusty shoulder plate on the
+# left, a bedroll across the shoulders and a short machine gun with a drum magazine.
+def olive(m) = m | mat("olive", color=(.5,.54,.3), roughness=.85)
+def moss(m) = m | mat("dark olive", color=(.31,.34,.21), roughness=.9)
+def rust(m) = m | mat("rust plate", color=(.6,.35,.2), metallic=.4, roughness=.6)
+def cloth(m) = m | mat("canvas", color=(.76,.64,.42), roughness=.95)
+def hide(m) = m | mat("leather", color=(.33,.23,.16), roughness=.8)
+def iron(m) = m | mat("iron", color=(.22,.22,.25), metallic=.6, roughness=.45)
+def brass(m) = m | mat("brass", color=(.92,.68,.28), metallic=.6, roughness=.35)
+def lens(m) = m | mat("amber lens", color=(1,.72,.25), emissive=(1,.68,.2))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.62,0,.62), roughness=.8)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def limb(w,p) = sweep([(-w,-w),(w,-w),(w,w),(-w,w)],p)
+def ahead(m) = m | rot(90,0,0)
+
+# Legs, hips at .64.
+def boot(x) = extrude2d([(-.09,.13),(.09,.13),(.1,-.14),(.05,-.23),(-.05,-.23),(-.1,-.14)],0,.17) | move(x,0,0)
+def leg(x) = cone(.09,.13,.48,segs=6) | move(x,.02,.4)
+legl__boot = hide(boot(.15))
+legl__leg = moss(leg(.15))
+legl__guard = rust(ahead(cone(.09,.06,.07,segs=6)) | move(.15,-.11,.4))
+legl__pivot = pivot() | move(.15,.02,.64)
+legr__boot = hide(boot(-.15))
+legr__leg = moss(leg(-.15))
+legr__pivot = pivot() | move(-.15,.02,.64)
+
+body__hips = hide(box(.42,.3,.14) | bevel(vertical,.07) | move(0,.02,.66))
+body__pouches = cloth(box(.13,.1,.13) | move(.15,-.17,.68) | mirror(x))
+body__vest = olive(revolve([(.2,.7),(.27,.86),(.27,1.02),(.17,1.13)],segs=8) | scale(1,.8,1))
+body__patch = rust(box(.2,.06,.18) | rot(6,0,8) | move(-.07,-.2,.94))
+body__pack = moss(box(.36,.18,.34) | bevel(top_rim,.05) | move(0,.28,.92))
+body__roll = cloth(cyl(.1,.52,segs=8,axis=x) | move(0,.27,1.17))
+body__straps = hide(cyl(.115,.06,segs=8,axis=x) | move(.15,.27,1.17) | mirror(x))
+# Scarf with a loose end over the right shoulder.
+body__scarf = teamdark(cone(.23,.16,.13,segs=8) | move(0,-.02,1.14))
+body__end = teamdark(extrude2d([(-.08,0),(.08,0),(.13,.38),(.02,.31),(-.08,.4)],-.025,.025) | rot(-24,0,12) | move(-.19,.1,1.14))
+body__face = hide(box(.2,.2,.14) | move(0,-.05,1.22))
+body__goggles = lens(box(.24,.06,.08) | move(0,-.17,1.25))
+body__helmet = team(revolve([(.21,1.27),(.2,1.38),(.11,1.48)],segs=8) | move(0,-.02,0))
+body__brim = team(cone(.25,.21,.05,segs=8) | move(0,-.045,1.29))
+# The one big plate, striped in army colour.
+body__plate = rust(extrude2d([(-.2,-.2),(.1,-.26),(.26,-.12),(.26,.14),(.1,.27),(-.2,.21)],-.04,.05) | bevel(top_rim,.04) | rot(0,34,0) | move(.33,.02,1.12))
+body__edge = brass(extrude2d([(.08,-.29),(.3,-.14),(.3,.16),(.08,.3),(.08,.24),(.24,.12),(.24,-.1),(.08,-.23)],-.06,.03) | rot(0,34,0) | move(.33,.02,1.12))
+
+body__stripe = team(extrude2d([(-.12,-.2),(.02,-.24),(.02,.25),(-.12,.23)],0,.07) | rot(0,34,0) | move(.33,.02,1.12))
+
+gun__pivot = pivot() | move(0,0,1.02)
+gun__arms = olive(limb(.06,[(.31,.02,1.05),(.36,-.12,.86),(.17,-.42,.86)]) | add(limb(.06,[(-.27,.02,1.04),(-.33,-.14,.84),(-.02,-.3,.82)])))
+gun__body = iron(box(.12,.44,.15) | move(.08,-.42,.92))
+gun__drum = brass(cyl(.12,.1,segs=8,axis=x) | move(.08,-.42,.82))
+gun__shroud = iron(ahead(cone(.08,.065,.22,segs=6)) | move(.08,-.72,.94))
+gun__mouth = brass(ahead(cone(.06,.09,.08,segs=6)) | move(.08,-.85,.94))
+gun__muzzle = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(.08,-.9,.94)

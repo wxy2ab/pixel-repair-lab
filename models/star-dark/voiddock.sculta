@@ -1,0 +1,91 @@
+# title 暗影船坞 / Void dock
+# Two huge black pincer arms with silver tips close around a dark slab that floats over a lift field, sliced by glowing red
+# gaps: the hull of a Monolith. Level 1 has the arms and a short slab; level 2 spikes on the elbows, a bridge on the shoulder
+# and a longer slab; level 3 a second pair of arms raised like a mantis; level 4 the finished ship stands up on end in a ring.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+# Black walls whose upward facets are a lighter grey.
+def hull(m) = black(m) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top)
+# A plate of outline p and thickness t with a silver border of width w: field in army colour, in black.
+def plate(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def flag(p,t,w) = plate(p,t,w) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+# A blade-like limb along a path: w wide, h high above the path, k deep below it, tapering to e at the end.
+def limb(w,h,k,a,b,c,d,e) = sweep([(-w*.8,k),(w*.8,k),(w,0),(0,-h),(-w,0)],[a,b,c,d],scale_end=e)
+def fore(w,h,k,a,b,c,e) = sweep([(-w*.8,k),(w*.8,k),(w,0),(0,-h),(-w,0)],[a,b,c],scale_end=e)
+# The slab in its own place: floating at height h, tilted towards the front by a degrees.
+def afloat(m,h,a) = m | rot(a,0,0) | move(0,-.25,h)
+# Its slices, u wide to either side: the bow, a slanted slice from c1 to c2 along the middle line, and the stern.
+def bow(u,y,c) = [(-u*.6,y),(u*.6,y),(u,y+u*.32),(u,c+.27*u),(-u,c-.27*u),(-u,y+u*.32)]
+def slice(u,c1,c2) = [(-u,c1-.27*u),(u,c1+.27*u),(u,c2+.27*u),(-u,c2-.27*u)]
+def stern(u,c,y) = [(-u,c-.27*u),(u,c+.27*u),(u,y-u*.24),(u*.7,y),(-u*.7,y),(-u,y-u*.24)]
+def steel(p,t) = plate(p,t,.07) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces="inner")
+def glow(u,y1,y2,t) = eye(extrude2d([(-u*.88,y1),(u*.88,y1),(u*.88,y2),(-u*.88,y2)],.06,t))
+
+# The lift field, the shoulder with its visor, and the pincers, all levels.
+a1__field = black(cone(1.0,.7,.3,segs=6) | move(0,-.25,.15))
+a1_pulse__fieldlight = eye(cyl(.62,.08,segs=6) | move(0,-.25,.3))
+a1__shoulder = hull(front([(-1.25,0),(1.25,0),(1.15,.7),(.75,1.15),(-.75,1.15),(-1.15,.7)],3) | intersect(side([(1.2,0),(1.35,.95),(1.7,1.15),(2.3,.8),(2.45,0)],3)))
+a1__visor = eye(box(1.0,.06,.12) | rot(-9,0,0) | move(0,1.3,.72))
+a1__arms = black(limb(.4,.2,.5,(.7,1.85,.62),(1.8,1.47,.66),(2.26,.2,.7),(1.95,-1.15,.62),.8)) | mirror(x)
+a1__borders = edge(limb(.42,.26,.02,(.95,1.79,.66),(1.8,1.47,.7),(2.26,.2,.74),(2.0,-.95,.68),.8)) | mirror(x)
+a1__shells = team(limb(.31,.24,.04,(1.05,1.76,.78),(1.8,1.47,.82),(2.26,.2,.86),(2.04,-.8,.8),.8)) | mirror(x)
+a1__tips = edge(sweep([(-.36,.3),(.36,.3),(0,-.26)],[(1.99,-1.0,.6),(1.5,-1.95,.5),(.55,-2.55,.36)],scale_end=.1)) | mirror(x)
+a1__clamps = eye(cone(.2,0,.5,segs=4) | rot(0,-90,0) | move(1.64,.1,.86)) | mirror(x)
+
+# Level 1: a short slab.
+u1_bob__bow = afloat(steel(bow(.74,-1.2,-.52),.38),1.15,12)
+u1_bob__stern = afloat(steel(stern(.74,.44,.98),.38),1.15,12)
+u1_bob__deck = afloat(flag(slice(.74,-.35,.27),.42,.08),1.15,12)
+u1_bob__core = afloat(glow(.74,-1.0,.8,.32),1.15,12)
+u1_bob__pivot = pivot() | move(0,-.25,1.15)
+
+# Level 2: spines on the elbows, a bridge on the shoulder, a longer slab with side rails.
+a2__spines = edge(cone(.17,0,.95,segs=3) | rot(0,42,0) | move(2.5,.35,1.12) | add(cone(.15,0,.8,segs=3) | rot(0,34,0) | rot(0,0,40) | move(2.18,1.2,1.12)) | add(cone(.14,0,.7,segs=3) | rot(0,42,0) | rot(0,0,-14) | move(2.36,-.4,1.06))) | mirror(x)
+a2__bridge = hull(front([(-.62,1.1),(.62,1.1),(.42,1.9),(-.42,1.9)],3) | intersect(side([(1.45,1.0),(1.6,1.9),(2.0,1.9),(2.2,1.0)],3)))
+a2__bridgeeye = eye(box(.72,.06,.14) | rot(-9,0,0) | move(0,1.5,1.62))
+a2__bridgeroof = flag([(-.44,1.5),(.44,1.5),(.34,2.02),(-.34,2.02)],.08,.07) | move(0,.02,1.89)
+a2u2_bob__bow = afloat(steel(bow(.84,-1.6,-.92),.44),1.35,12)
+a2u2_bob__stern = afloat(steel(stern(.84,.22,1.0),.44),1.35,12)
+a2u2_bob__deck = afloat(flag(slice(.84,-.75,.04),.5,.08),1.35,12)
+a2u2_bob__core = afloat(glow(.84,-1.4,.8,.36),1.35,12)
+a2u2_bob__tower = afloat(black(cone(.5,.3,.4,segs=4) | move(0,.52,.64)),1.35,12)
+a2u2_bob__rails = afloat(edge(box(.14,1.7,.16) | move(.98,-.7,.2)) | mirror(x),1.35,12)
+a2u2_bob__pivot = pivot() | move(0,-.25,1.35)
+
+# Level 3: a second pair of arms, raised like a mantis, over a slab of nearly full size.
+a3__uppers = black(fore(.3,.2,.3,(.8,1.9,1.0),(1.75,1.9,2.3),(2.0,1.6,2.75),.9)) | mirror(x)
+a3__forearms = black(fore(.3,.18,.36,(2.05,1.75,2.85),(1.75,.5,2.95),(1.5,-.5,2.6),.6)) | mirror(x)
+a3__foreborders = edge(fore(.32,.24,.02,(2.05,1.62,2.92),(1.75,.5,3.0),(1.52,-.4,2.68),.6)) | mirror(x)
+a3__foreshells = team(fore(.23,.22,.04,(2.03,1.5,3.02),(1.75,.5,3.1),(1.55,-.25,2.82),.6)) | mirror(x)
+a3__claws = edge(sweep([(-.22,.2),(.22,.2),(0,-.18)],[(1.52,-.4,2.6),(1.25,-1.1,2.3),(.95,-1.5,1.75)],scale_end=.1)) | mirror(x)
+a3u3_bob__bow = afloat(steel(bow(.92,-1.92,-1.15),.52),1.4,14)
+a3u3_bob__mid = afloat(steel(slice(.92,-.59,-.31),.52),1.4,14)
+a3u3_bob__stern = afloat(steel(stern(.92,.34,1.0),.52),1.4,14)
+a3u3_bob__deck = afloat(flag(slice(.92,-.98,-.72),.58,.05),1.4,14)
+a3u3_bob__deck2 = afloat(flag(slice(.92,-.17,.19),.58,.07),1.4,14)
+a3u3_bob__core = afloat(glow(.92,-1.6,.8,.44),1.4,14)
+a3u3_bob__tower = afloat(black(cone(.6,.34,.6,segs=4) | move(0,.55,.82)),1.4,14)
+a3u3_bob__rails = afloat(edge(box(.16,2.1,.18) | move(1.08,-.75,.26)) | mirror(x),1.4,14)
+a3u3_bob__pivot = pivot() | move(0,-.25,1.4)
+
+# Level 4: the finished ship stands up on end between the claws, in a slow ring.
+def upright(m) = m | rot(64,0,0) | move(0,.05,2.95)
+a4_bob__bow = upright(steel(bow(.8,-1.8,-1.06),.6))
+a4_bob__mid = upright(steel(slice(.8,-.06,.34),.6))
+a4_bob__stern = upright(steel(stern(.8,1.0,1.75),.6))
+a4_bob__deck = upright(flag(slice(.8,-.91,-.21),.66,.08))
+a4_bob__deck2 = upright(flag(slice(.8,.49,.85),.66,.06))
+a4_bob__core = upright(glow(.8,-1.5,1.5,.5))
+a4_bob__pivot = pivot() | move(0,.05,2.95)
+a4_spin__ring = eye(pipe(1.38,1.27,.08,segs=6) | move(0,-.05,3.15))
+a4_spin__sparks = ember(cone(.13,0,.32,segs=4) | move(1.32,0,.2) | radial(3) | move(0,-.05,3.15))
+a4_spin__pivot = pivot() | move(0,-.05,3.15)

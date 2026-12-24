@@ -1,0 +1,59 @@
+# title 镰翼 / Scythe wing
+# Heavy drone shaped like a crescent, 2.7 m from side to side: two thick arms sweep forward and end in points, their inner
+# edge is a bright blade with a red line behind it, plates in army colour follow the curve; a wedge of a hull with a red
+# slit sits in the middle with a stubby burner under it. Level 4 doubles the reach of the blades, gives them a glowing
+# edge, spreads two hooked tail blades and sets a crown on the back.
+# Palette of the dark machines, the same block in every file of this folder.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: side() sweeps an outline [(y,z)] across x, front() an outline [(x,z)] along y; plate() is a sheet of armour with
+# bright chamfered edges around a face in army colour, steel() the same in gunmetal.
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def rimmed(p,h,rim,rise) = edge(extrude2d(p,0,h*8) | inset(top,rim,rise*8))
+def plate(p,h=.03,rim=.035,rise=.02) = rimmed(p,h,rim,rise) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces=top) | scale(1,1,.125)
+def steel(p,h=.03,rim=.03,rise=.02) = rimmed(p,h,rim,rise) | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4, faces=top) | scale(1,1,.125)
+
+
+_plan = extrude2d([(-.1,-.34),(.1,-.34),(.34,.1),(.4,.66),(.24,1.06),(-.24,1.06),(-.4,.66),(-.34,.1)],-1,2)
+_face = front([(-.3,.1),(.3,.1),(.42,.32),(.2,.66),(-.2,.66),(-.42,.32)],2)
+body__hull = gun(side([(-.34,.26),(-.31,.35),(.1,.58),(.5,.66),(1.06,.48),(1.06,.26),(.7,.1),(-.1,.14)],1) | intersect(_plan) | intersect(_face))
+body__slit = eye(extrude2d([(-.09,-.41),(.09,-.41),(.4,.09),(.38,.2),(.06,-.3),(-.06,-.3),(-.38,.2),(-.4,.09)],.29,.35))
+# The arms: dark crescent, bright blade along the inside, plates on top.
+def arm(m) = m | rot(0,5,0) | move(0,0,.4) | mirror(x)
+body__arms = arm(steel([(.2,.22),(.52,.06),(.82,-.28),(.98,-.72),(1.1,-1.36),(1.38,-.66),(1.34,-.04),(1.06,.5),(.62,.86),(.2,.96)],.1,.05,.04) | move(0,0,-.05))
+body__blades = edge(arm(extrude2d([(.3,.04),(.44,-.06),(.7,-.36),(.84,-.78),(1.08,-1.5),(1.02,-.7),(.86,-.24),(.56,.12),(.3,.24)],-.03,.02)))
+body__plates = arm(plate([(.42,.32),(.68,.12),(.92,-.22),(1.26,-.03),(1.03,.46),(.62,.79),(.42,.82)],.05,.035,.03) | move(0,0,.05))
+body__plates2 = arm(plate([(.97,-.26),(1.07,-.62),(1.14,-.92),(1.3,-.62),(1.25,-.1)],.05,.03,.03) | move(0,0,.05))
+body__line = eye(arm(extrude2d([(.5,.2),(.72,-.02),(.9,-.36),(1.0,-.76),(1.05,-1.0),(1.03,-.7),(.94,-.3),(.75,.03),(.52,.26)],0,.075)))
+body__helm = plate([(.02,-.42),(.16,-.42),(.3,-.02),(.22,.42),(.02,.42)],.05,.035,.03) | rot(0,16,0) | mirror(x) | rot(-3,0,0) | move(0,.5,.67)
+body__spine = copper(box(.04,.86,.06) | rot(-3,0,0) | move(0,.5,.67))
+body__nozzles = black(cyl(.15,.3,segs=6,axis=y) | move(.26,1.06,.34) | mirror(x))
+body__jets = ember(cyl(.1,.3,segs=6,axis=y) | move(.26,1.08,.34) | mirror(x))
+
+gun__pivot = pivot() | move(0,.2,.18)
+gun__barrel = black(cyl(.12,.7,segs=6,axis=y) | move(0,-.2,.14))
+gun__sleeve = edge(cyl(.15,.16,segs=6,axis=y) | move(0,-.42,.14))
+u3_gun__tip = ember(cone(.09,.03,.2,segs=6) | rot(90,0,0) | move(0,-.64,.14))
+u3_gun__pivot = pivot() | move(0,.2,.18)
+u3_gun__muzzle = muzzle() | move(0,-.76,.14)
+
+# Level 4: the blades reach twice as far and glow along the edge, two hooked tail plates, a longer burner, a crown.
+a4__reach = edge(arm(extrude2d([(1.0,-.62),(1.36,-.6),(1.47,-1.1),(1.36,-1.78),(.94,-2.42),(1.14,-1.72),(1.14,-1.16)],-.02,.05)))
+a4__glow = ember(arm(extrude2d([(.9,-.72),(1.02,-.8),(1.16,-1.2),(1.16,-1.74),(.9,-2.4),(1.03,-1.72),(1.0,-1.2)],-.01,.035)))
+a4__hooks = arm(plate([(.36,.84),(.86,.62),(1.36,1.0),(1.62,1.86),(1.06,1.42)],.05,.04,.03))
+a4_gun__pivot = pivot() | move(0,.2,.18)
+a4_gun__rails = edge(box(.05,1.0,.14) | move(.085,0,0) | mirror(x) | move(0,-.72,.14))
+a4_gun__core = ember(box(.12,1.04,.16) | move(0,-.76,.14))
+a4_gun__muzzle = muzzle() | move(0,-1.34,.14)
+a4__crown = edge(cone(.1,0,.56,segs=4,z0=0) | rot(0,34,0) | move(.17,0,0) | radial(6) | rot(0,0,30) | move(0,.5,.6))
+a4__core = ember(revolve([(0,-.1),(.16,.04),(0,.28)],segs=6) | move(0,.5,.76))

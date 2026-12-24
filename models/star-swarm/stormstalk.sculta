@@ -1,0 +1,74 @@
+# title 雷浆虫柱 / Storm stalk
+# A twisted sea pen, 4.2 m across, that holds a ball of violet plasma between bone claws at its tip; whorls of fronds in
+# army colour stand round the stalk. Level 1 is short with one whorl; every level adds a length of stalk, a whorl and a
+# larger ball: level 2 two sparks, level 3 a turning ring, level 4 lightning and a crown of floating shards.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+def ring(r,wave,n) = [((r+wave*cos(i*pi))*cos(i*2*pi/n), (r+wave*cos(i*pi))*sin(i*2*pi/n)) for i in range(n)]
+def blade(w,t) = [(-w,-t),(w,-t),(w,t),(-w,t)]
+# Length of twisted stalk from height a to b; claws round a ball of radius r whose centre is at height h.
+def stalk(a,b,r,taper,turn) = sweep(ngon(r,4),[(0,0,a),(0,0,a+(b-a)*.34),(0,0,a+(b-a)*.67),(0,0,b)],scale_end=taper,twist=turn)
+def claws(h,r,n) = sweep(ngon(.13+.05*r,4),[(.14,0,h-r*1.5),(r*1.34,0,h-r*.7),(r*1.4,0,h+r*.4),(r*.72,0,h+r*1.25)],scale_end=.2) | radial(n)
+def frond(r,h,up,w) = sweep(blade(w,.05),[(.25,0,h),(r*.62,0,h+up),(r,0,h+up*.7)],scale_end=.12)
+
+# Holdfast, all levels.
+a1__foot = ridge(extrude2d(ring(1.7,.16,16),0,.16))
+a1__bulb = husk(revolve([(1.15,.05),(1.0,.36),(.62,.62),(.44,1.0),(0,1.1)],segs=9))
+a1__roots = husk(sweep(ngon(.24,4),[(.7,0,.42),(1.3,.1,.3),(1.95,.44,.06)],scale_end=.25) | radial(5) | rot(0,0,-54))
+a1__stalk = husk(stalk(.6,1.8,.46,.8,110))
+a1__fronds = team(frond(1.62,.86,.5,.3) | radial(6) | rot(0,0,30))
+a1__sparks = plasma(cone(.1,0,.1,segs=4) | move(1.02,0,1.4) | radial(6) | rot(0,0,30))
+u1__claws = ivory(claws(2.14,.38,3) | rot(0,0,30))
+u1_pulse__ball = plasma(egg(.38,.38,.38) | move(0,0,2.14))
+u1_pulse__muzzle = muzzle() | move(0,0,2.14)
+
+# Level 2.
+a2__stalk = husk(stalk(1.7,2.5,.37,.82,75))
+a2__fronds = team(frond(1.3,1.6,.6,.26) | radial(5) | rot(0,0,18))
+a2u2__claws = ivory(claws(2.76,.44,3) | rot(0,0,30))
+a2u2_pulse__ball = plasma(egg(.46,.46,.46) | move(0,0,2.78))
+a2u2_pulse__muzzle = muzzle() | move(0,0,2.78)
+a2_bob__spark1 = plasma(gem(.22,6) | move(1.7,-.5,1.7))
+a2_bob__spark2 = plasma(gem(.22,6) | move(-1.7,-.5,1.7))
+
+# Level 3.
+a3__stalk = husk(stalk(2.4,3.1,.31,.86,70))
+a3__fronds = team(frond(1.12,2.3,.62,.24) | radial(5) | rot(0,0,54))
+a3u3__claws = ivory(claws(3.36,.54,4) | rot(0,0,45))
+a3u3_pulse__ball = plasma(egg(.56,.56,.56,8) | move(0,0,3.4))
+a3u3_pulse__muzzle = muzzle() | move(0,0,3.4)
+a3u3_spin__ring = teamlamp(sweep(blade(.05,.05),[(1.05*cos(i*pi/5),1.05*sin(i*pi/5),3.4+.2*cos(i*pi/5)) for i in range(10)],closed=true))
+
+# Level 4.
+a4__stalk = husk(stalk(3.0,3.7,.28,.9,70))
+a4__claws = ivory(claws(4.14,.72,4) | rot(0,0,45))
+a4_pulse__ball = plasma(egg(.74,.74,.74,9) | move(0,0,4.18))
+a4_pulse__muzzle = muzzle() | move(0,0,4.18)
+a4_spin__pivot = pivot() | move(0,0,4.0)
+a4_spin__shards = teamlamp(cone(.17,0,.42,segs=4) | rot(0,16,0) | move(1.62,0,3.9) | radial(6))
+def bolt(turn) = sweep(ngon(.08,3),[(.5,0,3.9),(1.0,.12,3.5),(.86,-.1,3.0),(1.4,.1,2.5),(1.3,0,2.0)],scale_end=.3) | rot(0,0,turn)
+a4_blink__bolts = plasma(bolt(-56) | add(bolt(236)))

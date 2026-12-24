@@ -1,0 +1,24 @@
+# title 光辉废墟 / Shards of the Radiant Kin
+# What a razed building leaves behind, 3.6 m across and knee high: a round floor with bites out of its edge, three pieces of
+# a porcelain wall that still stand like the rest of a broken bowl, two bent golden rings, a petal of the roof in army
+# colour, half a blind lens and a scatter of splinters. Nothing glows any more.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def silver(m) = m | mat("mirror", color=(.8,.88,.95), metallic=.9, roughness=.12)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def at3(r,a,h) = (r*cos(a*pi/180), r*sin(a*pi/180), h)
+# A piece of the bowl from a degrees on in three steps of s degrees, its broken upper edge at the heights p, q, u, v.
+def wall(r,a,s,p,q,u,v) = sheet([[at3(r,a,.1),at3(r+.16*p,a+s*.1,p)],[at3(r,a+s,.1),at3(r+.16*q,a+s,q)],[at3(r,a+2*s,.1),at3(r+.16*u,a+2*s,u)],[at3(r,a+3*s,.1),at3(r+.16*v,a+s*2.9,v)]],t=.1)
+def splinter(w,l,t,a,x0,y0,h) = extrude2d([(-w,0),(w*.7,-l*.3),(w*.2,l)],0,.07) | rot(t,0,a) | move(x0,y0,h)
+def rows(r,w,h) = [(r,-w,h),(r,w,h)]
+
+body__floor = umber(extrude2d([(1.8,.2),(1.45,1.0),(.75,1.2),(.6,1.68),(-.6,1.7),(-1.4,1.12),(-1.78,.2),(-1.3,-.3),(-1.55,-.92),(-.8,-1.6),(.1,-1.5),(.35,-1.1),(1.05,-1.42),(1.6,-.8)],0,.14))
+body__tiles = ivory(extrude2d([(1.2,.3),(.7,.9),(.12,.72),(.3,.1)],.12,.2) | add(extrude2d([(.0,.8),(-.8,.94),(-1.16,.3),(-.3,.14)],.12,.21)) | add(extrude2d([(-1.0,-.1),(-.96,-.8),(-.36,-1.14),(-.22,-.2)],.12,.19)) | add(extrude2d([(.0,-.3),(.1,-.92),(.9,-.76),(1.02,-.1)],.12,.2)))
+body__walls = ivory(wall(1.42,52,21,.56,.98,.72,.4) | add(wall(1.42,136,19,.4,.62,1.12,.7)) | add(wall(1.42,216,14,.52,.8,.44,.3)))
+body__ring = gold(sweep([(.07,0),(-.035,.06),(-.035,-.06)],[at3(1.16+.02*i,-70+i*31,.2+.012*i*i-.02*i) for i in range(9)]) | rot(3,-6,0) | move(.16,-.04,.0))
+body__hoop = gold(sweep([(.06,0),(-.03,.052),(-.03,-.052)],[at3(.62,i*33-20,0) for i in range(8)]) | rot(58,0,-38) | move(.96,-.62,.42))
+body__petal = team(sheet([rows(-.8,.24,.0),rows(-.2,.52,.17),rows(.46,.42,.12),rows(.96,.06,-.16)],t=.09) | rot(0,-9,34) | move(-.42,-.34,.42))
+body__rib = gold(box(1.0,.08,.08) | rot(0,-7,34) | move(-.42,-.34,.6))
+body__lens = silver(extrude2d([(-.4,0),(.44,-.06),(.34,.26),(.06,.44),(-.24,.36)],-.05,.05) | rot(24,0,-150) | move(.62,.42,.34))
+body__splinters = ivory(splinter(.2,.5,24,40,1.3,.32,.18) | add(splinter(.16,.44,-18,200,-1.12,-.62,.24)) | add(splinter(.18,.4,20,120,.2,-1.1,.18)) | add(splinter(.14,.36,-24,300,.1,1.0,.24)))

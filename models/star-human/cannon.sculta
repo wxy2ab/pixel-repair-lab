@@ -1,0 +1,58 @@
+# title 重炮车 / Heavy cannon
+# Six-wheeled siege gun, 2.7 m long: a wedge of armour with a front plate in army colour and one enormous barrel, raised to
+# fire over the whole line, with a muzzle brake, a heavy breech and two folded spades at the back.
+# Level 4 mounts a fatter barrel with a glowing channel, gold coils and a fork that holds a ball of plasma, hangs a loading drum
+# on either side of the breech and slopes armour skirts over the wheels.
+def hull(m) = m | mat("hull", color=(.74,.79,.87), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def steel(m) = m | mat("steel", color=(.44,.5,.6), metallic=.6, roughness=.4)
+def dark(m) = m | mat("gunmetal", color=(.17,.2,.27), metallic=.6, roughness=.45)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def visor(m) = m | mat("visor", color=(.62,.95,1), emissive=(.6,.95,1))
+def hazard(m) = m | mat("hazard", color=(.98,.7,.16), roughness=.6)
+def fire(m) = m | mat("fire", color=(1,.52,.12), emissive=(1,.5,.1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+
+body__wheels = dark(cyl(.3,.26,segs=8,axis=x,at=[(.6,-.7,.3),(.6,.08,.3),(.6,.86,.3)]) | mirror(x))
+body__hubs = steel(cyl(.15,.06,segs=6,axis=x,at=[(.75,-.7,.3),(.75,.08,.3),(.75,.86,.3)]) | mirror(x))
+# Side view of the hull, swept along x.
+body__hull = hull(extrude2d([(-1.14,.3),(-1.06,.46),(-.4,.74),(1.1,.74),(1.2,.62),(1.18,.3)],-.48,.48) | rot(90,0,90))
+body__guards = steel(extrude2d([(-1.06,.54),(-.94,.64),(1.14,.64),(1.18,.54)],-.145,.145) | rot(90,0,90) | move(.6,0,.04) | mirror(x))
+body__glacis = team(box(.92,.74,.1) | bevel(vertical,.14) | rot(23,0,0) | move(0,-.72,.62))
+body__lamps = visor(box(.16,.06,.09) | move(.35,-1.11,.42) | mirror(x))
+body__deck = dark(cyl(.46,.1,segs=8) | move(0,.42,.77))
+body__spades = dark(box(.16,.56,.1) | rot(38,0,0) | move(.34,1.26,.55) | mirror(x))
+body__blades = hazard(box(.32,.08,.34) | move(.34,1.45,.7) | mirror(x))
+
+# The gun itself, aimed 24 degrees up. The barrel is as long as the whole car.
+gun__pivot = pivot() | move(0,.5,1.06)
+u3_gun__pivot = pivot() | move(0,.5,1.06)
+def aim(m) = m | rot(-24,0,0) | move(0,.5,1.06)
+gun__cradle = hull(aim(box(.74,.92,.5) | bevel(top_rim,.12)))
+gun__cheeks = team(aim(box(.1,.74,.44) | move(.41,0,.02) | mirror(x)))
+gun__breech = dark(aim(box(.56,.36,.5) | bevel(vertical,.12) | move(0,.6,.08)))
+u3_gun__barrel = pale(aim(cone(.29,.23,2.0,segs=10) | rot(90,0,0) | move(0,-1.44,.1)))
+gun__sleeve = dark(aim(cyl(.34,.34,segs=10,axis=y) | move(0,-.58,.1)))
+u3_gun__band = team(aim(cyl(.305,.42,segs=10,axis=y) | move(0,-1.36,.1)))
+u3_gun__brake = dark(aim(cyl(.34,.46,segs=8,axis=y) | move(0,-2.56,.1)))
+u3_gun__ring = fire(aim(cyl(.365,.1,segs=8,axis=y) | move(0,-2.3,.1)))
+u3_gun__pistons = hazard(aim(cyl(.07,.66,segs=6,axis=y,at=[(.22,-.76,.4),(-.22,-.76,.4)])))
+u3_gun__muzzle = aim(box(.02,.02,.02) | move(0,-2.86,.1)) | mat("muzzle", color=(0,0,1))
+
+# Level 4: the coil barrel, the fork with its ball, the drums and the skirts.
+def gilt(m) = m | mat("gilt", color=(1,.78,.28), emissive=(.35,.24,.04), metallic=.7, roughness=.3)
+def skirt(m) = m | rot(0,34,0) | move(.72,0,.67) | mirror(x)
+a4_gun__pivot = pivot() | move(0,.5,1.06)
+a4_gun__barrel = pale(aim(cone(.36,.32,1.9,segs=10) | rot(90,0,0) | move(0,-1.4,.1)))
+a4_gun__slot = dark(aim(box(.3,1.54,.1) | move(0,-1.48,.405)))
+a4_gun__channel = visor(aim(box(.17,1.44,.09) | move(0,-1.48,.427)))
+a4_gun__coils = gilt(aim(cyl(.41,.07,segs=10,axis=y,at=[(0,-1.0,.1),(0,-1.5,.1),(0,-2.0,.1)])))
+a4_gun__fork = dark(aim(extrude2d([(-.38,-2.26),(.38,-2.26),(.56,-2.56),(.5,-3.06),(.34,-3.06),(.33,-2.66),(.2,-2.46),(-.2,-2.46),(-.33,-2.66),(-.34,-3.06),(-.5,-3.06),(-.56,-2.56)],-.17,.17) | move(0,0,.1)))
+a4_gun__tips = gilt(aim(box(.2,.09,.37) | move(.42,-3.05,.1) | mirror(x)))
+a4_gun__ball = visor(aim(revolve([(0,-.35),(.3,-.15),(.3,.15),(0,.35)],segs=8) | move(0,-2.75,.1)))
+a4_gun__drums = team(aim(cyl(.31,.62,segs=8,axis=y) | move(.75,.04,.06) | mirror(x)))
+a4_gun__cells = visor(aim(cyl(.33,.12,segs=8,axis=y) | move(.75,.04,.06) | mirror(x)))
+a4_gun__rims = gilt(aim(cyl(.34,.05,segs=8,axis=y,at=[(.75,-.22,.06),(.75,.3,.06)]) | mirror(x)))
+a4_gun__muzzle = aim(box(.02,.02,.02) | move(0,-3.14,.1)) | mat("muzzle", color=(0,0,1))
+a4__skirts = team(skirt(extrude2d([(0,-1.0),(.42,-.8),(.42,.92),(0,1.12)],-.03,.03)))
+a4__hems = gilt(skirt(extrude2d([(.385,-.86),(.45,-.83),(.45,.95),(.385,.98)],-.045,.045)))

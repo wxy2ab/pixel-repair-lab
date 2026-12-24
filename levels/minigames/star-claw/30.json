@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-30",
+  "game": "star-claw",
+  "order": 30,
+  "scenario": 30,
+  "title": {
+    "zh": "两盏孤灯",
+    "en": "Two Lone Lamps"
+  }
+}

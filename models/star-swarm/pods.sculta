@@ -1,0 +1,98 @@
+# title 追猎孢囊 / Hunter pods
+# A stalk that branches into open pods like the cups of a flower, a glowing larva in each, 4.2 m across. Level 1 has
+# three pods; level 2 a lower wreath of three more; level 3 lifts a second storey of three; level 4 a great bloom on
+# top with a halo of seeds turning round it.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+def ring(r,wave,n) = [((r+wave*cos(i*pi))*cos(i*2*pi/n), (r+wave*cos(i*pi))*sin(i*2*pi/n)) for i in range(n)]
+
+# Roots and stalk.
+a1__foot = ridge(extrude2d(ring(1.7,.18,14),0,.16))
+a1__roots = husk(sweep(ngon(.28,4),[(.4,0,.6),(1.1,.1,.4),(1.86,.5,.06)],scale_end=.3) | radial(5) | rot(0,0,-54))
+a1__stalk = husk(revolve([(.9,.05),(.62,.4),(.5,.9),(0,1.1)],segs=8))
+
+# A pod of size 1 opening upwards: star-shaped cup in army colour, petals curling over its rim, larva.
+def cup() = loft([(-.5,ring(.15,0,10)),(.36,ring(.5,.1,10))],segs=10)
+def petals() = cone(.25,0,.66,segs=4) | scale(.5,1,1) | rot(0,62,0) | move(.4,0,.26) | radial(5) | rot(0,0,36)
+def larva() = bead(.36,.36,.28) | move(0,0,.38)
+def out(m,turn,r,h,tilt,size) = m | scale(size,size,size) | rot(0,tilt,0) | move(r,0,h) | rot(0,0,turn)
+def arm(turn,r,h,low) = sweep(ngon(.2,4),[(.2,0,low),(r*.62,0,low+.16),(r-.12,0,h-.3)],scale_end=.8) | rot(0,0,turn)
+def spot(turn,r,h) = muzzle() | move(r,0,h) | rot(0,0,turn)
+
+# Level 1: three pods.
+a1__arms = husk(arm(-90,1.12,1.6,.8) | add(arm(30,1.12,1.6,.8)) | add(arm(150,1.12,1.6,.8)))
+a1__cup1 = team(out(cup(),-90,1.12,1.6,26,1.2))
+a1__cup2 = team(out(cup(),30,1.12,1.6,26,1.2))
+a1__cup3 = team(out(cup(),150,1.12,1.6,26,1.2))
+a1__petals1 = coral(out(petals(),-90,1.12,1.6,26,1.2))
+a1__petals2 = coral(out(petals(),30,1.12,1.6,26,1.2))
+a1__petals3 = coral(out(petals(),150,1.12,1.6,26,1.2))
+a1_pulse__larva1 = acid(out(larva(),-90,1.12,1.6,26,1.2))
+a1_pulse__larva2 = acid(out(larva(),30,1.12,1.6,26,1.2))
+a1_pulse__larva3 = acid(out(larva(),150,1.12,1.6,26,1.2))
+a1__muzzle1 = spot(-90,1.5,2.36)
+a1__muzzle2 = spot(30,1.5,2.36)
+a1__muzzle3 = spot(150,1.5,2.36)
+
+# Level 2: three lower ones between them.
+a2__arms = husk(arm(-30,1.7,1.0,.5) | add(arm(90,1.7,1.0,.5)) | add(arm(210,1.7,1.0,.5)))
+a2__cup1 = team(out(cup(),-30,1.72,1.06,36,.92))
+a2__cup2 = team(out(cup(),90,1.72,1.06,36,.92))
+a2__cup3 = team(out(cup(),210,1.72,1.06,36,.92))
+a2__petals = coral(out(petals(),-30,1.72,1.06,36,.92) | add(out(petals(),90,1.72,1.06,36,.92)) | add(out(petals(),210,1.72,1.06,36,.92)))
+a2_pulse__larva1 = plasma(out(larva(),-30,1.72,1.06,36,.92))
+a2_pulse__larva2 = plasma(out(larva(),90,1.72,1.06,36,.92))
+a2_pulse__larva3 = plasma(out(larva(),210,1.72,1.06,36,.92))
+a2__muzzle1 = spot(-30,2.14,1.6)
+a2__muzzle2 = spot(90,2.14,1.6)
+a2__muzzle3 = spot(210,2.14,1.6)
+
+# Level 3: a second storey.
+a3__stem = husk(cone(.44,.3,1.7,segs=7) | move(0,0,1.75))
+a3__arms = husk(arm(-30,1.0,2.9,2.0) | add(arm(90,1.0,2.9,2.0)) | add(arm(210,1.0,2.9,2.0)))
+a3__cup1 = team(out(cup(),-30,1.02,2.9,30,1.05))
+a3__cup2 = team(out(cup(),90,1.02,2.9,30,1.05))
+a3__cup3 = team(out(cup(),210,1.02,2.9,30,1.05))
+a3__petals1 = coral(out(petals(),-30,1.02,2.9,30,1.05))
+a3__petals2 = coral(out(petals(),90,1.02,2.9,30,1.05))
+a3__petals3 = coral(out(petals(),210,1.02,2.9,30,1.05))
+a3_pulse__larva1 = acid(out(larva(),-30,1.02,2.9,30,1.05))
+a3_pulse__larva2 = acid(out(larva(),90,1.02,2.9,30,1.05))
+a3_pulse__larva3 = acid(out(larva(),210,1.02,2.9,30,1.05))
+a3__muzzle1 = spot(-30,1.4,3.5)
+a3__muzzle2 = spot(90,1.4,3.5)
+a3__muzzle3 = spot(210,1.4,3.5)
+
+# Level 4: the great bloom and its halo of seeds.
+a4__stem = husk(cone(.32,.24,1.2,segs=7) | move(0,0,3.1))
+a4__cup = team(out(cup(),0,0,3.6,0,1.55))
+a4__petals = coral(out(petals(),0,0,3.6,0,1.55))
+a4__sepals = ivory(cone(.2,0,1.0,segs=4) | rot(0,74,0) | move(.45,0,3.15) | radial(5))
+a4_pulse__larva = acid(out(bead(.4,.4,.5) | move(0,0,.4),0,0,3.6,0,1.55))
+a4__muzzle = muzzle() | move(0,0,4.5)
+a4_spin__pivot = pivot() | move(0,0,3.85)
+a4_spin__seeds = teamlamp(gem(.22,5) | move(1.75,0,3.85) | radial(4))

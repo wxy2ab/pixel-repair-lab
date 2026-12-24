@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-11",
+  "game": "star-claw",
+  "order": 11,
+  "scenario": 11,
+  "title": {
+    "zh": "陨石走廊",
+    "en": "The Rock Corridor"
+  }
+}

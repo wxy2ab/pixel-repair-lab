@@ -1,0 +1,85 @@
+# title 红眼塔 / Red eye
+# One great red eye with a slit pupil, glaring from under two brow plates in army colour, on three scalpel legs that stand
+# on a plated skirt. Short barrels sit round the eye and turn with it. Level 1 has two of them; level 2 spreads a tall hood
+# like a cobra and adds two fangs; level 3 a second eye above the first with its own barrels; level 4 a fan of blades over
+# both, two outer barrels and a wide red orbit round the head.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+# Black walls whose upward facets are a lighter grey.
+def hull(m) = black(m) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top)
+# A plate of outline p and thickness t with a silver border of width w: field in army colour, in black.
+def plate(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def flag(p,t,w) = plate(p,t,w) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def muzzle(x,y,z) = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(x,y,z)
+# A plate in army colour on both sides, and a barrel with a glowing mouth at y = f.
+def wingplate(p,t,w) = flag(p,t,w) | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5, faces=bottom)
+def barrel(x,f,z,r,l) = gun(cyl(r,l,segs=6,axis=y)) | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1), faces=front) | move(x,f+l*.5,z)
+# Things built round an axis that points up, laid down to look to the front and a little upwards from (0,y,z).
+def gaze(m,y,z) = m | rot(62,0,0) | move(0,y,z)
+def skull(r) = cone(r*.5,r,r,segs=6) | move(0,0,-r*.35)
+def rim(r) = edge(pipe(r*1.05,r*.82,r*.2,segs=6) | move(0,0,r*.2))
+def iris(r) = eye(cone(r*.85,r*.52,r*.25,segs=6) | move(0,0,r*.25))
+def glint(r) = ember(cone(r*.5,r*.32,r*.1,segs=6) | move(0,0,r*.4))
+def pupil(r) = black(extrude2d([(0,-r*.5),(r*.12,-r*.02),(0,r*.46),(-r*.12,-r*.02)],r*.4,r*.52))
+def brow(r) = wingplate([(.05*r,.42*r),(.84*r,.62*r),(1.78*r,1.3*r),(.8*r,1.42*r),(.05*r,.98*r)],.1,.08) | move(0,0,r*.34)
+# A plate on the top facet of the skull, turned round the axis by a degrees.
+def cap(r,a) = wingplate([(-.46*r,-.44*r),(.46*r,-.44*r),(.28*r,.48*r),(-.28*r,.48*r)],.06,.07) | rot(-113.4,0,0) | move(0,.67*r,-.36*r) | rot(0,0,a)
+
+# The skirt with its three plates, and three legs with high knees, all levels.
+a1__skirt = hull(cone(1.28,.5,.8,segs=6) | move(0,0,.4))
+a1__shields = flag([(-.52,-.44),(.52,-.44),(.26,.42),(-.26,.42)],.06,.08) | rot(49.8,0,0) | move(0,-.77,.39) | radial(3)
+a1__thighs = black(sweep([(-.2,.16),(.2,.16),(.2,-.1),(-.2,-.1)],[(0,.3,.62),(0,1.12,1.2)]) | radial(3))
+a1__plates = flag([(-.32,-.54),(.32,-.54),(.4,.3),(0,.6),(-.4,.3)],.07,.07) | rot(33,0,0) | move(0,.88,1.14) | radial(3)
+a1__shins = edge(sweep([(-.18,0),(0,-.26),(.18,0),(0,.16)],[(0,.98,1.24),(0,1.5,.9),(0,1.92,.1)],scale_end=.25) | radial(3))
+
+# The turning head with the great eye, all levels.
+a1_turret__neck = gun(cyl(.42,.5,segs=6) | move(0,0,1.02))
+a1_turret__skull = black(gaze(skull(.8),0,1.62))
+a1_turret__rim = gaze(rim(.8),0,1.62)
+a1_turret__iris = gaze(iris(.8),0,1.62)
+a1_turret__glint = gaze(glint(.8),0,1.62)
+a1_turret__pupil = gaze(pupil(.8),0,1.62)
+a1_turret__brows = gaze(brow(.8) | mirror(x),0,1.62)
+a1_turret__cap = gaze(cap(.8,0),0,1.62)
+a1_turret__cheeks = black(box(.5,.52,.3) | move(.8,-.05,1.4)) | mirror(x)
+a1_barrel__barrels = barrel(.98,-.95,1.4,.14,.85) | add(barrel(-.98,-.95,1.4,.14,.85))
+a1_barrel__muzzles = muzzle(.98,-1.0,1.4) | add(muzzle(-.98,-1.0,1.4))
+
+# Level 2: a tall hood spread on both sides and two fangs under the eye.
+a2_turret__hood = wingplate([(.8,-.3),(1.2,-.3),(1.72,.7),(1.5,1.75),(1.12,.85)],.09,.09) | rot(72,0,0) | move(0,.22,1.5) | mirror(x)
+a2_turret__jaw = black(front([(-.62,.9),(.62,.9),(.4,1.24),(-.4,1.24)],.3) | move(0,-.3,0))
+a2_barrel__fangs = barrel(.4,-.95,1.06,.12,.7) | add(barrel(-.4,-.95,1.06,.12,.7))
+a2_barrel__fangmuzzles = muzzle(.4,-1.0,1.06) | add(muzzle(-.4,-1.0,1.06))
+
+# Level 3: a second, smaller eye above, with two barrels of its own.
+a3_turret__neck2 = black(cone(.4,.2,1.0,segs=4) | move(0,.42,2.25))
+a3_turret__skull2 = gun(gaze(skull(.52),.4,2.9))
+a3_turret__rim2 = gaze(rim(.52),.4,2.9)
+a3_turret__iris2 = gaze(iris(.52),.4,2.9)
+a3_turret__glint2 = gaze(glint(.52),.4,2.9)
+a3_turret__pupil2 = gaze(pupil(.52),.4,2.9)
+a3_turret__brows2 = gaze(brow(.52) | mirror(x),.4,2.9)
+a3_turret__yoke = black(box(1.5,.18,.18) | move(0,.42,2.62))
+a3_barrel__horns = barrel(.74,-.15,2.62,.12,.75) | add(barrel(-.74,-.15,2.62,.12,.75))
+a3_barrel__hornmuzzles = muzzle(.74,-.2,2.62) | add(muzzle(-.74,-.2,2.62))
+
+# Level 4: a fan of blades over the upper eye, two outer barrels, and an orbit that turns round the head.
+def quill(h,b,x,z) = wingplate([(-.17,0),(.17,0),(.22,h*.62),(0,h)],.07,.06) | rot(90,0,0) | rot(0,b,0) | rot(-16,0,0) | move(x,.62,z)
+a4_turret__quill1 = quill(1.75,0,0,3.05)
+a4_turret__quill2 = quill(1.5,26,.2,3.0) | mirror(x)
+a4_turret__quill3 = quill(1.2,54,.32,2.95) | mirror(x)
+a4_barrel__outers = barrel(1.3,-.95,1.66,.12,1.0) | add(barrel(-1.3,-.95,1.66,.12,1.0))
+a4_barrel__outermuzzles = muzzle(1.3,-1.0,1.66) | add(muzzle(-1.3,-1.0,1.66))
+a4_turret__brackets = black(box(.5,.3,.2) | move(1.2,-.1,1.6)) | mirror(x)
+a4_spin__orbit = eye(pipe(2.16,2.07,.07,segs=6) | move(0,0,2.1))
+a4_spin__shards = ember(cone(.14,0,.34,segs=4) | move(2.07,0,.18) | radial(3) | move(0,0,2.1))
+a4_spin__pivot = pivot() | move(0,0,2.1)

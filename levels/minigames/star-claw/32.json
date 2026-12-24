@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-32",
+  "game": "star-claw",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "云上灯火",
+    "en": "A Lamp above the Clouds"
+  }
+}

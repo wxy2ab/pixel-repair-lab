@@ -1,0 +1,78 @@
+# title 重装营 / Assault barracks
+# Squat armoured block of the heavy infantry, 4.6 m across, with a wide blast door under a sloping hood in army colour.
+# Level 1 is the block alone with three rockets lying in a rack on its roof; level 2 adds a hooded casemate and a great
+# amber fuel drum at either side; level 3 stacks a white deck with a gold rim on top, stands three giant rockets on it
+# and opens a second pair of gates, lit by fire; level 4 turns six rockets on a carousel round a burning flare tower.
+def hull(m) = m | mat("hull", color=(.72,.77,.86), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def steel(m) = m | mat("steel", color=(.44,.5,.6), metallic=.6, roughness=.4)
+def dark(m) = m | mat("gunmetal", color=(.16,.19,.26), metallic=.6, roughness=.45)
+def gold(m) = m | mat("gold", color=(.98,.72,.24), metallic=.7, roughness=.3)
+def amber(m) = m | mat("hazard", color=(.98,.7,.16), roughness=.55)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def lamp(m) = m | mat("lamp", color=(.62,.93,1), emissive=(.6,.93,1))
+def warm(m) = m | mat("warm lamp", color=(1,.78,.4), emissive=(1,.75,.35))
+def warhead(m) = m | mat("warhead", color=(1,.42,.1), roughness=.5, emissive=(.42,.14,.02))
+def fire(m) = m | mat("fire", color=(1,.52,.12), emissive=(1,.5,.1))
+def side(p,a,b) = extrude2d(p,a,b) | rot(90,0,90)
+
+# Block and gate, all levels.
+a1__pad = dark(extrude2d([(-1.1,-1.98),(1.1,-1.98),(1.72,-1.3),(1.72,1.16),(1.2,1.7),(-1.2,1.7),(-1.72,1.16),(-1.72,-1.3)],0,.18))
+a1__kerb = steel(extrude2d([(-1.04,-1.86),(1.04,-1.86),(1.62,-1.24),(1.62,1.1),(1.14,1.6),(-1.14,1.6),(-1.62,1.1),(-1.62,-1.24)],.17,.3))
+a1__block = hull(box(2.86,2.6,1.2) | bevel(vertical,.4) | bevel(top_rim,.26) | move(0,.14,.88))
+u1__ribs = steel(extrude2d([(1.2,.2),(1.68,.2),(1.4,1.3),(1.2,1.42)],-.16,.16) | rot(90,0,0) | mirror(x) | array(2,step=(0,1.1,0)) | move(0,-.42,0))
+# The gate stands back between two posts, so that the open door disappears into the hood above it.
+a1__posts = steel(box(.34,.44,.74) | move(.88,-1.46,.66) | mirror(x))
+a1__glow = warm(box(1.44,.06,.68) | move(0,-1.38,.62))
+a1_door__gate = dark(box(1.42,.08,.64) | move(0,-1.5,.62))
+a1__hood = team(side([(-1.7,1.0),(-1.7,1.3),(-1.56,1.84),(-.96,1.86),(-.96,1.0)],-1.14,1.14))
+a1__hoodlight = lamp(box(1.3,.06,.1) | move(0,-1.7,1.16))
+a1__sill = gold(box(1.4,.4,.08) | move(0,-1.66,.32))
+u1__panels = team(box(.3,1.5,.12) | bevel(all,.03) | move(1.0,.16,1.5) | mirror(x))
+a1__slits = lamp(box(.05,.6,.12) | move(1.43,.13,.86) | mirror(x))
+a1__backdoor = steel(box(1.3,.1,.8) | bevel(all,.04) | move(0,1.44,.78))
+a1__backlight = warm(box(.9,.06,.08) | move(0,1.5,1.02))
+
+# Rocket rack on the first roof, gone from level 3 on.
+u2__rack = dark(box(1.56,.2,.26,at=[(0,-.32,1.56),(0,.62,1.56)]))
+u2__rockets = pale(cyl(.18,1.36,segs=6,axis=y,at=[(-.5,.2,1.82),(0,.2,1.82),(.5,.2,1.82)]))
+u2__tips = warhead(cone(.19,.02,.42,segs=6,rot=(90,0,0),at=[(-.5,-.68,1.82),(0,-.68,1.82),(.5,-.68,1.82)]))
+u2__fins = teamdark(box(.46,.26,.05,at=[(-.5,.78,1.82),(0,.78,1.82),(.5,.78,1.82)]))
+
+# Level 2: a casemate with a hood of its own at either front corner, a great fuel drum behind it.
+a2__pads = dark(extrude2d([(1.0,-1.84),(1.36,-1.84),(2.06,-1.0),(2.24,-.4),(2.24,.5),(1.9,1.28),(1.0,1.66)],0,.2) | mirror(x))
+a2__casemates = hull(extrude2d([(1.1,-1.5),(1.64,-1.5),(2.02,-1.0),(2.04,.0),(1.1,.0)],.18,1.1) | mirror(x))
+a2__hoods = team(side([(-1.63,1.0),(-1.63,1.46),(-1.48,1.62),(-.86,1.64),(-.86,1.0)],1.2,2.06) | mirror(x))
+a2__decks = steel(side([(-.88,1.0),(-.88,1.44),(-.06,1.44),(-.06,1.0)],1.16,2.0) | mirror(x))
+a2__hoodlights = lamp(box(.5,.06,.08) | move(1.63,-1.63,1.09) | mirror(x))
+a2__drums = amber(revolve([(.64,.2),(.64,1.94),(.5,2.26),(.16,2.42)],segs=10) | move(1.48,.68,0) | mirror(x))
+a2__drumbands = dark(cyl(.67,.14,segs=10,at=[(1.48,.68,.7),(1.48,.68,1.76)]) | mirror(x))
+a2__valves = steel(cyl(.2,.2,segs=6) | move(1.48,.68,2.46) | mirror(x))
+a2__pipes = steel(tube([(1.48,.68,2.5),(1.02,.36,2.4),(.92,.2,1.5)],r=.08,segs=5) | mirror(x))
+
+# Level 3: a white deck on top, three giant rockets standing on it; the casemates open gates lit by fire.
+a3__rim = gold(box(2.36,2.16,.14) | bevel(vertical,.44) | move(0,.4,1.52))
+a3__deck = pale(box(2.1,1.96,.9) | bevel(vertical,.4) | bevel(top_rim,.16) | move(0,.4,1.98))
+a3__bridge = lamp(box(1.3,.06,.2) | move(0,-.58,2.02))
+a3__backbridge = lamp(box(1.1,.06,.16) | move(0,1.38,2.02))
+a3__sideglows = fire(box(.5,.04,.6) | move(1.38,-1.5,.47) | mirror(x))
+a3_door__sidegates = dark(box(.44,.05,.52) | move(1.38,-1.535,.45) | mirror(x))
+def three(m) = m | add(m | move(-.64,.86,0)) | add(m | move(.64,.86,0))
+def fins(r,h,lo) = side([(-r,lo),(r,lo),(r,lo+h*.4),(r*.5,lo+h),(-r*.5,lo+h),(-r,lo+h*.4)],-.03,.03)
+a3u3__sockets = dark(three(cyl(.44,.16,segs=8) | move(0,-.06,2.46)))
+a3u3__rockets = pale(three(cyl(.32,1.3,segs=8) | move(0,-.06,3.1)))
+a3u3__collars = team(three(cyl(.35,.36,segs=8) | move(0,-.06,3.36)))
+a3u3__fins = steel(three(fins(.56,.62,2.52) | move(0,-.06,0)))
+a3u3__tips = warhead(three(cone(.33,.03,.66,segs=8) | move(0,-.06,4.06)))
+
+# Level 4: the rockets ride a carousel round a burning flare tower.
+a4__tower = pale(revolve([(.62,2.4),(.42,2.9),(.38,4.0),(.56,4.24)],segs=8) | move(0,.4,0))
+a4__bowl = gold(revolve([(.56,4.2),(.8,4.52),(.66,4.6)],segs=8) | move(0,.4,0))
+a4__banners = team(box(.34,.96,.9) | move(0,.4,3.62))
+a4_pulse__flame = fire(revolve([(.48,4.5),(.6,4.74),(.28,5.06),(.02,5.44)],segs=6) | move(0,.4,0))
+def around(m) = m | radial(6,r=1.14) | move(0,.4,0)
+a4_spin__ring = pale(pipe(1.5,.72,.12,segs=12) | move(0,.4,2.8))
+a4_spin__rim = team(pipe(1.56,1.42,.2,segs=12) | move(0,.4,2.8))
+a4_spin__rockets = pale(around(cyl(.2,.86,segs=6) | move(0,0,3.26)))
+a4_spin__tips = warhead(around(cone(.21,.02,.5,segs=6) | move(0,0,3.93)))

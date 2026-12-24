@@ -1,0 +1,62 @@
+# title 脉冲星塔 / Pulsar tower
+# A slim stone needle that holds a golden star in bronze claws, with tilted hoops turning around it. Level 2 adds a second
+# hoop and three signal posts; level 3 lifts a bigger star on a taller needle with fins in army colour and a third hoop;
+# level 4 sets the star free in a cage of four hoops with small stars of its own, and lights three more posts.
+def sand(m) = m | mat("sandstone", color=(.74,.65,.49), roughness=.85)
+def pale(m) = m | mat("pale sandstone", color=(.88,.81,.66), roughness=.8)
+def shade(m) = m | mat("dark sandstone", color=(.5,.43,.32), roughness=.9)
+def bronze(m) = m | mat("bronze", color=(.64,.44,.21), metallic=.6, roughness=.38)
+def gold(m) = m | mat("gold", color=(.96,.72,.3), metallic=.7, roughness=.3)
+def star(m) = m | mat("star", color=(1,.92,.62), emissive=(1,.92,.62))
+def flare(m) = m | mat("flare", color=(1,.7,.26), emissive=(1,.66,.2))
+def glow(m) = m | mat("relic light", color=(.35,1,.88), emissive=(.35,1,.88))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def ngon(n,r) = [(r*cos(rad(360*i/n+45)),r*sin(rad(360*i/n+45))) for i in range(n)]
+def rod(n,r,k,p) = sweep(ngon(n,r),p,scale_end=k)
+def ball(r) = revolve([(0,-r),(r*.86,-r*.5),(r*.86,r*.5),(0,r)],segs=8)
+def rays(r,l) = cone(r,0,l,segs=4,z0=0) | rot(0,90,0) | radial(4) | add(cone(r,0,l,segs=4,z0=0))
+def hoop(R,w,h,ax,ay,h0) = pipe(R,R-w,h,segs=12) | rot(ax,ay,0) | move(0,0,h0)
+
+# Level 1.
+a1__edge = team(cyl(1.95,.18,segs=6,at=(0,0,.09)))
+a1__plinth = shade(cyl(1.66,.34,segs=6,at=(0,0,.18)))
+a1__step = sand(cone(1.2,.95,.3,segs=6) | move(0,0,.48))
+a1__fins = pale(extrude2d([(.3,.4),(1.3,.4),(1.12,.74),(.5,1.56),(.3,1.56)],-.11,.11) | rot(90,0,0) | radial(3) | rot(0,0,-90))
+a1__needle = sand(revolve([(.52,.55),(.34,1.1),(.27,1.9)],segs=6))
+a1__lines = teamlamp(box(.34,.16,.07) | move(1.24,0,.36) | radial(3) | rot(0,0,90))
+a1__slits = glow(box(.12,.14,.56) | rot(0,-9,0) | move(.39,0,1.24) | radial(3) | rot(0,0,30))
+u2__cup = bronze(cone(.24,.56,.24,segs=6) | move(0,0,1.9))
+u2__claws = bronze(rod(4,.11,.5,[(.44,0,1.94),(.7,0,2.34),(.54,0,2.8)]) | radial(3) | rot(0,0,30))
+u2_pulse__star = star(ball(.44) | move(0,0,2.48))
+u2_spin__rays = flare(rays(.17,.8) | move(0,0,2.48))
+u2_spin__hoop = team(hoop(1.16,.17,.15,26,0,2.48))
+
+# Level 2: another hoop and three signal posts.
+def post(m) = m | move(1.56,0,0) | radial(3) | rot(0,0,30)
+a2__posts = sand(post(cone(.24,.15,1.3,segs=4) | rot(0,0,45) | move(0,0,.95)))
+a2__bands = team(post(cone(.25,.23,.2,segs=4) | rot(0,0,45) | move(0,0,.72)))
+a2__lamps = star(post(revolve([(0,1.5),(.22,1.74),(0,2.06)],segs=6)))
+a2u2_spin__hoop = gold(hoop(1.42,.13,.12,-34,18,2.48))
+
+# Level 3: a taller needle with fins in army colour, a bigger star and three hoops.
+a3__needle = pale(revolve([(.34,1.8),(.27,2.5),(.24,3.0)],segs=6))
+a3__fins = team(extrude2d([(.2,1.7),(.62,1.86),(.95,2.6),(.5,2.42),(.2,2.7)],-.06,.06) | rot(90,0,0) | radial(3) | rot(0,0,30))
+a3__cup = gold(cone(.24,.66,.28,segs=6) | move(0,0,3.1))
+a3__claws = gold(rod(4,.13,.5,[(.54,0,3.14),(.88,0,3.66),(.68,0,4.26)]) | radial(3) | rot(0,0,30))
+a3_pulse__star = star(ball(.58) | move(0,0,3.86))
+a3_spin__rays = flare(rays(.22,1.06) | move(0,0,3.86))
+a3_spin__hoop = team(hoop(1.42,.2,.17,24,0,3.86))
+a3_spin__inner = bronze(hoop(1.14,.12,.12,-52,12,3.86))
+a3_spin__outer = gold(hoop(1.72,.13,.12,-20,34,3.86))
+
+# Level 4: a cage of four hoops with small stars, and beams at the foot.
+a4_spin__axis = pivot() | move(0,0,3.86)
+a4_spin__cage = team(hoop(2.05,.18,.16,46,-20,3.86))
+a4_spin__moons = star(ball(.2) | move(1.96,0,0) | mirror(x) | rot(46,-20,0) | move(0,0,3.86))
+a4_spin__crown = gold(cone(.13,.02,.6,segs=4) | move(1.56,0,0) | radial(6) | rot(-20,34,0) | move(0,0,4.1))
+a4__beams = flare(rod(4,.08,1,[(1.35,.78,1.8),(.28,.16,2.94)]) | radial(3))
+def stub(m) = m | move(1.52,0,0) | radial(3) | rot(0,0,90)
+a4__stubs = pale(stub(cone(.24,.16,.8,segs=4) | rot(0,0,45) | move(0,0,.7)))
+a4__lamps = teamlamp(stub(revolve([(0,1.0),(.2,1.22),(0,1.52)],segs=6)))

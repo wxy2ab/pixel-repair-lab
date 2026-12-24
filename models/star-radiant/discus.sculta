@@ -1,0 +1,95 @@
+# title 日轮手 / Sun discus
+# Porcelain athlete, 1.5 m, broad in the shoulders: big round pauldrons and a kilt in army colour, a domed head with a
+# glowing visor, one great disc in army colour with a glowing rim and heart held out flat in front, spare discs on the back. Level 2 brings
+# shoulder petals and two more discs at the hips, level 3 a tall fan of three discs and a wider one in the hands, level 4 a
+# crown and a blazing disc with blades.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: petal() and ray() stand on their tip along Z, w half wide, t half thick and l long; limb() is an arm along a line of
+# points; coin() and lens() lie flat.
+def petal(w,t,l) = revolve([(0,0),(.72,.3),(1,.62),(0,1)],segs=4) | scale(w,t,l)
+def ray(w,t,l) = revolve([(0,0),(1,.25),(0,1)],segs=4) | scale(w,t,l)
+def limb(p,r) = sweep([(r,0),(0,r),(-r,0),(0,-r)],p)
+def coin(r,h,n=10) = cyl(r,h,segs=n)
+def gem(r,t,n=6) = revolve([(0,-t),(r,0),(0,t)],segs=n)
+
+# Legs, one joint each, hips at .64.
+def shoe(k) = revolve([(1,0),(.9,.5),(0,1)],segs=6) | scale(.1,.18,.15) | move(k,-.05,0)
+def leg(k) = cone(.075,.115,.54,segs=6) | move(k,0,.36)
+legl__shoe = gold(shoe(.16))
+legl__leg = ivory(leg(.16))
+legl__pivot = pivot() | move(.16,0,.64)
+legr__shoe = gold(shoe(-.16))
+legr__leg = ivory(leg(-.16))
+legr__pivot = pivot() | move(-.16,0,.64)
+
+# Kilt, chest, shoulders and head.
+body__kilt = team(revolve([(.34,.48),(.265,.64),(.18,.76)],segs=8) | scale(1,.86,1))
+body__hem = gold(coin(.355,.04,8) | scale(1,.86,1) | move(0,0,.49))
+body__belt = gold(coin(.215,.06,8) | scale(1,.8,1) | move(0,0,.755))
+body__chest = ivory(revolve([(.18,.74),(.3,1.02),(.27,1.14),(.1,1.22)],segs=8) | scale(1,.72,1))
+body__sun = honey(gem(.09,.05) | rot(90,0,0) | move(0,-.21,1.0))
+def shoulder(m) = m | rot(0,16,0) | move(.38,0,1.1) | mirror(x)
+body__pauldrons = team(shoulder(revolve([(.18,-.12),(.235,0),(.12,.175)],segs=8)))
+body__caps = ivory(shoulder(revolve([(.12,.175),(0,.225)],segs=8)))
+body__head = ivory(revolve([(.1,1.18),(.15,1.25),(.14,1.4),(.09,1.48),(0,1.51)],segs=8))
+body__visor = honey(coin(.158,.07,8) | move(0,0,1.32))
+body__brow = gold(coin(.165,.03,8) | move(0,0,1.375))
+
+# Spare discs on the back.
+def back(m) = m | rot(-76,0,0) | move(0,.27,.98)
+u2__rims = gold(back(coin(.27,.04)) | add(back(coin(.27,.04) | move(0,0,.11))))
+u2__discs = team(back(coin(.215,.3) | move(0,0,.03)))
+u2__boss = honey(back(gem(.1,.06) | move(0,0,.18)))
+
+# Arms, hands and the disc.
+def held(m) = m | move(0,-.72,.96)
+gun__pivot = pivot() | move(0,0,1.08)
+gun__arms = ivory(limb([(.36,0,1.06),(.5,-.16,.94),(.42,-.44,.94)],.075) | mirror(x))
+gun__hands = gold(gem(.075,.08) | move(.42,-.47,.95) | mirror(x))
+u2_gun__pivot = pivot() | move(0,0,1.08)
+u2_gun__rim = honey(held(coin(.5,.06,12)))
+u2_gun__plate = team(held(coin(.44,.09,12)))
+u2_gun__heart = honey(held(coin(.29,.11,8)))
+u2_gun__core = sunlit(held(gem(.2,.11,8)))
+u3_gun__pivot = pivot() | move(0,0,1.08)
+u3_gun__muzzle_mark = muzzle() | move(0,-1.24,.98)
+
+# Level 2: shoulder petals and a disc at either hip.
+def wing(m,tilt,fan) = m | rot(0,0,90) | rot(0,tilt,0) | rot(0,0,fan) | move(.38,.02,1.21) | mirror(x)
+a2__petals = ivory(wing(petal(.15,.045,.46),66,-4))
+a2__edges = gold(wing(petal(.175,.02,.5),67,-4) | move(0,0,-.02))
+def hip(m) = m | rot(0,70,0) | move(.34,.08,.62) | mirror(x)
+a2__hiprims = gold(hip(coin(.23,.04,8)))
+a2__hipdiscs = team(hip(coin(.185,.08,8)))
+
+# Level 3: a fan of three discs high behind the shoulders and a wider one in the hands.
+def fan(m,k,h) = m | rot(-74,0,0) | move(k,.3,h)
+a3__rims = gold(fan(coin(.32,.05),0,1.62))
+a3__siderims = gold(fan(coin(.27,.05),.44,1.36) | mirror(x))
+a3__discs = team(fan(coin(.26,.09),0,1.62))
+a3__sidediscs = team(fan(coin(.215,.09),.44,1.36) | mirror(x))
+a3__bosses = honey(fan(gem(.11,.09),0,1.62) | add(fan(gem(.09,.09),.44,1.36) | mirror(x)))
+a3__mast = gold(box(.09,.16,.62) | move(0,.24,1.1))
+a3__yoke = gold(box(.66,.05,.06) | move(0,.29,1.24))
+a3u3_gun__pivot = pivot() | move(0,0,1.08)
+a3u3_gun__rim = honey(held(coin(.57,.06,12)))
+a3u3_gun__plate = team(held(coin(.505,.09,12)))
+a3u3_gun__heart = honey(held(coin(.33,.11,8)))
+a3u3_gun__core = sunlit(held(gem(.23,.12,8)))
+
+# Level 4: a crown and a blazing disc with blades.
+def big(m) = m | move(0,-.84,.96)
+a4__crown = gold(ray(.02,.05,.26) | rot(0,40,0) | radial(6,r=.12) | move(0,0,1.4))
+a4__spark = sunlit(gem(.07,.12) | move(0,0,1.6))
+a4_gun__pivot = pivot() | move(0,0,1.08)
+a4_gun__blades = honey(big(ray(.03,.11,.24) | rot(0,90,0) | radial(10,r=.56)))
+a4_gun__rim = gold(big(coin(.62,.06,12)))
+a4_gun__plate = team(big(coin(.56,.1,12)))
+a4_gun__core = sunlit(big(revolve([(.35,-.08),(.35,.08),(0,.16)],segs=8)))
+a4_gun__muzzle_mark = muzzle() | move(0,-1.6,.98)

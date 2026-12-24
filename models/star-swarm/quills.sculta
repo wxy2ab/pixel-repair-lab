@@ -1,0 +1,117 @@
+# title 喷刺管 / Quill spitter
+# A neck rising out of its own coil, 4 m across, that turns to its target and spits bone from the tubes in its jaw; a
+# hood stiff with quills opens behind the head. Level 1 is one low coil, a head with two tubes and a small hood; level 2
+# piles a second, wider coil under it, so that the neck stands a storey higher between two glowing sacs with tubes of
+# their own; level 3 rears up once more under a hood three times as large with eyes of light and two more tubes; level 4
+# grows a head on either side under a tall crest.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+def ring(r,wave,n) = [((r+wave*cos(i*pi))*cos(i*2*pi/n), (r+wave*cos(i*pi))*sin(i*2*pi/n)) for i in range(n)]
+
+# Coil, still: from the neck outwards and down to the tip of the tail. Level 1 has one turn, level 2 two wider ones.
+u1__foot = ridge(extrude2d(ring(1.6,.12,14),0,.16))
+def cr(i) = .62+.074*i
+def ca(i) = (100+i*34)*pi/180
+u1__coil = husk(sweep(ngon(.42,6),[(cr(i)*cos(ca(i)),cr(i)*sin(ca(i)),1.0-.056*i) for i in range(12)],scale_end=.12))
+u1__root = husk(revolve([(.7,.1),(.62,.6),(.5,1.0),(0,1.1)],segs=8) | move(0,.1,0))
+def scute(i) = revolve([(1,0),(.6,.6),(0,1)],segs=6) | scale(.44,.36,.3) | rot(0,24,0) | move(cr(i)+.12,0,1.0-.056*i+.3-.022*i) | rot(0,0,100+i*34)
+u1__scutes = team(scute(3.4) | add(scute(5.4)) | add(scute(7.4)))
+a2__foot = ridge(extrude2d(ring(1.84,.13,16),0,.16))
+def br(i) = .56+.05*i
+def ba(i) = (140+i*36)*pi/180
+a2__coil = husk(sweep(ngon(.46,7),[(br(i)*cos(ba(i)),br(i)*sin(ba(i)),1.72-.066*i) for i in range(20)],scale_end=.34))
+a2__root = husk(revolve([(1.1,.1),(.9,.9),(.6,1.7),(0,1.9)],segs=8))
+def plate(i) = revolve([(1,0),(.6,.6),(0,1)],segs=6) | scale(.42,.44,.3) | rot(0,34,0) | move(br(i)+.24,0,1.72-.066*i+.27-.01*i) | rot(0,0,140+i*36)
+a2__plates = team(plate(8) | add(plate(9.6)) | add(plate(11.2)) | add(plate(12.8)) | add(plate(14.4)) | add(plate(16)))
+
+# Neck and head turn; the tubes kick back.
+def skull(px,py,pz,r) = egg(.52,.74,.42,7) | scale(r,r,r) | move(px,py,pz)
+def crest(px,py,pz,r) = revolve([(1,0),(.6,.6),(0,1)],segs=7) | scale(.4*r,.54*r,.27*r) | move(px,py+.06*r,pz+.26*r)
+def look(px,py,pz,r) = gem(.16*r,5) | move(px+.42*r,py-.28*r,pz+.12*r) | add(gem(.16*r,5) | move(px-.42*r,py-.28*r,pz+.12*r))
+# A tube like a tusk shell that flares at the mouth; its bore glows.
+def tube1(px,py,pz,r,l) = revolve([(0,0),(r*1.05,0),(r*.9,l*.72),(r*1.6,l),(0,l)],segs=6) | rot(90,0,0) | move(px,py,pz)
+def bore(px,py,pz,r,l) = cone(r*1.45,0,.08,segs=6,z0=0) | rot(90,0,0) | move(px,py-l,pz)
+def mouth(px,py,pz) = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(px,py,pz) | mirror(x)
+# Hood: a web in army colour with quills, leaning back.
+def lean(m,px,py,pz,tilt) = m | rot(90,0,0) | rot(tilt,0,0) | move(px,py,pz)
+def web(r,n) = extrude2d([((r-.17*r*(.5-.5*cos(i*pi)))*cos((-14+i*208/(n-1))*pi/180),(r-.17*r*(.5-.5*cos(i*pi)))*sin((-14+i*208/(n-1))*pi/180)) for i in range(n)],-.05,.05)
+def ray(a,r0,r1,w) = cone(w,0,r1-r0,segs=4) | move(0,0,r0) | rot(0,90-a,0)
+def rays(m,py,pz,tilt) = m | rot(tilt,0,0) | move(0,py,pz)
+def little(d) = rays(ray(-14,.4,1.1,.12) | add(ray(38,.4,1.1,.12)) | add(ray(90,.4,1.16,.12)) | add(ray(142,.4,1.1,.12)) | add(ray(194,.4,1.1,.12)),.26,1.86+d,-22)
+
+# Level 1.
+u1_turret__neck = husk(sweep(ngon(.42,7),[(0,0,.6),(0,.36,1.1),(0,.32,1.65),(0,-.1,1.95)],scale_end=.86))
+u1_turret__head = husk(skull(0,-.36,1.97,1))
+u1_turret__brow = team(crest(0,-.36,1.97,1))
+u1_turret__eyes = acid(look(0,-.36,1.97,1))
+u1_barrel__tubes = ivory(tube1(.2,-.8,1.84,.13,.94) | mirror(x))
+u1_barrel__bores = acid(bore(.2,-.8,1.84,.13,.94) | mirror(x))
+u1_barrel__muzzles = mouth(.2,-1.8,1.84)
+u1_turret__hood = team(lean(web(.86,9),0,.36,1.86,-22))
+u1_turret__quills = ivory(little(0))
+
+# Level 2: a storey higher, glowing sacs with a tube each, long quills between the short ones.
+a2u2_turret__neck = husk(sweep(ngon(.46,7),[(0,0,1.2),(0,.36,1.8),(0,.32,2.4),(0,-.1,2.72)],scale_end=.86))
+a2u2_turret__head = husk(skull(0,-.36,2.74,1.1))
+a2u2_turret__brow = team(crest(0,-.36,2.74,1.1))
+a2u2_turret__eyes = acid(look(0,-.36,2.74,1.1))
+a2u2_barrel__tubes = ivory(tube1(.24,-.84,2.6,.14,.94) | mirror(x))
+a2u2_barrel__bores = acid(bore(.24,-.84,2.6,.14,.94) | mirror(x))
+a2u2_barrel__muzzles = mouth(.24,-1.84,2.6)
+a2u2_turret__hood = team(lean(web(.92,9),0,.36,2.62,-22))
+a2u2_turret__quills = ivory(little(.76) | add(rays(ray(12,.4,1.3,.12) | add(ray(64,.4,1.5,.12)) | add(ray(116,.4,1.5,.12)) | add(ray(168,.4,1.3,.12)),.4,2.62,-20)))
+a2_turret__sacs = bulb(egg(.52,.62,.52,7) | move(.92,.06,2.3) | mirror(x))
+a2_turret__caps = husk(cone(.54,.32,.34,segs=8) | rot(90,0,0) | move(.92,-.36,2.3) | mirror(x))
+a2_barrel__tubes = ivory(tube1(.92,-.5,2.3,.15,.84) | mirror(x))
+a2_barrel__bores = acid(bore(.92,-.5,2.3,.15,.84) | mirror(x))
+a2_barrel__muzzles = mouth(.92,-1.42,2.3)
+
+# Level 3: the neck rears up, a wide hood with eyes of light, two more tubes.
+a3_turret__neck = husk(sweep(ngon(.5,7),[(0,0,1.2),(0,.34,1.9),(0,.42,2.7),(0,-.1,3.28)],scale_end=.84))
+a3_turret__head = husk(skull(0,-.36,3.3,1.2))
+a3_turret__brow = team(crest(0,-.36,3.3,1.2))
+a3_turret__eyes = acid(look(0,-.36,3.3,1.2))
+a3_barrel__tubes = ivory(tube1(.27,-.88,3.14,.15,.96) | mirror(x))
+a3_barrel__horns = ivory(tube1(.6,-.6,3.46,.13,1.0) | mirror(x))
+a3_barrel__bores = acid(bore(.27,-.88,3.14,.15,.96) | add(bore(.6,-.6,3.46,.13,1.0)) | mirror(x))
+a3_barrel__muzzles = mouth(.27,-1.9,3.14) | add(mouth(.6,-1.68,3.46))
+a3_turret__hood = team(lean(web(1.6,13),0,.5,3.1,-22))
+a3_turret__lining = veil(lean(web(1.12,13),0,.42,3.13,-22))
+def peg(a,r) = cone(r,r*.6,.12,segs=6) | rot(90,0,0) | move(1.2*cos(a*pi/180),-.08,1.2*sin(a*pi/180)) | rot(-22,0,0) | move(0,.5,3.1)
+a3_turret__spots = teamlamp(peg(20,.17) | add(peg(55,.19)) | add(peg(90,.21)) | add(peg(125,.19)) | add(peg(160,.17)))
+a3_turret__quills = ivory(rays(ray(-14,.7,1.94,.14) | add(ray(20.7,1.28,2.04,.15)) | add(ray(55.3,1.28,2.1,.14)) | add(ray(90,1.28,2.2,.14)) | add(ray(124.7,1.28,2.1,.14)) | add(ray(159.3,1.28,2.04,.14)) | add(ray(194,.7,1.94,.14)),.44,3.1,-22))
+
+# Level 4: a head on either side, a tall crest.
+a4_turret__necks = husk(sweep(ngon(.32,6),[(.3,.36,2.3),(1.2,.54,2.96),(1.5,.26,3.7),(1.34,-.16,4.02)],scale_end=.86) | mirror(x))
+a4_turret__heads = husk(skull(1.34,-.32,4.06,.88) | mirror(x))
+a4_turret__brows = team(crest(1.34,-.32,4.06,.98) | mirror(x))
+a4_turret__eyes = acid(look(1.34,-.32,4.06,.88) | mirror(x))
+a4_barrel__tubes = ivory(tube1(1.34,-.76,3.95,.16,.88) | mirror(x))
+a4_barrel__bores = acid(bore(1.34,-.76,3.95,.16,.88) | mirror(x))
+a4_barrel__muzzles = mouth(1.34,-1.7,3.95)
+a4_turret__crest = ivory(rays(ray(90,1.9,3.1,.2) | add(ray(74,1.7,2.86,.18)) | add(ray(106,1.7,2.86,.18)) | add(ray(58,1.6,2.5,.16)) | add(ray(122,1.6,2.5,.16)),.58,3.1,-14))
+a4_turret__fire = plasma(rays(ray(82,1.5,2.5,.16) | add(ray(98,1.5,2.5,.16)) | add(ray(66,1.5,2.3,.14)) | add(ray(114,1.5,2.3,.14)),.52,3.1,-14))

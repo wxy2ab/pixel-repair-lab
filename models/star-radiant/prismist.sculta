@@ -1,0 +1,74 @@
+# title 折光师 / Prismist
+# Robed adept, 1.6 m: a flame of a head under a tall pointed hood like a candle snuffer, a long porcelain robe with a cape in
+# army colour and a sundial on its back, and both hands holding out a big three-sided prism of glowing glass. Level 4 adds
+# wide shoulder petals, a ring of rays round the hood and a larger prism between two small ones.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: petal() and ray() stand on their tip along Z, w half wide, t half thick and l long; limb() is an arm along a line
+# of points, k times as wide at its end; tri() is a three-sided plate with its tip to the front.
+def petal(w,t,l) = revolve([(0,0),(.72,.3),(1,.62),(0,1)],segs=4) | scale(w,t,l)
+def ray(w,t,l) = revolve([(0,0),(1,.25),(0,1)],segs=4) | scale(w,t,l)
+def limb(p,r,k) = sweep([(r,0),(0,r),(-r,0),(0,-r)],p,scale_end=k)
+def tri(s,z0,z1) = extrude2d([(0,-1.15*s),(s,.58*s),(-s,.58*s)],z0,z1)
+def frame(s,k,z0,z1) = extrude2d([(0,-1.15*s),(s,.58*s),(-s,.58*s)],z0,z1,holes=[[(0,-1.15*k),(k,.58*k),(-k,.58*k)]])
+
+# Feet that peep out from under the robe, hips at .6.
+def shoe(k) = revolve([(1,0),(.9,.5),(0,1)],segs=6) | scale(.09,.2,.15) | move(k,-.12,0)
+legl__shoe = gold(shoe(.15))
+legl__leg = ivory(cone(.07,.07,.5,segs=5) | move(.15,-.02,.35))
+legl__pivot = pivot() | move(.15,0,.6)
+legr__shoe = gold(shoe(-.15))
+legr__leg = ivory(cone(.07,.07,.5,segs=5) | move(-.15,-.02,.35))
+legr__pivot = pivot() | move(-.15,0,.6)
+
+# Robe, cape and hood. The hood leans back a little and lets the light of the face out in front.
+body__robe = ivory(revolve([(.36,.14),(.3,.4),(.19,.84),(.17,1.03)],segs=10))
+body__robehem = gold(cyl(.375,.05,segs=10) | move(0,0,.15))
+body__cape = team(revolve([(.43,.27),(.38,.48),(.27,.86),(.2,1.07)],segs=12) | cut(box(1.2,.9,2) | move(0,-.52,.8)))
+body__clasp = gold(cyl(.23,.05,segs=8) | move(0,0,1.03))
+body__stole = team(extrude2d([(-.08,0),(.08,0),(.06,.62),(-.06,.62)],-.02,.02) | rot(90,0,0) | rot(-14,0,0) | move(0,-.34,.26))
+body__face = honey(revolve([(.1,1.03),(.185,1.11),(.17,1.28)],segs=8))
+body__eyes = sunlit(ray(.035,.02,.14) | move(.07,-.17,1.06) | mirror(x))
+def hood(m) = m | rot(-13,0,0) | move(0,0,1.2)
+body__band = team(hood(revolve([(.25,0),(.2,.13)],segs=8)))
+body__hood = ivory(hood(revolve([(.205,.12),(.1,.31),(.02,.47)],segs=8)))
+body__hoodrim = gold(hood(cyl(.265,.04,segs=8)))
+body__tip = gold(hood(revolve([(0,-.06),(.05,0),(0,.06)],segs=6) | move(0,0,.48)))
+# Sundial on the cape.
+def back(m) = m | rot(-72,0,0) | move(0,.31,.76)
+body__dial = gold(back(cyl(.17,.06,segs=10)))
+body__plate = ivory(back(cyl(.13,.09,segs=10)))
+body__gnomon = gold(back(extrude2d([(0,-.1),(.1,-.1),(0,.1)],-.015,.015) | rot(0,-90,0) | move(0,0,.03)))
+
+# Wide sleeves, hands and the prism.
+gun__pivot = pivot() | move(0,0,1.04)
+gun__sleeves = ivory(limb([(.2,0,1.03),(.33,-.14,.92),(.27,-.42,.93)],.075,1.5) | mirror(x))
+gun__hands = gold(revolve([(0,-.075),(.075,0),(0,.075)],segs=6) | move(.26,-.465,.94) | mirror(x))
+u3_gun__pivot = pivot() | move(0,0,1.04)
+u3_gun__prism = honey(tri(.29,-.17,.17) | move(0,-.6,.98))
+u3_gun__face = sunlit(tri(.21,-.19,.19) | move(0,-.6,.98))
+u3_gun__top = gold(frame(.32,.25,.12,.18) | move(0,-.6,.98))
+u3_gun__foot = gold(frame(.32,.25,-.18,-.12) | move(0,-.6,.98))
+u3_gun__muzzle_mark = muzzle() | move(0,-1.0,.98)
+
+# Level 4: shoulder petals, a ring of rays round the hood, a bigger prism with a small one on either side.
+def wing(m,tilt,fan) = m | rot(0,0,90) | rot(0,tilt,0) | rot(0,0,fan) | move(.13,.03,1.05) | mirror(x)
+a4__petals = team(wing(petal(.15,.045,.5),66,-6))
+a4__edges = gold(wing(petal(.175,.02,.55),67,-6) | move(0,0,-.02))
+a4__ring = gold(hood(cyl(.3,.05,segs=10) | move(0,0,.02)))
+a4__rays = honey(hood(ray(.022,.055,.28) | rot(0,64,0) | radial(10,r=.27) | move(0,0,.02)))
+a4__star = sunlit(hood(revolve([(0,-.1),(.085,0),(0,.17)],segs=6) | move(0,0,.57)))
+a4_gun__pivot = pivot() | move(0,0,1.04)
+a4_gun__prism = honey(tri(.38,-.22,.22) | move(0,-.7,.98))
+a4_gun__face = sunlit(tri(.28,-.25,.25) | move(0,-.7,.98))
+a4_gun__top = gold(frame(.42,.33,.15,.23) | move(0,-.7,.98))
+a4_gun__foot = gold(frame(.42,.33,-.23,-.15) | move(0,-.7,.98))
+a4_gun__bar = gold(box(1.1,.04,.04) | move(0,-.62,.98))
+a4_gun__small = sunlit(tri(.13,-.15,.15) | move(.52,-.62,.98) | mirror(x))
+a4_gun__caps = gold(tri(.16,-.05,.05) | move(.52,-.62,.98) | mirror(x))
+a4_gun__muzzle_mark = muzzle() | move(0,-1.2,.98)

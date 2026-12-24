@@ -1,0 +1,75 @@
+# title 铸轮坊 / Disc foundry
+# A round foundry, 4.6 m across, under one huge golden sun disc that turns on its roof, sickles in army colour whirling on
+# it; a wide glowing kiln mouth at the front, stacks of finished discs at the sides. Level 1 has this one smooth disc;
+# level 2 gives it rays all round and a small porcelain disc above it; at level 3 a leaning arm, as in an orrery, carries a
+# second disc as large as the first high above it, and two side mouths open; at level 4 rays of light shoot out between
+# the golden ones and the arm holds up a sun in a turning ring with four planets.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def pivot(p) = box(.02,.02,.02,at=p) | mat("pivot", color=(0,1,0))
+def at2(r,a) = (r*cos(a*pi/180), r*sin(a*pi/180))
+def ngon(r,n) = [at2(r,i*360/n) for i in range(n)]
+def ring(r,h,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n), h) for i in range(n)]
+# An arched opening of half width w: straight up to height s, round above; its front lies at depth y.
+def arch(w,s) = [(-w,0),(w,0),(w,s),(w*.707,s+w*.707),(0,s+w),(-w*.707,s+w*.707),(-w,s)]
+def gate(w,s,y,d) = extrude2d(arch(w,s),0,d) | rot(90,0,0) | move(0,y+d,.1)
+# A sun disc of radius r: a thin rim and a gently domed face. A sickle whirls on it between the radii r0 and r1.
+def plate(r,h,n) = revolve([(r,0),(r,.08),(r*.25,h)],segs=n)
+def sickle(r0,r1,t) = extrude2d([at2(r0,-14),at2(r0+(r1-r0)*.55,-4),at2(r1*.97,14),at2(r1,38),at2(r1,66),at2(r0+(r1-r0)*.72,44),at2(r0+(r1-r0)*.3,30),at2(r0,24)],0,t)
+# A sun with n rays that reach from r0 to r1.
+def star(r0,r1,n) = [(((r0+r1)/2+(r1-r0)/2*cos(i*pi))*cos(i*pi/n),((r0+r1)/2+(r1-r0)/2*cos(i*pi))*sin(i*pi/n)) for i in range(2*n)]
+
+# Foundry, all levels.
+a1__foot = umber(cyl(1.84,.16,segs=12) | move(0,0,.08))
+a1__wall = ivory(revolve([(1.72,.14),(1.5,1.0),(.8,1.56)],segs=12))
+a1__windows = honey(box(.12,.34,.5) | rot(0,-14,0) | move(1.6,0,.6) | radial(5) | rot(0,0,-54))
+a1__hood = ivory(gate(.86,.36,-2.0,1.0))
+a1__trim = gold(gate(.74,.34,-2.04,.3))
+a1__fire = sunlit(gate(.6,.3,-2.08,.2))
+a1__stacks = gold(cyl(.36,.12,segs=8,at=[(1.44,-1.28,.06),(1.44,-1.28,.34),(-1.44,-1.28,.06),(-1.44,-1.28,.34)]))
+a1__stacks2 = team(cyl(.31,.18,segs=8,at=[(1.44,-1.28,.2),(-1.44,-1.28,.2)]))
+a1_spin__pivot = pivot((0,0,1.6))
+a1_spin__disc = gold(plate(1.86,.26,20) | move(0,0,1.52))
+a1_spin__sickles = team(sickle(.66,1.68,.3) | radial(6) | move(0,0,1.42))
+u1__boss = honey(cone(.5,.16,.24,segs=10) | move(0,0,1.88))
+
+# Level 2: rays round the first disc, a small porcelain disc with a gold rim on a lit axle.
+a2_spin__pivot = pivot((0,0,1.6))
+a2_spin__rays = gold(extrude2d(star(1.8,2.3,16),1.5,1.61))
+a2__axle = honey(cyl(.36,.72,segs=8) | move(0,0,2.0))
+a2u2_spin__pivot = pivot((0,0,2.4))
+a2u2_spin__rim = gold(cyl(1.28,.07,segs=16) | move(0,0,2.34))
+a2u2_spin__disc = ivory(revolve([(1.18,2.36),(1.18,2.42),(.3,2.58)],segs=16))
+a2u2_spin__sickles = team(sickle(.46,1.1,.26) | radial(4) | move(0,0,2.27))
+a2u2__boss = honey(cone(.32,.1,.2,segs=8) | move(0,0,2.64))
+
+# Level 3: a second disc, as large as the first, on an arm that leans back; a glowing mouth on either side.
+def back(m) = m | move(0,.6,0)
+a3__collar = gold(cyl(.46,.14,segs=8) | move(0,0,2.38))
+a3__arm = gold(sweep(ngon(.34,6),[(0,0,2.1),(0,.06,2.42),(0,.6,3.02)]))
+a3_spin__pivot = pivot((0,.6,3.0))
+a3_spin__rim = gold(back(cyl(1.94,.1,segs=20) | move(0,0,2.98)))
+a3_spin__disc = ivory(back(revolve([(1.8,3.0),(1.8,3.1),(.46,3.28)],segs=20)))
+a3_spin__sickles = team(back(sickle(.66,1.68,.26) | radial(6) | move(0,0,2.96)))
+a3u3__boss = honey(back(cone(.5,.16,.24,segs=10) | move(0,0,3.38)))
+def flank(m) = m | rot(0,0,82) | mirror(x)
+a3__hoods = ivory(flank(gate(.5,.36,-1.96,.8)))
+a3__trims = gold(flank(gate(.42,.33,-1.99,.3)))
+a3__fires = sunlit(flank(gate(.32,.3,-2.02,.2)))
+
+# Level 4: long rays of light between the golden ones; the arm leans on and carries a sun in a turning ring with four
+# planets, high behind the second disc.
+def over(m) = m | move(0,1.3,4.5)
+a4__arm = gold(sweep(ngon(.24,6),[(0,.6,3.1),(0,.64,3.5),(0,1.24,3.94)]))
+a4__cup = gold(cone(.2,.46,.2,segs=8) | move(0,1.3,3.94))
+a4_bob__sun = sunlit(over(revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=8) | scale(.66,.66,.66)))
+a4_spin__pivot = pivot((0,1.3,4.5))
+a4_spin__pivot2 = pivot((0,0,1.6))
+a4_spin__spikes = sunlit(cone(.15,0,.84,segs=4) | rot(0,90,0) | move(2.22,0,1.55) | radial(16) | rot(0,0,11.25))
+a4_spin__ring = gold(over(sweep(ngon(.1,3),ring(1.18,0,16),closed=true) | rot(30,0,0)))
+a4_spin__planets = team(over(revolve([(0,-.24),(.23,0),(0,.24)],segs=6) | move(1.18,0,0) | radial(2) | rot(30,0,0)))
+a4_spin__moons = sunlit(over(revolve([(0,-.24),(.23,0),(0,.24)],segs=6) | move(0,1.18,0) | radial(2) | rot(30,0,0)))

@@ -10,6 +10,7 @@ const watchKey = 'pixel-repair-lab:cinderwatch:upgrades'
 const ratedKeys: Readonly<Record<string, string>> = {
   'flying-dragon-legion': 'pixel-repair-lab:flying-dragon-legion',
   'dragon-claw': 'pixel-repair-lab:dragon-claw',
+  'star-claw': 'pixel-repair-lab:star-claw',
   'firefly-glen': 'pixel-repair-lab:firefly-glen',
 }
 

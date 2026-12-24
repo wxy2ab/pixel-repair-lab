@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-16",
+  "game": "star-claw",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "暮星离巢",
+    "en": "Leaving the Dying Star"
+  }
+}

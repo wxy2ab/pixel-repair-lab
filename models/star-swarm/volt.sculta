@@ -1,0 +1,83 @@
+# title 电浆甲虫 / Plasma beetle
+# A bulky beetle, 1.8 m long and 1.1 m high: wing cases in army colour split open over a violet plasma sac, a wide neck
+# shield, and a horn that curls up to a glowing tip. The head is the gun joint. Level 4 swings the wing cases wide open
+# over a sac twice the size, with golden ribs arching over it, long swept horns and an orb held by three golden horns.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def gilt(m) = m | mat("bone gold", color=(1,.8,.36), emissive=(.38,.27,.08), metallic=.6, roughness=.3)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+body__belly = ridge(loft([(-.86,oval(0,.36,.12,.1)),(-.5,oval(0,.42,.44,.24)),(.05,oval(0,.44,.52,.28)),(.4,oval(0,.44,.4,.24)),(.62,oval(0,.42,.2,.16))],segs=8) | rot(90,0,0))
+u3__core = plasma(egg(.2,.52,.24) | move(0,.28,.74))
+u3__arcs = plasma(cone(.05,0,.26,segs=4) | rot(-30,0,0) | move(0,.74,.96) | add(cone(.05,0,.3,segs=4) | rot(-10,0,0) | move(0,.4,1.06)) | add(cone(.05,0,.26,segs=4) | rot(12,0,0) | move(0,.06,1.02)))
+
+# Wing cases: half domes, hinged at the front and swung apart so that the plasma shows between them.
+def lid(m) = m | rot(0,24,-9) | move(.31,.3,.56) | mirror(x)
+u3__lids = team(lid(revolve([(1,0),(.92,.42),(.6,.8),(0,1)],segs=8) | scale(.33,.66,.46)))
+u3__edges = ivory(lid(cyl(1,1,segs=8) | scale(.37,.7,.07) | move(0,0,.02)))
+u3__studs = teamlamp(gem(.07) | move(.46,.1,.94) | add(gem(.075) | move(.5,.36,.95)) | add(gem(.06) | move(.46,.62,.86)) | mirror(x))
+
+# Neck shield with a swept-back point on either side.
+body__shield = husk(loft([(-.12,oval(0,.6,.44,.18)),(.12,oval(0,.62,.42,.22)),(.34,oval(0,.56,.26,.17))],segs=10) | rot(90,0,0) | move(0,-.3,0))
+u3__points = husk(cone(.12,0,.42,segs=5) | rot(62,0,142) | move(.46,-.18,.62) | mirror(x))
+
+gun__pivot = pivot() | move(0,-.5,.5)
+gun__head = ridge(bead(.2,.2,.16) | move(0,-.68,.46))
+gun__eyes = plasma(gem(.07) | move(.16,-.76,.54) | mirror(x))
+u3_gun__pivot = pivot() | move(0,-.5,.5)
+u3_gun__horn = ivory(sweep(ngon(.11,6),[(0,-.66,.5),(0,-.92,.5),(0,-1.08,.66),(0,-1.08,.86)],scale_end=.4))
+u3_gun__tip = plasma(bead(.1,.1,.11) | move(0,-1.07,.92))
+gun__prongs = ivory(sweep(ngon(.05,4),[(.08,-.76,.4),(.2,-.94,.38),(.12,-1.08,.42)],scale_end=.2) | mirror(x))
+u3_gun__muzzle = muzzle() | move(0,-1.16,.96)
+
+# Six strong legs.
+def leg(front,out,reach) = sweep(ngon(.1,5),[(.28,front,.42),(out,front+reach*.5,.48),(out+.16,front+reach,.02)],scale_end=.45)
+crawla__front = husk(leg(-.34,.62,-.24))
+crawla__mid = husk(leg(.06,.7,.02) | scale(-1,1,1))
+crawla__rear = husk(leg(.46,.6,.28))
+crawlb__front = husk(leg(-.34,.62,-.24) | scale(-1,1,1))
+crawlb__mid = husk(leg(.06,.7,.02))
+crawlb__rear = husk(leg(.46,.6,.28) | scale(-1,1,1))
+
+# Level 4: the wing cases swing wide open, violet inside with a golden rim, over a sac of twice the size.
+def far3(dx,dy,dz) = sqrt(dx*dx+dy*dy+dz*dz)
+def thorn(r,px,py,pz,dx,dy,dz) = cone(r,0,far3(dx,dy,dz),segs=4,z0=0) | rot(acos(dz/far3(dx,dy,dz))*180/pi,0,atan2(dx,-dy)*180/pi) | move(px,py,pz)
+def flung(m) = m | rot(0,54,-14) | move(.66,.36,.76) | mirror(x)
+a4__lids = team(flung(revolve([(1,0),(.92,.42),(.6,.8),(0,1)],segs=8) | scale(.38,.74,.4)))
+a4__rims = gilt(flung(cyl(1,1,segs=8) | scale(.42,.785,.06)))
+a4__lining = veil(flung(cyl(1,1,segs=8) | scale(.38,.74,.06) | move(0,0,-.04)))
+a4__studs = teamlamp(flung(gem(.08) | move(0,-.3,.38) | add(gem(.09) | move(.02,.02,.42)) | add(gem(.08) | move(0,.34,.36))))
+a4__core = plasma(egg(.31,.64,.42) | move(0,.32,.84))
+a4__arcs = plasma(thorn(.08,0,-.02,1.1,.04,-.12,.42) | add(thorn(.09,.02,.3,1.2,-.1,.02,.56)) | add(thorn(.08,0,.62,1.12,.08,.2,.44)))
+# Golden ribs rise beside the sac and bend in over it; the shield grows two long horns that sweep back.
+def rib(x,y,k) = sweep(ngon(.06,4),[(x,y,.66),(.5,y*1.1,1.16),(.38,y*1.2,1.5*k),(.14,y*1.25,1.66*k)],scale_end=.15)
+a4__ribs = gilt(rib(.34,-.02,.96) | add(rib(.34,.34,1.06)) | add(rib(.18,.68,.94)) | mirror(x))
+a4__points = gilt(sweep(ngon(.11,5),[(.4,-.34,.6),(.86,-.42,.78),(1.18,-.12,.96),(1.24,.3,1.02)],scale_end=.1) | mirror(x))
+# The orb is the muzzle now, one horn below it and one on either side.
+a4_gun__pivot = pivot() | move(0,-.5,.5)
+a4_gun__orb = plasma(egg(.27,.27,.27) | move(0,-1.3,.98))
+a4_gun__horn = gilt(sweep(ngon(.12,6),[(0,-.64,.5),(0,-1.0,.46),(0,-1.34,.6),(0,-1.52,.86)],scale_end=.15))
+a4_gun__sides = gilt(sweep(ngon(.08,4),[(.12,-.6,.56),(.38,-.86,.78),(.31,-1.2,1.04),(.1,-1.42,1.22)],scale_end=.12) | mirror(x))
+a4_gun__muzzle = muzzle() | move(0,-1.6,1.0)

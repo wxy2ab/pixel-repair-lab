@@ -1,0 +1,59 @@
+# title 暗镖 / Night dart
+# Interceptor drone, 2.3 m from tip to tip and flat as a sheet of paper: a needle nose with a red slit wrapped around it, a
+# saw-toothed delta of dark steel with bright edges and a plate in army colour on each wing. Level 2 adds canards and
+# upswept wing tips, level 3 two tall fins with a hot line, level 4 long glowing guns, a forked tail and a crown.
+# Palette of the dark machines, the same block in every file of this folder.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: side() sweeps an outline [(y,z)] across x, front() an outline [(x,z)] along y; plate() is a sheet of armour with
+# bright chamfered edges around a face in army colour, steel() the same in gunmetal.
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def rimmed(p,h,rim,rise) = edge(extrude2d(p,0,h*8) | inset(top,rim,rise*8))
+def plate(p,h=.03,rim=.035,rise=.02) = rimmed(p,h,rim,rise) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces=top) | scale(1,1,.125)
+def steel(p,h=.03,rim=.03,rise=.02) = rimmed(p,h,rim,rise) | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4, faces=top) | scale(1,1,.125)
+
+
+_plan = extrude2d([(-.04,-1.28),(.04,-1.28),(.22,-.5),(.24,.45),(.13,1.0),(-.13,1.0),(-.24,.45),(-.22,-.5)],-1,1)
+body__hull = gun(side([(-1.28,.09),(-1.24,.15),(-.5,.29),(.12,.36),(.84,.26),(1.0,.16),(.8,.04),(.1,.0),(-.9,.03)],.5) | intersect(_plan))
+body__slit = eye(extrude2d([(-.03,-1.34),(.03,-1.34),(.255,-.56),(.215,-.44),(0,-1.18),(-.215,-.44),(-.255,-.56)],.11,.17))
+body__canopy = black(side([(-.72,.2),(-.3,.42),(.02,.45),(.3,.3)],.3) | intersect(extrude2d([(-.02,-.7),(.02,-.7),(.13,-.2),(.07,.3),(-.07,.3),(-.13,-.2)],0,1)))
+def wing(m) = m | rot(0,-5,0) | move(0,0,.13) | mirror(x)
+body__delta = wing(steel([(.12,-.9),(1.18,.5),(1.1,.86),(.74,.54),(.42,.92),(.12,.66)],.05,.04,.03))
+body__plates = wing(plate([(.23,-.58),(1.0,.44),(.94,.62),(.73,.4),(.42,.72),(.23,.54)],.045,.03,.025) | move(0,0,.05))
+body__spine = copper(box(.035,.7,.05) | rot(-8,0,0) | move(0,.6,.315))
+body__jets = ember(box(.18,.06,.07) | move(.0,1.0,.16) | add(box(.1,.06,.05) | move(.3,.8,.16) | mirror(x)))
+
+gun__pivot = pivot() | move(0,-.4,.12)
+gun__barrels = edge(box(.05,.5,.05) | move(.24,-.8,.12) | mirror(x))
+u3_gun__tips = ember(box(.065,.09,.065) | move(.24,-1.08,.12) | mirror(x))
+u3_gun__pivot = pivot() | move(0,-.4,.12)
+u3_gun__muzzle = muzzle() | move(.24,-1.16,.12)
+u3_gun__muzzle2 = muzzle() | move(-.24,-1.16,.12)
+
+# Level 2: canards behind the nose, wing tips that sweep up and outwards.
+a2__canards = edge(extrude2d([(.08,-1.0),(.52,-.62),(.5,-.46),(.12,-.66)],.1,.14) | mirror(x))
+a2__tips = plate([(-.02,-.3),(.42,.5),(.36,1.02),(-.02,.42)],.05,.04,.03) | rot(0,-32,0) | move(1.12,.36,.22) | mirror(x)
+
+# Level 3: two tall fins that lean outwards, a hot line in each.
+a3__fins = edge(sweep([(.26,0),(0,-.035),(-.24,0),(0,.035)],[(.26,.46,.24),(.4,.74,.72),(.58,1.06,1.16)],scale_end=.12) | mirror(x))
+a3__seams = ember(sweep([(.04,-.05),(-.04,-.05),(-.04,.05),(.04,.05)],[(.285,.5,.36),(.415,.76,.78)],scale_end=.5) | mirror(x))
+
+# Level 4: long guns with a hot heart, a forked tail, a crown behind the canopy.
+a4_gun__pivot = pivot() | move(0,-.4,.12)
+a4_gun__rails = edge(box(.032,.9,.07) | move(.05,0,0) | mirror(x) | move(.25,-1.1,.12) | mirror(x))
+a4_gun__cores = ember(box(.064,.94,.09) | move(.25,-1.12,.12) | mirror(x))
+a4_gun__muzzle = muzzle() | move(.25,-1.62,.12)
+a4_gun__muzzle2 = muzzle() | move(-.25,-1.62,.12)
+a4__fork = edge(extrude2d([(.1,.7),(.34,.86),(.46,1.72),(.2,1.2)],.12,.18) | mirror(x))
+a4__crown = edge(cone(.075,0,.44,segs=4,z0=0) | rot(0,34,0) | move(.12,0,0) | radial(6) | rot(0,0,30) | move(0,.2,.3))
+a4__core = ember(revolve([(0,-.08),(.12,.03),(0,.2)],segs=6) | move(0,.2,.42))

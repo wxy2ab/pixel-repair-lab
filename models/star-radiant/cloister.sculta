@@ -1,0 +1,86 @@
+# title 执光院 / Cloister of light
+# A round hall of light: a glowing drum behind a ring of flared columns, a skirt roof with petals in army colour, a porch in
+# front that ends in an arched gate under a sun crest. Level 1 is this hall alone, low and round, a sun star on its flat
+# dome. Level 2 sets a chapel with a pointed roof of its own on either side and an apse behind, so that the outline becomes
+# a cross. Level 3 raises a tall tower in two steps over the middle, level 4 crowns it with a lantern spire inside a wide
+# turning halo and puts a lantern on every chapel.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def pt(r,a,h) = (r*cos(a*pi/180), r*sin(a*pi/180), h)
+# A petal on a skirt roof, pointing outwards along +X: inner end at r0, half width a there, half width b at three quarters
+# of its length, tip at r1; it slopes down by s degrees from height h at the inner end.
+def petal(r0,r1,a,b,h,s,t) = extrude2d([(0,-a),((r1-r0)*.74,-b),(r1-r0,0),((r1-r0)*.74,b),(0,a)],0,t) | rot(0,s,0) | move(r0,0,h)
+# An arched opening of half width w: straight up to height s, round above; its front lies at depth y.
+def arch(w,s) = [(-w,0),(w,0),(w,s),(w*.707,s+w*.707),(0,s+w),(-w*.707,s+w*.707),(-w,s)]
+def gate(w,s,y,d) = extrude2d(arch(w,s),0,d) | rot(90,0,0) | move(0,y+d,.1)
+def dome(r,h,z) = revolve([(r,0),(r*.92,h*.46),(r*.62,h*.9),(0,h)],segs=12) | move(0,0,z)
+# A sun with n rays that reach from r0 to r1.
+def star(r0,r1,n) = [(((r0+r1)/2+(r1-r0)/2*cos(i*pi))*cos(i*pi/n),((r0+r1)/2+(r1-r0)/2*cos(i*pi))*sin(i*pi/n)) for i in range(2*n)]
+
+# The hall, all levels.
+a1__foot = umber(cyl(1.52,.12,segs=10) | move(0,0,.06))
+a1__drum = honey(cyl(1.14,.92,segs=12) | move(0,0,.58))
+a1__columns = ivory(cone(.09,.25,.92,segs=5,at=[pt(1.36,-54+36*i,.57) for i in range(9)]))
+a1__skirt = ivory(revolve([(1.6,1.0),(1.6,1.12),(.86,1.48)],segs=16) | rot(0,0,11.25))
+a1__petals = team(petal(.94,1.9,.12,.22,1.465,25,.08) | radial(10))
+a1__collar = gold(cyl(.98,.12,segs=12) | move(0,0,1.5))
+a1__gate = ivory(gate(.62,.7,-2.12,1.2))
+a1__trim = gold(gate(.52,.66,-2.15,.3))
+a1__glow = sunlit(gate(.42,.62,-2.18,.2))
+a1_door__leaf = umber(gate(.4,.38,-2.21,.1))
+a1__crest = gold(cyl(.32,.12,segs=8,axis=y) | move(0,-2.08,1.6))
+a1__sun = sunlit(cyl(.18,.06,segs=8,axis=y) | move(0,-2.15,1.6))
+
+# Level 1: a low dome with a sun on it.
+u1__dome = ivory(dome(.92,.44,1.52))
+u1__star = honey(extrude2d(star(.28,.68,8),1.88,1.97) | rot(0,0,22.5))
+u1__eye = sunlit(cyl(.22,.1,segs=8) | move(0,0,1.99))
+
+# Level 2: a chapel on either side, free of the hall, and an apse behind; the dome stands on a lit drum.
+def side(m) = m | move(1.86,0,0) | mirror(x)
+a2__feet = umber(side(cyl(.44,.12,segs=8) | move(0,0,.06)))
+a2__rooms = honey(side(cyl(.25,1.32,segs=8) | move(0,0,.77)))
+a2__posts = ivory(side(cone(.06,.15,1.36,segs=5) | move(.31,0,.78) | radial(4) | rot(0,0,45)))
+def eaves() = side(cyl(.76,.1,segs=8) | move(0,0,1.52))
+def roofs() = side(cone(.66,.18,.62,segs=8) | move(0,0,1.86))
+def knobs() = side(cone(.27,0,.42,segs=6) | move(0,0,2.36))
+a2u2__eaves = gold(eaves())
+a2u2__roofs = team(roofs())
+a2u2__knobs = gold(knobs())
+a2__apse = ivory(cyl(.52,.92,segs=10) | move(0,1.42,.46))
+a2__shell = gold(dome(.58,.3,.92) | move(0,1.42,0))
+a2__rose = honey(cyl(.2,.1,segs=8,axis=y) | move(0,1.92,.56))
+a2u2__drum = honey(cyl(.88,.46,segs=12) | move(0,0,1.76))
+a2u2__rim = gold(cyl(.94,.09,segs=12) | move(0,0,1.98))
+a2u2__dome = ivory(dome(.88,.54,2.0))
+a2u2__eye = sunlit(cone(.2,0,.24,segs=8) | move(0,0,2.6))
+
+# Level 3: a tower in two steps with tall windows under a pointed roof; the chapels grow by a storey.
+def lift(m) = m | move(0,0,.92)
+a3__balcony = gold(side(cyl(.6,.1,segs=8) | move(0,0,1.5)))
+a3__upper = ivory(side(cone(.44,.38,.94,segs=8,z0=0) | rot(0,0,22.5) | move(0,0,1.5)))
+a3__glass = honey(side(box(.1,.2,.5) | move(.37,0,1.98) | radial(8)))
+a3__eaves = gold(lift(eaves()))
+a3__roofs = team(lift(roofs()))
+a3u3__knobs = gold(lift(knobs()))
+a3__step = ivory(cone(.92,.84,.96,segs=8,z0=0) | rot(0,0,22.5) | move(0,0,1.5))
+a3__windows = honey(box(.12,.3,.56) | move(.8,0,1.98) | radial(8))
+a3__ledge = gold(cyl(1.0,.1,segs=8) | rot(0,0,22.5) | move(0,0,2.48))
+a3__tower = ivory(cone(.62,.54,.92,segs=8,z0=0) | rot(0,0,22.5) | move(0,0,2.5))
+a3__lights = honey(box(.12,.2,.56) | move(.51,0,2.98) | radial(8))
+a3__cornice = gold(cyl(.84,.1,segs=8) | move(0,0,3.42))
+a3__roof = team(cone(.72,.17,.74,segs=8) | move(0,0,3.83))
+a3u3__knob = gold(cone(.26,0,.44,segs=6) | move(0,0,4.36))
+
+# Level 4: a lantern spire in a wide turning halo, a lantern on every chapel.
+a4__lantern = honey(cyl(.26,.42,segs=8) | move(0,0,4.32))
+a4__cap = gold(revolve([(.44,4.5),(.26,4.7),(.07,4.96),(0,5.24)],segs=8))
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+a4_spin__halo = gold(sweep(ngon(.11,3),[pt(1.36,i*22.5,4.1) for i in range(16)],closed=true))
+a4_spin__stars = sunlit(revolve([(0,-.3),(.21,0),(0,.3)],segs=4) | move(1.36,0,4.1) | radial(6))
+a4__lamps = sunlit(lift(side(cyl(.2,.36,segs=6) | move(0,0,2.3))))
+a4__caps = gold(lift(side(cone(.38,0,.56,segs=6) | move(0,0,2.76))))

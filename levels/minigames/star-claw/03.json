@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-03",
+  "game": "star-claw",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "核心与炮塔",
+    "en": "Core and Towers"
+  }
+}

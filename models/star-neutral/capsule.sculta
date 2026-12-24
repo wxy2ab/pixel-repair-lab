@@ -1,0 +1,24 @@
+# title 补给舱 / Supply capsule
+# A cargo capsule from orbit, 2.1 m high, standing on its scorched heat shield: a chunky white barrel with amber hazard
+# stripes around it, a hatch with a big handle in front that lets the light inside shine out at its edges, four brake flaps
+# folded open at the top like the ribbon of a parcel, and a blinking beacon in the middle.
+def white(m) = m | mat("white shell", color=(1,.99,.95), roughness=.5)
+def amber(m) = m | mat("amber paint", color=(1,.6,.1), roughness=.55)
+def gold(m) = m | mat("gold", color=(1,.78,.32), metallic=.6, roughness=.32)
+def scorched(m) = m | mat("heat shield", color=(.24,.23,.26), metallic=.4, roughness=.6)
+def glow(m) = m | mat("relic light", color=(.35,1,.88), emissive=(.35,1,.88))
+def flat8(m) = m | rot(0,0,22.5)
+def stripe(a) = extrude2d([(-.32,-.27),(-.02,-.27),(.32,.27),(.02,.27)],-.03,.03) | rot(90,0,90) | move(.84,0,.88) | rot(0,0,a)
+def flap(p,t) = extrude2d(p,-t,t) | rot(0,-34,0) | move(.18,0,1.16) | radial(4) | rot(0,0,45)
+
+body__shield = scorched(cone(.6,.92,.3,segs=6) | rot(0,0,30) | move(0,0,.15))
+body__bumper = gold(flat8(cyl(1.0,.16,segs=8) | move(0,0,.37)))
+body__shell = white(flat8(revolve([(.9,.44),(.9,1.34),(.54,1.7)],segs=8)))
+body__stripes = amber(stripe(-45) | add(stripe(0)) | add(stripe(45)) | add(stripe(90)) | add(stripe(135)) | add(stripe(180)) | add(stripe(225)))
+body__cap = gold(flat8(cone(.58,.36,.22,segs=8) | move(0,0,1.76)))
+body__flaps = amber(flap([(.5,-.24),(1.08,-.38),(1.08,.38),(.5,.24)],.035))
+body__tips = white(flap([(.8,-.335),(.97,-.375),(.97,.375),(.8,.335)],.05))
+body__frame = glow(box(.6,.12,.76) | move(0,-.82,.94))
+body__door = white(box(.5,.14,.66) | move(0,-.85,.94))
+body__handle = gold(extrude2d([(-.2,0),(-.2,.13),(.2,.13),(.2,0),(.12,0),(.12,.06),(-.12,.06),(-.12,0)],-.045,.045) | rot(180,0,0) | move(0,-.91,.94))
+blink__lamp = glow(cone(.24,.13,.26,segs=6) | move(0,0,1.97))

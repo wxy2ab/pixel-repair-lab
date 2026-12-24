@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-22",
+  "game": "star-claw",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "林中铁骨",
+    "en": "Iron in the Woods"
+  }
+}

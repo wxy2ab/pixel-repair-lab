@@ -1,0 +1,65 @@
+# title 猎风摩托 / Windhunter bike
+# Hover bike, 2.1 m long and shaped like an arrowhead: a pointed nose with two guns, swept side pods on glowing lift pads, a
+# broad stripe in army colour from nose to tail, a crouching rider and two bright jets at the back.
+# Level 2 hangs an outrigger with a gun of its own on either side, level 3 adds a long booster under a high racing spoiler,
+# level 4 trades the guns in the nose for two glowing lances and edges everything with gold.
+def hull(m) = m | mat("hull", color=(.74,.79,.87), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def steel(m) = m | mat("steel", color=(.44,.5,.6), metallic=.6, roughness=.4)
+def dark(m) = m | mat("gunmetal", color=(.17,.2,.27), metallic=.6, roughness=.45)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def visor(m) = m | mat("visor", color=(.62,.95,1), emissive=(.6,.95,1))
+def hazard(m) = m | mat("hazard", color=(.98,.7,.16), roughness=.6)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+
+body__keel = dark(extrude2d([(0,-.96),(.18,-.62),(.24,.5),(.16,.8),(-.16,.8),(-.24,.5),(-.18,-.62)],0,.2) | move(0,0,.16))
+body__shell = pale(extrude2d([(0,-1.04),(.2,-.74),(.3,-.2),(.58,.42),(.62,.86),(.4,.8),(.24,.6),(-.24,.6),(-.4,.8),(-.62,.86),(-.58,.42),(-.3,-.2),(-.2,-.74)],0,.14) | move(0,0,.34))
+body__stripe = team(extrude2d([(0,-.98),(.13,-.7),(.15,.1),(-.15,.1),(-.13,-.7)],0,.16) | rot(-6,0,0) | move(0,0,.44))
+body__pods = team(extrude2d([(0,-.3),(.1,.1),(.14,.62),(0,.7),(-.04,.1)],0,.2) | move(.5,.2,.32) | mirror(x))
+body__pads = visor(cyl(.15,.1,segs=8,at=(.46,.52,.2)) | mirror(x) | add(cyl(.13,.1,segs=8,at=(0,-.6,.11))))
+body__skirts = dark(cone(.13,.2,.12,segs=8) | move(.46,.52,.3) | mirror(x))
+body__floor = dark(cone(.1,.14,.16,segs=8) | move(.46,.52,.08) | mirror(x))
+body__screen = visor(extrude2d([(-.13,0),(.13,0),(.08,.2),(-.08,.2)],0,.04) | rot(48,0,0) | move(0,-.44,.6))
+body__jets = dark(cone(.15,.11,.24,segs=8) | rot(-90,0,0) | move(.17,.78,.42) | mirror(x))
+body__glow = visor(cone(.11,.03,.24,segs=6) | rot(-90,0,0) | move(.17,.96,.42) | mirror(x))
+u2__fin = team(extrude2d([(-.1,0),(.4,0),(.64,.42),(.42,.4)],-.03,.03) | rot(90,0,90) | move(0,.38,.44))
+# The rider leans over the tank.
+body__legs = dark(box(.5,.4,.16) | bevel(vertical,.1) | move(0,.2,.58))
+body__back = hull(revolve([(.17,0),(.21,.18),(.13,.42)],segs=8) | scale(1,.8,1) | rot(48,0,0) | move(0,.26,.62))
+body__spine = team(box(.2,.36,.07) | rot(-42,0,0) | move(0,.2,.93))
+body__head = hull(revolve([(.1,0),(.15,.08),(.14,.18),(.05,.26)],segs=8) | rot(20,0,0) | move(0,-.1,.86))
+body__visor = visor(box(.21,.08,.08) | move(0,-.27,.96))
+body__arms = dark(tube([(.1,.06,.88),(.29,-.14,.76),(.12,-.42,.66)],r=.05,segs=5) | mirror(x))
+u3__barrels = dark(cyl(.05,.62,segs=6,axis=y,at=(.17,-.92,.36)) | mirror(x))
+u3__tips = hazard(cyl(.07,.1,segs=6,axis=y,at=(.17,-1.2,.36)) | mirror(x))
+u3_gun__muzzle = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(.17,-1.28,.36)
+u3_gun__muzzle2 = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(-.17,-1.28,.36)
+
+# Level 2: outriggers. Swept arms carry a slim skate on either side, with a stripe in army colour, a strip of light and a gun.
+a2__arms = pale(extrude2d([(.3,-.1),(.84,-.2),(.84,.1),(.36,.4)],0,.08) | move(0,0,.38) | mirror(x))
+a2__skates = hull(extrude2d([(0,-.8),(.13,-.34),(.16,.3),(.04,.66),(-.1,.46),(-.13,-.34)],0,.18) | move(.9,0,.29) | mirror(x))
+a2__stripes = team(extrude2d([(.01,-.62),(.09,-.3),(.1,.28),(.02,.52),(-.05,.36),(-.06,-.3)],0,.08) | move(.9,0,.44) | mirror(x))
+a2__soles = dark(extrude2d([(0,-.66),(.1,-.3),(.1,.4),(-.1,.4),(-.1,-.3)],0,.14) | move(.9,0,.17) | mirror(x))
+a2__strips = visor(box(.25,.5,.06) | move(.9,.02,.23) | mirror(x))
+a2__barrels = dark(cyl(.05,.5,segs=6,axis=y,at=(.9,-.86,.4)) | mirror(x))
+a2__tips = hazard(cyl(.07,.1,segs=6,axis=y,at=(.9,-1.1,.4)) | mirror(x))
+a2_gun__muzzle = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(.9,-1.18,.4)
+a2_gun__muzzle2 = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(-.9,-1.18,.4)
+
+# Level 3: the booster, and the spoiler on two swept struts high above it.
+a3__booster = hull(revolve([(.13,0),(.2,.16),(.2,.6),(.15,.74)],segs=8) | rot(-90,0,0) | move(0,.52,.66))
+a3__nozzle = dark(cone(.15,.19,.14,segs=8) | rot(-90,0,0) | move(0,1.3,.66))
+a3__flame = visor(cone(.15,.02,.34,segs=6) | rot(-90,0,0) | move(0,1.5,.66))
+a3__struts = steel(extrude2d([(.66,.72),(.94,.72),(1.4,1.5),(1.16,1.5)],-.03,.03) | rot(90,0,90) | move(.2,0,0) | mirror(x))
+def wing(m) = m | rot(8,0,0) | move(0,.02,1.5)
+a3__spoiler = team(wing(extrude2d([(-.68,1.28),(0,1.0),(.68,1.28),(.74,1.56),(0,1.32),(-.74,1.56)],-.03,.03) | move(0,0,-.18)))
+
+# Level 4: two lances of light in the nose, gold along the spoiler, the skates and the booster.
+def gilt(m) = m | mat("gilt", color=(1,.78,.28), emissive=(.35,.24,.04), metallic=.7, roughness=.3)
+a4__lances = visor(revolve([(.07,0),(.11,.2),(.095,.72),(0,1.04)],segs=6) | rot(90,0,0) | move(.17,-.6,.36) | mirror(x))
+a4__collars = gilt(cyl(.14,.07,segs=6,axis=y,at=(.17,-.94,.36)) | mirror(x))
+a4__runners = gilt(extrude2d([(0,-.86),(.17,-.36),(.2,.3),(.15,.3),(.12,-.34),(0,-.74)],0,.08) | move(.9,0,.42) | mirror(x))
+a4__edge = gilt(wing(extrude2d([(-.7,1.24),(0,.95),(.7,1.24),(.71,1.31),(0,1.03),(-.71,1.31)],-.045,.045) | move(0,0,-.18)))
+a4__ring = gilt(cyl(.225,.07,segs=8,axis=y) | move(0,.96,.66))
+a4_gun__muzzle = box(.02,.02,.02,at=[(.17,-1.68,.36),(-.17,-1.68,.36)]) | mat("muzzle", color=(0,0,1))

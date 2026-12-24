@@ -1,0 +1,76 @@
+# title 彗弓手 / Comet archer
+# A slim stone archer, 1.7 m: a cape in army colour round the shoulders, hair that streams behind like the tail of a
+# comet, and a bow of crystal as long as the archer is tall, held aslant so that its arc shows from every side. Level 4
+# has a greater bow with spikes along its limbs, a tiara of tall crystals, crystal shoulders and stars that follow the hair.
+# Palette of the Meteor Folk, the same block in every file of this folder; ice is a crystal large enough to show facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.1,.25,.3), metallic=.5, roughness=.3)
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: stone, bead and gem are round to pointed bodies of the given half sizes, shard is a splinter r wide and h long that
+# stands on its foot, blade a flat one, ngon a profile for sweeps. twinkle is the four-pointed star that all of them wear
+# where the rock has cracked over the heart; it faces -Y.
+def stone(a,b,c,n=7) = revolve([(.55,-1),(.96,-.4),(1,.3),(.55,1)],segs=n) | scale(a,b,c)
+def bead(a,b,c) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=6) | scale(a,b,c)
+def gem(a,b,c) = revolve([(0,-1),(1,0),(0,1)],segs=6) | scale(a,b,c)
+def shard(r,h) = cone(r,0,h,segs=5,z0=0)
+def blade(r,t,h) = revolve([(.5,0),(1,.55),(0,1)],segs=6) | scale(r,t,h)
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+def twinkle(w,h) = extrude2d([(0,h),(.24*w,.24*h),(w,0),(.24*w,-.24*h),(0,-h),(-.24*w,-.24*h),(-w,0),(-.24*w,.24*h)],0,.06) | rot(90,0,0)
+
+# Long legs, hips at .74.
+def foot(x) = revolve([(.07,0),(.09,.05),(.05,.2)],segs=6) | scale(1,1.7,1) | move(x,-.05,0)
+def leg(x) = cone(.055,.1,.56,segs=6) | move(x,0,.46)
+legl__foot = crust(foot(.12))
+legl__leg = rock(leg(.12))
+legl__pivot = pivot() | move(.12,0,.74)
+legr__foot = crust(foot(-.12))
+legr__leg = rock(leg(-.12))
+legr__pivot = pivot() | move(-.12,0,.74)
+
+body__trunk = crust(revolve([(.17,.66),(.11,.84),(.18,1.04),(.1,1.18)],segs=7))
+# Cape: a collar that lies on the shoulders and two tails that fly behind.
+body__cape = team(revolve([(.33,.98),(.32,1.05),(.12,1.24)],segs=8) | rot(0,0,22.5) | move(0,.02,0))
+body__tails = team(sheet([[(.01,.24,1.06),(.32,.14,1.06)],[(.04,.48,.76),(.42,.34,.74)],[(.18,.78,.44),(.32,.7,.38)]],t=.04) | mirror(x))
+# The heart shines through the clasp.
+body__clasp = crystal(twinkle(.11,.19) | rot(-44,0,0) | move(0,-.19,1.13))
+body__heart = rose(gem(.06,.05,.075) | rot(-44,0,0) | move(0,-.22,1.15))
+body__head = crust(revolve([(.09,1.2),(.17,1.31),(.17,1.44),(.09,1.56)],segs=8) | rot(0,0,22.5))
+body__eyes = star(gem(.045,.04,.055) | move(.07,-.15,1.37) | mirror(x))
+
+tail__pivot = pivot() | move(0,.06,1.46)
+tail__hair = ice(sweep(ngon(.19,6),[(0,-.06,1.5),(0,.2,1.53),(0,.62,1.42),(0,1.16,1.2)],scale_end=.04))
+tail__locks = crystal(sweep(ngon(.09,4),[(.1,.02,1.46),(.2,.32,1.42),(.18,.86,1.24)],scale_end=.05) | mirror(x))
+
+# Bow: its limbs lie in a plane that is turned about the line of flight.
+def aim(m) = m | rot(0,-48,0) | move(.06,-.7,1.06)
+def bowlimb(s,k) = sweep([(-.07,0),(0,-.1),(.07,0),(0,.08)],[(s*.03,0,0),(s*.34*k,.02,0),(s*.6*k,.16,0),(s*.76*k,.36,0),(s*.92*k,.32,0)],scale_end=.12)
+gun__pivot = pivot() | move(0,0,1.08)
+gun__arms = rock(sweep(ngon(.06,5),[(.2,-.04,1.02),(.2,-.36,1.0),(.07,-.64,1.06)],scale_end=.8) | add(sweep(ngon(.06,5),[(-.2,0,1.02),(-.42,-.1,.96),(-.05,-.32,1.07)],scale_end=.8)))
+gun__grip = pale(aim(bead(.12,.09,.09)))
+gun__arrow = star(shard(.035,.74) | rot(90,0,0) | move(.02,-.26,1.07))
+gun__head = rose(gem(.06,.15,.06) | move(.02,-.92,1.07))
+gun__muzzle = muzzle() | move(.02,-1.09,1.07)
+u3_gun__pivot = pivot() | move(0,0,1.08)
+u3_gun__bow = crystal(aim(bowlimb(1,1) | add(bowlimb(-1,1))))
+u3_gun__string = star(aim(sweep(ngon(.014,3),[(.76,.36,0),(-.08,.42,0)]) | add(sweep(ngon(.014,3),[(-.76,.36,0),(-.08,.42,0)]))))
+
+# Level 4.
+a4_gun__pivot = pivot() | move(0,0,1.08)
+a4_gun__bow = crystal(aim(bowlimb(1,1.36) | add(bowlimb(-1,1.36))))
+a4_gun__string = star(aim(sweep(ngon(.014,3),[(1.02,.36,0),(-.08,.42,0)]) | add(sweep(ngon(.014,3),[(-1.02,.36,0),(-.08,.42,0)]))))
+def thorn(s,far,back,turn,h) = shard(.065,h) | rot(90,0,s*turn) | move(s*far,back,0)
+a4_gun__thorns = rose(aim(thorn(1,.26,0,16,.3) | add(thorn(1,.62,.08,42,.34)) | add(thorn(1,.92,.24,64,.34)) | add(thorn(-1,.26,0,16,.3)) | add(thorn(-1,.62,.08,42,.34)) | add(thorn(-1,.92,.24,64,.34))))
+a4__tiara = star(shard(.06,.5) | rot(-6,0,0) | move(0,-.1,1.5) | add(shard(.045,.28) | rot(-6,54,0) | move(.13,-.05,1.44) | mirror(x)))
+a4__tiara2 = star(shard(.05,.38) | rot(-6,26,0) | move(.08,-.08,1.48) | mirror(x))
+a4__shoulders = ice(shard(.1,.42) | rot(-14,58,0) | move(.24,.04,1.1) | add(shard(.08,.34) | rot(-20,24,0) | move(.2,.06,1.12)) | mirror(x))
+a4_tail__pivot = pivot() | move(0,.06,1.46)
+a4_tail__stars = star(gem(.06,.12,.06) | move(.36,.56,1.42) | add(gem(.05,.1,.05) | move(.28,.98,1.26)) | mirror(x))

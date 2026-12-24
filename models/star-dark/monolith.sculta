@@ -1,0 +1,84 @@
+# title 黑碑舰 / Monolith
+# GIANT flagship, 7 m long: a black obelisk that fell over and kept flying, one straight taper from the broad foot at the
+# stern to two prongs at the bow with light between them. A line of red light splits it into a lower and an upper half,
+# more seams run across the shoulders between swept plates in army colour that grow towards the stern; two rows of
+# six-sided missile cells stand on the spine, three long rail guns step out along each flank and a small tower with a red
+# slit is the bridge. Level 4 grows the prongs into long blades around a lance of light, spreads stern wings in army
+# colour, raises twin towers and a crown, and makes cells and rails burn hotter.
+# Palette of the dark machines, the same block in every file of this folder.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: side() sweeps an outline [(y,z)] across x, front() an outline [(x,z)] along y; plate() is a sheet of armour with
+# bright chamfered edges around a face in army colour, steel() the same in gunmetal.
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def rimmed(p,h,rim,rise) = edge(extrude2d(p,0,h*8) | inset(top,rim,rise*8))
+def plate(p,h=.03,rim=.035,rise=.02) = rimmed(p,h,rim,rise) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces=top) | scale(1,1,.125)
+def steel(p,h=.03,rim=.03,rise=.02) = rimmed(p,h,rim,rise) | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4, faces=top) | scale(1,1,.125)
+
+
+# Lower half, a sheet of light, upper half.
+_plan = extrude2d([(-.48,-3.0),(.48,-3.0),(1.3,3.4),(-1.3,3.4)],-1,3)
+body__keel = gun(side([(-3.0,.46),(-3.0,.84),(3.4,.98),(3.4,.3),(2.9,0),(-.6,0)],2) | intersect(_plan) | intersect(front([(-.62,0),(.62,0),(1.32,.5),(1.32,1),(-1.32,1),(-1.32,.5)],4)))
+body__light = eye(side([(-2.95,.76),(-2.95,.98),(3.34,1.14),(3.34,.8)],2) | intersect(extrude2d([(-.44,-2.96),(.44,-2.96),(1.24,3.35),(-1.24,3.35)],-1,3)))
+_deck = extrude2d([(-.2,-3.05),(.2,-3.05),(.44,-1.5),(.5,2.6),(.34,3.5),(-.34,3.5),(-.5,2.6),(-.44,-1.5)],0,3)
+body__spine = gun(side([(-3.05,.9),(-3.0,1.1),(-1.5,1.44),(2.8,1.76),(3.5,1.36),(3.5,.96)],1) | intersect(_deck))
+
+# Shoulder plates, swept back, with light in the seams between them.
+def lean(m) = m | rot(2.2,19,0) | move(0,0,1.62) | mirror(x)
+body__plates = lean(plate([(.24,-2.8),(.6,-2.3),(.84,-1.1),(.43,-1.5)],.1,.06,.05))
+body__plates2 = lean(plate([(.44,-1.3),(.88,-.9),(1.06,.4),(.46,-.12)],.1,.065,.05))
+body__plates3 = lean(plate([(.46,.1),(1.1,.62),(1.28,1.96),(.48,1.32)],.1,.07,.05))
+body__plates4 = lean(plate([(.48,1.54),(1.32,2.2),(1.54,3.86),(.5,3.04)],.1,.07,.05))
+body__seams = eye(lean(box(.56,.1,.07) | rot(0,0,43) | move(.65,-1.2,.02) | add(box(.74,.1,.07) | rot(0,0,40) | move(.76,.25,.02)) | add(box(1.0,.1,.07) | rot(0,0,38) | move(.89,1.76,.02))))
+
+# Bow: two prongs with light between them.
+body__prongs = edge(side([(-3.85,.62),(-3.5,.94),(-1.9,1.14),(-1.9,.4),(-3.4,.4)],.1) | move(.33,0,0) | mirror(x))
+body__lance = eye(box(.36,1.2,.14) | move(0,-2.95,.86))
+body__keelline = copper(box(.07,1.5,.05) | rot(12.5,0,0) | move(0,-2.18,1.31))
+
+# Two rows of missile cells on the spine.
+def row(m) = m | move(0,-1.2,1.46) | add(m | move(0,-.74,1.495)) | add(m | move(0,-.28,1.53)) | add(m | move(0,.18,1.565)) | add(m | move(0,.64,1.6)) | add(m | move(0,1.1,1.635)) | move(.22,0,0) | mirror(x)
+body__cells = edge(row(cyl(.19,.2,segs=6)))
+u3_body__tips = eye(row(cone(.125,0,.2,segs=6,z0=0) | move(0,0,.08)))
+
+# Rail guns: each pair stands further out than the one in front of it.
+def rails(m) = m | move(.94,-1.4,.7) | add(m | move(1.17,.3,.7)) | add(m | move(1.4,2.0,.7)) | mirror(x)
+body__breeches = black(rails(side([(.2,-.1),(.3,.16),(.86,.16),(1.0,.0),(.86,-.16),(.3,-.16)],.14)))
+body__rails = edge(rails(box(.05,1.7,.17) | move(.08,-.2,0) | mirror(x)))
+u3_body__glow = eye(rails(box(.11,1.62,.08) | move(0,-.2,.02)))
+def muzzles(p) = box(.02,.02,.02,at=p) | mat("muzzle", color=(0,0,1))
+u3_body__muzzles = muzzles([(.94,-2.5,.7),(-.94,-2.5,.7),(1.17,-.8,.7),(-1.17,-.8,.7),(1.4,.9,.7),(-1.4,.9,.7)])
+
+# Bridge and engines.
+body__bridge = gun(side([(1.7,1.6),(2.0,2.24),(2.7,2.4),(3.0,1.6)],1) | intersect(front([(-.4,1.5),(.4,1.5),(.2,2.6),(-.2,2.6)],4)))
+body__slit = eye(extrude2d([(-.3,1.76),(.3,1.76),(.34,2.5),(.28,2.5),(.24,1.84),(-.24,1.84),(-.28,2.5),(-.34,2.5)],1.98,2.08))
+body__visor = steel([(-.24,-.34),(.24,-.34),(.17,.34),(-.17,.34)],.05,.04,.03) | rot(12,0,0) | move(0,2.34,2.3)
+body__stays = edge(sweep([(.26,0),(0,-.05),(-.26,0),(0,.05)],[(.42,2.6,1.6),(.52,2.95,2.4)],scale_end=.3) | mirror(x))
+body__nozzles = edge(cyl(.3,.3,segs=6,axis=y,at=[(0,3.46,.5),(.74,3.44,.5),(-.74,3.44,.5)]))
+body__jets = ember(cyl(.21,.3,segs=6,axis=y,at=[(0,3.49,.5),(.74,3.47,.5),(-.74,3.47,.5)]))
+
+# Level 4: the prongs become long blades around a lance of light.
+a4__blades = edge(side([(-5.6,.66),(-5.0,1.0),(-3.0,1.3),(-1.7,1.3),(-1.7,.34),(-4.6,.36)],.1) | rot(0,0,.6) | move(.36,0,0) | mirror(x))
+a4__light = ember(box(.5,2.0,.16) | move(0,-3.95,.8))
+# Broad stern wings, twin towers with a hot line, a crown around the bridge.
+a4__wings = plate([(-.1,-1.3),(1.5,.7),(1.9,2.1),(.95,1.35),(-.1,1.5)],.1,.08,.06) | rot(0,9,0) | move(1.24,2.1,1.12) | mirror(x)
+a4__wingseams = ember(sweep([(-.035,-.03),(.035,-.03),(.035,.03),(-.035,.03)],[(.12,-.55,.165),(1.32,1.2,.165)],scale_end=.5) | rot(0,9,0) | move(1.24,2.1,1.12) | mirror(x))
+a4__towers = edge(sweep([(.5,0),(0,-.08),(-.5,0),(0,.08)],[(.62,2.7,1.4),(.86,3.1,2.7),(1.2,3.5,4.1)],scale_end=.12) | mirror(x))
+a4__towerlines = ember(sweep([(.09,-.11),(-.09,-.11),(-.09,.11),(.09,.11)],[(.67,2.78,1.75),(.88,3.12,2.8)],scale_end=.5) | mirror(x))
+a4__crown = edge(cone(.13,0,.8,segs=4,z0=0) | rot(0,28,0) | move(.24,0,0) | radial(6) | rot(0,0,30) | move(0,2.45,2.25))
+a4__core = ember(revolve([(0,-.12),(.22,.05),(0,.44)],segs=6) | move(0,2.45,2.44))
+# Hotter cells and longer rails.
+a4__tips = ember(row(cone(.15,0,.32,segs=6,z0=0) | move(0,0,.08)))
+a4__rails = edge(rails(box(.045,.8,.24) | move(.115,-1.0,0) | mirror(x)))
+a4__glow = ember(rails(box(.15,2.0,.1) | move(0,-.4,.0)))
+a4__muzzles = muzzles([(.94,-2.9,.7),(-.94,-2.9,.7),(1.17,-1.2,.7),(-1.17,-1.2,.7),(1.4,.5,.7),(-1.4,.5,.7)])

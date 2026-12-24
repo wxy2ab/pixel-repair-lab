@@ -1,0 +1,12 @@
+# title 棱面岩 / Boulder
+# A broad rock of 2.2 m with flat broken faces, dust on its crown and two small stones at its side.
+def basalt(m) = m | mat("basalt", color=(.27,.26,.34), roughness=.85)
+def slate(m) = m | mat("lighter basalt", color=(.37,.36,.44), roughness=.85)
+def dust(m) = m | mat("pale dust", color=(.56,.53,.57), roughness=.95)
+def blob(n,a,b,s,px,py) = [(px+a*(1+.16*sin(rad(137*i*i+71*s)))*cos(rad(360*i/n+10*sin(rad(97*i+53*s)))),py+b*(1+.16*sin(rad(137*i*i+71*s)))*sin(rad(360*i/n+10*sin(rad(97*i+53*s))))) for i in range(n)]
+
+_rock = loft([(0,blob(8,1.04,.94,1,0,0)),(.5,blob(8,1.16,1.02,2,.02,0)),(1.02,blob(8,.96,.84,3,.08,.04)),(1.42,blob(8,.5,.46,4,.12,.1))],segs=8) | bisect(normal=(-.75,-.5,.8),offset=1.0) | bisect(normal=(.9,-.2,.7),offset=1.22)
+body__rock = basalt(_rock | bisect(normal=(.2,-.16,1),offset=.98))
+body__crown = dust(_rock | bisect(normal=(-.2,.16,-1),offset=-.98))
+body__stone = slate(sweep(blob(6,.44,.38,5,0,0),[(1.02,-.74,0),(1.06,-.7,.5)],scale_end=.6))
+body__pebble = slate(sweep(blob(5,.3,.27,8,0,0),[(-1.02,-.74,0),(-1.0,-.7,.34)],scale_end=.6))

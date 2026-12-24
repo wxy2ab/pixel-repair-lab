@@ -1,0 +1,87 @@
+# title 星舰船坞 / Star dock
+# An open dock, 5.6 m long, whose two curved arms close around a ship that hangs in the air between them. Level 1 holds a
+# glowing keel with bare ribs between two short arms; level 2 has taller arms and the first hull plates; level 3 closes a
+# high white portal over the stern, sets a second pair of arms at the bow, launches a far bigger ship with wings and
+# starts two bombers on the quays; level 4 adds guns, jets, a turning ring of light and a harbour tower at the stern.
+def hull(m) = m | mat("hull", color=(.72,.77,.86), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def steel(m) = m | mat("steel", color=(.44,.5,.6), metallic=.6, roughness=.4)
+def dark(m) = m | mat("gunmetal", color=(.16,.19,.26), metallic=.6, roughness=.45)
+def gold(m) = m | mat("gold", color=(.98,.72,.24), metallic=.7, roughness=.3)
+def hazard(m) = m | mat("hazard", color=(.98,.7,.16), roughness=.55)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def lamp(m) = m | mat("lamp", color=(.62,.93,1), emissive=(.6,.93,1))
+def warm(m) = m | mat("warm lamp", color=(1,.78,.4), emissive=(1,.75,.35))
+def green(p) = box(.02,.02,.02,at=p) | mat("pivot", color=(0,1,0))
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def along(p,a,b) = extrude2d(p,-b,-a) | rot(90,0,0)
+# One dock arm on the right: a hook that rises from the quay and curls in over the ship.
+def arm(k,d) = extrude2d([(1.5,.2),(2.2,.2),(2.42,.9*k),(2.3,1.7*k),(1.84,2.3*k),(1.12,2.56*k),(1.06,2.3*k),(1.6,2.02*k),(1.92,1.54*k),(1.98,.9*k)],-d,d) | rot(90,0,0)
+def armcap(k,d) = extrude2d([(2.34,1.72*k),(2.4,1.76*k),(1.9,2.4*k),(1.1,2.68*k),(1.08,2.56*k),(1.8,2.28*k)],-d,d) | rot(90,0,0)
+
+# Hull of the ship: a wedge, nose towards -Y, cut from its plan and its side view.
+def wedge(k,lo) = extrude2d([(-.14*k,-2.0),(.14*k,-2.0),(.5*k,-1.1),(.74*k,.5),(.62*k,1.5),(-.62*k,1.5),(-.74*k,.5),(-.5*k,-1.1)],0,3) | intersect(side([(-2.0,lo+.32),(-1.5,lo+.06),(1.2,lo),(1.5,lo+.2),(1.3,lo+.62),(-.7,lo+.56)],2))
+def rib(w,z) = extrude2d([(-w,z+.62),(-w*.8,z+.12),(-.2,z-.06),(.2,z-.06),(w*.8,z+.12),(w,z+.62),(w*.82,z+.62),(w*.62,z+.2),(-w*.62,z+.2),(-w*.82,z+.62)],-.06,.06) | rot(90,0,0)
+
+a1__pad = dark(extrude2d([(-1.1,-2.5),(1.1,-2.5),(2.0,-1.6),(2.3,-.6),(2.3,.9),(1.7,2.0),(.9,2.55),(-.9,2.55),(-1.7,2.0),(-2.3,.9),(-2.3,-.6),(-2.0,-1.6)],0,.18))
+a1__quays = steel(extrude2d([(.98,-2.2),(1.2,-2.2),(1.94,-1.4),(2.16,-.5),(2.16,.86),(1.6,1.86),(.98,2.3)],.17,.42) | mirror(x))
+a1__lanes = team(extrude2d([(1.12,-1.86),(1.3,-1.86),(1.76,-1.32),(1.9,-.76),(1.12,-.76)],.4,.48) | mirror(x))
+u2__lanes = team(extrude2d([(1.12,.98),(1.98,.98),(1.52,1.76),(1.12,1.96)],.4,.48) | mirror(x))
+a1__marks = hazard(box(.3,.16,.05,at=[(.76,-1.9,.2),(.76,-1.2,.2),(.76,-.5,.2),(.76,.2,.2)]) | mirror(x))
+a1__edges = lamp(box(.06,3.9,.1) | move(.96,-.05,.4) | mirror(x))
+a1__bollards = warm(cone(.12,.07,.2,segs=4,at=[(1.1,-2.06,.5),(1.1,2.04,.5)]) | mirror(x))
+
+# Level 1: short arms and a keel with ribs.
+u1__arms = hull(arm(.66,.36) | mirror(x))
+u1__armcaps = team(armcap(.66,.44) | mirror(x))
+u1_bob__middle = pivot() | move(0,0,1.1)
+u1_bob__keel = lamp(side([(-1.9,1.06),(-1.5,.92),(1.4,.92),(1.6,1.06),(1.4,1.18),(-1.5,1.18)],.1))
+u1_bob__ribs = steel(rib(.7,.92) | array(4,step=(0,.6,0)) | move(0,-.8,0))
+
+# Level 2: taller arms; the stern has its plates, the bow is still bare.
+a2u2__arms = hull(arm(1,.36) | move(0,.5,0) | mirror(x))
+a2u2__armcaps = team(armcap(1,.44) | move(0,.5,0) | mirror(x))
+a2u2__tips = lamp(box(.12,.5,.2) | move(1.1,.5,2.42) | mirror(x))
+a2u2__pipes = dark(tube([(2.24,.0,.3),(2.47,.02,.95),(2.32,.06,1.72)],r=.09,segs=5) | mirror(x))
+u2__base = dark(box(.5,1.2,.24) | move(0,1.7,.3))
+a2u2_bob__middle = pivot() | move(0,0,1.4)
+a2u2_bob__keel = lamp(side([(-2.0,1.4),(-1.5,1.2),(0,1.2),(0,1.46),(-1.5,1.46)],.1))
+a2u2_bob__ribs = steel(rib(.62,1.22) | array(2,step=(0,.6,0)) | move(0,-1.1,0))
+a2u2_bob__stern = hull(wedge(1,1.12) | intersect(box(3,1.7,3) | move(0,.65,1.5)))
+a2u2_bob__stripe = team(side([(-.12,1.6),(1.36,1.64),(1.3,1.8),(-.12,1.74)],.16))
+
+# Level 3: a high portal over the stern, a second pair of arms at the bow, the great ship with its wings; a small bomber
+# on either quay is the second line. The specks keep all parts of the ship in step while it bobs.
+a3__portal = pale(arm(1.34,.32) | move(0,1.04,0) | mirror(x))
+a3__portalcaps = team(armcap(1.34,.4) | move(0,1.04,0) | mirror(x))
+a3__bridge = pale(box(2.3,.7,.46) | bevel(top_rim,.12) | move(0,1.04,3.24))
+a3__bridgeglass = lamp(box(1.5,.06,.18) | move(0,.68,3.26))
+a3__bridgetrim = gold(box(2.2,.78,.08) | move(0,1.04,3.02))
+a3__arms = hull(arm(.86,.26) | move(0,-.92,0) | mirror(x))
+a3__armcaps = team(armcap(.86,.34) | move(0,-.92,0) | mirror(x))
+a3_bob__pivot = green((0,0,1.5))
+a3_bob__hull = pale(extrude2d([(-.16,-2.9),(.16,-2.9),(.6,-1.5),(.84,.5),(.72,1.5),(-.72,1.5),(-.84,.5),(-.6,-1.5)],0,3) | intersect(side([(-2.9,1.66),(-2.2,1.36),(1.25,1.24),(1.55,1.46),(1.35,2.02),(-.9,1.94)],2)))
+a3_bob__deck = team(side([(-1.5,1.76),(.9,1.98),(.9,2.08),(-.9,2.02)],.24))
+a3_bob__wings = pale(extrude2d([(.6,-.44),(1.8,.4),(1.8,.8),(.7,.9)],1.4,1.54) | mirror(x))
+a3_bob__wingtips = team(extrude2d([(1.32,.0),(1.86,.38),(1.86,.84),(1.32,.88)],1.36,1.58) | mirror(x))
+a3_bob__belt = gold(box(.1,1.9,.12) | rot(0,0,7) | move(.76,-.3,1.62) | mirror(x))
+a3_bob__engines = dark(cyl(.22,.4,segs=8,axis=y,at=[(-.5,1.55,1.6),(.5,1.55,1.6)]))
+a3_bob__tower = hull(box(.56,.6,.4) | bevel(top_rim,.12) | move(0,.42,2.2))
+a3_bob__glass = lamp(box(.44,.06,.14) | move(0,.11,2.2))
+a3__bombers = hull(extrude2d([(0,-.62),(.12,-.3),(.5,.26),(.5,.4),(-.5,.4),(-.5,.26),(-.12,-.3)],.5,.64) | rot(0,0,-14) | move(1.46,-1.5,0) | mirror(x))
+a3__bomberspines = pale(extrude2d([(0,-.7),(.13,-.2),(.13,.44),(-.13,.44),(-.13,-.2)],.52,.8) | rot(0,0,-14) | move(1.46,-1.5,0) | mirror(x))
+
+# Level 4: guns, jets, a turning ring of light and the harbour tower.
+a4_bob__pivot = green((0,0,1.5))
+a4_bob__guns = steel(cyl(.07,.8,segs=6,axis=y,at=[(-.12,-1.0,2.16),(.12,-1.0,2.16)]))
+a4_bob__turret = gold(cyl(.26,.2,segs=8) | move(0,-.6,2.12))
+a4_bob__jets = lamp(cyl(.17,.1,segs=8,axis=y,at=[(-.5,1.78,1.6),(.5,1.78,1.6)]))
+a4_gear__ring = gold(pipe(1.54,1.34,.2,segs=12) | rot(90,0,0) | move(0,-.2,1.96))
+a4_gear__stars = lamp(box(.3,.3,.3) | move(1.44,0,0) | radial(6) | rot(90,0,0) | move(0,-.2,1.96))
+a4__tower = pale(revolve([(.54,.18),(.37,.7),(.34,3.8),(.92,4.3),(.9,4.6),(.3,4.92)],segs=8) | move(0,2,0))
+a4__towerglass = lamp(cyl(.95,.14,segs=8) | move(0,2,4.44))
+a4__towerfins = team(along([(.28,2.2),(.52,2.4),(.96,3.7),(.28,3.5)],1.94,2.06) | mirror(x))
+a4__mast = steel(cone(.07,.02,.7,segs=6) | move(0,2,5.2))
+a4_blink__beacon = warm(revolve([(0,-.16),(.14,0),(0,.16)],segs=6) | move(0,2,5.62))

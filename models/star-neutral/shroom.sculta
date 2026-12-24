@@ -1,0 +1,28 @@
+# title 巨伞菇 / Giant glowcap
+# A giant mushroom, 5 m high: a wide plum-coloured cap with pale spots, tilted on a curved stalk with a frill, warm light
+# between the gills below it, and a young one at its foot. The young one sways from the ground, the giant only from the
+# middle of its stalk: a wide cap must not swing far.
+def plum(m) = m | mat("cap", color=(.5,.27,.4), roughness=.75)
+def pale(m) = m | mat("spots", color=(.85,.74,.72), roughness=.85)
+def flesh(m) = m | mat("stalk", color=(.68,.6,.55), roughness=.85)
+def rose(m) = m | mat("under the cap", color=(.6,.36,.42), roughness=.85)
+def gills(m) = m | mat("gills", color=(.98,.6,.62), emissive=(.5,.22,.26), roughness=.8)
+def lift(m) = m | rot(-9,-12,0) | move(-.25,.05,3.95)
+# A flat bump of radius r that lies on the cap at heading a, d out, z up and tilted by t.
+def spot(r,a,d,z,t) = pale(lift(cone(r,0,.05,segs=5) | rot(0,t,0) | move(d,0,z) | rot(0,0,a)))
+
+sway__pivot = box(.02,.02,.02) | move(.95,-.6,0) | mat("pivot", color=(0,1,0))
+sway__pivot2 = box(.02,.02,.02) | move(.3,-.05,1.8) | mat("pivot", color=(0,1,0))
+sway__cap = plum(lift(revolve([(1.65,-.08),(1.8,.12),(1.38,.62),(.6,.95),(0,1.04)],segs=8)))
+sway__under = rose(lift(cone(.95,1.6,.2,segs=8,z0=-.26)))
+sway__gills = gills(lift(cone(.3,.98,.3,segs=8,z0=-.5)))
+sway__stalk = flesh(sweep([(.5,0),(.25,.43),(-.25,.43),(-.5,0),(-.25,-.43),(.25,-.43)],[(.12,-.02,0),(.12,-.02,.45),(.34,-.05,1.7),(.16,-.02,3.0),(-.2,.05,4.0)],scale_end=.55))
+sway__frill = pale(cone(.62,.3,.26,segs=6) | rot(-6,-10,0) | move(.06,0,3.18))
+sway__young = flesh(cone(.17,.11,.8,segs=5,z0=.05) | rot(-10,12,0) | move(.95,-.6,0))
+sway__youngcap = plum(revolve([(.46,.7),(.34,.95),(0,1.1)],segs=6) | rot(-10,12,0) | move(.95,-.6,0))
+sway__spot1 = spot(.42,22.5,.92,.785,24.6)
+sway__spot2 = spot(.26,112.5,.9,.795,24.6)
+sway__spot3 = spot(.36,202.5,.95,.77,24.6)
+sway__spot4 = spot(.3,67.5,1.46,.385,52)
+sway__spot5 = spot(.34,157.5,1.47,.372,52)
+sway__spot6 = spot(.26,292.5,1.46,.385,52)

@@ -1,0 +1,96 @@
+# title 彗星滑台 / Comet slide
+# A hill of stone with a slide of ice-blue crystal winding down round it, 4.8 m across: painted walls run along it, a lip
+# at the front throws the riders out, and a comet waits at the top. Every level winds the slide a quarter turn higher;
+# level 3 sets two tusks over the lip; at level 4 a great comet with a burning tail sits on the peak.
+# Palette of the meteor folk, the same block in every building of this folder. `ice` and `glass` are the crystal, `opal` the
+# star and `blush` the rose with less light of their own, so that the sun can draw their facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.03,.08,.1), metallic=.5, roughness=.25)
+def glass(m) = m | mat("glass", color=(.5,.93,1), emissive=(.14,.3,.34))
+def opal(m) = m | mat("opal", color=(.88,1,1), emissive=(.28,.32,.32))
+def blush(m) = m | mat("blush", color=(1,.5,.86), emissive=(.34,.15,.28))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+def ngon(r,n) = [(r*cos((i+.5)*2*pi/n), r*sin((i+.5)*2*pi/n)) for i in range(n)]
+def spike(r,h) = revolve([(r*.72,0),(r,h*.5),(0,h)],segs=6)
+def shard(r,h) = cone(r,0,h,segs=5) | move(0,0,h/2)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=6)
+def pebble(w,d,h) = revolve([(0,-.5),(.5,-.43),(.43,.18),(0,.5)],segs=6) | scale(w,d,h)
+# The slide: step i = 0 is at the front left, every step climbs 22.5 degrees further round the hill, inwards and up.
+def ang(i) = (215-22.5*i)*pi/180
+def far(i) = 1.84-.055*i
+def high(i) = .5+.13*i
+def on1(i,o,u) = (.42+(far(i)+o)*cos(ang(i)), .32+(far(i)+o)*sin(ang(i)), high(i)+u)
+def ice1(a,n) = sheet([[on1(a+i,-.42,0) for i in range(n+1)],[on1(a+i,.38,-.03) for i in range(n+1)]],t=.14)
+def rail(a,n) = sheet([[on1(a+i,.52,.42) for i in range(n+1)],[on1(a+i,.4,-.2) for i in range(n+1)]],t=.13)
+# A post from the ground to the outer edge of step i.
+def post(i,r) = cone(r,r*.7,high(i)-.06,segs=5) | move(.42+(far(i)+.2)*cos(ang(i)), .32+(far(i)+.2)*sin(ang(i)), (high(i)-.06)/2)
+# A comet of size s that waits at step i, nose downhill, with a fan of rays behind it.
+def ray(turn,up,r,l) = cone(r,0,l,segs=4) | move(0,0,l/2) | rot(up-90,0,0) | rot(0,0,turn)
+def ride(m,i,s,u) = m | scale(s,s,s) | rot(0,0,395-22.5*i) | move(.42+far(i)*cos(ang(i)), .32+far(i)*sin(ang(i)), high(i)+u)
+def head() = revolve([(0,-.42),(.36,-.16),(.36,.2),(0,.44)],segs=6) | rot(90,0,0)
+def tail() = ray(0,26,.34,1.7) | add(ray(17,24,.26,1.3)) | add(ray(-17,24,.26,1.3))
+def crest() = extrude2d([(-.3,-.05),(.3,-.05),(.2,.5),(0,.72),(-.2,.5)],0,.1) | rot(14,0,0) | move(0,-.02,.3)
+
+# What the hill shows of its inside: a glowing crack on the flank at heading a, and the crystals on its top.
+def flank(m,a) = m | rot(-19,0,0) | move(0,-1.2,.9) | rot(0,0,a) | move(.42,.32,0)
+def tops(z,s) = (spike(.38,1.4) | rot(-5,4,0) | add(shard(.25,1.1) | rot(24,0,50) | move(.18,-.22,0)) | add(shard(.24,.95) | rot(26,0,172) | move(.04,.28,0)) | add(shard(.24,.8) | rot(30,0,-70) | move(-.26,-.1,0))) | scale(s,s,s) | move(.42,.32,z)
+
+# Level 1: half a turn.
+a1__hill = crust(revolve([(1.5,0),(1.42,.5),(1.12,1.25),(0,1.42)],segs=8) | move(.42,.32,0))
+a1__crack = rose(flank(extrude2d([(.02,-.78),(.1,-.4),(.24,-.12),(.12,.2),(.1,.62),(-.04,.3),(-.2,.04),(-.12,-.34)],-.05,.05) | rot(90,0,0),22.5))
+a1__sprouts = glass(flank(shard(.2,.9) | rot(52,0,20) | move(-.42,.06,-.52) | add(shard(.16,.65) | rot(66,0,-10) | move(.42,.06,-.4)) | add(shard(.14,.55) | rot(58,0,-24) | move(-.4,.04,.1)),22.5))
+a1__stones = team(pebble(.95,.8,.8) | rot(0,0,20) | move(1.86,-.86,.4) | add(pebble(.78,.66,.62) | rot(0,0,-20) | move(1.12,-1.62,.31)) | add(pebble(.7,.6,.56) | rot(0,0,70) | move(2.16,.02,.28)))
+a1__ice = ice(sheet([[(.36,-2.42,.46),(.36,-2.05,.28),(.2,-1.55,.26),(-.2,-1.0,.36),on1(0,-.42,0),on1(1,-.42,0),on1(2,-.42,0),on1(3,-.42,0),on1(4,-.42,0),on1(5,-.42,0),on1(6,-.42,0),on1(7,-.42,0)],[(-.5,-2.42,.46),(-.5,-2.15,.28),(-.62,-1.86,.26),(-1.0,-1.5,.34),on1(0,.38,-.03),on1(1,.38,-.03),on1(2,.38,-.03),on1(3,.38,-.03),on1(4,.38,-.03),on1(5,.38,-.03),on1(6,.38,-.03),on1(7,.38,-.03)]],t=.14))
+a1__rail = team(sheet([[(-.66,-2.38,.9),(-.66,-2.15,.7),(-.78,-1.9,.7),(-1.12,-1.58,.78),on1(0,.52,.46),on1(1,.52,.46),on1(2,.52,.46),on1(3,.52,.46),on1(4,.52,.46),on1(5,.52,.46),on1(6,.52,.46),on1(7,.52,.46)],[(-.52,-2.36,.26),(-.52,-2.15,.08),(-.64,-1.88,.06),(-1.02,-1.52,.14),on1(0,.4,-.2),on1(1,.4,-.2),on1(2,.4,-.2),on1(3,.4,-.2),on1(4,.4,-.2),on1(5,.4,-.2),on1(6,.4,-.2),on1(7,.4,-.2)]],t=.13))
+a1__fin = team(sheet([[(.5,-2.38,.9),(.5,-2.04,.68),(.34,-1.5,.6)],[(.38,-2.36,.26),(.38,-2.04,.08),(.22,-1.54,.06)]],t=.13))
+a1__posts = crust(post(1,.3) | add(post(3,.3)) | add(post(5,.3)) | add(post(6.8,.34)))
+u1_bob__pivot = ride(pivot(),6.4,1,.52)
+u1_bob__head = opal(ride(head(),6.4,1,.52))
+u1_bob__nose = star(ride(gem(.17,.2) | move(0,-.4,0),6.4,1,.52))
+u1_bob__tail = blush(ride(tail(),6.4,1,.52))
+u1__top = ice(tops(1.15,.9))
+
+# Level 2: on round the right-hand side.
+a2__hill = crust(revolve([(1.08,1.1),(1.0,1.7),(.6,2.1),(0,2.16)],segs=8) | move(.42,.32,0))
+a2__ice = ice(ice1(7,4))
+a2__rail = team(rail(7,4))
+a2__posts = crust(post(9,.3) | add(post(10.8,.32)))
+a2u2_bob__pivot = ride(pivot(),10.4,1.05,.54)
+a2u2_bob__head = opal(ride(head(),10.4,1.05,.54))
+a2u2_bob__nose = star(ride(gem(.17,.2) | move(0,-.4,0),10.4,1.05,.54))
+a2u2_bob__tail = blush(ride(tail(),10.4,1.05,.54))
+a2u2__top = ice(tops(1.95,.85))
+
+# Level 3: across the front.
+a3__hill = crust(revolve([(.98,1.7),(.82,2.1),(.58,2.5),(0,2.7)],segs=7) | move(.42,.32,0))
+a3__ice = ice(ice1(11,4))
+a3__rail = team(rail(11,4))
+a3u3_bob__pivot = ride(pivot(),14.4,1.1,.56)
+a3u3_bob__head = opal(ride(head(),14.4,1.1,.56))
+a3u3_bob__nose = star(ride(gem(.17,.2) | move(0,-.4,0),14.4,1.1,.56))
+a3u3_bob__tail = blush(ride(tail(),14.4,1.1,.56))
+a3u3__top = ice(tops(2.45,.8))
+a3__tusks = pale(sweep(ngon(.17,4),[(-.92,-2.12,.03),(-1.02,-2.1,.85),(-.78,-2.08,1.5),(-.3,-2.06,1.9)],scale_end=.3) | add(sweep(ngon(.17,4),[(.76,-2.12,.03),(.86,-2.1,.85),(.62,-2.08,1.5),(.14,-2.06,1.9)],scale_end=.3)))
+a3_bob__spark = rose(gem(.2,.32) | move(-.08,-2.06,1.72))
+
+# Level 4: to the peak, where the great comet sits.
+a4__hill = crust(revolve([(.6,2.4),(.42,3.0),(0,3.2)],segs=7) | move(.42,.32,0))
+a4__ice = ice(ice1(15,5))
+a4__rail = team(rail(15,5))
+def peak(m) = m | move(.42,.16,3.4)
+a4_bob__pivot = peak(pivot())
+a4_bob__head = opal(peak(head() | scale(1.6,1.6,1.6) | rot(20,0,0)))
+a4_bob__fan = blush(peak(ray(0,34,.5,2.2) | add(ray(20,33,.36,1.75)) | add(ray(-20,33,.36,1.75))))
+a4_bob__fan2 = glass(peak(ray(40,30,.28,1.4) | add(ray(-40,30,.28,1.4)) | add(ray(0,62,.32,1.4))))
+a4_spin__pivot = pivot() | move(.42,.32,3.3)
+a4_spin__heads = rose(gem(.15,.22) | move(1.6,0,3.3) | radial(4) | move(.42,.32,0))
+a4_spin__tails = crystal(cone(.12,0,.7,segs=4) | rot(90,0,0) | move(1.6,-.42,3.3) | radial(4) | move(.42,.32,0))

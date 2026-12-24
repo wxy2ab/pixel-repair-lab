@@ -1,0 +1,68 @@
+# title 日葵塔 / Sunflower tower
+# Mechanical sunflowers in a porcelain planter, 4.2 m across: each a dark dish of glowing seeds inside a ring of petals in
+# army colour with golden ones behind, leaning back to look up at the sky over the enemy. Level 1 has one flower between
+# broad leaves; level 2 grows a second one behind it, level 3 a third above both; level 4 opens the highest one into a
+# great sun with long rays, golden bees circle the plant and a small sun of its own floats over it.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+def at2(r,a) = (r*cos(a*pi/180), r*sin(a*pi/180))
+def at3(r,a,h) = (r*cos(a*pi/180), r*sin(a*pi/180), h)
+def ngon(r,n) = [at2(r,i*360/n) for i in range(n)]
+# A flower is built lying flat, facing up; face() leans it back towards the front and puts it at the end of its stem.
+def face(m,s,p,q,h) = m | scale(s,s,s) | rot(33,0,0) | move(p,q,h)
+def dish() = cone(.26,.62,.26,segs=12) | move(0,0,-.03)
+def petals() = extrude2d([(0,-.1),(.38,-.19),(.64,0),(.38,.19),(0,.1)],0,.06) | rot(0,-14,0) | move(.54,0,-.02) | radial(10)
+def backs() = extrude2d([(0,0),(.4,-.17),(.76,0),(.4,.17)],0,.05) | rot(0,-3,0) | move(.5,0,-.08) | radial(10) | rot(0,0,18)
+def seeds(n,r,t) = cone(.1,0,.12,segs=4,at=[at3(r,t+i*360/n,.15) for i in range(n)])
+def spots() = muzzle() | move(.7,-.3,.3) | mirror(x)
+
+# Planter and leaves, all levels.
+a1__pot = umber(cyl(1.02,.2,segs=12) | move(0,0,.1))
+a1__bowl = ivory(revolve([(.8,.18),(1.02,.5),(.3,.6)],segs=12))
+a1__rim = gold(cyl(1.06,.09,segs=12) | move(0,0,.48))
+a1__leaves = ivory(sheet([[(.5,-.12,.62),(.5,0,.54),(.5,.12,.62)],[(1.24,-.44,.98),(1.24,0,.78),(1.24,.44,.98)],[(2.02,-.08,.42),(2.04,0,.36),(2.02,.08,.42)]],t=.07) | radial(4) | rot(0,0,45))
+
+# The first flower.
+def low(m) = face(m,1,0,-.5,1.62)
+a1_turret__stem = gold(sweep(ngon(.16,6),[(0,0,.4),(0,.1,.9),(0,-.28,1.46)]))
+a1_turret__dish = umber(low(dish()))
+a1_turret__petals = team(low(petals()))
+a1_turret__backs = gold(low(backs()))
+a1_turret__seeds = honey(low(seeds(8,.42,0)))
+a1_turret__heart = sunlit(low(seeds(4,.2,45)))
+a1_turret__spots = low(spots())
+
+# Level 2: the second flower, behind it on the left.
+def left(m) = face(m,.94,-1.02,.12,2.54)
+a2_turret__stem = gold(sweep(ngon(.13,6),[(0,.06,.8),(-.3,.34,1.5),(-.94,.3,2.36)]))
+a2_turret__dish = umber(left(dish()))
+a2_turret__petals = team(left(petals()))
+a2_turret__backs = gold(left(backs()))
+a2_turret__seeds = honey(left(seeds(8,.42,0)))
+a2_turret__heart = sunlit(left(seeds(4,.2,45)))
+a2_turret__spots = left(spots())
+
+# Level 3: the third flower, highest of all.
+def high(m) = face(m,1.12,.6,.42,3.26)
+a3_turret__stem = gold(sweep(ngon(.14,6),[(0,.1,1.0),(.1,.54,1.9),(.54,.62,3.06)]))
+a3_turret__dish = umber(high(dish()))
+a3_turret__petals = team(high(petals()))
+a3_turret__backs = gold(high(backs()))
+a3_turret__seeds = honey(high(seeds(8,.42,0)))
+a3_turret__heart = sunlit(high(seeds(4,.2,45)))
+a3_turret__spots = high(spots())
+
+# Level 4: long rays of light rise from the highest flower, golden bees circle the plant.
+def ray(l,a) = extrude2d([(0,0),(l*.45,-.1),(l,0),(l*.45,.1)],0,.05) | move(.6,0,-.12) | rot(0,0,a)
+a4_turret__rays = sunlit(high(ray(.86,-42) | add(ray(.92,6)) | add(ray(1.06,54)) | add(ray(1.15,102)) | add(ray(1.05,150))))
+a4_turret__rays2 = gold(high(ray(.85,-18) | add(ray(.95,30)) | add(ray(1.0,78)) | add(ray(.95,126))))
+def bee(m) = m | move(1.95,0,1.7) | add(m | move(1.85,0,2.5) | rot(0,0,125)) | add(m | move(1.95,0,2.0) | rot(0,0,240))
+a4_spin__pivot = box(.02,.02,.02) | mat("pivot", color=(0,1,0)) | move(0,0,2)
+a4_spin__bees = honey(bee(revolve([(0,-.24),(.13,-.05),(0,.2)],segs=5) | rot(90,0,0)))
+a4_spin__wings = ivory(bee(extrude2d([(0,0),(.36,.02),(.38,.18)],0,.04) | rot(0,-24,0) | move(.05,0,.07) | mirror(x)))
+a4_bob__sun = sunlit(revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=8) | scale(.34,.34,.34) | move(0,0,4.42))

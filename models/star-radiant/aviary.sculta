@@ -1,0 +1,90 @@
+# title 光羽台 / Wing terrace
+# A tree of landing decks: big petals in army colour with golden rims stand out from a porcelain stem, one above the other
+# and turned round it like a winding stair, each with a mirrored perch at its tip and a glowing landing mark; sunwings hover
+# over some of them. Level 1 has two petals and a bud on top, and every level grows one more petal higher up; at level 4
+# the bud has opened into a sun in a turning ring.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def silver(m) = m | mat("mirror", color=(.8,.88,.95), metallic=.9, roughness=.12)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def at2(r,a) = (r*cos(a*pi/180), r*sin(a*pi/180))
+def ngon(r,n) = [at2(r,i*360/n) for i in range(n)]
+def ring(r,h,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n), h) for i in range(n)]
+def arch(w,s) = [(-w,0),(w,0),(w,s),(w*.707,s+w*.707),(0,s+w),(-w*.707,s+w*.707),(-w,s)]
+def gate(w,s,q,d) = extrude2d(arch(w,s),0,d) | rot(90,0,0) | move(0,q+d,.1)
+# A deck is built pointing along x; out() turns it a degrees round the stem at height h, its tip a little raised.
+def out(m,a,h) = m | rot(0,-7,0) | rot(0,0,a) | move(0,0,h)
+def rim() = extrude2d([(.2,-.24),(.9,-.6),(1.6,-.74),(2.12,-.52),(2.4,0),(2.12,.52),(1.6,.74),(.9,.6),(.2,.24)],-.06,.06)
+def deck() = extrude2d([(.3,-.16),(.94,-.46),(1.58,-.58),(2.0,-.4),(2.2,0),(2.0,.4),(1.58,.58),(.94,.46),(.3,.16)],.0,.11)
+def mark() = cyl(.27,.06,segs=6) | move(1.4,0,.12)
+def strut() = sweep([(.12,-.1),(.12,.1),(-.12,.1),(-.12,-.1)],[(.1,0,-.62),(1.5,0,-.03)],scale_end=.5)
+def perch() = sweep([(.05,0),(-.03,.05),(-.03,-.05)],[(2.02,.44*cos(i*pi/5),.06+.5*sin(i*pi/5)) for i in range(6)])
+def lamps() = cone(.1,0,.26,segs=4) | move(1.6,.66,.18) | mirror(y)
+# A sunwing over its landing mark: raised wings, a body with a golden beak, a glowing heart.
+def wings() = extrude2d([(.2,.03),(.14,.46),(-.16,1.0),(-.34,.62),(-.24,.03)],0,.05) | rot(16,0,0) | mirror(y) | move(1.4,0,.46)
+def trunk() = revolve([(0,-.62),(.15,.08),(0,.5)],segs=5) | rot(0,90,0) | move(1.36,0,.46)
+def heart() = cone(.14,.05,.12,segs=5) | move(1.36,0,.6)
+def bud(r,h) = revolve([(r,h),(r*1.25,h+.2),(r*.7,h+.5),(0,h+.72)],segs=8)
+
+# House and stem, all levels.
+a1__foot = umber(cyl(1.28,.14,segs=12) | move(0,0,.07))
+a1__house = ivory(revolve([(1.16,.1),(1.04,.56),(.56,.86),(.38,1.3)],segs=12))
+a1__rim = gold(cyl(1.1,.08,segs=12) | move(0,0,.54))
+a1__windows = honey(box(.12,.3,.26) | move(1.08,0,.34) | radial(6))
+a1__portal = ivory(gate(.6,.44,-1.62,.8))
+a1__trim = gold(gate(.48,.42,-1.66,.3))
+a1__glow = sunlit(gate(.37,.4,-1.69,.2))
+a1__stem = ivory(cone(.38,.32,.8,segs=8,z0=0) | move(0,0,1.2))
+
+# Decks one and two.
+a1__rims = gold(out(rim(),-42,.94) | add(out(rim(),206,1.56)))
+a1__decks = team(out(deck(),-42,.94) | add(out(deck(),206,1.56)))
+a1__marks = honey(out(mark(),-42,.94) | add(out(mark(),206,1.56)))
+a1__struts = ivory(out(strut(),-42,.94) | add(out(strut(),206,1.56)))
+a1__perches = silver(out(perch(),-42,.94) | add(out(perch(),206,1.56)))
+a1__lamps = sunlit(out(lamps(),-42,.94) | add(out(lamps(),206,1.56)))
+a1_bob__pivot = out(box(.02,.02,.02) | mat("pivot", color=(0,1,0)) | move(1.4,0,.4),206,1.56)
+a1_bob__wings = ivory(out(wings(),206,1.56))
+a1_bob__trunk = gold(out(trunk(),206,1.56))
+a1_bob__heart = sunlit(out(heart(),206,1.56))
+u1__bud = gold(bud(.34,1.96))
+
+# Level 2: a third deck.
+a2__stem = ivory(cone(.33,.29,.64,segs=8,z0=0) | move(0,0,1.98))
+a2__ring = gold(cyl(.42,.1,segs=8) | move(0,0,2.0))
+a2__rims = gold(out(rim(),24,2.16))
+a2__decks = team(out(deck(),24,2.16))
+a2__marks = honey(out(mark(),24,2.16))
+a2__struts = ivory(out(strut(),24,2.16))
+a2__perches = silver(out(perch(),24,2.16))
+a2__lamps = sunlit(out(lamps(),24,2.16))
+a2u2__bud = gold(bud(.31,2.58))
+
+# Level 3: a fourth deck with a second sunwing.
+a3__stem = ivory(cone(.3,.26,.64,segs=8,z0=0) | move(0,0,2.6))
+a3__ring = gold(cyl(.39,.1,segs=8) | move(0,0,2.62))
+a3__rims = gold(out(rim(),148,2.78))
+a3__decks = team(out(deck(),148,2.78))
+a3__marks = honey(out(mark(),148,2.78))
+a3__struts = ivory(out(strut(),148,2.78))
+a3__perches = silver(out(perch(),148,2.78))
+a3__lamps = sunlit(out(lamps(),148,2.78))
+a3u3__bud = gold(bud(.28,3.2))
+a3_bob__pivot = out(box(.02,.02,.02) | mat("pivot", color=(0,1,0)) | move(1.4,0,.4),24,2.16)
+a3_bob__wings = ivory(out(wings(),24,2.16))
+a3_bob__trunk = gold(out(trunk(),24,2.16))
+a3_bob__heart = sunlit(out(heart(),24,2.16))
+
+# Level 4: the fifth deck, the open bud with its sun.
+a4__stem = ivory(cone(.27,.2,.96,segs=8,z0=0) | move(0,0,3.22))
+a4__ring = gold(cyl(.36,.1,segs=8) | move(0,0,3.24))
+a4__rims = gold(out(rim(),82,3.4))
+a4__decks = team(out(deck(),82,3.4))
+a4__marks = honey(out(mark(),82,3.4))
+a4__perches = silver(out(perch(),82,3.4))
+a4__calyx = gold(extrude2d([(0,-.12),(.34,-.17),(.62,0),(.34,.17),(0,.12)],0,.06) | rot(0,-42,0) | move(.1,0,4.1) | radial(6))
+a4_bob__sun = sunlit(revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=8) | scale(.38,.38,.38) | move(0,0,4.6))
+a4_spin__ring = gold(sweep(ngon(.07,3),ring(.74,0,14),closed=true) | rot(28,0,0) | move(0,0,4.6))

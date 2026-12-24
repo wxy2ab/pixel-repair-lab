@@ -1,0 +1,82 @@
+# title 光针塔 / Light needle
+# A slender lighthouse on a flaring porcelain foot with petals in army colour. A lit lantern under a domed cap carries a
+# turning crown of glowing needles, the longest ones in front. Level 1 is short with one crown; level 2 is taller, with
+# more needles and golden petals between the others; level 3 puts a second crown above the first and lamps round the foot;
+# level 4 is a great sun lantern high over both crowns, its cap ringed with rising rays.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# A needle of light of length l and thickness w, rooted at radius r and height h in the direction a, rising by u degrees.
+def needle(r,h,w,l,u,a) = cone(w,0,l,segs=4,z0=0) | rot(0,90-u,0) | move(r,0,h) | rot(0,0,a)
+def crown(r,h,w,l,u,n,a) = needle(r,h,w,l,u,a) | radial(n)
+def tip(r,h,l,u,a) = muzzle() | move(r+l*cos(u*pi/180),0,h+l*sin(u*pi/180)) | rot(0,0,a)
+# The needles that shoot: one in the middle, one on either side, two more rising between them.
+def side(r,h,l) = needle(r,h,.11,l*.88,12,-72) | mirror(x)
+def rising(r,h,l) = needle(r,h+.05,.1,l*.8,36,-78) | mirror(x)
+def tips(r,h,l) = tip(r,h,l*.88,12,-72) | mirror(x)
+# Parts of a head at height h, s times as large: the ring the needles sit on, the lantern, its cap and the finial.
+def band(h,s) = cyl(.48*s,.16*s,segs=10) | move(0,0,h)
+def lantern(h,s) = cyl(.33*s,.44*s,segs=8) | move(0,0,h+.28*s)
+def cap(h,s) = revolve([(.54*s,.46*s),(.44*s,.66*s),(.17*s,.81*s),(0,.83*s)],segs=8) | move(0,0,h)
+def finial(h,s) = cone(.09*s,0,.3*s,segs=6) | move(0,0,h+.94*s)
+
+# Foot and shaft, all levels.
+a1__rim = umber(cyl(1.34,.16,segs=14) | move(0,0,.08))
+a1__foot = ivory(revolve([(1.26,.14),(1.2,.32),(.72,.56),(.44,.98),(.33,1.56),(.44,1.7)],segs=12))
+def leaf(a,b,l) = extrude2d([(0,-a),(l*.6,-b),(l,0),(l*.6,b),(0,a)],0,.09) | rot(0,24,0) | move(.6,0,.64) | radial(6)
+a1__petals = team(leaf(.11,.19,.98))
+a1__door = honey(box(.3,.12,.42) | move(0,-.8,.62))
+a1__ring = gold(cyl(.43,.1,segs=10) | move(0,0,1.16))
+
+# Level 1: one crown.
+u1_turret__band = gold(band(1.7,1))
+u1_turret__lantern = honey(lantern(1.7,1))
+u1_turret__cap = team(cap(1.7,1))
+u1_turret__finial = gold(finial(1.7,1))
+u1_turret__needles = sunlit(crown(.4,1.7,.09,.74,16,8,22.5))
+u1_barrel__middle = sunlit(needle(.4,1.7,.11,1.2,12,-90))
+u1_barrel__sides = sunlit(side(.4,1.7,1.16))
+u1_barrel__tips = tips(.4,1.7,1.16)
+
+# Level 2: a taller shaft with a flared gallery, golden petals between the others, more needles.
+a2__leaves = gold(leaf(.1,.2,1.2) | rot(0,0,30))
+a2__shaft = ivory(revolve([(.36,1.6),(.28,2.1),(.46,2.34)],segs=10))
+a2_turret__band = gold(band(2.38,1.08))
+a2_turret__needles = sunlit(crown(.42,2.38,.1,.9,16,10,18))
+a2u2_turret__lantern = honey(lantern(2.38,1.08))
+a2u2_turret__cap = team(cap(2.38,1.08))
+a2u2_turret__finial = gold(finial(2.38,1.08))
+a2_barrel__middle = sunlit(needle(.42,2.38,.12,1.36,12,-90))
+a2_barrel__sides = sunlit(side(.42,2.38,1.36))
+a2u2_barrel__rising = sunlit(rising(.42,2.38,1.36))
+a2_barrel__tips = tips(.42,2.38,1.36)
+
+# Level 3: a second crown above the first, lamps round the foot.
+a3__shaft = ivory(revolve([(.34,2.42),(.28,2.76),(.46,2.94)],segs=10))
+a3__lamps = honey(cone(.16,.09,.5,segs=5) | move(1.56,0,.25) | radial(6))
+a3_turret__band = gold(band(2.98,1.12))
+a3u3_turret__needles = sunlit(crown(.44,2.98,.1,.86,22,10,0))
+a3u3_turret__lantern = honey(lantern(2.98,1.12))
+a3u3_turret__cap = team(cap(2.98,1.12))
+a3u3_turret__finial = gold(finial(2.98,1.12))
+a3u3_barrel__middle = sunlit(needle(.44,2.98,.12,1.3,12,-90))
+a3u3_barrel__sides = sunlit(side(.44,2.98,1.3))
+a3u3_barrel__rising = sunlit(rising(.44,2.98,1.3))
+a3u3_barrel__tips = tips(.44,2.98,1.3)
+
+# Level 4: the sun lantern in a wide burst of needles.
+a4__shaft = ivory(revolve([(.38,3.0),(.32,3.24),(.5,3.46)],segs=10))
+a4_turret__band = gold(cyl(.66,.18,segs=12) | move(0,0,3.52))
+a4_turret__lantern = honey(revolve([(.44,3.56),(.6,3.84),(.44,4.14)],segs=10))
+a4_turret__posts = gold(sweep([(.06,0),(-.03,.05),(-.03,-.05)],[(.5,0,3.56),(.66,0,3.84),(.5,0,4.14)]) | radial(5) | rot(0,0,-54))
+a4_turret__cap = team(revolve([(.72,4.1),(.56,4.36),(.2,4.54),(0,4.58)],segs=10))
+a4_turret__finial = gold(cone(.1,0,.4,segs=6) | move(0,0,4.74))
+a4_turret__burst = sunlit(crown(.6,3.52,.13,1.42,14,12,15))
+a4_turret__rays = sunlit(crown(.68,4.12,.1,.62,38,10,18))
+a4_barrel__middle = sunlit(needle(.6,3.52,.15,1.72,6,-90))
+a4_barrel__rising = sunlit(rising(.6,3.52,2))
+a4_barrel__tips = muzzle() | move(0,-2.28,3.7)

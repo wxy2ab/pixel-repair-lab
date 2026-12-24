@@ -1,0 +1,82 @@
+# title 猎兵机 / Hunter drone
+# Drone of folded armour on two backward-bent legs, 1.45 m: a wedge for a head with one long red slit wrapped around it, a
+# big back plate in army colour, twin short lasers under the chin. Level 2 grows wide swept shoulder blades, level 3 a tall
+# pair of folded antenna blades, level 4 a crown of spikes and long glowing guns.
+# Palette of the dark machines, the same block in every file of this folder.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: side() sweeps an outline [(y,z)] across x, front() an outline [(x,z)] along y; plate() is a sheet of armour with
+# bright chamfered edges around a face in army colour, steel() the same in gunmetal.
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def rimmed(p,h,rim,rise) = edge(extrude2d(p,0,h*8) | inset(top,rim,rise*8))
+def plate(p,h=.03,rim=.035,rise=.02) = rimmed(p,h,rim,rise) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces=top) | scale(1,1,.125)
+def steel(p,h=.03,rim=.03,rise=.02) = rimmed(p,h,rim,rise) | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4, faces=top) | scale(1,1,.125)
+
+# Legs, one joint each, hips at .82: thigh back, shank forward, a split hoof.
+def thigh(k) = sweep([(-.095,-.12),(.095,-.12),(.075,.12),(-.075,.12)],[(k,-.02,.86),(k*1.2,.3,.46)],scale_end=.6)
+def shank(k) = sweep([(-.065,-.09),(.065,-.09),(.03,.08),(-.03,.08)],[(k*1.2,.36,.5),(k*1.2,.0,.08)],scale_end=.85)
+def hock(k) = extrude2d([(.17,.47),(.3,.33),(.42,.36),(.55,.62),(.36,.62)],-.074,.074) | rot(90,0,90) | move(k*1.2,0,0)
+def hoof(k) = extrude2d([(-.03,-.34),(.03,-.34),(.13,.02),(.05,.16),(-.05,.16),(-.13,.02)],0,.11) | bevel(top_rim,.04) | move(k*1.2,0,0)
+legl__thigh = gun(thigh(.2))
+legl__shank = edge(shank(.2))
+legl__hock = black(hock(.2))
+legl__hoof = edge(hoof(.2))
+legl__pivot = pivot() | move(.2,.02,.82)
+legr__thigh = gun(thigh(-.2))
+legr__shank = edge(shank(-.2))
+legr__hock = black(hock(-.2))
+legr__hoof = edge(hoof(-.2))
+legr__pivot = pivot() | move(-.2,.02,.82)
+
+# The hull is where its outlines from the side, from above and from the front meet.
+_plan = extrude2d([(-.07,-.64),(.07,-.64),(.31,-.1),(.35,.18),(.2,.42),(-.2,.42),(-.35,.18),(-.31,-.1)],.5,1.6)
+_face = front([(-.16,.78),(.16,.78),(.36,1.0),(.2,1.34),(-.2,1.34),(-.36,1.0)],1)
+body__hull = gun(side([(-.64,.94),(-.62,1.04),(-.2,1.2),(.28,1.3),(.42,1.12),(.3,.84),(-.2,.78),(-.5,.86)],.5) | intersect(_plan) | intersect(_face))
+body__slit = eye(extrude2d([(0,-.7),(.05,-.69),(.35,-.08),(.33,.02),(.02,-.58),(-.02,-.58),(-.33,.02),(-.35,-.08),(-.05,-.69)],.975,1.03))
+body__hips = black(cyl(.09,.44,segs=6,axis=x) | move(0,.02,.82))
+# Back plate: one sheet folded along the middle, a swallow's tail behind.
+body__plate = plate([(.012,-.44),(.3,-.12),(.52,.5),(.22,.42),(.012,.2)],.04,.035,.025) | rot(13,17,0) | mirror(x) | move(0,.02,1.32)
+
+# Two hot vents and copper lines at the back.
+body__vents = eye(box(.09,.05,.1) | rot(16,0,0) | move(.11,.37,1.14) | mirror(x))
+body__lines = copper(box(.03,.42,.03) | rot(-4,0,0) | move(.33,.04,1.09) | mirror(x))
+
+gun__pivot = pivot() | move(0,-.12,.86)
+gun__pods = black(box(.12,.36,.13) | bevel(vertical,.03) | move(.21,-.3,.84) | mirror(x))
+gun__barrels = edge(cyl(.04,.3,segs=6,axis=y) | move(.21,-.6,.84) | mirror(x))
+u3_gun__tips = ember(cyl(.05,.07,segs=6,axis=y) | move(.21,-.74,.84) | mirror(x))
+u3_gun__pivot = pivot() | move(0,-.12,.86)
+u3_gun__muzzle = muzzle() | move(.21,-.8,.84)
+u3_gun__muzzle2 = muzzle() | move(-.21,-.8,.84)
+
+# Level 2: wide angular shoulder blades, each on a black arm: a dark root, a red seam and a tip in army colour.
+def blade(m) = m | rot(4,32,0) | move(.4,-.06,1.24) | mirror(x)
+a2__roots = blade(steel([(-.1,-.22),(.09,-.29),(.05,.27),(-.06,.26)],.05,.03,.025))
+a2__glow = eye(blade(box(.06,.5,.04) | rot(0,0,5) | move(.1,-.01,.025)))
+a2__blades = blade(plate([(.17,-.3),(.56,.06),(.52,.42),(.24,.3),(.12,.28)],.05,.04,.03))
+a2__arms = black(sweep([(-.1,-.05),(.1,-.05),(.06,.05),(-.06,.05)],[(.2,.0,1.02),(.62,.0,1.08)],scale_end=.7) | mirror(x))
+
+# Level 3: a tall pair of folded antenna blades, a red line up the front of each.
+def antenna(m) = m | rot(-24,15,0) | move(.18,.32,1.24)
+a3__antennas = edge(antenna(sweep([(.13,0),(-.02,-.05),(-.12,0),(-.02,.03)],[(0,0,0),(0,0,.5),(0,.05,1.0)],scale_end=.1)) | mirror(x))
+a3__seams = ember(antenna(box(.05,.03,.62) | rot(-9.5,0,0) | move(.012,-.065,.36)) | mirror(x))
+a3__socket = black(box(.46,.2,.16) | bevel(vertical,.06) | move(0,.33,1.26))
+
+# Level 4: a crown of bright spikes around a hot core on the neck, and long guns with a glowing heart.
+a4__crown = edge(cone(.075,0,.46,segs=4,z0=0) | rot(0,26,0) | move(.13,0,0) | radial(6) | rot(0,0,30) | move(0,-.08,1.28))
+a4__core = ember(revolve([(0,-.1),(.12,.02),(0,.2)],segs=6) | move(0,-.08,1.34))
+a4_gun__pivot = pivot() | move(0,-.12,.86)
+a4_gun__rails = edge(box(.04,.68,.08) | move(.055,0,0) | mirror(x) | move(.21,-.86,.84) | mirror(x))
+a4_gun__cores = ember(box(.066,.72,.11) | move(.21,-.88,.84) | mirror(x))
+a4_gun__muzzle = muzzle() | move(.21,-1.26,.84)
+a4_gun__muzzle2 = muzzle() | move(-.21,-1.26,.84)

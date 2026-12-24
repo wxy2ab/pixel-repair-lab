@@ -1,0 +1,53 @@
+# title 隼式战机 / Falcon fighter
+# Small swept-wing fighter, 2.3 m across: a white needle body, falcon wings in army colour with pale leading edges, two
+# canted tail fins, orange-tipped missiles under the wings and one bright jet.
+# Level 2 ends the wings in long pods with an engine and a missile each, level 3 mounts two more engines on the back under tall
+# fins, level 4 carries two glowing javelins on the wings, gold leading edges and the golden beak of a falcon.
+def hull(m) = m | mat("hull", color=(.74,.79,.87), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def dark(m) = m | mat("gunmetal", color=(.17,.2,.27), metallic=.6, roughness=.45)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def visor(m) = m | mat("visor", color=(.62,.95,1), emissive=(.6,.95,1))
+def warhead(m) = m | mat("warhead", color=(1,.42,.1), roughness=.5, emissive=(.42,.14,.02))
+
+body__needle = pale(revolve([(.02,0),(.13,.32),(.2,.86),(.21,1.4),(.14,1.86)],segs=8) | scale(1,.82,1) | rot(-90,0,0) | move(0,-1.12,.3))
+body__cockpit = visor(revolve([(.02,0),(.1,.2),(.09,.42),(.02,.6)],segs=6) | rot(-90,0,0) | move(0,-.72,.42))
+body__intakes = dark(box(.2,.52,.2) | move(.24,.08,.28) | mirror(x))
+body__wings = team(extrude2d([(.16,-.34),(.42,-.2),(1.14,.62),(1.15,.86),(.94,.78),(.5,.52),(.16,.56)],-.035,.035) | rot(0,-3,0) | move(0,0,.3) | mirror(x))
+body__edges = pale(extrude2d([(.2,-.42),(.46,-.26),(1.19,.6),(1.1,.6),(.42,-.14),(.2,-.26)],-.05,.05) | rot(0,-3,0) | move(0,0,.3) | mirror(x))
+body__canards = team(extrude2d([(.1,-.72),(.42,-.5),(.42,-.42),(.1,-.46)],-.025,.025) | move(0,0,.32) | mirror(x))
+u2__fins = teamdark(extrude2d([(0,0),(.46,0),(.62,.4),(.42,.4)],-.025,.025) | rot(90,0,90) | rot(0,24,0) | move(.17,.34,.38) | mirror(x))
+body__missiles = hull(cyl(.055,.56,segs=6,axis=y,at=[(.56,.02,.17),(.8,.28,.17)]) | mirror(x))
+body__tips = warhead(cone(.06,.01,.18,segs=6,at=[(.56,.17,.35),(.8,.17,.09)]) | rot(90,0,0) | mirror(x))
+body__pylons = dark(box(.04,.24,.16,at=[(.56,.12,.24),(.8,.38,.25)]) | mirror(x))
+body__belly = dark(box(.22,.9,.2) | move(0,.1,.1))
+body__nozzle = dark(cone(.17,.2,.18,segs=8) | rot(90,0,0) | move(0,.76,.3))
+body__jet = visor(revolve([(.15,0),(.12,.16),(0,.5)],segs=8) | rot(-90,0,0) | move(0,.82,.3))
+u3_gun__muzzle = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(.56,-.46,.17)
+u3_gun__muzzle2 = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(-.56,-.46,.17)
+
+# Level 2: outer wing panels and a pod on either tip, missile in front, engine behind.
+a2__panels = pale(extrude2d([(.96,.3),(1.34,.42),(1.34,.98),(1.04,.9)],-.05,.05) | rot(0,-3,0) | move(0,0,.3) | mirror(x))
+a2__pods = hull(revolve([(.1,0),(.15,.22),(.15,.86),(.1,1.06)],segs=6) | rot(-90,0,0) | move(1.4,.08,.23) | mirror(x))
+a2__bands = team(cyl(.165,.3,segs=6,axis=y) | move(1.4,.62,.23) | mirror(x))
+a2__noses = warhead(revolve([(.11,0),(.1,.16),(0,.36)],segs=6) | rot(90,0,0) | move(1.4,.1,.23) | mirror(x))
+a2__jets = visor(cone(.08,.02,.34,segs=6) | rot(-90,0,0) | move(1.4,1.28,.23) | mirror(x))
+a2_gun__muzzle = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(1.4,-.32,.23)
+a2_gun__muzzle2 = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(-1.4,-.32,.23)
+
+# Level 3: two engines on the back and tall fins growing out of them.
+a3__engines = hull(revolve([(.12,0),(.17,.2),(.17,.8),(.13,1.0)],segs=8) | rot(-90,0,0) | move(.23,.2,.5) | mirror(x))
+a3__inlets = dark(cone(.1,.14,.1,segs=8) | rot(-90,0,0) | move(.23,.17,.5) | mirror(x))
+a3__flames = visor(cone(.13,.02,.46,segs=6) | rot(-90,0,0) | move(.23,1.42,.5) | mirror(x))
+a3__fins = team(extrude2d([(.5,0),(1.08,0),(1.5,.9),(1.2,.9)],-.03,.03) | rot(90,0,90) | rot(0,20,0) | move(.27,0,.58) | mirror(x))
+
+# Level 4: the javelins on their rails, gold on every leading edge, and the beak.
+def gilt(m) = m | mat("gilt", color=(1,.78,.28), emissive=(.35,.24,.04), metallic=.7, roughness=.3)
+a4__rails = dark(box(.08,.6,.12) | move(.6,.12,.4) | mirror(x))
+a4__javelins = visor(revolve([(.05,0),(.1,.24),(.09,.9),(0,1.34)],segs=6) | rot(90,0,0) | move(.6,.46,.5) | mirror(x))
+a4__collars = gilt(cyl(.125,.07,segs=6,axis=y) | move(.6,-.2,.5) | mirror(x))
+a4__edges = gilt(extrude2d([(.17,-.5),(.47,-.31),(1.3,.4),(1.3,.47),(.45,-.24),(.17,-.43)],-.08,.08) | rot(0,-3,0) | move(0,0,.3) | mirror(x))
+a4__beak = gilt(revolve([(0,0),(.09,.2),(.155,.4)],segs=8) | scale(1,.82,1) | rot(-90,0,0) | move(0,-1.24,.3))
+a4__caps = gilt(extrude2d([(1.17,.86),(1.5,.86),(1.53,.94),(1.2,.94)],-.05,.05) | rot(90,0,90) | rot(0,20,0) | move(.27,0,.58) | mirror(x))
+a4_gun__muzzle = box(.02,.02,.02,at=[(.6,-.92,.5),(-.6,-.92,.5)]) | mat("muzzle", color=(0,0,1))

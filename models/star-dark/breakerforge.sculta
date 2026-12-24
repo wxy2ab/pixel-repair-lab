@@ -1,0 +1,100 @@
+# title 灭星熔炉 / Breaker forge
+# An eight-sided pit of molten metal between four huge hooked claws, out of which a Worldbreaker is lifted, the four-legged
+# engine of this race. Level 1 shows its head and the four armour kites of its back in the melt; level 2 the hull with the
+# cannon mouth, and talons on the claws; level 3 its legs and back blades, with shields in army colour on the claws and two
+# stacks behind; level 4 the finished engine hangs free over the pit in a turning ring of sparks.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+# Black walls whose upward facets are a lighter grey.
+def hull(m) = black(m) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top)
+# A plate of outline p and thickness t with a silver border of width w: field in army colour, in black.
+def plate(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def flag(p,t,w) = plate(p,t,w) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+# The claws stand in pairs left and right, the legs and kites of the giant reach out between them.
+def corners(m) = m | rot(0,0,64) | mirror(x) | mirror(y)
+def quarters(m) = m | rot(0,0,54) | mirror(x) | mirror(y)
+# The Worldbreaker at a good half of its size, the belly of its hull at height h.
+def trunk(h) = gun(side([(-.62,.25),(-.66,.55),(-.3,.95),(.4,1.05),(.88,.78),(.8,.2),(.4,0),(-.4,0)],2) | intersect(front([(-.34,0),(.34,0),(.62,.5),(.34,1.05),(-.34,1.05),(-.62,.5)],2))) | move(0,0,h)
+def head(h) = black(side([(-1.02,.64),(-.98,.76),(-.5,1.1),(.1,1.2),(.1,.8),(-.5,.58)],.5) | intersect(extrude2d([(-.06,-1.1),(.06,-1.1),(.36,-.5),(.3,.1),(-.3,.1),(-.36,-.5)],0,3))) | move(0,0,h)
+def slit(h) = eye(extrude2d([(0,-1.12),(.4,-.5),(.36,-.36),(0,-.96),(-.36,-.36),(-.4,-.5)],.68,.77)) | move(0,0,h)
+# Army colour with a duller finish, for plates that would mirror the sun.
+def dull(m) = m | mat("team dull", color=(1,0,1), metallic=.5, roughness=.75, faces="inner")
+def kites(h,r,a,k) = quarters(dull(flag([(0,0),(.42*k,-.36*k),(1.1*k,0),(.42*k,.36*k)],.08,.07)) | rot(0,a,0) | move(r,0,h))
+def spine(h) = eye(box(.3,.12,.1,at=[(0,-.12,1.12),(0,.14,1.12)])) | move(0,0,h)
+def maw(h) = black(cyl(.3,.8,segs=6,axis=y) | move(0,-.8,h+.4))
+def collar(h) = edge(cyl(.4,.16,segs=6,axis=y) | move(0,-1.12,h+.4))
+def throat(h) = ember(cyl(.27,.1,segs=6,axis=y) | move(0,-1.2,h+.4))
+def jaws(h) = edge(cone(.13,0,.6,segs=3) | rot(90,0,0) | move(.26,-1.42,h+.64) | add(cone(.13,0,.6,segs=3) | rot(90,0,0) | move(.26,-1.42,h+.16))) | mirror(x)
+def legs(h) = quarters(gun(sweep([(-.14,-.14),(.14,-.14),(.14,.14),(-.14,.14)],[(.3,0,.5),(.9,0,1.0),(.96,0,-.8)],scale_end=.7))) | move(0,0,h)
+def blades(h) = edge(front([(.14,.85),(.34,.95),(.72,2.0),(.2,1.4)],.05) | rot(-14,0,0) | move(0,.3,h)) | mirror(x)
+
+# The pit and its claws, all levels.
+a1__pit = hull(pipe(1.86,1.34,.8,segs=8) | rot(0,0,22.5) | move(0,0,.4))
+a1__melt = eye(cyl(1.4,.1,segs=8) | rot(0,0,22.5) | move(0,0,.46))
+a1__core = ember(cyl(1.05,.1,segs=8) | rot(0,0,22.5) | move(0,0,.52))
+a1__claws = corners(black(side([(-2.6,0),(-2.66,.8),(-2.42,1.5),(-1.8,1.95),(-1.2,1.7),(-1.8,1.5),(-2.1,1.1),(-2.14,.7),(-1.7,.45),(-1.7,0)],.3)) | mat("team dull", color=(1,0,1), metallic=.5, roughness=.75, faces=top))
+a1__ridges = corners(edge(side([(-2.62,.2),(-2.7,.82),(-2.46,1.56),(-1.82,2.04),(-1.08,1.68),(-1.8,1.9),(-2.36,1.46),(-2.6,.8)],.06)))
+a1__gate = hull(front([(-.62,0),(.62,0),(.62,.7),(.42,1.02),(-.42,1.02),(-.62,.7)],.3) | move(0,-1.82,0))
+a1_door__door = gun(box(.74,.06,.66) | move(0,-2.13,.36))
+a1__doorglow = eye(box(.86,.04,.76) | move(0,-2.11,.4))
+
+# Level 1: head and back in the melt.
+u1__trunk = trunk(0)
+u1__head = head(0)
+u1__slit = slit(0)
+u1__kites = kites(1.24,.3,14,1.16)
+u1__spine = spine(0)
+
+# Level 2: hull and cannon on a column, talons on the claws.
+a2__talons = corners(edge(side([(-2.3,1.3),(-2.86,2.0),(-2.6,2.8),(-2.36,2.06)],.1)))
+a2u2__column = black(cyl(.36,.9,segs=6) | move(0,.05,.8))
+a2u2__trunk = trunk(1.05)
+a2u2__head = head(1.05)
+a2u2__slit = slit(1.05)
+a2u2__kites = kites(2.32,.3,14,1.22)
+a2u2__spine = spine(1.05)
+a2u2__maw = maw(1.05)
+a2u2__collar = collar(1.05)
+a2u2__throat = throat(1.05)
+a2u2__jaws = jaws(1.05)
+
+# Level 3: it stands on its legs in the melt; shields on the claws and two stacks behind.
+a3__shields = corners(flag([(-.5,-.5),(.5,-.5),(.62,.1),(0,.78),(-.62,.1)],.08,.07) | rot(48,0,0) | move(0,-2.5,1.86))
+a3__stacks = black(cone(.34,.2,2.3,segs=6) | move(.7,1.95,1.6)) | mirror(x)
+a3__fires = ember(cone(.15,0,.4,segs=4) | move(.7,1.95,2.9)) | mirror(x)
+a3u3__trunk = trunk(1.3)
+a3u3__head = head(1.3)
+a3u3__slit = slit(1.3)
+a3u3__kites = kites(2.72,.34,12,1.3)
+a3u3__spine = spine(1.3)
+a3u3__maw = maw(1.3)
+a3u3__collar = collar(1.3)
+a3u3__throat = throat(1.3)
+a3u3__jaws = jaws(1.3)
+a3u3__legs = legs(1.3)
+a3u3__blades = blades(1.3)
+
+# Level 4: finished, it hangs free over the pit in a ring of sparks.
+a4_bob__trunk = trunk(2.35)
+a4_bob__head = head(2.35)
+a4_bob__slit = slit(2.35)
+a4_bob__kites = kites(3.78,.34,12,1.4)
+a4_bob__spine = spine(2.35)
+a4_bob__maw = maw(2.35)
+a4_bob__collar = collar(2.35)
+a4_bob__throat = throat(2.35)
+a4_bob__jaws = jaws(2.35)
+a4_bob__legs = legs(2.35)
+a4_bob__blades = blades(2.6)
+a4_bob__pivot = pivot() | move(0,0,2.6)
+a4_spin__ring = copper(pipe(1.52,1.38,.1,segs=6) | move(0,0,2.1))
+a4_spin__sparks = ember(cone(.16,0,.22,segs=4) | move(1.44,0,.09) | radial(4) | move(0,0,2.1))

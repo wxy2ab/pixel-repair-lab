@@ -1,0 +1,60 @@
+# title 前线传送门 / Front gate
+# A stone ring 4 m high that stands upright and faces -Y, filled with a whirl of thin blades of light, with a carpeted
+# flight of steps in front. The whirl and the keystone wear the army colour. Level 2 adds an outer bronze arch and two
+# lamp pylons; level 3 a golden lining and a crown of fins; level 4 two horns that hold a turning halo over the gate.
+def sand(m) = m | mat("sandstone", color=(.74,.65,.49), roughness=.85)
+def pale(m) = m | mat("pale sandstone", color=(.86,.78,.61), roughness=.8)
+def shade(m) = m | mat("dark sandstone", color=(.5,.43,.32), roughness=.9)
+def bronze(m) = m | mat("bronze", color=(.64,.44,.21), metallic=.6, roughness=.38)
+def gold(m) = m | mat("gold", color=(.98,.74,.32), metallic=.7, roughness=.3)
+def glow(m) = m | mat("relic light", color=(.35,1,.88), emissive=(.35,1,.88))
+def far(m) = m | mat("far side", color=(.4,0,.4), roughness=.7)
+def hot(m) = m | mat("gate heart", color=(.94,1,1), emissive=(.94,1,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def ahead(m) = m | rot(90,0,0)
+def aside(m) = m | rot(90,0,90)
+def octo(a,b,c) = [(-a+c,-b),(a-c,-b),(a,-b+c),(a,b-c),(a-c,b),(-a+c,b),(-a,b-c),(-a,-b+c)]
+def arc(R,r,a0,a1,n) = [(((R+r)/2-(R-r)/2*(i-n-.5)/abs(i-n-.5))*cos(rad(a0+(a1-a0)*(n+.5-abs(i-n-.5))/n)),((R+r)/2-(R-r)/2*(i-n-.5)/abs(i-n-.5))*sin(rad(a0+(a1-a0)*(n+.5-abs(i-n-.5))/n))) for i in range(2*n+2)]
+# Puts a block on the ring, a degrees from its top.
+def onring(m,R,a) = m | move(0,0,R) | rot(0,a,0) | move(0,0,2.1)
+
+# Level 1.
+a1__edge = team(extrude2d(octo(2.16,1.16,.6),0,.18))
+a1__dais = shade(extrude2d(octo(1.98,.98,.5),0,.38) | bevel(top_rim,.1))
+a1__steps = sand(aside(extrude2d([(-1.86,0),(-1.86,.13),(-1.46,.13),(-1.46,.26),(-.9,.26),(-.9,0)],-1.0,1.0)))
+a1__carpet = team(aside(extrude2d([(-1.92,0),(-1.92,.18),(-1.5,.18),(-1.5,.31),(-1.02,.31),(-1.02,.43),(-.3,.43),(-.3,0)],-.42,.42)))
+a1__ring = sand(ahead(pipe(1.88,1.5,.6,segs=14)) | move(0,0,2.1))
+u2__lining = bronze(ahead(pipe(1.56,1.4,.74,segs=14)) | move(0,0,2.1))
+a1__far = far(ahead(cyl(1.46,.1,segs=14)) | move(0,0,2.1))
+a1_gear__axis = pivot() | move(0,0,2.1)
+a1_gear__whirl = teamlamp(ahead(extrude2d([(.16,.1),(.5,-.3),(1.0,-.34),(1.36,0),(1.0,-.14),(.58,-.08)],-.11,.11) | radial(7)) | move(0,0,2.1))
+a1_gear__heart = hot(ahead(cone(.3,.3,.3,segs=8)) | move(0,0,2.1))
+a1__key = team(onring(box(.58,.9,.7),1.72,0) | add(onring(box(.48,.78,.58),1.71,20)) | add(onring(box(.48,.78,.58),1.71,-20)))
+a1__clamps = bronze(onring(box(.36,.78,.56),1.7,52) | add(onring(box(.36,.78,.56),1.7,104)) | mirror(x))
+a1__runes = glow(onring(box(.12,.64,.24),1.7,36) | add(onring(box(.12,.64,.24),1.7,78)) | mirror(x))
+a1__feet = shade(ahead(extrude2d([(1.02,.36),(1.96,.36),(1.96,.8),(1.72,1.16)],-.4,.4)) | mirror(x))
+
+# Level 2: an outer arch and two lamp pylons.
+a2__arch = bronze(ahead(extrude2d(arc(2.24,1.96,-28,208,10),-.2,.2)) | move(0,0,2.1))
+def pylon(m) = m | move(1.68,-.98,0) | mirror(x)
+a2__plinths = shade(pylon(box(.58,.58,.44) | move(0,0,.22)))
+a2__pylons = pale(pylon(cone(.4,.26,1.7,segs=4) | rot(0,0,45) | move(0,0,1.28)))
+a2__collars = team(pylon(cone(.4,.38,.22,segs=4) | rot(0,0,45) | move(0,0,1.0)))
+a2_bob__lamps = teamlamp(pylon(revolve([(0,2.2),(.28,2.5),(0,2.94)],segs=6)))
+
+# Level 3: a golden lining and a crown of fins along the arch.
+a3__lining = gold(ahead(pipe(1.58,1.36,.78,segs=14)) | move(0,0,2.1))
+a3__fins = team(ahead(extrude2d([(-.2,2.16),(.2,2.16),(.05,2.72),(-.05,2.72)],-.12,.12) | rot(0,0,32) | add(extrude2d([(-.2,2.16),(.2,2.16),(.05,2.72),(-.05,2.72)],-.12,.12) | rot(0,0,62))) | mirror(x) | move(0,0,2.1))
+a3__crest = gold(ahead(extrude2d([(-.5,2.0),(.5,2.0),(.24,2.4),(0,2.86),(-.24,2.4)],-.2,.2)) | move(0,0,2.1))
+a3__gem = teamlamp(ahead(extrude2d([(0,2.08),(.17,2.3),(0,2.6),(-.17,2.3)],-.26,.26)) | move(0,0,2.1))
+a3__lines = glow(box(.12,.9,.06) | rot(0,0,38) | move(1.34,-.62,.38) | mirror(x) | add(box(.12,.8,.06) | rot(0,0,-38) | move(1.34,.62,.38) | mirror(x)))
+
+# Level 4: horns holding a turning halo, and a star between them.
+a4__horns = pale(ahead(extrude2d([(2.0,.3),(2.3,.1),(2.66,1.2),(2.6,2.2),(2.24,2.95),(1.5,3.5),(1.96,2.6),(2.16,1.9),(2.18,1.2)],-.24,.24)) | mirror(x) | move(0,0,2.1))
+a4__bands = gold(box(.62,.6,.26) | rot(0,-4,0) | move(2.4,0,3.62) | mirror(x) | add(box(.56,.58,.22) | rot(0,-34,0) | move(2.2,0,4.76) | mirror(x)))
+a4_spin__halo = gold(pipe(1.34,1.12,.18,segs=12) | move(0,0,5.3))
+a4_spin__sparks = teamlamp(cone(.18,0,.62,segs=4) | move(1.23,0,5.66) | radial(6))
+a4_bob__star = hot(revolve([(0,4.86),(.36,5.3),(0,5.96)],segs=6))
+a4_bob__petals = teamlamp(cone(.15,0,.6,segs=4,z0=.24) | rot(0,90,0) | radial(4) | move(0,0,5.3))

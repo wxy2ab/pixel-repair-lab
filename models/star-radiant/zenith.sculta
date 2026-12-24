@@ -1,0 +1,70 @@
+# title 落阳舟 / Sunset barge
+# A crescent boat, 3.3 m long, whose prow and stern curl up like the horns of the moon, with a deck in army colour between
+# golden gunwales. In its middle hangs a heavy little sun in a golden ring, held by four claws that open to let it fall.
+# Level 2 spreads a fan of sails to each side, level 3 puts the sun into a casing in army colour and raises lanterns on tall
+# curved posts and two sails at the stern, level 4 swells the sun and gives it a crown of flames.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: petal() and spike() stand along Z, w half wide, t half thick and l long; limb() is an arm along a line of points;
+# coin() and gem() lie flat. ball() is a sun with facets, made twice, one a little turned against the other.
+def petal(w,t,l) = cone(.45,1,.58,segs=4) | move(0,0,.29) | add(cone(1,0,.42,segs=4) | move(0,0,.79)) | scale(w,t,l)
+def spike(w,t,l) = cone(1,0,1,segs=4) | move(0,0,.5) | scale(w,t,l)
+def limb(p,r) = sweep([(r,0),(0,r),(-r,0),(0,-r)],p)
+def coin(r,h,n=10) = cyl(r,h,segs=n)
+def gem(r,t,n=6) = revolve([(0,-t),(r,0),(0,t)],segs=n)
+# staves() are the six shells that lie round such a sun and leave its top free.
+def ball(r) = revolve([(0,-r),(.72*r,-.7*r),(r,0),(.72*r,.7*r),(0,r)],segs=6)
+def staves(r) = revolve([(.72*r,-.7*r),(r,0),(.72*r,.7*r),(.36*r,.87*r)],segs=6) | rot(0,0,30)
+
+# Hull, gunwale and deck: cross-sections from stern to prow. w is half the width there, b the keel and d the deck.
+def rib(y,w,b,d) = (y,[(0,d),(-w,d),(-.88*w,.45*b+.55*d),(-.5*w,.9*b+.1*d),(0,b),(.5*w,.9*b+.1*d),(.88*w,.45*b+.55*d),(w,d)])
+def slab(y,w,d,t) = (y,[(0,d),(-w,d),(-w,d-t),(w,d-t),(w,d)])
+def ship(m) = m | rot(90,0,0)
+body__hull = ivory(ship(loft([rib(-1.6,.04,1.28,1.38),rib(-1.36,.24,.76,1.02),rib(-.85,.5,.34,.7),rib(0,.64,.14,.54),rib(.85,.5,.34,.7),rib(1.4,.24,.82,1.08),rib(1.72,.04,1.48,1.58)],segs=8)))
+body__gunwale = gold(ship(loft([slab(-1.55,.05,1.36,.1),slab(-1.36,.19,1.05,.1),slab(-.85,.4,.735,.1),slab(0,.53,.575,.1),slab(.85,.4,.735,.1),slab(1.4,.19,1.11,.1),slab(1.66,.05,1.55,.1)],segs=8)))
+body__deck = team(ship(loft([slab(-1.5,.03,1.3,.1),slab(-1.34,.12,1.08,.1),slab(-.85,.31,.77,.1),slab(0,.44,.61,.1),slab(.85,.31,.77,.1),slab(1.38,.12,1.14,.1),slab(1.6,.03,1.46,.1)],segs=8)))
+body__tips = honey(gem(.09,.15) | move(0,-1.72,1.62) | add(gem(.09,.15) | move(0,1.6,1.42)))
+
+# The sun in its ring.
+body__ring = gold(coin(.7,.12,12) | move(0,0,.6))
+u3__sun = honey(ball(.55) | move(0,0,.55))
+u2__facets = sunlit(ball(.545) | rot(0,0,30) | move(0,0,.55))
+u3__claws = gold(sweep([(.075,0),(0,.05),(-.075,0),(0,-.05)],[(.62,0,.6),(.62,0,.88),(.42,0,1.08),(.2,0,1.15)],scale_end=.35) | rot(0,0,45) | radial(4))
+u3__muzzle = muzzle() | move(0,0,-.08)
+
+# Sails, swept back.
+def sail(m,yaw,tilt,y) = m | rot(0,0,90) | rot(0,tilt,0) | rot(0,0,yaw) | move(.46,y,.56) | mirror(x)
+u1__sails = ivory(sail(petal(.2,.05,.66),26,78,.12))
+u1__sailtrims = gold(sail(petal(.24,.028,.72),26,78,.12))
+
+# Level 2: a fan of three sails on each side.
+a2__front = ivory(sail(petal(.24,.055,1.1),4,80,-.06))
+a2__fronttrim = gold(sail(petal(.28,.03,1.16),4,80,-.06) | move(0,0,-.005))
+a2__middle = team(sail(petal(.24,.06,1.2),30,76,.06))
+a2__middletrim = gold(sail(petal(.28,.032,1.26),30,76,.06) | move(0,0,-.005))
+a2__rear = ivory(sail(petal(.22,.055,1.04),56,80,.16))
+a2__reartrim = gold(sail(petal(.26,.03,1.1),56,80,.16) | move(0,0,-.005))
+
+# Level 3: a casing of six staves for the sun, lanterns on curved posts and a pair of raised sails at the stern.
+a3u3__staves = team(staves(.565) | move(0,0,.55))
+a3u3__collar = gold(coin(.29,.09,8) | move(0,0,1.02))
+a3u3__eye = sunlit(gem(.235,.11,8) | move(0,0,1.055))
+def tail(m) = m | rot(-44,0,0) | rot(0,34,0) | rot(0,0,-14) | move(.1,.86,.74) | mirror(x)
+a3__tails = team(tail(petal(.23,.055,1.16)))
+a3__tailtrims = gold(tail(petal(.27,.03,1.22)))
+a3__posts = gold(limb([(0,-1.64,1.4),(0,-1.84,1.9),(0,-1.6,2.28),(0,-1.3,2.2)],.05) | add(limb([(0,1.5,1.2),(0,1.72,1.72),(0,1.5,2.1),(0,1.2,2.02)],.05)))
+a3__lamps = honey(gem(.18,.24) | move(0,-1.28,1.94) | add(gem(.18,.24) | move(0,1.18,1.76)))
+a3__caps = gold(cone(.18,.04,.15,segs=6) | move(0,-1.28,2.14) | add(cone(.18,.04,.15,segs=6) | move(0,1.18,1.96)))
+
+# Level 4: a larger sun with a crown of flames.
+a4__sun = honey(ball(.7) | move(0,0,.7))
+a4__staves = team(staves(.72) | move(0,0,.7))
+a4__collar = gold(coin(.43,.1,8) | move(0,0,1.27))
+a4__eye = sunlit(gem(.365,.19,8) | move(0,0,1.31))
+a4__flames = honey(spike(.075,.13,.72) | rot(0,74,0) | radial(12,r=.6) | move(0,0,.62))
+a4__claws = gold(sweep([(.09,0),(0,.06),(-.09,0),(0,-.06)],[(.66,0,.6),(.78,0,.98),(.58,0,1.3),(.32,0,1.42)],scale_end=.35) | rot(0,0,45) | radial(4))
+a4__muzzle = muzzle() | move(0,0,-.1)

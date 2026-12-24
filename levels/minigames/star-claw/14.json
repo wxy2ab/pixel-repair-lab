@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-14",
+  "game": "star-claw",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "黄沙围城",
+    "en": "Siege in the Dust"
+  }
+}

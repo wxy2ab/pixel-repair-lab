@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-50",
+  "game": "star-claw",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "彗星两半",
+    "en": "Two Halves of a Comet"
+  }
+}

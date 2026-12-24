@@ -1,0 +1,89 @@
+# title 陨星祭坛 / Starfall altar
+# The doom tower: a stepped altar with a painted step, 5.3 m across, in a ring of leaning monoliths. Over it floats an
+# asteroid of pale plates with pink fire in the cracks between them, and shards of crystal circle it. At level 1 it is a
+# boulder between three stones; every level brings two more stones and a bigger asteroid that hangs higher; at level 4
+# it is as wide as a house, its top at 4.9 m, with a second circle of shards.
+# Palette of the meteor folk, the same block in every building of this folder. `ice` and `glass` are the crystal, `opal` the
+# star and `blush` the rose with less light of their own, so that the sun can draw their facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.03,.08,.1), metallic=.5, roughness=.25)
+def glass(m) = m | mat("glass", color=(.5,.93,1), emissive=(.14,.3,.34))
+def opal(m) = m | mat("opal", color=(.88,1,1), emissive=(.28,.32,.32))
+def blush(m) = m | mat("blush", color=(1,.5,.86), emissive=(.34,.15,.28))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+def put(m,a,r,h) = m | move(0,-r,h) | rot(0,0,a)
+def shard(r,h) = cone(r,0,h,segs=5) | move(0,0,h/2)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=6)
+# A monolith of width w and height h leans inwards over the altar, cut off level where it meets the ground; sleeve() is
+# the painted band round it.
+def lean(m,a) = m | rot(-12,0,0) | move(0,-2.42,0) | rot(0,0,a)
+def mono(w,h,a) = lean(extrude2d([(-w*.5,-.1),(w*.5,-.1),(w*.42,h*.8),(w*.12,h),(-w*.4,h*.86)],-.2,.2) | rot(90,0,0),a) | intersect(box(9,9,6) | move(0,0,3))
+def sleeve(w,h) = extrude2d([(-w*.51,h*.36),(w*.51,h*.36),(w*.47,h*.72),(-w*.47,h*.72)],-.25,.25) | rot(90,0,0)
+# The asteroid of size s at height z: the fire inside, four plates round the top and four round the bottom, which differ
+# in width and in how far they stick out.
+def tilt(m,s,z) = m | scale(s,s,s) | rot(10,-8,0) | move(0,0,z)
+def fire(s,z) = tilt(revolve([(0,-.42),(.33,-.26),(.54,-.01),(.42,.36),(0,.55)],segs=7),s,z)
+def ball(a,e,r) = (r*cos(e*pi/180)*sin(a*pi/180), -r*cos(e*pi/180)*cos(a*pi/180), r*sin(e*pi/180))
+def upper(a,d,r) = sheet([[ball(a-d,3,r),ball(a+d,6,r+.03)],[ball(a-d,45,r+.05),ball(a+d,42,r+.02)],[ball(a-d*.8,78,r-.02),ball(a+d*.8,78,r-.02)]],t=.12)
+def lower(a,d,r) = sheet([[ball(a-d*.8,-62,r-.04),ball(a+d*.8,-62,r-.04)],[ball(a-d,-6,r+.02),ball(a+d,-9,r)]],t=.12)
+def tops(s,z) = tilt(upper(12,33,.62) | add(upper(98,37,.58)) | add(upper(190,35,.63)) | add(upper(282,37,.6)),s,z)
+def bottoms(s,z) = tilt(lower(56,40,.6) | add(lower(146,38,.63)) | add(lower(236,40,.58)) | add(lower(326,38,.62)),s,z)
+
+# Level 1.
+a1__altar = crust(revolve([(2.12,0),(2.06,.28),(1.6,.3)],segs=8))
+a1__step = team(revolve([(1.62,.2),(1.56,.54),(1.05,.58)],segs=8))
+a1__top = crust(revolve([(1.06,.5),(1.0,.82),(.7,.84)],segs=8))
+u2__light = rose(cone(.56,.44,.1,segs=8) | move(0,0,.86))
+a1__runes = crystal(put(box(.34,.1,.16),22.5,1.98,.26) | radial(8))
+a1__monos = crust(mono(1.0,2.2,180) | add(mono(.95,1.75,126)) | add(mono(.95,1.8,234)))
+a1__sleeves = team(lean(sleeve(1.0,2.2),180) | add(lean(sleeve(.95,1.75),126)) | add(lean(sleeve(.95,1.8),234)))
+u1_bob__pivot = pivot() | move(0,0,1.95)
+u1_bob__fire = rose(fire(1.24,1.95))
+u1_bob__tops = pale(tops(1.24,1.95))
+u1_bob__bottoms = crust(bottoms(1.24,1.95))
+u1__muzzle = muzzle() | move(0,0,1.95)
+a1_spin__pivot = pivot() | move(0,0,1.45)
+a1_spin__shards = glass(gem(.12,.3) | rot(0,90,0) | move(0,-1.15,1.45) | radial(5))
+
+# Level 2.
+a2__monos = crust(mono(1.0,2.3,76) | add(mono(1.0,2.25,284)))
+a2__sleeves = team(lean(sleeve(1.0,2.3),76) | add(lean(sleeve(1.0,2.25),284)))
+a2u2_bob__pivot = pivot() | move(0,0,2.42)
+a2u2_bob__fire = rose(fire(1.55,2.42))
+a2u2_bob__tops = pale(tops(1.55,2.42))
+a2u2_bob__bottoms = crust(bottoms(1.55,2.42))
+a2u2__muzzle = muzzle() | move(0,0,2.42)
+
+# Level 3: tall stones at the back, a fourth step.
+a3__monos = crust(mono(.95,2.85,153) | add(mono(.95,2.75,207)))
+a3__caps = glass(lean(shard(.19,1.05) | move(-.02,0,2.55),153) | add(lean(shard(.19,1.05) | move(-.02,0,2.45),207)))
+a3__tier = pale(cone(.86,.74,.42,segs=8) | move(0,0,1.03))
+a3__light = rose(cone(.5,.4,.1,segs=8) | move(0,0,1.28))
+a3u3_bob__pivot = pivot() | move(0,0,2.95)
+a3u3_bob__fire = rose(fire(1.85,2.95))
+a3u3_bob__tops = pale(tops(1.85,2.95))
+a3u3_bob__bottoms = crust(bottoms(1.85,2.95))
+a3u3__muzzle = muzzle() | move(0,0,2.95)
+a3u3_spin__pivot = pivot() | move(0,0,3.3)
+a3u3_spin__shards = glass(gem(.15,.36) | rot(0,90,0) | move(0,-1.54,3.3) | radial(6))
+
+# Level 4.
+a4__monos = crust(mono(.9,1.6,36) | add(mono(.9,1.6,324)))
+a4__sleeves = team(lean(sleeve(.9,1.6),36) | add(lean(sleeve(.9,1.6),324)))
+a4_bob__pivot = pivot() | move(0,0,3.45)
+a4_bob__fire = rose(fire(2.2,3.45))
+a4_bob__tops = pale(tops(2.2,3.45))
+a4_bob__bottoms = crust(bottoms(2.2,3.45))
+a4__muzzle = muzzle() | move(0,0,3.45)
+a4_spin__pivot = pivot() | move(0,0,3.6)
+a4_spin__shards = glass(gem(.18,.44) | rot(0,90,0) | move(0,-2.05,3.25) | radial(6))
+a4_spin__shards2 = crystal(gem(.14,.34) | rot(0,90,0) | move(0,-1.75,4.35) | radial(5))

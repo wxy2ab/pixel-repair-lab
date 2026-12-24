@@ -1,0 +1,61 @@
+# title 浮灯 / Sky lantern
+# A floating lantern, 1.8 m wide and high: a porcelain onion dome with petals in army colour and golden ribs, a band of
+# glowing windows that slopes outward, a golden ring with six swaying tassels, a belly of glass and a burning lens that
+# looks straight down. Level 4 puts a second, smaller lantern on top, sets rays all round the ring, turns the tassels into
+# little lamps and doubles the lens.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: petal() and spike() stand along Z, w half wide, t half thick and l long; coin() and gem() lie flat. Two six-sided
+# turned shapes, one a little turned against the other, make the pleats of the dome and the facets of the glass.
+def petal(w,t,l) = cone(.45,1,.58,segs=4) | move(0,0,.29) | add(cone(1,0,.42,segs=4) | move(0,0,.79)) | scale(w,t,l)
+def spike(w,t,l) = cone(1,0,1,segs=4) | move(0,0,.5) | scale(w,t,l)
+def coin(r,h,n=10) = cyl(r,h,segs=n)
+def gem(r,t,n=6) = revolve([(0,-t),(r,0),(0,t)],segs=n)
+def ngon(r,z0,r1,z1,turn) = revolve([(r,z0),(r1,z1)],segs=6) | rot(0,0,turn)
+
+# Dome. Its stripes are widest half way up and close to points at both ends.
+body__dome = ivory(revolve([(.68,1.08),(.75,1.22),(.61,1.44),(.27,1.6),(0,1.68)],segs=6))
+body__stripes = team(revolve([(.62,1.08),(.755,1.22),(.625,1.44),(.25,1.6),(0,1.66)],segs=6) | rot(0,0,30))
+def rib(o) = extrude2d([(.7+o,1.1),(.77+o,1.22),(.63+o,1.45),(.28,1.62+o),(-.28,1.62+o),(-.63-o,1.45),(-.77-o,1.22),(-.7-o,1.1)],-.022,.022) | rot(90,0,0)
+body__rib1 = gold(rib(0))
+body__rib2 = gold(rib(0) | rot(0,0,60))
+body__rib3 = gold(rib(0) | rot(0,0,120))
+
+# Glowing windows, ring and belly.
+body__windows = honey(ngon(.9,.84,.74,1.1,0))
+body__panes = sunlit(ngon(.885,.84,.73,1.1,30))
+body__sill = gold(coin(.72,.05,12) | move(0,0,1.1))
+body__ring = gold(coin(.9,.08,12) | move(0,0,.84))
+body__glass = honey(revolve([(.7,.84),(.6,.6),(.36,.34),(.2,.24)],segs=6))
+body__facets = sunlit(revolve([(.69,.84),(.59,.6),(.355,.34),(.2,.24)],segs=6) | rot(0,0,30))
+body__cup = gold(cone(.13,.27,.12,segs=8) | move(0,0,.24))
+body__lens = sunlit(gem(.165,.14,8) | move(0,0,.14))
+u3__muzzle = muzzle() | move(0,0,-.06)
+u3__knob = gold(revolve([(.18,1.6),(.09,1.7),(.13,1.76),(0,1.86)],segs=6))
+
+# Tassels on the ring; they sway together.
+tail__pivot = pivot() | move(0,0,.8)
+u3_tail__pivot = pivot() | move(0,0,.8)
+u3_tail__beads = gold(gem(.075,.08) | move(.84,0,.76) | radial(6))
+u3_tail__tassels = team(cone(.11,.035,.44,segs=4) | move(.85,0,.48) | radial(6))
+
+# Level 4.
+a4__upper = honey(revolve([(.38,1.64),(.27,1.84)],segs=6))
+a4__upperpanes = sunlit(revolve([(.375,1.64),(.265,1.84)],segs=6) | rot(0,0,30))
+a4__upperring = gold(coin(.42,.06) | move(0,0,1.63))
+a4__roof = ivory(revolve([(.33,1.83),(.29,1.97),(.1,2.1),(0,2.12)],segs=6))
+a4__roofstripes = team(revolve([(.3,1.83),(.295,1.97),(.1,2.1),(0,2.11)],segs=6) | rot(0,0,30))
+a4__star = sunlit(gem(.12,.2,4) | move(0,0,2.28))
+a4__rays = honey(spike(.05,.11,.38) | rot(0,86,0) | radial(12,r=.86) | move(0,0,.85))
+a4__lensring = gold(coin(.36,.08) | move(0,0,.2))
+a4__burner = sunlit(gem(.3,.16,10) | move(0,0,.16))
+a4__muzzle = muzzle() | move(0,0,-.1)
+a4_tail__pivot = pivot() | move(0,0,.8)
+a4_tail__caps = gold(cone(.12,.03,.1,segs=6) | move(.96,0,.8) | radial(6))
+a4_tail__lamps = honey(gem(.13,.17) | move(.96,0,.61) | radial(6))
+a4_tail__ends = team(cone(.11,.02,.34,segs=4) | move(.96,0,.34) | radial(6))

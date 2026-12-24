@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-27",
+  "game": "star-claw",
+  "order": 27,
+  "scenario": 27,
+  "title": {
+    "zh": "借来的火",
+    "en": "Borrowed Fire"
+  }
+}

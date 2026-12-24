@@ -1,0 +1,50 @@
+# title 遗迹重卫 / Relic warder
+# Bulky guardian, 2.6 m: a squat stone body between two great shield slabs that slope like a roof, a small hooded eye, and
+# a heavy cannon in the middle of the chest. Army colour only on the discs of the two slabs.
+def sand(m) = m | mat("sandstone", color=(.74,.65,.49), roughness=.85)
+def pale(m) = m | mat("pale sandstone", color=(.86,.78,.61), roughness=.8)
+def shade(m) = m | mat("dark sandstone", color=(.5,.43,.32), roughness=.9)
+def bronze(m) = m | mat("bronze", color=(.62,.42,.2), metallic=.6, roughness=.38)
+def dark(m) = m | mat("dark bronze", color=(.25,.2,.16), metallic=.5, roughness=.5)
+def glow(m) = m | mat("relic light", color=(.35,1,.88), emissive=(.35,1,.88))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def limb(w,p) = sweep([(-w,-w),(w,-w),(w,w),(-w,w)],p)
+# Turns whatever was built upwards towards the front.
+def ahead(m) = m | rot(90,0,0)
+
+# Short pillars for legs, hips at 1.
+def foot(x) = box(.5,.72,.26) | bevel(vertical,.12) | move(x,-.06,.13)
+def shin(x) = cone(.2,.25,.42,segs=6) | move(x,0,.44)
+def knee(x) = cone(.3,.24,.34,segs=6) | move(x,-.02,.78)
+legl__foot = shade(foot(.38))
+legl__shin = dark(shin(.38))
+legl__knee = sand(knee(.38))
+legl__pivot = pivot() | move(.38,0,.98)
+legr__foot = shade(foot(-.38))
+legr__shin = dark(shin(-.38))
+legr__knee = sand(knee(-.38))
+legr__pivot = pivot() | move(-.38,0,.98)
+
+body__hips = dark(box(.86,.56,.3) | move(0,.04,1.02))
+body__torso = sand(revolve([(.42,1.06),(.68,1.34),(.72,1.78),(.5,2.12)],segs=8) | rot(0,0,22.5) | scale(1,.86,1))
+body__hood = bronze(revolve([(.32,-.2),(.36,.08),(.24,.27),(0,.34)],segs=7) | rot(20,0,0) | move(0,-.12,2.24))
+body__eye = glow(ahead(extrude2d([(-.2,2.1),(.2,2.1),(.27,2.22),(.13,2.34),(-.13,2.34),(-.27,2.22)],.3,.52)))
+# One slab per shoulder, modelled flat, then sloped down to the outside.
+def slope(m) = m | rot(0,38,0) | rot(0,0,-8) | move(.8,.02,2.02) | mirror(x)
+body__slabs = pale(slope(extrude2d([(-.46,-.5),(.02,-.68),(.5,-.46),(.62,0),(.5,.46),(.02,.68),(-.46,.5)],-.1,.1) | bevel(top_rim,.07)))
+body__rims = bronze(slope(extrude2d([(.06,-.76),(.56,-.52),(.7,0),(.56,.52),(.06,.76),(.44,.42),(.54,0),(.44,-.42)],-.14,.04)))
+body__runes = glow(slope(extrude2d([(-.32,-.3),(-.2,-.38),(-.2,.38),(-.32,.3)],.05,.13)))
+body__discs = team(slope(cone(.25,.18,.1,segs=8) | move(.14,0,.13)))
+body__spine = bronze(extrude2d([(.36,1.2),(.62,1.4),(.66,1.9),(.44,2.3),(.3,2.3)],-.12,.12) | rot(90,0,90))
+body__vent = glow(box(.44,.06,.2) | move(0,.6,1.56))
+
+gun__pivot = pivot() | move(0,-.1,1.6)
+gun__collar = bronze(ahead(cone(.46,.38,.24,segs=8)) | move(0,-.6,1.56))
+gun__barrel = dark(ahead(cone(.3,.26,.56,segs=8)) | move(0,-.96,1.56))
+gun__hoop = glow(ahead(cyl(.31,.07,segs=8)) | move(0,-.98,1.56))
+gun__flare = pale(ahead(cone(.28,.38,.2,segs=8)) | move(0,-1.3,1.56))
+gun__fire = glow(ahead(cyl(.27,.06,segs=8)) | move(0,-1.39,1.56))
+gun__muzzle = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(0,-1.45,1.56)
+gun__arms = dark(limb(.09,[(.86,.02,1.7),(.98,-.12,1.3),(.72,-.62,1.18)]) | mirror(x))
+gun__fists = shade(cone(.17,.14,.32,segs=6) | rot(90,0,24) | move(.7,-.7,1.18) | mirror(x))

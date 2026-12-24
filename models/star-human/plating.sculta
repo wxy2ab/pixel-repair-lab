@@ -1,0 +1,82 @@
+# title 装甲研究所 / Armour institute
+# A workshop behind one huge shield in army colour that leans back towards the sky, 4.3 m across. First look: shield, low
+# hall and one stack of finished plates. Second: a tall press with a red-hot plate on the left and a plate store on the
+# right, each under a roof of its own. Third: a shield before either of them, and white scales with gold edges that rise
+# in three steps over the hall. Fourth: a second, taller shield with a gold border stands on the last scale, and four
+# plates circle in front of it.
+def hull(m) = m | mat("hull", color=(.72,.77,.86), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def steel(m) = m | mat("steel", color=(.44,.5,.6), metallic=.6, roughness=.4)
+def dark(m) = m | mat("gunmetal", color=(.16,.19,.26), metallic=.6, roughness=.45)
+def gold(m) = m | mat("gold", color=(.98,.72,.24), metallic=.7, roughness=.3)
+def hazard(m) = m | mat("hazard", color=(.98,.7,.16), roughness=.55)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def lamp(m) = m | mat("lamp", color=(.62,.93,1), emissive=(.6,.93,1))
+def warm(m) = m | mat("warm lamp", color=(1,.78,.4), emissive=(1,.75,.35))
+def fire(m) = m | mat("fire", color=(1,.52,.12), emissive=(1,.5,.1))
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+# Outline of a shield, point down, k times 2 m wide; from depth lo to hi towards -Y.
+def crest(k,lo,hi) = extrude2d([(0,-1.2*k),(.62*k,-.6*k),(.95*k,.1*k),(1.0*k,.86*k),(.5*k,1.0*k),(0,1.16*k),(-.5*k,1.0*k),(-1.0*k,.86*k),(-.95*k,.1*k),(-.62*k,-.6*k)],lo,hi) | rot(90,0,0)
+
+def along(p,a,b) = extrude2d(p,-b,-a) | rot(90,0,0)
+a1__pad = dark(extrude2d([(-.8,-1.72),(.8,-1.72),(1.42,-1.1),(1.42,1.0),(.9,1.52),(-.9,1.52),(-1.42,1.0),(-1.42,-1.1)],0,.18))
+a1__floor = steel(extrude2d([(-.76,-1.62),(.76,-1.62),(1.32,-1.06),(1.32,.96),(.86,1.42),(-.86,1.42),(-1.32,.96),(-1.32,-1.06)],.17,.29))
+a1__hall = hull(box(2.1,1.64,1.0) | bevel(vertical,.3) | bevel(top_rim,.22) | move(0,.52,.76))
+# The shield: border, field, chevron and boss, leaning back.
+def lean(m) = m | rot(-38,0,0) | move(0,-.76,1.2)
+a1__border = pale(lean(crest(1,-.1,.08)))
+a1__field = team(lean(crest(.84,0,.13)))
+a1__chevron = pale(lean(extrude2d([(0,-.5),(.6,.02),(.6,.26),(0,-.26),(-.6,.26),(-.6,.02)],.05,.17) | rot(90,0,0)))
+a1__boss = gold(lean(cyl(.2,.14,segs=6,axis=y) | move(0,-.16,.34)))
+a1__lights = warm(box(.12,.12,.4) | move(-1.0,-1.2,.48))
+a1__backdoor = steel(box(1.1,.1,.62) | bevel(all,.04) | move(0,1.34,.62))
+a1__backlight = warm(box(.7,.06,.08) | move(0,1.4,.8))
+u2__stack = steel(cyl(.34,.12,segs=6,at=[(1.12,-.84,.35),(1.12,-.84,.53),(1.12,-.84,.71)]))
+u2__stackcore = dark(cyl(.24,.6,segs=6) | move(1.12,-.84,.58))
+u2__stacktop = team(cyl(.34,.12,segs=6) | move(1.12,-.84,.89))
+u2__vent = dark(box(1.2,.7,.2) | bevel(top_rim,.08) | move(0,.88,1.34))
+u2__ventlight = lamp(box(.84,.12,.06,at=[(0,.74,1.46),(0,1.02,1.46)]))
+
+# Second look: a tall press with a hot plate on the left, a plate store on the right.
+a2__pads = dark(extrude2d([(1.2,-1.0),(1.88,-1.0),(2.12,-.55),(2.12,.5),(1.7,1.35),(1.2,1.5)],0,.18) | mirror(x))
+a2__posts = hazard(box(.2,.7,2.0,at=[(-1.94,.36,1.18),(-1.18,.36,1.18)]))
+a2__head = steel(box(1.06,.94,.3) | move(-1.56,.36,2.28))
+def headroof() = along([(-2.14,2.36),(-.98,2.36),(-.98,2.56),(-1.26,2.84),(-1.86,2.84),(-2.14,2.56)],-.26,.98)
+a2u2__headroof = team(headroof())
+a2__cylinder = gold(cyl(.28,.36,segs=8) | move(-1.56,.36,2.98))
+a2__anvil = dark(box(.66,1.4,.44) | move(-1.56,-.04,.4))
+a2__hot = fire(box(.6,1.2,.12) | move(-1.56,-.1,.68))
+a2_pump__ram = steel(cyl(.15,.9,segs=6) | move(-1.56,.36,1.86))
+a2_pump__block = dark(box(.5,.6,.24) | move(-1.56,.36,1.36))
+a2__store = hull(extrude2d([(.96,-.44),(1.94,-.44),(2.04,-.2),(2.04,.42),(1.62,1.24),(.96,1.36)],.18,1.16))
+a2__storeroof = pale(along([(1.0,1.1),(2.12,1.1),(2.06,1.36),(1.7,1.72),(1.0,1.86)],-.5,1.1))
+a2__storeedge = gold(along([(1.0,1.04),(2.18,1.04),(2.12,1.4),(1.73,1.78),(1.0,1.93)],-.4,-.26))
+a2__storelight = lamp(box(.62,.06,.14) | move(1.48,-.45,.8))
+a2__plates = steel(cyl(.42,.14,segs=6,at=[(1.52,.3,1.72),(1.52,.3,1.92)]))
+a2__platetop = team(cyl(.42,.14,segs=6) | move(1.52,.3,2.12))
+
+# Third look: a shield before either annex and white scales with gold edges that rise in three steps over the hall.
+def flank(m) = m | rot(-30,0,0) | rot(0,0,16) | move(1.45,-.95,1.06) | mirror(x)
+a3__flankborders = pale(flank(crest(.64,-.08,.07)))
+a3__flankfields = team(flank(crest(.5,0,.12)))
+a3__flankbosses = gold(flank(cyl(.13,.12,segs=6,axis=y) | move(0,-.14,.1)))
+def layer(w,h,lo,hi) = along([(-w,.7),(w,.7),(w*.96,.7+h*.55),(w*.5,.7+h),(-w*.5,.7+h),(-w*.96,.7+h*.55)],lo,hi)
+def steps(k,a,b) = layer(1.16+k,1.5+k,.06+a,b) | add(layer(1.12+k,2.06+k,.5+a,b+.44)) | add(layer(1.08+k,2.6+k,.94+a,b+.88))
+a3__scales = pale(steps(0,0,.56))
+a3__edges = gold(steps(.07,.12,.26))
+a3__stripes = team(box(.5,.2,.12,at=[(0,.42,2.24),(0,.86,2.8),(0,1.3,3.34)]))
+a3__headroof = pale(headroof())
+a3__backborder = steel(crest(.74,0,.08) | rot(0,0,180) | move(0,1.43,2.0))
+a3__backfield = team(crest(.6,0,.14) | rot(0,0,180) | move(0,1.43,2.0))
+
+# Fourth look: the great shield on the last scale and four plates that circle in front of it.
+def rise(m) = m | rot(-24,0,0) | move(0,1.16,4.16)
+a4__border = gold(rise(crest(1.32,-.14,.08)))
+a4__field = team(rise(crest(1.04,0,.15)))
+def chevron(w,h,z0) = extrude2d([(0,z0+h),(-w,z0),(-w,z0-.28),(0,z0+h-.28),(w,z0-.28),(w,z0)],.06,.22) | rot(90,0,0)
+a4__chevrons = pale(rise(chevron(.7,.54,.18)) | add(rise(chevron(.54,.42,-.3))))
+a4__core = lamp(rise(cyl(.19,.14,segs=6,axis=y) | move(0,-.18,.92)))
+a4__struts = steel(box(.18,.18,1.7) | rot(-24,0,0) | move(.5,1.36,3.6) | mirror(x))
+a4_spin__plates = pale(cyl(.34,.1,segs=6,axis=y) | move(0,-.95,0) | radial(4) | move(0,-.4,3.2))
+a4_spin__studs = lamp(cyl(.14,.16,segs=6,axis=y) | move(0,-.95,0) | radial(4) | move(0,-.4,3.2))

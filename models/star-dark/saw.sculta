@@ -1,0 +1,58 @@
+# title 锯轮 / Saw wheel
+# Close fighter, 1.6 m across and .9 m high: a squat wedge in army colour with one red slit sits in the middle of a great
+# horizontal saw blade that spins around it, on six small wheels. Level 4 swaps the blade for a wider wheel with silver and
+# glowing teeth by turns around a ring in army colour, and adds a pair of mantis cutters in front and a crown of spikes
+# around a hot core.
+# Palette of the dark machines, the same block in every file of this folder.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: side() sweeps an outline [(y,z)] across x, front() an outline [(x,z)] along y; plate() is a sheet of armour with
+# bright chamfered edges around a face in army colour, steel() the same in gunmetal.
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def rimmed(p,h,rim,rise) = edge(extrude2d(p,0,h*8) | inset(top,rim,rise*8))
+def plate(p,h=.03,rim=.035,rise=.02) = rimmed(p,h,rim,rise) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces=top) | scale(1,1,.125)
+def steel(p,h=.03,rim=.03,rise=.02) = rimmed(p,h,rim,rise) | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4, faces=top) | scale(1,1,.125)
+
+# A blade with twelve raked teeth, tips first where it is turning, around a twelve-sided hole.
+def blade(tip,root,hole,rake,lo,hi) = extrude2d([(((tip+root)/2+(tip-root)/2*cos(i*pi))*cos(i*pi/12+rake*cos(i*pi)),((tip+root)/2+(tip-root)/2*cos(i*pi))*sin(i*pi/12+rake*cos(i*pi))) for i in range(24)],lo,hi,holes=[[(hole*cos(i*pi/6),hole*sin(i*pi/6)) for i in range(12)]])
+
+def hoop(r,hole,lo,hi) = extrude2d([(r*cos(i*pi/6+pi/12),r*sin(i*pi/6+pi/12)) for i in range(12)],lo,hi,holes=[[(hole*cos(i*pi/6+pi/12),hole*sin(i*pi/6+pi/12)) for i in range(12)]])
+
+u3_rotor__pivot = pivot()
+u3_rotor__blade = edge(blade(.82,.6,.47,.09,.3,.36))
+u3_rotor__disc = black(hoop(.58,.5,.28,.38))
+
+# Wheels, a drum through the hole of the blade and a copper hoop around it.
+body__wheels = black(cyl(.12,.1,segs=8,axis=x,at=[(.3,-.28,.12),(.36,0,.12),(.3,.28,.12)]) | mirror(x))
+body__drum = black(cyl(.43,.32,segs=6) | rot(0,0,30) | move(0,0,.3))
+body__hoop = copper(cyl(.455,.04,segs=12) | move(0,0,.4))
+_plan = extrude2d([(-.05,-.56),(.05,-.56),(.34,-.24),(.46,.12),(.28,.46),(-.28,.46),(-.46,.12),(-.34,-.24)],.3,1.2)
+_face = front([(-.48,.42),(.48,.42),(.44,.56),(.16,.88),(-.16,.88),(-.44,.56)],1)
+body__hull = gun(side([(-.58,.44),(-.56,.52),(.12,.84),(.38,.88),(.5,.62),(.46,.42)],.5) | intersect(_plan) | intersect(_face))
+body__slit = eye(extrude2d([(-.04,-.61),(.04,-.61),(.39,-.22),(.35,-.16),(0,-.54),(-.35,-.16),(-.39,-.22)],.47,.53))
+body__plate = plate([(.03,-.52),(.36,-.2),(.54,.22),(.36,.52),(.03,.44)],.05,.04,.03) | rot(17,26,0) | mirror(x) | move(0,.0,.83)
+body__spine = copper(side([(-.4,.6),(-.4,.7),(.38,.94),(.42,.7)],.028))
+body__vents = eye(box(.1,.05,.09) | rot(20,0,0) | move(.13,.47,.6) | mirror(x))
+
+# Level 4: a wider wheel, silver and glowing teeth by turns around a ring in army colour; mantis cutters that slam down in
+# front; a crown around a hot core.
+a4_rotor__pivot = pivot()
+a4_rotor__ring = team(hoop(.78,.53,.3,.375))
+a4_rotor__rims = edge(hoop(.83,.76,.28,.4) | add(hoop(.55,.49,.28,.4)))
+a4_rotor__blade = edge(blade(1.06,.82,.72,.07,.31,.365))
+a4_rotor__teeth = ember(blade(1.08,.8,.72,.07,.23,.28) | rot(0,0,15))
+a4_strike__pivot = pivot() | move(0,-.2,.56)
+a4_strike__arms = black(sweep([(-.07,-.08),(.07,-.08),(.05,.08),(-.05,.08)],[(.3,-.16,.56),(.58,-.46,.72)],scale_end=.9) | mirror(x))
+a4_strike__cutters = edge(sweep([(-.085,-.07),(.085,-.07),(.0,.14)],[(.57,-.36,.72),(.64,-.84,.8),(.46,-1.2,.66),(.2,-1.4,.34)],scale_end=.12) | mirror(x))
+a4__crown = edge(cone(.075,0,.42,segs=4,z0=0) | rot(0,26,0) | move(.13,0,0) | radial(5) | rot(0,0,90) | move(0,.16,.86))
+a4__core = ember(revolve([(0,-.12),(.12,.02),(0,.2)],segs=6) | move(0,.16,.96))

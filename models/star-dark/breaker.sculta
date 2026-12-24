@@ -1,0 +1,121 @@
+# title 灭星机 / Worldbreaker
+# GIANT, 4.8 m tall: a cannon that grew legs. Six staves around a column of red light and four jaws at the mouth, slung
+# between four massive legs whose knees stand higher than the hull; two huge folded slabs in army colour lean over the
+# front legs, smaller guards sit on the rear knees, six-sided missile cells on the flanks and two tall blades on the back.
+# Level 4 adds a pair of long tusks around a hotter throat, a crest of swept fins in army colour on each shoulder and a
+# crown over the reactor.
+# Palette of the dark machines, the same block in every file of this folder.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: side() sweeps an outline [(y,z)] across x, front() an outline [(x,z)] along y; plate() is a sheet of armour with
+# bright chamfered edges around a face in army colour, steel() the same in gunmetal.
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def rimmed(p,h,rim,rise) = edge(extrude2d(p,0,h*8) | inset(top,rim,rise*8))
+def plate(p,h=.03,rim=.035,rise=.02) = rimmed(p,h,rim,rise) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces=top) | scale(1,1,.125)
+def steel(p,h=.03,rim=.03,rise=.02) = rimmed(p,h,rim,rise) | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4, faces=top) | scale(1,1,.125)
+
+
+# Hull: where its outlines from the side, from above and from the front meet.
+_plan = extrude2d([(-.35,-1.25),(.35,-1.25),(.82,-.5),(.95,.4),(.66,1.5),(-.66,1.5),(-.95,.4),(-.82,-.5)],0,5)
+_face = front([(-.6,1.6),(.6,1.6),(1.0,2.45),(.55,3.6),(-.55,3.6),(-1.0,2.45)],3)
+body__hull = gun(side([(-1.1,2.0),(-1.25,2.6),(-.7,3.3),(.55,3.55),(1.45,3.1),(1.55,2.3),(.9,1.7),(-.6,1.6)],2) | intersect(_plan) | intersect(_face))
+_top = extrude2d([(-.08,-1.85),(.08,-1.85),(.5,-1.1),(.42,-.1),(-.42,-.1),(-.5,-1.1)],2,5)
+body__head = gun(side([(-1.85,3.14),(-1.8,3.28),(-1.0,3.78),(-.2,3.86),(-.05,3.3),(-1.1,3.04)],1) | intersect(_top))
+body__slit = eye(extrude2d([(-.07,-1.94),(.07,-1.94),(.57,-1.09),(.53,-.92),(0,-1.76),(-.53,-.92),(-.57,-1.09)],3.16,3.29))
+body__helm = plate([(.02,-.56),(.42,-.4),(.5,.36),(.2,.56),(.02,.42)],.07,.05,.04) | rot(4,18,0) | mirror(x) | move(0,-.5,3.9)
+body__hood = steel([(.02,-.36),(.16,-.36),(.36,.22),(.02,.4)],.05,.035,.03) | rot(0,12,0) | mirror(x) | rot(32,0,0) | move(0,-1.42,3.56)
+body__slots = eye(box(.62,.13,.1,at=[(0,.12,3.5),(0,.42,3.56),(0,.72,3.52)]))
+body__spine = copper(box(.1,1.2,.1) | rot(-3,0,0) | move(.42,.5,3.5) | mirror(x))
+body__sides = steel([(-.75,-.3),(.5,-.42),(.7,.1),(.4,.42),(-.55,.36)],.06,.055,.04) | rot(0,0,90) | rot(0,74,0) | move(.98,.12,2.1) | mirror(x)
+
+# The cannon is built standing up, then laid down so that it points forward.
+def lay(m) = m | scale(1.25) | rot(90,0,0) | move(0,0,2.3)
+gun__pivot = pivot() | move(0,-.4,2.3)
+gun__light = eye(lay(cyl(.5,1.8,segs=6) | move(0,0,1.3)))
+gun__staves = gun(lay(box(.17,.44,1.6) | move(.55,0,1.25) | radial(6) | rot(0,0,30)))
+def hoop(r,hole,lo,hi) = extrude2d([(r*cos(i*pi/3),r*sin(i*pi/3)) for i in range(6)],lo,hi,holes=[[(hole*cos(i*pi/3),hole*sin(i*pi/3)) for i in range(6)]])
+gun__collar = edge(lay(hoop(.84,.6,1.85,2.06)))
+gun__band = black(lay(hoop(.82,.6,1.2,1.4)))
+gun__jaws = edge(lay(sweep([(-.3,-.08),(.3,-.08),(.2,.1),(-.2,.1)],[(.68,0,1.9),(.84,0,2.3),(.5,0,3.1)],scale_end=.15) | radial(4) | rot(0,0,45)))
+u3_gun__throat = ember(lay(cone(.44,.08,.6,segs=6) | move(0,0,2.45)))
+u3_gun__pivot = pivot() | move(0,-.4,2.3)
+u3_gun__muzzle = muzzle() | move(0,-3.7,2.3)
+
+# One leg points along +X and is turned into place; the kite over the knee moves with it.
+def leg(m) = m | rot(0,0,-43) | add(m | rot(0,0,132))
+def leg2(m) = m | rot(0,0,223) | add(m | rot(0,0,48))
+def femur() = sweep([(-.3,-.26),(.3,-.26),(.22,.26),(-.22,.26)],[(.6,0,2.2),(1.62,0,3.5)],scale_end=.8)
+def shin() = sweep([(-.24,-.24),(.24,-.24),(.3,.4),(-.3,.4)],[(1.5,0,3.8),(2.12,0,1.5),(2.24,0,.2)],scale_end=.75)
+def shield() = steel([(-.3,1.15),(.3,1.15),(.46,.5),(.0,-1.25),(-.46,.5)],.1,.08,.06) | rot(90,0,90) | rot(0,-15,0) | move(2.14,0,2.15)
+def vein() = box(.1,.1,1.1) | rot(0,-15,0) | move(2.2,0,2.4)
+def knee() = cyl(.34,.8,segs=6,axis=y) | move(1.62,0,3.55)
+def lamp() = cyl(.17,.86,segs=6,axis=y) | move(1.62,0,3.55)
+def foot() = cone(.56,.3,.4,segs=6) | move(2.24,0,.2)
+def toes() = cone(.2,0,.75,segs=4,z0=0) | rot(0,97,0) | move(.3,0,.2) | rot(0,0,-50) | add(cone(.2,0,.75,segs=4,z0=0) | rot(0,97,0) | move(.3,0,.2) | rot(0,0,50)) | move(2.26,0,0)
+crawla__femurs = gun(leg(femur()))
+crawla__shins = gun(leg(shin()))
+crawla__shields = leg(shield())
+crawla__veins = eye(leg(vein()))
+crawla__knees = black(leg(knee()))
+crawla__lamps = eye(leg(lamp()))
+crawla__feet = black(leg(foot()))
+crawla__toes = edge(leg(toes()))
+crawlb__femurs = gun(leg2(femur()))
+crawlb__shins = gun(leg2(shin()))
+crawlb__shields = leg2(shield())
+crawlb__veins = eye(leg2(vein()))
+crawlb__knees = black(leg2(knee()))
+crawlb__lamps = eye(leg2(lamp()))
+crawlb__feet = black(leg2(foot()))
+crawlb__toes = edge(leg2(toes()))
+
+# Shoulder armour: folded slabs with a beak in front lean over the front legs; the rear knees carry small guards.
+def inner(m) = m | rot(6,6,0) | move(1.62,0,4.3) | mirror(x)
+def outer(m) = m | rot(6,34,0) | move(1.62,0,4.3) | mirror(x)
+body__slabs = inner(steel([(-1.08,.4),(-1.04,-1.45),(.02,-2.75),(.02,.52)],.12,.08,.06) | move(0,0,-.15))
+body__slabs2 = outer(steel([(-.02,.52),(-.02,-2.75),(.9,-1.95),(1.42,-.62),(1.0,.56)],.12,.08,.06) | move(0,0,-.15))
+body__shoulders = inner(plate([(-.94,.18),(-.9,-1.35),(-.03,-2.36),(-.03,.28)],.13,.075,.07))
+body__shoulders2 = outer(plate([(.03,.28),(.03,-2.36),(.76,-1.76),(1.18,-.62),(.84,.32)],.13,.075,.07))
+body__ridges = copper(box(.09,2.3,.14) | rot(6,0,0) | move(1.62,-.95,4.27) | mirror(x))
+body__pylons = black(sweep([(-.3,-.16),(.3,-.16),(.24,.16),(-.24,.16)],[(.4,-.5,3.3),(1.36,-.7,4.2)]) | mirror(x))
+def guard(tip) = plate([(-.42,-.42),(.3,-.64),(tip,0),(.3,.64),(-.42,.42)],.1,.08,.06) | rot(0,20,0) | move(1.84,0,3.82)
+crawla__guards = guard(1.02) | rot(0,0,132)
+# A little shorter than the other pair: the exporter joins equal shapes, and these move with the other legs.
+crawlb__guards = guard(.94) | rot(0,0,48)
+
+# Missile cells on both flanks.
+def flank(m) = m | rot(0,38,0) | move(1.3,.1,2.95) | mirror(x)
+body__arms = black(sweep([(-.2,-.16),(.2,-.16),(.16,.16),(-.16,.16)],[(.7,.1,2.5),(1.3,.1,2.9)]) | mirror(x))
+body__pods = flank(steel([(-.4,-.5),(.26,-.62),(.42,0),(.26,.62),(-.4,.5)],.2,.06,.05))
+def cells(m) = m | move(.0,-.3,0) | add(m | move(-.17,0,0)) | add(m | move(.17,0,0)) | add(m | move(0,.3,0))
+body__cells = edge(flank(cells(cyl(.165,.16,segs=6)) | move(0,0,.26)))
+body__warheads = eye(flank(cells(cone(.115,0,.2,segs=6,z0=0)) | move(0,0,.33)))
+
+# The reactor glows at the back between two tall blades.
+body__furnace = edge(hoop(.56,.4,0,.16) | rot(-80,0,0) | move(0,1.48,2.66))
+body__fire = ember(cyl(.42,.1,segs=6) | rot(-80,0,0) | move(0,1.5,2.66))
+body__blades = edge(sweep([(0,-.34),(.08,0),(0,.28),(-.08,0)],[(.32,.95,3.1),(.44,1.2,4.0),(.66,1.36,4.8)],scale_end=.1) | mirror(x))
+body__seams = ember(sweep([(.11,-.06),(-.11,-.06),(-.11,.06),(.11,.06)],[(.35,1.01,3.3),(.47,1.22,4.1)],scale_end=.6) | mirror(x))
+
+# Level 4: two long tusks and a hotter light in the barrel, crests of swept fins on glowing ridges, a crown over the reactor.
+a4_gun__pivot = pivot() | move(0,-.4,2.3)
+a4_gun__light = ember(lay(cyl(.525,1.7,segs=6) | move(0,0,1.3)))
+a4_gun__fangs = edge(lay(sweep([(-.3,-.1),(.3,-.1),(.16,.13),(-.16,.13)],[(.74,0,1.2),(1.3,0,2.2),(.9,0,3.9)],scale_end=.1) | radial(2)))
+a4_gun__throat = ember(lay(cone(.5,.05,1.1,segs=6) | move(0,0,2.65)))
+a4_gun__muzzle = muzzle() | move(0,-4.4,2.3)
+def crest(m) = m | mirror(z) | rot(90,0,90) | rot(0,38,0) | move(1.62,-.1,4.26) | mirror(x)
+a4__fins = crest(plate([(-.75,-.1),(.6,-.1),(1.3,.6),(2.7,2.3),(.35,1.25)],.07,.07,.05))
+a4__fins2 = crest(plate([(-1.9,-.2),(-.95,-.1),(-.55,.35),(.3,1.35),(-1.1,.75)],.06,.06,.045))
+a4__ridges = ember(box(.13,2.36,.18) | rot(6,0,0) | move(1.62,-.95,4.27) | mirror(x))
+a4__crown = edge(cone(.2,0,1.25,segs=4,z0=0) | rot(0,30,0) | move(.42,0,0) | radial(6) | rot(0,0,30) | move(0,.44,3.45))
+a4__core = ember(revolve([(0,-.2),(.34,.1),(0,.75)],segs=6) | move(0,.44,3.62))

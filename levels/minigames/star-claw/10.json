@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-10",
+  "game": "star-claw",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "菌丝低语",
+    "en": "Whispering Threads"
+  }
+}

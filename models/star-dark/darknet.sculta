@@ -1,0 +1,115 @@
+# title 暗网节点 / Darknet node
+# A spiky star that listens, turning slowly on a tent of folded plates with three sharp legs. Level 1 squats; level 2 has two
+# outer nodes, tied to it by red threads; level 3 a second tent on the first and a third node; level 4 lifts a great star
+# with a halo high over a web that ties all nodes together.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+# Black walls whose upward facets are a lighter grey.
+def hull(m) = black(m) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top)
+# A plate of outline p and thickness t with a silver border of width w: field in army colour, in black.
+def plate(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def flag(p,t,w) = plate(p,t,w) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+# Origami: a triangular plate through three fold points given anticlockwise as seen from outside, t thick inwards, with a
+# silver border of width w.
+def len(a,b,c) = sqrt(a*a+b*b+c*c)
+def leaf(l,p,q,rx,ry,rz,t,w) = plate([(0,0),(l,0),(p,q)],t,w) | move(0,0,-t) | rot(rx,ry,rz)
+def lay(ux,uy,uz,vx,vy,vz,nx,ny,nz,t,w) = leaf(len(ux,uy,uz),(ux*vx+uy*vy+uz*vz)/len(ux,uy,uz),len(nx,ny,nz)/len(ux,uy,uz),deg(atan2((nx*uy-ny*ux)/len(ux,uy,uz),nz)),-deg(asin(uz/len(ux,uy,uz))),deg(atan2(uy,ux)),t,w)
+def fold(ax,ay,az,bx,by,bz,cx,cy,cz,t,w) = lay(bx-ax,by-ay,bz-az,cx-ax,cy-ay,cz-az,(by-ay)*(cz-az)-(bz-az)*(cy-ay),(bz-az)*(cx-ax)-(bx-ax)*(cz-az),(bx-ax)*(cy-ay)-(by-ay)*(cx-ax),t,w) | move(ax,ay,az)
+# The tent has a dull finish, so that no fold mirrors the sun.
+def field(m) = m | mat("team dull", color=(1,0,1), metallic=.5, roughness=.75, faces="inner")
+def grey(m) = m | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces="inner")
+def dim(m) = m | mat("dull gunmetal", color=(.27,.28,.35), metallic=.5, roughness=.75, faces="inner")
+# Three legs; the first one points to the front.
+def three(m) = m | radial(3)
+# A thorn that is pointed at both ends, r thick and l long to each side. A star of size k has three long ones, r1 to r3, and
+# four short ones between them, round a red heart.
+def thorn(r,l) = cone(r,0,l,segs=4) | move(0,0,l*.5) | add(cone(0,r,l,segs=4) | move(0,0,-l*.5))
+def lean(m) = m | rot(20,12,0)
+def long1(k) = edge(thorn(.23*k,1.15*k) | rot(20,12,0))
+def long2(k) = edge(thorn(.23*k,1.15*k) | rot(90,0,0) | rot(20,12,0))
+def long3(k) = edge(thorn(.23*k,1.15*k) | rot(0,90,0) | rot(20,12,0))
+def short(k,a) = mat(thorn(.2*k,.78*k) | rot(54.74,0,a) | rot(20,12,0), "slate", color=(.4,.42,.5), metallic=.65, roughness=.38)
+def heart(k) = eye(thorn(.42*k,.42*k) | rot(20,12,45))
+def strand(ax,ay,az,bx,by,bz) = eye(sweep([(-.035,.02),(.035,.02),(0,-.04)],[(ax,ay,az),(bx,by,bz)]))
+
+# The tent and its legs, all levels.
+a1__legs = three(hull(sweep([(-.2,.02),(.2,.02),(0,-.14)],[(0,-.1,1.12),(0,-1.74,.68),(0,-2.14,.05)],scale_end=.4)))
+a1__tent = three(dim(fold(0,0,1.05, 0,-1.7,.6, 1.472,.85,.6, .07,.09)) | move(.043,-.025,0))
+a1__skirt = three(field(fold(0,-1.7,.6, 1.602,-.925,.07, 1.472,.85,.6, .07,.09)) | move(.06,-.035,.01))
+a1__glow = eye(cone(.52,.3,.3,segs=6) | move(0,0,1.0))
+a1__cables = three(copper(sweep([(-.05,0),(.05,0),(0,-.07)],[(.3,-.173,1.0),(1.62,-.935,.16)])))
+
+# Level 1.
+u1_scan__l1 = long1(1.05) | move(0,0,1.4)
+u1_scan__l2 = long2(1.05) | move(0,0,1.4)
+u1_scan__l3 = long3(1.05) | move(0,0,1.4)
+u1_scan__s1 = short(1.05,45) | move(0,0,1.4)
+u1_scan__s2 = short(1.05,135) | move(0,0,1.4)
+u1_scan__s3 = short(1.05,225) | move(0,0,1.4)
+u1_scan__s4 = short(1.05,315) | move(0,0,1.4)
+u1_scan__heart = heart(1.05) | move(0,0,1.4)
+
+# Level 2: higher, two outer nodes.
+a2u2_scan__l1 = long1(1.12) | move(0,0,1.85)
+a2u2_scan__l2 = long2(1.12) | move(0,0,1.85)
+a2u2_scan__l3 = long3(1.12) | move(0,0,1.85)
+a2u2_scan__s1 = short(1.12,45) | move(0,0,1.85)
+a2u2_scan__s2 = short(1.12,135) | move(0,0,1.85)
+a2u2_scan__s3 = short(1.12,225) | move(0,0,1.85)
+a2u2_scan__s4 = short(1.12,315) | move(0,0,1.85)
+a2u2_scan__heart = heart(1.12) | move(0,0,1.85)
+a2u2__neck = black(cone(.4,.12,.9,segs=3) | move(0,0,1.4))
+a2__poler = gun(cone(.17,.05,1.9,segs=3) | move(1.9,-.6,0.95))
+a2__polel = gun(cone(.17,.05,1.75,segs=3) | move(-1.9,-.6,0.875))
+a2__ra = long1(0.47) | move(1.9,-.6,1.9)
+a2__rb = long2(0.47) | move(1.9,-.6,1.9)
+a2__rc = long3(0.47) | move(1.9,-.6,1.9)
+a2__rh = heart(0.54) | move(1.9,-.6,1.9)
+a2__la = long1(0.46) | move(-1.9,-.6,1.75)
+a2__lb = long2(0.46) | move(-1.9,-.6,1.75)
+a2__lc = long3(0.46) | move(-1.9,-.6,1.75)
+a2__lh = heart(0.529) | move(-1.9,-.6,1.75)
+a2u2__strands = strand(0,0,1.85,1.9,-.6,1.9) | add(strand(0,0,1.85,-1.9,-.6,1.75))
+
+# Level 3: a second tent on the first, a third node at the back.
+a3u3_scan__l1 = long1(1.16) | move(0,0,2.5)
+a3u3_scan__l2 = long2(1.16) | move(0,0,2.5)
+a3u3_scan__l3 = long3(1.16) | move(0,0,2.5)
+a3u3_scan__s1 = short(1.16,45) | move(0,0,2.5)
+a3u3_scan__s2 = short(1.16,135) | move(0,0,2.5)
+a3u3_scan__s3 = short(1.16,225) | move(0,0,2.5)
+a3u3_scan__s4 = short(1.16,315) | move(0,0,2.5)
+a3u3_scan__heart = heart(1.16) | move(0,0,2.5)
+a3__drum = black(cone(1.05,.8,.7,segs=3) | rot(0,0,30) | move(0,0,1.15))
+a3__tent = three(field(fold(0,0,2.02, 0,-1.2,1.48, 1.039,.6,1.48, .07,.09)) | move(.043,-.025,0)) | rot(0,0,60)
+a3__poleb = gun(cone(.19,.05,2.5,segs=3) | move(0,1.95,1.25))
+a3__ba = long1(0.54) | move(0.0,1.95,2.5)
+a3__bb = long2(0.54) | move(0.0,1.95,2.5)
+a3__bc = long3(0.54) | move(0.0,1.95,2.5)
+a3__bh = heart(0.621) | move(0.0,1.95,2.5)
+a3u3__strands = strand(0,0,2.5,1.9,-.6,1.9) | add(strand(0,0,2.5,-1.9,-.6,1.75)) | add(strand(0,0,2.5,0,1.95,2.5))
+
+# Level 4: a great star with a halo on a spire; the web ties the nodes to each other as well.
+a4_scan__l1 = long1(1.38) | move(0,0,3.35)
+a4_scan__l2 = long2(1.38) | move(0,0,3.35)
+a4_scan__l3 = long3(1.38) | move(0,0,3.35)
+a4_scan__s1 = short(1.38,45) | move(0,0,3.35)
+a4_scan__s2 = short(1.38,135) | move(0,0,3.35)
+a4_scan__s3 = short(1.38,225) | move(0,0,3.35)
+a4_scan__s4 = short(1.38,315) | move(0,0,3.35)
+a4_scan__heart = heart(1.38) | move(0,0,3.35)
+a4__spire = black(cone(.42,.12,1.6,segs=3) | move(0,0,2.5))
+a4__strands = strand(0,0,3.35,1.9,-.6,1.9) | add(strand(0,0,3.35,-1.9,-.6,1.75)) | add(strand(0,0,3.35,0,1.95,2.5))
+a4__web = strand(1.9,-.6,1.9,-1.9,-.6,1.75) | add(strand(-1.9,-.6,1.75,0,1.95,2.5)) | add(strand(0,1.95,2.5,1.9,-.6,1.9))
+a4_spin__halo = ember(pipe(1.42,1.33,.07,segs=6)) | move(0,0,3.35)
+a4_spin__beads = edge(thorn(.15,.24) | move(1.42,0,0) | radial(3)) | move(0,0,3.35)
+a4_spin__pivot = pivot() | move(0,0,3.35)

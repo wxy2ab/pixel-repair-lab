@@ -1,0 +1,151 @@
+# title 暗核 / Dark core
+# A black stronghold of six-sided storeys with a sharp prow, 9 m across, and a red heart hovering over it before a fan of
+# tall blades that opens wider at every level. Level 1 has three folded blades; level 2 five, and wings at the sides; level 3
+# a third storey, seven blades and a ring round the heart; level 4 fangs beside the prow, long quills and two more guns;
+# level 5 nine great blades and upper wings; level 6 a full crown of eleven blades and ten quills, three rings and shards,
+# and a glowing eye on every black blade.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+# Black walls whose upward facets are a lighter grey.
+def hull(m) = black(m) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top)
+# A plate of outline p and thickness t with a silver border of width w: field in army colour, in black.
+def plate(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def flag(p,t,w) = plate(p,t,w) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def back(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5, faces=bottom)
+# Army colour without the finish of metal: brighter on the steep blades of the fan.
+def bright(m) = m | mat("team bright", color=(1,0,1), metallic=.1, roughness=.8, faces="inner")
+def pin(h) = pivot() | move(0,0,h)
+# A storey: six sides, from radius r at height a to radius s at height b. Turned by 30 degrees it has a prow.
+def storey(r,s,a,b) = hull(cone(r,s,b-a,segs=6) | move(0,0,(a+b)*.5))
+def prow(m) = m | rot(0,0,30)
+# Plates given in the plane of a side of the first, second and third storey; the front side, the others by turning it.
+def first(m) = m | rot(54.4,0,0) | move(0,-3.44,.58)
+def second(m) = m | rot(57.8,0,0) | move(0,-2.25,1.64)
+def third(m) = m | rot(64.7,0,0) | move(0,-1.47,2.75)
+def board(a,b,h) = [(-a,-h),(a,-h),(b,h),(-b,h)]
+# Feathers of the fan: from r to s, w wide to each side, turned by a degrees; in army colour, or black (quill). Spears are
+# plain silver points.
+def kite(r,s,w) = [(0,r),(w,r*.5+s*.5),(0,s),(-w,r*.5+s*.5)]
+def feather(r,s,w,a) = bright(back(flag(kite(r,s,w),.09,.1))) | rot(0,0,a)
+def quill(r,s,w,a) = plate(kite(r,s,w),.09,.1) | rot(0,0,a)
+def spear(r,s,w,a) = cone(w,0,s-r,segs=4) | rot(-90,0,0) | move(0,(r+s)*.5,0) | rot(0,0,a)
+# The fan leans back over the point (0,1.5,h); d lifts a layer of it towards the front.
+def fan(m,h,d) = m | move(0,0,d) | rot(66,0,0) | move(0,1.5,h)
+# The heart, of radius r, height t over its girdle at h: a red crystal; glow and shine are slipped over its front and left
+# sides and make them brighter. (Three plain parts: parts with several materials may not repeat in other joints.)
+def crystal(r,t,h) = eye(cone(r,0,t,segs=6) | move(0,0,h+t*.5))
+def glow(r,t,h) = ember(cone(r,0,t,segs=6) | move(-.04,-.05,h+t*.5))
+def shine(r,t,h) = mat(cone(r,0,t,segs=6) | move(-.07,-.02,h+t*.5), "hot", color=(1,.66,.46), emissive=(1,.6,.4))
+def root(r,t,h) = eye(cone(0,r,t,segs=6) | move(0,0,h-t*.5))
+def ring(r,ax,ay,h) = eye(pipe(r,r-.1,.09,segs=6) | rot(ax,ay,0) | move(0,0,h))
+# Two guns beside the axis at height h, d from it, their mouths at y = -l: a black kite of size k over a square barrel.
+def guns(d,h,k) = plate([(0,-1.7*k),(.4*k,-.5*k),(.24*k,1.0*k),(-.24*k,1.0*k),(-.4*k,-.5*k)],.32,.08) | move(d,0,h-.1) | mirror(x)
+def barrels(d,h,l) = gun(box(.2,l-.6,.2) | move(d,-l*.5-.3,h) | mirror(x))
+def mouths(d,h,l) = ember(box(.24,.12,.24) | move(d,-l,h) | mirror(x))
+def muzzles(d,h,l) = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(d,-l-.1,h) | mirror(x)
+
+# Two storeys, all levels: army colour on both sides of the prow, whose edge glows; louvres in the upper storey.
+a1__lower = prow(storey(4.45,3.5,0,1.15))
+a1__second = storey(3.0,2.2,1.1,2.2)
+a1__prow = first(flag(board(1.95,1.5,.62),.08,.12)) | rot(0,0,30) | mirror(x)
+a1__seam = ember(sweep([(-.1,0),(.1,0),(0,-.12)],[(0,-4.42,.1),(0,-3.5,1.14)]))
+a1__flanks = first(plate(board(1.95,1.5,.62),.08,.12)) | rot(0,0,90) | mirror(x)
+a1__rear = first(eye(box(2.6,.14,.08) | add(box(2.2,.14,.08) | move(0,.4,0)))) | rot(0,0,150) | mirror(x)
+a1__front = second(plate(board(1.3,1.0,.55),.07,.1))
+a1__louvres = second(eye(box(1.7,.1,.12) | move(0,-.2,.07) | add(box(1.5,.1,.12) | move(0,.12,.07))))
+a1__ridges = edge(sweep([(-.09,0),(.09,0),(0,-.1)],[(0,-4.42,.06),(0,-3.52,1.14)]) | rot(0,0,60) | add(sweep([(-.09,0),(.09,0),(0,-.1)],[(0,-4.42,.06),(0,-3.52,1.14)]) | rot(0,0,120)) | mirror(x))
+a1__slits = second(eye(box(1.5,.1,.08) | add(box(1.2,.1,.08) | move(0,.3,0)))) | rot(0,0,180)
+
+# Level 1: the fan is folded, three blades.
+u1__cheeks = second(flag(board(1.25,.96,.55),.07,.1)) | rot(0,0,60) | mirror(x)
+u2__socket = eye(cyl(1.35,.1,segs=6) | move(0,0,2.22))
+u2_turret__ring = black(cyl(1.0,.4,segs=8) | move(0,0,2.4))
+u2_turret__guns = guns(1.15,2.6,.9)
+u2_barrel__barrels = barrels(1.15,2.6,2.3)
+u2_barrel__mouths = mouths(1.15,2.6,2.3)
+u2_barrel__muzzles = muzzles(1.15,2.6,2.3)
+u1__fan = fan(feather(.2,3.85,.8,0),1.6,.1)
+u1__quills = fan(quill(.2,3.5,.72,21) | mirror(x),1.6,-.08)
+u1_bob__crystal = crystal(.8,1.2,3.3)
+u1_bob__glow = glow(.8,1.2,3.3)
+u1_bob__shine = shine(.8,1.2,3.3)
+u1_bob__root = root(.8,.8,3.3)
+u1_bob__pivot = pin(3.3)
+
+# Level 2: five blades, wings at the sides.
+a2__cheeks = second(plate(board(1.22,.98,.56),.07,.09)) | rot(0,0,60) | mirror(x)
+a2__wings = back(flag([(1.9,-1.7),(4.75,.75),(3.7,.95),(2.3,1.9)],.12,.11)) | rot(0,-10,0) | move(0,0,1.0) | mirror(x)
+a2u2__fan = fan(feather(.3,4.85,.84,0) | add(feather(.9,4.2,.68,44)) | add(feather(.9,4.2,.68,-44)),1.6,.1)
+a2u2__quills = fan(quill(.5,4.55,.78,23) | mirror(x),1.6,-.08)
+a2u2_bob__crystal = crystal(.86,1.45,3.6)
+a2u2_bob__glow = glow(.86,1.45,3.6)
+a2u2_bob__shine = shine(.86,1.45,3.6)
+a2u2_bob__root = root(.86,1.0,3.6)
+a2u2_bob__pivot = pin(3.6)
+
+# Level 3: a third storey carries guns, heart and fan; seven blades, a ring round the heart.
+a3__third = prow(storey(2.05,1.4,2.15,3.35))
+a3__shields = third(plate(board(.85,.6,.54),.07,.09)) | rot(0,0,30) | mirror(x)
+a3__mast = black(side([(2.6,1.9),(1.1,3.9),(1.5,4.1),(3.0,1.9)],.4))
+a3__socket = eye(cyl(1.2,.1,segs=6) | move(0,0,3.37))
+a3_turret__ring = black(cyl(.95,.4,segs=8) | move(0,0,3.55))
+a3_turret__guns = guns(1.1,3.75,.96)
+a3_barrel__barrels = barrels(1.1,3.75,2.4)
+a3_barrel__mouths = mouths(1.1,3.75,2.4)
+a3_barrel__muzzles = muzzles(1.1,3.75,2.4)
+a3u4__fan = fan(feather(.3,4.7,.9,0) | add(feather(.9,4.45,.78,42)) | add(feather(.9,4.45,.78,-42)),2.75,.1)
+a3u4__quills = fan(quill(.5,4.6,.82,21) | add(quill(1.0,4.3,.68,63)) | mirror(x),2.75,-.08)
+a3u4_bob__crystal = crystal(.92,1.7,4.95)
+a3u4_bob__glow = glow(.92,1.7,4.95)
+a3u4_bob__shine = shine(.92,1.7,4.95)
+a3u4_bob__root = root(.92,1.1,4.95)
+a3u4_bob__pivot = pin(4.95)
+a3u4_spin__ring = ring(1.5,16,10,4.95)
+
+# Level 4: fangs beside the prow, two guns on the second storey, long spears between the blades.
+a4__fangs = bright(back(flag([(0,0),(.62,1.5),(0,3.5),(-.5,1.3)],.12,.1))) | rot(66,0,0) | rot(0,26,0) | move(3.35,-1.75,.75) | mirror(x)
+a4__spears = edge(fan(spear(1.0,5.95,.18,10.5) | add(spear(1.0,5.6,.18,31.5)) | add(spear(1.0,4.9,.18,52)) | mirror(x),2.75,-.2))
+a4_turret__carriage = black(pipe(2.4,2.1,.3,segs=8) | move(0,0,2.36))
+a4_turret__heavies = guns(2.2,2.65,1.05)
+a4_barrel__heavies = barrels(2.2,2.65,3.0)
+a4_barrel__mouths = mouths(2.2,2.65,3.0)
+a4_barrel__muzzles = muzzles(2.2,2.65,3.0)
+a4u4_spin__ring2 = ring(1.72,-14,16,4.95)
+
+# Level 5: nine great blades on a taller mast, upper wings.
+a5__mast = black(side([(1.7,3.0),(1.15,4.9),(1.55,5.0),(2.6,3.0)],.34))
+a5__fan = fan(feather(.4,6.35,1.04,0) | add(feather(1.0,5.7,.92,38)) | add(feather(1.0,5.7,.92,-38)) | add(feather(1.2,4.65,.72,76)) | add(feather(1.2,4.65,.72,-76)),3.25,.1)
+a5__quills = fan(quill(.6,6.1,.96,19) | add(quill(1.0,4.95,.82,57)) | mirror(x),3.25,-.08)
+a5__upper = plate([(1.5,-1.2),(4.4,.5),(3.4,.8),(1.9,1.5)],.12,.11) | rot(0,-12,0) | move(0,0,1.72) | mirror(x)
+a5u5_bob__crystal = crystal(1.0,2.0,5.7)
+a5u5_bob__glow = glow(1.0,2.0,5.7)
+a5u5_bob__shine = shine(1.0,2.0,5.7)
+a5u5_bob__root = root(1.0,1.25,5.7)
+a5u5_bob__pivot = pin(5.7)
+a5u5_spin__ring = ring(1.7,16,10,5.7)
+a5u5_spin__ring2 = ring(1.92,-14,16,5.7)
+
+# Level 6: the full crown.
+a6__quills = fan(quill(1.4,4.7,.62,95) | mirror(x),3.25,-.08)
+def gaze(r,a) = extrude2d([(0,r-.75),(.26,r),(0,r+.6),(-.26,r)],.05,.2) | rot(0,0,a)
+a6__gazes = ember(fan(gaze(4.45,19) | add(gaze(3.1,57)) | add(gaze(3.0,95)) | mirror(x),3.25,-.08))
+a6__spears = edge(fan(spear(1.0,7.6,.22,9.5) | add(spear(1.0,6.2,.22,28.5)) | add(spear(1.0,5.05,.2,47.5)) | add(spear(1.0,4.5,.2,66.5)) | add(spear(1.0,4.5,.2,85.5)) | mirror(x),3.25,-.22))
+a6_bob__crystal = crystal(1.15,2.4,6.1)
+a6_bob__glow = glow(1.15,2.4,6.1)
+a6_bob__shine = shine(1.15,2.4,6.1)
+a6_bob__root = root(1.15,1.5,6.1)
+a6_bob__pivot = pin(6.1)
+a6_spin__ring = ring(1.9,30,0,6.1)
+a6_spin__ring2 = ring(2.1,-15,26,6.1)
+a6_spin__ring3 = ring(2.2,-15,-26,6.1)
+a6_spin__shards = ember(cone(.17,0,.5,segs=4) | move(2.3,0,.25) | add(cone(0,.17,.32,segs=4) | move(2.3,0,-.16)) | radial(3) | rot(0,0,30) | move(0,0,6.1))
+a6_spin__pivot = pin(6.1)

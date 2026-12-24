@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-06",
+  "game": "star-claw",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "家乡信标",
+    "en": "A Beacon from Home"
+  }
+}

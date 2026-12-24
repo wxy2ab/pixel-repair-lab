@@ -1,0 +1,19 @@
+# title 重型弹头 / Warhead
+# A great bomb of 2.4 m, nose towards -Y: a fat pale body with a golden warning ring and a glowing nose cap, four big fins
+# and a belt in army colour, and a broad exhaust.
+def hull(m) = m | mat("hull", color=(.84,.88,.94), roughness=.45)
+def gun(m) = m | mat("gunmetal", color=(.2,.24,.32), metallic=.5, roughness=.5)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def hot(m) = m | mat("warhead light", color=(1,.96,.8), emissive=(1,.96,.8))
+def fire(m) = m | mat("exhaust", color=(1,.62,.2), emissive=(1,.6,.2))
+def lay(m) = m | rot(90,0,0)
+def fins() = extrude2d([(-.84,-.98),(-.32,-.1),(.32,-.1),(.84,-.98),(.24,-.64),(-.24,-.64)],-.045,.045) | rot(90,0,0)
+
+body__hull = hull(lay(revolve([(.24,-.7),(.4,-.2),(.4,.42),(.27,.84)],segs=6)))
+body__nose = gun(lay(cone(.29,.15,.2,segs=6) | move(0,0,.93)))
+body__light = hot(lay(cone(.15,0,.18,segs=5) | move(0,0,1.12)))
+body__belt = team(lay(cyl(.445,.26,segs=6) | move(0,0,.26)))
+body__finsa = team(lay(fins() | rot(0,0,45)))
+body__finsb = team(lay(fins() | rot(0,0,-45)))
+body__core = hot(lay(cone(.12,.21,.12,segs=5) | move(0,0,-.72)))
+body__fire = fire(lay(cone(0,.25,.5,segs=5) | move(0,0,-.95)))

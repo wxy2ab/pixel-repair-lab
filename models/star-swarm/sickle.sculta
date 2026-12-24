@@ -1,0 +1,103 @@
+# title 飞镰群 / Sickle wing
+# A flying crescent, 2 m across: two curved wings, violet at the root and army colour outside, with ivory cutting edges
+# that hook back at the tips, around a small dark body with one glowing eye and a forked tail. The game lifts it.
+# Level 2 raises a second pair of narrow wings, level 3 trails two long streamers with paddles under a tall back fin,
+# level 4 turns every edge to gold, adds swept horns, glowing sacs and a great eye in a golden claw.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def gilt(m) = m | mat("bone gold", color=(1,.8,.36), emissive=(.38,.27,.08), metallic=.6, roughness=.3)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+body__trunk = husk(loft([(-.34,oval(0,.2,.05,.04)),(-.1,oval(0,.22,.13,.11)),(.18,oval(0,.23,.17,.14)),(.42,oval(0,.21,.08,.08))],segs=8) | rot(90,0,0))
+u3__eye = acid(bead(.1,.12,.09) | move(0,-.36,.27))
+body__back = ridge(dome(.13,.26,.12,6) | move(0,-.02,.28))
+u3__horns = ivory(cone(.04,0,.22,segs=4) | rot(80,0,-18) | move(.1,-.48,.2) | mirror(x))
+tail__pivot = pivot() | move(0,.26,.2)
+tail__fork = coral(extrude2d([(0,.2),(.05,.22),(.2,.56),(.17,.66),(.03,.44),(-.03,.44),(-.17,.66),(-.2,.56),(-.05,.22)],-.015,.015) | move(0,0,.2))
+
+# Wings: s is 1 on the left of the animal (+X) and -1 on the right.
+def inner(s) = sheet([[(s*.06,-.24,.22),(s*.34,-.48,.3)],[(s*.06,0,.24),(s*.36,-.24,.34)],[(s*.06,.2,.2),(s*.4,-.04,.26)]],t=.05)
+def outer(s) = sheet([[(s*.32,-.46,.3),(s*.64,-.52,.33),(s*.92,-.32,.29),(s*1.02,.04,.2),(s*.94,.4,.1)],
+  [(s*.34,-.24,.35),(s*.58,-.3,.38),(s*.78,-.18,.33),(s*.88,.08,.23),(s*.9,.42,.1)],
+  [(s*.38,-.04,.27),(s*.54,-.1,.31),(s*.66,-.02,.28),(s*.76,.16,.2),(s*.86,.44,.1)]],t=.05)
+def blade(s) = sweep([(-.055,-.035),(.055,-.035),(.055,.035),(-.055,.035)],[(s*.16,-.36,.24),(s*.36,-.53,.3),(s*.66,-.58,.33),(s*.98,-.37,.29),(s*1.09,.04,.2),(s*1.0,.44,.1),(s*.82,.68,.04)],scale_end=.15)
+def lights(s) = gem(.065) | move(s*.52,-.32,.4) | add(gem(.055) | move(s*.74,-.2,.38))
+wingl__pivot = pivot() | move(.1,0,.22)
+wingl__root = husk(inner(1))
+wingl__sail = team(outer(1))
+u3_wingl__pivot = pivot() | move(.1,0,.22)
+u3_wingl__blade = ivory(blade(1))
+wingl__lights = teamlamp(lights(1))
+wingr__pivot = pivot() | move(-.1,0,.22)
+wingr__root = husk(inner(-1))
+wingr__sail = team(outer(-1))
+u3_wingr__pivot = pivot() | move(-.1,0,.22)
+u3_wingr__blade = ivory(blade(-1))
+wingr__lights = teamlamp(lights(-1))
+u3__muzzle = muzzle() | move(0,-.6,.2)
+
+# Level 2: a second pair of wings rises behind the first, long and narrow, violet inside and army colour at the tips.
+def hindroot(s) = sheet([[(s*.05,0,.27),(s*.36,.02,.42),(s*.76,.16,.57)],[(s*.05,.3,.22),(s*.34,.42,.36),(s*.64,.54,.5)]],t=.045)
+def hindtip(s) = sheet([[(s*.72,.14,.56),(s*1.1,.38,.67),(s*1.4,.82,.7),(s*1.48,1.3,.62)],[(s*.6,.52,.49),(s*.86,.72,.59),(s*1.16,1.0,.64),(s*1.42,1.33,.62)]],t=.06)
+def hindedge(s,r) = sweep(ngon(r,4),[(s*.3,-.02,.4),(s*.75,.12,.58),(s*1.13,.36,.69),(s*1.44,.82,.72),(s*1.5,1.42,.6)],scale_end=.2)
+a2_wingl__pivot = pivot() | move(.1,0,.22)
+a2_wingl__veil = veil(hindroot(1))
+a2_wingl__tip = team(hindtip(1))
+a2_wingr__pivot = pivot() | move(-.1,0,.22)
+a2_wingr__veil = veil(hindroot(-1))
+a2_wingr__tip = team(hindtip(-1))
+a2u3_wingl__pivot = pivot() | move(.1,0,.22)
+a2u3_wingl__edge = ivory(hindedge(1,.045))
+a2u3_wingr__pivot = pivot() | move(-.1,0,.22)
+a2u3_wingr__edge = ivory(hindedge(-1,.045))
+
+# Level 3: two long streamers with paddles in army colour, and a tall back fin that sweeps back like a scythe.
+a3_tail__pivot = pivot() | move(0,.26,.2)
+a3_tail__streamers = coral(sweep([(-.07,-.02),(.07,-.02),(0,.035)],[(.06,.3,.22),(.2,.8,.36),(.16,1.3,.62),(.34,1.72,.8)],scale_end=.6) | mirror(x))
+def paddle(m) = m | rot(16,0,-24) | move(.34,1.7,.8) | mirror(x)
+a3_tail__paddles = team(paddle(extrude2d([(-.04,-.02),(.04,-.02),(.17,.3),(.1,.56),(-.1,.62),(-.17,.3)],-.025,.025)))
+a3__fin = ridge(sheet([[(0,-.2,.36),(0,-.02,.78),(0,.3,1.1),(0,.72,1.24)],[(0,.16,.36),(0,.2,.66),(0,.4,.92),(0,.76,1.2)]],t=.07))
+
+# Level 4: all edges turn to gold and grow barbs, golden horns sweep back, and a golden claw holds a great eye.
+def far3(dx,dy,dz) = sqrt(dx*dx+dy*dy+dz*dz)
+def thorn(r,px,py,pz,dx,dy,dz) = cone(r,0,far3(dx,dy,dz),segs=4,z0=0) | rot(acos(dz/far3(dx,dy,dz))*180/pi,0,atan2(dx,-dy)*180/pi) | move(px,py,pz)
+def goldblade(s) = sweep(ngon(.075,4),[(s*.14,-.36,.24),(s*.36,-.55,.3),(s*.68,-.6,.33),(s*1.0,-.38,.29),(s*1.12,.04,.2),(s*1.05,.48,.1),(s*.8,.84,.02)],scale_end=.12)
+def barbs(s) = thorn(.075,s*.52,-.55,.315,s*.1,-.42,.06) | add(thorn(.075,s*.87,-.45,.305,s*.33,-.31,.04)) | add(thorn(.07,s*1.06,-.12,.235,s*.42,-.08,0))
+a4_wingl__pivot = pivot() | move(.1,0,.22)
+a4_wingl__blade = gilt(goldblade(1))
+a4_wingl__edge = gilt(hindedge(1,.06))
+a4_wingl__barbs = gilt(barbs(1))
+a4_wingl__sac = acid(bead(.13,.15,.1) | move(.74,.34,.58))
+a4_wingr__pivot = pivot() | move(-.1,0,.22)
+a4_wingr__blade = gilt(goldblade(-1))
+a4_wingr__edge = gilt(hindedge(-1,.06))
+a4_wingr__barbs = gilt(barbs(-1))
+a4_wingr__sac = acid(bead(.13,.15,.1) | move(-.74,.34,.58))
+a4_tail__pivot = pivot() | move(0,.26,.2)
+a4_tail__sacs = acid(paddle(bead(.12,.15,.1) | move(0,.3,.03)))
+a4__horns = gilt(sweep(ngon(.085,4),[(.09,-.28,.3),(.3,-.42,.62),(.46,-.2,1.0),(.42,.24,1.28)],scale_end=.1) | mirror(x))
+a4__claws = gilt(sweep(ngon(.055,4),[(.12,-.32,.22),(.3,-.56,.22),(.24,-.86,.2),(.06,-1.0,.18)],scale_end=.15) | mirror(x))
+a4__eye = acid(egg(.17,.19,.16) | move(0,-.48,.27))
+a4__muzzle = muzzle() | move(0,-.76,.24)

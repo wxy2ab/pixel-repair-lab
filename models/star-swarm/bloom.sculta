@@ -1,0 +1,65 @@
+# title 瘟疫母花 / Plague bloom
+# A giant sea anemone with a glowing spore ball in its cup, 5.6 m across, that opens further with every level. Level 1
+# is a bud of six petals; level 2 unfolds a wide outer ring; level 3 a second ring and stamens with lights; level 4
+# lifts a far bigger ball clear of the flower inside a crown of spines and a ring of drifting spores.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+def ring(r,wave,n) = [((r+wave*cos(i*pi))*cos(i*2*pi/n), (r+wave*cos(i*pi))*sin(i*2*pi/n)) for i in range(n)]
+# Petal along +X: narrow foot at (r0,h0), broad middle at (r1,h1), point at (r2,h2); w is its width, cupped by c.
+def petal(r0,h0,r1,h1,r2,h2,w,c) = sheet([[(r0,-w*.28,h0),(r0-.04,0,h0-.04),(r0,w*.28,h0)],[(r1,-w*.5,h1+c),(r1+.06,0,h1),(r1,w*.5,h1+c)],[(r2-.1,-w*.13,h2),(r2,0,h2),(r2-.1,w*.13,h2)]],t=.09)
+
+# Foot, thorny leaves, cup; all levels.
+a1__foot = ridge(extrude2d(ring(2.4,.18,20),0,.16))
+a1__leaves = husk(sweep([(-.4,-.06),(.4,-.06),(0,.1)],[(.6,0,.3),(1.6,0,.62),(2.5,0,.3)],scale_end=.2) | radial(7) | rot(0,0,12))
+a1__cup = husk(revolve([(1.2,.05),(1.0,.5),(.94,.9),(0,1.0)],segs=10))
+
+# Level 1: a bud of six petals round a small ball.
+u1__bud = team(petal(.5,.8,1.14,1.5,.6,2.5,.94,.04) | radial(6) | rot(0,0,30))
+u1_pulse__ball = acid(egg(.62,.62,.66,9) | move(0,0,1.66))
+u1_pulse__muzzle = muzzle() | move(0,0,2.3)
+
+# Level 2: the bud opens, a wide outer ring unfolds.
+a2__outer = coral(petal(.7,.7,1.7,1.16,2.74,1.24,1.02,.12) | radial(8))
+a2__inner = team(petal(.5,.8,1.3,1.6,1.66,2.36,1.0,.06) | radial(6) | rot(0,0,30))
+a2u3_pulse__ball = acid(egg(.82,.82,.8,9) | move(0,0,1.9))
+a2u3_pulse__warts = plasma(cone(.15,0,.24,segs=4) | move(0,0,.74) | rot(0,38,0) | radial(5) | move(0,0,1.9))
+a2u3_pulse__muzzle = muzzle() | move(0,0,2.7)
+
+# Level 3: a second ring and stamens with lights.
+a3__middle = team(petal(.6,.9,1.6,1.62,2.5,2.16,.86,.1) | radial(8) | rot(0,0,22.5))
+a3__tips = ivory(cone(.12,0,.5,segs=4) | rot(0,60,0) | move(2.4,0,2.1) | radial(8) | rot(0,0,22.5))
+a3__stamens = coral(sweep(ngon(.08,3),[(.8,0,1.4),(1.16,0,2.3),(1.02,0,3.0)],scale_end=.6) | radial(5) | rot(0,0,18))
+a3__anthers = teamlamp(gem(.15,4) | move(1.02,0,3.08) | radial(5) | rot(0,0,18))
+
+# Level 4: the great ball floats above, in a crown of spines and drifting spores.
+a4_bob__pivot = pivot() | move(0,0,3.6)
+a4_bob__ball = acid(egg(1.0,1.0,.98,10) | move(0,0,3.7))
+a4_bob__warts = plasma(cone(.2,0,.36,segs=4) | move(0,0,.92) | rot(0,42,0) | radial(6) | move(0,0,3.7) | add(cone(.2,0,.4,segs=4) | move(0,0,4.62)))
+a4_bob__muzzle = muzzle() | move(0,0,4.7)
+a4__crown = ivory(sweep(ngon(.17,4),[(.72,0,1.2),(1.5,0,2.5),(1.44,0,3.4),(1.1,0,4.1)],scale_end=.12) | radial(5) | rot(0,0,18))
+a4_spin__pivot = pivot() | move(0,0,3.2)
+a4_spin__spores = plasma(gem(.2,5) | move(2.3,0,3.2) | radial(4))

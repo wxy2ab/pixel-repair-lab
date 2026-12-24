@@ -1,0 +1,78 @@
+# title 迅爪虫 / Swiftclaw
+# A lean mantis shrimp on the run, 1.4 m long and .9 m high: overlapping back rings in army colour with a row of lights,
+# a coral tail fan, eyes on stalks, and two great ivory scythes raised over the head that slam down on the strike joint.
+# Level 4 raises a big tail fan with golden rays, golden spikes along the back and four golden scythes with glowing edges.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def gilt(m) = m | mat("bone gold", color=(1,.8,.36), emissive=(.38,.27,.08), metallic=.6, roughness=.3)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+# Slim trunk along Y, head low; rings with a sharp rear edge overlap like a lobster tail.
+body__trunk = husk(loft([(-.5,oval(0,.27,.06,.05)),(-.1,oval(0,.38,.13,.1)),(.2,oval(0,.45,.16,.13)),(.36,oval(0,.47,.17,.14)),(.5,oval(0,.42,.09,.07))],segs=8) | rot(90,0,0))
+def ring(r0,r1,long,back,up,tilt) = cone(r1,r0,long,segs=8) | rot(90,0,0) | scale(1,1,.82) | rot(tilt,0,0) | move(0,back,up)
+body__ring1 = team(ring(.17,.25,.24,-.12,.47,-4))
+body__ring2 = team(ring(.16,.225,.22,.05,.43,-12))
+body__ring3 = team(ring(.13,.19,.2,.21,.37,-18))
+body__ring4 = teamdark(ring(.09,.14,.17,.35,.31,-16))
+u3__lights = teamlamp(gem(.05) | move(0,-.03,.66) | add(gem(.045) | move(0,.14,.585)) | add(gem(.04) | move(0,.28,.49)))
+u3__fan = coral(extrude2d([(-.05,0),(.05,0),(.11,.2),(0,.27),(-.11,.2)],-.02,.02) | rot(12,0,0) | move(0,.42,.26))
+u3__fins = coral(extrude2d([(0,0),(.08,-.03),(.27,.1),(.25,.22),(.1,.17)],-.018,.018) | rot(12,-14,0) | move(.02,.4,.26) | mirror(x))
+body__stalks = husk(sweep(ngon(.035,4),[(.07,-.45,.48),(.14,-.55,.62)],scale_end=.8) | mirror(x))
+body__eyes = acid(bead(.075,.075,.08) | move(.15,-.56,.65) | mirror(x))
+
+# Six thin legs, the middle pair against the outer ones.
+def leg(front,out,reach) = sweep(ngon(.06,4),[(.1,front,.4),(out,front+reach*.5,.5),(out+.14,front+reach,.01)],scale_end=.4)
+crawla__front = ridge(leg(-.28,.34,-.16))
+crawla__mid = ridge(leg(-.08,.38,.02) | scale(-1,1,1))
+crawla__rear = ridge(leg(.1,.34,.2))
+crawlb__front = ridge(leg(-.28,.34,-.16) | scale(-1,1,1))
+crawlb__mid = ridge(leg(-.08,.38,.02))
+crawlb__rear = ridge(leg(.1,.34,.2) | scale(-1,1,1))
+
+# Scythe arms: up and out, then a long blade that curves forward and down.
+strike__pivot = pivot() | move(0,-.26,.5)
+strike__arm = husk(sweep(ngon(.085,6),[(.12,-.26,.48),(.31,-.2,.68),(.33,-.32,.86)],scale_end=.9) | mirror(x))
+u3_strike__pivot = pivot() | move(0,-.26,.5)
+u3_strike__blade = ivory(sweep([(-.06,-.12),(.06,-.12),(.025,.13),(-.025,.13)],[(.33,-.24,.84),(.33,-.52,.98),(.28,-.8,.88),(.2,-.97,.6)],scale_end=.08) | mirror(x))
+u3_strike__spur = team(cone(.13,.02,.22,segs=6) | rot(-50,0,0) | move(.33,-.2,.93) | mirror(x))
+
+# Level 4: a raised fan, the show of a mantis shrimp, coral at the root and army colour outside, with a golden ray in
+# every lobe, spikes on the rings, and a second pair of scythes beside the first, all four golden with acid edges.
+def far3(dx,dy,dz) = sqrt(dx*dx+dy*dy+dz*dz)
+def thorn(r,px,py,pz,dx,dy,dz) = cone(r,0,far3(dx,dy,dz),segs=4,z0=0) | rot(acos(dz/far3(dx,dy,dz))*180/pi,0,atan2(dx,-dy)*180/pi) | move(px,py,pz)
+def spread(i) = (-84+i*21)*pi/180
+def plume(i,r) = (r*sin(spread(i)),.4+.85*r*cos(spread(i)),.3+.45*r*cos(spread(i))+.3*r*r)
+def edge(i) = .69+.09*cos(i*pi)
+a4__root = coral(sheet([[plume(i,.08) for i in range(9)],[plume(i,.5) for i in range(9)]],t=.04))
+a4__plumes = team(sheet([[plume(i,.44) for i in range(9)],[plume(i,edge(i)) for i in range(9)]],t=.07))
+def ray(i) = thorn(.045,.3*sin(spread(i)),.4+.255*cos(spread(i)),.34+.135*cos(spread(i)),.62*sin(spread(i)),.527*cos(spread(i)),.279*cos(spread(i))+.21)
+a4__rays = gilt(ray(0) | add(ray(2)) | add(ray(4)) | add(ray(6)) | add(ray(8)))
+a4__spikes = gilt(thorn(.06,0,-.08,.64,0,.2,.36) | add(thorn(.06,0,.09,.56,0,.24,.32)) | add(thorn(.05,0,.24,.46,0,.24,.24)))
+a4_strike__pivot = pivot() | move(0,-.26,.5)
+a4_strike__arms = husk(sweep(ngon(.085,5),[(.12,-.2,.48),(.46,-.1,.66),(.61,-.2,.9)],scale_end=.9) | mirror(x))
+a4_strike__sheaths = team(sweep(ngon(.135,5),[(.33,-.14,.8),(.35,-.38,.99),(.36,-.6,1.03)],scale_end=.92) | add(sweep(ngon(.135,5),[(.61,-.06,.84),(.71,-.28,1.02),(.78,-.5,1.06)],scale_end=.92)) | mirror(x))
+def hook(p,q,r) = sweep([(-.055,-.09),(.055,-.09),(.02,.09),(-.02,.09)],[p,q,r],scale_end=.08)
+a4_strike__blades = gilt(hook((.36,-.55,1.02),(.32,-.98,.92),(.2,-1.24,.54)) | add(hook((.77,-.45,1.05),(.81,-.86,.96),(.66,-1.14,.62))) | mirror(x))
+a4_strike__edges = acid(sweep(ngon(.05,3),[(.34,-.34,.84),(.35,-.6,.9),(.3,-.88,.8)],scale_end=.5) | add(sweep(ngon(.05,3),[(.67,-.24,.86),(.76,-.5,.94),(.77,-.78,.86)],scale_end=.5)) | mirror(x))

@@ -1,0 +1,87 @@
+# title 巨虫窟 / Great lair
+# The bone mask of an ancient shield beast half buried in a mound, 5.4 m across: the troops walk out between its jaws and
+# its eye slits burn green. Level 1 is a low mound with plates in army colour and stub horns; level 2 frees the two great
+# forepaws on either side, plated in army colour, with claws of bone, and long brow horns and lower tusks; level 3 raises
+# a wide frill over lit cracks; level 4 grows two colossal horns that hold a burning star.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+def ring(r,wave,n) = [((r+wave*cos(i*pi))*cos(i*2*pi/n), (r+wave*cos(i*pi))*sin(i*2*pi/n)) for i in range(n)]
+# Keeled arch that stands on the ground: half width, height. Lofts of it make the mask.
+def arch(rx,rz) = [(0,rz),(-.34*rx,.88*rz),(-.7*rx,.7*rz),(-.94*rx,.38*rz),(-rx,0),(rx,0),(.94*rx,.38*rz),(.7*rx,.7*rz),(.34*rx,.88*rz)]
+def lie(m) = m | rot(90,0,0)
+def limpet(w,l,h,n=8) = revolve([(1,0),(.62,.42),(.2,.82),(0,1)],segs=n) | scale(w,l,h)
+
+# Mound and mask, all levels.
+a1__foot = ridge(extrude2d(ring(2.02,.1,14),0,.16) | move(0,.52,0))
+a1__lip = ridge(extrude2d(ring(1.5,.08,12),0,.12) | move(0,-1.04,0))
+a1__mound = husk(revolve([(1.98,.05),(1.9,.7),(1.52,1.34),(.8,1.72),(0,1.8)],segs=14) | scale(1,.92,1) | move(0,.64,0))
+a1__mask = ivory(lie(loft([(-.5,arch(1.2,1.6)),(.2,arch(1.5,1.94)),(.9,arch(1.24,1.72)),(1.5,arch(1.3,1.42)),(2.0,arch(1.26,1.3)),(2.34,arch(1.1,1.16))],segs=14)))
+a1__glow = acid(lie(loft([(2.28,arch(.8,.86)),(2.36,arch(.8,.86))],segs=10)))
+a1_door__maw = hollow(lie(loft([(2.33,arch(.92,.96)),(2.4,arch(.92,.96))],segs=10)))
+def tooth(wide,long,turn,px,pz) = cone(wide,0,long,segs=4) | rot(0,turn,0) | move(px,-2.42,pz)
+a1__teeth = ivory(tooth(.19,.68,182,.33,1.0) | add(tooth(.14,.4,214,.69,.72)) | add(tooth(.14,.34,-8,.52,.18)) | mirror(x))
+a1__beak = ivory(cone(.3,0,1.0,segs=6) | rot(38,0,0) | move(0,-1.86,1.24))
+a1__brow = husk(limpet(.42,.5,.3,6) | rot(20,0,0) | move(0,-1.8,1.24))
+def eye(w,l,h) = egg(w,l,h,6) | rot(0,46,0) | rot(0,0,-16)
+a1__sockets = hollow(eye(.3,.5,.16) | move(.92,-1.02,1.24) | mirror(x))
+a1__eyes = acid(eye(.19,.38,.2) | move(.95,-1.04,1.28) | mirror(x))
+
+# Levels 1 and 2: three broad plates in army colour over the mound; stub horns at first.
+u2__plate1 = team(limpet(1.24,.76,.42) | rot(4,0,0) | move(0,.32,1.8))
+u2__plate2 = team(limpet(1.34,.8,.44) | rot(-14,0,0) | move(0,1.06,1.62))
+u2__plate3 = team(limpet(1.0,.66,.4) | rot(-38,0,0) | move(0,1.72,1.18))
+u1__horns = ivory(sweep(ngon(.3,6),[(.9,-.1,1.4),(1.42,-.36,1.92),(1.62,-.96,2.2)],scale_end=.08) | mirror(x))
+
+# Level 2: the great forepaws, plated in army colour, with claws of bone; long brow horns, lower tusks.
+a2__arms = husk(sweep(ngon(.5,8),[(1.3,1.0,.9),(1.86,.5,1.16),(2.08,-.3,1.0),(1.84,-.86,.4)],scale_end=.88) | mirror(x))
+a2__paws = husk(dome(.47,.5,.6,8) | move(1.81,-.96,.02) | mirror(x))
+def claw(long,turn,px,py) = cone(.18,0,long,segs=5,z0=0) | rot(102,0,0) | rot(0,0,turn) | move(px,py,.24)
+a2__claws = ivory(claw(.46,36,1.98,-1.08) | add(claw(.8,2,1.78,-1.16)) | add(claw(.8,-12,1.54,-1.2)) | mirror(x))
+a2__plates = team(sweep(ngon(.62,8),[(1.74,.74,1.14),(2.06,.02,1.14)],scale_end=.86) | add(sweep(ngon(.61,8),[(2.04,-.02,1.12),(2.01,-.5,.83)],scale_end=.93)) | mirror(x))
+a2__spikes = ivory(cone(.17,0,.7,segs=4,z0=0) | rot(-24,46,0) | move(2.2,.5,1.5) | add(cone(.15,0,.6,segs=4,z0=0) | rot(4,56,0) | move(2.36,-.16,1.4)) | mirror(x))
+a2__horns = husk(sweep(ngon(.36,6),[(.8,-.1,1.4),(1.2,-.1,2.2),(1.62,-.5,2.86)],scale_end=.6) | mirror(x))
+a2__points = ivory(sweep(ngon(.24,5),[(1.56,-.42,2.76),(1.9,-1.0,3.06),(1.86,-1.8,2.98)],scale_end=.08) | mirror(x))
+a2__tusks = ivory(sweep(ngon(.18,5),[(1.12,-1.94,.14),(1.26,-2.12,.6),(1.02,-2.36,1.14)],scale_end=.12) | mirror(x))
+
+# Level 3: a wide frill behind the brow, lit cracks across the mask.
+def e(i) = (-84+i*21)*pi/180
+def high(i) = 2.12+.18*cos(i*pi)
+a3__frill = team(sheet([[(1.2*sin(e(i)),.2+.1*cos(e(i)),.96+.9*cos(e(i))) for i in range(9)],[((high(i)+.36)*sin(e(i)),.98+.2*cos(e(i)),1.0+high(i)*cos(e(i))) for i in range(9)]],t=.13))
+a3__brim = husk(sheet([[(1.0*sin(e(i)),.02+.1*cos(e(i)),1.06+.86*cos(e(i))) for i in range(9)],[(1.74*sin(e(i)),.4+.14*cos(e(i)),1.08+1.36*cos(e(i))) for i in range(9)]],t=.13))
+def spine(turn,px,pz) = cone(.17,0,.8,segs=4) | rot(-18,turn,0) | move(px,1.06,pz)
+a3__spines = ivory(spine(0,0,3.14) | add(spine(40,1.56,2.7) | mirror(x)) | add(spine(78,2.3,1.5) | mirror(x)))
+def crack(s) = sweep([(-.08,-.06),(.08,-.06),(0,.06)],[(s*.3,-2.1,1.22),(s*.52,-1.6,1.34),(s*.36,-1.1,1.6),(s*.56,-.6,1.74),(s*.3,-.1,1.9)],scale_end=.5)
+a3__crack1 = acid(crack(1))
+a3__crack2 = acid(crack(-1))
+a3__lights = teamlamp(gem(.14,5) | move(.62,.3,2.12) | add(gem(.14,5) | move(1.24,.26,1.62)) | mirror(x))
+
+# Level 4: colossal horns and the star between them.
+a4__horns = husk(sweep(ngon(.46,7),[(1.5,1.0,1.0),(2.36,1.2,2.2),(2.3,1.1,3.3),(1.6,.9,4.2)],scale_end=.42) | mirror(x))
+a4__points = ivory(sweep(ngon(.23,5),[(1.72,.94,4.06),(1.2,.8,4.56),(.6,.74,4.76)],scale_end=.1) | mirror(x))
+a4__rings = teamlamp(cone(.44,.44,.18,segs=7) | rot(0,-8,0) | move(2.33,1.14,2.72) | mirror(x))
+a4_bob__star = acid(egg(.56,.56,.66) | move(0,.8,3.9))
+a4_bob__rays = plasma(cone(.2,0,.5,segs=4) | rot(0,90,0) | move(.6,.8,3.9) | mirror(x) | add(cone(.2,0,.5,segs=4) | move(0,.8,4.5)))

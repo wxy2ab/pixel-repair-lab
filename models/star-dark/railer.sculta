@@ -1,0 +1,72 @@
+# title 磁轨狙击机 / Rail sniper
+# Slender stilt walker, 1.6 m: a narrow wedge of a head, a folded cloak in army colour that falls down its back, and on one
+# shoulder a rail rifle two metres long, two bright rails with red light between them. Level 4 forks the rifle into four
+# longer rails with glowing coils, spreads the cloak into swallow tails and sets a crown behind the head.
+# Palette of the dark machines, the same block in every file of this folder.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: side() sweeps an outline [(y,z)] across x, front() an outline [(x,z)] along y; plate() is a sheet of armour with
+# bright chamfered edges around a face in army colour, steel() the same in gunmetal.
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def rimmed(p,h,rim,rise) = edge(extrude2d(p,0,h*8) | inset(top,rim,rise*8))
+def plate(p,h=.03,rim=.035,rise=.02) = rimmed(p,h,rim,rise) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces=top) | scale(1,1,.125)
+def steel(p,h=.03,rim=.03,rise=.02) = rimmed(p,h,rim,rise) | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4, faces=top) | scale(1,1,.125)
+
+# Long thin legs, one joint each, hips at .92.
+def thigh(k) = sweep([(-.06,-.08),(.06,-.08),(.05,.08),(-.05,.08)],[(k,-.02,.96),(k*1.3,.32,.54)],scale_end=.7)
+def shank(k) = sweep([(-.05,-.065),(.05,-.065),(.02,.06),(-.02,.06)],[(k*1.3,.36,.58),(k*1.3,-.02,.07)],scale_end=.8)
+def hock(k) = extrude2d([(.2,.57),(.31,.44),(.38,.45),(.56,.74),(.42,.72)],-.058,.058) | rot(90,0,90) | move(k*1.3,0,0)
+def hoof(k) = extrude2d([(-.02,-.34),(.02,-.34),(.1,.0),(.04,.14),(-.04,.14),(-.1,.0)],0,.09) | bevel(top_rim,.03) | move(k*1.3,0,0)
+legl__thigh = gun(thigh(.15))
+legl__shank = edge(shank(.15))
+legl__hock = black(hock(.15))
+legl__hoof = edge(hoof(.15))
+legl__pivot = pivot() | move(.15,.0,.93)
+legr__thigh = gun(thigh(-.15))
+legr__shank = edge(shank(-.15))
+legr__hock = black(hock(-.15))
+legr__hoof = edge(hoof(-.15))
+legr__pivot = pivot() | move(-.15,.0,.93)
+
+# A narrow trunk that leans into the shot, and a head like a blade.
+_plan = extrude2d([(-.08,-.3),(.08,-.3),(.2,-.06),(.2,.12),(.1,.26),(-.1,.26),(-.2,.12),(-.2,-.06)],.5,1.8)
+body__trunk = gun(side([(-.26,1.08),(-.3,1.2),(-.08,1.42),(.14,1.46),(.27,1.26),(.16,.86),(-.1,.84)],.5) | intersect(_plan))
+_top = extrude2d([(-.02,-.66),(.02,-.66),(.13,-.22),(.09,.06),(-.09,.06),(-.13,-.22)],1,2)
+body__head = edge(side([(-.66,1.4),(-.64,1.44),(-.14,1.6),(.06,1.54),(.02,1.38),(-.3,1.33)],.3) | intersect(_top))
+body__slit = eye(extrude2d([(-.02,-.69),(.02,-.69),(.155,-.22),(.13,-.12),(0,-.6),(-.13,-.12),(-.155,-.22)],1.4,1.445))
+def fold(m,lean) = m | rot(0,32,0) | mirror(x) | rot(-lean,0,0)
+body__cloak = fold(plate([(.015,-.24),(.24,-.3),(.52,.02),(.36,.66),(.015,.84)],.045,.035,.025),20) | move(0,.02,1.56)
+body__vents = eye(box(.05,.05,.2) | rot(-10,0,0) | move(.06,.25,1.08) | mirror(x))
+
+# The rifle rests on the left shoulder.
+def aim(m) = m | move(.42,0,1.17)
+gun__pivot = pivot() | move(.2,.04,1.17)
+gun__rails = edge(aim(side([(-1.5,-.03),(-1.38,.06),(.3,.06),(.3,-.06),(-1.42,-.06)],.022) | move(.062,0,0) | mirror(x)))
+gun__light = eye(aim(box(.075,1.52,.06) | move(0,-.68,0)))
+gun__breech = gun(aim(side([(-.4,-.08),(-.24,.11),(.34,.11),(.52,-.02),(.42,-.13),(-.24,-.15)],.11)))
+gun__cover = copper(aim(box(.05,.62,.04) | move(.0,.04,.115)))
+gun__scope = ember(aim(cyl(.05,.2,segs=6,axis=y) | move(.0,-.34,.17)))
+gun__stay = black(aim(box(.2,.1,.16) | move(0,-.76,-.012)))
+gun__arm = black(sweep([(-.05,-.045),(.05,-.045),(.05,.045),(-.05,.045)],[(-.2,-.06,1.14),(-.18,-.5,1.0),(.36,-.76,1.12)],scale_end=.8))
+u3_gun__pivot = pivot() | move(.2,.04,1.17)
+u3_gun__muzzle = muzzle() | move(.42,-1.54,1.17)
+
+# Level 4: two more rails, longer than the first pair, hot coils, a cloak of swallow tails and a crown behind the head.
+a4_gun__pivot = pivot() | move(.2,.04,1.17)
+a4_gun__rails = edge(aim(side([(-2.0,-.05),(-1.8,.07),(-.62,.12),(-.4,.04),(-.4,-.08),(-1.86,-.07)],.024) | move(.15,0,0) | mirror(x)))
+a4_gun__light = ember(aim(box(.27,.05,.09,at=[(0,-.62,0),(0,-.92,0),(0,-1.1,0),(0,-1.28,0),(0,-1.46,0)])))
+a4_gun__flash = ember(aim(box(.09,.42,.05) | move(0,-1.68,0)))
+a4_gun__muzzle = muzzle() | move(.42,-2.04,1.17)
+a4__tails = fold(plate([(.36,-.46),(.68,-.24),(.92,.46),(.8,1.16),(.6,.62),(.5,.02)],.045,.035,.025),20) | move(0,.02,1.52)
+a4__crown = edge(cone(.075,0,.46,segs=4,z0=0) | rot(0,30,0) | move(.1,0,0) | radial(5) | rot(0,0,90) | move(0,.1,1.56))
+a4__core = ember(revolve([(0,-.1),(.11,.02),(0,.2)],segs=6) | move(0,.1,1.66))

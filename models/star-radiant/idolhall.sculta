@@ -1,0 +1,99 @@
+# title 巨像殿 / Hall of idols
+# A round temple with an open roof: two curved wings under vaults in army colour embrace a court, out of which a porcelain
+# colossus grows while it is being built. Level 1 shows only its bare head inside a scaffold ring; at level 2 it has risen
+# to the waist, wears its golden bands and lays both arms on the wings; at level 3 the bust towers over them with great
+# petals and the sun in its chest, between four lamp pylons; at level 4 a great corona wheel turns behind the crowned head.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def at2(r,a) = (r*cos(a*pi/180), r*sin(a*pi/180))
+def at3(r,a,h) = (r*cos(a*pi/180), r*sin(a*pi/180), h)
+def ring(r,h,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n), h) for i in range(n)]
+# Outline of a piece of a ring between the radii r0 and r1, from a to b degrees in n steps: out along the rim, back inside.
+def arc(r0,r1,a,b,n) = [at2((r0+r1)/2-(r1-r0)/2*(i-n-.5)/abs(i-n-.5), a+(b-a)*(n+.5-abs(i-n-.5))/n) for i in range(2*n+2)]
+def arch(w,s) = [(-w,0),(w,0),(w,s),(w*.707,s+w*.707),(0,s+w),(-w*.707,s+w*.707),(-w,s)]
+def gate(w,s,q,d) = extrude2d(arch(w,s),0,d) | rot(90,0,0) | move(0,q+d,.1)
+def star(r0,r1,n) = [(((r0+r1)/2+(r1-r0)/2*cos(i*pi))*cos(i*pi/n),((r0+r1)/2+(r1-r0)/2*cos(i*pi))*sin(i*pi/n)) for i in range(2*n)]
+# Section of the vault over a wing, e thicker all round, upside down for k = -1 as a sweep wants it; a rib is a slice of it,
+# a degrees round the court.
+def vault(e,k) = [(-.56-e,0),(.6+e,0),(.54+e,k*(.24+e*.5)),(.28+e*.6,k*(.46+e)),(-.1,k*(.56+e)),(-.56-e,k*(.6+e))]
+def rib(a) = extrude2d(vault(.06,1),-.12,.12) | rot(90,0,0) | move(1.84,0,.98) | rot(0,0,a)
+def window(a) = box(.12,.44,.46) | move(2.28,0,.56) | rot(0,0,a)
+# The colossus, for a head whose chin is at height h: skull, eyes, brow band; its shoulders come out of a round body.
+def skull(h) = revolve([(.32,0),(.6,.3),(.62,.62),(.44,.98),(0,1.14)],segs=9) | move(0,.06,h)
+def eyes(h) = box(.6,.24,.14) | move(0,-.47,h+.42)
+def brow(h) = cyl(.67,.13,segs=9) | move(0,.06,h+.65)
+def crest(h) = sweep([(.09,-.07),(.09,.07),(-.09,.07),(-.09,-.07)],[(0,-.56,h+.68),(0,-.4,h+1.04),(0,.06,h+1.2),(0,.52,h+1.04),(0,.68,h+.68)])
+def ball(r) = revolve([(0,-r),(r*.8,-r*.6),(r,0),(r*.8,r*.6),(0,r)],segs=7)
+def body(p) = revolve(p,segs=8) | scale(1,.62,1) | move(0,.1,0)
+# An arm, left and right: from the shoulder over the elbow to the hand, which rests on the wing in front.
+def limb(p,r) = sweep([(r*cos(i*pi/3),r*sin(i*pi/3)) for i in range(6)],p) | mirror(x)
+# A petal of the shoulder: it points a degrees up from the side.
+def pauldron(l,w,a,q,h) = extrude2d([(0,-w*.5),(l*.6,-w),(l,0),(l*.6,w),(0,w*.5)],-.05,.05) | rot(44,0,0) | rot(0,-a,0) | move(.62,q,h) | mirror(x)
+
+# Temple, all levels.
+a1__plinth = umber(extrude2d(arc(1.2,2.56,-54,54,4),0,.16) | mirror(x))
+a1__walls = ivory(extrude2d(arc(1.36,2.36,-52,52,4),.1,1.0) | mirror(x))
+a1__roofs = team(sweep(vault(0,-1),[at3(1.84,-52+26*i,.98) for i in range(5)]) | mirror(x))
+a1__ribs = gold(rib(-52) | add(rib(0)) | add(rib(52)) | mirror(x))
+a1__windows = honey(window(-39) | add(window(-13)) | add(window(13)) | add(window(39)) | mirror(x))
+a1__court = umber(cyl(1.5,.12,segs=8) | move(0,0,.08))
+a1__portal = ivory(gate(.72,.62,-2.3,.5))
+a1__trim = gold(gate(.58,.6,-2.34,.3))
+a1__glow = sunlit(gate(.46,.58,-2.37,.2))
+a1__crest = gold(extrude2d(star(.2,.44,6),-.06,.06) | rot(0,0,30) | rot(58,0,0) | move(0,-2.2,1.62))
+a1__apse = ivory(extrude2d(arc(1.7,2.1,54,126,3),.1,1.7))
+a1__cornice = gold(extrude2d(arc(1.62,2.18,52,128,3),1.66,1.8))
+a1__rose = honey(cyl(.42,.54,segs=8,axis=y) | move(0,1.86,1.0))
+
+# Level 1: the bare head; the scaffold ring stays for level 2.
+u1__skull = ivory(skull(1.0))
+u1__eyes = honey(eyes(1.0))
+u1__stand = gold(cone(.5,.28,1.0,segs=5,z0=0) | move(0,.06,.1))
+u2__scaffold = umber(sweep([(-.09,-.04),(.09,-.04),(.09,.04),(-.09,.04)],ring(1.12,1.56,8),closed=true))
+u2__poles = umber(box(.1,.1,1.42) | move(1.12,0,.82) | radial(4))
+
+# Level 2: the colossus has risen to the waist, golden bands on its head, a breastplate in army colour; its arms reach
+# over both wings and stay there at the later levels; the cornice behind it is painted.
+a2u2__body = ivory(body([(.7,.2),(.94,1.05),(1.1,1.6),(.98,1.9),(.4,2.12)]))
+a2u2__skull = ivory(skull(1.98))
+a2u2__eyes = honey(eyes(1.98))
+a2u2__brow = gold(brow(1.98))
+a2u2__crest = gold(crest(1.98))
+a2u2__uppers = ivory(limb([(.8,.1,1.78),(1.5,.24,1.96),(2.36,.34,1.7)],.29))
+a2u2__plate = team(sheet([[at3(1.0,-90+i*18,1.94),at3(1.19,-90+i*18,1.62),at3(1.08,-90+i*18,1.2+.045*i*i)] for i in range(-3,4)],t=.08) | scale(1,.62,1) | move(0,.08,0))
+a2__frieze = team(extrude2d(arc(1.71,2.1,56,124,3),1.76,1.86))
+a2__forearms = ivory(limb([(2.38,.42,1.68),(2.3,-.3,1.68),(1.84,-1.1,1.62)],.25))
+a2__elbows = gold(ball(.38) | move(2.4,.34,1.7) | mirror(x))
+a2__cuffs = gold(cyl(.34,.22,segs=6,axis=y) | rot(0,0,-28) | move(1.98,-.88,1.64) | mirror(x))
+a2__hands = ivory(box(.58,.56,.3) | rot(0,0,-28) | move(1.7,-1.34,1.6) | mirror(x))
+
+# Level 3: the bust high over the wings, four lamp pylons at the ends of them.
+a3__body = ivory(body([(.7,.2),(.9,1.3),(1.24,1.9),(1.14,2.26),(.44,2.6)]))
+a3__skull = ivory(skull(2.5))
+a3__eyes = honey(eyes(2.5))
+a3__brow = gold(brow(2.5))
+a3__crest = gold(crest(2.5))
+a3__uppers = ivory(limb([(1.0,.1,2.06),(1.6,.24,2.12),(2.36,.34,1.72)],.29))
+a3__petals = team(pauldron(1.32,.45,4,-.2,2.24))
+a3__petals2 = team(pauldron(1.29,.43,40,.16,2.4))
+a3__edges = gold(pauldron(1.44,.52,4,-.13,2.17))
+a3__edges2 = gold(pauldron(1.42,.5,40,.23,2.3))
+a3__heart = sunlit(cyl(.3,.12,segs=8) | rot(66,0,0) | move(0,-.68,2.0))
+a3__clasp = gold(cyl(.44,.1,segs=8) | rot(66,0,0) | move(0,-.64,1.99))
+def pylon(m) = m | move(1.36,-1.86,0) | add(m | move(1.36,1.9,0)) | mirror(x)
+a3__pylons = ivory(pylon(cone(.36,.23,1.9,segs=4,z0=0) | rot(0,0,45)))
+a3__lanterns = honey(pylon(cyl(.22,.34,segs=4) | rot(0,0,45) | move(0,0,2.06)))
+a3u3__caps = gold(pylon(cone(.38,0,.42,segs=4) | rot(0,0,45) | move(0,0,2.42)))
+
+# Level 4: the corona wheel with a hoop of light in it, the crown, flames on the pylons.
+def hoop(q,r) = sweep(q,[(r*cos(i*pi/8),0,r*sin(i*pi/8)) for i in range(16)],closed=true) | move(0,.86,3.02)
+a4_gear__wheel = gold(hoop([(.12,-.1),(.12,.1),(-.12,.1),(-.12,-.1)],1.62))
+a4_gear__light = sunlit(hoop([(.08,-.07),(.08,.07),(-.08,.07),(-.08,-.07)],1.44))
+a4_gear__spikes = sunlit(cone(.22,0,.7,segs=4) | rot(0,90,0) | move(1.98,0,0) | radial(8) | rot(90,0,0) | move(0,.86,3.02))
+a4__crown = gold(cone(.1,0,.42,segs=4) | rot(0,24,0) | move(.6,0,3.36) | radial(6) | move(0,.06,0))
+a4__bowls = gold(pylon(cone(.2,.4,.26,segs=6) | move(0,0,2.34)))
+a4__flames = sunlit(pylon(revolve([(.1,2.44),(.27,2.72),(0,3.3)],segs=5)))

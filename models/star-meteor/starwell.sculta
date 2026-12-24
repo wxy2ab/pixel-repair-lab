@@ -1,0 +1,77 @@
+# title 银河潮眼 / Galaxy spring
+# A round pool of starlight, 5.5 m across, in which a small galaxy turns; its light runs out over a lip at the front.
+# Waves of stone stand round the pool and all lean the way the galaxy turns: three at the back at level 1, five taller
+# ones and stones that float over the water at level 2. Level 3 lifts a second pool on a rock, with falls of light;
+# at level 4 the tail of a star whale rises out of it.
+# Palette of the meteor folk, the same block in every building of this folder. `ice` and `glass` are the crystal, `opal` the
+# star and `blush` the rose with less light of their own, so that the sun can draw their facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.03,.08,.1), metallic=.5, roughness=.25)
+def glass(m) = m | mat("glass", color=(.5,.93,1), emissive=(.14,.3,.34))
+def opal(m) = m | mat("opal", color=(.88,1,1), emissive=(.28,.32,.32))
+def blush(m) = m | mat("blush", color=(1,.5,.86), emissive=(.34,.15,.28))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+def night(m) = m | mat("night", color=(.2,.18,.5), emissive=(.05,.05,.15))
+def put(m,a,r,h) = m | move(0,-r,h) | rot(0,0,a)
+def pol(a,r,z) = (r*sin(a*pi/180), -r*cos(a*pi/180), z)
+def ngon(r,n) = [(r*cos((i+.5)*2*pi/n), r*sin((i+.5)*2*pi/n)) for i in range(n)]
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=6)
+def pebble(w,d,h) = revolve([(0,-.5),(.5,-.12),(.42,.26),(0,.5)],segs=6) | scale(w,d,h)
+def shard(r,h) = cone(r,0,h,segs=5) | move(0,0,h/2)
+
+def grow(m,a,tilt,r,h) = m | rot(tilt,0,0) | move(0,-r,h) | rot(0,0,a)
+
+# A wave stands at heading a and is k times as high as the first; each row leans further round, the tip curls inwards.
+def crest(a,d,r,z) = [pol(a-d,r-.08,z), pol(a,r+.08,z), pol(a+d,r-.08,z)]
+def wave(a,k) = sheet([crest(a,17,2.36,.06),crest(a+3,17,2.52,.62*k),crest(a+9,14,2.5,1.2*k),crest(a+18,10,2.32,1.68*k),crest(a+30,5,2.0,1.98*k)],t=.16)
+# An arm of the galaxy: a band that winds outwards from heading a, on water of height z, s times as large.
+def armrow(a,i,w,z,s) = [pol(a-46*i,s*(.4+.35*i-w*(1-.19*i)),z), pol(a-46*i,s*(.4+.35*i+w*(1-.19*i)),z)]
+def arm(a,w,z,s) = sheet([armrow(a,i,w,z,s) for i in range(5)],t=.06)
+
+# Level 1.
+a1__rim = crust(revolve([(2.62,0),(2.6,.36),(2.3,.56),(1.95,.5),(1.95,.2)],segs=12))
+a1__water = night(cone(2.05,2.05,.2,segs=12) | move(0,0,.32))
+a1_spin__pivot = pivot() | move(0,0,.45)
+a1_spin__arms = crystal(arm(0,.24,.46,1) | add(arm(180,.24,.46,1)))
+a1_spin__arms2 = rose(arm(88,.16,.45,1) | add(arm(268,.16,.45,1)))
+u1_spin__heart = star(gem(.42,.2) | move(0,0,.46))
+a1__spill = glass(sheet([[(-.4,-1.8,.47),(.4,-1.8,.47)],[(-.48,-2.28,.62),(.48,-2.28,.62)],[(-.58,-2.58,.42),(.58,-2.58,.42)],[(-.64,-2.66,.08),(.64,-2.66,.08)]],t=.1))
+a1__waves = team(wave(176,1) | add(wave(128,.86)) | add(wave(224,.86)))
+u1__stones = team(put(pebble(1.12,.74,.62),66,2.3,.55) | add(put(pebble(1.12,.74,.62),-66,2.3,.55)) | add(put(pebble(.94,.7,.55),-34,2.3,.52)) | add(put(pebble(.94,.7,.55),34,2.3,.52)))
+
+# Level 2: more and taller waves, painted plates on the rim, floating stones.
+a2__waves = crust(wave(152,1.34) | add(wave(200,1.34)))
+a2__waves2 = team(wave(86,.9) | add(wave(264,.9)))
+def plate(a) = sheet([[pol(a-24+16*i,2.66,.4) for i in range(4)],[pol(a-24+16*i,2.3,.66) for i in range(4)],[pol(a-24+16*i,1.98,.56) for i in range(4)]],t=.12)
+a2__plates = team(plate(43) | add(plate(-43)))
+a2_spin__pivot = pivot() | move(0,0,1.15)
+a2_spin__stones = pale(put(pebble(.56,.44,.44),36,1.72,1.15) | radial(5))
+
+# Level 3: a second pool on a rock, with a jet of light.
+a3__rock = crust(revolve([(.85,.3),(.5,1.1),(.95,1.75),(1.05,2.0)],segs=9))
+a3__basin = pale(revolve([(1.0,1.85),(1.22,2.1),(1.16,2.26),(.93,2.22),(.93,2.05)],segs=9))
+a3__water = night(cone(.96,.96,.1,segs=9) | move(0,0,2.13))
+a3_spin__pivot = pivot() | move(0,0,2.2)
+a3_spin__arms = crystal(arm(0,.3,2.2,.46) | add(arm(120,.3,2.2,.46)) | add(arm(240,.3,2.2,.46)))
+def fall(a) = sheet([[(-.2,-.85,2.2),(.2,-.85,2.2)],[(-.22,-1.2,2.31),(.22,-1.2,2.31)],[(-.26,-1.34,1.85),(.26,-1.34,1.85)],[(-.34,-1.4,.46),(.34,-1.4,.46)]],t=.08) | rot(0,0,a)
+a3__falls = glass(fall(0) | add(fall(120)) | add(fall(240)))
+a3u3__jet = opal(revolve([(.26,0),(.14,.45),(0,1.25)],segs=6) | move(0,0,2.15))
+a3u3_bob__drops = crystal(put(gem(.13,.21),20,.62,2.95) | radial(5))
+
+# Level 4: the tail of the whale, drawn flat, leaning back a little; one half is mirrored.
+def tail(m) = m | rot(56,0,0) | move(0,.42,3.55)
+def half(o) = [(.03,-.5-o),(.46+o,-.26-o),(1.1+o,-.06-o),(1.72+o,.3-o),(2.0+o,.98+o),(1.35,.98+o),(.74,.8+o),(.32,.62+o),(.03,.4+o)]
+a4_sway__pivot = pivot() | move(0,.1,2.1)
+a4_sway__stem = crust(sweep(ngon(.66,7),[(0,0,2.05),(0,.12,2.7),(0,.36,3.5)],scale_end=.42))
+a4_sway__rim = crust(tail(extrude2d(half(.09),-.09,.02) | rot(0,9,0) | mirror(x)))
+a4_sway__flukes = team(tail(extrude2d(half(-.07),0,.09) | rot(0,9,0) | mirror(x)))
+a4__splash = glass(grow(shard(.2,.85),0,30,.7,2.15) | radial(6))

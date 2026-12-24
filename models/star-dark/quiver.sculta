@@ -1,0 +1,70 @@
+# title 箭匣塔 / Quiver tower
+# A turning honeycomb of six-sided cells tilted to the sky, open ones with a glowing warhead, closed ones under lids in army
+# colour, on a base of six-sided columns. Level 1 is a flower of seven cells; level 2 unfolds two wings; level 3 a second
+# row over them, so that the comb spreads like a cobra; level 4 a pointed crown with long rockets sticking out of it and a
+# ring of spare rockets that turns round the foot.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+# Black walls whose upward facets are a lighter grey.
+def hull(m) = black(m) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top)
+# A plate of outline p and thickness t with a silver border of width w: field in army colour, in black.
+def plate(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def flag(p,t,w) = plate(p,t,w) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# The comb: column q and row r (rows of odd columns lie at halves), its face at height d over the plane of the comb. The
+# columns left and right of the flower are folded forward by a degrees.
+def put(m,q,r,d) = m | move(.63*q,.7275*r,d)
+def wing(m,q,r,d,a) = m | move(.63*(q-1.5),.7275*r,d) | rot(0,-a,0) | move(.945,0,0)
+def aimed(m) = m | rot(50,0,0) | move(0,-.2,1.9)
+def silver(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def open(l) = silver(black(cyl(.405,l,segs=6) | move(0,0,-l*.5) | inset(top,.075,depth=-.16))) | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24), faces=bottom)
+def lid(l) = silver(black(cyl(.405,l,segs=6) | move(0,0,-l*.5) | inset(top,.075,depth=.05))) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def tip() = ember(cone(.2,0,.4,segs=6) | move(0,0,.02))
+
+# A column of the base with a lid of its own.
+def column(h) = silver(black(cyl(.6,h,segs=6) | move(0,0,h*.5) | inset(top,.1,depth=.05)))
+def step(m,a) = m | move(0,-1.07,0) | rot(0,0,a)
+a1__columns = step(column(.4),60) | add(step(column(.6),180)) | add(step(column(.34),300)) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces="inner")
+a1__lids = step(column(.5),0) | add(step(column(.44),120)) | add(step(column(.54),240)) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+a1__core = eye(cyl(.7,.36,segs=6) | move(0,0,.2))
+a1_turret__table = gun(cyl(.62,.3,segs=6) | move(0,0,.62))
+a1_turret__spine = black(side([(-.35,.7),(.45,.7),(.95,1.9),(.6,2.35),(.1,1.6)],.24))
+
+# Level 1: a flower of three open cells and four lids.
+a1_turret__open = aimed(put(open(.72),0,0,.12) | add(put(open(.7),-1,.5,.02)) | add(put(open(.7),1,.5,.02)))
+a1_turret__tips = aimed(put(tip(),0,0,.12) | add(put(tip(),-1,.5,.02)) | add(put(tip(),1,.5,.02)))
+a1_turret__shut = aimed(put(lid(.7),0,1,.1) | add(put(lid(.7),0,-1,.1)) | add(put(lid(.7),-1,-.5,0)) | add(put(lid(.7),1,-.5,0)))
+a1_turret__muzzles = aimed(put(muzzle(),0,0,.4) | add(put(muzzle(),-1,.5,.4)) | add(put(muzzle(),1,.5,.4)))
+
+# Level 2: two wings folded forward and the shoulders above the flower.
+a2_turret__open = aimed(put(open(.68),1,1.5,.04) | add(wing(open(.6),2,1,0,18)) | mirror(x))
+a2_turret__tips = aimed(put(tip(),1,1.5,.04) | add(wing(tip(),2,1,0,18)) | mirror(x))
+a2_turret__shut = aimed(wing(lid(.6),2,0,0,18) | mirror(x))
+a2_turret__muzzles = aimed(put(muzzle(),1,1.5,.4) | add(wing(muzzle(),2,1,.4,18)) | mirror(x))
+
+# Level 3: the row over them and a third column, folded further.
+a3_turret__open = aimed(put(open(.68),1,2.5,.1) | mirror(x) | add(put(open(.68),0,2,.12)))
+a3_turret__tips = aimed(put(tip(),1,2.5,.1) | mirror(x) | add(put(tip(),0,2,.12)))
+a3_turret__shut = aimed(wing(lid(.56),2,2,.02,18) | add(wing(lid(.5),3,1.5,.14,24)) | mirror(x))
+a3_turret__muzzles = aimed(put(muzzle(),1,2.5,.4) | mirror(x) | add(put(muzzle(),0,2,.4)))
+
+# Level 4: the crown, long rockets, and the ring of spare ones round the foot.
+def rocket(l) = edge(cyl(.15,l,segs=4) | move(0,0,l*.5))
+def cone4() = ember(cone(.17,0,.5,segs=4) | move(0,0,.25))
+a4_turret__open = aimed(wing(open(.5),2,3,.1,18) | mirror(x) | add(put(open(.5),0,3,.14)))
+a4_turret__shut = aimed(put(lid(.44),1,3.5,.04) | mirror(x) | add(put(lid(.44),0,4,.1)))
+a4_turret__rockets = aimed(wing(rocket(.75),2,3,0,18) | add(put(rocket(.95),1,1.5,0)) | mirror(x) | add(put(rocket(1.0),0,3,0)))
+a4_turret__noses = aimed(wing(cone4(),2,3,.75,18) | add(put(cone4(),1,1.5,.95)) | mirror(x) | add(put(cone4(),0,3,1.0)))
+a4_turret__muzzles = aimed(wing(muzzle(),2,3,1.1,18) | mirror(x) | add(put(muzzle(),0,3,1.3)))
+a4_spin__ring = copper(pipe(1.42,1.3,.08,segs=6) | move(0,0,.74))
+a4_spin__spares = edge(cyl(.13,.28,segs=4) | move(1.36,0,.86) | radial(6))
+a4_spin__noses = ember(cone(.15,0,.18,segs=4) | move(1.36,0,1.09) | radial(6))

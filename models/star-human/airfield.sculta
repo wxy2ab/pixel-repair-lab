@@ -1,0 +1,80 @@
+# title 空港 / Airfield
+# A round landing field, 4.9 m across: a flat deck with a wide ring in army colour, lit arrows and blinking edge lights, and
+# a small control tower with a sweeping radar at the back. Level 2 adds a vaulted hangar with a fighter in its mouth and a
+# fuel tank; level 3 lifts a second white pad with its own fighter above the hangar; level 4 replaces the tower with a tall
+# one that wears two rings of light and a turning beacon, and adds a second hangar.
+def hull(m) = m | mat("hull", color=(.72,.77,.86), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def steel(m) = m | mat("steel", color=(.44,.5,.6), metallic=.6, roughness=.4)
+def dark(m) = m | mat("gunmetal", color=(.16,.19,.26), metallic=.6, roughness=.45)
+def gold(m) = m | mat("gold", color=(.98,.72,.24), metallic=.7, roughness=.3)
+def hazard(m) = m | mat("hazard", color=(.98,.7,.16), roughness=.55)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def lamp(m) = m | mat("lamp", color=(.62,.93,1), emissive=(.6,.93,1))
+def warm(m) = m | mat("warm lamp", color=(1,.78,.4), emissive=(1,.75,.35))
+def vault(w,h,lo,hi) = extrude2d([(-w,0),(w,0),(w,h*.5),(w*.6,h*.9),(w*.2,h),(-w*.2,h),(-w*.6,h*.9),(-w,h*.5)],lo,hi) | rot(90,0,0)
+# Parked fighter: hull and wings, nose towards -Y.
+def craft(k) = cone(.19*k,.03*k,1.2*k,segs=4) | rot(0,0,45) | rot(90,0,0) | move(0,-.16*k,.05*k)
+def wings(k) = extrude2d([(.08*k,-.36*k),(.66*k,.24*k),(.6*k,.44*k),(.08*k,.32*k),(-.08*k,.32*k),(-.6*k,.44*k),(-.66*k,.24*k),(-.08*k,-.36*k)],-.03,.04)
+def jets(k) = box(.15*k,.06,.1*k) | move(0,.44*k,.07*k)
+def bowl(r) = revolve([(0,0),(r*.7,r*.16),(r,r*.42),(0,r*.14)],segs=8)
+
+a1__pad = dark(cyl(2.42,.2,segs=16) | move(0,0,.1))
+a1__apron = steel(cyl(2.28,.08,segs=16) | move(0,0,.24))
+# The landing deck at the front.
+a1__ring = team(cyl(1.62,.14,segs=16) | move(.18,-.56,.31))
+a1__deck = hull(cyl(1.26,.16,segs=16) | move(.18,-.56,.33))
+a1__arrows = lamp(extrude2d([(0,-.3),(.62,.06),(.62,.3),(0,-.06),(-.62,.3),(-.62,.06)],.36,.44) | move(.18,-.86,0) | add(extrude2d([(0,-.3),(.62,.06),(.62,.3),(0,-.06),(-.62,.3),(-.62,.06)],.36,.44) | move(.18,-.3,0)))
+a1_blink__lights = warm(cone(.1,.05,.16,segs=4) | move(1.46,0,.44) | radial(8) | rot(0,0,22.5) | move(.18,-.56,0))
+
+# Control tower, levels 1 to 3.
+u3__shaft = pale(revolve([(.52,.26),(.34,.66),(.3,1.4)],segs=8) | move(-1.44,1.2,0))
+u3__glass = lamp(revolve([(.34,1.36),(.56,1.76)],segs=8) | move(-1.44,1.2,0))
+u3__roof = team(revolve([(.66,1.74),(.64,1.84),(.26,1.98)],segs=8) | move(-1.44,1.2,0))
+u3_scan__pivot = box(.02,.02,.02) | mat("pivot", color=(0,1,0)) | move(-1.44,1.2,2.2)
+u3_scan__stem = dark(cyl(.07,.3,segs=6) | move(-1.44,1.2,2.08))
+u3_scan__dish = pale(bowl(.46) | rot(52,0,0) | move(-1.44,1.16,2.18))
+u3_scan__horn = gold(cone(.09,0,.3,segs=4) | rot(52,0,0) | move(-1.44,1.03,2.29))
+
+# Level 1 only: a fighter waits on the apron.
+u1__craft = pale(craft(1.2) | rot(0,0,-24) | move(1.12,1.3,.35))
+u1__wings = team(wings(1.2) | rot(0,0,-24) | move(1.12,1.3,.35))
+
+# Level 2: hangar and fuel tank.
+a2__hangar = hull(vault(.86,1.16,-.58,.62) | move(.95,1.12,.26))
+a2__frame = steel(vault(.93,1.26,.56,.76) | move(.95,1.12,.22))
+a2__mouth = dark(vault(.72,1.0,.7,.8) | move(.95,1.12,.27))
+a2__bands = team(vault(.91,1.24,-.2,.32) | move(.95,1.12,.21))
+a2__craft = pale(craft(1) | move(.95,.09,.5))
+a2__wings = team(wings(1) | move(.95,.09,.5))
+a2u3__tank = hazard(cyl(.3,.9,segs=8,axis=y) | move(-1.98,-.1,.56))
+a2u3__tankbands = dark(cyl(.33,.1,segs=8,axis=y,at=[(-1.98,-.36,.56),(-1.98,.16,.56)]))
+
+# Level 3: the raised pad over the hangar.
+a3__legs = steel(box(.2,.2,1.66,at=[(.02,1.72,1.06),(1.7,1.58,1.06)]))
+a3__neck = steel(cone(.9,.5,.5,segs=8) | move(.98,1.1,1.6))
+a3__rim = gold(cyl(1.3,.12,segs=12) | move(.98,.98,1.84))
+a3__plate = team(cyl(1.24,.16,segs=12) | move(.98,.98,1.94))
+a3__deck = pale(cyl(.98,.12,segs=12) | move(.98,.98,2.0))
+a3__craft = hull(craft(1.25) | move(.98,.98,2.12))
+a3__wings = team(wings(1.25) | move(.98,.98,2.12))
+a3__jets = lamp(jets(1.25) | move(.98,.98,2.12))
+
+# Level 4: the tall tower with rings of light, and a third pad on its arm.
+a4__shaft = pale(revolve([(.66,.26),(.42,.9),(.34,3.0)],segs=8) | move(-1.3,1.2,0))
+a4__bands = lamp(cyl(.42,.1,segs=8,at=[(-1.3,1.2,2.1),(-1.3,1.2,2.46)]))
+a4__collar = gold(cyl(.5,.12,segs=8) | move(-1.3,1.2,2.91))
+a4__glass = lamp(revolve([(.4,2.98),(.74,3.4)],segs=8) | move(-1.3,1.2,0))
+a4__roof = pale(revolve([(.86,3.38),(.84,3.5),(.4,3.72)],segs=8) | move(-1.3,1.2,0))
+a4__cap = team(revolve([(.5,3.66),(.42,3.86),(.12,3.96)],segs=8) | move(-1.3,1.2,0))
+a4_spin__halo = gold(pipe(1.06,.96,.08,segs=12) | move(-1.3,1.2,3.18))
+a4_spin__stars = lamp(box(.2,.12,.14) | move(1.0,0,0) | radial(4) | move(-1.3,1.2,3.18))
+a4__mast = dark(cyl(.06,.6,segs=6) | move(-1.3,1.2,4.2))
+a4_blink__beacon = warm(revolve([(0,-.15),(.13,0),(0,.15)],segs=6) | move(-1.3,1.2,4.58))
+a4__arm = steel(box(.3,1.3,.2) | rot(0,0,-32) | move(-1.62,.62,1.5))
+a4__rim = gold(cyl(.88,.1,segs=12) | move(-1.86,.16,1.58))
+a4__plate = team(cyl(.83,.14,segs=12) | move(-1.86,.16,1.66))
+a4__deck = pale(cyl(.62,.1,segs=12) | move(-1.86,.16,1.72))
+a4__craft = hull(craft(.86) | move(-1.86,.16,1.81))
+a4__wings = team(wings(.86) | move(-1.86,.16,1.81))

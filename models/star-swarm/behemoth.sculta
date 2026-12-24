@@ -1,0 +1,138 @@
+# title 撼山巨兽 / Mountainshaker
+# A walking reef, 5 m long and 3.8 m high: four pillar legs, a tall hump with broad limpet plates in army colour down the
+# middle and dark ones on the flanks, acid light in the cracks, coral trees behind, and a wide frilled shield head with
+# two huge curved tusks that slams down on the strike joint. Level 4 crowns the shield with golden horns, spreads a
+# scallop shell over either flank, grows a coral tree with glowing sacs and gives the longer tusks burning tips.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def gilt(m) = m | mat("bone gold", color=(1,.8,.36), emissive=(.38,.27,.08), metallic=.6, roughness=.3)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+# Body: a hump that is highest over the shoulders.
+body__hull = husk(loft([(-1.95,oval(0,1.55,.5,.4)),(-1.45,oval(0,1.82,1.02,.72)),(-.7,oval(0,2.06,1.28,.92)),(.1,oval(0,2.2,1.36,1.02)),(.8,oval(0,2.14,1.22,.92)),(1.35,oval(0,1.98,.72,.58))],segs=12) | rot(90,0,0))
+
+# Limpet plates: broad cones that lean with the back; bone tips.
+def limpet(w,l,h,n=6) = revolve([(1,0),(.62,.42),(.2,.82),(0,1)],segs=n) | scale(w,l,h)
+body__scutes = team(limpet(.72,.56,.46,8) | rot(8,0,0) | move(0,-.42,3.02))
+body__scutes2 = team(limpet(.74,.56,.5,8) | rot(-10,0,0) | move(0,.34,3.04))
+body__scutes3 = team(limpet(.62,.52,.42,8) | rot(-30,0,0) | move(0,1.08,2.66))
+body__scutes4 = team(limpet(.46,.46,.36) | rot(-50,0,0) | move(0,1.66,2.08))
+u3__flanks = ridge(limpet(.52,.44,.42) | rot(6,52,0) | move(1.02,-.36,2.56) | mirror(x))
+u3__flanks2 = ridge(limpet(.54,.46,.42) | rot(-4,54,0) | move(1.06,.44,2.44) | mirror(x))
+u3__flanks3 = ridge(limpet(.44,.4,.36) | rot(-20,50,0) | move(.86,1.18,2.2) | mirror(x))
+body__tips = ivory(cone(.13,0,.44,segs=5,at=[(0,-.48,3.58),(0,.44,3.62),(0,1.36,3.12)]))
+u3__tips = ivory(cone(.12,0,.5,segs=5) | rot(6,52,0) | move(1.42,-.36,2.9) | mirror(x) | add(cone(.12,0,.5,segs=5) | rot(-4,54,0) | move(1.48,.48,2.76) | mirror(x)) | add(cone(.1,0,.42,segs=5) | rot(-20,50,0) | move(1.14,1.34,2.46) | mirror(x)))
+# Light in the cracks between the rows, brightest at the middle of the back.
+def crack(s) = sweep([(-.07,-.07),(.07,-.07),(0,.06)],[(s*.5,-.86,2.8),(s*.68,-.4,2.98),(s*.6,.02,3.04),(s*.72,.5,2.88),(s*.56,.98,2.66),(s*.5,1.5,2.24)],scale_end=.5)
+body__cracks = acid(crack(1) | add(crack(-1)))
+def vein(s,back,low) = sweep([(-.07,-.05),(.07,-.05),(0,.05)],[(s*1.06,back,2.74),(s*1.34,back+.1,2.26),(s*1.27,back-.06,low)],scale_end=.3)
+body__veins = acid(vein(1,.02,1.75) | add(vein(-1,.02,1.75)) | add(vein(.95,.84,1.8)) | add(vein(-.95,.84,1.8)))
+
+# Reef: coral trees behind the shoulders, barnacles with glowing craters.
+def branch(px,py,pz,qx,qy,qz,tx,ty,tz) = sweep(ngon(.15,5),[(px,py,pz),(qx,qy,qz),(tx,ty,tz)],scale_end=.55)
+u3__coral1 = coral(branch(.5,.76,2.7,.62,.86,3.2,.46,.98,3.72))
+u3__coral2 = coral(branch(.6,.82,3.0,.94,.86,3.24,1.08,.96,3.6))
+u3__coral3 = coral(branch(-.46,1.2,2.5,-.62,1.32,2.96,-.5,1.5,3.4))
+u3__coral4 = coral(branch(-.58,1.26,2.8,-.92,1.32,3.02,-1.02,1.46,3.32))
+u3__polyps = teamlamp(gem(.11,5) | move(.46,.98,3.76) | add(gem(.11,5) | move(1.09,.97,3.64)) | add(gem(.11,5) | move(-.5,1.51,3.44)) | add(gem(.11,5) | move(-1.03,1.47,3.36)))
+def crater(r,px,py,pz,tx,ty) = cone(r,r*.62,r*1.1,segs=6) | rot(tx,ty,0) | move(px,py,pz)
+u3__barnacles = ivory(crater(.18,-.72,-.02,3.0,0,-24) | add(crater(.15,.62,-.72,2.86,20,24)))
+u3__craters = acid(gem(.13,6) | move(-.76,-.02,3.1) | add(gem(.11,6) | move(.66,-.75,2.95)))
+
+# Pillar legs. Front left goes with rear right.
+def leg(px,py) = revolve([(.52,0),(.57,.16),(.43,.58),(.47,1.04),(.63,1.52),(.44,1.96),(0,2.12)],segs=8) | move(px,py,0)
+def toe(px,py,turn) = cone(.15,0,.44,segs=4) | rot(78,0,turn) | move(px+.52*sin(turn*pi/180),py-.52*cos(turn*pi/180),.16)
+def toes(px,py) = ivory(toe(px,py,0) | add(toe(px,py,46)) | add(toe(px,py,-46)))
+def knee(px,py) = team(limpet(.42,.42,.34) | rot(74,0,0) | move(px,py-.36,1.24))
+legl__front = husk(leg(.94,-.95))
+legl__fronttoes = toes(.94,-.95)
+legl__frontknee = knee(.94,-.95)
+legl__fronthip = pivot() | move(.94,-.95,1.55)
+legl__rear = husk(leg(-.94,1.3))
+legl__reartoes = toes(-.94,1.3)
+legl__rearhip = pivot() | move(-.94,1.3,1.55)
+legr__front = husk(leg(-.94,-.95))
+legr__fronttoes = toes(-.94,-.95)
+legr__frontknee = knee(-.94,-.95)
+legr__fronthip = pivot() | move(-.94,-.95,1.55)
+legr__rear = husk(leg(.94,1.3))
+legr__reartoes = toes(.94,1.3)
+legr__rearhip = pivot() | move(.94,1.3,1.55)
+
+# Shield head: a wedge under a frill whose rim is in army colour.
+strike__pivot = pivot() | move(0,-1.15,1.95)
+strike__skull = husk(loft([(1.1,oval(0,1.9,.62,.5)),(1.6,oval(0,1.78,.68,.48)),(2.05,oval(0,1.55,.46,.34)),(2.35,oval(0,1.4,.22,.2))],segs=8) | rot(90,0,0))
+def e(i) = (-108+i*27)*pi/180
+strike__frill = husk(sheet([[(.42*sin(e(i)),-1.5+.05*cos(e(i)),1.98+.3*cos(e(i))) for i in range(9)],[(1.02*sin(e(i)),-1.34+.1*cos(e(i)),2.02+.82*cos(e(i))) for i in range(9)]],t=.12))
+strike__crest = team(sheet([[(1.0*sin(e(i)),-1.37+.1*cos(e(i)),2.02+.8*cos(e(i))) for i in range(9)],[((1.4+.1*cos(i*pi))*sin(e(i)),-1.22+.14*cos(e(i)),2.05+(1.16+.1*cos(i*pi))*cos(e(i))) for i in range(9)]],t=.12))
+strike__studs = teamlamp(gem(.12,5) | move(.46,-1.48,2.54) | add(gem(.12,5) | move(.82,-1.46,2.18)) | mirror(x))
+strike__brow = ridge(limpet(.44,.52,.4,8) | rot(30,0,0) | move(0,-1.66,2.06))
+strike__eyes = acid(gem(.13,6) | move(.45,-1.98,1.78) | add(gem(.1,6) | move(.55,-1.72,2.0)) | mirror(x))
+u3_strike__pivot = pivot() | move(0,-1.15,1.95)
+u3_strike__horn = ivory(cone(.17,0,.8,segs=6) | rot(38,0,0) | move(0,-1.94,2.46))
+u3_strike__tusks = ivory(sweep(ngon(.27,6),[(.4,-1.86,1.44),(.9,-2.2,1.16),(1.08,-2.62,1.3),(.88,-2.98,1.7),(.56,-3.08,2.16)],scale_end=.1) | mirror(x))
+strike__jaws = ridge(sweep(ngon(.15,5),[(.2,-2.06,1.24),(.36,-2.38,1.02),(.14,-2.58,.96)],scale_end=.3) | mirror(x))
+
+# Short tail with a spiked club.
+tail__pivot = pivot() | move(0,1.85,1.5)
+tail__stem = husk(sweep(ngon(.3,6),[(0,1.75,1.55),(0,2.15,1.28),(0,2.5,1.2)],scale_end=.6))
+tail__club = team(bead(.32,.36,.26) | move(0,2.62,1.2))
+tail__spikes = ivory(cone(.1,0,.5,segs=4) | rot(-90,0,48) | move(.27,2.72,1.22) | add(cone(.1,0,.5,segs=4) | rot(-20,0,0) | move(0,2.7,1.52)) | add(cone(.1,0,.5,segs=4) | rot(-90,0,-48) | move(-.27,2.72,1.22)))
+body__muzzle = muzzle() | move(0,-2.6,.6)
+
+# Level 4: golden horns stand around the shield like a crown, a longer one on the brow, and the tusks burn at the tips.
+def far3(dx,dy,dz) = sqrt(dx*dx+dy*dy+dz*dz)
+def thorn(r,px,py,pz,dx,dy,dz) = cone(r,0,far3(dx,dy,dz),segs=4,z0=0) | rot(acos(dz/far3(dx,dy,dz))*180/pi,0,atan2(dx,-dy)*180/pi) | move(px,py,pz)
+def crown(turn,long) = sweep(ngon(.17,4),[(1.2*sin(turn*pi/180),-1.26,2.05+.98*cos(turn*pi/180)),((1.38+.4*long)*sin(turn*pi/180),-1.24,2.05+(1.14+.4*long)*cos(turn*pi/180)),((1.4+.85*long)*sin(turn*pi/180),-.95,2.05+(1.16+.88*long)*cos(turn*pi/180))],scale_end=.1)
+a4_strike__pivot = pivot() | move(0,-1.15,1.95)
+a4_strike__crown = gilt(crown(0,1.1) | add(crown(40,1)) | add(crown(-40,1)) | add(crown(80,.9)) | add(crown(-80,.9)))
+a4_strike__horn = gilt(sweep(ngon(.22,5),[(0,-1.72,2.24),(0,-2.16,2.7),(0,-2.34,3.24)],scale_end=.1))
+a4_strike__tusks = ivory(sweep(ngon(.33,6),[(.4,-1.86,1.44),(1.02,-2.24,1.14),(1.32,-2.76,1.3),(1.16,-3.2,1.78)],scale_end=.55) | mirror(x))
+a4_strike__rings = gilt(cone(.25,.23,.16,segs=6) | rot(40,0,-24) | move(1.17,-3.17,1.74) | mirror(x))
+a4_strike__burning = acid(sweep(ngon(.17,6),[(1.16,-3.2,1.78),(.96,-3.42,2.16),(.62,-3.44,2.56)],scale_end=.1) | mirror(x))
+
+# A scallop shell over either flank, hinged under the middle plates, dark at the root and army colour outside, with
+# golden ribs that reach past it.
+def fan(k) = (-62+k*15.5)*pi/180
+def onshell(s,k,r,h) = (s*(.45+r*cos(fan(k))),-.08+1.06*r*sin(fan(k)),h)
+def lip(k) = 1.62+.13*cos(k*pi)
+def hinge(s) = sheet([[onshell(s,k,.12,3.2) for k in range(9)],[onshell(s,k,1.0,3.05) for k in range(9)]],t=.1)
+def mantle(s) = sheet([[onshell(s,k,.93,3.09) for k in range(9)],[onshell(s,k,lip(k),2.44+.05*cos(k*pi)) for k in range(9)]],t=.14)
+def ribbed(s,k) = sweep(ngon(.1,3),[onshell(s,k,.5,3.2),onshell(s,k,.97,3.14),onshell(s,k,1.62,2.56),onshell(s,k,2.15,2.5)],scale_end=.12)
+a4__hinge = ridge(hinge(1) | add(hinge(-1)))
+a4__mantle = team(mantle(1) | add(mantle(-1)))
+a4__ribs = gilt(ribbed(1,0) | add(ribbed(1,2)) | add(ribbed(1,4)) | add(ribbed(1,6)) | add(ribbed(1,8)))
+a4__ribs2 = gilt(ribbed(-1,0) | add(ribbed(-1,2)) | add(ribbed(-1,4)) | add(ribbed(-1,6)) | add(ribbed(-1,8)))
+
+# The reef on the back becomes a wide tree of coral, every branch with a glowing sac.
+a4__tree = coral(sweep(ngon(.3,6),[(.08,.7,2.8),(-.04,.84,3.6),(.1,1.0,4.4),(0,1.06,4.9)],scale_end=.5))
+def bough(ax,ay,az,bx,by,bz,cx,cy,cz) = sweep(ngon(.17,5),[(ax,ay,az),(bx,by,bz),(cx,cy,cz)],scale_end=.6)
+a4__boughs = coral(bough(.05,.82,3.3,.8,.66,3.66,1.24,.6,4.3))
+a4__boughs2 = coral(bough(-.05,.86,3.5,-.78,.82,3.94,-1.1,.76,4.56))
+a4__boughs3 = coral(bough(.05,.95,3.9,.5,1.5,4.2,.62,1.86,4.74))
+a4__boughs4 = coral(bough(-.02,.9,3.7,-.46,1.5,3.96,-.66,1.96,4.4))
+a4__sacs = acid(bead(.34,.34,.38) | move(0,1.08,5.08) | add(bead(.3,.3,.34) | move(1.3,.6,4.5)) | add(bead(.3,.3,.34) | move(-1.16,.76,4.76)) | add(bead(.27,.27,.3) | move(.64,1.92,4.92)) | add(bead(.27,.27,.3) | move(-.7,2.02,4.58)))
+a4_tail__pivot = pivot() | move(0,1.85,1.5)
+a4_tail__quills = gilt(thorn(.13,.24,2.62,1.34,.62,.3,.4) | add(thorn(.13,-.24,2.62,1.34,-.62,.3,.4)) | add(thorn(.13,0,2.86,1.3,0,.74,.3)))

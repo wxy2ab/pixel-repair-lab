@@ -1,0 +1,57 @@
+# title 雷雨轰炸机 / Thunderstorm bomber
+# Broad flying wing, 3.5 m across: a thick pale body that melts into storm-grey swept wings, wide stripes in army colour
+# across both wings, four intakes with hot exhausts, and the seam of the bomb bay glowing amber along the back and belly.
+# Level 2 adds outer wings and three more bombs under each side, noses out in front, level 3 grows two long tail booms with a
+# tailplane and a turret that watches the rear, level 4 carries a glowing storm core between gold ribs and plasma bombs.
+def hull(m) = m | mat("hull", color=(.74,.79,.87), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def steel(m) = m | mat("steel", color=(.44,.5,.6), metallic=.6, roughness=.4)
+def dark(m) = m | mat("gunmetal", color=(.17,.2,.27), metallic=.6, roughness=.45)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def visor(m) = m | mat("visor", color=(.62,.95,1), emissive=(.6,.95,1))
+def fire(m) = m | mat("fire", color=(1,.6,.18), emissive=(1,.58,.14))
+
+body__wings = steel(extrude2d([(0,-.86),(.5,-.5),(1.72,.5),(1.75,.78),(1.42,.62),(1.1,.86),(.72,.62),(.36,.9),(0,.9)],0,.14) | mirror(x) | move(0,0,.26))
+body__edge = hull(extrude2d([(.3,-.74),(.52,-.6),(1.78,.42),(1.76,.58),(.5,-.42),(.3,-.56)],0,.2) | move(0,0,.23) | mirror(x))
+body__stripes = team(extrude2d([(.96,-.03),(1.28,.22),(1.28,.7),(1.1,.84),(.96,.76)],0,.05) | move(0,0,.39) | mirror(x))
+body__tips = team(extrude2d([(1.5,.35),(1.78,.56),(1.77,.9),(1.5,.66)],0,.12) | move(0,0,.33) | mirror(x))
+# Thick middle: keel, shoulders and a flat spine.
+body__hump = pale(loft([(.08,[(0,-.96),(.3,-.62),(.4,.2),(.28,.9),(-.28,.9),(-.4,.2),(-.3,-.62)]),(.4,[(0,-1.06),(.46,-.6),(.58,.2),(.42,.98),(-.42,.98),(-.58,.2),(-.46,-.6)]),(.7,[(0,-.62),(.24,-.36),(.3,.2),(.22,.78),(-.22,.78),(-.3,.2),(-.24,-.36)])],segs=8))
+body__cockpit = visor(extrude2d([(0,-.98),(.24,-.68),(.16,-.56),(0,-.76),(-.16,-.56),(-.24,-.68)],0,.1) | rot(-26,0,0) | move(0,.13,.16))
+body__spine = dark(box(.24,1.02,.06) | move(0,.2,.7))
+body__seam = fire(box(.1,.94,.05) | move(0,.2,.725))
+body__bay = fire(box(.3,1.1,.1) | move(0,.1,.05))
+body__intakes = dark(box(.17,.62,.22) | bevel(top_rim,.05) | move(.64,.24,.46) | mirror(x) | add(box(.17,.54,.22) | bevel(top_rim,.05) | move(.84,.34,.44) | mirror(x)))
+body__scoops = visor(box(.12,.03,.1) | move(.64,-.075,.45) | mirror(x) | add(box(.12,.03,.1) | move(.84,.065,.44) | mirror(x)))
+body__jets = fire(box(.13,.16,.13) | move(.64,.6,.46) | mirror(x) | add(box(.13,.16,.13) | move(.84,.66,.44) | mirror(x)))
+u2__fins = teamdark(extrude2d([(0,0),(.42,0),(.56,.34),(.34,.34)],-.03,.03) | rot(90,0,90) | rot(0,22,0) | move(.34,.56,.5) | mirror(x))
+gun__muzzle = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(0,.1,.02)
+
+# Level 2: outer wings that rise a little, and racks of bombs that look out from under the leading edge.
+def warhead(m) = m | mat("warhead", color=(1,.42,.1), roughness=.5)
+def outer(m) = m | move(-1.66,0,0) | rot(0,-9,0) | move(1.66,0,0) | mirror(x)
+a2__panels = pale(outer(extrude2d([(1.66,.26),(2.3,.72),(2.34,1.1),(2.02,.94),(1.66,1.0)],.23,.47)))
+a2__marks = team(outer(extrude2d([(1.92,.52),(2.32,.8),(2.35,1.13),(1.92,.95)],.21,.5)))
+a2__casings = steel(cyl(.14,.5,segs=6,axis=y) | move(.76,-.24,.2) | add(cyl(.14,.5,segs=6,axis=y) | move(1.12,.04,.2)) | add(cyl(.14,.5,segs=6,axis=y) | move(1.48,.32,.2)) | mirror(x))
+_nose = revolve([(.15,0),(.14,.14),(0,.36)],segs=6) | rot(90,0,0)
+a2u3__noses = warhead(_nose | move(.76,-.46,.2) | add(_nose | move(1.12,-.18,.2)) | add(_nose | move(1.48,.1,.2)) | mirror(x))
+a2_gun__muzzle = box(.02,.02,.02,at=[(1.12,-.1,.02),(-1.12,-.1,.02)]) | mat("muzzle", color=(0,0,1))
+
+# Level 3: booms, tailplane with two fins, and the turret with its guns to the rear.
+a3__booms = hull(cone(.12,.08,1.6,segs=6) | rot(-90,0,0) | move(.5,1.2,.5) | mirror(x))
+a3__plane = team(extrude2d([(0,1.62),(.6,1.62),(1.06,1.9),(1.06,2.14),(.5,2.04),(0,2.04)],-.035,.035) | move(0,0,.52) | mirror(x))
+a3__fins = pale(extrude2d([(1.5,0),(2.02,0),(2.22,.72),(1.94,.72)],-.035,.035) | rot(90,0,90) | rot(0,10,0) | move(.5,0,.54) | mirror(x))
+a3__turret = pale(cone(.24,.15,.22,segs=8) | move(0,.62,.8))
+a3__guns = dark(cyl(.04,.7,segs=6,axis=y) | rot(8,0,0) | move(.075,.98,.86) | mirror(x))
+
+# Level 4: the storm core on the back, plasma bombs, gold ribs and gold rims.
+def gilt(m) = m | mat("gilt", color=(1,.78,.28), emissive=(.35,.24,.04), metallic=.7, roughness=.3)
+a4__cradle = dark(extrude2d([(-.12,-.56),(.12,-.56),(.31,-.24),(.31,.2),(.16,.44),(-.16,.44),(-.31,.2),(-.31,-.24)],.66,.76))
+a4__core = visor(revolve([(0,0),(.17,.1),(.25,.36),(.21,.72),(0,.98)],segs=8) | rot(-90,0,0) | move(0,-.52,.78))
+a4__ribs = gilt(cyl(.29,.07,segs=8,axis=y,at=[(0,-.2,.78),(0,.1,.78)]))
+_plasma = revolve([(.17,0),(.17,.16),(0,.46)],segs=6) | rot(90,0,0)
+a4__plasma = visor(_plasma | move(.76,-.46,.2) | add(_plasma | move(1.12,-.18,.2)) | add(_plasma | move(1.48,.1,.2)) | mirror(x))
+a4__edges = gilt(extrude2d([(.34,-.785),(1.66,.255),(1.66,.335),(.34,-.705)],.375,.47) | mirror(x) | add(outer(extrude2d([(1.64,.2),(2.32,.69),(2.32,.76),(1.64,.27)],.4,.53))))
+a4__caps = gilt(extrude2d([(1.925,.66),(2.205,.66),(2.24,.76),(1.95,.76)],-.055,.055) | rot(90,0,90) | rot(0,10,0) | move(.5,0,.54) | mirror(x))
+a4__hem = gilt(extrude2d([(.62,1.6),(1.09,1.88),(1.09,1.96),(.62,1.68)],-.055,.055) | move(0,0,.52) | mirror(x))
