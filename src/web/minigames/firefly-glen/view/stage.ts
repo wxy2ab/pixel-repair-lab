@@ -2,6 +2,7 @@
 // of it this device can draw.
 import * as THREE from 'three'
 import { inland } from '../coast'
+import { CHART, CORNERS } from '../cornerStories'
 import { DAY, folkById, gathering, gifted, hourOf, isBuilt, opens, seasonOf, seated, STEP, tierOf, yearAt, type Folk, type Glen, type GlenEvent } from '../glen'
 import { isleById, rimShare } from '../isles'
 import type { OmenId } from '../omens'
@@ -50,7 +51,7 @@ export function guessQuality(): { quality: Quality; soft: boolean } {
   return { quality: matchMedia('(pointer: coarse)').matches || /intel.*(hd|uhd) graphics/i.test(name) ? 'mid' : 'high', soft: false }
 }
 
-export type Hit = { kind: 'folk' | 'fly' | 'guest' | 'house' | 'hall' | 'tree' | 'board' | 'site' | 'gate' | 'field' | 'mark' | 'ground' | 'boat' | 'slot' | 'isle' | 'omen'; id: string; n: number; x: number; z: number }
+export type Hit = { kind: 'folk' | 'fly' | 'guest' | 'house' | 'hall' | 'tree' | 'board' | 'site' | 'gate' | 'field' | 'mark' | 'ground' | 'boat' | 'slot' | 'isle' | 'omen' | 'corner'; id: string; n: number; x: number; z: number }
 export type Eye = { x: number; y: number; z: number; d: number; tilt: number; az: number }
 /** One of several, and the side from which to look at it. */
 type Aim = { n: number; az: number }
@@ -84,7 +85,7 @@ export async function openStage(canvas: HTMLCanvasElement, g: Glen, shapes: Shap
   town = new Town({ look, kit, relief, shelter, lampMap, charms, wild: coast.trees, square, plants, lands: lands.all, tints, halls, night, direct, rich }); scene.add(town.group); trash.push(() => { town!.dispose(); kit.dispose() }); if (await breathe()) return quit()
   const slices = town.slices(g); all.n = done + slices.length + 4; for (const s of slices) { s(); if (await breathe()) return quit() }
   const puppets = new Puppets(look, halls, direct); puppets.cast = !options.soft; const people = new People(look, kit, puppets, relief, direct), critters = new Critters(kit, puppets, relief), visitors = new Visitors(kit, puppets, relief); scene.add(people.group); trash.push(() => { people.dispose(); puppets.dispose() }); if (await breathe()) return quit()
-  const air = new Air(look, kit, relief, direct, rich); scene.add(air.group); trash.push(() => air.dispose()); const omens = new Omens({ look, kit, relief, direct, rich }); scene.add(omens.group); trash.push(() => omens.dispose()); const seasons = new Seasons({ look, sky, tints, relief, direct, soft: options.soft, calm: options.calm, rich }); scene.add(seasons.group); trash.push(() => seasons.dispose()); const tokens = new Tokens({ look, relief, direct, rich }); scene.add(tokens.group); trash.push(() => tokens.dispose()); if (await breathe()) return quit()
+  const air = new Air(look, kit, relief, direct, rich, options.calm); scene.add(air.group); trash.push(() => air.dispose()); const omens = new Omens({ look, kit, relief, direct, rich }); scene.add(omens.group); trash.push(() => omens.dispose()); const seasons = new Seasons({ look, sky, tints, relief, direct, soft: options.soft, calm: options.calm, rich }); scene.add(seasons.group); trash.push(() => seasons.dispose()); const tokens = new Tokens({ look, relief, direct, rich }); scene.add(tokens.group); trash.push(() => tokens.dispose()); if (await breathe()) return quit()
   const stage = new Stage({ renderer, look, sky, scene, relief, lampMap, tints, streams, plants, lands, coast, town, puppets, people, critters, visitors, air, omens, seasons, tokens, kit, trash }, options, g)
   await renderer.compileAsync(scene, stage.camera).catch(() => {}); if (options.stopped()) { stage.dispose(); return null }
   options.progress(1); return stage
@@ -126,6 +127,13 @@ export class Stage {
   get distance() { return this.eye.d }
   /** For the ears: how dark, wet and windy it is. */
   get nightfall() { return { night: this.p.look.uNight.value, rain: this.air.rain, wind: this.air.wind } }
+  /** A snapshot of the visible lens, independent of any ongoing camera motion. */
+  viewpoint(): Eye { return { ...this.eye } }
+  returnTo(eye: Eye, instant = false) {
+    if (!eye || !(['x','y','z','d','tilt','az'] as const).every(k => Number.isFinite(eye[k]) && Math.abs(eye[k]) < 10000)) return
+    this.drift(false); this.following = 0; this.below = false; this.fly(eye)
+    if (instant || this.options.calm) Object.assign(this.eye, this.goal)
+  }
   /** The ground under a place, bridges included. */
   heightAt(x: number, z: number) { return this.p.people.footing(x, z) }
   /** Lands that can be visited, the one in the middle of the picture, and whether the picture shows all of them. */
@@ -378,6 +386,16 @@ export class Stage {
     for (const s of g.sites) if (at(siteSpot(s), plotById.has(s.plot) ? 3 : 2)) return { ...none, kind: 'site', id: s.plot, ...here }
     for (const s of SLOTS) { const id = g.decos[s.id]; if (id && at(s, decoReach(id))) return { ...none, kind: 'slot', id: s.id, ...here } }
     for (const id of g.marks) if (at(LANDMARKS[id], 1.1)) return { ...none, kind: 'mark', id, ...here }
+    if (g.corners) {
+      const hit = (p: XZ, y: number, r: number) => {
+        const point = this.project(p.x, this.heightAt(p.x, p.z) + y, p.z)
+        return at(p, r) || point.on && Math.hypot(px - point.x, py - point.y) < Math.max(r / this.step, reach)
+      }
+      if (g.corners.chart && hit(CHART, .95, .85)) return { ...none, kind: 'corner', id: 'chart', ...here }
+      for (const c of CORNERS) if (g.corners.places?.[c.id]?.ready && this.trod.includes(c.land) && hit(c, .78, c.id === 'shelter' ? 1.4 : .9)) {
+        return { ...none, kind: 'corner', id: c.id, ...here }
+      }
+    }
     for (const f of g.fields) { const q = FIELDS.find(k => k.id === f.id)!; if (Math.abs(spot.x - q.x) < q.w / 2 && Math.abs(spot.z - q.z) < q.d / 2) return { ...none, kind: 'field', id: f.id, ...here } }
     return { ...none, kind: 'ground', ...here }
   }
@@ -394,9 +412,17 @@ export class Stage {
   get visitor() { return this.p.visitors.spot }
 
   // ---- What happens ------------------------------------------------------------------------------------------------
+  private firstKite?: { who: number; start: number }
   tell(e: GlenEvent, g: Glen) {
     const { air, people, town } = this.p, up = (x: number, z: number) => Math.max(0, this.heightAt(x, z)), over = (p: XZ | undefined, kind: Parameters<Air['burst']>[0], high = 0, size = 1) => { if (p) air.burst(kind, p.x, up(p.x, p.z) + high, p.z, size) }
     town.touch()
+    if (g.corners && g.chapter === 1) {
+      if (e.type === 'granted' && folkById(g, e.who)?.act === 'kite' && !this.options.calm) this.firstKite = { who: e.who, start: this.now }
+      if (e.type === 'level' && g.level === 2) {
+        town.answerLight()
+        for (const home of ['h1', 'h2']) over(plotById.get(home), 'lamp', 1.5)
+      }
+    }
     if (e.type === 'cast') air.cast(e.cast)
     else if (e.type === 'petals') air.petals(seasonOf(g) === 2)
     else if (e.type === 'rainbow') air.rainbow(e.x, e.z)
@@ -442,13 +468,17 @@ export class Stage {
     const p = this.p, { now } = this, a = this.air, year = yearAt(g), dark = p.look.uNight.value, hour = hourOf(g), winter = year >= 3, kids = g.folk.filter(f => f.age === 'kid' && !f.inside && f.deep < -90), site = g.sites.map(s => plotById.get(s.plot)).find(q => q && landOfPlot(q.id) === 'glen') ?? null
     this.trod = LANDS.filter(l => p.lands.all.has(l) && opens(g, l)); this.open = LANDS.filter(l => this.trod.includes(l) || l === g.near && (p.lands.all.get(l)?.away ?? 1) < .1)
     this.view.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse))
-    p.lands.update(g, { now, dt, eye: this.eye, d: this.eye.d, calm: this.options.calm }); p.coast.update({ camera: this.camera, d: this.eye.d, eye: this.eye, away: l => p.lands.away(l) }); p.town.sync(g); p.people.update(g.folk, { now, dt, part, cold: winter, raining: g.sky.now === 'rain', peek: p.town.open, sees: this.sees, far: this.eye.d > CROWD })
+    p.lands.update(g, { now, dt, eye: this.eye, d: this.eye.d, calm: this.options.calm }); p.coast.update({ camera: this.camera, d: this.eye.d, eye: this.eye, away: l => p.lands.away(l) }); p.town.sync(g)
+    const first = this.firstKite
+    if (first && now - first.start >= 4) this.firstKite = undefined
+    const launch = first && { who: first.who, t: now - first.start }
+    p.people.update(g.folk, { launch, now, dt, part, cold: winter, raining: g.sky.now === 'rain', peek: p.town.open, sees: this.sees, far: this.eye.d > CROWD })
     p.critters.update({ now, dt, hour, season: Math.floor(year), wet: a.rain > .4, ice: p.streams.ice.value, sheep: g.marks.includes('lamb'), lands: this.trod, kids, perches: p.town.perches, splash: (x, z, big) => p.air.burst('splash', x, 0, z, big) }); p.visitors.update(g.guest, { now, dt, dark, site, kids, puff: (kind, x, y, z) => p.air.burst(kind, x, y, z), roost: p.town.tree.roost, town: p.town })
     p.town.update(g, { now, dt, dark, snow: a.cover, wind: a.wind, party: gathering(g) || g.dance > g.t, feast: seated(g), folk: g.folk as readonly Folk[], boats: this.trod.includes('haven') && isBuilt(g, 'beacon') })
     const river = g.works.includes('riverlight') ? tierOf(g, 'riverlight') : 0; p.streams.stream.value += (river - p.streams.stream.value) * (dt ? Math.min(1, dt * .5) : 1)
     p.omens.update(g, { now, dt, dark, wind: p.look.uWind.value, town: p.town, lands: this.trod, puff: p.air.puff, court: p.seasons.p >= 0 ? 1 : 0 })
     const m = this.aimRay(...this.meterAt); this.meter.copy(m.origin).addScaledVector(m.direction, Math.min(24, this.eye.d * .4))
-    p.air.update(g, { now, dt, dark, year, wind: p.look.uWind.value, rain: a.rain, snow: a.snow, town: p.town, folk: g.folk, place: id => p.people.seen.get(id), meter: this.meter, over: this.whole ? this.bounds : areaOf(this.land) }); p.omens.glow(dark, l => p.air.lamps.push(l))
+    p.air.update(g, { launch, now, dt, dark, year, wind: p.look.uWind.value, rain: a.rain, snow: a.snow, town: p.town, folk: g.folk, place: id => p.people.seen.get(id), meter: this.meter, over: this.whole ? this.bounds : areaOf(this.land) }); p.omens.glow(dark, l => p.air.lamps.push(l))
     // Lamps that move are painted afresh only as often as this device can bear.
     this.lampClock += dt; const lit = dark > .02 || p.air.lamps.length > 0; if (lit ? this.lampClock > (this.quality === 'low' ? .3 : .06) || !dt : !this.lampsOut) { this.lampClock = 0; this.lampsOut = !lit; p.lampMap.refresh(p.air.lamps, smooth(0, .7, dark)) }
   }

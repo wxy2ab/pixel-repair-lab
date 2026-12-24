@@ -9,7 +9,7 @@ import { wishById } from './wishes'
 import { BLESSINGS, BOUGHS, COATS, decoById, isMain, isSpan, MAIN_IDS, PAINT_PRICE, topTier, type BoughId, type DecoId } from './works'
 import { FIELDS, landOfPlot, ROOMS, slotById, type LandId, type MainId, type WorkId } from './world'
 
-export type Habit = { /** Fireflies one sweep can reach. */ sweep?: number; /** Also works on the extra goal. */ extra?: boolean }
+export type Habit = { /** Fireflies one sweep can reach. */ sweep?: number; /** Also works on the extra goal. */ extra?: boolean; /** Let the crew finish a bridge, settlement or landmark before starting another site. */ focus?: boolean }
 type Want = { kind: GoalKind; id?: string }
 /** A few taps, no more than somebody could make in a couple of seconds. */
 export function help(g: Glen, habit: Habit = {}) {
@@ -29,7 +29,9 @@ export function help(g: Glen, habit: Habit = {}) {
   // Things people have asked for from the stores or for a free corner.
   for (const w of g.wishes) if (w.open && w.def) { const def = wishById.get(w.def)!; if (def.gift && g[def.gift[0]] >= def.gift[1] * 1.4) { act(g, { type: 'give', id: w.id }); return } if (def.deco && w.slot && act(g, { type: 'deco', slot: w.slot, id: def.deco })) return; const home = def.coat && g.folk.find(f => f.id === w.who)?.home; if (home && act(g, { type: 'paint', id: home, coat: def.coat! })) return }
   if (canFeast(g) && (wants('banquet') || larder(g) > 7) && act(g, { type: 'banquet' })) return
-  if (builds(g, open)) return
+  const occupied = habit.focus && g.sites.some(s => isSpan(s.work) || isMain(s.work) ||
+    isHome(s.plot) && wants('settle', landOfPlot(s.plot)))
+  if (!occupied && builds(g, open)) return
   const spare = g.glow - 9, song = wants('cast', 'song') && canCast(g, 'song'), bloom = wants('cast', 'bloom') && canCast(g, 'bloom')
   for (const w of g.wishes) if (w.open) for (const kind of w.needs) if (!w.got.includes(kind) && canCast(g, kind)) { act(g, { type: 'cast', kind, x: w.x, z: w.z, who: w.who, other: w.other }); return }
   if (spare > 0 && (wants('lit') || wants('keep') || wants('wake') || !g.chapter)) for (const room of ROOMS) if (hallOpen(g, room.id)) for (const kind of g.halls[room.id] ? hallNeeds(g, room.id) : ['lamp' as const]) if (hallReady(g, room.id, kind) && canCast(g, kind)) { act(g, { type: 'cast', kind, x: room.x, z: 23, hall: room.id }); return }

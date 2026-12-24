@@ -84,7 +84,7 @@ const D = Math.PI / 180, root = new THREE.Matrix4(), torso = new THREE.Matrix4()
 /** `base`, then a turn about the point (x, y, z). */
 function hinge(into: THREE.Matrix4, base: THREE.Matrix4, x: number, y: number, z: number, rx: number, ry: number, rz: number) { a.compose(v.set(x, y, z), q.setFromEuler(e.set(rx * D, ry * D, rz * D, 'YXZ')), one); into.multiplyMatrices(base, a); a.makeTranslation(-x, -y, -z); return into.multiply(a) }
 
-const HELD: readonly Exclude<Held, ''>[] = ['can', 'basket', 'rod', 'hammer', 'axe', 'book', 'lamp', 'loaf', 'cup', 'brush', 'leaf', 'sack', 'pick', 'lute']
+const HELD: readonly Exclude<Held, ''>[] = ['can', 'basket', 'rod', 'hammer', 'axe', 'book', 'lamp', 'loaf', 'cup', 'brush', 'leaf', 'sack', 'pick', 'lute', 'orange']
 /** Tools point away from the arm; everything else is kept upright. */
 const GRIP: Partial<Record<Held, number>> = { hammer: 62, axe: 62, brush: 40, rod: -8 }
 
@@ -113,7 +113,7 @@ export class People {
   }
   /** Remembers where everybody was before the next step of the simulation. */
   before(folk: readonly Folk[]) { for (const f of folk) { const w = this.actors.get(f.id); if (w) { w.px = f.x; w.pz = f.z; w.pd = f.deep } } }
-  update(folk: readonly Folk[], options: { now: number; dt: number; part: number; cold: boolean; raining: boolean; peek: string; /** Whether a place is in the picture; people elsewhere are not drawn. */ sees(x: number, y: number, z: number): boolean; /** Too far away for anybody's shadow to show. */ far: boolean }) {
+  update(folk: readonly Folk[], options: { launch?: { who: number; t: number }; now: number; dt: number; part: number; cold: boolean; raining: boolean; peek: string; /** Whether a place is in the picture; people elsewhere are not drawn. */ sees(x: number, y: number, z: number): boolean; /** Too far away for anybody's shadow to show. */ far: boolean }) {
     const { now, dt, part, cold, raining, peek, sees, far } = options, used = new Set<number>(), counts = new Map<Held, number>(), ease = 1 - Math.exp(-dt * 9), inside = new Map<string, number>(); let changing = 0
     for (const f of folk) {
       used.add(f.id); let w = this.actors.get(f.id); const look = w?.look ?? lookOf(f), dress = `${hatFor(look, f.job, cold)}|${cold}|${f.age}`
@@ -135,10 +135,28 @@ export class People {
         if (Math.hypot(f.x - w.px, f.z - w.pz) < 3) { x = w.px + (f.x - w.px) * part; z = w.pz + (f.z - w.pz) * part }
         const deep = below && w.pd > -90 ? w.pd + (f.deep - w.pd) * part : f.deep; y = this.spot(x, z, deep, walking ? 0 : f.y)
       }
+      const flight = options.launch, chasing = flight?.who === f.id && act === 'kite'
+      if (chasing) {
+        // A short run out and a few backward steps, staying on the same patch of meadow.
+        const reach = Math.sin(Math.PI * Math.min(1, flight.t / 3))
+        x += 1.45 * reach
+        y = this.footing(x, z)
+        face = 36 + 39 * reach
+      }
       const jump = w.fresh || Math.hypot(x - w.x, z - w.z) > 3; if (jump) { w.y = y; w.yaw = face; w.fresh = false } else { const d = Math.hypot(x - w.x, z - w.z); w.stride += d / (w.look.size * .62); w.y += (y - w.y) * Math.min(1, dt * 14) }
       w.x = x; w.z = z; let dy = ((face - w.yaw) % 360 + 540) % 360 - 180; w.yaw += dy * Math.min(1, dt * 8)
       if (walking && !within) { const k = Math.sin(w.stride * Math.PI), run = f.act === 'walk' && raining ? 1.25 : 1; out.fill(0); set(4 * run, 0, 27 * k * run, f.held === 'lamp' ? 70 : f.held === 'sack' ? 64 : f.held && f.held !== 'pick' ? 24 : -27 * k * run, 5, 5); out[P.ll] = -34 * k * run; out[P.lg] = 34 * k * run; out[P.up] = Math.abs(Math.cos(w.stride * Math.PI)) * .03; out[P.sway] = 2.5 * k }
       else posed(act, now, f.id, sitting, f.age === 'kid', f.held)
+      if (flight && !within && !below) {
+        if (chasing) {
+          const stride = Math.sin(w.stride * Math.PI)
+          out[P.ll] += 36 * stride
+          out[P.lg] -= 36 * stride
+          out[P.up] = .045 * Math.abs(stride)
+        } else if (act !== 'sleep') {
+          out[P.nod] -= 32 * Math.sin(Math.PI * Math.min(1, flight.t / 4))
+        }
+      }
       const umbrella = raining && !cold && !within && !below && (walking || act === 'view' || act === 'stroll') && (!f.held || f.held === 'pick') && !(f.act === 'play'); if (umbrella) { out[P.rp] = 74; out[P.rr] = 6 }
       const pose = w.pose, k = jump ? 1 : walking ? Math.min(1, ease * 1.8) : ease; for (let i = 0; i < P.N; i++) pose[i] += (out[i] - pose[i]) * (i === P.up || act === 'dance' || act === 'cheer' ? Math.min(1, k * 2.5) : k)
       this.apply(w, pose, x, w.y, z, place); if (!sees(x, w.y, z)) w.puppet.visible = false; w.puppet.mesh.castShadow = this.puppets.cast && !far

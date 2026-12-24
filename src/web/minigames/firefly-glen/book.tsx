@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { able, canRaise, DAY, folkById, giftSum, hallNeeds, hallOpen, homeLand, homesIn, improves, isHome, larder, mainLevel, nameOf, nextHome, rankOf, relation, bondOf, mostTier, pays, raisePrice, siteRoom, tellEntry, tierOf, type Folk, type Glen, type Memory, type Traveller } from './glen'
 import { Annals } from './AnnalsView'
+import { stableResidentId } from './core'
 import { Emblem, Likeness } from './altar'
 import { GODS } from './gods'
 import { metSpirit } from './replay'
@@ -100,13 +101,41 @@ function Path({ g, life, locale }: { g: Glen; life: readonly Memory[]; locale: L
   const say = words(locale); return life.length ? <ol className="fg-path">{life.map((m, i) => { const at = dateAt(g, m.t); return <li key={i}><small>{say(UI.yearN, { n: at.y })} · {say(SEASONS[at.s])}</small>{tellEntry(m, locale)}</li> })}</ol> : <p className="fg-quiet">{say(UI.noLife)}</p>
 }
 const Headline = ({ name, note, title, face, onBack, back }: { name: string; note: string; title?: string; face: ReactNode; back: string; onBack: () => void }) => <header className="fg-life"><button type="button" className="fg-x" aria-label={back} title={back} onClick={onBack}><Icon name="next" size={21} /></button>{face}<div><h2>{name}</h2>{title && <p className="fg-title"><Icon name="star" size={15} />{title}</p>}<p>{note}</p></div></header>
+function Favourite({ desk, person }: { desk: Desk; person: Folk | Traveller }) {
+  const { g, locale } = desk, album = g.albumBook
+  if (!album) return null
+  const id = stableResidentId(g, person.id), marked = album.favourites.includes(id)
+  const toggle = () => {
+    album.favourites = marked ? album.favourites.filter(k => k !== id) : [...album.favourites, id]
+    desk.saveNotebook?.()
+  }
+  return <button type="button" className="fg-soft" aria-pressed={marked} onClick={toggle}>
+    <Icon name={marked ? 'star' : 'unstar'} size={19} />
+    {locale === 'zh' ? marked ? '取消星标' : '星标收藏' : marked ? 'Unstar' : 'Star'}
+  </button>
+}
+/** Older pages have chapter dates. They don't belong to the present town clock. */
+function Earlier({ desk, person }: { desk: Desk; person: Folk | Traveller }) {
+  const { g, locale } = desk
+  if (!g.journey) return null
+  const id = stableResidentId(g, person.id), say = words(locale)
+  const pages = g.journey.leaves.filter(m => m.chapter && m.chapter !== g.chapter && m.people.includes(id))
+  if (!pages.length) return null
+  return <><h3>{locale === 'zh' ? '绘本里的往事' : 'From earlier pages'}</h3>
+    <ol className="fg-path">{pages.map((m, i) => <li key={i}>
+      <small>{say(UI.chapter, { n: m.chapter })} · {say(SEASONS[m.season])} · {say(UI.day, { n: m.day })}</small>
+      {tellEntry(m, locale)}
+    </li>)}</ol>
+  </>
+}
 function Life({ desk, f, onWho }: { desk: Desk; f: Folk; onWho(id: number): void }) {
   const { g, locale } = desk, say = words(locale), family = kin(g, f), friends = g.folk.filter(o => o !== f && !family.some(k => k.f === o) && (relation(f, o) === 'friend' || relation(f, o) === 'dear' || relation(f, o) === 'cross')).sort((a, b) => bondOf(f, b.id) - bondOf(f, a.id)).slice(0, 8), late = [...f.memories].reverse().filter(m => !f.life.some(l => l.t === m.t && l.key === m.key))
   return <>
     <Headline name={nameOf(f, locale)} title={f.title ? say(dreamById.get(f.title)!.title) : undefined} note={`${say(AGES[f.age])} · ${say(jobOf(f))} · ${say(TRAITS[f.trait])}`} face={<Face f={f} desk={desk} size={84} />} back={say(UI.backList)} onBack={() => onWho(0)} />
     {g.can.includes('lives') && f.job && f.age !== 'kid' && <Craft f={f} locale={locale} />}
     <div className="fg-bio">{bio(g, f, locale).map((p, i) => <p key={i}>{p}</p>)}</div>
-    <div className="fg-row"><button type="button" className="fg-soft" onClick={() => { desk.follow(f.id); desk.open({ kind: 'folk', id: String(f.id) }) }}><Icon name="watch" size={19} />{say(UI.find)}</button></div>
+    <div className="fg-row"><button type="button" className="fg-soft" onClick={() => { desk.follow(f.id); desk.open({ kind: 'folk', id: String(f.id) }) }}><Icon name="watch" size={19} />{say(UI.find)}</button><Favourite desk={desk} person={f} /></div>
+    <Earlier desk={desk} person={f} />
     {family.length > 0 && <><h3>{say(UI.family)}</h3><ul className="fg-people">{family.map(k => <li key={k.f.id}><Person f={k.f} desk={desk} note={cap(say(UI[k.tie]))} onOpen={() => onWho(k.f.id)} /></li>)}</ul></>}
     {friends.length > 0 && <><h3>{say(UI.bonds)}</h3><ul className="fg-people">{friends.map(o => <li key={o.id}><Person f={o} desk={desk} note={cap(say(BONDS[relation(f, o)]))} onOpen={() => onWho(o.id)} /></li>)}</ul></>}
     <h3>{say(UI.path)}</h3><Path g={g} life={f.life} locale={locale} />
@@ -117,6 +146,8 @@ function Away({ desk, t, onWho }: { desk: Desk; t: Traveller; onWho(id: number):
   return <>
     <Headline name={NAMES[t.name][locale]} title={t.title ? say(dreamById.get(t.title)!.title) : undefined} note={`${say(JOB_WORDS[t.job] ?? JOB_WORDS.none)} · ${say(TRAITS[t.trait])}`} face={<Face f={t} desk={desk} size={84} />} back={say(UI.backList)} onBack={() => onWho(0)} />
     <div className="fg-bio"><p>{farewell(g, t, locale)}</p></div>
+    {g.albumBook && <div className="fg-row"><Favourite desk={desk} person={t} /></div>}
+    <Earlier desk={desk} person={t} />
     <h3>{say(UI.letters)}</h3>{t.letters.length ? <ol className="fg-letters">{[...t.letters].reverse().map((l, i) => { const at = dateAt(g, l.t); return <li key={i}><p>{tellEntry({ key: 'letter:' + l.n, who: [t.name], more: 'port:' + l.port }, locale)}</p><small>{say(PORTS[l.port].name)} · {say(UI.yearN, { n: at.y })} · {say(SEASONS[at.s])}</small></li> })}</ol> : <p className="fg-quiet">{say(UI.noLetters)}</p>}
     <h3>{say(UI.path)}</h3><Path g={g} life={t.life} locale={locale} /></>
 }

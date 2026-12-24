@@ -70,6 +70,7 @@ const fullGames: Partial<Record<MiniGameId, string>> = {
   'hero-towers': 'games/hero-towers/index.html',
   'horde-rush': 'games/horde-rush/index.html',
   'dragon-claw': 'games/dragon-claw/index.html',
+  'firefly-glen': 'games/firefly-glen/index.html',
 }
 const categories: Record<MiniGameId, Exclude<Group, 'all' | 'favorites' | 'full'>> = {
   '1024': 'puzzle', sudoku: 'puzzle', kenken: 'puzzle', 'glyph-garden': 'puzzle', 'sort-stack': 'puzzle', 'merge-bakery': 'puzzle', 'firefly-glen': 'puzzle',
@@ -132,7 +133,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
   function galleryGame(game: typeof games[number]) {
     const list = campaigns[game.id]
     // Keep the quick battle on the original action shelf as well as the classic link on Full Games.
-    const full = game.id === 'dragon-claw' && group !== 'full' ? undefined : fullGames[game.id]
+    const full = (game.id === 'dragon-claw' || game.id === 'firefly-glen') && group !== 'full' ? undefined : fullGames[game.id]
     const free = list && freeGames.has(game.id)
     const last = list && !free ? resumeStage(list, recent[game.id], cleared) : undefined
     const count = list?.filter(item => cleared.has(item.id)).length ?? 0
@@ -148,6 +149,8 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
           {group === 'full' && game.id === 'hero-towers' && <b>{zh ? '烽火之誓' : 'Oath of the Beacons'}</b>}
           {group === 'full' && game.id === 'horde-rush' && <b>{zh ? '烽火归途' : 'Road of Embers'}</b>}
           {group === 'full' && game.id === 'dragon-claw' && <b>{zh ? '断流之誓' : 'Oath of the Sundering'}</b>}
+          {group === 'full' && game.id === 'firefly-glen' && <b>{zh ? '风来的那天' : 'The Day the Wind Came'}</b>}
+          {group === 'full' && game.id === 'firefly-glen' && <p>{zh ? '翻过六年绘本，重访河边长椅。把小镇和居民的往事一起带进无尽时光。' : 'Turn six years of pages, revisit a riverside bench and carry your neighbours’ stories into endless play.'}</p>}
           <p>{game.rule[zh ? 0 : 1]}</p>
           {group === 'full' && game.id === 'dragon-claw' && <p>{zh ? '从两军视角走完十章战役，识破敌将调兵，在无尽远征中选择下一处战场。' :
             'Play both sides of a ten-chapter war, read enemy maneuvers and choose your route on an endless expedition.'}</p>}
@@ -200,6 +203,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
     <a className="mini-back" href="#minigames"><Icon name="previous" />{zh ? '返回小游戏' : 'All mini games'}</a>
     {current.id === 'hero-towers' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开英雄塔防独立版' : 'Open standalone Hero Towers'}<Icon name="next" /></a>}
     {current.id === 'horde-rush' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开军团塔防独立版' : 'Open standalone Legion TD'}<Icon name="next" /></a>}
+    {current.id === 'firefly-glen' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开萤谷小镇独立版' : 'Open standalone Firefly Glen'}<Icon name="next" /></a>}
     {current.id === 'dragon-claw' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开龙爪军团独立版' : 'Open standalone Dragon Claw Legion'}<Icon name="next" /></a>}
     {'layout' in current ? <>
       <h1>{current[locale]}</h1>{campaign}

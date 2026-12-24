@@ -1,0 +1,14 @@
+# title 一张夜空图 / A map of the night
+# Indigo cloth, stretched between two poles. The final star is beyond the margin.
+def pole(m) = m | mat("wood", color=(.5,.28,.15), roughness=.71)
+def line(m) = m | mat("thread", color=(.95,.77,.48), roughness=.41)
+def gold(m) = m | mat("pin", color=(1,.9,.55), emissive=(1,.85,.36), roughness=.31)
+root__poles = pole(cyl(.056,1.9,segs=8) | move(-1,0,.95) | mirror(x))
+root__roller = pole(cyl(.055,2.24,segs=10,axis=x) | move(0,-.012,1.79) | add(cyl(.05,1.86,segs=10,axis=x), at=(0,-.012,.52)))
+root__ink = box(1.81,.064,1.24) | bevel(all,.02) | move(0,0,1.15) | mat("ink", color=(.14,.21,.42), roughness=.41)
+root__lineA = line(box(.5,.012,.02) | rot(0,-43,0) | move(-.493,-.04,1.01))
+root__lineB = line(box(.54,.012,.02) | rot(0,17,0) | move(-.06,-.04,1.1))
+root__lineC = line(box(.57,.012,.02) | rot(0,-51,0) | move(.37,-.04,1.24))
+glow__stars = gold(cyl(.069,.034,segs=6,axis=y) | move(-.68,-.047,.84) | add(cyl(.063,.034,segs=6,axis=y), at=[(-.31,-.047,1.18),(.19,-.047,1.02),(.55,-.047,1.46)]))
+glow__extra = gold(cyl(.055,.036,segs=5,axis=y) | move(1,-.07,1.6))
+glow__dust = gold(cyl(.022,.018,segs=5,axis=y) | move(-.52,-.04,1.46) | add(cyl(.022,.018,segs=5,axis=y), at=[(-.77,-.04,1.32),(.02,-.04,1.45),(.67,-.04,.93),(.52,-.04,.77),(-.29,-.04,.73)]))

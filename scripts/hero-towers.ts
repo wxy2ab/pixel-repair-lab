@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { build, type Plugin } from 'vite'
 
-const games = ['hero-towers', 'horde-rush', 'dragon-claw'] as const
+const games = ['hero-towers', 'horde-rush', 'dragon-claw', 'firefly-glen'] as const
 const entry = '<script type="module" src="./main.tsx"></script>'
 const notices = 'third-party-licenses.md'
 
@@ -51,6 +51,8 @@ export function heroTowersAssets(): Plugin {
     async buildStart() {
       const root = this.environment.config.root
       for (const game of games) {
+        // The web edition of Firefly Glen uses the multi-page build, so islands can load separately.
+        if (game === 'firefly-glen') continue
         const folder = 'games/' + game
         this.addWatchFile(resolve(root, folder))
         this.emitFile({ type: 'asset', fileName: folder + '/index.html', source: await standaloneGamePage(root, game) })

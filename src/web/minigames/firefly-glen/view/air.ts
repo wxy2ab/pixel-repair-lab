@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { isBuilt, REACH, type Cast, type Fly, type Folk, type Glen } from '../glen'
 import { isleById } from '../isles'
 import type { MiracleId } from '../tales'
-import { BOX, dice, ease, FALL, landOfPlot, mix, plotById, river, SPILL, TREE, type XZ } from '../world'
+import { BOX, dice, ease, FALL, LANDMARKS, landOfPlot, mix, plotById, river, SPILL, TREE, type XZ } from '../world'
 import type { Kit } from './kit'
 import { loose } from './loose'
 import { solidMaterial, type Look } from './look'
@@ -145,7 +145,10 @@ export class Air {
   private readonly kites: THREE.InstancedMesh; private readonly lanterns: THREE.InstancedMesh; private readonly boats: THREE.InstancedMesh; private readonly afloat: { wish: number; at: number; pace: number; to: number; side: number; past: number }[] = []; private readonly stuff: THREE.ShaderMaterial; private readonly risen: { x: number; y: number; z: number; age: number; own: number }[] = []
   private readonly taken = new Set<number>(); private readonly gusts: { cast: Cast; age: number; petals: boolean; tint: readonly [number, number, number] }[] = []; private readonly debts = new Map<string, number>(); private readonly aimRing: THREE.Mesh; private readonly aimLook = { uHue: { value: new THREE.Color() }, uPower: { value: 0 } }; private readonly aimStrand: Strand; private readonly rays: Ray[]; private readonly balloons: THREE.InstancedMesh; private readonly away: { x: number; y: number; z: number; age: number; own: number }[] = []
   private readonly targets = { meter: new THREE.Vector3(), tree: new THREE.Vector3() }; private readonly m = new THREE.Matrix4(); private readonly q = new THREE.Quaternion(); private readonly e = new THREE.Euler(); private readonly v = new THREE.Vector3(); private readonly s = new THREE.Vector3()
-  constructor(private readonly look: Look, kit: Kit, private readonly relief: Relief, private readonly direct: boolean, private readonly rich: number) {
+  private flowers?: { shoots: THREE.InstancedMesh; bloom: THREE.Mesh; bees: THREE.InstancedMesh[] }
+  private lastPart = -1
+  private since = 0
+  constructor(private readonly look: Look, private readonly kit: Kit, private readonly relief: Relief, private readonly direct: boolean, private readonly rich: number, private readonly calm = false) {
     this.motes = new Motes(look, direct); this.sky = new Downpour(look, Math.round(3000 * rich), false, 17, direct, 5); this.pours = [0, 1, 2].map(i => new Downpour(look, 420, true, 7, direct, 40 + i)); this.group.add(this.motes.mesh, this.sky.mesh, ...this.pours.map(p => p.mesh))
     this.cone = new THREE.CylinderGeometry(2.2, REACH.sun - .4, 19, 40, 1, true).translate(0, 9.5, 0)
     const bow = new THREE.RingGeometry(12.2, 15, 72, 8, 0, Math.PI); this.bow = new THREE.Mesh(bow, loose(look, { direct, extra: { uPower: this.bowPower }, vertex: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
@@ -208,7 +211,7 @@ export class Air {
   /** Pays out `rate` things per second however uneven the frames are. */
   private due(key: string, rate: number, dt: number) { const v = (this.debts.get(key) ?? Math.random()) + rate * dt, n = Math.min(4, Math.floor(v)); this.debts.set(key, v - Math.floor(v)); return n }
 
-  update(g: Glen, s: { now: number; dt: number; dark: number; year: number; wind: THREE.Vector3; rain: number; snow: number; town: Town; folk: readonly Folk[]; place: (id: number) => { x: number; y: number; z: number; shown: boolean } | undefined; meter: THREE.Vector3; /** The part of the sky the picture shows. */ over: Area }) {
+  update(g: Glen, s: { launch?: { who: number; t: number }; now: number; dt: number; dark: number; year: number; wind: THREE.Vector3; rain: number; snow: number; town: Town; folk: readonly Folk[]; place: (id: number) => { x: number; y: number; z: number; shown: boolean } | undefined; meter: THREE.Vector3; /** The part of the sky the picture shows. */ over: Area }) {
     const { now, dt, dark, wind, over } = s, motes = this.motes, r = Math.random, season = Math.floor(s.year) % 4; this.lamps.length = 0; motes.begin()
     this.targets.meter.copy(s.meter); this.targets.tree.set(TREE.x, this.relief.at(TREE.x, TREE.z) + Math.max(8, s.town.tree.full * .62), TREE.z)
     this.sky.fall((over.x0 + over.x1) / 2, (over.z0 + over.z1) / 2, over.x1 - over.x0 + 6, over.z1 - over.z0 + 6, Math.max(s.rain, s.snow), s.snow > s.rain)
@@ -224,7 +227,8 @@ export class Air {
     if (dark > .06) for (const [i, h] of s.town.heads.entries()) motes.put(h.x, h.y, h.z, .95 * h.soft * (1 + .05 * Math.sin(now * 3 + i)), 1.25, .72, .28, 0, MOTE.glow, 0, dark * .75, 0)
     for (const f of s.folk) if (f.held === 'lamp' && !f.inside) { const p = s.place(f.id); if (p?.shown) { if (f.deep < -90) this.lamps.push({ x: p.x, z: p.z, r: 3.6, color: [1, .7, .34], power: .8 * dark }); motes.put(p.x, p.y + .5, p.z, .7, 1.4, .85, .34, 0, MOTE.glow, 0, .4 + .5 * dark, 0) } }
     for (const [x, y, z, size, alpha, own] of this.puffs) motes.put(x, y, z, size, 1.05, 1.06, 1.1, .9, MOTE.puff, own * 6, alpha, own); this.puffs.length = 0
-    this.lanternsUp(now, dt, dark, wind); this.boatsOut(g, now, dt); this.leaving(now, dt, wind); this.kitesUp(s.folk, s.place, now, wind)
+    this.lanternsUp(now, dt, dark, wind); this.boatsOut(g, now, dt); this.leaving(now, dt, wind); this.kitesUp(g, s.place, now, wind, s.launch)
+    if (g.corners) this.sunflowers(g, now, dark, s.rain + s.snow)
     motes.move(dt, now, wind, this.targets); motes.end()
   }
   /** Every main building breathes a little light of its own into the evening. */
@@ -320,11 +324,83 @@ export class Air {
     }
     this.boats.count = n; if (n) this.boats.instanceMatrix.needsUpdate = true
   }
-  private kitesUp(folk: readonly Folk[], place: (id: number) => { x: number; y: number; z: number; shown: boolean } | undefined, now: number, wind: THREE.Vector3) {
+  /** The same seven centres as sunring.sculta, reflected in the ground plane.
+   * The yard takes over the flower ring as soon as it becomes a landmark. */
+  private sunflowers(g: Glen, now: number, dark: number, rain: number) {
+    const part = g.corners?.sunring && g.marks.includes('sunring') ? 3 : g.story?.id === 'sunring' ? g.story.part : 0
+    if (part !== this.lastPart) {
+      this.since = this.calm || this.lastPart < 0 ? now - 10 : now
+      this.lastPart = part
+    }
+    if (!part && !this.flowers) return
+    const at = LANDMARKS.sunring, age = now - this.since, n = this.calm ? 2 : this.rich >= .75 ? 5 : 3
+    if (!this.flowers) {
+      const shoots = new THREE.InstancedMesh(this.kit.build([{ m: 'sprout' }], { key: 'sprout:seven' }), this.stuff, 7)
+      const bloom = new THREE.Mesh(this.kit.build([{ m: 'sunring' }], { key: 'still:sunring:' }), this.stuff)
+      const bees = ['body','wingL','wingR'].map(j => new THREE.InstancedMesh(
+        this.kit.build([{ m: 'honeybee', j: [j] }], { key: 'bee:'+j, shelter: false }), this.stuff, n))
+      for (const m of [shoots, ...bees]) m.frustumCulled = false
+      bloom.position.set(at.x, this.ground(at.x, at.z) - .01, at.z)
+      this.group.add(shoots, bloom, ...bees)
+      this.flowers = { shoots, bloom, bees }
+    }
+    const { shoots, bloom, bees } = this.flowers
+    const tall = part === 2 ? ease(1.6, 2.7, age) : 0
+    bloom.visible = tall > 0
+    if (bloom.visible) bloom.scale.set(1, tall, 1)
+    shoots.visible = (part === 1 || part === 2) && tall < 1
+    if (shoots.visible) {
+      const turn = part === 2 ? ease(.1, 1.45, age) : 0
+      for (let i = 0; i < 7; i++) {
+        const x = at.x + HEADS[i][0], z = at.z + HEADS[i][1]
+        const size = (1-tall) * (2.3 + 1.5*turn) * (part === 1 ? ease(0, 1, age - .07*i) : 1)
+        this.e.set(-.18, mix(i*1.94-5.5, .43, turn), mix(i%2 ? -.38 : .38, .1, turn), 'YXZ')
+        shoots.setMatrixAt(i, this.m.compose(this.v.set(x, this.ground(x,z), z), this.q.setFromEuler(this.e), this.s.setScalar(Math.max(.01,size))))
+      }
+      shoots.instanceMatrix.needsUpdate = true
+    }
+    const awake = part === 3 && (age < 7 || (dark < .55 && rain < .28))
+    for (const m of bees) m.visible = awake
+    if (!awake) return
+    const clock = this.calm ? 0 : now
+    for (let i = 0; i < n; i++) {
+      const arrival = ease(0, 3.5, age - .26*i), a = clock*.87 + i*6.28/n
+      const x = mix(-10.2, at.x + Math.sin(a)*1.38, arrival)
+      const z = at.z + Math.cos(a)*1.16
+      const h = this.ground(x,z) + 1.77 + Math.sin(a*4.2)*.28 + Math.sin(Math.PI*arrival)*1.9
+      this.v.set(x,h,z)
+      for (let j = 0; j < bees.length; j++) {
+        const flap = j ? (j===1 ? -1 : 1) * Math.sin(clock*41+i)*.46 : 0
+        this.e.set(.15, Math.PI*.5 + a*arrival, flap, 'YXZ')
+        bees[j].setMatrixAt(i, this.m.compose(this.v, this.q.setFromEuler(this.e), this.s.setScalar(1.45)))
+      }
+    }
+    for (const m of bees) m.instanceMatrix.needsUpdate = true
+  }
+  private kitesUp(g: Glen, place: (id: number) => { x: number; y: number; z: number; shown: boolean } | undefined, now: number, wind: THREE.Vector3, launch?: { who: number; t: number }) {
     let n = 0
-    for (const f of folk) if (f.act === 'kite' && !f.way.length && n < 6) { const p = place(f.id); if (!p) continue; const own = f.id * 1.7, x = p.x + wind.x * 3.6 + Math.sin(now * .6 + own) * 1.3, y = p.y + 6.6 + Math.sin(now * .9 + own) * .5, z = p.z + wind.y * 2.2 + Math.cos(now * .5 + own) * .7; this.kites.setMatrixAt(n++, this.m.compose(this.v.set(x, y, z), this.q.setFromEuler(this.e.set(-24 * D, 12 * D * Math.sin(now * .7 + own), (18 * Math.sin(now * 1.1 + own)) * D, 'YXZ')), this.s.setScalar(1.6))); this.kites.setColorAt(n - 1, TAILS[f.id % TAILS.length]); if (this.used < this.strands.length) this.strands[this.used++].lay({ x: p.x + .12, y: p.y + .85, z: p.z + .1 }, { x, y: y - .1, z }, STRING, -.3, 1.1, .8, own) }
+    for (const f of g.folk) {
+      if (n >= 6) break
+      const waiting = !!g.corners && f.act === 'wish' && g.wishes.some(w => w.id === f.wish && w.def === 'kite')
+      if (!waiting && f.act !== 'kite' || f.way.length) continue
+      const p = place(f.id)
+      if (!p?.shown) continue
+      const lift = waiting ? 0 : launch?.who === f.id ? ease(0, 2.4, launch.t) : 1
+      const own = f.id * 1.7
+      const x = p.x + mix(1.35, wind.x * 3.6 + Math.sin(now * .6 + own) * 1.3, lift)
+      const z = p.z + mix(.1, wind.y * 2.2 + Math.cos(now * .5 + own) * .7, lift)
+      const y = mix(this.ground(x, z) + .6, p.y + 6.6 + Math.sin(now * .9 + own) * .5, lift)
+      this.e.set(mix(-69, -24, lift) * D, 12 * D * Math.sin(now * .7 + own), 18 * D * Math.sin(now * 1.1 + own), 'YXZ')
+      this.kites.setMatrixAt(n, this.m.compose(this.v.set(x, y, z), this.q.setFromEuler(this.e), this.s.setScalar(1.6)))
+      this.kites.setColorAt(n++, TAILS[f.id % TAILS.length])
+      if (this.used < this.strands.length) this.strands[this.used++].lay({ x: p.x + .12, y: p.y + .85, z: p.z + .1 }, { x, y: y - .1, z }, STRING, -.3, 1.1, .8, own)
+    }
     this.kites.count = n; if (n) { this.kites.instanceMatrix.needsUpdate = true; if (this.kites.instanceColor) this.kites.instanceColor.needsUpdate = true }
     for (let i = this.used; i < this.strands.length; i++) this.strands[i].mesh.visible = false
   }
-  dispose() { this.motes.dispose(); for (const p of [this.sky, ...this.pours]) p.dispose(); this.strandShape.dispose(); this.cone.dispose(); for (const s of [...this.strands, this.aimStrand, ...this.rays]) (s.mesh.material as THREE.Material).dispose(); for (const m of [this.bow, this.aimRing]) { m.geometry.dispose(); (m.material as THREE.Material).dispose() } this.kites.dispose(); this.lanterns.dispose(); this.boats.dispose(); this.balloons.dispose(); this.stuff.dispose() }
+  dispose() {
+    if (this.flowers) for (const m of [this.flowers.shoots, ...this.flowers.bees]) m.dispose()
+    this.motes.dispose(); for (const p of [this.sky, ...this.pours]) p.dispose(); this.strandShape.dispose(); this.cone.dispose(); for (const s of [...this.strands, this.aimStrand, ...this.rays]) (s.mesh.material as THREE.Material).dispose(); for (const m of [this.bow, this.aimRing]) { m.geometry.dispose(); (m.material as THREE.Material).dispose() } this.kites.dispose(); this.lanterns.dispose(); this.boats.dispose(); this.balloons.dispose(); this.stuff.dispose()
+  }
 }
+const HEADS = [[1.25,0],[.88,-.88],[-.88,-.88],[-.95,.8],[0,-1.25],[-1.25,0],[.95,.8]] as const

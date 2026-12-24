@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { dice, noise } from '../maths'
 import { extraRoom, growsUp, isLoft, type ExtraId, type GraceId } from '../lofts'
 import { seasonOf, type Glen } from '../glen'
+import { CHART, CORNERS } from '../cornerStories'
 import { landOfPlot, plotById, PLOTS, SPOTS, type LandId, type Plot, type XZ } from '../world'
 import { modelOf } from './folk'
 import { crownCards, leafDepth, leafMaterial, trunkGeometry, type Card } from './flora'
@@ -185,6 +186,10 @@ export class Gardens {
   /** The corners that are in use, and those where somebody has begun to dig. */
   places(g: Glen): Taken[] {
     const out: Taken[] = []; for (const id of g.built) { if (landOfPlot(id) !== this.land) continue; const coming = g.sites.find(s => s.plot === id)?.loft, list: ExtraId[] = [...g.lofts[id] ?? [], ...(coming ? [coming] : [])]; for (const e of list) if (e === 'pond' || e === 'arbor' || e === 'doves') { const n = nookFor(id, e, list); if (n) out.push(n) } }
+    if (g.corners?.chart && this.land === 'glen') out.push({ ...CHART, room: 1 })
+    if (g.corners?.places) for (const c of CORNERS) {
+      if (c.land === this.land && g.corners.places[c.id]?.ready) out.push({ x: c.x, z: c.z, room: c.id === 'shelter' ? 1.42 : 1 })
+    }
     return out
   }
   /** Puts ponds, posts and lamps into `list` and grows the rest. A yard changes with everybody who moves in; the leaves only when it is about them. */

@@ -1,0 +1,6 @@
+# title 半个橘子 / Half an orange
+# One for each hand, peel down.
+root__peel = revolve([(0,-.05),(.041,-.04),(.071,-.016),(.078,.018),(0,.018)],segs=10) | move(0,-.055,.022) | mat("peel", color=(1,.43,.07), roughness=.6)
+root__pith = cyl(.07,.008,segs=10) | move(0,-.055,.043) | mat("pith", color=(1,.96,.76), roughness=.55)
+root__flesh = cyl(.061,.008,segs=10) | move(0,-.055,.048) | mat("flesh", color=(1,.72,.14), roughness=.5)
+root__segments = box(.121,.006,.004) | add(box(.006,.121,.004)) | move(0,-.055,.053) | mat("vein", color=(1,.93,.68))

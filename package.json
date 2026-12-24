@@ -12,6 +12,7 @@
     "refresh": "node scripts/refresh.mjs",
     "build": "tsc --noEmit && vite build",
     "build:hero-towers": "node --import tsx scripts/build-hero-towers.mjs",
+    "build:firefly-glen": "node --import tsx scripts/build-firefly-glen.mjs",
     "build:dragon-claw": "node --import tsx scripts/build-dragon-claw.mjs",
     "build:horde-rush": "node --import tsx scripts/build-horde-rush.mjs",
     "models:build": "node scripts/sculta.mjs build",

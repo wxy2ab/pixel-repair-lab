@@ -2,6 +2,8 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import type { Chapter } from './chapters'
 import { dreamById } from './dreams'
+import { PromiseNote } from './Keepsakes'
+import { target, WishStroke } from './WishStroke'
 import { askOf, banquetPrice, banquetWait, bondOf, canCall, canCast, canFeast, canPaint, costOf, DAY, dayOf, decoPrice, festive, folkById, glowCap, growsNow, guestKey, hallNeeds, hallOpen, hourOf, lastDay, LEVELS, mainLevel, mainNeeds, nameOf, pays, progress, rankOf, relation, SEASON_DAYS, seasonOf, seasonsOf, SKILL, spotName, tellEntry, textOf, tierOf, warmth, workName, type Action, type Price, type Folk, type Gift, type Glen, type Goal, type Guest, type Wish } from './glen'
 import { Icon, type IconName } from './icons'
 import { OMENS, type OmenId } from './omens'
@@ -15,14 +17,17 @@ import { COATS, decoById, isMain, MAIN_IDS, PAINT_PRICE, stageOf } from './works
 import { ACT_WORDS, BONDS, CROP_WORDS, fill, GUESTS, HALLS, JOB_WORDS, MIRACLE_WORDS, PLACE_WORDS, RANKS, SEASONS, UI, WEATHERS, WORK_WORDS, type Locale, type Text } from './words'
 import { FIELDS, plotById, roomById, ROOMS, type LandId, type MainId, type RoomId, type WorkId } from './world'
 
-export type Card = { kind: 'wish' | 'folk' | 'field' | 'house' | 'hall' | 'mark' | 'main' | 'span' | 'slot'; id: string } | { kind: 'omen'; id: OmenId } | { kind: 'tree' | 'board' | 'guest' | 'sky' | 'goals' | 'boat' | 'town' | 'lands'; id: '' }
+export type Card = { kind: 'wish' | 'folk' | 'field' | 'house' | 'hall' | 'mark' | 'main' | 'span' | 'slot' | 'corner'; id: string } | { kind: 'omen'; id: OmenId } | { kind: 'tree' | 'board' | 'guest' | 'sky' | 'goals' | 'boat' | 'town' | 'lands'; id: '' }
 export type Tab = 'story' | 'people' | 'works' | 'below' | 'album' | 'settings'
 /** Things a card can ask for without knowing any more than their names. */
-export type Wanted = Extract<Action, { type: 'build' | 'raise' | 'lift' | 'grow' | 'ring' | 'deco' | 'give' | 'bless' | 'star' | 'deal' | 'banquet' | 'paint' | 'carve' | 'form' | 'call' | 'pray' }>
+export type Wanted = Extract<Action, { type: 'build' | 'raise' | 'lift' | 'grow' | 'ring' | 'deco' | 'give' | 'bless' | 'star' | 'deal' | 'banquet' | 'paint' | 'carve' | 'form' | 'call' | 'pray' | 'corner' }>
 /** What every panel needs: the town, the language, faces and pictures, and a way to ask for things. */
 export type Desk = {
+  saveNotebook?(): void
+  focusCorner?(at: { x: number; z: number; face?: number; story?: StoryId | '' }): void
+  revisitBench?(): 'together' | 'letter' | 'away' | 'busy' | 'unknown'
   g: Glen; locale: Locale; face(f: Sitter): string; /** A little picture such as `deco:fountain`; empty until it has been painted. */ picture(key: string): string
-  open(card: Card | null): void; cast(kind: MiracleId, at: { x: number; z: number; who?: number; other?: number; hall?: RoomId }): void; ask(what: Wanted): void
+  open(card: Card | null): void; cast(kind: MiracleId, at: { x: number; z: number; x2?: number; z2?: number; who?: number; other?: number; hall?: RoomId }): void; ask(what: Wanted): void
   /** Shows a building in another colour while somebody is choosing one. */ tryCoat(trial: { id: string; coat: number } | null): void
   offer(): void; answer(pick: 'a' | 'b'): void; follow(id: number): void; followed: number; visit(at: { room?: RoomId }): void
   /** Lands that can be visited, the one in the picture, and a way there. */
@@ -83,7 +88,14 @@ export function WishCard({ desk, w }: { desk: Desk; w: Wish }) {
   return <Sheet kind="wish" desk={desk} title={(story || dream) && b ? `${names.a} · ${names.b}` : names.a} lead={<button type="button" className="fg-lead" aria-label={names.a} onClick={() => desk.open({ kind: 'folk', id: String(a.id) })}><Face f={a} desk={desk} size={52} />{(story || dream) && b && <Face f={b} desk={desk} size={38} />}</button>}
     sub={<>{story ? `${say(UI.promise)} · ${say(story.name)} ${w.part + 1}/3` : dream ? say(UI.dreamOf, { n: say(dream.name), i: w.part + 1 }) : say(UI.wish)}{' · '}{say(UI.hoursLeft, { n: hours })}</>}>
     <p className="fg-say">{cap(say(askOf(w), names))}</p>
-    <div className="fg-sends">{w.needs.map(kind => <Send key={kind} kind={kind} desk={desk} done={!left.includes(kind)} onSend={() => desk.cast(kind, { x: w.x, z: w.z, who: a.id, other: w.other || undefined })} />)}
+    {g.corners && <WishStroke key={w.id} desk={desk} w={w} />}
+    <div className="fg-sends">{w.needs.map(kind => <Send key={kind} kind={kind} desk={desk} done={!left.includes(kind)} onSend={() => {
+        if (g.corners && (w.story === 'bench' || w.story === 'sunring' || w.dream === 'starmap')) {
+          if (!g.wishes.includes(w) || w.got.includes(kind)) return
+          desk.cast(kind, target(w))
+          if (!g.wishes.includes(w)) desk.focusCorner?.(w)
+        } else desk.cast(kind, { x: w.x, z: w.z, who: a.id, other: w.other || undefined })
+      }} />)}
       {!w.needs.length && def?.gift && <button type="button" className="fg-send" data-kind={def.gift[0]} data-glow={g[def.gift[0]] >= def.gift[1] || undefined} disabled={g[def.gift[0]] < def.gift[1]} onClick={() => desk.ask({ type: 'give', id: w.id })}><Icon name={def.gift[0]} size={24} /><span>{say(UI.giveThis, { n: say(UI[def.gift[0]]) })}</span><small>{def.gift[1]}</small></button>}
       {!w.needs.length && def?.deco && w.slot && (() => { const cost = decoPrice(g, def.deco), ok = pays(g, cost); return <button type="button" className="fg-deal" data-glow={ok || undefined} disabled={!ok} onClick={() => desk.ask({ type: 'deco', slot: w.slot, id: def.deco! })}><Pic desk={desk} name={'deco:' + def.deco} icon="deco" size={46} /><span><b>{say(UI.putUp, { n: say(decoById.get(def.deco)!.name) })}</b></span><Cost desk={desk} cost={cost} /></button> })()}
       {!w.needs.length && def?.coat && (() => { const ok = canPaint(g, a.home) && pays(g, PAINT_PRICE); return <button type="button" className="fg-deal" data-glow={ok || undefined} disabled={!ok} onClick={() => desk.ask({ type: 'paint', id: a.home, coat: def.coat! })}><Pic desk={desk} name={picOf(g, a.home, undefined, def.coat)} icon="paint" size={52} /><span><b>{say(UI.paintIn, { n: say(COATS[def.coat - 1].name) })}</b><small>{houseName(g, a.home, locale)}</small></span><Cost desk={desk} cost={PAINT_PRICE} /></button> })()}</div>
@@ -140,7 +152,7 @@ export function FieldCard({ desk, id }: { desk: Desk; id: string }) {
 }
 export function MarkCard({ desk, id }: { desk: Desk; id: StoryId }) {
   const { locale } = desk, say = words(locale), s = storyById.get(id)!
-  return <Sheet kind="mark" desk={desk} title={say(s.name)} lead={<Badge name="heart" tone="thread" />} sub={say(UI.promise)}><p className="fg-say">{say(s.end)}</p><p className="fg-quiet">{say(UI.perk)}{locale === 'zh' ? '：' : ': '}{say(s.perk)}</p></Sheet>
+  return <Sheet kind="mark" desk={desk} title={say(s.name)} lead={<Badge name="heart" tone="thread" />} sub={say(UI.promise)}><p className="fg-say">{say(s.end)}</p><PromiseNote key={id} desk={desk} id={id} /><p className="fg-quiet">{say(UI.perk)}{locale === 'zh' ? '：' : ': '}{say(s.perk)}</p></Sheet>
 }
 export function SkyCard({ desk }: { desk: Desk }) {
   const { g, locale } = desk, say = words(locale), s = seasonOf(g), days = SEASON_DAYS - 1 - Math.floor((g.t / DAY - g.late) % SEASON_DAYS)
@@ -217,13 +229,13 @@ export function Opening({ g, chapter, locale, kept, share, best, onBegin, onFres
     </>}
   </section>
 }
-export function Ending({ g, chapter, locale, stars, nextHref, onStay, onAgain }: { g: Glen; chapter: Chapter; locale: Locale; stars: number; nextHref?: string; onStay: () => void; onAgain: () => void }) {
+export function Ending({ g, chapter, locale, stars, nextHref, onStay, onAgain, next, coda }: { g: Glen; chapter: Chapter; locale: Locale; stars: number; nextHref?: string; next?: { label: string; run(): void }; coda?: string; onStay: () => void; onAgain: () => void }) {
   const say = words(locale)
   return <section className="fg-letter" role="dialog" aria-label={say(UI.done)}>
     <small>{say(UI.done)}</small><h2>{say(chapter.title)}</h2>
     <p className="fg-stars" data-big role="img" aria-label={say(UI.stars, { n: stars })}>{[1, 2, 3].map(i => <Icon key={i} name={i <= stars ? 'star' : 'unstar'} size={36} />)}</p>
-    <div className="fg-letter-body"><p className="fg-say">{say(chapter.close)}</p><Goals g={g} chapter={chapter} locale={locale} /><p className="fg-quiet">{say(UI.ending)}</p></div>
-    <div className="fg-row"><a className="fg-main" href={nextHref ?? '#minigames/firefly-glen'}>{say(nextHref ? UI.next : UI.free)}<Icon name="next" size={19} /></a><button type="button" className="fg-soft" onClick={onStay}>{say(UI.stay)}</button><button type="button" className="fg-soft" onClick={onAgain}>{say(UI.again)}</button></div>
+    <div className="fg-letter-body"><p className="fg-say">{say(chapter.close)}</p>{coda && <p className="fg-say">{coda}</p>}<Goals g={g} chapter={chapter} locale={locale} /><p className="fg-quiet">{say(UI.ending)}</p></div>
+    <div className="fg-row">{next ? <button className="fg-main" onClick={next.run}>{next.label}<Icon name="next" size={19} /></button> : <a className="fg-main" href={nextHref ?? '#minigames/firefly-glen'}>{say(nextHref ? UI.next : UI.free)}<Icon name="next" size={19} /></a>}<button type="button" className="fg-soft" onClick={onStay}>{say(UI.stay)}</button><button type="button" className="fg-soft" onClick={onAgain}>{say(UI.again)}</button></div>
   </section>
 }
 
