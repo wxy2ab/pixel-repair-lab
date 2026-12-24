@@ -122,7 +122,8 @@
       const gain=h.points?'+'+h.points+' '+T('天赋','pts'):h.nextXP?h.xp+'/'+h.nextXP+' XP':T('满级','Max')
       return `<b>${L(stats(u).name)}</b><button class="hero-link" data-quality="${h.quality??''}" data-do="academy:growth"><em>${icon('crown')}${qualityName(h)||T('英雄','Hero')}</em> <em>Lv.${h.level}</em> <span>· ${gain}</span></button>`
     }
-    return `<b>${L(stats(u).name)}</b><small>${u.branch?T('精锐','Elite'):T('初阶','Base')} · ${T('等级','Lv.')} ${u.branch?2:1}</small>`
+    const rank=u.type==='leader'?u.branch?T('精锐领主','Elite lord'):T('领主','Lord'):u.branch?T('精锐','Elite'):T('初阶','Base')
+    return `<b>${L(stats(u).name)}</b><small>${rank} · ${T('等级','Lv.')} ${u.branch?2:1}</small>`
   }
   const board=new M.Board(tap,hover)
   board.onLayer=()=>{if(s)exploration()}
@@ -745,7 +746,7 @@
       }
       if(event.kind==='revive')tell(T('不死鸟之羽生效，部队重生！','Phoenix plume restored a fallen unit!'))
       if(event.kind==='city')tell(eventLabel(before,event),3000)
-      if(event.kind==='rout')tell(army(event.side)+T('已出局',' has fallen'))
+      if(event.kind==='rout')tell(army(event.side)+T('已出局 · ',' is out · ')+fallLabel(before,event.side,events,lang),4200)
       if(event.kind==='discover')tell(T('发现机关 · ','Discovered · ')+L(map().puzzles[event.puzzle].title))
       if(event.kind==='economy'&&!event.side&&['collect','occupy'].includes(event.op))tell(eventLabel(before,event))
       if(event.kind==='order')tell(army(event.side)+' · '+L(M.commandTypes[event.order]))
@@ -902,7 +903,20 @@
       bind:fn=>{dialog.onclick=fn},locate:p=>browse(p.z??0,p),act:perform}
   }
   const impactNames={crit:{zh:'暴击',en:'Critical'},precision:{zh:'会心一击',en:'Perfect strike'}}
-  function eventLabel(before,e,locale=lang){
+  // How an army left the field. The rest of it goes with its lord, so the last blow alone would explain little.
+  function fallLabel(before,side,events,locale){
+    const T=(zh,en)=>locale==='zh'?zh:en,name=u=>stats(u).name[locale]
+    const deaths=events.filter(e=>e.kind==='death'),fell=u=>deaths.find(e=>e.id===u.id)
+    const troops=before.units.filter(u=>u.side===side),lord=troops.find(u=>u.type==='leader'&&fell(u)),rest=troops.filter(u=>!fell(u)).length
+    if(!lord)return T('全军覆没','Every unit has fallen')
+    const tail=!rest?'':T('，余下 '+rest+' 支部队溃散',rest===1?', and its last unit scattered':', and its other '+rest+' units scattered')
+    if(!M.fogVisible(s,fell(lord),before))return T('领主在迷雾中阵亡','The lord fell in the fog')+tail
+    const blow=events.filter(e=>['strike','skill'].includes(e.kind)&&e.target===lord.id&&e.damage).at(-1)
+    const killer=blow&&M.fogVisible(s,blow,before)&&[...before.units,...M.wildUnits(before)].find(u=>u.id===blow.id)
+    return (killer?T(name(killer)+'击败领主「'+name(lord)+'」',name(killer)+' defeated the lord, '+name(lord)):
+      T('领主「'+name(lord)+'」阵亡','The lord, '+name(lord)+', has fallen'))+tail
+  }
+  function eventLabel(before,e,locale=lang,events=[]){
     const T=(zh,en)=>locale==='zh'?zh:en
     const L=value=>value[locale]
     const unit=before.units.find(u=>u.id===e.id)||get(e.id)
@@ -944,7 +958,7 @@
         (e.reset?T(' · 已退回一级',' · Reset to tier I'):'')
     }
     if(e.kind==='order')return T('军令 · ','Order · ')+L(M.commandTypes[e.order])
-    if(e.kind==='rout')return T('退出战斗','Army defeated')
+    if(e.kind==='rout')return T('出局 · ','Out · ')+fallLabel(before,e.side,events,locale)
     if(e.kind==='solved')return T('解开 · ','Solved · ')+L(map().puzzles[e.puzzle].title)
     if(e.kind==='loot')return name+' · '+L(M.items[e.item].name)
     if(e.kind==='death')return name+T('阵亡',' fell')
@@ -990,12 +1004,14 @@
         history.unshift({side:a.wild===undefined?a.side:0,guardian:a.wild!==undefined,round:before.round,text:{zh:label('zh'),en:label('en')}})
         continue
       }
-      const zh=eventLabel(before,e,'zh')
+      const zh=eventLabel(before,e,'zh',events)
       if(!zh)continue
       const u=before.units.find(u=>u.id===e.id)||get(e.id)
-      history.unshift({side:e.side??u?.side??before.side,round:e.round??before.round,text:{zh,en:eventLabel(before,e,'en')}})
+      history.unshift({side:e.side??u?.side??before.side,round:e.round??before.round,text:{zh,en:eventLabel(before,e,'en',events)},
+        ...(e.kind==='rout'?{fall:true}:{})})
     }
-    history.length=Math.min(50,history.length)
+    // The result tells which armies fell, however long ago that was.
+    for(let i=history.length;history.length>50&&i--;)if(!history[i].fall)history.splice(i,1)
   }
   function report(){
     const factions=s.gold.map((gold,i)=>{
@@ -1478,7 +1494,7 @@
       ['技能点','主动技消耗 2 至 5 点。普通兵上限 6，英雄与领主 8。己方回合开始恢复 1 点，偶数回合可借助邻格的引泉者、冥想或星泉加速恢复。引泉为友军补充最多 4 点，红莓药水补充 3 点。'],
       ['AI 编剧','点羽毛笔，选独立地图或连续战役。可以试玩离线剧本、接入模型，或复制提示词给其他 AI，再粘贴剧本。预览时切换上章选择，对比桥位和任务。剧本与战局进度分开导出。'],
       ['故事战役','点「任务」定位两面金边旗帜。探访可换队，护送要同一队，双点驻守需同时到位。还要达成本图的其他目标。章末决定后续路线，领主和随行老兵保留训练。'],
-      ['四种战役','点骰子生成随机战役。战略可选击败领主或全歼。经营还需控制指定数量的建筑。解谜没有敌人。混合模式需要同时完成所选目标。点任务栏查看各方兵力、建筑与战报。'],
+      ['四种战役','点骰子生成随机战役。战略可选击败领主或全歼。选击败领主时，领主一倒，该军余部立即溃散。经营还需控制指定数量的建筑。解谜没有敌人。混合模式需要同时完成所选目标。点任务栏查看各方兵力、建筑与战报。'],
       ['对手模式','在菜单选「对手模式」，与一到三个强力 AI 同图对战。它们在后台推演开局，你可以先走第一回合。轮到还没想好的对手时，可以点「不等了，直接开战」。没有揭开新地形的移动可以撤销。动画速度的第三档会跳过对手的回合。对局自动保存，赛后公布对手的打法。'],
       ['特色兵种','每族有两支特色兵种。种族战役中，允许招募的章节会在招募页注明所需的一级特色建筑。新建的战斗远征可直接招募。种族图鉴列出弱点和应对方法。英雄组合能借用招式，兵种的坐骑、阵型与专属战术仍归原部队。'],
       ['城建与军令','小旗标出固定产地，站上后持续产出。散落物资每三回合补充。资源足够且满足条件时，可在同一回合连续建设、升级、训练、制作、交易和推进工程。地图设有次数上限时，城建面板会显示剩余次数。远征中可向身边友军发布军令，控制两座村庄可加快恢复指挥点。'],
@@ -1519,7 +1535,7 @@
       ['AI Writer','Use the quill to create a single map or campaign. Try an offline story, connect a model or copy a prompt and paste the response. Preview the effect of earlier choices on bridges and quests. Export scripts and saves separately.'],
       ['Story campaigns','Open Quest to locate the flags. A relay allows handoffs. An escort requires one unit. Hold both posts simultaneously for twin posts. Meet the other objectives too. Choose a route at each chapter end. Returning veterans keep their training.'],
       ['Realm travel','Maps spanning multiple realms have view buttons at the top left. Stand on a gate with at least 1 move left and use the travel button. Tunnels cost 1 move. Lifts spend all moves but keep your attack. Rifts end your action. Exits must be clear.'],
-      ['Expeditions','Roll the dice to set up a campaign. Defeat rival lords or all forces, hold buildings or solve shrines. Meet all objectives in mixed mode. Click the goal for army positions and recent events.'],
+      ['Expeditions','Roll the dice to set up a campaign. Defeat rival lords or all forces, hold buildings or solve shrines. If lords are the goal, an army scatters as soon as its lord falls. Meet all objectives in mixed mode. Click the goal for army positions and recent events.'],
       ['Rival matches','Choose Rival match in the menu to play one to three strong AIs on one map. They plan their openings in the background while you play your first turn. If one is still planning when its turn comes, you can tell it to start now. Take back a move that has revealed nothing. The third animation speed skips the turns of the rivals. Matches save themselves and end with a look at how the rivals played.'],
       ['Specialist troops','Each faction has two specialists. In eligible campaign chapters, Recruit shows which tier I landmark to build. New combat expeditions offer them immediately. See Peoples for weaknesses and counters. A hero bond borrows attacks. The mount, formation and field tactic stay with the troop.'],
       ['Town and orders','Claim flagged deposits for steady production. Loose supplies replenish every three rounds. Build, upgrade, train, craft, trade and advance projects repeatedly while you meet the costs and requirements. Town shows any limits set by the map. In expeditions, issue orders to nearby allies. Hold two villages to gain more command points.'],
@@ -1714,11 +1730,18 @@
       [1,2].map(b=>`<div class="recruit-pair">${card({...selected,hp:undefined,branch:b},'branch:'+b,icon('star'))}
         ${glyph('compare:'+b,'info',T('查看晋升能力','Inspect promotion'))}</div>`).join('')+btn('close',T('稍后选择','Later')))
   }
+  // Why the battle is over: the armies that fell, or else the goal that was met.
+  function verdict(){
+    const falls=s.config?history.filter(e=>e.fall).reverse():[]
+    if(falls.length)return falls.map(e=>`<p class="verdict" style="--side:${M.colors[e.side]}">
+      <b>${T('第 '+e.round+' 回合','Round '+e.round)} · ${e.side?army(e.side):T('我方','You')}</b>${L(e.text)}</p>`).join('')
+    return s.phase!=='won'?'':`<p class="verdict"><b>${T('第 '+s.round+' 回合达成目标','Goal met in round '+s.round)}</b>${s.config?'':L(map().goal)}</p>`
+  }
   function finale(refresh=false){
     if(rival){
       M.countRival(rival)
       save()
-      return M.showRivalResult(ui(),rival,goals())
+      return M.showRivalResult(ui(),rival,goals(),verdict())
     }
     const win=s.phase==='won',last=s.chapter===length()-1
     if(!win){
@@ -1740,7 +1763,7 @@
     const troops=s.units.filter(u=>!u.side&&u.type!=='leader').sort((a,b)=>(M.heroInfo(b)?.level??0)-(M.heroInfo(a)?.level??0)||b.branch-a.branch||b.xp-a.xp)
     if(!refresh){escort=troops.slice(0,2).map(u=>u.id);choice=undefined}
     box('result',last?(book()?L(book().title)+T(' · 终章',' · Finale'):tide()?T('逆潮十二夜 · 黑潮退去','The black tide recedes'):episode()?L(s.config.book.title)+T(' · 终章',' · Finale'):T('雾河重归安宁','Peace in Mistvale')):T('本章胜利','Victory'),`
-      ${map().theme?'<div class="vista"></div>':vista()}<p>${L(book()?.outro?.(s)??map().outro)}</p>
+      ${map().theme?'<div class="vista"></div>':vista()}<p>${L(book()?.outro?.(s)??map().outro)}</p>${verdict()}
       ${s.config?'<div class="goal-list">'+goals()+'</div>'+btn('report',T('查看战报','Field report')):''}
       ${episode()?M.storyResult(ui(),choice):''}
       ${last?(level?btn('lobby',T('返回小游戏','All mini games'),'gold'):slot!==mainSlot?

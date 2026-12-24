@@ -922,6 +922,16 @@
         c.font='bold 13px Georgia';c.fillText(String(u.hero?.level??1),0,1)
         c.restore()
       }
+      // The lord of a rival wears a crown in the same place. Many battles end with its fall.
+      if(!own&&u.type==='leader'){
+        c.save();c.translate(-24,-26)
+        c.fillStyle='#182939';c.strokeStyle='#f5d889';c.lineWidth=1.5
+        c.beginPath();c.arc(0,0,11,0,2*Math.PI);c.fill();c.stroke()
+        c.fillStyle='#ffe18b';c.beginPath()
+        for(const [x,y] of [[-7,5],[-7,-4],[-3,0],[0,-6],[3,0],[7,-4],[7,5]])c.lineTo(x,y)
+        c.fill()
+        c.restore()
+      }
       if(chosen) {
         const y=13-w+Math.sin(ms*.005)*2
         c.beginPath(); c.moveTo(-9,y-10);c.lineTo(0,y);c.lineTo(9,y-10);c.closePath()

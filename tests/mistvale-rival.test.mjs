@@ -229,6 +229,51 @@ test('Won, lost and drawn matches end as such for the player at the screen',()=>
   late.close()
 })
 
+// The lord of the army that is to move, with one hit point left, attacks until a counter strike fells it.
+function stumble(match){
+  const start=match.point()
+  for(let i=1;i<200;i++){
+    const point=structuredClone(start),{units}=point.s,lord=units.find(u=>!u.side&&u.type==='leader'),foe=units.find(u=>u.side===1&&u.type!=='leader')
+    const spot=M.neighbors(lord.x,lord.y,lord.z).find(p=>!units.some(u=>u.x===p.x&&u.y===p.y&&(u.z??0)===(p.z??0))&&!['w','m'].includes(M.mapOf(match.state()).tiles?.[p.y]?.[p.x]))
+    lord.hp=1
+    Object.assign(foe,{x:spot.x,y:spot.y,z:spot.z??0})
+    point.s.rng=start.s.rng+7919*i>>>0
+    match.back(point)
+    const events=match.act({kind:'attack',id:lord.id,target:foe.id})
+    if(events.some(e=>e.kind==='death'&&e.id===lord.id))return events
+  }
+  assert.fail('The lord never fell')
+}
+
+test('The page hears of every army that falls, once and under its own colour',()=>{
+  // The army right behind the death that has beaten it.
+  const told=events=>{
+    const kinds=events.map(e=>e.kind),i=kinds.indexOf('rout')
+    assert.deepEqual([kinds.filter(k=>k==='rout').length,kinds[i-1]],[1,'death'],kinds.join())
+    return events[i].side
+  }
+  // Struck down by another army: the engine says so itself.
+  const struck=brain.match(table([0,1,2],0))
+  let events
+  do{
+    const {id,target}=corner(struck,2)
+    events=struck.act({kind:'attack',id,target})
+  }while(!events.some(e=>e.kind==='death'))
+  assert.equal(told(events),2)
+  struck.close()
+  // Fallen in its own turn, of which the engine only reports the death. The player's lord, a rival's, the last rival's.
+  for(const [races,human,phase] of [[[0,1,2],0,'lost'],[[0,1,2],2,'playing'],[[0,1],1,'won']]){
+    const match=brain.match(table(races,human)),n=races.length
+    assert.equal(told(stumble(match)),(n-human)%n)
+    assert.deepEqual([match.state().phase,match.result().outAt[0]],[phase,1])
+    match.close()
+  }
+  // An army that fights on without its lord has not fallen yet.
+  const headless=brain.match(table([0,1,2],2,{victory:'eliminate'}))
+  assert.ok(!stumble(headless).some(e=>e.kind==='rout'))
+  headless.close()
+})
+
 // The player's own turn in the hands of the ordinary AI.
 function own(match){
   for(let i=0;i<30&&match.state.phase==='playing'&&!match.state.side;i++){

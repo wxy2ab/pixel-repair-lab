@@ -200,10 +200,15 @@ test('A page from a disk, a whole match and its result',async t=>{
   assert.deepEqual([(await board(page)).phase,(await board(page)).reason],['lost','fallen'])
   assert.equal(await page.locator('dialog.result h2').textContent(),'战败')
   assert.match(await page.locator('.rival-table').textContent(),/我方.*出局.*绯红军.*在场.*见招拆招/s)
+  // The result names the blow that decided the match.
+  const [verdict,...more]=await page.locator('dialog.result .verdict').allInnerTexts()
+  assert.deepEqual(more,[])
+  assert.match(verdict,/^第 \d+ 回合 · 我方\n出局 · \S+击败领主「\S+」，余下 \d+ 支部队溃散$/)
   assert.deepEqual((await saved(page,'mistvale:rival:record')).plain,[0,1,0])
   // It is over after a reload too, and still counts once.
   await page.reload()
   await page.locator('dialog.result').waitFor()
+  assert.deepEqual(await page.locator('dialog.result .verdict').allInnerTexts(),[verdict])
   assert.deepEqual((await saved(page,'mistvale:rival:record')).plain,[0,1,0])
   await click(page,'close')
   assert.equal(await page.locator('#actions [data-do=result]').count(),1)
