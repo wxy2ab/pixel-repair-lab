@@ -399,7 +399,9 @@ export interface WaveDef { groups: SpawnGroup[]; boss?: 1 | 2 | 3
   /** How it marches: column, vanguard (heavies first), escort (squads), flood (swarm pulses) or ranks (blocks in step). */
   formation?: string
   /** Health of this wave's enemies on top of the level's, which eases a harder difficulty in over the first waves. */
-  hp?: number }
+  hp?: number
+  /** Toughness that answers a hero and workshop grown along the campaign. Troops take all of it, bosses a part. */
+  vigor?: number }
 export interface EndlessOptions {
   seed: number
   biome: Biome | 'random'
@@ -416,6 +418,8 @@ export interface LevelDef {
   duels?: boolean
   /** Veteran companies and coordinated reinforcement waves. */
   reinforced?: boolean
+  /** Flyers, plate and magic resistance grow from a scouting party, and strength follows a hero who has grown. */
+  paced?: boolean
   /** In endless play waves is only the opening preview. Later waves come from the seed and wave number. */
   endless?: EndlessOptions
   /** Mixed endless columns, tactical reserves and the corresponding income curve. */

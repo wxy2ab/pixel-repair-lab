@@ -11,6 +11,8 @@ import { computeTowerStats } from '../src/web/minigames/hero-towers/towers'
 import type { WaveDef } from '../src/web/minigames/hero-towers/types'
 
 const oldStory = (n: number) => getLevel(n, 'normal', false, true, true, true, false)
+/** Rules 5 with reserves, before battles paced their threats. */
+const reserves = (n: number) => getLevel(n, 'normal', false, true, true, true, true, false)
 const units = (waves: WaveDef[]) => waves.flatMap(w => w.groups).reduce((sum, g) => sum + g.count, 0)
 
 test('armoured troops can take one opening bolt, fast shots or magic can strip the guard', () => {
@@ -38,7 +40,7 @@ test('reserves arrive on schedule without replacing regular waves or changing bo
   const seen = new Set<string>()
   for (let n = 1; n <= 80; n++) {
     const old = oldStory(n).waves
-    const level = getLevel(n)
+    const level = reserves(n)
     assert.equal(level.waves.length,old.length)
     assert.equal(units(level.waves) > units(old), n >= 5, 'level ' + n)
     level.waves.forEach((w,i) => {

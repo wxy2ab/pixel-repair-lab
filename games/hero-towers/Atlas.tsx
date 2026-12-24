@@ -1,10 +1,15 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Locale } from '../../src/shared/types'
 import { CHAPTERS, CHAPTER_SIZE, chapterIndex, chapterLevel } from '../../src/web/minigames/hero-towers/chapters'
 import { nextStoryLevel, questUnlocked, readQuestStars } from '../../src/web/minigames/hero-towers/campaign'
-import { QUESTS, type Quest } from '../../src/web/minigames/hero-towers/quests'
-import { readCleared, readStars } from '../../src/web/minigames/hero-towers/HeroTowers'
-import { DIFFICULTIES, LEVEL_COUNT } from '../../src/web/minigames/hero-towers/levels'
+import { ENEMIES } from '../../src/web/minigames/hero-towers/enemies'
+import { WaveStrip } from '../../src/web/minigames/hero-towers/Forecast'
+import { demandLooks, finalBoss, waveLooks } from '../../src/web/minigames/hero-towers/outlook'
+import { QUESTS, questLevel, type Quest } from '../../src/web/minigames/hero-towers/quests'
+import { readCleared, readDifficulty, readStars } from '../../src/web/minigames/hero-towers/HeroTowers'
+import { DIFFICULTIES, getLevel, LEVEL_COUNT } from '../../src/web/minigames/hero-towers/levels'
+import { DEMAND_TEXT } from '../../src/web/minigames/hero-towers/text'
+import type { LevelDef } from '../../src/web/minigames/hero-towers/types'
 import { STORY, storyFor } from '../../src/web/minigames/hero-towers/story'
 import { GameIcon } from '../../src/web/minigames/hero-towers/icons'
 import { Castle, Order, Rider } from './MapArt'
@@ -41,6 +46,21 @@ function Track({ path, done }: { path: string; done: boolean }) {
   </g>
 }
 
+/** What waits at a site: its waves in colour, the troops that need an answer and who leads the last wave. */
+function Intel({ def, locale }: { def: LevelDef; locale: Locale }) {
+  const looks = useMemo(() => waveLooks(def.waves), [def])
+  const boss = finalBoss(looks)
+  const demands = demandLooks(looks)
+  return <div className="ht-outlook intel">
+    <WaveStrip looks={looks} locale={locale}/>
+    <p><span>{locale === 'zh' ? looks.length + ' 波' : looks.length + ' waves'}</span>
+      {!demands.length && <span>{locale === 'zh' ? '全是普通步兵' : 'Plain infantry only'}</span>}
+      {demands.map(d => <span key={d.demand} data-demand={d.demand}><i/>{DEMAND_TEXT[d.demand].name[locale]}
+        {d.share >= .01 && ' ' + Math.round(d.share * 100) + '%'}</span>)}
+      {boss && <span><GameIcon name="skull" size={14}/>{ENEMIES[boss.kind].name[locale]}</span>}</p>
+  </div>
+}
+
 export function Atlas({ locale, start, read, deploy, initialQuest }: {
   locale: Locale; start: (n: number) => void; read: (page: 'intro' | 'ending') => void
   deploy: (q: Quest) => void; initialQuest?: Quest
@@ -57,6 +77,8 @@ export function Atlas({ locale, start, read, deploy, initialQuest }: {
   const index = chapterIndex(level)
   const chapter = CHAPTERS[index]
   const scene = storyFor(level)
+  const [difficulty] = useState(readDifficulty)
+  const def = useMemo(() => quest ? questLevel(quest) : getLevel(level, difficulty), [quest, level, difficulty])
   const available = (n: number) => n <= next || cleared[n] >= 0
   const count = Object.keys(cleared).filter(k => Number(k) >= 1 && Number(k) <= LEVEL_COUNT).length
   const unlocked = (q: Quest) => questUnlocked(q, cleared)
@@ -135,6 +157,7 @@ export function Atlas({ locale, start, read, deploy, initialQuest }: {
           <h2>{quest.title[locale]}</h2>
           {unlocked(quest) && <p>{quest.story[locale]}</p>}
           <p className="objective">{quest.objective[locale]}</p>
+          {unlocked(quest) && <Intel def={def} locale={locale}/>}
           {complete(quest) && <details key={quest.id}><summary>{zh ? '重读回信' : 'Read reply'}</summary><p>{quest.after[locale]}</p></details>}
           {unlocked(quest) ? <button className="action" onClick={() => deploy(quest)}>
             {zh ? '出征' : 'Deploy'} · {quest.title[locale]}</button> :
@@ -159,6 +182,7 @@ export function Atlas({ locale, start, read, deploy, initialQuest }: {
             : <GameIcon name={available(n) ? 'sword' : 'seal'} size={18}/>}
         </button>
       })}</div>
+      {available(level) && <Intel def={def} locale={locale}/>}
       {cleared[level] >= 0 && <details key={level}><summary>{zh ? '重温战报' : 'Read dispatch'}</summary><p>{scene.after[locale]}</p></details>}
       {available(level) ? <button className="action" onClick={() => start(level)}>
         {zh ? '出征' : 'Deploy'} · {chapterLevel(level).name[locale]}</button> :

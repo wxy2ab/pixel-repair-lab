@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Locale } from '../../src/shared/types'
 import { playGameSound } from '../../src/web/challengeSound'
@@ -8,8 +8,8 @@ import { ACHIEVEMENTS, encounteredBosses, reconcileJournal } from '../../src/web
 import { readWardrobe } from '../../src/web/minigames/hero-towers/rewards'
 import { nextStoryLevel, questUnlocked, readSlot, type Slot } from '../../src/web/minigames/hero-towers/campaign'
 import { QUESTS, type Quest } from '../../src/web/minigames/hero-towers/quests'
-import { checkpointLevel, restoreCheckpoint } from '../../src/web/minigames/hero-towers/checkpoint'
-import { chapterLevel } from '../../src/web/minigames/hero-towers/chapters'
+import { checkpointLevel, replayCheckpoint } from '../../src/web/minigames/hero-towers/checkpoint'
+import { chapterLevel, CHAPTER_SIZE } from '../../src/web/minigames/hero-towers/chapters'
 import { DIFFICULTIES, LEVEL_COUNT } from '../../src/web/minigames/hero-towers/levels'
 import { HEROES } from '../../src/web/minigames/hero-towers/hero'
 import { PROLOGUE, EPILOGUE } from '../../src/web/minigames/hero-towers/story'
@@ -21,6 +21,7 @@ import { BossBook, BookSeal } from './BossBook'
 import { BOSS_ENTRIES } from '../../src/web/minigames/hero-towers/bossCodex'
 import { AudioButton, useEffects, useScore, warnBoss } from './sound'
 import logo from './art/logo.webp'
+import { ENGLISH_LOGO, PORTRAIT } from './art'
 import './game.css'
 
 type Page = 'home' | 'map' | 'intro' | 'ending' | 'endless' | 'saves' | 'hall' | 'bosses'
@@ -87,7 +88,7 @@ function Home({ zh, go, earned, seen }: { zh: boolean; go: (page: Page) => void;
         animationDuration:(i%8+4)+'s', '--rise': -(25 + i*11%69) + 'vh'} as CSSProperties}/>)}
     </div>
     <section className="title-block">
-      <h1>{zh ? <img src={logo} alt="英雄塔防" draggable="false"/> : <span>Hero Towers</span>}</h1>
+      <h1>{zh ? <img src={logo} alt="英雄塔防" draggable="false"/> : ENGLISH_LOGO ? <img src={ENGLISH_LOGO} alt="Hero Towers" draggable="false"/> : <span>Hero Towers</span>}</h1>
       <div className="subtitle">{zh ? '烽火之誓' : 'Oath of the Beacons'}</div>
       <nav aria-label={zh ? '主菜单' : 'Main menu'}>
         {(['story', 'endless', 'saves'] as const).map((kind, i) =>
@@ -121,9 +122,16 @@ function Game() {
   const [paused, setPaused] = useState(false)
   const [pending, setPending] = useState<Battle | null>(null)
   const [error, setError] = useState(false)
-  const [busy, setBusy] = useState(false)
+  /** How far a stored battle has been played back; null when none is being loaded. */
+  const [loading, setLoading] = useState<{ wave: number; waves: number; part: number } | null>(null)
+  const loader = useRef(0)
+  const busy = !!loading
+  const stopLoading = useCallback(() => { clearTimeout(loader.current); setLoading(null) }, [])
   const [setup, change] = useState<Setup>(() => ({seed:roll(), biome:'random', lanes:'random', difficulty:'normal'}))
-  const music = useScore(!!battle, paused)
+  const [last, setLast] = useState(false)
+  useEffect(() => setLast(!!battle?.resume && battle.resume.wave >= battle.resume.waveCount), [battle])
+  const onWave = useCallback((boss?: 1 | 2 | 3) => { if (boss) warnBoss(); setLast(boss === 3) }, [])
+  const music = useScore(battle && { late: (battle.level ?? 0) > LEVEL_COUNT / 2, last }, paused)
   const effects = useEffects(!!battle, paused)
   const musicButton = <AudioButton music zh={zh} control={music}/>
   useEffect(() => {
@@ -142,15 +150,16 @@ function Game() {
     setPage(to)
   }
   useEffect(() => {
-    if (battle || busy) return
+    if (battle) return
     function key(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
-      if (pending) setPending(null)
+      if (busy) stopLoading()
+      else if (pending) setPending(null)
       else go('home')
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [battle, pending, busy])
+  }, [battle, pending, busy, stopLoading])
   function enter(next: Battle) {
     if (next.quest && !questUnlocked(next.quest, readCleared())) return
     const slot = readSlot(next.quest ? 'quest' : next.endless ? 'endless' : 'story')
@@ -158,35 +167,48 @@ function Game() {
     else setBattle(next)
   }
   function load({battle:b, auto}: Slot) {
-    setBusy(true)
     setError(false)
-    // Paint the loading state before replaying the recorded commands of a long battle.
-    requestAnimationFrame(() => requestAnimationFrame(() => {
+    setLoading({wave:0, waves:b.wave, part:0})
+    // A battle is brought back by playing its commands again, which takes seconds for a long one. Doing that in short
+    // turns leaves the page free to show how far it has got, and to stop.
+    let replay: ReturnType<typeof replayCheckpoint> | undefined
+    const work = () => {
       try {
         const quest = QUESTS.find(q => q.id === b.questId)
-        if (b.questId && (!quest || !questUnlocked(quest, readCleared()))) { setError(true); return }
-        const legacy = b.rules === undefined
-        const resume = restoreCheckpoint(checkpointLevel(b), b)
-        if (!resume) { setError(true); return }
-        if (legacy && !b.runId) resume.record?.commit(undefined, Date.now(), true)
+        if (b.questId && (!quest || !questUnlocked(quest, readCleared()))) throw new Error('This quest is still locked')
+        replay ??= replayCheckpoint(checkpointLevel(b), b)
+        const until = performance.now() + 40
+        let step = replay.next()
+        while (!step.done && performance.now() < until) step = replay.next()
+        if (!step.done) {
+          setLoading({...step.value, waves:b.wave})
+          loader.current = window.setTimeout(work)
+          return
+        }
+        const resume = step.value
+        if (!resume) throw new Error('This save does not lead back to the stored battle')
+        if (b.rules === undefined && !b.runId) resume.record?.commit(undefined, Date.now(), true)
         if (b.endless) change({...b.endless, difficulty:b.difficulty})
         setBattle({level:b.endless || quest ? undefined : b.level, quest, endless:b.endless, difficulty:b.difficulty, resume, auto})
         setPaused(true)
       } catch { setError(true) }
-      finally { setBusy(false) }
-    }))
+      setLoading(null)
+    }
+    loader.current = window.setTimeout(work, 30)
   }
 
-  if (battle) return <HeroTowers locale={locale} level={battle.level} onComplete={() => {
+  // The next chapter opens on the map, where its place and its story are told.
+  const on = battle?.level && battle.level % CHAPTER_SIZE ? battle.level + 1 : 0
+  if (battle) return <HeroTowers key={battle.level ?? 'other'} locale={locale} level={battle.level} onComplete={() => {
     const stage = stages.find(s => s.scenario === battle.level)
     if (stage) recordMiniGameWin(stage.id)
   }}
-    adventure={{...battle, musicButton, onPause:setPaused, onBoss:warnBoss, exit:go}} />
+    adventure={{...battle, musicButton, onPause:setPaused, onWave, exit:go, next: on ? () => { setPaused(false); setBattle({level:on, difficulty:battle.difficulty}) } : undefined}} />
 
   return <main className="game" data-page={page} onClickCapture={event => {
     if ((event.target as Element).closest('button:not(.round)')) playGameSound('activate')
   }}>
-    <div className="painting" aria-hidden="true"/>
+    <div className="painting" aria-hidden="true" data-portrait={PORTRAIT ? true : undefined} style={PORTRAIT ? {'--portrait':`url(${PORTRAIT})`} as CSSProperties : undefined}/>
     <div className="screen" inert={!!pending || busy}>
       <header className="toolbar">
         {page !== 'home' && <button className="back" onClick={() => go('home')}>‹ <span>{zh ? '主菜单' : 'Main menu'}</span></button>}
@@ -231,7 +253,13 @@ function Game() {
       <div className="footlinks"><button onClick={() => {setPending(null); go('saves')}}>{zh ? '读取存档' : 'Load game'}</button>
         <button autoFocus onClick={() => setPending(null)}>{zh ? '取消' : 'Cancel'}</button></div>
     </section></div>}
-    {busy && <div className="shade" role="status">{zh ? '正在还原战场…' : 'Restoring the battlefield…'}</div>}
+    {loading && <div className="shade"><section className="frame replace restore" role="dialog" aria-modal="true" aria-labelledby="restore-title">
+      <h2 id="restore-title">{zh ? '正在还原战场' : 'Restoring the battlefield'}</h2>
+      <progress value={loading.part} aria-labelledby="restore-title"/>
+      <p>{!loading.wave ? (zh ? '正在按战报重演这场战斗…' : 'Playing the battle back from its log…')
+        : zh ? `正在按战报重演：第 ${loading.wave} 波，存档停在第 ${loading.waves} 波` : `Playing the battle back from its log: wave ${loading.wave}, saved in wave ${loading.waves}`}</p>
+      <div className="footlinks"><button autoFocus onClick={stopLoading}>{zh ? '取消' : 'Cancel'}</button></div>
+    </section></div>}
   </main>
 }
 createRoot(document.getElementById('root')!).render(<Game/>)

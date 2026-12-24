@@ -56,7 +56,7 @@ test('five orchard taps in the playable battlefield unlock a dated secret that s
   await expect(page.locator('.ht-awards')).toContainText('谁在敲门')
   await page.getByText('保存并返回主菜单').click()
   await page.reload()
-  await page.locator('.hall-link').click()
+  await page.getByRole('button',{name:'成就殿'}).click()
   await expect(page.locator('.hall-entry[data-id=apple-1] time')).toHaveAttribute('datetime',new Date(earned).toISOString())
   await page.locator('.back').click()
   await page.getByText('读取存档').click()

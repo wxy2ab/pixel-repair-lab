@@ -15,7 +15,7 @@ const role = (useZh: string, useEn: string, limitZh: string, limitEn: string): T
 // Describe the regular attack. A trained skill can cover part of a tower's weakness.
 export const TOWER_ROLES: Record<TowerKind, TowerRole> = {
   archer: role('速射点杀轻甲敌人', 'Picks off light targets fast',
-    '怕重甲，普攻不溅射', 'No splash on basic shots'),
+    '怕重甲，普攻不溅射', 'Plate blunts it, no splash'),
   barracks: role('步兵堵路，给后排争取时间', 'Footmen hold choke points',
     '伤害低，需要火力支援', 'Needs covering fire'),
   mage: role('无视护甲，3 级起双弹分射', 'Bypasses armor, two bolts at Lv 3',

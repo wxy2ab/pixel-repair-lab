@@ -7,24 +7,15 @@ import { buildMap, pathLength, seeded, TEMPLATE_COUNT, TEMPLATE_PATHS } from './
 import { CAMPAIGN_ROUTES } from './routeAtlas'
 import type { SceneStyle, Site } from './scenery'
 import { SITE_BY_KEY } from './sites'
+import { paceWaves } from './pacing'
+import { climb, HEADCOUNT, toughness, vigorOf } from './strength'
+import { isTiny, THREAT } from './threat'
 import { TOWER_ORDER } from './towers'
 import { tx, type CastleStyle, type Difficulty, type LevelDef, type MapDef, type MapEvent, type SpawnGroup, type Text, type TowerKind,
   type WaveDef } from './types'
 
 export const LEVEL_COUNT = CHAPTERS.length * CHAPTER_SIZE
-// Threat of one enemy in goblin-grunt equivalents, used to budget waves.
-export const THREAT: Record<string, number> = {
-  grunt: 1, wolf: 1.2, orc: 3, knight: 5.5, shaman: 3.5, golem: 17, wraith: 3, warlock: 7, troll: 8, spider: 2.6,
-  skeleton: 1.6, bat: 1.2, gargoyle: 5, wyvern: 8.5,
-  // Most mudlings and emberlings meet and fuse into a magma brute, so each is priced at about half of one.
-  boarrider: 4.2, raider: 2, crossbow: 3.4, medic: 3.6, mudling: 4.6, emberling: 4.4, magmabrute: 12, summoner: 9, hurler: 14, imp: .8, aegis: 7,
-  // Swarm units cost little each, so a swarm wave fields dozens of them.
-  rat: .32, scarab: .42, gremlin: .45, crow: .55, slime: .5, drummer: 4.5,
-  pikeling: .36, legionary: .5, terracotta: .57, mosshulk: 14, bloodlord: 10,
-  absorbguard: 5.5, wardweaver: 4, windbanner: 5, tidepriest: 5.5, stormchief: 12,
-}
-/** Swarm units light enough to come by the dozen. */
-export const isTiny = (kind: string) => (THREAT[kind] ?? 2) < .6
+export { isTiny, THREAT }
 /** Which enemies each faction likes to field; chapters pick a faction. */
 export const FACTIONS: Record<string, Record<string, number>> = {
   goblin: { grunt: 3, rat: 3, wolf: 2, orc: 3, boarrider: 3, crossbow: 2, medic: 1, drummer: 2, bat: 1, knight: 1, shaman: 1, crow: 1, pikeling: 4 },
@@ -178,8 +169,8 @@ export function roadFactor(map: Pick<MapDef, 'paths' | 'lanes'>) {
 }
 /** Each level's numbers and boss health on top of the formulas and its road length, so the campaign climbs steadily from
  * easy to hard instead of following the luck of each map and wave mix. A kill's bounty and experience are divided by the
- * same factor (see LevelDef.crowd), so a level pays out the same however many come. Set by running the autopilot over the
- * campaign: see scripts/tune-hero-towers.mjs, which rewrites this table. */
+ * same factor (see LevelDef.crowd), so a level pays out the same however many come. Set for an autopilot whose hero has
+ * never fought, and frozen since: saved battles rebuild their waves from it. New battles add VIGOR in strength.ts. */
 export const LEVEL_TUNE: number[] = [
   1, 1, 0.92, 0.75, 0.54, 0.5, 0.57, 0.46, 0.3, 0.5, 0.6, 0.86, 0.81, 0.47, 0.83, 0.82, 0.73, 0.96, 0.8, 0.98,
   1, 0.89, 0.66, 0.92, 1, 0.93, 1.19, 1.05, 1.05, 0.76, 0.7, 1.09, 0.96, 1.22, 1.18, 0.94, 1.44, 1.01, 0.98, 1.02,
@@ -191,7 +182,7 @@ export const LEVEL_TUNE: number[] = [
  * first level. The harder settings then stay hard as the player grows. The square root of each factor goes into the
  * numbers and the other into every enemy's health, so a big factor makes tougher enemies rather than an endless crowd.
  * Hard's factor stays under expert's times the ratio of their health settings, so expert never sends a weaker level.
- * Set by scripts/tune-hero-towers.mjs, which rewrites these rows. */
+ * Frozen like LEVEL_TUNE. */
 export const DIFFICULTY_TUNE: Record<'hard' | 'expert', number[]> = {
   hard: [
     1, 1.05, 1.2, 1.17, 1.78, 2.08, 1.89, 2.41, 1.19, 3.66, 2.19, 1, 2.44, 2.91, 1.11, 3, 1, 2.29, 1.09, 1.4,
@@ -354,7 +345,7 @@ export const marchTime = (w: number) => 16 + 1.4 * w
 const MIN_GAP = .04
 
 function buildWaves(n: number, flavour: Record<string, number>, bossPlan: BossPlan, pathCount: number, rng: () => number,
-  caves: CaveLane[], diff: Difficulty, spread = 1, tuneF = 1, airdrops = false, duels = false): WaveDef[] {
+  caves: CaveLane[], diff: Difficulty, spread = 1, tuneF = 1, airdrops = false, duels = false, { count: headcount, hp: health }: { count: number; hp: number } = DIFFICULTIES[diff]): WaveDef[] {
   // A level tuned harder brings up to half as many units again before the rest of its strength goes into tougher units,
   // so hard levels get bigger crowds rather than only thicker hides.
   const capScale = Math.min(1.5, Math.max(1, tuneF))
@@ -406,7 +397,7 @@ function buildWaves(n: number, flavour: Record<string, number>, bossPlan: BossPl
     const elite = eliteWaves.has(w)
     // A breather after each boss wave and a push just before the next one keep the rhythm uneven.
     const rhythm = (w > 1 && (w - 1) % 5 === 0 ? .82 : w % 5 === 4 ? 1.1 : 1) * (.9 + wr() * .25)
-    const full = waveBudget(n, w) * ease(tune.count, w) * rhythm / (1 + LANE_TAX * (spread - 1))
+    const full = waveBudget(n, w) * ease(headcount, w) * rhythm / (1 + LANE_TAX * (spread - 1))
     let budget = full
     const parts: { kind: string; share: number }[] = []
     const add = (kind: string | null, share: number) => {
@@ -604,7 +595,7 @@ function buildWaves(n: number, flavour: Record<string, number>, bossPlan: BossPl
     const size = (list: SpawnGroup[]) => list.reduce((t, g) => t + g.count, 0)
     const army = groups.filter(g => !ENEMIES[g.kind].boss && teamCap(g.kind) === Infinity)
     if (waves.length && army.length && size(groups) === size(waves[waves.length - 1].groups)) army.reduce((a, b) => (b.count > a.count ? b : a)).count++
-    const hp = ease(tune.hp, w)
+    const hp = ease(health, w)
     waves.push({ groups, boss: boss ?? (elite ? 1 : undefined), elite: elite || undefined, theme: theme.key, formation,
       hp: hp !== 1 ? Math.round(hp * 1000) / 1000 : undefined })
   }
@@ -629,10 +620,11 @@ const TIPS: Record<number, Text> = {
   8: tx('中立古塔会自动帮你防守，可以花金币升级，但不能拆除。这一关还有空降兵，会落在道路中段，靠近城堡的地方也要留塔。',
     'Neutral relic towers defend on their own; upgrade them with gold, but they cannot be sold. Paratroops land halfway along the road here, so keep towers near the castle too.'),
   9: tx('地震会震倒地面敌人，还会落下石块。英雄可以把石块敲碎换金币。', 'Earthquakes knock ground enemies down and drop boulders the hero can break for gold.'),
-  10: tx('这一关的地震会震断一段道路，敌人会改走新路。看到裂缝警告就提前在新路旁建塔。',
-    'An earthquake will break a stretch of road and enemies will take a new one. Build beside it when the cracks appear.'),
+  10: tx('弩手隔着栅栏也能射人，让射程更远的塔先打掉他们。白狼王会冲过士兵，残血时还会狂暴，城门前留一道木栅栏。',
+    'Crossbowmen shoot over walls: let towers that outrange them strike first. The White Wolf King charges through soldiers and rages when wounded, so keep a barricade before the gate.'),
   11: tx('元素塔有五种专精。前 14 种防御塔已经解锁。', 'The elemental tower has five specializations. The first 14 towers are now unlocked.'),
-  12: tx('火箭塔解锁！选择「末日发射井」专精后，会在全图锁定至多 5 个目标，优先对空。', 'Rocket towers unlocked! The Doomsday Silo specialization locks up to 5 targets anywhere, prioritizing flyers.'),
+  12: tx('火箭塔解锁！「末日发射井」专精会在全图锁定至多 5 个目标，优先对空。中途的地震会震断道路，看到裂缝就去新路旁建塔。',
+    'Rocket towers unlocked! The Doomsday Silo specialization locks up to 5 targets anywhere, prioritizing flyers. An earthquake breaks the road halfway through: when the cracks appear, build beside the new one.'),
   13: tx('气球塔解锁！轰炸气球飘得很慢，但能飞到地图上任何地方投弹。幽影是虚体，士兵和城墙拦不住它们。',
     'Balloon towers unlocked! Their bombers drift slowly but reach the whole map. Wraiths are ethereal: soldiers and walls cannot stop them.'),
   14: tx('爆炸鼠巢解锁！老鼠会背着炸弹顺着路冲向敌人。绿洲毒蝎会钻进沙里，从前方的路上冒出来，士兵和城墙都拦不住它。',
@@ -643,6 +635,29 @@ const TIPS: Record<number, Text> = {
   16: tx('赤砂法老会封印塔基，花金币就能解除封印。它倒下后还会复生一次。', 'The Redsand Pharaoh seals pads; spend gold to break each seal. It also gets up once after it falls.'),
   25: tx('暗巫会封印附近的塔，优先击杀。', 'Dark warlocks disable nearby towers. Kill them first.'),
   26: tx('霜翼巨龙会把防御塔冻进冰块。连续点击被冻住的塔，敲开冰块。', 'The Frost Wyrm freezes towers solid. Tap a frozen tower repeatedly to break the ice.'),
+  // From the middle of the campaign on, winning takes a plan: these name the means the player has besides more towers.
+  18: tx('星辉工坊可以免费重置。先看敌情总览，再决定这一关把星星押在箭术、炮术还是奥术上。',
+    'The star workshop resets for free. Read the forecast first, then decide whether archery, artillery or arcana gets your stars for this battle.'),
+  24: tx('有的波次近一半是魔抗部队，箭塔和炮塔要跟上。第一波出发前拆塔全额退款，布局可以多试几次。',
+    'Some waves are nearly half magic-proof, so arrows and shells must keep up. Until the first wave sets out a sold tower refunds in full: try a few layouts.'),
+  28: tx('飞龙血厚又有魔抗，重弩塔和火箭塔打得动它。天上吃紧就派苍隼出战，能唤来飞龙猎杀空军。',
+    'Wyverns are tough and resist magic, but ballistas and rockets bite. Short of anti-air? Cael calls drakes to hunt flyers.'),
+  32: tx('守不住就换一套打法：停用这一关用不上的塔，重置工坊，再换一位克制这批敌人的英雄。',
+    'Stuck? Change the plan: leave out towers this battle has no use for, reset the workshop, and bring a hero who counters this army.'),
+  36: tx('往后光靠英雄守不住了。先把看得见两条路的塔升满、选好专精，再去占远处的塔基。',
+    'From here on the hero cannot hold alone. Max and specialize the towers that see two roads before claiming far-off pads.'),
+  44: tx('泥怪和火怪碰面就会合体成熔岩兽。让兵营拦住一队，炮火先清掉另一队。',
+    'Mudlings and emberlings fuse into magma brutes when they meet. Hold one squad with soldiers and shell the other first.'),
+  48: tx('金币富余时可以升级城堡，城楼会自己放箭，收拾漏到城门口的散兵。',
+    'With gold to spare, upgrade the castle: its battlements shoot by themselves and pick off stragglers at the gate.'),
+  52: tx('这一关的大军多半不怕魔法，金币多留给箭塔、炮塔和炸弹塔。',
+    'Most of this army shrugs off magic. Keep the larger part of your gold for arrows, cannons and bombs.'),
+  60: tx('最后几波的敌人比开头壮得多。给英雄留好技能，金币别在首领进场前花光。',
+    'The last waves are far tougher than the first. Keep the hero’s skills ready and some gold in hand for when the boss enters.'),
+  68: tx('空降兵会直接落在半路上，前段的塔打不到它们。城门附近也要有能清场的塔。',
+    'Paratroops land halfway down the road, past your forward towers. Keep something that clears crowds near the gate.'),
+  76: tx('中段有一波几乎全是魔抗部队，后面还跟着飞兵。提前两波把物理塔升上去，比临时改建稳得多。',
+    'One wave in the middle is almost all magic-proof, and flyers follow. Upgrading physical towers two waves ahead beats rebuilding in a hurry.'),
 }
 
 // Map features by level: caves that burst open, earthquakes that change a road,
@@ -737,8 +752,8 @@ const cache = new Map<string, LevelDef>()
 export function clearLevelCache() {
   cache.clear()
 }
-export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = false, antiSplash = !legacy, tactics = antiSplash, duels = tactics, reinforced = duels): LevelDef {
-  const key = n + ':' + difficulty + (legacy ? ':legacy' : '') + (antiSplash ? '' : ':original') + (tactics ? ':tactics' : '') + (duels ? ':duels' : '') + (reinforced ? ':reinforced' : '')
+export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = false, antiSplash = !legacy, tactics = antiSplash, duels = tactics, reinforced = duels, paced = reinforced): LevelDef {
+  const key = n + ':' + difficulty + (legacy ? ':legacy' : '') + (antiSplash ? '' : ':original') + (tactics ? ':tactics' : '') + (duels ? ':duels' : '') + (reinforced ? ':reinforced' : '') + (paced ? ':paced' : '')
   const hit = cache.get(key)
   if (hit) return hit
   const tune = DIFFICULTIES[difficulty]
@@ -766,12 +781,15 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = 
   events.sort((a, b) => a.wave - b.wave)
   const bossPlan = bossPlanFor(n)
   const spread = laneSpread(map)
-  const veteran = veteranFactor(n, difficulty, legacy)
+  // New battles on hard and expert are normal's, with a few more enemies who are all tougher. DIFFICULTY_TUNE set in at
+  // full from the first waves, so the opening was the hardest part of a level and its last waves the easiest.
+  const veteran = paced ? 1 : veteranFactor(n, difficulty, legacy)
+  const army = paced ? { count: HEADCOUNT[difficulty], hp: toughness(n, difficulty) } : tune
   const density = (legacy ? LEGACY_OPENING.density[n - 1] : undefined) ?? LEVEL_TUNE[n - 1] ?? 1
   const tuneF = density * roadFactor(map) * veteran
   const airdrops = AIRDROP_LEVELS.has(n)
-  const waves = buildWaves(n, FACTIONS[chapter.faction], bossPlan, map.lanes, rng, caveLanes, difficulty, spread, tuneF, airdrops, duels)
-  if (!legacy) addReserves(waves, n, difficulty, map.lanes)
+  const waves = buildWaves(n, FACTIONS[chapter.faction], bossPlan, map.lanes, rng, caveLanes, difficulty, spread, tuneF, airdrops, duels, army)
+  if (!legacy) addReserves(waves, n, difficulty, map.lanes, army.count)
   if (antiSplash && n >= ENEMY_UNLOCK.absorbguard) {
     // Leave the opening, bosses and at least one regular wave between protected columns clear.
     // Allow one or two extra waves to establish single-target coverage on these maps.
@@ -785,7 +803,7 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = 
       if (n >= ENEMY_UNLOCK.wardweaver) weaver = !weaver
     }
   }
-  if (tactics) addCampaignHordes(waves, n, map.lanes, tune.count, marchTime)
+  if (tactics) addCampaignHordes(waves, n, map.lanes, army.count, marchTime)
   // Black Dragon's Den: the marshal escorts the shield column itself.
   // Spreading out its footmen leaves time to defend the wave-seven cave.
   if (reinforced && n === 71) waves[3].formation = 'escort'
@@ -793,11 +811,16 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = 
     const front = wave.groups.filter(g => roleOf(g.kind) === 'heavy')
     return Math.max(0, ...front.map(g => g.delay)) + .5
   })
+  if (paced) {
+    paceWaves(waves, n)
+    const vigor = vigorOf(n, difficulty)
+    if (vigor !== 1) waves.forEach((wave, i) => { wave.vigor = Math.round(climb(vigor, i + 1, count) * 1000) / 1000 })
+  }
   // A little more opening room before the crow swarm and the massed boar charge.
   const supplies = (tactics ? n === 47 ? 20 : n === 64 ? 40 : 0 : 0) + (duels ? ROAD_SUPPLIES[n] ?? 0 : 0)
   const level: LevelDef = {
     ...(legacy && { legacy: true }),
-    antiSplash, tactics, duels, reinforced,
+    antiSplash, tactics, duels, reinforced, paced,
     number: n,
     title: tx(`${chapter.name.zh} · ${stage.name.zh}`, `${chapter.name.en} · ${stage.name.en}`),
     difficulty,
@@ -874,8 +897,8 @@ const EARLY_RANKS = [
   [0, 0, 12, 20, 20, 34],
 ]
 
-function addReserves(waves: WaveDef[], n: number, difficulty: Difficulty, lanes: number) {
-  const factor = difficulty === 'easy' ? .5 : DIFFICULTIES[difficulty].count
+function addReserves(waves: WaveDef[], n: number, difficulty: Difficulty, lanes: number, headcount: number) {
+  const factor = difficulty === 'easy' ? .5 : headcount
   const size = (wave: WaveDef) => wave.groups.reduce((s, g) => s + g.count, 0)
   for (const [i, wave] of waves.entries()) {
     const w = i + 1

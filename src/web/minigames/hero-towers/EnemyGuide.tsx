@@ -7,9 +7,12 @@ import type { EndlessEncounter } from './endlessBosses'
 import { ENEMY_GLYPHS, enemyStatuses, type EnemyGlyph } from './enemyGlyphs'
 import { enemyIntel, interruptHint, tacticName, tacticsStage } from './enemyTactics'
 import type { Enemy, Engine } from './engine'
+import { DemandTag, WaveStrip } from './Forecast'
 import { GameIcon } from './icons'
+import { waveLooks } from './outlook'
 import { openingGuard } from './reinforcements'
 import { T } from './text'
+import { demandOf, fuses } from './threat'
 import { tx, type LevelDef, type Text } from './types'
 
 export type GuidePage = 'next' | 'field' | { selected: number } | { wave: number }
@@ -23,7 +26,9 @@ export function additionalSquads(plan: Wave['plan'], locale: Locale) {
   const n = plan.attacks.length - 1
   return '+' + n + (locale === 'zh' ? ' 队' : n === 1 ? ' squad' : ' squads')
 }
-const heading = tx('敌情手册', 'Enemy intel')
+const heading = T.intel
+/** Speed in words: the towers' reach is easier to judge that way than by a number. */
+const paceOf = (speed: number) => (speed < .8 ? tx('很慢', 'very slow') : speed < 1.1 ? tx('慢', 'slow') : speed < 1.45 ? tx('中等', 'steady') : speed < 1.8 ? tx('快', 'fast') : tx('很快', 'very fast'))
 const waveLabel = (n: number) => tx('第 ' + n + ' 波', 'Wave ' + n)
 const labels: Record<EnemyGlyph, Text> = {
   focus: tx('专注', 'Focus'), warcry: tx('狂暴', 'Frenzy'), bastion: tx('护盾与守护', 'Shield or guard'),
@@ -186,6 +191,7 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
   })
   const [showLegend, setLegend] = useState(false)
   const wave = waves.find(w => w.index === page)
+  const looks = useMemo(() => waveLooks(engine.level.endless ? waves : engine.def.waves, engine.level.endless ? waves[0]?.index : 0), [engine, waves]), pairs = fuses(looks)
   const rows = useMemo(() => {
     const groups: IntelGroup[] = wave ? wave.groups.map(g => ({ ...g, stage: wave.tacticsStage, priority: 0 })) : field
     return groups.map(g => {
@@ -234,6 +240,8 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
         {showLegend ? (zh ? '敌军技能' : 'Abilities') : (zh ? '状态图例' : 'Status key')}
       </button>
     </div>
+    {looks.length > 1 && <WaveStrip looks={looks} locale={locale} selected={showLegend ? undefined : page} done={engine.wave}
+      onSelect={index => { setPage(index); setLegend(false) }} />}
     <div key={showLegend ? 'legend' : page} tabIndex={0} className="ht-guide-scroll">
       {!showLegend && [...encounters].map(([number, encounter]) => <section key={number} className="ht-guide-plan ht-guide-encounter">
         <h3><GameIcon name="skull" size={18} />{L(encounter.name)}<small>{L(waveLabel(number))}</small></h3>
@@ -259,15 +267,19 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
           <h3>{L(def.name)} <b>{boss ? Math.ceil(100 * boss.hp / boss.maxHp) + '%' : '×' + count}</b>
             {def.boss && <small>{member && profile?.chapter ? L(chapterTitle)
               : L(def.boss === 1 ? T.bossMini : def.boss === 2 ? T.bossBig : T.bossFinal)}</small>}
-            {def.flying && <small>{L(TRAIT_TEXT.air)}</small>}</h3>
+            <DemandTag demand={demandOf(kind, pairs)} locale={locale} /></h3>
           <div className="ht-guide-stats">
             {member && <span className="ht-boss-role">{boss?.duel?.bond && L(waveLabel(boss.duel.bond.wave)) + ' · '}
               {bossRole(member, locale)} · {zh ? '第 ' + (member.path + 1) + ' 路' : 'Lane ' + (member.path + 1)}</span>}
+            {wave && <span>{zh ? '生命' : 'Health'} {engine.healthIn(wave.index, kind).toLocaleString(zh ? 'zh-CN' : 'en-US')}</span>}
+            <span>{zh ? '速度' : 'Speed'} {L(paceOf(def.speed))}</span>
             <span>{zh ? '护甲' : 'Armor'} {Math.round(def.armor * 100)}%</span>
             <span>{zh ? '魔抗' : 'Magic resist'} {Math.round(def.mr * 100)}%</span>
             <span>{zh ? '漏怪扣血' : 'Lives lost'} {def.lives}</span>
           </div>
           {def.blurb && <p>{L(def.blurb)}</p>}
+          {def.traits.length > 0 && <p className="ht-tags">{def.traits.filter(t => !['air', 'armored', 'magicResist', 'boss'].includes(t)).map(t =>
+            <span key={t} className="ht-tag">{L(TRAIT_TEXT[t])}</span>)}</p>}
           {showGuard && <p className="ht-guide-counter">
             {zh ? '前锋格挡' : 'Opening guard'}
             {guarded !== undefined && (zh ? `（剩余 ${guarded}/${count}）` : ` (${guarded}/${count} active)`)}
