@@ -53,20 +53,25 @@ export function musterHost(b:Battle) {
           b.y[i]=b.py[i]=Y(slot%rows)
         }
       }
-      if(rank%5===0) {
+      // On a divided front, leave the fast wolf riders on both wings.
+      // The central files put the heavy line in front of their archers and
+      // send their cavalry through the gap third. Same roster in every block.
+      const centreGuard=b.config.jointAdvance && !side && b.field.lanes.length>1 && file>=2 && file<=7
+      const role=centreGuard ? [1,2,0,3,4][rank%5] : rank%5
+      if(role===0) {
         group(side?'boar':'wolf',5,0,true)
         group(side?'boar':'wolf',5,1,true)
-      }else if(rank%5===2 || rank%5===4)group(side?'gunner':'galer',10)
-      else if(!side && rank%5===1 && file>=3 && file<=6) {
+      }else if(role===2 || role===4)group(side?'gunner':'galer',10)
+      else if(!side && role===1 && file>=3 && file<=6) {
         group('colossus',1)
         group(line,9,.5)
-      }else if(!side && rank%5===3 && file>=2 && file<=7){
+      }else if(!side && role===3 && file>=2 && file<=7){
         group('tide',2)
         group(line,8,.5)
-      }else if(b.config.fieldReserves && side && rank%5===1 && (file===2||file===7)) {
+      }else if(b.config.fieldReserves && side && role===1 && (file===2||file===7)) {
         group('magma',1)
         group(line,9,.5)
-      }else if(b.config.fieldReserves && side && rank%5===3 && (file===1||file===4||file===5||file===8)) {
+      }else if(b.config.fieldReserves && side && role===3 && (file===1||file===4||file===5||file===8)) {
         group('drummer',1)
         group(line,9,.5)
       }else group(line,10)

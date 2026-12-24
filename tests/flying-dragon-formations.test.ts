@@ -6,6 +6,7 @@ import { Sortie } from '../src/web/minigames/flying-dragon-legion/sortie'
 import { bound } from '../src/web/minigames/flying-dragon-legion/maneuvers'
 import { mobilize } from '../src/web/minigames/flying-dragon-legion/reserves'
 import { countQueues, orders, stations } from '../src/web/minigames/flying-dragon-legion/crossings'
+import { attackRoad, assignColumns } from '../src/web/minigames/flying-dragon-legion/columns'
 import { MAPS } from '../src/web/minigames/flying-dragon-legion/maps'
 
 function plain() {
@@ -278,6 +279,12 @@ test('paired hosts have equal purses, command cadence and opening rewards, while
     const tape=game.orders()
     assert.equal(tape.fieldReserves,true)
     assert.equal(tape.rightOfWay,true)
+    assert.equal(tape.jointAdvance,true)
+    const beforeColumns=new Sortie(mission,{...tape,jointAdvance:undefined})
+    assert.equal(beforeColumns.orders().jointAdvance,undefined)
+    assert.equal(beforeColumns.orders().rightOfWay,true)
+    const roster=(battle:Battle)=>Array.from(battle.type.slice(0,battle.top)).sort()
+    assert.deepEqual(roster(b),roster(beforeColumns.battle))
     assert.equal(new Sortie(mission,tape).battle.config.rightOfWay,true)
     const unmanaged=new Sortie(mission,{...tape,rightOfWay:undefined})
     assert.equal(unmanaged.orders().rightOfWay,undefined)
@@ -383,4 +390,146 @@ test('the last rank clears the gate before the company slows to cover a busy bri
   battle.ticks=21
   bound(file,battle,list)
   assert.ok(file.bound && !file.cover)
+})
+
+test('a full crossing offers its reserves to another live front, without overriding manual orders',()=>{
+  const simulate=(jointAdvance:boolean,automatic:boolean)=>{
+    const setup={gold:0,eco:0,points:0,slots:0}
+    const b=new Battle({map:'bridges',sides:[setup,setup],jointAdvance},57)
+    const c=b.deploy('talon',0,16,12,5,0)!
+    c.automatic=automatic;c.waiting=true;c.echelon=9;c.release=78
+    const north=b.deploy('warden',1,46,12,56,0)!
+    const south=b.deploy('warden',1,46,34,10,1)!
+    const teams=Array(b.top).fill(null),lanes=new Uint8Array(b.top),stages=new Uint8Array(b.top)
+    for(const team of [c,north,south])for(const i of team.members){teams[i]=team;lanes[i]=team.road}
+    b.ticks=37
+    const list=stations(b.field)
+    list.find(p=>!p.gate && p.routes[0]>=0)!.inside[0]=65
+    mobilize(b,list,teams,lanes,stages)
+    return c
+  }
+  assert.ok(simulate(false,true).waiting)
+  assert.ok(simulate(true,false).waiting)
+  const c=simulate(true,true)
+  assert.equal(c.road,1)
+  assert.equal(c.waiting,false)
+  assert.equal(c.call,'wing')
+})
+
+test('blue camps share a breach, cover a second road and preserve a manually selected third road',()=>{
+  const game=new Sortie({free:{map:'lava',side:0,mass:3000,band:'medium',mirror:false,twist:'none'},seed:157})
+  const b=game.battle
+  b.sides[0].gold=5000
+  b.sides[0].core.level=2
+  const camps=['talons','galers','rams','wolves','talons','galers'].map((id,i)=>{
+    assert.equal(b.build(0,i,id),null)
+    return b.slots[0][i].struct!
+  })
+  assert.equal(game.issue(['lane',camps[5].id,2]),null)
+  assignColumns(b,camps,1)
+  assert.equal(camps[2].lane,1)
+  assert.equal(camps[2].duty,'breach')
+  for(const id of ['talons','galers'])assert.ok(camps.some(c=>c.def?.id===id && c.duty==='breach' && c.lane===1))
+  assert.equal(camps[3].duty,'wing')
+  assert.notEqual(camps[3].lane,1)
+  assert.ok(camps.some(c=>c.duty==='screen' && c.lane!==1))
+  assert.equal(camps[5].lane,2)
+  assert.equal(camps[5].duty,undefined)
+  assert.equal(game.issue(['lane',camps[5].id,-1]),null)
+  assignColumns(b,camps,0)
+  assert.ok(camps[5].duty)
+  const copy=Battle.resume(b.checkpoint())
+  assert.equal(copy.structById(camps[2].id)?.duty,'breach')
+})
+
+test('a real foothold takes priority over the densest enemy column on both orientations',()=>{
+  const setup={gold:0,eco:0,points:0,slots:0}
+  for(const mirror of [false,true]){
+    const b=new Battle({map:'bridges',mirror,sides:[setup,setup]},91)
+    const [first,second]=b.field.lanes
+    b.deploy('warden',1,46,first.way[0][1],25,0)
+    b.deploy('talon',0,45,second.way[0][1],10,1)
+    assert.equal(attackRoad(b),1)
+  }
+})
+
+test('reinforcements keep moving forward while giving a returning rider the outside file',()=>{
+  function pass(jointAdvance:boolean,side:0|1){
+    const setup={gold:0,eco:0,points:0,slots:0}
+    const b=new Battle({map:'isles',sides:[setup,setup],rightOfWay:true,jointAdvance},11)
+    const dir=side?-1:1
+    const riders=b.deploy(side?'boar':'wolf',side,42+1.3*dir,13,1,0,3)!
+    const line=b.deploy(side?'warden':'talon',side,42-dir,13,1,0)!
+    b.ticks=27
+    riders.firstHit=1
+    riders.maneuver=3
+    const [j]=line.members
+    let distance=0
+    for(let k=0;k<14;k++){
+      b.step()
+      if(line.passing)distance+=(b.x[j]-b.px[j])*dir
+      assert.ok(b.passable(side,b.x[j],b.y[j]))
+    }
+    return distance
+  }
+  for(const side of [0,1] as const)assert.ok(pass(true,side)>pass(false,side))
+})
+
+test('two trains take distinct gates even when two spans converge, and a siege camp keeps its orders',()=>{
+  const game=new Sortie({free:{map:'lava',side:0,mass:3000,band:'medium',mirror:true,twist:'none'},seed:11})
+  const b=game.battle
+  b.sides[0].gold=5000
+  b.sides[0].core.level=2
+  const camps=['talons','galers','rams','wolves','rams'].map((id,i)=>{
+    assert.equal(b.build(0,i,id),null)
+    return b.slots[0][i].struct!
+  })
+  const [,,,wolves,second]=camps
+  // The mirrored map numbers the isolated span first, not last.
+  const exit=(n:number)=>b.field.lanes[n].way.at(-1)
+  for(const n of [0,1,2]){
+    assignColumns(b,camps,n)
+    assert.notDeepEqual(exit(second.lane),exit(n))
+  }
+  b.time=165
+  assert.equal(game.issue(['besiege',wolves.id,0]),null)
+  assignColumns(b,camps,1)
+  assert.equal(wolves.duty,'breach')
+  assert.equal(wolves.lane,0)
+  assert.equal(camps[2].lane,0)
+  assert.notDeepEqual(exit(second.lane),exit(0))
+  assert.equal(game.issue(['lane',wolves.id,1]),null)
+  assignColumns(b,camps,2)
+  assert.equal(wolves.lane,1)
+  assert.equal(wolves.duty,undefined)
+})
+
+test('defending camps keep their manual roads when the aide completes a muster',()=>{
+  const game=new Sortie({free:{map:'lava',side:1,mass:3000,band:'medium',mirror:false,twist:'none'},seed:17})
+  const b=game.battle
+  b.sides[1].gold=5000
+  b.sides[1].core.level=2
+  const camps=['wardens','gunners','boars'].map((id,i)=>{
+    assert.equal(b.build(1,i,id),null)
+    const camp=b.slots[1][i].struct!
+    assert.equal(game.issue(['lane',camp.id,i]),null)
+    return camp
+  })
+  b.time=25
+  b.sides[1].stats.lost=40
+  game.aide.update()
+  assert.ok(game.aide.state().muster)
+  b.time=41
+  game.aide.update()
+  assert.equal(game.aide.state().transitions,1)
+  assert.deepEqual(camps.map(c=>c.lane),[0,1,2])
+})
+
+test('scouts follow the fork beyond a common outer gate',()=>{
+  const setup={gold:0,eco:0,points:0,slots:0}
+  for(const mirror of [false,true]){
+    const b=new Battle({map:'double',mirror,sides:[setup,setup]},23)
+    b.deploy('talon',0,57,b.field.lanes[1].way[1][1],10,1)
+    assert.equal(attackRoad(b),1)
+  }
 })

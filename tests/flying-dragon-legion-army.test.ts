@@ -6,7 +6,7 @@ import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Army } from '../src/web/minigames/flying-dragon-legion/army'
 import { Battle, STEP } from '../src/web/minigames/flying-dragon-legion/engine'
-import { figure, silhouette } from '../src/web/minigames/flying-dragon-legion/armyFigures'
+import { armourSwatches, figure, silhouette } from '../src/web/minigames/flying-dragon-legion/armyFigures'
 import { J, LegionRig, mounted, contactPose } from '../src/web/minigames/flying-dragon-legion/armyRig'
 import { bake, clips, frames, impactFrames, alternates, packDirection } from '../src/web/minigames/flying-dragon-legion/armyVat'
 import { UNITS } from '../src/web/minigames/flying-dragon-legion/content'
@@ -44,6 +44,21 @@ test('an earned enamel changes metal accents without replacing the team colours 
       else if(Math.abs(colors[i]-colors[i+2])>.6) unchanged++
     }
     assert.ok(changes>0 && unchanged>0,unit.id)
+  }
+})
+
+test('close armour atlas keeps the undyed patch neutral and all four finishes separate',()=>{
+  const {pixels,width,height}=armourSwatches()
+  assert.equal(pixels.length,width*height*4)
+  assert.equal(width,height*4)
+  for(let j=0;j<height;j++) {
+    assert.equal(pixels[(j*width+8)*4],255)
+    assert.equal(pixels[(j*width+height*3+27)*4],255)
+  }
+  for(let i=0;i<3;i++) {
+    const row=pixels.subarray(i*height*4,(i+1)*height*4)
+    assert.ok(row.some((v,j)=>j%4===0 && v<245))
+    assert.ok(row.every((v,j)=>j%4!==3 || v===255))
   }
 })
 
@@ -157,6 +172,39 @@ test('bowstring meets the drawing hand, sword crosses the front and a reused rid
     pose('falcon',.2)
     // Babylon decomposes reused transforms into Float32 joint matrices.
     assert.ok(point(J.head,0,1.212,.968).every((v,i)=>Math.abs(v-beak[i])<1e-6))
+  } finally {scene.dispose();engine.dispose()}
+})
+
+test('a frontal wind-up raises the opposing guard and a mounted opponent lifts the cut',()=>{
+  const engine=new NullEngine(),scene=new Scene(engine)
+  try {
+    const side={gold:0,eco:0,points:0,slots:0}
+    const battle=new Battle({map:'meadow',metresPerCell:2,sides:[side,side]},67)
+    battle.spawn('talon',0,40,23)
+    battle.spawn('warden',1,41.1,23)
+    scene.useRightHandedSystem=true
+    const camera=new FreeCamera('close',new Vector3(80,2,51),scene)
+    camera.setTarget(new Vector3(80,1.2,46))
+    const army=new Army({camera,scene,battle,quality:2,ground:()=>0,cast:()=>{},shadow:null,scale:2})
+    battle.fighting[0]=battle.fighting[1]=1
+    const sample=()=>{
+      army.update(.34,.5)
+      const hand=(index:number,joint:J,x:number,y:number,z:number)=>{
+        const m=scene.getMeshByName('Guard '+index)!.skeleton!.getTransformMatrices(null)
+        const k=joint*16
+        return [0,1,2].map(i=>x*m[k+i]+y*m[k+i+4]+z*m[k+i+8]+m[k+i+12])
+      }
+      return {shield:hand(1,J.handL,-.33,.965,.33),tip:hand(0,J.handR,.33,2.186,.33)}
+    }
+    battle.heading[0]=Math.PI
+    const away=sample()
+    battle.heading[0]=0
+    const foot=sample()
+    assert.ok(foot.shield[2]>away.shield[2]+.14)
+    battle.type[1]=UNITS.findIndex(u=>u.id==='boar')
+    const rider=sample()
+    assert.ok(rider.tip[1]>foot.tip[1]+.19)
+    assert.equal(battle.time,0,'visual reactions must not step the simulation')
   } finally {scene.dispose();engine.dispose()}
 })
 

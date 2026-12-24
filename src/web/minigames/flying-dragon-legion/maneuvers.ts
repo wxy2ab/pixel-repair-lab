@@ -10,7 +10,7 @@ export function dispatch(c:Company,b:Battle,rank:number,file:number,files=10) {
   const interval=b.field.bridges.some(p=>p.length>12)?68:58
   c.release=rank*interval+Math.round(offset*2.8)+((file<files/2?0:1)===c.side?0:26)+((file+rank)%2)*13+(c.drill==='wedge' && c.id%2===0?8:0)
   // A deadline, not the primary dispatch order, in a responsive host.
-  if(b.config.fieldReserves)c.release=Math.round(c.release*.78)
+  if(b.config.fieldReserves)c.release=Math.round(c.release*(b.config.jointAdvance ? .68 : .78))
   if(files===6)c.release=Math.round(c.release*.34)
   c.waiting=c.release>0
   c.parity=(rank+file)&1

@@ -175,6 +175,42 @@ test('launch, impact, pause and demolition are visual only at Twin Bridges', t =
   assert.equal(scene.getSkeletonByName('wyvern-'+nest.id),null)
 })
 
+test('the two diving dragons reach with opposite forefeet and steer through recovery', t => {
+  const engine=new NullEngine(), scene=new Scene(engine)
+  t.after(()=>engine.dispose())
+  const camera=new FreeCamera('watch',new Vector3(72,9,67),scene)
+  const game=new Sortie({n:1}), {battle}=game
+  const flight=new Dragons({battle,scene,camera,cast(){},shadow:null,scale:2,quality:2,ground:()=>0})
+  flight.update(0,0)
+  game.issue(['build',0,'talons'])
+  game.issue(['build',1,'galers'])
+  const runs=(['wyvern','drake'] as const).map(kind=>{
+    const nest=battle.structs.find(s=>s.def?.id===kind+'s')!
+    const bones=scene.getMeshByName(kind+'-'+nest.id)!.skeleton!.bones
+    const bone=(name:string)=>bones.find(b=>b.name===name)!
+    const lead=kind==='drake' ? 1 : -1
+    return {nest,lead,front:bone('thigh'+lead+'false'),far:bone('thigh'+(-lead)+'false'),
+      tail:bone('tail9'),hit:-1}
+  })
+  for(let i=0;i<92;i++) {
+    game.advance()
+    flight.update(battle.time,STEP)
+    for(const run of runs) {
+      if(run.hit===-1 && battle.fx.some(e=>e.k==='impact' && e.n===run.nest.id)) {
+        assert.ok(run.front.rotation.x<run.far.rotation.x-.15)
+        run.hit=i
+      }
+      if(run.hit>=0 && i===run.hit+1) assert.ok(run.tail.rotation.z*run.lead>.05)
+      if(run.hit>=0 && i===run.hit+6) {
+        assert.ok(run.tail.rotation.z*run.lead<-.03)
+        assert.ok(Math.abs(run.front.rotation.x-run.far.rotation.x)<.001)
+      }
+    }
+    game.clearEffects()
+  }
+  assert.ok(runs.every(run=>run.hit>=0 && run.hit+6<92))
+})
+
 test('one summoned loong tracks all six impacts, including repeats at the map edge', t => {
   const engine=new NullEngine(), scene=new Scene(engine)
   t.after(()=>engine.dispose())

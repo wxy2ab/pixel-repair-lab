@@ -68,13 +68,19 @@ export function mobilize(b:Battle,openings:Crossing[],teams:(Company|null)[],lan
         const opportunity=mounted?foe.archers*.65-foe.front*.47-lane.marching*.38:need(n)
         return opportunity-lane.returning-24*lane.queue-1.65*dy+(n===c.road?10:0)
       }
-      if(c.automatic && assault?.lane!==road)for(let n=0;n<roads.length;n++){
-        if(score(n)>score(road))road=n
+      const open=(n:number)=>{
+        const r=own[n],urgent=need(n)>10
+        return r.queue<=(urgent?1.35:.92) && r.marching<=(urgent?85:62) &&
+          (urgent || enemy[n].front+r.contact>=6)
       }
-      const r=own[road],e=enemy[road]
-      const urgent=need(road)>10
-      if(r.queue>(urgent?1.35:.92) || r.marching>(urgent?85:62))continue
-      if(!urgent && e.front+r.contact<6)continue
+      // A busy road cannot win the bid and then keep a whole reinforcement
+      // at home. Book another live front before falling back to the deadline.
+      if(c.automatic && assault?.lane!==road)for(let n=0;n<roads.length;n++){
+        if(b.config.jointAdvance && !open(n))continue
+        if((b.config.jointAdvance && !open(road)) || score(n)>score(road))road=n
+      }
+      if(!open(road))continue
+      const r=own[road],urgent=need(road)>10
       const change=road!==c.road
       if(change) {
         if(own[c.road].returning>r.returning)c.diverted=true

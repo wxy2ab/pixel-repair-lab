@@ -197,6 +197,7 @@ export interface SideSetup {
 }
 export interface BattleConfig {
   legacyMarch?:boolean
+  jointAdvance?:boolean
   rightOfWay?:boolean
   fieldReserves?:boolean
   /** Physical spacing of navigation cells. Travel, weapon and sight distances share this scale. */

@@ -508,11 +508,18 @@ class Sculpt {
     const claw=this.long ? k : this.joint('claw'+s+back,k,...heel)
     this.rod(k,bronze,lerp(knee,heel,.64),lerp(knee,heel,.732),.19,.181,7)
     this.rod(k,ivory,[knee[0],knee[1],knee[2]-.13],[s*(x+.24),-.86,z-.53],.077)
+    const raptor=!back && (this.kind==='wyvern' || this.kind==='drake')
     for (let toe = -1; toe <= 1; toe++) {
-      const tx = heel[0] + toe*.184, tip=z+.69-.071*Math.abs(toe)
+      const tx = heel[0] + toe*(raptor ? .213 : .184), tip=z+.69-.071*Math.abs(toe)
       this.oval(claw,deep,tx,-1.46,z+.31,.115,.142,.235,6)
       this.scute(claw,[tx,-1.335,z+.321],wash(skin,crest,.45),.105,.245,0)
-      this.ridge(claw,[[[tx,-1.454,z+.411],.105,0xe2ac67],[[tx+toe*.041,-1.43,tip-.124],.088,ivory],
+      if(raptor) {
+        // Splayed toes with a raised knuckle and a recurved cutting edge.
+        this.ridge(claw,[[[tx,-1.452,z+.385],.115,skin],[[tx+toe*.048,-1.405,tip-.157],.117,gold],
+          [[tx+toe*.114,-1.399,tip-.008],.091,ivory],[[tx+toe*.157,-1.46,tip+.096],.074,ivory],
+          [[tx+toe*.181,-1.546,tip+.146],.042,ivory],[[tx+toe*.19,-1.627,tip+.121],.003,ivory]],6,.87)
+        this.scute(claw,[tx+toe*.022,-1.324,z+.431],crest,.089,.211,0)
+      } else this.ridge(claw,[[[tx,-1.454,z+.411],.105,0xe2ac67],[[tx+toe*.041,-1.43,tip-.124],.088,ivory],
         [[tx+toe*.069,-1.479,tip-.035],.062,ivory],[[tx+toe*.073,-1.59,tip],.027,ivory],
         [[tx+toe*.069,-1.627,tip-.009],.002,ivory]],5)
     }
@@ -663,6 +670,32 @@ class Sculpt {
   private tailFan(j:number,z:number) {
     const [skin,deep,crest,vein]=this.dye
     const base:P=[0,0,z+.13]
+    if(this.kind==='wyvern' || this.kind==='drake') {
+      // Opposed sickles on the lightning wyvern, swept embers on the drake.
+      // All blades share the last tail joint, which feathers them in a bank.
+      const fire=this.kind==='drake'
+      this.ridge(j,[[[0,0,z+.32],.074,deep],[base,.143,gold],[[0,0,z-.118],.195,bronze],
+        [[0,.067,z-.41],.202,skin],[[0,.175,z-.831],.148,crest],
+        [[0,fire ? .735 : .221,z-(fire ? 1.932 : 1.404)],.003,ivory]],6)
+      for(const s of [-1,1]) {
+        const tip:P=fire ? [s*.636,.625,z-1.661] : [s*.649,.183,z-1.879]
+        const hook:P=fire ? [s*.603,.168,z-.526] : [s*.978,.164,z-.674]
+        const blade:P=fire ? [s*.47,.426,z-1.109] : [s*.902,.198,z-1.216]
+        this.fin(j,base,hook,blade,[0,.02,z-.966],.13)
+        this.fin(j,hook,blade,tip,[s*.221,.058,z-.769],.103)
+        this.ridge(j,[[base,.109,bronze],[[s*.375,.107,z-.184],.106,gold],
+          [hook,.079,crest],[blade,.057,vein],[tip,.003,ivory]],5)
+        if(fire) {
+          this.fin(j,base,[s*.658,.037,z-.182],[s*1.051,.217,z-.915],[s*.297,0,z-.507],.092,0xff7024)
+          this.fin(j,base,[s*.25,.462,z-.39],[s*.34,.893,z-1.145],[0,.083,z-.859],.086,crest)
+        } else {
+          this.fin(j,base,[s*.578,.188,z-.451],[s*.333,.284,z-1.241],[0,.087,z-.761],.122,vein)
+        }
+        if(this.fine) this.ridge(j,[[base,.043,deep],[[s*.321,.201,z-.383],.037,crest],
+          [[s*.526,.252,z-.606],.033,ivory],[[s*.339,.291,z-.975],.003,crest]],5)
+      }
+      return
+    }
     this.ridge(j,[[[0,0,z+.29],.11,deep],[base,.192,skin],[[0,.055,z-.512],.178,crest],
       [[0,.141,z-1.24],.006,ivory]],6)
     for (const s of [-1,1]) {
@@ -672,19 +705,43 @@ class Sculpt {
           this.ridge(j,[[[0,0,z+.14-d],.136,deep],[[s*.261,.014,z-.068-d],.114,ivory],
             [[s*.36,.14,z-.37-d],.07,ivory],[[s*.266,.241,z-.494-d],.005,vein]],5)
         }
-      } else if (this.kind==='wyvern' || this.kind==='black') {
-        const dark=this.kind==='black', w=dark ? 1.07 : .81
+      } else if (this.kind==='black') {
+        const w=1.07
         this.fin(j,base,[w*s,.153,z-.378],[s*w*.67,.137,z-1.73],[0,0,z-.764],.133)
         this.fin(j,[0,.064,z-.127],[.28*s,.22,z-.62],[.498*s,.209,z-1.23],[0,.1,z-.92],.083,vein)
-        if (dark) this.fin(j,base,[s*.141,.584,z-.245],[s*.517,.977,z-.638],[0,.12,z-.71],.118)
+        this.fin(j,base,[s*.141,.584,z-.245],[s*.517,.977,z-.638],[0,.12,z-.71],.118)
       } else {
-        const glacial=this.kind==='frost', fire=this.kind==='drake'||this.kind==='emperor'
+        const glacial=this.kind==='frost', fire=this.kind==='emperor'
         const count=this.long ? 6 : 4
         for (let k=0;k<count;k++) {
           const t=k/(count-1), end=this.long ? 1.71 : 1.2
           const w=s*(.19+.723*t), h=fire ? .971-t*.817 : .364-t*.479
           this.fin(j,base,[w*.76,h*.61,z-.426],[w,h,z-end*(1.297-.842*t)],
             [s*.076,h*.38,z-.799],.118,k%2 ? vein : glacial ? ivory : crest)
+        }
+      }
+    }
+  }
+  // Ventral armour follows the body sections, including both influences of
+  // the cervical and caudal joints. The central keel leads each curved row.
+  private plastron(spine:Section[]) {
+    const fire=this.kind==='drake', base=this.dye[4], n=this.fine ? 8 : 4
+    const bevel=this.fine ? [0,.106,.252,.911,1] : [0,.214,1]
+    for(let i=this.fine ? 2 : 8; i<spine.length-1;i++) {
+      const [z,y,w,h,j]=spine[i], [end,cy,rx,ry,next]=spine[i+1]
+      const count=end-z>.431 ? 2 : 1
+      for(let r=0;r<count;r++) for(const v of bevel) {
+        for(let k=0;k<=n;k++) {
+          const u=k/n*2-1, side=Math.abs(u), a=u*.783
+          const t=(r+v)/count
+          const lip=(1-side**3)*(.116*Math.sin(Math.PI*v)**.57+.027)
+          const x=Math.sin(a)*mix(w,rx,t)*(1+lip)
+          const height=mix(y,cy,t)-Math.cos(a)*mix(h,ry,t)*(1+lip)
+          const hue=v===0 || v===1 ? (fire ? 0xb1542f : 0x9d5733) :
+            v<.2 ? ivory : wash(base,fire ? 0xee8626 : 0xe89a33,side*.61)
+          const offset=.18*side*(1-side*.39)*mix(w,rx,t)
+          const id=this.vertex(x,height,mix(z,end,t)+offset,hue,j,(1.23-.45*v)*(1-.29*side),next,t)
+          if(k && v>0) this.index.push(id-n-2,id-n-1,id,id-n-2,id,id-1)
         }
       }
     }
@@ -742,13 +799,40 @@ class Sculpt {
         }
       }
     }
+    const plated=fire || this.kind==='wyvern'
+    if(plated) this.plastron(spine)
     for (let i = 10; i < spine.length; i++) {
       const [z,y,w,h,j] = spine[i]
-      this.spur(j,0,y+h-.046,z,this.kind === 'frost' ? .888 : fire ? .931 : i%2 ? .47 : .59)
+      if(plated) {
+        const a=(i%2 ? .87 : 1)*(fire ? 1.07 : .759), sy=y+h
+        this.ridge(j,[[[0,sy-.134,z+.049],.225,deep],[[0,sy+.118,z-.017],.213,skin],
+          [[0,sy+a*.475,z-a*.216],.172,fire ? 0xff6c1f : 0x2698ee],
+          [[0,sy+a*.69,z-a*.552],.095,crest],[[0,sy+a*(fire ? 1 : .747),z-a*.972],.004,crest]],
+          this.fine ? 6 : 4,.77)
+        if(this.fine) for(const s of [-1,1]) {
+          this.fin(j,[0,sy-.04,z+.081],[s*.14,sy+.152,z+.117],
+            [s*.098,sy+a*.49,z-a*.197],[s*.152,sy+.078,z-.232],.033,fire ? 0xffc23d : 0x8ceeff)
+        }
+        continue
+      }
+      this.spur(j,0,y+h-.046,z,this.kind === 'frost' ? .888 : i%2 ? .47 : .59)
       this.oval(j,i%2 ? belly : 0xe5b278,0,y-h*.853,z,w*.576,h*.21,.317,9)
     }
-    this.oval(neck,bronze,0,.047,1.197,.74,.623,.269)
-    this.oval(neck,gold,0,.052,1.234,.711,.619,.266)
+    if(plated) {
+      for(const s of [-1,1]) {
+        this.ridge(neck,[[[s*.034,-.249,1.468],.143,bronze],[[s*.312,-.266,1.374],.142,gold],
+          [[s*.569,-.129,1.24],.128,gold],[[s*.659,.169,1.16],.105,bronze],
+          [[s*.532,.499,1.158],.079,gold],[[s*.146,.791,1.201],.004,gold]],7)
+        this.fin(neck,[s*.036,-.278,1.526],[s*.387,-.414,1.318],
+          [s*.677,-.282,1.135],[s*.262,-.184,1.44],.076,gold)
+        if(this.fine) this.ridge(neck,[[[s*.132,-.185,1.566],.048,this.dye[3]],
+          [[s*.357,-.149,1.473],.049,crest],[[s*.551,-.004,1.345],.034,crest],
+          [[s*.677,.162,1.253],.003,ivory]],5)
+      }
+    } else {
+      this.oval(neck,bronze,0,.047,1.197,.74,.623,.269)
+      this.oval(neck,gold,0,.052,1.234,.711,.619,.266)
+    }
     this.oval(neck,deep,0,-.176,1.45,.254,.258,.125)
     this.oval(neck,crest,0,-.157,1.529,.168,.167,.117,8,1.9)
     // A cut jewel sits where the throat inflates. Nest the bright core
