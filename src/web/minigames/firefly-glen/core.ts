@@ -1,6 +1,7 @@
 // What a valley is made of, and the small tools every part of the engine uses. Everything is plain data, so a valley can
 // be saved, sent through JSON and replayed.
 import { NAMES, type Age, type Trait } from './people'
+import { cornerText } from './cornerStories'
 import { hopeByKey } from './hopes'
 import { extraById, type ExtraId } from './lofts'
 import { giftById, type GiftId } from './gods'
@@ -15,12 +16,13 @@ import { LAND_NAMES, roomById, type LandId, type MainId, type RoomId, type WorkI
 export const HOUR = 60, DAY = 24 * HOUR, SEASON_DAYS = 4, YEAR_DAYS = SEASON_DAYS * 4, YEAR = DAY * YEAR_DAYS
 /** Seconds one step takes at normal speed. */
 export const STEP = .1
-export type Held = '' | 'can' | 'basket' | 'rod' | 'hammer' | 'axe' | 'book' | 'lamp' | 'loaf' | 'cup' | 'brush' | 'leaf' | 'sack' | 'pick' | 'lute'
+export type Held = '' | 'can' | 'basket' | 'rod' | 'hammer' | 'axe' | 'book' | 'lamp' | 'loaf' | 'cup' | 'brush' | 'leaf' | 'sack' | 'pick' | 'lute' | 'orange'
 
 export type Job = '' | 'farm' | 'wood' | 'flock' | 'build' | Exclude<WorkId, 'cottage' | 'field2' | 'field3' | 'footbridge' | 'lamps' | 'paving' | 'avenue' | 'plaza' | 'riverlight' | 'woodlight' | 'spanwish' | 'spanherb' | 'spanmount' | 'spanhaven' | 'spanstar' | 'altar'>
-export type Errand = { act: Act; x: number; z: number; y: number; face: number; gate: string; plot: string; indoors: boolean; mins: number; held: Held; sit: boolean; hall: RoomId | '' }
+export type Errand = { act: Act; x: number; z: number; y: number; face: number; gate: string; plot: string; indoors: boolean; mins: number; held: Held; sit: boolean; hall: RoomId | ''; corner?: string }
 export type Memory = { t: number; key: string; who: number[]; more?: string }
 export type Folk = {
+  corner?: string
   id: number; name: number; trait: Trait; quirk: number; age: Age; look: number; home: string; job: Job
   x: number; z: number; y: number; /** On the ground, or a height below it. */ deep: number; face: number
   /** Points still to walk to: x, z and a height, where -99 means the ground. */
@@ -57,7 +59,7 @@ export type Boat = { port: number; until: number; deals: Deal[] }
 export type Visit = { god: number; from: number; until: number; called: boolean }
 export type GoalKind = 'gather' | 'grant' | 'build' | 'homes' | 'folk' | 'joy' | 'friends' | 'dear' | 'story' | 'lit' | 'keep' | 'harvest' | 'guest' | 'lantern' | 'level' | 'rainbow' | 'cast' | 'wake'
   | 'raise' | 'deco' | 'main' | 'stage' | 'bough' | 'ring' | 'skilled' | 'master' | 'dream' | 'bless' | 'trade' | 'star' | 'sign' | 'heal' | 'crafts' | 'prosper' | 'love' | 'wed' | 'child' | 'settle' | 'gift' | 'pray' | 'leave' | 'letter' | 'banquet' | 'grown' | 'paint' | 'loft' | 'form' | 'omen' | 'dawns'
-export type Goal = { kind: GoalKind; n: number; id?: string; text: Text }
+export type Goal = { kind: GoalKind; n: number; id?: string; text: Text; /** A connected chapter can count from an existing total. */ from?: number }
 export type Gift = { k: Store | 'glow' | 'deco' | 'star'; n: number; deco?: DecoId }
 /** What the town looks forward to next: a goal that counts from the day it was set, and a small reward. */
 export type Hope = { id: number; key: string; n: number; from: number; gift: Gift }
@@ -76,6 +78,12 @@ export type GlenEvent =
 export type Feel = 'heart' | 'note' | 'idea' | 'sweat' | 'cross' | 'zzz' | 'star' | 'food' | 'leaf'
 
 export type Glen = {
+  /** The book remembers people across chapters whose local IDs start over. */
+  journey?: import('../../../../games/firefly-glen/story').Journey
+  /** Optional notebook of a standalone town. It never participates in simulation. */
+  albumBook?: import('./notebook').Notebook
+  /** Standalone valleys remember the little places built together, separately from chapter targets. */
+  corners?: import('./corners').CornerRecords
   v: 2; seed: number; rng: number; t: number; t0: number; chapter: number; count: number
   /** Days the calendar has waited: a chapter keeps the last day of its season until it is finished. */
   late: number
@@ -120,6 +128,7 @@ export function roll(g: Glen) { g.rng = (g.rng + 0x6d2b79f5) >>> 0; const s = g.
 export const pick = <V,>(g: Glen, list: readonly V[]) => list[Math.floor(roll(g) * list.length)]
 export const between = (g: Glen, a: number, b: number) => a + (b - a) * roll(g)
 export const hourOf = (g: Glen) => (g.t % DAY) / HOUR
+export const stableResidentId = (g: Glen, id: number) => g.journey?.here[id] ?? g.chapter + ':' + id
 /** Days since the valley began, counted from one. */
 export const dayOf = (g: Glen) => Math.floor(g.t / DAY) - Math.floor(g.t0 / DAY) + 1
 export const calendar = (g: Glen) => g.t / DAY - g.late
@@ -182,6 +191,7 @@ const oneOf = (texts: Text | readonly Text[] | undefined, n?: string): Text => !
 /** Texts are looked up by key, so a saved chronicle can be read in either language. */
 export function textOf(key: string): Text {
   const [kind, id, part, other] = key.split(':')
+  if (kind === 'corner') return cornerText(id, part) ?? QUIET
   if (kind === 'solo') return SOLO.find(h => h.id === id)?.text ?? QUIET
   if (kind === 'pair') return PAIRS.find(h => h.id === id)?.text ?? QUIET
   if (kind === 'wish') return (part ? AGAIN[id]?.[1] : wishById.get(id)?.done) ?? QUIET

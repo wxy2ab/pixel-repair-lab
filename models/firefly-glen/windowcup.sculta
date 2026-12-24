@@ -1,0 +1,10 @@
+# title 留给风的杯子 / A cup for the wind
+# A small ledge rests against the window. The honey tea catches the light.
+def oak(m) = m | mat("oak", color=(.52,.32,.2), roughness=.71)
+def porcelain(m) = m | mat("porcelain", color=(1,.97,.8), roughness=.31)
+root__ledge = oak(box(.6,.48,.065) | bevel(all,.018) | move(0,.06,-.033))
+root__foot = porcelain(cyl(.09,.03,segs=10) | move(0,0,.015))
+root__cup = porcelain(revolve([(0,.02),(.076,.02),(.115,.14),(.1,.14),(.07,.04),(0,.04)],segs=12))
+root__loop = porcelain(revolve([(.04,-.013),(.058,-.013),(.058,.013),(.04,.013),(.04,-.013)],segs=10) | rot(90,0,0) | move(.126,0,.082))
+root__tea = cyl(.096,.015,segs=12) | move(0,0,.119) | mat("honey", color=(1,.62,.16), emissive=(1,.48,.14), roughness=.31)
+root__rim = revolve([(.099,.137),(.117,.137),(.117,.148),(.099,.148),(.099,.137)],segs=12) | mat("rim", color=(.22,.63,.62), roughness=.31)

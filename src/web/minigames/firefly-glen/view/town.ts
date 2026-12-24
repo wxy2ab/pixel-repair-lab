@@ -290,12 +290,20 @@ export class Town {
     const { uOpen: { value: at }, uRoof: { value: roof } } = this.o.look; roof.w = 0; if (!h?.roof || !h.lift) return
     const b = h.box, eaves = h.roof.geometry.boundingBox?.min.y ?? 1.6, mid = fromPlot(h.plot, (b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2), a = h.plot.face * D; at.set(mid.x, mid.z, Math.cos(a), Math.sin(a)); roof.set((b.max.x - b.min.x) / 2 + .15, (b.max.z - b.min.z) / 2 + .15, h.group.position.y + eaves + .1, h.lift * h.lift * (3 - 2 * h.lift))
   }
+  private windowReply = 0
+  /** A wave of lamplight answers the first light on the tree, even if the household is asleep. */
+  answerLight() { this.windowReply = 7 }
   update(g: Glen, s: { now: number; dt: number; dark: number; snow: number; wind: number; party: boolean; feast: boolean; folk: readonly Folk[]; boats: boolean }) {
+    this.windowReply = Math.max(0, this.windowReply - s.dt)
     const { now, dt, dark } = s, hour = hourOf(g), slow = Math.min(1, dt * 1.6), night = this.o.night
     night.value += ((dark > .12 ? 1 : 0) - night.value) * Math.min(1, dt * 1.2)
     const inside = new Map<string, number>(), glad = new Map<string, [number, number]>(); for (const f of s.folk) { if (f.inside) inside.set(f.inside, Math.max(inside.get(f.inside) ?? 0, f.act === 'sleep' ? .13 : 1)); const j = glad.get(f.home); if (j) { j[0] += f.joy; j[1]++ } else glad.set(f.home, [f.joy, 1]) }
     let open: House | null = null; for (const h of this.houses.values()) {
       h.to = dark > .12 ? inside.get(h.id) ?? (h.plot.work === 'home' ? .1 : isMain(h.id) || h.id === 'tower' || h.id === 'altar' ? .85 : hour > 23 || hour < 5 ? .1 : LATE.has(h.model) ? .9 : .4) : h.id === 'altar' ? .4 : FIRES.has(h.model) ? .3 : 0
+      if (this.windowReply > 0 && h.plot.work === 'home') {
+        const since = 7 - this.windowReply - (h.id === 'h1' ? 0 : .9)
+        if (since > 0) h.to = Math.max(h.to, 1.4 + .75 * Math.sin(Math.min(2 * Math.PI, since * 3.2)))
+      }
       h.now += (h.to * (.93 + .07 * Math.sin(now * 3.1 + h.plot.x)) - h.now) * slow
       // The roof comes back while somebody is choosing a colour for it.
       const up = h.id === this.peeked && this.trial?.id !== h.id ? 1 : 0; if (h.lift && (h.id === this.peeked || !open)) open = h; if (h.lift !== up || h.lift) {

@@ -166,6 +166,12 @@ export function beginDream(g: Glen, id?: string, fresh = true): boolean {
   const able = DREAMS.filter(d => (id ? d.id === id : d.stage <= g.stage) && (!fresh || !g.dreamt.includes(d.id)) && d.steps.every(s => s.needs.every(n => g.known.includes(n))))
   const busy = (f: Folk) => !!f.wish || !!f.title || g.story?.a === f.id || g.story?.b === f.id
   const pairs = able.map(d => ({ d, who: g.folk.filter(f => d.ages.includes(f.age) && !busy(f) && (!d.traits && !d.jobs || d.traits?.includes(f.trait) || d.jobs?.includes(f.job)) && (!d.steps.some(s => s.where === 'work') || !!d.jobs?.includes(f.job))) })).filter(p => p.who.length)
+  // Both scripted dreams can be pursued at any age and need no workplace.
+  // Keep the invitation open even in a town with no shy people, for instance.
+  if (!pairs.length && g.journey && g.chapter && (id === 'spotlight' || id === 'starmap') && able.length) {
+    const who = g.folk.filter(f => !busy(f))
+    if (who.length) pairs.push({ d: able[0], who })
+  }
   if (!pairs.length) { if (fresh && g.dreamt.length && !id) return beginDream(g, id, false); return false }
   const { d, who } = pick(g, pairs), f = pick(g, who)
   g.dream = { id: d.id, who: f.id, part: 0, wait: g.t + 3 * HOUR }; tell(g, `dream:${d.id}:say`, [f], 'life', { big: true, mark: true }); g.events.push({ type: 'dream', who: f.id, id: d.id, end: false }); return true

@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test'
+
+test.use({ viewport: { width: 1140, height: 740 },launchOptions:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']} })
+test('the full game leaves the classic shelf intact and the first breeze survives going home', async ({page}) => {
+  test.setTimeout(450_000)
+  page.setDefaultTimeout(100_000)
+  const failures:string[]=[]
+  page.on('pageerror',e=>failures.push(e.message))
+  await page.goto('/#minigames/full',{timeout:120_000})
+  const card=page.locator('.mini-card[aria-label="萤谷小镇"]')
+  await expect(card).toContainText('风来的那天',{timeout:90_000})
+  await expect(page.locator('.mini-classic[href*="firefly-glen"]')).toHaveAttribute('href',/#minigames\/firefly-glen\/1$/)
+  await card.click()
+  const button=(name:string)=>page.getByRole('button',{name,exact:true})
+  await expect(page).toHaveURL(/games\/firefly-glen\/index.html\?lang=zh&from=minigames/)
+  await button('从第一阵风开始').click()
+  await page.locator('.firefly-glen[data-ready=true]').waitFor()
+  const guide=page.locator('.wind-guide')
+  await expect(guide).toContainText('桂圆的风筝',{timeout:75_000})
+  await page.keyboard.press('Space')
+  await page.waitForTimeout(2100)
+  const bubble=await page.locator('.fg-wish').first().boundingBox()
+  expect(bubble).not.toBeNull()
+  const x=bubble!.x+75, y=bubble!.y+140
+  await page.mouse.move(x,y); await page.mouse.down()
+  await page.mouse.move(x+124,y-16,{steps:6});await page.mouse.up()
+  await expect(guide).not.toContainText('桂圆的风筝',{timeout:15_000})
+  await page.keyboard.press('Space')
+  for(let i=0;i<15;i++){
+    if(!await guide.count()) break
+    await page.keyboard.press('f')
+    await page.waitForTimeout(850)
+  }
+  await page.locator('.firefly-glen[data-phase=end]').waitFor()
+  await expect(page.locator('.fg-stars')).toHaveAccessibleName(/^[23] 颗星$/)
+  await button('下一章').click()
+  await page.locator('.firefly-glen[data-phase=play][data-ready=true]').waitFor()
+  await button('小镇菜单').click()
+  await button('保存并回到标题').click()
+  await page.reload()
+  await button('回到我的小镇').click()
+  await page.locator('.firefly-glen[data-ready=true]').waitFor()
+  await button('小镇菜单').click()
+  await expect(page.locator('.wind-paper')).toContainText('风和风筝')
+  await button('回忆册').click()
+  await expect(page.locator('.wind-pages')).toContainText('桂圆的风筝飞得比大树还高')
+  expect(failures).toEqual([])
+})

@@ -4,7 +4,7 @@ import type { Stage } from './view/stage'
 
 /** What one finger does when it moves: move the view, gather fireflies or draw a breeze. */
 export type Grip = 'look' | 'sweep' | 'draw'
-export type Calls = { stage(): Stage | null; grip(): Grip; tap(x: number, y: number, touch: boolean): void; hover(x: number, y: number): void; leave(): void; sweep(x0: number, y0: number, x1: number, y1: number, touch: boolean): void; draw(x0: number, y0: number, x1: number, y1: number, done: boolean): void; grab(): void }
+export type Calls = { stage(): Stage | null; grip(x: number, y: number): Grip; tap(x: number, y: number, touch: boolean): void; hover(x: number, y: number): void; leave(): void; sweep(x0: number, y0: number, x1: number, y1: number, touch: boolean): void; draw(x0: number, y0: number, x1: number, y1: number, done: boolean): void; grab(): void }
 type Point = { x: number; y: number; x0: number; y0: number }
 
 export class Hands {
@@ -23,8 +23,8 @@ export class Hands {
   private down(e: PointerEvent) {
     if (!this.calls.stage()) return; const mark = !!(e.target as Element).closest?.('button'), { x, y } = this.at(e); if (!mark) this.hold(e)
     this.touch = e.pointerType !== 'mouse'; this.points.set(e.pointerId, { x, y, x0: x, y0: y })
-    if (this.points.size === 1) { this.moved = this.swallow = false; this.onMark = mark; this.turning = !this.touch && (e.button === 2 || e.button === 1 || e.shiftKey); this.grip = this.calls.grip(); this.trail = []; if (this.grip === 'draw' && !this.turning) this.calls.draw(x, y, x, y, false) }
-    else { if (this.grip === 'draw') this.calls.leave(); this.moved = true; this.pair = ''; for (const p of this.points.values()) { p.x0 = p.x; p.y0 = p.y } }
+    if (this.points.size === 1) { this.moved = this.swallow = false; this.onMark = mark; this.turning = !this.touch && (e.button === 2 || e.button === 1 || e.shiftKey); this.grip = this.calls.grip(x, y); this.trail = []; if (this.grip === 'draw' && !this.turning) this.calls.draw(x, y, x, y, false) }
+    else { if (this.grip === 'draw') this.calls.leave(); this.grip = 'look'; this.moved = true; this.pair = ''; for (const p of this.points.values()) { p.x0 = p.x; p.y0 = p.y } }
   }
   private hold(e: PointerEvent) { try { this.node.setPointerCapture(e.pointerId) } catch { /* The finger has already gone. */ } }
   private move(e: PointerEvent) {

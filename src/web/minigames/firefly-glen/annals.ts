@@ -4,7 +4,7 @@ import type { Stage } from './view/stage'
 
 type View = { year: number; season: number; folk: number; homes: number; joy: number; src: string }
 export type YearViews = { views: readonly View[]; temporary: boolean }
-type Book = YearViews & { id: string; loading: boolean; retryAt: number; pending: Promise<unknown> }
+type Book = YearViews & { id: string; loading: boolean; retryAt: number; pending: Promise<unknown>; save?: (views: YearViews['views']) => Promise<boolean> }
 const books = new WeakMap<Glen, Book>(), LIMIT = 12, STORE = 'annals'
 
 // One record for the one free-town save slot. A new town replaces it on its first successful exposure.
@@ -49,6 +49,10 @@ function bookFor(g: Glen): Book {
 }
 
 export const annalsId = (g: Glen) => bookFor(g).id
+/** Independent editions keep pictures and the simulation together, under the archive's own key. */
+export function bindAnnals(g: Glen, id: string, views: YearViews['views'], save: NonNullable<Book['save']>) {
+  books.set(g, { id, views, loading: false, temporary: false, pending: Promise.resolve(), retryAt: 0, save })
+}
 /** A freshly captured view can arrive while the album is open. */
 export const lastPortraitYear = (g: Glen) => g.chapter ? 0 : bookFor(g).views.at(-1)?.year ?? 0
 
@@ -73,5 +77,6 @@ export function captureYear(g: Glen, stage: Pick<Stage, 'snap'>) {
   if (views.length > LIMIT) views.splice(1, 1) // Keep the earliest view alongside the latest eleven.
   book.views = views
   // Never overwrite pictures we were unable to read. A full or unavailable store leaves this visit in memory.
-  if (!book.temporary) book.pending = book.pending.then(() => storage(book.id, views)).catch(() => { book.temporary = true })
+  if (book.save) book.pending = book.save(views).then(saved => { book.temporary = !saved }).catch(() => { book.temporary = true })
+  else if (!book.temporary) book.pending = book.pending.then(() => storage(book.id, views)).catch(() => { book.temporary = true })
 }

@@ -148,6 +148,8 @@ npm run test:browser -- dragon-claw
 
 ## 萤谷小镇的章节与规则
 
+「小游戏 → 完整游戏 → 萤谷小镇」进入独立版《风来的那天》。[游玩说明与实机截图](games/firefly-glen/README.md)介绍了六年绘本、街角故事、回忆册、终章另存和[旧档迁移](games/firefly-glen/archives.md)。经典入口仍可逐章游玩。运行 `npm run build:firefly-glen` 后，双击 `release/firefly-glen/index.html` 即可断网游玩。
+
 云海里有一片海湾，海湾里有一座微缩小镇。居民自己过日子、盖房子、交朋友，玩家是看不见的守谷精灵，用小奇迹帮忙。
 
 - **50 章**：第一年 12 章在山谷里，写在 [chapters.ts](src/web/minigames/firefly-glen/chapters.ts)。之后每年从云海里漂来一座岛，共 38 章，写在 [later.ts](src/web/minigames/firefly-glen/later.ts)。每章都从小镇当时的样子开始，可以单独玩。[levels/minigames/firefly-glen](levels/minigames/firefly-glen/) 里的文件登记编号和双语标题，选关页的分年标题在 [stageSections.ts](src/web/minigames/stageSections.ts)。

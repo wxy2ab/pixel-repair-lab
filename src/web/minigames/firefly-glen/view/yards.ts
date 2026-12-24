@@ -2,6 +2,7 @@
 // put together anew whenever something there has changed, as one single shape.
 import * as THREE from 'three'
 import { isBuilt, seasonOf, tierOf, type Glen } from '../glen'
+import { CHART, CORNERS as TALES } from '../cornerStories'
 import { isLoft } from '../lofts'
 import type { StoryId } from '../tales'
 import { decoById, type DecoId } from '../works'
@@ -20,6 +21,9 @@ const fieldSpot = (id: string, u: number, v: number): XZ => { const f = FIELDS.f
 /** The jetties of the haven reach out over the clouds. */
 export const JETTIES = [{ x: 60.4, z: -29 }, { x: 73, z: -29.2 }] as const
 export type YardParts = GardenParts & { thing: THREE.Material }
+const teaTime = (g: Glen) => g.chapter === 50 ? g.won : !g.chapter && !!g.journey?.first
+// Window ledges on cottage-a, -b and -c. These stay on the ground floor even after extensions.
+const LEDGES = [[1.32, 2.04, 1.23, 0], [.75, 1.95, .88, 0], [1.72, 1.35, .98, 52]] as const
 
 export class Yard {
   readonly group = new THREE.Group(); readonly heads: Head[] = []; private boats: THREE.Object3D[] = []; private readonly swings: Swing[] = []; private readonly own: THREE.BufferGeometry[] = []; private signature = ''; private readonly still = new THREE.Group(); readonly gardens: Gardens
@@ -27,7 +31,11 @@ export class Yard {
   /** Returns true when something here has changed. */
   sync(g: Glen): boolean {
     const { land } = this, glen = land === 'glen', { kit } = this.o, slots = SLOTS.filter(s => g.decos[s.id] && landOf(s.gate) === land)
-    const now = [g.built.filter(b => landOfPlot(b) === land).join(), g.works.includes('lamps') ? tierOf(g, 'lamps') : 0, g.marks.filter(m => landAt(LANDMARKS[m].x, LANDMARKS[m].z) === land).join(), slots.map(s => s.id + g.decos[s.id]).join(), g.folk.filter(f => landOfPlot(f.home) === land).map(f => f.home + f.job[0] + f.age[0]).join(), seasonOf(g), kit.size, Object.keys(g.lofts).filter(id => landOfPlot(id) === land && !g.lofts[id].every(isLoft)).map(id => id + g.lofts[id] + (g.coats[id] ?? '')).join(), g.sites.filter(s => s.loft && !isLoft(s.loft) && landOfPlot(s.plot) === land).map(s => s.plot + s.loft).join(), glen ? `${g.gate}${g.fields.map(f => f.id).join()}${g.works.includes('footbridge')}` : ''].join('|')
+    const little = g.corners && [teaTime(g), glen && !!g.corners.chart, ...TALES.filter(c => c.land === land).map(c => {
+      const p = g.corners?.places?.[c.id]
+      return p?.built ? p.side : p?.ready ? 'ready' : ''
+    })].join()
+    const now = [little, g.built.filter(b => landOfPlot(b) === land).join(), g.works.includes('lamps') ? tierOf(g, 'lamps') : 0, g.marks.filter(m => landAt(LANDMARKS[m].x, LANDMARKS[m].z) === land).join(), slots.map(s => s.id + g.decos[s.id]).join(), g.folk.filter(f => landOfPlot(f.home) === land).map(f => f.home + f.job[0] + f.age[0]).join(), seasonOf(g), kit.size, Object.keys(g.lofts).filter(id => landOfPlot(id) === land && !g.lofts[id].every(isLoft)).map(id => id + g.lofts[id] + (g.coats[id] ?? '')).join(), g.sites.filter(s => s.loft && !isLoft(s.loft) && landOfPlot(s.plot) === land).map(s => s.plot + s.loft).join(), glen ? `${g.gate}${g.fields.map(f => f.id).join()}${g.works.includes('footbridge')}` : ''].join('|')
     if (now === this.signature) return false; this.signature = now
     for (const q of this.own) q.dispose(); this.own.length = 0; this.still.clear(); this.swings.length = 0; this.heads.length = 0; this.boats = []
     this.dress(g, slots); return true
@@ -44,6 +52,55 @@ export class Yard {
       if (ways.length) move(m, ways, x, z, turn, own)
     }
     for (const [m, x, z, r] of STAY[land]) put(m, x, z, r)
+    if (g.corners) {
+      if (glen && g.corners.chart) put('sky-chart', CHART.x, CHART.z, CHART.face, .82)
+      for (const c of TALES) {
+        const p = g.corners.places?.[c.id]
+        if (land !== c.land || !p?.ready) continue
+        const a = p.side === 'a', { x, z, face } = c
+        const piece = (model: string, size = 1, dx = 0, dz = 0, up = 0) => {
+          if (!kit.has(model)) return
+          const q = fromPlot(c, dx, dz)
+          put(model, q.x, q.z, face, size, undefined, up ? y(c) + up : y(q))
+        }
+        if (!p.built) { piece('logpile', .5); continue }
+        switch (c.id) {
+          case 'storyseat':
+            piece('stump', 1.7)
+            if (a) piece('held-book', 2, 0, -.08, .62)
+            else piece('picnic', 1, 0, .9)
+            break
+          case 'windpost':
+            piece('signpost')
+            if (a) piece('kite', 1.15, .26, .14, 1.27)
+            else piece('stump', 1, -.65, .22)
+            break
+          case 'bridgebell':
+            if (a) whole('chimes', 'chimes', x, z, face, 4)
+            else { piece('lantern'); light(x, 1.46, z + .4, 1) }
+            break
+          case 'swap': piece('bookbox'); if (!a) piece('paperboat', .6, -.55, .35, .37); break
+          case 'seedbox': piece(a ? 'flowerbed' : 'flowercart'); break
+          case 'bath': piece(a ? 'birdbath' : 'lilypool', .85); break
+          case 'shadow': piece(a ? 'sundial' : 'stonecat'); break
+          case 'weather':
+            if (a) piece('ribbons', .77)
+            else if (kit.has('pinwheel')) whole('pinwheel', 'pinwheel', x, z, face, 3)
+            break
+          case 'shelter':
+            piece('gazebo', .8)
+            if (a) piece('teapot', .34, -.76, .46, .18)
+            else { piece('lantern', .77, .74, .88); light(x + .74, 1.12, z + 1.2, .9) }
+            break
+          case 'post': piece(a ? 'postbox' : 'wishjar'); break
+          case 'orbit':
+            if (a && kit.has('armillary')) whole('armillary', 'armillary', x, z, face, 2)
+            else if (!a) piece('spyglass')
+            break
+          case 'dawn': piece(a ? 'teapot' : 'icelamp'); if (!a) piece('windowcup', .88, .6, .1, .06); break
+        }
+      }
+    }
     for (const b of BENCHES) if (landOf(b.gate) === land) put('bench', b.x, b.z, b.face ?? 0)
     // Lamps. Better ones carry baskets of flowers, first in the middle of town and then everywhere.
     const posts = postsOn(land), order = g.works.includes('lamps') ? tierOf(g, 'lamps') : 0, grand = kit.has('flowerpost') ? order > 2 ? posts.length : order > 1 ? Math.ceil(posts.length * .4) : 0 : 0
@@ -53,6 +110,10 @@ export class Yard {
     // Yards show who lives there: washing where there are children, logs at the woodcutter's, a bench for the old.
     for (const id of g.built) {
       const p = plotById.get(id); if (!p || landOfPlot(id) !== land) continue
+      if (p.work === 'home' && g.corners && teaTime(g)) {
+        const [u, v, high, turn] = LEDGES[(+id.slice(1) - 1) % 3], at = fromPlot(p, u, v)
+        put('windowcup', at.x, at.z, p.face + turn, 1.16, undefined, y(p) + high)
+      }
       if (p.work !== 'home') { for (const [m, u, v, r] of WORKYARDS[p.id] ?? []) { const q = fromPlot(p, u, v); if (free(q)) put(m, q.x, q.z, p.face + r) } continue }
       const folk = g.folk.filter(f => f.home === id), jobs = folk.map(f => f.job), n = +id.slice(1), things = [folk.some(f => f.age === 'kid') ? 'laundry' : '', jobs.includes('farm') || jobs.includes('greenhouse') ? 'crates' : '', jobs.includes('wood') || jobs.includes('sawmill') || jobs.includes('smithy') ? 'logpile' : '', folk.some(f => f.age === 'old') ? 'bench' : '', 'barrel'].filter(Boolean).slice(0, 4)
       for (const [i, m] of things.entries()) { const c = CORNERS[(i + n) % 4], q = fromPlot(p, c[0] + (m === 'laundry' ? Math.sign(c[0]) * .7 : 0), c[1]), turn = p.face + c[2] + (m === 'bench' ? c[2] ? Math.sign(c[0]) * 90 - c[2] : 0 : 0); if (!free(q)) continue; if (m === 'laundry') whole(m, 'laundry', q.x, q.z, turn, n); else put(m, q.x, q.z, turn) }

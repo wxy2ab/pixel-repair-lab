@@ -116,3 +116,9 @@
 | `prize` | 点亮之后，到居民把旧物带回地面为止 |
 
 大厅的位置和净空写在 [world.ts](../../src/web/minigames/firefly-glen/world.ts) 的 `ROOMS`。
+
+## 街角故事
+
+- `held-orange` 和其他手持物一样，跟随居民手部。第二次相约听水长椅时，两人各拿半个橘子。
+- `honeybee` 的 `body`、`wingL`、`wingR` 由 `view/air.ts` 分批绘制，沿河飞向七株向日葵。苗的位置和 `sunring` 的花茎一一对应。
+- `sky-chart` 是挂在河边公共画架上的夜空图。`windowcup` 是终章后留在窗边的杯子，杯柄朝外。这两件和各地的街角布景一起由 `view/yards.ts` 合批。

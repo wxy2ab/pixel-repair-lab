@@ -1,13 +1,20 @@
 // What this device remembers: stars, settings, the valleys in progress and the photo album.
 import { annalsId } from './annals'
 import { revive, type Entry, type Glen } from './glen'
-import type { Quality } from './view/stage'
+import type { Eye, Quality } from './view/stage'
+import type { LandId } from './world'
 
 const KEY = 'pixel-repair-lab:firefly-glen', ALBUM = 12
 export type Finish = 'auto' | Quality
 export type Kept = { levels: Record<number, { stars: number; days: number }>; speed: number; autoVisits: boolean; autoWatch: boolean; finish: Finish; /** What automatic choice settled on after the picture stuttered. */ settled: Quality | ''; seen: string[] }
 /** A picture and the line of the chronicle it belongs to; the player's own pictures have none. */
-export type Photo = { id: number; day: number; season: number; hour: number; words: Pick<Entry, 'key' | 'who' | 'more'> | null; src: string }
+export type Photo = { id: number; day: number; season: number; hour: number; words: Pick<Entry, 'key' | 'who' | 'more'> | null; src: string; eye?: Eye; chapter?: number; person?: string; land?: LandId }
+/** One mounted valley owns one set of callbacks. An outgoing game can never save into its successor's album. */
+export type GlenSaves = {
+  readKept: typeof readKept; keep: typeof keep; record: typeof record
+  readValley: typeof readValley; keepValley: typeof keepValley
+  readAlbum: typeof readAlbum; keepPhoto: typeof keepPhoto; dropPhoto: typeof dropPhoto
+}
 
 const blank = (): Kept => ({ levels: {}, speed: 1, autoVisits: true, autoWatch: true, finish: 'auto', settled: '', seen: [] })
 const read = (key: string): unknown => { try { return JSON.parse(localStorage.getItem(key) ?? 'null') } catch { return null } }
@@ -19,7 +26,9 @@ export function record(n: number, stars: number, days: number) { const { levels 
 
 /** The free valley is kept apart from the chapter somebody is in the middle of. */
 const slot = (chapter: number) => KEY + (chapter ? ':chapter' : ':valley')
-export function readValley(chapter: number): Glen | null { const g = revive(read(slot(chapter))); return g && g.chapter === chapter ? g : null }
+export function readValley(chapter: number): Glen | null {
+  try { const g = revive(read(slot(chapter))); return g && g.chapter === chapter ? g : null } catch { return null }
+}
 export function keepValley(g: Glen) { write(slot(g.chapter), { ...g, ...(g.chapter ? {} : { annalsId: annalsId(g) }), events: [] }) }
 export function dropValley(chapter: number) { try { localStorage.removeItem(slot(chapter)) } catch { /* Nothing was kept. */ } }
 

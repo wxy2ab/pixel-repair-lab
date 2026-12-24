@@ -14,7 +14,10 @@ import { FORMS, omenById, OMENS, type OmenId } from './omens'
 import { doing, Ending, FieldCard, FolkCard, giftWords, GoalsCard, GuestCard, HallCard, Jar, MarkCard, Opening, SkyCard, Stats, WishCard, type Card, type Desk, type Tab } from './panels'
 import { clock, download, postcard } from './postcard'
 import { replayVisit } from './replay'
-import { dropPhoto, dropValley, keep, keepPhoto, keepValley, readAlbum, readKept, readValley, record, type Finish, type Photo } from './save'
+import * as original from './save'
+import type { Finish, Photo } from './save'
+import type { Edition, WindowTools } from './notebook'
+import { CornerBook } from './CornerBook'
 import sculpts from './sculpts.generated.json'
 import { Sounds, type Cue } from './sounds'
 import type { MiracleId, StoryId } from './tales'
@@ -27,7 +30,7 @@ import { expectVisit, nextResident } from './watch'
 import { OmenCard } from './wonders'
 import { fill, MIRACLE_WORDS, SEASONS, UI, WORK_WORDS, type Text } from './words'
 import { BOUGHS, FLOOR, isMain, isSpan, MAIN_IDS, PAINT_PRICE, stageOf, STAGES, topTier } from './works'
-import { LAND_NAMES, LANDMARKS, plotById, roomById, slotById, SQUARE, TOWER, TREE, type LandId, type RoomId, type SpanId, type XZ } from './world'
+import { landAt, LAND_NAMES, LANDMARKS, plotById, roomById, slotById, SQUARE, TOWER, TREE, type LandId, type RoomId, type SpanId, type XZ } from './world'
 import './firefly-glen.css'
 import './annals.css'
 
@@ -37,24 +40,26 @@ let later: Promise<Shapes> | undefined
 const laterShapes = () => later ??= import('./isles.generated.json').then(m => m.default as unknown as Shapes, error => { later = undefined; throw error })
 type Aim = { kind: MiracleId; first: number }
 type Snap = { wait: number; at: XZ & { y?: number; az?: number }; d: number; tilt: number; entry: Entry }
-type Props = { locale: Locale; level?: number; onComplete?: () => void; nextHref?: string }
+type Props = { edition?: Edition; locale: Locale; level?: number; onComplete?: () => void; nextHref?: string }
 /** Pictures for the album and for keeping, three to two. */
 const SMALL = [540, 360] as const, FINE = [1440, 960] as const
 /** Cards that belong to a spot in the valley: the picture keeps that spot beside the card. */
-const PLACED = new Set<Card['kind']>(['wish', 'folk', 'house', 'guest', 'hall', 'field', 'mark', 'main', 'slot', 'boat', 'span', 'omen'])
+const PLACED = new Set<Card['kind']>(['corner', 'wish', 'folk', 'house', 'guest', 'hall', 'field', 'mark', 'main', 'slot', 'boat', 'span', 'omen'])
 
-export default function FireflyGlen({ locale, level, onComplete, nextHref }: Props) {
+export default function FireflyGlen({ edition, locale, level, onComplete, nextHref }: Props) {
   const [round, setRound] = useState(0), [sounds] = useState(() => new Sounds())
   useEffect(() => sounds.attach(), [sounds])
-  return <Valley key={`${level ?? 0}:${round}`} locale={locale} level={level} onComplete={onComplete} nextHref={nextHref} sounds={sounds} hurried={round > 0} onAgain={() => { dropValley(level ?? 0); setRound(n => n + 1) }} />
+  useEffect(() => { if (edition) sounds.setMix(edition.mix) }, [edition?.mix, sounds])
+  return <Valley edition={edition} key={`${level ?? 0}:${round}`} locale={locale} level={level} onComplete={onComplete} nextHref={nextHref} sounds={sounds} hurried={round > 0} onAgain={() => { if (edition) { edition.restart(); return } original.dropValley(level ?? 0); setRound(n => n + 1) }} />
 }
 
-function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain }: Props & { sounds: Sounds; hurried: boolean; onAgain: () => void }) {
+function Valley({ edition, locale, level, onComplete, nextHref, sounds, hurried, onAgain }: Props & { sounds: Sounds; hurried: boolean; onAgain: () => void }) {
+  const { dropPhoto, keep, keepPhoto, keepValley, readAlbum, readKept, readValley, record } = edition?.saves ?? original
   const chapter = useMemo(() => level ? chapterBy(level) : undefined, [level])
-  const [{ g, kept }] = useState((): { g: Glen; kept: boolean } => { const was = readValley(level ?? 0); return { g: was ?? createGlen(chapter ? chapter.setup : freeSetup(Math.floor(Math.random() * 1e6))), kept: !!was } })
+  const [{ g, kept }] = useState((): { g: Glen; kept: boolean } => { const was = edition?.g ?? readValley(level ?? 0); return { g: was ?? createGlen(chapter ? chapter.setup : freeSetup(Math.floor(Math.random() * 1e6))), kept: !!was } })
   const [prefs] = useState(readKept)
   const [, refresh] = useReducer((n: number) => n + 1, 0)
-  const [phase, setPhase] = useState<'title' | 'play' | 'end'>(hurried ? 'play' : 'title')
+  const [phase, setPhase] = useState<'title' | 'play' | 'end'>(edition ? g.won && !edition.visiting ? 'end' : 'play' : hurried ? 'play' : 'title')
   const [share, setShare] = useState(0), [broken, setBroken] = useState(false), [epoch, setEpoch] = useState(0)
   const [finish, setFinish] = useState<Finish>(prefs.finish), [settled, setSettled] = useState<Quality | ''>(prefs.settled)
   const [speed, setSpeed] = useState(prefs.speed), [paused, setPaused] = useState(false), [asleep, setAsleep] = useState(false)
@@ -89,6 +94,7 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
     const snap = (at: Snap['at'], d: number, tilt = 34, wait = 1) => { if (entry && s && !s.soft && snaps.current.length < 3) snaps.current.push({ wait, at, d, tilt, entry }) }
     /** The great tree from its roots to its top, however high it stands by now. */
     const portrait = (wait: number) => { if (!s) return; const { full } = s.town.tree; snap({ ...TREE, y: s.heightAt(TREE.x, TREE.z) + full * .5 }, 14 + full * 2.2, 18, wait) }
+    if (list.length) edition?.observe(list)
     for (const e of list) {
       s?.tell(e, g)
       if (e.type === 'log') { entry = e.entry; if (e.entry.big || e.entry.kind !== 'day' || !lines.current.length) lines.current.push(e.entry); if (e.entry.key.startsWith('life:love')) { const f = g.folk.find(q => q.name === e.entry.who[0]); if (f && !f.inside) snap(f, 15) } }
@@ -129,7 +135,24 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
       else if (e.type === 'god') { if (e.state === 'near') sounds.play('gods', 0); else if (e.state === 'here') { setAsleep(false); visit.current = { gift: e.gift, entry } } else part(e.god) }
       else if (e.type === 'dawn') { setAsleep(false); store(); if (Object.keys(e.got).length) { const id = ++noteId.current; setGot({ id, list: e.got }); setTimeout(() => setGot(q => q?.id === id ? null : q), 7000) } }
       else if (e.type === 'goal') { if (!g.won) sounds.play('level'); else score() }
-      else if (e.type === 'won') { sounds.play('won'); score(); ending.current = 2.8; store() }
+      else if (e.type === 'won') {
+        sounds.play('won'); score(); ending.current = 2.8
+        if (edition && s && g.journey && [12,20,28,36,43,50].includes(g.chapter)) {
+          const line = g.journey.leaves.findLast(m=>m.chapter===g.chapter && m.key.startsWith('life:wind'))
+          if (line) {
+            const n = [12,20,28,36,43,50].indexOf(g.chapter)
+            const p = n && n < 5 ? plotById.get(STAGES[n].main) : undefined
+            if (p) s.behold(p.id); else s.admire()
+            ending.current = 5.5
+            later(2.5, scene => {
+              const { key, who, more } = line
+              const src = scene.shot(...SMALL)
+              setPhotos(keepPhoto({ chapter: g.chapter, day:dayOf(g), season:seasonOf(g), hour:hourOf(g), words:{key,who,more}, land:scene.land, eye:scene.viewpoint(), src }).list)
+            })
+          }
+        }
+        store()
+      }
     }
   }
   // ---- The gods of the seasons ---------------------------------------------------------------------------------------
@@ -181,7 +204,7 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
   }
   const score = () => { if (chapter && g.won) { record(chapter.n, starsOf(g, chapter.days), Math.floor(g.wonAt / DAY) - Math.floor(g.t0 / DAY) + 1); onComplete?.() } }
   // A valley that was given up must not save itself once more on its way out.
-  const given = useRef(false), store = () => { if (live.current.phase !== 'title' && !given.current) keepValley(g) }, again = () => { given.current = true; onAgain() }
+  const given = useRef(false), store = () => { if (live.current.phase !== 'title' && !given.current) keepValley(g) }, again = () => { if (edition) store(); else given.current = true; onAgain() }
 
   // ---- What the player does ------------------------------------------------------------------------------------------
   const sweeping = useRef<{ x: number; y: number; z: number } | null>(null), brimmed = useRef(-9000)
@@ -210,6 +233,13 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
     learn('cast'); notice(); refresh(); return true
   }
   const desk: Desk = {
+    saveNotebook: () => { store(); refresh() },
+    focusCorner: p => {
+      const at = p.story ? LANDMARKS[p.story] : p
+      const seat = at === LANDMARKS.bench
+      stage.current?.look(at, { d: seat ? 11.8 : 15, tilt: seat ? 26 : 32, az: seat ? -68 : at.face ?? 0, who: true })
+    },
+    revisitBench: edition?.revisitBench && (() => { const answer = edition.revisitBench!(); notice(); store(); refresh(); return answer }),
     g, locale, open, followed: stage.current?.followed ?? 0, face: f => stage.current?.face(f, winter) ?? '',
     cast: (kind, at) => { if (cast(kind, at) && !at.hall && !centred(at)) stage.current?.look(at, { d: Math.min(stage.current.distance, 40) }) },
     offer: () => { learn('tree'); const n = g.level; if (act(g, { type: 'offer' })) { sounds.play(g.level > n ? 'level' : 'lamp'); stage.current?.gathered([]); notice(); refresh() } },
@@ -224,7 +254,7 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
     read: id => { setCard(null); stage.current?.peek(''); setWho(id); setTab('people'); sounds.play('page') }, book: to => { setCard(null); stage.current?.peek(''); setWho(0); setTab(to); sounds.play('page') },
   }
   /** The card that belongs to something in the picture. */
-  const cardOf = (kind: Tap['kind'] | 'house' | 'field' | 'mark', id: string): Card => kind === 'house' && isMain(id) ? { kind: 'main', id } : kind === 'site' ? g.sites.some(s => s.plot === id && s.tier > 1) ? { kind: 'house', id } : { kind: 'board', id: '' } : { kind, id } as Card
+  const cardOf = (kind: Tap['kind'] | 'corner' | 'house' | 'field' | 'mark', id: string): Card => kind === 'house' && isMain(id) ? { kind: 'main', id } : kind === 'site' ? g.sites.some(s => s.plot === id && s.tier > 1) ? { kind: 'house', id } : { kind: 'board', id: '' } : { kind, id } as Card
   function place(a: Aim, x: number, y: number, touch: boolean) {
     const s = stage.current!
     if (s.isBelow) { const hit = s.pick(x, y, g, touch); if (hit?.kind !== 'hall') return; setAim(null); if (hallReady(g, hit.id as RoomId, a.kind)) cast(a.kind, { x: hit.x, z: hit.z, hall: hit.id as RoomId }); open({ kind: 'hall', id: hit.id }); return }
@@ -278,28 +308,46 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
 
   // ---- The picture and the clock -------------------------------------------------------------------------------------
   // The loop outlives renders, so it reads the current state through one box.
-  const tries = useRef(0), drew = useRef(false), live = useRef({ phase, replay, dismiss, music, moving: false, speed, asleep, aim, card, book: false, watch, autoWatch, autoVisits, wander, gathering, corners, locale, line, finish, quiet: false, notice, store, tap, sweep, grant, cast, open, cardOf, below$, hint: false, show, welcome, portray })
-  useEffect(() => { live.current = { phase, replay, dismiss, music, moving: !replay && phase === 'play' && !paused && !(tab && narrow()), speed, asleep, aim, card, book: !!tab, watch, autoWatch, autoVisits, wander, gathering, corners, locale, line, finish, quiet: phase !== 'play' || watch || show !== null || !!(tab && narrow()) || card?.kind === 'house' && !!stage.current?.peeking, notice, store, tap, sweep, grant, cast, open, cardOf, below$, hint: !seen.current.has('gate'), show, welcome, portray } })
+  const tries = useRef(0), drew = useRef(false), live = useRef({ phase, blocked: !!edition?.blocked, replay, dismiss, music, moving: false, speed, asleep, aim, card, book: false, watch, autoWatch, autoVisits, wander, gathering, corners, locale, line, finish, quiet: false, notice, store, tap, sweep, grant, cast, open, cardOf, below$, hint: false, show, welcome, portray })
+  useEffect(() => { live.current = { phase, blocked: !!edition?.blocked, replay, dismiss, music, moving: !edition?.blocked && !replay && phase === 'play' && !paused && !(tab && narrow()), speed, asleep, aim, card, book: !!tab, watch, autoWatch, autoVisits, wander, gathering, corners, locale, line, finish, quiet: phase !== 'play' || watch || show !== null || !!(tab && narrow()) || card?.kind === 'house' && !!stage.current?.peeking, notice, store, tap, sweep, grant, cast, open, cardOf, below$, hint: !seen.current.has('gate'), show, welcome, portray } })
   useEffect(() => {
-    const node = canvas.current!, guess = guessQuality(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let gone = false, made: Stage | null = null
+    const node = canvas.current!, guess = guessQuality(), calm = edition?.calm ?? matchMedia('(prefers-reduced-motion: reduce)').matches; let gone = false, made: Stage | null = null
     // A graphics card that is busy elsewhere may drop the picture. The town goes on, and the picture comes back a moment later, a little simpler if it keeps happening.
     // A device that has never shown one is told so soon.
     const again = () => { const n = tries.current++, pause = (drew.current ? [400, 1200, 3500, 8000] : [400, 1200])[n]; setShare(0); if (pause === undefined) { setBroken(true); return } setTimeout(() => { if (gone) return; if (n && finish === 'auto') setSettled((quality || guess.quality) === 'high' ? 'mid' : 'low'); setEpoch(e => e + 1) }, pause) }
     setShare(0); const lost = (e: Event) => { e.preventDefault(); drew.current = true; if (!gone) again() }; node.addEventListener('webglcontextlost', lost)
     openStage(node, g, shapes, laterShapes(), { quality: quality || guess.quality, soft: guess.soft, calm, progress: n => { if (!gone) setShare(Math.min(.98, n)) }, stopped: () => gone }).then(s => { if (!s) return; if (gone) { s.dispose(); return } made = stage.current = s; drew.current = true; if (import.meta.env.DEV) Object.assign(window, { fireflyGlen: { g, stage: s } }); setShare(1); setTimeout(() => { if (!gone) tries.current = 0 }, 30000) }, error => { if (!gone) { console.warn(error); again() } })
     return () => { gone = true; node.removeEventListener('webglcontextlost', lost); stage.current = null; made?.dispose() }
-  }, [g, quality, epoch])
+  }, [g, quality, epoch, edition?.calm])
   const ready = share >= 1
   useEffect(() => {
     const s = stage.current, node = canvas.current!; if (!ready || !s) return
     const m = marks.current = new Marks(host.current!, s, (t: Tap) => { const at = live.current; if (at.aim && t.kind === 'wish') at.grant(+t.id); else if (t.kind === 'gate') at.below$(true); else if (t.kind === 'god') at.welcome(+t.id); else at.open(at.cardOf(t.kind, String(t.id))) })
     const spot = (x: number, y: number) => { const { aim } = live.current; if (!aim) return; const who = aim.kind === 'spark' || aim.kind === 'thread' ? s.nearestFolk(x, y, g, 48, aim.first) : 0; s.aim(aim.kind, s.ground(x, y), null, who || undefined) }
-    let looked = 0; const hands = new Hands(view.current!, {
-      stage: () => stage.current, grip: () => { const at = live.current; return at.phase !== 'play' || at.watch || s.isBelow ? 'look' : at.aim ? at.aim.kind === 'breeze' ? 'draw' : 'look' : at.gathering && g.flies.length ? 'sweep' : 'look' },
+    let looked = 0, kite = 0; const hands = new Hands(view.current!, {
+      stage: () => stage.current, grip: (x, y) => {
+        const at = live.current
+        kite = 0
+        if (edition && g.chapter === 1 && !g.albumBook?.skip && at.phase === 'play' && !at.watch && !at.aim && !at.card && !at.book && !g.flies.length) {
+          const w = g.wishes.find(q => q.open && q.def === 'kite')
+          if (w) {
+            const p = s.project(w.x + 1, s.heightAt(w.x,w.z) + .6, w.z)
+            if (p.on && Math.hypot(x - p.x, y - p.y) < 105) { kite = w.id; return 'draw' }
+          }
+        }
+        return at.phase !== 'play' || at.watch || s.isBelow ? 'look' : at.aim ? at.aim.kind === 'breeze' ? 'draw' : 'look' : at.gathering && g.flies.length ? 'sweep' : 'look' },
       tap: (x, y, touch) => live.current.tap(x, y, touch), leave: () => s.aim(null), grab: () => { const at = live.current; if (at.watch && at.show === null) at.wander(false) },
       hover: (x, y) => { if (live.current.aim) { spot(x, y); return } const now = performance.now(); if (now - looked < 90) return; looked = now; const hit = live.current.phase === 'play' ? s.pick(x, y, g, false) : null; node.style.cursor = hit && hit.kind !== 'ground' ? 'pointer' : live.current.gathering && g.flies.length && !s.isBelow ? 'crosshair' : 'grab' },
       sweep: (a, b, c, d, touch) => live.current.sweep(a, b, c, d, touch),
-      draw: (a, b, c, d, done) => { const from = s.ground(a, b), to = s.ground(c, d); s.aim(done ? null : 'breeze', to, from); if (done && from && to) { const far = from.distanceTo(to); if (live.current.cast('breeze', far > 1.2 ? { x: from.x, z: from.z, x2: to.x, z2: to.z } : { x: from.x, z: from.z })) setAim(null) } },
+      draw: (a, b, c, d, done) => {
+        if (kite) {
+          const w = g.wishes.find(q => q.open && q.id === kite)
+          if (!done) { s.aim('breeze', s.ground(c, d), s.ground(a, b)); return }
+          s.aim(null)
+          if (w && c - a > 32 && live.current.cast('breeze', { x: w.x, z: w.z, who: w.who })) live.current.store()
+          return
+        }
+        const from = s.ground(a, b), to = s.ground(c, d); s.aim(done ? null : 'breeze', to, from); if (done && from && to) { const far = from.distanceTo(to); if (live.current.cast('breeze', far > 1.2 ? { x: from.x, z: from.z, x2: to.x, z2: to.z } : { x: from.x, z: from.z })) setAim(null) } },
     })
     const measure = () => {
       const box = root.current; if (!box) return; const W = box.clientWidth, H = box.clientHeight, e = { top: 0, right: 0, bottom: 0, left: 0 }; if (live.current.show !== null) { s.resize(W, H, e); return }
@@ -329,6 +377,7 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
         if (done) at.dismiss(true)
         return
       }
+      if (at.blocked) return
       hands.tick(dt)
       if (at.moving) { rest += dt * (s.attended || expectVisit(g, at.autoVisits, greeted.current) ? SLOWLY : at.asleep ? 44 : at.speed); for (let n = 0; rest >= STEP; n++) { if (n > 80) { rest = 0; break } s.before(g); step(g); rest -= STEP; if (g.events.length) at.notice() } }
       if (g.events.length) at.notice()
@@ -345,10 +394,10 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
       s.frame(g, dt, rest, !at.moving); m.place(dt)
       for (const job of [...soon.current]) if ((job.wait -= dt) <= 0) { soon.current.splice(soon.current.indexOf(job), 1); job.run(s) }
       if (at.phase === 'play' && !here && !showing && !s.peeking && !hands.busy && !s.isBelow && !given.current) captureYear(g, s)
-      const next = snaps.current[0]; if (next && !here && (next.wait -= dt) < 0 && !hands.busy) { snaps.current.shift(); const src = s.snap(next.at, next.d, next.tilt, ...SMALL), { key, who, more } = next.entry; setPhotos(keepPhoto({ day: dayOf(g), season: seasonOf(g), hour: hourOf(g), words: { key, who, more }, src }).list); setFresh('album') }
+      const next = snaps.current[0]; if (next && !here && (next.wait -= dt) < 0 && !hands.busy) { snaps.current.shift(); const src = s.snap(next.at, next.d, next.tilt, ...SMALL), { key, who, more } = next.entry; setPhotos(keepPhoto({ day: dayOf(g), season: seasonOf(g), hour: hourOf(g), words: { key, who, more }, ...(edition ? { chapter: g.chapter, land: landAt(next.at.x,next.at.z), eye: { x:next.at.x, z:next.at.z, y:next.at.y ?? s.heightAt(next.at.x,next.at.z)+1, d:next.d, tilt:next.tilt, az:next.at.az ?? 0 } } : {}), src }).list); setFresh('album') }
       // A new isle calls: the picture goes there as soon as the player has a hand free.
       if (calling.current && idle > 1.4 && !here && !showing && at.phase === 'play' && !at.card && !at.aim && !at.book && !at.watch && !s.isBelow && !s.watching && s.lands.includes(calling.current)) { s.goTo(calling.current); calling.current = '' }
-      if (ending.current > 0 && (ending.current -= dt) <= 0) { setCard(null); setAim(null); setTab(null); setWatch(false); s.peek(''); setPhase('end') }
+      if (ending.current > 0 && !at.blocked && (ending.current -= dt) <= 0) { setCard(null); setAim(null); setTab(null); setWatch(false); s.peek(''); setPhase('end') }
       if (s.struggling && at.finish === 'auto' && s.quality !== 'low') { const lower: Quality = s.quality === 'high' ? 'mid' : 'low'; keep({ settled: lower }); setSettled(lower); s.struggling = false }
       if (now - told > (s.soft ? 400 : 190)) {
         told = now; measure(); setBelow(s.isBelow); if (!at.aim) s.aim(null); else if (at.aim.first) s.aim('thread', null, null, at.aim.first)
@@ -356,7 +405,13 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
         // One line of the chronicle at a time; big news waits for its turn, small news does not.
         const queue = lines.current; if (queue.length > 4) { const i = queue.findIndex(e => !e.big); queue.splice(Math.max(0, i), 1) }
         if (queue.length && (!at.line || now > at.line.until - (queue[0].big && !at.line.entry.big ? 2600 : 0))) { const entry = queue.shift()!; setLine({ entry, until: now + (entry.big ? 6500 : 5000) }) } else if (at.line && now > at.line.until) setLine(null)
-        const l = s.nightfall; sounds.update({ night: l.night, rain: l.rain, wind: l.wind, winter: seasonOf(g) === 3, below: s.isBelow, moving: at.moving }); if (now - kept > 30000) { kept = now; at.store() } refresh()
+        const l = s.nightfall, eye = s.viewpoint()
+        const close = (p: XZ) => eye.d < 34 && Math.hypot(eye.x - p.x, eye.z - p.z) < 8
+        sounds.update({ nearby: s.followed && folkById(g, s.followed)?.way.length ? 'steps'
+          : isBuilt(g, 'mill') && close(plotById.get('mill')!) ? 'mill'
+          : g.marks.includes('chimes') && close(LANDMARKS.chimes) ? 'chime'
+          : isBuilt(g, 'dock') && close(plotById.get('dock')!) ? 'dock' : '',
+          bell: Math.abs(hourOf(g) - 18) < .08 || Math.abs(hourOf(g) - 7) < .08, night: l.night, rain: l.rain, wind: l.wind, winter: seasonOf(g) === 3, below: s.isBelow, moving: at.moving }); if (now - kept > 30000) { kept = now; at.store() } refresh()
         if (at.music !== null && !sounds.singing) setMusic(null)
       }
     }
@@ -387,10 +442,12 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
   const pace = () => { const next = speed >= 4 ? 1 : speed * 2; setSpeed(next); setPaused(false); keep({ speed: next }); sounds.play('tap') }
   /** Shows every corner that can be decorated, or puts the signs away again. */
   const pretty = g.can.includes('deco') && (freeSlots(g).length > 0 || Object.keys(g.decos).length > 0), decorate = () => { open(null); setCorners(!corners); if (!corners) { learn('deco'); if (stage.current?.isBelow) below$(false) } sounds.play('page') }
+  const former = useRef<ReturnType<Stage['viewpoint']> | null>(null)
   const look = (on: boolean) => {
+    if (edition && on && !watch) former.current = stage.current?.viewpoint() ?? null
     open(null); setTab(null); setCorners(false); setWatch(on); setAim(null)
     if (on) { setPaused(false); setAsleep(false); subject.current = 6; if (!autoWatch) stage.current?.hold() }
-    else { stage.current?.drift(false); stage.current?.home() }
+    else { stage.current?.drift(false); if (former.current) stage.current?.returnTo(former.current); else stage.current?.home() }
   }
   function wander(on: boolean) {
     if (on === autoWatch) return
@@ -403,11 +460,11 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
     wander(false); stage.current?.follow(id); refresh()
   }
   function photograph() {
-    const s = stage.current; if (!s) return; const big = s.shot(...FINE), kept = keepPhoto({ day: dayOf(g), season: seasonOf(g), hour: hourOf(g), words: null, src: s.shot(...SMALL) }); fine.current.set(kept.id, big); setPhotos(kept.list); setFresh('album'); setFlash(n => n + 1); remark(UI.photoTaken, 'page')
+    const s = stage.current; if (!s) return; if (!replay) edition?.onPhoto(); const big = s.shot(...FINE), kept = keepPhoto({ day: dayOf(g), season: seasonOf(g), hour: hourOf(g), words: null, ...(edition && !replay ? { chapter: g.chapter, land: s.land, eye: s.viewpoint(), person: s.followed ? edition.person(s.followed) : undefined } : {}), src: s.shot(...SMALL) }); for (const id of fine.current.keys()) if (!kept.list.some(p => p.id === id)) fine.current.delete(id); fine.current.set(kept.id, big); setPhotos(kept.list); setFresh('album'); setFlash(n => n + 1); remark(UI.photoTaken, 'page')
   }
   const savePhoto = (p: Photo) => { void postcard(p, fine.current.get(p.id) ?? p.src, locale).then(src => download(src, `firefly-glen-${p.season + 1}-${p.day}-${p.id}.jpg`)).catch(() => {}) }
   function keys(e: KeyboardEvent) {
-    if (e.altKey || e.ctrlKey || e.metaKey || phase !== 'play') return
+    if (edition?.blocked || e.altKey || e.ctrlKey || e.metaKey || phase !== 'play') return
     const s = stage.current, key = e.key.toLowerCase(), at = e.target as HTMLElement, onButton = at.tagName === 'BUTTON' || at.tagName === 'A'; if (!s) return
     if (show !== null) { if (key === 'escape' || !onButton && (key === ' ' || key === 'enter')) { dismiss(true); e.preventDefault(); e.stopPropagation() } else if (key === 'p') photograph(); return }
     const way = { arrowleft: [1, 0], a: [1, 0], arrowright: [-1, 0], d: [-1, 0], arrowup: [0, 1], w: [0, 1], arrowdown: [0, -1], s: [0, -1] }[key]; let used = true
@@ -442,7 +499,7 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
   const star = stage.current?.followed ? folkById(g, stage.current.followed) : undefined
   const nextFolk = watch ? nextResident(g.folk, star?.id ?? 0) : 0
   const wish = card?.kind === 'wish' ? g.wishes.find(w => w.id === +card.id && w.open) : undefined, person: Folk | undefined = card?.kind === 'folk' ? folkById(g, +card.id) : undefined
-  const sheet = !card || !ready ? null : card.kind === 'wish' ? wish && <WishCard desk={desk} w={wish} /> : card.kind === 'folk' ? person && <FolkCard desk={desk} f={person} /> : card.kind === 'house' ? card.id === 'tower' ? isBuilt(g, 'tower') && <TowerCard desk={desk} /> : card.id === 'altar' ? isBuilt(g, 'altar') && <AltarCard desk={desk} /> : <HouseCard desk={desk} id={card.id} /> : card.kind === 'tree' ? <TreeCard desk={desk} /> : card.kind === 'board' ? <BoardCard desk={desk} />
+  const sheet = !card || !ready ? null : card.kind === 'corner' ? <CornerBook desk={desk} id={card.id} /> : card.kind === 'wish' ? wish && <WishCard desk={desk} w={wish} /> : card.kind === 'folk' ? person && <FolkCard desk={desk} f={person} /> : card.kind === 'house' ? card.id === 'tower' ? isBuilt(g, 'tower') && <TowerCard desk={desk} /> : card.id === 'altar' ? isBuilt(g, 'altar') && <AltarCard desk={desk} /> : <HouseCard desk={desk} id={card.id} /> : card.kind === 'tree' ? <TreeCard desk={desk} /> : card.kind === 'board' ? <BoardCard desk={desk} />
     : card.kind === 'guest' ? g.guest && <GuestCard desk={desk} guest={g.guest} /> : card.kind === 'hall' ? <HallCard desk={desk} id={card.id as RoomId} /> : card.kind === 'field' ? <FieldCard desk={desk} id={card.id} /> : card.kind === 'mark' ? <MarkCard desk={desk} id={card.id as StoryId} /> : card.kind === 'sky' ? <SkyCard desk={desk} /> : card.kind === 'main' ? stands(g, card.id) && isMain(card.id) && <MainCard desk={desk} id={card.id} /> : card.kind === 'span' ? <SpanCard desk={desk} id={card.id as SpanId} />
       : card.kind === 'slot' ? <SlotCard key={card.id} desk={desk} id={card.id} /> : card.kind === 'boat' ? g.boat && <BoatCard desk={desk} /> : card.kind === 'omen' ? <OmenCard desk={desk} id={card.id} /> : card.kind === 'lands' ? <LandsCard desk={desk} /> : card.kind === 'town' ? <TownCard desk={desk} /> : chapter && <GoalsCard desk={desk} chapter={chapter} />
   // A wish that came true or a guest who left takes the card along.
@@ -451,7 +508,7 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
   const reached = chapter ? [...g.goals, ...g.extra].filter((_, i) => g.reached[i]).length : 0, total = g.goals.length + g.extra.length, sun = hour >= 6 && hour < 18.5, turn = (sun ? (hour - 6) / 12.5 : ((hour + 24 - 18.5) % 24) / 11.5) * Math.PI
 
   return <section className="firefly-glen" ref={root} data-testid="firefly-glen" tabIndex={-1} aria-label={say(UI.title)} data-phase={phase} data-replay={!!replay || undefined} data-ready={ready || undefined} data-card={sheet ? card!.kind : undefined} data-book={tab ? true : undefined} data-watch={watch || undefined} data-show={show === null ? undefined : GODS[show].id} data-night={!sun || undefined} data-below={below || undefined} data-many={g.known.length > 6 || undefined} data-six={g.known.length > 4 && g.known.length < 7 || undefined} data-aim={aim?.kind} onKeyDown={keys} onClickCapture={() => sounds.start()} onClick={released}>
-    <div className="fg-view" ref={view}><canvas key={`${quality}:${epoch}`} className="fg-canvas" ref={canvas} role="img" aria-label={say(UI.title)} /><div className="fg-marks" ref={host} /></div>
+    <div className="fg-view" ref={view}><canvas key={`${quality}:${epoch}:${edition?.calm}`} className="fg-canvas" ref={canvas} role="img" aria-label={say(UI.title)} /><div className="fg-marks" ref={host} /></div>
     {broken && <div className="fg-broken" role="alert"><p>{say(UI.offline)}</p><button type="button" className="fg-main" onClick={() => { tries.current = 0; setBroken(false); setEpoch(n => n + 1) }}>{say(UI.retry)}</button></div>}
     {phase === 'play' && !broken && !watch && <>
       <div className="fg-top" data-edge="top">
@@ -489,7 +546,7 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
     {phase === 'play' && !watch && sheet && <div className="fg-cards" data-edge={PLACED.has(card!.kind) ? 'auto' : undefined} key={card!.kind + card!.id}>{sheet}</div>}
     {phase === 'play' && tab && <div className="fg-books" hidden={!!replay} data-edge="auto"><Book desk={desk} tab={tab} who={who} onWho={setWho} onTab={t => { setTab(t); sounds.play('page') }} onClose={() => setTab(null)} photos={photos} onSave={savePhoto} onRemove={id => setPhotos(dropPhoto(id))} finish={finish} onFinish={f => { setFinish(f); setSettled(''); keep({ finish: f, settled: '' }) }} autoVisits={autoVisits} onAutoVisits={on => { setAutoVisits(on); keep({ autoVisits: on }) }} music={music} onMusic={listen} onReplay={remember} sound={sound} onSound={toggleChallengeSound} onRestart={again} /></div>}
     {phase === 'title' && !broken && <div className="fg-pages" data-edge="auto"><Opening g={g} chapter={chapter} locale={locale} kept={kept} share={share} best={chapter ? prefs.levels[chapter.n]?.stars ?? 0 : 0} onBegin={begin} onFresh={again} /></div>}
-    {phase === 'end' && chapter && <div className="fg-pages" data-edge="auto"><Ending g={g} chapter={chapter} locale={locale} stars={starsOf(g, chapter.days)} nextHref={nextHref} onStay={() => setPhase('play')} onAgain={again} /></div>}
+    {phase === 'end' && chapter && <div className="fg-pages" data-edge="auto"><Ending next={edition?.next} coda={edition?.coda()} g={g} chapter={chapter} locale={locale} stars={starsOf(g, chapter.days)} nextHref={nextHref} onStay={() => setPhase('play')} onAgain={again} /></div>}
     {phase === 'play' && !broken && (!watch || show !== null) && banner && <p className="fg-banner" key={banner.id} role="status"><b>{say(banner.title)}</b><small>{say(banner.sub)}</small></p>}
     {phase === 'play' && show !== null && <div className="fg-visit"><button type="button" className="fg-shutter" aria-label={say(UI.photo)} title={say(UI.photo)} onClick={photograph}><Icon name="photo" size={26} /></button><button type="button" onClick={() => dismiss(true)}>{say(replay ? UI.backToBook : UI.visitBack)}</button></div>}
     {watch && show === null && <>
@@ -506,7 +563,27 @@ function Valley({ locale, level, onComplete, nextHref, sounds, hurried, onAgain 
         </div>
       </div>
     </>}
+    {edition && show === null && edition.render({
+      desk, stage: stage.current, ready, photos, card, tab, watch, phase, aiming: !!aim, paused,
+      pause: setPaused, save: store, hold: () => { wander(false); stage.current?.hold() }, startWatch: look,
+      shoot: photograph, handleEvents: () => { notice(); refresh() },
+      recall: (p, town, text, ink) => { void postcard(p, fine.current.get(p.id) ?? p.src, locale, town, text, ink).then(src => download(src, 'firefly-glen-' + p.id + '.jpg')).catch(() => remark(UI.offline)) },
+      sweep: () => {
+        const ids = g.flies.slice(0, 6).map(f => f.id)
+        if (ids.length && act(g, { type: 'gather', ids })) { stage.current?.gathered(ids); learn('sweep'); notice(); refresh() }
+      },
+      jump: to => {
+        if (g.chapter !== 1 || g.won) return
+        // Wait on the normal simulation clock. No spawning, no free light.
+        for (let i = 0; i < DAY && !g.won; i++) {
+          if (to === 'night' ? g.flies.length >= 10 : g.wishes.some(w => w.open)) break
+          stage.current?.before(g); step(g); if (g.events.length) notice()
+        }
+        if (to === 'night') stage.current?.home()
+        refresh()
+      }
+    } satisfies WindowTools)}
     {flash > 0 && <i className="fg-flash" key={flash} />}
-    {phase !== 'title' && !ready && !broken && <p className="fg-veil" role="status"><span className="fg-load" style={{ '--share': share } as CSSProperties} />{say(UI.loading)}</p>}
+    {phase !== 'title' && !ready && !broken && <p className="fg-veil" role="status"><span className="fg-load" style={{ '--share': share } as CSSProperties} />{say(UI.loading)} {edition && Math.round(share * 100) + "%"}</p>}
   </section>
 }

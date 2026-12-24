@@ -1,6 +1,8 @@
 // Getting about: roads that open with every bridge, errands, and how everybody decides what to do next.
 import { awaited, between, bondOf, gathering, HOUR, hourOf, isBuilt, mainLevel, pick, roll, seasonOf, seated, tierOf, type Errand, type Folk, type Glen, type Held, type Job, type Site } from './core'
 import { SEATS, standAt, standsOf } from './places'
+import { CORNERS, type Corner } from './cornerStories'
+import { canMend, remembered } from './corners'
 import type { Act } from './tales'
 import { decoById, isGrand, isSpan } from './works'
 import { approach, BOX, BRIDGES, COURTS, FIELDS, isleAt, LANDMARKS, landOf, landOfPlot, NODES, onHeadland, plotById, roadMap, ROADS, slotById, spanOf, SPOTS, wayDown, type LandId, type Spot, type SpotKind, type WorkId, type XZ } from './world'
@@ -46,6 +48,7 @@ function turning(f: Folk): { gate: string; way: number[] } {
 export const walkTo = (g: Glen, f: Folk, to: XZ & { gate: string }) => { const { gate, way } = turning(f); let far = 0, at: XZ = f; const on = (p: XZ) => { far += Math.hypot(p.x - at.x, p.z - at.z); at = p }; for (let i = 0; i < way.length; i += 3) on({ x: way[i], z: way[i + 1] }); for (const p of net(g).way(gate, to.gate)) on(p); on(to); return far }
 /** Sends somebody along the roads to a place; what they do there begins on arrival. */
 export function send(g: Glen, f: Folk, to: Errand) {
+  if (f.corner) delete f.corner
   const { gate, way: first } = turning(f), way = [...first]; for (const p of net(g).way(gate, to.gate)) way.push(p.x, p.z, GROUND)
   const lead: number[] = []
   if (to.hall) { lead.push(GATE.x, GATE.z - 1, GROUND, GATE.x, 21.2, GROUND); for (const [x, y] of wayDown(to.hall)) lead.push(x, 21.2, y); lead[lead.length - 3] = to.x }
@@ -73,6 +76,7 @@ export function walk(g: Glen, f: Folk): Errand | null {
     left = 0
   }
   if (f.way.length || !f.next) return null
+  if (f.next.corner) f.corner = f.next.corner
   const e = f.next; f.next = null; f.act = e.act; f.until = g.t + e.mins; f.inside = e.indoors ? e.plot : ''; f.face = e.face; f.y = e.y; f.sit = e.sit; f.held = e.held; return e
 }
 
@@ -176,9 +180,45 @@ function lunch(g: Glen, f: Folk): Errand {
   return goHome(f, 'eat', mins)
 }
 const USES: Readonly<Record<'sit' | 'play' | 'look', Act>> = { sit: 'rest', play: 'play', look: 'view' }
+/** An unhurried builder may have left town or been called away by a wish. A neighbour can take over. */
+function workshop(c: Corner): Errand {
+  const a = c.face * Math.PI / 180
+  return errand('mend', { x: c.x + .82 * Math.sin(a), z: c.z + .82 * Math.cos(a), face: c.face + 180 }, c.gate, 32, { held: 'hammer', corner: c.id })
+}
+export function inviteBuilder(g: Glen, c: Corner) {
+  const p = g.corners?.places?.[c.id]
+  if (!p || !opens(g, c.land) || hourOf(g) < 7 || hourOf(g) >= 19 || gathering(g) || awaited(g)) return
+  const f = remembered(g, p.requested)
+  if (f && !f.task && !f.wish && !f.way.length && !f.corner && f.deep <= GROUND &&
+      ['rest', 'watch', 'stroll', 'view', 'read', 'chat'].includes(f.act)) send(g, f, workshop(c))
+}
+function visitCorner(g: Glen, f: Folk, c: Corner, mins: number): Errand | null {
+  const sign = f.id % 2 ? -1 : 1
+  const dx = c.id === 'storyseat' ? .52 * sign : c.id === 'shelter' ? .28 * sign : 0
+  const dz = c.id === 'storyseat' ? .98 : c.id === 'shelter' ? -.77 : 1.05
+  const a = c.face * Math.PI / 180, x = c.x + Math.cos(a) * dx + Math.sin(a) * dz, z = c.z + Math.cos(a) * dz - Math.sin(a) * dx
+  if (taken(g, f, x, z)) return null
+  const face = c.id === 'shelter' ? 0 : c.face + 180
+  const held = c.use === 'sip' ? 'cup' : c.use === 'read' ? 'book' : c.use === 'sort' ? 'basket' : c.use === 'tend' ? 'can' : c.use === 'paint' ? 'brush' : ''
+  return errand(c.use, { x, z, face, y: c.id === 'shelter' ? .42 : 0 }, c.gate, mins, { held, sit: c.use === 'rest' || c.use === 'watch', corner: c.id })
+}
 function leisure(g: Glen, f: Folk): Errand {
   const h = hourOf(g), mins = between(g, 70, 130), bad = wet(g), season = seasonOf(g), late = h > 18.5, land = here(f), court = COURTS[land], options: [number, () => Errand | null][] = []
   const add = (w: number, make: () => Errand | null) => { if (w > 0) options.push([w, make]) }
+  if (g.corners?.places && !late) {
+    for (const c of CORNERS) {
+      const p = g.corners.places[c.id]
+      if (!p?.ready || !opens(g, c.land)) continue
+      if (!p.built || canMend(g, f, p)) {
+        if (!g.folk.some(o => o.next?.corner === c.id || o.corner === c.id)) return workshop(c)
+      } else if (land === c.land) add(!p.echo ? 3.5 : 1.1, () => visitCorner(g, f, c, mins))
+      // A newly connected isle may still have no homes. Someone from across the bridge
+      // can make a daytime excursion until that corner has its first remembered visit.
+      else if (!p.echo && h >= 8 && h < 15 && !bad && !g.folk.some(o => o.next?.corner === c.id || o.corner === c.id)) {
+        add(.18, () => visitCorner(g, f, c, mins))
+      }
+    }
+  }
   add(f.age === 'old' ? 1.6 : .7, () => goHome(f, 'rest', mins))
   add(bad ? .4 : 1.5, () => { const a = roll(g) * 6.28, r = court.r - .9; return errand(roll(g) < .5 ? 'stroll' : 'rest', { x: court.x + Math.cos(a) * r, z: court.z + Math.sin(a) * r, face: Math.cos(a) > 0 ? -90 : 90 }, court.node, mins) })
   if (land === 'glen') {
@@ -201,6 +241,10 @@ function leisure(g: Glen, f: Folk): Errand {
       // A walk up to the altar, more often while the flame is burning.
       add(isBuilt(g, 'altar') && h < 20 ? g.gods.flame > g.t ? 2.2 : 1 : 0, () => atPlot(g, f, 'altar', 'guest', roll(g) < .7 ? 'pray' : 'view', mins))
       add(g.marks.includes('bench') ? 1.4 : 0, () => errand('rest', { x: LANDMARKS.bench.x - .2, z: LANDMARKS.bench.z + (roll(g) < .5 ? -.35 : .35), face: -90, y: .1 }, 'west', mins, { sit: true }))
+      if (g.corners?.sunring && g.marks.includes('sunring')) add(1.4, () => {
+        const paint = f.id % 2 === 0, x = LANDMARKS.sunring.x + (paint ? -2.2 : 1.7), z = LANDMARKS.sunring.z + .8
+        return taken(g, f, x, z) ? null : errand(paint ? 'paint' : 'pick', { x, z, face: paint ? 108 : -104 }, 'southeast', mins, { held: paint ? 'brush' : 'basket' })
+      })
       add(g.marks.includes('lamb') && f.age !== 'grown' ? 1 : 0, () => atSpot(g, f, 'pasture', 'flock', mins)); add(g.marks.includes('sunring') ? .7 : 0, () => errand('rest', { x: LANDMARKS.sunring.x + .1, z: LANDMARKS.sunring.z + .1, y: .12 }, 'southeast', mins, { sit: true }))
     }
     // Something pretty by the road is there to be used.

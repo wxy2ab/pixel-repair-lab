@@ -1,0 +1,42 @@
+萤谷小镇 · 风来的那天
+Firefly Glen · The Day the Wind Came
+
+双击 index.html，用支持 WebGL 2 的浏览器打开。游戏本身只需要这一个文件。若画面无法显示，开启浏览器的图形加速并重启。画面卡顿时，点右上方的「流畅」。可以随时固定标题镜头、减少动态效果，或在设置里分别调节环境、音乐和音效。
+
+第一次来
+
+选「从第一阵风开始」。看见风筝后，朝右轻划。你也可以直接按提示里的按钮。等到夜里，划过草地上的萤火虫，把光送给大树。没赶上今晚也不要紧。点上方的小旗，能看到这一章还缺什么。
+
+想自己试试就点「跳过引导」。想省点力气就按 F，每次替你完成提示里的一个动作，照常花时间和萤光。没有失败倒计时，慢慢做也可以读到下一章。
+
+熟悉这座镇
+
+点左上方的风纹打开「小镇菜单」。在「人物志」里关注一个人，在「街角故事」里听居民的提议。选好想法，照提示送去一场雨或一阵风，再等有空的人过来动工。已经落成的小景会留下。趁还没动工，可以换一个主意。
+
+从「回忆册」按年份、人物翻往事，或按地点看照片。点「去旧址」回到今天的街边。往事和录下的照片会保留当年的日期。神明回放和回忆册会暂停小镇。进入「静静看」时，时间照常流逝。藏起界面后轻点一下或按键就能回来。
+
+故事绘本能续写，也能从任意一章另开故事。跳过的页数会留白。「经典单章」有自己的快照。终章后可把这座星光城另存为无尽小镇，原故事还在。也可以直接在标题新建一座无尽小镇。四天一季，十六天一年。
+
+键盘与触控
+
+方向键或 WASD 平移，Q 和 E 旋转，+ 和 - 缩放，H 回到山谷全景。
+空格暂停或继续，点右上方的倍速换速度。数字键 1 到 8 选择已学会的奇迹。
+B 打开镇志，V 静静看，P 拍照，Esc 收起当前面板或取消选择。
+开放相应区域后可用 U 看树根下的大厅，M 在岛屿之间移动，C 布置小景。
+用手指拖动空地，双指缩放。长椅、种子和夜空图的手势在心愿卡内完成，也可直接点亮起的奇迹。
+
+把小镇带走
+
+打开「小镇菜单」选「保存并回到标题」。离开后时间停住。标题页选「读取存档」，可重命名、备份、导出或导入。相册会轮换，请及时导出喜欢的明信片。
+
+老玩家请先从原来的浏览器进入网站版完整游戏，选择「读取存档 → 导入小游戏存档」。确认后会另存一份。网页和本地文件可能用不同的存储空间。换设备或移动游戏前，先逐镇「导出文件」，再到新位置「导入存档文件」。不要用两个页面同时玩同一份档案。若出现存储警告，请先导出再关闭页面。
+
+Quick start
+
+Open index.html in a WebGL 2 browser. In 设置 (Settings), select English. Choose Begin with a breeze and swipe right to lift the kite. At dusk sweep up the fireflies and give their light to the tree. Press F for the current guided action or skip the guide. You can take as long as you like.
+
+Use the arrow keys to move, Q and E to turn, + and - to zoom, H to go home and Space to pause. B opens the chronicle. Use P for a photo, V to watch and Esc to return. Time passes in Watch and stops in Memories. Tap or press a key to bring back hidden controls.
+
+In the Town menu, follow a neighbour, choose a corner project or look back on a promise in Memories. Each classic chapter has its own save. You can turn your completed story into a separate endless town, or start a fresh one at any time.
+
+Choose Town menu → Save and leave. Time stops while you are away. The game saves in your browser. Use Saves → Export file for each town before moving the game or changing devices. Choose Import save file at the destination. If storage is unavailable, export before closing the window. Avoid editing the same town in two tabs.

@@ -381,7 +381,7 @@ export function measure(g: Glen, kind: GoalKind, id?: string): number {
     default: return Math.floor(g.tally[kind] ?? 0)
   }
 }
-export const progress = (g: Glen, goal: Pick<Goal, 'kind' | 'id' | 'n'>) => Math.min(goal.n, measure(g, goal.kind, goal.id))
+export const progress = (g: Glen, goal: Pick<Goal, 'kind' | 'id' | 'n' | 'from'>) => Math.max(0, Math.min(goal.n, measure(g, goal.kind, goal.id) - (goal.from ?? 0)))
 export const hopeProgress = (g: Glen, h: Hope) => { const def = hopeByKey.get(h.key); return def ? Math.max(0, Math.min(h.n, measure(g, def.kind, def.id) - h.from)) : 0 }
 function reward(g: Glen): Gift {
   const rare = DECOS.find(d => d.from === 'hope' && !g.gifts.includes(d.id)); if (rare && g.can.includes('deco') && roll(g) < .35) return { k: 'deco', n: 1, deco: rare.id }

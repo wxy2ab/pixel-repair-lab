@@ -891,6 +891,16 @@ export const LIFE: Readonly<Record<string, Text | readonly Text[]>> = {
     T('{a}在五种颜色里挑了一早上，最后选了{n}，因为中午饿了。', '{a} spent the morning choosing between five colours. It became {n}, because by then it was time for lunch.'), T('{a}家现在是{n}的。对门的人搬了椅子出来，说这边风景更好了。', '{a}\'s house is {n} now. The people across the way have put chairs outside and say that the view has improved.')],
   paintWork: [T('刚刷了新漆：{n}。老主顾从门前走过去，又倒着走回来。', 'Freshly painted: {n}. Old customers walk past and then walk back again.'), T('{n}换了颜色，大家都说早该这样。', 'A new coat of paint: {n}. Everybody says it was high time.'), T('{n}焕然一新，连门口的影子都好看了一点。', 'As good as new: {n}. Even the shadow by the door looks smarter.'),
     T('{n}刷好了。剩下的半桶漆，刷了门口那条长凳。', 'The painting is done: {n}. The half pot that was left over went on the bench outside.'), T('{n}换了一身新衣服，站在街上，有点不好意思。', 'All dressed up and a little shy about it: {n}.')],
+  benchAgain: T('{a}来找{b}：“去河边坐坐？今天带了两个橘子。”', '{a} called to {b}, “Shall we sit by the river? I brought two oranges this time.”'),
+  benchPost: T('{a}从{n}寄来半张橘子皮，压得平平的。“另一半留给长椅这头。”', '{a} sent half an orange peel from {n}, pressed perfectly flat. “I kept the other half for this end of the bench.”'),
+  windYear1: T('雪灯节过后，树梢还留着一盏灯。雪花落上去，一片一片，变成星星。', 'After Snowlight, one lamp was left in the tree. Snowflakes settled on it and turned into stars, one by one.'),
+  windYear2: T('桥的两头各挂了一串风铃。东边问一句，西边就答一句。', 'A string of chimes hangs at either end of the bridge. The east asks a question, and the west answers.'),
+  windYear3: T('河边的花开了。孩子们把一朵夹进旧种子袋，留给来年的春天。', 'Flowers opened by the river. The children tucked one into the old seed packet for next spring.'),
+  windHerb: T('百草岛送来一包种子，纸袋上只写了四个字：“明年见呀。”', 'A packet of seeds arrived from the Herb Isle. The little paper bag read, “See you next year.”'),
+  windYear4: T('庆典散场，神庙的四扇门都开着。扫地的人捡起一片秋叶，又捡起一朵春花。', 'After the feast, all four temple doors stood open. The sweepers picked up an autumn leaf, then a spring flower.'),
+  windYear5: T('云船循着灯塔靠岸。船长从帽子里取出一封旧信，信封上画着这条河。', 'A skyboat followed the beacon home. From a hat the captain took an old letter with this river drawn on the envelope.'),
+  windYear6: T('六片土地，窗台上都多了一只杯子。风来的时候，茶刚好不烫。', 'One extra cup on each windowsill across all six lands. By the time the wind arrived, the tea was just cool enough.'),
+  windKite: T('{a}从旧风筝上解下一截线，系在多出来的那只杯子上。线一动，大家就都抬起了头。', '{a} tied a length of string from the old kite to the extra cup. When the string stirred, everybody looked up.'),
 }
 /** Letters from those who have gone to see the world. */
 export const LETTERS: readonly (Text & { /** Only from this port, counted as in PORTS. */ port?: number })[] = [
