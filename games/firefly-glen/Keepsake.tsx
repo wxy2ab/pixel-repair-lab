@@ -43,6 +43,8 @@ export function Watch({tools:w,menu}:W) {
     <button onClick={menu}>{zh?'回忆与机位':'Views'}</button>
     <button onClick={()=>{w.hold();spots.push({eye:stage.viewpoint(),land:stage.land,season:seasonOf(g),name:LAND_NAMES[stage.land][l]+' '+(spots.length+1)}); w.save();w.handleEvents()}}>{zh?'收藏机位':'Pin view'} · {spots.length}</button>
     <button onClick={()=>{w.hold();travel(!tour)}}>{tour?zh?'结束导览':'End tour':zh?'短途导览':'Short tour'}</button>
+    <button disabled={tour} onClick={()=>{w.hold();w.pause(false);stage.watchTide()}}>{zh?'潮汐之心':'Heart of the Tide'}</button>
+    {stage.lands.includes('wish') && <button disabled={tour} onClick={()=>{w.hold();w.pause(false);stage.watchPond()}}>{zh?'夏日荷塘':'Summer pond'}</button>}
     <button onClick={()=>hide(true)}>{zh?'隐藏界面':'Hide UI'}</button>
   </div>
 }

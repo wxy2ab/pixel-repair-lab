@@ -288,7 +288,12 @@ function Valley({ edition, locale, level, onComplete, nextHref, sounds, hurried,
     const hit = s.pick(x, y, g, touch)
     // At a festival every tap lets a lantern go; only somebody seen from close by still answers.
     if (festive(g) && !s.isBelow && !(hit?.kind === 'folk' && s.distance < 15)) { if (card) open(null); release(x, y); return }
-    if (!hit || hit.kind === 'ground') { if (card) open(null); else if (s.followed) { s.follow(0); refresh() } return }
+    if (!hit || hit.kind === 'ground') {
+      if (card) open(null)
+      else if (s.followed) { s.follow(0); refresh() }
+      else if (hit) s.touchWater(hit)
+      return
+    }
     if (hit.kind === 'fly') sweep(x, y, x, y, touch)
     else if (hit.kind === 'folk') { const w = g.wishes.find(q => q.open && (q.who === hit.n || q.story && q.other === hit.n)); open(w ? { kind: 'wish', id: String(w.id) } : { kind: 'folk', id: String(hit.n) }) }
     else if (hit.kind === 'omen') { s.tickle(hit.id as OmenId, hit.n); open({ kind: 'omen', id: hit.id as OmenId }) }

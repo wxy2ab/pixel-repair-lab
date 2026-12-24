@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { inland } from '../coast'
 import { CHART, CORNERS } from '../cornerStories'
 import { DAY, folkById, gathering, gifted, hourOf, isBuilt, opens, seasonOf, seated, STEP, tierOf, yearAt, type Folk, type Glen, type GlenEvent } from '../glen'
-import { isleById, rimShare } from '../isles'
+import { isleById, POND, rimShare } from '../isles'
 import type { OmenId } from '../omens'
 import type { MiracleId } from '../tales'
 import { isSpan } from '../works'
@@ -25,11 +25,14 @@ import { areaOf, CharmMap, LampMap, Relief, ShelterMap } from './maps'
 import { Omens, type View } from './omens'
 import { Faces, type Sitter } from './portraits'
 import { Puppets } from './puppets'
+import { RIVER_BEND, RiverTide } from './riverTide'
 import { broadness, GROWTH, Seasons } from './seasons'
 import { skyDome, skyLook, type SkyLook } from './sky'
+import { inPond, SummerPond } from './summerPond'
 import { SHADE, Tokens } from './tokens'
 import { courseAt } from './tower'
 import { siteSpot, Town } from './town'
+import { ValleyBreezes } from './valleyBreezes'
 import { decoReach } from './yards'
 
 const D = Math.PI / 180, FOV = 28, /** From this far away people are a crowd without shadows. */ CROWD = 118
@@ -94,6 +97,10 @@ export async function openStage(canvas: HTMLCanvasElement, g: Glen, shapes: Shap
 /** Where good omens wait before they have come: over the river, the square, the falls and the open clouds. */
 const COMING: Readonly<Record<OmenId, readonly [number, number, number]>> = { goldfish: [-6, 6, 12], cranes: [10, 9, 2], lotus: [-9, 1.6, 9], cat: [18, 11, 4], turtle: [-30, 8, 14], phoenix: [1.5, 11, -14.8], dragon: [-17, 12, -20], islets: [26, 13, -24] }
 export class Stage {
+  private readonly tide: RiverTide
+  private readonly breezes: ValleyBreezes
+  private pond?: SummerPond
+  private readonly liveTown: Glen
   readonly camera = new THREE.PerspectiveCamera(FOV, 1, 1, 1100)
   readonly quality: Quality; readonly soft: boolean
   /** Set when even the smallest picture stutters: the caller may open a simpler stage. */
@@ -111,6 +118,13 @@ export class Stage {
   private readonly ray = new THREE.Ray(); private readonly v = new THREE.Vector3(); private readonly u = new THREE.Vector3(); private readonly meter = new THREE.Vector3(); private meterAt: [number, number] = [40, 40]; private readonly pace: number[] = []; private cooled = 0
   constructor(private readonly p: Parts, private readonly options: { quality: Quality; soft: boolean; calm: boolean }, g: Glen) {
     this.quality = options.quality; this.soft = options.soft; const plan = PLAN[options.quality]
+    this.liveTown = g
+    const rich = options.soft ? .16 : plan.rich
+    this.tide = new RiverTide(p.look, plan.direct, rich, options.calm)
+    this.breezes = new ValleyBreezes(p.look, plan.direct, rich, options.calm, p.air)
+    p.scene.add(this.tide.group, this.breezes.group)
+    p.trash.push(() => this.breezes.dispose())
+    p.trash.push(() => this.tide.dispose())
     const size = options.soft ? 768 : plan.shadow; this.sun.castShadow = true; this.sun.shadow.mapSize.set(size, size); this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .06; this.sun.shadow.radius = 2; this.sun.shadow.camera.near = 1; p.scene.add(this.sun, this.sun.target); p.trash.push(() => this.sun.shadow.dispose())
     this.lens = plan.direct ? null : new Lens(p.renderer, p.look, plan.samples); if (this.lens) p.trash.push(() => this.lens!.dispose())
     this.faces = new Faces(p.renderer, p.look, p.kit, p.plants.atlas); p.trash.push(() => this.faces.dispose())
@@ -416,6 +430,8 @@ export class Stage {
   tell(e: GlenEvent, g: Glen) {
     const { air, people, town } = this.p, up = (x: number, z: number) => Math.max(0, this.heightAt(x, z)), over = (p: XZ | undefined, kind: Parameters<Air['burst']>[0], high = 0, size = 1) => { if (p) air.burst(kind, p.x, up(p.x, p.z) + high, p.z, size) }
     town.touch()
+    this.breezes.tell(e, g, up)
+    if (e.type === 'built' && e.work === 'riverlight') this.tide.play()
     if (g.corners && g.chapter === 1) {
       if (e.type === 'granted' && folkById(g, e.who)?.act === 'kite' && !this.options.calm) this.firstKite = { who: e.who, start: this.now }
       if (e.type === 'level' && g.level === 2) {
@@ -425,7 +441,7 @@ export class Stage {
     }
     if (e.type === 'cast') air.cast(e.cast)
     else if (e.type === 'petals') air.petals(seasonOf(g) === 2)
-    else if (e.type === 'rainbow') air.rainbow(e.x, e.z)
+    else if (e.type === 'rainbow') { air.rainbow(e.x, e.z); this.tide.play() }
     else if (e.type === 'granted') { const s = people.seen.get(e.who); air.burst('granted', s?.x ?? e.x, s?.y ?? up(e.x, e.z), s?.z ?? e.z) }
     else if (e.type === 'built') { const span = BRIDGES.find(b => b.id === e.work); if (span) for (let i = 0; i < 4; i++) over({ x: span.a.x + (span.b.x - span.a.x) * (i + .5) / 4, z: span.a.z + (span.b.z - span.a.z) * (i + .5) / 4 }, 'built'); else over(siteSpot(e), 'built') }
     else if (e.type === 'level' || e.type === 'bough' || e.type === 'ring' || e.type === 'form') over(TREE, 'level', 0, e.type === 'form' ? 1.9 : 1)
@@ -437,14 +453,45 @@ export class Stage {
     else if (e.type === 'pray') over(plotById.get('altar'), 'star', 3.4, 1.1)
     else if (e.type === 'star' || e.type === 'sign') over(plotById.get('dome'), e.type === 'sign' ? 'level' : 'star', e.type === 'sign' ? 0 : 7, .6)
     else if (e.type === 'song') air.burst('song', e.x, up(e.x, e.z), e.z)
-    else if (e.type === 'bloom') air.burst('bloom', e.x, up(e.x, e.z), e.z)
+    else if (e.type === 'bloom') {
+      air.burst('bloom', e.x, up(e.x, e.z), e.z)
+      if (inPond(e.x, e.z)) this.summerPond()?.play()
+    }
     else if (e.type === 'leave') air.leave(e.x, e.z)
     else if (e.type === 'banquet') over(SQUARE, 'built')
     else if (e.type === 'hall') { const r = ROOMS.find(q => q.id === e.room)!; air.burst('hall', r.x, r.y + r.h * .5, 20.8) }
     else if (e.type === 'mark') { over(LANDMARKS[e.id], 'built') }
   }
   gathered(ids: readonly number[]) { this.p.air.gather(ids) }
-  lantern(at: XZ) { this.p.air.lantern(at.x, at.z) }
+  touchWater(at: XZ) {
+    if (this.below) return
+    if (inPond(at.x, at.z)) this.summerPond()?.play()
+    else this.tide.play(at)
+  }
+  private summerPond() {
+    if (!this.trod.includes('wish')) return
+    if (!this.pond) {
+      const plan = PLAN[this.quality]
+      this.pond = new SummerPond(this.p.look, plan.direct, this.soft ? .16 : plan.rich, this.options.calm)
+      this.p.scene.add(this.pond.group)
+      this.p.trash.push(() => this.pond?.dispose())
+    }
+    return this.pond
+  }
+  watchPond() {
+    const pond = this.summerPond()
+    if (!pond) return
+    this.look({ ...POND, y: POND.y + .60 }, { d: Math.max(12, 7.6 * this.focal / this.free.w), tilt: 55, az: 40, who: true })
+    pond.play()
+  }
+  watchTide() {
+    this.look({ ...RIVER_BEND, y: 1.36 }, { d: Math.max(12, 7.4 * this.focal / this.free.w), tilt: 18, az: 17 })
+    this.tide.play(RIVER_BEND, true)
+  }
+  lantern(at: XZ) {
+    this.p.air.lantern(at.x, at.z)
+    this.breezes.lantern(at.x, Math.max(0, this.heightAt(at.x, at.z)) + .7, at.z)
+  }
 
   // ---- Time --------------------------------------------------------------------------------------------------------
   /** Call before every step of the simulation. */
@@ -479,6 +526,8 @@ export class Stage {
     p.omens.update(g, { now, dt, dark, wind: p.look.uWind.value, town: p.town, lands: this.trod, puff: p.air.puff, court: p.seasons.p >= 0 ? 1 : 0 })
     const m = this.aimRay(...this.meterAt); this.meter.copy(m.origin).addScaledVector(m.direction, Math.min(24, this.eye.d * .4))
     p.air.update(g, { launch, now, dt, dark, year, wind: p.look.uWind.value, rain: a.rain, snow: a.snow, town: p.town, folk: g.folk, place: id => p.people.seen.get(id), meter: this.meter, over: this.whole ? this.bounds : areaOf(this.land) }); p.omens.glow(dark, l => p.air.lamps.push(l))
+    this.tide.glow(p.air.lamps, dark)
+    this.pond?.glow(p.air.lamps, dark)
     // Lamps that move are painted afresh only as often as this device can bear.
     this.lampClock += dt; const lit = dark > .02 || p.air.lamps.length > 0; if (lit ? this.lampClock > (this.quality === 'low' ? .3 : .06) || !dt : !this.lampsOut) { this.lampClock = 0; this.lampsOut = !lit; p.lampMap.refresh(p.air.lamps, smooth(0, .7, dark)) }
   }
@@ -499,6 +548,13 @@ export class Stage {
   }
   /** One picture. `steps` tells how far the clock has gone since the last whole step, in seconds. */
   frame(g: Glen, dt: number, rest: number, paused: boolean) {
+    const hidden = this.below || g !== this.liveTown, elapsed = paused ? 0 : dt
+    this.tide.update(elapsed, hidden)
+    this.breezes.update(elapsed, hidden)
+    const summer = seasonOf(g) === 1
+    const nearPond = this.trod.includes('wish') && Math.hypot(this.eye.x - POND.x, this.eye.z - POND.z) < 10 + this.eye.d * .75
+    if (!hidden && nearPond && summer) this.summerPond()
+    this.pond?.update(elapsed, summer, hidden || !nearPond)
     this.now += dt; this.frames++; this.p.look.uTime.value = this.now; this.weather(g, dt); this.light(g); this.season(g, dt, paused ? 0 : clamp(rest / STEP, 0, 1) - 1); this.live(g, dt, paused ? 1 : clamp(rest / STEP, 0, 1)); this.p.puppets.flush(this.eye.d > CROWD); this.rise(); this.moveCamera(dt, g); this.part(dt); this.likeness(); this.draw(); this.tune(dt)
   }
   private season(g: Glen, dt: number, part: number) { this.p.seasons.update(g, { now: this.now, dt, part, camera: this.camera, tall: this.p.town.tree.full, wide: this.at === 'all', broad: broadness(this.free) }); this.p.town.tree.lush = 1 + GROWTH * this.p.seasons.lush; if (this.p.seasons.p < 0) this.attending = false
