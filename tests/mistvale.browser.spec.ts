@@ -81,6 +81,33 @@ test('numbered saves stay separate from free play and reject imports from a stor
   expect(errors).toEqual([])
 })
 
+test('free play offers matches against the strong AI, which plans in the background', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/#minigames/mistvale/1')
+  const field = page.frameLocator('.mistvale-game')
+  await field.locator('[data-do="menu"]').click()
+  await expect(field.locator('dialog.menu')).toBeVisible()
+  // A numbered level has its own goal and save, so the match is not offered there.
+  await expect(field.locator('[data-do="rival"]')).toHaveCount(0)
+  await field.locator('[data-do="freePlay"]').click()
+  await expect(page).toHaveURL(/#minigames\/mistvale$/)
+  await field.locator('[data-do="menu"]').click()
+  await field.locator('dialog.menu [data-do="rival"]').click()
+  await expect(field.locator('#draftmap')).toBeVisible()
+  await expect(field.locator('[data-level]:enabled')).toHaveCount(3)
+  await field.locator('[data-do="embark"]').click()
+  await field.locator('dialog[open] .btn.gold').click()
+  await expect(field.locator('#mission')).toContainText('对手模式 · 推演')
+  await expect(field.locator('.rival-mind')).toContainText('正在推演开局')
+  expect(page.workers().length).toBeGreaterThan(0)
+  // The first finished playouts come back from the threads.
+  await expect(field.locator('.rival-mind')).not.toContainText('推演开局 0%', { timeout: 60_000 })
+  await page.getByRole('link', { name: '返回小游戏' }).click()
+  await expect.poll(() => page.workers().length).toBe(0)
+  expect(errors).toEqual([])
+})
+
 test('a phone keeps the battle across language, sound and fullscreen changes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }))

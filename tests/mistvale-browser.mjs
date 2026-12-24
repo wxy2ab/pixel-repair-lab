@@ -10,7 +10,8 @@ async function click(page, name) {
 }
 const saved = (page, key = saveKey) => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key)
 
-async function offline(t, mobile = false) {
+// `site` serves the folder of the game to tests that need more than a page from a disk may do.
+async function offline(t, mobile = false, site = '') {
   const channels = process.env.PLAYWRIGHT_CHANNEL ? [process.env.PLAYWRIGHT_CHANNEL] : [undefined, 'chrome', 'msedge']
   let browser
   for (const channel of channels) {
@@ -28,18 +29,18 @@ async function offline(t, mobile = false) {
     assert.deepEqual(errors, [])
   })
   const page = await browser.newPage({
-    offline: true, hasTouch: mobile, isMobile: mobile,
+    offline: !site, hasTouch: mobile, isMobile: mobile,
     viewport: mobile ? { width: 390, height: 844 } : { width: 1366, height: 880 },
   })
   page.setDefaultTimeout(15000)
   page.on('pageerror', error => errors.push(error.message))
   page.on('requestfailed', request => errors.push(request.url().slice(0, 100)))
   page.on('request', request => {
-    if (!/^(file|data|blob):/.test(request.url())) errors.push(request.url().slice(0, 100))
+    if (!/^(file|data|blob):/.test(request.url()) && !(site && request.url().startsWith(site))) errors.push(request.url().slice(0, 100))
   })
-  await page.goto(entry.href)
+  await page.goto(site ? site + 'index.html' : entry.href)
   await page.waitForFunction(() => window.MV?.board?.s && MV.board.scale > 0)
-  assert.equal(await page.evaluate(() => navigator.onLine), false)
+  assert.equal(await page.evaluate(() => navigator.onLine), !!site)
   return page
 }
 

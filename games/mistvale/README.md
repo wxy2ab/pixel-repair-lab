@@ -10,6 +10,26 @@ For a three-chapter expedition, load [Large map command](examples/large-command.
 
 六族现在有 **38 种本族招募兵**，每族新增两种，各有两条晋升路线。想先试飞行施法、骑射或水上悬射，可开「随机战役 → 战略」，选择暮影亡灵、晨辉人族或云翼族。种族图鉴里能对照站位条件和弱点。[招募与小队配合](FORMATIONS.md) · [物理与魔法实战对照](CHANNELS.md)
 
+## 对手模式
+
+在菜单选「对手模式」，宽屏也可点顶栏的剑形图标。定好地图、种族和行动次序，就能与 1 到 3 个最强的 AI 下一局。各方的起始资源和规则相同。对手看不到迷雾后的部队，也不知道骰子。
+
+| 等级 | 对手怎么准备 | 每个对手大约要想多久 |
+| --- | --- | --- |
+| 常规 | 不推演，按战况出招 | 不用等 |
+| 推演 | 开局前把多种打法各试打 4 盘，最好的几种再试 4 盘，然后选胜算最高的 | 通常 10 秒，慢的 30 秒 |
+| 深度推演 | 打法多一倍，也会试不同的战略计划 | 通常 25 秒，慢的 1 分钟 |
+
+时间在一台 10 核电脑上测得，手机要更久。对手在后台推演，你可以同时走第一回合。轮到还没想好的对手时，屏幕会显示进度。不想等就点「不等了，直接开战」，它会按目前最看好的打法出战。
+
+击败所有对手即获胜，经营玩法还要达成建筑和工程目标。到了回合上限仍未分出胜负，则无人获胜。选「全歼部队」时，领主阵亡后其余部队继续作战，但不能再招募。
+
+没有揭开新地形的移动可以撤销。动画速度除了 1× 和 3.5×，还能选「跳过」。对局自动保存，随时可以离开再回来。赛后会公布每个对手选了哪种打法，以及它在开局时自估的胜算。
+
+从源码文件夹直接打开 `index.html` 时，浏览器不允许开后台线程，所以只能选「常规」。单文件版和网站没有这个限制。[对手的来历与重新打包](../../training/mistvale/rival/README.md)
+
+Choose **Rival match** in the menu to play the strongest AI. See [Rival matches](#rival-matches).
+
 ## 超级 AI 托管
 
 己方回合在顶部连续点 12 次村庄计数，再点 2 次金币，即可切换托管模式。默认关闭。打开托管面板看建议，再决定是否执行。重复手势或选「恢复普通AI托管」可切回。[训练场、模型和实战记录](SUPER-AI.md) · [指挥试炼](arena.html) · [同图对照规则](ARENA.md) · [搜索演练室](lab.html)
@@ -647,7 +667,7 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 | `+` / `-` / `G` | 放大 / 缩小 / 本层全图 |
 | `空格` / `Esc` / `?` | 结束回合 / 取消 / 玩法指南 |
 
-浏览器允许时，每次行动后自动保存。**六条内置战役各有连战和自由局两个存档。** 随机远征和故事战役各有一个存档，单图故事和连续故事共用故事存档。用「返回主线」继续原战役。「重试本章」恢复本章开局阵容。旧主线存档保留当前地图，进入下一章使用新版地图。想直接体验新版关卡可开自由局。
+浏览器允许时，每次行动后自动保存。**六条内置战役各有连战和自由局两个存档。** 随机远征、故事战役和对手模式各有一个存档，单图故事和连续故事共用故事存档。用「返回主线」继续原战役。「重试本章」恢复本章开局阵容。旧主线存档保留当前地图，进入下一章使用新版地图。想直接体验新版关卡可开自由局。
 
 **旧版存档**　载入旧版主线或自由局时，当前章沿用原来的地图与目标。主线过关进入下一章时才改用新布局。想直接体验同一章的新地图，可从「自由选关」开始新局。已有自由局时，请先导出要保留的进度。
 
@@ -670,6 +690,24 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 | 验证守护者交涉与旧档迁移 | `node --test tests/mistvale-wild.test.mjs` |
 
 ## English quick start
+
+### Rival matches
+
+Choose **Rival match** in the menu, or the blade in the toolbar on wide screens. Set up a map, the peoples and the turn order, then play against one to three of the strongest AIs. All armies start with the same resources and follow the same rules. The rivals cannot see through the fog and do not know the dice.
+
+| Level | What a rival does before its first turn | Time for each rival |
+| --- | --- | --- |
+| Standard | No planning ahead | None |
+| Foresight | Plays each of several openings through four times, the best ones four times more, and takes the most promising | About 10 seconds, 30 on slow maps |
+| Deep foresight | Tries twice as many openings, with other strategic plans among them | About 25 seconds, 1 minute on slow maps |
+
+These times come from a computer with ten cores. Phones need longer. The rivals plan in the background while you play your first turn. If one of them is not ready, choose **Stop planning, start now** and it goes to war with the best opening it has found so far.
+
+Defeat every rival to win. City matches also ask for buildings and a project. If nobody has won when the rounds run out, nobody does. In **Eliminate all** an army fights on after its lord has fallen, but recruits no more.
+
+You may take back a move that has revealed nothing. The animation speed has a third step that skips the turns of the rivals. Matches are saved automatically. Afterwards you see which opening each rival chose and what it thought of its chances.
+
+A page opened straight from the source folder cannot start background threads, so it only offers **Standard**. The single-file edition and the website have no such limit.
 
 ### Exploration
 
@@ -934,7 +972,7 @@ An expedition chapter inherits the shared limits if you omit `townLimits`. Inclu
 
 ### Saves
 
-Each built-in campaign has its own campaign and free-play autosaves when storage is allowed. Expeditions and AI Writer stories have one slot each. Back up each slot separately before moving files or changing origins. Check the destination shown before confirming an import.
+Each built-in campaign has its own campaign and free-play autosaves when storage is allowed. Expeditions, AI Writer stories and rival matches have one slot each. Back up each slot separately before moving files or changing origins. Check the destination shown before confirming an import.
 
 Old campaign and free-play saves keep their current layout and objective. The campaign switches to the new layout when you advance to the next chapter. To try the revised version of your current chapter, start a free game after backing up any free-play progress you want to keep.
 

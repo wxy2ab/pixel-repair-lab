@@ -1,0 +1,46 @@
+/* 对手模式: setup, table and the line about rivals that plan ahead. */
+.rival .rival-levels{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+.rival-table~.choices+.muted{margin:12px 0}
+.rival .rival-levels button{height:auto;min-height:92px}
+.rival .rival-levels button:disabled{opacity:.45;cursor:not-allowed}
+.rival-levels span{display:grid;gap:3px;padding:26px 13px 10px}
+.rival-levels b{padding:0}
+.rival-levels small{font-size:13px;line-height:1.45;color:#e8dcc0;text-shadow:0 1px 3px #000}
+.rival-peoples{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px 13px}
+.rival-peoples select{border-left:4px solid var(--side)}
+.rival-name{color:var(--side);filter:brightness(1.35)}
+.rival-table{display:grid;gap:6px;margin:9px 0 12px}
+.rival-table>div{display:grid;grid-template-columns:1fr auto auto;gap:2px 14px;align-items:baseline;padding:8px 12px;background:#0b19247d;border-left:4px solid var(--side)}
+.rival-table b{color:#ffe6ad}
+.rival-table small{color:var(--muted);min-width:7em;text-align:right}
+.rival-table p{grid-column:1/-1;margin:2px 0 0;font-size:13px;line-height:1.5;color:#b2e5db}
+.rival-table p .ic{width:14px;height:14px;margin-right:5px;vertical-align:-2px}
+.rival-mind{position:relative;display:flex;align-items:center;gap:8px;min-height:34px;padding:0 11px;border:1px solid #6d6247;border-radius:3px;color:#ffdca0;font-size:13px;line-height:1.3;overflow:hidden}
+.rival-mind:before{content:"";position:absolute;inset:0;width:var(--part);background:#8a6a3459;transition:width .3s}
+.rival-mind>*{position:relative}
+.rival-mind .ic{flex:none;width:17px;height:17px}
+.rival-entry{width:100%;display:flex;align-items:center;gap:9px;margin-top:9px;padding:10px 13px;color:#ffe7a8;border:1px solid #a1643f;border-radius:4px;background:linear-gradient(90deg,#4b2318,#1b2733);text-align:left}
+.rival-entry:hover{filter:brightness(1.2)}
+.rival-entry strong{font:700 18px/1.25 var(--type)}
+.rival-entry small{display:block;color:#ffd9b8;font-size:13px}
+.rival-entry b{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+/* The toolbar has room for it on wide screens only. Everywhere else the menu leads here. */
+#tools [data-do=rival]{display:none;color:#ffcba4;border-color:#a1643f;background:linear-gradient(#5b2d1e,#2b1b1a)}
+@media(min-width:1321px) and (min-height:561px){
+  #tools [data-do=rival]{display:flex}
+  #tools [data-do=rival] span{display:none}
+  #resources.long-gold+#tools [data-do=rival]{display:none}
+}
+@media(min-width:1720px) and (min-height:561px){
+  #tools [data-do=rival]{width:auto;padding:0 11px}
+  #tools [data-do=rival] span{display:inline;font-weight:600;font-size:14px}
+}
+@media(max-width:760px),(max-height:560px){
+  .rival-levels span{padding:12px 9px 8px}
+  .rival .rival-levels button{min-height:0}
+  .rival-levels small{font-size:12px}
+  .rival-mind{min-height:28px;font-size:12px}
+}
+@media(max-width:480px){
+  .rival .rival-levels{grid-template-columns:1fr}
+}

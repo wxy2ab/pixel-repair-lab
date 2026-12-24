@@ -1,0 +1,185 @@
+// The rivals of the web game's 对手模式: the player of round 6
+// (mistvale-rl-league-player-worker.mjs) for a browser.
+//
+// scripts/build-mistvale-rival.mjs packs this file and everything below it into
+// games/mistvale/rival.js, which uses the engine that the page has loaded. The
+// same script runs on the page, which holds the match, and in its workers,
+// where the rivals think and play. So nothing here may touch a document, and
+// everything that goes in or out of host() has to survive a message.
+import {M} from './mistvale-v12x-runtime.mjs'
+import {runtime} from './mistvale-evolution-runtime.mjs'
+import {installKnownForts} from './mistvale-evolution-known-forts.mjs'
+import {protectedView} from './mistvale-evolution-inlet-sight.mjs'
+import {remnant} from './mistvale-v136-forks.mjs'
+import {reader} from './mistvale-rl-league-chances.mjs'
+import {choose,ranked,wider} from './mistvale-rl-league-choice.mjs'
+import {session} from './mistvale-rl-league-player-worker.mjs'
+import weights from '../training/mistvale/rival/shoal.json' with {type:'json'}
+import network from '../training/mistvale/rival/value.json' with {type:'json'}
+
+// A seat thinks as in round 6 (see its run sheet): every opening under four dice streams, the best four under four
+// more, 16 rounds ahead, with a small bonus for the opening that it would take without thinking.
+export const LOOK=16
+export const DICE=Object.freeze([4,4])
+export const KEEP=4
+export const BONUS=.05
+export const LEVELS=Object.freeze(['plain','archived','wide'])
+
+const table=config=>({config,seats:config.races.map((_,i)=>i)})
+
+// What the rival in `seat` chooses from. `plain` is v13.12 without an opening.
+export function plan(config,seat,level){
+  if(level==='plain')return null
+  const t=session({M,weights},table(config),seat)
+  try{return {archived:t.menu,extra:level==='wide'?wider(t.group):[],usual:t.shoal,dice:[...DICE],keep:KEEP,bonus:BONUS}}
+  finally{t.close()}
+}
+
+const WAIT=Symbol('wait')
+// The choice of round 6 as far as the finished playouts allow. `done(option,d)` is the playout under stream d, or
+// undefined. Returns {pick}, or {missing}: every playout that the current step of the choice still needs. The step
+// asks for all of them before it looks at the first result, so the rule itself stays where it is, in choose().
+export function next(plan,done){
+  const missing=[]
+  try{
+    const {picks}=choose(plan,(o,d)=>done(o,d)??(missing.push([o,d]),{get chance(){throw WAIT}}))
+    return {pick:picks.wide}
+  }catch(e){
+    if(e!==WAIT)throw e
+    return {missing}
+  }
+}
+// The pick of a seat that has to stop thinking: the best opening of the archive under the streams that all of them
+// have had. Without such a stream it takes the usual one.
+export function hasty(plan,done){
+  const streams=Array.from({length:plan.dice[0]+plan.dice[1]},(_,d)=>d).filter(d=>plan.archived.every(o=>done(o,d)))
+  if(!streams.length)return plan.usual
+  return ranked(plan.archived,o=>streams.reduce((a,d)=>a+done(o,d).chance,0)/streams.length,plan.usual,plan.bonus)[0]
+}
+
+// The match itself, on the page. Every command goes through the hot-seat engine of the trials, whoever gives it. The
+// page only sees the board of the player at the screen, whose army is side 0 there as in every other mode.
+export function match({config,human,salt}){
+  const t=session({M,weights},table(config),human),{g}=t,n=config.races.length
+  t.roll(salt)
+  const seen=(side,frame)=>side<0?side:(side+frame-human+n)%n
+  return {
+    get turn(){return g.side},
+    get over(){return g.s.phase!=='playing'},
+    result:()=>g.result(),
+    point:()=>g.snapshot(),
+    back:point=>g.restore(point),
+    close:()=>t.close(),
+    state(){
+      const v=g.face(human),{outAt}=g.result()
+      // The others may fight on or have won, but for this player the match is over.
+      if(outAt[human]!==null&&v.reason!=='draw')Object.assign(v,{phase:'lost',reason:'fallen'})
+      return v
+    },
+    // Carries out one command of the seat to move. Returns the events as this player would see them without fog, or
+    // null if the rules forbid the command. In that case nothing has changed.
+    act(a){
+      if(g.s.phase!=='playing')return null
+      const point=g.snapshot()
+      let events
+      try{events=g.act(structuredClone(a))}
+      catch(e){
+        g.restore(point)
+        if(!String(e?.message).startsWith('Illegal FFA command'))console.error(e)
+        return null
+      }
+      return events.map(e=>{
+        const frame=g.frame(e),v={...e}
+        for(const k of ['side','home'])if(Number.isInteger(v[k]))v[k]=seen(v[k],frame)
+        return v
+      })
+    }
+  }
+}
+
+// One turn of the seat to move, as in play() of mistvale-v138-ffa.mjs. With a `script` the recorded commands are
+// carried out, whatever the player would do now, and a player that loses its thread is left alone until its next turn.
+function turn(g,player,script=null){
+  const {s}=g,k=g.side,commands=[],initial=g.view()
+  let orphan=!initial.units.some(u=>!u.side&&u.type==='leader'),lost=false
+  let driver=script&&!player?null:orphan?remnant():player(initial)
+  if(orphan)g.remnantTurns[k]++
+  for(let i=0;;i++){
+    if(i>=512)throw Error('Unbounded turn of seat '+k)
+    const v=i?g.view():initial
+    let a
+    if(script){
+      if(!script.length)break
+      if(driver&&!lost)try{driver.next(v)}catch{lost=true}
+      a=script.shift()
+    }else a=driver.next(v)
+    g.act(a)
+    commands.push(a)
+    if(s.phase!=='playing'||k!==g.side||a.kind==='end')break
+    if(!orphan&&!s.units.some(u=>!u.side&&u.type==='leader')){
+      orphan=true
+      g.remnantTurns[k]++
+      if(driver)driver=remnant()
+    }
+  }
+  return commands
+}
+
+// The rivals of one match, in a worker or, where a page cannot start one, on the page itself.
+export function host({config,human,salt}){
+  runtime(M)
+  const undo=installKnownForts(M),mask=protectedView(M),rt={M,mask,weights},read=reader(network)
+  const m=table(config),dreams=new Map(),players=new Map(),live=session(rt,m,human)
+  const get=(map,k,make)=>{if(!map.has(k))map.set(k,make());return map.get(k)}
+  // The controller of a rival for the whole match. It remembers its plans, so it exists only once.
+  const player=(seat,arm)=>get(players,seat,()=>{
+    const t=session(rt,m,seat)
+    t.fresh()
+    return {t,play:t.opening(arm)}
+  }).play
+  return {
+    // One playout in the head of the rival in `seat`, who knows what a seat may know before round 1.
+    think({seat,option,stream}){
+      const {how,chance,at,hash}=get(dreams,seat,()=>session(rt,m,seat)).think(option,stream,{look:LOOK,read})
+      return {how,chance,at,hash:hash.slice(0,16)}
+    },
+    // The commands of the rival who is to move at `point`, a snapshot of the match.
+    turn({seat,arm,point}){
+      const {g}=live
+      g.restore({...point,s:{...point.s,ffaId:g.s.ffaId}})
+      if(g.side!==seat)throw Error('It is not the turn of seat '+seat)
+      return turn(g,player(seat,arm))
+    },
+    // Goes through a stored match, so that every rival knows again what it had in mind.
+    resume({trace,arms}){
+      const {g}=live,script=trace.slice()
+      players.clear()
+      g.restore(live.start)
+      live.roll(salt)
+      while(script.length&&g.s.phase==='playing'){
+        const k=g.side
+        turn(g,k===human||arms[k]===undefined?null:player(k,arms[k]),script)
+      }
+      return {round:g.s.round,left:script.length}
+    },
+    close(){
+      for(const t of [live,...dreams.values(),...[...players.values()].map(p=>p.t)])t.close()
+      mask.close()
+      undo()
+    }
+  }
+}
+
+// The worker side of the protocol: {id,op,...} in, {id,ok,value|error} out. `open` starts a match.
+export function serve(port){
+  let rivals=null
+  port.onmessage=({data:{id,op,...q}})=>{
+    try{
+      if(op==='open'){
+        rivals?.close()
+        rivals=host(q)
+        port.postMessage({id,ok:true,value:null})
+      }else port.postMessage({id,ok:true,value:rivals[op](q)})
+    }catch(e){port.postMessage({id,ok:false,error:String(e?.stack??e)})}
+  }
+}
