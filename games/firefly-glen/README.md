@@ -23,6 +23,17 @@
 
 **想静静待一会儿**，按 V。打开「回忆与机位」重访收藏过的角度，或跟着短途导览走一圈。隐藏界面后轻点或按键返回。观看时镇上的钟照常走，回忆册与神明降临回放会停钟。离开游戏期间小镇也停钟。四季神庙的祝福与无尽小镇的自然来访各自记录。
 
+## 河湾与夏日荷塘
+
+按 V 进入「静静看」可以取景，按 P 留下照片。看景照常走时，不消耗萤光。以下特效来自 [SunneV 的 Eteru-ThreeJS-VFX](https://github.com/SunneV/Eteru-ThreeJS-VFX/tree/7bff2632ca93a36d0ac7ed7e97de4344d87e82db)，[授权与适配说明](../../public/licenses/eteru-vfx.txt)随离线版内嵌。
+
+| 在哪里看 | 发生什么 |
+| --- | --- |
+| 河面 · [潮汐之心](screens/tide.jpg) | 点河面或在「静静看」里选「潮汐之心」。#4767 双鲤带着水带绕珠、下潜，水面回涌两次。雨后出现彩虹、建成「星河」时也会在石桥下游出现。 |
+| 听愿岛 · [夏日荷塘](screens/pond.jpg) | 通桥后，夏季荷塘里会长出三朵粉荷。#577 控制抽芽和开花，#4815 让光沿水面分叉，浮光随风升起。点池水或在「静静看」里选「夏日荷塘」，其他季节也能短暂重看。 |
+| 萤灯和节庆放灯 | #118 的火星和焦纸随灯升起。 |
+| 清风和花开 | #146 气流沿手势方向带起尘粒。春秋吹风和施放「花开」时，#855 带出花瓣和星点，秋风里的叶片偏金色。 |
+
 ## 实机画面
 
 | 这次拍到了什么 | 画面 |
@@ -65,6 +76,7 @@ Edge 无头浏览器，AMD Radeon 集成显卡，ANGLE Direct3D 11，视口 1150
 ```powershell
 npm run build
 npm run build:firefly-glen
+node scripts/test-firefly-glen-vfx.mjs
 npm run models:check
 node --import tsx --test "tests/firefly-glen*.test.ts"
 $env:PLAYWRIGHT_CHANNEL='msedge'

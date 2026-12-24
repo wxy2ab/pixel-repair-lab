@@ -15,6 +15,8 @@ Firefly Glen · The Day the Wind Came
 
 从「回忆册」按年份、人物翻往事，或按地点看照片。点「去旧址」回到今天的街边。往事和录下的照片会保留当年的日期。神明回放和回忆册会暂停小镇。进入「静静看」时，时间照常流逝。藏起界面后轻点一下或按键就能回来。
 
+轻点河面，看看一金一蓝两尾鱼从哪里跃起来。按 V 进入「静静看」，选「潮汐之心」就能在石桥下游重看。听愿岛通桥后，夏天去荷塘边看花，夜里还能看见浮光。轻点池水让花再开一次，或在「静静看」里选「夏日荷塘」。这两处看景都不花萤光。
+
 故事绘本能续写，也能从任意一章另开故事。跳过的页数会留白。「经典单章」有自己的快照。终章后可把这座星光城另存为无尽小镇，原故事还在。也可以直接在标题新建一座无尽小镇。四天一季，十六天一年。
 
 键盘与触控
@@ -36,6 +38,8 @@ Quick start
 Open index.html in a WebGL 2 browser. In 设置 (Settings), select English. Choose Begin with a breeze and swipe right to lift the kite. At dusk sweep up the fireflies and give their light to the tree. Press F for the current guided action or skip the guide. You can take as long as you like.
 
 Use the arrow keys to move, Q and E to turn, + and - to zoom, H to go home and Space to pause. B opens the chronicle. Use P for a photo, V to watch and Esc to return. Time passes in Watch and stops in Memories. Tap or press a key to bring back hidden controls.
+
+Tap the river to see two koi leap. Press V and choose Heart of the Tide for a close view downstream from the stone bridge. Once the bridge to Wishing Isle opens, look for summer lotuses and lights drifting over the pond at night. Tap the water or choose Summer pond in Watch to see them bloom again. Both views are free.
 
 In the Town menu, follow a neighbour, choose a corner project or look back on a promise in Memories. Each classic chapter has its own save. You can turn your completed story into a separate endless town, or start a fresh one at any time.
 

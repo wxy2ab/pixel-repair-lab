@@ -38,6 +38,7 @@ export async function standaloneGamePage(root: string, game: typeof games[number
   // Vite inventories npm dependencies. Include the vendored VFX adapter and sprite notices in the same file.
   const runtime = '.agents/skills/gamefactory-vfx/assets/runtime/'
   const texts = await Promise.all([read('public/licenses/pixelfx.txt'), read(runtime + 'SOURCE.md'), read(runtime + 'LICENSE')])
+  if (game === 'firefly-glen') texts.push(await read('public/licenses/eteru-vfx.txt'))
   const credits = [licenses, ...texts].join('\n\n')
   return html.replace('</head>', () => '<style>\n' + css.replace(/<\/style/gi, '<\\/style') + '\n</style>\n  </head>')
     .replace(entry, () => '<script>\n' + js.replace(/<\/script/gi, '<\\/script') + '\n</script>\n' +
