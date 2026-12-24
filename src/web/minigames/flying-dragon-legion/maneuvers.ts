@@ -32,6 +32,15 @@ export function bound(c:Company,b:Battle,list:Crossing[]) {
     if(d>.9 && d<distance){distance=d;nearest=p}
   }
   if(!nearest)return
+  // A head file can already see the next span while the back rank is
+  // still in a gate. Clear that gate before taking up overwatch when
+  // there is enough bank left for a full bound before the bridge.
+  if(b.config.rightOfWay && !nearest.gate && distance>8 && list.some(p=>
+    p.gate && p.routes[c.road]>=0 && Math.abs(c.x-p.x)<6.2 && Math.abs(c.y-p.y)<p.width*.5+4
+  )){
+    c.pace=Math.max(c.pace,.86)
+    return
+  }
   const p=nearest
   const load=p.inside[c.side]+.67*p.inside[1-c.side]
   const capacity=p.width*(p.gate?3.2:p.half+1.8)

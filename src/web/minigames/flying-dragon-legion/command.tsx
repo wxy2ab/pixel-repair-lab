@@ -43,6 +43,8 @@ export function Orders({lang:l,game,selected,select,issue,aim,target,inspect}:De
     const tactic=company?.waiting&&company.musterX!==undefined&&Math.abs(b.x[unit]-b.px[unit])>.02?
       (zh?'前移集结':'Moving up'):company?.waiting?(zh?'待命 · 第'+(1+company.echelon!)+'梯队':'Reserve · '+(1+company.echelon!)):
       company?.detour?(zh?'分路包抄':'Flank march'):
+      company?.maneuver===4&&company.shoulder?(zh?'沿侧回撤':'Peeling off'):
+      company?.passing?(zh?'靠侧让行':'Making way'):
       company?.maneuver===4?(zh?'回马集结':'Regrouping'):
       company?.maneuver===5?(zh?'再冲锋':'Charging again'):
       company?.maneuver===1?(zh?'侧翼迂回':'Outflanking'):

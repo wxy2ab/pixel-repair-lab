@@ -11,7 +11,7 @@ function paint() {
   const abs=Math.abs, sin=Math.sin
   for (let y=0;y<size-42;y++) for (let x=0;x<size;x++) {
     const at=(x+y*size)*4, u=(x+.5)/size
-    let light=1
+    let light=1,red=1,green=1,blue=1
     if (y<256) {
       // Each UV island extends from one wing finger to the next. Fine
       // offshoots run out from the tendons and fork towards the scallop.
@@ -35,6 +35,13 @@ function paint() {
       light+=Math.max(0,1-abs(thread-.027)*56)*.17
       light-=Math.max(0,1-abs(split)*52)*.137*v
       if (panel===0) {
+        // Alternating turquoise and sapphire pennants along the hem.
+        const ray=v+.102*arc+.031*Math.cos(side*19)
+        if(ray>.891) {
+          red=.44
+          green=.59+.18*arc
+        }
+        if(ray>.959)light*=.78
         const chevron=abs(v+.117*arc-.863)
         if (chevron<.012 || v>.959) light*=.61
         if (chevron>.016 && chevron<.035) light=1
@@ -46,8 +53,11 @@ function paint() {
       } else if (panel===1) {
         // Flame tongues near the trailing edge.
         const flame=sin(side*15+3*sin(v*9))*.11+v+.16*arc
-        if (flame>.891) light*=.63
-        else if (flame>.852) light=1
+        if (flame>.891) {
+          light*=.81
+          green=.31
+          blue=.42
+        } else if (flame>.852) light=1
         const tongue=abs(side-.5+.094*sin(13*v))
         if(v>.325 && v<.71 && tongue<(v-.325)*.32)light*=.68+.42*(v-.325)
       } else if (panel===2) {
@@ -75,7 +85,9 @@ function paint() {
       light*=.975+.024*sin(36*row+a)
     }
     const channel=Math.min(255,Math.round(255*light))
-    data[at]=data[at+1]=data[at+2]=channel
+    data[at]=channel*red
+    data[at+1]=channel*green
+    data[at+2]=channel*blue
   }
   return data
 }

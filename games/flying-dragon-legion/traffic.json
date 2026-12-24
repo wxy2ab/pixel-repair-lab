@@ -1,0 +1,1412 @@
+[
+  {
+    "map": "isles",
+    "seed": 6143,
+    "side": 0,
+    "mirror": false,
+    "atStart": 3000,
+    "before": {
+      "median": 16.27,
+      "lanes": [
+        [
+          29,
+          574
+        ],
+        [
+          102,
+          461
+        ]
+      ],
+      "bridge": {
+        "samples": 46610,
+        "close": 6449,
+        "queued": 1317,
+        "peak": 415,
+        "closePct": 13.84,
+        "queuedPct": 2.83
+      },
+      "gate": {
+        "samples": 24728,
+        "close": 98,
+        "queued": 1295,
+        "peak": 250,
+        "closePct": 0.4,
+        "queuedPct": 5.24
+      },
+      "traffic": {
+        "ridingBack": 1624,
+        "meeting": 1106,
+        "slowReturn": 128,
+        "yielding": 0,
+        "rerouted": 0,
+        "clearance": 1166
+      },
+      "longestStop": 4,
+      "remainingAt60": [
+        475,
+        297
+      ]
+    },
+    "after": {
+      "median": 21.27,
+      "lanes": [
+        [
+          34,
+          497
+        ],
+        [
+          4,
+          499
+        ]
+      ],
+      "bridge": {
+        "samples": 48629,
+        "close": 3354,
+        "queued": 1728,
+        "peak": 399,
+        "closePct": 6.9,
+        "queuedPct": 3.55
+      },
+      "gate": {
+        "samples": 22372,
+        "close": 12,
+        "queued": 982,
+        "peak": 252,
+        "closePct": 0.05,
+        "queuedPct": 4.39
+      },
+      "traffic": {
+        "ridingBack": 1945,
+        "meeting": 1160,
+        "slowReturn": 145,
+        "yielding": 299,
+        "rerouted": 20,
+        "clearance": 1034
+      },
+      "longestStop": 2.33,
+      "remainingAt60": [
+        611,
+        323
+      ]
+    },
+    "battle": {
+      "winner": 1,
+      "seconds": 651.53,
+      "repeatRiders": 61,
+      "rear": 130,
+      "assemblies": 221,
+      "lanes": [
+        [
+          3539,
+          6026
+        ],
+        [
+          664,
+          2185
+        ]
+      ],
+      "slams": 6757
+    },
+    "browser": {
+      "seconds": 651,
+      "winner": 1,
+      "backend": "WebGPU",
+      "errors": []
+    }
+  },
+  {
+    "map": "isles",
+    "seed": 6143,
+    "side": 1,
+    "mirror": false,
+    "atStart": 3000,
+    "before": {
+      "median": 15.93,
+      "lanes": [
+        [
+          8,
+          609
+        ],
+        [
+          0,
+          549
+        ]
+      ],
+      "bridge": {
+        "samples": 47475,
+        "close": 4863,
+        "queued": 1401,
+        "peak": 427,
+        "closePct": 10.24,
+        "queuedPct": 2.95
+      },
+      "gate": {
+        "samples": 22875,
+        "close": 104,
+        "queued": 963,
+        "peak": 250,
+        "closePct": 0.45,
+        "queuedPct": 4.21
+      },
+      "traffic": {
+        "ridingBack": 1695,
+        "meeting": 1182,
+        "slowReturn": 144,
+        "yielding": 0,
+        "rerouted": 0,
+        "clearance": 1166
+      },
+      "longestStop": 3.33,
+      "remainingAt60": [
+        512,
+        367
+      ]
+    },
+    "after": {
+      "median": 17.4,
+      "lanes": [
+        [
+          107,
+          450
+        ],
+        [
+          1,
+          568
+        ]
+      ],
+      "bridge": {
+        "samples": 49811,
+        "close": 3190,
+        "queued": 1705,
+        "peak": 394,
+        "closePct": 6.4,
+        "queuedPct": 3.42
+      },
+      "gate": {
+        "samples": 25269,
+        "close": 34,
+        "queued": 1270,
+        "peak": 256,
+        "closePct": 0.13,
+        "queuedPct": 5.03
+      },
+      "traffic": {
+        "ridingBack": 2116,
+        "meeting": 1319,
+        "slowReturn": 147,
+        "yielding": 311,
+        "rerouted": 38,
+        "clearance": 1126
+      },
+      "longestStop": 1.67,
+      "remainingAt60": [
+        602,
+        372
+      ]
+    },
+    "battle": {
+      "winner": 0,
+      "seconds": 497.87,
+      "repeatRiders": 24,
+      "rear": 62,
+      "assemblies": 180,
+      "lanes": [
+        [
+          2099,
+          3612
+        ],
+        [
+          282,
+          2290
+        ]
+      ],
+      "slams": 1696
+    },
+    "browser": {
+      "seconds": 497,
+      "winner": 0,
+      "backend": "WebGPU",
+      "errors": []
+    }
+  },
+  {
+    "map": "isles",
+    "seed": 7291,
+    "side": 0,
+    "mirror": true,
+    "atStart": 3000,
+    "before": {
+      "median": 16.87,
+      "lanes": [
+        [
+          107,
+          375
+        ],
+        [
+          163,
+          525
+        ]
+      ],
+      "bridge": {
+        "samples": 50930,
+        "close": 7277,
+        "queued": 1579,
+        "peak": 428,
+        "closePct": 14.29,
+        "queuedPct": 3.1
+      },
+      "gate": {
+        "samples": 21782,
+        "close": 149,
+        "queued": 874,
+        "peak": 266,
+        "closePct": 0.68,
+        "queuedPct": 4.01
+      },
+      "traffic": {
+        "ridingBack": 2087,
+        "meeting": 1411,
+        "slowReturn": 172,
+        "yielding": 0,
+        "rerouted": 0,
+        "clearance": 1170
+      },
+      "longestStop": 2,
+      "remainingAt60": [
+        542,
+        320
+      ]
+    },
+    "after": {
+      "median": 19.73,
+      "lanes": [
+        [
+          0,
+          518
+        ],
+        [
+          143,
+          428
+        ]
+      ],
+      "bridge": {
+        "samples": 46119,
+        "close": 3466,
+        "queued": 1458,
+        "peak": 388,
+        "closePct": 7.52,
+        "queuedPct": 3.16
+      },
+      "gate": {
+        "samples": 21494,
+        "close": 6,
+        "queued": 670,
+        "peak": 257,
+        "closePct": 0.03,
+        "queuedPct": 3.12
+      },
+      "traffic": {
+        "ridingBack": 1982,
+        "meeting": 1233,
+        "slowReturn": 148,
+        "yielding": 306,
+        "rerouted": 30,
+        "clearance": 1089
+      },
+      "longestStop": 2,
+      "remainingAt60": [
+        564,
+        328
+      ]
+    },
+    "battle": {
+      "winner": 0,
+      "seconds": 532.93,
+      "repeatRiders": 61,
+      "rear": 66,
+      "assemblies": 207,
+      "lanes": [
+        [
+          2914,
+          1644
+        ],
+        [
+          1316,
+          3926
+        ]
+      ],
+      "slams": 2894
+    },
+    "browser": {
+      "seconds": 532,
+      "winner": 0,
+      "backend": "WebGPU",
+      "errors": []
+    }
+  },
+  {
+    "map": "isles",
+    "seed": 7291,
+    "side": 1,
+    "mirror": true,
+    "atStart": 3000,
+    "before": {
+      "median": 16,
+      "lanes": [
+        [
+          44,
+          461
+        ],
+        [
+          21,
+          526
+        ]
+      ],
+      "bridge": {
+        "samples": 50676,
+        "close": 7415,
+        "queued": 1864,
+        "peak": 476,
+        "closePct": 14.63,
+        "queuedPct": 3.68
+      },
+      "gate": {
+        "samples": 19556,
+        "close": 207,
+        "queued": 548,
+        "peak": 269,
+        "closePct": 1.06,
+        "queuedPct": 2.8
+      },
+      "traffic": {
+        "ridingBack": 2005,
+        "meeting": 1308,
+        "slowReturn": 174,
+        "yielding": 0,
+        "rerouted": 0,
+        "clearance": 1052
+      },
+      "longestStop": 2.33,
+      "remainingAt60": [
+        472,
+        327
+      ]
+    },
+    "after": {
+      "median": 17.93,
+      "lanes": [
+        [
+          1,
+          558
+        ],
+        [
+          6,
+          538
+        ]
+      ],
+      "bridge": {
+        "samples": 47372,
+        "close": 2924,
+        "queued": 1289,
+        "peak": 397,
+        "closePct": 6.17,
+        "queuedPct": 2.72
+      },
+      "gate": {
+        "samples": 22914,
+        "close": 42,
+        "queued": 853,
+        "peak": 258,
+        "closePct": 0.18,
+        "queuedPct": 3.72
+      },
+      "traffic": {
+        "ridingBack": 1889,
+        "meeting": 1104,
+        "slowReturn": 118,
+        "yielding": 317,
+        "rerouted": 12,
+        "clearance": 1103
+      },
+      "longestStop": 1.67,
+      "remainingAt60": [
+        582,
+        287
+      ]
+    },
+    "battle": {
+      "winner": 1,
+      "seconds": 309.53,
+      "repeatRiders": 44,
+      "rear": 65,
+      "assemblies": 194,
+      "lanes": [
+        [
+          230,
+          1119
+        ],
+        [
+          12,
+          2902
+        ]
+      ],
+      "slams": 1245
+    },
+    "browser": {
+      "seconds": 309,
+      "winner": 1,
+      "backend": "WebGPU",
+      "errors": []
+    }
+  },
+  {
+    "map": "bridges",
+    "seed": 8647,
+    "side": 0,
+    "mirror": false,
+    "atStart": 3000,
+    "before": {
+      "median": 19.27,
+      "lanes": [
+        [
+          49,
+          438
+        ],
+        [
+          41,
+          439
+        ]
+      ],
+      "bridge": {
+        "samples": 34075,
+        "close": 2706,
+        "queued": 1853,
+        "peak": 284,
+        "closePct": 7.94,
+        "queuedPct": 5.44
+      },
+      "gate": {
+        "samples": 31140,
+        "close": 461,
+        "queued": 2726,
+        "peak": 302,
+        "closePct": 1.48,
+        "queuedPct": 8.75
+      },
+      "traffic": {
+        "ridingBack": 2054,
+        "meeting": 1310,
+        "slowReturn": 194,
+        "yielding": 0,
+        "rerouted": 0,
+        "clearance": 967
+      },
+      "longestStop": 3.67,
+      "remainingAt60": [
+        422,
+        490
+      ]
+    },
+    "after": {
+      "median": 21.8,
+      "lanes": [
+        [
+          240,
+          240
+        ],
+        [
+          12,
+          484
+        ]
+      ],
+      "bridge": {
+        "samples": 34371,
+        "close": 913,
+        "queued": 1848,
+        "peak": 249,
+        "closePct": 2.66,
+        "queuedPct": 5.38
+      },
+      "gate": {
+        "samples": 22077,
+        "close": 10,
+        "queued": 853,
+        "peak": 256,
+        "closePct": 0.05,
+        "queuedPct": 3.86
+      },
+      "traffic": {
+        "ridingBack": 2088,
+        "meeting": 1259,
+        "slowReturn": 204,
+        "yielding": 307,
+        "rerouted": 20,
+        "clearance": 976
+      },
+      "longestStop": 2.33,
+      "remainingAt60": [
+        376,
+        469
+      ]
+    },
+    "oldValley": 1,
+    "battle": {
+      "winner": 1,
+      "seconds": 226.87,
+      "repeatRiders": 15,
+      "rear": 37,
+      "assemblies": 131,
+      "lanes": [
+        [
+          476,
+          2246
+        ],
+        [
+          187,
+          548
+        ]
+      ],
+      "slams": 618
+    },
+    "browser": {
+      "seconds": 226,
+      "winner": 1,
+      "backend": "WebGL2",
+      "errors": []
+    }
+  },
+  {
+    "map": "bridges",
+    "seed": 8647,
+    "side": 1,
+    "mirror": false,
+    "atStart": 3000,
+    "before": {
+      "median": 14.47,
+      "lanes": [
+        [
+          66,
+          337
+        ],
+        [
+          31,
+          459
+        ]
+      ],
+      "bridge": {
+        "samples": 31828,
+        "close": 1859,
+        "queued": 1596,
+        "peak": 293,
+        "closePct": 5.84,
+        "queuedPct": 5.01
+      },
+      "gate": {
+        "samples": 38728,
+        "close": 1087,
+        "queued": 4436,
+        "peak": 364,
+        "closePct": 2.81,
+        "queuedPct": 11.45
+      },
+      "traffic": {
+        "ridingBack": 2063,
+        "meeting": 1258,
+        "slowReturn": 188,
+        "yielding": 0,
+        "rerouted": 0,
+        "clearance": 893
+      },
+      "longestStop": 3.33,
+      "remainingAt60": [
+        420,
+        591
+      ]
+    },
+    "after": {
+      "median": 21.8,
+      "lanes": [
+        [
+          225,
+          193
+        ],
+        [
+          20,
+          504
+        ]
+      ],
+      "bridge": {
+        "samples": 33958,
+        "close": 691,
+        "queued": 1691,
+        "peak": 255,
+        "closePct": 2.03,
+        "queuedPct": 4.98
+      },
+      "gate": {
+        "samples": 22628,
+        "close": 26,
+        "queued": 981,
+        "peak": 253,
+        "closePct": 0.11,
+        "queuedPct": 4.34
+      },
+      "traffic": {
+        "ridingBack": 1957,
+        "meeting": 1119,
+        "slowReturn": 172,
+        "yielding": 298,
+        "rerouted": 36,
+        "clearance": 942
+      },
+      "longestStop": 2.33,
+      "remainingAt60": [
+        446,
+        466
+      ]
+    },
+    "oldValley": 1,
+    "battle": {
+      "winner": 1,
+      "seconds": 337.6,
+      "repeatRiders": 23,
+      "rear": 43,
+      "assemblies": 174,
+      "lanes": [
+        [
+          1383,
+          2490
+        ],
+        [
+          179,
+          1569
+        ]
+      ],
+      "slams": 1767
+    },
+    "browser": {
+      "seconds": 337,
+      "winner": 1,
+      "backend": "WebGL2",
+      "errors": []
+    }
+  },
+  {
+    "map": "lava",
+    "seed": 9781,
+    "side": 0,
+    "mirror": false,
+    "atStart": 3000,
+    "before": {
+      "median": 16.73,
+      "lanes": [
+        [
+          102,
+          285
+        ],
+        [
+          207,
+          106
+        ],
+        [
+          4,
+          382
+        ]
+      ],
+      "bridge": {
+        "samples": 43752,
+        "close": 1585,
+        "queued": 2450,
+        "peak": 389,
+        "closePct": 3.62,
+        "queuedPct": 5.6
+      },
+      "gate": {
+        "samples": 28931,
+        "close": 239,
+        "queued": 2029,
+        "peak": 246,
+        "closePct": 0.83,
+        "queuedPct": 7.01
+      },
+      "traffic": {
+        "ridingBack": 1704,
+        "meeting": 1004,
+        "slowReturn": 144,
+        "yielding": 0,
+        "rerouted": 0,
+        "clearance": 1086
+      },
+      "longestStop": 3.67,
+      "remainingAt60": [
+        437,
+        452
+      ]
+    },
+    "after": {
+      "median": 17.27,
+      "lanes": [
+        [
+          116,
+          150
+        ],
+        [
+          194,
+          50
+        ],
+        [
+          0,
+          455
+        ]
+      ],
+      "bridge": {
+        "samples": 39325,
+        "close": 517,
+        "queued": 2006,
+        "peak": 318,
+        "closePct": 1.31,
+        "queuedPct": 5.1
+      },
+      "gate": {
+        "samples": 24674,
+        "close": 31,
+        "queued": 1154,
+        "peak": 231,
+        "closePct": 0.13,
+        "queuedPct": 4.68
+      },
+      "traffic": {
+        "ridingBack": 1817,
+        "meeting": 948,
+        "slowReturn": 120,
+        "yielding": 339,
+        "rerouted": 66,
+        "clearance": 965
+      },
+      "longestStop": 6,
+      "remainingAt60": [
+        461,
+        485
+      ]
+    },
+    "battle": {
+      "winner": 1,
+      "seconds": 552.53,
+      "repeatRiders": 62,
+      "rear": 103,
+      "assemblies": 253,
+      "lanes": [
+        [
+          146,
+          275
+        ],
+        [
+          3891,
+          2410
+        ],
+        [
+          2463,
+          2738
+        ]
+      ],
+      "slams": 8458
+    },
+    "browser": {
+      "seconds": 552,
+      "winner": 1,
+      "backend": "WebGPU",
+      "errors": []
+    }
+  },
+  {
+    "map": "lava",
+    "seed": 9781,
+    "side": 1,
+    "mirror": false,
+    "atStart": 3000,
+    "before": {
+      "median": 16.87,
+      "lanes": [
+        [
+          57,
+          300
+        ],
+        [
+          210,
+          95
+        ],
+        [
+          6,
+          322
+        ]
+      ],
+      "bridge": {
+        "samples": 47044,
+        "close": 3170,
+        "queued": 2972,
+        "peak": 390,
+        "closePct": 6.74,
+        "queuedPct": 6.32
+      },
+      "gate": {
+        "samples": 28335,
+        "close": 190,
+        "queued": 1954,
+        "peak": 243,
+        "closePct": 0.67,
+        "queuedPct": 6.9
+      },
+      "traffic": {
+        "ridingBack": 2222,
+        "meeting": 1382,
+        "slowReturn": 243,
+        "yielding": 0,
+        "rerouted": 0,
+        "clearance": 990
+      },
+      "longestStop": 4,
+      "remainingAt60": [
+        476,
+        466
+      ]
+    },
+    "after": {
+      "median": 16.87,
+      "lanes": [
+        [
+          138,
+          162
+        ],
+        [
+          211,
+          103
+        ],
+        [
+          0,
+          372
+        ]
+      ],
+      "bridge": {
+        "samples": 43251,
+        "close": 875,
+        "queued": 3047,
+        "peak": 317,
+        "closePct": 2.02,
+        "queuedPct": 7.04
+      },
+      "gate": {
+        "samples": 25752,
+        "close": 41,
+        "queued": 1307,
+        "peak": 230,
+        "closePct": 0.16,
+        "queuedPct": 5.08
+      },
+      "traffic": {
+        "ridingBack": 2237,
+        "meeting": 1196,
+        "slowReturn": 251,
+        "yielding": 344,
+        "rerouted": 53,
+        "clearance": 986
+      },
+      "longestStop": 6,
+      "remainingAt60": [
+        538,
+        537
+      ]
+    },
+    "battle": {
+      "winner": 1,
+      "seconds": 665,
+      "repeatRiders": 56,
+      "rear": 86,
+      "assemblies": 329,
+      "lanes": [
+        [
+          1317,
+          268
+        ],
+        [
+          2019,
+          5841
+        ],
+        [
+          672,
+          1689
+        ]
+      ],
+      "slams": 9621
+    },
+    "browser": {
+      "seconds": 665,
+      "winner": 1,
+      "backend": "WebGPU",
+      "errors": []
+    }
+  },
+  {
+    "map": "bridges",
+    "seed": 11213,
+    "side": 0,
+    "mirror": false,
+    "atStart": 3000,
+    "before": {
+      "median": 14.47,
+      "lanes": [
+        [
+          97,
+          369
+        ],
+        [
+          21,
+          467
+        ]
+      ],
+      "bridge": {
+        "samples": 33502,
+        "close": 2147,
+        "queued": 1905,
+        "peak": 286,
+        "closePct": 6.41,
+        "queuedPct": 5.69
+      },
+      "gate": {
+        "samples": 36788,
+        "close": 1631,
+        "queued": 3620,
+        "peak": 364,
+        "closePct": 4.43,
+        "queuedPct": 9.84
+      },
+      "traffic": {
+        "ridingBack": 1870,
+        "meeting": 1205,
+        "slowReturn": 219,
+        "yielding": 0,
+        "rerouted": 0,
+        "clearance": 954
+      },
+      "longestStop": 3,
+      "remainingAt60": [
+        391,
+        533
+      ]
+    },
+    "after": {
+      "median": 18.47,
+      "lanes": [
+        [
+          132,
+          329
+        ],
+        [
+          17,
+          516
+        ]
+      ],
+      "bridge": {
+        "samples": 32545,
+        "close": 871,
+        "queued": 1657,
+        "peak": 248,
+        "closePct": 2.68,
+        "queuedPct": 5.09
+      },
+      "gate": {
+        "samples": 26715,
+        "close": 60,
+        "queued": 1373,
+        "peak": 258,
+        "closePct": 0.22,
+        "queuedPct": 5.14
+      },
+      "traffic": {
+        "ridingBack": 2191,
+        "meeting": 1296,
+        "slowReturn": 228,
+        "yielding": 327,
+        "rerouted": 44,
+        "clearance": 994
+      },
+      "longestStop": 2,
+      "remainingAt60": [
+        448,
+        528
+      ]
+    },
+    "oldValley": 1,
+    "battle": {
+      "winner": 1,
+      "seconds": 358.2,
+      "repeatRiders": 23,
+      "rear": 70,
+      "assemblies": 153,
+      "lanes": [
+        [
+          289,
+          3517
+        ],
+        [
+          180,
+          1477
+        ]
+      ],
+      "slams": 1394
+    },
+    "browser": {
+      "seconds": 358,
+      "winner": 1,
+      "backend": "WebGPU",
+      "errors": []
+    }
+  },
+  {
+    "map": "bridges",
+    "seed": 11213,
+    "side": 1,
+    "mirror": false,
+    "atStart": 3000,
+    "before": {
+      "median": 21.8,
+      "lanes": [
+        [
+          90,
+          402
+        ],
+        [
+          77,
+          357
+        ]
+      ],
+      "bridge": {
+        "samples": 38002,
+        "close": 3183,
+        "queued": 2438,
+        "peak": 295,
+        "closePct": 8.38,
+        "queuedPct": 6.42
+      },
+      "gate": {
+        "samples": 26818,
+        "close": 345,
+        "queued": 1895,
+        "peak": 293,
+        "closePct": 1.29,
+        "queuedPct": 7.07
+      },
+      "traffic": {
+        "ridingBack": 2151,
+        "meeting": 1415,
+        "slowReturn": 214,
+        "yielding": 0,
+        "rerouted": 0,
+        "clearance": 926
+      },
+      "longestStop": 4.33,
+      "remainingAt60": [
+        436,
+        427
+      ]
+    },
+    "after": {
+      "median": 18.87,
+      "lanes": [
+        [
+          156,
+          300
+        ],
+        [
+          145,
+          362
+        ]
+      ],
+      "bridge": {
+        "samples": 36063,
+        "close": 676,
+        "queued": 1742,
+        "peak": 256,
+        "closePct": 1.87,
+        "queuedPct": 4.83
+      },
+      "gate": {
+        "samples": 24486,
+        "close": 34,
+        "queued": 1265,
+        "peak": 249,
+        "closePct": 0.14,
+        "queuedPct": 5.17
+      },
+      "traffic": {
+        "ridingBack": 2190,
+        "meeting": 1270,
+        "slowReturn": 214,
+        "yielding": 321,
+        "rerouted": 19,
+        "clearance": 963
+      },
+      "longestStop": 2,
+      "remainingAt60": [
+        515,
+        520
+      ]
+    },
+    "oldValley": 1,
+    "battle": {
+      "winner": 1,
+      "seconds": 480.27,
+      "repeatRiders": 52,
+      "rear": 100,
+      "assemblies": 212,
+      "lanes": [
+        [
+          2671,
+          3546
+        ],
+        [
+          1602,
+          1233
+        ]
+      ],
+      "slams": 804
+    },
+    "browser": {
+      "seconds": 480,
+      "winner": 1,
+      "backend": "WebGPU",
+      "errors": []
+    }
+  },
+  {
+    "map": "bridges",
+    "seed": 12739,
+    "side": 0,
+    "mirror": true,
+    "atStart": 3000,
+    "before": {
+      "median": 18.33,
+      "lanes": [
+        [
+          136,
+          346
+        ],
+        [
+          240,
+          286
+        ]
+      ],
+      "bridge": {
+        "samples": 35574,
+        "close": 1696,
+        "queued": 1570,
+        "peak": 283,
+        "closePct": 4.77,
+        "queuedPct": 4.41
+      },
+      "gate": {
+        "samples": 31357,
+        "close": 579,
+        "queued": 3126,
+        "peak": 298,
+        "closePct": 1.85,
+        "queuedPct": 9.97
+      },
+      "traffic": {
+        "ridingBack": 1815,
+        "meeting": 1139,
+        "slowReturn": 154,
+        "yielding": 0,
+        "rerouted": 0,
+        "clearance": 1008
+      },
+      "longestStop": 3.33,
+      "remainingAt60": [
+        445,
+        473
+      ]
+    },
+    "after": {
+      "median": 15.07,
+      "lanes": [
+        [
+          3,
+          499
+        ],
+        [
+          146,
+          294
+        ]
+      ],
+      "bridge": {
+        "samples": 36139,
+        "close": 1888,
+        "queued": 2150,
+        "peak": 309,
+        "closePct": 5.22,
+        "queuedPct": 5.95
+      },
+      "gate": {
+        "samples": 37409,
+        "close": 417,
+        "queued": 2915,
+        "peak": 297,
+        "closePct": 1.11,
+        "queuedPct": 7.79
+      },
+      "traffic": {
+        "ridingBack": 2466,
+        "meeting": 1350,
+        "slowReturn": 224,
+        "yielding": 308,
+        "rerouted": 15,
+        "clearance": 942
+      },
+      "longestStop": 3.33,
+      "remainingAt60": [
+        353,
+        677
+      ]
+    },
+    "oldValley": 1,
+    "battle": {
+      "winner": 0,
+      "seconds": 430.27,
+      "repeatRiders": 39,
+      "rear": 58,
+      "assemblies": 235,
+      "lanes": [
+        [
+          2799,
+          1056
+        ],
+        [
+          2139,
+          2672
+        ]
+      ],
+      "slams": 4238
+    },
+    "browser": {
+      "seconds": 430,
+      "winner": 0,
+      "backend": "WebGL2",
+      "errors": []
+    }
+  },
+  {
+    "map": "bridges",
+    "seed": 12739,
+    "side": 1,
+    "mirror": true,
+    "atStart": 3000,
+    "before": {
+      "median": 13.33,
+      "lanes": [
+        [
+          1,
+          469
+        ],
+        [
+          119,
+          394
+        ]
+      ],
+      "bridge": {
+        "samples": 33726,
+        "close": 2318,
+        "queued": 1773,
+        "peak": 299,
+        "closePct": 6.87,
+        "queuedPct": 5.26
+      },
+      "gate": {
+        "samples": 36604,
+        "close": 1333,
+        "queued": 3485,
+        "peak": 366,
+        "closePct": 3.64,
+        "queuedPct": 9.52
+      },
+      "traffic": {
+        "ridingBack": 2049,
+        "meeting": 1343,
+        "slowReturn": 217,
+        "yielding": 0,
+        "rerouted": 0,
+        "clearance": 983
+      },
+      "longestStop": 3.67,
+      "remainingAt60": [
+        389,
+        521
+      ]
+    },
+    "after": {
+      "median": 21.47,
+      "lanes": [
+        [
+          4,
+          492
+        ],
+        [
+          274,
+          147
+        ]
+      ],
+      "bridge": {
+        "samples": 33284,
+        "close": 779,
+        "queued": 1680,
+        "peak": 252,
+        "closePct": 2.34,
+        "queuedPct": 5.05
+      },
+      "gate": {
+        "samples": 23321,
+        "close": 90,
+        "queued": 996,
+        "peak": 273,
+        "closePct": 0.39,
+        "queuedPct": 4.27
+      },
+      "traffic": {
+        "ridingBack": 2079,
+        "meeting": 1130,
+        "slowReturn": 201,
+        "yielding": 309,
+        "rerouted": 35,
+        "clearance": 917
+      },
+      "longestStop": 3.33,
+      "remainingAt60": [
+        417,
+        435
+      ]
+    },
+    "oldValley": 1,
+    "battle": {
+      "winner": 1,
+      "seconds": 379.47,
+      "repeatRiders": 36,
+      "rear": 58,
+      "assemblies": 191,
+      "lanes": [
+        [
+          1736,
+          1259
+        ],
+        [
+          743,
+          2981
+        ]
+      ],
+      "slams": 2354
+    },
+    "browser": {
+      "seconds": 379,
+      "winner": 1,
+      "backend": "WebGL2",
+      "errors": []
+    }
+  }
+]

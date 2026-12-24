@@ -21,7 +21,7 @@ export type Command =
 // Earlier orders predate regrouping and cannot reproduce a v3 battle.
 // Keep that storage intact, along with the shared campaign progress and honors.
 export const rulesVersion = 3
-export interface Tape { fieldReserves?:boolean; march?:boolean; version: typeof rulesVersion; mission: Mission; tick: number; commands: [number,Command][] }
+export interface Tape { rightOfWay?:boolean; fieldReserves?:boolean; march?:boolean; version: typeof rulesVersion; mission: Mission; tick: number; commands: [number,Command][] }
 export const archive = 'pixel-repair-lab:flying-dragon-legion:orders:'+rulesVersion+':'
 export const loadTape = (id: string): Tape | undefined => {
   try {
@@ -57,6 +57,7 @@ export class Sortie {
   get stars() { return this.won ? 1 + Number(this.own.core.hp >= this.own.core.max*.7) + Number(this.battle.time <= this.spec.par) : 0 }
   constructor(readonly mission: Mission, readonly tape?: Tape) {
     const spec = this.spec = scenario(mission,tape ? tape.fieldReserves===true : undefined)
+    if(spec.config.fieldReserves && (!tape || tape.rightOfWay))spec.config.rightOfWay=true
     const { n, side, seed, wit, doctrine } = spec
     this.general = generalFor(spec)
     const b = this.battle = new Battle(tape?.march===false ? {...spec.config,legacyMarch:true} : spec.config,seed)
@@ -139,7 +140,7 @@ export class Sortie {
   }
   clearEffects() { this.battle.fx.length = this.observed = 0 }
   orders():Tape {
-    return {version:rulesVersion,march:!this.battle.config.legacyMarch,fieldReserves:this.battle.config.fieldReserves,mission:this.mission,tick:this.battle.ticks,commands:this.commands}
+    return {version:rulesVersion,march:!this.battle.config.legacyMarch,rightOfWay:this.battle.config.rightOfWay,fieldReserves:this.battle.config.fieldReserves,mission:this.mission,tick:this.battle.ticks,commands:this.commands}
   }
   save(id: string) {
     const log = this.orders()

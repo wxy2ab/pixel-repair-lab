@@ -4,7 +4,7 @@ import { bound } from './maneuvers'
 // the opponent and the level checks all run the same rules.
 import { AIDS, aidById, baseMods, BASTION, BASTIONS, BASTION_WEAPON, buildById, coreForLevel, CORE_COST, CORE_HP, CORE_INCOME, LEVEL_HP, LEVEL_OUTPUT, MAX_CORE, MAX_LEVEL, RELIEF,
   researchById, resortById, SHRINKING, skillById, UNITS, unitIndex, upgradeCost, WRATH } from './content'
-import { countQueues, orders, stations } from './crossings'
+import { countQueues, openingAt, orders, outside, stations } from './crossings'
 import { clearRoute, corridor, drillFor, mounted, station, type Company } from './formations'
 import { buildField, distanceToSegment, H, W, type Field, type WallPiece } from './maps'
 import { artById, artCost, artSeconds, forge, noPerk, pathsOf, PERK, perkOf } from './paths'
@@ -423,6 +423,7 @@ export class Battle {
   private readonly traffic=[new Uint16Array(8),new Uint16Array(8)]
   private readonly advance=new Float32Array(CAPACITY)
   private readonly momentum = new Uint8Array(CAPACITY)
+  private readonly tight=new Uint8Array(CAPACITY)
   private readonly stalled = new Uint8Array(CAPACITY)
   private readonly evade = new Int8Array(CAPACITY)
   private readonly yieldTime = new Uint8Array(CAPACITY)
@@ -544,14 +545,24 @@ export class Battle {
     if(c.maneuver!==4) {
       if(!c.firstHit || this.ticks<c.firstHit+26 || this.ticks<c.nextScout)return
       c.nextScout=this.ticks+7
+      const opening=this.config.rightOfWay?openingAt(this.crossings,x,y):undefined
+      c.shoulder=undefined
+      const edge=opening?outside(opening):0
+      const swingToEdge=opening?opening.y-y+edge*(opening.width*.5-1.05):0
+      const swings=[c.wing*6.3,-c.wing*6.3,c.wing*3,-c.wing*3,0]
+      if(opening)swings.unshift(swingToEdge,swingToEdge+edge*2.8)
       let best=Infinity
-      for(const swing of [c.wing*6.3,-c.wing*6.3,c.wing*3,-c.wing*3,0]) {
+      for(const swing of swings) {
         const rx=x-dir*(swing?6.1:7.6), ry=y+swing
-        if(!clearRoute(stop,x,y,rx,ry)||!clearRoute(stop,rx,ry-1.3,rx,ry+1.3))continue
+        const narrow=opening && Math.abs(rx-opening.x)<opening.half+2
+        const span=narrow ? .74 : 1.3
+        if(!clearRoute(stop,x,y,rx,ry)||!clearRoute(stop,rx,ry-span,rx,ry+span))continue
         const cell=Math.floor(ry/CELL)*GW+Math.floor(rx/CELL)
         const occupied=this.crowd[side][cell]*.56+this.crowd[1-side][cell]*1.5
-        if(occupied>=best||occupied>5||this.structs.some(s=>!s.wall&&this.gap(s,rx,ry)<1.1))continue
-        best=occupied;c.rallyX=rx;c.rallyY=ry
+        const score=occupied+(opening?Math.max(0,opening.width*.5-1-(ry-opening.y)*edge)*1.3:0)
+        if(score>=best||occupied>5||this.structs.some(s=>!s.wall&&this.gap(s,rx,ry)<1.1))continue
+        best=score;c.rallyX=rx;c.rallyY=ry
+        if(opening)c.shoulder=(ry-opening.y)*edge>.5?edge:0
       }
       if(!Number.isFinite(best)){if(this.ticks-c.firstHit>80)c.firstHit=0;return}
       c.maneuver=4;c.end=this.ticks+52;c.formed=0;c.pace=1;c.detour=false
@@ -562,7 +573,7 @@ export class Battle {
     }
     let together=0
     for(const j of c.members)if(this.company[j]===c && this.time>=this.flung[j]) {
-      const dx=c.rallyX-dir*this.depth[j]*.66-this.x[j],dy=c.rallyY+this.file[j]*.79-this.y[j]
+      const dx=c.rallyX-dir*this.depth[j]*.66-this.x[j],dy=c.rallyY+this.file[j]*(c.shoulder ? .34 : .79)-this.y[j]
       if(dx*dx+dy*dy<3.6)together++
     }
     // Arm no one until a majority actually reach their rally files and turn.
@@ -595,6 +606,7 @@ export class Battle {
   }
 
   private guide(c:Company) {
+    if(c.passing)c.passing=false
     c.index=this.ticks
     const {side}=c, dir=side?-1:1
     let x=0,y=0,total=0,first=-1,active=0,engaged=0
@@ -1307,6 +1319,11 @@ export class Battle {
     // through it after each projection, so the correction can travel upstream.
     if(this.sides[0].count+this.sides[1].count>360)this.separate(true)
     if(this.sides[0].count+this.sides[1].count>720)this.separate()
+    // Only deep columns near an opening need the two additional sweeps.
+    if(this.config.rightOfWay && this.sides[0].count+this.sides[1].count>680){
+      this.separate(true,true)
+      this.separate(false,true)
+    }
     this.sweep()
   }
   private index() {
@@ -1790,7 +1807,7 @@ export class Battle {
         }
       }
       else if (rally) {
-        const dx=c.rallyX-(side?-1:1)*this.depth[i]*.66-x[i],dy=c.rallyY+this.file[i]*.79-y[i]
+        const dx=c.rallyX-(side?-1:1)*this.depth[i]*.66-x[i],dy=c.rallyY+this.file[i]*(c.shoulder ? .34 : .79)-y[i]
         const pace=Math.min(5.4,speed*1.21/(Math.hypot(dx,dy)||1))
         if(dx*dx+dy*dy>.045){vx=dx*pace;vy=dy*pace}
         else this.heading[i]=side?Math.PI:0
@@ -1896,12 +1913,34 @@ export class Battle {
           vx*=.4;vy=speed*.86*dir
         }
       }
+      // Regulate the ranks still approaching a busy door. A soldier who
+      // has entered keeps moving even if the company anchor is far behind.
+      const opening=this.config.rightOfWay && !air?openingAt(this.crossings,x[i],y[i]):undefined
+      this.tight[i]=opening?1:0
+      const passage=!flung && !fighting && !charging && !wheel && !c?.waiting?opening:undefined
+      const dir=side?-1:1
+      if(passage && !rally && vx*dir>0){
+        const toEntry=(passage.x-x[i])*dir-passage.half
+        const pressure=(passage.inside[side]+passage.inside[1-side]*.6)/(passage.width*(passage.half*2+3))
+        if(toEntry>.6 && pressure>.72){
+          const ease=Math.min(1,(toEntry-.6)*.55,(10-toEntry)*.4,(pressure-.72)*1.45)
+          vx-=dir*ease*Math.max(0,vx*dir-.96)
+        }
+        if(passage.returning?.[side] && Math.abs(x[i]-passage.x)<passage.half+4){
+          const edge=outside(passage), offset=edge*(y[i]-passage.y)
+          if(offset>passage.width*.5-2.2 && !this.blocked(side,x[i],y[i]-edge*.7)){
+            vy=-edge*Math.min(speed*.66,Math.max(.55,offset-passage.width*.5+2.4)*1.8)
+            if(c)c.passing=true
+          }
+        }
+      }
       if (vx || vy) { if (!fighting && !flung) this.heading[i] = Math.atan2(vy, vx) }
       this.fighting[i] = fighting
       if (def.heal || def.aura) this.support(i, (def.heal ?? 0) * (1 + perk.heal), !!def.aura, perk)
 
       // Everyone needs elbow room.
       let sx = 0, sy = 0, near = 0, brake = 1
+      let giveWay=0
       const fx = Math.floor(x[i]), fy = Math.floor(y[i])
       for (let cy = Math.max(0, fy - 1); cy <= Math.min(H - 1, fy + 1) && near < 9; cy++) {
         for (let cx = Math.max(0, fx - 1); cx <= Math.min(W - 1, fx + 1) && near < 9; cx++) {
@@ -1911,6 +1950,14 @@ export class Battle {
             if ((other.armor === 'air') !== air) continue
             const dx=x[i]-x[j],dy=y[i]-y[j],d2=dx*dx+dy*dy
             const gap=air?def.r+other.r:Math.min(1.55,def.r+other.r+.22-support*.105)
+            // Look one body length ahead. Both files turn, but only the
+            // approaching file gives up speed. Never pull a melee out of combat.
+            if(passage && !giveWay && sides[j]===side && d2<2.56 && Math.abs(dy)<1.08 &&
+                (rally?dx:-dx)*dir>0 && (this.company[j]?.maneuver===4)!==rally){
+              const edge=(rally?c?.shoulder:this.company[j]?.shoulder)||outside(passage)
+              const turn=rally?edge:-edge
+              if(!this.blocked(side,x[i],y[i]+turn*.64))giveWay=turn
+            }
             // Yield to the rank ahead. A blocked column slows and spreads,
             // instead of continuing to add its full velocity to a stationary line.
             if(!air && !flung && !fighting && sides[j]===side && d2<(gap+.19)**2) {
@@ -1929,7 +1976,13 @@ export class Battle {
           }
         }
       }
-      if(near>2 && brake<.6 && !fighting && !flung && !air) {
+      if(giveWay && (!rally || Math.abs(c.rallyX-x[i])>1.6)){
+        if(c)c.passing=true
+        if(!rally)vx*=.25
+        vy=giveWay*speed*.74
+        brake=Math.max(brake,.76)
+        this.heading[i]=Math.atan2(vy,vx)
+      }else if(near>2 && brake<.6 && !fighting && !flung && !air) {
         const edge=Math.sign(sy||this.file[i]||1)
         vy+=speed*.57*edge
       }
@@ -1970,12 +2023,12 @@ export class Battle {
   }
   /** Project overlapping pairs apart after motion. Each unordered pair is
    * visited once. At a river bank transfer the correction to the free body. */
-  private separate(reverse=false) {
+  private separate(reverse=false, local=false) {
     const {fine,fineNext,x,y,side,type}=this
     fine.fill(-1)
     for(let n=0;n<this.top;n++) {
       const i=reverse?this.top-n-1:n
-      if(!this.alive[i] || UNITS[type[i]].armor==='air')continue
+      if((local && !this.tight[i]) || !this.alive[i] || UNITS[type[i]].armor==='air')continue
       const fx=Math.floor(x[i]),fy=Math.floor(y[i]),r=UNITS[type[i]].r
       for(let cy=Math.max(0,fy-1);cy<=Math.min(H-1,fy+1);cy++)for(let cx=Math.max(0,fx-1);cx<=Math.min(W-1,fx+1);cx++) {
         for(let j=fine[cy*W+cx];j>=0;j=fineNext[j]) {
@@ -1983,11 +2036,11 @@ export class Battle {
           const d2=dx*dx+dy*dy
           if(d2>2.1)continue
           const other=UNITS[type[j]].r
-          const min=Math.min(1.44,r+other+.07)
+          const min=Math.min(1.44,r+other+(this.tight[i] || this.tight[j] ? .11 : .07))
           if(d2>=min*min)continue
           const d=Math.sqrt(d2)||.001
           if(!d2){ dx=i&1?.001:-.001;dy=j&1?.001:-.001 }
-          const impulse=Math.min(.32,min-d)/d
+          const impulse=Math.min(.32,(min-d)*(this.tight[i] && this.tight[j] ? 1.25 : 1))/d
           dx*=impulse;dy*=impulse
           const wi=(this.fighting[i]?1.65:1)*r, wj=(this.fighting[j]?1.65:1)*other
           let a=wj/(wi+wj),b=1-a

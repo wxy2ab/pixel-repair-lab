@@ -6,15 +6,20 @@ import { W,H } from '../src/web/minigames/flying-dragon-legion/maps.ts'
 import { mkdir,writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
-const mirrored=process.argv.includes('--mirror')
+const mirrorFlag=process.argv.includes('--mirror')
 const pairs=process.argv.includes('--pairs')
 const old=process.argv.includes('--previous')
+const comparison=process.argv.includes('--unmanaged')
+const routes=process.argv.includes('--routes')||process.argv.includes('--valley')
+const seeds=process.argv.includes('--valley')? [['bridges',11213,false],['bridges',12739,true]]
+  : [['isles',6143,false],['isles',7291,true],['bridges',8647,false],['lava',9781,false]]
+const slot=Number(process.argv.find(s=>s.startsWith('--slot='))?.slice(7)??-1)
 const limit=Number(process.argv[3]??930)
 const area=()=>({samples:0,close:0,queued:0,peak:0})
-function run(map,seed,side=0) {
+function run(map,seed,side=0,mirrored=mirrorFlag) {
   const mission={free:{mass:3000,map,side,band:'medium',mirror:mirrored,twist:'none'},seed}
-  // Replay v3 opening orders without the new reserve marker for comparison.
-  const game=new Sortie(mission,old?{version:3,march:true,tick:0,mission,commands:[]}:undefined)
+  // --previous predates field reserves. --unmanaged replays the first field reserve rules.
+  const game=new Sortie(mission,old||comparison?{version:3,march:true,fieldReserves:!old,tick:0,mission,commands:[]}:undefined)
   const orders={relief:0,advance:0,wing:0},wait=[],line=[],timing=[]
   let last=0
   const b=game.battle
@@ -28,6 +33,8 @@ function run(map,seed,side=0) {
   const waves=new Set(),advanced=new Set()
   let slams=0,peak=0,atStart=b.top,slowest=0
   const stopped=new Map()
+  const traffic={ridingBack:0,meeting:0,slowReturn:0,yielding:0,rerouted:0,clearance:0}
+  const avoiding=new Set(),rerouted=new Set()
   while(b.winner===null && b.time<limit) {
     game.advance()
     for(const e of b.fx) if(e.k==='slam')slams++
@@ -45,6 +52,10 @@ function run(map,seed,side=0) {
         for(const j of c.members)if(b.formationOf(j)===c)timing.push(last)
         waves.add(Math.floor(b.ticks/15))
       }
+      if(b.ticks<=900){
+        if(c.diverted)rerouted.add(c.id)
+        if(c.passing)avoiding.add(c.id)
+      }
       if(c.cover && b.fighting[i])covering.add(c.id)
       if(c.drill!=='wedge')continue
       if(c.maneuver===1||c.maneuver===2)wing.add(c.id)
@@ -57,11 +68,11 @@ function run(map,seed,side=0) {
       line.push(b.sides.map(s=>[s.count,Math.round(s.stats.earned)]))
     }
     if(b.ticks%5!==1)continue
-    for(const cell of cells)cell.length=0
+    if(b.ticks<=900)for(const cell of cells)cell.length=0
     const live=[]
     for(let i=0;i<b.top;i++)if(b.alive[i] && UNITS[b.type[i]].armor!=='air' && b.flung[i]<=b.time) {
       live.push(i)
-      cells[Math.floor(b.y[i])*W+Math.floor(b.x[i])].push(i)
+      if(b.ticks<=900)cells[Math.floor(b.y[i])*W+Math.floor(b.x[i])].push(i)
     }
     let atBridge=0,atGate=0
     for(const i of live) {
@@ -76,6 +87,7 @@ function run(map,seed,side=0) {
       if(deck>=0 && !crossings.has(key) && Math.abs(x-b.field.bridges[deck].at[0])<1) {
         lanes[deck][b.side[i]]++
         crossings.add(key)
+        if(b.ticks<=900)traffic.clearance++
       }
       if(b.ticks>900)continue
       const door=gates.some(g=>Math.abs(x-g.x)<=5 && Math.abs(y-g.y)<=6)
@@ -85,6 +97,18 @@ function run(map,seed,side=0) {
           for(const j of cells[v*W+u])if(i!==j && (x-b.x[j])**2+(y-b.y[j])**2<.36){close=true;break}
       const stuck=!b.fighting[i] && Math.hypot(x-b.px[i],y-b.py[i])*15<.45
       if(deck>=0||door){
+        // How often is an actual returning rider squeezed against a friendly
+        // file advancing into the same opening? Count samples, not pairs.
+        if(b.regroup[i]) {
+          traffic.ridingBack++
+          if(stuck)traffic.slowReturn++
+          let meeting=false
+          for(let v=Math.max(0,Math.floor(y)-2);v<=Math.min(H-1,Math.floor(y)+2)&&!meeting;v++)
+            for(let u=Math.max(0,Math.floor(x)-2);u<=Math.min(W-1,Math.floor(x)+2)&&!meeting;u++)
+              for(const j of cells[v*W+u])if(b.side[j]===b.side[i]&&!b.regroup[j]&&!b.fighting[j]&&
+                (b.side[j]?-1:1)*(b.x[j]-b.px[j])>.03 && (x-b.x[j])**2+(y-b.y[j])**2<1.25**2){meeting=true;break}
+          if(meeting)traffic.meeting++
+        }
         stopped.set(key,stuck?(stopped.get(key)??0)+1:0)
         slowest=Math.max(slowest,stopped.get(key))
       }else stopped.delete(key)
@@ -101,14 +125,17 @@ function run(map,seed,side=0) {
     all.peak=Math.max(all.peak,live.length)
   }
   for(const a of [all,bridge,gate])for(const name of ['close','queued'])a[name+'Pct']=+(a[name]*100/(a.samples||1)).toFixed(2)
-  const result={map,seed,side,mirrored,orders,last:timing.length===atStart?last:null,median:timing[Math.floor(atStart/2)]??null,wait,line,atStart,peak,seconds:+b.time.toFixed(2),winner:b.winner,lanes,all,bridge,gate,longestStop:+(slowest/3).toFixed(2),
+  traffic.yielding=avoiding.size
+  traffic.rerouted=rerouted.size
+  const result={map,seed,side,mirrored,traffic,orders,last:timing.length===atStart?last:null,median:timing[Math.floor(atStart/2)]??null,wait,line,atStart,peak,seconds:+b.time.toFixed(2),winner:b.winner,lanes,all,bridge,gate,longestStop:+(slowest/3).toFixed(2),
     flanking:wing.size,sweeps:sweeps.size,rear:rear.size,staged:holding.size,releaseSeconds:waves.size,cover:covering.size,
     slams,switched:switched.size,assemblies:assemblies.size,repeatRiders:repeats.size}
   console.log(JSON.stringify(result))
   return result
 }
-const report=pairs ? ['isles','bridges','lava'].flatMap((map,i)=>[0,1].map(side=>run(map,3031+i,side)))
-  : mirrored ? [run('isles',4051),run('isles',4052,1)]
+const report=routes ? seeds.flatMap(([map,seed,flip],i)=>slot<0||i===slot?[0,1].map(side=>run(map,seed,side,flip)):[])
+  : pairs ? ['isles','bridges','lava'].flatMap((map,i)=>[0,1].map(side=>run(map,3031+i,side)))
+  : mirrorFlag ? [run('isles',4051),run('isles',4052,1)]
   : ['isles','bridges','lava'].map((map,i)=>run(map,3031+i))
 if(process.argv[2]){
   await mkdir(dirname(process.argv[2]),{recursive:true})

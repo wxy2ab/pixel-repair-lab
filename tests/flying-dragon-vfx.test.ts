@@ -38,6 +38,7 @@ test('dragon plume follows the mouth, reaches its mark and only then raises grou
   assert.deepEqual([...jet.slice(0, 3)], mouth.asArray())
   assert.ok(Math.abs(jet[4] - 7) < .001)
   assert.equal(instances(solid, Shape.Gust).length, 0)
+  assert.equal(instances(solid, Shape.Cinders).length, 0)
   battle.fx.push({ k: 'impact', x: 28, y: 18, side: 1, a: 2, b: 0, n: 1, id: 'drake' })
   fx.begin(1.23, STEP)
   fx.breath(mouth, target, 'drake', 1, STEP, 0)
@@ -46,6 +47,11 @@ test('dragon plume follows the mouth, reaches its mark and only then raises grou
   const gust = instances(solid, Shape.Gust)[0]
   assert.equal(gust[0], 56)
   assert.equal(gust[2], 36)
+  const mark = instances(solid, Shape.Cinders)[0]
+  assert.equal(mark[0], 56)
+  assert.equal(mark[2], 36)
+  assert.ok(Math.abs(mark[3] - 1.23) < .001)
+  assert.deepEqual([...mark.slice(4, 7)], [0, 0, 0])
   battle.fx.length = 0
   const pause = solid['data'].slice()
   fx.begin(1.23, 0); fx.finish()
@@ -54,6 +60,17 @@ test('dragon plume follows the mouth, reaches its mark and only then raises grou
   fx.begin(8, STEP); fx.finish()
   assert.equal(scene.meshes.length, 2)
   assert.ok(scene.meshes.every(m => !m.isVisible))
+})
+
+test('lightning branches land in sequence and leave the troops visible', t => {
+  const { battle, fx, solid, sparks } = fixture(t)
+  battle.fx.push({ k: 'impact', x: 28, y: 18, side: 1, a: 2, b: 0, n: 1, id: 'wyvern' })
+  fx.begin(1, STEP); fx.finish()
+  const bolts = instances(sparks, Shape.Beam)
+  assert.ok(new Set(bolts.map(row => row[3])).size >= 3)
+  assert.ok(bolts.every(row => row[3] >= 1 && row[3] < 1.3))
+  assert.equal(instances(solid, Shape.Cinders).length, 1)
+  assert.equal(instances(solid, Shape.Flame).length, 0)
 })
 
 test('the second warden strike switches from a sword arc to a shield ring at contact', t => {
@@ -80,6 +97,7 @@ test('moving riders kick up short-lived dust and repeated slams share a patch of
     fx.begin(step * STEP, STEP); fx.finish()
   }
   assert.ok(instances(solid, Shape.Shard).length > 0)
+  assert.ok(instances(solid, Shape.Skid).some(row => Math.abs(row[4] + Math.cos(battle.heading[i])) < .0001))
   for (let n = 0; n < 3000; n++) {
     battle.fx.push({ k: 'slam', x: 29, y: 14, side: 0, a: 1.5, b: 1, n: 2, id: '' })
   }
@@ -92,11 +110,17 @@ test('moving riders kick up short-lived dust and repeated slams share a patch of
 test('reduced motion retains hit location while suppressing the billowing dust and glare', t => {
   const { battle, fx, solid, sparks } = fixture(t)
   Object.defineProperty(fx, 'reduced', { value: { matches: true } })
-  battle.fx.push({ k: 'slam', x: 29, y: 14, side: 1, a: 1.8, b: 1, n: 10, id: '' })
+  battle.fx.push({ k: 'slam', x: 29, y: 14, side: 1, a: 1.8, b: 1, n: 2, id: '0' })
   fx.begin(.4, STEP); fx.finish()
   assert.equal(instances(solid, Shape.Gust).length, 0)
   assert.equal(instances(sparks, Shape.Focus).length, 0)
   assert.equal(instances(sparks, Shape.Wave).length, 1)
+  assert.equal(instances(solid, Shape.Skid).length, 0)
+  assert.equal(instances(sparks, Shape.BowWave).length, 0)
+  battle.fx.length = 0
+  battle.fx.push({ k: 'impact', x: 28, y: 18, side: 1, a: 2, b: 0, n: 1, id: 'drake' })
+  fx.begin(.5, STEP); fx.finish()
+  assert.equal(instances(solid, Shape.Cinders).length, 0)
 })
 
 test('wingtip condensation follows each continuous dive independently', t => {
@@ -131,6 +155,12 @@ test('a galloping rider pushes the impact forward and thrown troops kick up dust
   assert.equal(wave.length, 1)
   assert.ok(Math.abs(wave[0][4] - Math.cos(angle)) < .00001)
   assert.ok(Math.abs(wave[0][6] - Math.sin(angle)) < .00001)
+  const wash = instances(solid, Shape.BowWave)[0]
+  const skid = instances(solid, Shape.Skid)[0]
+  assert.deepEqual(wash.slice(4, 7), wave[0].slice(4, 7))
+  assert.deepEqual(skid.slice(4, 7), wave[0].slice(4, 7))
+  assert.ok(wash[3] > wave[0][3] && wash[11] > wave[0][11])
+  assert.equal(instances(sparks, Shape.Wave).length, 0)
   assert.equal(instances(solid, Shape.Gust).length, 0)
   fx.begin(.91, STEP); fx.finish()
   fx.begin(.94, .03); fx.finish()

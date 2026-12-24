@@ -70,7 +70,7 @@ test('all troop clips and the mounted sprint fit the shared vertex animation lay
       assert.equal(width,model.positions!.length/3)
       assert.equal(atlas.length,width*height*4)
       assert.ok(width<=4096,unit.id)
-      assert.equal(height,mounted(unit.id) ? 6*(frames+1)+impactFrames+1:(alternates(unit.id) ? 5:4)*(frames+1))
+      assert.equal(height,mounted(unit.id) ? 6*(frames+1)+impactFrames+1:(alternates(unit.id) ? 6:4)*(frames+1))
       assert.ok(atlas.every(Number.isFinite),unit.id)
       const row=(n:number)=>atlas.subarray(n*width*4,(n+1)*width*4)
       for(const clip of [clips.walk,clips.swing,clips.fall]) {
@@ -89,6 +89,9 @@ test('all troop clips and the mounted sprint fit the shared vertex animation lay
       if(alternates(unit.id)) {
         const cut=row(clips.swing+3),hook=row(clips.hook+3)
         assert.ok(cut.some((v,i)=>i%4!==3 && Math.abs(v-hook[i])>.17),unit.id)
+        const wall=row(clips.wall+3)
+        assert.ok(wall.some((v,i)=>i%4===2 && model.matricesIndices![i-2]===J.handL && v-row(clips.walk+3)[i]>.22),
+          unit.id+' shield stays in front of the marching line')
       }
     }
   } finally {scene.dispose();engine.dispose()}
@@ -251,6 +254,23 @@ test('mounted impact plants the hooves before lifting the lance back to guard',(
       for(const pose of [lock,brake,raise])assert.ok(Math.abs(pose.hoof)<.001,id+' planted contact')
       assert.ok(brake.brow<lock.brow-.08,id+' brakes on the forelegs')
       assert.ok(raise.lance>lock.lance+1,id+' lifts the point clear')
+    }
+  } finally {scene.dispose();engine.dispose()}
+})
+
+test('front and rear paws keep clearance during the gathered phase of a gallop',()=>{
+  const engine=new NullEngine(),scene=new Scene(engine)
+  try {
+    const rig=new LegionRig(scene,'Gallop')
+    for(const id of ['wolf','boar'])for(const charge of [0,.5,1])for(let frame=0;frame<48;frame++) {
+      rig.pose(id,frame/48,0,1,0,0,0,0,charge)
+      rig.skeleton.prepare(true)
+      const m=rig.skeleton.getTransformMatrices(null)
+      const forward=(leg:number)=>{
+        const k=(J.pawFL+leg)*16
+        return m[k+2]*(leg%2 ? .24:-.24)+m[k+6]*.111+m[k+10]*(leg<2 ? .528:-.452)+m[k+14]
+      }
+      for(let side=0;side<2;side++)assert.ok(forward(side)-forward(side+2)>.28,id+' stride '+frame)
     }
   } finally {scene.dispose();engine.dispose()}
 })

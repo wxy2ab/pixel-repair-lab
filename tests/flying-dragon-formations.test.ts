@@ -3,7 +3,9 @@ import test from 'node:test'
 import { Battle } from '../src/web/minigames/flying-dragon-legion/engine'
 import { UNITS } from '../src/web/minigames/flying-dragon-legion/content'
 import { Sortie } from '../src/web/minigames/flying-dragon-legion/sortie'
+import { bound } from '../src/web/minigames/flying-dragon-legion/maneuvers'
 import { mobilize } from '../src/web/minigames/flying-dragon-legion/reserves'
+import { countQueues, orders, stations } from '../src/web/minigames/flying-dragon-legion/crossings'
 import { MAPS } from '../src/web/minigames/flying-dragon-legion/maps'
 
 function plain() {
@@ -275,6 +277,11 @@ test('paired hosts have equal purses, command cadence and opening rewards, while
     for(const total of prize)assert.ok(Math.abs(total-750)<.001)
     const tape=game.orders()
     assert.equal(tape.fieldReserves,true)
+    assert.equal(tape.rightOfWay,true)
+    assert.equal(new Sortie(mission,tape).battle.config.rightOfWay,true)
+    const unmanaged=new Sortie(mission,{...tape,rightOfWay:undefined})
+    assert.equal(unmanaged.orders().rightOfWay,undefined)
+    assert.equal(unmanaged.orders().fieldReserves,true)
     const previous=new Sortie(mission,{version:3,march:true,mission,tick:0,commands:[]})
     assert.equal(previous.battle.sides[1-side].gold,300)
     assert.equal(previous.battle.formationOf(0)!.prize,undefined)
@@ -304,4 +311,76 @@ test('a gap calls the nearest available reserve to the weak road and a loaded op
   assert.equal(c.call,'wing')
   assert.equal(c.waiting,false)
   for(const i of c.members)assert.equal(lanes[i],1)
+})
+
+test('the returning file uses the outer shoulder while reinforcements clear the bridge or the gate',()=>{
+  const setup={gold:0,eco:0,points:0,slots:0}
+  for(const [side,x,y] of [[0,42,13],[1,42,13],[1,59,13],[0,42,33],[1,59,33]] as const){
+    const b=new Battle({map:'isles',sides:[setup,setup],rightOfWay:true},11)
+    const dir=side?-1:1, outside=y===13?-1:1, road=y===13?0:1
+    const riders=b.deploy(side?'boar':'wolf',side,x+1.3*dir,y,1,road,3)!
+    const line=b.deploy(side?'warden':'talon',side,x-dir,y,1,road)!
+    b.ticks=27
+    riders.firstHit=1
+    riders.maneuver=3
+    const [i]=riders.members,[j]=line.members
+    b.step()
+    assert.equal(riders.maneuver,4)
+    assert.equal(riders.shoulder,outside)
+    assert.ok(b.passable(side,riders.rallyX,riders.rallyY))
+    const restored=Battle.resume(b.checkpoint())
+    let madeRoom=false, passed=false
+    for(let k=0;k<16;k++){
+      b.step()
+      restored.step()
+      madeRoom ||= !!line.passing
+      if((b.x[j]-b.x[i])*dir>0 && (b.y[i]-b.y[j])*outside>.8)passed=true
+      for(const n of [i,j])assert.ok(b.passable(side,b.x[n],b.y[n]))
+    }
+    assert.ok(madeRoom && passed)
+    assert.equal(line.road,road)
+    assert.deepEqual(restored.checkpoint(),b.checkpoint())
+  }
+})
+
+test('an active withdrawal diverts an uncommitted column and clears without leaving a permanent road penalty',()=>{
+  const setup={gold:0,eco:0,points:0,slots:0}
+  const b=new Battle({map:'isles',sides:[setup,setup],rightOfWay:true},71)
+  const list=stations(b.field)
+  const troop=b.deploy('wolf',0,42,13,5,0,3)!
+  const relief=b.deploy('talon',0,19,20,6,0)!
+  troop.maneuver=4
+  countQueues(list,b)
+  assert.equal(list[0].returning?.[0],5)
+  assert.equal(list[0].returning?.[1],0)
+  assert.equal(list[1].returning?.[0],0)
+  list[0].load[0]=34
+  assert.equal(orders(list,relief,b,false),undefined)
+  relief.automatic=true
+  assert.equal(orders(list,relief,b,true),undefined)
+  assert.equal(relief.road,0)
+  assert.equal(orders(list,relief,b,false),0)
+  assert.ok(relief.diverted)
+  assert.equal(relief.road,1)
+  troop.maneuver=5
+  countQueues(list,b)
+  assert.equal(list[0].returning?.[0],0)
+})
+
+test('the last rank clears the gate before the company slows to cover a busy bridge',()=>{
+  const setup={gold:0,eco:0,points:0,slots:0}
+  const battle=new Battle({map:'bridges',sides:[setup,setup],rightOfWay:true},13)
+  const list=stations(battle.field)
+  const file=battle.deploy('gunner',1,54.5,13,10,0)!
+  file.parity=0
+  file.pace=.58
+  list[0].inside[1]=90
+  bound(file,battle,list)
+  assert.ok(!file.cover && file.pace>.8)
+  file.x=51.2
+  bound(file,battle,list)
+  assert.ok(file.cover && file.pace<.5)
+  battle.ticks=21
+  bound(file,battle,list)
+  assert.ok(file.bound && !file.cover)
 })

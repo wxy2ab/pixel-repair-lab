@@ -103,6 +103,8 @@ test('launch, impact, pause and demolition are visual only at Twin Bridges', t =
   const dragon=scene.getMeshByName('wyvern-'+nest.id)!
   const throat=dragon.skeleton!.bones.find(b=>b.name==='throat')!
   const frill=dragon.skeleton!.bones.find(b=>b.name==='frill1')!
+  const eyes=dragon.skeleton!.bones.filter(b=>b.name.startsWith('iris'))
+  const resting=eyes.map(eye=>eye.position.clone())
   let high=start.y, firstHit=false, impactTick=-1, braced=false, charged=false
   for (let tick=0;tick<107;tick++) {
     game.advance()
@@ -135,6 +137,11 @@ test('launch, impact, pause and demolition are visual only at Twin Bridges', t =
       const jaw=dragon.skeleton!.bones.find(b=>b.name==='jaw')!
       assert.ok(jaw.rotation.x>.65)
       const head=dragon.skeleton!.bones.find(b=>b.name==='head')!
+      assert.equal(eyes.length,2)
+      eyes.forEach((eye,i)=>{
+        assert.ok(eye.position.z>resting[i].z+.02)
+        assert.ok(Math.abs(eye.position.x)<Math.abs(resting[i].x))
+      })
       const upper=head.getAbsolutePositionFromLocal(new Vector3(0,-.19,1.49),dragon)
       const lower=jaw.getAbsolutePositionFromLocal(new Vector3(0,-.07,1.209),dragon)
       const gap=Vector3.Distance(upper,lower)
@@ -157,6 +164,7 @@ test('launch, impact, pause and demolition are visual only at Twin Bridges', t =
     reference.clearEffects()
   }
   assert.ok(firstHit && braced)
+  eyes.forEach((eye,i)=>assert.ok(eye.position.equalsWithEpsilon(resting[i])))
   assert.ok(flight.positions.get(nest.id)!.equalsWithEpsilon(start))
   assert.deepEqual(battle.checkpoint(),reference.battle.checkpoint())
   assert.equal(game.issue(['demolish',nest.id]),null)

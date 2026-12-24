@@ -19,8 +19,10 @@ export const frames=12
 export const impactFrames=5
 export const clips = {
   walk:0, swing:frames+1, idle:2*(frames+1), fall:3*(frames+1),
-  // Riders and swordsmen never need one another's optional clips.
+  // The last two loops are shared slots. Infantry close their shield
+  // line at a run while mounted troops peel off to regroup.
   charge:4*(frames+1), hook:4*(frames+1), regroup:5*(frames+1),
+  wall:5*(frames+1),
   impact:6*(frames+1),
 }
 export const alternates=(id:string)=>id==='talon'||id==='warden'
@@ -33,15 +35,17 @@ export const packDirection=(x:number,y:number,z:number)=>encodeAxis(x)*65536+enc
 export function bake(rig:LegionRig,id:string,data:VertexData) {
   const positions=data.positions!,normals=data.normals!,indices=data.matricesIndices!
   const count=positions.length/3, width=count
-  const horse=mounted(id),height=horse ? clips.impact+impactFrames+1:(frames+1)*(alternates(id) ? 5:4)
+  const horse=mounted(id),height=horse ? clips.impact+impactFrames+1:(frames+1)*(alternates(id) ? 6:4)
   const atlas=new Float32Array(width*height*4)
   for(let row=0;row<height;row++) {
     const p=(row%(frames+1))/frames, swing=row>=clips.swing && row<clips.idle
     const extra=row>=clips.charge,fall=row>=clips.fall&&!extra
-    const regroup=row>=clips.regroup,hook=extra&&!horse
+    const regroup=row>=clips.regroup,hook=extra&&!horse&&!regroup
     if(row>=clips.impact) {
       const impact=1-(row-clips.impact)/impactFrames
       rig.pose(id,.21,0,0,0,0,0,0,0,0,0,impact)
+    } else if(!horse && row>=clips.wall) {
+      rig.pose(id,p,0,1,0,p*turn,0,0,1)
     } else rig.pose(id,p,hook ? 1+p:swing ? p:0,row<clips.swing||extra&&horse ? 1:0,
       swing||hook ? 1:0,p*turn,0,fall ? p:0,extra&&horse&&!regroup ? 1:0,regroup ? 1:0)
     rig.skeleton.prepare(true)
@@ -84,6 +88,7 @@ void main() {
   float f = fract(cycle.x);
   vec4 startPose = texture2D(poses,uv), endPose = texture2D(poses,uv+dy);
   vec3 p = mix(startPose.xyz,endPose.xyz,f);
+  if(color.a>1.5 && cycle.y<1.5) p=vec3(0.,1.25,0.);
   vec3 n = mix(decodeDirection(startPose.w),decodeDirection(endPose.w),f);
   float chilled=step(1.5,cycle.w);
   float recoil=(cycle.w-2.*chilled)*clamp(p.y-.25,0.,1.72);

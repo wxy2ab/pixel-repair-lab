@@ -25,6 +25,9 @@ export interface Company {
   turnY:number
   lockUntil:number
   firstHit:number
+  passing?:boolean
+  diverted?:boolean
+  shoulder?:number
   rallyX:number
   rallyY:number
   rounds:number
