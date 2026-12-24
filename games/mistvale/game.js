@@ -13,6 +13,7 @@
   const tideFreeKey='mistvale:tide:skirmish:v1'
   const voyageKey='mistvale:expedition:v1'
   const bookKey='mistvale:stories:v1'
+  const rivalKey='mistvale:rival:v1'
   const prefs=station?'mistvale:station:prefs':'mistvale:prefs'
   const dialog=$('#modal')
   let lang='zh', fast=false, stored=true
@@ -21,6 +22,8 @@
   let voyageSave, pilot='', quiet=false, style='balanced', focus=0, history=[]
   let bookSave, choice, cast='',heroMode='assist'
   let tideSave, tideTrialSave
+  // The match of 对手模式 that is on the board, or null in every other mode. It carries out all commands itself.
+  let rival=null, rivalSave, swift=false, resting=false
   const chronicles=new Map()
   const bookSlot=(id,trial=false)=>'mistvale:'+id+(trial?':skirmish':'')+':v1'
   let superPilot=false, villageTaps=0, goldTaps=0
@@ -59,12 +62,15 @@
   const terrain=()=>T({'.':'草地',r:'道路',v:'村庄',f:'森林',h:'山丘',m:'险峰',w:'浅水',b:'石桥',c:'城墙',k:'主堡'},
     {'.':'Grass',r:'Road',v:'Village',f:'Forest',h:'Hills',m:'Peak',w:'Ford',b:'Bridge',c:'Rampart',k:'Keep'})
   const get=id=>s.units.find(u=>u.id===id)
-  const lord=()=>s.units.find(u=>!u.side&&u.type==='leader')
+  // In a match that asks for every unit, an army fights on after its lord has fallen.
+  const fightsOn=()=>!!rival&&s.config.victory==='eliminate'
+  const lord=()=>s.units.find(u=>!u.side&&u.type==='leader')??(rival?s.units.find(ally):undefined)
   const active=()=>s.phase==='playing'&&!s.side&&!busy
   const ally=u=>u&&!u.side
   const map=()=>M.mapOf(s)
   const known=p=>M.explored(s,p)
-  const difficultyName=()=>M.difficultyNames(T)[M.difficultyOf(s)]
+  const tempo=()=>rival&&swift?T('跳过','Off'):fast?'3.5×':'1×'
+  const difficultyName=()=>rival?M.rivalLevel(T,rival.level):M.difficultyNames(T)[M.difficultyOf(s)]
   const episode=()=>s.config?.book?.chapters[s.chapter]
   const tide=()=>s.campaign==='tide'
   const tideTitle=()=>T('逆潮十二夜','Twelve Nights Against the Tide')
@@ -135,6 +141,7 @@
       fast=p.fast===true; M.soundOn=p.sound!==false
       quiet=p.quiet!==false
       superPilot=p.superPilot===true
+      swift=p.swift===true
       if(['manual','assist','full'].includes(p.heroMode))heroMode=p.heroMode
       board.grid=p.grid!==false
       $('#minibox').hidden=p.hideMap??(window.innerWidth<=760||window.innerHeight<=560)
@@ -142,9 +149,14 @@
     if(station)lang=params.get('lang')==='en'?'en':'zh'
   }
   function remember(){
-    try{localStorage.setItem(prefs,JSON.stringify({lang,fast,quiet,heroMode,superPilot,sound:M.soundOn,grid:board.grid,hideMap:$('#minibox').hidden}))}catch{stored=false}
+    try{localStorage.setItem(prefs,JSON.stringify({lang,fast,quiet,heroMode,superPilot,swift,sound:M.soundOn,grid:board.grid,hideMap:$('#minibox').hidden}))}catch{stored=false}
   }
+  const legible=(log,state)=>Array.isArray(log)&&log.length<=50&&log.every(e=>
+    e&&Number.isInteger(e.side)&&e.side>=0&&e.side<state.gold.length&&
+    Number.isInteger(e.round)&&e.round>=1&&e.round<=state.round&&
+    ['zh','en'].every(l=>typeof e.text?.[l]==='string'&&e.text[l].length<=180&&!/[<>&]/.test(e.text[l])))
   function encode(base=initial,state=s,log=history){
+    if(rival)return JSON.stringify({...rival.store(),log})
     return JSON.stringify({version:1,landRules:2,atlas:state.atlas??3,initial:base,state,log,...(free()?{trial:true}:{})})
   }
   function decode(text){
@@ -172,16 +184,13 @@
       JSON.stringify(data.initial.config)!==JSON.stringify(data.state.config)||
       JSON.stringify(data.initial.lineage)!==JSON.stringify(data.state.lineage)) throw Error('Save')
     if(level&&(data.state.config||data.state.campaign||data.state.chapter!==level-1))throw Error('Wrong chapter')
-    if(!Array.isArray(data.log)||data.log.length>50||!data.log.every(e=>
-      e&&Number.isInteger(e.side)&&e.side>=0&&e.side<data.state.gold.length&&
-      Number.isInteger(e.round)&&e.round>=1&&e.round<=data.state.round&&
-      ['zh','en'].every(l=>typeof e.text?.[l]==='string'&&e.text[l].length<=180&&!/[<>&]/.test(e.text[l]))
-    ))data.log=[]
+    if(!legible(data.log,data.state))data.log=[]
     return data
   }
   function save(){
     const raw=encode()
-    if(slot===bookKey)bookSave=raw
+    if(rival)rivalSave=raw
+    else if(slot===bookKey)bookSave=raw
     else if(slot===voyageKey)voyageSave=raw
     else if(slot===tideKey)tideSave=raw
     else if(slot===tideFreeKey)tideTrialSave=raw
@@ -190,20 +199,24 @@
     else campaignSave=raw
     try{
       localStorage.setItem(slot,raw)
-      if(!level)localStorage.setItem('mistvale:mode',book()?s.campaign+(free()?'-trial':''):slot===bookKey?'story':slot===voyageKey?'expedition':
+      if(!level)localStorage.setItem('mistvale:mode',rival?'rival':book()?s.campaign+(free()?'-trial':''):slot===bookKey?'story':slot===voyageKey?'expedition':
         slot===tideKey?'tide':slot===tideFreeKey?'tide-trial':slot===freeKey?'trial':'campaign')
       stored=true
     }
     catch{if(stored)tell(T('浏览器禁止存储，请从菜单导出存档。','Storage blocked. Export a save from the menu.'));stored=false}
   }
-  function download(){M.downloadJSON(`Mistvale-${book()?s.campaign+'-':tide()?'Tide-':''}${s.chapter+1}-${s.round}.json`,encode())}
+  function download(){M.downloadJSON(rival?`Mistvale-Rival-${s.config.seed}-${s.round}.json`:
+    `Mistvale-${book()?s.campaign+'-':tide()?'Tide-':''}${s.chapter+1}-${s.round}.json`,encode())}
   $('#savefile').onchange=async e=>{
     const file=e.target.files[0]
     e.target.value=''
     if(!file)return
     try{
-      if(file.size>500000)throw Error()
-      const data=decode(await file.text())
+      // A match lists every command of all armies. decode() keeps the smaller limit for the other modes.
+      if(file.size>3000000)throw Error()
+      const text=await file.text(),match=JSON.parse(text)
+      if(match?.rival)return importRival(match)
+      const data=decode(text)
       if(page!=='menu')return
       const dest=level?mainSlot:data.state.config?.book?bookKey:data.state.config?voyageKey:
         M.bookOf(data.state)?bookSlot(data.state.campaign,data.trial):
@@ -216,9 +229,11 @@
         T('。确认替换「'+name+'」进度？','. Replace the '+name+' save?'),()=>{slot=dest;start(data.initial,data.state,false,data.log)})
     }catch{tell(T('存档不完整或版本不兼容。原进度已保留。','Invalid save. Current progress is intact.'));menu(T('无法载入该存档，请检查文件。','Could not read the save file.'))}
   }
-  function start(base,current=structuredClone(base),intro=false,log=[]){
+  function start(base,current=structuredClone(base),intro=false,log=[],match=null){
     rematches.restart(base===initial&&s?.phase==='lost')
     leaveLargeMap()
+    rival?.close()
+    rival=match;resting=false
     resetTaps()
     close()
     initial=base;s=current;cast=''
@@ -233,6 +248,7 @@
     board.reveal(selected)
     save();render()
     if(s.phase!=='playing')finale()
+    else if(rival&&intro)M.showRivalBrief(ui(),rival,goals(),!!s.side)
     else if(s.side) box('resume',T('敌方回合','Enemy turn'),`<p>${L(map().title)} · ${T('回合','Round')} ${s.round}</p>${btn('resume',T('继续对局','Continue'),'gold')}`,true)
     else if(intro)story()
   }
@@ -261,6 +277,7 @@
     campaignSave=data?JSON.stringify(data):undefined
     // A numbered game has its own save and never resumes a different game mode.
     if(!level) data=restoreOptional(data)
+    if(!level&&restoreRival())return
     if(data)start(data.initial,data.state,false,data.log)
     else start(M.newGame(level?level-1:0))
     if(error||!stored)tell(T('未能读取存档。可在菜单中手动导入或导出。','Save unavailable. Import or export from the menu.'),4500)
@@ -344,6 +361,7 @@
     const shelf=T('种族战役','Campaigns')
     $('#tools').innerHTML=(level?'':`<button class="glyph" data-do="chronicles" aria-label="${shelf}" title="${shelf}">${icon('book')}<span>${shelf}</span></button>`+
       `<button class="glyph" data-do="tide" aria-label="${tideTitle()}" title="${tideTitle()}">${wave}<span>${T('逆潮十二夜','Tidekin')}</span></button>`+
+      `<button class="glyph" data-do="rival" aria-label="${T('对手模式','Rival match')}" title="${T('对手模式','Rival match')}">${icon('blade')}<span>${T('对手模式','Rivals')}</span></button>`+
       `<button class="glyph" data-do="author" aria-label="${author}" title="${author}">${icon('quill')}<span>${author}</span></button>`+
       `<button class="glyph" data-do="random" aria-label="${T('随机战役','New expedition')}" title="${T('随机战役','New expedition')}">${icon('dice')}<span>${T('随机战役','Expedition')}</span></button>`)+glyph('help','help',T('玩法指南','How to play'))+
       glyph('sound',M.soundOn?'sound':'mute',M.soundOn?T('静音','Mute'):T('开启音效','Sound on'))+
@@ -371,10 +389,12 @@
       (map().docks?.length||s.shifts||s.domains?shortcut('world','grid',T('地标','Sites')):'')+
       (s.puzzles?shortcut('puzzles','puzzle',T('机关','Shrines'),M.puzzleCount(s)+'/4'):'')+
       (s.commands?shortcut('orders','flag',T('军令','Orders'),s.commands[0].points):'')+
-      shortcut('autoplay','pilot',pilotName())
+      (rival?'':shortcut('autoplay','pilot',pilotName()))
     const auto=bar.querySelector('[data-do="autoplay"]')
-    auto.disabled=!active()
-    auto.classList.toggle('super-pilot',superPilot)
+    if(auto){
+      auto.disabled=!active()
+      auto.classList.toggle('super-pilot',superPilot)
+    }
     for(const c of bar.querySelectorAll('canvas'))c.getContext('2d').drawImage(M.stamp(c.dataset.goods),0,0)
   }
   function roster(){
@@ -427,6 +447,7 @@
     exploration()
     const chapter=book()?`<small class="sea-chapter"><span>${L(book().title)} · </span>${free()?T('自由 ','Free '):''}${s.chapter+1}/${length()} · ${difficultyName()}</small>`:
       tide()?`<small class="sea-chapter">${free()?`<span>${T('逆潮','Tidekin')} · </span>${T('自由','Free')}`:T('逆潮','Tidekin')} ${s.chapter+1}/${length()} · ${difficultyName()}</small>`:
+      rival?`<small>${T('对手模式','Rival match')} · ${difficultyName()}</small>`:
       `<small>${s.config?M.modeLabel(T,M.stageConfig(s.config,s.chapter).mode)+' · '+(s.chapter+1):free()?T('自由 · ','Free · ')+(s.chapter+1):num(s.chapter)} / ${length()} · ${difficultyName()}</small>`
     $('#mission').innerHTML=`<div>${chapter}<strong>${L(map().title)}</strong></div>${icon('book')}`
     $('#mission').title=T('战役简报','Chapter briefing')
@@ -465,19 +486,29 @@
           ${promote?btn('promote',icon('star')+T('选择晋升','Promote'),'gold promote'):''}</div>`:''}`
     }else detail.innerHTML=realmGuide(board.z)
     const enemy=s.side&&s.phase==='playing'
+    const mind=rival&&s.phase==='playing'?M.rivalMind(ui(),rival):''
     const anchor=can&&M.duskRecall(s,u)?M.duskAnchor(s,u):null
     const recall=anchor?`<button class="btn recall" data-do="recall" title="${T('回到本轮起点并结束行动','Return to the starting hex and end action')} · ${where(anchor.z)} ${anchor.x+1}, ${anchor.y+1}">${icon('moon')}${T('归影','Recall')}</button>`:''
     $('#actions').innerHTML=pilot?
       `<div class="waiting">${icon('pilot')}${superPilot?pilotName():T('托管中','Autoplay')} · ${army(s.side)}</div>${btn('stop',icon('stop')+T('停止托管','Stop autoplay'),'gold')}`:
       enemy ?
-      `<div class="waiting">${icon('turn')}${army(s.side)}</div>${btn('fast',icon('fast')+T('动画速度 ','Animation speed ')+(fast?'3.5×':'1×'))}` :
+      mind&&rival.waiting?mind+btn('hurry',icon('end')+T('不等了，直接开战','Stop planning, start now')):
+      `<div class="waiting">${icon('turn')}${army(s.side)}</div>${btn('fast',icon('fast')+T('动画速度 ','Animation speed ')+tempo())}` :
       s.phase!=='playing'?btn('result',T('查看结算','Results'),'gold'):
       cast?btn('cancel',T('取消施放','Cancel cast'))+btn('profile',T('选择目标','Targets'),'gold'):
       recruit?btn('cancel',T('取消招募','Cancel recruitment')) :
-      `<div class="row">${btn('recruit',icon('recruit')+T('招募','Recruit')+
+      `${mind}<div class="row">${btn('recruit',icon('recruit')+T('招募','Recruit')+
         (map().fieldCap?`<small class="army-cap${M.atCapacity(s)?' full':''}" title="${capRule()}">${capacity()}</small>`:''),'',!can)}${recall}${btn('next',icon('next')+T('下一队','Next unit'),'',!can)}</div>
       ${btn('end',T('结束回合','End turn')+icon('end'),'gold',!can)}`
     hover(hovered)
+  }
+  // The rivals have thought a little further. Only their line changes, whatever the player is doing.
+  function thought(){
+    if(!rival)return
+    if(!s.side||rival.waiting)save()
+    const line=$('#actions .rival-mind'),mind=M.rivalMind(ui(),rival)
+    if(line&&mind)line.outerHTML=mind
+    else if(line&&!rival.waiting&&!s.side)line.remove()
   }
   function daylight(){
     const legacy=s.atlas===2||s.vintage
@@ -529,6 +560,7 @@
     let line=''
     if(s.phase==='playing'){
       if(pilot)line=pilotName()+T('中 · 点击接管或按 Esc 停止',' · Press Esc to stop')
+      else if(rival?.waiting)line=army(s.side)+T('还在推演开局。推演得越久，开局选得越准。',' is still planning. The longer it plans, the better its opening.')
       else if(s.side)line=army(s.side)+T('正在行动',' is moving')
       else if(board.overviewing)line=T('全图 · 点选区域放大','Overview · Select an area to zoom in')
       else if(recruit)line=T('选择金色城墙格部署新兵','Choose a golden rampart to deploy')
@@ -603,7 +635,8 @@
     const {level,side,hp,failed}=defense
     const site=M.townSites(s).find(q=>same(q,p))
     const rank=M.fortRanks[level]
-    const result=failed?(unit.type==='leader'?T('领主将阵亡，本局失败。','Your lord will fall and the battle will be lost.'):
+    const result=failed?(unit.type==='leader'?(fightsOn()?T('领主将阵亡，之后不能再招募部队。','Your lord will fall, and you can recruit no more troops.'):
+      T('领主将阵亡，本局失败。','Your lord will fall and the battle will be lost.')):
         T('这支部队将阵亡，敌军仍将控制据点。','This unit will fall. The enemy will keep the site.')):
       (hp?T('存活并占领据点。','The unit survives and captures the site.'):
         T('消耗不死鸟之羽，复活后占领据点。','The Phoenix Plume will be spent to revive the unit and claim the site.'))+
@@ -667,17 +700,26 @@
   }
 
   async function apply(action,skip=false){
-    const before=s, after=structuredClone(before)
-    const events=M.act(after,action)
+    const before=s,done=rival?rival.act(action):null
+    const after=rival?done?.state:structuredClone(before)
+    const events=rival?done?.events:M.act(after,action)
     if(!events)return false
-    undo=['move','travel'].includes(action.kind)&&!before.side?{state:before,id:action.id,history:history.slice()}:null
+    const past={state:before,id:action.id,history:history.slice()}
+    undo=(rival?rival.canUndo:['move','travel'].includes(action.kind)&&!before.side)?past:null
     const id=['recruit','hireHero'].includes(action.kind)?events[0].id:action.id??selected?.id
-    carryLargeMap(before,before.side||commanderActive()?after:null)
+    if(!rival)carryLargeMap(before,before.side||commanderActive()?after:null)
     s=after
     const current=get(id)
     selected=current&&known(current)?current:lord()
     record(before,events)
-    save()
+    if(rival&&before.side){
+      // The record of a match grows by whole turns, so a rival never resumes in the middle of its own.
+      if(!s.side||s.phase!=='playing')save()
+      // What nobody sees takes no time, and trading needs no pause.
+      const seen=events.filter(e=>M.fogVisible(s,e,before))
+      if(!seen.length||swift)return events
+      if(seen.some(e=>e.kind!=='economy'&&e.kind!=='turn'))await downtime(fast?25:90)
+    }else save()
     // Only a winning move counts. Restoring or importing a result must not clear a level.
     if(level&&s.phase==='won')station.onComplete?.()
     recruit=null;hovered=null;cast=''
@@ -729,8 +771,31 @@
     else if(!before.side&&action.kind==='encounter')tell(T('守护者只会攻击袭击者或指定目标。可在交涉中查看。','The guardian targets attackers and assigned units only. Inspect its orders to see who is at risk.'),3500)
     return events
   }
+  // The turns of the rivals, until the player is to move again or the match is over.
+  async function rivalTurns(news){
+    const match=rival
+    let shown
+    while(match===rival&&s.phase==='playing'&&s.side){
+      const view=s.side+'/'+match.waiting
+      if(shown!==view){
+        shown=view
+        render()
+        // Let the page draw between two turns that nobody has seen.
+        await downtime(0)
+      }
+      // The board stands still while the player reads a dialog.
+      for(;dialog.open&&match===rival;await downtime(80))resting=true
+      if(match!==rival)return
+      resting=false
+      const command=await match.next()
+      if(!command||match!==rival)return
+      const change=await apply(command)
+      if(change)news.push(...change.filter(e=>e.kind==='terrain'&&M.fogVisible(s,e,s)))
+    }
+  }
   async function perform(action,callback){
     if(busy)return
+    const match=rival
     busy=true; first=false;cast=''
     close()
     const old=selected
@@ -741,7 +806,16 @@
     const events=action?await apply(action,refit):[]
     const terrainNews=events?.filter(e=>e.kind==='terrain')??[]
     let steps=0, turn=s.side, round=s.round, qTurn=null, doctrine
-    while(s.phase==='playing'&&(s.side||pilot)){
+    if(rival)try{await rivalTurns(terrainNews)}
+    catch(e){
+      console.error(e)
+      busy=false
+      render()
+      return box('resume',T('对手没有应答','No answer from the rival'),`<p>${T('进度已保存。可以再试一次，或刷新页面。','Your progress is saved. Try again or reload the page.')}</p>${btn('resume',T('再试一次','Try again'),'gold')}`,true)
+    }
+    // Another game has been opened while a rival was thinking.
+    if(match!==rival)return
+    while(!rival&&s.phase==='playing'&&(s.side||pilot)){
       if(turn!==s.side||round!==s.round){
         steps=0;turn=s.side;round=s.round;qTurn=null
         if(!s.side&&pilot==='once')break
@@ -928,7 +1002,7 @@
       if(i&&!M.battle(map()))return ''
       const troops=s.units.filter(u=>u.side===i&&known(u))
       const target=troops.find(u=>u.type==='leader')||troops[0]
-      const styleName=T({raider:'突袭',warden:'守备',settler:'扩张',mystic:'秘术'},{raider:'Raider',warden:'Warden',settler:'Settler',mystic:'Mystic'})[map().tactics?.[i]]
+      const styleName=rival?'':T({raider:'突袭',warden:'守备',settler:'扩张',mystic:'秘术'},{raider:'Raider',warden:'Warden',settler:'Settler',mystic:'Mystic'})[map().tactics?.[i]]
       return `<div class="army-report"><b style="color:${M.colors[i]}">${army(i)}${styleName?' · '+styleName:''}</b>
         <small>${s.fog&&i?T('已发现部队 ','Spotted units ')+troops.length:
           T('部队 ','Units ')+troops.length+'　'+T('村庄 ','Villages ')+Object.values(s.villages).filter(n=>n===i).length+(s.eco?'　'+T('建筑 ','Town ')+M.ecoCount(s,i):'')}</small>
@@ -1077,13 +1151,70 @@
     if(plan?.reason)dialog.querySelector('.pilot-reason').textContent=L(plan.reason)
     if(largeMap)paintLargeMapSwitch()
   }
+  // A match against the strong AI. The rivals think in the background, so the board is ready at once.
+  function openRival(raw,intro=false){
+    const match=M.rivalMatch(raw,thought)
+    slot=rivalKey
+    start(match.initial,match.state,intro,legible(raw.log,match.state)?raw.log:[],match)
+    match.warm()
+  }
+  const newRival=draft=>openRival({setup:M.rivalSetup(draft)},true)
+  const savedMatch=()=>rivalSave?JSON.parse(rivalSave):null
+  const unfinished=()=>!!rivalSave&&!savedMatch().over
+  // Ask before a match that has begun, or one that could not be read, makes room for a new one.
+  function replaceRival(launch){
+    if(rivalSave?unfinished()&&savedMatch().trace.length:hasSlot(rivalKey))
+      confirmBox(T('对手模式','Rival match'),T('放弃没下完的那一局，开始新的对局？其他战役的进度均保留。','Give up the unfinished match and start a new one? All campaign saves are kept.'),launch)
+    else launch()
+  }
+  function showRivals(){
+    M.showRivalSetup(ui(),draft=>replaceRival(()=>newRival(draft)),
+      M.rivalDraft({...savedMatch()?.setup?.draft,seed:undefined}),{resume:unfinished()})
+  }
+  function resumeRival(){
+    if(rival){
+      close()
+      if(s.phase!=='playing')finale()
+      return
+    }
+    try{openRival(savedMatch())}
+    catch(e){
+      console.error(e)
+      tell(T('这局对局来自不同版本，无法继续。','This match is from another version and cannot go on.'),4000)
+    }
+  }
+  function restoreRival(){
+    try{
+      const raw=localStorage.getItem(rivalKey)
+      if(!raw)return false
+      const match=JSON.parse(raw)
+      if(match.rival!==1)return false
+      rivalSave=raw
+      if(localStorage.getItem('mistvale:mode')!=='rival')return false
+      openRival(match)
+      return true
+    }catch(e){
+      // An unreadable match stays where it is and does not block the campaigns.
+      console.error(e)
+      rivalSave=undefined
+      return false
+    }
+  }
+  function importRival(raw){
+    if(level)throw Error('Wrong chapter')
+    const match=M.rivalMatch(raw),title=L(M.mapOf(match.state).title),{round}=match.state
+    match.close()
+    if(page!=='menu')return
+    confirmBox(T('载入进度','Import save'),`${title} · ${T('回合','Round')} ${round}`+
+      T('。确认替换「对手模式」进度？','. Replace the rival match?'),()=>openRival(raw))
+  }
   function randomCampaign(){
     const launch=c=>{
       const begin=()=>{const state=M.createExpedition(c);slot=voyageKey;start(state,undefined,true)}
       if(voyageSave)confirmBox(T('开启随机战役','New expedition'),T('仅替换上次随机战役，主线和自由局保留。','Replace the expedition save? Campaign and free play are kept.'),begin)
       else begin()
     }
-    M.showGenerator(ui(),launch,episode()?undefined:s.config)
+    M.showGenerator(ui(),launch,rival||episode()?undefined:s.config)
   }
   function author(){
     M.showAuthor(ui(),config=>{
@@ -1323,6 +1454,7 @@
     }
   }
   function story(turning=false){
+    if(rival)return M.showRivalBrief(ui(),rival,goals())
     if(episode())return M.showJournal(ui(),turning)
     const ch=map(),hero=ch.speaker==='leader'?lord():M.twilightUnit(s,{type:ch.speaker,side:0})
     box('story',num(s.chapter)+'　'+L(ch.title),`${ch.theme?M.chapterBrief({...ui(),openingArmy:initial.units},ch):vista()}
@@ -1347,6 +1479,7 @@
       ['AI 编剧','点羽毛笔，选独立地图或连续战役。可以试玩离线剧本、接入模型，或复制提示词给其他 AI，再粘贴剧本。预览时切换上章选择，对比桥位和任务。剧本与战局进度分开导出。'],
       ['故事战役','点「任务」定位两面金边旗帜。探访可换队，护送要同一队，双点驻守需同时到位。还要达成本图的其他目标。章末决定后续路线，领主和随行老兵保留训练。'],
       ['四种战役','点骰子生成随机战役。战略可选击败领主或全歼。经营还需控制指定数量的建筑。解谜没有敌人。混合模式需要同时完成所选目标。点任务栏查看各方兵力、建筑与战报。'],
+      ['对手模式','在菜单选「对手模式」，与一到三个强力 AI 同图对战。它们在后台推演开局，你可以先走第一回合。轮到还没想好的对手时，可以点「不等了，直接开战」。没有揭开新地形的移动可以撤销。动画速度的第三档会跳过对手的回合。对局自动保存，赛后公布对手的打法。'],
       ['特色兵种','每族有两支特色兵种。种族战役中，允许招募的章节会在招募页注明所需的一级特色建筑。新建的战斗远征可直接招募。种族图鉴列出弱点和应对方法。英雄组合能借用招式，兵种的坐骑、阵型与专属战术仍归原部队。'],
       ['城建与军令','小旗标出固定产地，站上后持续产出。散落物资每三回合补充。资源足够且满足条件时，可在同一回合连续建设、升级、训练、制作、交易和推进工程。地图设有次数上限时，城建面板会显示剩余次数。远征中可向身边友军发布军令，控制两座村庄可加快恢复指挥点。'],
       ['据点防御','打开「城建 → 据点」，为己方村庄、固定产地和建筑加固。三档防御在敌军进驻时分别反击 8、16、26 点。只有活下来的部队能夺取据点。易主后防御清零，建筑回到一级并清除分支。每次加固计一次建设。'],
@@ -1387,6 +1520,7 @@
       ['Story campaigns','Open Quest to locate the flags. A relay allows handoffs. An escort requires one unit. Hold both posts simultaneously for twin posts. Meet the other objectives too. Choose a route at each chapter end. Returning veterans keep their training.'],
       ['Realm travel','Maps spanning multiple realms have view buttons at the top left. Stand on a gate with at least 1 move left and use the travel button. Tunnels cost 1 move. Lifts spend all moves but keep your attack. Rifts end your action. Exits must be clear.'],
       ['Expeditions','Roll the dice to set up a campaign. Defeat rival lords or all forces, hold buildings or solve shrines. Meet all objectives in mixed mode. Click the goal for army positions and recent events.'],
+      ['Rival matches','Choose Rival match in the menu to play one to three strong AIs on one map. They plan their openings in the background while you play your first turn. If one is still planning when its turn comes, you can tell it to start now. Take back a move that has revealed nothing. The third animation speed skips the turns of the rivals. Matches save themselves and end with a look at how the rivals played.'],
       ['Specialist troops','Each faction has two specialists. In eligible campaign chapters, Recruit shows which tier I landmark to build. New combat expeditions offer them immediately. See Peoples for weaknesses and counters. A hero bond borrows attacks. The mount, formation and field tactic stay with the troop.'],
       ['Town and orders','Claim flagged deposits for steady production. Loose supplies replenish every three rounds. Build, upgrade, train, craft, trade and advance projects repeatedly while you meet the costs and requirements. Town shows any limits set by the map. In expeditions, issue orders to nearby allies. Hold two villages to gain more command points.'],
       ['Site defenses','Open Town → Sites to fortify villages, deposits and buildings you control. The three tiers inflict 8, 16 or 26 damage on an invading unit. Only survivors capture the site. A change of owner clears defenses and resets buildings to tier I with no branch. Each fortification counts as construction.'],
@@ -1454,20 +1588,23 @@
       ${level?'':`<button class="book-entry" data-do="chronicles">${icon('book')}<strong>${T('种族战役','Campaigns')}</strong><small>${T('六族 · 七十二章','Six factions · 72 chapters')}</small>${icon('end')}</button>
         <button class="tide-entry" data-do="tide">${wave}<span><strong>${tideTitle()}</strong>
         <small>${T('潮汐海族 · 全十二章','Tidekin · 12 chapters')}</small></span>
-        <b>${slot===tideKey?T('本战役','Current'):tideSave?T('继续','Resume'):T('新战役','New')}${icon('end')}</b></button>`}
+        <b>${slot===tideKey?T('本战役','Current'):tideSave?T('继续','Resume'):T('新战役','New')}${icon('end')}</b></button>
+        <button class="rival-entry" data-do="rival">${icon('blade')}<span><strong>${T('对手模式','Rival match')}</strong>
+        <small>${T('和最强的 AI 下一局','Play the strongest AI')}</small></span>
+        <b>${rival?T('本局','Current'):unfinished()?T('继续','Resume'):T('新对局','New')}${icon('end')}</b></button>`}
       ${voyageSave&&slot!==voyageKey?btn('journey',icon('play')+T('继续随机战役','Resume expedition'),'gold'):''}
       ${bookSave&&slot!==bookKey?btn('resumeBook',icon('book')+T('继续故事战役','Resume story'),'gold'):''}
       ${!s.config&&!s.vintage?btn('difficulty',icon('flag')+T('调整难度 · ','Change difficulty · ')+difficultyName()):''}
       ${level?btn('freePlay',icon('map')+T('自由模式 · 随机战役与 AI 编剧','Free play · Expeditions and AI Writer')):btn('author',icon('quill')+T('AI 编剧 · 地图与战役','AI Writer · Maps and campaigns'))}
       ${level?'':btn('legion',icon('pilot')+T('军团试炼 · 中图 AI 对战','Legion Trials · AI battles'))}
-      <div class="choices">${level?'':btn('random',icon('dice')+T('随机战役','New expedition'))}${btn('autoplay',icon('pilot')+pilotName(),'',!active())}
+      <div class="choices">${level?'':btn('random',icon('dice')+T('随机战役','New expedition'))}${rival?'':btn('autoplay',icon('pilot')+pilotName(),'',!active())}
       ${btn('report',icon('flag')+T('战局与战报','Field report'))}${s.eco?btn('economy',icon('town')+T('领地经营','Town')):btn('puzzles',icon('puzzle')+T('解谜手册','Shrines'))}
       ${btn('story',icon('book')+T('战役简报','Briefing'))}${btn('help',icon('help')+T('玩法指南','Guide'))}
       ${level?'':btn('levels',icon('map')+T('自由选关','Chapters'))}${btn('clan:'+M.townRace(s),icon('crown')+T('种族图鉴','Peoples'))}
       ${btn('collection',icon('bag')+T('道具图鉴','Items'))}${btn('chart',icon('scroll')+T('藏宝图','Treasure'))}
       ${btn('export',icon('save')+T('导出存档','Export'))}${btn('import',icon('load')+T('导入存档','Import'))}
-      ${btn('fast',icon('fast')+(fast?'3.5×':'1×')+T(' 动画',' speed'))}${btn('lang',T('English','简体中文'))}
-      ${btn('retry',T('重试本章','Retry chapter'))}${level?'':slot!==mainSlot?btn('campaign',T('返回雾河主线','River campaign')):btn('reset',T('重启战役','New campaign'))}
+      ${btn('fast',icon('fast')+tempo()+T(' 动画',' speed'))}${btn('lang',T('English','简体中文'))}
+      ${rival?btn('resign',icon('flag')+T('认输','Resign'),'',!active()):btn('retry',T('重试本章','Retry chapter'))}${level?'':slot!==mainSlot?btn('campaign',T('返回雾河主线','River campaign')):btn('reset',T('重启战役','New campaign'))}
       ${book()?free()?btn('chronicle:'+s.campaign,T('战役进度','Campaign progress')):btn('reset',T('重启本战役','Restart campaign')):
         slot===tideKey?btn('reset',T('重启海族战役','Restart Tidekin')):slot===tideFreeKey&&tideSave?btn('resumeTide',T('返回海族战役','Resume Tidekin')):''}</div>
       ${btn('close',T('继续游戏','Resume'),'gold')}`)
@@ -1547,6 +1684,10 @@
       return
     }
     const cells=M.recruitCells(s)
+    if(!cells.length&&lord()?.type!=='leader'){
+      tell(T('领主已阵亡，不能再招募部队。','Your lord has fallen. You can recruit no more troops.'),3100)
+      return
+    }
     if(!cells.length){
       select(lord(),true)
       tell(tile(lord())==='k'?T('相邻城墙已满，请先腾出位置。','Clear an adjacent rampart first.'):T('请让领主回到主堡。','Return your lord to the keep.'),3100)
@@ -1574,6 +1715,11 @@
         ${glyph('compare:'+b,'info',T('查看晋升能力','Inspect promotion'))}</div>`).join('')+btn('close',T('稍后选择','Later')))
   }
   function finale(refresh=false){
+    if(rival){
+      M.countRival(rival)
+      save()
+      return M.showRivalResult(ui(),rival,goals())
+    }
     const win=s.phase==='won',last=s.chapter===length()-1
     if(!win){
       const reasons={leader:tide()?T('澜汐倒下了。','Lansi has fallen.'):T('银辉领主倒下了。','Your lord has fallen.'),timeout:T('未能在期限内完成任务。','Time ran out.'),fort:T('敌军进入了我方主堡。','Your keep was overrun.')}
@@ -1650,21 +1796,42 @@
       if(M.soundOn)M.sound('select')
       return
     }
-    if(action==='fast'){fast=!fast;remember();render();if(page==='menu')menu();return}
+    if(action==='fast'){
+      // In a match the third step leaves the turns of the rivals out altogether.
+      if(rival&&fast&&!swift)swift=true
+      else{
+        fast=!(rival?swift:fast)
+        swift=false
+      }
+      remember();render();if(page==='menu')menu();return
+    }
+    if(action==='hurry'){rival?.hurry();return}
     if(action==='grid'){board.grid=!board.grid;remember();resources();return}
     if(action==='map'){$('#minibox').hidden=!$('#minibox').hidden;remember();resources();return}
     if(action==='in'||action==='out'){board.zoom(action==='in'?1.22:1/1.22);return}
     if(action==='home'){board.home();hover(null);return}
     if(action==='overview'){board.overviewMap();hover(null);return}
-    if(busy){tell(T('请等待本次行动结束','Wait for the action to finish'));return}
+    if(action==='close'){close();return}
+    // While a rival thinks, the player may read, save and leave. The board itself stays as it is.
+    if(busy&&!rival?.waiting&&!resting){tell(T('请等待本次行动结束','Wait for the action to finish'));return}
     switch(action){
-      case 'close':close();break
       case 'daylight':daylight();break
       case 'menu':menu();break
       case 'legion':if(!level)legionTrial();break
       case 'freePlay':station.onFreePlay();break
       case 'lobby':station.onNext();break
       case 'random':randomCampaign();break
+      case 'rival':if(!level)showRivals();break
+      case 'resumeRival':resumeRival();break
+      case 'rivalAgain':if(rival)replaceRival(()=>newRival(rival.setup.draft));break
+      case 'resign':
+        if(rival&&active())confirmBox(T('认输','Resign'),T('结束这一局并计为一负？','End this match as a loss?'),()=>{
+          s=rival.resign()
+          undo=null
+          render()
+          finale()
+        })
+        break
       case 'author':author();break
       case 'resumeBook':restoreSlot(bookSave,bookKey);break
       case 'post':{
@@ -1706,7 +1873,7 @@
       }
       case 'orders':showOrders(+arg);break
       case 'command':if(active())perform({kind:'order',order:arg,id:+extra});break
-      case 'autoplay':if(active())autoplay();break
+      case 'autoplay':if(active()&&!rival)autoplay();break
       case 'largeMap':
         if(page==='autoplay'&&active()&&superPilot&&M.v7Supported?.(s)){
           if(largeMapEnabled()){
@@ -1857,7 +2024,7 @@
         if(!active())return
         switch(action){
           case 'undo':
-            if(undo){s=undo.state;history=undo.history;const unit=get(undo.id);undo=null;save();tell('');select(unit,true)}
+            if(undo){s=rival?rival.undo():undo.state;history=undo.history;const unit=get(undo.id);undo=null;save();tell('');select(unit,true)}
             break
           case 'travel':enterSite({kind:'travel',id:selected.id});break
           case 'recall':if(M.duskRecall(s,selected))perform({kind:'recall',id:selected.id});break
@@ -1890,7 +2057,7 @@
   }
   function resetTaps(){villageTaps=goldTaps=0}
   function tapResource(action){
-    if(!active()||dialog.open)return resetTaps()
+    if(!active()||dialog.open||rival)return resetTaps()
     if(action==='villages'){
       villageTaps=goldTaps?1:villageTaps+1
       goldTaps=0

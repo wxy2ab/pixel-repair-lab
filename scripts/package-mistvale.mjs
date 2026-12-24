@@ -13,7 +13,8 @@ for (const [tag, path] of page.matchAll(/<link rel="stylesheet" href="([\w-]+\.c
 for (const [tag, path] of page.matchAll(/<script src="([\w-]+\.js)"><\/script>/g)) {
   const source = await text(path)
   if (/<\/script/i.test(source)) throw new Error('Embedded script delimiter in ' + path)
-  page = page.replace(tag, () => '<script>\n' + source + '\n</script>')
+  // The first line names the file. Opponent matches start their threads from these texts.
+  page = page.replace(tag, () => '<script>\n// file: ' + path + '\n' + source + '\n</script>')
 }
 for (const name of await readdir(new URL('art/', root))) {
   if (!/\.(png|svg)$/.test(name)) continue

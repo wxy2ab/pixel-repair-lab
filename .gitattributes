@@ -17,3 +17,5 @@
 /tests/mistvale-rl-* text eol=lf
 /tests/test_mistvale_*.py text eol=lf
 /training/mistvale/evolution/**/*.md text eol=lf
+# The value network is registered under the SHA-256 of its bytes.
+/training/mistvale/rival/*.json -text
