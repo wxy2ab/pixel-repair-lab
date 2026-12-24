@@ -1,0 +1,184 @@
+{
+  "samples": [
+    {
+      "time": "0:10",
+      "fps": 3.63,
+      "documents": 1,
+      "nodes": 624,
+      "jsEventListeners": 819,
+      "heap": 16109508,
+      "afterGC": {
+        "documents": 1,
+        "nodes": 461,
+        "jsEventListeners": 216
+      }
+    },
+    {
+      "time": "0:21",
+      "fps": 8.92,
+      "documents": 1,
+      "nodes": 476,
+      "jsEventListeners": 983,
+      "heap": 18919744
+    },
+    {
+      "time": "0:31",
+      "fps": 9.04,
+      "documents": 1,
+      "nodes": 477,
+      "jsEventListeners": 1621,
+      "heap": 19270888
+    },
+    {
+      "time": "0:41",
+      "fps": 7.54,
+      "documents": 1,
+      "nodes": 454,
+      "jsEventListeners": 754,
+      "heap": 17115368
+    },
+    {
+      "time": "0:51",
+      "fps": 6.86,
+      "documents": 1,
+      "nodes": 458,
+      "jsEventListeners": 1442,
+      "heap": 18233848
+    },
+    {
+      "time": "1:05",
+      "fps": 8.07,
+      "documents": 1,
+      "nodes": 464,
+      "jsEventListeners": 2488,
+      "heap": 17215520,
+      "afterGC": {
+        "documents": 1,
+        "nodes": 454,
+        "jsEventListeners": 255
+      }
+    },
+    {
+      "time": "1:16",
+      "fps": 8.15,
+      "documents": 1,
+      "nodes": 456,
+      "jsEventListeners": 1156,
+      "heap": 18973516
+    },
+    {
+      "time": "1:26",
+      "fps": 8.08,
+      "documents": 1,
+      "nodes": 461,
+      "jsEventListeners": 2066,
+      "heap": 18931868
+    },
+    {
+      "time": "1:36",
+      "fps": 7.66,
+      "documents": 1,
+      "nodes": 452,
+      "jsEventListeners": 906,
+      "heap": 18009744
+    },
+    {
+      "time": "1:46",
+      "fps": 7.77,
+      "documents": 1,
+      "nodes": 457,
+      "jsEventListeners": 1781,
+      "heap": 18332888
+    },
+    {
+      "time": "1:57",
+      "fps": 7.68,
+      "documents": 1,
+      "nodes": 461,
+      "jsEventListeners": 2666,
+      "heap": 17326384,
+      "afterGC": {
+        "documents": 1,
+        "nodes": 449,
+        "jsEventListeners": 230
+      }
+    },
+    {
+      "time": "2:08",
+      "fps": 7.66,
+      "documents": 1,
+      "nodes": 449,
+      "jsEventListeners": 1203,
+      "heap": 17946904
+    },
+    {
+      "time": "2:18",
+      "fps": 7.72,
+      "documents": 1,
+      "nodes": 444,
+      "jsEventListeners": 276,
+      "heap": 17896236
+    },
+    {
+      "time": "2:31",
+      "fps": 7.54,
+      "documents": 1,
+      "nodes": 447,
+      "jsEventListeners": 1372,
+      "heap": 17245344
+    },
+    {
+      "time": "2:41",
+      "fps": 6.8,
+      "documents": 1,
+      "nodes": 468,
+      "jsEventListeners": 2251,
+      "heap": 19376544
+    },
+    {
+      "time": "2:52",
+      "fps": 6.67,
+      "documents": 1,
+      "nodes": 520,
+      "jsEventListeners": 3164,
+      "heap": 16561696,
+      "afterGC": {
+        "documents": 1,
+        "nodes": 450,
+        "jsEventListeners": 229
+      }
+    },
+    {
+      "time": "3:03",
+      "fps": 6.98,
+      "documents": 1,
+      "nodes": 471,
+      "jsEventListeners": 1114,
+      "heap": 19436404
+    },
+    {
+      "time": "3:13",
+      "fps": 6.34,
+      "documents": 1,
+      "nodes": 481,
+      "jsEventListeners": 414,
+      "heap": 21475856
+    },
+    {
+      "time": "3:24",
+      "fps": 6.57,
+      "documents": 1,
+      "nodes": 493,
+      "jsEventListeners": 1221,
+      "heap": 18229464
+    },
+    {
+      "fps": 11.78,
+      "documents": 1,
+      "nodes": 592,
+      "jsEventListeners": 1650,
+      "heap": 19143480
+    }
+  ],
+  "errors": []
+}

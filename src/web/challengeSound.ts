@@ -38,8 +38,9 @@ const sounds = {
 } satisfies Record<string, Voice[]>
 
 export type GameSoundCue = keyof typeof sounds
-const independent = typeof document !== 'undefined' && document.documentElement.dataset.game === 'horde-rush'
-const key = independent ? 'horde-rush:' + (location.protocol === 'file:' ? 'offline' : 'web') + ':sound' : 'pixel-repair-lab:challenge-sound'
+const game = typeof document !== 'undefined' ? document.documentElement.dataset.game : undefined
+const independent = game === 'horde-rush' || game === 'dragon-claw'
+const key = independent ? game + ':' + (location.protocol === 'file:' ? 'offline' : 'web') + ':sound' : 'pixel-repair-lab:challenge-sound'
 const oldKey = 'pixel-repair-lab:warehouse-sound'
 const gameKey = 'pixel-repair-lab:game-sound'
 function readEnabled(fallback = true) {
@@ -51,6 +52,11 @@ function readEnabled(fallback = true) {
 let enabled = readEnabled()
 let context: AudioContext | undefined
 let output: GainNode | undefined
+let volume = 1
+export function setGameEffectsVolume(value: number) {
+  volume = Math.max(0, Math.min(1, value))
+  if (output) output.gain.value = volume
+}
 let noise: AudioBuffer | undefined
 let resuming: Promise<void> | undefined
 const lastPlayed = new Map<GameSoundCue, number>()
@@ -71,6 +77,7 @@ function arm() {
     }
     if (!output) {
       output = context.createGain()
+      output.gain.value = volume
       output.connect(context.destination)
     }
     if (context.state !== 'running' && !resuming) {
@@ -181,7 +188,7 @@ function playVoice(audio: AudioContext, bus: GainNode, [wave, from, to, duration
     source.connect(envelope)
   }
   activeVoices.add(source)
-  source.onended = () => { activeVoices.delete(source); source.disconnect(); filter?.disconnect(); envelope.disconnect() }
+  source.onended = () => { source.onended = null; activeVoices.delete(source); source.disconnect(); filter?.disconnect(); envelope.disconnect() }
   source.start(at)
   source.stop(at + duration)
 }

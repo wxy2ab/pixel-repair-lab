@@ -1,0 +1,50 @@
+ 6 blue easy   stand-in 3/3  sharp 3/3  median 107 s  peak 700  晨雾拔营
+ 7 blue easy   stand-in 2/3  sharp 3/3  median 217 s  peak 628  双桥先锋
+ 8 blue easy   stand-in 2/3  sharp 3/3  median 347 s  peak 740  风过石门
+ 9 blue easy   stand-in 3/3  sharp 3/3  median 219 s  peak 851  枫林急行
+10 blue easy   stand-in 2/3  sharp 3/3  median 337 s  peak 875  绕过镜湖
+11 blue medium stand-in 2/3  sharp 2/3  median 256 s  peak 973  截断商道
+12 blue medium stand-in 3/3  sharp 3/3  median 292 s  peak 1313  三路并进
+13 blue medium stand-in 2/3  sharp 3/3  median 274 s  peak 1001  雾沼夜渡
+14 blue medium stand-in 2/3  sharp 1/3  median 383 s  peak 953  裂谷火线
+15 blue medium stand-in 2/3  sharp 1/3  median 458 s  peak 1300  残墙缺口
+16 blue hard   stand-in 3/3  sharp 2/3  median 288 s  peak 1429  沧海横渡
+17 blue hard   stand-in 2/3  sharp 2/3  median 555 s  peak 1487  外城攻坚
+18 blue hard   stand-in 1/3  sharp 2/3  median 223 s  peak 1033  龙骨罡风
+19 blue hard   stand-in 1/3  sharp 0/3  median 586 s  peak 1856  荒年之战
+20 blue hard   stand-in 1/3  sharp 1/3  median 325 s  peak 1630  血月冲城
+21 blue expert stand-in 1/3  sharp 1/3  median 228 s  peak 1172  铁盾方阵
+22 blue expert stand-in 2/3  sharp 2/3  median 351 s  peak 1615  爆弹狂潮
+23 blue expert stand-in 1/3  sharp 1/3  median 130 s  peak 1039  獠骑平原
+24 blue expert stand-in 2/3  sharp 2/3  median 291 s  peak 1435  骨龙蔽日
+25 blue expert stand-in 1/3  sharp 1/3  median 242 s  peak 1377  熔岩巨人之路
+26 blue expert stand-in 0/3  sharp 0/3  median 297 s  peak 1377  极寒孤军
+27 blue expert stand-in 1/3  sharp 1/3  median 454 s  peak 1710  陨星渡海
+28 blue expert stand-in 0/3  sharp 0/3  median 445 s  peak 1173  连环火网
+29 blue expert stand-in 2/3  sharp 2/3  median 326 s  peak 2178  血月枫谷
+30 blue expert stand-in 0/3  sharp 0/3  median 160 s  peak 1036  龙爪加冕
+31 red  easy   stand-in 3/3  sharp 3/3  median 378 s  peak 850  城门初警
+32 red  easy   stand-in 2/3  sharp 3/3  median 436 s  peak 584  河谷哨火
+33 red  easy   stand-in 3/3  sharp 3/3  median 172 s  peak 650  山口伏兵
+34 red  easy   stand-in 2/3  sharp 3/3  median 458 s  peak 776  雪夜守湖
+35 red  easy   stand-in 2/3  sharp 3/3  median 402 s  peak 801  商队归城
+36 red  medium stand-in 2/3  sharp 3/3  median 312 s  peak 1270  枫谷烽烟
+37 red  medium stand-in 3/3  sharp 3/3  median 284 s  peak 1142  三门告急
+38 red  medium stand-in 2/3  sharp 3/3  median 400 s  peak 1370  沼泽鼓声
+39 red  medium stand-in 2/3  sharp 1/3  median 331 s  peak 1019  裂谷封桥
+40 red  medium stand-in 3/3  sharp 3/3  median 261 s  peak 1221  断墙死守
+41 red  hard   stand-in 2/3  sharp 1/3  median 322 s  peak 1352  飞隼越海
+42 red  hard   stand-in 2/3  sharp 2/3  median 305 s  peak 1231  内城灯火
+43 red  hard   stand-in 3/3  sharp 3/3  median 254 s  peak 1214  罡风龙骨
+44 red  hard   stand-in 3/3  sharp 2/3  median 528 s  peak 2087  荒年征粮
+45 red  hard   stand-in 0/3  sharp 2/3  median 145 s  peak 1275  血月狼群
+46 red  expert stand-in 1/3  sharp 1/3  median 433 s  peak 1960  千爪叩关
+47 red  expert stand-in 1/3  sharp 1/3  median 522 s  peak 1922  霜龙寒夜
+48 red  expert stand-in 3/3  sharp 3/3  median 177 s  peak 1694  巨像行军
+49 red  expert stand-in 1/3  sharp 1/3  median 450 s  peak 1569  黑龙毁营
+50 red  expert stand-in 2/3  sharp 2/3  median 154 s  peak 985  破城车海
+51 red  expert stand-in 0/3  sharp 0/3  median 201 s  peak 1383  孤城七日
+52 red  expert stand-in 2/3  sharp 2/3  median 217 s  peak 1268  雷泽陨星
+53 red  expert stand-in 1/3  sharp 1/3  median 249 s  peak 1711  断桥血战
+54 red  expert stand-in 1/3  sharp 1/3  median 380 s  peak 1532  风隼蔽空
+55 red  expert stand-in 3/3  sharp 3/3  median 248 s  peak 2549  神龙降临

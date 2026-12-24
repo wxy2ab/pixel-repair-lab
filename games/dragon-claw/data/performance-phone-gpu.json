@@ -1,0 +1,203 @@
+{
+  "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "low": false,
+  "samples": [
+    {
+      "time": "0:11",
+      "fps": 31.98,
+      "documents": 2,
+      "nodes": 628,
+      "jsEventListeners": 1287,
+      "heap": 16339428,
+      "afterGC": {
+        "documents": 1,
+        "nodes": 249,
+        "jsEventListeners": 203
+      }
+    },
+    {
+      "time": "0:21",
+      "fps": 32.27,
+      "documents": 1,
+      "nodes": 264,
+      "jsEventListeners": 1101,
+      "heap": 17695316
+    },
+    {
+      "time": "0:31",
+      "fps": 32.15,
+      "documents": 1,
+      "nodes": 265,
+      "jsEventListeners": 1955,
+      "heap": 19440832
+    },
+    {
+      "time": "0:41",
+      "fps": 29.19,
+      "documents": 1,
+      "nodes": 242,
+      "jsEventListeners": 215,
+      "heap": 17199220
+    },
+    {
+      "time": "0:51",
+      "fps": 31.3,
+      "documents": 1,
+      "nodes": 249,
+      "jsEventListeners": 1059,
+      "heap": 19052248
+    },
+    {
+      "time": "1:03",
+      "fps": 31.74,
+      "documents": 1,
+      "nodes": 252,
+      "jsEventListeners": 2092,
+      "heap": 17295320,
+      "afterGC": {
+        "documents": 1,
+        "nodes": 239,
+        "jsEventListeners": 213
+      }
+    },
+    {
+      "time": "1:13",
+      "fps": 32.17,
+      "documents": 1,
+      "nodes": 242,
+      "jsEventListeners": 1141,
+      "heap": 19171460
+    },
+    {
+      "time": "1:23",
+      "fps": 32.16,
+      "documents": 1,
+      "nodes": 241,
+      "jsEventListeners": 550,
+      "heap": 19199692
+    },
+    {
+      "time": "1:33",
+      "fps": 32.15,
+      "documents": 1,
+      "nodes": 242,
+      "jsEventListeners": 1493,
+      "heap": 20989464
+    },
+    {
+      "time": "1:43",
+      "fps": 32.17,
+      "documents": 1,
+      "nodes": 247,
+      "jsEventListeners": 2429,
+      "heap": 20813412
+    },
+    {
+      "time": "1:53",
+      "fps": 32.19,
+      "documents": 1,
+      "nodes": 247,
+      "jsEventListeners": 3322,
+      "heap": 17877520,
+      "afterGC": {
+        "documents": 1,
+        "nodes": 235,
+        "jsEventListeners": 246
+      }
+    },
+    {
+      "time": "2:04",
+      "fps": 32.2,
+      "documents": 1,
+      "nodes": 257,
+      "jsEventListeners": 1181,
+      "heap": 19726448
+    },
+    {
+      "time": "2:13",
+      "fps": 32.17,
+      "documents": 1,
+      "nodes": 234,
+      "jsEventListeners": 814,
+      "heap": 17961072
+    },
+    {
+      "time": "2:25",
+      "fps": 31.8,
+      "documents": 1,
+      "nodes": 258,
+      "jsEventListeners": 1873,
+      "heap": 19474864
+    },
+    {
+      "time": "2:35",
+      "fps": 32.18,
+      "documents": 1,
+      "nodes": 260,
+      "jsEventListeners": 2842,
+      "heap": 20056944
+    },
+    {
+      "time": "2:45",
+      "fps": 32.18,
+      "documents": 1,
+      "nodes": 335,
+      "jsEventListeners": 3868,
+      "heap": 17015152,
+      "afterGC": {
+        "documents": 1,
+        "nodes": 261,
+        "jsEventListeners": 270
+      }
+    },
+    {
+      "time": "2:55",
+      "fps": 32.27,
+      "documents": 1,
+      "nodes": 293,
+      "jsEventListeners": 1289,
+      "heap": 18683720
+    },
+    {
+      "time": "3:05",
+      "fps": 32.21,
+      "documents": 1,
+      "nodes": 243,
+      "jsEventListeners": 800,
+      "heap": 18305748
+    },
+    {
+      "time": "3:15",
+      "fps": 32.16,
+      "documents": 1,
+      "nodes": 272,
+      "jsEventListeners": 1788,
+      "heap": 20758100
+    },
+    {
+      "time": "3:25",
+      "fps": 32.22,
+      "documents": 1,
+      "nodes": 284,
+      "jsEventListeners": 2879,
+      "heap": 21740652
+    },
+    {
+      "fps": 32.12,
+      "documents": 1,
+      "nodes": 383,
+      "jsEventListeners": 3243,
+      "heap": 15651360,
+      "afterGC": {
+        "documents": 1,
+        "nodes": 338,
+        "jsEventListeners": 207
+      }
+    }
+  ],
+  "errors": []
+}

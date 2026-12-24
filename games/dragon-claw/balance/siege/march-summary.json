@@ -1,0 +1,100 @@
+{
+  "band": "medium",
+  "strategy": "column",
+  "terrain": "random",
+  "lanes": 2,
+  "route": 0,
+  "verifiedWins": 200,
+  "blue": {
+    "seed": 8451,
+    "side": 0,
+    "wins": 100,
+    "verifiedWins": 100,
+    "totalSeconds": 9043.07,
+    "meanSeconds": 90.43,
+    "medianSeconds": 80.7,
+    "fastest": {
+      "stage": 25,
+      "seconds": 61.73
+    },
+    "slowest": {
+      "stage": 55,
+      "seconds": 281.8
+    },
+    "peak": 537,
+    "peakStage": 17,
+    "winsBeforeHandoff": 69,
+    "pilotBattles": 31,
+    "over120Seconds": 9,
+    "decisiveBattles": 0,
+    "burningBattles": 0,
+    "burnWins": 0,
+    "assaultWins": 100,
+    "siege": {
+      "orderBattles": 3,
+      "pushBattles": 3,
+      "pilot": {
+        "orderBattles": 3,
+        "orders": 4,
+        "pushBattles": 3,
+        "pushes": 3,
+        "refitBattles": 0,
+        "refits": 0
+      },
+      "enemy": {
+        "orderBattles": 3,
+        "orders": 3,
+        "pushBattles": 3,
+        "pushes": 3,
+        "refitBattles": 0,
+        "refits": 0
+      }
+    }
+  },
+  "red": {
+    "seed": 2026,
+    "side": 1,
+    "wins": 100,
+    "verifiedWins": 100,
+    "totalSeconds": 22761.87,
+    "meanSeconds": 227.62,
+    "medianSeconds": 228.53,
+    "fastest": {
+      "stage": 36,
+      "seconds": 94.8
+    },
+    "slowest": {
+      "stage": 93,
+      "seconds": 346.47
+    },
+    "peak": 1580,
+    "peakStage": 47,
+    "winsBeforeHandoff": 3,
+    "pilotBattles": 97,
+    "over120Seconds": 98,
+    "decisiveBattles": 7,
+    "burningBattles": 0,
+    "burnWins": 0,
+    "assaultWins": 100,
+    "siege": {
+      "orderBattles": 84,
+      "pushBattles": 80,
+      "pilot": {
+        "orderBattles": 84,
+        "orders": 116,
+        "pushBattles": 80,
+        "pushes": 107,
+        "refitBattles": 1,
+        "refits": 1
+      },
+      "enemy": {
+        "orderBattles": 23,
+        "orders": 27,
+        "pushBattles": 23,
+        "pushes": 26,
+        "refitBattles": 0,
+        "refits": 0
+      }
+    }
+  }
+}

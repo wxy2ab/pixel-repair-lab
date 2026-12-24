@@ -6,7 +6,7 @@ import { ChallengeSoundControl } from '../../ChallengeSoundControl'
 import { Icon } from '../../icons'
 import { aidById, AIDS, BASTION, BASTION_WEAPON, BASTIONS, buildById, BUILDS, CORE_INCOME, coreForLevel, LEVEL_OUTPUT, MAX_CORE, MAX_LEVEL, researchById, resortById, RESORTS, resortsOf, SKILLS, skillById, unitById, UNITS } from './content'
 import type { Deed } from './commander'
-import { BURNING, DECISIVE, HAND_REPAIR_DELAY, MUSTER_CAMPS, PERIL, RELIEF_SHARE, SOUND, STAND, type Battle, type Refusal, type Struct } from './engine'
+import { BURNING, DECISIVE, HAND_REPAIR_DELAY, MUSTER_CAMPS, PERIL, RELIEF_SHARE, SIEGE, SOUND, STAND, type Battle, type Refusal, type Struct } from './engine'
 import { AID_GLYPH, Glyph, KIND_GLYPH, RESORT_GLYPH, SKILL_GLYPH, type GlyphName } from './glyphs'
 import { BANDS, freeBattle, newcomers, TWISTS, type FreeSetup, type LevelSpec } from './levels'
 import { mapById, MAPS } from './maps'
@@ -35,6 +35,13 @@ export function Score({ battle, side, locale, sheet, glow, onKnock }: Desk & { o
     const own = battle.sides[who], list: [GlyphName, number, string][] = [
       ['horn', own.hasteUntil, s('加速出兵', 'Faster camps')], ['rage', own.rageUntil, s('狂攻', 'Frenzy')], ['shield', own.guardUntil, s('减伤', 'Guarded')],
       ['shield', own.safeUntil, s('无敌', 'Invincible')], ['halt', own.jamUntil, s('无法出兵', 'Camps halted')], ['drought', own.starveUntil, s('断收', 'No income')]]
+    const push = own.siege
+    if (push && !push.broken && battle.time < push.until) {
+      const ready = battle.time < push.starts, active = battle.assault(who)
+      const action = ready ? s('备战', 'Rally') : !active ? s('受阻', 'Jammed') :
+        active.spotted && battle.structById(active.target) ? s('集火','Focus') : s('攻坚','Assault')
+      list.unshift(['flag', ready ? push.starts : push.until, battle.field.lanes[push.lane].name[locale] + ' · ' + action])
+    }
     return <div className="dc-effects">{list.filter(e => e[1] > battle.time).map(([glyph, until, name]) =>
       <span key={name}><Glyph name={glyph} size={14} />{name} {Math.ceil(until - battle.time)}</span>)}
       {own.relief ? battle.time < own.reliefAt && <span><Glyph name="flag" size={14} />{s('核心援兵', 'Core relief')}</span> : <span><Glyph name="tower" size={14} />{s('核心死守', 'Last stand')}{!battle.charged && s(`，充能 ${charge(battle)}`, `, charging ${charge(battle)}`)}</span>}</div>
@@ -91,7 +98,7 @@ export function deedText(deed: Deed | null, locale: Locale) {
   const s = say(locale)
   if (!deed) return s('正在察看战场', 'Studying the field')
   const name = deed.k === 'art' ? artById.get(deed.id)!.art.name[locale] : (deed.k === 'research' ? researchById : deed.k === 'cast' ? skillById : deed.k === 'aid' ? aidById : deed.k === 'resort' ? resortById : buildById).get(deed.id)?.name[locale] ?? s('核心', 'the core')
-  return { art: s('开始修炼', 'Training '), build: s('建了', 'Built '), upgrade: s('升级了', 'Upgraded '), research: s('开始研发', 'Researching '), demolish: s('拆掉用完的', 'Cleared away '), cast: s('施放', 'Cast '), aid: s('召唤', 'Called '), resort: s('绝境动用', 'Last resort: ') }[deed.k] + name
+  return { siege: s('攻坚主营 · ', 'Staging at '), art: s('开始修炼', 'Training '), build: s('建了', 'Built '), upgrade: s('升级了', 'Upgraded '), research: s('开始研发', 'Researching '), demolish: s('拆掉用完的', 'Cleared away '), cast: s('施放', 'Cast '), aid: s('召唤', 'Called '), resort: s('绝境动用', 'Last resort: ') }[deed.k] + name
 }
 /** Shown while the armies stand still: go on, or start this battle over after a second press. */
 export function PauseBar({ locale, onResume, onAgain, onSetup }: { locale: Locale; onResume: () => void; onAgain: () => void; onSetup?: () => void }) {
@@ -200,13 +207,30 @@ export function BuildSheet({ battle, side, locale, sheet, glow, index, onBuild, 
 }
 let lastKind: BuildKind = 'camp'
 
+function SiegeOrder({battle, side, locale, struct, onChange}: Pick<Desk, 'battle'|'side'|'locale'> & {struct:Struct; onChange:()=>void}) {
+  const s = say(locale), own = battle.sides[side], lanes = battle.field.lanes
+  const lane = struct.lane >= 0 ? struct.lane : lanes.reduce((best, road, i) =>
+    Math.abs(road.way[0][1] - struct.y) < Math.abs(lanes[best].way[0][1] - struct.y) ? i : best, 0)
+  const reason = battle.siegeState(side, struct.slot, lane)
+  const seconds = Math.ceil((own.siege?.ready ?? SIEGE.after) - battle.time)
+  const tip = reason === 'cooling' ? s(seconds+' 秒后可下令', 'Ready in '+seconds+'s') :
+    reason === 'camps' ? s('至少需要两座兵营','Requires two camps') :
+    reason === 'busy' ? s('解除封营后可下令','Wait for the blockade to lift') :
+    s('准备 10 秒，同路部队突击 34 秒。守住桥头可引导火力，主攻营被毁则中断。',
+      '10s to prepare, 34s to assault. Hold the crossing to focus fire. Losing this camp ends the order.')
+  return <button type="button" className="dc-siege" disabled={!!reason} onClick={()=>{
+    if (!battle.besiege(side,struct.slot,lane)) onChange()
+  }}><Glyph name="flag"/><span><b>{s('攻坚令 · ','Assault · ') + lanes[lane].name[locale]}</b>
+    <small>{tip}</small></span><Price value={SIEGE.price} short={own.gold < SIEGE.price}/></button>
+}
+
 export function StructSheet({ battle, side, locale, sheet, glow, struct, onUpgrade, onStudy, onRepair, onDemolish, onResearch, onChange, onClose }: Desk & {
   struct: Struct; onUpgrade: (path?: string) => void; onStudy: (id: string) => void; onRepair: () => void; onDemolish: () => void; onResearch: (id: string) => void; onChange: () => void; onClose: () => void
 }) {
   const s = say(locale), own = battle.sides[side], mine = struct.side === side, { def } = struct
   const [sure, setSure] = useState(false), [way, setWay] = useState<string>()
   useEffect(() => { if (!sure) return; const id = setTimeout(() => setSure(false), 3000); return () => clearTimeout(id) }, [sure])
-  const name = def ? def.name[locale] : struct.kind === 'core' ? s('龙爪核心', 'Dragon claw core') : struct.kind === 'bastion' ? BASTION.name[struct.side][locale] : struct.kind === 'gate' ? s('城门', 'Gate') : s('城墙', 'Wall')
+  const name = def ? def.name[locale] : struct.kind === 'core' ? (struct.side ? s('赤城核心', 'Red City core') : s('龙爪核心', 'Dragon claw core')) : struct.kind === 'bastion' ? BASTION.name[struct.side][locale] : struct.kind === 'gate' ? s('城门', 'Gate') : s('城墙', 'Wall')
   const share = struct.hp / struct.max, pace = Math.round(battle.efficiency(struct) * 100), price = battle.upgradePrice(struct)
   const lines: ReactNode[] = [], { path } = struct, perk = path && perkOf(path, struct.ranks)
   // The last level is a choice, and it is final.
@@ -226,6 +250,9 @@ export function StructSheet({ battle, side, locale, sheet, glow, struct, onUpgra
   if (def && battle.sides[struct.side].towers) lines.push(struct.side ? s('旁边的火塔会反击', 'Guarded by a fire tower') : s('旁边的箭塔会反击', 'Guarded by an arrow tower'))
   if (mine && def && pace < 100) lines.push(<em key="slow">{battle.time < struct.snagUntil ? s(`正被围攻，工作速度只有 ${pace}%`, `Under attack: working at ${pace}% speed`) : s(`失修，工作速度只有 ${pace}%`, `Worn: working at ${pace}% speed`)}</em>)
   if (mine && struct.jamUntil > battle.time) lines.push(<em key="jam">{s('受到震慑，暂时停工', 'Stunned, all work has stopped')}</em>)
+  const operation = battle.sides[struct.side].siege
+  if (operation?.camp === struct.id && battle.time < operation.until) lines.push(<b key="staging" className="dc-charge">{s('主攻营 · 摧毁后攻坚中断','Staging camp · Destroy it to break the assault')}</b>)
+  if (mine && def && battle.underFire(struct)) lines.push(<em key="fire">{s('受袭，脱战 5 秒后恢复自动维修','Under fire. Auto-repair resumes after 5s out of combat.')}</em>)
   const tooHigh = def && own.core.level < coreForLevel(struct.level + 1)
   const spires = struct.kind === 'core' ? BASTIONS[Math.min(MAX_CORE - 1, struct.level)] : 0
   const nextLines = struct.kind === 'core' ? (spires ? s(`自动升起 ${spires} 座${BASTION.name[side].zh}，`, `Raises ${spires} ${BASTION.name[side].en}s. `) : '') + s(`产出 ×${(CORE_INCOME[Math.min(MAX_CORE - 1, struct.level)] / CORE_INCOME[struct.level - 1]).toFixed(1)}，回复耐久`, `Income ×${(CORE_INCOME[Math.min(MAX_CORE - 1, struct.level)] / CORE_INCOME[struct.level - 1]).toFixed(1)}, restores durability`)
@@ -246,7 +273,7 @@ export function StructSheet({ battle, side, locale, sheet, glow, struct, onUpgra
             : s(`反击伤害 ×${STAND.power}、更快更远，核心受伤 −${Math.round((1 - STAND.hurt) * 100)}%，但不再派援兵`, `Strikes ×${STAND.power}, faster and further. Takes ${Math.round((1 - STAND.hurt) * 100)}% less damage, but sends no help`)}</small></span></button>}
       {struct.kind !== 'core' && <>
         <button type="button" data-glow={glow('hand')} disabled={share >= .995 || waiting > 0 || own.gold < hand} onClick={onRepair}><Glyph name="hammer" />
-          <span><b>{s('手动维修', 'Repair')}</b><small>{share >= .995 ? s('完好无损', 'As good as new') : waiting > 0 ? s(`${Math.ceil(waiting)} 秒后再敲`, `Ready in ${Math.ceil(waiting)} s`) : s('立刻修复四成', 'Restores 40% at once')}</small></span>{share < .995 && <Price value={hand} short={own.gold < hand} />}</button>
+          <span><b>{s('手动维修', 'Repair')}</b><small>{share >= .995 ? s('完好无损', 'As good as new') : waiting > 0 ? s(`${Math.ceil(waiting)} 秒后再敲`, `Ready in ${Math.ceil(waiting)} s`) : battle.underFire(struct) ? s('战时抢修 12%', 'Field repairs 12%') : s('立刻修复四成', 'Restores 40% at once')}</small></span>{share < .995 && <Price value={hand} short={own.gold < hand} />}</button>
         <button type="button" aria-pressed={struct.auto} disabled={!own.auto} onClick={() => { struct.auto = !struct.auto; onChange() }}
           title={own.auto ? undefined : s('全军的自动维修已经关闭', 'Automatic repair is switched off for the whole army')}><Glyph name="auto" />
           <span><b>{s('自动维修这座', 'Auto-repair this')}</b><small>{!own.auto ? s('总开关已关', 'Main switch is off') : struct.auto ? s('开', 'On') : s('关', 'Off')}</small></span></button></>}
@@ -255,6 +282,7 @@ export function StructSheet({ battle, side, locale, sheet, glow, struct, onUpgra
       {def?.unit && battle.field.lanes.length > 1 && <div className="dc-lanes" role="group" aria-label={s('行军路线', 'Marching road')}><Glyph name="route" />
         {[-1, ...battle.field.lanes.keys()].map(lane => <button type="button" key={lane} aria-pressed={struct.lane === lane} onClick={() => { struct.lane = lane; onChange() }}>
           {lane < 0 ? s('就近', 'Nearest') : battle.field.lanes[lane].name[locale]}</button>)}</div>}
+      {struct.kind === 'camp' && battle.time >= 120 && <SiegeOrder {...{battle,side,locale,struct,onChange}}/>}
     </div>}
     {path && (mine ? <Arts battle={battle} locale={locale} struct={struct} path={path} gold={own.gold} onStudy={onStudy} />
       : <p className="dc-note">{path.arts.some(art => struct.ranks[art.id]) ? s('已练成：', 'Learned: ') + path.arts.filter(art => struct.ranks[art.id]).map(art => art.name[locale] + (art.ranks > 1 ? ' ' + ROMAN[struct.ranks[art.id]] : '')).join(s('、', ', ')) : s('还没有练成独特技能', 'No unique skills learned yet')}</p>)}
@@ -403,8 +431,8 @@ export function Codex({ battle, side, locale, sheet, onClose }: Omit<Desk, 'glow
   const s = say(locale), dialog = useRef<HTMLDialogElement>(null), [who, setWho] = useState<Side>(side), [page, setPage] = useState<'builds' | 'units' | 'orders'>('builds')
   useEffect(() => { const node = dialog.current; node?.showModal(); return () => node?.close() }, [])
   const own = battle.sides[who], open = (id: string) => !own.builds || own.builds.includes(id)
-  const vs = (unit: (typeof UNITS)[number]) => (['light', 'heavy', 'air', 'building'] as const).map(kind => [kind, unit.vs?.[kind] ?? 1] as const)
-  const names: Record<string, Text> = { ...ARMORS, building: { zh: '建筑', en: 'Buildings' } }
+  const vs = (unit: (typeof UNITS)[number]) => (['light', 'ranged', 'heavy', 'air', 'building'] as const).map(kind => [kind, unit.vs?.[kind] ?? 1] as const)
+  const names: Record<string, Text> = { ...ARMORS, ranged: { zh:'远程轻甲', en:'Ranged light' }, building: { zh: '建筑', en: 'Buildings' } }
   return <dialog ref={dialog} className="dc-codex" data-side={who} aria-label={s('科技图鉴', 'Tech guide')} onCancel={event => { event.preventDefault(); onClose() }} onKeyDown={event => event.stopPropagation()}>
     <header><h2>{s('科技图鉴', 'Tech guide')}</h2>
       <div className="dc-tabs" role="group" aria-label={s('阵营', 'Side')}>{([0, 1] as const).map(id => <button type="button" key={id} aria-pressed={who === id} data-side={id} onClick={() => setWho(id)}>{SIDES[id][locale]}</button>)}</div>
@@ -424,7 +452,10 @@ export function Codex({ battle, side, locale, sheet, onClose }: Omit<Desk, 'glow
         {unit.charge && <p className="dc-charge">{s(`${unit.charge.level} 级兵营起：撞击，第一下弹开周围敌军`, `From level ${unit.charge.level} camps: a charge that throws a crowd back`)}</p>}
         <p className="dc-ranks">{[['', s('1 级', 'Level 1')], ['1', s('2 级起', 'From 2')], ['2', s('4 级起', 'From 4')]].map(([look, name]) => <span key={look}><Pic sheet={sheet} id={'unit:' + unit.id + look} fallback="swords" />{name}</span>)}</p>
         <p className="dc-versus">{vs(unit).filter(([, v]) => v !== 1).map(([kind, v]) => <span key={kind} data-good={v > 1 || undefined}>{s('对', 'vs ')}{names[kind][locale]} ×{v}</span>)}</p></div></li>)}</ul></section>}
-      {page === 'orders' && <><section><h3>{s(`绝境技能（需要充能，最少 ${PERIL.after / 60} 分钟。充满后，己方人数低于全场 ${PERIL.share * 100}% 时开放）`, `Last resorts (they charge for at least ${PERIL.after / 60} minutes, then open with under ${PERIL.share * 100}% of all soldiers)`)}</h3><ul>{RESORTS.filter(x => x.side === who).map(def => <li key={def.id}><i className="dc-pic"><Glyph name={RESORT_GLYPH[def.effect]} size={28} /></i>
+      {page === 'orders' && <><section><h3>{s('攻坚令 · 两座兵营起','Assault order · Requires two camps')}</h3>
+        <p>{s('第 165 秒起，在兵营选择主攻路线并支付 140 龙晶。准备 10 秒后，同路部队移速提升 18%，常规攻击提升 25%，对建筑的普通攻击合计翻倍。持续 34 秒，下令后 70 秒可再次发动。','From 2:45 choose a camp and road, then spend 140 crystals. After 10s, troops on that road gain 18% speed, 25% regular attack and double normal damage against structures for 34s. Orders recharge in 70s.')}</p>
+        <p>{s('兵力抵达桥头后，护核塔和可对付该目标的攻城火力会集中打击敌方兵营或炮台。封营能暂时压制攻坚，拆掉主攻营可中断。第 180 秒起，建筑受击后暂停自动维修 5 秒，手动维修降至 12%。','Hold the crossing to direct spires and compatible siege batteries at camps or batteries. Blockade suppresses the order. Destroying its camp cancels it. From 3:00 hits suspend auto-repair for 5s and limit hand repairs to 12%.')}</p></section>
+        <section><h3>{s(`绝境技能（需要充能，最少 ${PERIL.after / 60} 分钟。充满后，己方人数低于全场 ${PERIL.share * 100}% 时开放）`, `Last resorts (they charge for at least ${PERIL.after / 60} minutes, then open with under ${PERIL.share * 100}% of all soldiers)`)}</h3><ul>{RESORTS.filter(x => x.side === who).map(def => <li key={def.id}><i className="dc-pic"><Glyph name={RESORT_GLYPH[def.effect]} size={28} /></i>
           <div><p><b>{def.name[locale]}</b><Price value={def.cost} /></p><p>{def.tip[locale]}</p><small>{def.cooldown ? s('冷却 ' + def.cooldown + ' 秒', def.cooldown + ' s recharge') : s('一局只能用一次', 'Once per battle')}</small></div></li>)}</ul></section><section><h3>{s('技能（在祭坛研发）', 'Skills (researched at the altar)')}</h3><ul>{SKILLS.filter(x => x.side === who).map(def => <li key={def.id}><i className="dc-pic"><Glyph name={SKILL_GLYPH[def.id]} size={28} /></i><div><p><b>{def.name[locale]}</b></p><p>{def.tip[locale]}</p><small>{s('冷却 ' + def.cooldown + ' 秒', def.cooldown + ' s recharge')}</small></div></li>)}</ul></section>
         <section><h3>{s('战略召唤（消耗战略点数）', 'Summons (cost strategy points)')}</h3><ul>{AIDS.filter(x => x.side === who).map(def => <li key={def.id} data-shut={!own.aids.includes(def.id) || undefined}>{def.unit ? <Pic sheet={sheet} id={'unit:' + def.unit} /> : <i className="dc-pic"><Glyph name={AID_GLYPH[def.effect]} size={28} /></i>}
           <div><p><b>{def.name[locale]}</b><span>{def.points} {s('点', 'pts')}</span></p><p>{def.tip[locale]}</p><small>{s('冷却 ' + def.cooldown + ' 秒', def.cooldown + ' s recharge')}</small></div></li>)}</ul></section></>}

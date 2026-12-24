@@ -162,8 +162,12 @@ export class Effects {
             float n = noise(vP * 2.4 + vSeed) * .7; alpha = smoothstep(.95, .5, r + n) * .42 * (1. - smoothstep(.35, 1., vT));
           } else if (vKind < 6.5) { // rising light
             float f = 1. - vT; glow = smoothstep(1., .1, r) * f * .8;
-          } else { // flash
+          } else if (vKind < 7.5) { // flash
             float g = smoothstep(1., 0., r) * (1. - vT) * (1. - vT); glow = g * .75; alpha = g * .7; c = mix(vTone, vec3(1.), g * g * .7);
+          } else { // parallel hoof scrapes along the rider's actual heading
+            vec2 d = vec2(cos(vKind - 12.), sin(vKind - 12.));
+            float across = abs(dot(vP,vec2(-d.y,d.x))), along = abs(dot(vP,d));
+            alpha = (1. - smoothstep(.035, .14, abs(across - .23))) * (1. - smoothstep(.45, .94, along)) * .5 * (1. - vT);
           }
           if (alpha + glow < .004) discard;
           gl_FragColor = vec4(c * (alpha + glow), alpha);
@@ -302,6 +306,11 @@ export class Effects {
   mark(kind: Mark, x: number, z: number, r: number, tone: RGB, seconds: number, y = .06, delay = 0) {
     const i = this.marks.take()
     this.marks.set('spot', i, x, y, z, r); this.marks.set('tone', i, ...tone); this.marks.set('info', i, this.time.value + delay, seconds, MARKS[kind])
+  }
+  tracks(x: number, z: number, angle: number) {
+    const i = this.marks.take()
+    this.marks.set('spot', i, x, .061, z, .96); this.marks.set('tone', i, .22, .14, .12)
+    this.marks.set('info', i, this.time.value, .85, 12 + angle)
   }
   /** A wall of light around a circle, for whatever has been raised, blessed or called. */
   column(x: number, z: number, r: number, high: number, tone: RGB, seconds: number, delay = 0) {
