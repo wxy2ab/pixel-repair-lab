@@ -193,6 +193,28 @@ test('starting in a small window reveals the controls and the next piece keeps f
 })
 
 for (const game of ['minesweeper', 'crystal-cascade']) {
+  test(game + ' gives the board its own row on phones without container query lists', async ({ page }) => {
+    await page.setViewportSize({ width: 374, height: 777 })
+    await page.goto('/#minigames/' + game + '/1')
+    const board = page.locator('.grid-board')
+    await board.waitFor()
+    // Older WebViews discard comma-separated @container queries, even when they support size queries.
+    await page.evaluate(() => {
+      for (const sheet of document.styleSheets) {
+        for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
+          const rule = sheet.cssRules[i]
+          if (rule instanceof CSSContainerRule && rule.conditionText.includes(',')) sheet.deleteRule(i)
+        }
+      }
+    })
+    const stats = (await page.locator('.grid-stats').boundingBox())!
+    const field = (await board.boundingBox())!
+    const controls = (await page.locator('.grid-controls').boundingBox())!
+    expect(field.width).toBeGreaterThanOrEqual(game === 'minesweeper' ? 300 : 200)
+    expect(field.y).toBeGreaterThanOrEqual(stats.y + stats.height)
+    expect(field.y + field.height).toBeLessThanOrEqual(controls.y)
+  })
+
   test(game + ' keeps all controls and the board in view at small and large sizes', async ({ page }) => {
     await fullscreen(page, game + '/50')
     for (const [width, height] of [[320, 568], [568, 320], [390, 844], [720, 420], [844, 390], [768, 1024], [1366, 768]]) {
