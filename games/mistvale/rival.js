@@ -5480,7 +5480,7 @@ var brain = (() => {
       // null if the rules forbid the command. In that case nothing has changed.
       act(a) {
         if (g.s.phase !== "playing") return null;
-        const point = g.snapshot();
+        const point = g.snapshot(), { outAt } = g.result();
         let events;
         try {
           events = g.act(structuredClone(a));
@@ -5489,11 +5489,17 @@ var brain = (() => {
           if (!String(e?.message).startsWith("Illegal FFA command")) console.error(e);
           return null;
         }
-        return events.map((e) => {
+        const told = events.map((e) => {
           const frame2 = g.frame(e), v = { ...e };
           for (const k of ["side", "home"]) if (Number.isInteger(v[k])) v[k] = seen(v[k], frame2);
           return v;
         });
+        g.result().outAt.forEach((round, seat) => {
+          const side = seen(seat, 0);
+          if (round === null || outAt[seat] !== null || told.some((e) => e.kind === "rout" && e.side === side)) return;
+          told.splice(told.map((e) => e.kind).lastIndexOf("death") + 1, 0, { kind: "rout", side });
+        });
+        return told;
       }
     };
   }

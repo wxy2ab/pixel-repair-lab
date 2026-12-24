@@ -153,14 +153,15 @@
       <p>${T('按次序行动：','Turn order:')}</p>${table(ui,match)}
       <h3>${icon('flag')}${T('获胜条件','To win')}</h3><div class="goal-list">${goals}</div>
       <p>${T('最多 '+map.limit+' 回合。时间到仍未分出胜负，则无人获胜。','At most '+map.limit+' rounds. If nobody has won by then, nobody does.')}
-        ${match.setup.config.victory==='eliminate'?T('领主阵亡后，其余部队继续作战，但不能再招募。','When a lord falls, the army fights on but recruits no more.'):''}</p>
+        ${match.setup.config.victory==='eliminate'?T('领主阵亡后，其余部队继续作战，但不能再招募。','When a lord falls, the army fights on but recruits no more.'):
+          T('领主一旦阵亡，该军余部立即溃散。','When a lord falls, the rest of the army scatters at once.')}</p>
       <p class="muted">${T('对手与你用同样的资源和规则。它们看不到迷雾后的部队，也不知道骰子。没有揭开新地形的移动可以撤销。',
         'The rivals play with your resources and rules. They cannot see through the fog and do not know the dice. You may take back a move that has revealed nothing.')}</p>
       ${match.spare?`<p class="muted">${T('这一局的对手没有推演完开局，直接出战。','In this match the rivals went to war before their plans were complete.')}</p>`:''}
       <p class="muted">${T('地图种子 ','Seed ')}${match.setup.config.seed}</p>
       ${begin?btn('resume',icon('play')+T('开始，对手先走','Begin, a rival moves first'),'gold'):btn('close',T('进入战场','To the field')+icon('end'),'gold')}`,begin)
   }
-  M.showRivalResult=(ui,match,goals)=>{
+  M.showRivalResult=(ui,match,goals,verdict)=>{
     const {box,T,btn,icon}=ui,{phase,reason,round}=match.state,win=phase==='won'
     const drawn=reason==='timeout'||reason==='draw'
     const words=win?T('你击败了所有对手。','You have defeated every rival.'):
@@ -169,7 +170,7 @@
       reason==='resigned'?T('你认输了。','You have resigned.'):T('你的军队已出局。','Your army is out.')
     box('result',win?T('胜利','Victory'):drawn?T('平局','Drawn'):T('战败','Defeat'),`
       <p>${words}${T('第 '+round+' 回合结束，对手等级「'+M.rivalLevel(T,match.level)+'」。',' Round '+round+', level: '+M.rivalLevel(T,match.level)+'.')}</p>
-      <div class="goal-list">${goals}</div>
+      ${verdict}<div class="goal-list">${goals}</div>
       <h3>${T('对手这一局的打法','How they played')}</h3>${table(ui,match,true)}
       <div class="choices">${btn('report',icon('flag')+T('查看战报','Field report'))}${btn('export',icon('save')+T('导出对局','Export match'))}
       ${btn('rivalAgain',icon('turn')+T('同图再战','Same map again'))}${btn('rival',icon('dice')+T('换一局','Another match'))}</div>

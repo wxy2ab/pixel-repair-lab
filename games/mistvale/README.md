@@ -22,7 +22,7 @@ For a three-chapter expedition, load [Large map command](examples/large-command.
 
 时间在一台 10 核电脑上测得，手机要更久。对手在后台推演，你可以同时走第一回合。轮到还没想好的对手时，屏幕会显示进度。不想等就点「不等了，直接开战」，它会按目前最看好的打法出战。
 
-击败所有对手即获胜，经营玩法还要达成建筑和工程目标。到了回合上限仍未分出胜负，则无人获胜。选「全歼部队」时，领主阵亡后其余部队继续作战，但不能再招募。
+击败所有对手即获胜，经营玩法还要达成建筑和工程目标。到了回合上限仍未分出胜负，则无人获胜。选「击败领主」时，领主一旦阵亡，该军余部立即溃散。选「全歼部队」时，领主阵亡后其余部队继续作战，但不能再招募。对方领主在棋盘和头像上都带皇冠标记。结算页写明各方在第几回合出局，以及领主倒在谁手里。
 
 没有揭开新地形的移动可以撤销。动画速度除了 1× 和 3.5×，还能选「跳过」。对局自动保存，随时可以离开再回来。赛后会公布每个对手选了哪种打法，以及它在开局时自估的胜算。
 
@@ -505,7 +505,7 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 | [经营](examples/city.json) | 击败对手，同时控制足够数量的建筑。 |
 | [混合](examples/mixed.json) | 完成战斗与解谜目标。勾选建设目标时，还要满足建筑数量。 |
 
-战斗局有 2–4 个阵营，包含你和电脑对手。各方都会争夺村庄、产地和建筑，电脑之间也会交战。选「击败领主」时，领主倒下会使该敌方全军退场。选「全歼部队」时，失去领主的敌方残部仍会行动。**你的领主一旦阵亡，两种规则下都算失败。**
+战斗局有 2–4 个阵营，包含你和电脑对手。各方都会争夺村庄、产地和建筑，电脑之间也会交战。选「击败领主」时，领主倒下会使该敌方全军退场。地图较小时，可能两三个回合就分出胜负。敌方领主在棋盘和头像上都带皇冠标记，结算页会写明它倒在谁手里。选「全歼部队」时，失去领主的敌方残部仍会行动。**你的领主一旦阵亡，两种规则下都算失败。**
 
 ### 读写配置
 
@@ -703,7 +703,7 @@ Choose **Rival match** in the menu, or the blade in the toolbar on wide screens.
 
 These times come from a computer with ten cores. Phones need longer. The rivals plan in the background while you play your first turn. If one of them is not ready, choose **Stop planning, start now** and it goes to war with the best opening it has found so far.
 
-Defeat every rival to win. City matches also ask for buildings and a project. If nobody has won when the rounds run out, nobody does. In **Eliminate all** an army fights on after its lord has fallen, but recruits no more.
+Defeat every rival to win. City matches also ask for buildings and a project. If nobody has won when the rounds run out, nobody does. In **Defeat lords** the rest of an army scatters as soon as its lord falls. In **Eliminate all** it fights on, but recruits no more. The lords of your rivals wear a crown on the board and in their portraits. The result tells in which round each army left and who felled its lord.
 
 You may take back a move that has revealed nothing. The animation speed has a third step that skips the turns of the rivals. Matches are saved automatically. Afterwards you see which opening each rival chose and what it thought of its chances.
 
@@ -945,7 +945,7 @@ City objectives can require a three-stage `project`. Choose `off`, `trade` for t
 Tap the dice or choose **New expedition** from the menu. Preview any chapter and realm, then choose **Embark**. For a repeatable start try seed 2026 and three chapters. Use **Import** in the generator to open [War](examples/war.json), [Puzzles](examples/puzzle.json), [City](examples/city.json) or [Mixed](examples/mixed.json). Export settings to share a starting map, or export a save from the game menu to keep your progress.
 
 - **Settings.** JSON requires `seed` (0–4294967295) and `mode` (`war`, `puzzle`, `city`, `mixed`). Choose `length` 1–8, `size` 0–4 from Small to Giant (3 is 33×25 and 4 is 41×31), `difficulty` 0–2 for Easy, Standard or Hard, and `race` 0 Dawnfolk, 1 Duskborn, 2 Moss Elves, 3 Forge Dwarves, 4 Tidekin or 5 Skywings.
-- **War.** Choose `sides` 2–4 including your army. Each computer fights independently. Set `victory` to `leaders` to rout each army by defeating its lord or `eliminate` to hunt every last unit. Protect your own lord in either case.
+- **War.** Choose `sides` 2–4 including your army. Each computer fights independently. Set `victory` to `leaders` to rout each army by defeating its lord or `eliminate` to hunt every last unit. A crown marks the lord of each rival. On small maps the first rule can end a battle within a few rounds. Protect your own lord in either case.
 - **Puzzles.** Explore without rival armies. Stop at a glowing shrine to record it in the journal. Swap runes, light the lanterns or connect the channels. Complete any `puzzles` 1–3 seals, then use the readings and sums to solve the astral lock. Turning one dial advances the next as well.
 - **City.** Defeat all rivals and hold `buildings` 2–6 structures. Choose `richness` 1–3. Occupy production sites or collect resource caches. Start with a sawmill and quarry. Trade for missing materials. Captured structures count towards the goal.
 - **Mixed.** Combine combat and puzzles. Set `mixedCity` to `true` to add the building objective or `false` to leave it out.

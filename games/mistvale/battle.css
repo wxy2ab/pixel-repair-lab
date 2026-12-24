@@ -108,6 +108,8 @@
 .recruit-pair>.glyph .ic{width:19px}
 .card .card-talents{margin-top:3px;font-size:12px;color:#99dfd3}
 .card strong{white-space:nowrap}
+.verdict{margin:9px 0;padding:8px 12px;line-height:1.6;background:#0b19247d;border-left:4px solid var(--side,#e2b65c)}
+.verdict b{display:block;color:#ffe6ad}
 /* Keep the rank out of the skill list's intrinsic width calculation. */
 .result .veteran{
   display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;

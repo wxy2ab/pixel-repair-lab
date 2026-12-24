@@ -88,7 +88,8 @@
     if(M.specialistUnits?.includes(u.type))return M.specialistArt(u,true)
     if(M.creatures?.[u.type])return M.beastPortrait(u)
     const extra=M.clanUnits.indexOf(u.tideLord?'siren':M.books[u.bookLord]?.art??u.type)
-    const seal=insignia.get(u.tideLord||u.bookLord?'regent':template)??''
+    // Every lord wears the crown, whatever its unit is called. Many goals speak of lords.
+    const seal=insignia.get(u.type==='leader'||u.tideLord||u.bookLord?'regent':template)??''
     if(extra>=0)return '<i class="portrait clan" style="background-position:'+(extra%4*100/3)+'% '+(Math.floor(extra/4)*100/3)+'%">'+seal+'</i>'
     const i = M.index(u)
     return '<i class="portrait" style="background-position:' + (i%4 * 100/3) + '% ' + (Math.floor(i/4)*50) + '%">'+seal+'</i>'
