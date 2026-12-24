@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-62",
+  "game": "flying-dragon-legion",
+  "order": 62,
+  "scenario": 62,
+  "title": {
+    "zh": "火种驿",
+    "en": "The ember post"
+  }
+}

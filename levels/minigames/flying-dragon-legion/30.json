@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-30",
+  "game": "flying-dragon-legion",
+  "order": 30,
+  "scenario": 30,
+  "title": {
+    "zh": "龙爪加冕",
+    "en": "Crown of the Claw"
+  }
+}

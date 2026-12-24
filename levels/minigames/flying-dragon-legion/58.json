@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-58",
+  "game": "flying-dragon-legion",
+  "order": 58,
+  "scenario": 58,
+  "title": {
+    "zh": "护巢约",
+    "en": "The roost keepers"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-60",
+  "game": "flying-dragon-legion",
+  "order": 60,
+  "scenario": 60,
+  "title": {
+    "zh": "冰下钟声",
+    "en": "The bell beneath the ice"
+  }
+}

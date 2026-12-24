@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-72",
+  "game": "flying-dragon-legion",
+  "order": 72,
+  "scenario": 72,
+  "title": {
+    "zh": "铁雨",
+    "en": "Iron rain"
+  }
+}

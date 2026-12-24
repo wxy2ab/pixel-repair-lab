@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-01",
+  "game": "flying-dragon-legion",
+  "order": 1,
+  "scenario": 1,
+  "title": {
+    "zh": "双桥初战",
+    "en": "Battle of Twin Bridges"
+  }
+}

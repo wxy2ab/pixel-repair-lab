@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-63",
+  "game": "flying-dragon-legion",
+  "order": 63,
+  "scenario": 63,
+  "title": {
+    "zh": "深井绞盘",
+    "en": "The well windlass"
+  }
+}

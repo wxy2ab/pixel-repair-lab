@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-05",
+  "game": "flying-dragon-legion",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "运筹帷幄",
+    "en": "The grand plan"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-59",
+  "game": "flying-dragon-legion",
+  "order": 59,
+  "scenario": 59,
+  "title": {
+    "zh": "借道三村",
+    "en": "Three village roads"
+  }
+}

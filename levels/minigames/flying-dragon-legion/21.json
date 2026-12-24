@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-21",
+  "game": "flying-dragon-legion",
+  "order": 21,
+  "scenario": 21,
+  "title": {
+    "zh": "铁盾方阵",
+    "en": "Wall of shields"
+  }
+}

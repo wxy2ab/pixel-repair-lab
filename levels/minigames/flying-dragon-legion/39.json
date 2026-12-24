@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-39",
+  "game": "flying-dragon-legion",
+  "order": 39,
+  "scenario": 39,
+  "title": {
+    "zh": "裂谷封桥",
+    "en": "Closing the rift bridges"
+  }
+}

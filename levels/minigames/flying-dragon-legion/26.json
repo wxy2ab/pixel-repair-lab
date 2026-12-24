@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-26",
+  "game": "flying-dragon-legion",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "极寒孤军",
+    "en": "Alone in the frost"
+  }
+}

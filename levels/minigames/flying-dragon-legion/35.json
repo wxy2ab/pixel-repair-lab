@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-35",
+  "game": "flying-dragon-legion",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "商队归城",
+    "en": "The caravan comes home"
+  }
+}

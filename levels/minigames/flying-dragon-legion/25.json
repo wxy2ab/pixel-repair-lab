@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-25",
+  "game": "flying-dragon-legion",
+  "order": 25,
+  "scenario": 25,
+  "title": {
+    "zh": "熔岩巨人之路",
+    "en": "Road of the magma giants"
+  }
+}

@@ -1,0 +1,587 @@
+import { meleePhase, arrowTicks, STEP } from './engine'
+import { PointLight } from '@babylonjs/core/Lights/pointLight'
+import { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import type { StageContext } from './stage'
+import type { Fx, Strike, Struct } from './engine'
+import { condition, fortYaw } from './landscapeDamage'
+import { UNITS } from './content'
+import { mounted } from './formations'
+import { W,H } from './maps'
+import { awardColor, skins, type DragonKind } from './dragonsSkin'
+import { FxPool, Shape } from './vfxPool'
+
+const tint: Record<string,number> = { wyvern:0x2495ff, drake:0xff4817, frost:0x89edff, black:0xa44dff, bone:0x7dea48,
+  loong:0x2ab7ff, emperor:0xff621a, bolt:0x469eff, flame:0xff691e, meteor:0xff4515, spark:0x39b9ff, ember:0xef4914 }
+const amber = 0xffc855, ice = 0x7addff, dust = 0xbd9360, ash = 0x544149
+const tau = Math.PI*2
+const from = new Vector3(), to = new Vector3()
+const cos = Math.cos, sin = Math.sin
+
+/** Streaks, debris and smoke are bounded independently. One shared local
+ * light follows the closest strong flash. There are no per-emitter meshes,
+ * timers or changes to the battle's simulation RNG. */
+export class BattlefieldFx {
+  private readonly solid: FxPool
+  private readonly sparks: FxPool
+  private readonly lamp?: PointLight
+  private readonly echoes = new WeakSet<Strike>()
+  private readonly chips = new WeakMap<Struct,number>()
+  private readonly reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null
+  private seed = 14
+  private now = 0
+  private dt = 0
+  private intensity = 1
+  private nearest = Infinity
+  private troopBudget = 0
+  private jetBudget = 0
+  private plumeBudget = 0
+  private impactBudget = 0
+  private wingBudget = 0
+  private readonly tips = new WeakMap<Vector3,{x:number;y:number;z:number;time:number}>()
+  private slamBudget = 0
+  private readonly hitTime = new Float32Array(W*H)
+  private readonly slamTime = new Float32Array(W*H)
+  private readonly dustTime = new Float32Array(W*H)
+  private readonly stride:Float64Array
+  private readonly riderGeneration:Uint32Array
+  private front = 0
+  private readonly strikeColor?: number
+  private readonly defeatColor?: number
+  constructor(private readonly ctx: StageContext) {
+    this.stride=new Float64Array(ctx.battle.x.length)
+    this.riderGeneration=new Uint32Array(this.stride.length)
+    const budget = [480,980,1536,2304][ctx.quality]
+    this.solid = new FxPool(ctx.scene,budget,false)
+    this.sparks = new FxPool(ctx.scene,budget,true)
+    const {strike,kill}=ctx.regalia ?? {}
+    this.strikeColor=awardColor(strike)
+    this.defeatColor=awardColor(kill)
+    if (ctx.quality >= 2) {
+      const lamp = this.lamp = new PointLight('Legion • firelight',new Vector3(0,3,0),ctx.scene)
+      lamp.intensity = 0
+      lamp.range = 12
+    }
+  }
+  private rand() {
+    this.seed = (Math.imul(this.seed,1664525)+1013904223) >>> 0
+    return this.seed / 4294967296
+  }
+  private scatter() { return this.rand() * 2 - 1 }
+  private count(n: number) { return Math.floor(n*this.intensity+this.rand()) }
+  private glint(x:number,y:number,z:number,c:number,value:number) {
+    const {lamp} = this
+    if (!lamp || this.intensity < .22) return
+    const eye = this.ctx.camera.position
+    const d = ((eye.x-x)**2+(eye.y-y)**2+(eye.z-z)**2)/value
+    if (d > this.nearest) return
+    this.nearest = d
+    lamp.position.set(x,y,z)
+    lamp.diffuse.set((c>>16)/255,((c>>8)&255)/255,(c&255)/255)
+    lamp.intensity=value
+  }
+  private flash(x:number,y:number,z:number,c:number,size:number,opacity=1.14) {
+    this.sparks.put(this.now,Shape.Flash,x,y,z,0,0,0,.21,c,size,opacity)
+  }
+  private debris(x:number,y:number,z:number,n:number,strength:number,rock=false) {
+    for (let i=this.count(n);i>0;i--) {
+      const a=this.rand()*tau, d=strength*(.25+.83*this.rand())
+      if (rock) this.solid.put(this.now,Shape.Shard,x,y,z,d*cos(a),-y*.1-1,d*sin(a),
+        .57+this.rand()*.28,i%3===0?0x534742:0x948273,.092+.19*this.rand(),1.27,a,d*.58)
+      else this.sparks.put(this.now,Shape.Spark,x,y,z,d*cos(a),this.scatter()*.48,d*sin(a),
+        .22+.27*this.rand(),i%2 ? amber : 0xffebb8,.051+.042*this.rand(),1.76,3.7,d*.37)
+    }
+  }
+  private mist(x:number,y:number,z:number,size:number,c=dust) {
+    this.solid.put(this.now,Shape.Smoke,x,y,z,this.scatter()*.63,1.18*size,this.scatter()*.71,
+      .55+.5*this.rand(),c,size,.47,this.rand()*tau)
+  }
+  private flare(x:number,y:number,z:number,size:number,c:number) {
+    this.solid.put(this.now,Shape.Flame,x,y,z,this.scatter()*.56,size*2.55,this.scatter()*.48,
+      .46+.2*this.rand(),c,size,1.25,this.rand()*tau)
+    this.sparks.put(this.now,Shape.Spark,x,y,z,this.scatter()*.9,size*3.09,this.scatter()*.97,
+      .75,amber,.095,1.39,2.6)
+  }
+  /** Distance and spin are cosmetic. One impact per short interval per
+   * structure keeps a crowd hitting one stone from draining both pools. */
+  private chip(x:number,y:number,z:number,height:number,dx:number,dz:number) {
+    const size=.76+this.rand()*.43
+    this.flash(x,y,z,0xffbe71,size,.86)
+    this.solid.put(this.now,Shape.Smoke,x,y,z,dx,.66,dz,.51,0xd9bf94,size,.69,this.rand()*tau)
+    for(let n=this.count(7);n>0;n--){
+      const forward=.66+this.rand()*1.81, spread=this.scatter()*1.54
+      this.solid.put(this.now,Shape.Shard,x,y,z,dx*forward-dz*spread,-height,dz*forward+dx*spread,
+        .42+height*.053,n%3?0xb4a28c:0x786054,.07+.119*this.rand(),1.42,this.rand()*tau,.36+height*.3)
+    }
+  }
+  private structure(s:Struct) {
+    const stage=condition(s), when=s.hurtAt, age=this.now-when
+    const hit=age>=0 && age<.22 && when-(this.chips.get(s)??-99)>.122
+    if (!hit && stage<2) return
+    const {scale,ground}=this.ctx, yaw=fortYaw(s), u=cos(yaw), v=sin(yaw), k=scale*.5
+    const x=s.x*scale,y=ground(s.x,s.y),z=s.y*scale
+    const gate=s.kind==='gate',core=s.kind==='core'
+    if(hit) {
+      this.chips.set(s,when)
+      const h=gate ? 5.88+this.scatter()*.51 : core ? 2.91+this.scatter()*1.38 : 2.17+this.scatter()*.96
+      const side=s.wall ? (v<0?1:-1) : s.side ? -1 : 1
+      const dx=(s.wall ? v : u)*side, dz=(s.wall ? u : -v)*side
+      const r=gate ? 2.13 : s.wall ? 1.44 : core ? 5.09 : 2.61
+      const l=gate ? (this.rand()>.5 ? 1:-1)*(3.04+this.rand()*2.42) : this.scatter()*(core?3.41:1.58)
+      this.chip(x+k*(dx*r-dz*l),y+k*h,z+k*(dz*r+dx*l),k*h,dx,dz)
+    }
+    if(stage<2) return
+    const large=gate||core
+    const burning=stage===3
+    const sources=large && burning ? 2 : 1
+    for(let i=0;i<sources;i++) {
+      // Breach shoulders, roof trusses and merlons stay above the soldiers.
+      const px=gate ? (i ? 7.97 : burning ? 3.36 : 1.44) : core ? (i ? -.43 : 3.91) : s.wall ? .11 : 1.36
+      const pz=gate ? (i ? 0 : 1.31) : core ? (i ? -.37 : 3.34) : s.wall ? .24 : -.19
+      const h=gate ? (i ? 7.62 : 6.04) : core ? (i ? 12.42+s.level*.44 : 6.23+s.level*.44) :
+        s.wall ? (burning ? 1.86 : 2.93) : 3.87+s.level*.31
+      const size=k*(large ? 1.83 : s.wall ? 1.06 : 1.31)
+      const a=x+k*(u*px+v*pz), b=y+k*h, c=z+k*(u*pz-v*px)
+      for(let n=this.count(Math.min(3,this.dt*(burning?6:4)));n>0;n--) {
+        this.solid.put(this.now,Shape.Smoke,a+this.scatter()*.43,b+.25,c,1.31+this.rand(),size*2.56,this.scatter()*.78,
+          1.12+this.rand()*.41,burning ? 0x382e36 : 0x67585a,size*1.14,.68,this.rand()*tau)
+      }
+      if (!burning) continue
+      for(let n=this.count(Math.min(5,this.dt*14));n>0;n--)
+        this.flare(a+this.scatter()*.58,b,c+this.scatter()*.51,size*(.72+this.rand()*.44),0xff5716)
+      this.glint(a,b+1,c,0xff650d,22+sin(this.now*17)*6)
+    }
+  }
+  private wreck(e:Fx,x:number,y:number,z:number) {
+    const gate=e.id==='gate', core=e.id==='core', k=this.ctx.scale*.5
+    const wall=(gate||e.id==='wall') && this.ctx.battle.field.walls.find(w=>w.x===e.x && w.y===e.y)
+    const yaw=wall ? -Math.atan2(wall.by-wall.ay,wall.bx-wall.ax) : 0
+    const size=core ? 5.48 : gate ? 3.16 : wall ? 2.19 : 3.12
+    if (e.k==='raze') this.burst(x,y,z,size*k,0xf35a1f)
+    // The first chips fly off the arch. Heavier puffs arrive when the
+    // towers land. Future particles use the same paused simulation clock.
+    this.debris(x,y+(gate?5.19:2.46)*k,z,gate||core?34:19,4.91,true)
+    for(const side of [-1,1]) {
+      const t=this.now+.36+(gate ? .19 : 0)+.073*this.rand(), span=k*side*(gate?6.91:core?4.44:1.63)
+      const u=x+cos(yaw)*span,v=z-sin(yaw)*span
+      for(let n=this.count(gate||core?15:8);n>0;n--) {
+        const a=tau*this.rand(),d=(.41+this.rand()*.85)*size*k
+        this.solid.put(t,Shape.Smoke,u+.21*d*cos(a),y+.34,v+.21*d*sin(a),d*cos(a),.61+this.rand()*1.48,d*sin(a),
+          .59+this.rand()*.48,n%4 ? 0xc2a485 : ash,1.19+this.rand()*1.23,.58,a)
+        this.solid.put(t,Shape.Shard,u,y+.68,v,1.29*d*cos(a),-.61,1.29*d*sin(a),
+          .53+this.rand()*.26,n%3 ? 0x998776 : 0x533e3b,.12+this.rand()*.15,1.46,a,1.16+this.rand()*1.39)
+      }
+    }
+  }
+  private lightning(x:number,y:number,z:number,tx:number,ty:number,tz:number,c:number,width:number) {
+    const d=Math.hypot(tx-x,ty-y,tz-z)
+    let a=x,b=y,h=z
+    const n=Math.min(11,Math.ceil(d*.74))
+    for (let i=1;i<=n;i++) {
+      const t = i/n, v = i === n ? 0 : Math.min(1.6,.077*d)
+      const ex=x+(tx-x)*t+v*this.scatter(), ey=y+(ty-y)*t+v*this.scatter(), ez=z+(tz-z)*t+v*this.scatter()
+      this.sparks.put(this.now,Shape.Beam,a,b,h,ex-a,ey-b,ez-h,.105,c,width*3.6,.51)
+      this.sparks.put(this.now,Shape.Beam,a,b,h,ex-a,ey-b,ez-h,.073,0xc5faff,width,.81)
+      a=ex; b=ey; h=ez
+    }
+  }
+  private burst(x:number,y:number,z:number,r:number,c:number) {
+    this.flash(x,y+1,z,c,r)
+    this.glint(x,y+2,z,c,49)
+    this.sparks.put(this.now,Shape.Wave,x,y+.28,z,0,0,0,.46,c,r,1.11)
+    this.solid.put(this.now,Shape.Scorch,x,y+.037,z,0,0,0,4,0x291820,r*.97,.57)
+    for (let i=this.count(6+r*1.74);i>0;i--) {
+      const a=this.rand()*tau, k=this.rand()*r*.84
+      this.solid.put(this.now,Shape.Flame,x,y+.6,z,k*cos(a),.94+this.rand()*2,k*sin(a),
+        .28+this.rand()*.42,c,.88+r*.19,.97,a,this.rand()*.84)
+      if (i%3===0) this.mist(x+k*cos(a),y+.41,z+k*sin(a),.74+r*.21,ash)
+    }
+    this.debris(x,y+.58,z,6+r*2,r*1.16)
+  }
+  private impact(x:number,y:number,z:number,r:number,c:number,id:string) {
+    if (id in skins && this.impactBudget-- > 0) {
+      // Surface shock arrives with the combat event, never with the charge.
+      const scale=Math.min(7.8,Math.max(2.45,r))
+      this.pressure(x,y,z,scale,0xffdf98,true)
+      this.sparks.put(this.now,Shape.Focus,x,y+.58,z,0,0,0,.14,c,scale*.71,this.intensity<.2 ? .26:1.03)
+      // A short fan of embers skims along the heated ground just after
+      // contact. The slower pressure front catches it as the jet breaks.
+      if(this.intensity>.2 && (id==='drake'||id==='emperor')) {
+        const count=4+this.ctx.quality*2, turn=this.rand()*tau
+        for(let i=0;i<count;i++) {
+          const a=turn+tau*i/count, r=scale*(.59+.39*this.rand())
+          const dx=r*cos(a), dz=r*sin(a)
+          this.sparks.put(this.now+.036,Shape.Spark,x+dx*.16,y+.31,z+dz*.16,dx,.28,dz,
+            .23+.105*this.rand(),i%3 ? 0xff8031:0xffe1a2,.104,1.06,5.67,.25+this.rand()*.26)
+        }
+      }
+    }
+    if (id==='frost' || id==='bone' || id==='black') {
+      const frost=id==='frost', gravity=id==='black'
+      this.flash(x,y+1,z,c,r*.81,.76)
+      this.glint(x,y+2,z,c,43)
+      this.sparks.put(this.now,Shape.Wave,x,y+.18,z,0,0,0,.51,c,r,1.17)
+      this.sparks.put(this.now,Shape.Seal,x,y+.16,z,0,0,0,frost ? 2.2 : 1.2,c,r,.66)
+      for (let i=this.count(9+r*2.8);i>0;i--) {
+        const a=this.rand()*tau, d=(.46+.48*this.rand())*r, dx=d*cos(a),dz=d*sin(a)
+        if (frost) {
+          this.solid.put(this.now,Shape.Crystal,x+dx,y+.21,z+dz,dx*.11,1.45+this.rand()*1.14,dz*.11,
+            1.17+this.rand()*.93,i%2 ? c : 0x60cbff,.22+this.rand()*.18,1.03,3.4)
+          this.mist(x+dx,y+.39,z+dz,1.35,0xd6eeff)
+        } else {
+          this.sparks.put(this.now,Shape.Spark,x+dx,y+.48,z+dz,gravity ? -dx : this.scatter(),
+            gravity ? .65 : 3+this.rand()*2,gravity ? -dz : this.scatter(),.81,c,.133,1.48,4.3)
+          this.mist(x+dx,y+.37,z+dz,1.7,gravity ? 0x391556 : 0x377564)
+        }
+      }
+      return
+    }
+    this.burst(x,y,z,r,c)
+    if (id==='wyvern' || id==='loong') for(let i=this.count(4);i>0;i--) {
+      const a=this.rand()*tau
+      this.lightning(x,y+.32,z,x+r*cos(a),y+this.rand()*1.6,z+r*sin(a),c,.053)
+    }
+  }
+  private pressure(x:number,y:number,z:number,r:number,c:number,blast:boolean,heading?:number) {
+    if(this.intensity<.2)return
+    if(heading===undefined) this.solid.put(this.now,Shape.Gust,x,y+.135,z,0,.04,0,blast ? .46:.34,c,r*1.16,.74)
+    else this.sparks.put(this.now,Shape.BowWave,x,y+.24,z,cos(heading),0,sin(heading),.275,c,r*1.21,1.11,1,.32)
+    const n=this.count(blast ? 12:6), a0=this.rand()*tau
+    for(let i=0;i<n;i++) {
+      const angle=heading===undefined ? a0+tau*i/n : heading+3.22*((i+this.rand())/n-.5)
+      const dx=cos(angle),dz=sin(angle),d=r*(.61+this.rand()*.51)
+      const t=.35+this.rand()*.27
+      this.solid.put(this.now+.046,Shape.Smoke,x+dx*r*.19,y+.18,z+dz*r*.19,dx*d,.32+this.rand()*.47,dz*d,t,
+        i%3 ? 0xd6b183:0xb29372,blast ? 1.04:.82,.48,angle,.21)
+      if(i%2===0)this.solid.put(this.now,Shape.Shard,x,y+.35,z,dx*d,-.24,dz*d,t,0x886348,
+        .063+this.rand()*.092,1.14,angle,.49+this.rand()*(blast ? 1.09:.48))
+    }
+  }
+  private rune(x:number,y:number,z:number,c:number,r:number,seconds=1.25) {
+    this.sparks.put(this.now,Shape.Seal,x,y+.21,z,0,0,0,seconds,c,r,1.04)
+    for (let i=this.count(23);i>0;i--) {
+      const a=this.rand()*tau, radius=r*(.72+.2*this.rand())
+      this.sparks.put(this.now,Shape.Spark,x+cos(a)*radius,y+.2,z+sin(a)*radius,
+        .24,2.17+this.rand()*3.7,.41,.75+this.rand()*.58,c,.132,1.41,4.6)
+    }
+  }
+  /** Short condensation ribbons from actual wing tips. A break in sampling
+   * resets the anchor so a new dive cannot connect to an earlier flight. */
+  wing(tip:Vector3,kind:DragonKind,force:number,dt:number) {
+    if(dt<=0 || this.intensity<.2)return
+    const {x,y,z}=tip, last=this.tips.get(tip)
+    if(!last) {
+      this.tips.set(tip,{x,y,z,time:this.now})
+      return
+    }
+    const dx=x-last.x,dy=y-last.y,dz=z-last.z,elapsed=this.now-last.time
+    const d2=dx*dx+dy*dy+dz*dz
+    if(elapsed>0 && elapsed<.135 && d2<100 && d2>elapsed*elapsed*56 && force>.11 && this.wingBudget>0) {
+      this.wingBudget--
+      const strength=Math.min(1,Math.sqrt(d2)/(elapsed*32))*force
+      this.sparks.put(this.now,Shape.Beam,last.x,last.y,last.z,dx,dy,dz,.145,0xb2e6ff,.039+.062*strength,.39*strength)
+      if(this.ctx.quality>1 && strength>.52 && this.rand()<dt*22) {
+        this.sparks.put(this.now,Shape.Spark,x,y,z,-dx*.8,-dy*.77,-dz*.8,.21,tint[kind],.044,.77,4.9)
+      }
+    }
+    last.x=x;last.y=y;last.z=z;last.time=this.now
+  }
+  wind(v:Vector3) {
+    const {x,y,z}=v
+    const floor=this.ctx.ground(x/this.ctx.scale,z/this.ctx.scale)
+    this.pressure(x,floor,z,5.89,0xe7e9d5,false)
+    this.sparks.put(this.now,Shape.Wave,x,y-1.34,z,0,0,0,.64,0xa8dcff,4.26,.58)
+    for(let i=this.count(17);i>0;i--) {
+      const a=tau*this.rand(),dx=cos(a),dz=sin(a)
+      this.solid.put(this.now,Shape.Smoke,x+dx,y-1.27,z+dz,dx*3.16,-1.66,dz*3.16,.77,0xdfc7a3,1.07,.47,a)
+    }
+  }
+  charge(mouth:Vector3,kind:DragonKind,force:number,dt:number) {
+    const {x,y,z}=mouth, c=tint[kind]
+    const n=this.count(Math.min(6,dt*81))
+    for (let i=0;i<n;i++) {
+      const angle=this.now*15+i*2.4, r=(.69+this.rand()*1.04)*force
+      const dx=cos(angle)*r, dy=sin(angle)*r, dz=r*this.scatter()
+      this.sparks.put(this.now,Shape.Spark,x+dx,y+dy,z+dz,-dx,-dy,-dz,.082,c,.072*force,1.27,3.3)
+    }
+    this.sparks.put(this.now,Shape.Focus,x,y,z,0,0,0,.045,c,1.04*force,
+      Math.min(1,dt*41)*(this.intensity<.2 ? .32:.88+.18*cos(this.now*31)))
+    this.glint(x,y,z,c,3.8*force)
+  }
+  breath(a:Vector3,b:Vector3,kind:DragonKind,force:number,dt:number,hit=0) {
+    if(dt<=0 || this.jetBudget--<=0)return
+    const c=tint[kind],dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z
+    const lightning=kind==='loong' || kind==='wyvern'
+    const pulse = (hit<0 && hit+dt>=0) || Math.floor(this.now*19)!==Math.floor((this.now-dt)*19)
+    if (pulse && this.intensity>.2) this.flash(a.x,a.y,a.z,c,force*1.16,.51)
+    if (force<.12) return
+    // The core reaches the ground at the simulation hit, while the
+    // widening flame shell follows on its own short ballistic trajectory.
+    const reach=Math.min(1,force*1.65,Math.max(.086,1-hit/.46))
+    const pulseWidth=.96+.085*sin(this.now*31)
+    const width=(lightning ? .86:2.11)*(.31+.69*reach)*(.51+.49*force)*pulseWidth
+    const opacity=Math.min(1,dt*48)*(this.intensity<.2 ? .48:lightning ? .86:1.04)
+    this.solid.put(this.now,Shape.Jet,a.x,a.y,a.z,dx*reach,dy*reach,dz*reach,
+      Math.max(.033,Math.min(.082,dt*1.46)),c,width,opacity*force,this.now*29%12.566)
+    if (pulse && lightning && this.intensity>.2) this.lightning(a.x,a.y,a.z,a.x+dx*reach,a.y+dy*reach,a.z+dz*reach,c,.119)
+    const count=Math.min(this.plumeBudget,this.count(Math.min(14,dt*(lightning?74:153))))
+    this.plumeBudget-=count
+    for(let i=count;i>0;i--) {
+      const t=this.rand()*.94*reach, r=.093+1.31*t
+      const x=a.x+dx*t+r*this.scatter()*.57, y=a.y+dy*t+r*this.scatter()*.51, z=a.z+dz*t+r*this.scatter()*.57
+      const len=.53*(1-t)
+      if (kind==='frost') {
+        this.solid.put(this.now,Shape.Crystal,x,y,z,dx*len,dy*len,dz*len,.26,
+          i%2 ? ice : 0xdbfcff,.129,1.39,3.59)
+        if (i%2) this.mist(x,y,z,.74+r*.49,0xbbecff)
+        continue
+      }
+      this.solid.put(this.now,Shape.Flame,x,y,z,dx*len,dy*len,dz*len,.147+this.rand()*.14,
+        c,(.32+r)*(lightning ? .72 : 1.23),lightning ? .69 : 1.14,t*27)
+      this.sparks.put(this.now,Shape.Spark,x,y,z,dx*len+this.scatter(),dy*len,dz*len+this.scatter(),.188,
+        lightning ? ice : 0xffc756,.091,.87,3.49)
+    }
+    this.glint(a.x+dx*reach,a.y+dy*reach+1.17,a.z+dz*reach,c,44*force)
+  }
+  wisp(path:Vector3[],kind:DragonKind,dt:number) {
+    for (let i=this.count(dt*53);i>0;i--) {
+      const v=path[Math.floor(this.rand()*path.length)]
+      this.solid.put(this.now,Shape.Smoke,v.x,v.y-.59,v.z,this.scatter()*1.51,-.43,this.scatter(),
+        .82,0xe1f8ff,1.27,.4,this.rand()*tau)
+      this.sparks.put(this.now,Shape.Flash,v.x,v.y,v.z,this.scatter(),1.47,this.scatter(),.78,tint[kind],.79,.94)
+    }
+  }
+  echo(s:Strike) { this.echoes.add(s) }
+  private projectile(s:Strike) {
+    if (s.from===-2 || (s.look in skins && !this.echoes.has(s))) return
+    const {scale,ground}=this.ctx
+    const p=(this.now-s.launched)/(s.lands-s.launched)
+    if (p<0 || p>=1) return
+    const c=tint[s.look], y=s.from<0?39:ground(s.x0,s.y0)+6.81
+    const x=(s.x0+(s.x-s.x0)*p)*scale, z=(s.y0+(s.y-s.y0)*p)*scale
+    const arc=s.from<0 ? 0 : s.look==='meteor' ? 23 : s.look==='bolt'?13:3
+    const h=y+(ground(s.x,s.y)+.45-y)*p+4*p*(1-p)*arc
+    if (s.look==='flame') {
+      // Batteries run before the airborne actors. Reserve some full jets
+      // for the dive even when every flame tower fires simultaneously.
+      if (this.jetBudget<=5+this.ctx.quality*3) return
+      this.breath(from.set(s.x0*scale,y,s.y0*scale),to.set(s.x*scale,ground(s.x,s.y)+.4,s.y*scale),'drake',
+        Math.min(1,p*2+.21),this.dt)
+      return
+    }
+    this.solid.put(this.now,Shape.Flame,x,h,z,.1,.72,.1,.39,c,s.look==='meteor'?1.76:.91,1.26,p*11)
+    this.flash(x,h,z,c,1.63,Math.min(1,this.dt*16))
+    const a=Math.min(p,.11/(s.lands-s.launched))
+    this.sparks.put(this.now,Shape.Beam,x,h,z,(s.x0-s.x)*scale*a,
+      (y-ground(s.x,s.y)-.45)*a+(4*(p-a)*(1-p+a)-4*p*(1-p))*arc,(s.y0-s.y)*scale*a,
+      .16,c,s.look==='meteor'?.46:.2,1.22)
+  }
+  private event(e: Fx) {
+    const {k,a,b,id,side,n}=e
+    const {scale,ground}=this.ctx
+    const x=e.x*scale,y=ground(e.x,e.y),z=e.y*scale, c=side?0xff6c31:ice
+    const accent=side===this.ctx.player ? this.strikeColor : undefined
+    switch (k) {
+      case 'shot': {
+        if (this.troopBudget--<=0) return
+        const dx=(a-e.x)*scale,dz=(b-e.y)*scale, d=Math.hypot(dx,dz)
+        const high=UNITS[n].armor==='air' ? 4.83 : 1.34
+        this.solid.put(this.now,Shape.Arrow,x,y+high,z,dx,ground(a,b)-y+.68-high,dz,arrowTicks(dx,dz)*STEP,
+          accent ?? (side ? 0xffba5e:0x9deeff),.077,1,8.8,d*.137)
+        break
+      }
+      case 'blast': if (a<=2 && this.rand()<.39) this.debris(x,y+.63,z,3,1.87); break
+      case 'slam': {
+        const cell=Math.floor(e.x)+W*Math.floor(e.y)
+        if (this.slamBudget<=0 || this.slamTime[cell]>this.now) break
+        this.slamBudget--
+        this.hitTime[cell]=this.slamTime[cell]=this.now+.22
+        const radius=a*scale, tone=accent ?? (side ? 0xffab41:0x9decff)
+        const direction=id!=='' && Number.isFinite(+id) && mounted(UNITS[n]) ? +id:undefined
+        this.sparks.put(this.now,Shape.Wave,x,y+.18,z,0,0,0,.31,tone,radius,
+          this.intensity<.2 ? .32:direction===undefined ? .83:.43)
+        this.pressure(x,y,z,radius,direction===undefined ? 0xe7c591:tone,false,direction)
+        if(this.intensity>.2) {
+          this.sparks.put(this.now,Shape.Focus,x,y+1.04,z,0,.12,0,.126,amber,Math.min(1.54,radius*.46),.91)
+          if(direction===undefined) this.debris(x,y+.98,z,7,Math.min(3.2,radius))
+          else for(let i=this.count(8);i>0;i--) {
+            const a=direction+this.scatter()*.93,d=radius*(.56+.26*this.rand())
+            this.sparks.put(this.now,Shape.Spark,x,y+.93,z,cos(a)*d,.42+this.scatter()*.67,sin(a)*d,
+              .17+.105*this.rand(),i%3 ? amber:tone,.063,1.34,4.19,.32)
+          }
+          this.mist(x,y+.21,z,1.43)
+        }
+        break
+      }
+      case 'die':
+        if (this.defeatColor && side!==this.ctx.player && this.troopBudget-- > 0) {
+          this.sparks.put(this.now,Shape.Spark,x,y+.3,z,.1,2.6,.1,.57,this.defeatColor,.173,1.48,5.2)
+          if (this.ctx.regalia?.kill?.cut) this.sparks.put(this.now,Shape.Wave,x,y+.16,z,0,0,0,.47,this.defeatColor,1.54,.94)
+        }
+        if (UNITS[a].blast) this.burst(x,y,z,UNITS[a].blast![1]*scale,0xff5d16)
+        else if (this.rand()<.16) this.mist(x,y+.35,z,.67)
+        break
+      case 'meteor': this.rune(x,y,z,amber,a*scale,1.4); break
+      case 'impact': this.impact(x,y,z,a*scale,tint[id] ?? c,id)
+        if (accent) this.rune(x,y,z,accent,a*scale,.76)
+        break
+      case 'turret': case 'tower': case 'screen':
+        this.lightning(a*scale,ground(a,b)+(k==='tower'?3.34:7.54),b*scale,x,y+.71,z,c,k==='tower'?.066:.116)
+        this.burst(x,y,z,k==='tower'?1.35:2.4,c); break
+      case 'arc': this.lightning(x,y+1.48,z,a*scale,ground(a,b)+1.48,b*scale,c,.141); break
+      case 'raze': case 'ruin': this.wreck(e,x,y,z); break
+      case 'mend':
+        if (id==='demolish') this.debris(x,y+1.6,z,20,4.8,true)
+        else this.rune(x,y,z,0x71fc92,3.4)
+        break
+      case 'build': case 'upgrade': case 'bastion': case 'art': case 'research':
+        this.rune(x,y,z,k==='build' ? c:amber,id==='core'?5.5:4.28)
+        this.mist(x,y+.2,z,1.72); break
+      case 'heal': case 'rise': this.flash(x,y+1.16,z,0x86ffaa,1.38); break
+      case 'zone': this.solid.put(this.now,Shape.Scorch,x,y+.06,z,0,0,0,b,0x321922,a*scale,.75); break
+      case 'cast':
+        if (id==='thunder') {
+          this.lightning(x+2,y+25,z+1,x,y+.29,z,ice,.326)
+          this.burst(x,y,z,a*scale,c)
+        }
+        this.rune(x,y,z,c,a?a*scale:5.72); break
+      case 'aid': case 'raise': case 'resort': case 'gift': case 'moon': case 'relief': case 'gust': case 'rain':
+        this.rune(x,y,z,k==='rain'?0x64ffba:c,k==='gust' || k==='rain'?a*scale:5.83)
+        break
+    }
+  }
+  /** Follow the hind-foot cycle used by Army. Only dust from a moving,
+   * charging mount can claim this patch of ground for the next few frames. */
+  private hoof(i:number,rush:number) {
+    const {battle:b,scale,ground}=this.ctx
+    if (this.riderGeneration[i]!==b.gen[i]) {
+      this.riderGeneration[i]=b.gen[i]
+      this.stride[i]=i*.3627+b.gen[i]*.714
+    }
+    const stride=this.stride[i]
+    const speed=Math.hypot(b.x[i]-b.px[i],b.y[i]-b.py[i])/STEP
+    const next=this.stride[i]=stride+this.dt*speed*(.48-.129*rush)
+    const beat=Math.floor(next*2+.24)
+    if (rush<.35 || speed<1 || b.fighting[i] || b.regroup[i] || b.flung[i]>this.now ||
+        beat===Math.floor(stride*2+.24)) return false
+    const cell=Math.floor(b.x[i])+W*Math.floor(b.y[i])
+    if (this.dustTime[cell]>this.now)return false
+    this.dustTime[cell]=this.now+.105
+    const h=b.heading[i],dx=cos(h),dz=sin(h),foot=beat%2 ? .31:-.31
+    const x=b.x[i]*scale-.87*dx+foot*dz,z=b.y[i]*scale-.87*dz-foot*dx
+    const y=ground(b.x[i],b.y[i])+.105
+    this.solid.put(this.now,Shape.Smoke,x,y,z,-dx*1.46+foot*dz,.39,-dz*1.46-foot*dx,.42,
+      0xe1c599,.44+.39*rush,.54,this.rand()*tau,.095)
+    if(this.ctx.quality && rush>.68) {
+      this.solid.put(this.now,Shape.Shard,x,y,z,-dx*1.95+foot*dz,.03,-dz*1.95-foot*dx,
+        .31,0x99714d,.072,1.19,h,.29)
+      this.solid.put(this.now,Shape.Smoke,x,y,z,-dx*.52,.26,-dz*.52,.22,0xc29464,.41,.62,h)
+      if (rush>.88) {
+        this.solid.put(this.now,Shape.Beam,x,y,z,-dx*1.73+foot*dz,.042,-dz*1.73-foot*dx,
+          .145,0xffe0ac,.089,.47)
+      }
+    }
+    return true
+  }
+  private contact(i:number) {
+    const {battle:b,scale,ground,camera}=this.ctx, now=this.now
+    const def=UNITS[b.type[i]], heavy=!!def.splash, phase=meleePhase(now,i,heavy)
+    if (Math.floor(phase-.51+1e-8)===Math.floor(meleePhase(now-this.dt,i,heavy)-.51+1e-8))return false
+    const odd=(Math.floor(phase)&1)!==0, rider=mounted(def)
+    const bash=(def.id==='warden' && odd) || (heavy && !rider) || def.id==='ram'
+    const h=b.heading[i],dx=cos(h),dz=sin(h), reach=rider ? 1.59:heavy||def.id==='ram' ? 1.77:1.05
+    const x=b.x[i]*scale+dx*reach,z=b.y[i]*scale+dz*reach
+    const base=ground(b.x[i],b.y[i]), y=base+(def.armor==='air' ? 5.96:rider ? 1.47:1.11)
+    const cell=Math.floor(x/scale)+W*Math.floor(z/scale)
+    if(this.hitTime[cell]>now)return false
+    const eye=camera.position, close=(eye.x-x)**2+(eye.z-z)**2+(eye.y-y)**2<44**2
+    this.hitTime[cell]=now+(close ? .074:.158)
+    const accent=b.side[i]===this.ctx.player ? this.strikeColor : undefined
+    const color=accent ?? (b.side[i]?amber:ice)
+    const eyeSide=dx*(eye.z-z)-dz*(eye.x-x)
+    const slash=(eyeSide<0 ? -1:1)*(rider ? 1.17:odd ? .35:-.84)
+    if(this.intensity<.2) {
+      this.flash(x,y,z,color,.56,.35)
+    } else if (bash) {
+      this.sparks.put(now,Shape.Bash,x,y,z,dx*.27,-.14,dz*.27,.184,color,heavy ? 1.42:.84,1.19)
+      if(heavy && close)this.pressure(x,base,z,1.86,0xd7bb8c,false)
+    } else {
+      this.sparks.put(now,Shape.Cut,x,y,z,dx*.29,rider ? .69:odd ? -.23:-.66,dz*.29,.173,color,rider ? 1.13:1,1.39,slash)
+      if(rider && close)this.sparks.put(now,Shape.Beam,x-dx*1.43,y+.15,z-dz*1.43,dx*1.93,.18,dz*1.93,
+        .104,color,.117,1.05)
+    }
+    if(close && this.intensity>.2) {
+      if (accent && this.ctx.regalia?.strike?.cut) this.flash(x,y,z,accent,1.13)
+      this.sparks.put(now,Shape.Focus,x,y,z,0,0,0,.097,accent ?? 0xffd272,heavy ? .93:.67,1.24)
+      for(let n=this.count(heavy ? 6:4);n>0;n--) {
+        const spread=this.scatter()*(bash ? .73:1.1), kick=.42+this.rand()*.81
+        this.sparks.put(now,Shape.Spark,x,y,z,dx*kick-dz*spread,this.scatter()*.79,dz*kick+dx*spread,
+          .134+this.rand()*.129,n%2 ? 0xffd45b:0xfff6c9,.047+this.rand()*.03,1.62,3.58,.31)
+      }
+    }
+    return true
+  }
+  begin(now:number,dt:number) {
+    this.now=now
+    this.dt=dt
+    this.intensity=this.reduced?.matches ? .13 : [.47,.72,1,1.21][this.ctx.quality]
+    this.nearest=Infinity
+    this.troopBudget=43+this.ctx.quality*45
+    this.jetBudget=14+this.ctx.quality*8
+    this.plumeBudget=16+this.ctx.quality*12
+    this.impactBudget=2+this.ctx.quality
+    this.wingBudget=4+this.ctx.quality*3
+    this.slamBudget=3+this.ctx.quality*2
+    if (this.lamp) this.lamp.intensity*=Math.exp(-9*dt)
+    const {battle}=this.ctx
+    for(const e of battle.fx) this.event(e)
+    if (dt>0) for(const s of battle.strikes) this.projectile(s)
+  }
+  finish() {
+    const {battle,scale,ground,quality}=this.ctx, dt=this.dt, now=this.now
+    if (dt>0) {
+      // Rotate through units under load, so one flank cannot starve all
+      // later spawns of their sparks. Leave room for a camera pan or a jump.
+      const view=this.ctx.scene.getTransformMatrix().m
+      let remaining=9+quality*7, hoofBudget=this.intensity<.2 ? 0:4+quality*3
+      let landingBudget=this.intensity<.2 ? 0:3+quality
+      for (let n=0;n<battle.top && remaining>0;n++) {
+        if (this.front>=battle.top) this.front=0
+        const i=this.front++
+        if (!battle.alive[i]) continue
+        if (battle.top>256) {
+          const x=battle.x[i]*scale,z=battle.y[i]*scale
+          const w=view[3]*x+view[11]*z+view[15]
+          if (w < -8 || Math.abs(view[0]*x+view[8]*z+view[12])>w*1.17+12 ||
+              Math.abs(view[1]*x+view[9]*z+view[13])>w*1.17+23) continue
+        }
+        if(landingBudget>0 && battle.flung[i]>now-dt && battle.flung[i]<=now) {
+          const x=battle.x[i]*scale,z=battle.y[i]*scale,y=ground(battle.x[i],battle.y[i])
+          this.solid.put(now,Shape.Gust,x,y+.081,z,0,0,0,.21,0xf5d099,1.23,.59)
+          this.mist(x,y+.12,z,.82)
+          landingBudget--
+        }
+        if (hoofBudget>0 && mounted(UNITS[battle.type[i]]) && this.hoof(i,battle.rushing[i])) hoofBudget--
+        if (battle.fighting[i] && UNITS[battle.type[i]].range<2) {
+          if(this.contact(i))remaining--
+        } else if (battle.burning[i]>now && this.rand()<dt*9) {
+          this.flare(battle.x[i]*scale,ground(battle.x[i],battle.y[i])+.68,battle.y[i]*scale,.56,0xff571b)
+          remaining--
+        } else if (this.rand()<.48*dt && !battle.fighting[i] && UNITS[battle.type[i]].armor!=='air') {
+          this.mist(battle.x[i]*scale,ground(battle.x[i],battle.y[i])+.084,battle.y[i]*scale,.59)
+          remaining--
+        }
+      }
+      for (const s of battle.structs) if (s.alive && s.hp<s.max) this.structure(s)
+      for (const zone of battle.zones) {
+        for(let n=this.count(36*dt*zone.r);n>0;n--) {
+          const a=tau*this.rand(),r=zone.r*Math.sqrt(this.rand())
+          const sx=zone.x+r*cos(a),sy=zone.y+r*sin(a)
+          this.flare(sx*scale,ground(sx,sy)+.19,sy*scale,.59+this.rand()*.72,0xff591b)
+        }
+        this.glint(zone.x*scale,ground(zone.x,zone.y)+2,zone.y*scale,0xff7722,34)
+      }
+    }
+    this.solid.render(now)
+    this.sparks.render(now)
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-75",
+  "game": "flying-dragon-legion",
+  "order": 75,
+  "scenario": 75,
+  "title": {
+    "zh": "五座高台",
+    "en": "Five high platforms"
+  }
+}

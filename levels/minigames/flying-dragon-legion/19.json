@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-19",
+  "game": "flying-dragon-legion",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "荒年之战",
+    "en": "War in a lean year"
+  }
+}

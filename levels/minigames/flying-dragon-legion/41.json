@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-41",
+  "game": "flying-dragon-legion",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "飞隼越海",
+    "en": "Falcons over the sea"
+  }
+}

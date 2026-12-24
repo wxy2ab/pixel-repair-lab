@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-65",
+  "game": "flying-dragon-legion",
+  "order": 65,
+  "scenario": 65,
+  "title": {
+    "zh": "截风索",
+    "en": "Cut the kite lines"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-04",
+  "game": "flying-dragon-legion",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "拆了也有效",
+    "en": "Learned for good"
+  }
+}

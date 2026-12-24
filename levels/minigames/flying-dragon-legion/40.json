@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-40",
+  "game": "flying-dragon-legion",
+  "order": 40,
+  "scenario": 40,
+  "title": {
+    "zh": "断墙死守",
+    "en": "Holding the broken wall"
+  }
+}

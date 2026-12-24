@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-14",
+  "game": "flying-dragon-legion",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "裂谷火线",
+    "en": "Rift of fire"
+  }
+}

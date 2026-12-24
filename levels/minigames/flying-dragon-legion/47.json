@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-47",
+  "game": "flying-dragon-legion",
+  "order": 47,
+  "scenario": 47,
+  "title": {
+    "zh": "霜龙寒夜",
+    "en": "Night of the frost drake"
+  }
+}

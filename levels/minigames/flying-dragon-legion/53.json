@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-53",
+  "game": "flying-dragon-legion",
+  "order": 53,
+  "scenario": 53,
+  "title": {
+    "zh": "断桥血战",
+    "en": "Blood at the broken wall"
+  }
+}

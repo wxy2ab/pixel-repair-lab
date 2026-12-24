@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-55",
+  "game": "flying-dragon-legion",
+  "order": 55,
+  "scenario": 55,
+  "title": {
+    "zh": "神龙降临",
+    "en": "Descent of the sky loong"
+  }
+}

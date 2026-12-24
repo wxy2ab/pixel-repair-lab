@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-32",
+  "game": "flying-dragon-legion",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "河谷哨火",
+    "en": "Signal fires in the valley"
+  }
+}

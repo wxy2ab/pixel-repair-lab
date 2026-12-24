@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-24",
+  "game": "flying-dragon-legion",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "骨龙蔽日",
+    "en": "Bone dragons overhead"
+  }
+}

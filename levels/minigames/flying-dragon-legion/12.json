@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-12",
+  "game": "flying-dragon-legion",
+  "order": 12,
+  "scenario": 12,
+  "title": {
+    "zh": "三路并进",
+    "en": "Three columns"
+  }
+}

@@ -14,12 +14,13 @@ const targets = {
   arcade: 'src/web/arcade-sculpts.generated.json',
   'hero-towers': 'src/web/minigames/hero-towers/sculpts.generated.json',
   'horde-rush': 'src/web/minigames/horde-rush/sculpts.generated.json',
+  'flying-dragon-legion': 'src/web/minigames/flying-dragon-legion/assets',
   'dragon-claw': 'src/web/minigames/dragon-claw/sculpts.generated.json',
   'firefly-glen': 'src/web/minigames/firefly-glen/sculpts.generated.json',
   'firefly-isles': 'src/web/minigames/firefly-glen/isles.generated.json',
 }
 const [mode, filter] = process.argv.slice(2)
-if (!['build', 'preview', 'check'].includes(mode) || (mode !== 'preview' && filter)) {
+if (!['build', 'preview', 'check'].includes(mode) || (mode !== 'preview' && filter && !Object.hasOwn(targets, filter))) {
   throw Error('Usage: node scripts/sculta.mjs build | check | preview [folder/model]')
 }
 const engine = await loadSculta()
@@ -83,6 +84,11 @@ async function compile(id) {
       }
     }
     const glb = session.exportSceneBytes('glb')
+    // Preserve the entire binary scene for Babylon, including smooth normals and material channels.
+    if (id.startsWith('flying-dragon-legion/') && mode !== 'preview') {
+      out.set(resolve(root, targets['flying-dragon-legion'], id.split('/')[1] + '.glb'), Buffer.from(glb))
+      return
+    }
     const { groups, triangles } = await pack(glb)
     console.log(`${id}  ${triangles} triangles  [${Object.keys(groups).join(', ')}]`)
     if (mode === 'preview') {
@@ -103,6 +109,7 @@ async function compile(id) {
 const out = new Map()
 let count = 0
 for (const [dir, dest] of Object.entries(targets)) {
+  if (mode !== 'preview' && filter && filter !== dir) continue
   const models = Object.create(null)
   const files = await readdir(resolve(root, 'models', dir))
   for (const file of files.sort()) {
@@ -120,7 +127,7 @@ for (const [dir, dest] of Object.entries(targets)) {
       models[name] = await compileOnce(from + '/' + name)
     }
   }
-  if (mode === 'preview') continue
+  if (mode === 'preview' || dir === 'flying-dragon-legion') continue
   const content = JSON.stringify(models).replaceAll('},{', '},\n{')
   out.set(resolve(root, dest), dir === 'cinderwatch'
     ? '// Generated from models/cinderwatch by npm run models:build\nconst SCULPTS = ' + content + ';\n'
@@ -140,6 +147,13 @@ if (mode === 'preview') {
   console.log('PNG, GLB & 3D viewer →', dest)
 }
 for (const [path, data] of out) {
+  if (Buffer.isBuffer(data)) {
+    if (mode === 'build') {
+      await mkdir(dirname(path), { recursive: true })
+      await writeFile(path, data)
+    } else if (!data.equals(await readFile(path))) throw Error('Outdated GLB ' + path)
+    continue
+  }
   if (mode === 'build') await writeFile(path, data)
   else if ((await readFile(path, 'utf8')).replaceAll('\r\n', '\n') !== data) {
     throw Error('Outdated ' + path + '. Run npm run models:build')

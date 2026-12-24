@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-23",
+  "game": "flying-dragon-legion",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "獠骑平原",
+    "en": "Plain of tusks"
+  }
+}

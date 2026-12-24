@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-34",
+  "game": "flying-dragon-legion",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "雪夜守湖",
+    "en": "Snow night at the lake"
+  }
+}

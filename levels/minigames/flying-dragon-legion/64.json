@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-64",
+  "game": "flying-dragon-legion",
+  "order": 64,
+  "scenario": 64,
+  "title": {
+    "zh": "露天粮仓",
+    "en": "Open granaries"
+  }
+}

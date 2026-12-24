@@ -8,6 +8,7 @@ const storagePrefix = 'pixel-repair-lab:mini-campaign:'
 const watchKey = 'pixel-repair-lab:cinderwatch:upgrades'
 /** Games that keep `levels: { 1: { stars } }` in a save of their own. */
 const ratedKeys: Readonly<Record<string, string>> = {
+  'flying-dragon-legion': 'pixel-repair-lab:flying-dragon-legion',
   'dragon-claw': 'pixel-repair-lab:dragon-claw',
   'firefly-glen': 'pixel-repair-lab:firefly-glen',
 }

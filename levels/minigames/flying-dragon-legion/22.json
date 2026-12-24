@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-22",
+  "game": "flying-dragon-legion",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "爆弹狂潮",
+    "en": "Imp tide"
+  }
+}

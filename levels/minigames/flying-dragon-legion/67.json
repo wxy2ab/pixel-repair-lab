@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-67",
+  "game": "flying-dragon-legion",
+  "order": 67,
+  "scenario": 67,
+  "title": {
+    "zh": "禁飞谷",
+    "en": "Grounded"
+  }
+}

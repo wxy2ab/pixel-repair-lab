@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-36",
+  "game": "flying-dragon-legion",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "枫谷烽烟",
+    "en": "Smoke over Maple Valley"
+  }
+}

@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict'
+import test, { type TestContext } from 'node:test'
+import { NullEngine } from '@babylonjs/core/Engines/nullEngine'
+import { Scene } from '@babylonjs/core/scene'
+import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
+import { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import { Battle, STEP } from '../src/web/minigames/flying-dragon-legion/engine'
+import { BattlefieldFx } from '../src/web/minigames/flying-dragon-legion/vfx'
+import { Shape, type FxPool } from '../src/web/minigames/flying-dragon-legion/vfxPool'
+
+function fixture(t: TestContext) {
+  const engine = new NullEngine(), scene = new Scene(engine)
+  const camera = new FreeCamera('action', new Vector3(55, 9, 33), scene)
+  t.after(() => { scene.dispose(); assert.equal(engine.scenes.length, 0); engine.dispose() })
+  const army = { slots: 5, gold: 500, points: 5, eco: 1 }
+  const battle = new Battle({ map: 'bridges', sides: [army, army] }, 7)
+  const fx = new BattlefieldFx({ scene, battle, camera, quality: 1, scale: 2, ground: () => 0, shadow: null, cast() {} })
+  return { scene, battle, fx, solid: fx['solid'], sparks: fx['sparks'] }
+}
+
+function instances(pool: FxPool, shape: Shape) {
+  const rows: Float32Array[] = [], data = pool['data']
+  for (let i = 0; i < pool['count'] * 16; i += 16) {
+    if (data[i + 12] === shape) rows.push(data.slice(i, i + 16))
+  }
+  return rows
+}
+
+test('dragon plume follows the mouth, reaches its mark and only then raises ground pressure', t => {
+  const { scene, battle, fx, solid } = fixture(t)
+  const mouth = new Vector3(42, 11, 30), target = new Vector3(56, .4, 36)
+  const before = battle.checkpoint()
+  fx.begin(1, STEP)
+  fx.charge(mouth, 'drake', .72, STEP)
+  fx.breath(mouth, target, 'drake', 1, STEP, .23)
+  fx.finish()
+  const jet = instances(solid, Shape.Jet)[0]
+  assert.deepEqual([...jet.slice(0, 3)], mouth.asArray())
+  assert.ok(Math.abs(jet[4] - 7) < .001)
+  assert.equal(instances(solid, Shape.Gust).length, 0)
+  battle.fx.push({ k: 'impact', x: 28, y: 18, side: 1, a: 2, b: 0, n: 1, id: 'drake' })
+  fx.begin(1.23, STEP)
+  fx.breath(mouth, target, 'drake', 1, STEP, 0)
+  fx.finish()
+  assert.equal(instances(solid, Shape.Jet)[1][4], 14)
+  const gust = instances(solid, Shape.Gust)[0]
+  assert.equal(gust[0], 56)
+  assert.equal(gust[2], 36)
+  battle.fx.length = 0
+  const pause = solid['data'].slice()
+  fx.begin(1.23, 0); fx.finish()
+  assert.deepEqual(solid['data'], pause)
+  assert.deepEqual(battle.checkpoint(), before)
+  fx.begin(8, STEP); fx.finish()
+  assert.equal(scene.meshes.length, 2)
+  assert.ok(scene.meshes.every(m => !m.isVisible))
+})
+
+test('the second warden strike switches from a sword arc to a shield ring at contact', t => {
+  const { battle, fx, sparks } = fixture(t)
+  const i = battle.spawn('warden', 1, 27, 14)
+  battle.fighting[i] = 1
+  fx.begin(.3, .02); fx.finish()
+  assert.equal(instances(sparks, Shape.Cut).length, 0)
+  fx.begin(.35, .05); fx.finish()
+  assert.equal(instances(sparks, Shape.Cut).length, 1)
+  assert.equal(instances(sparks, Shape.Bash).length, 0)
+  fx.begin(1.02, .05); fx.finish()
+  assert.equal(instances(sparks, Shape.Cut).length, 1)
+  assert.equal(instances(sparks, Shape.Bash).length, 1)
+  assert.ok(instances(sparks, Shape.Spark).length > 0)
+})
+
+test('moving riders kick up short-lived dust and repeated slams share a patch of ground', t => {
+  const { battle, fx, solid, sparks } = fixture(t)
+  const i = battle.spawn('wolf', 0, 27, 14)
+  battle.rushing[i] = 1
+  battle.px[i] = battle.x[i] - STEP * 6
+  for (let step = 1; step <= 8; step++) {
+    fx.begin(step * STEP, STEP); fx.finish()
+  }
+  assert.ok(instances(solid, Shape.Shard).length > 0)
+  for (let n = 0; n < 3000; n++) {
+    battle.fx.push({ k: 'slam', x: 29, y: 14, side: 0, a: 1.5, b: 1, n: 2, id: '' })
+  }
+  fx.begin(.7, STEP); fx.finish()
+  assert.equal(instances(solid, Shape.Gust).length, 1)
+  assert.equal(instances(sparks, Shape.Wave).length, 1)
+  assert.ok(solid['count'] < 100 && sparks['count'] < 100)
+})
+
+test('reduced motion retains hit location while suppressing the billowing dust and glare', t => {
+  const { battle, fx, solid, sparks } = fixture(t)
+  Object.defineProperty(fx, 'reduced', { value: { matches: true } })
+  battle.fx.push({ k: 'slam', x: 29, y: 14, side: 1, a: 1.8, b: 1, n: 10, id: '' })
+  fx.begin(.4, STEP); fx.finish()
+  assert.equal(instances(solid, Shape.Gust).length, 0)
+  assert.equal(instances(sparks, Shape.Focus).length, 0)
+  assert.equal(instances(sparks, Shape.Wave).length, 1)
+})
+
+test('wingtip condensation follows each continuous dive independently', t => {
+  const { fx, sparks } = fixture(t)
+  const left = new Vector3(10, 31, 27), right = new Vector3(23, 31, 27)
+  for (const [time, y] of [[1, 31], [1.04, 29], [1.06, 29.03], [2, 12], [2.04, 25]]) {
+    fx.begin(time, .04)
+    left.y = right.y = y
+    fx.wing(left, 'drake', .88, .04)
+    fx.wing(right, 'drake', .88, .04)
+    if (time === 1.04) {
+      const tracks = instances(sparks, Shape.Beam)
+      assert.equal(tracks.length, 2)
+      assert.deepEqual(tracks.map(a => a[0]), [10, 23])
+      assert.ok(tracks.every(a => a[5] === -2))
+    }
+    if (time === 1.06) assert.equal(instances(sparks, Shape.Beam).length, 2)
+    fx.finish()
+  }
+  assert.equal(instances(sparks, Shape.Beam).length, 0)
+})
+
+test('a galloping rider pushes the impact forward and thrown troops kick up dust once on landing', t => {
+  const { battle, fx, solid, sparks } = fixture(t)
+  const i = battle.spawn('warden', 1, 30, 14)
+  battle.flung[i] = .9
+  const angle = Math.PI * .61
+  battle.fx.push({ k: 'slam', x: 29, y: 14, side: 0, a: 1.5, b: 1, n: 2, id: String(angle) })
+  fx.begin(.7, STEP); fx.finish()
+  battle.fx.length = 0
+  const wave = instances(sparks, Shape.BowWave)
+  assert.equal(wave.length, 1)
+  assert.ok(Math.abs(wave[0][4] - Math.cos(angle)) < .00001)
+  assert.ok(Math.abs(wave[0][6] - Math.sin(angle)) < .00001)
+  assert.equal(instances(solid, Shape.Gust).length, 0)
+  fx.begin(.91, STEP); fx.finish()
+  fx.begin(.94, .03); fx.finish()
+  assert.equal(instances(solid, Shape.Gust).length, 1)
+})
