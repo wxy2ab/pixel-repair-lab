@@ -1,0 +1,316 @@
+{
+  "stamp": "2026-12-24T08:36:52.584Z",
+  "browser": "159.0.8154.113",
+  "platform": "win32",
+  "profile": {
+    "width": 1180,
+    "height": 680,
+    "quality": 1
+  },
+  "quick": false,
+  "software": false,
+  "runs": [
+    {
+      "backend": "WebGPU",
+      "idleRafFps": 32.01,
+      "renderer": "amd gcn-5",
+      "resolution": [
+        1180,
+        680
+      ],
+      "heapBeforeMiB": 5,
+      "cases": [
+        {
+          "target": 500,
+          "camera": "map",
+          "frames": 209,
+          "sampleMs": 6521.1,
+          "fps": 32.05,
+          "medianMs": 31.2,
+          "p95Ms": 31.7,
+          "simulationSteps": 98,
+          "simulationMsPerStep": 2.79,
+          "submissionMsPerFrame": 5.02,
+          "living": [
+            500,
+            501.95,
+            511
+          ],
+          "engaged": [
+            102,
+            128.67,
+            178
+          ],
+          "drawnIncludingFallen": [
+            513,
+            529.16,
+            571
+          ],
+          "deaths": [
+            118,
+            121
+          ],
+          "meshes": 61,
+          "skeletons": 3,
+          "heapLiveMiB": 26.8,
+          "scenesLeft": 0,
+          "heapAfterMiB": 14.18
+        },
+        {
+          "target": 500,
+          "camera": "clash",
+          "frames": 209,
+          "sampleMs": 6522.6,
+          "fps": 32.04,
+          "medianMs": 31.3,
+          "p95Ms": 31.7,
+          "simulationSteps": 97,
+          "simulationMsPerStep": 2.73,
+          "submissionMsPerFrame": 7.63,
+          "living": [
+            500,
+            501.98,
+            511
+          ],
+          "engaged": [
+            102,
+            130.03,
+            178
+          ],
+          "drawnIncludingFallen": [
+            398,
+            420.43,
+            452
+          ],
+          "deaths": [
+            120,
+            142
+          ],
+          "meshes": 81,
+          "skeletons": 17,
+          "heapLiveMiB": 47.1,
+          "scenesLeft": 0,
+          "heapAfterMiB": 22.49
+        },
+        {
+          "target": 1000,
+          "camera": "map",
+          "frames": 209,
+          "sampleMs": 6521.5,
+          "fps": 32.05,
+          "medianMs": 31.3,
+          "p95Ms": 31.8,
+          "simulationSteps": 98,
+          "simulationMsPerStep": 5.51,
+          "submissionMsPerFrame": 8.3,
+          "living": [
+            1000,
+            1000.74,
+            1011
+          ],
+          "engaged": [
+            111,
+            160.57,
+            220
+          ],
+          "drawnIncludingFallen": [
+            1015,
+            1041.9,
+            1079
+          ],
+          "deaths": [
+            191,
+            202
+          ],
+          "meshes": 61,
+          "skeletons": 3,
+          "heapLiveMiB": 29.43,
+          "scenesLeft": 0,
+          "heapAfterMiB": 16.03
+        },
+        {
+          "target": 1000,
+          "camera": "clash",
+          "frames": 209,
+          "sampleMs": 6514.6,
+          "fps": 32.08,
+          "medianMs": 31.3,
+          "p95Ms": 31.7,
+          "simulationSteps": 98,
+          "simulationMsPerStep": 5.23,
+          "submissionMsPerFrame": 10,
+          "living": [
+            1000,
+            1000.74,
+            1011
+          ],
+          "engaged": [
+            111,
+            160.53,
+            220
+          ],
+          "drawnIncludingFallen": [
+            728,
+            821.4,
+            892
+          ],
+          "deaths": [
+            191,
+            202
+          ],
+          "meshes": 81,
+          "skeletons": 17,
+          "heapLiveMiB": 48.93,
+          "scenesLeft": 0,
+          "heapAfterMiB": 21.78
+        },
+        {
+          "target": 2000,
+          "camera": "map",
+          "frames": 209,
+          "sampleMs": 6510,
+          "fps": 32.1,
+          "medianMs": 31.2,
+          "p95Ms": 33.9,
+          "simulationSteps": 97,
+          "simulationMsPerStep": 11.75,
+          "submissionMsPerFrame": 8.73,
+          "living": [
+            2000,
+            2000.06,
+            2003
+          ],
+          "engaged": [
+            114,
+            185.87,
+            261
+          ],
+          "drawnIncludingFallen": [
+            2022,
+            2050.77,
+            2081
+          ],
+          "deaths": [
+            226,
+            260
+          ],
+          "meshes": 61,
+          "skeletons": 3,
+          "heapLiveMiB": 30.26,
+          "scenesLeft": 0,
+          "heapAfterMiB": 16.66
+        },
+        {
+          "target": 2000,
+          "camera": "clash",
+          "frames": 209,
+          "sampleMs": 6526.1,
+          "fps": 32.03,
+          "medianMs": 31.2,
+          "p95Ms": 37.5,
+          "simulationSteps": 97,
+          "simulationMsPerStep": 11.88,
+          "submissionMsPerFrame": 11.56,
+          "living": [
+            2000,
+            2000.06,
+            2003
+          ],
+          "engaged": [
+            114,
+            185.26,
+            261
+          ],
+          "drawnIncludingFallen": [
+            1137,
+            1368.34,
+            1450
+          ],
+          "deaths": [
+            226,
+            260
+          ],
+          "meshes": 81,
+          "skeletons": 17,
+          "heapLiveMiB": 47.61,
+          "scenesLeft": 0,
+          "heapAfterMiB": 23.25
+        },
+        {
+          "target": 3000,
+          "camera": "map",
+          "frames": 208,
+          "sampleMs": 6510.7,
+          "fps": 31.95,
+          "medianMs": 31.2,
+          "p95Ms": 42.9,
+          "simulationSteps": 97,
+          "simulationMsPerStep": 18.29,
+          "submissionMsPerFrame": 9.59,
+          "living": [
+            3000,
+            3000,
+            3000
+          ],
+          "engaged": [
+            168,
+            226.15,
+            316
+          ],
+          "drawnIncludingFallen": [
+            3032,
+            3061.59,
+            3080
+          ],
+          "deaths": [
+            302,
+            327
+          ],
+          "meshes": 61,
+          "skeletons": 3,
+          "heapLiveMiB": 30.71,
+          "scenesLeft": 0,
+          "heapAfterMiB": 17.14
+        },
+        {
+          "target": 3000,
+          "camera": "clash",
+          "frames": 206,
+          "sampleMs": 6503.4,
+          "fps": 31.68,
+          "medianMs": 31.2,
+          "p95Ms": 44.6,
+          "simulationSteps": 97,
+          "simulationMsPerStep": 18.28,
+          "submissionMsPerFrame": 13.14,
+          "living": [
+            3000,
+            3000,
+            3000
+          ],
+          "engaged": [
+            168,
+            227.44,
+            316
+          ],
+          "drawnIncludingFallen": [
+            1776,
+            1886.06,
+            2010
+          ],
+          "deaths": [
+            302,
+            327
+          ],
+          "meshes": 81,
+          "skeletons": 17,
+          "heapLiveMiB": 51.42,
+          "scenesLeft": 0,
+          "heapAfterMiB": 28.12
+        }
+      ],
+      "heapAfterEngineMiB": 24.6,
+      "errors": []
+    }
+  ]
+}

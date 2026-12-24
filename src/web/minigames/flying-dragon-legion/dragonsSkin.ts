@@ -112,9 +112,11 @@ class Sculpt {
       for (let k = 0; k < n; k++) {
         const a = tau * k / n, s = Math.sin(a)
         const id = this.vertex(x + w * Math.cos(a), y + h * s, z, s < -.64 && belly ? belly : c ?? color, j, 1.02 + .14 * s, joint2, share)
-        const width=length<4 ? Math.min(.57,w*1.37) : .985
-        this.uv[id*2]=.5+width*(Math.acos(s)/Math.PI-.5)
-        this.uv[id*2+1]=.515625+(z-rings[0][0])/length*rows*9/512
+        // The two jaws use a separate, finer strip. Keep the coordinates
+        // angular so the scales do not converge into bars over the muzzle.
+        const snout=length<4, along=(z-rings[0][0])/length
+        this.uv[id*2]=.5+(snout ? .49 : .985)*(Math.acos(s)/Math.PI-.5)
+        this.uv[id*2+1]=(snout ? 469+along*23 : 264+along*rows*9)/512
       }
       if (base > first) this.stitch(base - n, n)
     }
@@ -284,15 +286,38 @@ class Sculpt {
       }
     }
   }
+  // Recessed nasal slit angled outwards, with a raised cartilage rim.
+  // The opening is backed by a dark floor just above the snout surface.
+  private nostril(j:number,s:number,y:number,z:number) {
+    const [skin,deep,crest]=this.dye, n=this.fine ? 10 : 6
+    const first=this.xyz.length/3
+    const breadth=this.kind==='drake' ? .101 : .091
+    const lip=wash(skin,crest,.29)
+    for (const [r,d,c] of [[1.48,-.081,skin],[1.27,.019,skin],[.91,.076,lip],
+      [.61,.071,deep],[.51,.061,ink],[.29,.035,ink]]) {
+      const row=this.xyz.length/3
+      for(let i=0;i<n;i++) {
+        const a=i*s*tau/n,v=Math.sin(a)*.135*r
+        const u=Math.cos(a)*breadth*r*(1-.35*Math.abs(Math.sin(a)))+.318*v
+        this.vertex(s*(.219+.71*u-.47*v+.534*d),y+.17+.75*v+.661*d,
+          z+1.342-.71*u-.47*v+.534*d,c,j,c===ink ? .25 : .96+2*v)
+      }
+      if(row>first)this.stitch(row-n,n)
+    }
+    const point=this.vertex(.233*s,y+.185,z+1.357,ink,j,.1)
+    for(let i=0;i<n;i++)this.index.push(point-n+i,point-n+(i+1)%n,point)
+  }
   private head(j: number, y: number, z: number) {
-    const [skin,deep,crest,,belly,eye] = this.dye
+    const [skin,deep,crest,vein,belly,eye] = this.dye
+    const fire=this.kind==='drake', blue=this.kind==='wyvern'
     const chin = this.joint('jaw', j, 0, y-.14, z+.25)
     const face = (x: number, dy: number, dz: number): P => [x, y+dy, z+dz]
     this.loft([[z-.29,y,.28,.3,j],[z,y+.04,.59,.51,j],[z+.34,y+.06,.63,.48,j],
-      [z+.68,y,.48,.31,j], [z+.99,y-.02,.38,.22,j], [z+1.27,y+.008,.427,.247,j],
-      [z+1.451,y-.012,.381,.189,j],[z+1.54,y-.053,.238,.112,j],[z+1.572,y-.056,.066,.043,j]],skin)
+      [z+.68,y,.48,.31,j], [z+.99,y-.02,fire ? .422 : .38,.22,j], [z+1.27,y+.008,.427,.247,j],
+      [z+1.451,y-.012,fire ? .41 : .364,.189,j],[z+1.54,y-.053,fire ? .284 : .214,.112,j],
+      [z+1.594,y-.085,.022,.017,j]],skin)
     this.loft([[z+.05,y-.21,.27,.14,chin],[z+.37,y-.26,.51,.19,chin],[z+.91,y-.32,.37,.12,chin],
-      [z+1.29,y-.31,.34,.115,chin],[z+1.48,y-.27,.18,.073,chin],[z+1.512,y-.253,.047,.027,chin]],belly)
+      [z+1.29,y-.31,.344,.119,chin],[z+1.48,y-.27,.223,.09,chin],[z+1.53,y-.263,.041,.032,chin]],belly)
     this.oval(chin,0x6d2644,0,y-.225,z+.97,.34,.074,.49)
     this.oval(chin,0xe75b61,0,y-.202,z+1.06,.2,.063,.34)
     this.oval(j,deep,0,y-.199,z+.94,.39,.053,.54)
@@ -301,7 +326,17 @@ class Sculpt {
     this.scute(j,face(0,.238,.88),wash(skin,crest,.32),.156,.242,0)
     this.scute(j,face(0,.354,.684),wash(skin,crest,.44),.182,.226,0)
     this.scute(j,face(0,.489,.471),this.royal ? gold : wash(skin,crest,.62),.197,.258,0)
-    if (this.kind==='black') {
+    if (blue) {
+      // A backward-facing ice keel on the wyvern, opposed by the pair
+      // of short forward nasal horns on the fire drake.
+      this.ridge(j,[[face(0,.107,1.18),.128,deep],[face(0,.268,1.047),.147,skin],
+        [face(0,.514,.811),.109,crest],[face(0,.726,.446),.006,ivory]],6,.56)
+      this.fin(j,face(0,.391,.494),face(0,.762,.291),face(0,1.19,-.491),
+        face(0,.508,-.167),.099,vein)
+    } else if (fire) {
+      this.fin(j,face(0,.278,.766),face(0,.615,.597),face(0,1.135,.137),
+        face(0,.488,.048),.146,0xff9529)
+    } else if (this.kind==='black') {
       this.ridge(j,[[face(0,.124,1.264),.159,deep],[face(0,.34,1.243),.148,skin],
         [face(0,.512,1.284),.089,crest],[face(0,.705,1.463),.005,ivory]],7)
     } else if (this.kind==='emperor') {
@@ -328,23 +363,47 @@ class Sculpt {
         // A folding gill behind the jaw. Narrow ribs open to reveal
         // the brighter web as the dragon draws a breath.
         const hinge=this.joint('frill'+s,j,...face(.476*s,.016,.143))
-        const length=this.kind==='drake' ? 1.33 : this.kind==='bone' ? .94 : 1.14
+        const length=fire ? 1.33 : this.kind==='bone' ? .94 : 1.14
         const hingeColor=this.kind==='bone' ? ivory : skin
+        let previous:P|undefined, priorRoot:P|undefined
         for (let i=0;i<4;i++) {
           const a=.225-i*.151, h=.503-.344*i
           const foot=face(.498*s,a,.176)
           const knuckle=face(.739*s,a*1.19,-.29)
-          const tip=face(s*(.928-.026*i),h,-length*(1.31-i*.143))
+          const tip=face(s*((fire ? 1.046 : .928)-.026*i),h*(blue ? 1.26 : fire ? 1.55 : 1),-length*(1.31-i*.143))
           const edge=face(.669*s,a-.172,-.438)
+          if(previous && priorRoot && (blue || fire)) {
+            // A pleated, scalloped web shows through when the gill opens.
+            const cols=this.fine ? 5 : 3
+            for(let row=0;row<=3;row++) for(let k=0;k<=cols;k++) {
+              const t=k/cols, peak=Math.sin(t*Math.PI)
+              const p=lerp(lerp(priorRoot,foot,t),lerp(previous,tip,t),row/3*(1-.249*peak))
+              const color=row===3 ? deep : row===0 ? skin : row===1 ? vein : crest
+              p[0]+=s*peak*(row===1 ? .09 : row===2 ? .127 : .036)
+              const v=this.vertex(...p,color,hinge,.77+.89*peak)
+              if(row&&k) {
+                const m=v-cols-1
+                if(s>0)this.index.push(m-1,v-1,v,m-1,v,m)
+                else this.index.push(m-1,v,v-1,m-1,m,v)
+              }
+            }
+          }
+          previous=tip
+          priorRoot=foot
           this.fin(hinge,foot,knuckle,tip,edge,.073,this.dye[3])
-          this.ridge(hinge,[[foot,.116,hingeColor],[knuckle,.102,hingeColor],
-            [lerp(knuckle,tip,.53),.047,crest],[tip,.003,ivory]],4,.58)
+          this.ridge(hinge,[[face(.368*s,a*.69,.303),.052,skin,j],
+            [foot,.084,hingeColor],[knuckle,.083,blue || fire ? wash(deep,skin,.53) : hingeColor],
+            [lerp(knuckle,tip,.53),.041,crest],[tip,.003,ivory]],5,.63)
+          if(this.fine && (blue || fire)) {
+            this.fin(hinge,face(s*.444,a-.033,.21),face(s*.664,a+.083,-.072),
+              face(s*.863,a*1.271,-.422),face(s*.617,a-.095,-.059),.048,wash(skin,crest,.62))
+          }
         }
       }
-      if (this.kind==='drake') {
+      if (fire) {
         // Horned snout and open cheek sails, with golden cartilage at each rib.
-        this.ridge(j,[[face(.18*s,.157,1.042),.098,bronze],[face(.24*s,.376,1.031),.087,ivory],
-          [face(.31*s,.535,1.102),.003,ivory]],5)
+        this.ridge(j,[[face(.18*s,.157,1.042),.132,bronze],[face(.217*s,.318,.986),.113,gold],
+          [face(.238*s,.45,1.044),.086,ivory],[face(.284*s,.673,1.259),.003,ivory]],6)
         for (let i=0;i<4;i++) {
           const h=.258-i*.231
           this.fin(j,face(.414*s,h,.046),face(.851*s,h+.17,-.127),
@@ -392,16 +451,25 @@ class Sculpt {
       this.ridge(j,[[face(.238*s,.215,.939),.024,skin],[face(.467*s,.331,.672),.073,brow],
         [face(.688*s,.481,.322),.126,brow],[face(.862*s,.596,.067),.077,brow],
         [face(1.041*s,.717,-.319),.003,ivory]])
-      this.oval(j,skin,s*.214,y+.142,z+1.297,.151,.117,.17)
-      this.oval(j,deep,s*.235,y+.188,z+1.356,.101,.084,.129)
-      this.oval(j,ink,s*.242,y+.221,z+1.395,.071,.062,.089)
+      this.nostril(j,s,y,z)
       this.ridge(j,[[face(s*.102,.146,1.467),.012,skin],[face(s*.19,.259,1.31),.049,wash(skin,crest,.41)],
         [face(s*.253,.253,1.204),.039,skin],[face(s*.23,.141,1.061),.014,deep]],5)
       this.ridge(j,[[face(s*.313,-.145,1.448),.023,belly],[face(s*.378,-.127,1.242),.039,skin],
         [face(s*.36,-.104,.953),.05,skin],[face(s*.497,-.092,.622),.077,skin],
         [face(s*.648,-.055,.369),.094,deep],[face(s*.838,.118,-.05),.011,crest]],5)
-      this.ridge(j,[[face(.485*s,-.036,.294),.164,skin],[face(.732*s,.016,-.081),.174,skin],
+      this.ridge(j,[[face(.414*s,-.051,.439),.147,deep],[face(.539*s,-.041,.304),.171,skin],
+        [face(.732*s,.016,-.081),.174,skin],
         [face(.982*s,.095,-.473),.109,wash(crest,skin,.36)],[face(1.093*s,.241,-.781),.003,crest]],6,.64)
+      if(this.fine && (blue || fire)) {
+        // Raised lip and chin rails stop the lower fangs floating above
+        // the gums when the throat is stretched all the way open.
+        this.ridge(chin,[[face(s*.167,-.271,1.469),.034,belly],[face(s*.307,-.262,1.297),.067,belly],
+          [face(s*.335,-.241,.976),.052,wash(skin,belly,.54)],[face(s*.432,-.154,.446),.062,skin]],5)
+        this.ridge(chin,[[face(s*.133,-.304,1.418),.057,belly],[face(s*.224,-.411,1.251),.079,skin],
+          [face(s*.318,-.46,.89),.065,crest],[face(s*.426,-.533,.541),.006,vein]],5)
+        this.fin(j,face(s*.271,.104,1.398),face(s*.371,.128,1.239),
+          face(s*.454,.14,.781),face(s*.387,.036,1.039),.029,wash(skin,crest,.39))
+      }
       if (this.long) for (let n=0;n<2;n++) {
         const h=n*.146
         this.ridge(j,[[face(s*.512,.16-h,.216),.116,skin],[face(s*.787,.18-h,-.174),.111,deep],
@@ -419,7 +487,7 @@ class Sculpt {
       }
       this.ridge(chin,[[face(s*.282,-.306,1.338),.078,0xe0aa64],[face(s*.322,-.209,1.371),.052,ivory],
         [face(s*.33,-.122,1.365),.031,ivory],[face(s*.304,-.046,1.309),.004,ivory]],5)
-      const fire = this.kind==='drake', onyx=this.kind==='black'
+      const onyx=this.kind==='black'
       const horn = onyx ? 0x8968d9 : this.kind==='frost' ? 0xaaf3ff : ivory
       const ring = onyx ? 0x35244d : fire ? 0xbe6c3a : 0xd7a267
       const a=face(.365*s,.287,.132), b=face(.654*s,.682,-.271), c=face(s*(fire ? 1.126 : .876),.933,-.798)
@@ -490,16 +558,23 @@ class Sculpt {
     const hip: P = [s*x,-.23,z], knee: P = [s*(x+.149),-.89,z-.14], heel: P = [s*(x+.215),-1.42,z+.12]
     this.oval(j,skin,...hip,back ? .418 : .313,.55,back ? .586 : .361)
     const r = back ? .404 : .351
-    this.oval(j,bronze,s*(x+.172),-.183,z,r*.75,.393,r*1.11)
-    this.oval(j,gold,s*(x+.197),-.182,z,r*.72,.369,r*1.046)
-    this.oval(j,deep,s*(x+.259),-.162,z,r*.601,.315,r*.947)
-    this.scute(j,[s*(x+.259+r*.602),-.172,z],crest,.138,.328,s*Math.PI*.5)
-    if(this.fine) {
-      for(const d of [-1,1]) {
-        this.fin(j,[s*(x+.421),-.174,z+d*.113],[s*(x+.457),-.043,z+d*.138],
-          [s*(x+.491),.103,z+d*.303],[s*(x+.399),-.164,z+d*.257],.034,gold)
+    // A single stepped escutcheon replaces the overlapping metal shells.
+    // Lowering the bottom corner gives the bent leg a pointed silhouette.
+    const first=this.xyz.length/3
+    const layers=this.fine ? [[.84,.41,bronze],[1,.74,bronze],[.947,1.02,gold],
+      [.82,1.12,gold],[.794,1.113,deep],[.512,1.181,skin],[.404,1.23,gold],[.319,1.281,crest]] :
+      [[.85,.41,bronze],[1,.88,gold],[.79,1.12,deep],[.374,1.21,crest]]
+    for(const [size,depth,c] of layers) {
+      const row=this.xyz.length/3
+      for(let i=0;i<8;i++) {
+        const a=i*s*tau/8, u=Math.cos(a), v=Math.sin(a)
+        this.vertex(s*(x+r*depth),-.183+.368*size*u*(i===4 ? 1.33 : 1),
+          z+r*size*(v*(i%2 ? 1.143 : 1)+.13*u),c,j,.975+.416*u+.123*(i%2))
       }
+      if(row>first)this.stitch(row-8,8)
     }
+    const cap=this.vertex(s*(x+r*1.44),-.148,z+.037,crest,j,1.827)
+    for(let i=0;i<8;i++)this.index.push(cap-8+i,cap-8+(i+1)%8,cap)
     this.rod(j,skin,hip,knee,.287,.186)
     this.oval(k,deep,...knee,.199,.216,.228)
     this.rod(k,deep,knee,heel,.194,.148)
@@ -622,7 +697,7 @@ class Sculpt {
         // Pigment follows each web rather than the whole span: suspended veins,
         // a pale chevron and a darker reinforced seam along the scallop.
         const bar = Math.abs(along-.75+.132*wave)
-        const primary = i > 4 ? wash(deep,skin,.39) : row===v ? wash(deep,membrane,.39) :
+        const primary = i > 4 ? wash(deep,skin,.54+.31*wave) : row===v ? wash(deep,membrane,.39) :
           fire ? wash(skin,crest,.89*wave*along) : ice ? wash(0x749be2,ivory,.29+.55*wave) :
           dark ? wash(deep,membrane,.25+.42*wave+.23*along) : bone ? wash(deep,membrane,.23+.53*wave) :
           bar<.064 ? wash(membrane,ivory,.63) : wash(deep,membrane,.36+.35*wave+.29*along)
@@ -640,6 +715,10 @@ class Sculpt {
             bone ? .34*wave : ice ? .14 : bar<.058 ? .37 : 0)
         }
         if (i >= 5) {
+          // Carry tension lines and the brighter secondary web through
+          // to the shoulder, leaving the dark ribs at the leading edge.
+          this.uv[h*2]=(panel+.024+.952*t)/5
+          this.uv[h*2+1]=.036+.274*along
           const offset = h * 4
           this.joints[offset+2] = boneAt(i)
           this.weights[offset+1] = snap*t

@@ -22,6 +22,7 @@ test('each dragon has a bounded GPU skin, shared geometry and independent bones'
     const {mesh,joint,skeleton}=high.make(kind,false,1)
     const sibling=high.make(kind,false,2)
     assert.equal(sibling.mesh.geometry,mesh.geometry)
+    assert.equal(mesh.subMeshes.length,1)
     assert.ok(mesh.material!.getActiveTextures().every((texture,i)=>texture===textures[i]))
     const uv=mesh.getVerticesData('uv')!
     assert.equal(uv.length,mesh.getTotalVertices()*2)
@@ -33,6 +34,7 @@ test('each dragon has a bounded GPU skin, shared geometry and independent bones'
     assert.ok(finish.some((v,i)=>i%2===1 && v>.5))
     assert.notEqual(sibling.joint.jaw,joint.jaw)
     const small=low.make(kind,false,3).mesh
+    assert.equal(small.subMeshes.length,1)
     assert.equal(small.material!.getActiveTextures().length,1)
     assert.equal(small.getVerticesData('uv2'),null)
     assert.ok(small.getTotalIndices()<mesh.getTotalIndices())
@@ -175,7 +177,7 @@ test('launch, impact, pause and demolition are visual only at Twin Bridges', t =
   assert.equal(scene.getSkeletonByName('wyvern-'+nest.id),null)
 })
 
-test('the two diving dragons reach with opposite forefeet and steer through recovery', t => {
+test('each diving dragon opens its gills before the dive, extends the lead paw and pulls up', t => {
   const engine=new NullEngine(), scene=new Scene(engine)
   t.after(()=>engine.dispose())
   const camera=new FreeCamera('watch',new Vector3(72,9,67),scene)
@@ -186,23 +188,28 @@ test('the two diving dragons reach with opposite forefeet and steer through reco
   game.issue(['build',1,'galers'])
   const runs=(['wyvern','drake'] as const).map(kind=>{
     const nest=battle.structs.find(s=>s.def?.id===kind+'s')!
-    const bones=scene.getMeshByName(kind+'-'+nest.id)!.skeleton!.bones
+    const body=scene.getMeshByName(kind+'-'+nest.id)!
+    const bones=body.skeleton!.bones
     const bone=(name:string)=>bones.find(b=>b.name===name)!
     const lead=kind==='drake' ? 1 : -1
-    return {nest,lead,front:bone('thigh'+lead+'false'),far:bone('thigh'+(-lead)+'false'),
-      tail:bone('tail9'),hit:-1}
+    return {nest,lead,body,front:bone('thigh'+lead+'false'),far:bone('thigh'+(-lead)+'false'),
+      tail:bone('tail9'),jaw:bone('jaw'),web:bone('frill1'),loaded:false,diving:false,hit:-1}
   })
   for(let i=0;i<92;i++) {
     game.advance()
     flight.update(battle.time,STEP)
     for(const run of runs) {
+      if(run.hit===-1 && run.web.scaling.y>1.3 && run.jaw.rotation.x<.58) run.loaded=true
+      if(run.loaded && run.body.rotation.x>.6 && run.jaw.rotation.x>.75 && run.web.scaling.z>1.1) run.diving=true
       if(run.hit===-1 && battle.fx.some(e=>e.k==='impact' && e.n===run.nest.id)) {
+        assert.ok(run.loaded && run.diving)
         assert.ok(run.front.rotation.x<run.far.rotation.x-.15)
         run.hit=i
       }
       if(run.hit>=0 && i===run.hit+1) assert.ok(run.tail.rotation.z*run.lead>.05)
       if(run.hit>=0 && i===run.hit+6) {
         assert.ok(run.tail.rotation.z*run.lead<-.03)
+        assert.ok(run.body.rotation.x<-.3 && run.web.scaling.y<1 && run.jaw.rotation.x<.2)
         assert.ok(Math.abs(run.front.rotation.x-run.far.rotation.x)<.001)
       }
     }

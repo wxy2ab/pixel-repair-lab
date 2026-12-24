@@ -160,6 +160,7 @@ function soldier(a:Armoury,id:string,team:number[],rank:number) {
   const fine=a.fine, [coat,trim,gem]=team, crest=rank>1 ? gold:steel
   const ranger=id==='galer'||id==='gunner', rider=mounted(id), priest=id==='tide'
   const guardian=id==='warden', brute=id==='magma'||id==='colossus'
+  const duelist=rider||guardian||id==='talon'
   const hot=id==='magma', imp=id==='bomber', hide=imp ? 0xee6347:skin
   const plate=brute ? hot ? 0x453448:0x6b828c : ranger ? trim:pewter
   // Swept temple wings for the round-shield line. Keep the outer quill
@@ -279,7 +280,7 @@ function soldier(a:Armoury,id:string,team:number[],rank:number) {
   else {
     a.profile(J.head,face,[[1.377,.13,.14,0,.065],[1.56,.227,.23,0,.051],[1.71,.219,.226,0,.052]],8)
     a.profile(J.head,hair,[[1.425,.182,.164,0,-.06],[1.717,.282,.221,0,-.065]])
-    for(const s of [-1,1])
+    if(!duelist)for(const s of [-1,1])
       a.face(J.head,0x792f32,[0,1.468,.269],[0,1.493,.269],[.064*s,1.476,.248])
     for(const s of [-1,1]) {
       const x=s*.103
@@ -313,7 +314,15 @@ function soldier(a:Armoury,id:string,team:number[],rank:number) {
       a.oval(J.head,silk,s*.08,1.629,.287,.011,.012,.005,6)
       a.rod(J.head,locks,[s*.031,1.643,.282],[s*.16,1.673,.233],.014,.022,6)
       a.rod(J.head,locks,[s*.155,1.671,.239],[s*.173,1.654,.201],.02,.01,5)
-      a.rod(J.head,0x792f32,[s*.058,1.477+.006*s,.236],[0,1.483,.261],.006,.011,6)
+      if(!duelist)a.rod(J.head,0x792f32,[s*.058,1.477+.006*s,.236],[0,1.483,.261],.006,.011,6)
+      else {
+        // Lowered brows, a shadow at the outer eyelid and reflected light
+        // beneath the pupil hold the expression under the visor.
+        a.rod(J.head,black,[s*.027,1.631,.286],[s*.145,1.661,.253],.012,.021,5)
+        a.rod(J.head,locks,[s*.117,1.568,.256],[s*.153,1.581,.238],.006,.002,4)
+        a.face(J.head,rider ? gem:0xe6904a,[s*.073,1.583,.28],[s*.106,1.58,.279],[s*.084,1.572,.277])
+        a.face(J.head,0xdf855f,[s*.061,1.54,.262],[s*.142,1.548,.228],[s*.147,1.532,.219])
+      }
       a.rod(J.head,locks,[s*.201,1.694,.153],[s*.176,1.47,.199],.047,.006)
       a.oval(J.head,face,s*.221,1.523,.036,.049,.069,.041,7)
       a.rod(J.head,plate,[s*.222,1.734,.139],[s*.2,1.445,.151],.066,.036)
@@ -338,6 +347,19 @@ function soldier(a:Armoury,id:string,team:number[],rank:number) {
       if(imp||brute||guardian||id==='boar') {
         a.rod(J.head,gold,[s*.202,1.822,0],[s*.34,1.962,-.026],.083,.051)
         a.rod(J.head,bright,[s*.34,1.962,-.026],[s*.336,2.126,-.04],.051,.003)
+      }
+    }
+  }
+  if(duelist) {
+    // The upper lip remains fixed. Its socket opens the mouth vertically
+    // for a cry at the instant of the charge, then draws it shut again.
+    for(const s of [-1,1]) {
+      const lip=(u:number,y:number,d=0):P=>[-.33+s*u,.965-y,.16-u*.28-y*.091+d]
+      a.face(J.arrow,0x591d29,lip(0,0),lip(.057,.009),lip(.069,.043),lip(.033,.069),lip(0,.074))
+      if(fine) {
+        a.face(J.arrow,0xffebc3,lip(0,.008,.004),lip(.052,.013,.004),lip(.048,.026,.004),lip(0,.022,.004))
+        a.face(J.arrow,0xcb5e57,lip(0,.047,.004),lip(.039,.052,.004),lip(.027,.065,.004),lip(0,.068,.004))
+        a.face(J.arrow,0x832b2b,lip(.056,.008),lip(.079,.046),lip(.047,.057))
       }
     }
   }
@@ -372,7 +394,24 @@ function soldier(a:Armoury,id:string,team:number[],rank:number) {
         a.face(J.head,trim,root,spine,crown,corner)
         a.face(J.head,coat,root,brow(.056,1.863,.27),crown,corner)
         a.face(J.head,bright,root,corner,brow(.128,1.757,.319))
+        // Extend a fluted ridge back from the visor. Keep the dark and
+        // bright facets in the reduced mesh so the casque reads in profile.
+        const peak=brow(.139,1.941,.117),temple=brow(.308,1.721,.126)
+        const nape=brow(.281,1.724,-.161),flute=brow(.318,1.843,.022)
+        const rear=brow(.151,1.942,-.099),ridge=brow(.282,1.841,-.143)
+        a.face(J.head,trim,temple,flute,ridge,nape)
+        a.face(J.head,coat,peak,flute,ridge,rear)
+        a.face(J.head,gold,peak,temple,flute)
+        a.face(J.head,bright,temple,flute,brow(.346,1.761,.057))
+        if(!fine) {
+          a.face(J.head,bright,root,spine,brow(.044,1.779,.334))
+          a.face(J.head,gem,root,brow(.05,1.725,.342),brow(0,1.658,.351))
+        }
         if(fine) {
+          a.rod(J.head,gold,peak,temple,.016,.022,5)
+          a.rod(J.head,bright,flute,ridge,.015,.008,5)
+          a.rod(J.head,gold,flute,rear,.014,.012,5)
+          a.face(J.head,rider ? bright:gem,brow(.244,1.901,.024),brow(.295,1.86,-.065),brow(.216,1.916,-.087))
           a.rod(J.head,gold,corner,crown,.013,.01,5)
           a.rod(J.head,bright,crown,spine,.012,.009,5)
           a.face(J.head,silk,brow(.031,1.77,.329),brow(.13,1.817,.273),brow(.063,1.811,.301))
@@ -432,6 +471,12 @@ function soldier(a:Armoury,id:string,team:number[],rank:number) {
       a.face(shoulder,gem,[x-.05,1.261,.201],[x,1.349,.191],[x+.05,1.261,.201],[x,1.203,.206])
       a.face(J.chest,gold,[s*.244,1.347,.119],[0,1.165,.263],[0,1.084,.25])
       a.face(J.waist,crest,[s*.119,.764,.213],[s*.278,.712,.086],[s*.213,.5,.173])
+      if(duelist) {
+        a.face(J.chest,bright,[.239*s,1.357,.154],[0,1.185,.274],[.107*s,1.189,.257])
+        a.face(J.chest,trim,[.201*s,1.208,.215],[.232*s,1.108,.189],[0,1.013,.243],[0,1.071,.254])
+        a.face(J.chest,gold,[.212*s,1.126,.204],[0,1.061,.264],[0,1.021,.252])
+        a.face(shoulder,trim,[x+s*.122,1.196,.152],[x+s*.276,1.365,-.178],[x+s*.264,1.131,-.038])
+      }
     }
     if(fine) {
       if(!brute && !ranger) {
@@ -721,6 +766,25 @@ function weapons(a:Armoury,id:string,[coat,trim,gem]:number[],rank:number) {
     a.rod(L,gold,shield(0,0,.197),shield(0,0,.237),.139,.121,8)
     if(f) a.rod(L,trim,shield(0,0,.236),shield(0,0,.257),.104,.093,8)
     a.rod(L,gem,shield(0,0,.243),shield(0,0,.309),.09,.017,5)
+    // The camera follows the cavalry through a pass. The reverse side
+    // should still show how the shield is strapped and which unit owns it.
+    if(f) {
+      for(let i=-2;i<=2;i++) {
+        const u=i*.114,v=Math.sqrt(.329*.329-u*u)
+        a.rod(L,belt,shield(u,-v,-.006),shield(u,v,-.006),.006,.006,4)
+      }
+      for(const s of [-1,1]) {
+        const h=.219*s
+        a.rod(L,trim,shield(-.252,h,-.011),shield(.252,h,-.011),.028,.028,5,.63)
+        for(const dx of [-1,1]) {
+          const u=dx*.206
+          a.rod(L,gold,shield(u,h,-.021),shield(u,h,-.056),.029,.019,6)
+        }
+        a.rod(L,belt,shield(0,.179*s,-.015),shield(0,.084*s,-.096),.034,.029,6)
+        a.rod(L,gold,shield(0,.179*s,-.019),shield(0,.179*s,-.049),.046,.027,5)
+      }
+      a.rod(L,coal,shield(0,-.088,-.096),shield(0,.088,-.096),.03,.03,6)
+    }
     // Roll the shield round the wrist. Keep all inlays and the boss on the
     // same curved surface, including the reduced version in the shield line.
     // The heavy guard carries a broad-topped kite, the swordsman a buckler.
@@ -759,7 +823,7 @@ function weapons(a:Armoury,id:string,[coat,trim,gem]:number[],rank:number) {
     }
     const tip=pole ? 2.936:2.186
     const base=pole ? 2.166:1.217
-    a.rod(R,pole ? wood:belt,[.33,pole ? .131:.762,.33],[.33,base,.33],.041,.042)
+    a.rod(R,pole ? wood:belt,[.33,pole ? .131:.762,.33],[.33,base,.33],pole ? .055:.041,.042)
     // Hooked wing lugs keep the war lance distinct from a straight sword.
     // Both broad faces carry the colours of their own squadron.
     if(pole) for(const s of [-1,1]) {
@@ -784,6 +848,17 @@ function weapons(a:Armoury,id:string,[coat,trim,gem]:number[],rank:number) {
       a.rod(R,gold,[.33,base-.139,.33],[.33,base+.092,.33],.039,.122,5)
       a.rod(R,trim,[.33,base-.048,.254],[.33,base-.048,.41],.086,.086,4)
       a.rod(R,gem,[.33,base-.048,.406],[.33,base-.048,.449],.052,.01,4)
+      a.rod(R,gem,[.33,base-.048,.254],[.33,base-.048,.211],.052,.01,4)
+      // A narrow spiral grip and a flared vamplate protect the lance hand.
+      if(pole) {
+        a.rod(R,trim,[.33,1.094,.33],[.33,1.332,.33],.067,.064,8)
+        a.profile(R,gold,[[1.103,.094,.094,.33,.33],[1.173,.168,.168,.33,.33],[1.252,.077,.077,.33,.33]],8)
+        a.profile(R,coat,[[1.164,.169,.169,.33,.33],[1.188,.161,.161,.33,.33]],8)
+        for(let j=0;j<16;j++) {
+          const bound=(k:number):P=>[.33+.055*Math.cos(k*.84),.73+k*.01,.33+.055*Math.sin(k*.84)]
+          a.rod(R,j%4===0 ? bright:belt,bound(j),bound(j+1),.013,.013,4)
+        }
+      }
       for(const s of [-1,1]) {
         const x=.33+s*.202
         a.rod(R,gold,[.33,base-.056,.33],[x,base,.33],.061,.031,6)
@@ -792,13 +867,18 @@ function weapons(a:Armoury,id:string,[coat,trim,gem]:number[],rank:number) {
         const face=(u:number,v:number,w:number):P=>[.33+s*u,base+v,.33+w]
         const h=tip-base
         for(const dir of [-1,1]) {
-          const ridge=.057*dir,edge=pole ? .156:.119
+          const ridge=.063*dir,edge=pole ? .166:heavy ? .143:.124
           a.face(R,dir*s===1 ? steel:0x9caed6,face(0,0,ridge),face(.084,0,0),face(edge,h-.263,0),face(0,h-.257,ridge))
           a.face(R,silk,face(.084,0,0),face(.106,0,0),face(edge+.018,h-.273,0),face(edge,h-.263,0))
           a.face(R,dir*s===1 ? silk:steel,face(0,h-.257,ridge),face(edge+.018,h-.273,0),face(0,h,0))
           a.face(R,gem,face(0,.038,ridge*1.08),face(.023,.112,ridge*1.02),face(0,h-.192,ridge*1.033))
           a.face(R,gold,face(0,.071,ridge*1.17),face(.068,.145,ridge*.43),face(0,.251,ridge*1.17))
           a.face(R,trim,face(0,.099,ridge*1.21),face(.04,.145,ridge*.82),face(0,.197,ridge*1.21))
+          for(let j=0;j<(pole ? 2:3);j++) {
+            const y=.247+j*.091
+            a.face(R,j===0 ? gold:trim,face(.016,y,ridge),face(.061,y+.097,ridge*.52),
+              face(.017,y+.039,ridge))
+          }
         }
       }
       if(pole) {
@@ -818,11 +898,13 @@ function weapons(a:Armoury,id:string,[coat,trim,gem]:number[],rank:number) {
       // Split the leading bevel to catch a highlight on the actual swing.
       for(const s of [-1,1]) {
         const edge=(u:number,y:number,w:number):P=>[.33+s*u,y,.33+w]
-        const width=pole ? .148:.116
+        const width=pole ? .179:heavy ? .151:.134
         for(const d of [-1,1]) {
-          const ridge=.051*d
+          const ridge=.066*d
           a.face(R,d*s===1 ? steel:pewter,edge(0,base,ridge),edge(.098,base,0),edge(width,tip-.218,0),edge(0,tip-.218,ridge))
           a.face(R,silk,edge(0,tip-.218,ridge),edge(width,tip-.218,0),edge(0,tip,0))
+          a.face(R,silk,edge(.098,base,0),edge(width+.014,tip-.218,0),edge(width-.032,tip-.218,ridge*.29))
+          a.face(R,gem,edge(0,base,ridge*1.13),edge(.033,base+.12,ridge*.87),edge(0,tip-.228,ridge*1.09))
         }
       }
       if(pole) {
@@ -859,9 +941,13 @@ function mount(a:Armoury,boar:boolean,[coat,trim,gem]:number[]) {
   ]:[
     [1.054,1.267,.252,.155],[1.207,1.213,.217,.124],[1.44,1.211,.109,.077],
   ])
-  a.hide(N,boar ? cheek:belly,cheek,fur,[
+  a.hide(J.yoke,boar ? cheek:belly,cheek,fur,[
     [.974,1.076+low,.238,.105],[1.156,1.043+low,.19,.093],[1.36,1.086+low,.106,.045],
   ])
+  // A deep palate behind the tusks, with the lower teeth moving alongside
+  // the jaw. The throat is dark enough to hold its shape against pale ground.
+  a.hide(J.yoke,0xaa4750,lip,lip,[[1.04,1.112+low,.216,.068],[1.185,1.117+low,.17,.041],
+    [1.334,1.123+low,.107,.021]],f ? 8:5)
   if(boar) {
     a.hide(N,0xec9b79,nose,0x863d38,[[1.345,1.219,.194,.121],[1.438,1.243,.226,.146],[1.479,1.248,.193,.125]],f ? 14:6)
     for(const s of [-1,1]) a.oval(N,lip,s*.084,1.267,1.483,.045,.063,.014,f ? 8:4)
@@ -895,11 +981,12 @@ function mount(a:Armoury,boar:boolean,[coat,trim,gem]:number[]) {
     if(boar) {
       // Wide folded pinnae and recurved lower tusks.
       a.rod(N,mantle,[s*.262,1.474,.753],[s*.589,1.673,.601],.136,.006,5)
-      a.rod(N,silk,[s*.157,1.018,1.168],[s*.378,1.157,1.358],.117,.086,7)
-      a.rod(N,silk,[s*.373,1.142,1.347],[s*.462,1.376,1.379],.089,.059,7)
-      a.rod(N,silk,[s*.46,1.367,1.378],[s*.411,1.571,1.323],.062,.003,7)
+      a.rod(J.yoke,silk,[s*.157,1.018,1.168],[s*.378,1.157,1.358],.117,.086,7)
+      a.rod(J.yoke,silk,[s*.373,1.142,1.347],[s*.462,1.376,1.379],.089,.059,7)
+      a.rod(J.yoke,silk,[s*.46,1.367,1.378],[s*.411,1.571,1.323],.062,.003,7)
       if(f) {
-        a.rod(N,gold,[s*.24,1.07,1.243],[s*.287,1.099,1.283],.113,.105)
+        a.rod(J.yoke,gold,[s*.24,1.07,1.243],[s*.287,1.099,1.283],.113,.105)
+        a.rod(J.yoke,trim,[s*.281,1.095,1.279],[s*.304,1.112,1.298],.106,.099,7)
         a.face(N,nose,[s*.296,1.508,.864],[s*.415,1.449,.756],[s*.553,1.646,.637])
         a.rod(N,silk,[s*.149,1.062,1.282],[s*.199,1.175,1.444],.043,.003)
       }
@@ -925,6 +1012,14 @@ function mount(a:Armoury,boar:boolean,[coat,trim,gem]:number[]) {
     a.face(N,gold,temple,brow(.191,1.614,1.008),ear)
     a.face(N,trim,temple,ear,brow(.411,1.376,.803))
     a.face(N,bright,bridge,brow(.331,1.506,1.057),temple)
+    const vane=brow(.553,boar ? 1.621:1.808,.545)
+    a.face(N,coat,temple,ear,vane,brow(.459,1.539,.781))
+    a.face(N,boar ? bright:steel,temple,brow(.444,1.669,.794),vane,ear)
+    a.face(N,trim,temple,brow(.459,1.539,.781),brow(.382,1.408,.904))
+    if(f) {
+      a.rod(N,gold,ear,vane,.026,.003,5)
+      a.rod(N,gem,brow(.422,1.538,.874),vane,.024,.003,4)
+    }
     if(!f) {
       a.face(N,gold,brow(.041,1.511,1.221),brow(0,1.719,.951),brow(0,1.454,1.262))
       const panel=(z:number,h:number):P=>[s*.461,h,z]
@@ -950,7 +1045,11 @@ function mount(a:Armoury,boar:boolean,[coat,trim,gem]:number[]) {
       }
       a.oval(N,black,s*.224,1.423+low,1.181,.02,.036,.012,7)
       a.oval(N,silk,s*.206,1.439+low,1.187,.013,.012,.009,6)
-      a.rod(N,lip,[s*.183,1.091+low,1.076],[s*.087,1.129+low,1.373],.071,.027,6)
+      a.rod(J.yoke,lip,[s*.183,1.091+low,1.076],[s*.087,1.129+low,1.373],.071,.027,6)
+      if(!boar) for(let n=0;n<3;n++) {
+        const z=1.263-.058*n,x=s*(.146+.013*n)
+        a.rod(J.yoke,silk,[x,1.088,z],[x,1.159+.018*n,z+.019],.026,.002,5)
+      }
       a.rod(N,trim,[s*.338,1.566+low,.882],[s*.412,1.234+low,.691],.064)
       a.rod(N,gold,[s*.385,1.36+low,.766],[s*.442,1.36+low,.766],.096,.083,8)
       a.rod(N,gem,[s*.441,1.36+low,.766],[s*.482,1.36+low,.766],.064,.009,5)

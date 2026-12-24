@@ -5,7 +5,7 @@ import { bound } from './maneuvers'
 import { AIDS, aidById, baseMods, BASTION, BASTIONS, BASTION_WEAPON, buildById, coreForLevel, CORE_COST, CORE_HP, CORE_INCOME, LEVEL_HP, LEVEL_OUTPUT, MAX_CORE, MAX_LEVEL, RELIEF,
   researchById, resortById, SHRINKING, skillById, UNITS, unitIndex, upgradeCost, WRATH } from './content'
 import { countQueues, openingAt, orders, outside, stations } from './crossings'
-import { clearRoute, corridor, drillFor, mounted, station, type Company } from './formations'
+import { bridgeStation, clearRoute, corridor, drillFor, mounted, station, type Company } from './formations'
 import { buildField, distanceToSegment, H, W, type Field, type WallPiece } from './maps'
 import { artById, artCost, artSeconds, forge, noPerk, pathsOf, PERK, perkOf } from './paths'
 import type { BattleConfig, BuildDef, Mods, PathDef, Perk, ResearchDef, Side, SideSetup, Weapon } from './types'
@@ -181,6 +181,9 @@ export class Battle {
   readonly flank = new Int8Array(CAPACITY)
   private readonly volley = new Uint8Array(CAPACITY)
   readonly file = new Float32Array(CAPACITY)
+  // Store narrow-deck slots once per recruit; no per-step member searches.
+  private readonly deckFile = new Float64Array(CAPACITY)
+  private readonly deckDepth = new Float64Array(CAPACITY)
   readonly depth = new Float32Array(CAPACITY)
   readonly slow = new Float32Array(CAPACITY); readonly drum = new Float32Array(CAPACITY)
   private readonly slowBy = new Float32Array(CAPACITY)
@@ -406,8 +409,7 @@ export class Battle {
       road = 0
       let best = Infinity
       for (let l = 0; l < roads.length; l++) {
-        const p = roads[l].find(q => side ? q[0] < x : q[0] > x) ?? roads[l][roads[l].length - 1]
-        const d = Math.hypot(p[0] - x, p[1] - y)
+        const d = this.approachCost(side,l,x,y)
         if (d < best) { best = d; road = l }
       }
     }
@@ -432,6 +434,15 @@ export class Battle {
   private readonly waves = [new Uint16Array(8),new Uint16Array(8)]
   formationOf(i:number) { return this.company[i] as Readonly<Company> | null }
 
+  private approachCost(side:Side,lane:number,x:number,y:number) {
+    const way=this.roads[side][lane]
+    const point=way.find(q=>side?q[0]<x:q[0]>x)??way[way.length-1]
+    // The nearest gate alone cannot distinguish two spans behind it.
+    const fork=this.config.pairedFronts && side && this.roads[side].some(other=>
+      other!==way && other[0][1]===point[1] && other[0][0]===point[0])
+    return Math.hypot(point[0]-x,point[1]-y)+(fork ? .65*Math.abs(way[way.length-1][1]-y):0)
+  }
+
   /** A batch has one road, a shared pace and an individual place for every
    * soldier. Anchors are reconstructed from survivors, never a ghost leader. */
   deploy(type:string,side:Side,x:number,y:number,count:number,road=-1,level=1,brood=0,wing=0) {
@@ -441,9 +452,8 @@ export class Battle {
     // Explicit player orders and assaults retain their assigned route.
     if(road<0 && this.roads[side].length>1) {
       let cost=Infinity
-      for(const [lane,way] of this.roads[side].entries()) {
-        const point=way.find(q=>dir*(q[0]-x)>0)??way[way.length-1]
-        const distance=Math.hypot(point[0]-x,point[1]-y)
+      for(const lane of this.roads[side].keys()) {
+        const distance=this.approachCost(side,lane,x,y)
         const weight=this.traffic[side][lane]*(mounted(unit)?.27:.18)
         if(distance+weight<cost) {road=lane;cost=distance+weight}
       }
@@ -478,6 +488,13 @@ export class Battle {
       this.depth[i]=depth
       this.volley[i]=(c.id*3+Math.round(Math.abs(file)*.47))%10
       c.members.push(i)
+    }
+    if(c && this.config.pairedFronts && drill!=='column' && this.field.bridges.some(p=>p.width<5)){
+      for(let k=0;k<c.members.length;k++){
+        const i=c.members[k],slot=bridgeStation(drill,k,c.members.length)
+        this.deckFile[i]=slot.file
+        this.deckDepth[i]=slot.depth
+      }
     }
     return c
   }
@@ -617,8 +634,13 @@ export class Battle {
       active++
       engaged+=this.fighting[i]
       const w=this.fighting[i]?.22:1
-      x+=(this.x[i]+dir*this.depth[i])*w
-      y+=(this.y[i]-this.file[i]*c.spread)*w
+      let depth=this.depth[i],file=this.file[i]*c.spread
+      if(c.fold){
+        file+=(this.deckFile[i]-file)*c.fold
+        depth+=(this.deckDepth[i]-depth)*c.fold
+      }
+      x+=(this.x[i]+dir*depth)*w
+      y+=(this.y[i]-file)*w
       total+=w
       if(first<0||this.depth[i]<this.depth[first])first=i
     }
@@ -676,6 +698,16 @@ export class Battle {
     }
     const narrow=corridor(this.field,x,y),wheel=c.maneuver===1||c.maneuver===2
     c.spread+=(Math.min(1,narrow/(wheel?4.8:2.65))-c.spread)*.28
+    if(this.config.pairedFronts && c.drill!=='column'){
+      let fold=0
+      if(!c.detour && !c.maneuver)for(const p of this.crossings){
+        if(p.gate || p.width>=5 || p.routes[road]<0 || Math.abs(y-p.y)>9)continue
+        const approach=(p.x-x)*dir
+        // Finish the turn before the rails, unfold only when the back rank is clear.
+        fold=Math.max(fold,Math.min(1,(p.half+8-approach)/6,(p.half+9+approach)/5))
+      }
+      if(fold || c.fold)c.fold=fold
+    }
     const way=this.roads[side][road],stage=this.stage[first]
     const goal=way[stage]??this.field.cores[1-side]
     let tx=goal[0], ty=goal[1]+c.offset*Math.min(1,Math.max(0,(narrow-2.4)/3))
@@ -1322,10 +1354,15 @@ export class Battle {
     // through it after each projection, so the correction can travel upstream.
     if(this.sides[0].count+this.sides[1].count>360)this.separate(true)
     if(this.sides[0].count+this.sides[1].count>720)this.separate()
-    // Only deep columns near an opening need the two additional sweeps.
+    // Only deep columns near an opening need the extra sweeps.
     if(this.config.rightOfWay && this.sides[0].count+this.sides[1].count>680){
       this.separate(true,true)
       this.separate(false,true)
+      // Opposing flows at parallel crossings can leave a second stack at the railings.
+      if(this.config.pairedFronts && this.field.bridges.length>1){
+        this.separate(true,true)
+        this.separate(false,true)
+      }
     }
     this.sweep()
   }
@@ -1890,7 +1927,12 @@ export class Battle {
         if(c && (c.dx || c.dy)) {
           speed*=c.pace
           if(this.config.fieldReserves){vx*=c.pace;vy*=c.pace}
-          const ox=c.x-(side?-1:1)*this.depth[i]-x[i], oy=c.y+this.file[i]*c.spread-y[i]
+          let depth=this.depth[i],file=this.file[i]*c.spread
+          if(c.fold){
+            file+=(this.deckFile[i]-file)*c.fold
+            depth+=(this.deckDepth[i]-depth)*c.fold
+          }
+          const ox=c.x-(side?-1:1)*depth-x[i], oy=c.y+file-y[i]
           // An isolated soldier rejoins by following the local flow around
           // obstacles. No lateral teleport and no reverse pull into a choke.
           const drift=ox*ox+oy*oy, together=drift<17 && !this.blocked(side,x[i]+c.dx*.86,y[i]+c.dy*.86)
@@ -1932,6 +1974,20 @@ export class Battle {
       this.tight[i]=opening?1:0
       const passage=!flung && !fighting && !charging && !wheel && !c?.waiting?opening:undefined
       const dir=side?-1:1
+      // Only redirect a stalled file on the outer bank. Pulling every
+      // moving soldier toward the centre would collapse adjacent files.
+      if(this.config.pairedFronts && passage && !passage.gate && passage.width<5 && !rally && !c?.detour){
+        const edge=y[i]-passage.y,entry=(passage.x-x[i])*dir-passage.half
+        const miss=Math.abs(edge)-passage.width*.5+.25
+        if(entry> -1.6 && entry<5 && miss>0 && this.stalled[i]>=2){
+          const turn=-Math.sign(edge)
+          if(!this.blocked(side,x[i],y[i]+turn*.55)){
+            this.evade[i]=0
+            vy=turn*speed*.84
+            vx=dir*speed*.48
+          }
+        }
+      }
       if(passage && !rally && vx*dir>0){
         const toEntry=(passage.x-x[i])*dir-passage.half
         const pressure=(passage.inside[side]+passage.inside[1-side]*.6)/(passage.width*(passage.half*2+3))

@@ -42,6 +42,7 @@ export interface Company {
   dx:number
   dy:number
   spread:number
+  fold?:number
   offset:number
   // 0 on approach, 1 wheeling around the screen, 2 turning into the rear, 3 committed, 4 reforming, 5 fresh charge
   maneuver:number
@@ -94,4 +95,13 @@ export function clearRoute(stop:Uint8Array,x:number,y:number,tx:number,ty:number
     if(u<.55||v<.55||u>W-.55||v>H-.55||stop[Math.floor(v)*W+Math.floor(u)])return false
   }
   return true
+}
+
+// A compressed six-abreast volley file is narrower than the archers' bodies.
+// Feed the outer files into a second rank instead, keeping each rank in order.
+export function bridgeStation(drill:Drill,k:number,count:number) {
+  const files=drill==='wedge'?2:3
+  const row=Math.floor(k/files),size=Math.min(files,count-row*files)
+  const spacing=files===2?1.26:1.02
+  return {file:(k%files-(size-1)*.5)*spacing,depth:row*spacing}
 }

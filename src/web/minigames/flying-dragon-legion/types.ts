@@ -197,6 +197,7 @@ export interface SideSetup {
 }
 export interface BattleConfig {
   legacyMarch?:boolean
+  pairedFronts?:boolean
   jointAdvance?:boolean
   rightOfWay?:boolean
   fieldReserves?:boolean

@@ -26,6 +26,12 @@ export const clips = {
   impact:6*(frames+1),
 }
 export const alternates=(id:string)=>id==='talon'||id==='warden'
+// Three frames to coil, four across the cut, two for the check and three
+// for the recovery. The contact at frame seven is exactly the combat beat.
+// Nonlinear sampling preserves the atlas size and the two texture fetches.
+export const strikeFrame=(t:number)=>t<.34 ? t*(3/.34):t<.51 ? 3+(t-.34)*(4/.17):
+  t<.66 ? 7+(t-.51)*(2/.15):9+(t-.66)*(3/.34)
+const strikeTime=(f:number)=>f<3 ? f*.34/3:f<7 ? .34+(f-3)*.17/4:f<9 ? .51+(f-7)*.15/2:.66+(f-9)*.34/3
 // All unsigned 24-bit integers are exactly representable in an RGBA32F
 // channel. Signed normal components occupy one byte each in the position's
 // spare channel. This halves both atlas memory and animation texture reads.
@@ -46,8 +52,11 @@ export function bake(rig:LegionRig,id:string,data:VertexData) {
       rig.pose(id,.21,0,0,0,0,0,0,0,0,0,impact)
     } else if(!horse && row>=clips.wall) {
       rig.pose(id,p,0,1,0,p*turn,0,0,1)
-    } else rig.pose(id,p,hook ? 1+p:swing ? p:0,row<clips.swing||extra&&horse ? 1:0,
-      swing||hook ? 1:0,p*turn,0,fall ? p:0,extra&&horse&&!regroup ? 1:0,regroup ? 1:0)
+    } else {
+      const t=(swing||hook) && (horse||alternates(id)) ? strikeTime(row%(frames+1)):p
+      rig.pose(id,t,hook ? 1+t:swing ? t:0,row<clips.swing||extra&&horse ? 1:0,
+        swing||hook ? 1:0,t*turn,0,fall ? p:0,extra&&horse&&!regroup ? 1:0,regroup ? 1:0)
+    }
     rig.skeleton.prepare(true)
     const m=rig.skeleton.getTransformMatrices(null)
     const sole=fall ? 0:rig.sole(id,m)

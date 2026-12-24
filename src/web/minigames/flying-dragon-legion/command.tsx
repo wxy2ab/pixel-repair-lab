@@ -56,7 +56,8 @@ export function Orders({lang:l,game,selected,select,issue,aim,target,inspect}:De
       company?.calledAt && b.ticks-company.calledAt<108?
         company.call==='wing'?(zh?'侧翼增援':'Flank support'):company.call==='relief'?(zh?'驰援前线':'Relieving front'):(zh?'梯队跟进':'Reinforcing'):
       b.rushing[unit]>.45?(zh?'冲锋':'Charging'):
-      company?.duty==='breach'?(zh?'协同攻城':'Siege column'):
+      (company?.fold??0)>.6?(zh?'收队过桥':'Crossing in files'):
+      company?.duty==='breach'?b.side[unit]?(zh?'协同反攻':'Counterattack'):(zh?'协同攻城':'Siege column'):
       company?.duty==='wing'?(zh?'侧翼牵制':'Flank pressure'):
       company?.duty==='screen'?(zh?'驰援桥头':'Covering the crossing'):(zh?'行军':'Marching')
     return <div className="orders">

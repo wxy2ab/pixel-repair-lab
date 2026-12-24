@@ -1,3 +1,4 @@
+import { frontAxis } from './columns'
 import type { Battle } from './engine'
 import type { Company } from './formations'
 import { returningCost, type Crossing } from './crossings'
@@ -12,6 +13,7 @@ const depth=(side:number,x:number)=>side?W-x:x
  * towards the request even while it is out of contact. */
 export function mobilize(b:Battle,openings:Crossing[],teams:(Company|null)[],lanes:Uint8Array,stages:Uint8Array) {
   const roads=b.field.lanes
+  const axes=roads.map((_,i)=>frontAxis(b,i))
   const strengths=[roads.map(line),roads.map(line)]
   const reserve:Company[][]=[[],[]]
   for(let i=0;i<b.top;i++){
@@ -63,7 +65,8 @@ export function mobilize(b:Battle,openings:Crossing[],teams:(Company|null)[],lan
       let road=c.road
       const score=(n:number)=>{
         const way=roads[n].way
-        const dy=Math.abs(c.y-way[side?way.length-1:0][1])
+        const axis=side && b.config.pairedFronts?axes[n]:way[side?way.length-1:0][1]
+        const dy=Math.abs(c.y-axis)
         const lane=own[n],foe=enemy[n]
         const opportunity=mounted?foe.archers*.65-foe.front*.47-lane.marching*.38:need(n)
         return opportunity-lane.returning-24*lane.queue-1.65*dy+(n===c.road?10:0)

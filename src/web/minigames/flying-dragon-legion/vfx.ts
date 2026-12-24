@@ -40,6 +40,11 @@ export class BattlefieldFx {
   private readonly tips = new WeakMap<Vector3,{x:number;y:number;z:number;time:number}>()
   private slamBudget = 0
   private masonryBudget = 0
+  private fireBudget = 0
+  // Last few dive angles, in world coordinates. A tower's imitated
+  // breath has no positive time-to-hit and never occupies a slot.
+  private readonly approaches = Array.from({length:16},()=>({at:-1,x:0,z:0,angle:0,kind:''}))
+  private approachIndex = 0
   private readonly hitTime = new Float32Array(W*H)
   private readonly slamTime = new Float32Array(W*H)
   private readonly dustTime = new Float32Array(W*H)
@@ -212,16 +217,55 @@ export class BattlefieldFx {
     }
     this.debris(x,y+.58,z,6+r*2,r*1.16)
   }
-  private impact(x:number,y:number,z:number,r:number,c:number,id:string) {
-    const dragon=id in skins && this.impactBudget-- > 0
+  /** Each segment travels on its own terrain chord. The edge can climb a
+   * convex bridge without lifting the entire effect above the road. */
+  private frontEdge(x:number,y:number,z:number,r:number,angle:number,fire:boolean) {
+    const {scale,ground,quality}=this.ctx
+    const pieces=fire ? 7+quality*2:3
+    for(let i=0;i<pieces;i++) {
+      const spread=fire ? (i-(pieces-1)*.5)*tau/pieces:(i-1)*.89
+      const dir=angle+spread, forward=cos(spread)
+      const length=r*(fire ? .94+.14*forward : .83+.16*forward)
+      const dx=length*cos(dir),dz=length*sin(dir)
+      const dy=ground((x+dx)/scale,(z+dz)/scale)-y
+      if(Math.abs(dy)>length*.48)continue
+      const start=this.now+(fire ? .013:.015)+.018*this.rand()
+      const life=(fire ? .54:.29)+this.rand()*.092
+      const height=(fire ? 1.37+.46*forward:1.13-.37*forward)*(.84+this.rand()*.43)
+      const color=fire ? (i%2 ? 0xff5710:0xff3714):(i%2 ? 0xd5a476:0xe3bc8e)
+      this.solid.put(start,fire ? Shape.FireFront:Shape.EarthFront,x,y+.093,z,dx,dy,dz,life,
+        color,fire ? length*4.32/pieces:length*.59,fire ? .96:.83,height*.67,height)
+      if(fire) {
+        if(quality) this.solid.put(start,Shape.Scoria,x,y+.087,z,dx,dy,dz,1.31,color,length*.153,.91)
+        // Embers break away from the moving lip, then rise and cool
+        // separately from the brief blast and the longer burn zone.
+        const t=start+.31*life
+        this.sparks.put(t,Shape.Ember,x+dx*.55,y+dy*.55+.18,z+dz*.55,dx*.39,dy*.39+1.27,dz*.39,
+          .56+this.rand()*.42,i%2 ? 0xffc857:0xff8529,.113,1.18,2.41,.24+.47*this.rand())
+      }
+    }
+  }
+  private impact(x:number,y:number,z:number,r:number,c:number,id:string,side:number) {
+    const dragon=id in skins
+    if(dragon && this.impactBudget--<=0) {
+      if(this.impactBudget>=-4) this.sparks.put(this.now,Shape.Wave,x,y+.16,z,0,0,0,.34,c,r,.38)
+      return
+    }
     if (dragon) {
       // Surface shock arrives with the combat event, never with the charge.
       const scale=Math.min(7.8,Math.max(2.45,r))
       this.pressure(x,y,z,scale,0xffdf98,true)
-      this.sparks.put(this.now,Shape.Focus,x,y+.58,z,0,0,0,.14,c,scale*.56,this.intensity<.2 ? .26:.71)
+      this.sparks.put(this.now,Shape.Focus,x,y+.58,z,0,0,0,.14,c,scale*.43,this.intensity<.2 ? .18:.46)
       // A short fan of embers skims along the heated ground just after
       // contact. The slower pressure front catches it as the jet breaks.
       if(this.intensity>.2 && (id==='drake'||id==='emperor')) {
+        let best=13*13, angle=side ? Math.PI:0
+        for(const approach of this.approaches) {
+          if (approach.kind!==id || Math.abs(this.now-approach.at)>.26) continue
+          const distance=(x-approach.x)**2+(z-approach.z)**2
+          if(distance<=best) { best=distance; angle=approach.angle }
+        }
+        this.frontEdge(x,y,z,scale,angle,true)
         const count=4+this.ctx.quality*2, turn=this.rand()*tau
         for(let i=0;i<count;i++) {
           const a=turn+tau*i/count, r=scale*(.59+.39*this.rand())
@@ -280,10 +324,11 @@ export class BattlefieldFx {
     if(heading===undefined) this.solid.put(this.now,Shape.Gust,x,y+.135,z,0,.04,0,blast ? .46:.34,c,r*1.16,.74)
     else {
       const dx=cos(heading),dz=sin(heading)
-      this.sparks.put(this.now,Shape.BowWave,x,y+.24,z,dx,0,dz,.275,c,r*1.21,.88,1,.32)
+      this.sparks.put(this.now,Shape.BowWave,x,y+.24,z,dx,0,dz,.275,c,r*1.21,.74,1,.32)
       this.solid.put(this.now+.045,Shape.BowWave,x,y+.11,z,dx,0,dz,.47,0xc69255,r*1.48,.89,1,.15)
       this.solid.put(this.now,Shape.Skid,x+dx*r*.22,y+.071,z+dz*r*.22,dx,0,dz,1.04,0x4f331d,r*.74,.88)
       // Loose soil rolls out to either side behind the point of the wedge.
+      if(this.ctx.quality) this.frontEdge(x,y,z,r,heading,false)
       if (this.ctx.quality) for(let sign=-1;sign<=1;sign+=2) {
         const lateral=sign*r*.62
         this.solid.put(this.now+.036,Shape.Smoke,x-dz*sign*.41,y+.22,z+dx*sign*.41,
@@ -371,6 +416,11 @@ export class BattlefieldFx {
     const count=Math.min(this.plumeBudget,this.count(Math.min(14,dt*(lightning?68:141))))
     this.plumeBudget-=count
     const fire=kind==='drake'||kind==='emperor', span=Math.hypot(dx,dz)||1
+    if(fire && hit>0 && hit<.27 && this.intensity>.2) {
+      const approach=this.approaches[this.approachIndex++%this.approaches.length]
+      approach.at=this.now+hit; approach.x=b.x; approach.z=b.z
+      approach.kind=kind; approach.angle=Math.atan2(dz,dx)
+    }
     for(let i=count;i>0;i--) {
       const t=this.rand()*.94*reach, r=.093+1.31*t
       const x=a.x+dx*t+r*this.scatter()*.57, y=a.y+dy*t+r*this.scatter()*.51, z=a.z+dz*t+r*this.scatter()*.57
@@ -450,7 +500,10 @@ export class BattlefieldFx {
           this.sparks.put(this.now,Shape.Wave,x,y+.18,z,0,0,0,.31,tone,radius,this.intensity<.2 ? .32:.83)
         this.pressure(x,y,z,radius,direction===undefined ? 0xe7c591:tone,false,direction)
         if(this.intensity>.2) {
-          this.sparks.put(this.now,Shape.Focus,x,y+1.04,z,0,.12,0,.126,amber,Math.min(1.36,radius*.41),.71)
+          if(direction===undefined)
+            this.sparks.put(this.now,Shape.Focus,x,y+1.04,z,0,.12,0,.126,amber,Math.min(1.36,radius*.41),.71)
+          else this.sparks.put(this.now,Shape.Clash,x,y+1.09,z,cos(direction),.27,sin(direction),
+            .15,tone,Math.min(1.26,radius*.37),.93,1.92)
           if(direction===undefined) this.debris(x,y+.98,z,7,Math.min(3.2,radius))
           else for(let i=this.count(8);i>0;i--) {
             const a=direction+this.scatter()*.93,d=radius*(.56+.26*this.rand())
@@ -470,7 +523,7 @@ export class BattlefieldFx {
         else if (this.rand()<.16) this.mist(x,y+.35,z,.67)
         break
       case 'meteor': this.rune(x,y,z,amber,a*scale,1.4); break
-      case 'impact': this.impact(x,y,z,a*scale,tint[id] ?? c,id)
+      case 'impact': this.impact(x,y,z,a*scale,tint[id] ?? c,id,side)
         if (accent) this.rune(x,y,z,accent,a*scale,.76)
         break
       case 'turret': case 'tower': case 'screen':
@@ -568,7 +621,8 @@ export class BattlefieldFx {
     }
     if(close && this.intensity>.2) {
       if (accent && this.ctx.regalia?.strike?.cut) this.flash(x,y,z,accent,1.13)
-      this.sparks.put(now,Shape.Focus,x,y,z,0,0,0,.097,accent ?? 0xffd272,heavy ? .86:.57,.96)
+      this.sparks.put(now,Shape.Clash,x,y,z,dx,bash ? .16:odd ? -.39:.66,dz,
+        .126,accent ?? (bash ? ice:0xffc75a),heavy || ram ? 1.16:.91,.93,1.29)
       for(let n=this.count(heavy || ram ? 6:4);n>0;n--) {
         const parry=bash && n%2===0
         const spread=this.scatter()*(bash ? .73:1.1), kick=(parry ? -1:1)*(.42+this.rand()*.81)
@@ -591,6 +645,7 @@ export class BattlefieldFx {
     this.wingBudget=4+this.ctx.quality*3
     this.slamBudget=3+this.ctx.quality*2
     this.masonryBudget=3+this.ctx.quality*2
+    this.fireBudget=this.intensity<.2 ? 0:7+this.ctx.quality*6
     if (this.lamp) this.lamp.intensity*=Math.exp(-9*dt)
     const {battle}=this.ctx
     for(const e of battle.fx) this.event(e)
@@ -617,6 +672,12 @@ export class BattlefieldFx {
         if(landingBudget>0 && battle.flung[i]>now-dt && battle.flung[i]<=now) {
           const x=battle.x[i]*scale,z=battle.y[i]*scale,y=ground(battle.x[i],battle.y[i])
           this.solid.put(now,Shape.Gust,x,y+.081,z,0,0,0,.21,0xf5d099,1.23,.59)
+          const vx=battle.x[i]-battle.px[i], vz=battle.y[i]-battle.py[i], speed=Math.hypot(vx,vz)
+          if(speed>.095) {
+            const dx=vx/speed,dz=vz/speed
+            this.solid.put(now,Shape.Skid,x,y+.057,z,dx,0,dz,.54,0x68472b,.94,.73)
+            this.solid.put(now,Shape.Smoke,x,y+.18,z,dx*1.03,.34,dz*1.03,.34,0xdab884,.89,.56,dx,.23)
+          }
           this.mist(x,y+.12,z,.82)
           landingBudget--
         }
@@ -633,10 +694,17 @@ export class BattlefieldFx {
       }
       for (const s of battle.structs) if (s.alive && s.hp<s.max) this.structure(s)
       for (const zone of battle.zones) {
-        for(let n=this.count(36*dt*zone.r);n>0;n--) {
+        for(let n=Math.min(this.fireBudget,this.count(23*dt*zone.r));n>0;n--) {
+          this.fireBudget--
           const a=tau*this.rand(),r=zone.r*Math.sqrt(this.rand())
           const sx=zone.x+r*cos(a),sy=zone.y+r*sin(a)
-          this.flare(sx*scale,ground(sx,sy)+.19,sy*scale,.59+this.rand()*.72,0xff591b)
+          const px=sx*scale, py=ground(sx,sy)+.19, pz=sy*scale
+          if(n%3===0) this.flare(px,py,pz,.57+this.rand()*.51,0xff591b)
+          else {
+            this.solid.put(now,Shape.Flame,px,py,pz,.27,.61,.13,.44,0xff6617,.62,.78,a)
+            this.sparks.put(now,Shape.Ember,px,py,pz,.44+this.scatter()*.61,1.47,.43*this.scatter(),
+              .71,0xffb73c,.107,1.16,2.21,.36)
+          }
         }
         this.glint(zone.x*scale,ground(zone.x,zone.y)+2,zone.y*scale,0xff7722,34)
       }
