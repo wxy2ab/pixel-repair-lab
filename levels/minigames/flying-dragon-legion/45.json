@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-45",
+  "game": "flying-dragon-legion",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "血月狼群",
+    "en": "Wolves of the blood moon"
+  }
+}

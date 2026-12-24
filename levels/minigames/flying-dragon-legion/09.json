@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-09",
+  "game": "flying-dragon-legion",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "枫林急行",
+    "en": "Maple march"
+  }
+}

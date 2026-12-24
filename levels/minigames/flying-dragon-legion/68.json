@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-68",
+  "game": "flying-dragon-legion",
+  "order": 68,
+  "scenario": 68,
+  "title": {
+    "zh": "孤峰寸土",
+    "en": "Four ledges"
+  }
+}

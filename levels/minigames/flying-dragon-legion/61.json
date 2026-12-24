@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-61",
+  "game": "flying-dragon-legion",
+  "order": 61,
+  "scenario": 61,
+  "title": {
+    "zh": "城头灯医",
+    "en": "The lamp surgeon"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-18",
+  "game": "flying-dragon-legion",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "龙骨罡风",
+    "en": "Gale over the bones"
+  }
+}

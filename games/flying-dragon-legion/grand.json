@@ -1,0 +1,1053 @@
+{
+  "baseline60": [
+    {
+      "map": "isles",
+      "seed": 3031,
+      "atStart": 3000,
+      "peak": 3000,
+      "seconds": 60,
+      "winner": null,
+      "lanes": [
+        [
+          13,
+          778
+        ],
+        [
+          20,
+          581
+        ]
+      ],
+      "all": {
+        "samples": 220478,
+        "close": 31581,
+        "queued": 13799,
+        "peak": 3000,
+        "closePct": 14.32,
+        "queuedPct": 6.26
+      },
+      "bridge": {
+        "samples": 70625,
+        "close": 23934,
+        "queued": 2924,
+        "peak": 627,
+        "closePct": 33.89,
+        "queuedPct": 4.14
+      },
+      "gate": {
+        "samples": 21670,
+        "close": 2955,
+        "queued": 564,
+        "peak": 370,
+        "closePct": 13.64,
+        "queuedPct": 2.6
+      },
+      "longestStop": 3,
+      "flanking": 129,
+      "sweeps": 57,
+      "rear": 20,
+      "staged": 0,
+      "releaseSeconds": 1,
+      "cover": 0,
+      "slams": 443,
+      "switched": 51,
+      "assemblies": 68,
+      "repeatRiders": 5
+    },
+    {
+      "map": "bridges",
+      "seed": 3032,
+      "atStart": 3000,
+      "peak": 3000,
+      "seconds": 60,
+      "winner": null,
+      "lanes": [
+        [
+          604,
+          110
+        ],
+        [
+          630,
+          47
+        ]
+      ],
+      "all": {
+        "samples": 249291,
+        "close": 39202,
+        "queued": 21653,
+        "peak": 3000,
+        "closePct": 15.73,
+        "queuedPct": 8.69
+      },
+      "bridge": {
+        "samples": 53660,
+        "close": 15120,
+        "queued": 2488,
+        "peak": 464,
+        "closePct": 28.18,
+        "queuedPct": 4.64
+      },
+      "gate": {
+        "samples": 34213,
+        "close": 5898,
+        "queued": 3729,
+        "peak": 386,
+        "closePct": 17.24,
+        "queuedPct": 10.9
+      },
+      "longestStop": 3.33,
+      "flanking": 124,
+      "sweeps": 58,
+      "rear": 17,
+      "staged": 0,
+      "releaseSeconds": 1,
+      "cover": 0,
+      "slams": 427,
+      "switched": 80,
+      "assemblies": 90,
+      "repeatRiders": 0
+    },
+    {
+      "map": "lava",
+      "seed": 3033,
+      "atStart": 3000,
+      "peak": 3000,
+      "seconds": 60,
+      "winner": null,
+      "lanes": [
+        [
+          61,
+          382
+        ],
+        [
+          351,
+          193
+        ],
+        [
+          85,
+          379
+        ]
+      ],
+      "all": {
+        "samples": 217233,
+        "close": 26344,
+        "queued": 12725,
+        "peak": 3000,
+        "closePct": 12.13,
+        "queuedPct": 5.86
+      },
+      "bridge": {
+        "samples": 61915,
+        "close": 15336,
+        "queued": 4434,
+        "peak": 447,
+        "closePct": 24.77,
+        "queuedPct": 7.16
+      },
+      "gate": {
+        "samples": 22172,
+        "close": 2667,
+        "queued": 895,
+        "peak": 342,
+        "closePct": 12.03,
+        "queuedPct": 4.04
+      },
+      "longestStop": 4.33,
+      "flanking": 127,
+      "sweeps": 46,
+      "rear": 19,
+      "staged": 0,
+      "releaseSeconds": 1,
+      "cover": 0,
+      "slams": 408,
+      "switched": 71,
+      "assemblies": 81,
+      "repeatRiders": 2
+    }
+  ],
+  "opening60": [
+    {
+      "map": "isles",
+      "seed": 3031,
+      "atStart": 3000,
+      "peak": 3000,
+      "seconds": 60,
+      "winner": null,
+      "lanes": [
+        [
+          155,
+          488
+        ],
+        [
+          26,
+          541
+        ]
+      ],
+      "all": {
+        "samples": 403914,
+        "close": 4351,
+        "queued": 282840,
+        "peak": 3000,
+        "closePct": 1.08,
+        "queuedPct": 70.02
+      },
+      "bridge": {
+        "samples": 45192,
+        "close": 4175,
+        "queued": 1373,
+        "peak": 431,
+        "closePct": 9.24,
+        "queuedPct": 3.04
+      },
+      "gate": {
+        "samples": 15826,
+        "close": 13,
+        "queued": 372,
+        "peak": 191,
+        "closePct": 0.08,
+        "queuedPct": 2.35
+      },
+      "longestStop": 2.33,
+      "flanking": 121,
+      "sweeps": 87,
+      "rear": 32,
+      "staged": 378,
+      "releaseSeconds": 61,
+      "cover": 116,
+      "slams": 361,
+      "switched": 19,
+      "assemblies": 75,
+      "repeatRiders": 8
+    },
+    {
+      "map": "bridges",
+      "seed": 3032,
+      "atStart": 3000,
+      "peak": 3000,
+      "seconds": 60,
+      "winner": null,
+      "lanes": [
+        [
+          179,
+          284
+        ],
+        [
+          546,
+          171
+        ]
+      ],
+      "all": {
+        "samples": 417750,
+        "close": 4106,
+        "queued": 256388,
+        "peak": 3000,
+        "closePct": 0.98,
+        "queuedPct": 61.37
+      },
+      "bridge": {
+        "samples": 30679,
+        "close": 1955,
+        "queued": 1253,
+        "peak": 264,
+        "closePct": 6.37,
+        "queuedPct": 4.08
+      },
+      "gate": {
+        "samples": 24338,
+        "close": 282,
+        "queued": 1264,
+        "peak": 236,
+        "closePct": 1.16,
+        "queuedPct": 5.19
+      },
+      "longestStop": 3.33,
+      "flanking": 121,
+      "sweeps": 85,
+      "rear": 28,
+      "staged": 366,
+      "releaseSeconds": 58,
+      "cover": 144,
+      "slams": 355,
+      "switched": 93,
+      "assemblies": 91,
+      "repeatRiders": 7
+    },
+    {
+      "map": "lava",
+      "seed": 3033,
+      "atStart": 3000,
+      "peak": 3000,
+      "seconds": 60,
+      "winner": null,
+      "lanes": [
+        [
+          105,
+          222
+        ],
+        [
+          260,
+          106
+        ],
+        [
+          25,
+          270
+        ]
+      ],
+      "all": {
+        "samples": 412813,
+        "close": 2775,
+        "queued": 252487,
+        "peak": 3000,
+        "closePct": 0.67,
+        "queuedPct": 61.16
+      },
+      "bridge": {
+        "samples": 38669,
+        "close": 2335,
+        "queued": 2017,
+        "peak": 364,
+        "closePct": 6.04,
+        "queuedPct": 5.22
+      },
+      "gate": {
+        "samples": 20090,
+        "close": 113,
+        "queued": 805,
+        "peak": 209,
+        "closePct": 0.56,
+        "queuedPct": 4.01
+      },
+      "longestStop": 3,
+      "flanking": 122,
+      "sweeps": 81,
+      "rear": 27,
+      "staged": 373,
+      "releaseSeconds": 59,
+      "cover": 119,
+      "slams": 450,
+      "switched": 61,
+      "assemblies": 105,
+      "repeatRiders": 23
+    }
+  ],
+  "full": [
+    {
+      "map": "isles",
+      "seed": 3031,
+      "atStart": 3000,
+      "peak": 3000,
+      "seconds": 224,
+      "winner": 0,
+      "lanes": [
+        [
+          496,
+          1300
+        ],
+        [
+          731,
+          804
+        ]
+      ],
+      "all": {
+        "samples": 403914,
+        "close": 4351,
+        "queued": 282840,
+        "peak": 3000,
+        "closePct": 1.08,
+        "queuedPct": 70.02
+      },
+      "bridge": {
+        "samples": 45192,
+        "close": 4175,
+        "queued": 1373,
+        "peak": 431,
+        "closePct": 9.24,
+        "queuedPct": 3.04
+      },
+      "gate": {
+        "samples": 15826,
+        "close": 13,
+        "queued": 372,
+        "peak": 191,
+        "closePct": 0.08,
+        "queuedPct": 2.35
+      },
+      "longestStop": 2.33,
+      "flanking": 156,
+      "sweeps": 127,
+      "rear": 56,
+      "staged": 378,
+      "releaseSeconds": 68,
+      "cover": 418,
+      "slams": 545,
+      "switched": 100,
+      "assemblies": 127,
+      "repeatRiders": 17
+    },
+    {
+      "map": "bridges",
+      "seed": 3032,
+      "atStart": 3000,
+      "peak": 3000,
+      "seconds": 147.07,
+      "winner": 0,
+      "lanes": [
+        [
+          1015,
+          328
+        ],
+        [
+          1347,
+          171
+        ]
+      ],
+      "all": {
+        "samples": 417750,
+        "close": 4106,
+        "queued": 256388,
+        "peak": 3000,
+        "closePct": 0.98,
+        "queuedPct": 61.37
+      },
+      "bridge": {
+        "samples": 30679,
+        "close": 1955,
+        "queued": 1253,
+        "peak": 264,
+        "closePct": 6.37,
+        "queuedPct": 4.08
+      },
+      "gate": {
+        "samples": 24338,
+        "close": 282,
+        "queued": 1264,
+        "peak": 236,
+        "closePct": 1.16,
+        "queuedPct": 5.19
+      },
+      "longestStop": 3.33,
+      "flanking": 135,
+      "sweeps": 105,
+      "rear": 41,
+      "staged": 366,
+      "releaseSeconds": 58,
+      "cover": 301,
+      "slams": 458,
+      "switched": 175,
+      "assemblies": 109,
+      "repeatRiders": 8
+    },
+    {
+      "map": "lava",
+      "seed": 3033,
+      "atStart": 3000,
+      "peak": 3000,
+      "seconds": 481.2,
+      "winner": 0,
+      "lanes": [
+        [
+          2355,
+          1091
+        ],
+        [
+          730,
+          2235
+        ],
+        [
+          3496,
+          1253
+        ]
+      ],
+      "all": {
+        "samples": 412813,
+        "close": 2775,
+        "queued": 252487,
+        "peak": 3000,
+        "closePct": 0.67,
+        "queuedPct": 61.16
+      },
+      "bridge": {
+        "samples": 38669,
+        "close": 2335,
+        "queued": 2017,
+        "peak": 364,
+        "closePct": 6.04,
+        "queuedPct": 5.22
+      },
+      "gate": {
+        "samples": 20090,
+        "close": 113,
+        "queued": 805,
+        "peak": 209,
+        "closePct": 0.56,
+        "queuedPct": 4.01
+      },
+      "longestStop": 3,
+      "flanking": 353,
+      "sweeps": 235,
+      "rear": 103,
+      "staged": 373,
+      "releaseSeconds": 59,
+      "cover": 1308,
+      "slams": 1128,
+      "switched": 188,
+      "assemblies": 232,
+      "repeatRiders": 76
+    }
+  ],
+  "browser": [
+    {
+      "map": "isles",
+      "backend": "WebGPU",
+      "displaySeconds": 223,
+      "outcome": "胜利　★★★",
+      "samples": [
+        {
+          "clock": "0:05",
+          "blue": 1445,
+          "red": 1490
+        },
+        {
+          "clock": "0:31",
+          "blue": 1190,
+          "red": 1037
+        },
+        {
+          "clock": "0:37",
+          "blue": 939,
+          "red": 1020
+        },
+        {
+          "clock": "0:45",
+          "blue": 842,
+          "red": 966
+        },
+        {
+          "clock": "0:51",
+          "blue": 791,
+          "red": 889
+        },
+        {
+          "clock": "0:55",
+          "blue": 761,
+          "red": 794
+        },
+        {
+          "clock": "0:59",
+          "blue": 721,
+          "red": 690
+        },
+        {
+          "clock": "1:04",
+          "blue": 634,
+          "red": 580
+        },
+        {
+          "clock": "1:18",
+          "blue": 421,
+          "red": 460
+        },
+        {
+          "clock": "1:47",
+          "blue": 460,
+          "red": 129
+        },
+        {
+          "clock": "2:13",
+          "blue": 637,
+          "red": 43
+        }
+      ]
+    },
+    {
+      "map": "bridges",
+      "backend": "WebGL2",
+      "displaySeconds": 147,
+      "outcome": "胜利　★★★",
+      "samples": [
+        {
+          "clock": "0:21",
+          "blue": 1287,
+          "red": 1346
+        },
+        {
+          "clock": "0:36",
+          "blue": 1147,
+          "red": 973
+        },
+        {
+          "clock": "0:39",
+          "blue": 1146,
+          "red": 932
+        },
+        {
+          "clock": "0:44",
+          "blue": 1130,
+          "red": 886
+        },
+        {
+          "clock": "0:49",
+          "blue": 994,
+          "red": 798
+        },
+        {
+          "clock": "0:54",
+          "blue": 904,
+          "red": 689
+        },
+        {
+          "clock": "0:59",
+          "blue": 825,
+          "red": 628
+        },
+        {
+          "clock": "1:03",
+          "blue": 770,
+          "red": 585
+        },
+        {
+          "clock": "1:18",
+          "blue": 520,
+          "red": 527
+        },
+        {
+          "clock": "1:47",
+          "blue": 452,
+          "red": 242
+        },
+        {
+          "clock": "2:12",
+          "blue": 478,
+          "red": 73
+        }
+      ]
+    },
+    {
+      "map": "lava",
+      "backend": "WebGPU",
+      "displaySeconds": 481,
+      "outcome": "胜利　★★",
+      "samples": [
+        {
+          "clock": "0:02",
+          "blue": 1495,
+          "red": 1500
+        },
+        {
+          "clock": "0:20",
+          "blue": 1264,
+          "red": 1315
+        },
+        {
+          "clock": "0:24",
+          "blue": 1233,
+          "red": 1246
+        },
+        {
+          "clock": "0:30",
+          "blue": 1158,
+          "red": 1132
+        },
+        {
+          "clock": "0:36",
+          "blue": 1103,
+          "red": 1087
+        },
+        {
+          "clock": "0:39",
+          "blue": 1061,
+          "red": 1067
+        },
+        {
+          "clock": "0:42",
+          "blue": 977,
+          "red": 1053
+        },
+        {
+          "clock": "1:03",
+          "blue": 697,
+          "red": 588
+        },
+        {
+          "clock": "1:18",
+          "blue": 579,
+          "red": 472
+        },
+        {
+          "clock": "1:47",
+          "blue": 559,
+          "red": 285
+        },
+        {
+          "clock": "2:12",
+          "blue": 599,
+          "red": 246
+        }
+      ]
+    }
+  ],
+  "thousand": [
+    {
+      "map": "bridges",
+      "seed": 2026,
+      "atStart": 1020,
+      "peak": 1303,
+      "seconds": 197.93,
+      "winner": 0,
+      "lanes": [
+        [
+          707,
+          962
+        ],
+        [
+          1159,
+          138
+        ]
+      ],
+      "all": {
+        "samples": 75052,
+        "close": 597,
+        "queued": 22707,
+        "peak": 1303,
+        "closePct": 0.8,
+        "queuedPct": 30.26
+      },
+      "bridge": {
+        "samples": 10262,
+        "close": 291,
+        "queued": 218,
+        "peak": 200,
+        "closePct": 2.84,
+        "queuedPct": 2.12
+      },
+      "gate": {
+        "samples": 9699,
+        "close": 16,
+        "queued": 363,
+        "peak": 180,
+        "closePct": 0.16,
+        "queuedPct": 3.74
+      },
+      "longestStop": 2.33,
+      "slams": 310,
+      "switched": 162,
+      "assemblies": 61,
+      "repeatRiders": 38
+    },
+    {
+      "map": "lava",
+      "seed": 2027,
+      "atStart": 1020,
+      "peak": 1299,
+      "seconds": 480.6,
+      "winner": 0,
+      "lanes": [
+        [
+          2305,
+          1748
+        ],
+        [
+          1066,
+          557
+        ],
+        [
+          6014,
+          44
+        ]
+      ],
+      "all": {
+        "samples": 76956,
+        "close": 453,
+        "queued": 22854,
+        "peak": 1294,
+        "closePct": 0.59,
+        "queuedPct": 29.7
+      },
+      "bridge": {
+        "samples": 12394,
+        "close": 431,
+        "queued": 522,
+        "peak": 245,
+        "closePct": 3.48,
+        "queuedPct": 4.21
+      },
+      "gate": {
+        "samples": 9920,
+        "close": 21,
+        "queued": 461,
+        "peak": 177,
+        "closePct": 0.21,
+        "queuedPct": 4.65
+      },
+      "longestStop": 3.33,
+      "slams": 711,
+      "switched": 218,
+      "assemblies": 186,
+      "repeatRiders": 87
+    },
+    {
+      "map": "isles",
+      "seed": 2028,
+      "atStart": 1020,
+      "peak": 1086,
+      "seconds": 196.53,
+      "winner": 0,
+      "lanes": [
+        [
+          1326,
+          379
+        ],
+        [
+          1282,
+          204
+        ]
+      ],
+      "all": {
+        "samples": 76589,
+        "close": 1840,
+        "queued": 25760,
+        "peak": 1086,
+        "closePct": 2.4,
+        "queuedPct": 33.63
+      },
+      "bridge": {
+        "samples": 20469,
+        "close": 1834,
+        "queued": 764,
+        "peak": 465,
+        "closePct": 8.96,
+        "queuedPct": 3.73
+      },
+      "gate": {
+        "samples": 7863,
+        "close": 0,
+        "queued": 94,
+        "peak": 177,
+        "closePct": 0,
+        "queuedPct": 1.2
+      },
+      "longestStop": 1.67,
+      "slams": 224,
+      "switched": 110,
+      "assemblies": 57,
+      "repeatRiders": 4
+    }
+  ],
+  "mirrored60": {
+    "baseline": [
+      {
+        "map": "isles",
+        "seed": 4051,
+        "atStart": 3000,
+        "peak": 3000,
+        "seconds": 60,
+        "winner": null,
+        "lanes": [
+          [
+            40,
+            645
+          ],
+          [
+            11,
+            735
+          ]
+        ],
+        "all": {
+          "samples": 218531,
+          "close": 33721,
+          "queued": 10206,
+          "peak": 3000,
+          "closePct": 15.43,
+          "queuedPct": 4.67
+        },
+        "bridge": {
+          "samples": 65329,
+          "close": 23993,
+          "queued": 2231,
+          "peak": 663,
+          "closePct": 36.73,
+          "queuedPct": 3.42
+        },
+        "gate": {
+          "samples": 21997,
+          "close": 2918,
+          "queued": 626,
+          "peak": 368,
+          "closePct": 13.27,
+          "queuedPct": 2.85
+        },
+        "longestStop": 5.67,
+        "flanking": 132,
+        "sweeps": 58,
+        "rear": 27,
+        "staged": 0,
+        "releaseSeconds": 1,
+        "cover": 0,
+        "slams": 438,
+        "switched": 71,
+        "assemblies": 81,
+        "repeatRiders": 9
+      },
+      {
+        "map": "isles",
+        "seed": 4052,
+        "atStart": 3000,
+        "peak": 3000,
+        "seconds": 60,
+        "winner": null,
+        "lanes": [
+          [
+            9,
+            678
+          ],
+          [
+            9,
+            737
+          ]
+        ],
+        "all": {
+          "samples": 239351,
+          "close": 30903,
+          "queued": 15820,
+          "peak": 3000,
+          "closePct": 12.91,
+          "queuedPct": 6.61
+        },
+        "bridge": {
+          "samples": 67630,
+          "close": 18743,
+          "queued": 2575,
+          "peak": 617,
+          "closePct": 27.71,
+          "queuedPct": 3.81
+        },
+        "gate": {
+          "samples": 28056,
+          "close": 5671,
+          "queued": 1158,
+          "peak": 431,
+          "closePct": 20.21,
+          "queuedPct": 4.13
+        },
+        "longestStop": 2.33,
+        "flanking": 135,
+        "sweeps": 66,
+        "rear": 26,
+        "staged": 0,
+        "releaseSeconds": 1,
+        "cover": 0,
+        "slams": 452,
+        "switched": 55,
+        "assemblies": 84,
+        "repeatRiders": 3
+      }
+    ],
+    "current": [
+      {
+        "map": "isles",
+        "seed": 4051,
+        "atStart": 3000,
+        "peak": 3000,
+        "seconds": 60,
+        "winner": null,
+        "lanes": [
+          [
+            16,
+            511
+          ],
+          [
+            44,
+            521
+          ]
+        ],
+        "all": {
+          "samples": 413155,
+          "close": 4842,
+          "queued": 280894,
+          "peak": 3000,
+          "closePct": 1.17,
+          "queuedPct": 67.99
+        },
+        "bridge": {
+          "samples": 46404,
+          "close": 4186,
+          "queued": 1602,
+          "peak": 467,
+          "closePct": 9.02,
+          "queuedPct": 3.45
+        },
+        "gate": {
+          "samples": 16222,
+          "close": 10,
+          "queued": 410,
+          "peak": 182,
+          "closePct": 0.06,
+          "queuedPct": 2.53
+        },
+        "longestStop": 2,
+        "flanking": 122,
+        "sweeps": 80,
+        "rear": 35,
+        "staged": 378,
+        "releaseSeconds": 56,
+        "cover": 117,
+        "slams": 359,
+        "switched": 11,
+        "assemblies": 80,
+        "repeatRiders": 3
+      },
+      {
+        "map": "isles",
+        "seed": 4052,
+        "atStart": 3000,
+        "peak": 3000,
+        "seconds": 60,
+        "winner": null,
+        "lanes": [
+          [
+            17,
+            536
+          ],
+          [
+            41,
+            488
+          ]
+        ],
+        "all": {
+          "samples": 409631,
+          "close": 3395,
+          "queued": 282585,
+          "peak": 3000,
+          "closePct": 0.83,
+          "queuedPct": 68.99
+        },
+        "bridge": {
+          "samples": 43443,
+          "close": 3227,
+          "queued": 1160,
+          "peak": 397,
+          "closePct": 7.43,
+          "queuedPct": 2.67
+        },
+        "gate": {
+          "samples": 15892,
+          "close": 6,
+          "queued": 402,
+          "peak": 191,
+          "closePct": 0.04,
+          "queuedPct": 2.53
+        },
+        "longestStop": 1.67,
+        "flanking": 124,
+        "sweeps": 81,
+        "rear": 34,
+        "staged": 378,
+        "releaseSeconds": 61,
+        "cover": 132,
+        "slams": 370,
+        "switched": 9,
+        "assemblies": 85,
+        "repeatRiders": 14
+      }
+    ]
+  }
+}

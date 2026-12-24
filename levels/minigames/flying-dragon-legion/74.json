@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-74",
+  "game": "flying-dragon-legion",
+  "order": 74,
+  "scenario": 74,
+  "title": {
+    "zh": "霜夜点名",
+    "en": "Frost roll call"
+  }
+}

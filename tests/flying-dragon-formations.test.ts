@@ -1,0 +1,307 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { Battle } from '../src/web/minigames/flying-dragon-legion/engine'
+import { UNITS } from '../src/web/minigames/flying-dragon-legion/content'
+import { Sortie } from '../src/web/minigames/flying-dragon-legion/sortie'
+import { mobilize } from '../src/web/minigames/flying-dragon-legion/reserves'
+import { MAPS } from '../src/web/minigames/flying-dragon-legion/maps'
+
+function plain() {
+  const side = { gold:0, eco:0, points:0, slots:0 }
+  return new Battle({map:'meadow', metresPerCell:2, sides:[side,side]},67)
+}
+
+test('the vanguard starts clear and keeps both wings on their own side of each bridge',()=>{
+  const game=new Sortie({n:1}), b=game.battle
+  const companies=new Set(Array.from({length:b.top},(_,i)=>b.formationOf(i)!))
+  assert.equal(companies.size,14)
+  const riders=[...companies].filter(c=>c.drill==='wedge' && c.side===0)
+  assert.equal(riders.length,4)
+  const initial=riders.map(c=>c.wing)
+  for(let i=0;i<b.top;i++){
+    assert.ok(b.passable(b.side[i],b.x[i],b.y[i]))
+    for(let j=0;j<i;j++) assert.ok(Math.hypot(b.x[j]-b.x[i],b.y[j]-b.y[i])>=.8)
+  }
+  assert.equal(game.issue(['build',0,'talons']),null)
+  assert.equal(game.issue(['build',1,'galers']),null)
+  assert.equal(game.issue(['pilot']),null)
+  for(let i=0;i<21;i++)game.advance()
+  riders.forEach((c,n)=>{
+    const bridge=b.field.bridges[c.road]
+    assert.equal(c.wing,initial[n])
+    assert.equal(c.maneuver,1)
+    assert.ok((c.y-bridge.at[1])*c.wing>.8)
+    assert.ok(c.members.every(i=>b.flank[i]===c.wing && b.rushing[i]>.9))
+  })
+})
+
+for(const wing of [1,-1])test('riders wheel, charge and reach the ranged rear on wing '+wing,()=>{
+  const b=plain()
+  const company=b.deploy('wolf',0,24,23,5,0,3,0,wing)!
+  b.deploy('warden',1,35,23,8,0)
+  const archers=b.deploy('gunner',1,39,23,5,0)!
+  // A lethal impact clears formationOf before the fixed step returns.
+  const generation=new Map(archers.members.map(i=>[i,b.gen[i]]))
+  b.drawing=true
+  let far=0, rush=0
+  const hits=new Set<number>(), phases=new Set<number>()
+  for(let t=0;t<120;t++){
+    b.step()
+    phases.add(company.maneuver)
+    far=Math.max(far,(company.y-23)*wing)
+    for(const i of company.members){
+      if(b.formationOf(i)!==company)continue
+      rush=Math.max(rush,b.rushing[i])
+    }
+    // Only these five riders can hurt the enemy back line in this fixture.
+    for(const j of archers.members)if(generation.get(j)===b.gen[j] && b.hp[j]<b.max[j])hits.add(j)
+  }
+  assert.deepEqual([...phases].slice(0,5),[1,2,3,4,5])
+  assert.ok(company.rounds>=1)
+  assert.ok(far>3 && rush>.95)
+  assert.ok(hits.size>=2)
+  assert.ok(b.fx.some(e=>e.k==='slam'))
+})
+
+test('a checkpoint in mid-charge preserves the same company references and the next impacts',()=>{
+  const b=plain()
+  b.deploy('wolf',0,24,23,5,0,3,0,1)
+  b.deploy('warden',1,35,23,8,0)
+  b.deploy('gunner',1,39,23,5,0)
+  for(let t=0;t<12;t++)b.step()
+  const saved=b.checkpoint(), copy=Battle.resume(saved)
+  assert.equal(copy.formationOf(0),copy.formationOf(4))
+  assert.notEqual(copy.formationOf(0),b.formationOf(0))
+  for(let t=0;t<60;t++){b.step();copy.step()}
+  assert.deepEqual(copy.checkpoint(),b.checkpoint())
+})
+
+test('regrouping riders disengage, run up again and hit once per charge after a restore',()=>{
+  const b=plain()
+  const wing=b.deploy('wolf',0,24,23,5,0,3,0,1)!
+  b.deploy('warden',1,35,23,8,0)
+  b.deploy('gunner',1,39,23,5,0)
+  for(let t=0;t<90 && wing.maneuver!==4;t++)b.step()
+  assert.equal(wing.maneuver,4)
+  const copy=Battle.resume(b.checkpoint())
+  const turn=new Map<number,number>()
+  let repeat=false
+  for(let t=0;t<90;t++){
+    for(const i of wing.members){
+      if(b.formationOf(i)!==wing)continue
+      assert.ok(b.charges[i]<=wing.rounds+1)
+      if(b.regroup[i]){
+        assert.equal(b.fighting[i],0)
+        turn.set(i,b.x[i])
+      }
+      const from=turn.get(i)
+      if(b.charges[i]>1 && from!==undefined && b.x[i]-from>=2.1)repeat=true
+    }
+    b.step()
+    copy.step()
+  }
+  assert.ok(repeat)
+  assert.deepEqual(copy.checkpoint(),b.checkpoint())
+})
+
+test('a queue diverts a whole automatic company but only meters a manually assigned one',()=>{
+  const side={gold:0,eco:0,points:0,slots:0}
+  for(const lane of [-1,0]){
+    const b=new Battle({map:'bridges',metresPerCell:2,sides:[side,side]},67)
+    const c=b.deploy('talon',0,20,12,10,lane)!
+    assert.equal(c.road,0)
+    for(let i=0;i<72;i++)b.spawn('talon',0,29+i%7,8+i%9,0)
+    b.step()
+    assert.equal(c.detour,lane<0)
+    assert.equal(c.road,lane<0?1:0)
+    assert.ok(c.members.every(i=>b.formationOf(i)?.road===c.road))
+    if(lane<0)assert.equal(c.turnY,b.field.bridges[1].at[1])
+    else assert.ok(c.pace>0 && c.pace<1)
+  }
+})
+
+test('the mass opening fits every map and its mirror after the initial separation step',()=>{
+  for(const {id:map} of MAPS)for(const mirror of [false,true]){
+    const s=new Sortie({free:{mass:true,map,side:0,band:'medium',mirror,twist:'none'},seed:2027})
+    const b=s.battle
+    assert.deepEqual(b.sides.map(side=>side.count),[510,510])
+    s.advance()
+    for(let i=0;i<b.top;i++){
+      assert.ok(b.passable(b.side[i],b.x[i],b.y[i]),map+' mirror='+mirror+' unit '+i)
+    }
+  }
+})
+
+test('all 3,000 soldiers deploy on distinct legal squares, with no phantom reserves',()=>{
+  for(const {id:map} of MAPS)for(const mirror of [false,true]){
+    const {battle:b}=new Sortie({free:{mass:3000,map,side:0,band:'medium',mirror,twist:'none'},seed:3031})
+    assert.deepEqual(b.sides.map(s=>s.count),[1500,1500])
+    const ground=new Set<string>(), ranks=new Set<number>()
+    for(let i=0;i<b.top;i++){
+      assert.ok(b.alive[i] && b.passable(b.side[i],b.x[i],b.y[i]),map+' #'+i)
+      ground.add(b.x[i]+','+b.y[i])
+      ranks.add(b.formationOf(i)!.echelon!)
+    }
+    assert.equal(ground.size,3000)
+    assert.equal(ranks.size,15)
+  }
+})
+
+test('long sea bridges carry successive echelons, archers exchange roles and cavalry engage the rear',()=>{
+  const game=new Sortie({free:{mass:3000,map:'isles',side:0,band:'medium',mirror:false,twist:'none'},seed:3031})
+  const b=game.battle
+  game.issue(['pilot'])
+  const deployed=new Set<number>(), byTime=new Set<number>(), covering=new Set<number>()
+  const swept=new Set<number>(), rear=new Set<number>()
+  let exchanged=false, reserves=0, stepping=0, called=0, shifted=0
+  for(let t=0;t<810;t++){
+    game.advance()
+    game.clearEffects()
+    for(let i=0;i<b.top;i++){
+      const c=b.formationOf(i)
+      if(!b.alive[i]||!c)continue
+      if(c.waiting){
+        if(t===150){
+          reserves++
+          if(Math.abs(b.x[i]-b.px[i])>.02)stepping++
+        }
+        continue
+      }
+      if(c.echelon!==undefined && !deployed.has(c.id)){
+        deployed.add(c.id)
+        if(c.calledAt && c.calledAt<c.release!)called++
+        if(c.call==='wing')shifted++
+        byTime.add(Math.floor(t/15))
+      }
+      if(c.drill==='volley'){
+        if(c.cover && b.fighting[i])covering.add(c.id)
+        if(c.bound && covering.has(c.id) && Math.abs(b.x[i]-b.px[i])>.02)exchanged=true
+      }
+      if(c.drill!=='wedge'||rear.has(c.id))continue
+      if(c.maneuver===2)swept.add(c.id)
+      if(!b.fighting[i]||!swept.has(c.id))continue
+      for(let j=0;j<b.top;j++)if(b.alive[j] && b.side[i]!==b.side[j] &&
+        UNITS[b.type[j]].range>3 && b.hp[j]<b.max[j] &&
+        (b.x[i]-b.x[j])**2+(b.y[i]-b.y[j])**2<2.9)rear.add(c.id)
+    }
+  }
+  assert.ok(reserves>500 && reserves<2200 && byTime.size>=10)
+  assert.ok(stepping>100 && called>=5 && shifted>0,JSON.stringify({stepping,called,shifted}))
+  assert.ok(covering.size>=2 && exchanged)
+  assert.ok(rear.size>0)
+})
+
+test('mass battles send real companies through every rift crossing',()=>{
+  const s=new Sortie({free:{mass:true,map:'lava',side:0,band:'medium',mirror:false,twist:'none'},seed:2027})
+  const b=s.battle
+  assert.deepEqual(b.sides.map(side=>side.count),[510,510])
+  assert.equal(s.issue(['pilot']),null)
+  const decks=new Set<number>()
+  let detour=false,rally=false,again=false
+  for(let t=0;t<270;t++){
+    s.advance()
+    s.clearEffects()
+    if(t%5)continue
+    for(let i=0;i<b.top;i++)if(b.alive[i] && UNITS[b.type[i]].armor!=='air'){
+      if(b.formationOf(i)?.detour)detour=true
+      if(b.regroup[i])rally=true
+      if(b.charges[i]>1)again=true
+      for(const [d,p] of b.field.bridges.entries()){
+        if(Math.abs(b.x[i]-p.at[0])<1 && Math.abs(b.y[i]-p.at[1])<p.width/2)decks.add(d)
+      }
+    }
+  }
+  assert.equal(decks.size,3)
+  assert.ok(detour && rally && again)
+})
+
+test('ranged files loose together and infantry leave room for each rank',()=>{
+  const b=plain()
+  const archers=b.deploy('galer',0,31,23,6,0)!
+  b.deploy('warden',1,37,23,10,0)
+  b.drawing=true
+  for(let t=0;t<12;t++)b.step()
+  const phases=archers.members.map(i=>b.archeryPhase(i))
+  assert.ok(Math.max(...phases)-Math.min(...phases)<.25)
+  assert.ok(b.fx.filter(e=>e.k==='shot').length>=5)
+  const m=plain(), line=m.deploy('talon',0,24,23,10,0)!
+  for(let t=0;t<25;t++)m.step()
+  for(const i of line.members){
+    assert.ok(m.x[i]>24)
+    assert.equal(m.formationOf(i)?.road,0)
+    assert.ok(Math.abs(m.y[i]-line.y-m.file[i])<.35)
+    assert.ok(Math.abs(m.x[i]-line.x+m.depth[i])<.55)
+  }
+})
+
+test('the first half minute of reinforcements stays spaced and respects a manually assigned lane',()=>{
+  const s=new Sortie({n:1}), b=s.battle
+  s.issue(['build',0,'talons'])
+  s.issue(['build',1,'galers'])
+  s.issue(['lane',b.slots[0][0].struct!.id,1])
+  let near=0, samples=0, ordered=0
+  for(let t=1;t<=450;t++){
+    s.advance()
+    s.clearEffects()
+    if(t%15)continue
+    const ground=[]
+    for(let i=0;i<b.top;i++)if(b.alive[i] && UNITS[b.type[i]].armor!=='air'){
+      ground.push(i)
+      const c=b.formationOf(i)
+      if(c && c.id>14 && c.side===0 && UNITS[b.type[i]].id==='talon'){
+        assert.equal(c.road,1)
+        ordered++
+      }
+    }
+    for(const i of ground){
+      samples++
+      if(ground.some(j=>i!==j && (b.x[i]-b.x[j])**2+(b.y[i]-b.y[j])**2<.36))near++
+    }
+  }
+  assert.ok(ordered>0 && samples>2500)
+  assert.ok(near/samples<.09,'crowded fraction '+near/samples)
+})
+
+test('paired hosts have equal purses, command cadence and opening rewards, while existing tapes keep their rules',()=>{
+  for(const side of [0,1] as const){
+    const mission={free:{mass:3000,map:'isles',side,band:'medium',mirror:false,twist:'none'},seed:3031} as const
+    const game=new Sortie(mission),b=game.battle
+    assert.equal(b.sides[0].gold,b.sides[1].gold)
+    assert.equal(b.sides[0].eco,b.sides[1].eco)
+    assert.equal(game.spec.wit,1)
+    assert.equal(game.enemy.general?.style,game.aide.general?.style)
+    const prize=[0,0]
+    for(let i=0;i<b.top;i++)prize[b.side[i]]+=b.formationOf(i)!.prize!
+    for(const total of prize)assert.ok(Math.abs(total-750)<.001)
+    const tape=game.orders()
+    assert.equal(tape.fieldReserves,true)
+    const previous=new Sortie(mission,{version:3,march:true,mission,tick:0,commands:[]})
+    assert.equal(previous.battle.sides[1-side].gold,300)
+    assert.equal(previous.battle.formationOf(0)!.prize,undefined)
+    assert.equal(previous.orders().fieldReserves,false)
+    assert.equal(new Sortie(mission,previous.orders()).spec.wit,.6)
+  }
+})
+
+test('a gap calls the nearest available reserve to the weak road and a loaded opening meters it',()=>{
+  const simulate=(threat:boolean,full:boolean,manual=false)=>{
+    const setup={gold:0,eco:0,points:0,slots:0}
+    const b=new Battle({map:'isles',sides:[setup,setup]},123)
+    const c=b.deploy('talon',0,13,21,5,0)!
+    c.automatic=!manual;c.waiting=true;c.echelon=10;c.release=88
+    const enemies=threat?b.deploy('warden',1,42,33,36,1)!:null
+    const teams=Array(b.top).fill(null),lanes=new Uint8Array(b.top),stages=new Uint8Array(b.top)
+    for(const i of c.members)teams[i]=c
+    for(const i of enemies?.members??[]){teams[i]=enemies;lanes[i]=1}
+    b.ticks=37
+    mobilize(b,[{x:42,y:33,half:9,width:5,gate:false,inside:[full?120:0,0],routes:[-1,0],load:[0,0],bookings:[0,0]}],teams,lanes,stages)
+    return {c,lanes}
+  }
+  assert.ok(simulate(false,false).c.waiting)
+  assert.ok(simulate(true,true).c.waiting)
+  assert.equal(simulate(true,false,true).c.road,0)
+  const {c,lanes}=simulate(true,false)
+  assert.equal(c.call,'wing')
+  assert.equal(c.waiting,false)
+  for(const i of c.members)assert.equal(lanes[i],1)
+})

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-69",
+  "game": "flying-dragon-legion",
+  "order": 69,
+  "scenario": 69,
+  "title": {
+    "zh": "静默渡口",
+    "en": "Silent crossing"
+  }
+}

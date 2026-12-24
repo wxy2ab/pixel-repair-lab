@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-07",
+  "game": "flying-dragon-legion",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "双桥先锋",
+    "en": "Vanguard of two bridges"
+  }
+}

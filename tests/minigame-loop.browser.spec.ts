@@ -51,7 +51,7 @@ test('a pinned game keeps its level, record and place in the campaign across vis
   const group = page.getByRole('group', { name: '游戏分类' })
   const cards = page.locator('.mini-card')
   // The full and classic editions of Hero Towers share one library card.
-  await expect(cards).toHaveCount(38)
+  await expect(cards).toHaveCount(39)
   await expect(page.getByRole('link', { name: '英雄塔防', exact: true })).toHaveCount(1)
   await group.getByRole('button', { name: '牌类' }).click()
   await expect(cards).toHaveCount(10)

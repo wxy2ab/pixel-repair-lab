@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-20",
+  "game": "flying-dragon-legion",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "血月冲城",
+    "en": "Charge under a red moon"
+  }
+}

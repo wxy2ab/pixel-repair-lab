@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-16",
+  "game": "flying-dragon-legion",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "沧海横渡",
+    "en": "Across the strait"
+  }
+}

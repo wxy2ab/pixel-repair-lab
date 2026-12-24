@@ -1,0 +1,54 @@
+import { build } from 'esbuild'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import type { Plugin } from 'vite'
+
+const folder = 'games/flying-dragon-legion'
+const entry = '<script type="module" src="./main.tsx"></script>'
+
+/** A cold browser otherwise fans out into hundreds of Babylon modules, especially WGSL chunks.
+ * Only the game iframe needs this build. Keep the rest of Vite and its HMR graph untouched. */
+async function developmentPage(root: string) {
+  const path = resolve(root, folder)
+  const [html, bundle] = await Promise.all([
+    readFile(resolve(path, 'index.html'), 'utf8'),
+    build({
+      entryPoints: [resolve(path, 'main.tsx')], platform: 'browser', target: 'es2022',
+      format: 'iife', bundle: true, write: false, outdir: path, minify: true,
+      define: { 'process.env.NODE_ENV': '"development"' },
+      plugins: [{
+        name: 'local-babylon-assets',
+        setup(api) {
+          api.onResolve({filter: /\?url$/}, async args => {
+            const file = await api.resolve(args.path.slice(0,-4), { resolveDir: args.resolveDir, kind: 'import-statement' })
+            return file.errors.length ? {errors:file.errors} : { path: file.path, namespace: 'inline' }
+          })
+          api.onLoad({filter: /.*/, namespace: 'inline'}, async args => ({ contents: await readFile(args.path), loader: 'dataurl' }))
+        },
+      }],
+    }),
+  ])
+  const js = bundle.outputFiles.find(f=>f.path.endsWith('.js'))!.text
+  const css = bundle.outputFiles.find(f=>f.path.endsWith('.css'))!.text
+  return html.replace('</head>',()=>'<style>'+css+'</style></head>').replace(entry,()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>')
+}
+export function flyingDragonDev(): Plugin {
+  return {
+    name: 'flying-dragon-dev', apply: 'serve',
+    configureServer(server) {
+      let page: ReturnType<typeof developmentPage> | undefined
+      server.watcher.on('all', (_,file) => {
+        if (file.replaceAll('\\','/').includes('/flying-dragon-legion/')) page=undefined
+      })
+      server.middlewares.use(async (req,res,next)=>{
+        if (req.url?.split('?')[0] !== '/'+folder+'/index.html') return next()
+        try {
+          const html=await (page??=developmentPage(server.config.root))
+          res.setHeader('Content-Type','text/html; charset=utf-8')
+          res.setHeader('Cache-Control','no-store')
+          res.end(html)
+        } catch(e) { page=undefined;next(e) }
+      })
+    },
+  }
+}

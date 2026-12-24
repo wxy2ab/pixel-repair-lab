@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-57",
+  "game": "flying-dragon-legion",
+  "order": 57,
+  "scenario": 57,
+  "title": {
+    "zh": "修渠匠人",
+    "en": "The canal crew"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-38",
+  "game": "flying-dragon-legion",
+  "order": 38,
+  "scenario": 38,
+  "title": {
+    "zh": "沼泽鼓声",
+    "en": "Drums on the marsh"
+  }
+}

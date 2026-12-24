@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-52",
+  "game": "flying-dragon-legion",
+  "order": 52,
+  "scenario": 52,
+  "title": {
+    "zh": "雷泽陨星",
+    "en": "Thunder on the marsh"
+  }
+}

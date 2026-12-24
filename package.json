@@ -13,6 +13,7 @@
     "build": "tsc --noEmit && vite build",
     "build:hero-towers": "node --import tsx scripts/build-hero-towers.mjs",
     "build:firefly-glen": "node --import tsx scripts/build-firefly-glen.mjs",
+    "build:flying-dragon-legion": "node --import tsx scripts/build-flying-dragon-legion.mjs",
     "build:dragon-claw": "node --import tsx scripts/build-dragon-claw.mjs",
     "build:horde-rush": "node --import tsx scripts/build-horde-rush.mjs",
     "models:build": "node scripts/sculta.mjs build",
@@ -36,6 +37,8 @@
     "test:standalone": "node --import tsx scripts/test-standalone.mjs"
   },
   "dependencies": {
+    "@babylonjs/core": "9.40.0",
+    "@babylonjs/loaders": "9.40.0",
     "@lezer/python": "^1.1.18",
     "@weshell/xiangqi.js": "1.0.6",
     "ajv": "^8.17.1",

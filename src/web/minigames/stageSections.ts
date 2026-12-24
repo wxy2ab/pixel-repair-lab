@@ -18,4 +18,8 @@ function fireflyGlen(): StageSection[] {
     .map(([zh, en, size]) => ({ from: to + 1, to: to += size, name: { zh, en } }))
 }
 /** Headings in the level picker, by scenario number. Games without an entry show one plain grid. */
-export const stageSections: Readonly<Record<string, readonly StageSection[]>> = { 'dragon-claw': dragonClaw(), 'firefly-glen': fireflyGlen() }
+export const stageSections: Readonly<Record<string, readonly StageSection[]>> = {
+  'dragon-claw': dragonClaw(), 'firefly-glen': fireflyGlen(),
+  'flying-dragon-legion': [...dragonClaw(), { from: 56, to: 65, name: { zh: '支线', en: 'Side missions' } },
+    { from: 66, to: 75, name: { zh: '挑战', en: 'Trials' } }],
+}

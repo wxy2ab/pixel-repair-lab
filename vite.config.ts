@@ -1,3 +1,4 @@
+import { flyingDragonDev } from './scripts/flying-dragon-dev'
 import { defineConfig, normalizePath, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { build as bundle } from 'esbuild'
@@ -103,7 +104,7 @@ export default defineConfig(({ mode }) => ({
     '**/release/**', '**/test-results*/**', '**/.local-data/**', '**/.portable-cache/**', '**/dist-standalone/**',
     '**/training/mistvale/evolution*/**', '**/labs/.venv/**', '**/labs/.cache/**',
   ] } },
-  plugins: [react(), miniGameLevels(), mistvaleAssets(), jianghanAssets(), heroTowersAssets(), gameFactoryNotices(), mode === 'standalone' && {
+  plugins: [react(), flyingDragonDev(), miniGameLevels(), mistvaleAssets(), jianghanAssets(), heroTowersAssets(), gameFactoryNotices(), mode === 'standalone' && {
     name: 'standalone-app-entry',
     transformIndexHtml: {
       order: 'pre',

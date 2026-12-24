@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-03",
+  "game": "flying-dragon-legion",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "城墙后的龙",
+    "en": "Dragons behind the wall"
+  }
+}

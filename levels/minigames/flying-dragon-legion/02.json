@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-02",
+  "game": "flying-dragon-legion",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "敲敲打打",
+    "en": "Hammer time"
+  }
+}

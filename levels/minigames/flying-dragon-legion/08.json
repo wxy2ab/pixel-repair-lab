@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-08",
+  "game": "flying-dragon-legion",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "风过石门",
+    "en": "Wind through Stonegate"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-37",
+  "game": "flying-dragon-legion",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "三门告急",
+    "en": "Three gates calling"
+  }
+}

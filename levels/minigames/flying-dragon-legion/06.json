@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-06",
+  "game": "flying-dragon-legion",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "晨雾拔营",
+    "en": "Breaking camp"
+  }
+}

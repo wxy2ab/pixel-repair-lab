@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-43",
+  "game": "flying-dragon-legion",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "罡风龙骨",
+    "en": "Dragon bones in the gale"
+  }
+}

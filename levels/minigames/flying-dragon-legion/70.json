@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-70",
+  "game": "flying-dragon-legion",
+  "order": 70,
+  "scenario": 70,
+  "title": {
+    "zh": "逆火拆城",
+    "en": "Under a burning sky"
+  }
+}

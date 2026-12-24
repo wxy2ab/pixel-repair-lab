@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-54",
+  "game": "flying-dragon-legion",
+  "order": 54,
+  "scenario": 54,
+  "title": {
+    "zh": "风隼蔽空",
+    "en": "A sky full of falcons"
+  }
+}

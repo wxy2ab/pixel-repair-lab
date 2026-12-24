@@ -1,0 +1,12 @@
+# title 双翼龙晶 / Winged sunstone
+# Z up, faceted crystal suspended between two engraved gold feathers.
+def gold(m) = m | mat("aurum", color=(1,.68,.16), metallic=.55, roughness=.34)
+def blue(m) = m | mat("enamel", color=(.05,.21,.43), metallic=.23, roughness=.42)
+def feather(a,b,c,d,e,f,g,h) = extrude2d([(a,b),(c,d),(e,f),(g,h)],-.085,.085) | rot(90,0,0) | mirror(x)
+root__sun = revolve([(.72,-.105),(.81,-.16),(.88,-.11),(.88,.11),(.81,.16),(.72,.105),(.72,-.105)],segs=32) | rot(90,0,0) | mat("sun",color=(1,.64,.13),metallic=.47,roughness=.38)
+root__wing = gold(feather(.57,.36,2.2,.95,1.77,.37,.9,.06))
+root__winglet = gold(feather(.81,-.07,1.8,.24,1.51,-.23,.68,-.38))
+root__tip = gold(feather(.61,-.45,1.38,-.32,.99,-.7,.46,-.71))
+root__band = blue(feather(.64,.27,1.94,.78,1.65,.5,.82,.19) | move(0,-.05,0))
+root__star = gold(feather(.08,-.53,.58,-.38,.48,-.78,.12,-1.22))
+orb__crystal = revolve([(.02,-.85),(.52,-.04),(.46,.29),(.02,1.12)],segs=6) | mat("heart",color=(.05,.8,1),metallic=.18,roughness=.17,emissive=(.01,.45,.7))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-15",
+  "game": "flying-dragon-legion",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "残墙缺口",
+    "en": "The gap in the wall"
+  }
+}

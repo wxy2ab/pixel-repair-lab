@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-31",
+  "game": "flying-dragon-legion",
+  "order": 31,
+  "scenario": 31,
+  "title": {
+    "zh": "城门初警",
+    "en": "First alarm at the gate"
+  }
+}

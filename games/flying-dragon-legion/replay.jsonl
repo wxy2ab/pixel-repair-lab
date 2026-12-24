@@ -1,0 +1,103 @@
+{"n":1,"plan":"guided","seed":101,"map":"bridges","side":0,"won":true,"ticks":1528,"peak":488,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":2,"plan":"guided","seed":202,"map":"bridges","side":0,"won":true,"ticks":1130,"peak":512,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":3,"plan":"guided","seed":303,"map":"pass","side":1,"won":true,"ticks":1956,"peak":362,"goal":"摧毁敌方核心","core":[0,12000],"manual":[]}
+{"n":4,"plan":"guided","seed":404,"map":"bridges","side":1,"won":true,"ticks":2147,"peak":415,"goal":"摧毁敌方核心","core":[0,17500],"manual":[]}
+{"n":5,"plan":"guided","seed":505,"map":"meadow","side":0,"won":true,"ticks":1366,"peak":415,"goal":"摧毁敌方核心","core":[21000,0],"manual":[]}
+{"n":6,"plan":"raid","seed":606,"map":"meadow","side":0,"won":true,"ticks":2326,"peak":564,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":7,"plan":"raid","seed":707,"map":"bridges","side":0,"won":true,"ticks":1886,"peak":500,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":8,"plan":"raid","seed":808,"map":"pass","side":0,"won":true,"ticks":2933,"peak":437,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":9,"plan":"raid","seed":909,"map":"maple","side":0,"won":true,"ticks":1833,"peak":429,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":10,"plan":"raid","seed":1010,"map":"lake","side":0,"won":true,"ticks":1607,"peak":427,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":11,"plan":"raid","seed":1111,"map":"oasis","side":0,"won":true,"ticks":1755,"peak":461,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":12,"plan":"raid","seed":1212,"map":"fork","side":0,"won":true,"ticks":5610,"peak":1161,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":13,"plan":"raid","seed":1313,"map":"marsh","side":0,"won":true,"ticks":2296,"peak":430,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":14,"plan":"raid","seed":1414,"map":"lava","side":0,"won":true,"ticks":5716,"peak":1021,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":15,"plan":"raid","seed":1515,"map":"pass","side":0,"won":true,"ticks":9210,"peak":1033,"goal":"摧毁敌方核心","core":[9777,0],"manual":[]}
+{"n":16,"plan":"raid","seed":1616,"map":"isles","side":0,"won":true,"ticks":3934,"peak":972,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":17,"plan":"raid","seed":1717,"map":"double","side":0,"won":true,"ticks":3927,"peak":686,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":18,"plan":"raid","seed":1818,"map":"bones","side":0,"won":true,"ticks":5064,"peak":1024,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":19,"plan":"mixed","seed":1919,"map":"meadow","side":0,"won":true,"ticks":4607,"peak":833,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":20,"plan":"raid","seed":2020,"map":"fork","side":0,"won":false,"ticks":7693,"peak":1270,"goal":"摧毁敌方核心","core":[0,17500],"manual":[]}
+{"n":20,"plan":"pilot","seed":2020,"map":"fork","side":0,"won":false,"ticks":5756,"peak":1327,"goal":"摧毁敌方核心","core":[0,14500],"manual":[]}
+{"n":20,"plan":"mixed","seed":2020,"map":"fork","side":0,"won":true,"ticks":3279,"peak":1219,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":21,"plan":"flank","seed":2121,"map":"bridges","side":0,"won":true,"ticks":3544,"peak":1061,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":22,"plan":"raid","seed":2222,"map":"marsh","side":0,"won":true,"ticks":3761,"peak":1158,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":23,"plan":"raid","seed":2323,"map":"oasis","side":0,"won":true,"ticks":2311,"peak":656,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":24,"plan":"raid","seed":2424,"map":"bones","side":0,"won":true,"ticks":3644,"peak":965,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":25,"plan":"reserve","seed":2525,"map":"lava","side":0,"won":false,"ticks":9047,"peak":1095,"goal":"摧毁敌方核心","core":[0,10985],"manual":[]}
+{"n":25,"plan":"pilot","seed":2525,"map":"lava","side":0,"won":true,"ticks":5479,"peak":1374,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":26,"plan":"raid","seed":2626,"map":"lake","side":0,"won":true,"ticks":5838,"peak":1289,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":27,"plan":"raid","seed":2727,"map":"isles","side":0,"won":true,"ticks":6605,"peak":1024,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":28,"plan":"raid","seed":2828,"map":"double","side":0,"won":true,"ticks":6398,"peak":1086,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":29,"plan":"pilot","seed":2929,"map":"maple","side":0,"won":true,"ticks":5215,"peak":1286,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":30,"plan":"raid","seed":3030,"map":"double","side":0,"won":true,"ticks":3385,"peak":742,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":31,"plan":"raid","seed":3131,"map":"meadow","side":1,"won":true,"ticks":2248,"peak":410,"goal":"摧毁敌方核心","core":[0,17500],"manual":[]}
+{"n":32,"plan":"raid","seed":3232,"map":"bridges","side":1,"won":true,"ticks":2167,"peak":347,"goal":"摧毁敌方核心","core":[0,14500],"manual":[]}
+{"n":33,"plan":"raid","seed":3333,"map":"pass","side":1,"won":true,"ticks":2003,"peak":255,"goal":"摧毁敌方核心","core":[0,17500],"manual":[]}
+{"n":34,"plan":"raid","seed":3434,"map":"lake","side":1,"won":true,"ticks":2088,"peak":360,"goal":"摧毁敌方核心","core":[0,14500],"manual":[]}
+{"n":35,"plan":"raid","seed":3535,"map":"oasis","side":1,"won":true,"ticks":1414,"peak":243,"goal":"摧毁敌方核心","core":[0,14500],"manual":[]}
+{"n":36,"plan":"raid","seed":3636,"map":"maple","side":1,"won":false,"ticks":7860,"peak":829,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":36,"plan":"pilot","seed":3636,"map":"maple","side":1,"won":false,"ticks":10017,"peak":1204,"goal":"摧毁敌方核心","core":[1750,0],"manual":[]}
+{"n":36,"plan":"mixed","seed":3636,"map":"maple","side":1,"won":true,"ticks":10242,"peak":1048,"goal":"摧毁敌方核心","core":[0,3639],"manual":[]}
+{"n":37,"plan":"raid","seed":3737,"map":"fork","side":1,"won":true,"ticks":4300,"peak":473,"goal":"摧毁敌方核心","core":[0,14500],"manual":[]}
+{"n":38,"plan":"raid","seed":3838,"map":"marsh","side":1,"won":true,"ticks":6413,"peak":932,"goal":"摧毁敌方核心","core":[0,17500],"manual":[]}
+{"n":39,"plan":"raid","seed":3939,"map":"lava","side":1,"won":false,"ticks":6508,"peak":831,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":39,"plan":"pilot","seed":3939,"map":"lava","side":1,"won":false,"ticks":4710,"peak":1077,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":39,"plan":"mixed","seed":3939,"map":"lava","side":1,"won":true,"ticks":2832,"peak":515,"goal":"摧毁敌方核心","core":[0,14500],"manual":[]}
+{"n":40,"plan":"raid","seed":4040,"map":"bridges","side":1,"won":true,"ticks":8405,"peak":1127,"goal":"摧毁敌方核心","core":[0,15710],"manual":[]}
+{"n":41,"plan":"mixed","seed":4141,"map":"isles","side":1,"won":false,"ticks":7519,"peak":1186,"goal":"摧毁敌方核心","core":[21000,0],"manual":[]}
+{"n":41,"plan":"pilot","seed":4141,"map":"isles","side":1,"won":true,"ticks":2063,"peak":446,"goal":"摧毁敌方核心","core":[0,14500],"manual":[]}
+{"n":42,"plan":"raid","seed":4242,"map":"double","side":1,"won":true,"ticks":6739,"peak":922,"goal":"摧毁敌方核心","core":[0,17500],"manual":[]}
+{"n":43,"plan":"raid","seed":4343,"map":"bones","side":1,"won":false,"ticks":2732,"peak":470,"goal":"摧毁敌方核心","core":[10653,0],"manual":[]}
+{"n":43,"plan":"pilot","seed":4343,"map":"bones","side":1,"won":false,"ticks":2756,"peak":825,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":43,"plan":"mixed","seed":4343,"map":"bones","side":1,"won":true,"ticks":3709,"peak":532,"goal":"摧毁敌方核心","core":[0,12852],"manual":[]}
+{"n":44,"plan":"mixed","seed":4444,"map":"pass","side":1,"won":true,"ticks":4512,"peak":631,"goal":"摧毁敌方核心","core":[0,14500],"manual":[]}
+{"n":45,"plan":"raid","seed":4545,"map":"oasis","side":1,"won":true,"ticks":2738,"peak":424,"goal":"摧毁敌方核心","core":[0,17500],"manual":[]}
+{"n":46,"plan":"bastions","seed":4646,"map":"meadow","side":1,"won":true,"ticks":6217,"peak":862,"goal":"摧毁敌方核心","core":[0,30000],"manual":[]}
+{"n":47,"plan":"handoff","seed":4747,"map":"lake","side":1,"won":false,"ticks":8076,"peak":1007,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":47,"plan":"pilot","seed":4747,"map":"lake","side":1,"won":true,"ticks":5342,"peak":1115,"goal":"摧毁敌方核心","core":[0,17500],"manual":[]}
+{"n":48,"plan":"raid","seed":4848,"map":"fork","side":1,"won":true,"ticks":5028,"peak":976,"goal":"摧毁敌方核心","core":[0,14500],"manual":[]}
+{"n":49,"plan":"pilot","seed":4949,"map":"bones","side":1,"won":true,"ticks":4140,"peak":1079,"goal":"摧毁敌方核心","core":[0,17500],"manual":[]}
+{"n":50,"plan":"pilot","seed":5050,"map":"double","side":1,"won":false,"ticks":3602,"peak":1356,"goal":"摧毁敌方核心","core":[30000,0],"manual":[]}
+{"n":50,"plan":"mixed","seed":5050,"map":"double","side":1,"won":true,"ticks":2482,"peak":517,"goal":"摧毁敌方核心","core":[0,17500],"manual":[]}
+{"n":51,"plan":"watch","seed":5151,"map":"isles","side":1,"won":true,"ticks":5262,"peak":556,"goal":"摧毁敌方核心","core":[0,29849],"manual":[]}
+{"n":52,"plan":"mixed","seed":5252,"map":"marsh","side":1,"won":false,"ticks":5607,"peak":1254,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":52,"plan":"pilot","seed":5252,"map":"marsh","side":1,"won":false,"ticks":5657,"peak":1452,"goal":"摧毁敌方核心","core":[21000,0],"manual":[]}
+{"n":52,"plan":"raid","seed":5252,"map":"marsh","side":1,"won":false,"ticks":5453,"peak":1074,"goal":"摧毁敌方核心","core":[25000,0],"manual":[]}
+{"n":52,"plan":"reserve","seed":5252,"map":"marsh","side":1,"won":false,"ticks":4030,"peak":1060,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":52,"plan":"flank","seed":5252,"map":"marsh","side":1,"won":false,"ticks":6297,"peak":1239,"goal":"摧毁敌方核心","core":[21000,0],"manual":[]}
+{"n":52,"plan":"handoff","seed":5252,"map":"marsh","side":1,"won":false,"ticks":5198,"peak":1255,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":52,"plan":"watch","seed":5252,"map":"marsh","side":1,"won":true,"ticks":5234,"peak":1024,"goal":"摧毁敌方核心","core":[0,30000],"manual":[]}
+{"n":53,"plan":"mixed","seed":5353,"map":"lava","side":1,"won":true,"ticks":5405,"peak":999,"goal":"摧毁敌方核心","core":[0,14500],"manual":[]}
+{"n":54,"plan":"pilot","seed":5454,"map":"maple","side":1,"won":false,"ticks":7121,"peak":1196,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":54,"plan":"mixed","seed":5454,"map":"maple","side":1,"won":false,"ticks":6640,"peak":1009,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":54,"plan":"raid","seed":5454,"map":"maple","side":1,"won":false,"ticks":8744,"peak":919,"goal":"摧毁敌方核心","core":[14461,0],"manual":[]}
+{"n":54,"plan":"reserve","seed":5454,"map":"maple","side":1,"won":false,"ticks":6023,"peak":879,"goal":"摧毁敌方核心","core":[14500,0],"manual":[]}
+{"n":54,"plan":"flank","seed":5454,"map":"maple","side":1,"won":false,"ticks":8744,"peak":919,"goal":"摧毁敌方核心","core":[14461,0],"manual":[]}
+{"n":54,"plan":"handoff","seed":5454,"map":"maple","side":1,"won":true,"ticks":5283,"peak":1099,"goal":"摧毁敌方核心","core":[0,17500],"manual":[]}
+{"n":55,"plan":"raid","seed":5555,"map":"double","side":1,"won":false,"ticks":6202,"peak":1197,"goal":"摧毁敌方核心","core":[21000,0],"manual":[]}
+{"n":55,"plan":"pilot","seed":5555,"map":"double","side":1,"won":false,"ticks":6723,"peak":1201,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":55,"plan":"mixed","seed":5555,"map":"double","side":1,"won":false,"ticks":3780,"peak":827,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":55,"plan":"reserve","seed":5555,"map":"double","side":1,"won":false,"ticks":4639,"peak":1182,"goal":"摧毁敌方核心","core":[17500,0],"manual":[]}
+{"n":55,"plan":"flank","seed":5555,"map":"double","side":1,"won":true,"ticks":6473,"peak":1153,"goal":"摧毁敌方核心","core":[0,17500],"manual":[]}
+{"n":56,"plan":"pilot","seed":60889,"map":"march-forest-2-60889","side":0,"won":true,"ticks":2792,"peak":535,"goal":"保住初始风弩营 · 83%","core":[17500,0],"manual":[]}
+{"n":57,"plan":"pilot","seed":61976,"map":"march-marsh-3-61976","side":0,"won":true,"ticks":2417,"peak":734,"goal":"完成 2 项研发 · 6/2","core":[17500,0],"manual":[]}
+{"n":58,"plan":"dispatch","seed":63063,"map":"march-sea-2-63063","side":0,"won":true,"ticks":3080,"peak":603,"goal":"胜利时有 2 座龙巢 · 2/2","core":[14500,0],"manual":[{"command":"wyverns","tick":0}]}
+{"n":59,"plan":"pilot","seed":64150,"map":"march-meadow-3-64150","side":0,"won":true,"ticks":4174,"peak":1351,"goal":"胜利时有 3 座兵营 · 7/3","core":[21000,0],"manual":[]}
+{"n":60,"plan":"handoff","seed":65237,"map":"march-snow-1-65237","side":0,"won":true,"ticks":2603,"peak":446,"goal":"420 秒内决胜 · 247s","core":[14500,0],"manual":[]}
+{"n":61,"plan":"pilot","seed":66324,"map":"march-meadow-1-66324","side":1,"won":true,"ticks":3453,"peak":316,"goal":"核心耐久始终 ≥ 80% · 100%","core":[0,17500],"manual":[]}
+{"n":62,"plan":"pilot","seed":67411,"map":"march-autumn-2-67411","side":1,"won":true,"ticks":2290,"peak":579,"goal":"保住初始赤焰飞龙巢 · 95%","core":[0,17500],"manual":[]}
+{"n":63,"plan":"pilot","seed":68498,"map":"march-desert-1-68498","side":1,"won":true,"ticks":2043,"peak":349,"goal":"将核心升至 3 级 · 3/3","core":[0,17500],"manual":[]}
+{"n":64,"plan":"mixed","seed":69585,"map":"march-mountain-3-69585","side":1,"won":true,"ticks":6298,"peak":1196,"goal":"建筑损毁上限 2 座（不含城防） · 1/2","core":[0,17500],"manual":[]}
+{"n":65,"plan":"pilot","seed":70672,"map":"march-maple-2-70672","side":1,"won":false,"ticks":6003,"peak":1098,"goal":"摧毁至少 2 座敌方建筑或城防 · 0/2","core":[17500,0],"manual":[]}
+{"n":65,"plan":"mixed","seed":70672,"map":"march-maple-2-70672","side":1,"won":true,"ticks":5175,"peak":1182,"goal":"摧毁至少 2 座敌方建筑或城防 · 14/2","core":[0,13951],"manual":[]}
+{"n":66,"plan":"pilot","seed":71759,"map":"march-autumn-1-71759","side":0,"won":true,"ticks":2349,"peak":432,"goal":"300 秒内决胜 · 144s","core":[17500,0],"manual":[]}
+{"n":67,"plan":"pilot","seed":72846,"map":"march-waste-2-72846","side":0,"won":true,"ticks":3979,"peak":1139,"goal":"核心耐久始终 ≥ 65% · 100%","core":[17500,0],"manual":[]}
+{"n":68,"plan":"pilot","seed":73933,"map":"march-mountain-1-73933","side":0,"won":true,"ticks":4120,"peak":498,"goal":"胜利时有 3 座兵营 · 3/3","core":[17500,0],"manual":[]}
+{"n":69,"plan":"dispatch","seed":75020,"map":"march-marsh-2-75020","side":0,"won":true,"ticks":3078,"peak":1017,"goal":"召唤援助 ≤ 1 次 · 1/1","core":[14500,0],"manual":[{"command":"blockade","tick":0}]}
+{"n":70,"plan":"dispatch","seed":76107,"map":"march-lava-3-76107","side":0,"won":true,"ticks":3187,"peak":1166,"goal":"摧毁至少 5 座敌方建筑或城防 · 12/5","core":[21000,0],"manual":[{"command":"talons","tick":0},{"command":"galers","tick":30},{"command":"core","tick":75},{"command":"airdrop","tick":105},{"command":"core","tick":285},{"command":"core","tick":945}]}
+{"n":71,"plan":"dispatch","seed":77194,"map":"march-forest-3-77194","side":1,"won":true,"ticks":5314,"peak":1380,"goal":"建筑位上不得有建筑损毁 · 0","core":[0,17500],"manual":[{"command":"gunners","tick":0},{"command":"gunners","tick":30},{"command":"wardens","tick":60}]}
+{"n":72,"plan":"mixed","seed":78281,"map":"march-city-2-78281","side":1,"won":true,"ticks":4602,"peak":976,"goal":"完成 3 项研发 · 7/3","core":[0,14500],"manual":[]}
+{"n":73,"plan":"pilot","seed":79368,"map":"march-sea-3-79368","side":1,"won":true,"ticks":4345,"peak":1334,"goal":"390 秒内决胜 · 101s","core":[0,17500],"manual":[]}
+{"n":74,"plan":"pilot","seed":80455,"map":"march-snow-2-80455","side":1,"won":true,"ticks":2019,"peak":418,"goal":"士兵阵亡 ≤ 1250 · 915/1250","core":[0,14500],"manual":[]}
+{"n":75,"plan":"dispatch","seed":81542,"map":"march-city-3-81542","side":1,"won":true,"ticks":3399,"peak":1257,"goal":"将核心升至 4 级 · 4/4","core":[0,21000],"manual":[{"command":"wardens","tick":0},{"command":"gunners","tick":30},{"command":"core","tick":105},{"command":"treasury","tick":135},{"command":"boars","tick":165},{"command":"core","tick":615},{"command":"core","tick":1260}]}

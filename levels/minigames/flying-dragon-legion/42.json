@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-42",
+  "game": "flying-dragon-legion",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "内城灯火",
+    "en": "Lights of the inner city"
+  }
+}

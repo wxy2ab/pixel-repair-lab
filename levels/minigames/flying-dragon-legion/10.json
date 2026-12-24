@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-10",
+  "game": "flying-dragon-legion",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "绕过镜湖",
+    "en": "Around Mirror Lake"
+  }
+}

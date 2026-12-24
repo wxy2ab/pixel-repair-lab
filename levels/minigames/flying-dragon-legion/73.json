@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-73",
+  "game": "flying-dragon-legion",
+  "order": 73,
+  "scenario": 73,
+  "title": {
+    "zh": "地面反击",
+    "en": "Ground counterattack"
+  }
+}

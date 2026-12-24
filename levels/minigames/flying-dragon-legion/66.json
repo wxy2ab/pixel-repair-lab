@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-flying-dragon-legion-66",
+  "game": "flying-dragon-legion",
+  "order": 66,
+  "scenario": 66,
+  "title": {
+    "zh": "暮鼓之前",
+    "en": "Before the curfew"
+  }
+}
