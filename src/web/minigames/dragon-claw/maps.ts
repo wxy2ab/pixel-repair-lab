@@ -117,7 +117,44 @@ export const MAPS: readonly MapDef[] = [
     walls: [{ points: [[62, -2], [58, 12], [57, 23], [58, 34], [62, 48]], gates: [[58, 12], [58, 34]] }],
     hills: [{ at: [37, 23], r: 5, kind: 'bones' }, { at: [44, 23], r: 5, kind: 'bones' }, { at: [48, 2], r: 4, kind: 'hill' }, { at: [48, 44], r: 4, kind: 'hill' }] },
 ]
-export const mapById = new Map(MAPS.map(map => [map.id, map]))
+/** The campaign registry stays finite even after thousands of expeditions. An expedition id contains
+ * everything needed to reconstruct its terrain, including when opened directly from a saved game. */
+class Battlefields extends Map<string, MapDef> {
+  override has(id: string) { return this.get(id) !== undefined }
+  override get(id: string): MapDef | undefined {
+    const fixed = super.get(id)
+    if (fixed || !id.startsWith('march-')) return fixed
+    const match = /^march-(\w+)-([123])-(\d{1,10})$/.exec(id)
+    const source = MAPS.find(m => m.theme === match?.[1])
+    if (!match || !source) return undefined
+    let seed = Number(match[3]) >>> 0
+    const roll = (count: number) => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+      return Math.floor(count * seed / 4294967296)
+    }
+    const count = Number(match[2])
+    const ys = count === 1 ? [20 + roll(7)] : count === 2 ? [9 + roll(6), 32 + roll(6)] : [7 + roll(4), 21 + roll(5), 36 + roll(4)]
+    const names = count === 1 ? [MIDDLE] : count === 2 ? [NORTH, SOUTH] : [NORTH, MIDDLE, SOUTH]
+    const river = 4 + roll(4) + (source.theme === 'sea' ? 5 : 0)
+    const gateX = 56 + roll(3)
+    const width = 5 + roll(3)
+    const front = 19 + roll(3)
+    const blue: Point[] = [[front, 16], [front, 30], [front + 1, 23], [14, 11], [14, 35],
+      [front, 7], [front, 39], [8, 11], [8, 35], [14, 23]]
+    const hills = ys.slice(1).map((y, i) => ({ at: [42, (ys[i] + y) / 2] as Point, r: Math.min(5.5, (y - ys[i] - width) / 2 - .5),
+      kind: source.hills?.[0]?.kind ?? 'hill' as HillKind }))
+    if (count === 1) for (const y of [7, 39]) hills.push({ at: [42, y], r: 5 + roll(3), kind: source.hills?.[0]?.kind ?? 'hill' })
+    return {
+      id, theme: source.theme, name: source.name, note: t(ys.length + ' 座渡桥，宽 ' + width + ' 米。', ys.length + (ys.length === 1 ? ' bridge' : ' bridges') + ', ' + width + ' m wide.'),
+      cores: [[7, 23], [77, 23]], blue, red: blue.map(([x, y]) => [W - x, y] as Point),
+      lanes: ys.map((y, i) => ({ name: names[i], way: [[W - gateX, y], [42, y], [gateX, y]] })),
+      walls: [{ points: [[gateX, -2], [gateX, 48]], gates: ys.map(y => [gateX, y]) }],
+      rivers: [{ points: [[42, -3], [42, 49]], width: river }],
+      bridges: ys.map(y => ({ at: [42, y], length: river + 4, width })), hills,
+    } satisfies MapDef
+  }
+}
+export const mapById = new Battlefields(MAPS.map(map => [map.id, map]))
 
 export interface WallPiece { kind: 'wall' | 'gate'; x: number; y: number; ax: number; ay: number; bx: number; by: number; line: number }
 export interface Field {

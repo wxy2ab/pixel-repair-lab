@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { build, type Plugin } from 'vite'
 
-const games = ['hero-towers', 'horde-rush'] as const
+const games = ['hero-towers', 'horde-rush', 'dragon-claw'] as const
 const entry = '<script type="module" src="./main.tsx"></script>'
 const notices = 'third-party-licenses.md'
 

@@ -13,6 +13,7 @@ import { artById } from './paths'
 import { SCHOOLS } from './schools'
 import { Army, TILT } from './sprites'
 import { ELEMENT, Spectacle, type Element, type Tail } from './vfx'
+import { readRegalia, regaliaParts } from './wardrobe'
 
 type RGB = readonly [number, number, number]
 export interface Insets { top: number; right: number; bottom: number; left: number }
@@ -60,6 +61,7 @@ export class BattleView {
   private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 260)
   private readonly kit: Kit
   private readonly army: Army
+  private readonly wear = readRegalia()
   readonly fx = new Effects()
   readonly vfx: Spectacle
   private readonly ground: Ground
@@ -91,11 +93,11 @@ export class BattleView {
   get calm() { return this.vfx.calm }
   set calm(on: boolean) { this.vfx.calm = this.fx.still = on }
 
-  constructor(readonly canvas: HTMLCanvasElement, private readonly battle: Battle, shapes: Shapes, private readonly side: number, seed: number) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-    this.ratio = Math.min(2, window.devicePixelRatio || 1)
+  constructor(readonly canvas: HTMLCanvasElement, private readonly battle: Battle, shapes: Shapes, private readonly side: number, seed: number, lowQuality = false) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowQuality, powerPreference: 'high-performance' })
+    this.ratio = Math.min(lowQuality ? 1 : 2, window.devicePixelRatio || 1)
     this.renderer.setPixelRatio(this.ratio)
-    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; this.renderer.shadowMap.autoUpdate = false
+    this.renderer.shadowMap.enabled = !lowQuality; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; this.renderer.shadowMap.autoUpdate = false
     this.kit = new Kit(shapes)
     this.ground = buildGround(battle.field, this.kit, this.paint, seed)
     const { land } = this.ground
@@ -107,7 +109,8 @@ export class BattleView {
     this.sky = new THREE.HemisphereLight(land.day, land.night, land.dayPower)
     this.scene.add(this.sun, this.sun.target, this.sky, this.ground.group, this.fx.group)
     this.vfx = new Spectacle(this.scene, this.camera)
-    this.army = new Army(this.renderer, this.kit)
+    if (lowQuality) this.fx.richness = this.vfx.richness = .45
+    this.army = new Army(this.renderer, this.kit, side, this.wear.armor)
     this.scene.add(this.army.group)
     // ---- health bars and level marks
     const info = new THREE.InstancedBufferAttribute(new Float32Array(BARS * 4), 4), tone = new THREE.InstancedBufferAttribute(new Float32Array(BARS * 4), 4)
@@ -229,9 +232,10 @@ export class BattleView {
     look.group.position.set(struct.x, 0, struct.y)
     this.looks.set(struct.id, look); this.scene.add(look.group)
     const rider = struct.def && RIDERS[struct.def.id], weapon = struct.def?.weapon
-    if (rider) { look.flyer = new Flyer(this.kit, rider, struct.x, struct.y, struct.side, weapon!.look, this.paint); this.scene.add(look.flyer.group) }
+    const livery = struct.side === this.side ? this.wear.dragon : undefined
+    if (rider) { look.flyer = new Flyer(this.kit, rider, struct.x, struct.y, struct.side, weapon!.look, this.paint, livery); this.scene.add(look.flyer.group) }
+    if (weapon?.look === 'loong' || weapon?.look === 'emperor') { look.loong = new Loong(this.kit, struct.side ? 'crimson' : 'none', .95, { x: struct.x, z: struct.y }, weapon.look, this.paint, livery); this.scene.add(look.loong.group) }
     this.shape(look)
-    if (weapon?.look === 'loong' || weapon?.look === 'emperor') { look.loong = new Loong(this.kit, struct.side ? 'crimson' : 'none', .95, { x: struct.x, z: struct.y }, weapon.look, this.paint); this.scene.add(look.loong.group) }
   }
   private towerOf(struct: Struct) {
     const own = this.battle.sides[struct.side]
@@ -257,7 +261,9 @@ export class BattleView {
       const mesh = kind === 'gate' ? add(this.kit.build([{ m: 'greatgate', s: [1, .66, .72], dye: 'red' }], 'gate')) : add(this.kit.build([{ m: 'citywall', s: [1, 1.05, 1.25], dye: 'red' }, { m: 'citywalltower', s: [.78, .95, .95], dye: 'red', at: [-2, 0, 0] }], 'wall'))
       mesh.scale.x = length / (kind === 'gate' ? 6 : 4); group.rotation.y = Math.atan2(-dy, dx)
     } else if (struct.kind === 'core') {
-      add(this.kit.build(coreParts(struct.side, struct.level), 'core' + struct.side + struct.level))
+      const parts = coreParts(struct.side, struct.level)
+      if (struct.side === this.side) parts.push(...regaliaParts(this.wear, struct.side, true))
+      add(this.kit.build(parts, 'core' + struct.side + struct.level))
       look.orb = new THREE.Mesh(this.kit.build(ORB(struct.side, struct.level), 'orb' + struct.side + struct.level), look.material)
       look.orb.position.y = orbHeight(struct.level); group.add(look.orb)
       const crystals = (name: 'ring' | 'crown') => {
@@ -273,10 +279,13 @@ export class BattleView {
     } else {
       look.size = GROWTH[struct.level - 1]
       const lift = STEP_UP(struct.level), school = struct.path?.school
-      add(this.kit.build(dressed(struct.def!.id, struct.side, struct.level, school), struct.def!.id + struct.level + (school ?? '')))
+      const parts = dressed(struct.def!.id, struct.side, struct.level, school)
+      if (struct.side === this.side) parts.push(...regaliaParts(this.wear, struct.side, false))
+      add(this.kit.build(parts, struct.def!.id + struct.level + (school ?? '')))
       enliven(struct.def!.id)
       if (school) add(this.kit.build(crown(school), 'crown' + school)).castShadow = false
-      look.flyer?.grow(look.size, lift * look.size)
+      look.flyer?.grow(look.size, lift * look.size, this.kit, struct.level, school)
+      look.loong?.grow(this.kit, struct.level, school)
       this.muster(look)
       look.drifts = undefined
       if (struct.def!.id === 'guild') { const sails = add(this.kit.build([{ m: 'windmill', j: ['sails'], dye: 'blue', s: .82 }], 'sails')); sails.position.set(Math.sin(.35) * .86, 3.03, Math.cos(.35) * .86); sails.rotation.y = .35; look.orb = sails }
@@ -295,8 +304,8 @@ export class BattleView {
     if (!look.flyer || !rider) return
     look.wing ??= []
     for (let n = look.wing.length; n < want; n++) {
-      const flyer = new Flyer(this.kit, { ...rider, s: rider.s * .62, seat: [n % 2 ? -2.1 : 2.1, 1.9 + n * .5, -.9 - n * .3] }, struct.x, struct.y, struct.side, struct.def!.weapon!.look, this.paint)
-      flyer.grow(look.size, STEP_UP(struct.level) * look.size)
+      const flyer = new Flyer(this.kit, { ...rider, s: rider.s * .62, seat: [n % 2 ? -2.1 : 2.1, 1.9 + n * .5, -.9 - n * .3] }, struct.x, struct.y, struct.side, struct.def!.weapon!.look, this.paint, struct.side === this.side ? this.wear.dragon : undefined)
+      flyer.grow(look.size, STEP_UP(struct.level) * look.size, this.kit, struct.level, struct.path?.school)
       look.wing.push(flyer); this.scene.add(flyer.group)
     }
   }
@@ -326,9 +335,17 @@ export class BattleView {
   stepped() {
     const { battle, fx, vfx } = this, { calm } = this
     const crowded = battle.fx.length > 90 ? .5 : 1
+    let marks = crowded < 1 ? 1 : 3
     for (const event of shown(battle.fx)) {
       const { k, x, y, side, a, b, id, n } = event
       const team = TEAM[side === 1 ? 1 : 0], own = OWN[side === 1 ? 1 : 0]
+      const award = side !== this.side && k === 'die' ? this.wear.kill
+        : side === this.side && (k === 'impact' || k === 'slam' || k === 'turret') ? this.wear.strike : undefined
+      if (!calm && award && marks-- > 0) {
+        vfx.embers(x, .8, y, award.element, award.cut ? 10 : 5, 1)
+        if (k === 'die') vfx.pillar(x, y, .6, award.element, 4, .5)
+        else vfx.gather(x, y, 2.2, award.element, 7)
+      }
       if (k === 'die') {
         const def = UNITS[a], big = def.r > .7, high = def.armor === 'air' ? 3 : .7
         if (big) {
@@ -429,6 +446,20 @@ export class BattleView {
   /** Here and there along the lines a blade catches the light. */
   private glint() {
     const { battle, vfx } = this
+    for (let k = 0, hoofs = 0; k < Math.min(battle.top, 24) && hoofs < 3; k++) {
+      const i = (battle.ticks * 29 + k) % battle.top
+      if (!battle.alive[i] || battle.fighting[i] || battle.flung[i] > battle.time) continue
+      const dx = battle.x[i] - battle.px[i], dy = battle.y[i] - battle.py[i]
+      if (dx * dx + dy * dy < .075) continue
+      const x = battle.px[i] - dx, z = battle.py[i] - dy
+      if (UNITS[battle.type[i]].armor === 'air') {
+        this.fx.dart(x - dx * 2, 3.1, z - dy * 2, x, 3.1, z, TEAM[battle.side[i]], .15, 0)
+      } else if (shore(battle.field, x, z) > 0) {
+        this.fx.tracks(x, z, Math.atan2(dy, dx))
+        vfx.puff(x, z, 1, .32)
+      }
+      hoofs++
+    }
     for (let k = 0, n = 0; k < 20 && n < 3; k++) {
       const i = Math.floor(Math.random() * battle.top), way = battle.heading[i]
       if (!battle.alive[i] || !battle.fighting[i] || UNITS[battle.type[i]].range > 1.2) continue
@@ -555,7 +586,7 @@ export class BattleView {
     else if (def.effect === 'starve') { fx.mark('rune', x, y, 5.6, [.7, .35, 1], def.seconds!); fx.smoke(x, 2, y, 30, [.3, .2, .4], 3, 3.4, 3.4); vfx.gather(x, y, 7.5, 'dark', 34); vfx.embers(x, 2, y, 'dark', 26, 4) }
     else if (def.effect === 'mend') for (const s of battle.structs) { if (s.side === side && s.kind !== 'core') { fx.motes(s.x, s.y, 2, 18, [.6, 1, .55], .7, 1.2); vfx.embers(s.x, 1.4, s.y, 'soul', 5, 2) } }
     else if (def.effect === 'strike') {
-      const loong = Loong.crossing(this.kit, side ? 'crimson' : 'none', side ? 'emperor' : 'loong', this.paint, fx.now, x, y)
+      const loong = Loong.crossing(this.kit, side ? 'crimson' : 'none', side ? 'emperor' : 'loong', this.paint, fx.now, x, y, side === this.side ? this.wear.dragon : undefined)
       this.crossings.push(loong); this.scene.add(loong.group); this.shake = Math.max(this.shake, .4)
     }
   }

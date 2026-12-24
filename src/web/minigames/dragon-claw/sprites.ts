@@ -7,6 +7,7 @@ import { figure } from './buildings'
 import { FLING, type Battle } from './engine'
 import type { Dye, Kit, Part } from './kit'
 import { SCHOOLS } from './schools'
+import { uniform, type Award } from './wardrobe'
 
 /** How far the camera looks down, in radians. */
 export const TILT = 54 * Math.PI / 180
@@ -83,8 +84,23 @@ export const lookOf = (id: string, look: number) => look ? VETERANS[id][look - 1
 /** Soldiers of every level also stand a little taller. */
 const STATURE = [1, 1, 1.08, 1.06, 1.14] as const
 
+/** Both the codex and the battlefield use these poses. The iron head moves with its beam,
+ * while the pavilion and wheels stay firmly planted during a siege. */
+export function marchParts(id: string, look: Pose, frame: number, armor?: Award): Part[] {
+  const parts = [...look.parts([38, 4, -34, 20][frame]), ...uniform(armor, id, look.size, frame === 3)]
+  if (id === 'ram') {
+    const cart = parts[0]
+    const size = typeof cart.s === 'number' ? cart.s : 1
+    parts[0] = { ...cart, j: ['root'] }
+    const draw = [-.08, 0, -.18, .48][frame] * size
+    parts.push({ ...cart, j: ['beam'], at: [0, draw * draw * .18, draw] })
+  }
+  return parts
+}
+
 /** Bends the legs of a standing model into a step and leans it into a blow. */
-function pose(geometry: THREE.BufferGeometry, look: Pose, frame: number) {
+export function pose(geometry: THREE.BufferGeometry, look: Pose, frame: number) {
+  if (!look.hem) { geometry.computeVertexNormals(); return } // wings and the beam have already moved at the joints
   const at = geometry.attributes.position as THREE.BufferAttribute, step = frame === 0 ? 1 : frame === 2 ? -1 : 0
   const bob = frame === 1 ? .05 : 0
   for (let i = 0; i < at.count; i++) {
@@ -135,7 +151,7 @@ function frame(poses: readonly THREE.BufferGeometry[]): [size: number, lift: num
 }
 export interface Sheet { target: THREE.WebGLRenderTarget; frames: [size: number, lift: number][] }
 /** Photographs every troop type in one of its three looks. Returns a ready texture in display colours with a dark army-coloured outline. */
-export function bakeAtlas(renderer: THREE.WebGLRenderer, kit: Kit, rank = 0): Sheet {
+export function bakeAtlas(renderer: THREE.WebGLRenderer, kit: Kit, rank = 0, side?: number, armor?: Award): Sheet {
   const raw = new THREE.WebGLRenderTarget(SIZE, SIZE, { samples: 4, depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })
   const material = new THREE.ShaderMaterial({
     vertexColors: true, uniforms: { cell: { value: new THREE.Vector4() } },
@@ -155,7 +171,11 @@ export function bakeAtlas(renderer: THREE.WebGLRenderer, kit: Kit, rank = 0): Sh
   const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 40), poses: THREE.BufferGeometry[] = []
   camera.position.set(0, Math.sin(TILT) * 12, Math.cos(TILT) * 12); camera.lookAt(0, 0, 0)
   const frames = UNITS.map((unit, type): [number, number] => {
-    const look = lookOf(unit.id, rank), own = [38, 4, -34, 20].map((flap, step) => { const geometry = kit.build(look.parts(flap)).toNonIndexed(); pose(geometry, look, step); return geometry })
+    const look = lookOf(unit.id, rank), own = [0, 1, 2, 3].map(step => {
+      const geometry = kit.build(marchParts(unit.id, look, step, side === unit.side ? armor : undefined)).toNonIndexed()
+      pose(geometry, look, step)
+      return geometry
+    })
     poses.push(...own)
     // Six pixels of air all round leave room for the outline and keep the smaller copies of the sheet clean.
     const [size, lift] = frame(own), whole = size * CELL / (CELL - 12), half = whole / 2
@@ -225,7 +245,7 @@ export class Army {
   /** Turn of the camera around the vertical axis. */
   turn = 0
 
-  constructor(private readonly renderer: THREE.WebGLRenderer, private readonly kit: Kit) {
+  constructor(private readonly renderer: THREE.WebGLRenderer, private readonly kit: Kit, private readonly side?: number, private readonly armor?: Award) {
     this.bake(0)
     const quad = new THREE.PlaneGeometry(1, 1)
     this.quads.push(quad)
@@ -277,7 +297,7 @@ export class Army {
   rebake() { this.sheets.forEach((sheet, look) => { if (sheet) this.bake(look) }) }
   private bake(look: number) {
     this.sheets[look]?.target.dispose()
-    const sheet = this.sheets[look] = bakeAtlas(this.renderer, this.kit, look)
+    const sheet = this.sheets[look] = bakeAtlas(this.renderer, this.kit, look, this.side, this.armor)
     this.uniforms[(['atlas', 'atlas1', 'atlas2'] as const)[look]].value = sheet.target.texture
   }
   /** Photographs one more look. Returns whether there is anything left to do. */
@@ -320,6 +340,7 @@ export class Army {
       else if (time < marked[i]) { r = .72; g = .4; b = 1; a = .28 }
       else if (time < own.rageUntil) { if (side[i]) { r = 1; g = .3; b = .1 } else { r = .4; g = 1; b = 1 } a = .26 + .12 * Math.sin(time * 10 + i) }
       else if (time < own.guardUntil) { r = 1; g = .75; b = .5; a = .22 }
+      else if (time < battle.sheltered[i]) { r = .35; g = 1; b = .78; a = .25 }
       else if (time < drum[i]) { r = 1; g = .85; b = .5; a = .1 }
       // A charge that is still to come shimmers.
       else if (primed[i]) { r = 1; g = .95; b = .7; a = .1 + .1 * Math.sin(time * 7 + i) }

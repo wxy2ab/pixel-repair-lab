@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import type { Locale } from '../../../shared/types'
 import { playGameSound, whenAudible } from '../../challengeSound'
 import { Commander } from './commander'
 import { aidById, buildById, coreForLevel, researchById, resortById, resortsOf, skillById } from './content'
-import { Battle, BURNING, DECISIVE, SOUND, STEP, type Fx, type Outcome, type Struct } from './engine'
+import { Battle, BURNING, DECISIVE, SIEGE, SOUND, STEP, type Fx, type Outcome, type Struct } from './engine'
 import { Glyph } from './glyphs'
 import type { Shapes } from './kit'
 import { LESSON_STEPS, prepareLesson } from './lessons'
@@ -35,27 +35,41 @@ export default function DragonClaw({ locale, level, onComplete, nextHref }: { lo
     onAgain={() => { setReady(true); setSession(n => n + 1) }} setup={level ? undefined : { value: setup, change, reopen: () => { setReady(false); setSession(n => n + 1) } }} />
 }
 
-function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onStart, setup }: {
+/** The full game owns the running armies, objective and save slots. Classic play keeps its quick setup. */
+export interface MatchLink {
+  battle: Battle; general: Commander; aide: Commander
+  piloted: boolean; step: number; assisted: boolean; resumed: boolean
+  calm: boolean; lowQuality: boolean
+  observe(events: readonly Fx[]): void
+  save(): void
+  notice(locale: Locale): string | undefined
+  status(locale: Locale): ReactNode
+  finish(verdict: Verdict): void
+  pause(resume: () => void): ReactNode
+}
+export function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onStart, setup, link }: {
   locale: Locale; spec: LevelSpec; seed: number; nextHref?: string; onComplete?: () => void; onAgain: () => void; started: boolean; onStart: () => void
   setup?: { value: FreeSetup; change: (setup: FreeSetup) => void; reopen: () => void }
+  link?: MatchLink
 }) {
   const zh = locale === 'zh', { side } = spec, foe = (1 - side) as 0 | 1
-  const [battle] = useState(() => { const made = new Battle(spec.config, seed); prepareLesson(spec.n, made); return made })
-  const [general] = useState(() => new Commander(battle, foe, { wit: spec.wit, doctrine: spec.doctrine, seed }))
+  const [battle] = useState(() => { if (link) return link.battle; const made = new Battle(spec.config, seed); prepareLesson(spec.n, made); return made })
+  const [general] = useState(() => link?.general ?? new Commander(battle, foe, { wit: spec.wit, doctrine: spec.doctrine, seed }))
   /** Leads the player's own army while the AI pilot is on. */
-  const [aide] = useState(() => new Commander(battle, side, { wit: 1, seed: seed + 17, steward: true }))
-  const [piloted, setPiloted] = useState(false)
+  const [aide] = useState(() => link?.aide ?? new Commander(battle, side, { wit: 1, seed: seed + 17, steward: true }))
+  const [piloted, setPiloted] = useState(link?.piloted ?? false)
+  const [assisted, setAssisted] = useState(link?.assisted ?? false)
   const [best] = useState(() => readSave().levels[spec.n])
   const [sheet, setSheet] = useState<Portraits | null>(null)
   const [, refresh] = useReducer((n: number) => n + 1, 0)
   const [broken, setBroken] = useState(false)
   const [speed, setSpeed] = useState(() => readSave().speed)
-  const [paused, setPaused] = useState(false)
+  const [paused, setPaused] = useState(link?.resumed ?? false)
   const [codex, setCodex] = useState(false)
   const [pick, setPick] = useState<Pick>(null)
   const [aim, setAim] = useState<string | null>(null)
   const [peek, setPeek] = useState<string | null>(null)
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(link?.step ?? 0)
   const [toasts, setToasts] = useState<Toast[]>([])
   const [verdict, setVerdict] = useState<Verdict | null>(null)
   const [zoomed, setZoomed] = useState(false)
@@ -67,6 +81,8 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
   /** Turns what happened in the battle into words and sounds. */
   const heard = useRef<(events: readonly Fx[]) => void>(() => {})
   const linger = useRef(0), toastId = useRef(0), knocks = useRef(0)
+  const signal = useRef<HTMLDivElement>(null)
+  const flags = useRef<HTMLDivElement>(null)
 
   const steps = LESSON_STEPS[spec.n], lesson = steps?.[Math.min(step, steps.length - 1)]
   const holding = !!lesson?.hold
@@ -83,29 +99,48 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
   // The loop outlives renders, so it reads the current state through one box.
   const live = useRef({ moving: false, piloted, speed, aim, peek, struct, site, locale, nextStep: () => {}, finish: (_: boolean) => {} })
   useEffect(() => {
+    if (!link) return
+    const save = () => { if (battle.winner === null) link.save() }
+    save()
+    const timer = window.setInterval(save, 12000)
+    window.addEventListener('pagehide', save)
+    root.current?.focus({ preventScroll: true })
+    return () => { clearInterval(timer); window.removeEventListener('pagehide', save) }
+  }, [link, battle])
+  useEffect(() => {
+    if (!link) return
+    link.step = step; link.piloted = piloted; link.assisted = assisted
+    if (paused && battle.winner === null) link.save()
+  }, [link, battle, step, piloted, paused, assisted])
+  useEffect(() => {
     live.current = { moving: started && !paused && !holding && !codex && !verdict, piloted, speed, aim, peek, struct, site, locale,
       nextStep: () => { if (lesson?.done?.(battle, side) && step < steps!.length - 1) { setStep(step + 1); playGameSound('scan') } },
       finish: won => {
         const share = battle.sides[side].core.hp / battle.sides[side].core.max, core = share >= .7, fast = battle.time <= spec.par
         const stars = won ? 1 + Number(core) + Number(fast) : 0
         const kept = won && spec.n ? record(spec.n, stars, battle.time) : undefined
-        setVerdict({ won, stars, core, fast, best: kept?.best, record: !!kept?.before && battle.time < kept.before.seconds })
+        const result = { won, stars, core, fast, best: kept?.best, record: !!kept?.before && battle.time < kept.before.seconds }
+        setVerdict(result)
         ear.current?.play(won ? 'victory' : 'defeat')
+        link?.finish(result)
       } }
   })
   useEffect(() => {
     const node = canvas.current!
     let made: BattleView
-    try { made = new BattleView(node, battle, shapes, side, seed) } catch { setBroken(true); return }
+    try { made = new BattleView(node, battle, shapes, side, seed, link?.lowQuality) } catch { setBroken(true); return }
     view.current = made
     const sound = ear.current = new Soundscape(battle, side, (x, y) => { const [sx, sy] = made.project(x, y); return placeOn(sx, sy, node.clientWidth || 1, node.clientHeight || 1) })
+    if (link && !link.resumed) whenAudible(() => sound.play('start'))
     const quiet = matchMedia('(prefers-reduced-motion: reduce)')
-    made.calm = quiet.matches
-    const calm = () => { made.calm = quiet.matches }
+    const calm = () => { made.calm = link?.calm ?? quiet.matches }
+    calm()
     quiet.addEventListener('change', calm)
     void portraits(shapes).then(setSheet)
     const resize = () => {
-      const box = root.current!, size = (name: string, side: 'offsetWidth' | 'offsetHeight') => box.querySelector<HTMLElement>(name)?.[side] ?? 0
+      const box = root.current
+      if (!box || !node.isConnected) return
+      const size = (name: string, side: 'offsetWidth' | 'offsetHeight') => box.querySelector<HTMLElement>(name)?.[side] ?? 0
       // On a phone held sideways the stylesheet moves the purse and the summons to the flanks, and the field gets the height.
       const flank = getComputedStyle(box.querySelector('.dc-dock')!).getPropertyValue('--dc-flank').trim() === '1'
       const top = size('.dc-top', 'offsetHeight'), under = flank ? 0 : size('.dc-dock', 'offsetHeight')
@@ -127,12 +162,17 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
       if (!box || box.childElementCount > 14) return
       const [sx, sy] = made.project(x, y, 3), label = document.createElement('span')
       label.textContent = text; label.style.left = sx + 'px'; label.style.top = sy + 'px'
-      label.addEventListener('animationend', () => label.remove())
+      label.addEventListener('animationend', () => label.remove(), { once:true })
       box.append(label)
     }
     let helped = -99, warned = -99
     const notice = (events: readonly Fx[]) => {
       const { locale } = live.current, zh = locale === 'zh'
+      if (link) {
+        link.observe(events)
+        const warning = link.notice(locale)
+        if (warning) { say(warning, 'bad'); playGameSound('horn') }
+      }
       sound.hear(events, live.current.speed)
       for (const e of events) {
         const own = e.side === side
@@ -170,6 +210,7 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
 
     heard.current = notice
     let raf = 0, last = performance.now(), acc = 0, drawn = 0, seen = -1, over = 0, told = 0
+    let introduced = battle.time >= SIEGE.after
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
       // Without a graphics card a picture can take half a second; the battle should not crawl along with it.
@@ -179,10 +220,14 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
       if (moving) {
         acc += dt * at.speed
         for (let n = 0; acc >= STEP && battle.winner === null; n++) {
-          if (n > 5) { acc = 0; break }
+          if (n > (link ? 18 : 5)) { acc = 0; break }
           general.update(); if (at.piloted) aide.update(); battle.step(); notice(battle.fx); made.stepped(); acc -= STEP
         }
-        if (battle.time > DECISIVE && told < 1) { told = 1; say(at.locale === 'zh' ? '进入决战：建筑越来越脆，核心附近的守护正在消退' : 'Decisive hour: buildings grow brittle and home ground protects less') }
+        if (battle.time >= SIEGE.after && !introduced) {
+          introduced = true
+          say(at.locale === 'zh' ? '攻坚令已开放。选兵营和路线，夺桥引导集火。' : 'Assault ready. Choose a camp and road, then hold the crossing to focus fire.')
+        }
+        if (battle.time > DECISIVE && told < 1) { told = 1; say(at.locale === 'zh' ? '进入决战，建筑和核心承受的攻击逐渐增强' : 'Decisive hour. Hits on structures and cores grow stronger.') }
         if (battle.time > BURNING && told < 2) { told = 2; say(at.locale === 'zh' ? '两座核心烧起来了，战线靠后的一方烧得更快' : 'Both cores burn, faster for the side that was pushed back', 'bad') }
       }
       if (battle.time < battle.sides[side].perilUntil) {
@@ -200,6 +245,33 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
       linger.current = Math.max(0, linger.current - dt)
       sound.tick(dt, moving)
       made.frame(moving ? dt * at.speed : over ? dt * .5 : linger.current ? dt : 0, Math.min(1, acc / STEP))
+      if (flags.current && battle.time >= SIEGE.after) {
+        const attack = battle.assault(side), danger = battle.assault(foe), enemy = battle.sides[foe].siege
+        const target = attack?.spotted && battle.structById(attack.target)
+        const camp = enemy && !enemy.broken && battle.time < enemy.until && battle.structById(enemy.camp)
+        const marks = [camp, target !== camp && target, danger?.spotted && battle.structById(danger.target)]
+        for (let i = 0; i < marks.length; i++) {
+          const marker = flags.current.children[i] as HTMLElement, building = marks[i]
+          marker.hidden = !building
+          if (building) {
+            const [x,y] = made.project(building.x,building.y,3)
+            marker.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-115%)'
+          }
+        }
+      }
+      if (signal.current && link) {
+        const report = general.reports.at(-1)
+        const point = report && battle.field.lanes[report.lane]?.way[0]
+        const phase = report?.phase
+        const operation = battle.sides[foe].siege
+        const attacking = operation && !operation.broken && battle.time < operation.until && (phase === 'siege' || phase === 'push')
+        signal.current.hidden = !point || (!attacking && phase !== 'prepare' && phase !== 'watch' && phase !== 'counter')
+        if (!signal.current.hidden && point) {
+          if (signal.current.dataset.phase !== phase) signal.current.dataset.phase = phase
+          const [x,y] = made.project(point[0],point[1],1)
+          signal.current.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-120%)'
+        }
+      }
       if (seen !== made.revision) {
         seen = made.revision
         const box = sites.current
@@ -226,7 +298,7 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
       sound.dispose(); ear.current = null
       made.dispose(); view.current = null
     }
-  }, [battle, general, aide, side, seed, say])
+  }, [battle, general, aide, side, seed, say, link])
   const won = verdict?.won
   const told = useRef(onComplete)
   useEffect(() => { told.current = onComplete }, [onComplete])
@@ -262,6 +334,8 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
   const togglePilot = () => { setPiloted(!piloted); playGameSound(piloted ? 'activate' : 'horn') }
   function knock() {
     if (!started || verdict || ++knocks.current % KNOCKS) return
+    setAssisted(true)
+    if (link) link.assisted = true
     battle.gift(side, CHEST.gold, CHEST.points)
     order(null); linger.current = 2
     say(zh ? `藏宝打开了：龙晶 +${CHEST.gold}，战略点 +${CHEST.points}` : `A hidden chest: +${CHEST.gold} crystals, +${CHEST.points} strategy points`, 'good')
@@ -311,7 +385,8 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
   }
   /** After a mouse or a finger the keyboard belongs to the battle again, so space pauses instead of pressing the same button twice. */
   function released(event: MouseEvent) {
-    if (event.detail && (event.target as HTMLElement).closest('.dc-orders button, .dc-dock button')) root.current?.focus({ preventScroll: true })
+    const target = event.target as HTMLElement
+    if (target.closest('.dc-siege') || (event.detail && target.closest('.dc-orders button, .dc-dock button'))) root.current?.focus({ preventScroll: true })
   }
   function keys(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey || !started || verdict) return
@@ -353,6 +428,18 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
     <canvas ref={canvas} className="dc-canvas" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={event => { pointers.current.delete(event.pointerId); drag.current.pinch = 0 }} aria-hidden="true" />
     {broken && <p className="dc-broken" role="alert">{zh ? '此设备无法启动 3D 画面' : 'This device could not start 3D graphics'}</p>}
     <div className="dc-floats" ref={floats} aria-hidden="true" />
+    {link && <div className="dl-signal" ref={signal} hidden><Glyph name="flag" size={16}/>
+      <span data-for="prepare">{zh?'敌军集结':'Muster'}</span>
+      <span data-for="watch">{zh?'敌哨警戒':'Scouts alert'}</span>
+      <span data-for="counter">{zh?'敌军拦截':'Intercept'}</span>
+      <span data-for="siege">{zh?'敌军备战':'Forming up'}</span>
+      <span data-for="push">{zh?'敌军主攻':'Enemy assault'}</span>
+    </div>}
+    <div ref={flags} className="dc-siege-flags" aria-hidden="true" hidden={!sending || !!aim}>
+      <span hidden data-mark="staging"><Glyph name="flag" size={13}/>{zh?'敌主攻营':'Staging camp'}</span>
+      <span hidden data-mark="focus"><Glyph name="swords" size={13}/>{zh?'我军集火':'Focus fire'}</span>
+      <span hidden data-mark="danger"><Glyph name="shield" size={13}/>{zh?'遭集火':'Under fire'}</span>
+    </div>
     <div className="dc-sites" ref={sites} hidden={!sending || !!aim}>
       {battle.slots[side].map(slot => {
         const s = slot.struct, share = s ? s.hp / s.max : 0, worn = s && share < SOUND && !s.mending
@@ -363,12 +450,13 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
         return <button type="button" key={slot.index} className="dc-site" data-x={slot.x} data-y={slot.y} aria-label={name} data-empty={!s || undefined} data-glow={lit || undefined}
           data-open={(s ? struct === s : site === slot.index) || undefined} onClick={() => select({ kind: 'site', index: slot.index })}>
           {!s && <Glyph name={slot.ruin ? 'hammer' : 'plus'} />}
+          {s && own.siege?.camp === s.id && battle.time < own.siege.until && <em className="dc-banner"><Glyph name="flag" size={16}/></em>}
           {s?.queue.length ? <i className="dc-ring" style={{ '--done': 1 - s.queue[0].left / s.queue[0].total } as CSSProperties} /> : null}
           {worn ? <em className="dc-worn"><Glyph name="hammer" size={16} /></em> : able && <em className="dc-able"><Glyph name="up" size={16} /></em>}
         </button>
       })}
       <button type="button" className="dc-site dc-site-core" data-x={own.core.x} data-y={own.core.y} data-glow={lesson?.at === 'core' && !!mark && !atHand || undefined} data-open={struct === own.core || undefined}
-        aria-label={(zh ? '龙爪核心 ' : 'Dragon claw core, level ') + own.core.level + (zh ? ' 级' : '')} onClick={() => select({ kind: 'struct', id: own.core.id })}>
+        aria-label={(side ? zh ? '赤城核心 ' : 'Red City core, level ' : zh ? '龙爪核心 ' : 'Dragon claw core, level ') + own.core.level + (zh ? ' 级' : '')} onClick={() => select({ kind: 'struct', id: own.core.id })}>
         {battle.upgradePrice(own.core) !== null && own.gold >= battle.upgradePrice(own.core)! && <em className="dc-able"><Glyph name="up" size={16} /></em>}</button>
     </div>
     <div className="dc-top"><Score {...desk} onKnock={knock} /><Orders {...desk} speed={speed} paused={paused} piloted={piloted} onAuto={toggleAuto} onPilot={togglePilot} onSpeed={cycleSpeed} onPause={() => setPaused(p => !p)} onCodex={() => setCodex(true)} /></div>
@@ -380,14 +468,17 @@ function Match({ locale, spec, seed, nextHref, onComplete, onAgain, started, onS
       <div className="dc-toasts" role="status">{sending && piloted && <p className="dc-deed" aria-live="off"><Glyph name="robot" size={16} /><b>{zh ? 'AI 托管中' : 'AI pilot'}</b>{deedText(aide.deed, locale)}</p>}
         {toasts.map(t => <p key={t.id} data-tone={t.tone}>{t.text}</p>)}</div>
     </div>
-    {sending && paused && !codex && <PauseBar locale={locale} onResume={() => { setPaused(false); root.current?.focus({ preventScroll: true }) }} onAgain={onAgain} onSetup={setup?.reopen} />}
+    {sending && link?.status(locale)}
+    {sending && assisted && <small className="dc-assisted">{zh ? '已使用宝箱' : 'Chest used'}</small>}
+    {sending && (paused || broken) && !codex && (link ? link.pause(() => { setPaused(false); root.current?.focus({ preventScroll: true }) }) :
+      <PauseBar locale={locale} onResume={() => { setPaused(false); root.current?.focus({ preventScroll: true }) }} onAgain={onAgain} onSetup={setup?.reopen} />)}
     {aim && <div className="dc-aim"><span>{zh ? '点选「' + skillById.get(aim)!.name.zh + '」的落点' : 'Pick a spot for ' + skillById.get(aim)!.name.en}</span><button type="button" onClick={() => setAim(null)}>{zh ? '取消' : 'Cancel'}</button></div>}
     {zoomed && <button type="button" className="dc-wide" onClick={() => view.current?.zoomTo(1)}>{zh ? '看全图' : 'Whole field'}</button>}
     {sending && site !== null && <BuildSheet key={'site' + site} {...desk} index={site} onPeek={setPeek} onClose={close} onBuild={id => { if (order(battle.build(side, site, id))) { close(); root.current?.focus({ preventScroll: true }) } }} />}
-    {sending && struct && <StructSheet key={struct.id} {...desk} struct={struct} onClose={close} onChange={() => { playGameSound('activate'); refresh() }} onUpgrade={path => { order(battle.upgrade(struct, path)) }} onStudy={id => { if (order(battle.study(struct, id))) playGameSound('activate') }} onRepair={() => { order(battle.repair(struct)) }}
+    {sending && struct && <StructSheet key={struct.id} {...desk} struct={struct} onClose={close} onChange={() => { playGameSound('activate'); refresh() }} onUpgrade={path => { if (order(battle.upgrade(struct, path))) root.current?.focus({ preventScroll: true }) }} onStudy={id => { if (order(battle.study(struct, id))) playGameSound('activate') }} onRepair={() => { order(battle.repair(struct)) }}
       onResearch={id => { if (order(battle.research(struct, id))) playGameSound('activate') }} onDemolish={() => { if (order(battle.demolish(struct))) close() }} />}
     {!started && <StartCard key={spec.config.map} level={spec} locale={locale} sheet={sheet} best={best} onStart={begin}>{setup && <FreeForm setup={setup.value} locale={locale} onChange={setup.change} />}</StartCard>}
-    {verdict && <ResultCard battle={battle} side={side} level={spec} locale={locale} verdict={verdict} nextHref={nextHref} onAgain={onAgain} onSetup={setup?.reopen} />}
+    {verdict && !link && <ResultCard battle={battle} side={side} level={spec} locale={locale} verdict={verdict} nextHref={nextHref} onAgain={onAgain} onSetup={setup?.reopen} />}
     {codex && <Codex battle={battle} side={side} locale={locale} sheet={sheet} onClose={() => setCodex(false)} />}
   </section>
 }

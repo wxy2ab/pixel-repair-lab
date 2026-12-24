@@ -18,8 +18,8 @@ export interface UnitDef {
   /** Body radius in metres. */
   r: number
   armor: Armor
-  /** Damage multipliers against armour classes and buildings. */
-  vs?: Partial<Record<Armor | 'building', number>>
+  /** Ranged light troops can have a more specific multiplier than other light troops. */
+  vs?: Partial<Record<Armor | 'building' | 'ranged', number>>
   /** Radius of area damage; the unit then strikes in half-second blows. */
   splash?: number
   /** Share of arrow and bolt damage that gets through shields or a fast gallop. */

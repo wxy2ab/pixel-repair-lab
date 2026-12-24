@@ -9,8 +9,14 @@ import type { BattleConfig, BuildDef, Mods, PathDef, Perk, ResearchDef, Side, Si
 export const STEP = 1 / 15
 export const SIDE_CAP = 1300
 const CAPACITY = SIDE_CAP * 2 + 400
-/** From the first time buildings give way ever faster and the home guard fades; from the second both cores burn. */
+/** The decisive phase amplifies damage from actual hits, then both cores eventually burn. */
 export const DECISIVE = 300, BURNING = 540
+/** A paid camp order. Its road needs a live scouting party to direct building fire. */
+export const SIEGE = { after: 165, price: 140, prepare: 10, duration: 34, cooldown: 70, scouts: 6, repairDelay: 5 } as const
+export interface Siege {
+  camp: number; lane: number; starts: number; until: number; ready: number
+  target: number; spotted: boolean; broken: boolean
+}
 const CELL = 2.5, GW = Math.ceil(W / CELL), GH = Math.ceil(H / CELL)
 /** An idle building falls apart in about this many seconds without repairs. */
 const WEAR_SECONDS = 185
@@ -97,6 +103,7 @@ export interface SideState {
   resortReady: Record<string, number>
   builds: readonly string[] | null; aids: readonly string[]
   count: number; power: number
+  siege?: Siege
   stats: { made: number; lost: number; razed: number; ruined: number; earned: number; spent: number; aids: number; skills: number }
 }
 export interface Strike { look: Weapon['look']; side: Side; x0: number; y0: number; x: number; y: number; from: number; launched: number; lands: number
@@ -115,20 +122,16 @@ export const waiting = (s: Struct) => s.queue.slice(1).reduce((sum, p) => sum + 
 /** Towers stand on the side the enemy comes from. */
 export const towerX = (s: { x: number; side: number }) => s.x + (s.side ? -2.3 : 2.3)
 
-function mulberry(seed: number) {
-  let a = seed >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0
+export class Battle {
+  readonly field: Field
+  readonly config: BattleConfig
+  private dice: number
+  random() {
+    const a = this.dice = (this.dice + 0x6d2b79f5) >>> 0
     let t = Math.imul(a ^ (a >>> 15), 1 | a)
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
-}
-
-export class Battle {
-  readonly field: Field
-  readonly config: BattleConfig
-  readonly random: () => number
   time = 0
   ticks = 0
   winner: Side | null = null
@@ -191,7 +194,7 @@ export class Battle {
 
   constructor(config: BattleConfig, seed: number) {
     this.config = config
-    this.random = mulberry(seed)
+    this.dice = seed >>> 0
     const { twist } = config
     this.speedMod = twist === 'frost' ? .88 : 1
     this.wearMod = twist === 'frost' ? 1.5 : 1
@@ -213,6 +216,25 @@ export class Battle {
       this.garrison(this.sides[side])
     }
     this.survey()
+  }
+
+  /** One structured clone preserves shared targets, slots, posts, typed arrays, sets and spent (Infinity)
+   * cooldowns. Rebuild terrain and routing. Keep last tick's spatial index for orders before the next step. */
+  checkpoint() {
+    const { field, flows, roads, stop, wallAt, fx, drawing, ...state } = this
+    return structuredClone({ version: 1 as const, state })
+  }
+  static resume(save: ReturnType<Battle['checkpoint']>) {
+    if (save?.version !== 1 || !Number.isInteger(save.state?.ticks)) throw new Error('Unsupported battle save')
+    const battle = new Battle(save.state.config, 0)
+    Object.assign(battle, structuredClone(save.state))
+    // Limits and AI comparisons depend on the canonical definition objects.
+    for (const s of battle.structs) if (s.def) {
+      s.def = buildById.get(s.def.id)
+      if (!s.def) throw new Error('Unknown building in save')
+    }
+    battle.survey()
+    return battle
   }
 
   private enlist(side: Side, setup: SideSetup): SideState {
@@ -413,8 +435,10 @@ export class Battle {
   }
   /** What a soldier's blow is worth against the one it hits. */
   private edge(i: number, foe: number, damage: number) {
-    const { mods } = this.sides[this.side[i]], perk = this.broods[this.brood[i]], { armor } = UNITS[this.type[foe]]
-    const worth = damage * (armor === 'heavy' ? mods.pierce + perk.pierce : armor === 'air' ? mods.flak + perk.flak : 1) * (UNITS[this.type[i]].vs?.[armor] ?? 1)
+    const { mods } = this.sides[this.side[i]], perk = this.broods[this.brood[i]], { armor, range } = UNITS[this.type[foe]]
+    const vs = UNITS[this.type[i]].vs
+    const match = armor === 'light' && range > 3 ? vs?.ranged ?? vs?.light : vs?.[armor]
+    const worth = damage * (armor === 'heavy' ? mods.pierce + perk.pierce : armor === 'air' ? mods.flak + perk.flak : 1) * (match ?? 1)
     return perk.finish && this.hp[foe] < this.max[foe] * PERK.weak ? worth * (1 + perk.finish) : worth
   }
   /** Frost and fire that come with a hit. The stronger one stays. */
@@ -493,6 +517,8 @@ export class Battle {
     if (!s.alive || this.time < own.safeUntil) return
     if (this.time < own.guardUntil) amount *= .55
     if (s.kind === 'core' && this.stands(own.side)) amount *= STAND.hurt
+    // Only actual hits benefit. Core fire and the late tie-break keep their original clocks.
+    if (this.time > PERIL.after && s.kind !== 'core') amount *= 1 + Math.min(1, (this.time - PERIL.after) / 125)
     amount *= 1 + Math.max(0, (this.time - DECISIVE) / 30) * .3
     s.hp -= amount
     s.hurtAt = this.time
@@ -500,6 +526,7 @@ export class Battle {
   }
   private raze(s: Struct, byEnemy: boolean) {
     s.alive = false; s.hp = 0
+    this.breakSiege(s)
     // Crystals for work that had not begun are still in the purse.
     this.sides[s.side].gold += waiting(s)
     s.queue = []
@@ -666,14 +693,71 @@ export class Battle {
     if (!s.alive || s.slot < 0) return 'unknown'
     this.sides[s.side].gold += this.refund(s)
     s.alive = false
+    this.breakSiege(s)
     this.slots[s.side][s.slot].struct = null
     this.structs = this.structs.filter(other => other !== s)
     this.note('mend', s.x, s.y, s.side, 0, 0, 'demolish')
     return null
   }
+  /** A dispatch is tied to one camp, never to its replacement on the same site. */
+  siegeState(side: Side, site: number, lane: number): Outcome {
+    const own = this.sides[side], camp = this.slots[side][site]?.struct
+    if (this.winner !== null) return 'over'
+    if (camp?.kind !== 'camp' || !this.field.lanes[lane] || !Number.isInteger(lane)) return 'unknown'
+    if (this.time < (own.siege?.ready ?? SIEGE.after)) return 'cooling'
+    if (this.camps(side) < 2) return 'camps'
+    if (this.time < Math.max(own.jamUntil, camp.jamUntil)) return 'busy'
+    return own.gold < SIEGE.price ? 'gold' : null
+  }
+  besiege(side: Side, site: number, lane: number): Outcome {
+    const why = this.siegeState(side, site, lane)
+    if (why) return why
+    const camp = this.slots[side][site].struct!, starts = this.time + SIEGE.prepare
+    this.pay(side, SIEGE.price)
+    camp.lane = lane
+    this.sides[side].siege = { camp: camp.id, lane, starts, until: starts + SIEGE.duration,
+      ready: this.time + SIEGE.cooldown, target: -1, spotted: false, broken: false }
+    return null
+  }
+  private breakSiege(s: Struct) {
+    const siege = this.sides[s.side].siege
+    if (siege?.camp === s.id && this.time < siege.until) {
+      siege.broken = true; siege.spotted = false; siege.target = -1
+    }
+  }
+  assault(side: Side) {
+    const own = this.sides[side], siege = own.siege
+    if (!siege || siege.broken || this.time < siege.starts || this.time >= siege.until || this.time < own.jamUntil) return
+    const camp = this.structById(siege.camp)
+    if (camp && camp.jamUntil <= this.time) return siege
+  }
+  /** Forward observers on this road can concentrate existing batteries. The core is never marked. */
+  private spot(side: Side) {
+    const siege = this.assault(side)
+    if (!siege) return
+    let power = 0
+    for (let i = 0; i < this.top && power < SIEGE.scouts; i++) {
+      if (this.alive[i] && this.side[i] === side && this.lane[i] === siege.lane &&
+          (side ? W - this.x[i] : this.x[i]) >= W / 2 - 4) power += UNITS[this.type[i]].bounty
+    }
+    siege.spotted = power >= SIEGE.scouts
+    if (!siege.spotted || this.structById(siege.target)) return
+    const y = this.field.lanes[siege.lane].way[0][1]
+    let best = Infinity
+    siege.target = -1
+    for (const s of this.structs) {
+      if (s.side === side || !s.alive || (s.kind !== 'camp' && s.kind !== 'battery')) continue
+      const score = Math.abs(s.y - y) + Math.abs(s.x - W / 2) * .5 + 10 * s.hp / s.max + (s.kind === 'camp' ? 0 : 6)
+      if (score < best) { best = score; siege.target = s.id }
+    }
+  }
+  underFire(s: Struct) {
+    return this.time > PERIL.after && s.hurtAt >= PERIL.after && this.time < s.hurtAt + SIEGE.repairDelay
+  }
+  repairShare(s: Struct) { return this.underFire(s) ? .12 : HAND_REPAIR }
   /** What the next hammer blow by hand costs. */
   repairPrice(s: Struct) {
-    const share = Math.min(HAND_REPAIR, 1 - s.hp / s.max)
+    const share = Math.min(this.repairShare(s), 1 - s.hp / s.max)
     return Math.max(1, Math.round(this.worth(s) * REPAIR_SHARE * share * this.sides[s.side].mods.thrift))
   }
   private worth(s: Struct) { return s.wall ? 150 : s.invested }
@@ -685,7 +769,7 @@ export class Battle {
     const price = this.repairPrice(s)
     if (this.sides[s.side].gold < price) return 'gold'
     this.pay(s.side, price)
-    s.hp = Math.min(s.max, s.hp + s.max * HAND_REPAIR)
+    s.hp = Math.min(s.max, s.hp + s.max * this.repairShare(s))
     s.mendedAt = this.time
     this.note('mend', s.x, s.y, s.side, 1, 0, 'hand', s.id)
     return null
@@ -956,7 +1040,7 @@ export class Battle {
       if (fallen.hp <= 0) { this.raze(fallen, true); return }
     }
     for (const own of this.sides) { this.rally(own); this.garrison(own) }
-    this.guard = HOME_GUARD + (1 - HOME_GUARD) * Math.max(0, Math.min(1, (this.time - DECISIVE) / 150))
+    this.guard = HOME_GUARD + (1 - HOME_GUARD) * Math.max(0, Math.min(1, (this.time - PERIL.after) / 165))
     for (const s of [...this.structs]) {
       if (!s.alive) continue
       const own = this.sides[s.side]
@@ -1015,6 +1099,7 @@ export class Battle {
     this.note('relief', core.x, core.y, own.side, sent)
   }
   private mend(s: Struct, rate: number) {
+    if (this.underFire(s)) return
     const share = s.hp / s.max
     if (share < .82) s.mending = true
     if (share >= .995) s.mending = false
@@ -1071,6 +1156,7 @@ export class Battle {
   }
   private batteries() {
     for (const own of this.sides) {
+      if (own.siege && this.ticks % 6 === 0) this.spot(own.side)
       const core = own.core, stand = this.stands(own.side)
       this.turrets[own.side] += STEP
       if (this.turrets[own.side] >= (stand ? STAND.pace : 1)) {
@@ -1157,6 +1243,13 @@ export class Battle {
     return best
   }
   private aim(s: Struct, weapon: Weapon): { x: number; y: number; struct: Struct | null } | null {
+    const siege = this.assault(s.side)
+    if (siege?.spotted && weapon.raze) {
+      const target = this.structById(siege.target)
+      if (target && Math.hypot(target.x - s.x, target.y - s.y) <= weapon.range &&
+          (weapon.prey !== 'batteries' || target.kind === 'battery') &&
+          (weapon.prey !== 'camps' || target.kind === 'camp')) return { x: target.x, y: target.y, struct: target }
+    }
     const foes = this.structs.filter(o => o.alive && o.side !== s.side && !o.wall)
     const pick = (kinds: StructKind[]) => {
       const list = foes.filter(o => kinds.includes(o.kind) && Math.hypot(o.x - s.x, o.y - s.y) <= weapon.range)
@@ -1245,6 +1338,7 @@ export class Battle {
 
   private troops() {
     const { x, y, px, py, side: sides, type: types } = this
+    const blue = this.assault(0), red = this.assault(1)
     const buildings = this.structs.filter(s => !s.wall)
     const targets: [Struct[], Struct[]] = [this.structs.filter(s => s.side === 1), this.structs.filter(s => s.side === 0)]
     const byId = new Map(this.structs.map(s => [s.id, s]))
@@ -1280,6 +1374,8 @@ export class Battle {
       }
       let speed = def.speed * own.mods.speed * (air ? 1 : this.speedMod)
       let rate = own.mods.damage * PACE
+      const column = (side ? red : blue)?.lane === this.lane[i]
+      if (column) { speed *= 1.18; rate *= 1.25 }
       if (this.time < own.rageUntil) { rate *= 1 + own.rageBy; speed *= 1 + own.rushBy }
       if (brood) { speed *= 1 + perk.speed; rate *= 1 + perk.damage; if (perk.rage) rate *= 1 + perk.rage * (1 - Math.max(0, this.hp[i]) / this.max[i]) }
       if (this.time < this.drum[i]) { rate *= 1.4 + this.drumBy[i]; speed *= 1 + this.driveBy[i] }
@@ -1313,7 +1409,7 @@ export class Battle {
         if (d <= range + def.r + .35) {
           fighting = 1
           if (def.suicide) { this.hp[i] = 0; this.batter(struct, def.blast![0] * 1.3 * own.mods.blast * own.mods.damage * (1 + perk.damage) * (1 + perk.siege)); continue }
-          this.batter(struct, def.dps * rate * own.mods.siege * (1 + perk.siege) * (def.vs?.building ?? 1) * STEP)
+          this.batter(struct, def.dps * rate * own.mods.siege * (1 + perk.siege) * (def.vs?.building ?? 1) * STEP * (column ? 1.6 : 1))
           if (perk.snag && !struct.wall && struct.kind !== 'core') { struct.snagBy = this.time < struct.snagUntil ? Math.max(struct.snagBy, perk.snag) : perk.snag; struct.snagUntil = this.time + 1.5 }
           if (range > 3) this.shoot(i, struct.x, struct.y)
         } else if (air || struct.wall || this.commit[i] <= this.time) { vx = dx / far * speed; vy = dy / far * speed }
@@ -1395,10 +1491,9 @@ export class Battle {
     return [x, y]
   }
   private shoot(i: number, tx: number, ty: number) {
-    if (!this.drawing) return
-    this.beat[i] += STEP
-    if (this.beat[i] < .7) return
-    this.beat[i] = this.random() * .15
+    // Arrows illustrate continuous damage. Stagger them by soldier and generation without
+    // consuming the simulation's dice or changing the clock used for splash damage.
+    if (!this.drawing || (this.ticks + i * 7 + this.gen[i] * 3) % 10) return
     this.note('shot', this.x[i], this.y[i], this.side[i], tx, ty, '', this.type[i])
   }
   private cleave(i: number, x: number, y: number, r: number, damage: number) {

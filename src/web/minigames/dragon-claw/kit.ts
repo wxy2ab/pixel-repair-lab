@@ -102,6 +102,8 @@ function rehue(color: THREE.Color, [hue, vivid]: readonly [number, number], lit:
 }
 
 const HIDDEN = new Set(['eyes', 'seal'])
+// The pieces are displayed side by side in the Sculta preview. Restore their actual mounts before scale and tilt.
+const REGALIA_MOUNTS: Record<string, [number, number]> = { pike: [-1.9, .5], glaive: [-1.15, .5], sigil: [1, 1.28], corona: [2.5, 1.28] }
 export class Kit {
   private cache = new Map<string, THREE.BufferGeometry>()
   constructor(private readonly shapes: Shapes) {}
@@ -124,6 +126,9 @@ export class Kit {
       const flip = m.determinant() < 0, [ox, oy, oz] = part.pivot ?? part.at ?? [0, 0, 0]
       for (const [joint, pieces] of Object.entries(model)) {
         if (part.j ? !part.j.includes(joint) : HIDDEN.has(joint)) continue
+        const mount = part.m === 'regalia' && REGALIA_MOUNTS[joint]
+        m.setPosition(p)
+        if (mount) m.setPosition(v.set(-mount[0], -mount[1], 0).applyMatrix4(m))
         for (const piece of pieces) {
           const lit = piece.glow ?? 0
           dyed(c.setHex(piece.color), part.dye ?? 'none', joint, lit > .05)

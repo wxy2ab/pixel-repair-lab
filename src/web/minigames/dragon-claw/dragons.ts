@@ -3,7 +3,9 @@
 import * as THREE from 'three'
 import type { Effects } from './fx'
 import type { Dye, Kit } from './kit'
-import { ELEMENT, type Spectacle } from './vfx'
+import { ELEMENT, type Spectacle, type Tail } from './vfx'
+import { dragonFin, type Award } from './wardrobe'
+import type { School } from './types'
 
 type RGB = readonly [number, number, number]
 export const BREATH: Record<string, RGB> = { wyvern: [.42, .72, 1], frost: [.72, .95, 1], black: [.72, .3, 1], drake: [1, .5, .14], bone: [.45, 1, .4], loong: [.5, .85, 1], emperor: [1, .45, .12],
@@ -29,10 +31,11 @@ export class Flyer {
   private readonly phase = Math.random() * 9
   private readonly look: string
 
-  constructor(kit: Kit, private readonly spec: { m: string; dye: Dye; s: number; seat: readonly [number, number, number]; wing: readonly [number, number, number] }, private readonly x: number, private readonly z: number, side: number, look: string, material: THREE.Material) {
+  private wake: Tail | null = null
+  constructor(kit: Kit, private readonly spec: { m: string; dye: Dye; s: number; seat: readonly [number, number, number]; wing: readonly [number, number, number] }, private readonly x: number, private readonly z: number, side: number, look: string, material: THREE.Material, private readonly livery?: Award) {
     this.look = look
     const key = spec.m + spec.dye
-    this.body = new THREE.Mesh(kit.build([{ m: spec.m, j: ['body'], dye: spec.dye }], key + 'body'), material)
+    this.body = new THREE.Mesh(kit.build([{ m: spec.m, j: ['body'], dye: spec.dye }, ...dragonFin(livery, spec.m)], key + 'body' + (livery?.id ?? '')), material)
     const wing = kit.build([{ m: spec.m, j: ['wing'], dye: spec.dye }], key + 'wing'), left = kit.build([{ m: spec.m, j: ['wing'], dye: spec.dye, s: [-1, 1, 1] }], key + 'left')
     this.wings = [new THREE.Mesh(wing, material), new THREE.Mesh(left, material)]
     this.wings[0].position.set(spec.wing[0], spec.wing[1], spec.wing[2]); this.wings[1].position.set(-spec.wing[0], spec.wing[1], spec.wing[2])
@@ -44,8 +47,10 @@ export class Flyer {
     this.rest = side ? -.7 : .7; this.yaw = this.rest
   }
   /** A higher nest carries a bigger dragon. */
-  grow(k: number, lift: number) {
-    const { s, seat } = this.spec
+  grow(k: number, lift: number, kit: Kit, rank: number, school?: School) {
+    const { s, seat, m, dye } = this.spec
+    if (rank >= 2) this.body.geometry = kit.build([{ m, dye, j:['body'] }, ...dragonFin(this.livery, m, rank, school, this.rest < 0)],
+      m + dye + 'body' + (this.livery?.id ?? '') + rank + (school ?? ''))
     this.body.scale.setScalar(s * (1 + (k - 1) * 1.6))
     this.seat.set(this.x + seat[0] * k, seat[1] * k + lift, this.z + seat[2] * k)
   }
@@ -69,6 +74,15 @@ export class Flyer {
     else { this.at.copy(this.seat); flying = false }
     _a.subVectors(this.at, this.last)
     const speed = _a.length() / Math.max(dt, .001), want = flying && speed > .5 ? Math.atan2(_a.x, _a.z) : this.rest
+    if (dt > 0 && flying && speed > 14 && !vfx.calm) {
+      const { x, y, z } = this.at, element = this.livery?.element ?? ELEMENT[this.look]
+      this.wake ??= vfx.tail(this.last.x, this.last.y, this.last.z, element, this.livery?.cut ? .87 : .46)
+      this.wake?.to(x, y, z, dt)
+      if (this.livery?.cut) vfx.shed(x, y, z, element, dt * 13, .63)
+    } else if (dt > 0 || vfx.calm) {
+      this.wake?.end()
+      this.wake = null
+    }
     let turn = want - this.yaw
     turn -= Math.round(turn / (Math.PI * 2)) * Math.PI * 2
     const step = turn * Math.min(1, dt * (flying ? 11 : 4))
@@ -92,7 +106,7 @@ export class Flyer {
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw), x = this.at.x + sin * 1.3, y = this.at.y + .1, z = this.at.z + cos * 1.3, tx = this.aim.x + sin * 2.6, tz = this.aim.z + cos * 2.6
     if (vfx.calm) fx.stream(x, y, z, tx, .4, tz, dt * 170, BREATH[this.look], 1.5, .28, 1.2); else vfx.breath(x, y, z, tx, .4, tz, ELEMENT[this.look], dt * 190, 1, .16)
   }
-  dispose() { this.shade.material.dispose() }
+  dispose() { this.wake?.end(); this.shade.material.dispose() }
 }
 
 const LINKS = 15
@@ -107,9 +121,9 @@ export class Loong {
   private sweep: { x: number; from: number; to: number; seconds: number } | null = null
   over = false
 
-  constructor(kit: Kit, dye: Dye, private readonly size: number, private readonly nest: { x: number; z: number } | null, private readonly look: string, material: THREE.Material) {
+  constructor(kit: Kit, dye: Dye, private readonly size: number, private readonly nest: { x: number; z: number } | null, private readonly look: string, material: THREE.Material, private readonly livery?: Award) {
     const key = 'loong' + dye
-    this.head = new THREE.Mesh(kit.build([{ m: 'loong', j: ['head'], dye }], key + 'head'), material)
+    this.head = new THREE.Mesh(kit.build([{ m: 'loong', j: ['head'], dye }, ...dragonFin(livery, 'loong')], key + 'head' + (livery?.id ?? '')), material)
     this.tail = new THREE.Mesh(kit.build([{ m: 'loong', j: ['tail'], dye }], key + 'tail'), material)
     this.links = new THREE.InstancedMesh(kit.build([{ m: 'loong', j: ['seg'], dye }], key + 'seg'), material, LINKS)
     this.legs = new THREE.InstancedMesh(kit.build([{ m: 'loong', j: ['leg'], dye }], key + 'leg'), material, LINKS)
@@ -122,13 +136,19 @@ export class Loong {
     if (nest) { this.orbit(0, this.at); for (let k = 80; k >= 0; k--) this.trail.push(this.orbit(-k * .06, V())) }
   }
   /** Crosses the whole field from top to bottom once, as a summon. */
-  static crossing(kit: Kit, dye: Dye, look: string, material: THREE.Material, now: number, x: number, y: number) {
-    const loong = new Loong(kit, dye, 1.75, null, look, material)
+  static crossing(kit: Kit, dye: Dye, look: string, material: THREE.Material, now: number, x: number, y: number, livery?: Award) {
+    const loong = new Loong(kit, dye, 1.75, null, look, material, livery)
     // The six strikes land between 1.1 and 2 seconds after the call, 4.4 metres apart.
     loong.launched = now; loong.sweep = { x, from: y - 11 - 26 * 1.0, to: y + 11 + 40, seconds: 3.1 }
     loong.at.set(x, 5.4, loong.sweep.from)
     for (let k = 60; k >= 0; k--) loong.trail.push(new THREE.Vector3(x, 5.4, loong.sweep.from - k * .5))
     return loong
+  }
+  grow(kit: Kit, rank: number, school?: School) {
+    if (rank < 2) return
+    const red = this.look === 'emperor', dye = red ? 'crimson' : 'none'
+    this.head.geometry = kit.build([{ m:'loong', dye, j:['head'] }, ...dragonFin(this.livery,'loong',rank,school,red)],
+      'loonghead' + dye + (this.livery?.id ?? '') + rank + (school ?? ''))
   }
   private orbit(now: number, out: THREE.Vector3) {
     const a = now * .95
@@ -160,6 +180,7 @@ export class Loong {
       if (t > this.flight - .4) breathe(this.at.x, this.at.y - .2, this.at.z, this.aim.x + (this.aim.x - this.c.x) * .22, this.aim.z + (this.aim.z - this.c.z) * .22, vfx.calm ? 300 : 200, 2.2)
     } else if (t < this.flight + this.away) { this.orbit(this.launched + this.flight + this.away, _b); bezier(this.at, this.aim, this.home, this.turn, _b, (t - this.flight) / this.away) }
     else this.orbit(now, this.at)
+    if (this.livery && dt > 0 && !vfx.calm) vfx.shed(this.at.x, this.at.y, this.at.z, this.livery.element, dt * 22, 1)
     const front = this.trail[this.trail.length - 1]
     if (!front || front.distanceTo(this.at) > .12) { this.trail.push(this.at.clone()); if (this.trail.length > 400) this.trail.splice(0, 100) }
     this.string(now)

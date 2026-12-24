@@ -69,6 +69,7 @@ type Group = keyof typeof groups
 const fullGames: Partial<Record<MiniGameId, string>> = {
   'hero-towers': 'games/hero-towers/index.html',
   'horde-rush': 'games/horde-rush/index.html',
+  'dragon-claw': 'games/dragon-claw/index.html',
 }
 const categories: Record<MiniGameId, Exclude<Group, 'all' | 'favorites' | 'full'>> = {
   '1024': 'puzzle', sudoku: 'puzzle', kenken: 'puzzle', 'glyph-garden': 'puzzle', 'sort-stack': 'puzzle', 'merge-bakery': 'puzzle', 'firefly-glen': 'puzzle',
@@ -92,7 +93,9 @@ function cover(game: typeof games[number]) {
     src={new URL('../../../games/horde-rush/art/hero.webp', import.meta.url).href} alt="" />
   if (game.id === 'hero-towers') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={new URL('../../../games/hero-towers/art/keyart.webp', import.meta.url).href} alt="" />
-  if (game.id === 'dragon-claw' || game.id === 'firefly-glen') return <img className="mini-cover mini-cover-art" loading="lazy"
+  if (game.id === 'dragon-claw') return <img className="mini-cover mini-cover-art" loading="lazy"
+    src={new URL('../../../games/dragon-claw/art/ford.webp', import.meta.url).href} alt="" />
+  if (game.id === 'firefly-glen') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={import.meta.env.BASE_URL + 'minigames/' + game.id + '/cover.webp'} alt="" />
   return 'layout' in game || game.id === 'glyph-garden' || game.id === 'gate-legion' || game.id === 'sky-runner'
     ? <img className="mini-cover mini-cover-art" loading="lazy" src={import.meta.env.BASE_URL + 'minigames/opengame/' + game.id + '.webp'} alt="" />
@@ -128,7 +131,8 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
   const mode = stage ? { level: stage.scenario, onComplete } : cardTable ? { onComplete } : {}
   function galleryGame(game: typeof games[number]) {
     const list = campaigns[game.id]
-    const full = fullGames[game.id]
+    // Keep the quick battle on the original action shelf as well as the classic link on Full Games.
+    const full = game.id === 'dragon-claw' && group !== 'full' ? undefined : fullGames[game.id]
     const free = list && freeGames.has(game.id)
     const last = list && !free ? resumeStage(list, recent[game.id], cleared) : undefined
     const count = list?.filter(item => cleared.has(item.id)).length ?? 0
@@ -143,7 +147,10 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
           <h2>{game[locale]}</h2>
           {group === 'full' && game.id === 'hero-towers' && <b>{zh ? '烽火之誓' : 'Oath of the Beacons'}</b>}
           {group === 'full' && game.id === 'horde-rush' && <b>{zh ? '烽火归途' : 'Road of Embers'}</b>}
+          {group === 'full' && game.id === 'dragon-claw' && <b>{zh ? '断流之誓' : 'Oath of the Sundering'}</b>}
           <p>{game.rule[zh ? 0 : 1]}</p>
+          {group === 'full' && game.id === 'dragon-claw' && <p>{zh ? '从两军视角走完十章战役，识破敌将调兵，在无尽远征中选择下一处战场。' :
+            'Play both sides of a ten-chapter war, read enemy maneuvers and choose your route on an endless expedition.'}</p>}
           {group === 'full' && game.id === 'hero-towers' && <p>{zh ? '挑战支线任务，收集首领图鉴，在成就殿领取奖励。' :
             'Take on side quests, fill your boss codex and claim rewards in the Hall of Achievements.'}</p>}
           {group === 'full' && game.id === 'horde-rush' && <p>{zh ? '从双桥镇启程，收集战旗和首领图鉴，挑战十道军令与无尽大军。' :
@@ -193,6 +200,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
     <a className="mini-back" href="#minigames"><Icon name="previous" />{zh ? '返回小游戏' : 'All mini games'}</a>
     {current.id === 'hero-towers' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开英雄塔防独立版' : 'Open standalone Hero Towers'}<Icon name="next" /></a>}
     {current.id === 'horde-rush' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开军团塔防独立版' : 'Open standalone Legion TD'}<Icon name="next" /></a>}
+    {current.id === 'dragon-claw' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开龙爪军团独立版' : 'Open standalone Dragon Claw Legion'}<Icon name="next" /></a>}
     {'layout' in current ? <>
       <h1>{current[locale]}</h1>{campaign}
       <Suspense fallback={loading}><OpenGamePlayer game={current} locale={locale} stage={stage} nextHref={nextHref} onComplete={mode.onComplete} /></Suspense>

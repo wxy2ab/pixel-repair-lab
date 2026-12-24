@@ -1,0 +1,153 @@
+// Run with node --import tsx tests/dragon-claw-rebalance-story.mjs.
+// Recheck the previous winning openings and the fixed rush on every main mission.
+// Add --siege to replay just the 75 rebalance victories and find alternatives for any losses.
+import assert from 'node:assert/strict'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
+import { simulate } from '../scripts/bench-dragon-claw.mjs'
+import { RedColumn } from '../scripts/dragon-claw-red.mjs'
+import { campaignInfo, campaignLevel, objectiveState } from '../src/web/minigames/dragon-claw/campaign.ts'
+import { generalFor } from '../src/web/minigames/dragon-claw/generals.ts'
+import { STEP } from '../src/web/minigames/dragon-claw/engine.ts'
+import { opening, openings } from './dragon-claw-dispatches.mjs'
+
+const folder = new URL('../games/dragon-claw/balance/', import.meta.url)
+const siege = isMainThread ? process.argv.includes('--siege') : workerData.siege
+const out = new URL(siege ? 'siege/story-replay.jsonl' : 'rebalance/story-replay.jsonl', folder)
+assert.ok(!siege || !process.argv.includes('--explore'), 'Run --explore separately')
+
+function fight(spec, strategy, plan) {
+  const orders = []
+  const checkpoints = []
+  let progress
+  function goal(level, battle) {
+    if (siege && battle.ticks >= Math.round(120 / STEP) && battle.ticks % Math.round(60 / STEP) === 0) {
+      checkpoints.push({
+        time: Math.round(battle.time), front: +battle.front.toFixed(2),
+        sides: battle.sides.map(s => ({
+          count: s.count, razed: s.stats.razed, lost: s.stats.lost, core: +(s.core.hp / s.core.max).toFixed(3),
+        })),
+      })
+    }
+    if (level.n < 56) return { failed: false }
+    const state = objectiveState(level, battle)
+    progress = state.progress
+    return state
+  }
+  const player = plan ? opening(plan, orders) : undefined
+  const row = simulate(spec, strategy, siege || spec.n >= 56 ? goal : undefined, player)
+  return { ...row, band: spec.band, orders: orders.length ? orders : undefined, objective: progress, ...(siege && { checkpoints }) }
+}
+
+function replay({ n, previous }) {
+  const info = campaignInfo(n), spec = { ...campaignLevel(n), grand: info.finale }
+  const { side } = spec
+  const primary = previous[0].strategy
+  const requireRaid = !siege && info.kind === 'main'
+  const backups = info.kind === 'lesson' ? [] : [
+    ...previous.slice(1).map(row => row.strategy),
+    'pilot', 'mixed', 'handoff', 'reserve', 'raid', 'slow', 'flank',
+    ...(side ? ['watch', 'drought', 'command', 'wings', 'starve'] : []),
+    ...(Array.isArray(openings[n]) ? ['dispatch'] : []),
+  ]
+  const strategies = new Set([primary, ...(requireRaid ? ['raid'] : []), ...backups])
+  let cleared = false, attempt = 0
+  for (const strategy of strategies) {
+    if (cleared && !(requireRaid && strategy === 'raid')) break
+    const before = previous.find(row => row.strategy === strategy)
+    const plan = strategy === 'dispatch' ? before?.plan ?? openings[n] : undefined
+    const row = fight(spec, strategy, plan)
+    assert.equal(row.seed, spec.seed)
+    assert.equal(row.side, side)
+    assert.equal(row.map, spec.config.map)
+    for (const [s, setup] of spec.config.sides.entries()) {
+      assert.equal(row.sides[s].start, setup.gold)
+      assert.equal(row.sides[s].eco, setup.eco)
+    }
+    if (n >= 56) assert.ok(row.objective.zh)
+    if (n > 5) assert.equal(row.commander, generalFor(spec).id)
+    if (row.won) {
+      assert.equal(row.sides[1 - side].core, 0)
+      assert.ok(!row.failed)
+      cleared = true
+    }
+    parentPort.postMessage({ ...row, attempt: ++attempt, oldWinSeconds: before?.time })
+  }
+}
+
+function references(file) {
+  const raw = readFileSync(new URL(file + '.jsonl', folder), 'utf8')
+  return raw.trim().split('\n').map(line => JSON.parse(line)).filter(row => row.won)
+}
+
+if (!isMainThread) {
+  parentPort.on('message', job => {
+    if (!job) return parentPort.close()
+    replay(job)
+    parentPort.postMessage(null)
+  })
+} else if (process.argv.includes('--explore')) {
+  // Check whether an opening that wins on one field also works on another.
+  mkdirSync(new URL('./', out), { recursive: true })
+  const alternatives = [
+    'blockade,talons,galers,airdrop,galers,talons', 'talons,galers,galers,wyverns',
+    'airdrop,talons,galers,core,blockade,rams,famine,statues,galers',
+    'airdrop,galers,talons,guild,blockade,galers,statues,core,rams',
+    'talons,galers,core,airdrop,core,core', 'galers,talons,wyverns,core,blacks',
+    'famine,talons,galers,wyverns', 'blockade,talons,talons,galers,airdrop,galers,core,statues,rams',
+    'talons,talons,galers', 'talons,galers,core,rams',
+  ]
+  const record = (n, plans) => {
+    const rows = plans.map(ids => fight(campaignLevel(n), 'orders-' + ids, ids.split(',')))
+    writeFileSync(new URL('story-' + n + '-exploration.jsonl', out), rows.map(row => JSON.stringify(row)).join('\n') + '\n')
+    return rows.filter(row => row.won).map(row => row.strategy.slice('orders-'.length))
+  }
+  const successful = record(70, alternatives)
+  console.log('Winning siege orders', successful)
+  console.log('Winning orders in famine', record(19, successful))
+  const column = simulate(campaignLevel(52), 'column', undefined, (_, b, spec, aide) => new RedColumn(b, spec.side, aide), true)
+  writeFileSync(new URL('story-52-column.jsonl', out), JSON.stringify(column) + '\n')
+  console.log('Red expedition opening on 52', column.won, column.time)
+} else {
+  const old = siege ? references('rebalance/story-replay')
+    : ['story-6-55-raid', 'tactics', 'economy', 'story-1-55-pilot', 'story-56-75-pilot', 'dispatches'].flatMap(references)
+  const jobs = Array.from({ length: 75 }, (_, i) => {
+    const n = i + 1, spec = campaignLevel(n)
+    const previous = old
+      .filter(row => row.n === n && row.seed === spec.seed && row.side === spec.side && row.map === spec.config.map)
+      .map(row => ({ strategy: row.strategy ?? 'dispatch', time: row.time, plan: row.orders?.map(o => o.command) }))
+    assert.ok(previous.length, 'Missing pre-change victory for ' + n)
+    if (siege) assert.equal(previous.length, 1)
+    return { n, previous }
+  })
+  // Spread the slower battles across the three workers. Sort the final log for repeatable comparisons.
+  jobs.sort((a, b) => b.previous[0].time - a.previous[0].time)
+  mkdirSync(new URL('./', out), { recursive: true })
+  const rows = []
+  let next = 0
+  await Promise.all(Array.from({ length: 3 }, () => new Promise((resolve, reject) => {
+    const worker = new Worker(new URL(import.meta.url), { execArgv: ['--import', 'tsx'], workerData: { siege } })
+    worker.postMessage(jobs[next++])
+    worker.on('message', row => {
+      if (!row) return worker.postMessage(jobs[next++])
+      rows.push(row)
+      console.log(row.n, row.strategy, row.won ? 'win' : 'loss', row.time, row.failed?.reason ?? '')
+    })
+    worker.on('error', reject)
+    worker.on('exit', code => code ? reject(new Error('Worker exit ' + code)) : resolve())
+  })))
+  rows.sort((a, b) => a.n - b.n || a.attempt - b.attempt)
+  writeFileSync(out, rows.map(row => JSON.stringify(row)).join('\n') + '\n')
+  const missed = jobs.filter(job => !rows.some(row => row.n === job.n && row.won)).map(job => job.n)
+  console.log('Victories on previous openings', rows.filter(row => row.attempt === 1 && row.won).length, '/75')
+  if (!siege) for (const side of [0, 1]) {
+    const raid = rows.filter(row => row.n > 5 && row.n <= 55 && row.side === side && row.strategy === 'raid')
+    assert.equal(raid.length, 25)
+    console.log('Raid victories on side', side, raid.filter(row => row.won).length, '/25')
+    // The first main mission on each side has not unlocked its main assault camp yet.
+    const rush = raid.filter(row => row.sides[side].opening.filter(([, id]) => id === (side ? 'bombers' : 'wolves')).length >= 2)
+    console.log(side ? 'Multiple bomb works' : 'Twin stables', rush.filter(row => row.won).length, '/', rush.length)
+  }
+  assert.deepEqual(missed, [], 'Missions needing new strategies: ' + missed.join(', '))
+  if (siege) await import('./dragon-claw-siege-report.mjs')
+}

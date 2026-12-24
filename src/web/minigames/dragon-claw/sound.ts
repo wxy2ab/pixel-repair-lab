@@ -254,7 +254,7 @@ export class Orchestra {
       tremor.connect(depth).connect(beat.gain); tremor.start(at); tremor.stop(end); last = envelope.connect(beat); chain.push(beat, depth)
     }
     last.connect(into); source.stop(end); this.ends.push(end)
-    source.onended = () => { source.disconnect(); tremor?.disconnect(); for (const node of chain) node.disconnect(); done() }
+    source.onended = () => { source.onended = null; source.disconnect(); tremor?.disconnect(); for (const node of chain) node.disconnect(); done() }
   }
   /** The murmur of the fight: shouts and trampling as one, louder the more are in it. 0 is silence. */
   murmur(level: number, when = this.audio.currentTime) {

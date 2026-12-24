@@ -1,0 +1,5217 @@
+{
+  "all": {
+    "before": {
+      "n": 125,
+      "playerWins": 56,
+      "blueWins": 49,
+      "fastWins": 1,
+      "time": 418.6,
+      "p90": 660.93,
+      "peak": 1166,
+      "thousand": 88,
+      "tier4": 20,
+      "blueTier4": 4,
+      "redTier4": 17,
+      "over450": 47,
+      "burning": 32,
+      "burnFinish": 20,
+      "noHitsInBurn": 13,
+      "noHitsBeforeBurn": 17,
+      "medianIdle": 169,
+      "medianCentral": 88,
+      "medianLongest": 170.93,
+      "stalled120": 78,
+      "orders": 0,
+      "withOrders": 0,
+      "refits": 0,
+      "bySide": [
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        },
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        }
+      ],
+      "interrupted": 0,
+      "withTargets": 0,
+      "withHits": 0,
+      "withRaze": 0,
+      "firstCoreMedian": 292.27,
+      "frames": {
+        "120": {
+          "active": 124,
+          "noCoreDamage": 89,
+          "noRaze": 61,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 348,
+          "medianLoss": 2188.5
+        },
+        "240": {
+          "active": 112,
+          "noCoreDamage": 76,
+          "noRaze": 43,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 666.5,
+          "medianLoss": 8025
+        },
+        "360": {
+          "active": 92,
+          "noCoreDamage": 50,
+          "noRaze": 35,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 835.5,
+          "medianLoss": 17810.5
+        },
+        "450": {
+          "active": 47,
+          "noCoreDamage": 28,
+          "noRaze": 22,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 842,
+          "medianLoss": 26756
+        },
+        "540": {
+          "active": 32,
+          "noCoreDamage": 17,
+          "noRaze": 11,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 917.5,
+          "medianLoss": 37802
+        }
+      }
+    },
+    "first": {
+      "n": 125,
+      "playerWins": 52,
+      "blueWins": 41,
+      "fastWins": 1,
+      "time": 365.33,
+      "p90": 498.4,
+      "peak": 938,
+      "thousand": 48,
+      "tier4": 13,
+      "blueTier4": 2,
+      "redTier4": 12,
+      "over450": 20,
+      "burning": 9,
+      "burnFinish": 7,
+      "noHitsInBurn": 3,
+      "noHitsBeforeBurn": 4,
+      "medianIdle": 131,
+      "medianCentral": 64,
+      "medianLongest": 125,
+      "stalled120": 63,
+      "orders": 650,
+      "withOrders": 116,
+      "refits": 85,
+      "bySide": [
+        {
+          "orders": 318,
+          "active": 306,
+          "interrupted": 21,
+          "withTargets": 279,
+          "withHits": 45,
+          "withRaze": 27,
+          "builds": {
+            "rams": 45,
+            "titans": 1,
+            "blacks": 2
+          }
+        },
+        {
+          "orders": 332,
+          "active": 322,
+          "interrupted": 7,
+          "withTargets": 290,
+          "withHits": 168,
+          "withRaze": 88,
+          "builds": {
+            "boars": 31,
+            "bones": 4,
+            "magmas": 2
+          }
+        }
+      ],
+      "interrupted": 28,
+      "withTargets": 569,
+      "withHits": 213,
+      "withRaze": 115,
+      "firstCoreMedian": 246.33,
+      "frames": {
+        "120": {
+          "active": 124,
+          "noCoreDamage": 89,
+          "noRaze": 61,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 348,
+          "medianLoss": 2188.5
+        },
+        "240": {
+          "active": 108,
+          "noCoreDamage": 66,
+          "noRaze": 40,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 620.5,
+          "medianLoss": 7769
+        },
+        "360": {
+          "active": 66,
+          "noCoreDamage": 32,
+          "noRaze": 22,
+          "rams": 27,
+          "bothMax": 0,
+          "medianPopulation": 680.5,
+          "medianLoss": 16773.5
+        },
+        "450": {
+          "active": 20,
+          "noCoreDamage": 10,
+          "noRaze": 10,
+          "rams": 13,
+          "bothMax": 0,
+          "medianPopulation": 697,
+          "medianLoss": 24413.5
+        },
+        "540": {
+          "active": 9,
+          "noCoreDamage": 4,
+          "noRaze": 2,
+          "rams": 6,
+          "bothMax": 0,
+          "medianPopulation": 745,
+          "medianLoss": 29972
+        }
+      }
+    },
+    "spires": {
+      "n": 125,
+      "playerWins": 54,
+      "blueWins": 41,
+      "fastWins": 1,
+      "time": 365.33,
+      "p90": 504.33,
+      "peak": 935,
+      "thousand": 47,
+      "tier4": 29,
+      "blueTier4": 12,
+      "redTier4": 27,
+      "over450": 23,
+      "burning": 9,
+      "burnFinish": 4,
+      "noHitsInBurn": 2,
+      "noHitsBeforeBurn": 6,
+      "medianIdle": 131,
+      "medianCentral": 64,
+      "medianLongest": 125,
+      "stalled120": 63,
+      "orders": 644,
+      "withOrders": 116,
+      "refits": 105,
+      "bySide": [
+        {
+          "orders": 314,
+          "active": 303,
+          "interrupted": 18,
+          "withTargets": 276,
+          "withHits": 61,
+          "withRaze": 26,
+          "builds": {
+            "rams": 45,
+            "core": 10,
+            "blacks": 1
+          }
+        },
+        {
+          "orders": 330,
+          "active": 319,
+          "interrupted": 6,
+          "withTargets": 285,
+          "withHits": 176,
+          "withRaze": 93,
+          "builds": {
+            "boars": 31,
+            "core": 13,
+            "bones": 4,
+            "magmas": 1
+          }
+        }
+      ],
+      "interrupted": 24,
+      "withTargets": 561,
+      "withHits": 237,
+      "withRaze": 119,
+      "firstCoreMedian": 246.67,
+      "frames": {
+        "120": {
+          "active": 124,
+          "noCoreDamage": 89,
+          "noRaze": 61,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 348,
+          "medianLoss": 2188.5
+        },
+        "240": {
+          "active": 108,
+          "noCoreDamage": 66,
+          "noRaze": 40,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 620.5,
+          "medianLoss": 7769
+        },
+        "360": {
+          "active": 66,
+          "noCoreDamage": 32,
+          "noRaze": 22,
+          "rams": 27,
+          "bothMax": 0,
+          "medianPopulation": 680.5,
+          "medianLoss": 16773.5
+        },
+        "450": {
+          "active": 23,
+          "noCoreDamage": 11,
+          "noRaze": 11,
+          "rams": 13,
+          "bothMax": 0,
+          "medianPopulation": 733,
+          "medianLoss": 24310
+        },
+        "540": {
+          "active": 9,
+          "noCoreDamage": 6,
+          "noRaze": 2,
+          "rams": 7,
+          "bothMax": 0,
+          "medianPopulation": 723,
+          "medianLoss": 33531
+        }
+      }
+    },
+    "after": {
+      "n": 125,
+      "playerWins": 53,
+      "blueWins": 40,
+      "fastWins": 1,
+      "time": 365.33,
+      "p90": 474.93,
+      "peak": 937,
+      "thousand": 47,
+      "tier4": 12,
+      "blueTier4": 1,
+      "redTier4": 11,
+      "over450": 20,
+      "burning": 5,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 4,
+      "medianIdle": 129,
+      "medianCentral": 60,
+      "medianLongest": 115,
+      "stalled120": 62,
+      "orders": 631,
+      "withOrders": 116,
+      "refits": 112,
+      "bySide": [
+        {
+          "orders": 308,
+          "active": 297,
+          "interrupted": 19,
+          "withTargets": 270,
+          "withHits": 48,
+          "withRaze": 28,
+          "builds": {
+            "rams": 44,
+            "storms": 11,
+            "blacks": 1
+          }
+        },
+        {
+          "orders": 323,
+          "active": 313,
+          "interrupted": 7,
+          "withTargets": 280,
+          "withHits": 165,
+          "withRaze": 90,
+          "builds": {
+            "boars": 31,
+            "meteors": 20,
+            "bones": 4,
+            "magmas": 1
+          }
+        }
+      ],
+      "interrupted": 26,
+      "withTargets": 550,
+      "withHits": 213,
+      "withRaze": 118,
+      "firstCoreMedian": 261.13,
+      "frames": {
+        "120": {
+          "active": 124,
+          "noCoreDamage": 89,
+          "noRaze": 61,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 348,
+          "medianLoss": 2188.5
+        },
+        "240": {
+          "active": 108,
+          "noCoreDamage": 66,
+          "noRaze": 40,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 620.5,
+          "medianLoss": 7769
+        },
+        "360": {
+          "active": 66,
+          "noCoreDamage": 32,
+          "noRaze": 22,
+          "rams": 27,
+          "bothMax": 0,
+          "medianPopulation": 680.5,
+          "medianLoss": 16773.5
+        },
+        "450": {
+          "active": 20,
+          "noCoreDamage": 10,
+          "noRaze": 7,
+          "rams": 12,
+          "bothMax": 0,
+          "medianPopulation": 692,
+          "medianLoss": 24413.5
+        },
+        "540": {
+          "active": 5,
+          "noCoreDamage": 4,
+          "noRaze": 0,
+          "rams": 4,
+          "bothMax": 0,
+          "medianPopulation": 666,
+          "medianLoss": 30932
+        }
+      }
+    },
+    "shorter": 99,
+    "longer": 16,
+    "medianSaved": 42.94,
+    "oldBurnPrevented": 28,
+    "newBurn": 1,
+    "winToLoss": 16,
+    "lossToWin": 13
+  },
+  "medium": {
+    "before": {
+      "n": 100,
+      "playerWins": 53,
+      "blueWins": 46,
+      "fastWins": 1,
+      "time": 425.2,
+      "p90": 660.93,
+      "peak": 1128,
+      "thousand": 63,
+      "tier4": 14,
+      "blueTier4": 4,
+      "redTier4": 11,
+      "over450": 40,
+      "burning": 27,
+      "burnFinish": 17,
+      "noHitsInBurn": 11,
+      "noHitsBeforeBurn": 15,
+      "medianIdle": 175.5,
+      "medianCentral": 85.5,
+      "medianLongest": 178.24,
+      "stalled120": 64,
+      "orders": 0,
+      "withOrders": 0,
+      "refits": 0,
+      "bySide": [
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        },
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        }
+      ],
+      "interrupted": 0,
+      "withTargets": 0,
+      "withHits": 0,
+      "withRaze": 0,
+      "firstCoreMedian": 283.13,
+      "frames": {
+        "120": {
+          "active": 99,
+          "noCoreDamage": 65,
+          "noRaze": 38,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 311,
+          "medianLoss": 2166
+        },
+        "240": {
+          "active": 87,
+          "noCoreDamage": 59,
+          "noRaze": 32,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 638,
+          "medianLoss": 7659
+        },
+        "360": {
+          "active": 77,
+          "noCoreDamage": 42,
+          "noRaze": 27,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 795,
+          "medianLoss": 17292
+        },
+        "450": {
+          "active": 40,
+          "noCoreDamage": 25,
+          "noRaze": 18,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 828.5,
+          "medianLoss": 25495
+        },
+        "540": {
+          "active": 27,
+          "noCoreDamage": 15,
+          "noRaze": 8,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 916,
+          "medianLoss": 36766
+        }
+      }
+    },
+    "first": {
+      "n": 100,
+      "playerWins": 51,
+      "blueWins": 40,
+      "fastWins": 1,
+      "time": 367.2,
+      "p90": 498.4,
+      "peak": 880,
+      "thousand": 37,
+      "tier4": 8,
+      "blueTier4": 2,
+      "redTier4": 7,
+      "over450": 17,
+      "burning": 7,
+      "burnFinish": 5,
+      "noHitsInBurn": 3,
+      "noHitsBeforeBurn": 4,
+      "medianIdle": 130,
+      "medianCentral": 57,
+      "medianLongest": 125.5,
+      "stalled120": 51,
+      "orders": 515,
+      "withOrders": 91,
+      "refits": 68,
+      "bySide": [
+        {
+          "orders": 258,
+          "active": 249,
+          "interrupted": 16,
+          "withTargets": 227,
+          "withHits": 44,
+          "withRaze": 26,
+          "builds": {
+            "rams": 35,
+            "titans": 1,
+            "blacks": 2
+          }
+        },
+        {
+          "orders": 257,
+          "active": 251,
+          "interrupted": 7,
+          "withTargets": 222,
+          "withHits": 123,
+          "withRaze": 64,
+          "builds": {
+            "boars": 26,
+            "bones": 3,
+            "magmas": 1
+          }
+        }
+      ],
+      "interrupted": 23,
+      "withTargets": 449,
+      "withHits": 167,
+      "withRaze": 90,
+      "firstCoreMedian": 235.13,
+      "frames": {
+        "120": {
+          "active": 99,
+          "noCoreDamage": 65,
+          "noRaze": 38,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 311,
+          "medianLoss": 2166
+        },
+        "240": {
+          "active": 84,
+          "noCoreDamage": 50,
+          "noRaze": 28,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 565,
+          "medianLoss": 7410.5
+        },
+        "360": {
+          "active": 56,
+          "noCoreDamage": 25,
+          "noRaze": 17,
+          "rams": 21,
+          "bothMax": 0,
+          "medianPopulation": 662.5,
+          "medianLoss": 16469.5
+        },
+        "450": {
+          "active": 17,
+          "noCoreDamage": 10,
+          "noRaze": 9,
+          "rams": 11,
+          "bothMax": 0,
+          "medianPopulation": 613,
+          "medianLoss": 23621
+        },
+        "540": {
+          "active": 7,
+          "noCoreDamage": 4,
+          "noRaze": 1,
+          "rams": 4,
+          "bothMax": 0,
+          "medianPopulation": 638,
+          "medianLoss": 28054
+        }
+      }
+    },
+    "spires": {
+      "n": 100,
+      "playerWins": 53,
+      "blueWins": 40,
+      "fastWins": 1,
+      "time": 367.2,
+      "p90": 504.33,
+      "peak": 886.5,
+      "thousand": 36,
+      "tier4": 21,
+      "blueTier4": 10,
+      "redTier4": 19,
+      "over450": 20,
+      "burning": 7,
+      "burnFinish": 2,
+      "noHitsInBurn": 2,
+      "noHitsBeforeBurn": 6,
+      "medianIdle": 130,
+      "medianCentral": 57,
+      "medianLongest": 125.5,
+      "stalled120": 51,
+      "orders": 509,
+      "withOrders": 91,
+      "refits": 85,
+      "bySide": [
+        {
+          "orders": 254,
+          "active": 246,
+          "interrupted": 13,
+          "withTargets": 224,
+          "withHits": 54,
+          "withRaze": 25,
+          "builds": {
+            "core": 9,
+            "rams": 35,
+            "blacks": 1
+          }
+        },
+        {
+          "orders": 255,
+          "active": 248,
+          "interrupted": 6,
+          "withTargets": 217,
+          "withHits": 128,
+          "withRaze": 68,
+          "builds": {
+            "boars": 26,
+            "core": 11,
+            "bones": 3
+          }
+        }
+      ],
+      "interrupted": 19,
+      "withTargets": 441,
+      "withHits": 182,
+      "withRaze": 93,
+      "firstCoreMedian": 237.23,
+      "frames": {
+        "120": {
+          "active": 99,
+          "noCoreDamage": 65,
+          "noRaze": 38,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 311,
+          "medianLoss": 2166
+        },
+        "240": {
+          "active": 84,
+          "noCoreDamage": 50,
+          "noRaze": 28,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 565,
+          "medianLoss": 7410.5
+        },
+        "360": {
+          "active": 56,
+          "noCoreDamage": 25,
+          "noRaze": 17,
+          "rams": 21,
+          "bothMax": 0,
+          "medianPopulation": 662.5,
+          "medianLoss": 16469.5
+        },
+        "450": {
+          "active": 20,
+          "noCoreDamage": 11,
+          "noRaze": 10,
+          "rams": 11,
+          "bothMax": 0,
+          "medianPopulation": 683,
+          "medianLoss": 23798
+        },
+        "540": {
+          "active": 7,
+          "noCoreDamage": 6,
+          "noRaze": 1,
+          "rams": 5,
+          "bothMax": 0,
+          "medianPopulation": 711,
+          "medianLoss": 30172
+        }
+      }
+    },
+    "after": {
+      "n": 100,
+      "playerWins": 52,
+      "blueWins": 39,
+      "fastWins": 1,
+      "time": 367.2,
+      "p90": 474.93,
+      "peak": 874.5,
+      "thousand": 36,
+      "tier4": 7,
+      "blueTier4": 1,
+      "redTier4": 6,
+      "over450": 17,
+      "burning": 4,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 4,
+      "medianIdle": 130,
+      "medianCentral": 54,
+      "medianLongest": 125.5,
+      "stalled120": 51,
+      "orders": 500,
+      "withOrders": 91,
+      "refits": 91,
+      "bySide": [
+        {
+          "orders": 250,
+          "active": 242,
+          "interrupted": 14,
+          "withTargets": 220,
+          "withHits": 46,
+          "withRaze": 27,
+          "builds": {
+            "rams": 34,
+            "storms": 9,
+            "blacks": 1
+          }
+        },
+        {
+          "orders": 250,
+          "active": 244,
+          "interrupted": 7,
+          "withTargets": 214,
+          "withHits": 120,
+          "withRaze": 65,
+          "builds": {
+            "boars": 26,
+            "meteors": 18,
+            "bones": 3
+          }
+        }
+      ],
+      "interrupted": 21,
+      "withTargets": 434,
+      "withHits": 166,
+      "withRaze": 92,
+      "firstCoreMedian": 242.27,
+      "frames": {
+        "120": {
+          "active": 99,
+          "noCoreDamage": 65,
+          "noRaze": 38,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 311,
+          "medianLoss": 2166
+        },
+        "240": {
+          "active": 84,
+          "noCoreDamage": 50,
+          "noRaze": 28,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 565,
+          "medianLoss": 7410.5
+        },
+        "360": {
+          "active": 56,
+          "noCoreDamage": 25,
+          "noRaze": 17,
+          "rams": 21,
+          "bothMax": 0,
+          "medianPopulation": 662.5,
+          "medianLoss": 16469.5
+        },
+        "450": {
+          "active": 17,
+          "noCoreDamage": 10,
+          "noRaze": 6,
+          "rams": 10,
+          "bothMax": 0,
+          "medianPopulation": 661,
+          "medianLoss": 23516
+        },
+        "540": {
+          "active": 4,
+          "noCoreDamage": 4,
+          "noRaze": 0,
+          "rams": 3,
+          "bothMax": 0,
+          "medianPopulation": 662,
+          "medianLoss": 30059.5
+        }
+      }
+    },
+    "shorter": 76,
+    "longer": 14,
+    "medianSaved": 50.67,
+    "oldBurnPrevented": 24,
+    "newBurn": 1,
+    "winToLoss": 13,
+    "lossToWin": 12
+  },
+  "bombers-medium": {
+    "before": {
+      "n": 25,
+      "playerWins": 16,
+      "blueWins": 9,
+      "fastWins": 0,
+      "time": 486.07,
+      "p90": 670.33,
+      "peak": 1013,
+      "thousand": 13,
+      "tier4": 3,
+      "blueTier4": 1,
+      "redTier4": 2,
+      "over450": 13,
+      "burning": 11,
+      "burnFinish": 7,
+      "noHitsInBurn": 4,
+      "noHitsBeforeBurn": 6,
+      "medianIdle": 249,
+      "medianCentral": 164,
+      "medianLongest": 199,
+      "stalled120": 18,
+      "orders": 0,
+      "withOrders": 0,
+      "refits": 0,
+      "bySide": [
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        },
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        }
+      ],
+      "interrupted": 0,
+      "withTargets": 0,
+      "withHits": 0,
+      "withRaze": 0,
+      "firstCoreMedian": 269.47,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 16,
+          "noRaze": 14,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 182,
+          "medianLoss": 1980
+        },
+        "240": {
+          "active": 24,
+          "noCoreDamage": 16,
+          "noRaze": 14,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 540,
+          "medianLoss": 6553
+        },
+        "360": {
+          "active": 20,
+          "noCoreDamage": 11,
+          "noRaze": 12,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 698.5,
+          "medianLoss": 15350
+        },
+        "450": {
+          "active": 13,
+          "noCoreDamage": 8,
+          "noRaze": 8,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 780,
+          "medianLoss": 22179
+        },
+        "540": {
+          "active": 11,
+          "noCoreDamage": 6,
+          "noRaze": 5,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 834,
+          "medianLoss": 32080
+        }
+      }
+    },
+    "first": {
+      "n": 25,
+      "playerWins": 18,
+      "blueWins": 7,
+      "fastWins": 0,
+      "time": 385.27,
+      "p90": 576.8,
+      "peak": 748,
+      "thousand": 3,
+      "tier4": 1,
+      "blueTier4": 1,
+      "redTier4": 1,
+      "over450": 7,
+      "burning": 4,
+      "burnFinish": 3,
+      "noHitsInBurn": 1,
+      "noHitsBeforeBurn": 2,
+      "medianIdle": 168,
+      "medianCentral": 115,
+      "medianLongest": 161,
+      "stalled120": 14,
+      "orders": 147,
+      "withOrders": 25,
+      "refits": 21,
+      "bySide": [
+        {
+          "orders": 76,
+          "active": 73,
+          "interrupted": 5,
+          "withTargets": 69,
+          "withHits": 10,
+          "withRaze": 8,
+          "builds": {
+            "rams": 9,
+            "blacks": 2
+          }
+        },
+        {
+          "orders": 71,
+          "active": 70,
+          "interrupted": 1,
+          "withTargets": 67,
+          "withHits": 31,
+          "withRaze": 13,
+          "builds": {
+            "boars": 10
+          }
+        }
+      ],
+      "interrupted": 6,
+      "withTargets": 136,
+      "withHits": 41,
+      "withRaze": 21,
+      "firstCoreMedian": 271.66,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 16,
+          "noRaze": 14,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 182,
+          "medianLoss": 1980
+        },
+        "240": {
+          "active": 23,
+          "noCoreDamage": 13,
+          "noRaze": 12,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 447,
+          "medianLoss": 6388
+        },
+        "360": {
+          "active": 15,
+          "noCoreDamage": 9,
+          "noRaze": 8,
+          "rams": 6,
+          "bothMax": 0,
+          "medianPopulation": 572,
+          "medianLoss": 13457
+        },
+        "450": {
+          "active": 7,
+          "noCoreDamage": 5,
+          "noRaze": 4,
+          "rams": 3,
+          "bothMax": 0,
+          "medianPopulation": 584,
+          "medianLoss": 22261
+        },
+        "540": {
+          "active": 4,
+          "noCoreDamage": 2,
+          "noRaze": 0,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 534,
+          "medianLoss": 26176.5
+        }
+      }
+    },
+    "spires": {
+      "n": 25,
+      "playerWins": 19,
+      "blueWins": 6,
+      "fastWins": 0,
+      "time": 385.27,
+      "p90": 509.07,
+      "peak": 798,
+      "thousand": 1,
+      "tier4": 6,
+      "blueTier4": 3,
+      "redTier4": 6,
+      "over450": 8,
+      "burning": 2,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 1,
+      "medianIdle": 168,
+      "medianCentral": 115,
+      "medianLongest": 161,
+      "stalled120": 14,
+      "orders": 139,
+      "withOrders": 25,
+      "refits": 25,
+      "bySide": [
+        {
+          "orders": 72,
+          "active": 69,
+          "interrupted": 4,
+          "withTargets": 65,
+          "withHits": 10,
+          "withRaze": 6,
+          "builds": {
+            "core": 2,
+            "rams": 8,
+            "blacks": 1
+          }
+        },
+        {
+          "orders": 67,
+          "active": 66,
+          "interrupted": 0,
+          "withTargets": 62,
+          "withHits": 31,
+          "withRaze": 14,
+          "builds": {
+            "boars": 10,
+            "core": 4
+          }
+        }
+      ],
+      "interrupted": 4,
+      "withTargets": 127,
+      "withHits": 41,
+      "withRaze": 20,
+      "firstCoreMedian": 310.53,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 16,
+          "noRaze": 14,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 182,
+          "medianLoss": 1980
+        },
+        "240": {
+          "active": 23,
+          "noCoreDamage": 13,
+          "noRaze": 12,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 447,
+          "medianLoss": 6388
+        },
+        "360": {
+          "active": 15,
+          "noCoreDamage": 9,
+          "noRaze": 8,
+          "rams": 6,
+          "bothMax": 0,
+          "medianPopulation": 572,
+          "medianLoss": 13457
+        },
+        "450": {
+          "active": 8,
+          "noCoreDamage": 5,
+          "noRaze": 4,
+          "rams": 3,
+          "bothMax": 0,
+          "medianPopulation": 623,
+          "medianLoss": 21051
+        },
+        "540": {
+          "active": 2,
+          "noCoreDamage": 1,
+          "noRaze": 0,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 457,
+          "medianLoss": 26005.5
+        }
+      }
+    },
+    "after": {
+      "n": 25,
+      "playerWins": 19,
+      "blueWins": 6,
+      "fastWins": 0,
+      "time": 385.27,
+      "p90": 511.33,
+      "peak": 792,
+      "thousand": 2,
+      "tier4": 1,
+      "blueTier4": 1,
+      "redTier4": 0,
+      "over450": 8,
+      "burning": 1,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 1,
+      "medianIdle": 168,
+      "medianCentral": 115,
+      "medianLongest": 161,
+      "stalled120": 14,
+      "orders": 138,
+      "withOrders": 25,
+      "refits": 29,
+      "bySide": [
+        {
+          "orders": 71,
+          "active": 68,
+          "interrupted": 4,
+          "withTargets": 64,
+          "withHits": 9,
+          "withRaze": 6,
+          "builds": {
+            "rams": 8,
+            "storms": 3,
+            "blacks": 1
+          }
+        },
+        {
+          "orders": 67,
+          "active": 66,
+          "interrupted": 0,
+          "withTargets": 63,
+          "withHits": 29,
+          "withRaze": 13,
+          "builds": {
+            "boars": 10,
+            "meteors": 7
+          }
+        }
+      ],
+      "interrupted": 4,
+      "withTargets": 127,
+      "withHits": 38,
+      "withRaze": 19,
+      "firstCoreMedian": 310.53,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 16,
+          "noRaze": 14,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 182,
+          "medianLoss": 1980
+        },
+        "240": {
+          "active": 23,
+          "noCoreDamage": 13,
+          "noRaze": 12,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 447,
+          "medianLoss": 6388
+        },
+        "360": {
+          "active": 15,
+          "noCoreDamage": 9,
+          "noRaze": 8,
+          "rams": 6,
+          "bothMax": 0,
+          "medianPopulation": 572,
+          "medianLoss": 13457
+        },
+        "450": {
+          "active": 8,
+          "noCoreDamage": 5,
+          "noRaze": 2,
+          "rams": 3,
+          "bothMax": 0,
+          "medianPopulation": 574.5,
+          "medianLoss": 21036.5
+        },
+        "540": {
+          "active": 1,
+          "noCoreDamage": 1,
+          "noRaze": 0,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 557,
+          "medianLoss": 30932
+        }
+      }
+    },
+    "shorter": 21,
+    "longer": 4,
+    "medianSaved": 80,
+    "oldBurnPrevented": 10,
+    "newBurn": 0,
+    "winToLoss": 1,
+    "lossToWin": 4
+  },
+  "infantry-medium": {
+    "before": {
+      "n": 25,
+      "playerWins": 11,
+      "blueWins": 11,
+      "fastWins": 0,
+      "time": 379,
+      "p90": 657.67,
+      "peak": 1117,
+      "thousand": 15,
+      "tier4": 3,
+      "blueTier4": 0,
+      "redTier4": 3,
+      "over450": 8,
+      "burning": 4,
+      "burnFinish": 3,
+      "noHitsInBurn": 1,
+      "noHitsBeforeBurn": 1,
+      "medianIdle": 131,
+      "medianCentral": 52,
+      "medianLongest": 122.67,
+      "stalled120": 13,
+      "orders": 0,
+      "withOrders": 0,
+      "refits": 0,
+      "bySide": [
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        },
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        }
+      ],
+      "interrupted": 0,
+      "withTargets": 0,
+      "withHits": 0,
+      "withRaze": 0,
+      "firstCoreMedian": 96.2,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 11,
+          "noRaze": 3,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 395,
+          "medianLoss": 2231
+        },
+        "240": {
+          "active": 19,
+          "noCoreDamage": 9,
+          "noRaze": 3,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 738,
+          "medianLoss": 8173
+        },
+        "360": {
+          "active": 17,
+          "noCoreDamage": 7,
+          "noRaze": 2,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 945,
+          "medianLoss": 18410
+        },
+        "450": {
+          "active": 8,
+          "noCoreDamage": 4,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 926,
+          "medianLoss": 28681
+        },
+        "540": {
+          "active": 4,
+          "noCoreDamage": 1,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 1001.5,
+          "medianLoss": 41195
+        }
+      }
+    },
+    "first": {
+      "n": 25,
+      "playerWins": 7,
+      "blueWins": 7,
+      "fastWins": 0,
+      "time": 366.73,
+      "p90": 458.6,
+      "peak": 955,
+      "thousand": 11,
+      "tier4": 2,
+      "blueTier4": 0,
+      "redTier4": 2,
+      "over450": 3,
+      "burning": 0,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 106,
+      "medianCentral": 33,
+      "medianLongest": 110.8,
+      "stalled120": 11,
+      "orders": 111,
+      "withOrders": 21,
+      "refits": 15,
+      "bySide": [
+        {
+          "orders": 53,
+          "active": 53,
+          "interrupted": 5,
+          "withTargets": 47,
+          "withHits": 11,
+          "withRaze": 3,
+          "builds": {
+            "rams": 8
+          }
+        },
+        {
+          "orders": 58,
+          "active": 55,
+          "interrupted": 0,
+          "withTargets": 52,
+          "withHits": 34,
+          "withRaze": 20,
+          "builds": {
+            "boars": 6,
+            "bones": 1
+          }
+        }
+      ],
+      "interrupted": 5,
+      "withTargets": 99,
+      "withHits": 45,
+      "withRaze": 23,
+      "firstCoreMedian": 112,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 11,
+          "noRaze": 3,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 395,
+          "medianLoss": 2231
+        },
+        "240": {
+          "active": 19,
+          "noCoreDamage": 7,
+          "noRaze": 3,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 709,
+          "medianLoss": 7956
+        },
+        "360": {
+          "active": 13,
+          "noCoreDamage": 2,
+          "noRaze": 0,
+          "rams": 4,
+          "bothMax": 0,
+          "medianPopulation": 707,
+          "medianLoss": 18200
+        },
+        "450": {
+          "active": 3,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 815,
+          "medianLoss": 25980
+        }
+      }
+    },
+    "spires": {
+      "n": 25,
+      "playerWins": 7,
+      "blueWins": 7,
+      "fastWins": 0,
+      "time": 366.73,
+      "p90": 480.93,
+      "peak": 955,
+      "thousand": 11,
+      "tier4": 5,
+      "blueTier4": 1,
+      "redTier4": 4,
+      "over450": 5,
+      "burning": 0,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 106,
+      "medianCentral": 33,
+      "medianLongest": 110.8,
+      "stalled120": 11,
+      "orders": 112,
+      "withOrders": 21,
+      "refits": 19,
+      "bySide": [
+        {
+          "orders": 54,
+          "active": 54,
+          "interrupted": 4,
+          "withTargets": 46,
+          "withHits": 11,
+          "withRaze": 3,
+          "builds": {
+            "rams": 9,
+            "core": 1
+          }
+        },
+        {
+          "orders": 58,
+          "active": 54,
+          "interrupted": 0,
+          "withTargets": 51,
+          "withHits": 33,
+          "withRaze": 17,
+          "builds": {
+            "boars": 6,
+            "core": 2,
+            "bones": 1
+          }
+        }
+      ],
+      "interrupted": 4,
+      "withTargets": 97,
+      "withHits": 44,
+      "withRaze": 20,
+      "firstCoreMedian": 112,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 11,
+          "noRaze": 3,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 395,
+          "medianLoss": 2231
+        },
+        "240": {
+          "active": 19,
+          "noCoreDamage": 7,
+          "noRaze": 3,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 709,
+          "medianLoss": 7956
+        },
+        "360": {
+          "active": 13,
+          "noCoreDamage": 2,
+          "noRaze": 0,
+          "rams": 4,
+          "bothMax": 0,
+          "medianPopulation": 707,
+          "medianLoss": 18200
+        },
+        "450": {
+          "active": 5,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 733,
+          "medianLoss": 25097
+        }
+      }
+    },
+    "after": {
+      "n": 25,
+      "playerWins": 7,
+      "blueWins": 7,
+      "fastWins": 0,
+      "time": 366.73,
+      "p90": 448.27,
+      "peak": 955,
+      "thousand": 11,
+      "tier4": 2,
+      "blueTier4": 0,
+      "redTier4": 2,
+      "over450": 2,
+      "burning": 0,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 106,
+      "medianCentral": 33,
+      "medianLongest": 110.8,
+      "stalled120": 11,
+      "orders": 109,
+      "withOrders": 21,
+      "refits": 18,
+      "bySide": [
+        {
+          "orders": 53,
+          "active": 53,
+          "interrupted": 4,
+          "withTargets": 46,
+          "withHits": 11,
+          "withRaze": 3,
+          "builds": {
+            "rams": 8
+          }
+        },
+        {
+          "orders": 56,
+          "active": 53,
+          "interrupted": 0,
+          "withTargets": 50,
+          "withHits": 33,
+          "withRaze": 20,
+          "builds": {
+            "boars": 6,
+            "meteors": 3,
+            "bones": 1
+          }
+        }
+      ],
+      "interrupted": 4,
+      "withTargets": 96,
+      "withHits": 44,
+      "withRaze": 23,
+      "firstCoreMedian": 112,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 11,
+          "noRaze": 3,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 395,
+          "medianLoss": 2231
+        },
+        "240": {
+          "active": 19,
+          "noCoreDamage": 7,
+          "noRaze": 3,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 709,
+          "medianLoss": 7956
+        },
+        "360": {
+          "active": 13,
+          "noCoreDamage": 2,
+          "noRaze": 0,
+          "rams": 4,
+          "bothMax": 0,
+          "medianPopulation": 707,
+          "medianLoss": 18200
+        },
+        "450": {
+          "active": 2,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 841,
+          "medianLoss": 26671
+        }
+      }
+    },
+    "shorter": 16,
+    "longer": 4,
+    "medianSaved": 25,
+    "oldBurnPrevented": 4,
+    "newBurn": 0,
+    "winToLoss": 4,
+    "lossToWin": 0
+  },
+  "infantry-pack-medium": {
+    "before": {
+      "n": 25,
+      "playerWins": 9,
+      "blueWins": 9,
+      "fastWins": 1,
+      "time": 384.73,
+      "p90": 612.93,
+      "peak": 1119,
+      "thousand": 15,
+      "tier4": 1,
+      "blueTier4": 0,
+      "redTier4": 1,
+      "over450": 5,
+      "burning": 3,
+      "burnFinish": 2,
+      "noHitsInBurn": 2,
+      "noHitsBeforeBurn": 2,
+      "medianIdle": 149,
+      "medianCentral": 81,
+      "medianLongest": 170.93,
+      "stalled120": 16,
+      "orders": 0,
+      "withOrders": 0,
+      "refits": 0,
+      "bySide": [
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        },
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        }
+      ],
+      "interrupted": 0,
+      "withTargets": 0,
+      "withHits": 0,
+      "withRaze": 0,
+      "firstCoreMedian": 216.93,
+      "frames": {
+        "120": {
+          "active": 24,
+          "noCoreDamage": 16,
+          "noRaze": 2,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 397,
+          "medianLoss": 2417.5
+        },
+        "240": {
+          "active": 22,
+          "noCoreDamage": 13,
+          "noRaze": 2,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 776,
+          "medianLoss": 8570
+        },
+        "360": {
+          "active": 18,
+          "noCoreDamage": 6,
+          "noRaze": 2,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 865,
+          "medianLoss": 19135.5
+        },
+        "450": {
+          "active": 5,
+          "noCoreDamage": 2,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 991,
+          "medianLoss": 33560
+        },
+        "540": {
+          "active": 3,
+          "noCoreDamage": 2,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 1009,
+          "medianLoss": 45079
+        }
+      }
+    },
+    "first": {
+      "n": 25,
+      "playerWins": 8,
+      "blueWins": 8,
+      "fastWins": 1,
+      "time": 350.33,
+      "p90": 435.33,
+      "peak": 1020,
+      "thousand": 13,
+      "tier4": 2,
+      "blueTier4": 0,
+      "redTier4": 2,
+      "over450": 2,
+      "burning": 0,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 121,
+      "medianCentral": 51,
+      "medianLongest": 135.07,
+      "stalled120": 14,
+      "orders": 116,
+      "withOrders": 22,
+      "refits": 9,
+      "bySide": [
+        {
+          "orders": 52,
+          "active": 52,
+          "interrupted": 3,
+          "withTargets": 42,
+          "withHits": 8,
+          "withRaze": 6,
+          "builds": {
+            "rams": 6
+          }
+        },
+        {
+          "orders": 64,
+          "active": 63,
+          "interrupted": 3,
+          "withTargets": 61,
+          "withHits": 43,
+          "withRaze": 25,
+          "builds": {
+            "bones": 1,
+            "boars": 2
+          }
+        }
+      ],
+      "interrupted": 6,
+      "withTargets": 103,
+      "withHits": 51,
+      "withRaze": 31,
+      "firstCoreMedian": 246.67,
+      "frames": {
+        "120": {
+          "active": 24,
+          "noCoreDamage": 16,
+          "noRaze": 2,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 397,
+          "medianLoss": 2417.5
+        },
+        "240": {
+          "active": 21,
+          "noCoreDamage": 13,
+          "noRaze": 2,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 648,
+          "medianLoss": 8638
+        },
+        "360": {
+          "active": 11,
+          "noCoreDamage": 4,
+          "noRaze": 2,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 822,
+          "medianLoss": 17961
+        },
+        "450": {
+          "active": 2,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 727.5,
+          "medianLoss": 29919
+        }
+      }
+    },
+    "spires": {
+      "n": 25,
+      "playerWins": 8,
+      "blueWins": 8,
+      "fastWins": 1,
+      "time": 350.33,
+      "p90": 435.33,
+      "peak": 1020,
+      "thousand": 13,
+      "tier4": 4,
+      "blueTier4": 2,
+      "redTier4": 3,
+      "over450": 2,
+      "burning": 1,
+      "burnFinish": 1,
+      "noHitsInBurn": 1,
+      "noHitsBeforeBurn": 1,
+      "medianIdle": 121,
+      "medianCentral": 51,
+      "medianLongest": 135.07,
+      "stalled120": 14,
+      "orders": 119,
+      "withOrders": 22,
+      "refits": 12,
+      "bySide": [
+        {
+          "orders": 53,
+          "active": 53,
+          "interrupted": 4,
+          "withTargets": 43,
+          "withHits": 10,
+          "withRaze": 6,
+          "builds": {
+            "rams": 6,
+            "core": 2
+          }
+        },
+        {
+          "orders": 66,
+          "active": 65,
+          "interrupted": 3,
+          "withTargets": 63,
+          "withHits": 44,
+          "withRaze": 28,
+          "builds": {
+            "bones": 1,
+            "boars": 2,
+            "core": 1
+          }
+        }
+      ],
+      "interrupted": 7,
+      "withTargets": 106,
+      "withHits": 54,
+      "withRaze": 34,
+      "firstCoreMedian": 243,
+      "frames": {
+        "120": {
+          "active": 24,
+          "noCoreDamage": 16,
+          "noRaze": 2,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 397,
+          "medianLoss": 2417.5
+        },
+        "240": {
+          "active": 21,
+          "noCoreDamage": 13,
+          "noRaze": 2,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 648,
+          "medianLoss": 8638
+        },
+        "360": {
+          "active": 11,
+          "noCoreDamage": 4,
+          "noRaze": 2,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 822,
+          "medianLoss": 17961
+        },
+        "450": {
+          "active": 2,
+          "noCoreDamage": 1,
+          "noRaze": 1,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 533.5,
+          "medianLoss": 30080
+        },
+        "540": {
+          "active": 1,
+          "noCoreDamage": 1,
+          "noRaze": 0,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 975,
+          "medianLoss": 41225
+        }
+      }
+    },
+    "after": {
+      "n": 25,
+      "playerWins": 8,
+      "blueWins": 8,
+      "fastWins": 1,
+      "time": 350.33,
+      "p90": 435.33,
+      "peak": 1020,
+      "thousand": 13,
+      "tier4": 2,
+      "blueTier4": 0,
+      "redTier4": 2,
+      "over450": 2,
+      "burning": 0,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 121,
+      "medianCentral": 51,
+      "medianLongest": 135.07,
+      "stalled120": 14,
+      "orders": 116,
+      "withOrders": 22,
+      "refits": 13,
+      "bySide": [
+        {
+          "orders": 52,
+          "active": 52,
+          "interrupted": 3,
+          "withTargets": 42,
+          "withHits": 8,
+          "withRaze": 6,
+          "builds": {
+            "rams": 6,
+            "storms": 2
+          }
+        },
+        {
+          "orders": 64,
+          "active": 63,
+          "interrupted": 3,
+          "withTargets": 61,
+          "withHits": 42,
+          "withRaze": 26,
+          "builds": {
+            "bones": 1,
+            "boars": 2,
+            "meteors": 2
+          }
+        }
+      ],
+      "interrupted": 6,
+      "withTargets": 103,
+      "withHits": 50,
+      "withRaze": 32,
+      "firstCoreMedian": 246.67,
+      "frames": {
+        "120": {
+          "active": 24,
+          "noCoreDamage": 16,
+          "noRaze": 2,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 397,
+          "medianLoss": 2417.5
+        },
+        "240": {
+          "active": 21,
+          "noCoreDamage": 13,
+          "noRaze": 2,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 648,
+          "medianLoss": 8638
+        },
+        "360": {
+          "active": 11,
+          "noCoreDamage": 4,
+          "noRaze": 2,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 822,
+          "medianLoss": 17961
+        },
+        "450": {
+          "active": 2,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 661,
+          "medianLoss": 29813
+        }
+      }
+    },
+    "shorter": 19,
+    "longer": 3,
+    "medianSaved": 27,
+    "oldBurnPrevented": 3,
+    "newBurn": 0,
+    "winToLoss": 4,
+    "lossToWin": 3
+  },
+  "wolves-expert": {
+    "before": {
+      "n": 25,
+      "playerWins": 3,
+      "blueWins": 3,
+      "fastWins": 0,
+      "time": 385.07,
+      "p90": 651,
+      "peak": 1205,
+      "thousand": 25,
+      "tier4": 6,
+      "blueTier4": 0,
+      "redTier4": 6,
+      "over450": 7,
+      "burning": 5,
+      "burnFinish": 3,
+      "noHitsInBurn": 2,
+      "noHitsBeforeBurn": 2,
+      "medianIdle": 169,
+      "medianCentral": 97,
+      "medianLongest": 152.8,
+      "stalled120": 14,
+      "orders": 0,
+      "withOrders": 0,
+      "refits": 0,
+      "bySide": [
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        },
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        }
+      ],
+      "interrupted": 0,
+      "withTargets": 0,
+      "withHits": 0,
+      "withRaze": 0,
+      "firstCoreMedian": 312,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 24,
+          "noRaze": 23,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 435,
+          "medianLoss": 2237
+        },
+        "240": {
+          "active": 25,
+          "noCoreDamage": 17,
+          "noRaze": 11,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 739,
+          "medianLoss": 9093
+        },
+        "360": {
+          "active": 15,
+          "noCoreDamage": 8,
+          "noRaze": 8,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 913,
+          "medianLoss": 20796
+        },
+        "450": {
+          "active": 7,
+          "noCoreDamage": 3,
+          "noRaze": 4,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 1018,
+          "medianLoss": 31956
+        },
+        "540": {
+          "active": 5,
+          "noCoreDamage": 2,
+          "noRaze": 3,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 973,
+          "medianLoss": 45252
+        }
+      }
+    },
+    "first": {
+      "n": 25,
+      "playerWins": 1,
+      "blueWins": 1,
+      "fastWins": 0,
+      "time": 333.53,
+      "p90": 454.93,
+      "peak": 994,
+      "thousand": 11,
+      "tier4": 5,
+      "blueTier4": 0,
+      "redTier4": 5,
+      "over450": 3,
+      "burning": 2,
+      "burnFinish": 2,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 140,
+      "medianCentral": 80,
+      "medianLongest": 114.87,
+      "stalled120": 12,
+      "orders": 135,
+      "withOrders": 25,
+      "refits": 17,
+      "bySide": [
+        {
+          "orders": 60,
+          "active": 57,
+          "interrupted": 5,
+          "withTargets": 52,
+          "withHits": 1,
+          "withRaze": 1,
+          "builds": {
+            "rams": 10
+          }
+        },
+        {
+          "orders": 75,
+          "active": 71,
+          "interrupted": 0,
+          "withTargets": 68,
+          "withHits": 45,
+          "withRaze": 24,
+          "builds": {
+            "bones": 1,
+            "boars": 5,
+            "magmas": 1
+          }
+        }
+      ],
+      "interrupted": 5,
+      "withTargets": 120,
+      "withHits": 46,
+      "withRaze": 25,
+      "firstCoreMedian": 278.8,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 24,
+          "noRaze": 23,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 435,
+          "medianLoss": 2237
+        },
+        "240": {
+          "active": 24,
+          "noCoreDamage": 16,
+          "noRaze": 12,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 769.5,
+          "medianLoss": 8915
+        },
+        "360": {
+          "active": 10,
+          "noCoreDamage": 7,
+          "noRaze": 5,
+          "rams": 6,
+          "bothMax": 0,
+          "medianPopulation": 714.5,
+          "medianLoss": 19141.5
+        },
+        "450": {
+          "active": 3,
+          "noCoreDamage": 0,
+          "noRaze": 1,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 828,
+          "medianLoss": 32125
+        },
+        "540": {
+          "active": 2,
+          "noCoreDamage": 0,
+          "noRaze": 1,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 1134,
+          "medianLoss": 46727.5
+        }
+      }
+    },
+    "spires": {
+      "n": 25,
+      "playerWins": 1,
+      "blueWins": 1,
+      "fastWins": 0,
+      "time": 333.53,
+      "p90": 454,
+      "peak": 994,
+      "thousand": 11,
+      "tier4": 8,
+      "blueTier4": 2,
+      "redTier4": 8,
+      "over450": 3,
+      "burning": 2,
+      "burnFinish": 2,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 140,
+      "medianCentral": 80,
+      "medianLongest": 114.87,
+      "stalled120": 12,
+      "orders": 135,
+      "withOrders": 25,
+      "refits": 20,
+      "bySide": [
+        {
+          "orders": 60,
+          "active": 57,
+          "interrupted": 5,
+          "withTargets": 52,
+          "withHits": 7,
+          "withRaze": 1,
+          "builds": {
+            "rams": 10,
+            "core": 1
+          }
+        },
+        {
+          "orders": 75,
+          "active": 71,
+          "interrupted": 0,
+          "withTargets": 68,
+          "withHits": 48,
+          "withRaze": 25,
+          "builds": {
+            "bones": 1,
+            "boars": 5,
+            "core": 2,
+            "magmas": 1
+          }
+        }
+      ],
+      "interrupted": 5,
+      "withTargets": 120,
+      "withHits": 55,
+      "withRaze": 26,
+      "firstCoreMedian": 278.8,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 24,
+          "noRaze": 23,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 435,
+          "medianLoss": 2237
+        },
+        "240": {
+          "active": 24,
+          "noCoreDamage": 16,
+          "noRaze": 12,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 769.5,
+          "medianLoss": 8915
+        },
+        "360": {
+          "active": 10,
+          "noCoreDamage": 7,
+          "noRaze": 5,
+          "rams": 6,
+          "bothMax": 0,
+          "medianPopulation": 714.5,
+          "medianLoss": 19141.5
+        },
+        "450": {
+          "active": 3,
+          "noCoreDamage": 0,
+          "noRaze": 1,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 812,
+          "medianLoss": 32027
+        },
+        "540": {
+          "active": 2,
+          "noCoreDamage": 0,
+          "noRaze": 1,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 1121.5,
+          "medianLoss": 46240.5
+        }
+      }
+    },
+    "after": {
+      "n": 25,
+      "playerWins": 1,
+      "blueWins": 1,
+      "fastWins": 0,
+      "time": 333.53,
+      "p90": 454,
+      "peak": 994,
+      "thousand": 11,
+      "tier4": 5,
+      "blueTier4": 0,
+      "redTier4": 5,
+      "over450": 3,
+      "burning": 1,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 100,
+      "medianCentral": 80,
+      "medianLongest": 105.67,
+      "stalled120": 11,
+      "orders": 131,
+      "withOrders": 25,
+      "refits": 21,
+      "bySide": [
+        {
+          "orders": 58,
+          "active": 55,
+          "interrupted": 5,
+          "withTargets": 50,
+          "withHits": 2,
+          "withRaze": 1,
+          "builds": {
+            "rams": 10,
+            "storms": 2
+          }
+        },
+        {
+          "orders": 73,
+          "active": 69,
+          "interrupted": 0,
+          "withTargets": 66,
+          "withHits": 45,
+          "withRaze": 25,
+          "builds": {
+            "bones": 1,
+            "boars": 5,
+            "meteors": 2,
+            "magmas": 1
+          }
+        }
+      ],
+      "interrupted": 5,
+      "withTargets": 116,
+      "withHits": 47,
+      "withRaze": 26,
+      "firstCoreMedian": 278.8,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 24,
+          "noRaze": 23,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 435,
+          "medianLoss": 2237
+        },
+        "240": {
+          "active": 24,
+          "noCoreDamage": 16,
+          "noRaze": 12,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 769.5,
+          "medianLoss": 8915
+        },
+        "360": {
+          "active": 10,
+          "noCoreDamage": 7,
+          "noRaze": 5,
+          "rams": 6,
+          "bothMax": 0,
+          "medianPopulation": 714.5,
+          "medianLoss": 19141.5
+        },
+        "450": {
+          "active": 3,
+          "noCoreDamage": 0,
+          "noRaze": 1,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 828,
+          "medianLoss": 32125
+        },
+        "540": {
+          "active": 1,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 1058,
+          "medianLoss": 44226
+        }
+      }
+    },
+    "shorter": 23,
+    "longer": 2,
+    "medianSaved": 34.14,
+    "oldBurnPrevented": 4,
+    "newBurn": 0,
+    "winToLoss": 3,
+    "lossToWin": 1
+  },
+  "wolves-medium": {
+    "before": {
+      "n": 25,
+      "playerWins": 17,
+      "blueWins": 17,
+      "fastWins": 0,
+      "time": 485.87,
+      "p90": 663.07,
+      "peak": 1275,
+      "thousand": 20,
+      "tier4": 7,
+      "blueTier4": 3,
+      "redTier4": 5,
+      "over450": 14,
+      "burning": 9,
+      "burnFinish": 5,
+      "noHitsInBurn": 4,
+      "noHitsBeforeBurn": 6,
+      "medianIdle": 228,
+      "medianCentral": 88,
+      "medianLongest": 216,
+      "stalled120": 17,
+      "orders": 0,
+      "withOrders": 0,
+      "refits": 0,
+      "bySide": [
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        },
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        }
+      ],
+      "interrupted": 0,
+      "withTargets": 0,
+      "withHits": 0,
+      "withRaze": 0,
+      "firstCoreMedian": 388.73,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 22,
+          "noRaze": 19,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 271,
+          "medianLoss": 1842
+        },
+        "240": {
+          "active": 22,
+          "noCoreDamage": 21,
+          "noRaze": 13,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 680.5,
+          "medianLoss": 7321.5
+        },
+        "360": {
+          "active": 22,
+          "noCoreDamage": 18,
+          "noRaze": 11,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 838.5,
+          "medianLoss": 17170
+        },
+        "450": {
+          "active": 14,
+          "noCoreDamage": 11,
+          "noRaze": 8,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 805,
+          "medianLoss": 25705.5
+        },
+        "540": {
+          "active": 9,
+          "noCoreDamage": 6,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 918,
+          "medianLoss": 36766
+        }
+      }
+    },
+    "first": {
+      "n": 25,
+      "playerWins": 18,
+      "blueWins": 18,
+      "fastWins": 0,
+      "time": 371.07,
+      "p90": 543.4,
+      "peak": 960,
+      "thousand": 10,
+      "tier4": 3,
+      "blueTier4": 1,
+      "redTier4": 2,
+      "over450": 5,
+      "burning": 3,
+      "burnFinish": 2,
+      "noHitsInBurn": 2,
+      "noHitsBeforeBurn": 2,
+      "medianIdle": 138,
+      "medianCentral": 68,
+      "medianLongest": 113.2,
+      "stalled120": 12,
+      "orders": 141,
+      "withOrders": 23,
+      "refits": 23,
+      "bySide": [
+        {
+          "orders": 77,
+          "active": 71,
+          "interrupted": 3,
+          "withTargets": 69,
+          "withHits": 15,
+          "withRaze": 9,
+          "builds": {
+            "rams": 12,
+            "titans": 1
+          }
+        },
+        {
+          "orders": 64,
+          "active": 63,
+          "interrupted": 3,
+          "withTargets": 42,
+          "withHits": 15,
+          "withRaze": 6,
+          "builds": {
+            "boars": 8,
+            "bones": 1,
+            "magmas": 1
+          }
+        }
+      ],
+      "interrupted": 6,
+      "withTargets": 111,
+      "withHits": 30,
+      "withRaze": 15,
+      "firstCoreMedian": 321.6,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 22,
+          "noRaze": 19,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 271,
+          "medianLoss": 1842
+        },
+        "240": {
+          "active": 21,
+          "noCoreDamage": 17,
+          "noRaze": 11,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 607,
+          "medianLoss": 7126
+        },
+        "360": {
+          "active": 17,
+          "noCoreDamage": 10,
+          "noRaze": 7,
+          "rams": 9,
+          "bothMax": 0,
+          "medianPopulation": 669,
+          "medianLoss": 16272
+        },
+        "450": {
+          "active": 5,
+          "noCoreDamage": 5,
+          "noRaze": 5,
+          "rams": 5,
+          "bothMax": 0,
+          "medianPopulation": 697,
+          "medianLoss": 23057
+        },
+        "540": {
+          "active": 3,
+          "noCoreDamage": 2,
+          "noRaze": 1,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 866,
+          "medianLoss": 29972
+        }
+      }
+    },
+    "spires": {
+      "n": 25,
+      "playerWins": 19,
+      "blueWins": 19,
+      "fastWins": 0,
+      "time": 371.07,
+      "p90": 631.6,
+      "peak": 985,
+      "thousand": 11,
+      "tier4": 6,
+      "blueTier4": 4,
+      "redTier4": 6,
+      "over450": 5,
+      "burning": 4,
+      "burnFinish": 1,
+      "noHitsInBurn": 1,
+      "noHitsBeforeBurn": 4,
+      "medianIdle": 138,
+      "medianCentral": 68,
+      "medianLongest": 113.2,
+      "stalled120": 12,
+      "orders": 139,
+      "withOrders": 23,
+      "refits": 29,
+      "bySide": [
+        {
+          "orders": 75,
+          "active": 70,
+          "interrupted": 1,
+          "withTargets": 70,
+          "withHits": 23,
+          "withRaze": 10,
+          "builds": {
+            "rams": 12,
+            "core": 4
+          }
+        },
+        {
+          "orders": 64,
+          "active": 63,
+          "interrupted": 3,
+          "withTargets": 41,
+          "withHits": 20,
+          "withRaze": 9,
+          "builds": {
+            "boars": 8,
+            "bones": 1,
+            "core": 4
+          }
+        }
+      ],
+      "interrupted": 4,
+      "withTargets": 111,
+      "withHits": 43,
+      "withRaze": 19,
+      "firstCoreMedian": 326.97,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 22,
+          "noRaze": 19,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 271,
+          "medianLoss": 1842
+        },
+        "240": {
+          "active": 21,
+          "noCoreDamage": 17,
+          "noRaze": 11,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 607,
+          "medianLoss": 7126
+        },
+        "360": {
+          "active": 17,
+          "noCoreDamage": 10,
+          "noRaze": 7,
+          "rams": 9,
+          "bothMax": 0,
+          "medianPopulation": 669,
+          "medianLoss": 16272
+        },
+        "450": {
+          "active": 5,
+          "noCoreDamage": 5,
+          "noRaze": 5,
+          "rams": 4,
+          "bothMax": 0,
+          "medianPopulation": 744,
+          "medianLoss": 23010
+        },
+        "540": {
+          "active": 4,
+          "noCoreDamage": 4,
+          "noRaze": 1,
+          "rams": 3,
+          "bothMax": 0,
+          "medianPopulation": 717,
+          "medianLoss": 31851.5
+        }
+      }
+    },
+    "after": {
+      "n": 25,
+      "playerWins": 18,
+      "blueWins": 18,
+      "fastWins": 0,
+      "time": 371.07,
+      "p90": 595.87,
+      "peak": 985,
+      "thousand": 10,
+      "tier4": 2,
+      "blueTier4": 0,
+      "redTier4": 2,
+      "over450": 5,
+      "burning": 3,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 3,
+      "medianIdle": 138,
+      "medianCentral": 60,
+      "medianLongest": 113.2,
+      "stalled120": 12,
+      "orders": 137,
+      "withOrders": 23,
+      "refits": 31,
+      "bySide": [
+        {
+          "orders": 74,
+          "active": 69,
+          "interrupted": 3,
+          "withTargets": 68,
+          "withHits": 18,
+          "withRaze": 12,
+          "builds": {
+            "rams": 12,
+            "storms": 4
+          }
+        },
+        {
+          "orders": 63,
+          "active": 62,
+          "interrupted": 4,
+          "withTargets": 40,
+          "withHits": 16,
+          "withRaze": 6,
+          "builds": {
+            "boars": 8,
+            "bones": 1,
+            "meteors": 6
+          }
+        }
+      ],
+      "interrupted": 7,
+      "withTargets": 108,
+      "withHits": 34,
+      "withRaze": 18,
+      "firstCoreMedian": 332.33,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 22,
+          "noRaze": 19,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 271,
+          "medianLoss": 1842
+        },
+        "240": {
+          "active": 21,
+          "noCoreDamage": 17,
+          "noRaze": 11,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 607,
+          "medianLoss": 7126
+        },
+        "360": {
+          "active": 17,
+          "noCoreDamage": 10,
+          "noRaze": 7,
+          "rams": 9,
+          "bothMax": 0,
+          "medianPopulation": 669,
+          "medianLoss": 16272
+        },
+        "450": {
+          "active": 5,
+          "noCoreDamage": 5,
+          "noRaze": 4,
+          "rams": 5,
+          "bothMax": 0,
+          "medianPopulation": 697,
+          "medianLoss": 23057
+        },
+        "540": {
+          "active": 3,
+          "noCoreDamage": 3,
+          "noRaze": 0,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 666,
+          "medianLoss": 29187
+        }
+      }
+    },
+    "shorter": 20,
+    "longer": 3,
+    "medianSaved": 118.2,
+    "oldBurnPrevented": 7,
+    "newBurn": 1,
+    "winToLoss": 4,
+    "lossToWin": 5
+  },
+  "bridges": {
+    "before": {
+      "n": 25,
+      "playerWins": 14,
+      "blueWins": 9,
+      "fastWins": 0,
+      "time": 392.47,
+      "p90": 560.27,
+      "peak": 1070,
+      "thousand": 16,
+      "tier4": 3,
+      "blueTier4": 0,
+      "redTier4": 3,
+      "over450": 6,
+      "burning": 3,
+      "burnFinish": 1,
+      "noHitsInBurn": 1,
+      "noHitsBeforeBurn": 1,
+      "medianIdle": 106,
+      "medianCentral": 74,
+      "medianLongest": 118,
+      "stalled120": 10,
+      "orders": 0,
+      "withOrders": 0,
+      "refits": 0,
+      "bySide": [
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        },
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        }
+      ],
+      "interrupted": 0,
+      "withTargets": 0,
+      "withHits": 0,
+      "withRaze": 0,
+      "firstCoreMedian": 332.1,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 19,
+          "noRaze": 5,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 360,
+          "medianLoss": 2125
+        },
+        "240": {
+          "active": 21,
+          "noCoreDamage": 17,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 668,
+          "medianLoss": 7961
+        },
+        "360": {
+          "active": 15,
+          "noCoreDamage": 10,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 767,
+          "medianLoss": 17292
+        },
+        "450": {
+          "active": 6,
+          "noCoreDamage": 3,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 792.5,
+          "medianLoss": 25882.5
+        },
+        "540": {
+          "active": 3,
+          "noCoreDamage": 1,
+          "noRaze": 0,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 918,
+          "medianLoss": 34554
+        }
+      }
+    },
+    "first": {
+      "n": 25,
+      "playerWins": 13,
+      "blueWins": 8,
+      "fastWins": 0,
+      "time": 331.07,
+      "p90": 407.8,
+      "peak": 874,
+      "thousand": 10,
+      "tier4": 4,
+      "blueTier4": 0,
+      "redTier4": 4,
+      "over450": 1,
+      "burning": 0,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 74,
+      "medianCentral": 48,
+      "medianLongest": 74,
+      "stalled120": 7,
+      "orders": 102,
+      "withOrders": 23,
+      "refits": 8,
+      "bySide": [
+        {
+          "orders": 52,
+          "active": 51,
+          "interrupted": 9,
+          "withTargets": 43,
+          "withHits": 8,
+          "withRaze": 3,
+          "builds": {
+            "rams": 6
+          }
+        },
+        {
+          "orders": 50,
+          "active": 49,
+          "interrupted": 2,
+          "withTargets": 45,
+          "withHits": 36,
+          "withRaze": 27,
+          "builds": {
+            "boars": 2
+          }
+        }
+      ],
+      "interrupted": 11,
+      "withTargets": 88,
+      "withHits": 44,
+      "withRaze": 30,
+      "firstCoreMedian": 283.87,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 19,
+          "noRaze": 5,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 360,
+          "medianLoss": 2125
+        },
+        "240": {
+          "active": 21,
+          "noCoreDamage": 15,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 607,
+          "medianLoss": 7790
+        },
+        "360": {
+          "active": 8,
+          "noCoreDamage": 3,
+          "noRaze": 0,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 613,
+          "medianLoss": 17320
+        },
+        "450": {
+          "active": 1,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 557,
+          "medianLoss": 18795
+        }
+      }
+    },
+    "spires": {
+      "n": 25,
+      "playerWins": 13,
+      "blueWins": 8,
+      "fastWins": 0,
+      "time": 331.07,
+      "p90": 407.8,
+      "peak": 874,
+      "thousand": 10,
+      "tier4": 4,
+      "blueTier4": 0,
+      "redTier4": 4,
+      "over450": 1,
+      "burning": 0,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 74,
+      "medianCentral": 48,
+      "medianLongest": 74,
+      "stalled120": 7,
+      "orders": 101,
+      "withOrders": 23,
+      "refits": 8,
+      "bySide": [
+        {
+          "orders": 52,
+          "active": 51,
+          "interrupted": 8,
+          "withTargets": 43,
+          "withHits": 8,
+          "withRaze": 3,
+          "builds": {
+            "rams": 6
+          }
+        },
+        {
+          "orders": 49,
+          "active": 48,
+          "interrupted": 2,
+          "withTargets": 44,
+          "withHits": 35,
+          "withRaze": 26,
+          "builds": {
+            "boars": 2
+          }
+        }
+      ],
+      "interrupted": 10,
+      "withTargets": 87,
+      "withHits": 43,
+      "withRaze": 29,
+      "firstCoreMedian": 283.87,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 19,
+          "noRaze": 5,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 360,
+          "medianLoss": 2125
+        },
+        "240": {
+          "active": 21,
+          "noCoreDamage": 15,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 607,
+          "medianLoss": 7790
+        },
+        "360": {
+          "active": 8,
+          "noCoreDamage": 3,
+          "noRaze": 0,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 613,
+          "medianLoss": 17320
+        },
+        "450": {
+          "active": 1,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 589,
+          "medianLoss": 18763
+        }
+      }
+    },
+    "after": {
+      "n": 25,
+      "playerWins": 13,
+      "blueWins": 8,
+      "fastWins": 0,
+      "time": 331.07,
+      "p90": 407.8,
+      "peak": 874,
+      "thousand": 10,
+      "tier4": 4,
+      "blueTier4": 0,
+      "redTier4": 4,
+      "over450": 0,
+      "burning": 0,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 74,
+      "medianCentral": 48,
+      "medianLongest": 74,
+      "stalled120": 7,
+      "orders": 101,
+      "withOrders": 23,
+      "refits": 9,
+      "bySide": [
+        {
+          "orders": 52,
+          "active": 51,
+          "interrupted": 8,
+          "withTargets": 43,
+          "withHits": 8,
+          "withRaze": 3,
+          "builds": {
+            "rams": 6
+          }
+        },
+        {
+          "orders": 49,
+          "active": 48,
+          "interrupted": 2,
+          "withTargets": 44,
+          "withHits": 35,
+          "withRaze": 26,
+          "builds": {
+            "meteors": 1,
+            "boars": 2
+          }
+        }
+      ],
+      "interrupted": 10,
+      "withTargets": 87,
+      "withHits": 43,
+      "withRaze": 29,
+      "firstCoreMedian": 283.87,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 19,
+          "noRaze": 5,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 360,
+          "medianLoss": 2125
+        },
+        "240": {
+          "active": 21,
+          "noCoreDamage": 15,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 607,
+          "medianLoss": 7790
+        },
+        "360": {
+          "active": 8,
+          "noCoreDamage": 3,
+          "noRaze": 0,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 613,
+          "medianLoss": 17320
+        }
+      }
+    },
+    "shorter": 19,
+    "longer": 3,
+    "medianSaved": 62.53,
+    "oldBurnPrevented": 3,
+    "newBurn": 0,
+    "winToLoss": 3,
+    "lossToWin": 2
+  },
+  "fork": {
+    "before": {
+      "n": 25,
+      "playerWins": 9,
+      "blueWins": 12,
+      "fastWins": 1,
+      "time": 405.53,
+      "p90": 576.2,
+      "peak": 1275,
+      "thousand": 21,
+      "tier4": 2,
+      "blueTier4": 1,
+      "redTier4": 2,
+      "over450": 6,
+      "burning": 4,
+      "burnFinish": 3,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 95,
+      "medianCentral": 57,
+      "medianLongest": 89.53,
+      "stalled120": 7,
+      "orders": 0,
+      "withOrders": 0,
+      "refits": 0,
+      "bySide": [
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        },
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        }
+      ],
+      "interrupted": 0,
+      "withTargets": 0,
+      "withHits": 0,
+      "withRaze": 0,
+      "firstCoreMedian": 119.73,
+      "frames": {
+        "120": {
+          "active": 24,
+          "noCoreDamage": 12,
+          "noRaze": 8,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 365.5,
+          "medianLoss": 2236
+        },
+        "240": {
+          "active": 24,
+          "noCoreDamage": 8,
+          "noRaze": 0,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 742.5,
+          "medianLoss": 8115
+        },
+        "360": {
+          "active": 17,
+          "noCoreDamage": 3,
+          "noRaze": 0,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 867,
+          "medianLoss": 18593
+        },
+        "450": {
+          "active": 6,
+          "noCoreDamage": 1,
+          "noRaze": 0,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 861,
+          "medianLoss": 25236
+        },
+        "540": {
+          "active": 4,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 924.5,
+          "medianLoss": 35645.5
+        }
+      }
+    },
+    "first": {
+      "n": 25,
+      "playerWins": 10,
+      "blueWins": 11,
+      "fastWins": 1,
+      "time": 349.33,
+      "p90": 416,
+      "peak": 971,
+      "thousand": 10,
+      "tier4": 1,
+      "blueTier4": 0,
+      "redTier4": 1,
+      "over450": 1,
+      "burning": 0,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 32,
+      "medianCentral": 23,
+      "medianLongest": 67,
+      "stalled120": 2,
+      "orders": 106,
+      "withOrders": 24,
+      "refits": 6,
+      "bySide": [
+        {
+          "orders": 55,
+          "active": 53,
+          "interrupted": 1,
+          "withTargets": 52,
+          "withHits": 20,
+          "withRaze": 9,
+          "builds": {
+            "rams": 2
+          }
+        },
+        {
+          "orders": 51,
+          "active": 45,
+          "interrupted": 2,
+          "withTargets": 41,
+          "withHits": 28,
+          "withRaze": 17,
+          "builds": {
+            "boars": 4
+          }
+        }
+      ],
+      "interrupted": 3,
+      "withTargets": 93,
+      "withHits": 48,
+      "withRaze": 26,
+      "firstCoreMedian": 119.73,
+      "frames": {
+        "120": {
+          "active": 24,
+          "noCoreDamage": 12,
+          "noRaze": 8,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 365.5,
+          "medianLoss": 2236
+        },
+        "240": {
+          "active": 21,
+          "noCoreDamage": 4,
+          "noRaze": 0,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 664,
+          "medianLoss": 7694
+        },
+        "360": {
+          "active": 11,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 707,
+          "medianLoss": 16272
+        },
+        "450": {
+          "active": 1,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 815,
+          "medianLoss": 25980
+        }
+      }
+    },
+    "spires": {
+      "n": 25,
+      "playerWins": 10,
+      "blueWins": 11,
+      "fastWins": 1,
+      "time": 349.33,
+      "p90": 416,
+      "peak": 971,
+      "thousand": 10,
+      "tier4": 2,
+      "blueTier4": 0,
+      "redTier4": 2,
+      "over450": 2,
+      "burning": 0,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 32,
+      "medianCentral": 23,
+      "medianLongest": 67,
+      "stalled120": 2,
+      "orders": 107,
+      "withOrders": 24,
+      "refits": 8,
+      "bySide": [
+        {
+          "orders": 56,
+          "active": 54,
+          "interrupted": 1,
+          "withTargets": 52,
+          "withHits": 20,
+          "withRaze": 9,
+          "builds": {
+            "rams": 3
+          }
+        },
+        {
+          "orders": 51,
+          "active": 45,
+          "interrupted": 2,
+          "withTargets": 41,
+          "withHits": 28,
+          "withRaze": 16,
+          "builds": {
+            "boars": 4,
+            "core": 1
+          }
+        }
+      ],
+      "interrupted": 3,
+      "withTargets": 93,
+      "withHits": 48,
+      "withRaze": 25,
+      "firstCoreMedian": 119.73,
+      "frames": {
+        "120": {
+          "active": 24,
+          "noCoreDamage": 12,
+          "noRaze": 8,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 365.5,
+          "medianLoss": 2236
+        },
+        "240": {
+          "active": 21,
+          "noCoreDamage": 4,
+          "noRaze": 0,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 664,
+          "medianLoss": 7694
+        },
+        "360": {
+          "active": 11,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 707,
+          "medianLoss": 16272
+        },
+        "450": {
+          "active": 2,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 783,
+          "medianLoss": 24934.5
+        }
+      }
+    },
+    "after": {
+      "n": 25,
+      "playerWins": 10,
+      "blueWins": 11,
+      "fastWins": 1,
+      "time": 349.33,
+      "p90": 416,
+      "peak": 971,
+      "thousand": 10,
+      "tier4": 1,
+      "blueTier4": 0,
+      "redTier4": 1,
+      "over450": 1,
+      "burning": 0,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 32,
+      "medianCentral": 23,
+      "medianLongest": 67,
+      "stalled120": 2,
+      "orders": 107,
+      "withOrders": 24,
+      "refits": 8,
+      "bySide": [
+        {
+          "orders": 56,
+          "active": 54,
+          "interrupted": 1,
+          "withTargets": 52,
+          "withHits": 20,
+          "withRaze": 9,
+          "builds": {
+            "rams": 2
+          }
+        },
+        {
+          "orders": 51,
+          "active": 45,
+          "interrupted": 2,
+          "withTargets": 41,
+          "withHits": 29,
+          "withRaze": 18,
+          "builds": {
+            "boars": 4,
+            "meteors": 2
+          }
+        }
+      ],
+      "interrupted": 3,
+      "withTargets": 93,
+      "withHits": 49,
+      "withRaze": 27,
+      "firstCoreMedian": 119.73,
+      "frames": {
+        "120": {
+          "active": 24,
+          "noCoreDamage": 12,
+          "noRaze": 8,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 365.5,
+          "medianLoss": 2236
+        },
+        "240": {
+          "active": 21,
+          "noCoreDamage": 4,
+          "noRaze": 0,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 664,
+          "medianLoss": 7694
+        },
+        "360": {
+          "active": 11,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 707,
+          "medianLoss": 16272
+        },
+        "450": {
+          "active": 1,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 775,
+          "medianLoss": 25872
+        }
+      }
+    },
+    "shorter": 23,
+    "longer": 1,
+    "medianSaved": 49.53,
+    "oldBurnPrevented": 4,
+    "newBurn": 0,
+    "winToLoss": 3,
+    "lossToWin": 4
+  },
+  "pass": {
+    "before": {
+      "n": 25,
+      "playerWins": 5,
+      "blueWins": 6,
+      "fastWins": 0,
+      "time": 414.6,
+      "p90": 662.33,
+      "peak": 1015,
+      "thousand": 14,
+      "tier4": 5,
+      "blueTier4": 1,
+      "redTier4": 4,
+      "over450": 11,
+      "burning": 10,
+      "burnFinish": 7,
+      "noHitsInBurn": 6,
+      "noHitsBeforeBurn": 7,
+      "medianIdle": 245,
+      "medianCentral": 105,
+      "medianLongest": 245,
+      "stalled120": 24,
+      "orders": 0,
+      "withOrders": 0,
+      "refits": 0,
+      "bySide": [
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        },
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        }
+      ],
+      "interrupted": 0,
+      "withTargets": 0,
+      "withHits": 0,
+      "withRaze": 0,
+      "firstCoreMedian": 327,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 22,
+          "noRaze": 18,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 318,
+          "medianLoss": 2194
+        },
+        "240": {
+          "active": 25,
+          "noCoreDamage": 21,
+          "noRaze": 17,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 572,
+          "medianLoss": 8067
+        },
+        "360": {
+          "active": 22,
+          "noCoreDamage": 14,
+          "noRaze": 12,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 765.5,
+          "medianLoss": 18017
+        },
+        "450": {
+          "active": 11,
+          "noCoreDamage": 11,
+          "noRaze": 7,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 884,
+          "medianLoss": 27527
+        },
+        "540": {
+          "active": 10,
+          "noCoreDamage": 7,
+          "noRaze": 4,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 857,
+          "medianLoss": 38516.5
+        }
+      }
+    },
+    "first": {
+      "n": 25,
+      "playerWins": 4,
+      "blueWins": 3,
+      "fastWins": 0,
+      "time": 387.13,
+      "p90": 526,
+      "peak": 898,
+      "thousand": 5,
+      "tier4": 3,
+      "blueTier4": 0,
+      "redTier4": 3,
+      "over450": 5,
+      "burning": 2,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 216,
+      "medianCentral": 106,
+      "medianLongest": 199,
+      "stalled120": 23,
+      "orders": 148,
+      "withOrders": 25,
+      "refits": 24,
+      "bySide": [
+        {
+          "orders": 70,
+          "active": 66,
+          "interrupted": 6,
+          "withTargets": 57,
+          "withHits": 3,
+          "withRaze": 3,
+          "builds": {
+            "rams": 13
+          }
+        },
+        {
+          "orders": 78,
+          "active": 77,
+          "interrupted": 0,
+          "withTargets": 72,
+          "withHits": 38,
+          "withRaze": 16,
+          "builds": {
+            "boars": 8,
+            "bones": 2,
+            "magmas": 1
+          }
+        }
+      ],
+      "interrupted": 6,
+      "withTargets": 129,
+      "withHits": 41,
+      "withRaze": 19,
+      "firstCoreMedian": 366.2,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 22,
+          "noRaze": 18,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 318,
+          "medianLoss": 2194
+        },
+        "240": {
+          "active": 24,
+          "noCoreDamage": 20,
+          "noRaze": 16,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 553,
+          "medianLoss": 7921
+        },
+        "360": {
+          "active": 17,
+          "noCoreDamage": 13,
+          "noRaze": 9,
+          "rams": 8,
+          "bothMax": 0,
+          "medianPopulation": 630,
+          "medianLoss": 16796
+        },
+        "450": {
+          "active": 5,
+          "noCoreDamage": 3,
+          "noRaze": 3,
+          "rams": 3,
+          "bothMax": 0,
+          "medianPopulation": 751,
+          "medianLoss": 24813
+        },
+        "540": {
+          "active": 2,
+          "noCoreDamage": 0,
+          "noRaze": 0,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 677,
+          "medianLoss": 29729.5
+        }
+      }
+    },
+    "spires": {
+      "n": 25,
+      "playerWins": 5,
+      "blueWins": 4,
+      "fastWins": 0,
+      "time": 387.13,
+      "p90": 631.6,
+      "peak": 912,
+      "thousand": 6,
+      "tier4": 7,
+      "blueTier4": 4,
+      "redTier4": 7,
+      "over450": 6,
+      "burning": 4,
+      "burnFinish": 2,
+      "noHitsInBurn": 2,
+      "noHitsBeforeBurn": 3,
+      "medianIdle": 216,
+      "medianCentral": 106,
+      "medianLongest": 199,
+      "stalled120": 23,
+      "orders": 156,
+      "withOrders": 25,
+      "refits": 31,
+      "bySide": [
+        {
+          "orders": 74,
+          "active": 70,
+          "interrupted": 5,
+          "withTargets": 62,
+          "withHits": 10,
+          "withRaze": 3,
+          "builds": {
+            "core": 4,
+            "rams": 13
+          }
+        },
+        {
+          "orders": 82,
+          "active": 81,
+          "interrupted": 0,
+          "withTargets": 75,
+          "withHits": 41,
+          "withRaze": 21,
+          "builds": {
+            "boars": 8,
+            "core": 4,
+            "bones": 2
+          }
+        }
+      ],
+      "interrupted": 5,
+      "withTargets": 137,
+      "withHits": 51,
+      "withRaze": 24,
+      "firstCoreMedian": 328.33,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 22,
+          "noRaze": 18,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 318,
+          "medianLoss": 2194
+        },
+        "240": {
+          "active": 24,
+          "noCoreDamage": 20,
+          "noRaze": 16,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 553,
+          "medianLoss": 7921
+        },
+        "360": {
+          "active": 17,
+          "noCoreDamage": 13,
+          "noRaze": 9,
+          "rams": 8,
+          "bothMax": 0,
+          "medianPopulation": 630,
+          "medianLoss": 16796
+        },
+        "450": {
+          "active": 6,
+          "noCoreDamage": 4,
+          "noRaze": 4,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 746.5,
+          "medianLoss": 24681
+        },
+        "540": {
+          "active": 4,
+          "noCoreDamage": 3,
+          "noRaze": 1,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 728,
+          "medianLoss": 33594.5
+        }
+      }
+    },
+    "after": {
+      "n": 25,
+      "playerWins": 5,
+      "blueWins": 4,
+      "fastWins": 0,
+      "time": 387.13,
+      "p90": 482.67,
+      "peak": 898,
+      "thousand": 5,
+      "tier4": 3,
+      "blueTier4": 0,
+      "redTier4": 3,
+      "over450": 6,
+      "burning": 1,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 1,
+      "medianIdle": 216,
+      "medianCentral": 106,
+      "medianLongest": 199,
+      "stalled120": 23,
+      "orders": 149,
+      "withOrders": 25,
+      "refits": 31,
+      "bySide": [
+        {
+          "orders": 70,
+          "active": 67,
+          "interrupted": 4,
+          "withTargets": 59,
+          "withHits": 4,
+          "withRaze": 4,
+          "builds": {
+            "rams": 13,
+            "storms": 2
+          }
+        },
+        {
+          "orders": 79,
+          "active": 78,
+          "interrupted": 0,
+          "withTargets": 73,
+          "withHits": 37,
+          "withRaze": 16,
+          "builds": {
+            "boars": 8,
+            "meteors": 6,
+            "bones": 2
+          }
+        }
+      ],
+      "interrupted": 4,
+      "withTargets": 132,
+      "withHits": 41,
+      "withRaze": 20,
+      "firstCoreMedian": 366.2,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 22,
+          "noRaze": 18,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 318,
+          "medianLoss": 2194
+        },
+        "240": {
+          "active": 24,
+          "noCoreDamage": 20,
+          "noRaze": 16,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 553,
+          "medianLoss": 7921
+        },
+        "360": {
+          "active": 17,
+          "noCoreDamage": 13,
+          "noRaze": 9,
+          "rams": 8,
+          "bothMax": 0,
+          "medianPopulation": 630,
+          "medianLoss": 16796
+        },
+        "450": {
+          "active": 6,
+          "noCoreDamage": 3,
+          "noRaze": 2,
+          "rams": 3,
+          "bothMax": 0,
+          "medianPopulation": 710,
+          "medianLoss": 24646.5
+        },
+        "540": {
+          "active": 1,
+          "noCoreDamage": 1,
+          "noRaze": 0,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 666,
+          "medianLoss": 32333
+        }
+      }
+    },
+    "shorter": 20,
+    "longer": 5,
+    "medianSaved": 47.53,
+    "oldBurnPrevented": 10,
+    "newBurn": 1,
+    "winToLoss": 3,
+    "lossToWin": 3
+  },
+  "double": {
+    "before": {
+      "n": 25,
+      "playerWins": 17,
+      "blueWins": 14,
+      "fastWins": 0,
+      "time": 417.47,
+      "p90": 660.73,
+      "peak": 1059,
+      "thousand": 16,
+      "tier4": 6,
+      "blueTier4": 2,
+      "redTier4": 4,
+      "over450": 8,
+      "burning": 5,
+      "burnFinish": 3,
+      "noHitsInBurn": 3,
+      "noHitsBeforeBurn": 4,
+      "medianIdle": 182,
+      "medianCentral": 105,
+      "medianLongest": 177.4,
+      "stalled120": 14,
+      "orders": 0,
+      "withOrders": 0,
+      "refits": 0,
+      "bySide": [
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        },
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        }
+      ],
+      "interrupted": 0,
+      "withTargets": 0,
+      "withHits": 0,
+      "withRaze": 0,
+      "firstCoreMedian": 300.24,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 18,
+          "noRaze": 13,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 345,
+          "medianLoss": 2016
+        },
+        "240": {
+          "active": 17,
+          "noCoreDamage": 14,
+          "noRaze": 8,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 681,
+          "medianLoss": 7874
+        },
+        "360": {
+          "active": 14,
+          "noCoreDamage": 14,
+          "noRaze": 6,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 794,
+          "medianLoss": 16570
+        },
+        "450": {
+          "active": 8,
+          "noCoreDamage": 7,
+          "noRaze": 5,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 827,
+          "medianLoss": 25212.5
+        },
+        "540": {
+          "active": 5,
+          "noCoreDamage": 4,
+          "noRaze": 3,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 852,
+          "medianLoss": 36934
+        }
+      }
+    },
+    "first": {
+      "n": 25,
+      "playerWins": 17,
+      "blueWins": 14,
+      "fastWins": 0,
+      "time": 300.47,
+      "p90": 412.6,
+      "peak": 832,
+      "thousand": 7,
+      "tier4": 0,
+      "blueTier4": 0,
+      "redTier4": 0,
+      "over450": 1,
+      "burning": 1,
+      "burnFinish": 1,
+      "noHitsInBurn": 1,
+      "noHitsBeforeBurn": 1,
+      "medianIdle": 65,
+      "medianCentral": 38,
+      "medianLongest": 68.13,
+      "stalled120": 10,
+      "orders": 95,
+      "withOrders": 19,
+      "refits": 13,
+      "bySide": [
+        {
+          "orders": 46,
+          "active": 42,
+          "interrupted": 3,
+          "withTargets": 37,
+          "withHits": 11,
+          "withRaze": 10,
+          "builds": {
+            "rams": 7,
+            "blacks": 1
+          }
+        },
+        {
+          "orders": 49,
+          "active": 48,
+          "interrupted": 2,
+          "withTargets": 43,
+          "withHits": 23,
+          "withRaze": 15,
+          "builds": {
+            "boars": 5
+          }
+        }
+      ],
+      "interrupted": 5,
+      "withTargets": 80,
+      "withHits": 34,
+      "withRaze": 25,
+      "firstCoreMedian": 239,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 18,
+          "noRaze": 13,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 345,
+          "medianLoss": 2016
+        },
+        "240": {
+          "active": 17,
+          "noCoreDamage": 13,
+          "noRaze": 6,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 623,
+          "medianLoss": 7565
+        },
+        "360": {
+          "active": 10,
+          "noCoreDamage": 6,
+          "noRaze": 1,
+          "rams": 4,
+          "bothMax": 0,
+          "medianPopulation": 707,
+          "medianLoss": 16253.5
+        },
+        "450": {
+          "active": 1,
+          "noCoreDamage": 1,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 697,
+          "medianLoss": 19845
+        },
+        "540": {
+          "active": 1,
+          "noCoreDamage": 1,
+          "noRaze": 0,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 589,
+          "medianLoss": 26472
+        }
+      }
+    },
+    "spires": {
+      "n": 25,
+      "playerWins": 18,
+      "blueWins": 13,
+      "fastWins": 0,
+      "time": 300.47,
+      "p90": 412.6,
+      "peak": 832,
+      "thousand": 7,
+      "tier4": 0,
+      "blueTier4": 0,
+      "redTier4": 0,
+      "over450": 1,
+      "burning": 1,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 1,
+      "medianIdle": 65,
+      "medianCentral": 38,
+      "medianLongest": 68.13,
+      "stalled120": 10,
+      "orders": 93,
+      "withOrders": 19,
+      "refits": 14,
+      "bySide": [
+        {
+          "orders": 45,
+          "active": 41,
+          "interrupted": 3,
+          "withTargets": 36,
+          "withHits": 9,
+          "withRaze": 7,
+          "builds": {
+            "rams": 8,
+            "blacks": 1
+          }
+        },
+        {
+          "orders": 48,
+          "active": 47,
+          "interrupted": 1,
+          "withTargets": 42,
+          "withHits": 23,
+          "withRaze": 16,
+          "builds": {
+            "boars": 5
+          }
+        }
+      ],
+      "interrupted": 4,
+      "withTargets": 78,
+      "withHits": 32,
+      "withRaze": 23,
+      "firstCoreMedian": 245.2,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 18,
+          "noRaze": 13,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 345,
+          "medianLoss": 2016
+        },
+        "240": {
+          "active": 17,
+          "noCoreDamage": 13,
+          "noRaze": 6,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 623,
+          "medianLoss": 7565
+        },
+        "360": {
+          "active": 10,
+          "noCoreDamage": 6,
+          "noRaze": 1,
+          "rams": 4,
+          "bothMax": 0,
+          "medianPopulation": 707,
+          "medianLoss": 16253.5
+        },
+        "450": {
+          "active": 1,
+          "noCoreDamage": 1,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 693,
+          "medianLoss": 19850
+        },
+        "540": {
+          "active": 1,
+          "noCoreDamage": 1,
+          "noRaze": 0,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 524,
+          "medianLoss": 25859
+        }
+      }
+    },
+    "after": {
+      "n": 25,
+      "playerWins": 18,
+      "blueWins": 13,
+      "fastWins": 0,
+      "time": 300.47,
+      "p90": 412.6,
+      "peak": 818,
+      "thousand": 7,
+      "tier4": 0,
+      "blueTier4": 0,
+      "redTier4": 0,
+      "over450": 1,
+      "burning": 0,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 0,
+      "medianIdle": 65,
+      "medianCentral": 38,
+      "medianLongest": 68.13,
+      "stalled120": 10,
+      "orders": 90,
+      "withOrders": 19,
+      "refits": 15,
+      "bySide": [
+        {
+          "orders": 43,
+          "active": 39,
+          "interrupted": 3,
+          "withTargets": 34,
+          "withHits": 8,
+          "withRaze": 6,
+          "builds": {
+            "rams": 8,
+            "blacks": 1
+          }
+        },
+        {
+          "orders": 47,
+          "active": 46,
+          "interrupted": 1,
+          "withTargets": 41,
+          "withHits": 22,
+          "withRaze": 15,
+          "builds": {
+            "boars": 5,
+            "meteors": 1
+          }
+        }
+      ],
+      "interrupted": 4,
+      "withTargets": 75,
+      "withHits": 30,
+      "withRaze": 21,
+      "firstCoreMedian": 245.2,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 18,
+          "noRaze": 13,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 345,
+          "medianLoss": 2016
+        },
+        "240": {
+          "active": 17,
+          "noCoreDamage": 13,
+          "noRaze": 6,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 623,
+          "medianLoss": 7565
+        },
+        "360": {
+          "active": 10,
+          "noCoreDamage": 6,
+          "noRaze": 1,
+          "rams": 4,
+          "bothMax": 0,
+          "medianPopulation": 707,
+          "medianLoss": 16253.5
+        },
+        "450": {
+          "active": 1,
+          "noCoreDamage": 1,
+          "noRaze": 1,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 687,
+          "medianLoss": 19812
+        }
+      }
+    },
+    "shorter": 18,
+    "longer": 1,
+    "medianSaved": 16.53,
+    "oldBurnPrevented": 5,
+    "newBurn": 0,
+    "winToLoss": 1,
+    "lossToWin": 2
+  },
+  "meadow": {
+    "before": {
+      "n": 25,
+      "playerWins": 11,
+      "blueWins": 8,
+      "fastWins": 0,
+      "time": 486.07,
+      "p90": 670.33,
+      "peak": 1335,
+      "thousand": 21,
+      "tier4": 4,
+      "blueTier4": 0,
+      "redTier4": 4,
+      "over450": 16,
+      "burning": 10,
+      "burnFinish": 6,
+      "noHitsInBurn": 3,
+      "noHitsBeforeBurn": 5,
+      "medianIdle": 267,
+      "medianCentral": 114,
+      "medianLongest": 221,
+      "stalled120": 23,
+      "orders": 0,
+      "withOrders": 0,
+      "refits": 0,
+      "bySide": [
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        },
+        {
+          "orders": 0,
+          "active": 0,
+          "interrupted": 0,
+          "withTargets": 0,
+          "withHits": 0,
+          "withRaze": 0,
+          "builds": {}
+        }
+      ],
+      "interrupted": 0,
+      "withTargets": 0,
+      "withHits": 0,
+      "withRaze": 0,
+      "firstCoreMedian": 282.24,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 18,
+          "noRaze": 17,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 331,
+          "medianLoss": 2204
+        },
+        "240": {
+          "active": 25,
+          "noCoreDamage": 16,
+          "noRaze": 17,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 707,
+          "medianLoss": 8078
+        },
+        "360": {
+          "active": 24,
+          "noCoreDamage": 9,
+          "noRaze": 16,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 987,
+          "medianLoss": 17983
+        },
+        "450": {
+          "active": 16,
+          "noCoreDamage": 6,
+          "noRaze": 9,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 847,
+          "medianLoss": 28396
+        },
+        "540": {
+          "active": 10,
+          "noCoreDamage": 5,
+          "noRaze": 4,
+          "rams": 1,
+          "bothMax": 0,
+          "medianPopulation": 1013,
+          "medianLoss": 39346.5
+        }
+      }
+    },
+    "first": {
+      "n": 25,
+      "playerWins": 8,
+      "blueWins": 5,
+      "fastWins": 0,
+      "time": 443.6,
+      "p90": 664.87,
+      "peak": 1057,
+      "thousand": 16,
+      "tier4": 5,
+      "blueTier4": 2,
+      "redTier4": 4,
+      "over450": 12,
+      "burning": 6,
+      "burnFinish": 6,
+      "noHitsInBurn": 2,
+      "noHitsBeforeBurn": 3,
+      "medianIdle": 211,
+      "medianCentral": 101,
+      "medianLongest": 187,
+      "stalled120": 21,
+      "orders": 199,
+      "withOrders": 25,
+      "refits": 34,
+      "bySide": [
+        {
+          "orders": 95,
+          "active": 94,
+          "interrupted": 2,
+          "withTargets": 90,
+          "withHits": 3,
+          "withRaze": 2,
+          "builds": {
+            "rams": 17,
+            "titans": 1,
+            "blacks": 1
+          }
+        },
+        {
+          "orders": 104,
+          "active": 103,
+          "interrupted": 1,
+          "withTargets": 89,
+          "withHits": 43,
+          "withRaze": 13,
+          "builds": {
+            "boars": 12,
+            "magmas": 1,
+            "bones": 2
+          }
+        }
+      ],
+      "interrupted": 3,
+      "withTargets": 179,
+      "withHits": 46,
+      "withRaze": 15,
+      "firstCoreMedian": 246,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 18,
+          "noRaze": 17,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 331,
+          "medianLoss": 2204
+        },
+        "240": {
+          "active": 25,
+          "noCoreDamage": 14,
+          "noRaze": 17,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 693,
+          "medianLoss": 7762
+        },
+        "360": {
+          "active": 20,
+          "noCoreDamage": 10,
+          "noRaze": 12,
+          "rams": 12,
+          "bothMax": 0,
+          "medianPopulation": 718.5,
+          "medianLoss": 16813.5
+        },
+        "450": {
+          "active": 12,
+          "noCoreDamage": 6,
+          "noRaze": 6,
+          "rams": 9,
+          "bothMax": 0,
+          "medianPopulation": 655,
+          "medianLoss": 23968
+        },
+        "540": {
+          "active": 6,
+          "noCoreDamage": 3,
+          "noRaze": 2,
+          "rams": 6,
+          "bothMax": 0,
+          "medianPopulation": 805.5,
+          "medianLoss": 31061
+        }
+      }
+    },
+    "spires": {
+      "n": 25,
+      "playerWins": 8,
+      "blueWins": 5,
+      "fastWins": 0,
+      "time": 453,
+      "p90": 654.93,
+      "peak": 1034,
+      "thousand": 14,
+      "tier4": 16,
+      "blueTier4": 8,
+      "redTier4": 14,
+      "over450": 13,
+      "burning": 4,
+      "burnFinish": 2,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 2,
+      "medianIdle": 211,
+      "medianCentral": 101,
+      "medianLongest": 187,
+      "stalled120": 21,
+      "orders": 187,
+      "withOrders": 25,
+      "refits": 44,
+      "bySide": [
+        {
+          "orders": 87,
+          "active": 87,
+          "interrupted": 1,
+          "withTargets": 83,
+          "withHits": 14,
+          "withRaze": 4,
+          "builds": {
+            "rams": 15,
+            "core": 6
+          }
+        },
+        {
+          "orders": 100,
+          "active": 98,
+          "interrupted": 1,
+          "withTargets": 83,
+          "withHits": 49,
+          "withRaze": 14,
+          "builds": {
+            "boars": 12,
+            "core": 8,
+            "magmas": 1,
+            "bones": 2
+          }
+        }
+      ],
+      "interrupted": 2,
+      "withTargets": 166,
+      "withHits": 63,
+      "withRaze": 18,
+      "firstCoreMedian": 246.67,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 18,
+          "noRaze": 17,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 331,
+          "medianLoss": 2204
+        },
+        "240": {
+          "active": 25,
+          "noCoreDamage": 14,
+          "noRaze": 17,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 693,
+          "medianLoss": 7762
+        },
+        "360": {
+          "active": 20,
+          "noCoreDamage": 10,
+          "noRaze": 12,
+          "rams": 12,
+          "bothMax": 0,
+          "medianPopulation": 718.5,
+          "medianLoss": 16813.5
+        },
+        "450": {
+          "active": 13,
+          "noCoreDamage": 6,
+          "noRaze": 6,
+          "rams": 10,
+          "bothMax": 0,
+          "medianPopulation": 673,
+          "medianLoss": 24310
+        },
+        "540": {
+          "active": 4,
+          "noCoreDamage": 2,
+          "noRaze": 1,
+          "rams": 4,
+          "bothMax": 0,
+          "medianPopulation": 831.5,
+          "medianLoss": 37082
+        }
+      }
+    },
+    "after": {
+      "n": 25,
+      "playerWins": 7,
+      "blueWins": 4,
+      "fastWins": 0,
+      "time": 443.67,
+      "p90": 595.87,
+      "peak": 1027,
+      "thousand": 15,
+      "tier4": 4,
+      "blueTier4": 1,
+      "redTier4": 3,
+      "over450": 12,
+      "burning": 4,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 3,
+      "medianIdle": 203,
+      "medianCentral": 101,
+      "medianLongest": 187,
+      "stalled120": 20,
+      "orders": 184,
+      "withOrders": 25,
+      "refits": 49,
+      "bySide": [
+        {
+          "orders": 87,
+          "active": 86,
+          "interrupted": 3,
+          "withTargets": 82,
+          "withHits": 8,
+          "withRaze": 6,
+          "builds": {
+            "rams": 15,
+            "storms": 9
+          }
+        },
+        {
+          "orders": 97,
+          "active": 96,
+          "interrupted": 2,
+          "withTargets": 81,
+          "withHits": 42,
+          "withRaze": 15,
+          "builds": {
+            "boars": 12,
+            "meteors": 10,
+            "magmas": 1,
+            "bones": 2
+          }
+        }
+      ],
+      "interrupted": 5,
+      "withTargets": 163,
+      "withHits": 50,
+      "withRaze": 21,
+      "firstCoreMedian": 246.67,
+      "frames": {
+        "120": {
+          "active": 25,
+          "noCoreDamage": 18,
+          "noRaze": 17,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 331,
+          "medianLoss": 2204
+        },
+        "240": {
+          "active": 25,
+          "noCoreDamage": 14,
+          "noRaze": 17,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 693,
+          "medianLoss": 7762
+        },
+        "360": {
+          "active": 20,
+          "noCoreDamage": 10,
+          "noRaze": 12,
+          "rams": 12,
+          "bothMax": 0,
+          "medianPopulation": 718.5,
+          "medianLoss": 16813.5
+        },
+        "450": {
+          "active": 12,
+          "noCoreDamage": 6,
+          "noRaze": 4,
+          "rams": 9,
+          "bothMax": 0,
+          "medianPopulation": 655,
+          "medianLoss": 23915.5
+        },
+        "540": {
+          "active": 4,
+          "noCoreDamage": 3,
+          "noRaze": 0,
+          "rams": 3,
+          "bothMax": 0,
+          "medianPopulation": 670,
+          "medianLoss": 30059.5
+        }
+      }
+    },
+    "shorter": 19,
+    "longer": 6,
+    "medianSaved": 38.07,
+    "oldBurnPrevented": 6,
+    "newBurn": 0,
+    "winToLoss": 6,
+    "lossToWin": 2
+  },
+  "checks": {
+    "cases": 125,
+    "at120": 124,
+    "earlyEnd": 1,
+    "fingerprints": "all identical"
+  },
+  "late": {
+    "cutoff": 420,
+    "retained": 96,
+    "replayed": 29,
+    "shorter": 17,
+    "longer": 7,
+    "prevented": 4,
+    "newBurn": 0,
+    "first": {
+      "n": 29,
+      "playerWins": 8,
+      "blueWins": 5,
+      "fastWins": 0,
+      "time": 478.93,
+      "p90": 664.87,
+      "peak": 1054,
+      "thousand": 18,
+      "tier4": 5,
+      "blueTier4": 2,
+      "redTier4": 4,
+      "over450": 20,
+      "burning": 9,
+      "burnFinish": 7,
+      "noHitsInBurn": 3,
+      "noHitsBeforeBurn": 4,
+      "medianIdle": 286,
+      "medianCentral": 150,
+      "medianLongest": 286,
+      "stalled120": 26,
+      "orders": 264,
+      "withOrders": 29,
+      "refits": 40,
+      "bySide": [
+        {
+          "orders": 128,
+          "active": 125,
+          "interrupted": 7,
+          "withTargets": 118,
+          "withHits": 11,
+          "withRaze": 6,
+          "builds": {
+            "rams": 17,
+            "titans": 1,
+            "blacks": 2
+          }
+        },
+        {
+          "orders": 136,
+          "active": 135,
+          "interrupted": 1,
+          "withTargets": 121,
+          "withHits": 57,
+          "withRaze": 20,
+          "builds": {
+            "boars": 15,
+            "bones": 3,
+            "magmas": 2
+          }
+        }
+      ],
+      "interrupted": 8,
+      "withTargets": 239,
+      "withHits": 68,
+      "withRaze": 26,
+      "firstCoreMedian": 404.24,
+      "frames": {
+        "120": {
+          "active": 29,
+          "noCoreDamage": 25,
+          "noRaze": 22,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 279,
+          "medianLoss": 2183
+        },
+        "240": {
+          "active": 29,
+          "noCoreDamage": 21,
+          "noRaze": 21,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 618,
+          "medianLoss": 7693
+        },
+        "360": {
+          "active": 29,
+          "noCoreDamage": 20,
+          "noRaze": 20,
+          "rams": 14,
+          "bothMax": 0,
+          "medianPopulation": 708,
+          "medianLoss": 16778
+        },
+        "450": {
+          "active": 20,
+          "noCoreDamage": 10,
+          "noRaze": 10,
+          "rams": 13,
+          "bothMax": 0,
+          "medianPopulation": 697,
+          "medianLoss": 24413.5
+        },
+        "540": {
+          "active": 9,
+          "noCoreDamage": 4,
+          "noRaze": 2,
+          "rams": 6,
+          "bothMax": 0,
+          "medianPopulation": 745,
+          "medianLoss": 29972
+        }
+      }
+    },
+    "spires": {
+      "n": 29,
+      "playerWins": 10,
+      "blueWins": 5,
+      "fastWins": 0,
+      "time": 486.87,
+      "p90": 662.73,
+      "peak": 1054,
+      "thousand": 17,
+      "tier4": 21,
+      "blueTier4": 12,
+      "redTier4": 19,
+      "over450": 23,
+      "burning": 9,
+      "burnFinish": 4,
+      "noHitsInBurn": 2,
+      "noHitsBeforeBurn": 6,
+      "medianIdle": 288,
+      "medianCentral": 150,
+      "medianLongest": 286,
+      "stalled120": 26,
+      "orders": 258,
+      "withOrders": 29,
+      "refits": 60,
+      "bySide": [
+        {
+          "orders": 124,
+          "active": 122,
+          "interrupted": 4,
+          "withTargets": 115,
+          "withHits": 27,
+          "withRaze": 5,
+          "builds": {
+            "core": 10,
+            "rams": 17,
+            "blacks": 1
+          }
+        },
+        {
+          "orders": 134,
+          "active": 132,
+          "interrupted": 0,
+          "withTargets": 116,
+          "withHits": 65,
+          "withRaze": 25,
+          "builds": {
+            "boars": 15,
+            "core": 13,
+            "bones": 3,
+            "magmas": 1
+          }
+        }
+      ],
+      "interrupted": 4,
+      "withTargets": 231,
+      "withHits": 92,
+      "withRaze": 30,
+      "firstCoreMedian": 410.67,
+      "frames": {
+        "120": {
+          "active": 29,
+          "noCoreDamage": 25,
+          "noRaze": 22,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 279,
+          "medianLoss": 2183
+        },
+        "240": {
+          "active": 29,
+          "noCoreDamage": 21,
+          "noRaze": 21,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 618,
+          "medianLoss": 7693
+        },
+        "360": {
+          "active": 29,
+          "noCoreDamage": 20,
+          "noRaze": 20,
+          "rams": 14,
+          "bothMax": 0,
+          "medianPopulation": 708,
+          "medianLoss": 16778
+        },
+        "450": {
+          "active": 23,
+          "noCoreDamage": 11,
+          "noRaze": 11,
+          "rams": 13,
+          "bothMax": 0,
+          "medianPopulation": 733,
+          "medianLoss": 24310
+        },
+        "540": {
+          "active": 9,
+          "noCoreDamage": 6,
+          "noRaze": 2,
+          "rams": 7,
+          "bothMax": 0,
+          "medianPopulation": 723,
+          "medianLoss": 33531
+        }
+      }
+    },
+    "after": {
+      "n": 29,
+      "playerWins": 9,
+      "blueWins": 4,
+      "fastWins": 0,
+      "time": 471.47,
+      "p90": 607.93,
+      "peak": 1027,
+      "thousand": 17,
+      "tier4": 4,
+      "blueTier4": 1,
+      "redTier4": 3,
+      "over450": 20,
+      "burning": 5,
+      "burnFinish": 0,
+      "noHitsInBurn": 0,
+      "noHitsBeforeBurn": 4,
+      "medianIdle": 286,
+      "medianCentral": 143,
+      "medianLongest": 286,
+      "stalled120": 25,
+      "orders": 245,
+      "withOrders": 29,
+      "refits": 67,
+      "bySide": [
+        {
+          "orders": 118,
+          "active": 116,
+          "interrupted": 5,
+          "withTargets": 109,
+          "withHits": 14,
+          "withRaze": 7,
+          "builds": {
+            "rams": 16,
+            "storms": 11,
+            "blacks": 1
+          }
+        },
+        {
+          "orders": 127,
+          "active": 126,
+          "interrupted": 1,
+          "withTargets": 111,
+          "withHits": 54,
+          "withRaze": 22,
+          "builds": {
+            "boars": 15,
+            "meteors": 20,
+            "bones": 3,
+            "magmas": 1
+          }
+        }
+      ],
+      "interrupted": 6,
+      "withTargets": 220,
+      "withHits": 68,
+      "withRaze": 29,
+      "firstCoreMedian": 414.53,
+      "frames": {
+        "120": {
+          "active": 29,
+          "noCoreDamage": 25,
+          "noRaze": 22,
+          "rams": 0,
+          "bothMax": 0,
+          "medianPopulation": 279,
+          "medianLoss": 2183
+        },
+        "240": {
+          "active": 29,
+          "noCoreDamage": 21,
+          "noRaze": 21,
+          "rams": 2,
+          "bothMax": 0,
+          "medianPopulation": 618,
+          "medianLoss": 7693
+        },
+        "360": {
+          "active": 29,
+          "noCoreDamage": 20,
+          "noRaze": 20,
+          "rams": 14,
+          "bothMax": 0,
+          "medianPopulation": 708,
+          "medianLoss": 16778
+        },
+        "450": {
+          "active": 20,
+          "noCoreDamage": 10,
+          "noRaze": 7,
+          "rams": 12,
+          "bothMax": 0,
+          "medianPopulation": 692,
+          "medianLoss": 24413.5
+        },
+        "540": {
+          "active": 5,
+          "noCoreDamage": 4,
+          "noRaze": 0,
+          "rams": 4,
+          "bothMax": 0,
+          "medianPopulation": 666,
+          "medianLoss": 30932
+        }
+      }
+    }
+  }
+}
