@@ -130,7 +130,7 @@ test('tablet native fullscreen offers a manual wide view for boards, cards and w
   await page.setViewportSize({ width: 1024, height: 768 })
   await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:locale', 'en'))
   for (const game of ['guandan', 'shuangkou', 'big-two', 'tractor', 'bridge', 'three-kingdoms', 'holdem', 'freecell',
-    'gomoku', 'go', 'halma', 'chess', 'xiangqi', 'starlight-bastion']) {
+    'gomoku', 'go', 'halma', 'chess', 'xiangqi', 'minesweeper', 'crystal-cascade', 'starlight-bastion']) {
     await test.step(game, async () => {
       const { player, landscape } = await openFullscreen(page, game + '/1')
       await expect.poll(() => player.evaluate(el => document.fullscreenElement === el)).toBe(true)

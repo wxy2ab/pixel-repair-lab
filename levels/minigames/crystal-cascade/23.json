@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-crystal-cascade-23",
+  "game": "crystal-cascade",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "晶格落块 · 第 23 关",
+    "en": "Crystal Cascade · Level 23"
+  }
+}

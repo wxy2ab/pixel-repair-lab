@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-crystal-cascade-07",
+  "game": "crystal-cascade",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "晶格落块 · 第 7 关",
+    "en": "Crystal Cascade · Level 7"
+  }
+}

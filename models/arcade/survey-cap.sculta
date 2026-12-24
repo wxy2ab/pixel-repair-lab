@@ -1,0 +1,5 @@
+# title 雷区探测盖 / Survey cap
+# Unit pitch. Tinted by the survey grid, with room at the front for the riser.
+root__rim = box(.946,.825,.225) | bevel(vertical,.065) | move(0,0,.1125) | mat("rim",color=(.72,.76,.84))
+root__cap = box(.946,.825,.145) | bevel(all,.065) | move(0,0,.254) | mat("cap",color=(.96,.995,1))
+root__sensor = cyl(.062,.022,segs=8,at=(0,0,.334)) | mat("sensor",color=(.68,.78,.84))

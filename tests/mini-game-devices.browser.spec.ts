@@ -9,7 +9,7 @@ import halmaSolutions from './fixtures/minigames/halma-solutions.json' with { ty
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
 
 const tables = ['doudizhu', 'guandan', 'shuangkou', 'big-two', 'tractor']
-const games = ['1024', 'kenken', 'sudoku', 'gomoku', 'chess', 'xiangqi', 'go', 'halma', 'mistvale', 'jump',
+const games = ['1024', 'kenken', 'sudoku', 'minesweeper', 'crystal-cascade', 'gomoku', 'chess', 'xiangqi', 'go', 'halma', 'mistvale', 'jump',
   ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers', 'horde-rush', 'dragon-claw', 'flying-dragon-legion', 'star-claw', 'firefly-glen',
   ...openGameShelf.map(game => game.id)]
 
@@ -42,6 +42,9 @@ async function touchGame(page: Page, game: string, screen: Locator) {
     await auto.tap()
     await expect(auto).toHaveAttribute('aria-pressed', 'true')
     await auto.tap()
+  } else if (game === 'minesweeper' || game === 'crystal-cascade') {
+    await screen.getByRole('button', { name: '3D', exact: true }).tap()
+    await expect(screen.locator('[data-view="3d"]')).toBeVisible({ timeout: 30_000 })
   } else if (game === 'sudoku' || game === 'kenken') {
     const cell = screen.locator('.number-square:not([data-fixed])').first()
     await cell.tap()

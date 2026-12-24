@@ -9,6 +9,8 @@ import MiniGameScreen from './MiniGameScreen'
 import './minigames.css'
 
 const NumberGames = lazy(() => import('./NumberGames'))
+const Minesweeper = lazy(() => import('./grid-games/Minesweeper'))
+const CrystalCascade = lazy(() => import('./grid-games/CrystalCascade'))
 const RoyalGames = lazy(() => import('./RoyalGames'))
 const StoneGames = lazy(() => import('./StoneGames'))
 const StrategyGame = lazy(() => import('./StrategyGame'))
@@ -34,6 +36,8 @@ const games = [
   { id: '1024', zh: '1024', en: '1024', rule: ['滑动方块，合并相同的数字。', 'Slide and merge matching tiles.'] },
   { id: 'kenken', zh: '聪明格', en: 'KenKen', rule: ['让每个算笼里的数字算出目标值。', 'Meet the arithmetic target in every cage.'] },
   { id: 'sudoku', zh: '数独', en: 'Sudoku', rule: ['用 1 至 9 填满每一行、列和宫。', 'Complete every row, column and box.'] },
+  { id: 'minesweeper', zh: '扫雷', en: 'Minesweeper', rule: ['看数字找出地雷，翻开所有安全格。', 'Read the clues, flag the mines and uncover every safe tile.'] },
+  { id: 'crystal-cascade', zh: '晶格落块', en: 'Crystal Cascade', rule: ['旋转晶块，填满整行，挑战经典或连锁模式。', 'Rotate falling crystals and fill rows in Classic or Cascade mode.'] },
   { id: 'gomoku', zh: '五子棋', en: 'Gomoku', rule: ['在对手之前连成五子。', 'Build a line of five before your rival.'] },
   { id: 'chess', zh: '国际象棋', en: 'Chess', rule: ['调动棋子，将死对方的王。', 'Coordinate your pieces to deliver checkmate.'] },
   { id: 'xiangqi', zh: '中国象棋', en: 'Xiangqi', rule: ['隔河布阵，擒住对方将帅。', 'Cross the river and corner the general.'] },
@@ -78,6 +82,7 @@ const fullGames: Partial<Record<MiniGameId, string>> = {
   'firefly-glen': 'games/firefly-glen/index.html',
 }
 const categories: Record<MiniGameId, Exclude<Group, 'all' | 'favorites' | 'full'>> = {
+  minesweeper: 'puzzle', 'crystal-cascade': 'puzzle',
   '1024': 'puzzle', sudoku: 'puzzle', kenken: 'puzzle', 'glyph-garden': 'puzzle', 'sort-stack': 'puzzle', 'merge-bakery': 'puzzle', 'firefly-glen': 'puzzle',
   gomoku: 'board', go: 'board', chess: 'board', xiangqi: 'board', halma: 'board', mistvale: 'board', jianghan: 'board',
   doudizhu: 'cards', guandan: 'cards', shuangkou: 'cards', 'big-two': 'cards', tractor: 'cards',
@@ -219,7 +224,8 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
       <h1>{current[locale]}</h1>{campaign}
       <Suspense fallback={loading}><OpenGamePlayer game={current} locale={locale} stage={stage} nextHref={nextHref} onComplete={mode.onComplete} /></Suspense>
     </> : <MiniGameScreen title={classicTitle} locale={locale} level={stage?.scenario} campaign={campaign} cardWins={cardTable ? cardWins : undefined}
-      supportsLandscape={cardTable || categories[current.id] === 'board' || current.id === 'hero-towers' || current.id === 'horde-rush' || current.id === 'dragon-claw' || current.id === 'flying-dragon-legion' || current.id === 'star-claw' || current.id === 'firefly-glen' || current.id === 'p0nic'}
+      supportsLandscape={cardTable || categories[current.id] === 'board' || current.id === 'minesweeper' || current.id === 'crystal-cascade'
+        || current.id === 'hero-towers' || current.id === 'horde-rush' || current.id === 'dragon-claw' || current.id === 'flying-dragon-legion' || current.id === 'star-claw' || current.id === 'firefly-glen' || current.id === 'p0nic'}
       cleared={Boolean(stage && cleared.has(stage.id))} nextHref={nextHref}>
       <Suspense fallback={loading}><ClassicGame id={current.id} title={classicTitle} locale={locale} seed={stage?.seed} nextHref={nextHref} {...mode} /></Suspense>
     </MiniGameScreen>}
@@ -230,6 +236,8 @@ function ClassicGame({ id, title, seed, nextHref, ...props }: {
   id: Exclude<MiniGameId, typeof openGameShelf[number]['id']>; title: string; locale: Locale; level?: number; seed?: number; nextHref?: string; onComplete?: () => void
 }) {
   if (id === '1024' || id === 'sudoku' || id === 'kenken') return <NumberGames game={id} {...props} />
+  if (id === 'minesweeper') return <Minesweeper {...props} />
+  if (id === 'crystal-cascade') return <CrystalCascade {...props} />
   if (id === 'mistvale' || id === 'jianghan') return <StrategyGame id={id} title={title} nextHref={nextHref} {...props} />
   if (id === 'glyph-garden') return <GlyphGarden {...props} nextHref={nextHref} />
   if (id === 'gate-legion') return <GateLegion {...props} nextHref={nextHref} />
