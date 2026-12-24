@@ -4,7 +4,7 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine'
 import { Scene } from '@babylonjs/core/scene'
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
-import { Battle, STEP } from '../src/web/minigames/flying-dragon-legion/engine'
+import { Battle, FLING, STEP } from '../src/web/minigames/flying-dragon-legion/engine'
 import { BattlefieldFx } from '../src/web/minigames/flying-dragon-legion/vfx'
 import { Shape, FxPool } from '../src/web/minigames/flying-dragon-legion/vfxPool'
 
@@ -71,6 +71,31 @@ test('dragon plume follows the mouth, reaches its mark and only then raises grou
   assert.ok(scene.meshes.every(m => !m.isVisible))
 })
 
+test('the last gas leaves the mouth and the reflected fan points down the incoming flight path', t => {
+  const {battle,fx,solid} = fixture(t)
+  const target = new Vector3(56,.4,36)
+  const source = new Vector3(56,9,21)
+  fx.begin(.9,STEP)
+  fx.breath(new Vector3(34,9,36),target,'drake',.9,STEP,.15)
+  fx.finish()
+  fx.begin(1,STEP)
+  fx.breath(source,target,'drake',1,STEP,.05)
+  fx.finish()
+  assert.equal(instances(solid,Shape.Backwash).length,0)
+  battle.fx.push({k:'impact',x:28,y:18,side:1,a:2,b:0,n:1,id:'drake'})
+  fx.begin(1.05,.05)
+  fx.breath(source,target,'drake',.46,.05,-.1)
+  fx.finish()
+  const tail=instances(solid,Shape.Jet).at(-1)!
+  assert.ok(tail[2] > source.z && tail[2] < target.z)
+  assert.ok(Math.abs(tail[2]+tail[6]-target.z)<.001)
+  assert.ok(Math.abs(tail[1]+tail[5]-target.y)<.001)
+  const fan=instances(solid,Shape.Backwash)
+  assert.equal(fan.length,3)
+  assert.ok(fan.every(row=>row[6]>0))
+  assert.ok(Math.abs(fan[1][4])<.001)
+})
+
 test('fire sweeps follow uphill and downhill surfaces and cap concurrent impacts', t => {
   const {battle,fx,solid,sparks} = fixture(t)
   fx['ctx'].ground = (x:number) => (x-28)*.4
@@ -83,6 +108,9 @@ test('fire sweeps follow uphill and downhill surfaces and cap concurrent impacts
   assert.ok(lip.some(row => row[5] > 0) && lip.some(row => row[5] < 0))
   assert.ok(lip.every(row => Math.abs(row[5]-row[4]*.2) < .001))
   assert.equal(instances(solid, Shape.Scoria).length, lip.length)
+  const crust=instances(solid,Shape.Cinders)
+  assert.equal(crust.length,6)
+  assert.ok(crust.every(row=>Math.sign(row[5])===row[14]))
   assert.ok(solid['count'] < 260 && sparks['count'] < 260)
 })
 
@@ -115,6 +143,22 @@ test('the second warden strike switches from a sword arc to a shield ring at con
   assert.ok(contacts.every(row => row[4]<0) && contacts[0][5] > contacts[1][5])
   assert.ok(instances(sparks, Shape.Spark).length > 0)
   assert.ok(instances(sparks, Shape.Spark).some(row => row[3] > 1.02 && row[4] > 0))
+})
+
+test('turning the camera does not flip the sword plane, while the next strike changes its tilt', t=>{
+  const run=(eyeZ:number)=>{
+    const {battle,fx,sparks}=fixture(t)
+    const i=battle.spawn('talon',0,27,14)
+    battle.fighting[i]=1
+    fx['ctx'].camera.position.z=eyeZ
+    fx.begin(.35,.05);fx.finish()
+    fx.begin(1.02,.05);fx.finish()
+    return instances(sparks,Shape.Cut)
+  }
+  const front=run(34), back=run(22)
+  assert.deepEqual(front,back)
+  assert.equal(front.length,2)
+  assert.ok(Math.abs(front[0][5])>Math.abs(front[1][5]))
 })
 
 test('a ram drives forward while gate masonry breaks outward and lands on a delayed second arc', t => {
@@ -194,6 +238,24 @@ test('reduced motion retains hit location while suppressing the billowing dust a
   assert.equal(instances(solid, Shape.Cinders).length, 0)
   assert.equal(instances(solid, Shape.FireFront).length, 0)
   assert.equal(instances(sparks, Shape.Ember).length, 0)
+  assert.equal(instances(solid, Shape.Backwash).length, 0)
+})
+
+test('bridge impacts eject material from the actual deck without duplicating the launch trail', t => {
+  const {battle,fx,solid,sparks}=fixture(t)
+  for (const {at:[x,y]} of battle.field.bridges)
+    battle.fx.push({k:'slam',x,y,side:0,a:1.5,b:1,n:2,id:'0'})
+  const i=battle.spawn('warden',1,30,14)
+  battle.px[i]=battle.x[i]-.45
+  battle.flung[i]=1+FLING
+  fx.begin(1.01,STEP);fx.finish()
+  assert.ok(instances(solid,Shape.Spall).length > 0)
+  assert.ok(instances(solid,Shape.Splinter).length > 0)
+  assert.equal(instances(sparks,Shape.Slipstream).length,2)
+  battle.fx.length=0
+  fx.begin(1.04,.03);fx.finish()
+  assert.equal(instances(sparks,Shape.Slipstream).length,2)
+  assert.ok(instances(sparks,Shape.Slipstream).every(row=>row[4]>0 && row[5]>0))
 })
 
 test('wingtip condensation follows each continuous dive independently', t => {

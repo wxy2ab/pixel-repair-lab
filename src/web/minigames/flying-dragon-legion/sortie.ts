@@ -21,7 +21,7 @@ export type Command =
 // Earlier orders predate regrouping and cannot reproduce a v3 battle.
 // Keep that storage intact, along with the shared campaign progress and honors.
 export const rulesVersion = 3
-export interface Tape { pairedFronts?:boolean; jointAdvance?:boolean; rightOfWay?:boolean; fieldReserves?:boolean; march?:boolean; version: typeof rulesVersion; mission: Mission; tick: number; commands: [number,Command][] }
+export interface Tape { pursuit?:boolean; pairedFronts?:boolean; jointAdvance?:boolean; rightOfWay?:boolean; fieldReserves?:boolean; march?:boolean; version: typeof rulesVersion; mission: Mission; tick: number; commands: [number,Command][] }
 export const archive = 'pixel-repair-lab:flying-dragon-legion:orders:'+rulesVersion+':'
 export const loadTape = (id: string): Tape | undefined => {
   try {
@@ -60,6 +60,7 @@ export class Sortie {
     if(spec.config.fieldReserves && (!tape || tape.rightOfWay))spec.config.rightOfWay=true
     if(spec.config.rightOfWay && (!tape || tape.jointAdvance))spec.config.jointAdvance=true
     if(spec.config.jointAdvance && (!tape || tape.pairedFronts))spec.config.pairedFronts=true
+    if(spec.config.pairedFronts && (!tape || tape.pursuit))spec.config.pursuit=true
     const { n, side, seed, wit, doctrine } = spec
     this.general = generalFor(spec)
     const b = this.battle = new Battle(tape?.march===false ? {...spec.config,legacyMarch:true} : spec.config,seed)
@@ -144,7 +145,7 @@ export class Sortie {
   }
   clearEffects() { this.battle.fx.length = this.observed = 0 }
   orders():Tape {
-    return {version:rulesVersion,march:!this.battle.config.legacyMarch,pairedFronts:this.battle.config.pairedFronts,jointAdvance:this.battle.config.jointAdvance,rightOfWay:this.battle.config.rightOfWay,fieldReserves:this.battle.config.fieldReserves,mission:this.mission,tick:this.battle.ticks,commands:this.commands}
+    return {version:rulesVersion,march:!this.battle.config.legacyMarch,pursuit:this.battle.config.pursuit,pairedFronts:this.battle.config.pairedFronts,jointAdvance:this.battle.config.jointAdvance,rightOfWay:this.battle.config.rightOfWay,fieldReserves:this.battle.config.fieldReserves,mission:this.mission,tick:this.battle.ticks,commands:this.commands}
   }
   save(id: string) {
     const log = this.orders()

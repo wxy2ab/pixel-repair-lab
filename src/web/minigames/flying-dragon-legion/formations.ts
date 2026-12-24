@@ -4,7 +4,9 @@ import { H, W } from './maps'
 
 export type Drill = 'line' | 'wedge' | 'volley' | 'column'
 export interface Company {
-  duty?:'wing'|'breach'|'screen'
+  duty?:'wing'|'breach'|'screen'|'relief'
+  escort?:{ram:number;gen:number;until:number}
+  easing?:boolean
   echelon?:number
   release?:number
   call?:'relief'|'wing'|'advance'

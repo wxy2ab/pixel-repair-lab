@@ -4,7 +4,7 @@ import { aidById, buildById, BUILDS, coreForLevel, CORE_COST, MAX_LEVEL, researc
 import { BREACH, BURNING, HAND_REPAIR_DELAY, SIEGE, type Battle, type SideState, type Struct } from './engine'
 import { GENERALS, type General, type Style } from './generals'
 import { W } from './maps'
-import { assignColumns,attackRoad,defenceRoad,defendColumns,frontAxis } from './columns'
+import { assignColumns,attackRoad,defenceRoad,defendColumns,frontAxis,openings } from './columns'
 import { pathsOf, PATHS } from './paths'
 import type { BuildDef, PathDef, Perk, Side, Text } from './types'
 
@@ -32,6 +32,7 @@ export interface CommanderState {
   reports: Dispatch[]; transitions: number; recon: number; focus: number; muster: Muster | null; setbacks: number
   screen?: Screen | null
   columnsAt?:number
+  breaches?:number
   siege?: CampaignRead
 }
 export type Deed = { k: 'art' | 'build' | 'upgrade' | 'research' | 'demolish' | 'cast' | 'aid' | 'resort' | 'siege'; id: string }
@@ -93,6 +94,7 @@ export class Commander {
   private screen: Screen | null = null
   private campaign?: CampaignRead
   private columnsAt=0
+  private breaches=0
   private reserved(camp:Struct) {
     const order=this.own.siege
     return camp.fixedRoad || (this.battle.config.jointAdvance && order && order.camp===camp.id &&
@@ -125,6 +127,7 @@ export class Commander {
   state(): CommanderState {
     const { seed, wake, saving, deed, transitions, recon, focus, setbacks } = this
     return { seed, wake, saving, deed, transitions, recon, focus, setbacks, reports: this.reports.slice(), screen: structuredClone(this.screen),
+      ...(this.breaches && {breaches:this.breaches}),
       ...(this.columnsAt && {columnsAt:this.columnsAt}),
       ...(this.campaign && { siege: { ...this.campaign } }),
       muster: this.muster && { ...this.muster }, chosen: [...this.chosen].map(([id, p]) => [id, p.build + '.' + p.id]) }
@@ -135,6 +138,7 @@ export class Commander {
     this.reports.splice(0, this.reports.length, ...state.reports)
     this.screen = structuredClone(state.screen ?? null)
     this.columnsAt=state.columnsAt??0
+    this.breaches=state.breaches??0
     this.campaign = state.siege && { ...state.siege }
     this.chosen.clear()
     for (const [id, path] of state.chosen) {
@@ -163,12 +167,19 @@ export class Commander {
     // Keep the purse free during the short warning. Otherwise a planned hall
     // can consume all the crystals needed for a screen before the scouts return.
     if (this.screen?.escort && !this.screen.active) return
+    if(this.coordinated && this.battle.config.pursuit){
+      const count=openings(this.battle)
+      if(count!==this.breaches){
+        this.breaches=count
+        this.columnsAt=0
+      }
+    }
     if((this.coordinated || this.twoFronts) && !this.screen && this.battle.time>=this.columnsAt && this.camps.length>=3){
       const order=this.own.siege
       const committed=order && !order.broken && this.battle.time<order.until
       this.focus=committed?order.lane:this.side?defenceRoad(this.battle):attackRoad(this.battle)
       this.formColumns(this.camps,this.focus)
-      this.columnsAt=this.battle.time+16
+      this.columnsAt=this.battle.time+(this.breaches?6:16)
     }
     if (this.wit >= .55 && this.battle.time >= SIEGE.after - 15 && this.breakthrough()) return
     if (this.screen || !this.general || !this.operation(this.general.style)) this.spend()
@@ -483,7 +494,7 @@ export class Commander {
     // If the last assault cost a full column without breaking the line, turn
     // the flank. A garrison on a single crossing has to change arms instead.
     let lane = this.frontage(style)
-    const turn = stalled && siege && b.field.lanes.length > 1 && siege.lane === lane
+    const turn = !this.breaches && stalled && siege && b.field.lanes.length > 1 && siege.lane === lane
     if (turn) lane = (lane + 1) % b.field.lanes.length
     const group = camps.filter(s => s.jamUntil <= now && !s.fixedRoad).sort((a,b) =>
       Number(b.def?.id === breakthrough) - Number(a.def?.id === breakthrough) || b.hp - a.hp)
@@ -575,14 +586,14 @@ export class Commander {
       if (!paid) return true
       this.muster = null
       this.transitions++
-      this.focus = lane
-      const line = battle.field.lanes[lane].name
+      this.focus = this.breaches?attackRoad(battle):lane
+      const line = battle.field.lanes[this.focus].name
       // New squads use these roads. Soldiers already marching stay where they are.
       const camps = this.camps
-      if(this.coordinated || this.twoFronts)this.formColumns(camps,lane)
+      if(this.coordinated || this.twoFronts)this.formColumns(camps,this.focus)
       else camps.forEach((s, i) => { if(!this.reserved(s)) s.lane = this.transitions >= 2 && camps.length > 2 && i === 0 ? (lane + 1) % battle.field.lanes.length : lane })
       if (!this.coordinated && !this.twoFronts && slot?.struct?.kind === 'camp' && !this.reserved(slot.struct)) slot.struct.lane = lane
-      this.report('advance', { zh: line.zh + '集结完成，新兵正赶往前线。', en: line.en + ' muster complete. New squads are marching.' }, lane)
+      this.report('advance', { zh: line.zh + '集结完成，新兵正赶往前线。', en: line.en + ' muster complete. New squads are marching.' }, this.focus)
       return false
     }
     if ((own.siege && battle.time < own.siege.until) || transitions >= (this.grand ? 3 : 1) || this.setbacks >= 2 || battle.time < this.recon) return false
