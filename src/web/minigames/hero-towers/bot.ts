@@ -28,15 +28,15 @@ const SKILL_PRIORITY: Record<string, number> = { strike: 0, chain: 0, line: 1, n
 
 export class Bot {
   mode: BotMode = 'all'
-  private padOrder: number[]
+  protected padOrder: number[]
   private plan: TowerKind[] = []
   private thinkT = 0
   /** Gold put aside for the next wall. */
-  private reserve = 0
+  protected reserve = 0
   private flyers: boolean
   private airShare: number
 
-  constructor(private engine: Engine, mode: BotMode = 'all') {
+  constructor(protected engine: Engine, mode: BotMode = 'all') {
     this.mode = mode
     const level = engine.level
     this.flyers = level.waves.some(w => w.groups.some(g => ENEMIES[g.kind].flying))
@@ -122,7 +122,7 @@ export class Bot {
     })
   }
 
-  private spend() {
+  protected spend() {
     const e = this.engine
     const gold = () => e.gold - this.reserve
     for (let guard = 0; guard < 6; guard++) {
@@ -284,11 +284,13 @@ export class Bot {
   }
 }
 
-export interface RunOptions extends EngineOptions { seed?: number; maxTime?: number; difficulty?: Difficulty }
+export interface RunOptions extends EngineOptions { seed?: number; maxTime?: number; difficulty?: Difficulty
+  /** Who plays: the autopilot unless a script brings its own. */
+  player?: (engine: Engine) => Bot }
 export function runLevel(levelOrNumber: LevelDef | number, opts: RunOptions = {}): BotResult {
   const level = typeof levelOrNumber === 'number' ? getLevel(levelOrNumber, opts.difficulty) : levelOrNumber
   const engine = new Engine(level, opts.seed ?? 1, { hero: opts.hero, tech: opts.tech, towersOff: opts.towersOff })
-  const bot = new Bot(engine)
+  const bot = opts.player?.(engine) ?? new Bot(engine)
   const maxTime = opts.maxTime ?? 2400
   while (engine.phase !== 'won' && engine.phase !== 'lost' && engine.time < maxTime) {
     bot.think(1 / 30)

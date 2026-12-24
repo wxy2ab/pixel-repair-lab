@@ -1,6 +1,8 @@
 /* The two collections share the lower shelf of the title screen. */
 .home-collections { display:flex; gap:clamp(8px,1.3vw,24px); align-items:center; justify-content:center }
 .home-collections .hall-link { padding:0 .9em 0 .66em; gap:.48em; font-size:clamp(12px,min(1.32vw,2.15vh),21px); white-space:nowrap }
+/* The English names are longer. They grow with the title above them and stay on the screen. */
+.home-collections .hall-link:lang(en) { font-size:clamp(11px,min(2.85cqw,2.15vh),21px) }
 .home-collections .hall-link span { padding-left:.53em }
 .book-seal { width:2.2em; display:block; filter:drop-shadow(0 3px 2px #050d1d85) }
 .game .arcade-return { position:absolute; left:max(2vw,env(safe-area-inset-left)); top:max(3vh,env(safe-area-inset-top)); z-index:4; text-decoration:none }

@@ -15,7 +15,8 @@
 .hero-towers :focus-visible { outline: 2px solid var(--ht-mint); outline-offset: 2px; }
 .ht-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; outline: none; cursor: pointer; }
 .hero-towers[data-aiming] .ht-canvas { cursor: crosshair; }
-.ht-floats { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* Everything written on the battlefield itself stays under the panels and cards, whatever its own order in there. */
+.ht-floats { position: absolute; inset: 0; isolation: isolate; overflow: hidden; pointer-events: none; }
 .ht-medal { position:absolute; bottom:98px; left:12px; pointer-events:none; display:flex; align-items:center; gap:10px;
   max-width:min(46%,320px); border:1px solid #ffce68; border-radius:10px; box-shadow:0 3px 0 #4e301a,0 0 14px #4b2711aa;
   padding:7px 16px 8px 10px; background:linear-gradient(115deg,#764823f7,#16213af7 50%); color:#ffe493; animation:ht-medal-in .25s ease-out }
@@ -362,9 +363,9 @@
 @media (any-pointer: coarse) { .ht-tower-pick button.ht-tower-dot { width: 40px; height: 40px; } }
 .ht-help { font-size: .8rem; }
 .ht-stars-small { color: var(--ht-gold); letter-spacing: 2px; }
-.ht-card > button, .ht-card > a { display: grid; place-items: center; width: min(280px, 100%); min-height: 46px; border-radius: 12px; font-weight: 800;
+.ht-card > button, .ht-end > :is(button, a) { display: grid; place-items: center; width: min(280px, 100%); min-height: 46px; border-radius: 12px; font-weight: 800;
   background: #ffffff12; border: 1px solid #ffffff33; text-decoration: none; }
-.ht-card > .ht-primary { color: #22160a; background: linear-gradient(#ffe08a, #f5b942); border-color: #fff2c4; }
+.ht-end > .ht-primary { color: #22160a; background: linear-gradient(#ffe08a, #f5b942); border-color: #fff2c4; }
 .ht-win-title { color: #fff1b8; text-shadow: 0 0 20px #ffb347aa; }
 .ht-lose-title { color: #ffb3bd; }
 .ht-stars { display: flex; gap: 8px; }
@@ -487,7 +488,7 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
   .ht-panel { left: 8px; right: 8px; top: auto; bottom: 80px; width: auto; max-height: min(56%, calc(100% - 150px)); }
   .ht-next { --ht-next-top: 90px; --ht-next-foot: 78px; top: auto; bottom: 80px; left: auto; right: 8px; max-width: 64%; }
   .hero-towers .ht-next-bar { min-height: 40px; }
-  .hero-towers:has(.ht-panel) .ht-next, .hero-towers[data-aiming] .ht-next { display: none; }
+  .hero-towers:has(.ht-panel) .ht-next, .hero-towers[data-aiming] .ht-next, .hero-towers:has(.ht-panel) .ht-points { display: none; }
   .ht-aim { top: auto; bottom: 80px; }
   .ht-toast { bottom: 140px; }
   .ht-skill > button:first-child, .ht-walls-button { width: 50px; height: 50px; }
@@ -512,13 +513,18 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
 }
 @container hero-towers (max-height: 460px) {
   .ht-panel { top: 50px; bottom: 8px; left: auto; right: 8px; width: min(330px, 46cqw); max-height: none; }
+  .hero-towers:has(.ht-panel) .ht-points { display: none; }
   .ht-next { display: none; }
 }
 @container hero-towers (320px <= height <= 460px) and (width >= 560px) {
-  /* Landscape phones keep the plan and intel button until a live boss or panel needs that space. */
-  .hero-towers:not([data-aiming]):not(:has(.ht-panel, .ht-boss)) .ht-next:is([data-plan],[data-encounter]) { display: grid; --ht-next-foot: 78px; }
+  /* Landscape phones keep the next wave and the intel button until a live boss or panel needs that space. */
+  .hero-towers:not([data-aiming]):not(:has(.ht-panel, .ht-boss)) .ht-next { display: grid; --ht-next-foot: 78px; }
+  .ht-next:not([data-placed], [data-plan], [data-encounter]) { top: auto; left: auto; right: 8px; bottom: 8px; max-width: 44%; }
   .ht-next:is([data-plan],[data-encounter]) > div { display: none; }
   .ht-next-encounter, .ht-next[data-encounter] .ht-next-plan { padding-block: 1px 3px; line-height: 1.2; }
+}
+@container hero-towers (320px <= height <= 460px) and (560px <= width < 720px) {
+  .ht-next:not([data-placed], [data-plan], [data-encounter]) { bottom: 80px; }
 }
 @container hero-towers (max-height: 530px) {
   .ht-build { padding: 6px; gap: 4px; }
@@ -559,6 +565,7 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
 
 /* Hero roster, star workshop and autoplay */
 .ht-loadout { display: grid; grid-template-columns: 1fr auto; gap: 6px; width: 100%; }
+.ht-loadout[data-quest] { grid-template-columns: minmax(0, 1fr); }
 .ht-loadout > button { display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 6px 10px; border-radius: 12px; text-align: start;
   background: #0b1220; border: 1px solid #ffffff26; color: var(--ht-ink); cursor: pointer; }
 .ht-loadout > button[aria-expanded='true'] { border-color: var(--ht-gold); background: #1a2338; }
@@ -727,3 +734,98 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
   .ht-guide-scroll { padding: 0 8px 8px; }
   .ht-guide-scroll article, .ht-legend section { padding: 9px; }
 }
+
+/* ------------------------------------------------- what is coming: bars, demands */
+.hero-towers, .ht-enemy-guide, .ht-outlook { --d-air: #6fd0ff; --d-armor: #f0a34a; --d-magic: #b98cff; --d-both: #ff6b7d; --d-plain: #6d7f9c; }
+[data-demand=air] { --d: var(--d-air); }
+[data-demand=armor] { --d: var(--d-armor); }
+[data-demand=magic] { --d: var(--d-magic); }
+[data-demand=both] { --d: var(--d-both); }
+[data-demand=plain] { --d: var(--d-plain); }
+.ht-chip em[data-demand], .ht-guide-scroll h3 em[data-demand] { font-style: normal; font-size: .72rem; font-weight: 700; padding: 0 4px; border-radius: 4px; color: #0b1626; background: var(--d); }
+.ht-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 2px; width: 100%; height: 74px; }
+.ht-strip > * { display: grid; grid-template-rows: 15px minmax(0, 1fr) 14px; min-width: 0; height: 100%; padding: 0; text-align: center; }
+.hero-towers .ht-strip > button, .ht-enemy-guide .ht-strip > button { min-height: 0; border: 0; border-radius: 5px; background: none; }
+.hero-towers .ht-strip > button:hover, .ht-enemy-guide .ht-strip > button:hover { background: #ffffff14; border-color: transparent; }
+.ht-strip > button[aria-pressed=true], .ht-strip > [data-now] { background: #ffd16629 !important; box-shadow: inset 0 -2px var(--ht-gold); }
+.ht-bar-mark { display: grid; place-items: center; height: 15px; overflow: visible; font-size: .7rem; font-weight: 900; line-height: 1; color: #ffcf73; }
+.ht-strip [data-boss] .ht-bar-mark { color: #ff9aa8; }
+.ht-strip [data-boss='3'] .ht-bar-mark { color: #ffe08a; }
+.ht-bar-stack { align-self: end; display: flex; flex-direction: column; width: min(78%, 26px); margin-inline: auto; height: calc(22% + 78% * var(--h)); overflow: hidden; border-radius: 3px 3px 1px 1px; }
+.ht-bar-stack i { flex: 1 1 0; min-height: 0; background: var(--d); }
+.ht-strip small { font-size: .66rem; line-height: 14px; font-variant-numeric: tabular-nums; color: var(--ht-dim); overflow: hidden; }
+.ht-strip [data-done] { opacity: .38; }
+.ht-forecast { display: grid; gap: 7px; width: 100%; padding: 9px 11px; box-sizing: border-box; text-align: start; font-size: .8rem; color: var(--ht-dim); border-radius: 12px;
+  background: #0a1322a6; border: 1px solid #ffffff1f; }
+.ht-forecast > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ht-forecast > header > span { font-weight: 800; color: var(--ht-ink); }
+.ht-forecast > header small { margin-left: 6px; font-weight: 500; color: var(--ht-dim); }
+.hero-towers .ht-forecast-intel { min-height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #f8c97866; color: var(--ht-gold); background: #7555294a; font-weight: 700; font-size: .78rem; }
+.ht-forecast-wave { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 26px; }
+.ht-forecast-wave strong { margin-right: 3px; color: var(--ht-ink); }
+.ht-forecast ul { display: grid; gap: 5px; margin: 0; padding: 7px 0 0; list-style: none; border-top: 1px solid #ffffff1a; }
+.ht-forecast li { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; align-items: start; gap: 7px; line-height: 1.35; }
+.ht-forecast li > i { width: 9px; height: 9px; margin-top: 4px; border-radius: 3px; background: var(--d); }
+.ht-forecast li b { color: color-mix(in srgb, var(--d) 70%, #fff); }
+.ht-forecast li[data-demand=plain] b { color: #c2cde0; }
+.ht-forecast li small { display: block; font-size: .74rem; }
+.ht-forecast .ht-demand-help { color: #c5d2e6; }
+.ht-answers { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; }
+.ht-forecast .ht-answers { max-width: 118px; }
+@container hero-towers (max-width: 480px) {
+  .ht-forecast li { grid-template-columns: 9px minmax(0, 1fr); }
+  .ht-forecast li .ht-answers { grid-column: 2; max-width: none; justify-content: flex-start; gap: 6px; }
+}
+.ht-answers span { display: inline-flex; align-items: center; gap: 3px; }
+.ht-answers [data-off] { opacity: .35; filter: grayscale(.8); }
+.ht-answers em { font-style: normal; font-weight: 700; color: #ffb3bd; text-align: right; }
+.ht-card p.ht-forecast-boss { display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; color: #ffe0c9; }
+.ht-forecast-boss svg { flex: none; margin-top: 1px; color: #ffe08a; }
+.ht-card p.ht-forecast-events { display: flex; flex-wrap: wrap; gap: 4px; }
+.ht-next > .ht-next-strip { display: grid; gap: 1px; height: 40px; padding: 0 9px 5px; box-sizing: border-box; }
+.ht-next-strip > * { grid-template-rows: 11px minmax(0, 1fr) 0; }
+.ht-next-strip small { display: none; }
+.ht-next-strip .ht-bar-mark { height: 11px; }
+.ht-next-strip .ht-bar-mark svg { width: 10px; height: 10px; }
+.ht-enemy-guide > .ht-strip { box-sizing: border-box; height: 82px; padding: 0 14px 8px; }
+.ht-enemy-guide[open]:has(> .ht-strip) { grid-template-rows: auto auto auto minmax(0, 1fr); }
+
+/* The briefing scrolls, its buttons stay put. Two columns where there is room: what is coming, and what answers it. */
+.ht-overlay[data-kind=start] .ht-card { display: flex; flex-direction: column; align-items: stretch; gap: 0; width: min(560px, 100%); padding: 0; overflow: hidden; }
+.ht-brief { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 16px; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px clamp(12px, 3cqw, 24px) 12px; }
+.ht-brief-head, .ht-brief-column { display: grid; align-content: start; justify-items: center; gap: 9px; min-width: 0; }
+.ht-deploy { display: grid; grid-template-columns: 1fr 1.65fr 1fr; align-items: center; gap: 6px; flex: none; padding: 9px clamp(12px, 3cqw, 24px) 10px; border-top: 1px solid #ffffff1f; background: #0d1626; }
+.ht-deploy[data-single] { grid-template-columns: minmax(0, 300px); justify-content: center; }
+.ht-deploy button { min-height: 46px; padding: 4px; border-radius: 11px; border: 1px solid #ffffff2a; background: #ffffff12; font-weight: 800; line-height: 1.2; }
+.ht-deploy .ht-primary { color: #22160a; background: linear-gradient(#ffe08a, #f5b942); border-color: #fff2c4; }
+@container hero-towers (min-width: 760px) {
+  .ht-overlay[data-kind=start] .ht-card { width: min(940px, 100%); }
+  .ht-brief { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .ht-brief-head { grid-column: 1 / -1; gap: 4px; }
+  .ht-brief .ht-story { max-width: 74ch; }
+}
+@container hero-towers (max-height: 460px) {
+  .ht-brief { padding-block: 10px 8px; }
+  .ht-brief-head h2 { font-size: 1.15rem; }
+  .ht-deploy { padding-block: 5px 6px; }
+  .ht-deploy button { min-height: 38px; }
+}
+
+/* Pause, victory and defeat: the text scrolls when it has to, the way on never leaves the card. */
+.ht-overlay:is([data-kind=pause], [data-kind=won], [data-kind=lost]) .ht-card { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+.ht-scroll { display: grid; justify-items: center; align-content: start; gap: 10px; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 18px clamp(14px, 3cqw, 26px) 12px; }
+.ht-end { display: grid; justify-items: center; gap: 9px; flex: none; padding: 2px clamp(14px, 3cqw, 26px) 14px; }
+@container hero-towers (max-height: 460px) {
+  .ht-overlay:is([data-kind=pause], [data-kind=won], [data-kind=lost]) .ht-card { width: min(680px, 100%); }
+  .ht-scroll { gap: 7px; padding-block: 12px 8px; }
+  .ht-end { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; gap: 8px; padding-block: 7px 9px; border-top: 1px solid #ffffff1f; background: #0d1626; }
+  .ht-end > :is(button, a) { width: 100%; min-height: 42px; padding: 3px 6px; line-height: 1.2; word-break: keep-all; box-sizing: border-box; }
+  .ht-stars span svg { width: 32px; height: 32px; }
+}
+
+/* What went wrong, after a lost battle. */
+.ht-report { display: grid; gap: 8px; width: 100%; padding: 10px 12px; box-sizing: border-box; border-radius: 12px; background: #ffffff0a; border: 1px solid #ffffff1f; text-align: start; font-size: .86rem; }
+.ht-report-leaks { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ht-report-leaks > span:first-child { width: 100%; font-weight: 800; color: #ffb3bd; }
+.ht-report .ht-chip i { display: inline-flex; align-items: center; gap: 1px; font-style: normal; font-weight: 700; color: #ff9aa8; }
+.ht-report .ht-answers { justify-content: flex-start; align-items: center; gap: 4px 10px; font-weight: 700; }

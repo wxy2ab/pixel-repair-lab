@@ -1,0 +1,208 @@
+// A player who reads the enemy overview. The autopilot in the game builds a fixed rotation of towers whatever is coming;
+// this one works out what each tower, upgrade and specialization would do to the waves ahead and buys the best value.
+// The balance scripts use it to prove that a level the autopilot loses can still be won by planning for it. Everything
+// it knows is on the start card and in the enemy guide: kinds, numbers, armour, magic resistance and the road each takes.
+import { Bot } from '../src/web/minigames/hero-towers/bot'
+import type { Engine, EngineOptions, Tower } from '../src/web/minigames/hero-towers/engine'
+import { ENEMIES } from '../src/web/minigames/hero-towers/enemies'
+import { HERO_MAX_LEVEL, heroXpFor } from '../src/web/minigames/hero-towers/hero'
+import { applyTech, TECH_COSTS, TECH_MAX, TECH_ORDER, techRank, type TechLevels } from '../src/web/minigames/hero-towers/tech'
+import { computeTowerStats, TOWERS } from '../src/web/minigames/hero-towers/towers'
+import type { Active, Difficulty, TowerKind, TowerStats } from '../src/web/minigames/hero-towers/types'
+
+/** One kind of enemy in the waves ahead: total health, health of one, and how it takes a hit. */
+interface Foe { kind: string; total: number; hp: number; armor: number; mr: number; air: boolean; boss: boolean; crowd: number; speed: number; lanes: number[] }
+const AHEAD = 4
+const avg = ([a, b]: [number, number]) => (a + b) / 2
+
+/** Damage a second these stats deal to a stream of one kind of enemy that keeps the tower busy. */
+export function output(s: TowerStats, foe: Foe): number {
+  if (foe.air ? s.targets === 'ground' : s.targets === 'air') return 0
+  const through = (type: string, pen = 0) => type === 'physical' ? 1 - Math.max(0, foe.armor - (s.shred?.armor ?? 0)) * (1 - pen)
+    : type === 'magic' ? 1 - Math.max(0, foe.mr - (s.mrShred?.mr ?? 0)) : 1
+  // A blast catches more of a dense rank; a boss stands alone.
+  const caught = (r: number, limit = 99) => foe.boss ? 1 : Math.min(limit, 1 + r * r * foe.crowd)
+  const hit = (dmg: number, type: string, pen = 0) => Math.min(foe.hp, dmg * through(type, pen))
+  const crit = 1 + (s.crit ? s.crit.chance * (s.crit.mult - 1) : 0)
+  const special = (foe.air ? s.airMul : 1) * (foe.boss ? s.bossMul : 1) * (1 + (s.mark?.amp ?? 0))
+  let shots = 1 / s.interval
+  let dmg = avg(s.dmg) * crit * special
+  if (s.style === 'arrow' && foe.armor <= .15) dmg *= 1.25
+  let hits = s.style === 'balloon' && foe.air ? 1 : caught(s.splash)
+  for (let i = 1, f = 1; i <= s.chains; i++) { f *= s.chainFalloff; hits += foe.boss ? 0 : f * Math.min(1, foe.crowd) }
+  hits += (s.targetsCount - 1) * (s.secondaryMul ?? 1) * (foe.boss ? .15 : 1) + (foe.boss ? 0 : Math.min(s.pierce, 4) * .45)
+  if (s.balloons) shots *= s.balloons.count
+  if (s.runners?.reload) { shots = s.runners.count / s.runners.reload * (s.runners.volley ?? 1) * .6 }
+  const pen = foe.air && s.style === 'rocket' ? Math.max(.7, s.armorPen) : s.armorPen
+  let out = shots * hits * hit(dmg, s.type, pen)
+  if (s.burn) out += Math.min(1, s.burn.t * shots * hits / 3) * s.burn.dps * through('magic') * Math.min(3, hits)
+  if (s.poison) out += Math.min(1, s.poison.t * shots) * s.poison.dps * Math.min(3, hits)
+  if (s.auraDps) out += s.auraDps.dps * caught(s.auraDps.r, 8) * through(s.auraDps.type)
+  if (s.bomblets) out += shots * s.bomblets.count * hit(dmg * s.bomblets.frac, s.type) * caught(s.bomblets.r) * .6
+  if (s.zoneOnHit) out += s.zoneOnHit.dps * s.zoneOnHit.dur / Math.max(s.zoneOnHit.cd, s.interval) * caught(s.zoneOnHit.r, 6) * through(s.zoneOnHit.type)
+  for (const a of s.actives) out += active(a, foe, hit, caught)
+  if (s.soldiers) {
+    const u = s.soldiers
+    if (!foe.air || u.ranged?.air) out += u.count * hit(avg(u.dmg) * (u.ranged?.dmgMul ?? 1), u.ranged?.type ?? 'physical') / u.interval * .7
+  }
+  return out
+}
+function active(a: Active, foe: Foe, hit: (d: number, t: string, p?: number) => number, caught: (r: number, limit?: number) => number): number {
+  switch (a.kind) {
+    case 'rain': return foe.air && !a.air ? 0 : hit(a.dmg, a.type) * caught(a.r, a.limit) / a.cd
+    case 'strike': return hit(a.dmg, a.type) / a.cd
+    case 'multiStrike': return hit(a.dmg, a.type) * (foe.boss ? 1 : a.count) / a.cd
+    case 'barrage': return hit(a.dmg, a.type) * (foe.boss ? 1 : 5) / a.cd
+    case 'zone': return foe.air ? 0 : a.dps * a.dur * caught(a.r, a.limit ?? 8) / a.cd
+    case 'line': return foe.air && !a.air ? 0 : hit(a.dmg, a.type) * (foe.boss ? 1 : 3) / a.cd
+    case 'nova': return foe.air ? 0 : hit(a.dmg, a.type) * caught(a.r, 8) / a.cd
+    case 'chainOrb': return hit(a.dmg, a.type) * (foe.boss ? 1 : Math.min(4, a.chains)) / a.cd
+    case 'mines': return foe.air ? 0 : hit(a.dmg, 'physical') * caught(a.r, 8) / a.cd
+    default: return 0
+  }
+}
+
+export class Planner extends Bot {
+  /** How much more a flyer counts than its health, since nothing holds it on the road. The usual planner still loses
+   * most of its battles to flyers; from about 5 on it buys enough against them. */
+  guard = 1.7
+  private foes: Foe[] = []
+  private readFor = -1
+  private reach = new Map<string, number[]>()
+
+  /** What the next waves bring, and from the middle of the level also the last one. */
+  private read() {
+    const e = this.engine
+    if (this.readFor === e.wave) return this.foes
+    this.readFor = e.wave
+    const table = new Map<string, Foe>()
+    const last = e.waveCount === Infinity ? -1 : e.waveCount - 1
+    const waves = Array.from({ length: AHEAD }, (_, i) => e.wave + i)
+    if (last >= 0 && e.wave > last / 2) waves.push(last)
+    for (const [i, index] of [...new Set(waves)].entries()) {
+      const wave = index <= last || last < 0 ? e.level.waves[index] : undefined
+      if (!wave) continue
+      for (const g of wave.groups) {
+        const d = ENEMIES[g.kind]
+        const hp = e.healthIn(index, g.kind) * (g.horde ? .4 : 1)
+        const foe = table.get(g.kind) ?? { kind: g.kind, total: 0, hp, armor: d.armor, mr: d.mr, air: !!d.flying, boss: !!d.boss, crowd: d.hp <= 26 ? 1.5 : d.hp <= 60 ? .7 : .35, speed: d.speed, lanes: [] }
+        const weight = (i === 0 ? 1.2 : 1 - i * .12) * (d.flying ? this.guard : 1)
+        foe.total += hp * g.count * weight
+        foe.lanes[g.path] = (foe.lanes[g.path] ?? 0) + hp * g.count
+        table.set(g.kind, foe)
+      }
+    }
+    return this.foes = [...table.values()]
+  }
+  /** Metres of each road within range of a pad. */
+  private road(pad: number, range: number) {
+    const key = pad + ':' + Math.round(range * 2)
+    let row = this.reach.get(key)
+    if (!row) {
+      const p = this.engine.level.map.pads[pad]
+      row = this.engine.paths.map(path => {
+        let n = 0
+        for (let d = 0; d < path.length; d += .75) {
+          let i = 1
+          while (i < path.cum.length - 1 && path.cum[i] < d) i++
+          const t = (d - path.cum[i - 1]) / Math.max(1e-6, path.cum[i] - path.cum[i - 1])
+          const a = path.pts[i - 1], b = path.pts[i]
+          if (Math.hypot(a.x + (b.x - a.x) * t - p.x, a.z + (b.z - a.z) * t - p.z) <= range) n += .75
+        }
+        return n
+      })
+      this.reach.set(key, row)
+    }
+    return row
+  }
+  /** Damage a tower deals to one passing stream of each kind of enemy. */
+  private power(kind: TowerKind, pad: number, s: TowerStats) {
+    const everywhere = !!(s.balloons || s.runners)
+    return this.read().map(foe => {
+      const all = foe.lanes.reduce((t, v) => t + (v ?? 0), 0) || 1
+      const metres = this.road(pad, s.range).reduce((t, m, lane) => t + (everywhere ? this.engine.paths[lane].length * .45 : m) * (foe.lanes[lane] ?? 0) / all, 0)
+      return output(s, foe) * metres / foe.speed
+    })
+  }
+  private stats(t: { kind: TowerKind; level: number; spec: string | null; ranks: Record<string, number> }) {
+    return applyTech(t.kind, computeTowerStats(t.kind, t.level, t.spec, t.ranks), this.engine.tech)
+  }
+
+  protected override spend() {
+    const e = this.engine
+    for (let guard = 0; guard < 8; guard++) {
+      const gold = e.gold - this.reserve
+      const foes = this.read()
+      const built = e.towers.filter(Boolean) as Tower[]
+      const have = foes.map(() => 0)
+      const own = new Map(built.map(t => [t.id, this.power(t.kind, t.pad, this.stats(t))]))
+      for (const p of own.values()) p.forEach((v, i) => { have[i] += v })
+      // The point of balance: what already falls easily gains little from more of the same.
+      const gain = (add: number[]) => foes.reduce((t, f, i) => t + f.total * Math.log(1 + add[i] / (f.total * .15 + have[i])), 0)
+      let best: { value: number; cost: number; act: () => boolean } | null = null
+      const offer = (value: number, cost: number, act: () => boolean) => {
+        if (value > 0 && (!best || value / cost > best.value / best.cost)) best = { value, cost, act }
+      }
+      const free = this.padOrder.filter(i => !e.towers[i] && e.padState[i] === 'open')
+      const blockers = built.filter(t => t.stats.soldiers).length
+      // Soldiers hold the column under everyone's guns. One team for every six towers does it.
+      const hold = foes.reduce((t, f, i) => t + (f.air ? 0 : have[i] * .22 * f.total / (f.total * .15 + have[i])), 0)
+      for (const kind of e.level.towers) for (const pad of free.slice(0, 5)) {
+        const s = this.stats({ kind, level: 1, spec: null, ranks: {} })
+        const later = this.stats({ kind, level: 4, spec: null, ranks: {} })
+        const cost = e.buildCost(kind)
+        // A pad is worth what grows on it: count part of what the tower becomes.
+        let value = gain(this.power(kind, pad, s)) + .12 * gain(this.power(kind, pad, later))
+        if (s.soldiers && built.length >= 2 && blockers < 1 + Math.floor(built.length / 6)) value += hold
+        if (kind === 'binding' && built.length >= 5 && !built.some(t => t.kind === 'binding')) value += hold * .6
+        offer(value, cost, () => e.build(pad, kind))
+      }
+      const ruined = this.padOrder.find(i => e.padState[i] === 'ruined')
+      if (ruined !== undefined && !free.length) offer(Infinity, e.level.repairCost, () => e.repairPad(ruined))
+      for (const t of built) {
+        const now = own.get(t.id)!
+        const better = (next: Parameters<Planner['stats']>[0]) => this.power(t.kind, t.pad, this.stats(next)).map((v, i) => Math.max(0, v - now[i]))
+        const up = e.upgradeCost(t)
+        if (up !== null) { offer(gain(better({ ...t, level: t.level + 1 })), up, () => e.upgrade(t.id)); continue }
+        const def = TOWERS[t.kind]
+        if (!t.spec) {
+          for (const sp of def.specs) offer(gain(better({ ...t, spec: sp.id })) * 1.25, e.specCost(t.kind, sp.id) ?? sp.cost, () => e.chooseSpec(t.id, sp.id))
+          continue
+        }
+        for (const sk of def.specs.find(sp => sp.id === t.spec)?.skills ?? []) {
+          const cost = e.skillCost(t, sk.id)
+          if (cost !== null) offer(gain(better({ ...t, ranks: { ...t.ranks, [sk.id]: (t.ranks[sk.id] ?? 0) + 1 } })) + 1e-6, cost, () => e.upgradeSkill(t.id, sk.id))
+        }
+      }
+      const pick = best as { value: number; cost: number; act: () => boolean } | null
+      if (!pick) { if (gold > 3500) e.upgradeCastle(); return }
+      if (gold < pick.cost || !pick.act()) return
+    }
+  }
+}
+export const planner = (engine: Engine) => new Planner(engine)
+/** The same player after losing to flyers a few times. */
+export const flak = (engine: Engine) => Object.assign(new Planner(engine), { guard: 6 })
+
+/** The player who has come as far as level n: a knight with the experience of the battles behind them, and a workshop
+ * paid for with a good but not perfect record. Measured by playing the campaign through from the first level. */
+const GROWTH = [[1, 1], [5, 6], [10, 10], [24, 14], [44, 17], [62, 20]]
+export function seasoned(n: number, difficulty: Difficulty = 'normal'): Required<Pick<EngineOptions, 'hero' | 'tech'>> {
+  const i = GROWTH.findIndex(p => p[0] >= n)
+  const [a, b] = i < 0 ? [GROWTH.at(-1)!, GROWTH.at(-1)!] : [GROWTH[Math.max(0, i - 1)], GROWTH[i]]
+  const level = b[0] === a[0] ? b[1] : a[1] + (b[1] - a[1]) * (n - a[0]) / (b[0] - a[0])
+  const low = Math.floor(level)
+  const xp = Math.round(heroXpFor(low) + (level < HERO_MAX_LEVEL ? (heroXpFor(low + 1) - heroXpFor(low)) * (level - low) : 0))
+  // Three stars a level at first, about two later on, and the extra ones a hard or expert clear earns.
+  const extra = { easy: 0, normal: 0, hard: 1, expert: 2 }[difficulty]
+  let stars = 0
+  for (let k = 1; k < n; k++) stars += (k <= 20 ? 3 : k <= 40 ? 2.6 : 2.1) + extra
+  const tech: TechLevels = {}
+  for (;;) {
+    const next = TECH_ORDER.filter(id => techRank(tech, id) < TECH_MAX).sort((x, y) => techRank(tech, x) - techRank(tech, y))[0]
+    if (!next || stars < TECH_COSTS[techRank(tech, next)]) break
+    stars -= TECH_COSTS[techRank(tech, next)]
+    tech[next] = techRank(tech, next) + 1
+  }
+  return { hero: { id: 'knight', xp, ranks: {} }, tech }
+}

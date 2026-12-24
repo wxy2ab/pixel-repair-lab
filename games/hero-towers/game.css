@@ -8,6 +8,7 @@ h1,h2,p { margin:0 }
 .game { position:relative; isolation:isolate; user-select:none; -webkit-tap-highlight-color:transparent }
 .painting,.screen,.embers,.shade { position:absolute; inset:0 }
 .painting { background: #13344b url(./art/keyart.webp) center 38% / cover no-repeat; z-index:-2 }
+@media (max-aspect-ratio:2/3) { .game .painting[data-portrait] { background-image:var(--portrait); background-position:center 12% } }
 .game[data-page=home] .painting { animation:arrive .9s ease-out }
 .game:not([data-page=home]) .painting { filter:brightness(.45) blur(5px); transform:scale(1.04) }
 .game[data-page=intro] .painting,.game[data-page=ending] .painting { filter:brightness(.86) }
@@ -25,9 +26,9 @@ h1,h2,p { margin:0 }
 .round:hover,.back:hover { filter:brightness(1.28) }
 .game[data-page=home] .toolbar { position:absolute; top:max(3vh,env(safe-area-inset-top)); right:max(2vw,14px,env(safe-area-inset-right)) }
 .game[data-page=home] .screen { justify-content:center; padding:0 }
-.title-block { position:relative; width:min(39vw,78vh); margin-left:2.1vw; text-align:center; animation:appear .65s ease-out }
+.title-block { position:relative; container-type:inline-size; width:min(39vw,78vh); margin-left:2.1vw; text-align:center; animation:appear .65s ease-out }
 .title-block img { display:block; width:100%; filter:drop-shadow(0 7px 9px #020b20ae) }
-.title-block h1 span { display:block; font:bold italic min(6.1vw,12vh)/1.02 Georgia,serif; letter-spacing:-.05em; text-transform:uppercase;
+.title-block h1 span { display:block; font:bold italic min(5.9vw,11.6vh)/1.02 Georgia,serif; letter-spacing:-.015em; text-transform:uppercase;
   text-shadow:0 .04em #ba5d14,0 .09em #4f230c,0 .14em #071222,0 10px 20px #061022; color:#ffe580; transform:rotate(-4deg) }
 .subtitle { display:flex; justify-content:center; align-items:center; gap:.45em; color:#fff3c1; font:900 min(1.75vw,3.2vh)/1.2 SimSun,serif; margin:1.5vh 0 5vh; letter-spacing:.49em; text-shadow:0 2px 4px #000,0 0 12px #c3550e; text-indent:.49em }
 :lang(en) .subtitle { text-transform:uppercase; letter-spacing:.18em; font-size:min(1.45vw,2.7vh); margin-top:3vh }
@@ -80,8 +81,12 @@ h1,h2,p { margin:0 }
 .tale:lang(en) p { text-align:left; line-height:1.7 }
 .tale .action { width:min(260px,100%); margin:1.5em auto 0 }
 .shade { z-index:5; display:flex; padding:20px; background:#040d1cbd; overflow:auto }
-.shade[role=status] { align-items:center; justify-content:center }
 .replace { width:min(420px,100%) }
+.restore progress { appearance:none; display:block; width:100%; height:12px; margin-top:20px; border:1px solid #c298565c; border-radius:7px; overflow:hidden; background:#050f21 }
+.restore progress::-webkit-progress-bar { background:#050f21 }
+.restore progress::-webkit-progress-value { background:linear-gradient(90deg,#e0963d,#ffe99e) }
+.restore progress::-moz-progress-bar { background:#ffe99e }
+.restore p { min-height:3.6em; font-variant-numeric:tabular-nums }
 .footlinks { display:flex; justify-content:space-evenly; gap:10px; margin-top:14px; font-size:.93rem }
 .footlinks button,summary { color:#e3c891; cursor:pointer; padding:5px }
 .footlinks button:hover, summary:hover { color:#fff }
@@ -148,6 +153,13 @@ progress::-webkit-progress-value { background:#f6bd45 }
 .missions b { color:#ffd675; font-size:.88em }
 .missions button[aria-pressed=true]:enabled,.missions button:enabled:hover { color:#fff5cd; background:#8751206e; border-color:#f6c476 }
 .dossier details { margin:-8px 0 8px }
+.intel { --ht-ink:#f4ecd8; --ht-dim:#b9c6da; --ht-gold:#ffd675; margin:0 0 14px; padding:8px 10px 9px; border:1px solid #ffffff1f; border-radius:8px; background:#07152799 }
+.intel .ht-strip { height:46px }
+.intel .ht-strip > * { grid-template-rows:12px minmax(0,1fr) 0 }
+.intel .ht-strip small { display:none }
+.dossier .intel p { display:flex; flex-wrap:wrap; gap:3px 12px; margin:7px 0 0; font-size:.86rem; line-height:1.5; color:#d9e2f0 }
+.intel p span { display:inline-flex; align-items:center; gap:4px; white-space:nowrap }
+.intel p i { width:9px; height:9px; border-radius:3px; background:var(--d) }
 .setup { grid-template-columns:1.22fr 1fr; width:min(1030px,100%); gap:clamp(18px,3vw,46px) }
 .preview { display:block; width:100%; max-height:50vh; background:#101a2a; border:2px solid #af9562; border-radius:10px; margin-block:14px }
 .map-facts { color:#ffdc72 }
@@ -166,16 +178,14 @@ fieldset button[aria-pressed=true] { color:#ffdf90; background:#5a422b; border-c
 #root .hero-towers { height:100%; min-height:0; border-radius:0; border:0 }
 #root .ht-card { border:2px solid #d6b579; box-shadow:inset 0 0 0 4px #101c2d,inset 0 0 0 5px #c298565c,0 12px 38px #0009; border-radius:13px; scrollbar-color:#bba171 #17243a }
 #root .ht-card .ht-story { max-width:none; font-style:normal }
-#root .ht-loadout > small { align-self:center; width:min(36vw,18em); text-align:start; font-size:13px }
-#root .ht-card > .ht-primary { font-weight:bold; color:#291300 }
+#root .ht-loadout > small { text-align:start; font-size:13px; line-height:1.45 }
+#root .ht-end > .ht-primary { font-weight:bold; color:#291300 }
 #root .ht-card .ht-home { background:none; border:none; min-height:32px; color:#dbbf85 }
 #root .ht-overlay { overflow:hidden; grid-template-rows:minmax(0,1fr) }
-#root .ht-overlay[data-kind=start] .ht-card { width:min(600px,100%); gap:8px }
-.ht-deploy { width:100%; display:grid; grid-template-columns:1fr 1.65fr 1fr; align-items:center; gap:6px; position:sticky;
-  bottom:-13px; z-index:1; padding:10px 0 4px; background:linear-gradient(transparent,#10192c 16%) }
-.ht-deploy button { min-height:46px; padding:4px; font-size:14px; color:#e3c891; font-weight:bold; line-height:1.2 }
-.ht-deploy .ht-primary { font-size:16px; background:linear-gradient(#ffe08a,#f5b942); border:1px solid #fff2c4; border-radius:10px; color:#241609 }
-#root .ht-card { scroll-padding-bottom:70px }
+#root .ht-brief { scrollbar-color:#bba171 #17243a }
+.ht-deploy button { font-size:14px; color:#e3c891; font-weight:bold }
+.ht-deploy .ht-primary { font-size:16px; border-radius:10px; color:#241609 }
+#root .ht-deploy,#root .ht-end { margin:0 5px 5px; border-radius:0 0 8px 8px }
 #root .ht-deploy button:hover { filter:brightness(1.2) }
 #root .ht-audio-row button { min-height:40px; border-radius:9px; padding:4px 12px; aspect-ratio:auto; font-size:14px }
 #root .ht-audio-row button svg { width:19px }
@@ -188,7 +198,8 @@ fieldset button[aria-pressed=true] { color:#ffdf90; background:#5a422b; border-c
   .game[data-page=home] .screen { justify-content:flex-end; padding-bottom:max(6vh,env(safe-area-inset-bottom)) }
   .title-block { width:min(92vw,52vh); margin-inline:auto }
   .subtitle { margin:1.4vh 0 3.9vh; font-size:min(5vw,2.6vh) }
-  :lang(en) .subtitle { font-size:min(3.7vw,2vh) }
+  :lang(en) .subtitle { font-size:min(3.7vw,2vh); white-space:nowrap }
+  :lang(en) .subtitle::before,:lang(en) .subtitle::after { width:8% }
   .title-block h1 span { font-size:min(14vw,7vh) }
   .title-block nav { width:min(80%,39vh) }
   .menu-option { height:clamp(48px,7.6vh,74px) }
@@ -200,7 +211,6 @@ fieldset button[aria-pressed=true] { color:#ffdf90; background:#5a422b; border-c
   .continent .beacon[aria-current] { width:9.3% }
   .continent .quest-pin,.continent .quest-sealed { width:7.8% }
   .route-tabs { margin-bottom:8px }
-  #root .ht-loadout > small { width:auto; text-align:center }
   .tale { margin:auto auto 0; width:min(100%,550px) }
   .game[data-page=intro] .painting,.game[data-page=ending] .painting { background-position:75% center }
   .preview { max-height:24vh; margin-block:8px }
@@ -212,6 +222,9 @@ fieldset button[aria-pressed=true] { color:#ffdf90; background:#5a422b; border-c
   .dossier .missions button { min-height:42px }
   .dossier p { line-height:1.6; margin:.4em 0 .75em }
   .setup,.dossier { padding:16px; gap:12px }
+  /* The page scrolls here, so the way into battle stays in reach at the foot of the screen. */
+  .dossier { max-height:none; overflow:visible }
+  .dossier .action { position:sticky; bottom:10px; z-index:1 }
   .setup-options .kicker { margin-bottom:4px; font-size:13px }
   .setup-options p { line-height:1.55; font-size:14px }
   .setup-options fieldset { margin:8px 0 }
@@ -243,10 +256,15 @@ fieldset button[aria-pressed=true] { color:#ffdf90; background:#5a422b; border-c
   .dossier .missions button { font-size:12px; line-height:1.25; padding:4px; min-height:34px; gap:4px }
   .missions button span { display:none }
   .dossier .action,.setup .action { font-size:15px; min-height:37px; padding:6px 8px }
+  .dossier .action { position:sticky; bottom:0; z-index:1 }
   .dossier .footlinks { margin:6px 0 0; font-size:13px }
+  .intel { margin-bottom:7px; padding:4px 8px 5px }
+  .intel .ht-strip { display:none }
+  .dossier .intel p { gap:2px 9px; margin:0; font-size:11.5px }
   .continent button { width:7%; min-width:22px }
   .route-tabs { margin-bottom:4px; padding:1px }
   .route-tabs button { min-height:30px; font-size:13px; gap:3px }
+  .route-tabs button[data-new]::after { top:-2px; right:-1px }
   .quest-list { margin-top:8px }
   .quest-list button { font-size:12px; min-height:34px }
   .setup { padding:16px; font-size:14px; grid-template-columns:1fr 1fr }
@@ -265,7 +283,6 @@ fieldset button[aria-pressed=true] { color:#ffdf90; background:#5a422b; border-c
   .screen { padding:10px 2.3vw; gap:8px }
 }
 @media(max-height:340px) and (orientation:landscape) {
-  .dossier .action { position:sticky; bottom:0 }
   .dossier .footlinks { margin-bottom:3px }
   .map-facts .reroll svg { display:none }
 }

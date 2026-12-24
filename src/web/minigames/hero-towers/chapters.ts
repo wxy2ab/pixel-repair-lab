@@ -164,7 +164,7 @@ export const CHAPTERS: Chapter[] = [
       lv('wreck-bay', '沉船湾', 'Wreck Bay', 3, ['coast'], {
         story: story('被海盗击沉的商船横在浅滩上，船舱里的货物引来了一群掠夺者。', 'A merchant ship the pirates sank lies across the shallows, and its cargo has drawn a band of looters.') }),
       lv('blazing-fort', '断崖要塞', 'Clifftop Fort', 17, ['coast'], { castle: 'citadel', weather: ['rain'],
-        story: story('断崖上的旧要塞是海湾最后的炮台，骷髅船长亲自带人来攻。', 'The old clifftop fort is the cove\'s last battery, and the skeleton captain leads the assault in person.') }),
+        story: story('断崖上的旧要塞是海湾最后的掩护。炮台女王调转炮口，要把它和运油船一起轰进海里。', 'The old clifftop fort is the cove\'s last cover. The Cannon Queen turns her guns to blast it into the sea along with the oil ships.') }),
     ],
   },
   {

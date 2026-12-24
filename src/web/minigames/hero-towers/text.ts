@@ -1,5 +1,6 @@
 // Interface wording for Hero Towers. Game data (towers, enemies, skills) keeps
 // its own bilingual names next to the numbers they describe.
+import type { Demand } from './threat'
 import { tx, type DamageType, type TargetClass, type Text } from './types'
 
 export const T = {
@@ -81,8 +82,9 @@ export const T = {
   towerPickMin: (min: number) => tx(`至少要保留 ${min} 种塔`, `Keep at least ${min} towers`),
   towerPickCount: (n: number, total: number) => tx(`已选 ${n} / ${total}`, `${n} of ${total} picked`),
   towerLeftOut: tx('已停用，点击恢复', 'Left out · tap to bring back'),
-  towerNoAir: tx('本关有飞行敌人，留下的塔都打不到空中', 'Flyers are coming, and none of these towers can hit them'),
-  enemiesHere: tx('首波敌人', 'First wave'),
+  outlook: tx('敌情总览', 'What is coming'),
+  intel: tx('敌情手册', 'Enemy intel'),
+  horde: tx('军团', 'Horde'),
   controlsTouch: tx('点塔基建塔 · 点地面移动英雄 · 点树木、石头或晶石采集金币 · 拖动平移 · 双指缩放',
     'Tap a pad to build · Tap ground to move the hero · Tap trees, rocks or crystals to harvest gold · Drag to pan · Pinch to zoom'),
   controlsDesk: tx('点击塔基建塔 · 点击或右键地面移动英雄 · WASD 走位 · 点树木或矿石、按 E 采集 · T 切换塔基 · 1–5 技能 · 滚轮缩放 · 空格召唤下一波',
@@ -175,7 +177,7 @@ export const T = {
   padWarnCollapse: tx('地面开裂了！闪红的塔基下一波会塌陷，上面的塔全额退款', 'The ground is cracking! Pads flashing red collapse next wave, and their towers are refunded in full'),
   harvestCap: (n: number) => tx(`敌人到来之前，英雄最多只能采集 ${n} 金币`, `Before the enemies arrive, the hero can harvest only ${n} gold`),
   dismount: tx('坐骑倒下了，骑手跳下来继续冲锋！', 'The mount fell. Its rider leaps off and keeps charging!'),
-  fuse: tx('泥怪和火苗碰面，合体成了熔岩巨怪！', 'A mudling met an emberling and they fused into a magma brute!'),
+  fuse: tx('泥怪碰上火怪，合体成了熔岩兽！', 'A mudling met an emberling and they fused into a magma brute!'),
   aimSkill: (name: string) => tx(`点选「${name}」的施放位置`, `Tap where to cast ${name}`),
   aimRoad: (name: string) => tx(`点道路施放「${name}」`, `Tap a road to cast ${name}`),
   aimLine: (name: string) => tx(`点选「${name}」射出的方向`, `Tap the direction for ${name}`),
@@ -185,6 +187,9 @@ export const T = {
   heroXp: tx('经验', 'Experience'),
   heroCarry: tx('英雄的等级和技能会保留到下一关。', 'Heroes keep their level and skills from level to level.'),
   heroCatchUp: tx('落后于最强英雄时，获得的经验 ×1.5', 'Earns 1.5× experience while behind your strongest hero'),
+  crowdShield: tx('敌人挤成一团会互相遮挡，一次命中超过 6 个时伤害变小', 'Packed ranks shield one another: the blow weakens past 6 foes at once'),
+  crowdNote: tx('主线战场上，敌人挤成一团会互相遮挡。英雄的范围技能一次命中超过 6 个时伤害变小，成群的敌人要靠塔来清。',
+    'In the campaign, packed ranks shield one another. A hero’s area skill weakens past 6 foes at once, so leave the crowds to your towers.'),
   heroReset: tx('重置技能点', 'Reset skill points'),
   heroResetDone: tx('技能点已退回，开局后重新分配', 'Skill points refunded. Spend them again in battle'),
   xpGained: (n: number) => tx(`获得 ${n} 经验`, `+${n} experience`),
@@ -219,11 +224,21 @@ export const ABILITY_TEXT: Partial<Record<string, Text>> = {
   rubble: tx('巨石封塔！', 'Buried!'), seal: tx('封印塔基！', 'Sealed!'), ice: tx('冰封！', 'Frozen!'),
 }
 
+/** The four sorts of trouble a wave can bring: what they are called, the tag on a unit, and what helps. */
+export const DEMAND_TEXT: Record<Demand, { name: Text; tag: Text; help: Text }> = {
+  air: { name: tx('空中', 'Flyers'), tag: tx('飞', 'air'), help: tx('士兵和城墙拦不住，要用能对空的塔或英雄', 'Soldiers and walls cannot stop them. Use towers that hit air, or the hero') },
+  armor: { name: tx('重甲', 'Armored'), tag: tx('甲', 'armor'), help: tx('物理伤害大减，用魔法或穿甲', 'Shrugs off physical hits. Use magic or piercing bolts') },
+  magic: { name: tx('魔抗', 'Magic-proof'), tag: tx('魔抗', 'ward'), help: tx('魔法伤害大减，用箭矢和炮火', 'Shrugs off magic. Use arrows and shells') },
+  both: { name: tx('合体怪', 'Fusing pairs'), tag: tx('合体', 'fuses'), help: tx('泥怪碰上火怪会合成双抗的熔岩兽，趁分开时用范围火力清掉',
+    'Mudlings and emberlings fuse into a brute that resists everything. Blast them while they are apart') },
+}
+export const PLAIN_TEXT = tx('普通步兵', 'Plain infantry')
+
 /** Wave themes shown in the incoming-wave panel. */
 export const THEME_TEXT: Record<string, Text> = {
   opener: tx('先头部队', 'Vanguard'), second: tx('试探', 'Probe'), mixed: tx('混编', 'Mixed'), rush: tx('快攻', 'Rush'), swarm: tx('蜂拥', 'Swarm'),
   armored: tx('重甲', 'Armored'), arcane: tx('法术', 'Arcane'), air: tx('空袭', 'Air raid'), siege: tx('攻城', 'Siege'), fusion: tx('合体', 'Fusion'),
-  horde: tx('大军', 'Horde'), warband: tx('战团', 'Warband'), skyswarm: tx('鸦群', 'Sky swarm'), drums: tx('战鼓', 'War drums'),
+  horde: tx('军团', 'Horde'), warband: tx('战团', 'Warband'), skyswarm: tx('鸦群', 'Sky swarm'), drums: tx('战鼓', 'War drums'),
   legion: tx('方阵', 'Legion'), undying: tx('不死军', 'Undying'),
 }
 

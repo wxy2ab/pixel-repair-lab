@@ -211,6 +211,8 @@ export const HERO_SKILLS: Record<HeroSkillId, HeroSkillDef> = {
       `Spend ${dragonCost(r)} gold to ride a dragon for ${dragonDuration(r)}s: fly faster and breathe fire on ground and air for about ${dragonPower(r)}× normal damage. Unlocks at hero level 4`),
     r => dragonCost(r)),
 }
+/** Skills that land on everybody in reach at once. In the campaign a crowd weakens them: see HERO_PACE in engine.ts. */
+export const landsOnCrowd = (id: HeroSkillId) => ['nova', 'strike', 'line', 'zone'].includes(HERO_SKILLS[id].effect.kind)
 /** Words for each kind of skill damage, used in the hero card. */
 export const damageWord = (type: DamageType, zh: boolean) => (zh ? DMG_ZH[type] : DMG_EN[type])
 

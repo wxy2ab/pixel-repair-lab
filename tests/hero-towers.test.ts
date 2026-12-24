@@ -775,7 +775,7 @@ test('each level dresses its castle in a style that fits and stands giant set pi
   assert.equal(giants.size, Object.keys(GIANTS).length - 1, 'every giant appears somewhere')
 })
 
-test('with no defenders the castle falls; the autopilot wins every level the same way twice', () => {
+test('with no defenders the castle falls; the autopilot holds the first chapter the same way twice', () => {
   const idle = new Engine(getLevel(5))
   idle.moveHero(0, 0)
   idle.hero.unit.hp = 0
@@ -785,10 +785,11 @@ test('with no defenders the castle falls; the autopilot wins every level the sam
     idle.step()
   }
   assert.equal(idle.phase, 'lost')
-  const results = levels.map(l => runLevel(l))
+  // Later levels ask for a hero who has grown and towers that answer the forecast: see hero-towers-campaign.test.ts.
+  const results = levels.slice(0, 4).map(l => runLevel(l))
   assert.deepEqual(results.filter(r => !r.won).map(r => r.level), [])
   assert.ok(results.every(r => r.stars >= 1 && r.waves === getLevel(r.level).waves.length))
-  assert.deepEqual(runLevel(17), results[16])
+  assert.deepEqual(runLevel(3), results[2])
 })
 
 test('each level brings its own final boss, each chapter its own mini and big bosses, all with their own battle cries', () => {
@@ -885,24 +886,29 @@ test('long roads bring more enemies, roads that run apart ease the waves and bos
     assert.ok(Math.abs(level.crowd - tune * roadFactor(level.map)) < 1e-9, `level ${level.number}: crowd ${level.crowd}`)
     const ease = level.bossHpMul / level.crowd
     assert.ok(level.map.lanes === 1 ? Math.abs(ease - 1) < 1e-9 : ease < .9, `level ${level.number}: bosses weaken where the roads part`)
-    // Hard and expert put the square root of their own factor into the numbers and the other into every enemy's health,
-    // and never go below their base settings.
+    // Battles saved before the campaign was paced put the square root of hard's and expert's own factor into the numbers
+    // and the other into every enemy's health, and never go below their base settings.
+    const saved = (difficulty: LevelDef['difficulty']) => getLevel(level.number, difficulty, false, true, true, true, true, false)
     for (const difficulty of ['hard', 'expert'] as const) {
       const extra = DIFFICULTY_TUNE[difficulty][level.number - 1]
       assert.ok(extra >= 1 && extra <= 6, `level ${level.number} ${difficulty} tune ${extra}`)
-      const harder = getLevel(level.number, difficulty)
+      const harder = saved(difficulty)
       assert.ok(Math.abs(harder.crowd - level.crowd * Math.sqrt(extra)) < 1e-9, `level ${level.number} ${difficulty} crowd`)
       assert.ok(Math.abs(harder.hpMul - level.hpMul * Math.sqrt(extra)) < 1e-9, `level ${level.number} ${difficulty} health`)
     }
     // Hard never outdoes expert: once both settings apply in full, expert sends at least as many enemies, each at least
     // as tough, and bosses at least as strong.
-    const [hard, expert] = [getLevel(level.number, 'hard'), getLevel(level.number, 'expert')]
+    const [hard, expert] = [saved('hard'), saved('expert')]
     const [h, e] = [DIFFICULTIES.hard, DIFFICULTIES.expert]
     assert.ok(hard.crowd * h.count <= expert.crowd * e.count + 1e-9, `level ${level.number}: hard sends more enemies than expert`)
     assert.ok(hard.hpMul * h.hp <= expert.hpMul * e.hp + 1e-9, `level ${level.number}: hard's enemies outlast expert's`)
     assert.ok(hard.hpMul * hard.bossHpMul * h.hp <= expert.hpMul * expert.bossHpMul * e.hp + 1e-9,
       `level ${level.number}: hard's bosses outlast expert's`)
-    assert.equal(getLevel(level.number, 'easy').crowd, level.crowd)
+    // New battles are normal's on every difficulty, see strength.ts for what the harder ones add.
+    for (const difficulty of DIFFICULTY_ORDER) {
+      const now = getLevel(level.number, difficulty)
+      assert.deepEqual([now.crowd, now.hpMul, now.bossHpMul], [level.crowd, level.hpMul, level.bossHpMul], `level ${level.number} ${difficulty}`)
+    }
   }
   assert.equal(LEVEL_TUNE.length, LEVEL_COUNT)
   for (const row of Object.values(DIFFICULTY_TUNE)) assert.equal(row.length, LEVEL_COUNT)

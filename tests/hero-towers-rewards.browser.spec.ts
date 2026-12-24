@@ -25,7 +25,7 @@ test('on a phone an imported achievement grants a hero outfit, with a separate c
   await page.setViewportSize({width:390,height:844})
   await page.addInitScript(() => localStorage.setItem('pixel-repair-lab:minigames:hero-towers:cleared','{"1":0}'))
   await page.goto(url)
-  const hall = page.locator('.hall-link')
+  const hall = page.locator('.hall-link:not(.book-link)')
   const first = page.locator('.hall-entry[data-id="clears-1"]')
   await hall.tap()
   await expect(first).toContainText('补认')
@@ -67,7 +67,7 @@ test('legendary hero and tower previews show matching weapons and let locked pla
   const failures:string[] = []
   page.on('pageerror',e=>failures.push(e.message))
   await page.goto(url)
-  await page.locator('.hall-link').click()
+  await page.locator('.hall-link:not(.book-link)').click()
   await page.locator('.hall-vault').click()
   await page.locator('.reward-find select').selectOption('legendary')
   const items = page.locator('.reward-tile')
@@ -98,7 +98,7 @@ test('legendary hero and tower previews show matching weapons and let locked pla
 test('the mobile vault filters and searches both languages and lets players preview locked cosmetics', async ({page}) => {
   await page.setViewportSize({width:375,height:812})
   await page.goto(url)
-  await page.locator('.hall-link').tap()
+  await page.locator('.hall-link:not(.book-link)').tap()
   await page.locator('.hall-vault').tap()
   const items = page.locator('.reward-tile')
   for (const [kind,count] of Object.entries({all:100,tower:36,kill:16,aura:12,hero:36})) {
@@ -131,7 +131,7 @@ test('claiming all keeps locked items out and an outfit swap preserves the tower
   await page.evaluate(([key,value]) => localStorage.setItem(key,value),[JOURNAL_KEY,JSON.stringify(journal)])
   await page.reload()
   const open = async () => {
-    await page.locator('.hall-link').click()
+    await page.locator('.hall-link:not(.book-link)').click()
     await page.locator('.hall-vault').click()
   }
   await open()

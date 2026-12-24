@@ -41,10 +41,11 @@ export function Endless({ locale, options, change, start }: {
   const {seed, lanes, difficulty, biome} = options
   const {map, gold, lives} = useMemo(() => endlessLevel({seed, lanes, biome}, difficulty), [seed, lanes, biome, difficulty])
   const tech = readTech()
+  const record = endlessRecord()
   return <div className="setup frame">
     <div className="setup-map">
       <div className="progress-line">
-        <span>{ENDLESS_BIOMES[map.biome][locale]} · {zh ? map.lanes + ' 路' : map.lanes + ' lanes'}</span>
+        <span>{ENDLESS_BIOMES[map.biome][locale]} · {zh ? map.lanes + ' 路' : map.lanes + (map.lanes === 1 ? ' lane' : ' lanes')}</span>
         <b>#{seed}</b>
       </div>
       <Preview map={map} />
@@ -55,7 +56,7 @@ export function Endless({ locale, options, change, start }: {
           {zh ? '换张地图' : 'Reroll'}</button></div>
     </div>
     <div className="setup-options">
-      <small className="kicker">{zh ? '最高纪录 · 第 ' + endlessRecord() + ' 波' : 'Best wave · ' + endlessRecord()}</small>
+      <small className="kicker">{!record ? (zh ? '尚无纪录' : 'No record yet') : zh ? '最高纪录 · 第 ' + record + ' 波' : 'Best wave · ' + record}</small>
       <h2>{zh ? '无尽模式' : 'Endless'}</h2>
       <p>{zh ? '每 5 波迎战小首领，每 10 波改由大首领领军，每 25 波由章节首领登场。第 30 波起可能遇到双首领，第 90 波起当心三首领联手。' :
         'Mini bosses every 5 waves, great bosses every 10. Chapter bosses take priority every 25 waves. Duos can appear from wave 30 and trios from wave 90.'}</p>

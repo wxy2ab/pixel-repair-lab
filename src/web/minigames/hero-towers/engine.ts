@@ -15,6 +15,7 @@ import { bossHealthScale } from './levels'
 import { edgeAt } from './geo'
 import { harvestGold, PAD_RADIUS, ROAD_HALF, seeded } from './maps'
 import { openingGuard, troopHealth } from './reinforcements'
+import { vigorFor } from './strength'
 import { CASTLE_TIERS } from './castle'
 import { castleAim } from './castleRig'
 import { computeTowerStats, keptTowers, TOWERS } from './towers'
@@ -59,6 +60,10 @@ export const SELF_MENDS = 3
 export const RUBBLE_TAPS = 10
 export const ICE_TAPS = 8
 export const ICE_MELT = 3.5
+/** Growth of the hero's damage per campaign level, the foes a skill hits at full strength, and how fast it thins out
+ * beyond them. Part of the rules of `paced` campaign battles: saved ones replay with these numbers. */
+export const HERO_PACE = { growth: .02, crowd: 6, curve: .5 }
+const heroGrowth = (n: number, step = .05) => 1 + step * (n - 1)
 /** Gold a player taps eleven times on the lives counter for. */
 export const CHEAT_GOLD = 999999
 
@@ -306,7 +311,8 @@ export class Engine {
   /** The level as played: its definition, with only the towers the player kept. The definition itself is shared. */
   level: LevelDef
   readonly classicTowers: boolean
-  private readonly def: LevelDef
+  /** The battle as it was set up, before the player switched any towers off. */
+  readonly def: LevelDef
   readonly n: number
   readonly paths: PathData[]
   /** Hero and militia damage grows with the campaign so skills stay useful. */
@@ -338,6 +344,7 @@ export class Engine {
   prepHarvest = 0
   /** Health multiplier of the wave now marching, from the difficulty's ramp. */
   private waveHp = 1
+  private waveVigor = 1
   private encounter?: import('./endlessBosses').EndlessEncounter
   /** Which routes enemies can use now, and where new spawns for each route go after detours. */
   live: boolean[]
@@ -361,6 +368,8 @@ export class Engine {
   private xpBoost = 1
   events: GameEvent[] = []
   stats = { kills: 0, leaked: 0, earned: 0, bossKills: 0, heroKills: 0 }
+  /** Who got through the gate and how many lives each kind took, for the talk after a lost battle. */
+  readonly leaks = new Map<string, { count: number; lives: number }>()
   private queue: { t: number; kind: string; path: number; at?: number; lateral?: number; horde?: boolean }[] = []
   private rng: () => number
   private nextId = 1
@@ -392,7 +401,7 @@ export class Engine {
     this.castleAimAngle = level.map.scene.castle.rot
     this.n = level.number
     this.paths = level.map.paths.map(makePath)
-    this.power = 1 + .05 * (this.n - 1)
+    this.power = this.heroPaced ? heroGrowth(this.n, HERO_PACE.growth) : heroGrowth(this.n)
     this.vigor = 1 + .035 * (this.n - 1)
     // Side missions use their own supplies. Even a fully upgraded campaign must respect a one-life trial.
     this.tech = level.questId ? {} : opts.tech ?? {}
@@ -484,6 +493,7 @@ export class Engine {
     const def = this.waveAt(this.wave)
     const number = this.wave + 1
     this.waveHp = def.hp ?? 1
+    this.waveVigor = def.vigor ?? 1
     this.encounter = def.encounter
     this.emit({ t: 'wave', index: this.wave, boss: def.boss, bonus })
     // Map events fire before the wave's enemies are queued, so they already use new routes.
@@ -845,6 +855,19 @@ export class Engine {
     const s = samplePath(this.paths[b.p], b.along, this.tmp)
     return { x: s.x, z: s.z }
   }
+  private get heroPaced() { return !!this.level.paced && !this.level.endless && !this.level.questId }
+  /** A hero's blow that lands in a crowd is shared out: past the first few foes everybody takes a smaller part, so
+   * clearing a full road stays the towers' work. */
+  private spread(caught: number) {
+    return this.heroPaced && caught > HERO_PACE.crowd ? (HERO_PACE.crowd / caught) ** HERO_PACE.curve : 1
+  }
+  /** Whoever a hero's blow lands on, and the part of it each takes. Saved battles from before walk the live list, where
+   * the brood of a spider killed by the same blow is hit as well. */
+  private struck(hits: (e: Enemy) => boolean): [foes: Enemy[], share: number] {
+    if (!this.heroPaced) return [this.enemies, 1]
+    const foes = this.enemies.filter(hits)
+    return [foes, this.spread(foes.length)]
+  }
   castSkill(id: HeroSkillId, x = 0, z = 0) {
     if (!this.skillReady(id)) return false
     const h = this.hero
@@ -854,9 +877,11 @@ export class Engine {
     const power = this.power * this.heroPower
     switch (fx.kind) {
       case 'nova': {
-        const dmg = at(fx.dmg, rank) * power
-        for (const e of this.enemies) {
-          if (e.dead || dist2(e.x, e.z, u.x, u.z) > fx.r * fx.r) continue
+        const near = (e: Enemy) => !e.dead && dist2(e.x, e.z, u.x, u.z) <= fx.r * fx.r
+        const [foes, share] = this.struck(near)
+        const dmg = at(fx.dmg, rank) * power * share
+        for (const e of foes) {
+          if (!near(e)) continue
           this.damage(e, dmg, fx.type, null, 0, true)
           if (e.dead) continue
           if (fx.slow) this.slow(e, fx.slow.f, at(fx.slow.t, rank))
@@ -867,14 +892,15 @@ export class Engine {
         break
       }
       case 'strike': {
-        const dmg = at(fx.dmg, rank) * power
         const heal = fx.heal ? at(fx.heal, rank) * this.vigor : 0
         this.emit({ t: 'skill', id, x, z })
         this.later(fx.delay, () => {
-          for (const e of this.enemies) {
-            if (e.dead || dist2(e.x, e.z, x, z) > fx.r * fx.r) continue
-            // Dynamite stuns what stands on the ground; it bursts below the flyers.
-            if (fx.stun && e.def.flying) continue
+          // Dynamite stuns what stands on the ground; it bursts below the flyers.
+          const near = (e: Enemy) => !e.dead && dist2(e.x, e.z, x, z) <= fx.r * fx.r && !(fx.stun && e.def.flying)
+          const [foes, share] = this.struck(near)
+          const dmg = at(fx.dmg, rank) * power * share
+          for (const e of foes) {
+            if (!near(e)) continue
             const mult = fx.finisher && e.hp < e.maxHp * .4 ? 2 : e.def.flying ? 1 + (fx.airBonus ?? 0) : 1
             this.damage(e, dmg * mult, fx.type, null, 0, true)
             if (e.dead) continue
@@ -954,13 +980,15 @@ export class Engine {
         const d = Math.hypot(dx, dz)
         if (d < .001 && (fx.burn || fx.push)) return false
         dx /= d || 1; dz /= d || 1
-        const dmg = at(fx.dmg, rank) * power
-        for (const e of this.enemies) {
-          if (e.dead) continue
+        const inLine = (e: Enemy) => {
+          if (e.dead) return false
           const along = (e.x - u.x) * dx + (e.z - u.z) * dz
-          if (along < -.5 || along > fx.len) continue
-          const away = Math.abs((e.x - u.x) * dz - (e.z - u.z) * dx)
-          if (away > fx.width) continue
+          return along >= -.5 && along <= fx.len && Math.abs((e.x - u.x) * dz - (e.z - u.z) * dx) <= fx.width
+        }
+        const [foes, share] = this.struck(inLine)
+        const dmg = at(fx.dmg, rank) * power * share
+        for (const e of foes) {
+          if (!inLine(e)) continue
           this.damage(e, dmg, fx.type, null, 0, true)
           if (e.dead) continue
           if (fx.burn) this.burn(e, dmg * fx.burn, 3, null)
@@ -1087,20 +1115,38 @@ export class Engine {
     }
   }
 
+  private healthOf(def: EnemyDef, base: number, waveHp: number, vigor: number, stage: number, horde: boolean) {
+    let hp = base * this.level.hpMul * waveHp * vigorFor(def, vigor) * (horde ? .4 : 1)
+    if (this.level.reinforced) hp *= troopHealth(def, stage, horde)
+    if (def.boss) hp *= bossHealthScale(this.n, def.boss) * (this.level.bossHpMul ?? 1)
+    if (def.boss === 3) hp *= this.level.finalHpMul ?? 1
+    // The last boss is mostly the hero's fight. Where the hero grows more slowly it has that much less health, or the two
+    // would stand there for five minutes.
+    if (def.boss === 3 && this.heroPaced) hp *= this.power / heroGrowth(this.n)
+    return hp
+  }
+  /** Health one enemy of a wave will come with, for the intel book. */
+  healthIn(index: number, kind: string) {
+    const wave = this.waveAt(index), def = ENEMIES[kind]
+    if (!wave) return 0
+    const member = wave.encounter?.members.find(m => m.kind === kind)
+    return Math.round(this.healthOf(def, member?.hp ?? def.hp, wave.hp ?? 1, wave.vigor ?? 1, tacticsStage(this.level, index + 1), false))
+  }
+
   spawnEnemy(kind: string, path: number, dist: number, lateral?: number, horde = false) {
     const def = ENEMIES[kind]
     const encounter = def.boss ? this.encounter : undefined
     const member = encounter?.members.find(m => m.kind === kind)
     if (member) lateral = member.lateral
-    let hp = (member?.hp ?? def.hp) * this.level.hpMul * this.waveHp * (horde ? .4 : 1)
     const attack = (1 + .025 * (this.n - 1)) * this.level.dmgMul * (this.level.endless ? 1 + (this.level.formations ? .02 : .035) * Math.max(0, this.wave - 1) : 1)
     const stage = tacticsStage(this.level, this.wave)
-    if (this.level.reinforced) hp *= troopHealth(def, stage, horde)
-    if (def.boss) hp *= bossHealthScale(this.n, def.boss) * (this.level.bossHpMul ?? 1)
-    if (def.boss === 3) hp *= this.level.finalHpMul ?? 1
+    const hp = this.healthOf(def, member?.hp ?? def.hp, this.waveHp, this.waveVigor, stage, horde)
     const rand = () => this.rng()
     const cd = (v?: { cd: number }) => (v ? v.cd * (.45 + rand() * .4) : 0)
+    // Every enemy starts with every field, even those only a few will use. Fields added later would give the many kinds
+    // different shapes, and the loops over a crowded road run several times slower on mixed shapes.
     const e: Enemy = {
+      combat: undefined, duel: undefined, horde, openingGuard: 0,
       id: this.id(), kind, def, hp, maxHp: hp, path, dist, lateral: lateral ?? (def.boss || def.flying ? 0 : (rand() - .5) * 1.2),
       x: 0, y: 0, z: 0, heading: 0, slowF: 1, slowT: 0, aura: 1, stunT: 0, rootT: 0, controlFatigue: 0, pushCount: 0, burnDps: 0, burnT: 0, boom: null,
       poisonDps: 0, poisonT: 0, shred: 0, shredT: 0, mrShred: 0, mrShredT: 0, mark: 0, markT: 0, hasteMul: 1, hasteT: 0, shieldT: 0,
@@ -1115,7 +1161,7 @@ export class Engine {
       flash: 0, moving: true, dead: false, age: 0, dmgMul: attack, bounty: def.boss ? Math.round((member?.bounty ?? def.bounty) * this.level.bountyMul) : def.bounty * this.level.bountyMul / (this.level.crowd ?? 1),
     }
     if (this.level.formations && !def.boss) e.bounty *= endlessPay(this.wave, this.level.difficulty)
-    if (horde) { e.horde = true; e.bounty *= .1 }
+    if (horde) e.bounty *= .1
     if (this.level.reinforced && !horde) e.openingGuard = openingGuard(def, stage)
     if (this.level.tactics) train(e, stage)
     this.place(e)
@@ -1495,6 +1541,8 @@ export class Engine {
     e.dead = true
     this.lives -= e.def.lives
     this.stats.leaked += e.def.lives
+    const row = this.leaks.get(e.kind) ?? { count: 0, lives: 0 }
+    this.leaks.set(e.kind, { count: row.count + 1, lives: row.lives + e.def.lives })
     this.releaseEnemy(e)
     this.emit({ t: 'leak', lives: e.def.lives, x: e.x, z: e.z })
   }
@@ -2823,11 +2871,13 @@ export class Engine {
       zone.t += dt
       const r2 = zone.r * zone.r
       let remaining = zone.limit ?? Infinity
+      const share = zone.tower ? 1 : this.spread(this.enemies.reduce((n, e) =>
+        (e.dead || (e.def.flying && !zone.air) || dist2(e.x, e.z, zone.x, zone.z) > r2 ? n : n + 1), 0))
       if (zone.heal) for (const u of this.units) if (!u.dead && dist2(u.x, u.z, zone.x, zone.z) <= r2) u.hp = Math.min(u.maxHp, u.hp + zone.heal * dt)
       for (const e of this.enemies) {
         if (e.dead || (e.def.flying && !zone.air) || dist2(e.x, e.z, zone.x, zone.z) > r2) continue
         if (remaining-- <= 0) break
-        this.damage(e, zone.dps * dt, zone.type, zone.tower, 0, !zone.tower, !!zone.tower, zone.fx === 'poison' ? 'poison' : undefined)
+        this.damage(e, zone.dps * share * dt, zone.type, zone.tower, 0, !zone.tower, !!zone.tower, zone.fx === 'poison' ? 'poison' : undefined)
         if (e.dead) continue
         if (zone.slow) this.slow(e, zone.slow, .25)
         if (zone.root && !e.def.flying && !(e.def.boss && e.def.boss >= 2)) e.rootT = Math.max(e.rootT, .2)

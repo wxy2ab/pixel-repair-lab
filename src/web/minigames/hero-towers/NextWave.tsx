@@ -4,10 +4,13 @@ import { useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboa
 import type { Locale } from '../../../shared/types'
 import { ENEMIES, TRAIT_TEXT } from './enemies'
 import { additionalSquads, NextThreat } from './EnemyGuide'
+import { DemandTag, WaveStrip } from './Forecast'
 import { chapterTitle, encounterTitle } from './BossHud'
 import type { Engine } from './engine'
 import { GameIcon } from './icons'
+import type { WaveLook } from './outlook'
 import { T, THEME_TEXT } from './text'
+import { demandOf, fuses } from './threat'
 import type { Point, Text } from './types'
 
 const key = 'pixel-repair-lab:minigames:hero-towers:next-wave'
@@ -20,7 +23,7 @@ const share = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Mat
 function readLayout(): Layout {
   if (held) return held
   // A phone has no room to spare: it starts folded.
-  const folded = typeof matchMedia === 'function' && matchMedia('(max-width: 700px)').matches
+  const folded = typeof matchMedia === 'function' && matchMedia('(max-width: 700px), (max-height: 460px)').matches
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
     const x = share(saved?.at?.x), z = share(saved?.at?.z)
@@ -29,8 +32,8 @@ function readLayout(): Layout {
 }
 const STEPS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 
-export function NextWave({ wave, locale, onIntel, duels = false }: {
-  wave: NonNullable<ReturnType<Engine['upcoming']>>; locale: Locale; onIntel: () => void; duels?: boolean
+export function NextWave({ wave, locale, looks = [], onIntel, duels = false }: {
+  wave: NonNullable<ReturnType<Engine['upcoming']>>; locale: Locale; looks?: WaveLook[]; onIntel: () => void; duels?: boolean
 }) {
   const L = (text: Text) => text[locale]
   const [layout, setLayout] = useState(readLayout)
@@ -88,12 +91,12 @@ export function NextWave({ wave, locale, onIntel, duels = false }: {
     place(own.left + step[0] * 24, own.top + step[1] * 24, true)
   }
 
-  const { folded, at } = layout
+  const { folded, at } = layout, pairs = fuses(looks)
   const total = wave.groups.reduce((n, g) => n + g.count, 0)
   const { encounter, plan } = wave
   const boss = encounter ? encounterTitle(encounter, wave.boss, locale)
     : wave.boss ? L(wave.elite ? T.eliteWave : wave.boss === 3 ? T.bossFinal : wave.boss === 2 ? T.bossBig : T.bossMini) : ''
-  const theme = wave.horde ? (locale === 'zh' ? '军团' : 'Horde') : wave.theme && THEME_TEXT[wave.theme] ? L(THEME_TEXT[wave.theme]) : ''
+  const theme = wave.horde ? L(T.horde) : wave.theme && THEME_TEXT[wave.theme] ? L(THEME_TEXT[wave.theme]) : ''
   const more = additionalSquads(plan, locale)
   const title = [L(T.incoming) + ' ' + (wave.index + 1), encounter ? boss : plan ? L(plan.name) : theme, encounter ? L(encounter.name) : boss].filter(Boolean).join(' · ')
   // Keep the leader and escort count legible even when the intel bar starts folded.
@@ -132,12 +135,13 @@ export function NextWave({ wave, locale, onIntel, duels = false }: {
       const hint = (counter || !en.traits.length) && en.blurb ? L(en.blurb) : en.traits.map(t => L(TRAIT_TEXT[t])).join(' · ')
       return <span key={g.kind} className="ht-chip" data-extra={i >= COMPACT_GROUPS || undefined} data-boss={en.boss ? true : undefined} title={hint ? L(en.name) + ' · ' + hint : L(en.name)}>
         {counter && <GameIcon name={g.kind} size={15} />}
-        <span>{L(en.name)}</span><b>×{g.count}</b>{en.flying && <em>{locale === 'zh' ? '飞' : 'air'}</em>}
+        <span>{L(en.name)}</span><b>×{g.count}</b><DemandTag demand={demandOf(g.kind, pairs)} locale={locale} />
         {counter && <em>{L(counter)}</em>}</span>
     })}
       {wave.groups.length > COMPACT_GROUPS && <span className="ht-next-rest">
         +{wave.groups.length - COMPACT_GROUPS}{locale === 'zh' ? ' 种' : ' more'}
       </span>}
     </div>}
+    {!folded && looks.length > 1 && <WaveStrip className="ht-next-strip" looks={looks} locale={locale} selected={wave.index} done={wave.index} />}
   </aside>
 }

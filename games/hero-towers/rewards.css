@@ -3,6 +3,10 @@
   position:absolute; top:-7px; right:-7px; font:700 13px/20px system-ui; border-radius:15px;
   padding:0 5px; min-width:23px; border:1px solid #ffda89; color:white; background:linear-gradient(#e64a35,#9d251a); box-shadow:0 2px 3px #070b21
 }
+/* The buttons are low and tight on small phones: a full badge would lie on their last letter. */
+@media (max-width:390px), (max-height:540px) and (orientation:landscape) {
+  .reward-badge,.hall-tabs .hall-vault strong { top:-10px; right:-10px; font:700 11px/16px system-ui; min-width:18px; padding:0 3px }
+}
 .hall-tabs,.hall button.hall-vault { display:flex; gap:10px; align-items:center }
 .hall-tabs { flex:none }
 .hall button.hall-vault { gap:5px; color:#ffe49b; padding:5px 14px; border-color:#d7a352 }

@@ -3,8 +3,9 @@ import { CHAPTER_SIZE, CHAPTERS } from './chapters'
 import { deployOrders, endlessHealth } from './endlessArmies'
 import { reinforceEndless } from './reinforcements'
 import { addEndlessHorde } from './hordeWaves'
-import { chapterScenery, DIFFICULTIES, laneSpread, mixSplashCounters, roadFactor } from './levels'
+import { chapterScenery, DIFFICULTIES, laneSpread, LEVEL_COUNT, mixSplashCounters, roadFactor } from './levels'
 import { buildMap, seeded, TEMPLATE_PATHS } from './maps'
+import { paceWaves } from './pacing'
 import { TOWER_ORDER } from './towers'
 import { tx, type Biome, type Difficulty, type EndlessOptions, type LevelDef, type SpawnGroup, type Text, type WaveDef } from './types'
 
@@ -18,7 +19,7 @@ export const ENDLESS_BIOMES: Record<Biome, Text> = {
 const BASE_LEVEL = 10
 const pick = <T>(rng: () => number, values: T[]) => values[Math.floor(rng() * values.length)]
 
-export function endlessLevel(options: EndlessOptions, difficulty: Difficulty = 'normal', antiSplash = true, tactics = antiSplash, duels = tactics, reinforced = duels, formations = reinforced, bossTeams = formations): LevelDef {
+export function endlessLevel(options: EndlessOptions, difficulty: Difficulty = 'normal', antiSplash = true, tactics = antiSplash, duels = tactics, reinforced = duels, formations = reinforced, bossTeams = formations, paced = bossTeams): LevelDef {
   const rng = seeded(options.seed)
   const biome = options.biome === 'random' ? pick(rng, Object.keys(ENDLESS_BIOMES) as Biome[]) : options.biome
   const region = pick(rng, CHAPTERS.flatMap((ch, i) => ch.biome === biome ? [i] : []))
@@ -33,13 +34,16 @@ export function endlessLevel(options: EndlessOptions, difficulty: Difficulty = '
   const exposure = roadFactor(map) / Math.sqrt(laneSpread(map))
   const tune = DIFFICULTIES[difficulty]
   const name = ENDLESS_BIOMES[biome]
+  const waves = Array.from({ length: 10 }, (_, i) => endlessWave(options.seed, lanes, difficulty, i + 1, antiSplash, tactics, reinforced, formations, bossTeams))
+  // By the eleventh wave every kind of company has marched, and mixed columns take over.
+  if (paced) paceWaves(waves, LEVEL_COUNT, false)
   return {
-    endless: { ...options }, number: BASE_LEVEL, region, difficulty, map, antiSplash, tactics, duels, reinforced, formations, bossTeams,
+    endless: { ...options }, number: BASE_LEVEL, region, difficulty, map, antiSplash, tactics, duels, reinforced, formations, bossTeams, paced,
     title: tx(`无尽模式 · ${name.zh}`, `Endless · ${name.en}`),
     story: bossTeams ? tx('每 5 波迎战首领，每 10 波迎战大首领，每 25 波迎战章节首领。第 30 波起提防首领联手。',
       'Bosses every 5 waves, great bosses every 10 and chapter bosses every 25. Watch for linked bosses from wave 30.') : tx('每 5 波迎战首领，每 10 波迎战大首领。第 21 波起有协同进攻，第 51 波起提防空降。',
       'Bosses every 5 waves, great bosses every 10. Watch for coordinated attacks from wave 21 and drops from wave 51.'),
-    waves: Array.from({ length: 10 }, (_, i) => endlessWave(options.seed, lanes, difficulty, i + 1, antiSplash, tactics, reinforced, formations, bossTeams)),
+    waves,
     gold: Math.round((450 + 95 * (lanes - 1)) * tune.gold / 5) * 5, lives: tune.lives, towers: [...TOWER_ORDER],
     hpMul: tune.hp * (.6 + .32 * exposure), bossHpMul: .75 + .16 * exposure, dmgMul: tune.dmg,
     bountyMul: tune.bounty, crowd: 1, repairCost: 80, events: [], cameos: [], airdrops: formations,

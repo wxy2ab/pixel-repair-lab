@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Bot } from '../src/web/minigames/hero-towers/bot'
-import { CheckpointEngine, isCheckpoint, restoreCheckpoint, saveCheckpoint } from '../src/web/minigames/hero-towers/checkpoint'
+import { CheckpointEngine, isCheckpoint, replayCheckpoint, restoreCheckpoint, saveCheckpoint } from '../src/web/minigames/hero-towers/checkpoint'
 import { endlessLevel } from '../src/web/minigames/hero-towers/endless'
 import { samplePath, STEP } from '../src/web/minigames/hero-towers/engine'
 import { getLevel } from '../src/web/minigames/hero-towers/levels'
@@ -139,4 +139,24 @@ test('bad commands, unbounded times, incorrect summaries and incompatible levels
   assert.equal(restoreCheckpoint(getLevel(2), saved), null)
   assert.equal(restoreCheckpoint(getLevel(1, 'hard'), saved), null)
   assert.equal(restoreCheckpoint(def, null), null)
+})
+
+test('a long battle is played back in turns that report the wave reached and end in the same battle', () => {
+  const def = getLevel(2)
+  const e = new CheckpointEngine(def, 5)
+  const bot = new Bot(e)
+  while (e.wave < 3) { bot.think(STEP); e.step(); e.drainEvents() }
+  const saved = saveCheckpoint(e)
+  const replay = replayCheckpoint(def, saved)
+  const seen: { wave: number; part: number }[] = []
+  let step = replay.next()
+  for (; !step.done; step = replay.next()) seen.push(step.value)
+  assert.ok(step.value)
+  assert.deepEqual(saveCheckpoint(step.value), saved)
+  assert.deepEqual(step.value.enemies, restoreCheckpoint(def, saved)!.enemies)
+  assert.ok(seen.length >= Math.floor(saved.time), 'control comes back after every second of the battle')
+  assert.ok(seen.every((s, i) => !i || (s.part > seen[i - 1].part && s.wave >= seen[i - 1].wave)))
+  assert.ok(seen.at(-1)!.wave >= 2 && seen.at(-1)!.part <= 1)
+  // A save that does not fit is refused at once, before anything is played.
+  assert.deepEqual(replayCheckpoint(def, { ...saved, version: 2 }).next(), { done: true, value: null })
 })

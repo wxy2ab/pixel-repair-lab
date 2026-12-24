@@ -477,8 +477,8 @@ export const SITES: Site[] = [
       k.landmark('spire', { shore: true, room: 1.4, scale: .85 })
     }, { vignettes: ['goblins', 'frogs', 'hunter'] }),
   site('evernight-hall', 'night', ['wisps'],
-    '永夜大厅从未见过阳光，石柱间回荡着亡灵大法师的笑声。',
-    'Evernight Hall has never seen the sun; the Arch Lich\'s laughter echoes between its pillars.',
+    '永夜大厅从未见过阳光，永夜女王的低语在石柱间回荡。',
+    'Evernight Hall has never seen the sun; the Evernight Queen\'s whispers drift between its pillars.',
     k => {
       const hall = k.colonnade('pillar', 5, 2.2, { double: 3.4 })
       k.around(hall, [['statue', 2], ['spiritlamp', 2]], { r0: hall ? hall.r - .5 : 3, r1: hall ? hall.r + 2 : 6, face: 'in' })

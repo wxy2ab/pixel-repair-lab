@@ -3,6 +3,7 @@ import { ENEMIES } from './enemies'
 import { reinforceBattle } from './reinforcements'
 import { chapterScenery, DIFFICULTIES, hpMultiplier } from './levels'
 import { buildMap } from './maps'
+import { paceWaves } from './pacing'
 import { questScenery } from './questScenery'
 import { EXPEDITIONS } from './routeAtlas'
 import { tx, type Difficulty, type LevelDef, type MapEvent, type SpawnGroup, type Text, type TowerKind } from './types'
@@ -443,7 +444,7 @@ function oldQuestScenery(q: Quest, duels: boolean) {
   return { ...scenery, seed: 3817 + n * 5783 }
 }
 
-export function questLevel(q: Quest, legacy = false, currentRules = !legacy, tactics = currentRules, duels = tactics, expedition = duels, reinforced = expedition): LevelDef {
+export function questLevel(q: Quest, legacy = false, currentRules = !legacy, tactics = currentRules, duels = tactics, expedition = duels, reinforced = expedition, paced = reinforced): LevelDef {
   const n = q.unlock
   const scenery = expedition ? questScenery(q.id, q.story) : oldQuestScenery(q, duels)
   const map = buildMap({
@@ -467,11 +468,12 @@ export function questLevel(q: Quest, legacy = false, currentRules = !legacy, tac
     return { groups, boss, elite: bosses.length > 1 || bosses[0]?.count > 1 }
   })
   if (reinforced) reinforceBattle(waves, n, 'quest')
+  if (paced) paceWaves(waves, n, false)
   const tune = DIFFICULTIES[q.difficulty]
   return {
     ...(legacy && { legacy: true }),
     ...(!currentRules && { antiSplash: false }), tactics, duels,
-    questId: q.id, reinforced, ...(expedition && { questMap: 2 as const }),
+    questId: q.id, reinforced, paced, ...(expedition && { questMap: 2 as const }),
     number: n, region: chapterIndex(n), difficulty: q.difficulty,
     title: q.title, story: q.story, tip: q.objective,
     map, waves, events, towers: q.towers, lives: q.lives,

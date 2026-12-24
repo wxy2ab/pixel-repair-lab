@@ -212,8 +212,14 @@ test('on a phone the next-wave panel starts folded and never slides under the he
     await expect(game).toHaveAttribute('data-overlay', 'start', { timeout: 60_000 })
     await game.getByRole('button', { name: '开始布防' }).tap()
     const panel = game.getByRole('complementary', { name: '下一波' })
-    const bar = panel.getByRole('button')
+    const bar = panel.locator('.ht-next-bar')
     await expect(bar).toHaveAttribute('aria-expanded', 'false')
+    // Folded it still leads to the intel book, which names every wave to come.
+    await panel.getByRole('button', { name: '敌情' }).tap()
+    const book = page.locator('.ht-enemy-guide')
+    await expect(book).toContainText('绿皮小兵')
+    await book.getByRole('button', { name: '关闭' }).tap()
+    await expect(book).toHaveCount(0)
     await bar.tap()
     await expect(bar).toHaveAttribute('aria-expanded', 'true')
     const at = (await bar.boundingBox())!

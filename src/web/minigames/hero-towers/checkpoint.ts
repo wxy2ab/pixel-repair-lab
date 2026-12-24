@@ -40,6 +40,7 @@ export interface Checkpoint {
   reinforced?: true
   formations?: true
   bossTeams?: true
+  paced?: true
   seed: number
   options: EngineOptions
   actions: Action[]
@@ -106,6 +107,7 @@ export class CheckpointEngine extends Engine {
       reinforced: this.level.reinforced || undefined,
       formations: this.level.formations || undefined,
       bossTeams: this.level.bossTeams || undefined,
+      paced: this.level.paced || undefined,
       version: 1, level: this.n, difficulty: this.level.difficulty, questId: this.level.questId, questMap: this.level.questMap,
       rules: this.level.legacy ? undefined : this.classicTowers ? 2 : this.level.duels ? 5 : this.level.tactics ? 4 : 3, runId: this.record?.id,
       endless: this.level.endless && { ...this.level.endless },
@@ -161,6 +163,7 @@ export function isCheckpoint(data: unknown): data is Checkpoint {
     || !Array.isArray(c.actions) || c.actions.length > 200000) return false
   const run = c.endless
   if (c.reinforced !== undefined && (c.reinforced !== true || c.rules !== 5)) return false
+  if (c.paced !== undefined && (c.paced !== true || !c.reinforced)) return false
   if (c.bossTeams !== undefined && (c.bossTeams !== true || !c.formations || c.rules !== 5)) return false
   if (c.formations !== undefined && (c.formations !== true || !run || !c.reinforced)) return false
   if (c.questMap !== undefined && (c.questMap !== 2 || c.rules !== 5 || !c.questId)) return false
@@ -183,21 +186,24 @@ export function checkpointLevel(c: Checkpoint): LevelDef {
   const duels = c.rules === 5
   const tactics = duels || c.rules === 4
   const counters = tactics || c.rules === 3
-  if (c.questId) return questLevel(QUESTS.find(q => q.id === c.questId)!, legacy, counters, tactics, duels, c.questMap === 2, !!c.reinforced)
+  if (c.questId) return questLevel(QUESTS.find(q => q.id === c.questId)!, legacy, counters, tactics, duels, c.questMap === 2, !!c.reinforced, !!c.paced)
   if (c.endless) {
-    const level = endlessLevel(c.endless, c.difficulty, counters, tactics, duels, !!c.reinforced, !!c.formations, !!c.bossTeams)
+    const level = endlessLevel(c.endless, c.difficulty, counters, tactics, duels, !!c.reinforced, !!c.formations, !!c.bossTeams, !!c.paced)
     return legacy ? { ...level, legacy: true } : level
   }
-  return getLevel(c.level, c.difficulty, legacy, counters, tactics, duels, !!c.reinforced)
+  return getLevel(c.level, c.difficulty, legacy, counters, tactics, duels, !!c.reinforced, !!c.paced)
 }
 
-/** Only live battles can be resumed. Reject incompatible or corrupt saves instead of silently starting over. */
-export function restoreCheckpoint(def: LevelDef, c: unknown): CheckpointEngine | null {
+/** Only live battles can be resumed. Reject incompatible or corrupt saves instead of silently starting over.
+ * The last waves of a long battle take seconds to get back to, so this hands back control after every second of battle:
+ * a page can do a little at a time and show the wave it has reached. */
+export function* replayCheckpoint(def: LevelDef, c: unknown): Generator<{ wave: number; part: number }, CheckpointEngine | null, void> {
   if (!isCheckpoint(c) || c.level !== def.number || c.difficulty !== def.difficulty || c.questId !== def.questId
     || c.endless?.seed !== def.endless?.seed || c.endless?.biome !== def.endless?.biome || c.endless?.lanes !== def.endless?.lanes) return null
   const end = tickAt(c.time)
   const revision = def.legacy ? undefined : def.antiSplash === false ? 2 : def.duels ? 5 : def.tactics ? 4 : 3
-  if (revision !== c.rules || def.questMap !== c.questMap || !!def.reinforced !== !!c.reinforced || !!def.formations !== !!c.formations || !!def.bossTeams !== !!c.bossTeams) def = checkpointLevel(c)
+  if (revision !== c.rules || def.questMap !== c.questMap || !!def.reinforced !== !!c.reinforced || !!def.formations !== !!c.formations || !!def.bossTeams !== !!c.bossTeams
+    || !!def.paced !== !!c.paced) def = checkpointLevel(c)
   const engine = new CheckpointEngine(def, c.seed, c.options)
   // Replay the entire old battle on the first load too. Otherwise its earlier casts and deaths
   // are invisible to victory conditions, and old kills only appear after saving and loading again.
@@ -223,7 +229,17 @@ export function restoreCheckpoint(def: LevelDef, c: unknown): CheckpointEngine |
     if (tick < end) engine.step()
     if (engine.phase === 'lost' || engine.phase === 'won') return null
     engine.events.length = 0 // Don't replay the old battle's sounds and particles when unpausing.
+    if (tick % 30 === 0) yield { wave: engine.wave, part: tick / Math.max(1, end) }
   }
   return engine.phase === c.phase && engine.time === c.time && engine.hero.id === c.heroId && engine.wave === c.wave
     && engine.gold === c.gold && engine.lives === c.lives ? engine : null
+}
+
+/** The same in one go. */
+export function restoreCheckpoint(def: LevelDef, c: unknown): CheckpointEngine | null {
+  const replay = replayCheckpoint(def, c)
+  for (;;) {
+    const step = replay.next()
+    if (step.done) return step.value
+  }
 }
