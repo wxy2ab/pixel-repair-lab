@@ -4,14 +4,17 @@
 //
 //   player      fresh     the autopilot with a hero who never fought and an empty workshop
 //               seasoned  the autopilot with the hero and workshop of a player who came this far (default)
-//               planner   the same save in the hands of someone who buys towers for the waves ahead
+//               planner   the same save in the hands of someone who buys towers for the waves ahead and minds the
+//                         companies and the strategist
 //               flak      the planner with far more respect for flyers
+//               stubborn  the planner who takes no notice of either and stacks up one kind of tower
 //               towers    the same save, towers only: the hero never gets an order
 //               hero      the same save, hero abilities and walls only: no tower is built
 //   battles     all (default), quests, 1,2,3 or 1-20, or the name of a quest such as apple-cart
 //   difficulty  easy, normal (default), hard or expert; quests keep their own
 //   seeds       1 (default) or several: 8,9. The tuner uses 1 and 2, so check its work with others
-//   rules       before    the rules and waves of battles saved before the campaign was paced
+//   rules       norivals  the campaign before the companies trained against towers and the wonders on its maps
+//               before    the rules and waves of battles saved before the campaign was paced
 //               legacy    those of the first release
 //
 // "towers" and "hero" send a wave as soon as the road is clear. JOBS sets the number of processes.
@@ -22,14 +25,15 @@ import { Engine, STEP } from '../src/web/minigames/hero-towers/engine.ts'
 import { heroXpFor } from '../src/web/minigames/hero-towers/hero.ts'
 import { DIFFICULTIES, getLevel, LEVEL_COUNT } from '../src/web/minigames/hero-towers/levels.ts'
 import { QUESTS, questLevel } from '../src/web/minigames/hero-towers/quests.ts'
-import { flak, planner, seasoned } from './hero-towers-planner.ts'
+import { flak, planner, seasoned, stubborn } from './hero-towers-planner.ts'
 
-const PLAYERS = ['fresh', 'seasoned', 'planner', 'flak', 'towers', 'hero']
+const PLANNERS = { planner, flak, stubborn }
+const PLAYERS = ['fresh', 'seasoned', ...Object.keys(PLANNERS), 'towers', 'hero']
 
 function levelOf({ battle, difficulty, rules }) {
   const quest = QUESTS.find(q => q.id === battle)
   if (quest) return rules === 'legacy' ? questLevel(quest, true) : questLevel(quest, false, true, true, true, true, true, rules !== 'before')
-  return rules === 'legacy' ? getLevel(battle, difficulty, true) : getLevel(battle, difficulty, false, true, true, true, true, rules !== 'before')
+  return rules === 'legacy' ? getLevel(battle, difficulty, true) : getLevel(battle, difficulty, false, true, true, true, true, rules !== 'before', !rules)
 }
 function play(job) {
   const level = levelOf(job)
@@ -38,7 +42,7 @@ function play(job) {
     : job.player === 'fresh' ? { hero: { id: 'knight', xp: 0 } } : seasoned(level.number, job.difficulty)
   const e = new Engine(level, job.seed, save)
   const alone = job.player === 'towers' || job.player === 'hero'
-  const bot = job.player === 'planner' ? planner(e) : job.player === 'flak' ? flak(e) : new Bot(e, alone ? job.player : 'all')
+  const bot = PLANNERS[job.player]?.(e) ?? new Bot(e, alone ? job.player : 'all')
   const history = []
   let left = 0, burst = 0, peak = 0, bossCame = 0, bossFell = 0
   while (e.time < 2400 && e.phase !== 'won' && e.phase !== 'lost') {
@@ -72,7 +76,7 @@ if (process.send) {
   const [player = 'seasoned', range = 'all', difficulty = 'normal', seeds = '1', rules = ''] = process.argv.slice(2)
   if (!PLAYERS.includes(player)) throw new Error('Choose a player: ' + PLAYERS.join(', '))
   if (!DIFFICULTIES[difficulty]) throw new Error('Choose a difficulty: ' + Object.keys(DIFFICULTIES).join(', '))
-  if (!['', 'before', 'legacy'].includes(rules)) throw new Error('Choose rules: before, legacy or none')
+  if (!['', 'norivals', 'before', 'legacy'].includes(rules)) throw new Error('Choose rules: norivals, before, legacy or none')
   const quests = QUESTS.map(q => q.id), campaign = Array.from({ length: LEVEL_COUNT }, (_, i) => i + 1)
   const battles = range.split(',').flatMap(part => {
     if (part === 'all') return [...campaign, ...quests]

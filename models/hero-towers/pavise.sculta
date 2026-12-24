@@ -1,0 +1,49 @@
+# title 大橹兵 / Pavise Bearer
+# Stocky soldier hunched behind a wooden tower shield taller than he is,
+# 1.60 m to its top. Metres, Z up, facing -Y, boots on Z=0. The shield leans
+# back so its red sun shows from above; eyes glow in the slit cut above it and
+# four arrows stick in the planks. It is carried clear of the ground: only the
+# boots reach below z .15, so the legs can step without moving it.
+def wood(m) = m | mat("pavise wood", color=(.8,.58,.34), roughness=.85)
+def grain(m) = m | mat("pavise wood dark", color=(.66,.45,.25), roughness=.9)
+def iron(m) = m | mat("iron", color=(.5,.55,.65), metallic=.55, roughness=.45)
+def steel(m) = m | mat("steel", color=(.74,.78,.87), metallic=.6, roughness=.35)
+def red(m) = m | mat("sun rays", color=(.86,.14,.11), roughness=.75)
+def blaze(m) = m | mat("sun disc", color=(1,.4,.2), roughness=.7)
+def ochre(m) = m | mat("ochre coat", color=(.92,.66,.22), roughness=.85)
+def leather(m) = m | mat("leather", color=(.45,.29,.17), roughness=.85)
+def skin(m) = m | mat("skin", color=(.97,.76,.6), roughness=.8)
+def dark(m) = m | mat("slit", color=(.2,.14,.13), roughness=.9)
+def pale(m) = m | mat("fletching", color=(.98,.96,.88), roughness=.8)
+def glow(m) = m | mat("slit eyes", color=(1,.82,.3), emissive=(1,.7,.2))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Shield, drawn flat (x across, y up, z out of the face) and stood up leaning back.
+def stand(m) = m | rot(90,0,0) | rot(-12,0,0) | move(0,-.4,.878)
+def edge(k) = [(-.44+k,-.72+k),(.44-k,-.72+k),(.44-k,.5-k*.5),(.22-k*.5,.73-k),(-.22+k*.5,.73-k),(-.44+k,.5-k*.5)]
+root__planks = wood(stand(extrude2d(edge(.03),-.03,.025)))
+root__grain = grain(stand(box(.16,1.28,.03,at=(-.2,-.02,.02)) | add(box(.16,1.28,.03,at=(.2,-.02,.02)))))
+root__rim = iron(stand(extrude2d(edge(0),-.045,.045,holes=[edge(.06)])))
+def ray(i) = .28+.075*cos(pi*i)
+root__sun = red(stand(extrude2d([(ray(i)*cos(pi*i/8),ray(i)*sin(pi*i/8)-.12) for i in range(16)],.03,.05)))
+root__disc = blaze(stand(cyl(.165,.05,segs=8,at=(0,-.12,.045))))
+root__slit = dark(stand(box(.46,.1,.04,at=(0,.4,.03))))
+root__eyes = glow(stand(box(.1,.055,.03,at=(.1,.4,.045)) | mirror(x)))
+# Arrows stuck in the face, tails up and out.
+def arrow(m,ax,ay,tilt,turn) = stand(m | rot(tilt,turn,0) | move(ax,ay,.02))
+def shaft(ax,ay,tilt,turn) = arrow(cyl(.018,.3,segs=3,z0=0),ax,ay,tilt,turn)
+def vane(ax,ay,tilt,turn) = arrow(cone(.02,.068,.19,segs=4,z0=.2),ax,ay,tilt,turn)
+root__shafts = leather(shaft(-.31,.2,-38,-12) | add(shaft(.33,.05,-30,14)) | add(shaft(.27,-.5,-42,6)) | add(shaft(-.3,-.44,-34,-16)))
+root__fletching = pale(vane(-.31,.2,-38,-12) | add(vane(.33,.05,-30,14)) | add(vane(.27,-.5,-42,6)) | add(vane(-.3,-.44,-34,-16)))
+# The bearer: short legs, a bulky coat bent forward, a kettle hat pulled low.
+root__boots = leather(box(.17,.25,.18) | move(.13,.06,.09) | mirror(x))
+root__coat = ochre(cone(.31,.22,.56,segs=6) | rot(14,0,0) | move(0,.06,.44))
+root__belt = leather(cone(.29,.275,.07,segs=6) | rot(14,0,0) | move(0,.09,.36))
+root__arms = ochre(aim(box(.14,.14,.36),.25,.02,.66,.25,-.3,.8) | mirror(x))
+root__face = skin(cone(.15,.17,.2,segs=6) | move(0,-.08,.84))
+root__brim = iron(cone(.33,.22,.07,segs=8) | rot(8,0,22.5) | move(0,-.07,.98))
+root__hat = steel(revolve([(.22,0),(.18,.12),(0,.2)],segs=6) | rot(8,0,0) | move(0,-.07,1.0))
+root__roll = red(cyl(.1,.46,segs=6,axis=x) | move(0,.275,.7))

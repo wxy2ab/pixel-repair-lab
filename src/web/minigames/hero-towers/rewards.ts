@@ -3,7 +3,7 @@ import { AURAS, KILLS } from './finisherCatalog'
 import type { FounderId, HeroId } from './hero'
 import { tx, type Text, type TowerKind } from './types'
 
-export type RewardKind = 'hero' | 'tower' | 'kill' | 'aura'
+export type RewardKind = 'hero' | 'tower' | 'castle' | 'kill' | 'aura'
 type Palette = readonly [string, string, string]
 export interface Reward {
   /** Stable ID shared with the achievement that grants this appearance. */
@@ -47,6 +47,9 @@ function hero(hero: FounderId, skins: Skin[]): Reward[] {
 }
 function tower(tower: TowerKind, ...skins: [...Skin, number][]): Reward[] {
   return skins.map(([id, zh, en, palette], variant) => ({id, kind:'tower', tower, variant, name:tx(zh,en), colors:colors[palette]}))
+}
+function castle(...looks: [...Skin, ...Palette][]): Reward[] {
+  return looks.map(([id, zh, en, ...paint], variant) => ({id, kind:'castle', variant, name:tx(zh,en), colors:paint}))
 }
 function effects(kind: 'kill' | 'aura', ids: string[]): Reward[] {
   const styles = kind === 'kill' ? KILLS : AURAS
@@ -129,6 +132,11 @@ export const REWARDS: Reward[] = [
     'flawless-1', 'stars-30', 'harvestSet-3', 'crystal-1', 'stars-240', 'endless-5',
     'lastLife-1', 'wallKinds-6', 'sides-1', 'spellbook-4', 'comeback-1', 'dragon-1',
   ]),
+  ...castle(
+    ['castle-1','鎏金堡','Gilded Keep','#ffb926','#c4242f','#fffbd8'],
+    ['castle-2','琉璃宫','Jade Palace','#0ea47e','#ffd35c','#c9fff0'],
+    ['castle-3','云上童话','Storybook Castle','#ff83ba','#8fdcff','#fff3f7'],
+  ),
 ]
 export const REWARD_BY_ID = new Map(REWARDS.map(r => [r.id,r]))
 export const rewardSlot = (r: Reward) => r.hero ?? r.tower ?? r.kind
@@ -172,12 +180,12 @@ export function changeWardrobe(action: 'claim' | 'claim-all' | 'equip' | 'unequi
 
 // This is the only interface the battle renderer needs. Loadouts never enter the fixed-step simulation or its replay.
 export function equippedRewards() {
-  const out: { heroes:Partial<Record<HeroId,Reward>>; towers:Partial<Record<TowerKind,Reward>>; kill?:Reward; aura?:Reward } = {heroes:{}, towers:{}}
+  const out: { heroes:Partial<Record<HeroId,Reward>>; towers:Partial<Record<TowerKind,Reward>>; castle?:Reward; kill?:Reward; aura?:Reward } = {heroes:{}, towers:{}}
   for (const id of readWardrobe().equipped) {
     const item = REWARD_BY_ID.get(id)!
     if (item.hero) out.heroes[item.hero] = item
     else if (item.tower) out.towers[item.tower] = item
-    else if (item.kind === 'kill' || item.kind === 'aura') out[item.kind] = item
+    else if (item.kind === 'castle' || item.kind === 'kill' || item.kind === 'aura') out[item.kind] = item
   }
   return out
 }

@@ -249,6 +249,7 @@ export class BattleRecord {
         else if (ev.action === 'sell') this.sold = true
         break
       case 'pad': if (ev.action === 'repair') this.add('repairs'); break
+      case 'castle': this.best('castle', ev.level - 1); break
       case 'barrier':
         this.add('walls')
         this.discover('wallKinds', ev.kind)

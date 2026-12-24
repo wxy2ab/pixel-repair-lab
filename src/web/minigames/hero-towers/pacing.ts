@@ -2,6 +2,7 @@
 // towers against plate sees a few flyers or magic-proof troops first, and gets the waves in between to answer them.
 import { ENEMIES, ENEMY_UNLOCK } from './enemies'
 import { HORDE_COMMANDERS } from './hordeWaves'
+import { RIVAL_ORDER } from './rivals'
 import { SPECIALISTS } from './reinforcements'
 import { demandOf, DEMANDS, fuses, squadThreat, waveShares, type Demand } from './threat'
 import type { SpawnGroup, WaveDef } from './types'
@@ -17,8 +18,8 @@ export const nextShare = (seen: number, since: number) =>
 export const AIR_SHARE = .4
 const WING = .55
 
-// Officers and splash counters come one or two at a time. They keep their places.
-const FIXED = new Set([...SPECIALISTS, ...HORDE_COMMANDERS, 'absorbguard', 'wardweaver'])
+// Officers and splash counters come one or two at a time, and rivals are dealt out with a pace of their own. They keep their places.
+const FIXED = new Set<string>([...SPECIALISTS, ...HORDE_COMMANDERS, ...RIVAL_ORDER, 'absorbguard', 'wardweaver'])
 
 /** Who marches in place of the units held back: plain troops of about the same strength, how many for each, and the
  * first of them the campaign has introduced. */

@@ -8,7 +8,7 @@ import { flak, planner, seasoned } from '../scripts/hero-towers-planner'
 import { Bot, runLevel } from '../src/web/minigames/hero-towers/bot'
 import { Engine, STEP } from '../src/web/minigames/hero-towers/engine'
 import { getLevel } from '../src/web/minigames/hero-towers/levels'
-import type { Difficulty } from '../src/web/minigames/hero-towers/types'
+import type { Difficulty, TowerKind } from '../src/web/minigames/hero-towers/types'
 
 const play = (n: number, difficulty: Difficulty, seed: number, player?: typeof planner) => runLevel(n, { difficulty, seed, player, ...seasoned(n, difficulty) })
 /** The planner buys for the waves ahead, the autopilot builds the same towers everywhere. A level that both of them lose
@@ -39,4 +39,11 @@ test('late in the campaign neither towers nor a grown hero hold a level alone', 
     }
     assert.equal(e.phase, 'lost', `level ${n} falls to ${mode} alone`)
   }
+})
+
+test('late in the campaign no sort of tower holds a level on its own, not even beside a grown hero', () => {
+  // The five that reach road and sky and used to hold the most, each with all the gold of the battle behind it.
+  const held = (['fire', 'ballista', 'binding', 'mage', 'rocket'] as TowerKind[]).map(kind =>
+    [kind, ...[58, 64, 70].filter(n => runLevel({ ...getLevel(n), towers: [kind] }, { seed: 1, ...seasoned(n) }).won)])
+  for (const [kind, ...levels] of held) assert.ok(levels.length <= 1, `${kind} alone holds ${levels.join(', ')}`)
 })

@@ -14,7 +14,7 @@ export type TowerKind = 'archer' | 'barracks' | 'mage' | 'cannon' | 'binding' | 
   | 'sentinel' | 'watchtower'
 export type AttackStyle = 'arrow' | 'magic' | 'cannon' | 'bomb' | 'chain' | 'pulse' | 'flame' | 'bind' | 'bolt' | 'element' | 'barracks'
   | 'rocket' | 'balloon' | 'rat' | 'rider'
-export type SoldierModel = 'footman' | 'skeleton' | 'cavalry' | 'elf' | 'treant' | 'wolf' | 'bear' | 'angel'
+export type SoldierModel = 'footman' | 'skeleton' | 'cavalry' | 'elf' | 'treant' | 'wolf' | 'bear' | 'angel' | 'golem' | 'hydra' | 'whitetiger'
 export type EnemyModel = 'grunt' | 'wolf' | 'orc' | 'knight' | 'shaman' | 'golem' | 'wraith' | 'warlock' | 'troll'
   | 'spider' | 'skeleton' | 'bat' | 'gargoyle' | 'wyvern' | 'ogre' | 'lich' | 'hydra' | 'demon' | 'dragon'
   | 'medic' | 'summoner' | 'aegis' | 'crossbow' | 'imp' | 'raider' | 'boarrider' | 'boar' | 'mudling' | 'emberling' | 'magmabrute' | 'hurler'
@@ -24,6 +24,7 @@ export type EnemyModel = 'grunt' | 'wolf' | 'orc' | 'knight' | 'shaman' | 'golem
   | 'legionary' | 'pikeling' | 'terracotta' | 'mosshulk' | 'bloodlord' | 'absorbguard' | 'wardweaver'
   | 'windbanner' | 'tidepriest' | 'stormchief'
   | 'ironvanguard' | 'hexhunter' | 'cloudlancer' | 'siegecaller' | 'duskmarshal'
+  | import('./rivals').RivalKind
 /** Easy, normal, hard and expert: enemy strength and numbers, starting gold, lives and elite waves. */
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'expert'
 
@@ -186,7 +187,7 @@ export interface TowerDef {
 export type EnemyTrait = 'air' | 'armored' | 'magicResist' | 'fast' | 'tank' | 'regen' | 'ethereal' | 'healer' | 'summoner'
   | 'disabler' | 'swarm' | 'boss' | 'shield' | 'haste' | 'splitter' | 'rubble' | 'seal' | 'freeze'
   | 'mounted' | 'fusion' | 'thrower' | 'guardian' | 'ranged' | 'charge' | 'rage' | 'revive' | 'burrow' | 'blink' | 'stomp'
-  | 'formation' | 'mending' | 'fortify' | 'paratroops' | 'absorb' | 'ward'
+  | 'formation' | 'mending' | 'fortify' | 'paratroops' | 'absorb' | 'ward' | 'rival'
 /** How a boss jams the defence: rubble and ice need taps, a seal costs gold. */
 export type JamMode = 'rubble' | 'seal' | 'ice'
 export interface EnemyDef {
@@ -251,6 +252,8 @@ export interface EnemyDef {
   revive?: { hp: number }
   /** Burrows under or blinks ahead along its road. */
   dash?: { cd: number; dist: number; style: 'burrow' | 'blink' }
+  /** Trained against one way of defending; see rivals.ts. */
+  art?: import('./rivals').RivalArt
   /** Its own battle cries, shouted before the stock taunts. */
   taunts?: Text[]
   boss?: 1 | 2 | 3
@@ -370,7 +373,12 @@ export interface MapDef {
   raise: number[]
   sink: number[]
   scene: SceneDef
+  /** What this map alone has, see wonders.ts, and where each part of it stands. */
+  wonder?: WonderSite
 }
+export interface WonderSite { of: number; spots: WonderPlace[] }
+/** A spot beside road `path`, `along` metres from its start: how much room it has, where the hero stands to work on it, and the pad kept for an ally (-1 none). */
+export interface WonderPlace { x: number; z: number; rot: number; r: number; path: number; along: number; stand: Point; pad: number }
 /** Map changes that fire when a wave starts. */
 export type MapEvent =
   | { kind: 'cave'; wave: number; cave: number }
@@ -398,6 +406,8 @@ export interface WaveDef { groups: SpawnGroup[]; boss?: 1 | 2 | 3
   theme?: string
   /** How it marches: column, vanguard (heavies first), escort (squads), flood (swarm pulses) or ranks (blocks in step). */
   formation?: string
+  /** Companies of rivals that march in this wave, for the panels that name it. */
+  armies?: import('./rivals').RivalKind[]
   /** Health of this wave's enemies on top of the level's, which eases a harder difficulty in over the first waves. */
   hp?: number
   /** Toughness that answers a hero and workshop grown along the campaign. Troops take all of it, bosses a part. */
@@ -420,6 +430,10 @@ export interface LevelDef {
   reinforced?: boolean
   /** Flyers, plate and magic resistance grow from a scouting party, and strength follows a hero who has grown. */
   paced?: boolean
+  /** Companies trained against the player's towers, a strategist who scouts them, and one wonder on every map past the last new tower. */
+  rivals?: boolean
+  /** The companies of this battle, the main one first. */
+  armies?: import('./rivals').RivalKind[]
   /** In endless play waves is only the opening preview. Later waves come from the seed and wave number. */
   endless?: EndlessOptions
   /** Mixed endless columns, tactical reserves and the corresponding income curve. */

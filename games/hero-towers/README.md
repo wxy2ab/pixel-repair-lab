@@ -11,6 +11,20 @@
 - 大地图的关卡卡片和开局卡片都有「敌情总览」。每根柱子代表一波，高矮表示兵力，颜色表示需要的应对：蓝色是空中，橙色是重甲，紫色是魔抗，红色是泥怪和火怪合体，灰色是普通步兵。开局卡片还写明每类敌人第几波登场、哪波最多，以及哪些塔能对付它们。点任意一根柱子可以看这一波的兵种和人数。
 - 特殊兵种循序渐进登场。每一类先来一小队探路，之后逐波增加，中间留出攒钱换塔的时间。主线每波的空军大致不超过四成。
 - 主线越往后越难。前几关可以随意尝试，后期要看敌情配塔，带上成长过的英雄和星辉工坊。难和超难派出同样的兵种，人数更多、更耐打，首领更早成群出现。敌人挤成一团会互相遮挡，英雄的范围技能一次命中超过 6 个时伤害变小，成群的敌人要靠塔来清。支线、挑战和无尽模式不受这条影响。
+- 防御塔每升一级，塔身都会变高变宽，底座也跟着扩大，专精后最大。体积只改变外观，射程不变。
+- 第 16 关起不再有新塔，敌人换成专门训练来对付塔的「克星军团」。克星共 19 种，每关来一到三种，相邻两关各不相同。开局卡片的「本关克星」写明它的本事、被它克制的塔和能克它的塔。建造菜单里，塔旁的红色下箭头表示这关有它的克星，绿色上箭头表示它正好克制这关的敌人。
+- 每种塔至少有三种克星，后期没有哪种塔能单独守住一关。能打到天上的塔也分两路：铁羽鹰不怕箭弩和火箭，噬法蛾不怕法术，防空要两样都备。百炼傀儡和无瑕武圣几乎没有破绽，得几种塔和英雄配合。
+- 塔手会先打自己伤得了的敌人，射程里只剩克星时才硬打。所以混着建几种塔，各打各的对手，比把金币堆在一种塔上划算。
+- 第 5 波起，敌方军师会定期放乌鸦查看防线。一种塔占去造塔金币的 38% 以上，他就派它的克星加入下一波，堆得越多，来得越多，也越频繁。卡片会写明他盯上了哪种塔、降到多少才收手。如果各种塔都不超过三成，探子找不到破绽，会丢下一袋金币。
+- 第 16 关起，每张主线地图都有一处别处见不到的「本图新意」，65 张地图各不相同：
+  - 机关 27 处：撬下巨石堵路，拔掉木桩放滚木，落下千斤闸，引爆火药桶，借海浪或雷电杀敌。
+  - 谜题 11 处：按顺序敲钟，听音敲水晶，辨认说真话的宝箱，找出药水配方，解开后领取资源或强力法术。
+  - 神兽 11 处：向灵龟和九尾狐买祝福，等白鹿停下时讨一份祝福，献金请金龙出手，拿鱼请企鹅冲锋。
+  - 盟军 6 处：雇佣兵团，买下海盗旧炮，给空弩位补人，让镜湖映出你最贵的塔。
+  - 工程 8 处：派人下矿，投资铸金坊，重修风车，浇灌古树，早投入早受益。
+  - 救援 2 处：在火场救人，赶在魔卵孵化前封印它们。
+- 点地图上的标记、技能栏旁的图标或按 M 打开本图新意，按 U 让英雄过去动手。图标外圈是蓄力或歇息的进度，变亮时正是用它的好时机。
+- 无尽模式第 5 波起有军师查看防线，第 12 波起有克星军团。每局还会从 25 处新意里抽一处放进战场。
 - 城堡失守后，战报会列出冲进城门的敌人、能对付它们的塔，以及手里还没用上的金币、技能点和工坊星星。获胜后可以直接进入本章的下一关，新的一章从大地图开始。
 - 大地图可以切换「主线」「支线」「挑战」。主图会为每类任务标出最早已开放又未完成的一场。信卷代表支线，交叉双剑代表挑战。点灰色任务能预览战斗目标和开放条件。
 - 10 个支线在主线第 2、10、18、26、34、42、50、58、66、74 关后开放。10 个挑战在第 8、16、24、32、40、48、56、64、72、80 关后开放。主线从第一关算起，连续通关到指定关卡即可，难度和星级不限。经典选关的旧进度有缺口时可先补齐缺关。
@@ -32,12 +46,13 @@
 - 旧战斗存档按当时的阵容和塔规则继续。重新开战后使用新版兵种、技能和军团。
 - 点空塔位建造，点地面调动英雄，点树木或矿石采集金币。准备好后点「第一波出发」。键盘可用 WASD 移动、T 切换塔位、数字 1 至 5 施放技能、空格提前发兵、P 暂停。
 - 快跑会在地面留下擦痕，过水留下涟漪，高速飞行会拉出双道拖尾。3 秒内击杀至少 6 个敌人可触发连斩提示。从第五章（第 17 关）起，最终波的大首领首次现身时，战场会短暂震动。开启系统的「减少动态效果」后，震动和拖尾会关闭。
-- 主菜单的奖杯通往「成就殿」。100 项成就分为狩猎、战技、工事、英雄、战役、无尽和探索七类。可按类别、状态或关键词查进度。「解锁历程」按本地日期汇总数量，并显示每项的解锁时刻。探索成就在解锁前只显示线索。
+- 主菜单的奖杯通往「成就殿」。103 项成就分为狩猎、战技、工事、英雄、战役、无尽和探索七类。可按类别、状态或关键词查进度。「解锁历程」按本地日期汇总数量，并显示每项的解锁时刻。探索成就在解锁前只显示线索。
 - 在第 2 关「苹果园小径」找桥东边的紫金果树，连续点它 5 次即可解锁「谁在敲门」。两次点击间隔不要超过 1.2 秒。
-- 成就各有一件外观奖励，共 36 款英雄皮肤、36 款防御塔皮肤、16 种击杀特效和 12 种英雄光环。点成就下方的奖励，或打开「成就殿」右上角的「奖励库」，即可预览、领取和装备。旧档已解锁和补认的成就同样可领取。奖杯上的数字表示还有多少件待领取。
+- 升级城堡可得三项成就：升到 2 级是「有钱任性」，3 级是「富可敌国」，4 级是「我的城堡真好看」。奖励是三套城堡外观，依次为「鎏金堡」「琉璃宫」和「云上童话」，城墙、城楼和门前的摆设都会换新。
+- 成就各有一件外观奖励，共 36 款英雄皮肤、36 款防御塔皮肤、3 套城堡外观、16 种击杀特效和 12 种英雄光环。点成就下方的奖励，或打开「成就殿」右上角的「奖励库」，即可预览、领取和装备。旧档已解锁和补认的成就同样可领取。奖杯上的数字表示还有多少件待领取。
 - 在「奖励库」选择「传奇皮肤」可查看带金冠的 13 款英雄皮肤和 12 款防御塔皮肤。完成 80 个主线关卡可领取骑士「黑曜王卫」，在难或超难通过 5 个不同主线关卡可领取火焰塔「幽蓝心火」。皮肤尚未解锁时，也能拖动旋转、对比原装，点「攻击」或「施法」试招。
 - 原有六位英雄各有六套成就武器与装束，骑龙时也会带上自己的武器与冠饰。新加入的三位使用各自的成长造型。每种防御塔有两款不同的塔身装饰与武器。攻击和施法有日轮、霜晶、星月、荆棘、落樱和龙翼六个主题。传奇皮肤还会出现悬剑、光轨等效果。奖励库可搜索成就名、物品名、武器、特效主题、英雄或塔。
-- 点「一键领取」可领取所有达标的奖励，保留当前装备。每位英雄和每种可建造的塔分别保留一套皮肤，所有英雄共用一款光环，全场共用一款击杀特效。点已装备的外观可卸下。装备会在进入或恢复战斗时生效，保存在本机浏览器。领取皮肤不会提前开放英雄和塔，所有外观均不改变战斗数值。
+- 点「一键领取」可领取所有达标的奖励，保留当前装备。每位英雄和每种可建造的塔分别保留一套皮肤，城堡用一套外观，所有英雄共用一款光环，全场共用一款击杀特效。点已装备的外观可卸下。装备会在进入或恢复战斗时生效，保存在本机浏览器。领取皮肤不会提前开放英雄和塔，所有外观均不改变战斗数值。
 - 首次操作后播放音乐。曲子首尾交叠淡化，循环时没有断点。配乐与音效可以分别开关。暂停菜单也可调整声音。
 - 主线、无尽和可选任务各保留一个未完战场。支线和挑战共用可选任务存档。开始布防、每波开始和暂停时自动保存，暂停后可选「保存并返回主菜单」。读档后先停在暂停页，选择「继续」恢复控制。战斗结算后会清除该局快照，保留主线和任务的星级以及无尽最高到达波次。
 - 存档保存在当前浏览器本地。同一站点上的经典选关与独立游戏共享英雄、星级和关卡记录。离线版用固定位置的同一文件打开，换浏览器、换地址或清除网站数据可能无法读到原存档。读档按固定时间步复演指令，长局要等上几秒，进度条会显示重演到第几波，也可以随时取消。为防异常数据阻塞，单局存档最多支持 24 小时模拟时间和 20 万条压缩后操作。
@@ -62,19 +77,21 @@
 ## 源码与检查
 
 - 运行 `node --import tsx scripts/bench-hero-towers.ts 2 8 both` 对比 18 种四级塔和 55 条满技能专精。脚本按同一塔位和相同预算分别测量六种敌人，输出击杀率、每千金有效伤害、实际削血百分比与延误秒数。直道数据适合定位异常，最终以主线和任务回放核对。
-- 调整英雄外形、成长装备或排列后，运行 `node scripts/build-hero-towers-portraits.mjs` 生成[英雄头像图集](../../src/web/minigames/hero-towers/portraits.webp)。
+- 调整英雄外形、成长装备或排列后，运行 `node scripts/build-hero-towers-portraits.mjs` 生成[英雄头像图集](../../src/web/minigames/hero-towers/portraits.webp)和[克星头像图集](../../src/web/minigames/hero-towers/rivals.webp)。
+- [rivals.ts](../../src/web/minigames/hero-towers/rivals.ts) 写明每种克星的数值、图鉴和克制关系，[rivalArts.ts](../../src/web/minigames/hero-towers/rivalArts.ts) 是它们的本事，[rivalWaves.ts](../../src/web/minigames/hero-towers/rivalWaves.ts) 安排每关的军团和军师。`node --import tsx scripts/hero-towers-counters.ts` 实测每种塔对每种克星的效果。
+- [wonders.ts](../../src/web/minigames/hero-towers/wonders.ts) 定义每张地图的新意，[wonderWorks.ts](../../src/web/minigames/hero-towers/wonderWorks.ts) 执行它的效果，[wonderPlay.ts](../../src/web/minigames/hero-towers/wonderPlay.ts) 是谜题规则，[wonderView.ts](../../src/web/minigames/hero-towers/wonderView.ts) 负责画面。
 
 - [剧情](../../src/web/minigames/hero-towers/story.ts) 按原关卡编号编排，[进度地图](Atlas.tsx) 使用同一章序。经典目录的通关 ID 来自 [关卡 JSON](../../levels/minigames/hero-towers)。
 - [任务表](../../src/web/minigames/hero-towers/quests.ts) 用独立 ID 识别可选任务，`unlock` 对应主线解锁门槛。[地图图标](MapArt.tsx) 由内联 SVG 绘制。
 - [无尽生成器](../../src/web/minigames/hero-towers/endless.ts) 使用独立的地图与波次随机序列。[战场存档](../../src/web/minigames/hero-towers/checkpoint.ts) 记录战局初值和成功执行的操作。
 - [动作与震动](../../src/web/minigames/hero-towers/motion.ts) 控制首领出场反馈。[成就目录](../../src/web/minigames/hero-towers/achievementCatalog.ts) 定义目标和线索，[战斗记录](../../src/web/minigames/hero-towers/achievements.ts) 累计数据并去除重复读档的计数，[成就殿](Hall.tsx) 展示进度。
-- [奖励表](../../src/web/minigames/hero-towers/rewards.ts) 使用成就 ID 保存领取和装备记录。[奖励库](Rewards.tsx) 与战场共用[皮肤模型](../../src/web/minigames/hero-towers/skins.ts)、[武器和施法特效](../../src/web/minigames/hero-towers/skinCombat.ts)和[击杀特效与光环](../../src/web/minigames/hero-towers/finisher.ts)。修改 [Sculta 模型](../../models/hero-towers)后，先运行 `npm run models:build` 和 `npm run models:check`。调整物品样式或排列后，用 `node scripts/build-hero-towers-wardrobe.mjs` 从实际模型和特效重建[缩略图](art/wardrobe.webp)。脚本使用 Playwright，设置 `PLAYWRIGHT_CHANNEL=chrome` 可选用本机 Chrome。
-- `node --import tsx scripts/hero-towers-endless-run.ts --seed=719 --lanes=1 --difficulty=normal --waves=105` 用真实引擎逐帧自动布防，输出每波收支、兵力、施法、漏怪和首领击杀数的 CSV。默认使用初始骑士、空工坊。加 `--legacy` 可对照上一版无尽规则。换波时可能仍有敌人在场，`onRoad` 为当时存活敌人数，`bossKills` 为实际累计击杀的首领数。
+- [奖励表](../../src/web/minigames/hero-towers/rewards.ts) 使用成就 ID 保存领取和装备记录。[奖励库](Rewards.tsx) 与战场共用[皮肤模型](../../src/web/minigames/hero-towers/skins.ts)、[城堡外观](../../src/web/minigames/hero-towers/castleSkins.ts)、[武器和施法特效](../../src/web/minigames/hero-towers/skinCombat.ts)和[击杀特效与光环](../../src/web/minigames/hero-towers/finisher.ts)。修改 [Sculta 模型](../../models/hero-towers)后，先运行 `npm run models:build` 和 `npm run models:check`。调整物品样式或排列后，用 `node scripts/build-hero-towers-wardrobe.mjs` 从实际模型和特效重建[缩略图](art/wardrobe.webp)。脚本使用 Playwright，设置 `PLAYWRIGHT_CHANNEL=chrome` 可选用本机 Chrome。
+- `node --import tsx scripts/hero-towers-endless-run.ts --seed=719 --lanes=1 --difficulty=normal --waves=105` 用真实引擎逐帧自动布防，输出每波收支、兵力、施法、漏怪和首领击杀数的 CSV。默认使用初始骑士、空工坊。加 `--legacy` 可对照最早的无尽规则，加 `--norivals` 可对照没有克星军团和本图新意的规则。换波时可能仍有敌人在场，`onRoad` 为当时存活敌人数，`bossKills` 为实际累计击杀的首领数。
 - 运行 `node --import tsx scripts/hero-towers-economy.ts --all --seeds=3` 可以对照增援前后每关的敌数、总生命、预算、单塔投入、同预算混编测试和各专精普攻首击击杀率。
 - [敌情总览](../../src/web/minigames/hero-towers/outlook.ts) 从波次表整理兵种分布，[pacing.ts](../../src/web/minigames/hero-towers/pacing.ts) 控制特殊兵种的登场节奏，[strength.ts](../../src/web/minigames/hero-towers/strength.ts) 是每关的难度倍率。规则和调参方法见[小游戏说明](../../MINIGAMES.md#英雄塔防的关卡与平衡)。
-- `node --import tsx scripts/check-hero-towers-balance.mjs planner 1-80 normal 8,9` 让会看敌情的玩家带着正常进度的英雄和工坊打完主线，输出每场的结果和每二十关的胜率。第一个参数换成 `fresh`、`seasoned`、`flak`、`towers` 或 `hero` 可以换玩家，难度可选 `easy`、`normal`、`hard`、`expert`。末尾加 `before` 对比重排波次之前的规则，加 `legacy` 对比首发版。关卡写 `quests` 可模拟支线和挑战。
+- `node --import tsx scripts/check-hero-towers-balance.mjs planner 1-80 normal 8,9` 让会看敌情的玩家带着正常进度的英雄和工坊打完主线，输出每场的结果和每二十关的胜率。第一个参数换成 `fresh`、`seasoned`、`flak`、`stubborn`、`towers` 或 `hero` 可以换玩家，难度可选 `easy`、`normal`、`hard`、`expert`。末尾加 `norivals` 对比没有克星和新意的规则，加 `before` 对比重排波次之前的规则，加 `legacy` 对比首发版。关卡写 `quests` 可模拟支线和挑战。
 - `node --import tsx --test "tests/hero-towers*.test.ts"` 检查关卡、剧情、无尽波次、读档、成就和特效。
-- `npx playwright test tests/hero-towers-standalone.browser.spec.ts tests/hero-towers-atlas.browser.spec.ts tests/hero-towers-quests.browser.spec.ts tests/hero-towers-achievements.browser.spec.ts tests/hero-towers-rewards.browser.spec.ts tests/hero-towers.browser.spec.ts` 检查新旧入口、任务解锁、成就殿、奖励领取、读档和浏览器操作。
+- `npx playwright test tests/hero-towers-standalone.browser.spec.ts tests/hero-towers-atlas.browser.spec.ts tests/hero-towers-quests.browser.spec.ts tests/hero-towers-achievements.browser.spec.ts tests/hero-towers-rewards.browser.spec.ts tests/hero-towers-wonders.browser.spec.ts tests/hero-towers.browser.spec.ts` 检查新旧入口、任务解锁、成就殿、奖励领取、本图新意、读档和浏览器操作。
 
 ## 视听素材
 

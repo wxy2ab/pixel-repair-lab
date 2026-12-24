@@ -1,4 +1,5 @@
 import { BOSSES } from './bosses'
+import { RIVAL_UNLOCK, RIVALS } from './rivals'
 import { tx, type EnemyDef } from './types'
 
 // Base values are for level 1. Each level multiplies health and bounty, and
@@ -161,6 +162,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
     blurb: tx('半血以下挥镰发动战吼，带近卫一起狂暴。它能抵御毒伤，留住重击打断战吼，再用火焰追击。', 'Below half health the marshal enrages nearby guards. It resists poison. Save a heavy hit for the windup and finish it with fire.') }),
 
   // Every chapter brings its own bosses; see bosses.ts.
+  ...RIVALS,
   ...BOSSES,
 }
 
@@ -173,6 +175,7 @@ export const ENEMY_UNLOCK: Record<string, number> = {
   pikeling: 5, legionary: 9, terracotta: 20, mosshulk: 22, bloodlord: 24,
   absorbguard: 17, wardweaver: 33, windbanner: 37, tidepriest: 49, stormchief: 61,
   ironvanguard: 6, hexhunter: 15, cloudlancer: 27, siegecaller: 41, duskmarshal: 57,
+  ...RIVAL_UNLOCK,
 }
 
 export const TRAIT_TEXT: Record<string, { zh: string; en: string }> = {
@@ -188,6 +191,7 @@ export const TRAIT_TEXT: Record<string, { zh: string; en: string }> = {
   burrow: tx('遁地前进', 'Burrows ahead'), blink: tx('闪现前进', 'Blinks ahead'), stomp: tx('震地·击晕士兵', 'Stomps · stuns soldiers'),
   formation: tx('方阵·怕溅射', 'Close ranks · weak to splash'), mending: tx('自我治疗', 'Heals itself'), fortify: tx('强化友军防御', 'Hardens its allies'),
   paratroops: tx('召唤空降兵', 'Calls in paratroops'),
+  rival: tx('专克一类打法', 'Trained against one defence'),
   absorb: tx('替同伴吸收溅射', 'Absorbs splash for allies'), ward: tx('缩小爆炸范围', 'Shrinks blasts'),
 }
 /** Supporting kinds that walk behind a tougher ally rather than running ahead of it. */

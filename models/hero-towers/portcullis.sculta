@@ -1,0 +1,35 @@
+# title 闸门 / Portcullis
+# Fortified gate across a road, 4.3 m wide, 3.3 high and 1 m deep. Two thick
+# stone posts begin at x +-1.5 and leave 3.0 m clear between them. Two stone
+# beams join them, one in front and one behind, with a slot at y 0. gate is
+# the iron and timber lattice, 2.98 x 2.2 m, with spiked feet; its origin is
+# the bottom centre. The game mounts it at (0, 0, 0) and lifts it to z 1.9
+# through the slot, where only the spikes still show below the beam.
+def stone(m) = m | mat("gate stone", color=(.76,.74,.77), roughness=.85)
+def pale(m) = m | mat("gate stone light", color=(.88,.87,.88), roughness=.85)
+def dark(m) = m | mat("gate stone foot", color=(.52,.51,.59), roughness=.9)
+def iron(m) = m | mat("gate iron", color=(.38,.42,.53), metallic=.55, roughness=.45)
+def wood(m) = m | mat("gate timber", color=(.7,.44,.23), roughness=.85)
+def red(m) = m | mat("gate shield", color=(.88,.17,.14), roughness=.7)
+def gold(m) = m | mat("gate gold", color=(1,.8,.32), metallic=.6, roughness=.35)
+def face(m) = m | rot(90,0,0)
+
+# Posts on dark feet, with light corner stones and a crown of merlons.
+root__posts = stone(box(.6,.84,2.75,z0=.1,at=(1.81,0,0)) | mirror(x))
+root__feet = dark(box(.65,.95,.42,z0=0,at=(1.825,0,0)) | mirror(x))
+root__quoins = pale(box(.24,.12,.26,at=[(1.66,-.4,.85),(2.0,-.4,1.2),(1.66,-.4,1.55)]) | mirror(x))
+root__crown = pale(box(.67,.95,.16,z0=2.8,at=(1.837,0,0)) | mirror(x))
+root__merlons = stone(box(.24,.28,.34,z0=2.96,at=[(1.6,-.32,0),(2.04,-.32,0),(1.6,.32,0),(2.04,.32,0)]) | mirror(x))
+# Beams in front of the slot and behind it.
+root__beam = stone(box(3.02,.3,.6,z0=2.08,at=(0,-.27,0)))
+root__sill = pale(box(3.0,.36,.13,z0=2.02,at=(0,-.28,0)))
+root__back = stone(box(3.02,.28,.42,z0=2.1,at=(0,.27,0)))
+root__teeth = stone(box(.36,.3,.26,z0=2.68,at=[(-.95,-.27,0),(0,-.27,0),(.95,-.27,0)]))
+# A red shield with a gold boss in the middle of the front beam.
+root__shield = red(face(extrude2d([(-.25,2.72),(.25,2.72),(.25,2.38),(0,2.08),(-.25,2.38)],.42,.49)))
+root__boss = gold(face(cone(.13,.05,.05,segs=5)) | move(0,-.51,2.5))
+
+# Lattice: iron uprights with spiked feet, timber rails in front of them.
+def bar(x0) = face(extrude2d([(-.07,.17),(0,0),(.07,.17),(.07,2.2),(-.07,2.2)],-.05,.05)) | move(x0,0,0)
+gate__bars = iron(bar(-1.41) | add(bar(-.94)) | add(bar(-.47)) | add(bar(0)) | add(bar(.47)) | add(bar(.94)) | add(bar(1.41)))
+gate__rails = wood(box(2.98,.13,.17,at=[(0,-.02,.46),(0,-.02,1.02),(0,-.02,1.58),(0,-.02,2.06)]))

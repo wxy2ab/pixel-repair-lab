@@ -1,0 +1,40 @@
+# title 回声巨角 / Echo Horn
+# Giant curved war horn of ivory in a carved wooden cradle, 1.35 m wide, 2.3 m
+# long and 1.7 m tall. Metres, Z up, facing -Y, runners on Z=0. The mouth is
+# raised to the front, its rim centred on (-.05, -1.052, 1.249) and facing
+# (0, -.8, .6). The horn sweeps back and curls up to the right, so the curve
+# shows from above. Gold rings, a blue band of small glowing runes between
+# them, a gold mouthpiece.
+def ivory(m) = m | mat("horn ivory", color=(1,.93,.76), roughness=.6)
+def gold(m) = m | mat("horn gold", color=(1,.76,.24), metallic=.6, roughness=.35)
+def throat(m) = m | mat("horn throat", color=(.44,.2,.17), roughness=.9)
+def band(m) = m | mat("rune band", color=(.16,.36,.64), roughness=.7)
+def wood(m) = m | mat("cradle wood", color=(.7,.39,.22), roughness=.85)
+def dark(m) = m | mat("cradle shade", color=(.5,.27,.18), roughness=.9)
+def glow(m) = m | mat("horn runes", color=(.6,1,.95), emissive=(.5,1,.95))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def oct(r) = [(r*cos(pi*i/4+pi/8),r*sin(pi*i/4+pi/8)) for i in range(8)]
+# Band and rings lie along the horn's back; +Z runs from the mouth to the tail
+# and -Y is up. Their middle is at (-.04, -.1, .76).
+def along(m) = m | rot(-104,0,0) | rot(0,0,-6) | move(-.04,-.1,.76)
+def cuff(r0,r1,h,d) = along(cone(r0,r1,h,segs=8) | rot(0,0,22.5) | move(0,0,d))
+def mouth(m) = m | rot(53.13,0,0) | move(-.05,-1,1.21)
+
+root__horn = ivory(sweep(oct(.5),[(-.05,-1,1.21),(-.05,-.9,1.135),(-.05,-.7,1.0),(-.05,-.32,.8),(.02,.12,.69),(.24,.5,.76),(.55,.74,1.03)],scale_end=.17))
+  | cut(throat(mouth(cone(0,.44,.6,segs=8) | rot(0,0,22.5) | move(0,0,-.28))))
+root__rim = gold(mouth(pipe(.59,.45,.13,segs=8) | rot(0,0,22.5)))
+root__band = band(cuff(.315,.275,.3,.05))
+root__rings = gold(cuff(.35,.34,.07,-.12) | add(cuff(.3,.285,.07,.23)))
+# Three runes across the top of the band.
+def rune(a) = extrude2d([(-.05,-.09),(.05,-.03),(0,.0),(.05,.09),(-.05,.03),(0,0)],-.02,.02) | rot(90,0,0) | move(0,-.283,.05) | rot(0,0,a)
+root__runes = glow(along(rune(0) | add(rune(45)) | add(rune(-45))))
+root__tip = gold(aim(cone(.115,.14,.2,segs=6),.5,.71,.98,.64,.83,1.12))
+
+# Cradle: two carved forks on runners with curled ends.
+def fork(w,h,b) = extrude2d([(-w,.05),(w,.05),(.8*w,.4),(w,h),(.7*w,h),(.42*w,b),(-.42*w,b),(-.7*w,h),(-w,h),(-.8*w,.4)],-.075,.075) | rot(90,0,0)
+root__fork = wood(fork(.62,1.0,.58) | move(-.05,-.55,0))
+root__forkback = wood(fork(.46,.86,.48) | move(.06,.34,0))
+root__runners = dark(extrude2d([(-.96,0),(.66,0),(.82,.24),(.6,.13),(-.86,.13),(-1.1,.26)],.38,.53) | rot(90,0,90) | mirror(x))

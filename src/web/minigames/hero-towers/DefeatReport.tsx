@@ -5,9 +5,13 @@ import type { Engine } from './engine'
 import { DemandTag } from './Forecast'
 import { GameIcon } from './icons'
 import { answers } from './outlook'
+import { RivalFace } from './RivalPanels'
+import { RIVAL_FILES, type RivalKind } from './rivals'
 import { DEMANDS, demandOf, fuses, type Demand } from './threat'
 import { TOWERS } from './towers'
-import { tx, type Text } from './types'
+import { tx, type Text, type TowerKind } from './types'
+import { WonderIcon } from './WonderPanel'
+import { FAMILY_ICON } from './wonders'
 
 type Cause = Demand | 'plain' | 'boss'
 const ADVICE: Record<Cause, Text> = {
@@ -44,6 +48,11 @@ export function DefeatReport({ engine, locale, stars, lower }: { engine: Engine;
     { name: zh ? '建过的对策塔' : 'Answers you built', kinds: help.filter(kind => built.has(kind)) },
     { name: zh ? '还能建的对策塔' : 'Answers you could add', kinds: help.filter(kind => !built.has(kind)) },
   ]
+  // The worst match-ups of the battle: tower fire that a rival's trick swallowed. Small sums are not worth a line.
+  const swallowed = [...engine.arts.wasted].filter(([, amount]) => amount >= 400).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([key, amount]) => {
+    const [tower, rival] = key.split(':') as [TowerKind, RivalKind]
+    return { tower, rival, amount: Math.round(amount / 10) * 10, instead: RIVAL_FILES[rival].answers.filter(kind => engine.def.towers.includes(kind)).slice(0, 4) }
+  })
   const spare = [
     stars > 0 && (zh ? `星辉工坊还有 ${stars} 颗星没用` : `${stars} workshop stars are still unspent`),
     engine.hero.points > 0 && (zh ? `英雄还有 ${engine.hero.points} 点技能点没用` : `the hero has ${engine.hero.points} unspent skill points`),
@@ -51,6 +60,8 @@ export function DefeatReport({ engine, locale, stars, lower }: { engine: Engine;
   ].filter(v => v !== false)
   const listed = zh ? spare.join('，') : new Intl.ListFormat('en').format(spare)
   const unused = listed && listed[0].toUpperCase() + listed.slice(1) + (zh ? '。' : '. ')
+  // A map's own help that was never asked for is the cheapest thing to try next.
+  const missed = engine.wonder && engine.wonder.spots.every(s => s.used.every(n => !n)) ? engine.wonder.def : undefined
   return <div className="ht-report">
     <div className="ht-report-leaks"><span>{zh ? '冲进城门的敌人' : 'Through the gate'}</span>
       {rows.slice(0, 5).map(row => <span key={row.kind} className="ht-chip" data-boss={ENEMIES[row.kind].boss ? true : undefined}>
@@ -58,6 +69,12 @@ export function DefeatReport({ engine, locale, stars, lower }: { engine: Engine;
         <i>−{row.lives}<GameIcon name="heart" size={12} /></i></span>)}
     </div>
     <p>{ADVICE[cause][locale]}</p>
+    {swallowed.map(({ tower, rival, amount, instead }) => <p key={tower + rival} className="ht-report-rival"><RivalFace kind={rival} size={34} />
+      <span>{zh ? <>{TOWERS[tower].name.zh}有 <b>{amount.toLocaleString('zh-CN')}</b> 点伤害被{ENEMIES[rival].name.zh}的「{RIVAL_FILES[rival].art.zh}」吃掉了。</>
+        : <>{ENEMIES[rival].name.en} swallowed <b>{amount.toLocaleString('en-US')}</b> damage from {TOWERS[tower].name.en} ({RIVAL_FILES[rival].art.en}).</>}
+        {' '}{instead.length ? (zh ? '下次试试' : 'Next time try ') + instead.map(kind => TOWERS[kind].name[locale]).join(zh ? '、' : ', ') + (zh ? '。' : '.') : RIVAL_FILES[rival].counter[locale]}</span></p>)}
+    {missed && <p className="ht-report-rival ht-report-wonder" style={{ color: missed.color }}><WonderIcon path={missed.icon ?? FAMILY_ICON[missed.family]} size={28} />
+      <span>{zh ? <>这一仗没用过本图的「<b>{missed.name.zh}</b>」。</> : <>This battle never used the <b>{missed.name.en}</b>. </>}{missed.how[locale]}</span></p>}
     {groups.map(g => g.kinds.length > 0 && <p key={g.name} className="ht-answers">{g.name}
       {g.kinds.slice(0, 8).map(kind => <span key={kind} style={{ color: TOWERS[kind].color }}>
         <GameIcon name={kind} size={16} />{TOWERS[kind].name[locale]}</span>)}</p>)}

@@ -1,0 +1,25 @@
+# title 滚木 / Rolling log
+# One felled trunk, 2.4 m long along X and 0.6 m thick, centred on the origin,
+# because the game rolls it about X. Light bark alternates with dark ribs, a
+# strip of bark is gone on one side, and both sawn ends show pale wood with
+# year rings. Three sawn-off branch stubs stick out by 0.1 m.
+def bark(m) = m | mat("bark", color=(.68,.44,.25), roughness=.9)
+def rib(m) = m | mat("bark ribs", color=(.45,.28,.17), roughness=.95)
+def sawn(m) = m | mat("sawn wood", color=(1,.87,.6), roughness=.8)
+def ring(m) = m | mat("year ring", color=(.82,.57,.29), roughness=.85)
+
+# Two prisms of eight sides, one turned by half a side: the corners of the
+# second stand out of the first as ribs.
+root__bark = bark(cyl(.3,2.36,segs=8,axis=x))
+root__ribs = rib(cyl(.297,2.32,segs=8,axis=x) | rot(22.5,0,0))
+# Year rings: thinner and thinner cores reaching through the whole trunk.
+root__sawn = sawn(cyl(.262,2.4,segs=8,axis=x))
+root__ring = ring(cyl(.195,2.42,segs=8,axis=x))
+root__inner = sawn(cyl(.135,2.44,segs=8,axis=x))
+root__heart = ring(cyl(.055,2.46,segs=6,axis=x))
+root__bare = sawn(box(.62,.15,.05) | move(.38,0,.272) | rot(67.5,0,0))
+# Branch stubs with pale tops.
+def stub(r,l) = rib(cone(r*1.15,r*.85,l,segs=5,z0=.24)) | mat("sawn wood", color=(1,.87,.6), roughness=.8, faces="top")
+root__stub1 = stub(.11,.17) | rot(20,0,0) | move(-.55,0,0)
+root__stub2 = stub(.09,.16) | rot(150,0,0) | move(.72,0,0)
+root__stub3 = stub(.1,.15) | rot(-95,0,0) | move(-.1,0,0)

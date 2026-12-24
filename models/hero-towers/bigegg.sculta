@@ -1,0 +1,36 @@
+# title 金纹巨蛋 / Great Egg
+# Crimson and gold egg in a nest of thick twigs and embers. Metres, Z up,
+# facing -Y, base on Z=0. root is the nest, 1.8 m across and .5 m high. egg is
+# .95 m high with its origin at its bottom; mount (0, 0, .22). A gold star cap
+# runs down its shoulders and cracks glow on the front.
+def heap(m) = m | mat("nest heap", color=(.44,.29,.21), roughness=.95)
+def twig(m) = m | mat("nest twig", color=(.74,.51,.3), roughness=.9)
+def bark(m) = m | mat("nest bark", color=(.56,.37,.24), roughness=.95)
+def ember(m) = m | mat("nest ember", color=(1,.4,.06), emissive=(1,.34,.04))
+def spark(m) = m | mat("nest spark", color=(1,.78,.25), emissive=(1,.68,.16))
+def crimson(m) = m | mat("egg crimson", color=(.88,.1,.17), roughness=.45)
+def gold(m) = m | mat("egg gold", color=(1,.78,.28), metallic=.55, roughness=.35)
+def crack(m) = m | mat("egg crack", color=(1,.9,.5), emissive=(1,.85,.42))
+
+# Heap: a ring with a hollow, filled with embers.
+root__heap = heap(revolve([(.84,0),(.74,.28),(.52,.3),(.42,0),(.84,0)],segs=8))
+root__bed = ember(cone(0,.5,.07,segs=8,z0=.15))
+# Thick twigs woven round the rim: each lies almost along the ring, one end
+# dipping into the heap and the other riding over its neighbour.
+def stick(a,g,l,z,r,t) = cone(.075,.055,l,segs=4) | rot(90,0,0) | rot(t,0,0) | rot(0,0,g) | move(r,0,z) | rot(0,0,a)
+root__twigs = twig(stick(-80,-16,.72,.38,.6,8) | add(stick(-20,-18,.7,.38,.6,8)) | add(stick(40,-16,.7,.38,.6,8)) | add(stick(100,-18,.7,.38,.6,8)) | add(stick(160,-16,.7,.38,.6,8)) | add(stick(220,-18,.72,.38,.6,8)))
+root__bark = bark(stick(-108,14,.72,.26,.72,-7) | add(stick(-50,12,.7,.26,.72,-7)) | add(stick(12,14,.7,.26,.72,-7)) | add(stick(72,12,.7,.26,.72,-7)) | add(stick(132,14,.7,.26,.72,-7)) | add(stick(192,12,.72,.26,.72,-7)))
+def lump(a,r,z,s) = cone(s,0,s,segs=4) | move(r,0,z) | rot(0,0,a)
+root__embers = ember(lump(-94,.7,.36,.12) | add(lump(-36,.72,.36,.11)) | add(lump(26,.7,.36,.12)) | add(lump(148,.7,.36,.12)) | add(lump(206,.72,.36,.11)))
+root__coals = bark(lump(-91,.4,.21,.13) | add(lump(-28,.41,.21,.12)))
+root__sparks = spark(lump(-124,.46,.25,.1) | add(lump(-58,.46,.25,.11)))
+
+# Rings of the egg as (radius, height); flat facets to the front.
+egg__shell = crimson(revolve([(0,0),(.21,.05),(.385,.29),(.4,.46),(.315,.71),(.165,.89),(0,.95)],segs=8) | rot(0,0,22.5))
+# Gold cap and eight gold tongues running down its edges.
+egg__cap = gold(cone(.183,0,.075,segs=8,z0=.886) | rot(0,0,22.5))
+def tongue(m) = m | rot(0,0,22.5) | radial(8,r=0)
+egg__tongues = gold(tongue(sweep([(-.054,.026),(0,-.022),(.054,.026)],[(.18,0,.872),(.318,0,.71),(.405,0,.44)],scale_end=.08)))
+# Cracks run from ring to ring across the flat front facets.
+def vein(pts) = sweep([(-.028,.022),(.028,.022),(0,-.018)],pts,scale_end=.35)
+egg__cracks = crack(vein([(.0,-.279,.73),(-.08,-.329,.6),(.07,-.37,.47),(-.05,-.359,.29)]) | add(vein([(.171,-.286,.62),(.292,-.221,.5),(.224,-.295,.36)])))

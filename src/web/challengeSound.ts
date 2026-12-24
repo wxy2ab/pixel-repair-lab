@@ -1,5 +1,6 @@
 // Short synthesized sounds keep the games playable offline without audio downloads.
 type Voice = [wave: OscillatorType | 'noise', fromHz: number, toHz: number, seconds: number, gain: number, delay?: number]
+const glass = (hz: number): Voice[] => [['sine', hz, hz, .75, .055], ['sine', hz * 2.76, hz * 2.75, .3, .019], ['triangle', hz * 2, hz * 2, .12, .016]]
 const sounds = {
   walk: [['triangle', 146, 78, .055, .045]],
   push: [['noise', 1400, 450, .14, .095], ['triangle', 155, 65, .12, .075, .025]],
@@ -35,6 +36,11 @@ const sounds = {
   coin: [['sine', 988, 1318, .08, .045], ['sine', 1318, 1760, .1, .04, .06]],
   slash: [['noise', 3400, 650, .1, .07]],
   horn: [['triangle', 220, 233, .32, .07], ['triangle', 330, 349, .42, .06, .26]],
+  // Struck glass in four pitches, for a tune that is told by ear; bronze; water; steam.
+  chime1: glass(523), chime2: glass(659), chime3: glass(784), chime4: glass(1047),
+  bell: [['sine', 196, 195, 1.5, .062], ['sine', 392, 390, 1.1, .04], ['sine', 470, 468, .8, .028], ['sine', 588, 586, .6, .023], ['triangle', 1176, 1170, .2, .022]],
+  splash: [['noise', 2600, 320, .5, .12], ['noise', 900, 130, .7, .085, .09]],
+  steam: [['noise', 4600, 2100, .55, .06]],
 } satisfies Record<string, Voice[]>
 
 export type GameSoundCue = keyof typeof sounds
@@ -62,7 +68,7 @@ let resuming: Promise<void> | undefined
 const lastPlayed = new Map<GameSoundCue, number>()
 const activeVoices = new Set<AudioScheduledSourceNode>()
 const cooldowns: Partial<Record<GameSoundCue, number>> = { walk: .075, towerMove: .25, shoot: .09, hit: .09, intercept: .12, leak: .18, blocked: .10,
-  boom: .12, zap: .1, coin: .07, slash: .08, roar: .8, horn: .6 }
+  boom: .12, zap: .1, coin: .07, slash: .08, roar: .8, horn: .6, splash: .3, steam: .2, bell: .4 }
 const listeners = new Set<() => void>()
 const activationEvents = ['pointerup', 'touchend', 'keydown', 'click']
 export const gameSoundEnabled = () => enabled

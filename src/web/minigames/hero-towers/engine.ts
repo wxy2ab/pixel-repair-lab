@@ -16,12 +16,16 @@ import { edgeAt } from './geo'
 import { harvestGold, PAD_RADIUS, ROAD_HALF, seeded } from './maps'
 import { openingGuard, troopHealth } from './reinforcements'
 import { vigorFor } from './strength'
+import { PAVISE_SHARE, RivalArts, type RivalEvent, type RivalState } from './rivalArts'
+import type { RivalKind } from './rivals'
+import { dispatch, lineup, patience, riposte, SCOUTING } from './rivalWaves'
 import { CASTLE_TIERS } from './castle'
+import { WonderWorks, type Place, type WonderEvent, type WonderHands } from './wonderWorks'
 import { castleAim } from './castleRig'
 import { computeTowerStats, keptTowers, TOWERS } from './towers'
 import type {
   Active, AttackStyle, DamageType, EnemyDef, JamMode, LevelDef, MapEvent, Point, ResourceKind, RunnerStats, SoldierModel, SoldierStats, TowerKind,
-  TowerStats,
+  TowerStats, WaveDef,
 } from './types'
 
 /** Who plays: the chosen hero with the experience and ranks it kept from earlier levels, and the star workshop's upgrades. */
@@ -71,6 +75,9 @@ export interface PathData { pts: Point[]; cum: number[]; length: number }
 export interface Enemy {
   combat?: EnemyCombat
   duel?: BossDuel
+  /** State of a rival's art, and whether nobody can aim at it for now. */
+  rival?: RivalState
+  veiled: boolean
   horde?: boolean
   openingGuard?: number
   id: number; kind: string; def: EnemyDef
@@ -99,6 +106,8 @@ export interface Enemy {
   lead: number; leadT: number
   attackT: number; attackAnim: number
   cds: Record<EnemyAbility, number>
+  /** Walks back the way it came, at this pace, led astray by a map's wonder. */
+  turnT: number; turnV: number
   flash: number; moving: boolean; dead: boolean; age: number; dmgMul: number; bounty: number
 }
 export type UnitRole = 'hero' | 'soldier' | 'special' | 'militia' | 'raised'
@@ -180,6 +189,9 @@ export interface Barrier {
   hp: number; maxHp: number; armor: number; charges: number; tickT: number; block: (number | null)[]
   /** Reload timers and facing of the wall's guns. */
   cds: number[]; aims: number[]
+  /** Set up by the map's wonder, which takes no place from the player's walls: a fallen rock, a gate, a gap in a bridge, or the
+   * city gate being rebuilt. All but the last clear away by themselves. */
+  wonder?: 'boulder' | 'portcullis' | 'gap' | 'rampart'; lifeT?: number; life?: number
 }
 export interface HeroState {
   id: HeroId
@@ -211,6 +223,12 @@ type Xyz = { x: number; y: number; z: number }
 export type GameEvent =
   | TacticEvent
   | BossEvent
+  | RivalEvent
+  | WonderEvent
+  /** The strategist's crow has looked over the defence: which tower it circled, whom he sends for it, and the wave they come in.
+   * Without a target it found no weakness, and dropped its purse on the way out. */
+  | { t: 'scout'; tower?: TowerKind; rival?: RivalKind; count?: number; share: number; wave: number; gold: number; x: number; z: number }
+  | { t: 'castle'; level: number; x: number; z: number }
   | { t: 'shot'; style: string; x: number; y: number; z: number; tx: number; ty: number; tz: number; color: string; towerKind?: TowerKind; towerLevel?: number }
   | { t: 'impact'; style: string; x: number; z: number; r: number; color: string; towerKind?: TowerKind; towerLevel?: number }
   | { t: 'chain'; pts: Xyz[]; color: string; towerKind?: TowerKind; towerLevel?: number }
@@ -390,6 +408,24 @@ export class Engine {
     },
   })
   private readonly commands = new EnemyTactics(event => this.emit(event))
+  readonly arts = new RivalArts(this, {
+    emit: event => this.emit(event),
+    release: e => this.releaseEnemy(e),
+    place: e => this.place(e),
+    roadLength: path => this.paths[path].length,
+    banish: u => { u.hp = 0; this.unitDies(u) },
+    popBalloon: b => this.popBalloon(b),
+    fellRunner: r => this.endRunner(r, 'fall'),
+    hurtUnit: (u, dmg) => this.hurtUnit(u, dmg, null),
+  })
+  /** The next wave as the enemy's strategist rearranged it after scouting the towers. */
+  orders: { index: number; wave: WaveDef; tower: TowerKind; rival: RivalKind; share: number } | null = null
+  private scoutedAt = 0
+  /** Orders given so far, so that he takes his companies in turn. */
+  private sorties = 0
+  /** What this map alone has, from level 16 on; see wonders.ts. */
+  readonly wonder: WonderWorks | null
+  private lastSkill: HeroSkillId | null = null
   private enemyById = new Map<number, Enemy>()
   private unitById = new Map<number, Unit>()
   private tmp = { x: 0, z: 0, dx: 0, dz: 1 }
@@ -451,12 +487,14 @@ export class Engine {
       harvest: -1, chopT: 0, dragonT: 0, dragonMax: 0, fireT: 0,
     }
     for (const nt of map.neutral) this.placeTower(nt.pad, nt.kind, true)
+    this.wonder = map.wonder ? new WonderWorks(this, this.wonderHands(), seed) : null
   }
 
   get waveCount() { return this.level.endless ? Infinity : this.level.waves.length }
-  private waveAt(index: number) {
+  waveAt(index: number): WaveDef {
+    if (this.orders?.index === index) return this.orders.wave
     const { endless, waves, difficulty, map } = this.level
-    return endless && index >= waves.length ? endlessWave(endless.seed, map.lanes, difficulty, index + 1, this.level.antiSplash, this.level.tactics, !!this.level.reinforced, !!this.level.formations, !!this.level.bossTeams) : waves[index]
+    return endless && index >= waves.length ? endlessWave(endless.seed, map.lanes, difficulty, index + 1, this.level.antiSplash, this.level.tactics, !!this.level.reinforced, !!this.level.formations, !!this.level.bossTeams, !!this.level.rivals) : waves[index]
   }
   get spawning() { return this.queue.length > 0 }
   drainEvents() { const out = this.events; this.events = []; return out }
@@ -520,6 +558,46 @@ export class Engine {
     if (this.level.cameos.includes(number)) this.later(2.5, () => this.startCameo())
     this.wave++
     this.nextWaveT = -1
+    if (this.wonder) this.waveHp *= this.wonder.wave()
+    if (this.level.rivals) this.scout()
+  }
+
+  /** Every few waves the enemy's strategist sends a crow over the towers. Where one kind holds too much of the gold he
+   * trades part of the next wave for troops trained against it, in the open: the panel shows the change a wave ahead. */
+  private scout() {
+    this.orders = null
+    const index = this.wave, number = index + 1
+    if (number < SCOUTING.first || index >= this.waveCount || number - this.scoutedAt < SCOUTING.hurried || this.wonder?.quiet) return
+    const next = this.waveAt(index)
+    if (next.boss || next.elite) return
+    const spent = new Map<TowerKind, number>()
+    let total = 0
+    for (const t of this.towers) if (t && t.paid) { total += t.paid; spent.set(t.kind, (spent.get(t.kind) ?? 0) + t.paid) }
+    if (total < SCOUTING.worth) return
+    const [tower, gold] = [...spent].reduce((a, b) => (b[1] > a[1] ? b : a))
+    const share = gold / total
+    if (number - this.scoutedAt < patience(share)) return
+    const over = this.towers.filter(t => t?.kind === tower)[0]!
+    if (share <= SCOUTING.even) {
+      const purse = Math.round((24 + this.n * .5) / 5) * 5
+      this.scoutedAt = number
+      this.gold += purse
+      this.stats.earned += purse
+      this.emit({ t: 'scout', share, wave: index, gold: purse, x: over.x, z: over.z })
+      return
+    }
+    if (share < SCOUTING.heavy) return
+    // He goes through the companies he could send, and takes the first this wave has room for.
+    for (const rival of lineup(tower, this.level.endless ? 80 : this.n, next.armies ?? [], this.sorties)) {
+      const wave: WaveDef = { ...next, groups: next.groups.map(g => ({ ...g })), armies: next.armies && [...next.armies] }
+      const count = dispatch(wave, rival, riposte(share, this.level.difficulty, rival, this.sorties))
+      if (!count) continue
+      this.scoutedAt = number
+      this.sorties++
+      this.orders = { index, wave, tower, rival, share }
+      this.emit({ t: 'scout', tower, rival, count, share, wave: index, gold: 0, x: over.x, z: over.z })
+      return
+    }
   }
 
   /** Paratroops: a transport crosses the road, then count of them jump one after another and land at random spots between two
@@ -608,6 +686,8 @@ export class Engine {
     if (!next || this.gold < next.cost || this.phase === 'lost' || this.phase === 'won') return false
     this.gold -= next.cost
     this.castleLevel++
+    const { x, z } = this.level.map.scene.castle
+    this.emit({ t: 'castle', level: this.castleLevel, x, z })
     return true
   }
 
@@ -664,13 +744,16 @@ export class Engine {
     const tower = this.towerById(towerId)
     if (!tower || tower.neutral || this.jammed(tower)) return false
     this.gold += this.sellValue(tower)
+    this.dismantle(tower)
+    this.emit({ t: 'tower', action: 'sell', tower: tower.id, x: tower.x, z: tower.z, kind: tower.kind })
+    return true
+  }
+  private dismantle(tower: Tower) {
     for (const id of tower.units) this.removeUnit(id)
     this.mines = this.mines.filter(m => m.tower !== tower)
     for (const b of this.balloons) if (b.tower === tower.id) this.popBalloon(b)
     for (const r of this.runners) if (r.tower === tower.id) this.endRunner(r, 'leave')
     this.towers[tower.pad] = null
-    this.emit({ t: 'tower', action: 'sell', tower: tower.id, x: tower.x, z: tower.z, kind: tower.kind })
-    return true
   }
   /** Barracks rally points must sit on or beside the road inside the tower range. */
   rallyValid(tower: Tower, x: number, z: number) {
@@ -698,9 +781,15 @@ export class Engine {
     const ox = Math.max(.5, Math.min(width - .5, x))
     h.order = { x: ox, z: Math.max(.5, this.reachAt(ox) + .1, Math.min(height - .5, z)) }
     this.cancelBuild()
+    this.wonder?.drop()
     h.harvest = -1
     this.release(h.unit)
     return true
+  }
+
+  /** One of the things the map's wonder offers at one of its spots. Null when it is done or the hero is on the way, else why not. */
+  useWonder(spot: number, act: number) {
+    return this.wonder ? this.wonder.use(spot, act) : { zh: '这里没有机关', en: 'Nothing here' }
   }
 
   /** Cheat: the lives counter tapped eleven times. */
@@ -775,14 +864,15 @@ export class Engine {
     this.emit({ t: 'unjam', mode: 'ice', pad: t.pad })
   }
 
-  barrierCount() { return this.barriers.length }
+  /** Walls the player raised; what the map puts across the road does not count. */
+  barrierCount() { return this.barriers.reduce((n, b) => n + (b.wonder ? 0 : 1), 0) }
   /** A wall's price; the engineer builds for less. */
   barrierCost(kind: BarrierKind) { return Math.round(BARRIERS[kind].cost * (1 - (this.hero.def.wallDiscount ?? 0)) / 5) * 5 }
   barrierProblem(kind: BarrierKind, x: number, z: number): 'locked' | 'limit' | 'unique' | 'gold' | 'road' | 'crowded' | 'dead' | null {
     const def = BARRIERS[kind]
     if (this.hero.unit.dead) return 'dead'
     if (this.hero.level < def.unlock) return 'locked'
-    if (this.barriers.length >= MAX_BARRIERS) return 'limit'
+    if (this.barrierCount() >= MAX_BARRIERS) return 'limit'
     if (def.limit && this.barriers.filter(b => b.kind === kind).length >= def.limit) return 'unique'
     if (this.gold < this.barrierCost(kind)) return 'gold'
     const onRoad = this.paths.some((p, i) => this.live[i] && projectOnPath(p, x, z).away <= ROAD_HALF + .3)
@@ -869,7 +959,14 @@ export class Engine {
     return [foes, this.spread(foes.length)]
   }
   castSkill(id: HeroSkillId, x = 0, z = 0) {
-    if (!this.skillReady(id)) return false
+    if (!this.skillReady(id) || !this.unleash(id, x, z)) return false
+    if (id === 'dragon') this.gold -= dragonCost(this.hero.ranks[id] ?? 0)
+    this.hero.cds[id] = this.skillCooldown(id)
+    this.lastSkill = id
+    return true
+  }
+  /** What a skill does, apart from its price and the rest it asks for. False when there is nothing it could do there. */
+  private unleash(id: HeroSkillId, x: number, z: number) {
     const h = this.hero
     const rank = h.ranks[id] ?? 0
     const u = h.unit
@@ -1043,10 +1140,10 @@ export class Engine {
         break
       }
       case 'dragon': {
-        this.gold -= dragonCost(rank)
         h.dragonT = h.dragonMax = dragonDuration(rank)
         h.harvest = -1
         this.cancelBuild()
+        this.wonder?.drop()
         h.fireT = .3
         this.release(u)
         u.hp = Math.min(u.maxHp, u.hp + u.maxHp * .3)
@@ -1054,7 +1151,6 @@ export class Engine {
         break
       }
     }
-    h.cds[id] = this.skillCooldown(id)
     return true
   }
 
@@ -1083,6 +1179,7 @@ export class Engine {
     this.updateZones(dt)
     this.updatePosts(dt)
     this.updateBarriers(dt)
+    if (this.wonder && this.phase === 'play') this.wonder.tick(dt)
     this.cleanup()
     if (this.lives <= 0 && this.phase === 'play') {
       this.lives = 0
@@ -1130,7 +1227,8 @@ export class Engine {
     const wave = this.waveAt(index), def = ENEMIES[kind]
     if (!wave) return 0
     const member = wave.encounter?.members.find(m => m.kind === kind)
-    return Math.round(this.healthOf(def, member?.hp ?? def.hp, wave.hp ?? 1, wave.vigor ?? 1, tacticsStage(this.level, index + 1), false))
+    const cut = this.wonder && index === this.wave ? this.wonder.nextCut : 1
+    return Math.round(this.healthOf(def, member?.hp ?? def.hp, (wave.hp ?? 1) * cut, wave.vigor ?? 1, tacticsStage(this.level, index + 1), false))
   }
 
   spawnEnemy(kind: string, path: number, dist: number, lateral?: number, horde = false) {
@@ -1146,7 +1244,7 @@ export class Engine {
     // Every enemy starts with every field, even those only a few will use. Fields added later would give the many kinds
     // different shapes, and the loops over a crowded road run several times slower on mixed shapes.
     const e: Enemy = {
-      combat: undefined, duel: undefined, horde, openingGuard: 0,
+      combat: undefined, duel: undefined, rival: undefined, veiled: false, horde, openingGuard: 0,
       id: this.id(), kind, def, hp, maxHp: hp, path, dist, lateral: lateral ?? (def.boss || def.flying ? 0 : (rand() - .5) * 1.2),
       x: 0, y: 0, z: 0, heading: 0, slowF: 1, slowT: 0, aura: 1, stunT: 0, rootT: 0, controlFatigue: 0, pushCount: 0, burnDps: 0, burnT: 0, boom: null,
       poisonDps: 0, poisonT: 0, shred: 0, shredT: 0, mrShred: 0, mrShredT: 0, mark: 0, markT: 0, hasteMul: 1, hasteT: 0, shieldT: 0,
@@ -1157,13 +1255,14 @@ export class Engine {
         charge: cd(def.charge), dash: def.dash ? 5 + def.dash.cd * .4 * rand() : 0,
         selfHeal: def.selfHeal ? 4 : 0, fortify: def.fortify ? 5 + rand() * 3 : 0, drop: def.drop ? 6 + rand() * 4 : 0 },
       reserve: hp * (def.absorb?.capacity ?? 0), counterAt: 0,
-      guard: 0, ward: 0, wardT: 0, mendT: 0, mends: 0, hurtT: 9, resistT: 9, resist: 'armor',
+      guard: 0, ward: 0, wardT: 0, mendT: 0, mends: 0, hurtT: 9, resistT: 9, resist: 'armor', turnT: 0, turnV: 0,
       flash: 0, moving: true, dead: false, age: 0, dmgMul: attack, bounty: def.boss ? Math.round((member?.bounty ?? def.bounty) * this.level.bountyMul) : def.bounty * this.level.bountyMul / (this.level.crowd ?? 1),
     }
     if (this.level.formations && !def.boss) e.bounty *= endlessPay(this.wave, this.level.difficulty)
     if (horde) e.bounty *= .1
     if (this.level.reinforced && !horde) e.openingGuard = openingGuard(def, stage)
     if (this.level.tactics) train(e, stage)
+    if (def.art) e.rival = this.arts.begin(e, def.art)
     this.place(e)
     this.enemies.push(e)
     this.enemyById.set(e.id, e)
@@ -1179,8 +1278,8 @@ export class Engine {
     const s = samplePath(this.paths[e.path], e.dist, this.tmp)
     e.x = s.x - s.dz * e.lateral
     e.z = s.z + s.dx * e.lateral
-    e.y = e.def.flying ? 2.1 + Math.sin(this.time * 2.6 + e.id) * .18 : 0
-    if (e.blockUnit < 0 && e.blockBarrier < 0) e.heading = Math.atan2(s.dx, s.dz)
+    e.y = e.def.flying ? 2.1 + Math.sin(this.time * 2.6 + e.id) * .18 : e.rival ? this.arts.lift(e) : 0
+    if (e.blockUnit < 0 && e.blockBarrier < 0) e.heading = e.turnT > 0 ? Math.atan2(-s.dx, -s.dz) : Math.atan2(s.dx, s.dz)
   }
 
   private updateEnemies(dt: number) {
@@ -1218,12 +1317,12 @@ export class Engine {
       if (e.chargeT > 0) e.chargeT -= dt
       if (e.burnT > 0) {
         e.burnT -= dt
-        this.damage(e, e.burnDps * dt, 'magic', null, 0)
+        if (!e.rival || !this.arts.bathe(e, dt)) this.damage(e, e.burnDps * dt, 'magic', null, 0, false, false, undefined, true)
         if (e.burnT <= 0) e.boom = null
       }
       if (e.poisonT > 0) {
         e.poisonT -= dt
-        this.damage(e, e.poisonDps * dt, 'true', null, 0, false, false, 'poison')
+        this.damage(e, e.poisonDps * dt, 'true', null, 0, false, false, 'poison', true)
       }
       if (e.dead) continue
       // A boss regrows its share of the health it was given; others scale with the level. Fire and poison keep wounds open.
@@ -1241,6 +1340,7 @@ export class Engine {
       if (!casting && e.combat) this.commands.update(e, dt, this.time, this.enemies)
       if (!casting && !e.combat?.cast && (!this.level.tactics || e.stunT <= 0 || !!e.def.boss)) this.enemyAbilities(e, dt)
       if (e.dead) continue
+      if (e.rival) this.arts.update(e, dt)
       if (!casting && e.def.boss && (e.roarT -= dt) <= 0 && e.stunT <= 0) this.roar(e)
       const blocker = e.blockUnit >= 0 ? this.unitById.get(e.blockUnit) : undefined
       const wall = e.blockBarrier >= 0 ? this.barriers.find(b => b.id === e.blockBarrier) : undefined
@@ -1254,20 +1354,26 @@ export class Engine {
         if (!disabled) this.enemyAttack(e, dt, blocker, null)
       } else if (wall) {
         e.moving = false
-        if (!disabled) this.enemyAttack(e, dt, null, wall)
+        // Nobody hacks at a gap in a bridge; they wait at the edge.
+        if (!disabled && wall.wonder !== 'gap') this.enemyAttack(e, dt, null, wall)
       } else if (shooting) {
         e.moving = false
       } else {
-        const slow = Math.min(e.slowT > 0 ? e.slowF : 1, e.aura) * (this.warpT > 0 ? this.warpF : 1)
+        const slow = e.rival && this.arts.firm(e) ? 1 : Math.min(e.slowT > 0 ? e.slowF : 1, e.aura) * (this.warpT > 0 ? this.warpF : 1)
         const haste = e.combat?.frenzyT ? Math.max(e.hasteMul, 1.2) : e.hasteMul
         let speed = e.def.speed * slow * haste * (e.chargeT > 0 ? e.def.charge!.mul : 1) * (e.raged ? e.def.rage!.mul : 1)
         if (e.duel?.phase === 2) speed *= 1.1
+        if (e.rival) speed *= this.arts.pace(e)
         if (disabled || e.pauseT > 0 || (e.rootT > 0 && !e.def.flying)) speed = 0
         e.moving = speed > 0 || !!e.duel?.rush
         let next = e.dist + speed * dt
+        if (e.turnT > 0) {
+          e.turnT -= dt
+          next = Math.max(0, e.dist - (speed > 0 ? e.turnV : 0) * dt)
+        }
         // Escorts keep behind the ally they guard: healers stay out of melee, drummers inside the column,
         // marksmen shoot over the front line. One that got ahead waits for its ally to pass.
-        if (e.def.escort && !e.def.flying) {
+        if (e.def.escort && !e.def.flying && e.turnT <= 0) {
           if ((e.leadT -= dt) <= 0) { e.leadT = 1; e.lead = this.findLeader(e) }
           const lead = e.lead >= 0 ? this.enemyById.get(e.lead) : undefined
           if (lead && !lead.dead && lead.path === e.path) {
@@ -1276,13 +1382,17 @@ export class Engine {
             e.moving = next > e.dist + 1e-4
           } else e.lead = -1
         }
-        if (!e.def.flying && !e.def.ethereal) {
+        if (!e.def.flying && !e.def.ethereal && !(e.rival && this.arts.slips(e))) {
           for (const b of this.barriers) {
             if (b.kind === 'spikes') continue
             const at = b.block[e.path]
             if (at === null || at === undefined) continue
             const stop = at - .75 - Math.abs(e.lateral) * .2
-            if (e.dist <= stop + .01 && next > stop) { next = stop; e.blockBarrier = b.id; break }
+            if (e.dist <= stop + .01 && next > stop) {
+              next = stop
+              if (!e.rival || !this.arts.vault(e, null)) e.blockBarrier = b.id
+              break
+            }
           }
         }
         e.dist = next
@@ -1583,9 +1693,10 @@ export class Engine {
     return amount - payment
   }
 
-  /** Applies mitigation and returns the damage dealt. */
-  damage(e: Enemy, amount: number, type: DamageType, tower: Tower | null, armorPen: number, byHero = false, splash = false, element?: Resistance): number {
+  /** Applies mitigation and returns the damage dealt. `steady` marks damage that keeps ticking, such as a burn or burning ground. */
+  damage(e: Enemy, amount: number, type: DamageType, tower: Tower | null, armorPen: number, byHero = false, splash = false, element?: Resistance, steady = false): number {
     if (e.dead || amount <= 0) return 0
+    if (this.wonder && tower) amount *= this.wonder.might
     let a = amount
     if (e.openingGuard) {
       if (type === 'physical') {
@@ -1604,6 +1715,8 @@ export class Engine {
       const resistance = element ?? (tower?.kind === 'lightning' || (tower?.kind === 'balloon' && tower.spec === 'storm') ? 'shock' : undefined)
       a = this.commands.mitigate(e, a, type, resistance)
     }
+    if (e.rival) a = this.arts.mitigate(e, a, type, tower, splash, steady, byHero, element === 'shock')
+    if (this.level.rivals) a = this.arts.shelter(e, a, type, tower)
     // For show: a hit that armour, magic resistance or a ward mostly swallowed makes the target brace instead of reel.
     if (amount > 1) {
       if (a < amount * .62) { e.resistT = 0; e.resist = type === 'magic' ? 'magic' : cut > 0 && e.def.armor < .4 ? 'ward' : 'armor' }
@@ -1635,7 +1748,7 @@ export class Engine {
     e.hp = 0
     this.releaseEnemy(e)
     if (e.duel) this.duels.death(e)
-    this.bountyCarry += e.bounty
+    this.bountyCarry += this.wonder ? e.bounty * this.wonder.bounty : e.bounty
     const pay = Math.floor(this.bountyCarry + 1e-9)
     this.bountyCarry -= pay
     this.gold += pay
@@ -1649,7 +1762,9 @@ export class Engine {
     this.emit({ t: 'kill', x: e.x, y: e.y, z: e.z, boss: e.def.boss ?? 0, gold: pay, kind: e.kind, byHero, towerKind: tower?.kind })
     if (e.def.spawnOnDeath) {
       for (let i = 0; i < e.def.spawnOnDeath.count; i++) {
-        this.spawnEnemy(e.def.spawnOnDeath.kind, e.path, Math.max(0, e.dist - i * .35), e.lateral + (i - .5) * .6)
+        // A rival's crew is large and keeps to the road, three abreast.
+        const beside = e.rival ? Math.max(-.9, Math.min(.9, e.lateral + (i % 3 - 1) * .6)) : e.lateral + (i - .5) * .6
+        this.spawnEnemy(e.def.spawnOnDeath.kind, e.path, Math.max(0, e.dist - i * .35), beside)
       }
     }
     if (e.def.dismount) {
@@ -1728,18 +1843,19 @@ export class Engine {
 
   // ------------------------------------------------------------- status helpers
   slow(e: Enemy, f: number, t: number) {
+    if (e.rival && this.arts.firm(e)) return
     const resist = e.def.slowResist ?? (e.def.boss ? .5 : 0)
     const eff = 1 - (1 - f) * (1 - resist)
     e.slowF = e.slowT > 0 ? Math.min(e.slowF, eff) : eff
     e.slowT = Math.max(e.slowT, t)
   }
   stun(e: Enemy, t: number) {
-    if (e.def.boss && e.def.boss >= 2) return
+    if ((e.def.boss && e.def.boss >= 2) || (e.rival && this.arts.firm(e))) return
     e.stunT = Math.max(e.stunT, (e.def.boss ? t * .5 : t) / (1 + e.controlFatigue))
     if (e.combat && e.stunT > 0) this.commands.interrupt(e)
   }
   root(e: Enemy, t: number) {
-    if (e.def.flying || e.def.boss) return
+    if (e.def.flying || e.def.boss || (e.rival && this.arts.firm(e))) return
     e.rootT = Math.max(e.rootT, t / (1 + e.controlFatigue))
   }
   burn(e: Enemy, dps: number, t: number, boom: { dmg: number; r: number } | null) {
@@ -1748,7 +1864,7 @@ export class Engine {
     if (boom) e.boom = boom
   }
   private pushBack(e: Enemy, d: number) {
-    if (e.def.boss) return
+    if (e.def.boss || (e.rival && this.arts.firm(e))) return
     this.releaseEnemy(e)
     // Full first displacement, then 50%, 25% ... so a pair of towers cannot reset a lane forever.
     if (!this.classicTowers) d *= .5 ** e.pushCount++
@@ -1816,6 +1932,7 @@ export class Engine {
       return
     }
     u.moving = false
+    if (this.wonder?.job) { this.wonder.work(dt); return }
     if (h.harvest >= 0 && this.updateHarvest(dt)) return
     if (this.unitCombat(u, dt, h.home.x, h.home.z)) return
     // Ranged attack: each hero's own shot (light spears, arrows, bolts or spells) reaches both air and ground units.
@@ -1900,24 +2017,137 @@ export class Engine {
 
   private finishBarrier(build: { kind: BarrierKind; x: number; z: number; paid: number }) {
     const def = BARRIERS[build.kind]
-    if (this.barriers.length >= MAX_BARRIERS) { this.gold += build.paid; return }
+    if (this.barrierCount() >= MAX_BARRIERS) { this.gold += build.paid; return }
+    const barrier = this.raise(build.kind, build.x, build.z, def.hp * (build.kind === 'spikes' ? 1 : this.vigor))
+    if (build.kind === 'spikes') barrier.charges = def.hp
+    this.emit({ t: 'barrier', kind: build.kind, x: barrier.x, z: barrier.z })
+  }
+  private raise(kind: BarrierKind, x: number, z: number, hp: number, life = Infinity): Barrier {
+    const def = BARRIERS[kind]
     let best = { path: 0, along: 0, away: Infinity }
     const block = this.paths.map((path, p) => {
-      const hit = projectOnPath(path, build.x, build.z)
+      const hit = projectOnPath(path, x, z)
       if (this.live[p] && hit.away < best.away) best = { path: p, ...hit }
       return hit.away <= ROAD_HALF + .6 ? hit.along : null
     })
     const s = samplePath(this.paths[best.path], best.along, this.tmp)
-    const hp = def.hp * (build.kind === 'spikes' ? 1 : this.vigor)
     const rot = Math.atan2(s.dx, s.dz)
     const barrier: Barrier = {
-      id: this.id(), kind: build.kind, x: s.x, z: s.z, rot,
-      hp, maxHp: hp, armor: def.armor, charges: build.kind === 'spikes' ? def.hp : 0, tickT: 0, block,
-      cds: (def.turrets ?? []).map((_, i) => .4 + i * .2), aims: (def.turrets ?? []).map(() => rot + Math.PI),
+      id: this.id(), kind, x: s.x, z: s.z, rot, hp, maxHp: hp, armor: def.armor, charges: 0, tickT: 0, block,
+      cds: (def.turrets ?? []).map((_, i) => .4 + i * .2), aims: (def.turrets ?? []).map(() => rot + Math.PI), wonder: undefined, lifeT: life, life,
     }
     this.barriers.push(barrier)
-    this.emit({ t: 'barrier', kind: build.kind, x: s.x, z: s.z })
+    return barrier
   }
+  /** What a wonder laid across the road is out of the way again. */
+  private clearRoad(b: Barrier) {
+    this.barriers = this.barriers.filter(o => o !== b)
+    for (const e of this.enemies) if (e.blockBarrier === b.id) e.blockBarrier = -1
+    this.emit({ t: 'wonder', on: 'open', what: b.wonder!, x: b.x, z: b.z })
+  }
+  /** Everything the map's wonder can have the battle do. */
+  private wonderHands(): WonderHands {
+    return {
+      emit: event => this.emit(event),
+      later: (t, run) => this.later(t, run),
+      road: (path, d) => samplePath(this.paths[path], d, { x: 0, z: 0, dx: 0, dz: 1 }),
+      length: path => this.paths[path].length,
+      walk: to => this.moveHero(to.x, to.z),
+      crush: (e, amount) => {
+        if (e.dead || amount <= 0) return
+        e.hp -= amount
+        if (e.rival) this.arts.wear(e)
+        if (e.duel) this.duels.damage(e, amount)
+        if (e.combat?.cast && (e.hp <= 0 || amount >= e.maxHp * .12)) this.commands.interrupt(e)
+        if (amount > 1) { e.flash = .1; e.hurtT = 0 }
+        if (e.hp <= 0) this.kill(e, null, false)
+      },
+      shove: (e, d) => {
+        if (e.dead || e.def.boss || (e.rival && this.arts.firm(e))) return
+        this.releaseEnemy(e)
+        e.dist = Math.max(0, e.dist - d)
+        this.place(e)
+      },
+      sendBack: e => {
+        this.releaseEnemy(e)
+        if (!this.live[e.path]) e.path = this.lane[e.path] ?? e.path
+        e.dist = 0
+        e.stunT = Math.max(e.stunT, .6)
+        this.place(e)
+      },
+      stun: (e, t) => this.stun(e, t),
+      turn: (e, t, pace) => {
+        this.releaseEnemy(e)
+        e.turnT = t
+        e.turnV = pace
+      },
+      slow: (e, f, t) => this.slow(e, f, t),
+      root: (e, t) => this.root(e, t),
+      slips: e => !!e.rival && this.arts.slips(e),
+      firm: e => !!e.rival && this.arts.firm(e),
+      bathes: (e, dt) => !!e.rival && this.arts.bathe(e, dt),
+      bare: t => this.arts.bare(t),
+      block: (what, kind, at, life) => {
+        const b = this.raise(kind, at.x, at.z, what === 'rampart' ? BARRIERS[kind].hp * this.vigor : 1e9, life)
+        b.wonder = what
+        return b
+      },
+      unblock: b => this.clearRoad(b),
+      squad: (at, i, d) => {
+        const a = i / d.n * Math.PI * 2, r = d.n > 1 ? .75 : 0, x = at.x + Math.cos(a) * r, z = at.z + Math.sin(a) * r
+        const u = this.makeUnit('militia', d.model, -1, i, x, z, {
+          hp: d.hp * this.vigor, dmg: [d.dmg[0] * this.power, d.dmg[1] * this.power], armor: d.armor ?? 0, interval: 1.1, speed: 2.6,
+        })
+        u.leash = 3.4
+        u.lifeT = d.life
+        u.tint = d.tint
+        u.scale = d.scale ?? 1
+        u.capacity = d.hold ?? 1
+      },
+      spawn: (kind, at, i) => {
+        const e = this.spawnEnemy(kind, at.path, Math.max(0, at.along - Math.floor(i / 3) * .8), (i % 3 - 1) * .7)
+        e.stunT = .6
+      },
+      guard: (pad, tower, level, spec, ranks) => {
+        this.padState[pad] = 'open'
+        this.emit({ t: 'pad', action: 'rise', pad, refund: 0 })
+        const t = this.placeTower(pad, tower, true)
+        t.level = level
+        t.spec = spec
+        t.ranks = { ...ranks }
+        this.refreshTower(t)
+      },
+      dismiss: pad => {
+        const t = this.towers[pad]
+        if (t) {
+          // Nobody sold it: what the player put into a reflection comes back when it fades.
+          this.gold += t.paid
+          this.dismantle(t)
+        }
+        this.padJams[pad] = null
+        this.padState[pad] = 'hidden'
+      },
+      echo: at => this.echo(at),
+      lastSkill: () => this.lastSkill,
+    }
+  }
+  /** The hero's last skill once more where the wonder wants it, for nothing and without a rest. It is no command of the player's, so
+   * a saved battle must not record it as one. What goes out from the hero goes out from there; the hero stays where it is. */
+  private echo(at: Place) {
+    const id = this.lastSkill, u = this.hero.unit
+    if (!id || u.dead) return false
+    const { kind } = HERO_SKILLS[id].effect, { x, z, heading } = u, { dx, dz } = samplePath(this.paths[at.path], at.along, this.tmp)
+    if (kind === 'nova' || kind === 'chain' || kind === 'line') { u.x = at.x; u.z = at.z }
+    // A shot that pierces flies up the road, towards those who come.
+    const up = kind === 'line' ? 3 : 0
+    const cast = (kind !== 'chain' || !!this.nearestEnemy(u.x, u.z, 7, true, true)) && this.unleash(id, at.x - dx * up, at.z - dz * up)
+    u.x = x
+    u.z = z
+    u.heading = heading
+    return cast
+  }
+  /** Speed of everything the towers and soldiers do: a rally and whatever the map's wonder adds. */
+  private get pace() { return (this.rallyT > 0 ? this.rallyMul : 1) * (this.wonder ? this.wonder.haste : 1) }
   private breakBarrier(b: Barrier) {
     this.barriers = this.barriers.filter(o => o !== b)
     for (const e of this.enemies) if (e.blockBarrier === b.id) e.blockBarrier = -1
@@ -1964,6 +2194,7 @@ export class Engine {
       this.hero.respawnT = Math.max(6, heroStats(this.hero.level, this.hero.id).respawn - Math.min(12, this.hero.level) * .4)
       this.hero.order = null
       this.cancelBuild()
+      this.wonder?.drop()
       this.emit({ t: 'heroDeath', x: u.x, z: u.z })
     } else if (u.role === 'soldier' || u.role === 'special') {
       u.respawnT = u.stats?.respawn ?? 10
@@ -2035,7 +2266,7 @@ export class Engine {
   private nearestEnemy(x: number, z: number, range: number, air: boolean, ground: boolean, filter?: (e: Enemy) => boolean) {
     let best: Enemy | null = null, bestD = range * range
     for (const e of this.enemies) {
-      if (e.dead || (e.def.flying ? !air : !ground)) continue
+      if (e.dead || (e.veiled && !this.arts.glimpse(e, x, z)) || (e.def.flying ? !air : !ground)) continue
       if (filter && !filter(e)) continue
       const d = dist2(e.x, e.z, x, z)
       if (d <= bestD) { best = e; bestD = d }
@@ -2070,7 +2301,7 @@ export class Engine {
     if (reinforce && target) u.target = target.id
     if (!target && u.target >= 0) {
       const t = this.enemyById.get(u.target)
-      if (t && !t.dead && dist2(t.x, t.z, cx, cz) <= (u.leash + 1.2) ** 2) target = t
+      if (t && !t.dead && !(t.rival && this.arts.slips(t)) && dist2(t.x, t.z, cx, cz) <= (u.leash + 1.2) ** 2) target = t
       else u.target = -1
     }
     // A helper may keep striking a friend's target, but should peel off to stop a new arrival.
@@ -2080,9 +2311,9 @@ export class Engine {
       const leash2 = u.leash * u.leash
       let free: Enemy | null = null, freeScore = -Infinity, assist: Enemy | null = null, assistD = Infinity
       for (const e of this.enemies) {
-        if (e.dead || e.def.flying || e.def.ethereal) continue
+        if (e.dead || e.def.flying || e.def.ethereal || (e.rival && this.arts.slips(e))) continue
         if (dist2(e.x, e.z, cx, cz) > leash2) continue
-        if (e.blockUnit < 0 && e.blockBarrier < 0 && (!reinforce || e.chargeT <= 0)) {
+        if (e.blockUnit < 0 && e.blockBarrier < 0 && e.turnT <= 0 && (!reinforce || e.chargeT <= 0)) {
           const score = e.dist / this.paths[e.path].length - Math.sqrt(dist2(e.x, e.z, u.x, u.z)) * .01
           if (score > freeScore) { free = e; freeScore = score }
         } else if (!target) {
@@ -2097,14 +2328,14 @@ export class Engine {
       // Ranged soldiers shoot at anything in reach when nothing needs blocking.
       const ranged = u.stats?.ranged
       if (ranged && u.role !== 'hero') {
-        u.attackT -= dt * (this.rallyT > 0 ? this.rallyMul : 1)
+        u.attackT -= dt * (u.tower >= 0 ? this.pace : this.rallyT > 0 ? this.rallyMul : 1)
         const t = this.nearestEnemy(u.x, u.z, ranged.range, ranged.air, true)
         if (t) {
           u.heading = Math.atan2(t.x - u.x, t.z - u.z)
           if (u.attackT <= 0) {
             u.attackT = u.interval
             u.attackAnim = 0
-            const dmg = this.roll(u.dmg) * ranged.dmgMul
+            const dmg = this.roll(u.dmg) * ranged.dmgMul * (this.wonder ? this.wonder.might : 1)
             this.launchHoming(ranged.type === 'magic' ? 'boneBolt' : 'elfArrow', null, u, null, u.x, .9, u.z, t, 14, dmg, ranged.type, 0)
           }
           return true
@@ -2115,7 +2346,8 @@ export class Engine {
     const reach = .62 + target.def.scale * .3
     const d = Math.sqrt(dist2(target.x, target.z, u.x, u.z))
     const holds = target.blockUnit === u.id
-    if (!holds && target.blockUnit < 0 && target.blockBarrier < 0 && target.chargeT <= 0 && u.engaged.length < u.capacity && d < reach + .35) {
+    if (!holds && target.blockUnit < 0 && target.blockBarrier < 0 && target.chargeT <= 0 && target.turnT <= 0 && u.engaged.length < u.capacity && d < reach + .35) {
+      if (target.rival && this.arts.vault(target, u)) { u.target = -1; return true }
       target.blockUnit = u.id
       u.engaged.push(target.id)
     }
@@ -2123,9 +2355,10 @@ export class Engine {
     if (reinforce && u.engaged.length && u.engaged.length < u.capacity && u.engaged.length < this.enemies.length) {
       const leash2 = u.leash * u.leash
       for (const e of this.enemies) {
-        if (e.dead || e.blockUnit >= 0 || e.blockBarrier >= 0 || e.chargeT > 0 || e.def.flying || e.def.ethereal) continue
+        if (e.dead || e.blockUnit >= 0 || e.blockBarrier >= 0 || e.chargeT > 0 || e.turnT > 0 || e.def.flying || e.def.ethereal || (e.rival && this.arts.slips(e))) continue
         const intercept = .62 + e.def.scale * .3 + .35
         if (dist2(e.x, e.z, u.x, u.z) >= intercept * intercept || dist2(e.x, e.z, cx, cz) > leash2) continue
+        if (e.rival && this.arts.vault(e, u)) continue
         e.blockUnit = u.id
         u.engaged.push(e.id)
         if (u.engaged.length === u.capacity) break
@@ -2138,7 +2371,7 @@ export class Engine {
     }
     u.moving = false
     u.heading = Math.atan2(target.x - u.x, target.z - u.z)
-    u.attackT -= dt * (this.rallyT > 0 ? this.rallyMul : 1)
+    u.attackT -= dt * (u.tower >= 0 ? this.pace : this.rallyT > 0 ? this.rallyMul : 1)
     if (u.attackT <= 0) {
       u.attackT = u.interval
       u.attackAnim = 0
@@ -2151,6 +2384,7 @@ export class Engine {
     const s = u.stats
     const hero = u.role === 'hero'
     let dmg = this.roll(u.dmg) * (hero ? this.power : 1)
+    if (this.wonder && u.tower >= 0) dmg *= this.wonder.might
     if (s?.crit && this.rng() < s.crit.chance) dmg *= s.crit.mult
     if (s?.charge && u.chargeT <= 0) {
       dmg *= s.charge.mult
@@ -2239,11 +2473,13 @@ export class Engine {
     const r2 = range * range
     const list: Enemy[] = []
     for (const e of this.enemies) {
-      if (e.dead || !this.canHit(tower.stats, e) || dist2(e.x, e.z, tower.x, tower.z) > r2) continue
+      if (e.dead || (e.veiled && !this.arts.glimpse(e, tower.x, tower.z)) || !this.canHit(tower.stats, e) || dist2(e.x, e.z, tower.x, tower.z) > r2) continue
       if (filter && !filter(e)) continue
       list.push(e)
     }
-    list.sort((a, b) => (this.paths[a.path].length - a.dist) - (this.paths[b.path].length - b.dist))
+    // Those the tower can hardly hurt come last.
+    const last = new Set(this.level.rivals ? list.filter(e => e.rival && this.arts.futile(e, tower)) : [])
+    list.sort((a, b) => Number(last.has(a)) - Number(last.has(b)) || (this.paths[a.path].length - a.dist) - (this.paths[b.path].length - b.dist))
     return list
   }
   private first(tower: Tower) {
@@ -2251,11 +2487,17 @@ export class Engine {
     const r2 = s.range * s.range
     let best: Enemy | null = null, bestRemain = Infinity
     let preferred: Enemy | null = null, preferredRemain = Infinity
+    let spared: Enemy | null = null, sparedRemain = Infinity
     const mage = !this.classicTowers && tower.kind === 'mage'
     const rockets = !this.classicTowers && tower.kind === 'rocket'
     for (const e of this.enemies) {
-      if (e.dead || !this.canHit(s, e) || dist2(e.x, e.z, tower.x, tower.z) > r2) continue
+      if (e.dead || (e.veiled && !this.arts.glimpse(e, tower.x, tower.z)) || !this.canHit(s, e) || dist2(e.x, e.z, tower.x, tower.z) > r2) continue
       const remain = this.paths[e.path].length - e.dist
+      // Rivals trained against this tower are left to the others, as long as there is anyone else to shoot at.
+      if (e.rival && this.arts.futile(e, tower)) {
+        if (remain < sparedRemain) { spared = e; sparedRemain = remain }
+        continue
+      }
       if (remain < bestRemain) { best = e; bestRemain = remain }
       if (remain < preferredRemain && ((rockets && e.def.flying)
         || (mage && e.def.mr < .35 && (e.def.armor >= .3 || e.def.hp >= 180)))) {
@@ -2277,7 +2519,7 @@ export class Engine {
       }
     }
     if (preferred && bestRemain > 3 && !best?.def.boss && (rockets || preferredRemain <= bestRemain + 3)) return preferred
-    return best
+    return best ?? spared
   }
 
   // One gate archer. The keep never gains a tower slot, splash, workshop bonuses or free lives.
@@ -2288,7 +2530,7 @@ export class Engine {
     const gate = this.level.map.castle
     let target: Enemy | undefined, remaining = Infinity
     for (const e of this.enemies) {
-      if (e.dead || dist2(e.x, e.z, gate.x, gate.z) > tier.range ** 2) continue
+      if (e.dead || e.veiled || dist2(e.x, e.z, gate.x, gate.z) > tier.range ** 2) continue
       const distance = this.paths[e.path].length - e.dist
       if (distance < remaining) { target = e; remaining = distance }
     }
@@ -2342,14 +2584,14 @@ export class Engine {
       }
       if (tower.disabledT > 0) continue
       if (tower.buffT > 0) tower.buffT -= dt
-      const rate = (tower.buffT > 0 ? tower.buffSpeed : 1) * (this.rallyT > 0 ? this.rallyMul : 1)
+      const rate = (tower.buffT > 0 ? tower.buffSpeed : 1) * this.pace
       if (s.auraSlow || s.auraDps) {
         const r = s.auraDps ? s.auraDps.r : s.range
         for (const e of this.enemies) {
           if (e.dead) continue
           const d = dist2(e.x, e.z, tower.x, tower.z)
-          if (s.auraSlow && d <= s.range * s.range) e.aura = Math.min(e.aura, 1 - (1 - s.auraSlow) * (e.def.boss ? .5 : 1))
-          if (s.auraDps && d <= r * r && this.canHit(s, e)) this.damage(e, s.auraDps.dps * dt, s.auraDps.type, tower, 0, false, true)
+          if (s.auraSlow && d <= s.range * s.range && !e.veiled) e.aura = Math.min(e.aura, 1 - (1 - s.auraSlow) * (e.def.boss ? .5 : 1))
+          if (s.auraDps && d <= r * r && this.canHit(s, e)) this.damage(e, s.auraDps.dps * dt, s.auraDps.type, tower, 0, false, true, undefined, true)
         }
       }
       tower.cooldown -= dt * rate
@@ -2383,7 +2625,7 @@ export class Engine {
   /** Where a slow shell should land so the target walks into it. */
   private lead(e: Enemy, t: number): Point {
     if (!e.moving || e.blockUnit >= 0 || e.blockBarrier >= 0) return { x: e.x, z: e.z }
-    const speed = e.def.speed * Math.min(e.slowT > 0 ? e.slowF : 1, 1) * e.hasteMul
+    const speed = e.def.speed * Math.min(e.slowT > 0 ? e.slowF : 1, 1) * e.hasteMul * (e.rival ? this.arts.pace(e) : 1)
     const d = Math.min(this.paths[e.path].length, e.dist + speed * t)
     const s = samplePath(this.paths[e.path], d, this.tmp)
     return { x: s.x - s.dz * e.lateral, z: s.z + s.dx * e.lateral }
@@ -2442,7 +2684,9 @@ export class Engine {
         break
       }
       case 'bind': {
-        const list = this.inRange(tower).sort((a, b) => (a.rootT > 0 ? 1 : 0) - (b.rootT > 0 ? 1 : 0)).slice(0, s.targetsCount)
+        const near = this.inRange(tower).sort((a, b) => (a.rootT > 0 ? 1 : 0) - (b.rootT > 0 ? 1 : 0)).slice(0, s.targetsCount)
+        // Chains are iron: a copper sentinel nearby draws them all to itself.
+        const list = this.level.rivals ? [...new Set(near.map(e => this.arts.rod(e.x, e.z) ?? e))] : near
         for (const e of list) this.applyHit(tower, s, e, roll())
         this.emit({ t: 'bind', towerKind: tower.kind, towerLevel: visualRank(tower), from: h, to: list.map(e => this.aimPoint(e)), color })
         break
@@ -2506,7 +2750,8 @@ export class Engine {
     const penetration = !this.classicTowers && tower?.kind === 'rocket' && e.def.flying ? .7 : s.armorPen
     const dealt = this.damage(e, dmg, s.type, tower, penetration, false, splash, element)
     if (crit) this.emit({ t: 'hit', x: e.x, y: e.y + e.def.height, z: e.z, crit: true, amount: Math.round(dealt) })
-    if (e.dead) return
+    // What a rival turned aside leaves no burn, poison or chill behind.
+    if (e.dead || (e.rival && dealt <= 0)) return
     if (s.slow) this.slow(e, s.slow.f, s.slow.t)
     if (s.stun && (!s.stun.chance || this.rng() < s.stun.chance)) this.stun(e, s.stun.t)
     if (s.root && (!s.root.chance || this.rng() < s.root.chance)) this.root(e, s.root.t)
@@ -2527,10 +2772,15 @@ export class Engine {
     const pts: Xyz[] = [from]
     let current: Enemy | null = first
     let d = dmg
+    // A copper sentinel draws lightning from anyone near it, and there the bolt goes to ground.
+    const live = this.level.rivals && (tower.kind === 'lightning' || tower.kind === 'balloon' || s.style === 'element')
     for (let i = 0; i <= jumps && current; i++) {
+      const rod = live ? this.arts.rod(current.x, current.z) : null
+      if (rod) current = rod
       hit.add(current.id)
       pts.push(this.aimPoint(current))
       this.applyHit(tower, s, current, d, i > 0 || prior !== undefined, s.style === 'element' ? 'shock' : undefined)
+      if (rod) break
       d *= falloff
       const c: Enemy = current
       const air = s.targets !== 'ground' && (tower.kind !== 'balloon' || this.classicTowers)
@@ -2630,11 +2880,12 @@ export class Engine {
         p.travel += move
         const s = p.stats!
         for (const e of this.enemies) {
-          if (e.dead || !this.canHit(s, e) || p.hits.includes(e.id)) continue
+          if (e.dead || !this.canHit(s, e) || p.hits.includes(e.id) || (e.rival && this.arts.slips(e))) continue
           if (segmentDistance(e.x, e.z, ox, oz, p.x, p.z) <= .6 + e.def.scale * .2) {
             p.hits.push(e.id)
-            this.applyHit(p.tower, s, e, p.dmg * Math.pow(this.classicTowers ? .85 : .72, p.hits.length - 1))
-            if (p.hits.length > p.pierce) { p.done = true; break }
+            const shield = this.level.rivals ? this.arts.catcher(e) : null
+            this.applyHit(p.tower, s, shield ?? e, p.dmg * Math.pow(this.classicTowers ? .85 : .72, p.hits.length - 1))
+            if (shield || p.hits.length > p.pierce) { p.done = true; break }
           }
         }
         if (p.travel >= p.maxTravel) p.done = true
@@ -2656,6 +2907,10 @@ export class Engine {
     }
     // Shots from the hero (whatever they look like) and from soldiers carry no tower stats.
     const byHero = p.unit?.role === 'hero'
+    if (target && this.level.rivals && !byHero && (p.style === 'arrow' || p.style === 'rider' || p.style === 'elfArrow')) {
+      const shield = this.arts.catcher(target)
+      if (shield) { target = shield; if (!p.tower) p.dmg *= PAVISE_SHARE }
+    }
     if (p.style === 'hero' || p.style === 'elfArrow' || p.style === 'boneBolt' || (!p.stats && byHero)) {
       if (!target) return
       const s = p.unit?.stats
@@ -2839,7 +3094,7 @@ export class Engine {
         return true
       }
       case 'barrage': {
-        const list = this.enemies.filter(e => !e.dead)
+        const list = this.enemies.filter(e => !e.dead && !e.veiled)
         if (!this.classicTowers) {
           list.sort((a, b) => Number(!!b.def.flying) - Number(!!a.def.flying)
             || (this.paths[a.path].length - a.dist) - (this.paths[b.path].length - b.dist))
@@ -2877,12 +3132,13 @@ export class Engine {
       for (const e of this.enemies) {
         if (e.dead || (e.def.flying && !zone.air) || dist2(e.x, e.z, zone.x, zone.z) > r2) continue
         if (remaining-- <= 0) break
-        this.damage(e, zone.dps * share * dt, zone.type, zone.tower, 0, !zone.tower, !!zone.tower, zone.fx === 'poison' ? 'poison' : undefined)
+        this.damage(e, zone.dps * share * dt, zone.type, zone.tower, 0, !zone.tower, !!zone.tower, zone.fx === 'poison' ? 'poison' : undefined, true)
         if (e.dead) continue
         if (zone.slow) this.slow(e, zone.slow, .25)
-        if (zone.root && !e.def.flying && !(e.def.boss && e.def.boss >= 2)) e.rootT = Math.max(e.rootT, .2)
+        const firm = !!e.rival && this.arts.firm(e)
+        if (zone.root && !firm && !e.def.flying && !(e.def.boss && e.def.boss >= 2)) e.rootT = Math.max(e.rootT, .2)
         const c = zone.center[e.path]
-        if (zone.pull && c !== null && c !== undefined && !e.def.boss && e.dist > c + .2) e.dist = Math.max(c, e.dist - zone.pull * dt)
+        if (zone.pull && !firm && c !== null && c !== undefined && !e.def.boss && e.dist > c + .2) e.dist = Math.max(c, e.dist - zone.pull * dt)
       }
     }
     if (this.zones.some(z => z.t >= z.dur)) this.zones = this.zones.filter(z => z.t < z.dur)
@@ -2893,6 +3149,7 @@ export class Engine {
       const radius = this.foldedRadius(m.x,m.z,m.r)
       for (const e of this.enemies) {
         if (e.dead || e.def.flying || dist2(e.x, e.z, m.x, m.z) > radius * radius) continue
+        if (e.rival) this.arts.unearth(e)
         this.damage(e, -m.dmg, 'physical', m.tower, 0, false, hit !== e)
         if (!e.dead && m.stun) this.stun(e, m.stun)
       }
@@ -2923,6 +3180,7 @@ export class Engine {
 
   private updateBarriers(dt: number) {
     for (const b of [...this.barriers]) {
+      if (b.wonder && (b.lifeT! -= dt) <= 0) { this.clearRoad(b); continue }
       const turrets = BARRIERS[b.kind].turrets
       if (turrets) { this.wallGuns(b, turrets, dt); continue }
       if (b.kind !== 'spikes') continue
@@ -3209,6 +3467,7 @@ export class Engine {
       if (this.cameo?.path === d.base) this.cameo.path = d.alt
       // Rats and riders keep their place too, before the break and after it; the stretch in between takes down whoever is on it.
       const joined = this.paths[d.base].cum[d.to], ahead = this.paths[d.alt].cum[d.altTo] - joined
+      this.wonder?.reroute(d.base, d.alt, split, joined, ahead)
       for (const r of this.runners) {
         if (r.path !== d.base || r.dead) continue
         if (r.dist < split - .3) r.path = d.alt
@@ -3254,7 +3513,7 @@ export class Engine {
     const taken = new Set(this.balloons.filter(o => o !== b && o.tower === b.tower && !o.dead).map(o => o.target))
     let best: Enemy | null = null, bestScore = -Infinity
     for (const e of this.enemies) {
-      if (e.dead) continue
+      if (e.dead || e.veiled) continue
       const progress = e.dist / this.paths[e.path].length
       const score = progress - (taken.has(e.id) ? 1 : 0) - Math.sqrt(dist2(e.x, e.z, b.x, b.z)) * .012
       if (score > bestScore) { best = e; bestScore = score }
@@ -3368,7 +3627,7 @@ export class Engine {
     const taken = new Map<number, number>()
     for (const o of this.runners) if (o !== r && !o.dead && o.target >= 0) taken.set(o.target, (taken.get(o.target) ?? 0) + 1)
     for (const e of this.enemies) {
-      if (e.dead || e.def.flying) continue
+      if (e.dead || e.veiled || e.def.flying) continue
       let gap: number
       if (e.path === r.path) gap = Math.abs(e.dist - r.dist)
       else {
@@ -3447,7 +3706,7 @@ export class Engine {
     r.lateral += (target.lateral - r.lateral) * Math.min(1, dt * 3)
     this.placeRunner(r, tower, null)
     for (const e of this.enemies) {
-      if (e.dead || e.def.flying) continue
+      if (e.dead || e.def.flying || (e.rival && this.arts.slips(e))) continue
       const reach = .45 + e.def.scale * .2
       if (dist2(e.x, e.z, r.x, r.z) > reach * reach) continue
       r.dead = true
@@ -3486,7 +3745,7 @@ export class Engine {
         r.shotT = stats.reload ?? 1.2
         r.attackAnim = 0
         const list = (stats.volley ?? 1) > 1
-          ? this.enemies.filter(e => !e.dead && dist2(e.x, e.z, r.x, r.z) <= reach * reach).sort((a, b) => dist2(a.x, a.z, r.x, r.z) - dist2(b.x, b.z, r.x, r.z)).slice(0, stats.volley)
+          ? this.enemies.filter(e => !e.dead && (!e.veiled || this.arts.glimpse(e, r.x, r.z)) && dist2(e.x, e.z, r.x, r.z) <= reach * reach).sort((a, b) => dist2(a.x, a.z, r.x, r.z) - dist2(b.x, b.z, r.x, r.z)).slice(0, stats.volley)
           : [target]
         for (const e of list) this.launchHoming('rider', tower, null, s, r.x, 1.25, r.z, e, 19, this.roll(s.dmg) * (e === list[0] ? 1 : s.secondaryMul ?? 1), s.type, 0)
         this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: 'rider', x: r.x, y: 1.25, z: r.z, tx: target.x, ty: target.y, tz: target.z, color: TOWERS[tower.kind].color })
@@ -3511,6 +3770,7 @@ export class Engine {
     if (this.enemies.some(e => e.dead)) {
       for (const e of this.enemies) if (e.dead) { this.enemyById.delete(e.id); this.escorts.delete(e) }
       this.enemies = this.enemies.filter(e => !e.dead)
+      if (this.level.rivals) this.arts.sweep()
     }
   }
 
@@ -3520,7 +3780,16 @@ export class Engine {
     if (!def) return null
     const counts = new Map<string, number>()
     for (const g of def.groups) counts.set(g.kind, (counts.get(g.kind) ?? 0) + g.count)
-    return { index, tactics: !!this.level.tactics, tacticsStage: tacticsStage(this.level, index + 1), horde: !!def.horde, boss: def.boss, elite: !!def.elite, theme: def.theme, plan: def.plan, encounter: def.encounter, groups: [...counts.entries()].map(([kind, count]) => ({ kind, count })) }
+    const orders = this.orders?.index === index ? this.orders : undefined
+    return { index, tactics: !!this.level.tactics, tacticsStage: tacticsStage(this.level, index + 1), horde: !!def.horde, boss: def.boss, elite: !!def.elite, theme: def.theme, armies: def.armies, orders, plan: def.plan, encounter: def.encounter, groups: [...counts.entries()].map(([kind, count]) => ({ kind, count })) }
+  }
+  /** The rivals the player has to reckon with now: the level's own companies, the next wave's, and any still on an endless road. */
+  companies(): RivalKind[] {
+    if (!this.level.rivals) return []
+    const out = new Set<RivalKind>(this.level.armies)
+    for (const kind of this.upcoming()?.armies ?? []) out.add(kind)
+    if (this.level.endless) for (const e of this.enemies) if (e.rival && !e.dead) out.add(e.kind as RivalKind)
+    return [...out]
   }
   boss() {
     let best: Enemy | null = null

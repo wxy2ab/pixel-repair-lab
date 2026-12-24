@@ -1,0 +1,46 @@
+# title 水闸 / Sluice gate
+# Sluice gate in a short stone weir, 2.6 m wide, .96 deep and 1.9 high, with
+# 1.5 m clear between the piers. A timber beam in front carries a square
+# screw and a blue hand wheel. gate is the plank and iron panel, 1.48 x 1.1 m;
+# a lug on its front rides on the screw. Its origin is its bottom centre. The
+# game mounts it at (0, .13, .1), behind the beam, and lifts it by .9.
+def stone(m) = m | mat("weir stone", color=(.7,.7,.74), roughness=.9)
+def pale(m) = m | mat("weir stone light", color=(.87,.87,.89), roughness=.9)
+def wet(m) = m | mat("weir stone wet", color=(.42,.53,.55), roughness=.7)
+def wood(m) = m | mat("weir timber", color=(.76,.49,.27), roughness=.85)
+def board(m) = m | mat("weir boards", color=(.86,.61,.36), roughness=.85)
+def iron(m) = m | mat("weir iron", color=(.42,.46,.56), metallic=.55, roughness=.45)
+def steel(m) = m | mat("weir screw", color=(.76,.8,.89), metallic=.6, roughness=.35)
+def blue(m) = m | mat("hand wheel", color=(.16,.56,.92), roughness=.5)
+def red(m) = m | mat("gauge marks", color=(.9,.2,.15), roughness=.7)
+
+root__sill = wet(box(1.7,.86,.1,z0=0))
+root__feet = wet(box(.57,.96,.34,z0=0,at=(1.036,0,0)) | mirror(x))
+root__piers = stone(box(.54,.86,.92,z0=.3,at=(1.03,0,0)) | mirror(x))
+root__caps = pale(box(.58,.96,.13,z0=1.2,at=(1.042,0,0)) | mirror(x))
+# Frame: two uprights and the beam in front, two guides for the lifted gate.
+root__uprights = wood(box(.17,.2,.34,z0=1.3,at=(.9,-.2,0)) | mirror(x))
+root__beam = wood(box(2.12,.24,.18,z0=1.55,at=(0,-.2,0)))
+root__straps = iron(box(.1,.28,.22,z0=1.53,at=(.9,-.2,0)) | mirror(x))
+root__guides = wood(box(.13,.22,.44,z0=1.3,at=(.825,.13,0)) | mirror(x))
+# Square screw: short bars turned by 45 degrees against each other.
+root__screw = steel(box(.115,.115,.2,at=[(0,0,.42),(0,0,.8),(0,0,1.18)]) | move(0,-.2,0))
+root__screw2 = steel(box(.115,.115,.2,at=[(0,0,.61),(0,0,.99),(0,0,1.37)]) | rot(0,0,45) | move(0,-.2,0))
+root__bearing = iron(cone(.17,.1,.14,segs=6,z0=1.72) | move(0,-.2,0))
+root__wheel = blue(pipe(.27,.19,.07,segs=8) | rot(0,0,22.5) | move(0,-.2,1.865))
+root__spokes = blue(box(.44,.06,.05,at=(0,-.2,1.865)))
+root__spokes2 = blue(box(.06,.44,.045,at=(0,-.2,1.865)))
+# Water gauge on the right pier.
+root__gauge = pale(box(.16,.04,.84,at=(1.03,-.445,.74)))
+root__marks = red(box(.17,.05,.12,at=[(1.03,-.445,.5),(1.03,-.445,.76),(1.03,-.445,1.02)]))
+
+gate__panel = wood(box(1.48,.08,1.1,z0=0))
+gate__boards = board(box(.26,.11,1.08,z0=.01,at=[(-.53,0,0),(0,0,0),(.53,0,0)]))
+gate__bands = iron(box(1.49,.14,.11,at=[(0,0,.2),(0,0,.9)]))
+gate__lug = iron(box(.24,.4,.16,at=(0,-.23,.2)))
+
+# Preview only: the gate at its mount.
+preview__panel = gate__panel | move(0,.13,.1)
+preview__boards = gate__boards | move(0,.13,.1)
+preview__bands = gate__bands | move(0,.13,.1)
+preview__lug = gate__lug | move(0,.13,.1)

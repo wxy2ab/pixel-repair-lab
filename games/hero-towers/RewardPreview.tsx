@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { HEROES } from '../../src/web/minigames/hero-towers/hero'
 import { TOWERS } from '../../src/web/minigames/hero-towers/towers'
+import { CastleDress, castleLook } from '../../src/web/minigames/hero-towers/castleSkins'
+import { CastleWorks } from '../../src/web/minigames/hero-towers/castleWorks'
 import { TowerLife } from '../../src/web/minigames/hero-towers/towerlife'
 import { BattleVfx } from '../../src/web/minigames/hero-towers/vfx'
 import { ModelLibrary, type Shapes } from '../../src/web/minigames/hero-towers/models'
@@ -11,6 +13,8 @@ import type { Reward } from '../../src/web/minigames/hero-towers/rewards'
 
 const original = shapes as unknown as Shapes
 type Demo = 'attack' | 'cast'
+/** The keep each castle look is shown on, raised to its highest rank. */
+const KEEPS = [['citadel', 'citadel'], ['palace', 'palace'], ['keep', 'castle']] as const
 export const previewAngle = (item:Reward) => item.hero ? .43 : -.46
 
 // The display stand uses the game's joint positions and geometry, without a battle engine.
@@ -26,9 +30,10 @@ export function exhibit(item: Reward, plain = false) {
   const solid = new THREE.MeshLambertMaterial({vertexColors:true, flatShading:true})
   const trim = solid.clone()
   const glow = new THREE.MeshBasicMaterial({vertexColors:true})
-  const isModel = !!(item.hero || item.tower)
+  const isModel = !!(item.hero || item.tower || item.kind === 'castle')
   const lib = new ModelLibrary(isModel && !plain ? skinShapes(original,[item]) : original)
-  const model = item.hero ? HEROES[item.hero].model : item.tower ? TOWER_MODEL[item.tower] : ''
+  const model = item.hero ? HEROES[item.hero].model : item.tower ? TOWER_MODEL[item.tower] :
+    item.kind === 'castle' ? KEEPS[item.variant][1] : ''
   function joint(name: string, x = 0, y = 0, z = 0) {
     const obj = new THREE.Group()
     const g = lib.get(model,name)
@@ -40,6 +45,7 @@ export function exhibit(item: Reward, plain = false) {
   }
   let vfx: BattleVfx | undefined
   let idle: TowerLife | undefined
+  let dress: CastleDress | undefined
   let weapon: THREE.Group | undefined
   let width = 4, target = .85
   if (item.hero) {
@@ -52,6 +58,20 @@ export function exhibit(item: Reward, plain = false) {
     for (const j of ['base','tier2','tier3','tier4','trim']) joint(j)
     weapon = joint('head',0,def.headHeight,item.tower === 'ratnest' ? -.05 : item.tower === 'outriders' ? -.1 : 0)
     idle = new TowerLife(item.tower, lib.has(model,'idle') ? joint('idle') : null, stand, 1)
+  } else if (item.kind === 'castle') {
+    const style = KEEPS[item.variant][0]
+    trim.color.set(plain ? '#5a8be0' : item.colors[1])
+    joint('root')
+    joint('trim')
+    new CastleWorks(stand, style, 4, solid, () => {
+      const g = lib.get('ballista','head')
+      return [...g.solid ? [new THREE.Mesh(g.solid,solid)] : [], ...g.glow ? [new THREE.Mesh(g.glow,glow)] : []]
+    }, plain ? undefined : castleLook(item.variant).works)
+    if (!plain) {
+      dress = new CastleDress(stand, style, item.variant, solid, glow)
+      vfx = new BattleVfx()
+      scene.add(vfx.group)
+    }
   } else {
     vfx = new BattleVfx()
     scene.add(vfx.group)
@@ -67,9 +87,9 @@ export function exhibit(item: Reward, plain = false) {
     width = Math.max(dims.y * 1.24, Math.hypot(dims.x, dims.z) * .97, 1)
     target = (box.max.y + box.min.y) / 2
   }
-  const tilt = item.kind === 'aura' ? 1.01 : item.tower ? .51 : .66
-  if (item.hero) {
-    // Leave enough space for the highest wingtip, even when the stand turns a full revolution.
+  const tilt = item.kind === 'aura' ? 1.01 : item.tower || item.kind === 'castle' ? .51 : .66
+  if (item.hero || item.kind === 'castle') {
+    // Leave enough space for the highest wingtip or the treasure at a gate, even when the stand turns a full revolution.
     const p = new THREE.Vector3()
     let top = -Infinity, low = Infinity, radius = 0
     stand.traverse(mesh => {
@@ -145,12 +165,14 @@ export function exhibit(item: Reward, plain = false) {
         vfx.finish(0,0,0,0)
         until = .55
       }
+      dress?.update(dt,vfx,4)
       vfx.update(dt,camera)
     }
     renderer.render(scene,camera)
   }
   return { draw, demo, dispose() {
     vfx?.dispose()
+    stand.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose() })
     lib.dispose()
     solid.dispose()
     trim.dispose()
@@ -166,7 +188,7 @@ export function RewardPreview({item,zh}: {item: Reward; zh:boolean}) {
   const demo = useRef<(move:Demo)=>void>(undefined)
   const drag = useRef<number | null>(null)
   const redraw = useRef<() => void>(undefined)
-  const model = !!(item.hero || item.tower)
+  const armed = !!(item.hero || item.tower), model = armed || item.kind === 'castle'
   useEffect(() => {
     const el = canvas.current
     if (!el) return
@@ -229,10 +251,10 @@ export function RewardPreview({item,zh}: {item: Reward; zh:boolean}) {
       <div className="reward-compare">
         <button type="button" aria-pressed={plain} onClick={()=>setPlain(!plain)}>{plain ? (zh?'查看皮肤':'Show skin') : (zh?'对比原装':'Compare original')}</button>
       </div>
-      <div className="reward-demo">
+      {armed && <div className="reward-demo">
         <button type="button" disabled={plain} onClick={()=>demo.current?.('attack')}>{zh?'攻击':'Attack'}</button>
         <button type="button" disabled={plain} onClick={()=>demo.current?.('cast')}>{zh?'施法':'Cast'}</button>
-      </div>
+      </div>}
     </div>}
   </div>
 }

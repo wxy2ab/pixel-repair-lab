@@ -1,0 +1,52 @@
+# title 铁水包吊架 / Foundry ladle
+# Foundry crane, 2.9 m high: a timber post on a stone foot carries a slanting
+# jib that reaches forward to y -1.1, with an iron counterweight on its short
+# back end. Chains hold an iron yoke. pot is the big crucible between the
+# yoke's ends, .95 m across and .85 high, full to the brim with molten iron.
+# Its origin is the axis just below the rim, along X; the game mounts it at
+# (0, -1.1, 1.75) and tips it about X.
+def stone(m) = m | mat("crane stone", color=(.62,.62,.69), roughness=.9)
+def pale(m) = m | mat("crane stone top", color=(.82,.82,.86), roughness=.9, faces="top")
+def wood(m) = m | mat("crane timber", color=(.76,.48,.26), roughness=.85)
+def dark(m) = m | mat("crane beams", color=(.5,.31,.18), roughness=.9)
+def iron(m) = m | mat("crane iron", color=(.42,.46,.56), metallic=.55, roughness=.45)
+def steel(m) = m | mat("crane chain", color=(.72,.77,.87), metallic=.6, roughness=.35)
+def clay(m) = m | mat("crucible", color=(.55,.33,.29), roughness=.85)
+def melt(m) = m | mat("molten iron", color=(1,.55,.1), emissive=(1,.5,.08))
+def hot(m) = m | mat("molten heart", color=(1,.86,.35), emissive=(1,.8,.3))
+def len(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/len(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def bar(w,d,ax,ay,az,bx,by,bz) = aim(box(w,d,len(ax,ay,az,bx,by,bz)),ax,ay,az,bx,by,bz)
+
+root__foot = pale(stone(cone(.62,.5,.26,segs=8,z0=0) | rot(0,0,22.5) | move(0,.35,0)))
+root__post = wood(box(.24,.24,2.15,z0=.2,at=(0,.35,0)))
+root__bands = iron(box(.29,.29,.1,at=[(0,.35,.36),(0,.35,1.5)]))
+root__braces = dark(bar(.12,.12,.4,.35,.22,.08,.35,1.05) | mirror(x))
+# Jib: rises forward over the post; a strut holds it from below.
+root__jib = wood(bar(.2,.22,0,.98,2.12,0,-1.2,2.8))
+root__strut = dark(bar(.12,.12,0,.3,1.6,0,-.42,2.44))
+root__saddle = iron(box(.3,.3,.2,at=(0,.35,2.3)))
+root__weight = iron(box(.52,.36,.46,at=(0,.93,1.96)))
+root__sheave = iron(cyl(.17,.26,segs=8,axis=x,at=(0,-1.1,2.78)))
+# Chain and yoke; the ends of the yoke carry the pot.
+root__chain = steel(box(.07,.07,.32,at=(0,-1.1,2.55)))
+root__yoke = steel(box(.93,.1,.1,at=(0,-1.1,2.36)))
+root__arms = steel(bar(.08,.085,.43,-1.1,2.4,.54,-1.1,1.7) | mirror(x))
+
+pot__shell = clay(revolve([(.25,-.75),(.4,-.6),(.46,-.2),(.475,.1),(.4,.1),(.38,.0),(0,0)],segs=9))
+pot__hoop = iron(cone(.475,.485,.12,segs=9,at=(0,0,-.1)))
+pot__melt = melt(cyl(.4,.05,segs=9,at=(0,0,.035)))
+pot__heart = hot(cyl(.23,.02,segs=7,at=(.05,.04,.065)))
+pot__pins = steel(cyl(.075,.17,segs=6,axis=x,at=(.5,0,0)) | mirror(x))
+pot__lip = clay(extrude2d([(-.17,-.3),(.17,-.3),(.1,-.62),(-.1,-.62)],-.04,.1))
+pot__pour = melt(extrude2d([(-.11,-.27),(.11,-.27),(.055,-.63),(-.055,-.63)],.03,.115))
+
+# Preview only: the pot at its mount.
+preview__shell = pot__shell | move(0,-1.1,1.75)
+preview__hoop = pot__hoop | move(0,-1.1,1.75)
+preview__melt = pot__melt | move(0,-1.1,1.75)
+preview__heart = pot__heart | move(0,-1.1,1.75)
+preview__lip = pot__lip | move(0,-1.1,1.75)
+preview__pour = pot__pour | move(0,-1.1,1.75)

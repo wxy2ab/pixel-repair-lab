@@ -1,4 +1,5 @@
-// Render after models:build. Rows follow HERO_ORDER, columns follow the four growth stages.
+// Render after models:build. portraits.webp: rows follow HERO_ORDER, columns follow the four growth stages.
+// rivals.webp: one row in RIVAL_ORDER. Name a sheet (heroes or rivals) to draw only that one.
 import { existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -6,6 +7,7 @@ import { build } from 'esbuild'
 import { chromium } from 'playwright'
 
 const game = new URL('../src/web/minigames/hero-towers/', import.meta.url)
+const sheets = process.argv[2] ? [process.argv[2]] : ['heroes', 'rivals']
 const { outputFiles } = await build({
   stdin: {
     resolveDir: fileURLToPath(game),
@@ -14,6 +16,8 @@ const { outputFiles } = await build({
       import { HEROES, HERO_ORDER } from './hero'
       import { growthModel, heroGrowthStage } from './heroGrowth'
       import { ModelLibrary } from './models'
+      import { WING_MOUNT } from './bosslook'
+      import { RIVAL_ORDER } from './rivals'
       import shapes from './sculpts.generated.json'
 
       // Fit the fully equipped hero once so the framing stays fixed across level changes.
@@ -39,11 +43,19 @@ const { outputFiles } = await build({
         camera.updateProjectionMatrix()
       }
 
-      export function draw() {
-        const tile = 256, levels = [1, 5, 10, 15]
+      // How much of a rival's height its picture shows, from the top: faces for those who have one, all of the rest.
+      const BUST = { vaulter: .8, softfist: .78, nightwalker: .82, titan: .62, copperman: .74, badger: .74, harpooner: .74, puppet: .7,
+        exorcist: .7, mirrormage: .82, swordsaint: .66 }
+      // Which way each one turns, so its trademark faces the viewer.
+      const TURN = { ironhide: .55, salamander: .7, testudo: .62, kite: .25, vaulter: -.3, harpooner: -.35, swordsaint: -.3, exorcist: .35, pavise: .28,
+        ironwing: .5, spellmoth: .3 }
+      // What flies flat is held up to be seen, wings folded up this far.
+      const TILT = { kite: .8, ironwing: .62, spellmoth: .85 }, WINGS = { ironwing: .62, spellmoth: .34 }
+
+      function studio(tile, columns, rows) {
         const canvas = document.createElement('canvas')
-        canvas.width = tile * levels.length
-        canvas.height = tile * HERO_ORDER.length
+        canvas.width = tile * columns
+        canvas.height = tile * rows
         const ctx = canvas.getContext('2d', { willReadFrequently: true })
         ctx.imageSmoothingQuality = 'high'
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
@@ -69,7 +81,48 @@ const { outputFiles } = await build({
           stand.add(obj)
           return obj
         }
+        const dispose = () => { library.dispose(); solid.dispose(); glow.dispose(); renderer.dispose() }
+        return { canvas, ctx, renderer, camera, scene, stand, library, mount, dispose }
+      }
 
+      export function rivals() {
+        const tile = 160
+        const { canvas, ctx, renderer, camera, scene, stand, library, mount, dispose } = studio(tile, RIVAL_ORDER.length, 1)
+        for (const [column, id] of RIVAL_ORDER.entries()) {
+          stand.clear()
+          stand.rotation.set(TILT[id] ?? 0, TURN[id] ?? .22, 0)
+          const wing = WING_MOUNT[id]
+          mount(id, wing ? 'body' : 'root')
+          if (wing) for (const side of [1, -1]) {
+            const g = mount(id, 'wing')
+            g.position.set(wing[0] * side, wing[1], wing[2])
+            g.rotation.z = (WINGS[id] ?? -.12) * side
+            g.scale.x = side
+          }
+          frame(stand, camera)
+          const show = BUST[id] ?? 1
+          if (show < 1) {
+            const side = (camera.top - camera.bottom) * show
+            const middle = (camera.left + camera.right) / 2
+            camera.bottom = camera.top - side
+            camera.left = middle - side / 2
+            camera.right = middle + side / 2
+            camera.updateProjectionMatrix()
+          }
+          renderer.render(scene, camera)
+          ctx.drawImage(renderer.domElement, column * tile, 0, tile, tile)
+          const pixels = ctx.getImageData(column * tile, 0, tile, tile).data
+          let opaque = 0
+          for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) opaque++
+          if (opaque < tile * tile * .15) throw Error('Empty portrait: ' + id)
+        }
+        dispose()
+        return canvas.toDataURL('image/webp', .92)
+      }
+
+      export function heroes() {
+        const tile = 256, levels = [1, 5, 10, 15]
+        const { canvas, ctx, renderer, camera, scene, stand, mount, dispose } = studio(tile, levels.length, HERO_ORDER.length)
         for (const [row, id] of HERO_ORDER.entries()) {
           stand.clear()
           stand.rotation.y = .18
@@ -96,10 +149,7 @@ const { outputFiles } = await build({
             if (opaque < tile * tile * .1) throw Error('Empty portrait: ' + id + ' level ' + level)
           }
         }
-        library.dispose()
-        solid.dispose()
-        glow.dispose()
-        renderer.dispose()
+        dispose()
         return canvas.toDataURL('image/webp', 1)
       }
     `,
@@ -112,11 +162,13 @@ const browser = await chromium.launch({ channel, args: ['--use-angle=swiftshader
 try {
   const page = await browser.newPage({ offline: true })
   await page.addScriptTag({ content: outputFiles[0].text })
-  const encoded = await page.evaluate(() => window.portraits.draw())
-  if (!encoded.startsWith('data:image/webp;base64,')) throw Error('WebP unavailable')
-  const target = new URL('portraits.webp', game)
-  await writeFile(target, Buffer.from(encoded.split(',')[1], 'base64'))
-  console.log('Rendered hero portraits to ' + fileURLToPath(target))
+  for (const sheet of sheets) {
+    const encoded = await page.evaluate(name => window.portraits[name](), sheet)
+    if (!encoded.startsWith('data:image/webp;base64,')) throw Error('WebP unavailable')
+    const target = new URL(sheet === 'heroes' ? 'portraits.webp' : 'rivals.webp', game)
+    await writeFile(target, Buffer.from(encoded.split(',')[1], 'base64'))
+    console.log('Rendered ' + sheet + ' to ' + fileURLToPath(target))
+  }
 } finally {
   await browser.close()
 }

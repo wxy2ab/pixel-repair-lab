@@ -87,7 +87,7 @@ const emblems: Record<string,string> = {
   dragonKing:'dragon', waveKills:'wave', critical:'follow', chain:'chainLightning', early:'fast', rush:'rally',
   flawless:'barracks', lastLife:'heart', noDeath:'halo', comeback:'blessing', bareHands:'sword',
   upgrades:'plus', specs:'gear', training:'star', repairs:'repair', walls:'barricade', wallKinds:'fortress',
-  siege:'cannon', launch:'balloon', rats:'ratnest', gathered:'coin', unjam:'ice', wood:'axe',
+  castle:'castle', siege:'cannon', launch:'balloon', rats:'ratnest', gathered:'coin', unjam:'ice', wood:'axe',
   casts:'wand', spellbook:'mage', whirlwind:'whirlwind', arrowRain:'arrowRain', timeWarp:'timeWarp',
   overclock:'overclock', angels:'angels', wildCall:'wildCall', dragon:'dragon', duelist:'sword', victors:'flag',
   stars:'star', hardWins:'archwall', expertWins:'fortress', sides:'reinforce', trials:'sword',

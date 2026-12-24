@@ -158,8 +158,12 @@ progress::-webkit-progress-value { background:#f6bd45 }
 .intel .ht-strip > * { grid-template-rows:12px minmax(0,1fr) 0 }
 .intel .ht-strip small { display:none }
 .dossier .intel p { display:flex; flex-wrap:wrap; gap:3px 12px; margin:7px 0 0; font-size:.86rem; line-height:1.5; color:#d9e2f0 }
+.dossier .intel-rivals > span { display:inline-flex; align-items:center; gap:4px }
+.dossier .intel-rivals > span:first-child { color:#ff9f8a; font-weight:700 }
+.dossier .ht-wonder-line { margin-top:7px; font-size:.88rem; font-weight:700 }
+.setup-map > .ht-wonder-line { justify-self:start; font-weight:700 }
 .intel p span { display:inline-flex; align-items:center; gap:4px; white-space:nowrap }
-.intel p i { width:9px; height:9px; border-radius:3px; background:var(--d) }
+.intel p [data-demand] i { width:9px; height:9px; border-radius:3px; background:var(--d) }
 .setup { grid-template-columns:1.22fr 1fr; width:min(1030px,100%); gap:clamp(18px,3vw,46px) }
 .preview { display:block; width:100%; max-height:50vh; background:#101a2a; border:2px solid #af9562; border-radius:10px; margin-block:14px }
 .map-facts { color:#ffdc72 }

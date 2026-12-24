@@ -128,7 +128,10 @@ test('late drills retain existing resistances and old saves keep their original 
   const opts = { seed:719, biome:'meadow', lanes:1 } as const
   const current = endlessLevel(opts)
   const old = endlessLevel(opts,'normal',true,true,true,true,false)
-  assert.deepEqual(current.map,old.map)
+  // Only the wonder that a new map keeps for the hero has made room for itself since then.
+  assert.deepEqual(endlessLevel(opts,'normal',true,true,true,true,true,true,false).map,old.map)
+  assert.ok(current.map.wonder && !old.map.wonder)
+  assert.deepEqual([current.map.paths,current.map.pads],[old.map.paths,old.map.pads])
   for (const [kind, debut, ability] of [
     ['drummer',51,'march'], ['mosshulk',61,'warcry'], ['wraith',71,'veil'],
     ['gargoyle',81,'march'], ['raider',91,'warcry'], ['wolf',101,'march'],

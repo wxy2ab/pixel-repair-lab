@@ -69,6 +69,9 @@ const book: Record<Group, Entry[]> = {
     ['gathered',500,'开山致富','Prospector','采集资源获得 500 金币。','Earn 500 gold from harvesting.'],
     ['unjam',10,'重见天日','Back in Action','解除 10 次冰封、碎石或封印。','Clear 10 freezes, rubble piles or seals.'],
     ['wood',25,'林间伐木人','Lumberjack','采伐 25 棵树。','Harvest 25 trees.'],
+    ['castle',1,'有钱任性','Money to Burn','第一次升级城堡，建成 2 级的铁卫城楼。','Upgrade the castle for the first time, to a tier 2 Ironwatch Gate.'],
+    ['castle',2,'富可敌国','Richer Than Kings','一场战斗里把城堡升到 3 级，建成王家要塞。','Raise the castle to tier 3, the Royal Citadel, in one battle.'],
+    ['castle',3,'我的城堡真好看','My Castle Is Gorgeous','一场战斗里把城堡升到 4 级，建成天穹王城。','Raise the castle to tier 4, the Skycrown Castle, in one battle.'],
   ],
   heroes: [
     ['heroKills',100,'亲赴前线','Frontliner','英雄亲手击杀 100 名敌人。','Score 100 hero kills.'],

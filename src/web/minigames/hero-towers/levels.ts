@@ -8,14 +8,17 @@ import { CAMPAIGN_ROUTES } from './routeAtlas'
 import type { SceneStyle, Site } from './scenery'
 import { SITE_BY_KEY } from './sites'
 import { paceWaves } from './pacing'
-import { climb, HEADCOUNT, toughness, vigorOf } from './strength'
-import { isTiny, THREAT } from './threat'
+import { isRival } from './rivals'
+import { armiesOf, marshalRivals, RIVAL_START } from './rivalWaves'
+import { armyOf, climb, vigorOf } from './strength'
+import { isTiny, roleOf, THREAT, type Role } from './threat'
 import { TOWER_ORDER } from './towers'
+import { WONDERS } from './wonders'
 import { tx, type CastleStyle, type Difficulty, type LevelDef, type MapDef, type MapEvent, type SpawnGroup, type Text, type TowerKind,
   type WaveDef } from './types'
 
 export const LEVEL_COUNT = CHAPTERS.length * CHAPTER_SIZE
-export { isTiny, THREAT }
+export { isTiny, roleOf, THREAT, type Role }
 /** Which enemies each faction likes to field; chapters pick a faction. */
 export const FACTIONS: Record<string, Record<string, number>> = {
   goblin: { grunt: 3, rat: 3, wolf: 2, orc: 3, boarrider: 3, crossbow: 2, medic: 1, drummer: 2, bat: 1, knight: 1, shaman: 1, crow: 1, pikeling: 4 },
@@ -213,15 +216,6 @@ const ELITE_FROM: Record<Difficulty, number> = { easy: 46, normal: 32, hard: 24,
 /** Cave routes (index into map.paths) and the wave on which each opens. */
 interface CaveLane { path: number; wave: number }
 
-/** What a unit does in the column: swarms, fast runners, the main body, escorts that guard a tougher ally, and heavies. */
-export type Role = 'swarm' | 'fast' | 'body' | 'escort' | 'heavy'
-export function roleOf(kind: string): Role {
-  const def = ENEMIES[kind]
-  if (def.escort || kind === 'duskmarshal') return 'escort'
-  if (def.traits.includes('swarm')) return 'swarm'
-  if ((THREAT[kind] ?? 2) >= 7 || def.traits.includes('tank')) return 'heavy'
-  return def.speed >= 1.5 ? 'fast' : 'body'
-}
 interface Batch { kind: string; amount: number; gap: number; role: Role }
 
 /** Turns a wave's batches into spawn groups in the chosen formation; returns them and when the column has marched out. */
@@ -353,7 +347,7 @@ function buildWaves(n: number, flavour: Record<string, number>, bossPlan: BossPl
   const count = waveCount(n)
   // Commanders have a dedicated formation. Keep them out of the automatic
   // debut groups, particularly when reconstructing a pre-tactics save.
-  const unlocked = Object.keys(ENEMY_UNLOCK).filter(k => ENEMY_UNLOCK[k] <= n && !HORDE_COMMANDERS.includes(k) && !SPECIALISTS.includes(k))
+  const unlocked = Object.keys(ENEMY_UNLOCK).filter(k => ENEMY_UNLOCK[k] <= n && !HORDE_COMMANDERS.includes(k) && !SPECIALISTS.includes(k) && !isRival(k))
   // Splash counters take existing marching slots after the wave budget and reserves are final.
   const newest = unlocked.filter(k => ENEMY_UNLOCK[k] === n && !ENEMIES[k].absorb && !ENEMIES[k].ward)
   let early = false
@@ -714,9 +708,9 @@ export function chapterScenery(n: number) {
 
 // The map does not depend on the difficulty, so every difficulty of a level shares one.
 const maps = new Map<string, MapDef>()
-function mapFor(n: number, duels: boolean): MapDef {
+function mapFor(n: number, duels: boolean, wonder: boolean): MapDef {
   const routes = duels ? CAMPAIGN_ROUTES[n] : undefined
-  const key = (routes ? 'atlas:' : 'template:') + n
+  const key = (routes ? 'atlas:' : 'template:') + n + (wonder ? ':wonder' : '')
   const hit = maps.get(key)
   if (hit) return hit
   const region = chapterIndex(n), stage = chapterLevel(n)
@@ -725,7 +719,7 @@ function mapFor(n: number, duels: boolean): MapDef {
   const pads = Math.min(16, 9 + Math.floor(n / 6)) + (n > 30 ? 1 : 0) + (TEMPLATE_PATHS[template] - 1) * 2 + caves
   const map = buildMap({ level: n, template, routes, mirrorX: (n + region) % 3 === 2, mirrorZ: n % 2 === 0, pads,
     seed: 9173 + n * 7919, caves, detours: DETOUR_LEVELS.has(n) ? 1 : 0, neutral: NEUTRAL_LEVELS[n] ?? 0, ruins: ruinCount(n),
-    raise: RAISE_LEVELS.has(n) ? 2 : 0, sink: SINK_LEVELS.has(n) ? (n > 40 ? 2 : 1) : 0, ...chapterScenery(n) })
+    raise: RAISE_LEVELS.has(n) ? 2 : 0, sink: SINK_LEVELS.has(n) ? (n > 40 ? 2 : 1) : 0, wonder: wonder && WONDERS[n] ? n : undefined, ...chapterScenery(n) })
   maps.set(key, map)
   return map
 }
@@ -752,14 +746,16 @@ const cache = new Map<string, LevelDef>()
 export function clearLevelCache() {
   cache.clear()
 }
-export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = false, antiSplash = !legacy, tactics = antiSplash, duels = tactics, reinforced = duels, paced = reinforced): LevelDef {
-  const key = n + ':' + difficulty + (legacy ? ':legacy' : '') + (antiSplash ? '' : ':original') + (tactics ? ':tactics' : '') + (duels ? ':duels' : '') + (reinforced ? ':reinforced' : '') + (paced ? ':paced' : '')
+export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = false, antiSplash = !legacy, tactics = antiSplash, duels = tactics, reinforced = duels, paced = reinforced, rivals = paced): LevelDef {
+  // Below the first rival nothing changes, and a battle saved there is the same under either rule.
+  rivals &&= n >= RIVAL_START
+  const key = n + ':' + difficulty + (legacy ? ':legacy' : '') + (antiSplash ? '' : ':original') + (tactics ? ':tactics' : '') + (duels ? ':duels' : '') + (reinforced ? ':reinforced' : '') + (paced ? ':paced' : '') + (rivals ? ':rivals' : '')
   const hit = cache.get(key)
   if (hit) return hit
   const tune = DIFFICULTIES[difficulty]
   const region = chapterIndex(n), chapter = CHAPTERS[region], stage = chapterLevel(n)
   const rng = seeded(9173 + n * 7919)
-  const map = mapFor(n, duels)
+  const map = mapFor(n, duels, rivals)
   const count = waveCount(n)
   const events: MapEvent[] = []
   const taken = new Set<number>()
@@ -784,7 +780,7 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = 
   // New battles on hard and expert are normal's, with a few more enemies who are all tougher. DIFFICULTY_TUNE set in at
   // full from the first waves, so the opening was the hardest part of a level and its last waves the easiest.
   const veteran = paced ? 1 : veteranFactor(n, difficulty, legacy)
-  const army = paced ? { count: HEADCOUNT[difficulty], hp: toughness(n, difficulty) } : tune
+  const army = paced ? armyOf(n, difficulty, rivals) : tune
   const density = (legacy ? LEGACY_OPENING.density[n - 1] : undefined) ?? LEVEL_TUNE[n - 1] ?? 1
   const tuneF = density * roadFactor(map) * veteran
   const airdrops = AIRDROP_LEVELS.has(n)
@@ -811,6 +807,7 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = 
     const front = wave.groups.filter(g => roleOf(g.kind) === 'heavy')
     return Math.max(0, ...front.map(g => g.delay)) + .5
   })
+  if (rivals) marshalRivals(waves, n)
   if (paced) {
     paceWaves(waves, n)
     const vigor = vigorOf(n, difficulty)
@@ -820,7 +817,7 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = 
   const supplies = (tactics ? n === 47 ? 20 : n === 64 ? 40 : 0 : 0) + (duels ? ROAD_SUPPLIES[n] ?? 0 : 0)
   const level: LevelDef = {
     ...(legacy && { legacy: true }),
-    antiSplash, tactics, duels, reinforced, paced,
+    antiSplash, tactics, duels, reinforced, paced, ...(rivals && { rivals, armies: armiesOf(n) }),
     number: n,
     title: tx(`${chapter.name.zh} · ${stage.name.zh}`, `${chapter.name.en} · ${stage.name.en}`),
     difficulty,

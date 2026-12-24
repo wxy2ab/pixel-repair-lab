@@ -1,0 +1,41 @@
+# title 掘地工兵 / Tunnel Sapper
+# Short mole in a miner's helmet, 1.00 m to the tip of the drill on its back.
+# Metres, Z up, facing -Y, feet on Z=0. Yellow helmet with a big lit lamp,
+# round goggles over a pink nose, brown overalls and two broad steel digging
+# claws held out in front. The drill is three stacked cones, each turned a
+# little further, so the spiral shows from above.
+def yellow(m) = m | mat("miner helmet", color=(1,.78,.14), roughness=.6)
+def amber(m) = m | mat("helmet shade", color=(.93,.55,.1), roughness=.7)
+def fur(m) = m | mat("mole fur", color=(.5,.42,.46), roughness=.95)
+def pink(m) = m | mat("mole nose", color=(1,.55,.55), roughness=.7)
+def brown(m) = m | mat("overalls", color=(.62,.4,.22), roughness=.9)
+def leather(m) = m | mat("leather", color=(.42,.26,.17), roughness=.9)
+def steel(m) = m | mat("claw steel", color=(.88,.91,.96), metallic=.6, roughness=.3)
+def iron(m) = m | mat("drill groove", color=(.5,.55,.66), metallic=.55, roughness=.5)
+def glass(m) = m | mat("goggles", color=(.35,.75,.85), roughness=.3)
+def glow(m) = m | mat("helmet lamp", color=(1,.85,.3), emissive=(1,.75,.2))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__feet = leather(box(.17,.25,.1) | rot(0,0,14) | move(.14,-.06,.05) | mirror(x))
+root__body = brown(revolve([(.25,.07),(.31,.2),(.25,.42),(.15,.52)],segs=6) | scale(1,.92,1))
+# Head sunk between the shoulders, goggles tipped up past the helmet's brim.
+root__head = fur(cone(.22,.25,.22,segs=6) | move(0,-.09,.54))
+root__snout = fur(cone(.17,.07,.26,segs=6) | rot(90,0,0) | rot(6,0,0) | move(0,-.38,.47))
+root__nose = pink(revolve([(0,-.05),(.065,0),(0,.05)],segs=6) | rot(90,0,0) | move(0,-.52,.46))
+root__rims = steel(cyl(.105,.09,segs=8) | rot(58,0,0) | move(.115,-.32,.59) | mirror(x))
+root__goggles = glass(cone(.075,.06,.03,segs=6) | rot(58,0,0) | move(.115,-.37,.62) | mirror(x))
+root__helmet = yellow(revolve([(.29,0),(.26,.13),(.13,.23),(0,.25)],segs=8) | rot(-8,0,0) | move(0,-.02,.665))
+root__brim = amber(extrude2d([(-.3,.1),(-.33,-.04),(-.2,-.22),(0,-.27),(.2,-.22),(.33,-.04),(.3,.1)],-.025,.025) | rot(-4,0,0) | move(0,-.06,.685))
+root__socket = iron(cyl(.09,.08,segs=6) | rot(60,0,0) | move(0,-.25,.82))
+root__lamp = glow(cone(.095,.07,.05,segs=8) | rot(60,0,0) | move(0,-.3,.85))
+# Sleeves and broad digging claws, spread flat in front of the body.
+root__arms = brown(limb(.11,.09,5,.24,-.02,.42,.37,-.24,.32) | mirror(x))
+root__claws = steel(extrude2d([(-.1,.08),(.1,.08),(.15,-.06),(.13,-.28),(.06,-.12),(.0,-.33),(-.05,-.12),(-.13,-.26),(-.14,-.05)],-.03,.03) | rot(16,0,0) | rot(0,-12,4) | move(.37,-.32,.3) | mirror(x))
+# Drill on the back, thread by thread.
+def turn(m,a) = m | rot(0,0,a) | rot(-15,0,0) | move(0,.27,.36)
+root__pack = leather(turn(cone(.17,.2,.14,segs=6) | move(0,0,-.02), 0))
+root__bite = steel(turn(cone(.2,.135,.17,segs=5) | move(0,0,.135), 0) | add(turn(cone(.1,0,.24,segs=5) | move(0,0,.54), 60)))
+root__groove = iron(turn(cone(.16,.085,.2,segs=5) | move(0,0,.32), 32))

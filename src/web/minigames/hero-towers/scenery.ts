@@ -7,7 +7,8 @@
 import type { ChapterLook } from './chapters'
 import { distanceToPaths, distanceToSegment, edgeAt, noise2, PAD_RADIUS, ROAD_HALF, seeded, smoothstep } from './geo'
 import type { Biome, Bridge, CastleLayout, CastleStyle, Cave, Decor, Detour, EdgeLine, Entrance, EntranceKind, Feature, Fluid, Mood, Patch, PatchKind, Point, Pool,
-  ResourceKind, ResourceNode, River, SceneDef, Text, Tint, TownWall, Vignette, VignetteKind, Weather, RoadKind } from './types'
+  ResourceKind, ResourceNode, River, SceneDef, Text, Tint, TownWall, Vignette, VignetteKind, Weather, RoadKind, WonderPlace } from './types'
+import { WONDERS, type WonderDef } from './wonders'
 
 /** Props the hero can chop or quarry: kind, trunk radius, height, hits needed and gold at level 1. */
 export const HARVEST: Record<string, { kind: ResourceKind; r: number; h: number; hits: number; gold: number }> = {
@@ -203,8 +204,12 @@ export interface SceneInput {
   pads: Point[]; castle: Point & { rot: number }; starts: Point[]
   riverside?: RiversidePlan | null
   wall?: TownWall | null
+  /** Key of the wonder to find room for, see wonders.ts. */
+  wonder?: number
 }
-export interface PlannedScene { decor: Decor[]; nodes: ResourceNode[]; vignettes: Vignette[]; entrances: Entrance[]; scene: SceneDef; reach?: EdgeLine }
+export interface PlannedScene { decor: Decor[]; nodes: ResourceNode[]; vignettes: Vignette[]; entrances: Entrance[]; scene: SceneDef; reach?: EdgeLine
+  /** Where the map's wonder stands, and the pads its allies will use. */
+  wonder?: { spots: WonderPlace[]; pads: Point[] } }
 export type Spot = { x: number; z: number; r: number; rot: number }
 type ItemKind = 'land' | 'feature' | 'grove' | 'frame'
 interface Item { x: number; z: number; r: number; kind: ItemKind; i: number }
@@ -325,8 +330,11 @@ export function planScene(input: SceneInput, site: Site, style: SceneStyle = PLA
   k.giants(style.giants ?? site.giants, k.hasBackdrop && !style.giants)
   k.mountainside()
   k.frame()
+  const wonder = input.wonder ? k.placeWonder(WONDERS[input.wonder]) : undefined
   k.placeVignettes(company(site.vignettes ?? DEFAULT_VIGNETTES[input.biome], input.biome, input.level))
-  return k.finish()
+  const scene = k.finish()
+  if (wonder) scene.wonder = wonder
+  return scene
 }
 
 function makeHeap() {
@@ -2002,6 +2010,78 @@ export class Planner {
     const road = Math.min(this.at(this.road, p.x, p.z), distanceToPaths(p, this.input.paths)) - ROAD_HALF - .25
     const room = Math.min(road, this.at(this.pad, p.x, p.z) - PAD_RADIUS - .3, this.at(this.wet, p.x, p.z) - .2, hyp(p, this.input.castle) - 3.4)
     return SCENE_SIZES.find(s => room >= SCENE_REACH * s && !this.fixedNear(p, SCENE_REACH * s)) ?? SCENE_SIZES[SCENE_SIZES.length - 1]
+  }
+  /** Room beside the road for every spot of the map's wonder, close to the part of the road it asks for. It stands rather on the
+   * far side, where neither road nor towers hide it, and where most roads run together. Trees in the way are felled; a landmark,
+   * water, a pad or another road is not. Nor is the piece of road an earthquake will close: nobody walks there afterwards. On a map
+   * with several roads each spot picks its own, unless one push has to carry on to the next. Draws nothing from the scenery's
+   * random numbers. */
+  placeWonder({ spots: wanted, play }: WonderDef) {
+    const chained = play.kind === 'domino' || play.kind === 'pair'
+    const { paths, lanes, castle, detours } = this.input
+    const roads = paths.slice(0, lanes), spots: WonderPlace[] = [], pads: Point[] = []
+    const closes = (lane: number, i: number) => detours.some(d => d.base === lane && i > d.from - 3 && i < d.to + 3)
+    const inside = (p: Point, m: number) => p.x > m && p.x < this.W - m && p.z > m && p.z < this.H - m
+    const padAt = (p: Point) => inside(p, 1.6) && this.at(this.road, p.x, p.z) >= ROAD_HALF + PAD_RADIUS + .3 && this.at(this.road, p.x, p.z) <= 4.6
+      && this.at(this.pad, p.x, p.z) >= PAD_RADIUS * 2 + .5 && this.at(this.keep, p.x, p.z) >= PAD_RADIUS && hyp(p, castle) >= 4.6
+      && this.at(this.wet, p.x, p.z) >= PAD_RADIUS + .3 && !this.fixedNear(p, PAD_RADIUS) && pads.every(q => hyp(p, q) >= 3)
+    /** A place for an ally's tower beside a spot. */
+    const padBeside = (c: Point, r: number) => {
+      let best: Point | null = null, bestD = Infinity
+      for (let d = r + PAD_RADIUS + .15; d <= r + PAD_RADIUS + 3; d += .35) for (let a = 0; a < 24; a++) {
+        const p = { x: c.x + Math.cos(a / 12 * Math.PI) * d, z: c.z + Math.sin(a / 12 * Math.PI) * d }
+        if (!padAt(p) || spots.some(s => hyp(s, p) < s.r + PAD_RADIUS + .2)) continue
+        const cost = d + this.crowd(p, PAD_RADIUS) * .2 + Math.abs(this.at(this.road, p.x, p.z) - 3) * .3
+        if (cost < bestD) { bestD = cost; best = p }
+      }
+      return best
+    }
+    for (const want of wanted) {
+      type Seat = { x: number; z: number; r: number; lane: number; i: number; score: number }
+      let seat: Seat | undefined, pad: Point | null = null
+      for (const [shrink, reach] of [[1, .14], [.85, .2], [.72, .3], [.62, .45]]) {
+        const r = want.r * shrink, seats: Seat[] = []
+        for (let lane = 0; lane < (chained ? 1 : lanes); lane++) for (let road = roads[lane], end = road.length - 1, i = Math.max(4, Math.round((want.at - reach) * end)); i <= Math.min(end - 4, (want.at + reach) * end); i += 2) {
+          if (closes(lane, i)) continue
+          const p = road[i], a = road[i - 2], b = road[i + 2], l = hyp(a, b) || 1, dx = (b.x - a.x) / l, dz = (b.z - a.z) / l
+          const traffic = roads.filter(o => o !== road && distanceToPaths(p, [o]) < 1.2).length
+          for (const side of [-1, 1]) for (const off of [0, .5, 1, 1.7, 2.5]) {
+            const d = ROAD_HALF + r * .9 + .15 + off, x = p.x - dz * d * side, z = p.z + dx * d * side, c = { x, z }
+            if (!inside(c, r * .8 + .2) || this.at(this.road, x, z) < ROAD_HALF + r * .9 + .1 || this.at(this.pad, x, z) < PAD_RADIUS + r + .05) continue
+            if (this.at(this.keep, x, z) < r * .8 || this.at(this.wet, x, z) < r * .85 || this.fixedNear(c, r * .85)) continue
+            if (spots.some(s => hyp(s, c) < s.r + r + 1.4) || pads.some(q => hyp(q, c) < PAD_RADIUS + r + .2)) continue
+            seats.push({ x, z, r, lane, i, score: -Math.abs(i / end - want.at) * 26 - off * 1.1 - this.crowd(c, r) * .22 + (z < p.z ? 1.5 : 0) + traffic * 1.4 - lane * .1 })
+          }
+        }
+        seats.sort((a, b) => b.score - a.score)
+        const good = seats.find(s => !want.pad || padBeside(s, s.r))
+        if (good) { seat = good; if (want.pad) pad = padBeside(good, good.r); break }
+        // Without room for the ally's tower a smaller seat elsewhere may still have some.
+        seat ??= seats[0]
+      }
+      if (!seat) throw new Error(`No room for the wonder of level ${this.input.level}`)
+      const road = roads[seat.lane], p = road[seat.i], gap = hyp(p, seat), off = seat.r * .8 + .4
+      let along = 0
+      for (let i = 1; i <= seat.i; i++) along += hyp(road[i - 1], road[i])
+      const clear = (c: Point, r: number) => {
+        const doomed: Item[] = []
+        this.near(c.x, c.z, r + 4, item => { if ((item.kind === 'grove' || item.kind === 'frame') && hyp(item, c) < r + item.r * .7) doomed.push(item) })
+        for (const item of doomed) this.removeItem(item)
+        this.addItem({ x: c.x, z: c.z, r, kind: 'feature', i: -1 })
+      }
+      clear(seat, seat.r + .15)
+      const place: WonderPlace = { x: round(seat.x), z: round(seat.z), r: round(seat.r), path: seat.lane, along: round(along), pad: -1,
+        rot: round(Math.max(-1.1, Math.min(1.1, Math.atan2(p.x - seat.x, p.z - seat.z)))),
+        stand: { x: round(seat.x + (p.x - seat.x) / gap * off), z: round(seat.z + (p.z - seat.z) / gap * off) } }
+      if (pad) {
+        clear(pad, PAD_RADIUS + .2)
+        this.stamp(this.pad, pad.x, pad.z, 12)
+        place.pad = pads.length
+        pads.push({ x: round(pad.x), z: round(pad.z) })
+      }
+      spots.push(place)
+    }
+    return { spots, pads }
   }
   /** Ambient scenes in spots that suit them: woodcutters at a grove's edge, frogs by the water, goblins by crystals. */
   placeVignettes(order: VignetteKind[]) {

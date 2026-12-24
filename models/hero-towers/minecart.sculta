@@ -1,0 +1,44 @@
+# title 矿石车 / Ore cart
+# Wooden ore cart on four wheels, 1.03 m wide over the hubs, 1.36 long along Y
+# and .8 high, front to -Y. The flared tub is open and shows a dark floor when it is empty;
+# the wheels stick out at the sides and below the front, so they stay in view
+# from above. ore is the heap that fills it: grey-blue rocks with glowing cyan
+# and violet crystals. Its origin is the middle of its underside; the game
+# mounts it at (0, 0, .35) and scales it from nothing to full.
+def wood(m) = m | mat("ore cart wood", color=(.8,.52,.28), roughness=.85)
+def deep(m) = m | mat("ore cart inside", color=(.38,.24,.17), roughness=.95)
+def beam(m) = m | mat("ore cart beams", color=(.5,.31,.18), roughness=.9)
+def iron(m) = m | mat("ore cart iron", color=(.52,.57,.68), metallic=.55, roughness=.45)
+def dark(m) = m | mat("ore cart wheels", color=(.34,.36,.46), metallic=.55, roughness=.5)
+def gold(m) = m | mat("ore cart hubs", color=(1,.78,.3), metallic=.6, roughness=.35)
+def rock(m) = m | mat("ore rock", color=(.5,.51,.66), roughness=.9)
+def pale(m) = m | mat("ore rock light", color=(.7,.71,.82), roughness=.9)
+def cyan(m) = m | mat("cyan crystal", color=(.35,.95,1), emissive=(.2,.6,.66), roughness=.35)
+def violet(m) = m | mat("violet crystal", color=(.78,.48,1), emissive=(.4,.2,.6), roughness=.35)
+# A flared box: half sizes w and l at the bottom, k times that at the top.
+def tub(w,l,k,z0,z1) = cone(1,k,z1-z0,segs=4) | rot(0,0,45) | scale(w*sqrt(2),l*sqrt(2),1) | move(0,0,(z0+z1)/2)
+
+root__tub = wood(tub(.36,.55,1.2,.24,.76)) | cut(deep(tub(.3,.49,1.235,.33,.86)))
+root__rim = iron(extrude2d([(-.45,-.68),(.45,-.68),(.45,.68),(-.45,.68)],.7,.8,holes=[[(-.36,-.59),(.36,-.59),(.36,.59),(-.36,.59)]]))
+# Iron straps up the front, the back and both sides.
+root__straps = iron(box(.09,.03,.5) | rot(12,0,0) | move(.2,-.612,.48) | mirror(x) | mirror(y))
+root__straps2 = iron(box(.03,.12,.5) | rot(0,7.9,0) | move(.402,0,.48) | mirror(x))
+root__beams = beam(box(.12,1.2,.1,at=(.26,0,.21)) | mirror(x))
+root__wheels = dark(cyl(.2,.1,segs=8,axis=x) | rot(22.5,0,0) | move(.425,-.43,.1848) | mirror(x) | mirror(y))
+root__hubs = gold(cone(.08,.03,.05,segs=4) | rot(0,90,0) | move(.49,-.43,.1848) | mirror(x) | mirror(y))
+
+ore__heap = rock(tub(.3,.49,1.17,0,.4))
+ore__mound = rock(cone(1,.5,.24,segs=7) | scale(.36,.58,1) | move(0,-.01,.47))
+def lump(r,h,a,b) = cone(r,r*.62,h,segs=5) | rot(a,b,0)
+ore__lumps = pale(lump(.17,.2,14,-14) | move(-.14,-.4,.44) | add(lump(.17,.18,-12,16) | move(.17,.02,.52)) | add(lump(.15,.17,-10,-20) | move(-.16,.38,.46)))
+# Most crystals lean back, across the line of sight, so they show their length.
+def shard(r,h,a,b,px,py,pz) = cone(r,0,h,segs=5,z0=0) | rot(a,b,0) | move(px,py,pz)
+ore__cyan = cyan(shard(.11,.5,-26,28,.1,-.36,.38) | add(shard(.11,.5,-30,-26,-.08,-.02,.42)) | add(shard(.09,.4,-34,16,.14,.3,.4)))
+ore__violet = violet(shard(.11,.5,-22,-8,-.03,-.24,.42) | add(shard(.1,.44,-34,24,.1,.08,.44)) | add(shard(.09,.38,-38,-14,-.02,.3,.42)))
+
+# Preview only: the heap at its mount.
+preview__heap = ore__heap | move(0,0,.35)
+preview__mound = ore__mound | move(0,0,.35)
+preview__lumps = ore__lumps | move(0,0,.35)
+preview__cyan = ore__cyan | move(0,0,.35)
+preview__violet = ore__violet | move(0,0,.35)

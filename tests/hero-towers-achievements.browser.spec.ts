@@ -5,13 +5,13 @@ const url = '/games/hero-towers/index.html'
 test.use({ launchOptions:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']} })
 test.setTimeout(120_000)
 
-test('the hall has a searchable hundred medals, secret clues, imported records and dated history on a phone', async ({page}) => {
+test('the hall has a searchable list of medals, secret clues, imported records and dated history on a phone', async ({page}) => {
   await page.setViewportSize({width:390,height:844})
   await page.goto(url)
   const hall = page.getByRole('button',{name:'成就殿'})
-  await expect(hall).toContainText('0 / 100')
+  await expect(hall).toContainText('0 / 103')
   await hall.click()
-  await expect(page.locator('.hall-entry')).toHaveCount(100)
+  await expect(page.locator('.hall-entry')).toHaveCount(103)
   await page.getByRole('searchbox').fill('苹果园')
   await expect(page.locator('.hall-entry')).toHaveCount(1)
   await expect(page.locator('.hall-entry')).toContainText('线索')
@@ -31,7 +31,7 @@ test('the hall has a searchable hundred medals, secret clues, imported records a
   await expect(page.locator('.hall-day time')).toHaveCount(3)
   await expect(page.locator('.hall-title')).toContainText('Hall of Achievements')
   await page.locator('.hall-filters button').last().click()
-  await expect(page.locator('.hall-entry')).toHaveCount(97)
+  await expect(page.locator('.hall-entry')).toHaveCount(100)
   expect(await page.locator('.hall').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })
 

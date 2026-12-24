@@ -1,4 +1,4 @@
-// node --import tsx scripts/hero-towers-endless-run.ts [--legacy|--formations] [--seed=719] [--lanes=1] [--difficulty=normal]
+// node --import tsx scripts/hero-towers-endless-run.ts [--legacy|--formations|--norivals] [--seed=719] [--lanes=1] [--difficulty=normal]
 //   [--biome=meadow] [--hero=knight] [--xp=0] [--tech=0] [--waves=100] > run.csv
 // Each row ends when the next wave begins or the game stops. Waves can overlap, so kills and leaks
 // belong to the interval in which they happen. Net spending includes refunds. No cheat grants.
@@ -19,7 +19,7 @@ const { values: arg } = parseArgs({ options: {
   difficulty: { type: 'string', default: 'normal' }, biome: { type: 'string', default: 'meadow' },
   hero: { type: 'string', default: 'knight' }, xp: { type: 'string', default: '0' },
   tech: { type: 'string', default: '0' }, waves: { type: 'string', default: '100' },
-  legacy: { type: 'boolean' }, formations: { type: 'boolean' },
+  legacy: { type: 'boolean' }, formations: { type: 'boolean' }, norivals: { type: 'boolean' },
 } })
 function integer(value: string, min: number, max: number = Number.MAX_SAFE_INTEGER) {
   const n = Number(value)
@@ -36,9 +36,10 @@ const options: EndlessOptions = {
   lanes: arg.lanes === 'random' ? 'random' : integer(arg.lanes, 1, 4) as 1 | 2 | 3 | 4,
 }
 const difficulty = arg.difficulty as Difficulty
-assert.ok(!(arg.legacy && arg.formations), 'Choose only one previous version')
+assert.ok([arg.legacy, arg.formations, arg.norivals].filter(Boolean).length <= 1, 'Choose only one previous version')
 const level = arg.legacy ? endlessLevel(options, difficulty, true, true, true, true, false)
   : arg.formations ? endlessLevel(options, difficulty, true, true, true, true, true, false)
+  : arg.norivals ? endlessLevel(options, difficulty, true, true, true, true, true, true, true, false)
   : endlessLevel(options, difficulty)
 const rank = integer(arg.tech, 0, TECH_MAX)
 const tech = Object.fromEntries(TECH_ORDER.map(key => [key, rank]))
@@ -109,7 +110,7 @@ function report(now: ReturnType<typeof snapshot>) {
   abilities.clear()
   last = now
 }
-console.error(JSON.stringify({ ...options, difficulty, hero: id, xp: e.hero.xp, tech: rank, waves: goal, legacy: !!arg.legacy, formations: !!arg.formations, opening }))
+console.error(JSON.stringify({ ...options, difficulty, hero: id, xp: e.hero.xp, tech: rank, waves: goal, legacy: !!arg.legacy, formations: !!arg.formations, norivals: !!arg.norivals, opening }))
 console.log('wave,phase,seconds,lives,earned,spent,gold,kills,leaks,lostHP,heroLevel,towers,L1,L2,L3,L4,specs,towerGold,totalEarned,totalSpent,totalKills,totalLeaks,totalLostHP,onRoad,planned,types,orders,casts,interrupts,fusions,bossKills,castle,peakCrowd,abilities,formation,' +
   'bossWindups,bossReleases,bossInterrupts,bossTransforms,coopReleases,peakBosses,bossEntrants,bossDeaths,chapterBossKills,bossGold,chapterBossGold,bossPayouts,carryInBosses,carryOutBosses,coopWindups,coopInterrupts,finalWindups,finalReleases,finalInterrupts')
 while (e.phase !== 'lost' && e.wave <= goal) {

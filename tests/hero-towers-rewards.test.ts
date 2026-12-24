@@ -22,12 +22,13 @@ function profile(t:TestContext, ids:string[]) {
   return data
 }
 
-test('one named reward per achievement with two looks per tower and six per hero', () => {
-  assert.equal(REWARDS.length,100)
+test('one named reward per achievement with two looks per tower, six per hero and three for the castle', () => {
+  assert.equal(REWARDS.length,103)
   assert.deepEqual(REWARDS.map(r=>r.id).sort(),ACHIEVEMENTS.map(a=>a.id).sort())
   for (const id of FOUNDERS) assert.deepEqual(REWARDS.filter(r=>r.hero===id).map(r=>r.variant),[0,1,2,3,4,5])
   for (const id of TOWER_ORDER) assert.deepEqual(REWARDS.filter(r=>r.tower===id).map(r=>r.variant),[0,1])
-  for (const lang of ['zh','en'] as const) assert.equal(new Set(REWARDS.map(r=>r.name[lang])).size,100)
+  assert.deepEqual(REWARDS.filter(r=>r.kind==='castle').map(r=>[r.id,r.variant]),[['castle-1',0],['castle-2',1],['castle-3',2]])
+  for (const lang of ['zh','en'] as const) assert.equal(new Set(REWARDS.map(r=>r.name[lang])).size,103)
   for (const item of REWARDS) for (const c of item.colors) assert.match(c,/^#[a-f\d]{6}$/i)
 })
 
@@ -67,7 +68,7 @@ test('a fully equipped replay has the same commands, gold, lives, XP, kill event
   const worn = equippedRewards()
   assert.equal(Object.keys(worn.heroes).length,6)
   assert.equal(Object.keys(worn.towers).length,18)
-  assert.ok(worn.aura && worn.kill)
+  assert.ok(worn.aura && worn.kill && worn.castle)
   assert.equal(data.get(JOURNAL_KEY),journal)
   const dressed = restoreCheckpoint(level,saved)
   assert.ok(dressed)

@@ -1,0 +1,35 @@
+# title 影行者 / Night Walker
+# Hooded prowler stooping forward, 1.25 m to the bent tip of the hood. Metres,
+# Z up, facing -Y, boots on Z=0. A torn indigo cloak fans out behind and ends
+# in five ragged points, so from above it is a dark star trailing after two
+# teal eyes; two short curved blades are held low in front.
+def cloak(m) = m | mat("night cloak", color=(.38,.34,.78), roughness=.9)
+def violet(m) = m | mat("night violet", color=(.6,.42,.95), roughness=.85)
+def dusk(m) = m | mat("night cloth", color=(.29,.24,.55), roughness=.9)
+def blade(m) = m | mat("pale blade", color=(.9,.93,1), metallic=.55, roughness=.3)
+def glow(m) = m | mat("teal eyes", color=(.3,1,.9), emissive=(.25,1,.85))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__boots = dusk(box(.13,.24,.2) | move(.11,-.1,.1) | add(box(.13,.24,.2) | move(-.11,.08,.1)))
+root__body = dusk(limb(.24,.2,6,0,.02,.16,0,-.03,.88))
+# Cloak: collar, shoulders, sides, then ragged points and notches in turn.
+root__cloak = cloak(sheet([
+  [(-.15,-.16,.84),(-.2,-.06,.86),(-.16,.05,.87),(-.08,.11,.88),(0,.13,.88),(.08,.11,.88),(.16,.05,.87),(.2,-.06,.86),(.15,-.16,.84)],
+  [(-.3,-.13,.66),(-.35,.02,.68),(-.29,.17,.7),(-.16,.25,.71),(0,.28,.72),(.16,.25,.71),(.29,.17,.7),(.35,.02,.68),(.3,-.13,.66)],
+  [(-.47,.02,.24),(-.42,.18,.4),(-.5,.46,.2),(-.24,.4,.42),(0,.72,.16),(.24,.4,.42),(.5,.46,.2),(.42,.18,.4),(.47,.02,.24)]],t=.03))
+# A shorter torn mantle over it, lighter so the shoulders stand out.
+root__mantle = violet(sheet([
+  [(-.17,-.2,.84),(-.2,-.05,.88),(-.12,.1,.9),(0,.14,.91),(.12,.1,.9),(.2,-.05,.88),(.17,-.2,.84)],
+  [(-.34,-.2,.6),(-.37,.02,.72),(-.3,.29,.62),(0,.31,.77),(.3,.29,.62),(.37,.02,.72),(.34,-.2,.6)]],t=.03))
+# Deep hood, its tip bent back, over a dark face with slanted teal eyes.
+root__hood = cloak(revolve([(.17,0),(.24,.13),(.19,.31),(.075,.42)],segs=6) | rot(4,0,0) | move(0,-.12,.74))
+root__tip = cloak(limb(.115,0,6,0,-.15,1.06,0,.13,1.25))
+root__brim = violet(extrude2d([(-.16,-.01),(.16,-.01),(.2,.18),(0,.42),(-.2,.18)],0,.03) | rot(90,0,0) | rot(-8,0,0) | move(0,-.318,.74))
+root__face = dusk(extrude2d([(-.12,.02),(.12,.02),(.15,.17),(0,.35),(-.15,.17)],0,.02) | rot(90,0,0) | rot(-8,0,0) | move(0,-.346,.745))
+root__eyes = glow(box(.105,.05,.06) | rot(0,-20,0) | move(.075,-.36,.91) | mirror(x))
+# Arms low and wide; curved blades lie flat so their crescents show from above.
+root__arms = dusk(limb(.075,.06,5,.22,-.12,.64,.35,-.3,.43) | mirror(x))
+root__blades = blade(extrude2d([(-.035,-.08),(.035,-.08),(.1,.1),(.09,.27),(-.03,.44),(.01,.26),(-.01,.12)],-.02,.02) | rot(0,0,180) | rot(8,0,17) | move(.36,-.33,.42) | mirror(x))

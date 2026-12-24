@@ -5,11 +5,14 @@ import { ENDLESS_BIOMES, endlessLevel, type EndlessOptions } from '../../src/web
 import { DIFFICULTIES, DIFFICULTY_ORDER } from '../../src/web/minigames/hero-towers/levels'
 import type { Difficulty, MapDef } from '../../src/web/minigames/hero-towers/types'
 import { GameIcon } from '../../src/web/minigames/hero-towers/icons'
+import { WonderLine, wonderOf } from '../../src/web/minigames/hero-towers/WonderPanel'
 import { readTech } from '../../src/web/minigames/hero-towers/HeroTowers'
 import { techGold, techLives } from '../../src/web/minigames/hero-towers/tech'
 
 export const roll = () => 100000 + Math.floor(Math.random() * 900000)
 export type Setup = EndlessOptions & { difficulty: Difficulty }
+/** Where the player can build: the post an ally of the map's wonder will stand on is not one of them. */
+const sitesOf = ({ pads, wonder }: MapDef) => pads.filter((_, i) => !wonder?.spots.some(s => s.pad === i))
 
 function Preview({ map }: { map: MapDef }) {
   const colors = { meadow: '#417c57', snow: '#80aabc', desert: '#bf793c', swamp: '#377369', volcano: '#903f31',
@@ -28,7 +31,8 @@ function Preview({ map }: { map: MapDef }) {
         <circle cx={path[0].x} cy={path[0].z} r=".58" fill="#e85436" stroke="#fff2be" strokeWidth=".14" />
       </g>
     })}
-    {map.pads.map((p,i) => <circle key={i} cx={p.x} cy={p.z} r=".47" fill="#263747" stroke="#ffebad" strokeWidth=".14"/>)}
+    {sitesOf(map).map((p,i) => <circle key={i} cx={p.x} cy={p.z} r=".47" fill="#263747" stroke="#ffebad" strokeWidth=".14"/>)}
+    {map.wonder?.spots.map((p, i) => <circle key={i} cx={p.x} cy={p.z} r=".62" fill="#1a140f" stroke={wonderOf(map)!.color} strokeWidth=".3"/>)}
     <path transform={'translate(' + map.castle.x + ' ' + map.castle.z + ')'}
       d="M-1 1v-2h.5v.5h.3v-.5h.4v.5h.3v-.5H1v2H.3V.4h-.6V1Z" strokeWidth=".15" stroke="#fff2be" fill="#154eb5"/>
   </svg>
@@ -50,10 +54,11 @@ export function Endless({ locale, options, change, start }: {
       </div>
       <Preview map={map} />
       <div className="map-facts"><GameIcon name="heart"/>{lives + techLives(tech)}<GameIcon name="coin"/>{Math.round(gold * techGold(tech) / 5) * 5}
-        <GameIcon name="watchtower"/>{map.pads.length}
+        <GameIcon name="watchtower"/>{sitesOf(map).length}
         <button className="reroll" onClick={() => change({...options, seed:roll()})}>
           <svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>
           {zh ? '换张地图' : 'Reroll'}</button></div>
+      <WonderLine map={map} locale={locale}/>
     </div>
     <div className="setup-options">
       <small className="kicker">{!record ? (zh ? '尚无纪录' : 'No record yet') : zh ? '最高纪录 · 第 ' + record + ' 波' : 'Best wave · ' + record}</small>

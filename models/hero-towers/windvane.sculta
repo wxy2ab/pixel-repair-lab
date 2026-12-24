@@ -1,0 +1,35 @@
+# title 金箭风向标 / Wind Vane
+# Wooden pole on a stone foot, 2.4 m high, with four short compass arms.
+# Metres, Z up, facing -Y, base on Z=0. arrow is a big flat golden arrow,
+# 1.5 m long, pointing to -Y, with a red cloth streamer at its tail; its
+# origin is its middle; mount (0, 0, 2.4), turned about Z by the game. It lies
+# flat with a low ridge, so it reads from above.
+def stone(m) = m | mat("foot stone", color=(.7,.7,.74), roughness=.9)
+def shade(m) = m | mat("foot shade", color=(.5,.51,.58), roughness=.9)
+def wood(m) = m | mat("pole wood", color=(.62,.41,.23), roughness=.85)
+def pale(m) = m | mat("pole band", color=(.95,.88,.7), roughness=.85)
+def iron(m) = m | mat("vane iron", color=(.48,.52,.64), metallic=.55, roughness=.45)
+def gold(m) = m | mat("vane gold", color=(1,.76,.2), metallic=.6, roughness=.3)
+def red(m) = m | mat("streamer", color=(.9,.16,.16), roughness=.8)
+def deep(m) = m | mat("streamer shade", color=(.68,.09,.14), roughness=.85)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=4)
+
+root__foot = shade(cone(.46,.42,.16,segs=8,z0=0) | rot(0,0,22.5))
+root__step = stone(cone(.34,.24,.2,segs=8,z0=.14) | rot(0,0,22.5))
+root__pole = wood(cone(.1,.07,2.04,segs=6,z0=.3))
+root__bands = pale(cyl(.115,.07,segs=6,at=[(0,0,.52),(0,0,1.5)]))
+root__pivot = iron(cone(.1,.06,.12,segs=6,z0=2.27))
+# Compass arms, a red point to the north (+Y) and gold ones elsewhere.
+root__arms = iron(box(1.0,.06,.06,at=(0,0,1.78)) | add(box(.06,1.0,.06,at=(0,0,1.78))))
+root__points = gold(gem(.1,.06) | scale(1,1,1) | move(0,-.52,1.78) | add(gem(.1,.06) | move(.52,0,1.78)) | add(gem(.1,.06) | move(-.52,0,1.78)))
+root__north = red(gem(.13,.08) | move(0,.53,1.78))
+
+# Flat outline under a long low roof: the ridge splits it into a bright and a
+# darker half.
+def roof(h,w) = extrude2d([(-w,-.06),(w,-.06),(w,0),(0,h),(-w,0)],-2,2) | rot(90,0,0)
+arrow__plate = gold(extrude2d([(0,-.75),(.36,-.27),(.1,-.33),(.09,.3),(.25,.5),(.25,.75),(0,.56),(-.25,.75),(-.25,.5),(-.09,.3),(-.1,-.33),(-.36,-.27)],-.05,.3) | intersect(roof(.11,.5)))
+arrow__hub = iron(cyl(.13,.14,segs=6))
+arrow__knob = red(gem(.075,.1) | move(0,0,.12))
+# Streamer: two lengths of cloth knotted to the tail.
+arrow__streamer = red(sweep([(-.1,-.014),(.1,-.014),(.1,.014),(-.1,.014)],[(0,.5,.05),(.06,.76,.09),(-.04,1.0,.03),(.07,1.24,.08)],scale_end=.8))
+arrow__streamertwo = deep(sweep([(-.08,-.014),(.08,-.014),(.08,.014),(-.08,.014)],[(-.02,.5,-.01),(-.1,.76,.0),(-.02,.98,-.04),(-.13,1.16,.0)],scale_end=.8))

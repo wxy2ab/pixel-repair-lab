@@ -1,0 +1,44 @@
+# title 蒸汽喷口 / Steam vent
+# Cracked mound of volcanic rock, 1.8 m across and .55 high, round an
+# iron-rimmed hole that glows orange inside; two glowing cracks run down the
+# front. cap is the heavy iron lid, .9 m across, with a red valve wheel on
+# top. Its origin is the middle of its underside; the game lays it on the rim
+# at (0, 0, .55), rattles it and throws it off.
+def rock(m) = m | mat("vent rock", color=(.58,.45,.52), roughness=.95)
+def pale(m) = m | mat("vent rock light", color=(.76,.62,.65), roughness=.95)
+def deep(m) = m | mat("vent rock dark", color=(.44,.34,.43), roughness=.95)
+def iron(m) = m | mat("vent iron", color=(.52,.57,.68), metallic=.55, roughness=.45)
+def steel(m) = m | mat("vent lid", color=(.7,.75,.85), metallic=.6, roughness=.4)
+def red(m) = m | mat("valve wheel", color=(.93,.2,.14), roughness=.6)
+def gold(m) = m | mat("lid bolts", color=(1,.8,.32), metallic=.6, roughness=.35)
+def ember(m) = m | mat("vent glow", color=(1,.42,.08), emissive=(1,.38,.06))
+def hot(m) = m | mat("vent heart", color=(1,.82,.3), emissive=(1,.75,.25))
+
+# Mound with a shaft in the middle, and boulders leaning on it.
+root__mound = rock(revolve([(.9,0),(.84,.16),(.6,.47),(.42,.47),(.38,.24),(0,.24)],segs=9))
+def stone(r,h,k,a,d) = cone(r,r*k,h,segs=5,z0=.004) | move(d,0,0) | rot(0,0,a)
+root__stones = pale(stone(.26,.36,.55,28,.72) | add(stone(.25,.3,.6,152,.72)) | add(stone(.2,.25,.6,-146,.78)))
+root__stones2 = deep(stone(.25,.27,.6,92,.72) | add(stone(.21,.22,.62,-24,.78)))
+# Two glowing cracks lie on the slope and run from the rim to the foot.
+def crack(a) = extrude2d([(-.045,-.2),(.02,-.2),(.085,-.05),(.015,.03),(.06,.19),(-.02,.19),(-.065,.02),(.01,-.06)],-.02,.014) | rot(54,0,0) | move(0,-.677,.315) | rot(0,0,a+90)
+root__cracks = ember(crack(-100) | add(crack(-60)))
+root__rim = iron(pipe(.52,.39,.14,segs=8) | rot(0,0,22.5) | move(0,0,.48))
+root__glow = ember(cone(.4,0,.03,segs=8) | rot(0,0,22.5) | move(0,0,.3))
+root__heart = hot(cone(.25,0,.04,segs=6) | move(0,0,.325))
+
+# Lid with a raised middle and bolts, a stem and the hand wheel.
+cap__lid = steel(cyl(.45,.1,segs=9,z0=0))
+cap__step = iron(cone(.3,.23,.08,segs=8,z0=.09))
+cap__bolts = gold(cone(.06,0,.06,segs=4,z0=.09,at=[(.36,.13,0),(-.13,.36,0),(-.36,-.13,0),(.13,-.36,0)]))
+cap__stem = steel(cyl(.065,.24,segs=6,z0=.14))
+cap__wheel = red(pipe(.3,.215,.07,segs=8) | rot(0,0,22.5) | move(0,0,.36))
+cap__spokes = red(box(.5,.07,.05,at=(0,0,.36)))
+cap__spokes2 = red(box(.07,.5,.045,at=(0,0,.36)))
+
+# Preview only: the lid on its rim.
+preview__lid = cap__lid | move(0,0,.55)
+preview__step = cap__step | move(0,0,.55)
+preview__stem = cap__stem | move(0,0,.55)
+preview__wheel = cap__wheel | move(0,0,.55)
+preview__spokes = cap__spokes | move(0,0,.55)
+preview__spokes2 = cap__spokes2 | move(0,0,.55)

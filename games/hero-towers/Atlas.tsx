@@ -12,6 +12,9 @@ import { DEMAND_TEXT } from '../../src/web/minigames/hero-towers/text'
 import type { LevelDef } from '../../src/web/minigames/hero-towers/types'
 import { STORY, storyFor } from '../../src/web/minigames/hero-towers/story'
 import { GameIcon } from '../../src/web/minigames/hero-towers/icons'
+import { WonderLine } from '../../src/web/minigames/hero-towers/WonderPanel'
+import { RivalFace, RIVAL_TEXT } from '../../src/web/minigames/hero-towers/RivalPanels'
+import { RIVAL_FILES } from '../../src/web/minigames/hero-towers/rivals'
 import { Castle, Order, Rider } from './MapArt'
 import atlas from './art/atlas.webp'
 import islands from './art/islands.svg'
@@ -58,6 +61,9 @@ function Intel({ def, locale }: { def: LevelDef; locale: Locale }) {
       {demands.map(d => <span key={d.demand} data-demand={d.demand}><i/>{DEMAND_TEXT[d.demand].name[locale]}
         {d.share >= .01 && ' ' + Math.round(d.share * 100) + '%'}</span>)}
       {boss && <span><GameIcon name="skull" size={14}/>{ENEMIES[boss.kind].name[locale]}</span>}</p>
+    {!!def.armies?.length && <p className="intel-rivals"><span>{RIVAL_TEXT.here[locale]}</span>
+      {def.armies.map(kind => <span key={kind} title={ENEMIES[kind].name[locale] + ' · ' + RIVAL_FILES[kind].art[locale]}><RivalFace kind={kind} size={26}/>{RIVAL_FILES[kind].army[locale]}</span>)}</p>}
+    <WonderLine map={def.map} locale={locale}/>
   </div>
 }
 

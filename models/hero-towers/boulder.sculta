@@ -1,0 +1,23 @@
+# title 滚石 / Rolling boulder
+# Nearly round boulder, 1.6 to 1.7 m across, centred on the origin because the
+# game drops and rolls it. One crooked block with chamfered rims and a few
+# chips knocked off, facets painted one by one in grey, pale stone and ochre.
+# A moss patch on one side and dark cracks make the rolling easy to see.
+def grey(m) = m | mat("grey stone", color=(.67,.65,.68), roughness=.9)
+def crack(m) = m | mat("crack", color=(.34,.3,.34), roughness=1)
+# Turns the facet at heading a and elevation e to the top. Stretching the rock
+# there makes "top" pick that facet alone. chip() cuts a new one at distance d.
+def turn(m,a,e) = m | rot(0,0,-a) | rot(0,e-90,0) | scale(1,1,2.6)
+def back(m,a,e) = m | scale(1,1,1/2.6) | rot(0,90-e,0) | rot(0,0,a)
+def pale(m,a,e) = back(turn(m,a,e) | mat("pale stone", color=(.85,.82,.77), roughness=.9, faces="top"),a,e)
+def ochre(m,a,e) = back(turn(m,a,e) | mat("ochre stone", color=(.76,.64,.5), roughness=.9, faces="top"),a,e)
+def moss(m,a,e) = back(turn(m,a,e) | mat("moss", color=(.46,.7,.28), roughness=.95, faces="top"),a,e)
+def chip(m,a,e,d) = back(turn(m,a,e) | bisect(normal=(0,0,-1), offset=-2.6*d, clear_inner=true),a,e)
+
+_block = grey(extrude2d([(-.82,-.18),(-.52,-.7),(.12,-.84),(.66,-.52),(.85,.06),(.56,.62),(.02,.8),(-.6,.58)],-.78,.78) | bevel(top_rim,.36) | bevel(bottom_rim,.33) | rot(24,-20,0))
+_chipped = chip(chip(chip(chip(chip(_block,-35,20,.79),70,40,.77),-150,20,.78),10,-30,.78),130,-20,.78)
+_dry = ochre(ochre(ochre(pale(pale(pale(pale(_chipped,29,29),-94,-27),149,51),-53,-9),10,-30),117,14),-173,27)
+root__rock = moss(moss(moss(_dry,-128,59),-77,30),-106,17) | scale(.92,.92,.92)
+# A jagged crack lying in the facet at heading a, elevation e and distance d.
+def rift(a,e,d,t,k) = extrude2d([(-.34,.02),(-.1,.05),(.02,-.05),(.36,.03),(.04,.03),(-.09,.13)],-.03,.008) | scale(k,k,1) | rot(0,0,t) | move(0,0,d) | rot(0,90-e,0) | rot(0,0,a)
+root__cracks = crack(rift(-53,-9,.784,70,1) | add(rift(29,29,.782,-20,.9)) | add(rift(165,-13,.738,40,1)) | add(rift(52,-59,.78,10,.9))) | scale(.92,.92,.92)

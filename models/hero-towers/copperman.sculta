@@ -1,0 +1,37 @@
+# title 引雷铜人 / Copper Sentinel
+# Broad bronze-temple statue come to life, 1.65 m to the tip of its lightning
+# rod. Metres, Z up, facing -Y, feet on Z=0. Copper with green rust on the
+# shoulders and crown, three turns of glowing blue coil around a barrel chest,
+# arms held stiffly out, and a rod with a ball and four prongs on the helmet.
+def copper(m) = m | mat("copper", color=(.93,.53,.3), metallic=.6, roughness=.4)
+def bronze(m) = m | mat("copper shade", color=(.72,.37,.22), metallic=.55, roughness=.5)
+def bright(m) = m | mat("copper wire", color=(1,.72,.45), metallic=.6, roughness=.35)
+def rust(m) = m | mat("verdigris", color=(.36,.76,.64), roughness=.85)
+def dark(m) = m | mat("statue shade", color=(.33,.17,.14), roughness=.8)
+def glow(m) = m | mat("charged coil", color=(.22,.58,1), emissive=(.2,.5,1))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__feet = bronze(box(.2,.31,.13) | move(.16,-.03,.065) | mirror(x))
+root__legs = copper(cone(.12,.14,.24,segs=5) | move(.16,0,.23) | mirror(x))
+root__skirt = bronze(cone(.34,.26,.17,segs=8) | rot(0,0,22.5) | move(0,0,.39))
+# Barrel chest wound with coil: glowing turns between copper wire.
+root__chest = copper(cone(.26,.36,.43,segs=8) | rot(0,0,22.5) | move(0,0,.665))
+root__coil = glow(cone(.375,.38,.05,segs=8) | rot(0,0,22.5) | move(0,0,.668) | add(cone(.4,.4,.05,segs=8) | rot(0,0,22.5) | move(0,0,.808)))
+root__wire = bright(cone(.36,.365,.055,segs=8) | rot(0,0,22.5) | move(0,0,.6) | add(cone(.39,.395,.055,segs=8) | rot(0,0,22.5) | move(0,0,.738)))
+root__shoulders = rust(revolve([(.16,0),(.175,.1),(0,.2)],segs=6) | rot(0,16,0) | move(.365,0,.8) | mirror(x))
+root__arms = copper(limb(.09,.115,5,.4,0,.84,.415,-.1,.48) | mirror(x))
+root__fists = bronze(box(.19,.22,.18) | rot(0,0,8) | move(.42,-.14,.42) | mirror(x))
+# Helmet with a face plate, a green dome and the rod on top.
+root__head = copper(cone(.185,.2,.24,segs=8) | rot(0,0,22.5) | move(0,-.02,.97))
+root__visor = dark(box(.27,.05,.075,at=(0,-.19,1.0)))
+root__eyes = glow(box(.075,.05,.05,at=(.065,-.2,1.0)) | mirror(x))
+root__brim = bright(cone(.235,.235,.045,segs=8) | rot(0,0,22.5) | move(0,-.02,1.085))
+root__crown = rust(cone(.21,.07,.12,segs=8) | rot(0,0,22.5) | move(0,-.02,1.16))
+root__rod = bright(cyl(.03,.28,segs=5) | move(0,-.02,1.33))
+root__ball = glow(revolve([(0,-.085),(.085,0),(0,.085)],segs=6) | move(0,-.02,1.46))
+root__tip = bright(cone(.035,0,.16,segs=4) | move(0,-.02,1.57))
+def prong(ax,ay) = limb(.034,0,4,ax*.02,ay*.02-.02,1.32,ax*.23,ay*.23-.02,1.47)
+root__prongs = bright(prong(1,0) | add(prong(-1,0)) | add(prong(0,1)) | add(prong(0,-1)))
