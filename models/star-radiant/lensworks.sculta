@@ -1,0 +1,74 @@
+# title 磨镜坊 / Lens works
+# A round workshop where lenses are ground: a dark grinding wheel turns between two posts on its roof, finished lenses with
+# golden rims lean on stands round the house and catch the light. Level 1 is one storey with a small wheel and two lenses;
+# level 2 has a second storey, a bigger wheel and four lenses; level 3 a man-high lens on a mast at the back; level 4 puts
+# an enormous one in its place that stands like a rising moon over the roof, with golden spikes round its rim.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def silver(m) = m | mat("mirror", color=(.8,.88,.95), metallic=.9, roughness=.12)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def arch(w,s) = [(-w,0),(w,0),(w,s),(w*.707,s+w*.707),(0,s+w),(-w*.707,s+w*.707),(-w,s)]
+def gate(w,s,q,d) = extrude2d(arch(w,s),0,d) | rot(90,0,0) | move(0,q+d,.1)
+def star(r0,r1,n) = [(((r0+r1)/2+(r1-r0)/2*cos(i*pi))*cos(i*pi/n),((r0+r1)/2+(r1-r0)/2*cos(i*pi))*sin(i*pi/n)) for i in range(2*n)]
+# A lens lies flat, facing up; lean() tilts it back by t degrees, turns it by a and puts it in its place.
+def rim(r) = cyl(r*1.16,r*.22,segs=12)
+def glass(r) = revolve([(r,r*.1),(r*.62,r*.27),(0,r*.36)],segs=12)
+def shine(r) = box(r*.22,r*1.05,r*.1) | rot(0,0,-40) | move(-r*.32,r*.2,r*.28)
+def lean(m,t,a,p,q,h) = m | rot(t,0,0) | rot(0,0,a) | move(p,q,h)
+# Petals of a cone roof between the radii r0 and r1, falling by s degrees, n of them.
+def petals(r0,r1,w,s,n,h) = extrude2d([(r0,-w*.45),(r1*.92,-w),(r1,-w*.4),(r1,w*.4),(r1*.92,w),(r0,w*.45)],0,.08) | rot(0,s,0) | move(0,0,h) | radial(n)
+# The grinding wheel of radius r with its axle at height h.
+def wheel(r,h) = cyl(r,r*.4,segs=12,axis=y) | move(0,0,h)
+def spokes(r,h) = extrude2d(star(r*.22,r*.86,4),-r*.26,r*.26) | rot(90,0,0) | move(0,0,h)
+def posts(r,h) = box(.12,.09,r*1.4) | move(0,r*.4,h-r*.62) | mirror(y)
+# The mast of a great lens, leaning from the foot of the back wall up to height h.
+def mast(r,h) = sweep([(r,-r),(r,r),(-r,r),(-r,-r)],[(0,1.74,.04),(0,1.64,h*.6),(0,1.34,h)],scale_end=.55)
+
+# House, all levels.
+a1__foot = umber(cyl(1.42,.14,segs=12) | move(0,0,.07))
+a1__drum = ivory(cone(1.3,1.24,.72,segs=12) | move(0,0,.48))
+a1__roof = ivory(revolve([(1.5,.78),(1.48,.88),(.6,1.2),(0,1.22)],segs=12))
+a1__petals = team(petals(.62,1.56,.36,19,6,1.41) | rot(0,0,30))
+a1__trim = gold(gate(.42,.4,-1.42,.4))
+a1__glow = sunlit(gate(.32,.38,-1.46,.2))
+a1__windows = honey(box(.12,.42,.3) | move(1.26,0,.5) | radial(6))
+a1__rims = gold(lean(rim(.42),46,-24,1.3,-1.12,.6) | mirror(x))
+a1__glass = silver(lean(glass(.42),46,-24,1.3,-1.12,.6) | mirror(x))
+a1__shine = sunlit(lean(shine(.42),46,-24,1.3,-1.12,.6) | add(lean(shine(.42),46,24,-1.3,-1.12,.6)))
+a1__stands = umber(cone(.2,.08,.56,segs=4,z0=0) | move(1.36,-1.02,0) | mirror(x))
+
+# Level 1: the small wheel.
+u1__posts = gold(posts(.44,1.52))
+u1_gear__wheel = umber(wheel(.44,1.52))
+u1_gear__spokes = gold(spokes(.44,1.52))
+
+# Level 2: a second storey with a bigger wheel, two more lenses at the back.
+a2__drum = ivory(cone(.84,.8,.62,segs=12) | move(0,0,1.44))
+a2__windows = honey(box(.1,.3,.24) | move(.8,0,1.42) | radial(6))
+a2__roof = ivory(revolve([(1.0,1.68),(.98,1.78),(.4,1.98),(0,2.0)],segs=12))
+a2__petals = team(petals(.44,1.04,.28,18,6,2.07) | rot(0,0,30))
+a2__posts = gold(posts(.56,2.36))
+a2_gear__wheel = umber(wheel(.56,2.36))
+a2_gear__spokes = gold(spokes(.56,2.36))
+a2__rims = gold(lean(rim(.44),42,24,1.42,.86,1.02) | mirror(x))
+a2__glass = silver(lean(glass(.44),42,24,1.42,.86,1.02) | mirror(x))
+a2__shine = sunlit(lean(shine(.44),42,24,1.42,.86,1.02) | add(lean(shine(.44),42,-24,-1.42,.86,1.02)))
+a2__stands = umber(cone(.22,.08,.98,segs=4,z0=0) | move(1.44,.98,0) | mirror(x))
+
+# Level 3: a lens as high as the house on a mast at the back.
+a3u3__mast = umber(mast(.24,2.56))
+a3u3__band = team(lean(cyl(1.04,.12,segs=14),44,0,0,1.36,2.56))
+a3u3__rim = gold(lean(cyl(.9,.24,segs=14),44,0,0,1.36,2.6))
+a3u3__glass = silver(lean(glass(.8),44,0,0,1.36,2.64))
+a3u3__shine = sunlit(lean(shine(.8),44,0,0,1.36,2.64))
+
+# Level 4: the great lens rises like a moon over the roof, spikes round its band.
+a4__mast = umber(mast(.32,3.1))
+a4__spikes = gold(lean(extrude2d(star(1.1,1.62,8),-.1,.06),44,0,0,1.24,3.08))
+a4__band = team(lean(cyl(1.36,.2,segs=16),44,0,0,1.24,3.12))
+a4__rim = gold(lean(cyl(1.14,.34,segs=16),44,0,0,1.24,3.16))
+a4__glass = silver(lean(glass(1.02),44,0,0,1.24,3.22))
+a4__shine = sunlit(lean(shine(1.02),44,0,0,1.24,3.22))

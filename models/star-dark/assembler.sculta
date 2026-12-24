@@ -1,0 +1,75 @@
+# title 猎兵组装厂 / Hunter assembler
+# A black wedge, low at the front, split by an open strip of red light on which half-built drones wait under robot arms.
+# Level 1 is the narrow wedge with one line; level 2 adds a line in a pod at either side and longer blades; level 3 sets a
+# second wedge across the back; level 4 crowns it with a tall fan of blades behind a floating jewel of ember with turning shards.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+# Black walls whose upward facets are a lighter grey.
+def hull(m) = black(m) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top)
+# A plate of outline p and thickness t with a silver border of width w: field in army colour, in black.
+def plate(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def flag(p,t,w) = plate(p,t,w) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+# A blade that stands on its foot and leans back by a and outwards by b; the cutting edge is on the outside.
+def blade(w,h,a,b) = plate([(-w,0),(w,0),(w,h*.66),(-w*.5,h)],.08,.06) | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4, faces="inner") | rot(90,0,0) | rot(0,b,0) | rot(-a,0,0)
+# Drones on the line at depth c: a torso, then a head with an eye, then shoulders.
+def torso(c) = cone(.31,.17,.36,segs=4) | rot(0,0,45) | move(0,c,.51)
+def head(c) = box(.24,.3,.15) | move(0,c-.05,.79)
+# A robot arm on a post at the edge of the line, reaching inwards.
+def arm(cx,cy,cz,h,r) = sweep([(-.07,-.07),(.07,-.07),(.07,.07),(-.07,.07)],[(cx,cy,cz),(cx,cy,cz+h),(cx-r*.75,cy-.1,cz+h+.22),(cx-r,cy-.14,cz+h-.3)],scale_end=.5)
+
+# The wedge with the line in the middle, all levels.
+a1__hull = hull(extrude2d([(-1,-2),(1,-2),(1.7,-.9),(1.7,1.4),(1.2,1.9),(-1.2,1.9),(-1.7,1.4),(-1.7,-.9)],0,3) | intersect(side([(-2,0),(-2,.42),(1,1.45),(1.9,.95),(1.9,0)],3)) | intersect(front([(-1.7,0),(1.7,0),(1.7,.5),(1.2,1.6),(-1.2,1.6),(-1.7,.5)],3)) | cut(box(.86,3.2,3,at=(0,-.6,1.8))))
+a1__roofs = flag([(.52,.12),(.94,.12),(1.46,1.12),(1.18,3.0),(.52,3.0)],.05,.07) | rot(18.95,0,0) | move(0,-2,.42) | mirror(x)
+a1__belt = eye(box(.66,2.9,.06) | move(0,-.5,.31))
+a1__slats = black(box(.8,.13,.08,at=[(0,-.9,.34),(0,-.1,.34),(0,.7,.34)]))
+a1__torsos = edge(torso(-1.3) | add(torso(-.5)) | add(torso(.3)))
+a1__heads = gun(head(-1.3) | add(head(-.5)))
+a1__eyes = ember(box(.2,.06,.07,at=[(0,-1.5,.8),(0,-.7,.8)]))
+a1__shoulders = black(box(.66,.18,.13,at=(0,-1.28,.68)))
+a1__portal = edge(front([(-.66,.3),(-.46,.3),(-.36,.95),(.36,.95),(.46,.3),(.66,.3),(.5,1.14),(-.5,1.14)],.09) | move(0,-1.92,0))
+a1_door__flap = gun(box(.78,.05,.5) | move(0,-1.95,.62))
+u2_scan__arm = edge(arm(.62,-.46,1.0,.6,.62))
+u2_scan__post = copper(cyl(.15,.24,segs=6) | move(.62,-.46,1.06))
+u2_scan__pivot = pivot() | move(.62,-.46,1.0)
+u2_pump__press = copper(cone(.1,.24,.3,segs=4) | rot(0,0,45) | move(0,.3,1.34) | add(cyl(.06,.6,segs=4,at=(0,.3,1.7))))
+u2__yoke = gun(front([(-.72,1.1),(-.5,1.1),(-.4,1.72),(.4,1.72),(.5,1.1),(.72,1.1),(.54,1.94),(-.54,1.94)],.1) | move(0,.3,0))
+u2__vents = ember(box(.5,.05,.12) | rot(-61,0,0) | move(.66,1.5,1.18) | mirror(x))
+a1__backplate = flag([(-.95,.12),(.95,.12),(.7,.78),(-.7,.78)],.05,.06) | rot(90,0,180) | move(0,1.88,0)
+
+# Up to level 2: short blades behind the end of the line.
+u2__blades = blade(.24,1.0,24,12) | move(.3,1.1,1.16) | mirror(x)
+
+# Level 2: a pod with another line at either side, longer blades.
+a2__pods = hull(extrude2d([(1.2,-1.75),(1.58,-1.62),(2.08,-.9),(2.26,0),(2.08,.9),(1.6,1.6),(1.2,1.7)],0,2) | intersect(side([(-1.8,0),(-1.8,.36),(.8,.92),(1.8,.6),(1.8,0)],3))) | mirror(x)
+a2__lines = eye(box(.2,1.7,.05) | rot(12.2,0,0) | move(1.66,-.34,.69)) | mirror(x)
+a2__podroofs = flag([(1.84,.62),(2.0,.95),(2.16,1.85),(2.0,2.6),(1.84,2.6)],.04,.05) | rot(12.2,0,0) | move(0,-1.8,.36) | mirror(x)
+a2u2__blades = blade(.24,1.5,26,26) | move(.72,1.14,1.1) | mirror(x)
+
+# Level 3: a second wedge across the back.
+a3__deck = hull(extrude2d([(-1.15,.1),(1.15,.1),(1.55,.65),(1.55,1.3),(1.1,1.86),(-1.1,1.86),(-1.55,1.3),(-1.55,.65)],.9,3) | intersect(side([(.1,.9),(.1,1.6),(1.3,2.36),(1.86,1.9),(1.86,.9)],3)) | intersect(front([(-1.55,.9),(1.55,.9),(1.55,1.5),(1.05,2.4),(-1.05,2.4),(-1.55,1.5)],3)))
+a3__visor = eye(box(1.7,.06,.14) | move(0,.08,1.38))
+a3__deckroofs = flag([(.1,.1),(.98,.1),(1.3,.55),(1.02,1.34),(.1,1.34)],.05,.07) | rot(32.35,0,0) | move(0,.1,1.6) | mirror(x)
+a3__deckback = flag([(-.8,0),(.8,0),(.98,.36),(.6,.74),(-.6,.74),(-.98,.36)],.05,.06) | rot(90,0,180) | move(0,1.84,1.04)
+a3_scan__arm = edge(arm(.62,-.32,1.0,.75,.5))
+a3_scan__arm_left = edge(arm(-.62,-.32,1.0,.75,-.5))
+a3__posts = copper(cyl(.15,.24,segs=6) | move(.62,-.32,1.06)) | mirror(x)
+a3_scan__pivot = pivot() | move(.62,-.32,1.0)
+a3_scan__pivot_left = pivot() | move(-.62,-.32,1.0)
+a3u3__blades = blade(.24,1.2,20,10) | add(blade(.24,1.0,24,30) | move(.4,.02,-.05)) | move(.3,1.36,2.1) | mirror(x)
+
+# Level 4: a tall fan of blades round an ember core, with shards turning about it.
+a4__fan = blade(.26,2.5,10,7) | add(blade(.27,2.1,16,22) | move(.36,.05,0)) | add(blade(.27,1.6,22,38) | move(.66,.1,-.08)) | move(.3,1.3,2.1) | mirror(x)
+# A jewel of molten light floats before the fan, three red shards circle it.
+def gem(r,lo,hi) = cone(r,0,hi,segs=4) | move(0,0,hi*.5) | add(cone(0,r,lo,segs=4) | move(0,0,-lo*.5))
+a4_bob__core = ember(gem(.3,.5,.85)) | move(0,.55,3.3)
+a4_spin__shards = eye(gem(.15,.3,.4) | move(.66,0,0) | radial(3)) | move(0,.55,3.24)
+a4_spin__pivot = pivot() | move(0,.55,3.24)

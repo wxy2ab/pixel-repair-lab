@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-17",
+  "game": "star-claw",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "萤林借宿",
+    "en": "Lodging in the Grove"
+  }
+}

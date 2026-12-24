@@ -1,0 +1,25 @@
+# title 冰刃 / Ice blades
+# Five thin blades of ice, up to 4.5 m high, that all lean with the wind: light on one side of the ridge, dark on the other,
+# with frosted tips. A line of cold light runs up the core of the tallest one. They stand in a drift of snow.
+def snow(m) = m | mat("snow", color=(.62,.74,.84), roughness=.95)
+def core(m) = m | mat("cold light", color=(.5,.95,1), emissive=(.4,.85,.95))
+def frost(m) = m | mat("frost", color=(.84,.93,.97), roughness=.5)
+# Leans a piece by k metres per metre towards +X and keeps its foot level.
+def shear(m,k) = m | rot(0,.5*deg(atan2(2*k,0-k*k)),0) | scale(.5*(k+sqrt(k*k+4)),1,.5*(sqrt(k*k+4)-k)) | rot(0,0-.5*deg(atan2(2*k,k*k)),0)
+# The lower part of a blade, f of the whole height h, and its tip: r wide to either side, d thick.
+def foot(r,d,h,f) = cone(r,r*(1-f)*1.1,h*f,segs=4,z0=0) | rot(0,0,45) | mat("ice", color=(.33,.57,.76), roughness=.3) | mat("pale ice", color=(.6,.81,.91), roughness=.3, faces=left) | mat("pale ice", color=(.6,.81,.91), roughness=.3, faces=right) | rot(0,0,-45) | scale(1,d/r,1)
+def tip(r,d,h,f) = frost(cone(r*(1-f)*1.1,0,h*(1-f),segs=4,z0=h*f) | scale(1,d/r,1))
+def lean(m,s,k,a,px,py) = shear(m | rot(0,0,s),k) | rot(0,0,a) | move(px,py,0)
+
+body__a = lean(foot(.74,.28,4.5,.7),14,.3,-6,-.35,.05)
+body__atip = lean(tip(.74,.28,4.5,.7),14,.3,-6,-.35,.05)
+body__light = core(lean(cone(.075,.03,2.75,segs=4,z0=.2) | scale(1,4.05,1),14,.3,-6,-.35,.05))
+body__b = lean(foot(.6,.25,3.4,.6),32,.16,30,-.42,.5)
+body__btip = lean(tip(.6,.25,3.4,.6),32,.16,30,-.42,.5)
+body__c = lean(foot(.58,.24,2.7,.68),-8,.5,-22,.05,-.45)
+body__ctip = lean(tip(.58,.24,2.7,.68),-8,.5,-22,.05,-.45)
+body__d = lean(foot(.46,.2,2.0,.62),44,.58,14,.5,.32)
+body__dtip = lean(tip(.46,.2,2.0,.62),44,.58,14,.5,.32)
+body__e = lean(foot(.38,.18,1.35,.6),-20,.4,-60,-.68,-.5)
+body__etip = lean(tip(.38,.18,1.35,.6),-20,.4,-60,-.68,-.5)
+body__drift = snow(extrude2d([(-1.25,-.3),(-.7,-.98),(.75,-1.0),(1.3,-.1),(.85,.8),(-.4,1.08),(-1.1,.5)],0,.6) | bisect(normal=(-.45,-.25,1),offset=.4) | bisect(normal=(.5,.25,1),offset=.38))

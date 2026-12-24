@@ -1,0 +1,24 @@
+# title 新生的太阳 / Newborn sun
+# What the Eclipse engine sends out: a small faceted sun, 2.4 m long with its tail, white-hot towards the nose. Three
+# curved golden claws hold it like a jewel, a calyx of three petals in army colour cups it from behind, and a short
+# ribbon of light streams back from the hub. It flies towards -Y and has no levels.
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+# Everything is drawn along Z and laid down by fly(), nose towards -Y. petal() is w half wide, t half thick and l long;
+# ball() is a sun with facets, made twice, one a little turned against the other.
+def petal(w,t,l) = cone(.45,1,.58,segs=4) | move(0,0,.29) | add(cone(1,0,.42,segs=4) | move(0,0,.79)) | scale(w,t,l)
+def ball(r) = revolve([(0,-r),(.72*r,-.7*r),(r,0),(.72*r,.7*r),(0,r)],segs=6)
+def fly(m) = m | rot(90,0,0)
+
+body__sun = honey(fly(ball(.62) | move(0,0,.48)))
+body__facets = sunlit(fly(ball(.61) | rot(0,0,30) | move(0,0,.48)))
+body__claws = gold(fly(sweep([(.05,0),(0,.13),(-.05,0),(0,-.13)],[(.1,0,-.3),(.44,0,-.1),(.66,0,.24),(.69,0,.6),(.5,0,.95)],scale_end=.3) | rot(0,0,30) | radial(3)))
+def cup(m) = fly(m | rot(0,0,90) | rot(0,41,0) | move(.15,0,-.27) | rot(0,0,90) | radial(3))
+body__calyx = team(cup(petal(.44,.07,.96)))
+body__trim = gold(cup(petal(.505,.035,1.04) | move(0,0,-.02)))
+body__hub = gold(fly(revolve([(0,-.52),(.14,-.46),(.23,-.31),(.18,-.14)],segs=8)))
+def wave(p,s) = fly(sweep(p,[(0,0,-.36),(.09,0,-.58),(.1,0,-.76),(-.02,0,-.95),(-.1,0,-1.12),(-.04,0,-1.32)],scale_end=s))
+body__ribbon = honey(wave([(.03,0),(0,.27),(-.03,0),(0,-.27)],.1))
+body__stream = sunlit(wave([(.05,0),(0,.13),(-.05,0),(0,-.13)],.1))

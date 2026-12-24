@@ -10,7 +10,7 @@ test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-s
 
 const tables = ['doudizhu', 'guandan', 'shuangkou', 'big-two', 'tractor']
 const games = ['1024', 'kenken', 'sudoku', 'gomoku', 'chess', 'xiangqi', 'go', 'halma', 'mistvale', 'jump',
-  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers', 'horde-rush', 'dragon-claw', 'flying-dragon-legion', 'firefly-glen',
+  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers', 'horde-rush', 'dragon-claw', 'flying-dragon-legion', 'star-claw', 'firefly-glen',
   ...openGameShelf.map(game => game.id)]
 
 async function touchGame(page: Page, game: string, screen: Locator) {
@@ -96,6 +96,12 @@ async function touchGame(page: Page, game: string, screen: Locator) {
     await screen.getByRole('button', { name: '空地 1', exact: true }).tap()
     await screen.getByRole('button', { name: /^龙爪兵营/ }).tap()
     await expect(screen.getByRole('button', { name: /^龙爪兵营 1 级/ })).toBeVisible()
+  } else if (game === 'star-claw') {
+    await screen.getByRole('button', { name: '开战' }).tap()
+    await screen.locator('.sc-build').tap()
+    await screen.locator('.sc-card').first().tap()
+    await screen.getByRole('button', { name: '自动摆放' }).tap()
+    await expect(screen.getByRole('button', { name: /^步兵营，1 级/ })).toBeVisible()
   } else if (game === 'firefly-glen') {
     await screen.getByRole('button', { name: '开始', exact: true }).tap()
     await screen.getByRole('button', { name: /^清风/ }).tap()

@@ -1,0 +1,69 @@
+# title 日蚀仪 / Eclipse engine
+# The doom tower: an armillary sphere on a stand of curved legs that carry a broad horizon ring in army colour. Inside the
+# turning golden rings floats a sun with a dark moon in front of it, so that only its rim and its corona blaze. Level 1 has
+# one ring round a small sun; level 2 a second ring, a corona and a golden arch over the top; level 3 is a far bigger sphere
+# on taller legs; level 4 crosses it with a great arch full of lamps, a third ring and the largest sun.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def night(m) = m | mat("night", color=(.13,.1,.13), metallic=.5, roughness=.4)
+def pivot(h) = box(.02,.02,.02,at=(0,0,h)) | mat("pivot", color=(0,1,0))
+def muzzle(h) = box(.02,.02,.02,at=(0,0,h)) | mat("muzzle", color=(0,0,1))
+def at2(r,a) = (r*cos(a*pi/180), r*sin(a*pi/180))
+def ngon(r,n) = [at2(r,i*360/n) for i in range(n)]
+def ring(r,h,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n), h) for i in range(n)]
+def star(r0,r1,n) = [(((r0+r1)/2+(r1-r0)/2*cos(i*pi))*cos(i*pi/n),((r0+r1)/2+(r1-r0)/2*cos(i*pi))*sin(i*pi/n)) for i in range(2*n)]
+# A ring of the sphere stands upright, turned by a degrees.
+def hoop(r,t,n) = sweep(ngon(t,3),ring(r,0,n),closed=true)
+def upright(m,a,h) = m | rot(90,0,0) | rot(0,0,a) | move(0,0,h)
+def horizon(r,w,h,n) = sweep([(-w,-.06),(w,-.06),(w,.06),(-w,.06)],ring(r,h,n),closed=true)
+def arch(r,w,h,n) = sweep([(w,-.05),(w,.05),(-w,.05),(-w,-.05)],[(r*cos(i*pi/n),0,h+r*sin(i*pi/n)) for i in range(n+1)])
+# Sun, corona and moon face the camera; the moon hides all of the sun but its rim.
+def seen(m,h) = m | rot(36,0,0) | move(0,0,h)
+def sun(r,h) = revolve([(0,-r),(.72*r,-.68*r),(r,0),(.72*r,.68*r),(0,r)],segs=8) | move(0,0,h)
+def moon(r,h) = seen(revolve([(0,-.05),(r*.78,0),(0,.1)],segs=12) | move(r*.1,-r*.1,r*1.08),h)
+def corona(r,n,h) = seen(extrude2d(star(r*.96,r*1.46,n),-.04,.04),h)
+
+# Stand, all levels.
+a1__foot = umber(cyl(1.9,.2,segs=12) | move(0,0,.1))
+a1__plinth = ivory(revolve([(1.74,.18),(1.6,.44),(1.1,.5)],segs=12))
+a1__rim = gold(cyl(1.78,.1,segs=12) | move(0,0,.26))
+a1__well = umber(cyl(1.0,.08,segs=10) | move(0,0,.5))
+
+# Levels 1 and 2: the small sphere.
+u2__legs = ivory(sweep([(.13,-.1),(.13,.1),(-.13,.1),(-.13,-.1)],[(1.2,0,.4),(1.74,0,1.0),(1.5,0,1.72)],scale_end=.7) | radial(4) | rot(0,0,45))
+u2__horizon = team(horizon(1.5,.17,1.75,16))
+u2_spin__ring = gold(upright(hoop(1.2,.09,16),20,1.75))
+u2__spot = muzzle(2.42)
+u1_bob__pivot = pivot(1.75)
+u1_bob__sun = sunlit(sun(.58,1.75))
+u1_bob__moon = night(moon(.58,1.75))
+a2u2__arch = gold(arch(1.5,.12,1.78,8))
+a2u2_gear__ring = gold(hoop(1.04,.07,14) | move(0,0,1.75))
+a2u2_bob__pivot = pivot(1.75)
+a2u2_bob__sun = sunlit(sun(.66,1.75))
+a2u2_bob__corona = honey(corona(.66,10,1.75))
+a2u2_bob__moon = night(moon(.66,1.75))
+
+# Levels 3 and 4: the great sphere on taller legs of its own.
+a3__feet = gold(box(.62,.52,.15) | move(2.04,0,.075) | radial(4) | rot(0,0,45))
+a3__legs = ivory(sweep([(.17,-.13),(.17,.13),(-.17,.13),(-.17,-.13)],[(1.98,0,.14),(2.5,0,1.1),(2.5,0,1.8),(2.2,0,2.52)],scale_end=.7) | radial(4) | rot(0,0,45))
+a3__horizon = team(horizon(2.2,.22,2.55,18))
+a3_spin__ring = gold(upright(hoop(1.84,.11,18),20,2.55))
+a3_gear__ring = gold(hoop(1.6,.1,16) | move(0,0,2.55))
+a3__spot = muzzle(3.6)
+a3u3_bob__pivot = pivot(2.55)
+a3u3_bob__sun = sunlit(sun(.9,2.55))
+a3u3_bob__corona = honey(corona(.9,10,2.55))
+a3u3_bob__moon = night(moon(.9,2.55))
+
+# Level 4: the great arch with its lamps, the largest sun.
+a4__arch = gold(arch(2.2,.17,2.6,10))
+a4__lamps = sunlit(cone(.2,0,.34,segs=4) | rot(0,90,0) | move(2.42,0,0) | rot(0,-30,0) | add(cone(.2,0,.34,segs=4) | rot(0,90,0) | move(2.42,0,0) | rot(0,-60,0)) | mirror(x) | add(cone(.26,0,.5,segs=4) | move(0,0,2.5)) | move(0,0,2.6))
+a4_bob__pivot = pivot(2.55)
+a4_bob__sun = sunlit(sun(1.06,2.55))
+a4_bob__corona = honey(corona(1.06,12,2.55))
+a4_bob__moon = night(moon(1.06,2.55))

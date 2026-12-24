@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-02",
+  "game": "star-claw",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "抢下晶矿",
+    "en": "Taking the Vein"
+  }
+}

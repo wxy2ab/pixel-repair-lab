@@ -1,0 +1,92 @@
+# title 引力投石 / Gravity sling
+# Two giant horns of stone with painted sleeves reach round for each other from a turntable, 4.6 m across; between their
+# tips floats a boulder that has split in two round a pink light, and nothing touches it. Level 2 has bigger horns, two
+# more boulders over their shoulders and stones in orbit, level 3 a second pair of horns behind and spines of crystal,
+# level 4 horns of 3.8 m round a great asteroid with a ring of its own.
+# Palette of the meteor folk, the same block in every building of this folder. `ice` and `glass` are the crystal, `opal` the
+# star and `blush` the rose with less light of their own, so that the sun can draw their facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.03,.08,.1), metallic=.5, roughness=.25)
+def glass(m) = m | mat("glass", color=(.5,.93,1), emissive=(.14,.3,.34))
+def opal(m) = m | mat("opal", color=(.88,1,1), emissive=(.28,.32,.32))
+def blush(m) = m | mat("blush", color=(1,.5,.86), emissive=(.34,.15,.28))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+def put(m,a,r,h) = m | move(0,-r,h) | rot(0,0,a)
+def ngon(r,n) = [(r*cos((i+.5)*2*pi/n), r*sin((i+.5)*2*pi/n)) for i in range(n)]
+def shard(r,h) = cone(r,0,h,segs=5) | move(0,0,h/2)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=6)
+def pebble(w,d,h) = revolve([(0,-.5),(.5,-.12),(.42,.26),(0,.5)],segs=6) | scale(w,d,h)
+def stone(r,h) = revolve([(r*.84,0),(r,h*.4),(r*.66,h*.82),(0,h)],segs=6)
+
+# The right-hand horn follows an ellipse, w to the side and h up from height c; hp() is its point after g degrees, where
+# 0 is the far side and 90 the top. part() is a piece of it from step a to b.
+def hp(w,h,c,g) = (w*cos(g*pi/180), .1+.3*cos(g*pi/180), c+h*sin(g*pi/180))
+def part(w,h,c,r,k,g0,g1,n) = sweep(ngon(r,5),[hp(w,h,c,g0+(g1-g0)*i/n) for i in range(n+1)],scale_end=k)
+
+# A spine on the back of the horn, and the split boulder of size s at height z: two shells and the light between them.
+def spine(w,h,c,g,r,l) = shard(r,l) | rot(0,90-g,0) | move((w+.18)*cos(g*pi/180), .1+.3*cos(g*pi/180), c+(h+.18)*sin(g*pi/180))
+def shells(s,z) = revolve([(.5,.1),(.42,.36),(0,.56)],segs=7) | add(revolve([(0,-.56),(.42,-.36),(.5,-.1)],segs=7)) | scale(s,s,s) | rot(-44,16,0) | move(0,.12,z)
+def core(s,z) = gem(.44*s,.3*s) | rot(-44,16,0) | move(0,.12,z)
+def orbit(n,r,s,z) = pebble(s,.8*s,.8*s) | move(0,-r,z) | radial(n)
+
+# Level 1.
+a1__plinth = crust(revolve([(1.78,0),(1.7,.26),(1.3,.36)],segs=10))
+a1__seam = rose(cone(1.24,1.24,.12,segs=10) | move(0,0,.4))
+a1__stones = team(put(stone(.42,.42),42,1.85,0) | add(put(stone(.34,.36),72,1.93,0)) | add(put(stone(.42,.42),200,1.85,0)) | add(put(stone(.34,.36),318,1.88,0)))
+a1_turret__table = crust(revolve([(1.14,.42),(1.18,.66),(.98,.78),(.62,.7)],segs=10))
+a1_turret__well = rose(cone(.5,.36,.1,segs=8) | move(0,0,.73))
+a1_turret__marks = crystal(put(box(.12,.34,.08),0,.8,.75) | add(put(box(.12,.34,.08),52,.8,.75)) | add(put(box(.12,.34,.08),-52,.8,.75)) | add(put(box(.12,.34,.08),180,.8,.75)))
+u1_turret__horns = crust(part(1.45,1.0,1.35,.36,1,-62,10,3) | mirror(x))
+u1_turret__sleeves = team(part(1.45,1.0,1.35,.46,.6,8,48,2) | mirror(x))
+u1_turret__tips = pale(part(1.45,1.0,1.35,.21,.15,44,62,1) | mirror(x))
+u1_bob__pivot = pivot() | move(0,.12,2.2)
+u1_bob__shells = pale(shells(.86,2.2))
+u1_bob__core = rose(core(.86,2.2))
+u1_turret__muzzle = muzzle() | move(0,-.4,2.2)
+
+# Level 2.
+a2u2_turret__horns = crust(part(1.6,1.3,1.62,.42,1,-62,10,3) | mirror(x))
+a2u2_turret__sleeves = team(part(1.6,1.3,1.62,.53,.6,8,48,2) | mirror(x))
+a2u2_turret__tips = pale(part(1.6,1.3,1.62,.25,.15,44,61,1) | mirror(x))
+a2u3_turret__boulders = pale(pebble(.7,.62,.62) | rot(0,0,20) | move(1.88,.1,3.18) | mirror(x))
+a2u2_bob__pivot = pivot() | move(0,.12,2.8)
+a2u2_bob__shells = pale(shells(1.0,2.8))
+a2u2_bob__core = rose(core(1.0,2.8))
+a2u2_turret__muzzle = muzzle() | move(0,-.5,2.8)
+a2_spin__pivot = pivot() | move(0,0,1.5)
+a2_spin__stones = pale(orbit(3,.9,.42,1.5))
+
+# Level 3: a second pair of horns, turned to the back.
+def back(m) = m | rot(0,0,54) | mirror(x)
+a3_turret__horns = crust(back(part(1.5,1.4,1.7,.36,1,-58,10,3)))
+a3_turret__sleeves = team(back(part(1.5,1.4,1.7,.46,.6,8,47,2)))
+a3_turret__tips = glass(back(part(1.5,1.4,1.7,.21,.12,43,60,1)))
+a3u3_turret__horns = crust(part(1.72,1.55,1.86,.46,1,-62,-6,3) | mirror(x))
+a3u3_turret__sleeves = team(part(1.72,1.55,1.86,.58,.6,-8,46,2) | mirror(x))
+a3u3_turret__tips = glass(part(1.72,1.55,1.86,.27,.12,41,59,1) | mirror(x))
+a3u3_turret__spines = glass(spine(1.72,1.55,1.86,-1,.19,.64) | add(spine(1.72,1.55,1.86,24,.2,.72)) | mirror(x))
+a3u3_bob__pivot = pivot() | move(0,.12,3.3)
+a3u3_bob__shells = pale(shells(1.15,3.3))
+a3u3_bob__core = rose(core(1.15,3.3))
+a3u3_turret__muzzle = muzzle() | move(0,-.6,3.3)
+
+# Level 4: the asteroid and its ring.
+a4_turret__horns = crust(part(1.85,1.95,2.2,.52,1,-62,-10,3) | mirror(x))
+a4_turret__sleeves = team(part(1.85,1.95,2.2,.68,.58,-12,42,2) | mirror(x))
+a4_turret__tips = glass(part(1.85,1.95,2.2,.31,.1,37,54,1) | mirror(x))
+a4_turret__spines = glass(spine(1.85,1.95,2.2,-3,.22,.57) | add(spine(1.85,1.95,2.2,20,.22,.66)) | mirror(x))
+a4_bob__pivot = pivot() | move(0,.12,4.05)
+a4_bob__shells = pale(shells(1.6,4.05))
+a4_bob__core = rose(core(1.6,4.05))
+a4_turret__muzzle = muzzle() | move(0,-.85,4.05)
+a4_spin__pivot = pivot() | move(0,.12,4.5)
+a4_spin__ring = crystal(gem(.17,.1) | scale(1.7,1,1) | move(0,-1.42,4.5) | radial(8) | move(0,.12,0))

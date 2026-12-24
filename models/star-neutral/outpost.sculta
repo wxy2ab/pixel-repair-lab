@@ -1,0 +1,51 @@
+# title 据点炮台 / Outpost turret
+# The relic turret that guards a captured place: a one-eyed bronze head on a stone drum with a collar in army colour.
+# Level 1 has one long barrel, level 2 two, level 3 adds ear-like shields in army colour, level 4 a crown of light with
+# four barrels.
+def sand(m) = m | mat("sandstone", color=(.74,.65,.49), roughness=.85)
+def pale(m) = m | mat("pale sandstone", color=(.86,.78,.61), roughness=.8)
+def shade(m) = m | mat("dark sandstone", color=(.5,.43,.32), roughness=.9)
+def bronze(m) = m | mat("bronze", color=(.64,.44,.21), metallic=.6, roughness=.38)
+def gold(m) = m | mat("gold", color=(.98,.74,.32), metallic=.7, roughness=.3)
+def iron(m) = m | mat("gun iron", color=(.2,.22,.28), metallic=.5, roughness=.45)
+def glow(m) = m | mat("relic light", color=(.35,1,.88), emissive=(.35,1,.88))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+def ahead(m) = m | rot(90,0,0)
+
+def aside(m) = m | rot(90,0,90)
+
+# Level 1: base, collar, head and one long barrel.
+a1__edge = team(cyl(.92,.14,segs=8,at=(0,0,.07)) | rot(0,0,22.5))
+a1__foot = shade(cone(.76,.58,.34,segs=8) | rot(0,0,22.5) | move(0,0,.28))
+a1__drum = sand(cone(.46,.4,.6,segs=8) | rot(0,0,22.5) | move(0,0,.7))
+a1__collar = team(cone(.62,.56,.16,segs=8) | rot(0,0,22.5) | move(0,0,1.0))
+a1_turret__head = bronze(revolve([(.46,1.1),(.56,1.32),(.44,1.6),(.18,1.74)],segs=8) | rot(0,0,22.5))
+a1_turret__crest = pale(aside(extrude2d([(-.64,1.68),(-.42,1.9),(.36,1.86),(.66,1.42),(.46,1.34),(-.3,1.68)],-.11,.11)))
+a1_turret__eye = glow(ahead(cone(.25,.17,.14,segs=8)) | rot(-20,0,0) | move(0,-.5,1.5))
+u1_barrel__gun = iron(ahead(cone(.17,.125,1.0,segs=6)) | move(0,-.84,1.22))
+u1_barrel__ring = gold(ahead(cone(.17,.19,.18,segs=6)) | move(0,-1.2,1.22))
+u1_barrel__muzzle = muzzle() | move(0,-1.36,1.22)
+
+# Level 2: two barrels in side pods, and a mast lamp.
+a2_turret__pods = sand(box(.3,.66,.42) | move(.62,-.04,1.34) | mirror(x))
+def twin(m) = m | move(.62,0,1.34) | mirror(x)
+a2u3_barrel__guns = iron(twin(ahead(cone(.16,.12,1.06,segs=6)) | move(0,-.86,0)))
+a2u3_barrel__rings = gold(twin(ahead(cone(.15,.18,.18,segs=6)) | move(0,-1.24,0)))
+a2u3_barrel__muzzle = muzzle() | move(.62,-1.4,1.34) | mirror(x)
+a2_turret__lamps = teamlamp(revolve([(0,1.56),(.13,1.72),(0,2.06)],segs=5) | move(.62,.12,0) | mirror(x))
+
+# Level 3: shields like ears, in army colour.
+a3_turret__shields = team(aside(extrude2d([(-.5,1.1),(-.56,1.7),(-.1,2.36),(.5,2.2),(.6,1.3),(.2,.98)],-.05,.05)) | rot(0,9,0) | move(.62,0,0) | mirror(x))
+a3_turret__bands = gold(aside(extrude2d([(-.44,1.52),(-.42,1.7),(.6,1.62),(.6,1.44)],-.08,.08)) | rot(0,9,0) | move(.62,0,0) | mirror(x))
+
+# Level 4: four barrels and a crown of light.
+def quad(m) = m | array(2,(0,0,.3)) | move(.62,0,1.2) | mirror(x)
+a4_barrel__guns = iron(quad(ahead(cone(.15,.12,1.16,segs=6)) | move(0,-.92,0)))
+a4_barrel__muzzle = muzzle() | move(.62,-1.56,1.35) | mirror(x)
+a4_barrel__clamps = gold(box(.36,.2,.66) | move(.62,-1.22,1.35) | mirror(x))
+a4_spin__axis = pivot() | move(0,0,2.66)
+a4_spin__crown = gold(pipe(.66,.52,.12,segs=6) | move(0,0,2.66))
+a4_spin__sparks = teamlamp(cone(.16,0,.5,segs=4) | move(.58,0,2.92) | radial(3))

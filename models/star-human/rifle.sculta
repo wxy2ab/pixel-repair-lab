@@ -1,0 +1,65 @@
+# title 步枪兵 / Rifleman
+# Heavy infantry in a rounded ceramic suit, 1.5 m: wide pauldrons in army colour, a lit visor, a backpack with two
+# exhausts, and a chunky rifle held at the hip.
+def hull(m) = m | mat("hull", color=(.74,.79,.87), metallic=.5, roughness=.42)
+def dark(m) = m | mat("gunmetal", color=(.17,.2,.27), metallic=.6, roughness=.45)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def visor(m) = m | mat("visor", color=(.62,.95,1), emissive=(.6,.95,1))
+def hazard(m) = m | mat("hazard", color=(.98,.7,.16), roughness=.6)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+
+# Legs, one joint each, hips at .62.
+def boot(x) = box(.23,.36,.2) | bevel(vertical,.05) | move(x,-.04,.1)
+def shin(x) = cone(.12,.1,.3,segs=6) | move(x,0,.34)
+def thigh(x) = cone(.1,.14,.24,segs=6) | move(x,.01,.56)
+legl__boot = hull(boot(.17))
+legl__shin = dark(shin(.17))
+legl__thigh = hull(thigh(.17))
+legl__pivot = pivot() | move(.17,.01,.66)
+legr__boot = hull(boot(-.17))
+legr__shin = dark(shin(-.17))
+legr__thigh = hull(thigh(-.17))
+legr__pivot = pivot() | move(-.17,.01,.66)
+
+body__hips = dark(box(.4,.3,.16) | bevel(vertical,.05) | move(0,.02,.68))
+body__chest = hull(revolve([(.2,0),(.31,.16),(.29,.36),(.16,.44)],segs=8) | scale(1,.8,1) | move(0,.02,.74))
+body__plate = teamdark(box(.26,.08,.2) | bevel(all,.02) | move(0,-.22,.98))
+body__pack = dark(box(.42,.2,.4) | bevel(vertical,.05) | move(0,.3,.96))
+body__exhaust = hazard(cyl(.07,.16,segs=8,at=(.13,.34,1.2)) | add(cyl(.07,.16,segs=8,at=(-.13,.34,1.2))))
+body__head = hull(revolve([(.12,0),(.18,.08),(.17,.2),(.08,.28)],segs=8) | move(0,-.03,1.14))
+body__visor = visor(box(.24,.1,.09) | bevel(vertical,.03) | move(0,-.17,1.26))
+body__pauldrons = team(revolve([(.05,-.12),(.2,-.08),(.21,.04),(.1,.15)],segs=8) | rot(0,18,0) | move(.4,.01,1.12) | mirror(x))
+body__crest = team(box(.06,.26,.07) | move(0,.02,1.42))
+
+gun__pivot = pivot() | move(0,.02,1.02)
+gun__arms = dark(tube([(.38,0,1.02),(.36,-.2,.84),(.16,-.36,.86)],r=.07) | add(tube([(-.38,0,1.02),(-.34,-.26,.86),(.08,-.56,.9)],r=.07)))
+gun__stock = dark(box(.12,.5,.16) | bevel(vertical,.03) | move(.13,-.38,.9))
+gun__cover = hull(box(.15,.3,.12) | bevel(vertical,.03) | move(.13,-.5,.98))
+gun__barrel = dark(cyl(.045,.4,segs=8,axis=y) | move(.13,-.8,.92))
+gun__muzzle = hazard(cyl(.065,.1,segs=8,axis=y) | move(.13,-.98,.92))
+gun__muzzle_mark = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(.13,-1.05,.92)
+
+# Level 2: broad stepped shoulder plates, knee guards, an ammunition belt and a long barrel in a cooling jacket.
+a2__shoulders = team(extrude2d([(-.2,-.24),(.16,-.24),(.26,0),(.16,.24),(-.2,.24)],0,.08) | rot(0,22,0) | move(.52,.01,1.24) | mirror(x))
+a2__rims = hull(box(.07,.5,.13) | bevel(all,.02) | rot(0,22,0) | move(.72,.01,1.17) | mirror(x))
+a2__belt = hazard(box(.46,.34,.07) | bevel(vertical,.05) | move(0,.02,.77))
+a2_legl__knee = teamdark(box(.24,.1,.2) | bevel(all,.03) | move(.17,-.13,.5))
+a2_legl__pivot = pivot() | move(.17,.01,.66)
+a2_legr__knee = teamdark(box(.24,.1,.2) | bevel(all,.03) | move(-.17,-.13,.5))
+a2_legr__pivot = pivot() | move(-.17,.01,.66)
+a2_gun__pivot = pivot() | move(0,.02,1.02)
+a2_gun__jacket = hull(cyl(.085,.34,segs=6,axis=y) | move(.13,-.78,.92))
+
+# Level 3: a tall jet pack with two glowing nozzles and wide fins in army colour.
+a3__jets = hull(cyl(.13,.62,segs=6,at=[(.2,.42,1.16),(-.2,.42,1.16)]))
+a3__caps = visor(cone(.13,.05,.14,segs=6,at=[(.2,.42,1.54),(-.2,.42,1.54)]))
+a3__fins = team(extrude2d([(0,0),(.34,.1),(.5,.62),(.26,.5),(0,.36)],-.025,.025) | rot(90,0,0) | move(.3,.44,1.02) | mirror(x))
+
+# Level 4: gold edges, a tall helmet crest and glowing coils around the barrel.
+def gilt(m) = m | mat("gilt", color=(1,.78,.28), emissive=(.35,.24,.04), metallic=.7, roughness=.3)
+a4__collar = gilt(cyl(.27,.07,segs=8) | move(0,.02,1.2))
+a4__crest = gilt(extrude2d([(-.26,0),(.2,0),(.34,.3),(.02,.2)],-.038,.038) | rot(90,0,90) | move(0,.05,1.4))
+a4__edges = gilt(box(.08,.54,.16) | bevel(all,.02) | rot(0,22,0) | move(.76,.01,1.17) | mirror(x))
+a4_gun__pivot = pivot() | move(0,.02,1.02)
+a4_gun__coils = visor(cyl(.12,.05,segs=8,axis=y,at=[(.13,-.68,.92),(.13,-.8,.92),(.13,-.92,.92)]))

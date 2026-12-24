@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-19",
+  "game": "star-claw",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "冰上孵化",
+    "en": "Hatching on Ice"
+  }
+}

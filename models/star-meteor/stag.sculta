@@ -1,0 +1,93 @@
+# title 晶角兽 / Crystal stag
+# A stag of round boulders, 3 m long: chest and rump held together by light, a cut shell in army colour on each, a ruff of
+# crystals round the neck and huge glowing antlers. Level 2 adds shoulder guards and broad side tines, level 3 tall upper
+# beams and a comb of crystals between the shells, level 4 white tips and a ringed pink star afloat between the antlers.
+# Palette of the Meteor Folk, the same block in every file of this folder; ice is a crystal large enough to show facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.1,.25,.3), metallic=.5, roughness=.3)
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: stone, bead and gem are round to pointed bodies of the given half sizes, shard is a splinter r wide and h long that
+# stands on its foot, blade a flat one, ngon a profile for sweeps. twinkle is the four-pointed star that all of them wear
+# where the rock has cracked over the heart; it faces -Y.
+def stone(a,b,c,n=7) = revolve([(.55,-1),(.96,-.4),(1,.3),(.55,1)],segs=n) | scale(a,b,c)
+def bead(a,b,c) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=6) | scale(a,b,c)
+def gem(a,b,c) = revolve([(0,-1),(1,0),(0,1)],segs=6) | scale(a,b,c)
+def shard(r,h) = cone(r,0,h,segs=5,z0=0)
+def blade(r,t,h) = revolve([(.5,0),(1,.55),(0,1)],segs=6) | scale(r,t,h)
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+def twinkle(w,h) = extrude2d([(0,h),(.24*w,.24*h),(w,0),(.24*w,-.24*h),(0,-h),(-.24*w,-.24*h),(-w,0),(-.24*w,.24*h)],0,.06) | rot(90,0,0)
+
+body__chest = crust(stone(.42,.46,.44,8) | move(0,-.4,1.28))
+body__rump = crust(stone(.35,.42,.38,8) | move(0,.52,1.24))
+body__core = rose(bead(.29,.4,.3) | move(0,.12,1.32))
+def dome(a,b,c) = revolve([(.94,.0),(.92,.18),(.7,.66),(.2,1)],segs=6) | rot(0,0,30) | scale(a,b,c)
+def hem(a,b) = cone(.98,1.0,.13,segs=6) | rot(0,0,30) | scale(a,b,1)
+body__shells = team(dome(.52,.52,.42) | rot(-4,0,0) | move(0,-.36,1.5) | add(dome(.44,.5,.34) | rot(-16,0,0) | move(0,.56,1.38)))
+body__hems = pale(hem(.52,.52) | rot(-4,0,0) | move(0,-.36,1.46) | add(hem(.44,.5) | rot(-16,0,0) | move(0,.55,1.34)))
+body__studs = ice(shard(.09,.34) | rot(-36,0,0) | move(0,-.1,1.84) | add(shard(.08,.3) | rot(-44,0,0) | move(0,.72,1.62)))
+body__sign = crystal(twinkle(.2,.3) | rot(6,0,0) | move(0,-.79,1.28))
+body__heart = rose(gem(.1,.09,.14) | move(0,-.85,1.28))
+
+# Legs. Each has its own green speck far out to one side, so that a hoof swings to and fro.
+def shank(x,y,b) = sweep(ngon(.13,5),[(x,y,1.12),(x*1.1,y+b,.62),(x*1.05,y,.1)],scale_end=.55)
+def hoof(x,y) = cone(.13,.09,.2,segs=5) | move(x*1.05,y-.02,.1)
+crawla__front = rock(shank(.27,-.52,.05))
+crawla__hoof = crystal(hoof(.27,-.52))
+crawla__pivot = pivot() | move(-.68,-.52,.6)
+crawla__rear = rock(shank(-.25,.62,.12))
+crawla__hoof2 = crystal(hoof(-.25,.62))
+crawla__pivot2 = pivot() | move(-1.2,.62,.6)
+crawlb__front = rock(shank(-.27,-.52,.05))
+crawlb__hoof = crystal(hoof(-.27,-.52))
+crawlb__pivot = pivot() | move(-1.22,-.52,.6)
+crawlb__rear = rock(shank(.25,.62,.12))
+crawlb__hoof2 = crystal(hoof(.25,.62))
+crawlb__pivot2 = pivot() | move(-.7,.62,.6)
+
+# Neck, head and antlers go down while it walks and up when it shoots.
+gun__pivot = pivot() | move(0,-.6,1.4)
+gun__neck = rock(sweep(ngon(.21,7),[(0,-.5,1.38),(0,-.8,1.68),(0,-.92,1.98)],scale_end=.75))
+gun__ruff = ice(shard(.09,.42) | rot(0,66,0) | move(.17,0,0) | radial(6) | rot(0,0,30) | rot(38,0,0) | move(0,-.76,1.66))
+gun__head = crust(revolve([(.11,-.12),(.18,.04),(.14,.3),(.08,.52)],segs=6) | rot(112,0,0) | move(0,-.92,1.98))
+gun__nose = pale(bead(.085,.08,.07) | move(0,-1.42,1.8))
+gun__eyes = star(gem(.05,.08,.06) | move(.14,-1.06,2.0) | mirror(x))
+gun__ears = team(shard(.08,.36) | scale(1,.5,1) | rot(-20,72,0) | move(.12,-.86,1.98) | mirror(x))
+gun__antlers = crystal(sweep(ngon(.1,4),[(.08,-.9,2.04),(.36,-.72,2.3),(.72,-.78,2.42),(.96,-.98,2.78)],scale_end=.12) | mirror(x))
+gun__tines = crystal(shard(.085,.46) | rot(34,16,0) | move(.33,-.8,2.32) | add(shard(.075,.42) | rot(-26,22,0) | move(.62,-.74,2.44)) | mirror(x))
+u3_gun__pivot = pivot() | move(0,-.6,1.4)
+u3_gun__muzzle = muzzle() | move(.96,-1.0,2.78) | mirror(x)
+
+tail__pivot = pivot() | move(0,.9,1.36)
+tail__comet = crystal(shard(.1,.66) | rot(-104,0,0) | move(0,.84,1.36))
+tail__comet2 = crystal(shard(.08,.5) | rot(-104,0,-30) | move(.13,.84,1.3) | mirror(x))
+
+# Level 2.
+a2__guards = crust(stone(.2,.28,.25,6) | rot(0,16,0) | move(.56,-.42,1.42) | mirror(x))
+a2__caps = team(cone(.25,.14,.18,segs=7) | scale(1,1.25,1) | rot(0,46,0) | move(.69,-.42,1.6) | mirror(x))
+a2__spikes = ice(shard(.11,.5) | rot(12,66,0) | move(.62,-.58,1.4) | add(shard(.11,.44) | rot(-24,70,0) | move(.62,-.26,1.38)) | mirror(x))
+a2_gun__pivot = pivot() | move(0,-.6,1.4)
+a2_gun__palms = ice(sweep([(-.17,0),(0,-.05),(.17,0),(0,.05)],[(.4,-.74,2.26),(.88,-.56,2.2),(1.28,-.7,2.42)],scale_end=.08) | mirror(x))
+
+# Level 3.
+a3_gun__pivot = pivot() | move(0,-.6,1.4)
+a3_gun__beams = crystal(sweep(ngon(.1,4),[(.3,-.76,2.24),(.54,-.46,2.76),(.46,-.52,3.34)],scale_end=.08) | mirror(x))
+a3__spine = ice(blade(.16,.14,.9) | rot(-30,0,0) | move(0,.1,1.5))
+a3__spine2 = crystal(blade(.13,.11,.66) | rot(-30,38,0) | move(.18,.14,1.46) | mirror(x))
+
+# Level 4.
+a4_gun__pivot = pivot() | move(0,-.6,1.4)
+a4_gun__muzzle = muzzle() | move(0,-1.05,2.84)
+a4_gun__star = rose(revolve([(.09,-.22),(.22,-.09),(.22,.09),(.09,.22)],segs=8) | move(0,-.8,2.84))
+a4_gun__ring = star(sweep([(-.035,-.03),(.045,0),(-.035,.03)],[(.38*cos(i*pi/5),.38*sin(i*pi/5),0) for i in range(10)],closed=true) | rot(24,16,0) | move(0,-.8,2.84))
+a4_gun__tips = star(gem(.09,.09,.26) | rot(20,20,0) | move(1.0,-1.02,2.88) | add(gem(.09,.09,.26) | rot(0,66,0) | move(1.34,-.72,2.45)) | add(gem(.09,.09,.26) | move(.45,-.53,3.44)) | mirror(x))
+a4_tail__pivot = pivot() | move(0,.9,1.36)
+a4_tail__stars = star(gem(.08,.16,.08) | move(.3,1.2,1.5) | mirror(x) | add(gem(.09,.2,.09) | move(0,1.62,1.3)))

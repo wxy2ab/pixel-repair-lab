@@ -1,0 +1,84 @@
+# title 星尘池 / Stardust pool
+# Terraces of sinter round a spring of light: lobed basins of glowing pink and cyan dust, each higher than the one before
+# it, with light falling from lip to lip and drops that float above. Level 1 has three basins; every level winds a turn
+# higher, to four, six and eight basins, and at level 4 a giant drop of light floats over the top, 4.4 m up.
+# Palette of the meteor folk, the same block in every building of this folder. `ice` and `glass` are the crystal, `opal` the
+# star and `blush` the rose with less light of their own, so that the sun can draw their facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.03,.08,.1), metallic=.5, roughness=.25)
+def glass(m) = m | mat("glass", color=(.5,.93,1), emissive=(.14,.3,.34))
+def opal(m) = m | mat("opal", color=(.88,1,1), emissive=(.28,.32,.32))
+def blush(m) = m | mat("blush", color=(1,.5,.86), emissive=(.34,.15,.28))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+def shard(r,h) = cone(r,0,h,segs=5) | move(0,0,h/2)
+def spike(r,h) = revolve([(r*.72,0),(r,h*.5),(0,h)],segs=6)
+def drop(r,h) = revolve([(0,-r),(r,0),(0,h)],segs=6)
+# The outline of a basin: three round lobes to the front, narrow at the back. basin parts: wall from the ground, painted
+# or pale lip, and the dust in it.
+def pt(a,r) = (r*sin(a*pi/180), -r*cos(a*pi/180))
+def lobes(r) = [pt(-140,.72*r),pt(-84,.82*r),pt(-64,r),pt(-41,r),pt(-26,.86*r),pt(-12,1.04*r),pt(12,1.04*r),pt(26,.86*r),pt(41,r),pt(64,r),pt(84,.82*r),pt(140,.72*r)]
+def wall(r,z) = extrude2d(lobes(r*.92),0,z)
+def lip(r,z) = extrude2d(lobes(r),z-.1,z+.1)
+def dust(r,z) = extrude2d(lobes(r*.79),z,z+.15)
+def at(m,a,px,py) = m | rot(0,0,a) | move(px,py,0)
+# Falling light, w half as wide, in front of the lip of a basin at height z0, down to z1.
+def fall(r,w,z0,z1) = sheet([[(-w,-r*.8,z0+.19),(w,-r*.8,z0+.19)],[(-w,-r*1.07,z0+.15),(w,-r*1.07,z0+.15)],[(-w*1.2,-r*1.22,z1),(w*1.2,-r*1.22,z1)]],t=.07)
+
+# Level 1.
+a1__wall1 = crust(at(wall(1.35,0.35),0,0.05,-0.74))
+a1__lip1 = team(at(lip(1.35,0.35),0,0.05,-0.74))
+a1__dust1 = crystal(at(dust(1.35,0.35),0,0.05,-0.74))
+a1__wall2 = crust(at(wall(1.12,0.85),30,-0.72,0.42))
+a1__lip2 = pale(at(lip(1.12,0.85),30,-0.72,0.42))
+a1__dust2 = rose(at(dust(1.12,0.85),30,-0.72,0.42))
+a1__fall2 = rose(at(fall(1.12,0.24,0.85,0.45),30,-0.72,0.42))
+a1__wall3 = crust(at(wall(0.98,1.35),-52,0.62,0.86))
+a1__lip3 = team(at(lip(0.98,1.35),-52,0.62,0.86))
+a1__dust3 = crystal(at(dust(0.98,1.35),-52,0.62,0.86))
+a1__fall3 = crystal(at(fall(0.98,0.2,1.35,0.95),-52,0.62,0.86))
+a1__crystals = glass(at(shard(.2,1.25) | rot(-8,-14,0) | move(0,0,.06),0,-1.45,1.15) | add(at(shard(.16,.85) | rot(-14,-20,0) | move(0,0,.08),0,-1.62,.85)))
+u1_bob__drop1 = opal(drop(.19,.44) | move(.3,-.8,1.05))
+u1_bob__drop2 = opal(drop(.17,.38) | move(-.75,.35,1.6))
+
+# Level 2.
+a2__wall4 = crust(at(wall(0.95,2.0),48,-0.38,1.2))
+a2__lip4 = team(at(lip(0.95,2.0),48,-0.38,1.2))
+a2__dust4 = rose(at(dust(0.95,2.0),48,-0.38,1.2))
+a2u2__fall4 = rose(at(fall(0.95,0.18,2.0,1.45),48,-0.38,1.2))
+a2__crystals = glass(at(shard(.22,1.7) | rot(-6,12,0) | move(0,0,.06),0,1.3,1.25) | add(at(shard(.17,1.1) | rot(-10,20,0) | move(0,0,.08),0,1.6,.95)))
+a2_bob__drop1 = opal(drop(.22,.5) | move(.35,-.85,1.15))
+a2u3_bob__drop2 = opal(drop(.18,.42) | move(1.05,.4,2.05))
+
+# Level 3.
+a3__wall5 = crust(at(wall(0.9,2.65),-40,0.41,1.1))
+a3__lip5 = team(at(lip(0.9,2.65),-40,0.41,1.1))
+a3__dust5 = crystal(at(dust(0.9,2.65),-40,0.41,1.1))
+a3u3__fall5 = crystal(at(fall(0.9,0.18,2.65,2.1),-40,0.41,1.1))
+a3__wall6 = crust(at(wall(0.72,0.75),-60,1.42,-0.5))
+a3__lip6 = team(at(lip(0.72,0.75),-60,1.42,-0.5))
+a3__dust6 = rose(at(dust(0.72,0.75),-60,1.42,-0.5))
+a3__fall6 = rose(at(fall(0.72,0.16,0.75,0.45),-60,1.42,-0.5))
+
+a3__fall4 = rose(at(fall(.95,.17,2.0,.95),-10,-.38,1.2))
+
+# Level 4.
+a4__fall5 = crystal(at(fall(.9,.17,2.65,1.45),38,.41,1.1))
+a4__wall7 = crust(at(wall(0.85,3.0),14,-0.1,1.0))
+a4__lip7 = team(at(lip(0.85,3.0),14,-0.1,1.0))
+a4__dust7 = rose(at(dust(0.85,3.0),14,-0.1,1.0))
+a4__fall7 = rose(at(fall(.85,.2,3.0,1.45),14,-.1,1.0))
+a4__wall8 = crust(at(wall(0.7,0.95),70,-1.45,-0.55))
+a4__lip8 = team(at(lip(0.7,0.95),70,-1.45,-0.55))
+a4__dust8 = crystal(at(dust(0.7,0.95),70,-1.45,-0.55))
+a4__fall8 = crystal(at(fall(0.7,0.16,0.95,0.45),70,-1.45,-0.55))
+a4_bob__pivot = pivot() | move(-.1,1,3.8)
+a4_bob__drop = ice(revolve([(0,-.42),(.36,-.26),(.45,.02),(.26,.4),(0,.74)],segs=7) | move(-.1,1.0,3.72))

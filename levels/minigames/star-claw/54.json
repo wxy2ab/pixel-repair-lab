@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-54",
+  "game": "star-claw",
+  "order": 54,
+  "scenario": 54,
+  "title": {
+    "zh": "太阳弹弓",
+    "en": "The Sun’s Sling"
+  }
+}

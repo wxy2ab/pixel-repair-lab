@@ -1,0 +1,74 @@
+# title 夜行车库 / Night garage
+# A bunker folded from sheets of black armour like a paper bird: big triangular facets rise to a crooked ridge over a
+# mouth with two triangular door plates, a ramp and the nose of a waiting car. Level 1 is the narrow fold; level 2 unfolds
+# two wings; level 3 sets a second folded roof with a red visor on top; level 4 raises a lookout blade with a searching eye.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+# Black walls whose upward facets are a lighter grey.
+def hull(m) = black(m) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top)
+# A plate of outline p and thickness t with a silver border of width w: field in army colour, in black.
+def plate(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def flag(p,t,w) = plate(p,t,w) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+# Origami: a triangular plate through three fold points given anticlockwise as seen from outside, t thick inwards, with a
+# silver border of width w.
+def len(a,b,c) = sqrt(a*a+b*b+c*c)
+def leaf(l,p,q,rx,ry,rz,t,w) = plate([(0,0),(l,0),(p,q)],t,w) | move(0,0,-t) | rot(rx,ry,rz)
+def lay(ux,uy,uz,vx,vy,vz,nx,ny,nz,t,w) = leaf(len(ux,uy,uz),(ux*vx+uy*vy+uz*vz)/len(ux,uy,uz),len(nx,ny,nz)/len(ux,uy,uz),deg(atan2((nx*uy-ny*ux)/len(ux,uy,uz),nz)),-deg(asin(uz/len(ux,uy,uz))),deg(atan2(uy,ux)),t,w)
+def fold(ax,ay,az,bx,by,bz,cx,cy,cz,t,w) = lay(bx-ax,by-ay,bz-az,cx-ax,cy-ay,cz-az,(by-ay)*(cz-az)-(bz-az)*(cy-ay),(bz-az)*(cx-ax)-(bx-ax)*(cz-az),(bx-ax)*(cy-ay)-(by-ay)*(cx-ax),t,w) | move(ax,ay,az)
+def field(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def grey(m) = m | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces="inner")
+def dim(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4, faces="inner")
+
+# The narrow fold, all levels. Right half: foot of the mouth (1.05,-1.7,.05), peak (.02,-1.3,1.9), shoulders (1.1,-.3,1.3) and
+# (1.15,.75,1), rear ridge (.02,1,1.45), feet (1.75,-.7,.05), (1.85,.35,.05) and (1.1,1.7,.05).
+a1__cheeks = grey(fold(1.05,-1.7,.05, 1.1,-.3,1.3, .02,-1.3,1.9, .07,.05)) | mirror(x)
+a1__brow = dim(fold(1.05,-1.7,.05, 1.75,-.7,.05, 1.1,-.3,1.3, .07,.05)) | mirror(x)
+a1__flanks = grey(fold(1.75,-.7,.05, 1.85,.35,.05, 1.1,-.3,1.3, .07,.05)) | mirror(x)
+a1__roof = field(fold(.02,-1.3,1.9, 1.1,-.3,1.3, .02,1,1.45, .07,.06)) | mirror(x)
+a1__saddle = grey(fold(1.1,-.3,1.3, 1.15,.75,1, .02,1,1.45, .07,.05)) | mirror(x)
+a1__hips = dim(fold(1.1,-.3,1.3, 1.85,.35,.05, 1.15,.75,1, .07,.05)) | mirror(x)
+a1__rear = dim(fold(1.85,.35,.05, 1.1,1.7,.05, 1.15,.75,1, .07,.05)) | mirror(x)
+a1__tail = grey(fold(.02,1,1.45, 1.15,.75,1, 1.1,1.7,.05, .07,.05)) | mirror(x)
+a1__back = field(fold(1.1,1.7,.05, -1.1,1.7,.05, 0,1,1.45, .07,.06))
+# The mouth: glow inside, door plates folded open to either side, a ramp and a car on its way out.
+a1__glow = ember(front([(-.95,.04),(.95,.04),(0,1.7)],.03) | rot(-14,0,0) | move(0,-1.5,0))
+a1__doors = field(fold(1.06,-1.72,.04, 1.7,-1.72,1.05, .1,-1.42,1.92, .06,.05)) | mirror(x)
+a1__ramp = plate([(-.58,-.46),(.58,-.46),(.76,.5),(-.76,.5)],.07,.06) | rot(17,0,0) | move(0,-1.92,.14)
+a1__car = hull(extrude2d([(-.34,-.5),(.34,-.5),(.5,.3),(-.5,.3)],0,.42) | intersect(side([(-.5,0),(-.5,.12),(.3,.42),(.3,0)],2)) | move(0,-1.5,.26))
+a1__carlights = eye(box(.16,.06,.06) | move(.2,-2.0,.36)) | mirror(x)
+
+# Level 2: a wing folded out on either side, tip at (2.46,.15,.05), crease at (1.7,.25,1).
+a2__wingfront = field(fold(1.45,-1.1,.05, 2.46,.15,.05, 1.7,.25,1, .07,.06)) | mirror(x)
+a2__wingback = dim(fold(2.46,.15,.05, 1.6,1.6,.05, 1.7,.25,1, .07,.05)) | mirror(x)
+a2__wingneck = dim(fold(1.45,-1.1,.05, 1.7,.25,1, 1.1,-.3,1.3, .07,.05)) | mirror(x)
+a2__wingtop = grey(fold(1.1,-.3,1.3, 1.7,.25,1, 1.15,.75,1, .07,.05)) | mirror(x)
+a2__wingtail = grey(fold(1.15,.75,1, 1.7,.25,1, 1.6,1.6,.05, .07,.05)) | mirror(x)
+
+# Pricked ears, until the second roof takes their place.
+a2u2__ears = dim(fold(.72,-.2,1.25, 1.62,.05,.9, 1.5,.3,2.5, .07,.07)) | mirror(x)
+
+# Level 3: a second folded roof. Corners (.7,-.75,1.5), (1.15,.2,1.35), (.7,1.15,1.2), ridge (.02,-.35,3.1) to (.02,.75,2.9).
+a3__face = plate([(-.7,0),(.7,0),(0,1.64)],.07,.06) | rot(90,0,0) | rot(-14,0,0) | move(0,-.7,1.5)
+a3__visor = eye(box(.8,.08,.14) | rot(-14,0,0) | move(0,-.7,1.92))
+a3__temples = grey(fold(.7,-.75,1.5, 1.15,.2,1.35, .62,.2,2.75, .07,.05)) | mirror(x)
+a3__crown = dim(fold(.7,-.75,1.5, .62,.2,2.75, .02,-.35,3.1, .07,.05)) | mirror(x)
+a3__cap = field(fold(.02,-.35,3.1, .62,.2,2.75, .02,.75,2.9, .07,.05)) | mirror(x)
+a3__nape = dim(fold(1.15,.2,1.35, .7,1.15,1.2, .62,.2,2.75, .07,.05)) | mirror(x)
+a3__scruff = grey(fold(.62,.2,2.75, .7,1.15,1.2, .02,.75,2.9, .07,.05)) | mirror(x)
+a3__rump = field(fold(.7,1.15,1.2, -.7,1.15,1.2, 0,.75,2.9, .07,.06))
+
+# Level 4: a tail of two raised sheets and the lookout blade with its searching eye.
+a4__tail = field(fold(.45,.9,1.3, 1.85,.85,.9, 1.6,1.3,3.5, .08,.06)) | mirror(x)
+a4__blade = edge(cone(.52,0,3.0,segs=4) | scale(1,.36,1) | move(0,.66,3.2))
+a4_scan__pod = gun(cone(.46,.2,.3,segs=4) | rot(0,0,45) | move(0,.46,3.97) | add(cone(.2,.46,.3,segs=4) | rot(0,0,45) | move(0,.46,3.63)))
+a4_scan__eye = eye(box(.56,.12,.15) | move(0,.14,3.8))
+a4_scan__pivot = pivot() | move(0,.46,3.8)

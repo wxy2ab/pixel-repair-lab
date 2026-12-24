@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-07",
+  "game": "star-claw",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "沙海加油",
+    "en": "Fuel in the Dunes"
+  }
+}

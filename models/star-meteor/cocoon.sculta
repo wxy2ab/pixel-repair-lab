@@ -1,0 +1,89 @@
+# title 晶蝶茧房 / Moth cocoons
+# Feathered crescents of crystal, like the feelers of a moth, that wind up from stone roots and carry glowing cocoons,
+# 5 m across. The big cocoon in the middle is wrapped in painted wings and open to the front, where the moths slip out.
+# Level 1 has one crescent, level 2 a second and higher one, level 3 two tall feelers with a cocoon at each tip; at level 4
+# a giant moth has hatched and spreads its painted wings on top.
+# Palette of the meteor folk, the same block in every building of this folder. `ice` and `glass` are the crystal, `opal` the
+# star and `blush` the rose with less light of their own, so that the sun can draw their facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.03,.08,.1), metallic=.5, roughness=.25)
+def glass(m) = m | mat("glass", color=(.5,.93,1), emissive=(.14,.3,.34))
+def opal(m) = m | mat("opal", color=(.88,1,1), emissive=(.28,.32,.32))
+def blush(m) = m | mat("blush", color=(1,.5,.86), emissive=(.34,.15,.28))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: put() places a part at heading a (0 = front, 90 = +X), distance r and height h; pol() is that point.
+def put(m,a,r,h) = m | move(0,-r,h) | rot(0,0,a)
+def pol(a,r,z) = (r*sin(a*pi/180), -r*cos(a*pi/180), z)
+def ngon(r,n) = [(r*cos((i+.5)*2*pi/n), r*sin((i+.5)*2*pi/n)) for i in range(n)]
+def shard(r,h) = cone(r,0,h,segs=5) | move(0,0,h/2)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=6)
+def pebble(w,d,h) = revolve([(0,-.5),(.5,-.43),(.43,.18),(0,.5)],segs=6) | scale(w,d,h)
+
+# A cocoon hangs from its origin: h tall, r thick; wrap() is its coat of painted wings, open to the front.
+def silk(r,h) = revolve([(0,-h),(r*.62,-h*.86),(r,-h*.5),(r*.62,-h*.16),(0,0)],segs=6)
+def wrow(r,z,a) = [(r*sin((a+(360-2*a)*i/6)*pi/180), -r*cos((a+(360-2*a)*i/6)*pi/180), z) for i in range(7)]
+def wrap(r,h) = sheet([wrow(r*.3,-h*.02,50),wrow(r*.88,-h*.2,34),wrow(r*1.2,-h*.52,40),wrow(r*.8,-h*.86,52)],t=.09)
+def cap(r) = cone(r*.5,r*.16,r*.5,segs=6)
+# A small cocoon and its painted hood.
+def little(r,h) = revolve([(0,-h),(r,-h*.55),(r*.5,-h*.14),(0,0)],segs=6)
+def hood(r,h) = cone(r*1.02,0,h*.5,segs=6) | move(0,0,-h*.12)
+
+# A crescent winds round the middle from heading a0 with z times its height; s = 1 or -1 is its sense of turning.
+def horn(a0,s,z) = sweep(ngon(.26,5),[pol(a0,1.92,.24),pol(a0+s*24,2.05,.75*z),pol(a0+s*52,1.95,1.4*z),pol(a0+s*85,1.65,1.95*z),pol(a0+s*118,1.2,2.28*z),pol(a0+s*148,.7,2.36*z),pol(a0+s*170,.2,2.2*z)],scale_end=.35)
+def fin(w,l) = extrude2d([(-w*.5,0),(w*.5,0),(w*.7,l*.5),(0,l),(-w*.55,l*.42)],-.05,.05)
+# The feathers point outwards and up.
+def feather(a,r,z,l,up) = put(fin(.6,l) | rot(0,0,180) | rot(-up,0,0),a,r,z)
+def feathers(a0,s,z) = feather(a0+s*22,2.05,.66*z,.72,62) | add(feather(a0+s*47,2.0,1.28*z,.78,56)) | add(feather(a0+s*73,1.8,1.76*z,.82,48)) | add(feather(a0+s*102,1.4,2.12*z,.82,42))
+
+# Level 1.
+a1__root = crust(pebble(1.3,1.2,.9) | rot(0,0,20) | move(-1.6,-.72,.45) | add(pebble(.7,.6,.5) | rot(0,0,-30) | move(-.86,-1.36,.25)) | add(pebble(1.3,1.15,.8) | rot(0,0,40) | move(1.62,-.62,.4)) | add(pebble(.8,.7,.55) | rot(0,0,10) | move(1.75,.5,.28)))
+a1__hearth = crust(revolve([(1.15,0),(1.0,.3),(.5,.34),(0,.22)],segs=8) | move(0,.05,0))
+a1__light = rose(cone(.46,.3,.1,segs=8) | move(0,.05,.29))
+a1__horn = glass(horn(-65,-1,.8))
+a1__feathers = team(feathers(-65,-1,.8))
+u1__silk = rose(silk(.52,1.45) | move(0,-.1,1.87))
+u1__wings = team(wrap(.52,1.45) | move(0,-.1,1.87))
+u1__cap = pale(cap(.56) | move(0,-.1,1.85))
+a1__young = blush(put(little(.28,.85),-150,1.62,1.45) | add(put(little(.24,.66),-120,1.92,1.05)))
+u1__sprouts = glass(shard(.2,.85) | rot(0,16,0) | move(1.7,-.55,.6) | add(shard(.15,.6) | rot(24,20,0) | move(1.5,-.8,.55)) | add(shard(.15,.6) | rot(-24,10,0) | move(1.65,-.3,.55)))
+
+# Level 2: the second crescent, on the right.
+a2__horn = glass(horn(65,1,1.1))
+a2__feathers = team(feathers(65,1,1.1))
+a2__young = blush(put(little(.32,1.0),150,1.62,2.0) | add(put(little(.28,.8),118,1.92,1.42)))
+a2u2__silk = rose(silk(.6,1.75) | move(0,-.1,2.4))
+a2u2__wings = team(wrap(.6,1.75) | move(0,-.1,2.4))
+a2u2__cap = pale(cap(.64) | move(0,-.1,2.38))
+
+# Level 3: two tall feelers from behind, and the great cocoon is ripe.
+def feeler(s) = sweep(ngon(.26,5),[(s*.25,2.0,.26),(s*.4,2.2,1.1),(s*.85,2.05,2.1),(s*1.5,1.6,2.85),(s*2.15,.95,3.15),(s*2.5,.3,2.95)],scale_end=.35)
+def plumes(s) = feather(s*160,2.15,1.95,.8,62) | add(feather(s*140,2.16,2.72,.85,58)) | add(feather(s*118,2.3,3.05,.7,66))
+a3__root = crust(pebble(1.4,.9,.9) | move(0,2.0,.45))
+a3__feelers = glass(feeler(1) | add(feeler(-1)))
+a3__plumes = team(plumes(1) | add(plumes(-1)))
+a3__young = blush(little(.36,1.15) | move(2.38,.5,2.95) | mirror(x))
+a3__silk = rose(silk(.68,2.0) | move(0,-.1,2.62))
+a3__wings = team(wrap(.68,2.0) | move(0,-.1,2.62))
+a3__cap = pale(cap(.72) | move(0,-.1,2.6))
+
+# Level 4: the giant moth. Its wings are drawn flat, tilted up at the sides and turned towards the viewer.
+def moth(m) = m | rot(24,0,0) | move(0,.25,3.55)
+def side(m) = m | rot(0,-20,0) | mirror(x)
+def upper(o) = [(.12,-.35-o),(1.15,-1.0-o),(2.3+o,-1.15-o),(2.6+o,-.55),(1.9+o,.2+o),(.2,.3)]
+def lower(o) = [(.15,.1),(1.5+o,.2),(1.8+o,.85+o),(1.2,1.5+o),(.55,1.1+o),(.12,.75)]
+a4_bob__pivot = pivot() | move(0,.25,3.55)
+a4_bob__wings = team(moth(side(extrude2d([(.42,-.42),(1.18,-.88),(2.2,-1.02),(2.44,-.56),(1.8,.1),(.5,.16)],0,.08))))
+a4_bob__glass = glass(moth(side(extrude2d(upper(.14),-.05,.02) | add(extrude2d(lower(.14),-.17,-.1)))))
+a4_bob__spots = rose(moth(side(gem(.36,.36) | scale(1,1,.25) | move(1.72,-.5,.08))))
+a4_bob__spots2 = blush(moth(side(gem(.4,.4) | scale(1,1,.25) | move(1.14,.78,-.1))))
+a4_bob__body = opal(moth(revolve([(0,-1.25),(.24,-.5),(.34,.2),(.27,.62),(0,.86)],segs=6) | rot(90,0,0) | move(0,0,.12)))
+a4_bob__feelers = crystal(moth(cone(.08,0,1.0,segs=4) | move(0,0,.5) | rot(42,0,0) | rot(0,28,0) | move(.1,-.66,.26) | mirror(x)))

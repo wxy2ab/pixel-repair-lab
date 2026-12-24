@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-18",
+  "game": "star-claw",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "饿着赶路",
+    "en": "Marching Hungry"
+  }
+}

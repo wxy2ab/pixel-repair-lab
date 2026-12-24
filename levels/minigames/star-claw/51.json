@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-51",
+  "game": "star-claw",
+  "order": 51,
+  "scenario": 51,
+  "title": {
+    "zh": "空港起飞",
+    "en": "A Slot for Take-off"
+  }
+}

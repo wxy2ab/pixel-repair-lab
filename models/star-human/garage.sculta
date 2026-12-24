@@ -1,0 +1,75 @@
+# title 车辆厂 / Vehicle plant
+# Long factory hall, 5 m across, with a ridged vault for a roof, a very wide door and a ramp marked with chevrons.
+# Level 1 is one bay with two exhaust stacks; level 2 adds a second bay and a crane that swings its arm in army colour;
+# level 3 trades the vault for a white deck that carries a great turning gear; level 4 raises a tower with an upright gear.
+def hull(m) = m | mat("hull", color=(.72,.77,.86), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def steel(m) = m | mat("steel", color=(.44,.5,.6), metallic=.6, roughness=.4)
+def dark(m) = m | mat("gunmetal", color=(.16,.19,.26), metallic=.6, roughness=.45)
+def gold(m) = m | mat("gold", color=(.98,.72,.24), metallic=.7, roughness=.3)
+def hazard(m) = m | mat("hazard", color=(.98,.7,.16), roughness=.55)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def lamp(m) = m | mat("lamp", color=(.62,.93,1), emissive=(.6,.93,1))
+def warm(m) = m | mat("warm lamp", color=(1,.78,.4), emissive=(1,.75,.35))
+def fire(m) = m | mat("fire", color=(1,.52,.12), emissive=(1,.5,.1))
+def green() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def vault(w,h,lo,hi) = extrude2d([(-w,0),(w,0),(w,h*.55),(w*.62,h*.9),(w*.2,h),(-w*.2,h),(-w*.62,h*.9),(-w,h*.55)],lo,hi) | rot(90,0,0)
+# A gear with n teeth: every second pair of corners lies farther out.
+def cog(n,a,b,h) = extrude2d([((a+b+(a-b)*sin(pi/4+i*pi/2)*1.41421)/2*cos(pi*i/(2*n)),(a+b+(a-b)*sin(pi/4+i*pi/2)*1.41421)/2*sin(pi*i/(2*n))) for i in range(4*n)],-h/2,h/2)
+
+a1__pad = dark(extrude2d([(-2.2,-1.1),(-1.7,-1.75),(1.7,-1.75),(2.2,-1.1),(2.2,1.1),(1.7,1.75),(-1.7,1.75),(-2.2,1.1)],0,.18))
+a1__floor = steel(extrude2d([(-2.06,-1.0),(-1.6,-1.62),(1.6,-1.62),(2.06,-1.0),(2.06,1.0),(1.6,1.62),(-1.6,1.62),(-2.06,1.0)],.18,.28))
+
+# The main bay, a little left of the middle.
+a1__hall = hull(vault(1.2,1.5,-1.4,1.0) | move(-.5,0,.26))
+a1__frame = steel(vault(1.3,1.62,.86,1.12) | move(-.5,0,.24))
+a1__glow = warm(box(1.7,.06,.7) | move(-.5,-1.12,.62))
+a1_door__gate = dark(box(1.68,.08,.7) | move(-.5,-1.2,.62))
+# The housing over the gate takes in the open door.
+a1__housing = team(extrude2d([(-1.02,.96),(1.02,.96),(1.02,1.64),(.86,1.84),(-.86,1.84),(-1.02,1.64)],1.04,1.32) | rot(90,0,0) | move(-.5,0,0))
+a1__sign = pale(box(1.3,.05,.1,at=[(-.5,-1.33,1.2),(-.5,-1.33,1.5)]))
+a1__ramp = steel(extrude2d([(-1.75,.2),(-1.16,.42),(-1.0,.42),(-1.0,.2)],-.9,.9) | rot(90,0,90) | move(-.5,0,0))
+a1__arrows = hazard(extrude2d([(0,-.16),(.7,.06),(.7,.22),(0,0),(-.7,.22),(-.7,.06)],0,.05) | rot(20.4,0,0) | move(-.5,-1.46,.29))
+a1__posts = warm(box(.1,.14,.62) | move(.96,-1.18,.62) | mirror(x) | move(-.5,0,0))
+a1__stacks = dark(cyl(.17,1.3,segs=8,at=[(-1.4,1.3,1.4),(-.96,1.36,1.4)]))
+a1__embers = fire(cyl(.12,.06,segs=8,at=[(-1.4,1.3,2.06),(-.96,1.36,2.06)]))
+u2__bands = team(vault(1.25,1.56,-.42,-.02) | move(-.5,0,.25) | add(vault(1.25,1.56,-1.1,-.7) | move(-.5,0,.25)))
+
+# A car on trestles waits outside until the second bay is there.
+u1__chassis = hull(box(.56,1.3,.16) | move(1.35,.1,.56) | add(box(.44,.5,.24) | move(1.35,.32,.72)))
+u1__bonnet = team(box(.5,.44,.14) | bevel(top_rim,.05) | move(1.35,-.3,.7))
+u1__wheels = dark(cyl(.2,.18,segs=8,axis=x,at=[(.34,-.34,.46),(.34,.5,.46)]) | mirror(x) | move(1.35,0,0))
+u1__tyres = dark(cyl(.2,.16,segs=8,at=[(1.6,1.16,.37),(1.6,1.16,.55)]))
+
+# Level 2: the second bay and the crane.
+a2__bay = hull(vault(.74,1.1,-1.26,.76) | move(1.4,0,.26))
+a2__bayframe = steel(vault(.8,1.18,.64,.86) | move(1.4,0,.25))
+a2__bayglow = lamp(box(.96,.08,.7) | move(1.4,-.85,.62))
+a2__bayband = team(vault(.77,1.14,-.5,.1) | move(1.4,0,.25))
+a2u3__mast = steel(box(.26,.26,2.7) | move(.62,1.3,1.6))
+a2u3_scan__pivot = green() | move(.62,1.3,3)
+a2u3_scan__jib = team(box(.22,2.1,.2) | move(.62,.44,3.02))
+a2u3_scan__cab = pale(box(.44,.54,.38) | bevel(top_rim,.08) | move(.62,1.4,3.06))
+a2u3_scan__hook = hazard(box(.24,.24,.18) | move(.62,-.44,2.86))
+
+# Level 3: a white deck with the great gear lying on it.
+a3__rim = gold(box(2.5,2.3,.1) | bevel(vertical,.34) | move(-.5,.2,1.66))
+a3__deck = pale(box(2.36,2.16,.62) | bevel(vertical,.32) | bevel(top_rim,.14) | move(-.5,.2,1.98))
+a3__bridge = lamp(box(1.5,.06,.18) | move(-.5,-.89,1.98))
+a3__sides = team(box(.1,1.4,.3) | move(1.2,0,0) | mirror(x) | move(-.5,.2,1.96))
+a3_spin__gear = gold(cog(9,1.04,.8,.2) | move(-.5,.2,2.4))
+a3_spin__face = team(cyl(.68,.08,segs=12) | move(-.5,.2,2.52))
+a3_spin__hub = dark(cyl(.4,.14,segs=8) | move(-.5,.2,2.56))
+a3_spin__core = lamp(cyl(.24,.1,segs=8) | move(-.5,.2,2.64))
+
+# Level 4: a tower over the second bay with an upright gear and tall stacks.
+a4__tower = pale(extrude2d([(-.62,-.5),(-.4,-.72),(.4,-.72),(.62,-.5),(.62,.5),(.4,.72),(-.4,.72),(-.62,.5)],1.2,3.5) | bevel(top_rim,.16) | move(1.4,.72,0))
+a4__collar = gold(box(1.36,1.56,.1) | bevel(vertical,.24) | move(1.4,.72,2.36))
+a4__flanks = team(box(.08,.7,1.0) | move(.64,0,0) | mirror(x) | move(1.4,.72,2.92))
+a4__roof = team(box(.8,.9,.1) | bevel(vertical,.2) | move(1.4,.72,3.55))
+a4_gear__wheel = gold(cog(8,.84,.62,.18) | rot(90,0,0) | move(1.4,-.12,3.0))
+a4_gear__face = team(cyl(.52,.08,segs=12,axis=y) | move(1.4,-.23,3.0))
+a4_gear__hub = lamp(cyl(.26,.1,segs=8,axis=y) | move(1.4,-.28,3.0))
+a4__chimneys = steel(cyl(.15,1.4,segs=8,at=[(1.14,1.1,3.9),(1.66,1.1,3.9)]))
+a4__fumes = fire(cyl(.11,.06,segs=8,at=[(1.14,1.1,4.62),(1.66,1.1,4.62)]))

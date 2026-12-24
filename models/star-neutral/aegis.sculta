@@ -1,0 +1,74 @@
+# title 护盾穹顶 / Aegis dome
+# A stone flower whose petals open around a projector, and over it the shield itself: a faceted half dome of thin ribs with
+# glowing nodes. Level 2 adds tall petals with bronze tips and a ring of emitters; level 3 spans a golden dome from emitter
+# to emitter while hexagonal shield plates in army colour circle around it; level 4 sets a second, turning shell inside and
+# a crown with a star on top.
+def sand(m) = m | mat("sandstone", color=(.74,.65,.49), roughness=.85)
+def pale(m) = m | mat("pale sandstone", color=(.86,.78,.61), roughness=.8)
+def shade(m) = m | mat("dark sandstone", color=(.5,.43,.32), roughness=.9)
+def bronze(m) = m | mat("bronze", color=(.64,.44,.21), metallic=.6, roughness=.38)
+def brass(m) = m | mat("bright bronze", color=(.84,.6,.3), metallic=.6, roughness=.35)
+def gold(m) = m | mat("gold", color=(.98,.74,.32), metallic=.7, roughness=.3)
+def glow(m) = m | mat("relic light", color=(.35,1,.88), emissive=(.35,1,.88))
+def deep(m) = m | mat("deep light", color=(.12,.66,.66), emissive=(.1,.6,.6))
+def hot(m) = m | mat("shield heart", color=(.85,1,.96), emissive=(.85,1,.96))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamface(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5, faces=top)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def X(r,a) = r*cos(rad(a))
+def Y(r,a) = r*sin(rad(a))
+def P(r,a,h) = (r*cos(rad(a)),r*sin(rad(a)),h)
+def tri(w) = [(w*cos(rad(120*i+90)),w*sin(rad(120*i+90))) for i in range(3)]
+# A rib of the lattice between two nodes, each given as radius, heading and height. It stops short of both by the share k.
+def rib(w,r,a,h,R,A,H,k) = sweep(tri(w),[(X(r,a)*(1-k)+X(R,A)*k,Y(r,a)*(1-k)+Y(R,A)*k,h*(1-k)+H*k),(X(r,a)*k+X(R,A)*(1-k),Y(r,a)*k+Y(R,A)*(1-k),h*k+H*(1-k))])
+def gem(r,h) = cone(r,0,h,segs=4,z0=0) | mirror(z)
+def six(m) = m | radial(6)
+# A slab with a chamfered rim whose upper face can be painted on its own; petal() leans it outwards by e degrees.
+def slab(p,h,rim,rise) = extrude2d(p,0,h*8) | inset(top,rim,rise*8)
+def petal(m,e,r,h) = m | scale(1,1,.125) | rot(e,0,0) | move(0,r,h) | radial(6)
+
+# Level 1: base, six short petals, the projector and a low dome.
+a1__edge = team(cyl(2.14,.18,segs=6,at=(0,0,.09)))
+a1__plinth = shade(cyl(1.96,.34,segs=6,at=(0,0,.17)))
+a1__calyx = sand(cone(1.34,1.16,.26,segs=12) | move(0,0,.42))
+a1__petals = petal(teamface(sand(slab([(-.52,0),(.52,0),(.68,.44),(.42,.84),(0,1.16),(-.42,.84),(-.68,.44)],.13,.15,-.03))),30,1.16,.34)
+a1__bowl = bronze(cone(.4,.76,.4,segs=8) | move(0,0,.72))
+a1__pool = deep(cyl(.62,.06,segs=8,at=(0,0,.91)))
+u2_pulse__axis = pivot() | move(0,0,1.36)
+u2_pulse__core = hot(gem(.2,.4) | move(0,0,1.36))
+u2__sockets = bronze(six(cone(.21,.13,.24,segs=4) | rot(0,0,45) | move(1.08,0,.62)))
+u2__ribs = brass(six(rib(.07,1.1,0,.56,.94,30,1.46,.08) | add(rib(.07,1.1,60,.56,.94,30,1.46,.08)) | add(rib(.07,.94,30,1.46,.94,90,1.46,.14)) | add(rib(.07,.94,30,1.46,0,0,2.1,.15))))
+u2__nodes = glow(six(gem(.13,.16) | move(X(.94,30),Y(.94,30),1.46)) | add(gem(.16,.24) | move(0,0,2.1)))
+
+# Level 2: tall petals with bronze tips, and six emitters between them.
+a2__petals = petal(teamface(pale(slab([(-.34,0),(.34,0),(.56,.72),(.38,1.34),(-.38,1.34),(-.56,.72)],.12,.1,-.03))),50,1.1,.36)
+a2u3__tips = petal(bronze(extrude2d([(-.44,1.26),(.44,1.26),(0,1.96)],-.2,1.2)),50,1.1,.36)
+a2__posts = sand(six(cone(.24,.15,1.0,segs=4) | rot(0,0,45) | move(1.92,0,.66)))
+a2__collars = bronze(six(cone(.16,.24,.16,segs=4) | rot(0,0,45) | move(1.92,0,1.22)))
+a2__lamps = glow(six(gem(.15,.24) | move(1.92,0,1.46)))
+a2u2__needle = bronze(cone(.07,.03,.8,segs=4,z0=2.16))
+a2u2__gem = glow(gem(.12,.22) | move(0,0,3.0))
+
+# Level 3: a golden dome from emitter to emitter, and shield plates that circle around it.
+a3__column = gold(cone(.3,.17,1.7,segs=6) | move(0,0,1.75))
+a3__cup = gold(cone(.19,.48,.28,segs=6) | move(0,0,2.7))
+a3u3_pulse__axis = pivot() | move(0,0,3.18)
+a3u3_pulse__core = hot(revolve([(0,-.42),(.32,0),(0,.42)],segs=6) | move(0,0,3.18))
+a3__foot = gold(pipe(2.02,1.84,.14,segs=6) | move(0,0,1.74))
+a3__ribs = gold(six(rib(.085,1.92,0,1.74,1.64,30,2.86,.05) | add(rib(.085,1.92,60,1.74,1.64,30,2.86,.05)) | add(rib(.085,1.64,30,2.86,.9,30,3.78,.06))))
+a3__crest = gold(pipe(1.0,.78,.16,segs=6) | rot(0,0,30) | move(0,0,3.8))
+a3__nodes = glow(six(gem(.17,.2) | move(X(1.64,30),Y(1.64,30),2.86)))
+a3_spin__axis = pivot() | move(0,0,2.6)
+a3_spin__plates = teamface(gold(slab([(.46,0),(.23,.4),(-.23,.4),(-.46,0),(-.23,-.4),(.23,-.4)],.1,.08,.03))) | scale(1,1,.125) | rot(30,0,0) | move(0,2.26,2.56) | radial(6)
+
+# Level 4: a second shell that turns inside the first, a crown and a star.
+a4_pulse__axis = pivot() | move(0,0,3.16)
+a4_pulse__core = glow(revolve([(0,-.36),(.3,0),(0,.36)],segs=6) | move(0,0,3.16))
+a4_spin__axis = pivot() | move(0,0,2.5)
+a4_spin__shell = glow(six(sweep(tri(.05),[P(1.32,0,2.0),P(1.24,0,2.64),P(.94,0,3.16),P(.46,0,3.5)])))
+a4_spin__hoop = glow(pipe(1.38,1.25,.08,segs=6) | move(0,0,1.98))
+a4__crown = team(cone(.19,0,1.0,segs=4,z0=0) | rot(0,20,0) | move(.9,0,3.8) | radial(6) | rot(0,0,30))
+a4_bob__axis = pivot() | move(0,0,4.86)
+a4_bob__star = hot(revolve([(0,-.56),(.48,0),(0,.68)],segs=6) | move(0,0,4.86))
+a4_bob__rays = gold(cone(.24,0,1.02,segs=4,z0=.3) | rot(0,80,0) | radial(6) | move(0,0,4.86))
+a4__tips = petal(gold(extrude2d([(-.48,1.22),(.48,1.22),(0,2.24)],-.3,1.3)),50,1.1,.36)

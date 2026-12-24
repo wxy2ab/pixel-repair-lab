@@ -1,0 +1,75 @@
+# title 极光塔 / Aurora spire
+# A slender spire of crystal on a cluster of six-sided stone columns, 3.8 m across, with curtains of coloured light that
+# turn round it: a broad painted band with a bright hem. Level 1 has one curtain, level 2 two and a taller spire, level 3
+# two more spires, level 4 a spire of 4.8 m in a double spiral of great curtains. The bolt leaves from the floating tip.
+# Palette of the meteor folk, the same block in every building of this folder. `ice` and `glass` are the crystal, `opal` the
+# star and `blush` the rose with less light of their own, so that the sun can draw their facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.03,.08,.1), metallic=.5, roughness=.25)
+def glass(m) = m | mat("glass", color=(.5,.93,1), emissive=(.14,.3,.34))
+def opal(m) = m | mat("opal", color=(.88,1,1), emissive=(.28,.32,.32))
+def blush(m) = m | mat("blush", color=(1,.5,.86), emissive=(.34,.15,.28))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+def pol(a,r,z) = (r*sin(a*pi/180), -r*cos(a*pi/180), z)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=6)
+def shard(r,h) = cone(r,0,h,segs=5) | move(0,0,h/2)
+# A stone column on the honeycomb: q steps to the right, s steps to the back and half a step to the right.
+def col(q,s,h) = cone(.43,.4,h,segs=6) | rot(0,0,30) | move(.76*(q+s*.5), .66*s, h/2)
+def spire(r,h) = revolve([(r*.8,0),(r,h*.42),(r*.62,h*.78),(0,h)],segs=6)
+# A curtain of n steps starts at heading a and winds t degrees per step from radius r0 and height z0 to r1 and z1; it is w
+# high and hangs in waves. hem() is the bright strip under it.
+def low(a,t,r0,r1,z0,z1,n,i) = z0+(z1-z0)*i/n+.09*sin(i*1.9)
+def edge(a,t,r0,r1,z0,z1,n,o,e) = [pol(a+t*i, r0+(r1-r0)*i/n+e+.07*sin(i*2.4), low(a,t,r0,r1,z0,z1,n,i)+o*(1-.55*(2*i/n-1)*(2*i/n-1))) for i in range(n+1)]
+def curtain(a,t,r0,r1,z0,z1,n,w) = sheet([edge(a,t,r0,r1,z0,z1,n,0,0),edge(a,t,r0,r1,z0,z1,n,w,.12)],t=.05)
+def hem(a,t,r0,r1,z0,z1,n,w) = sheet([edge(a,t,r0,r1,z0,z1,n,-.16,-.02),edge(a,t,r0,r1,z0,z1,n,.02,0)],t=.07)
+
+# Level 1.
+a1__stone = crust(col(1,0,.75) | add(col(-1,0,.84)) | add(col(0,-1,.55)) | add(col(-1,1,.8)) | add(col(2,-1,.4)))
+a1__pale = pale(col(1,-1,.62) | add(col(0,1,.86)) | add(col(-1,-1,.3)))
+a1__painted = team(col(-2,1,.55) | add(col(0,-2,.28)) | add(col(1,1,.5)))
+u1__spire = glass(spire(.4,2.2) | move(0,0,.2))
+u1_turret__tip = star(gem(.16,.27) | move(0,0,2.42))
+u1_turret__muzzle = muzzle() | move(0,-.16,2.42)
+u3_spin__pivot = pivot() | move(0,0,1.4)
+u3_spin__curtain = team(curtain(0,33,.95,1.25,1.15,1.35,8,.52))
+u3_spin__hem = rose(hem(0,33,.95,1.25,1.15,1.35,8,.52))
+
+# Level 2.
+a2__stone = crust(col(2,0,.72) | add(col(1,-2,.3)))
+a2__pale = pale(col(-2,2,.78) | add(col(0,2,.92)))
+a2u2__spire = glass(spire(.46,2.85) | move(0,0,.2))
+a2u2_turret__tip = star(gem(.19,.32) | move(0,0,3.05))
+a2u2_turret__muzzle = muzzle() | move(0,-.19,3.05)
+a2u3_spin__pivot = pivot() | move(0,0,2.2)
+a2u3_spin__curtain = blush(curtain(170,34,.8,1.2,1.95,2.2,8,.55))
+a2u3_spin__hem = crystal(hem(170,34,.8,1.2,1.95,2.2,8,.55))
+
+# Level 3.
+a3__stone = crust(col(-2,0,.85))
+a3__painted = team(col(-1,2,.88) | add(col(2,-2,.5)))
+a3__spires = glass(spire(.27,1.38) | rot(0,9,0) | move(.5,.12,.6) | add(spire(.27,1.25) | rot(6,-10,0) | move(-.46,-.16,.6)))
+a3u3__spire = glass(spire(.5,3.4) | move(0,0,.2))
+a3u3_turret__tip = star(gem(.24,.4) | move(0,0,3.7))
+a3u3_turret__muzzle = muzzle() | move(0,-.24,3.7)
+a3u3_spin__pivot = pivot() | move(0,0,3.0)
+a3u3_spin__curtain = team(curtain(60,36,.6,1.05,2.75,3.0,8,.5))
+a3u3_spin__hem = rose(hem(60,36,.6,1.05,2.75,3.0,8,.5))
+
+# Level 4.
+a4__spire = glass(spire(.58,3.95) | move(0,0,.2))
+a4_turret__tip = star(gem(.3,.46) | move(0,0,4.32))
+a4_turret__muzzle = muzzle() | move(0,-.3,4.32)
+a4_spin__pivot = pivot() | move(0,0,2.6)
+a4_spin__curtain = team(curtain(0,34,1.75,.62,1.25,3.75,12,.62))
+a4_spin__hem = rose(hem(0,34,1.75,.62,1.25,3.75,12,.62))
+a4_spin__curtain2 = blush(curtain(180,34,1.75,.62,1.25,3.75,12,.62))
+a4_spin__hem2 = crystal(hem(180,34,1.75,.62,1.25,3.75,12,.62))

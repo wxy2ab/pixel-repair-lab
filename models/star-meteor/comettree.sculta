@@ -1,0 +1,75 @@
+# title 彗星树 / Comet tree
+# A tree with a twisted stone trunk, 3.4 m across at its roots, that carries clouds of faceted crystal leaves with
+# painted tops. Its fruits are comets with white heads and pink tails that all face the enemy together with the crown.
+# Level 1 has one cloud, level 2 two and level 3 three of them, each higher than the last; at level 4 a great comet with
+# a fan of tails sits on the tip.
+# Palette of the meteor folk, the same block in every building of this folder. `ice` and `glass` are the crystal, `opal` the
+# star and `blush` the rose with less light of their own, so that the sun can draw their facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.03,.08,.1), metallic=.5, roughness=.25)
+def glass(m) = m | mat("glass", color=(.5,.93,1), emissive=(.14,.3,.34))
+def opal(m) = m | mat("opal", color=(.88,1,1), emissive=(.28,.32,.32))
+def blush(m) = m | mat("blush", color=(1,.5,.86), emissive=(.34,.15,.28))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+def put(m,a,r,h) = m | move(0,-r,h) | rot(0,0,a)
+def grow(m,a,tilt,r,h) = m | rot(tilt,0,0) | move(0,-r,h) | rot(0,0,a)
+def ngon(r,n) = [(r*cos((i+.5)*2*pi/n), r*sin((i+.5)*2*pi/n)) for i in range(n)]
+def shard(r,h) = cone(r,0,h,segs=5) | move(0,0,h/2)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=6)
+def stone(r,h) = revolve([(r*.84,0),(r,h*.4),(r*.66,h*.82),(0,h)],segs=6)
+# A cloud of leaves round the origin: crystal() is its three lower lumps, tops() the painted one above; at() places it.
+def leaf(w,h,t,px,py,pz) = revolve([(0,-.46),(.5,-.1),(.4,.28),(0,.5)],segs=6) | scale(w,w,h) | rot(0,0,t) | move(px,py,pz)
+def lumps() = leaf(1.25,1.0,0,.62,-.25,0) | mirror(x) | add(leaf(1.2,.95,30,0,.72,.05))
+def tops() = leaf(1.35,.95,15,0,-.08,.4)
+def at(m,s,px,py,pz) = m | scale(s,s,s) | move(px,py,pz)
+# Its four fruits: heads and tails apart, because they differ in colour.
+def head(px,py,pz) = revolve([(0,-.26),(.22,.0),(0,.22)],segs=6) | rot(90,0,0) | move(px,py,pz) | mirror(x)
+def tail(px,py,pz) = cone(.18,0,1.05,segs=4) | rot(-76,0,0) | move(px,py+.54,pz+.13) | mirror(x)
+def heads() = head(1.24,-.74,-.2) | add(head(.42,-1.14,-.22))
+def tails() = tail(1.24,-.74,-.2) | add(tail(.42,-1.14,-.22))
+# The tails of the lower cloud: the comet before the trunk has a short one that ends inside it.
+def brush(px,l) = cone(.18,0,l,segs=4) | rot(-76,0,0) | move(px,-.725+l*.49,-.2+l*.12)
+def lowtails() = brush(-1.24,1.05) | add(brush(1.24,.62)) | add(tail(.42,-1.14,-.22))
+def tips() = muzzle() | move(.42,-1.42,-.22) | mirror(x)
+
+# Level 1.
+a1__trunk = crust(sweep(ngon(.44,6),[(0,0,.13),(.12,.05,.55),(.1,-.1,.9),(0,0,1.25)],scale_end=.68))
+a1__roots = crust(grow(shard(.34,1.6),20,103,.25,.53) | add(grow(shard(.3,1.5),95,102,.25,.48)) | add(grow(shard(.34,1.6),165,103,.25,.53)) | add(grow(shard(.3,1.45),235,102,.25,.48)) | add(grow(shard(.32,1.6),305,103,.25,.53)))
+a1__stones = team(put(stone(.4,.7),55,1.3,0) | add(put(stone(.44,.8),200,1.35,0)) | add(put(stone(.36,.6),330,1.4,0)))
+a1__sprouts = glass(grow(shard(.18,.8),128,16,1.3,.06) | add(grow(shard(.14,.55),142,30,1.45,.08)) | add(grow(shard(.17,.75),268,16,1.3,.06)))
+u1_turret__bough = crust(sweep(ngon(.3,5),[(0,0,1.2),(0,0,1.85)]))
+u1_turret__crystal = glass(at(lumps(),1,0,0,1.75))
+u1_turret__leaves = team(at(tops(),1,0,0,1.75))
+u1_turret__heads = star(at(heads(),1,0,0,1.75))
+u1_turret__tails = rose(at(tails(),1,0,0,1.75))
+u1_turret__muzzle = at(tips(),1,0,0,1.75)
+
+# Level 2: two clouds.
+a2_turret__boughs = crust(sweep(ngon(.26,5),[(0,0,1.15),(-.4,.05,1.35),(-.78,.1,1.7)],scale_end=.7) | add(sweep(ngon(.3,5),[(0,0,1.15),(.3,0,1.6),(.6,0,2.1),(.62,0,2.5)],scale_end=.7)))
+a2_turret__crystal = glass(at(lumps(),.82,-.8,.1,1.68) | add(at(lumps(),.92,.58,0,2.42)))
+a2_turret__leaves = team(at(tops(),.82,-.8,.1,1.68) | add(at(tops(),.92,.58,0,2.42)))
+a2_turret__heads = star(at(heads(),.82,-.8,.1,1.68) | add(at(heads(),.92,.58,0,2.42)))
+a2_turret__tails = rose(at(lowtails(),.82,-.8,.1,1.68) | add(at(tails(),.92,.58,0,2.42)))
+a2_turret__muzzle = at(tips(),.92,.58,0,2.42)
+
+# Level 3: three clouds.
+a3_turret__bough = crust(sweep(ngon(.24,5),[(.2,0,1.6),(-.15,.1,2.3),(-.35,.1,3.1)],scale_end=.7))
+a3_turret__crystal = glass(at(leaf(1.25,1.0,0,.62,-.25,0) | mirror(x),.84,-.38,.1,3.2))
+a3_turret__leaves = team(at(tops() | add(leaf(1.2,.95,30,0,.72,.05)),.84,-.38,.1,3.2))
+a3_turret__heads = star(at(heads(),.84,-.38,.1,3.2))
+a3_turret__tails = rose(at(tails(),.84,-.38,.1,3.2))
+
+# Level 4: the great comet.
+def ray(turn,up,r,l) = cone(r,0,l,segs=4) | move(0,0,l/2) | rot(up-90,0,0) | rot(0,0,turn) | move(-.38,.02,4.05)
+a4_turret__head = opal(revolve([(0,-.62),(.46,-.2),(.46,.18),(0,.5)],segs=7) | rot(90,0,0) | rot(-12,0,0) | move(-.38,-.08,4.0))
+a4_turret__fan = blush(ray(0,20,.42,1.9) | add(ray(24,18,.32,1.5)) | add(ray(-24,18,.32,1.5)))
+a4_turret__fan2 = team(ray(50,20,.34,1.35) | add(ray(-50,20,.34,1.35)) | add(ray(0,50,.36,1.1)))

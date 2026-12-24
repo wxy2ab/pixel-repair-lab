@@ -1,0 +1,100 @@
+# title 巨灵石阵 / Giants' cairn
+# A ring of standing stones, 5.2 m across, in which a giant of stone is waking up: at level 1 its head, painted
+# shoulders and one fist break through the ground, at level 2 the chest with the pink heart, and lintels join the
+# stones; at level 3 it has risen to the waist and lifts a fist; at level 4 it wears a crown of crystals and the lintels
+# have left their stones and circle round its head.
+# Palette of the meteor folk, the same block in every building of this folder. `ice` and `glass` are the crystal, `opal` the
+# star and `blush` the rose with less light of their own, so that the sun can draw their facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.03,.08,.1), metallic=.5, roughness=.25)
+def glass(m) = m | mat("glass", color=(.5,.93,1), emissive=(.14,.3,.34))
+def opal(m) = m | mat("opal", color=(.88,1,1), emissive=(.28,.32,.32))
+def blush(m) = m | mat("blush", color=(1,.5,.86), emissive=(.34,.15,.28))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: put() places a part at heading a (0 = front, 90 = +X), distance r and height h.
+def put(m,a,r,h) = m | move(0,-r,h) | rot(0,0,a)
+def ngon(r,n) = [(r*cos((i+.5)*2*pi/n), r*sin((i+.5)*2*pi/n)) for i in range(n)]
+def spike(r,h) = revolve([(r*.72,0),(r,h*.5),(0,h)],segs=6)
+def shard(r,h) = cone(r,0,h,segs=5) | move(0,0,h/2)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=6)
+def pebble(w,d,h) = revolve([(0,-.5),(.5,-.12),(.42,.26),(0,.5)],segs=6) | scale(w,d,h)
+def boulder(w,d,h) = revolve([(.26,-.5),(.5,-.08),(.4,.32),(.16,.5)],segs=7) | scale(w,d,h)
+def menhir(w,h,t) = extrude2d([(-w*.5,0),(w*.5,0),(w*.46,h*.72),(w*.3,h),(-w*.26,h*.95),(-w*.46,h*.62)],-t/2,t/2) | rot(90,0,0)
+
+# The ring.
+a1__mound = rock(revolve([(1.75,0),(1.3,.24),(0,.34)],segs=9) | move(0,.2,0))
+a1__stones = crust(put(menhir(.86,1.5,.46),56,2.24,0) | add(put(menhir(.86,1.55,.46),-56,2.24,0)) | add(put(menhir(.9,1.7,.46),132,2.24,0)) | add(put(menhir(.9,1.65,.46),-132,2.24,0)))
+a1__stones2 = pale(put(menhir(.92,1.6,.44),94,2.24,0) | add(put(menhir(.92,1.65,.44),-94,2.24,0)))
+u1__painted = team(put(menhir(1.05,1.8,.5),180,2.24,0))
+a2__back = crust(put(menhir(1.05,1.8,.5),180,2.24,0))
+a1__runes = crystal(put(gem(.17,.3) | scale(1,.5,1),132,2.0,1.12) | add(put(gem(.17,.3) | scale(1,.5,1),-132,2.0,1.1)))
+
+# The giant, built round the root of its neck: g() sets it s times as large at height h.
+def g(m,s,h) = m | scale(s,s,s) | move(0,.12,h)
+def face(m) = m | rot(-16,0,0) | move(0,-.34,.46)
+def head() = face(revolve([(.3,-.46),(.54,-.16),(.5,.2),(.24,.46)],segs=7) | rot(0,0,12.86))
+def slot() = face(box(.82,.2,.24) | move(0,-.44,.02))
+def eyes() = face(gem(.11,.12) | move(.2,-.55,.02) | mirror(x))
+def shoulders() = pebble(1.2,1.1,.95) | rot(0,20,0) | move(.95,.02,-.06) | mirror(x)
+def torso(d) = revolve([(.95,-d),(1.05,-.5*d),(.9,-.12),(.4,.22)],segs=7) | rot(0,0,12.86) | scale(1,.82,1) | move(0,.05,0)
+def heart() = gem(.3,.4) | move(0,-.86,-.36)
+def arm(p) = sweep(ngon(.31,5),p,scale_end=1.08)
+def fist(px,py,pz,s) = revolve([(.26,-.4),(.44,-.16),(.44,.18),(.24,.4)],segs=6) | scale(s,.92*s,s) | move(px,py,pz)
+
+# Level 1: head, shoulders and one fist.
+u1__head = crust(g(head(),1,.95))
+u1__slot = rock(g(slot(),1,.95))
+u1__eyes = star(g(eyes(),1,.95))
+u1__torso = crust(g(torso(.7),1,.95))
+u1__shoulders = team(g(shoulders(),1.1,.98))
+u1__arm = crust(arm([(1.05,-.05,.9),(1.5,-.62,.95),(1.1,-1.25,.5)]))
+u1__fist = pale(fist(1.02,-1.45,.4,1))
+u1_pulse__heart = rose(gem(.3,.28) | move(0,-.98,.5))
+
+# Level 2: the chest and the heart; the first lintels.
+a2u2__head = crust(g(head(),1.1,1.55))
+a2u2__slot = rock(g(slot(),1.1,1.55))
+a2u2__eyes = star(g(eyes(),1.1,1.55))
+a2u2__torso = crust(g(torso(1.3),1.1,1.55))
+a2u2__shoulders = team(g(shoulders(),1.1,1.55))
+a2u2__arm = crust(arm([(1.15,0,1.5),(1.72,-.62,1.25),(1.2,-1.3,.6)]))
+a2u2__fist = pale(fist(1.08,-1.52,.43,1.08))
+a2u2_pulse__heart = rose(g(heart(),1.1,1.55))
+def lintel(a,l) = put(box(l,.44,.3) | bevel(top_rim,.07),a,2.1,1.76)
+a2u3__lintels = team(lintel(114,1.7) | add(lintel(156,1.8)) | add(lintel(-156,1.8)) | add(lintel(-114,1.7)))
+
+# Level 3: up to the waist, a star in its raised fist; crystals grow out of the stones.
+a3u3__head = crust(g(head(),1.18,2.0))
+a3u3__slot = rock(g(slot(),1.18,2.0))
+a3u3__eyes = star(g(eyes(),1.18,2.0))
+a3u3__torso = crust(g(torso(1.65),1.18,2.0))
+a3u3__shoulders = team(g(shoulders(),1.18,2.0))
+a3u3__arm = crust(arm([(1.22,.05,1.92),(1.85,-.62,1.6),(1.3,-1.3,.8)]))
+a3u3__fist = pale(fist(1.14,-1.55,.48,1.18))
+a3u3__arm2 = crust(arm([(-1.22,.05,1.95),(-1.9,-.3,2.15),(-1.7,-.62,2.65)]))
+a3u3__fist2 = pale(fist(-1.66,-.7,2.9,1.18))
+a3u3_pulse__heart = rose(g(heart(),1.18,2.0))
+a3u3_blink__star = star(gem(.22,.36) | move(-1.66,-.7,3.5))
+a3u3__tips = glass(put(shard(.17,.66),100,2.1,1.82) | add(put(shard(.17,.66),-100,2.1,1.82)) | add(put(shard(.19,.78),134,2.12,1.82)) | add(put(shard(.19,.74),-134,2.12,1.82)) | add(put(shard(.22,1.12),180,2.12,1.82)) | add(put(shard(.18,.8),56,2.2,1.2)) | add(put(shard(.18,.8),-56,2.2,1.25)))
+
+# Level 4: crowned, both fists in the air, the lintels in orbit over the ring.
+a4__head = crust(g(head(),1.26,2.5))
+a4__slot = rock(g(slot(),1.26,2.5))
+a4__eyes = star(g(eyes(),1.26,2.5))
+a4__torso = crust(g(torso(1.95),1.26,2.5))
+a4__shoulders = team(g(shoulders(),1.26,2.5))
+a4__arms = crust(arm([(1.3,.05,2.45),(2.0,-.2,2.65),(1.86,-.5,3.2)]) | mirror(x))
+a4__fists = pale(fist(1.82,-.58,3.46,1.25) | mirror(x))
+a4_pulse__heart = rose(g(heart(),1.26,2.5))
+a4__crown = glass(g(shard(.2,1.0) | move(0,-.2,.8) | add(shard(.17,.85) | rot(0,24,0) | move(.22,-.2,.78)) | add(shard(.17,.85) | rot(0,-24,0) | move(-.22,-.2,.78)) | add(shard(.14,.62) | rot(0,48,0) | move(.36,-.2,.68)) | add(shard(.14,.62) | rot(0,-48,0) | move(-.36,-.2,.68)),1.26,2.5))
+a4_spin__pivot = pivot() | move(0,0,2.1)
+a4_spin__lintels = team(box(1.5,.44,.3) | bevel(top_rim,.07) | move(0,-2.35,2.1) | radial(6))

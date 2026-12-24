@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-36",
+  "game": "star-claw",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "指令重启",
+    "en": "Reboot"
+  }
+}

@@ -1,0 +1,66 @@
+# title 湮灭塔 / Annuller
+# A giant tuning fork that leans back on a diamond-shaped base, its two tines lit red on the inside, with a black ball in a
+# tilted red ring floating between them. Level 1 is the short fork; level 2 a taller one with a blade on either side; level
+# 3 taller still, with four side blades and a second ring; level 4 a towering fork with hooked tips, six blades, three rings.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+# Black walls whose upward facets are a lighter grey.
+def hull(m) = black(m) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top)
+# A plate of outline p and thickness t with a silver border of width w: field in army colour, in black.
+def plate(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def flag(p,t,w) = plate(p,t,w) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def muzzle(z) = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(0,-.55,z)
+# Upright armour: an outline (x, height) with coloured faces to the front and to the back, 2t thick.
+def upright(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03) | rot(90,0,0) | mirror(y)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim") | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+# The fork leans back over a foot at y = f. Tines of height h glow on their inner sides; side blades are turned out by a.
+def leaned(m,f) = m | rot(-24,0,0) | move(0,f,1.0)
+def tines(h,f) = leaned(upright([(.76,0),(1.16,0),(1.42,.5*h),(1.24,.8*h),(.84,h)],.17,.09) | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1), faces=left) | mirror(x),f)
+def blade(h,a,c,f) = leaned(upright([(-.2,0),(.2,0),(.34,.5*h),(.06,h),(-.2,.62*h)],.07,.08) | rot(0,0,-a*.7) | rot(0,a,0) | move(c,.1,.05) | mirror(x),f)
+# The ball and its rings, all on the turning axis at height z.
+def ball(r,z) = black(cone(r*.55,r,r*.8,segs=6) | move(0,0,-r*.4) | add(cone(r,r*.55,r*.8,segs=6) | move(0,0,r*.4))) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top) | move(0,0,z)
+def ring(ax,ay,z,r=.7) = eye(pipe(r,r-.09,.08,segs=6) | rot(ax,ay,0) | move(0,0,z))
+
+# The base, the table and the yoke, all levels.
+a1__base = hull(cone(1.75,.9,.7,segs=4) | move(0,0,.35))
+a1__plates = flag([(-.88,-.4),(.88,-.4),(.54,.34),(-.54,.34)],.06,.09) | rot(49.4,0,0) | move(0,-.93,.34) | radial(4) | rot(0,0,45)
+a1_turret__table = gun(cyl(.72,.26,segs=8) | move(0,0,.82))
+a1_turret__stem = black(side([(-1.0,.9),(.55,.9),(.4,1.16),(-.5,1.3)],.42))
+a1_turret__yoke = leaned(black(front([(-1.14,-.2),(1.14,-.2),(1.24,.3),(.78,.4),(.46,.12),(-.46,.12),(-.78,.4),(-1.24,.3)],.25)),-.55)
+a1_turret__slit = leaned(eye(box(.62,.06,.1) | move(0,-.26,-.04)),-.55)
+
+# Level 1.
+u1_turret__tines = tines(1.8,-.55)
+u1_turret__muzzle = muzzle(1.95)
+u1_bob__ball = ball(.4,1.95)
+u1_spin__ring = ring(16,10,1.95)
+
+# Level 2.
+a2_turret__blades = blade(1.35,30,1.22,-.55)
+a2u2_turret__tines = tines(2.45,-.64)
+a2u2_turret__muzzle = muzzle(2.35)
+a2u2_bob__ball = ball(.45,2.35)
+a2u2_spin__ring = ring(-18,8,2.35)
+
+# Level 3.
+a3_turret__blades = blade(1.75,14,1.36,-.42) | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4, faces="inner")
+a3u3_turret__tines = tines(3.1,-.72)
+a3u3_turret__muzzle = muzzle(2.7)
+a3u3_bob__ball = ball(.48,2.7)
+a3u3_spin__rings = ring(24,0,2.7,.73) | add(ring(-24,12,2.7,.73))
+
+# Level 4: hooked tips that reach over the ball, and three rings.
+a4_turret__blades = blade(1.1,56,1.2,-.5)
+a4_turret__tines = tines(3.95,-.9)
+a4_turret__hooks = leaned(edge(front([(.9,3.35),(1.2,3.1),(.98,4.0),(.3,4.12)],.12)) | mirror(x),-.9)
+a4_turret__muzzle = muzzle(3.05)
+a4_bob__ball = ball(.52,3.05)
+a4_spin__rings = ring(32,0,3.05,.77) | add(ring(-16,28,3.05,.77)) | add(ring(-16,-28,3.05,.77))

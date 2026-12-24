@@ -1,0 +1,81 @@
+# title 酸涌巨囊 / Acid geyser
+# A squid sitting on its own arms, 4.6 m across, that turns and hurls acid from a funnel tilted 35 degrees upwards.
+# Level 1 has a short funnel; level 2 adds two pumping sacs; level 3 swaps it for a far wider funnel with a frill in
+# army colour; level 4 raises four long arms that hold drops of acid and a small funnel on either shoulder.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+def ring(r,wave,n) = [((r+wave*cos(i*pi))*cos(i*2*pi/n), (r+wave*cos(i*pi))*sin(i*2*pi/n)) for i in range(n)]
+def aim(m,px,py,pz) = m | rot(55,0,0) | move(px,py,pz)
+def limpet(w,l,h,n=8) = revolve([(1,0),(.62,.42),(.2,.82),(0,1)],segs=n) | scale(w,l,h)
+
+# Arms spread on the ground, all levels.
+a1__foot = ridge(extrude2d(ring(1.86,.16,16),0,.16))
+a1__arms = husk(sweep(ngon(.32,5),[(.7,0,.6),(1.4,.12,.44),(2.0,.5,.16),(2.04,.86,.08)],scale_end=.2) | radial(7) | rot(0,0,12))
+a1__suckers = coral(cone(.13,.05,.1,segs=5) | move(1.3,.1,.74) | radial(7) | rot(0,0,12))
+
+# Body, plates in army colour behind the funnel.
+a1_turret__body = husk(egg(1.16,1.3,.94,10) | move(0,.16,1.12))
+a1_turret__plate1 = team(limpet(.86,.7,.4) | rot(-22,0,0) | move(0,.7,1.76))
+a1_turret__plate2 = team(limpet(.7,.56,.36) | rot(-58,0,0) | move(0,1.22,1.3))
+a1_turret__eyes = acid(bead(.17,.22,.2) | move(.98,-.52,1.42) | mirror(x))
+a1_turret__lids = ridge(limpet(.34,.4,.24,6) | rot(0,56,0) | move(.84,-.42,1.52) | mirror(x))
+
+# Funnel along the axis z, tilted by aim(): tube, lip with a hole, glowing pool in it.
+def tube1(r,m,l,n) = cone(r,m*.74,l*.86,segs=n,z0=0)
+def lip(m,l,n) = revolve([(m*.66,l*.7),(m,l),(m*.84,l+.05),(m*.56,l*.84)],segs=n)
+def pool(m,l,n) = cone(m*.72,0,.12,segs=n,z0=l*.865)
+u2_barrel__tube = coral(aim(tube1(.62,.96,1.5,10),0,-.3,1.3))
+u2_barrel__lip = team(aim(lip(.96,1.5,10),0,-.3,1.3))
+u2_barrel__pool = acid(aim(pool(.96,1.5,10),0,-.3,1.3))
+u2_barrel__muzzle = muzzle() | move(0,-1.65,2.24)
+
+# Level 2: pumping sacs.
+a2_turret__pipes = husk(sweep(ngon(.17,5),[(1.1,.5,1.0),(1.0,-.2,1.5),(.4,-.5,1.7)],scale_end=.8) | mirror(x))
+a2_pulse__sac1 = bulb(egg(.58,.62,.7) | move(1.34,.84,1.36))
+a2_pulse__sac2 = bulb(egg(.58,.62,.7) | move(-1.34,.84,1.36))
+
+# Level 3: the wide funnel, its frill and rings of bone.
+a3_barrel__tube = coral(aim(tube1(.74,1.24,2.0,10),0,-.2,1.4))
+a3_barrel__lip = ivory(aim(lip(1.2,2.0,10),0,-.2,1.4))
+a3_barrel__pool = acid(aim(pool(1.2,2.0,10),0,-.2,1.4))
+a3_barrel__frill = team(aim(extrude2d(ring(1.52,.2,20),0,.1,holes=[[(.98*cos(i*pi/5),.98*sin(i*pi/5)) for i in range(10)]]) | move(0,0,1.8),0,-.2,1.4))
+a3_barrel__band = husk(aim(cone(.92,.98,.24,segs=10,z0=.86),0,-.2,1.4))
+a3_barrel__muzzle = muzzle() | move(0,-1.9,2.6)
+a3_turret__lights = teamlamp(gem(.15,5) | move(.62,.1,1.98) | add(gem(.13,5) | move(.98,.52,1.66)) | mirror(x))
+
+# Level 4: raised arms with drops of acid, a small funnel on either side.
+a4_sway__pivot = pivot() | move(0,1.2,2.0)
+def raised(s,out,back,top,thick) = sweep(ngon(thick,5),[(s*.6,back,.9),(s*(.9+out),back+.5,1.9),(s*(1.0+out),back+.36,3.0),(s*(.6+out*.8),back-.1,top-.5),(s*(.3+out*.7),back-.5,top-.1)],scale_end=.3)
+a4_sway__arms1 = husk(raised(1,.1,1.1,4.8,.3) | add(raised(-1,.1,1.1,4.8,.3)))
+a4_sway__arms2 = husk(raised(1,.94,.7,3.8,.24) | add(raised(-1,.94,.7,3.8,.24)))
+def drop(s,px,py,pz,r) = revolve([(0,-1),(.8,-.6),(.86,0),(0,1.4)],segs=6) | scale(r,r,r) | move(s*px,py,pz)
+a4_sway__drops = acid(drop(1,.36,.56,4.5,.26) | add(drop(-1,.36,.56,4.5,.26)) | add(drop(1,.95,.16,3.5,.22)) | add(drop(-1,.95,.16,3.5,.22)))
+a4_turret__necks = husk(sweep(ngon(.3,5),[(.6,.7,1.5),(1.24,.6,2.2),(1.26,.3,2.66)],scale_end=.9) | mirror(x))
+a4_barrel__tubes = coral(aim(tube1(.3,.52,1.2,7),1.26,.4,2.54) | mirror(x))
+a4_barrel__lips = team(aim(lip(.6,1.2,7),1.26,.4,2.54) | mirror(x))
+a4_barrel__pools = acid(aim(pool(.6,1.2,7),1.26,.4,2.54) | mirror(x))
+a4_barrel__muzzles = box(.02,.02,.02,at=[(1.26,-.7,3.3),(-1.26,-.7,3.3)]) | mat("muzzle", color=(0,0,1))

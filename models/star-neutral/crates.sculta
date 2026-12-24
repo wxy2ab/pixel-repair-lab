@@ -1,0 +1,24 @@
+# title 货柜堆 / Cargo stack
+# Three cargo containers with raised ribs and barred doors, two side by side on the ground and one put askew on top of them.
+# 2.6 m across and 2.2 m high, in worn rust orange, teal grey and pale yellow.
+def rust(m) = m | mat("rust orange", color=(.6,.36,.23), roughness=.8)
+def teal(m) = m | mat("teal grey", color=(.34,.46,.47), roughness=.8)
+def sand(m) = m | mat("pale yellow", color=(.74,.66,.43), roughness=.8)
+def dark(m) = m | mat("dark steel", color=(.25,.27,.31), roughness=.7)
+# A container l long: its body, four raised ribs, and the bars of the doors at both ends.
+def hull(l) = box(l,.98,1.0,z0=.02)
+def ribs(l) = box(.12,1.08,1.08,at=[(-.5*l+.12,0,.54),(-.17*l,0,.54),(.17*l,0,.54),(.5*l-.12,0,.54)])
+def bars(l) = box(l+.1,.07,.8,at=[(0,-.12,.54),(0,.12,.54)])
+def put1(m) = m | rot(0,0,4) | move(0,-.64,0)
+def put2(m) = m | rot(0,0,-5) | move(.12,.62,0)
+def put3(m) = m | rot(0,0,25) | move(-.05,.05,1.08)
+
+body__a = rust(put1(hull(2.3)))
+body__aribs = dark(put1(ribs(2.3)))
+body__abars = dark(put1(bars(2.3)))
+body__b = teal(put2(hull(2.2)))
+body__bribs = dark(put2(ribs(2.2)))
+body__bbars = dark(put2(bars(2.2)))
+body__c = sand(put3(hull(2.1)))
+body__cribs = dark(put3(ribs(2.1)))
+body__cbars = dark(put3(bars(2.1)))

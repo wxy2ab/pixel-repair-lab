@@ -1,0 +1,83 @@
+# title 光辇厩 / Chariot mews
+# A half-ring stable, open to the front like a tiara: arched bays full of light under petals in army colour, in the middle a
+# round court with a sun and a ramp lined with lamps. Level 1 has three bays; level 2 five, a second storey at the back and a
+# golden sun gate over the ramp; level 3 seven bays, a third storey and a second gate; level 4 a third gate and, at the
+# back, the great sun wheel of a chariot turning before a fan of tall feathers.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def at2(r,a) = (r*cos(a*pi/180), r*sin(a*pi/180))
+# Outline of a piece of a ring between the radii r0 and r1, from a to b degrees in n steps: out along the rim, back inside.
+def arc(r0,r1,a,b,n) = [at2((r0+r1)/2-(r1-r0)/2*(i-n-.5)/abs(i-n-.5), a+(b-a)*(n+.5-abs(i-n-.5))/n) for i in range(2*n+2)]
+def block(r0,r1,a,b,n,h0,h1) = extrude2d(arc(r0,r1,a,b,n),h0,h1)
+def arch(w,s) = [(-w,0),(w,0),(w,s),(w*.707,s+w*.707),(0,s+w),(-w*.707,s+w*.707),(-w,s)]
+def star(r0,r1,n) = [(((r0+r1)/2+(r1-r0)/2*cos(i*pi))*cos(i*pi/n),((r0+r1)/2+(r1-r0)/2*cos(i*pi))*sin(i*pi/n)) for i in range(2*n)]
+# What belongs to a bay is made for the one at the back, facing the front; both() sets it a degrees to either side.
+def both(m,a) = m | rot(0,0,a) | mirror(x)
+def door(w,s,q) = extrude2d(arch(w,s),0,.2) | rot(90,0,0) | move(0,q+.2,.12)
+def trim() = door(.42,.42,1.25)
+def light() = door(.31,.4,1.21)
+def pane(q,h) = box(.62,.1,.3) | move(0,q,h)
+def petal(h) = extrude2d([(-.3,0),(.3,0),(.62,.78),(0,1.34),(-.62,.78)],0,.1) | rot(32,0,0) | move(0,1.46,h)
+def feather(h) = extrude2d([(-.1,0),(.1,0),(.24,.9),(0,1.5),(-.24,.9)],0,.08) | rot(46,0,0) | move(0,1.62,h)
+# A sun gate over the ramp: half width w, height h, q metres in front of the middle.
+def gate(w,h,q) = sweep([(.08,-.1),(.08,.1),(-.08,.1),(-.08,-.1)],[(w*cos(i*pi/8),0,h*sin(i*pi/8)) for i in range(9)]) | move(0,-q,.02)
+def sun(s,q,h) = extrude2d(star(.17*s,.42*s,6),-.05,.05) | rot(0,0,30) | rot(62,0,0) | move(0,-q,h)
+
+# Three bays, court and ramp, all levels.
+a1__plinth = umber(block(1.22,2.34,28,152,3,0,.14))
+a1__wall = ivory(block(1.4,2.2,30,150,3,.1,1.2))
+a1__eave = gold(block(1.28,2.28,28,152,3,1.18,1.28))
+a1__trims = gold(trim() | add(both(trim(),40)))
+a1__lights = honey(light() | add(both(light(),40)))
+a1__backs = honey(pane(2.09,.7) | add(both(pane(2.09,.7),40)))
+a1__court = umber(cyl(1.14,.24,segs=14) | move(0,0,.12))
+a1__sun = gold(extrude2d(star(.42,.92,8),.2,.29))
+a1__ramp = ivory(extrude2d([(-2.44,0),(-.9,0),(-.9,.22),(-1.1,.22),(-2.44,.05)],-.5,.5) | rot(90,0,0) | rot(0,0,90))
+a1__rails = gold(sweep([(.07,-.09),(.07,.09),(-.07,.09),(-.07,-.09)],[(.54,-.96,.2),(.54,-2.4,.09)]) | mirror(x))
+a1__lamps = sunlit(cone(.11,0,.3,segs=4) | move(.54,-2.3,.32) | add(cone(.11,0,.3,segs=4) | move(.54,-1.7,.38)) | add(cone(.11,0,.3,segs=4) | move(.54,-1.1,.44)) | mirror(x))
+u1__petals = team(petal(1.22) | add(both(petal(1.22),40)))
+u1__feathers = ivory(both(feather(1.18),20) | add(both(feather(1.18),60)))
+
+# Level 2: two more bays, a second storey over the first three, a sun gate.
+a2__plinth = umber(both(block(1.22,2.34,152,192,1,0,.14),0))
+a2__wall = ivory(both(block(1.4,2.2,150,190,1,.1,1.2),0))
+a2__eave = gold(both(block(1.28,2.28,152,192,1,1.18,1.28),0))
+a2__trims = gold(both(trim(),80))
+a2__lights = honey(both(light(),80))
+a2__backs = honey(both(pane(2.09,.7),80))
+a2__petals = team(both(petal(1.22),80) | add(both(petal(2.0),40)))
+a2__storey = ivory(block(1.66,2.2,31,149,3,1.26,1.98))
+a2__cornice = gold(block(1.54,2.28,29,151,3,1.96,2.06))
+a2__panes = honey(pane(1.55,1.62) | add(both(pane(1.55,1.62),40)))
+a2__feathers = ivory(both(feather(1.96),20) | add(both(feather(1.96),60)))
+a2u2__petal = team(petal(2.0))
+a2__gate = gold(gate(.82,1.5,2.0))
+a2__crest = sunlit(sun(1,2.0,1.72))
+
+# Level 3: two more bays, so that the ring almost closes, a third storey over the middle, a second gate.
+a3__plinth = umber(both(block(1.22,2.34,192,232,1,0,.14),0))
+a3__wall = ivory(both(block(1.4,2.2,190,230,1,.1,1.2),0))
+a3__eave = gold(both(block(1.28,2.28,192,232,1,1.18,1.28),0))
+a3__trims = gold(both(trim(),120))
+a3__lights = honey(both(light(),120))
+a3__backs = honey(both(pane(2.09,.7),120))
+a3__petals = team(both(petal(1.22),120))
+a3u3__petal = team(petal(2.98))
+a3__storey = ivory(block(1.84,2.2,68,112,1,2.04,2.96))
+a3__cornice = gold(block(1.7,2.28,66,114,1,2.94,3.04))
+a3__arch = honey(door(.3,.3,1.68) | move(0,0,2.0))
+a3u3__feathers = ivory(both(feather(2.94),20))
+a3__gate = gold(gate(1.06,2.05,1.3))
+a3__crest = sunlit(sun(1.15,1.3,2.3))
+
+# Level 4: the sun wheel before a fan of feathers, a third gate.
+def quill(w,l,a,q) = extrude2d([(-.09,.3),(.09,.3),(w,l*.7),(0,l),(-w,l*.7)],-.05,.05) | rot(0,0,a) | rot(66,0,0) | move(0,q,3.74)
+a4__quills = team(quill(.28,1.5,0,2.08) | add(quill(.26,1.4,48,2.08) | mirror(x)))
+a4__quills2 = ivory(quill(.2,1.5,24,2.15) | add(quill(.2,1.35,74,2.15)) | mirror(x))
+a4_gear__rim = gold(sweep([(.09,-.08),(.09,.08),(-.09,.08),(-.09,-.08)],[(.7*cos(i*pi/6),0,.7*sin(i*pi/6)) for i in range(12)],closed=true) | move(0,1.8,3.8))
+a4_gear__spokes = sunlit(extrude2d(star(.24,.68,6),-.05,.05) | rot(90,0,0) | move(0,1.8,3.8))
+a4__gate = gold(gate(1.3,2.6,.55))

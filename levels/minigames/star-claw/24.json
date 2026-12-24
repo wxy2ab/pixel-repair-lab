@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-24",
+  "game": "star-claw",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "雷暴冰原",
+    "en": "Thunder on the Ice"
+  }
+}

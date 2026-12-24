@@ -1,0 +1,74 @@
+# title 甲壳室 / Carapace chamber
+# A scallop whose ribs alternate between bone and army colour, 4.4 m across. First look: shut, its fan spread towards
+# the viewer; second: opened, the fan standing upright behind a glowing cushion; third: a taller fan, fangs round the
+# edge and a pearl of light; fourth: a second fan with lit tips like a crown behind the first, the great pearl floating
+# before it in a ring of plates.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+def ring(r,wave,n) = [((r+wave*cos(i*pi))*cos(i*2*pi/n), (r+wave*cos(i*pi))*sin(i*2*pi/n)) for i in range(n)]
+# Valve: a fan of almond-shaped ribs from the hinge at the origin towards the viewer; open is its lift in degrees.
+def rib(turn,l,w) = revolve([(0,0),(w,l*.74),(0,l)],segs=6) | scale(1,.8,1) | move(0,0,.3) | rot(90,0,0) | rot(0,0,turn)
+def odd9(l,w) = rib(0,l,w) | add(rib(-36,l*.97,w)) | add(rib(36,l*.97,w)) | add(rib(-72,l*.8,w)) | add(rib(72,l*.8,w))
+def even9(l,w) = rib(-18,l,w) | add(rib(18,l,w)) | add(rib(-54,l*.92,w)) | add(rib(54,l*.92,w))
+def lift(m,open,px,py,pz) = m | rot(-open,0,0) | move(px,py,pz)
+
+# Lower valve, cushion and hinge, all looks.
+a1__foot = ridge(extrude2d(ring(1.94,.16,16),0,.16))
+a1__lower1 = husk(lift(odd9(2.5,.4),6,0,1.0,.4))
+a1__lower2 = ridge(lift(even9(2.5,.4),6,0,1.0,.4))
+a1__cushion = veil(egg(1.5,1.1,.46,10) | move(0,-.1,.72))
+a2__frond = coral(loft([(1.02,ring(1.16,.16,16)),(1.24,ring(.7,.1,16))],segs=16) | scale(1,.74,1) | move(0,-.16,0))
+a1__hinge = husk(egg(.66,.5,.5) | move(0,1.16,.6))
+
+# First look: shut.
+u1__upper1 = team(lift(odd9(2.5,.42),22,0,1.0,.86))
+u1__upper2 = ivory(lift(even9(2.5,.42),22,0,1.0,.86))
+u1__knobs = ivory(cone(.2,0,.6,segs=5) | rot(-40,0,0) | move(0,1.4,.86) | add(cone(.17,0,.5,segs=5) | rot(-30,0,50) | move(.4,1.26,.8) | mirror(x)))
+
+# Second look: the fan stands up, leaning back a little; a light on the cushion.
+a2u2__upper1 = team(lift(odd9(1.75,.32),122,0,.8,.9))
+a2u2__upper2 = ivory(lift(even9(1.75,.32),122,0,.8,.9))
+a2u2_pulse__light = teamlamp(egg(.42,.42,.42,8) | move(0,-.2,1.3))
+a2__horns = ivory(sweep(ngon(.2,5),[(1.5,.4,.3),(2.1,-.1,.7),(2.0,-.9,1.1)],scale_end=.1) | mirror(x))
+
+# Third look: a taller fan, fangs round the lower valve, the pearl.
+a3__upper1 = team(lift(odd9(2.55,.44),106,0,.55,.9))
+a3__upper2 = ivory(lift(even9(2.55,.44),106,0,.55,.9))
+def fang(turn) = sweep(ngon(.21,5),[(0,-1.36,.2),(0,-1.86,.46),(0,-1.94,1.1)],scale_end=.1) | rot(0,0,turn)
+a3__fangs = ivory(fang(-20) | add(fang(20)) | add(fang(56)) | add(fang(-56)))
+a3u3_pulse__pearl = teamlamp(egg(.62,.62,.62,10) | move(0,-.36,1.5))
+
+# Fourth look: a second fan with lit tips behind the first, the great pearl afloat in a ring of plates.
+# The back fan's ribs grow shorter to the sides so that it stays above the foot.
+def back8(w) = rib(-9,3.5,w) | add(rib(9,3.5,w)) | add(rib(-27,3.1,w)) | add(rib(27,3.1,w)) | add(rib(-45,2.5,w)) | add(rib(45,2.5,w)) | add(rib(-63,1.9,w)) | add(rib(63,1.9,w))
+a4__back = husk(lift(back8(.44),106,0,.92,.8))
+def spark(turn,far) = gem(.19,5) | move(0,-far-.22,0) | rot(0,0,turn)
+a4__sparks = plasma(lift(spark(-9,3.5) | add(spark(9,3.5)) | add(spark(-27,3.1)) | add(spark(27,3.1)) | add(spark(-45,2.5)) | add(spark(45,2.5)) | add(spark(-63,1.9)) | add(spark(63,1.9)),106,0,.92,.8))
+a4_bob__pearl = teamlamp(egg(.72,.72,.72,10) | move(0,-.45,2.3))
+a4_spin__pivot = pivot() | move(0,-.45,2.2)
+def scale1(turn) = cone(.34,0,.24,segs=5) | rot(0,74,0) | move(1.12,0,2.2) | rot(0,0,turn) | move(0,-.45,0)
+a4_spin__scales = ivory(scale1(0) | add(scale1(72)) | add(scale1(144)) | add(scale1(216)) | add(scale1(288)))

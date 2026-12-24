@@ -1,0 +1,37 @@
+# title 流星余烬 / Embers
+# What a razed building of the meteor folk leaves behind, 3.6 m across and knee high: a cracked bed of rock with a little
+# pink light left in it, a broken spire and its fallen tip, burst boulders, bits of a shell plate and crystals that have gone dull.
+# Palette of the meteor folk, the same block in every building of this folder. `ice` and `glass` are the crystal, `opal` the
+# star and `blush` the rose with less light of their own, so that the sun can draw their facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.03,.08,.1), metallic=.5, roughness=.25)
+def glass(m) = m | mat("glass", color=(.5,.93,1), emissive=(.14,.3,.34))
+def opal(m) = m | mat("opal", color=(.88,1,1), emissive=(.28,.32,.32))
+def blush(m) = m | mat("blush", color=(1,.5,.86), emissive=(.34,.15,.28))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+def dull(m) = m | mat("dull crystal", color=(.4,.58,.7), metallic=.2, roughness=.5)
+def fade(m) = m | mat("fading rose", color=(.66,.34,.58), emissive=(.16,.05,.12))
+def shard(r,h) = cone(r,0,h,segs=5) | move(0,0,h/2)
+def pebble(w,d,h) = revolve([(0,-.5),(.5,-.12),(.42,.26),(0,.5)],segs=6) | scale(w,d,h)
+def crack(l,w) = extrude2d([(0,-l/2),(w,-l*.1),(w*.3,l*.1),(0,l/2),(-w*.8,l*.05),(-w*.2,-l*.15)],0,.05)
+
+body__bed = rock(extrude2d([(1.8,.15),(1.35,1.05),(.55,1.3),(-.35,1.75),(-1.25,1.15),(-1.8,.3),(-1.35,-.55),(-1.1,-1.35),(-.1,-1.2),(.75,-1.7),(1.5,-.95)],0,.14))
+body__floor = crust(extrude2d([(1.35,.1),(.9,.85),(.1,.95),(-.8,1.05),(-1.35,.25),(-.85,-.4),(-.6,-.95),(.3,-.8),(1.0,-.7)],.14,.24))
+body__cracks = fade(crack(1.5,.14) | rot(0,0,62) | move(.1,-.1,.24) | add(crack(1.0,.11) | rot(0,0,-20) | move(-.75,.35,.24)) | add(crack(.8,.1) | rot(0,0,8) | move(.75,-.35,.24)))
+body__stump = crust(cone(.62,.44,.62,segs=6) | rot(8,-6,10) | move(-.25,.75,.43))
+body__heart = fade(cone(.3,.26,.08,segs=6) | rot(8,-6,10) | move(-.22,.72,.73))
+body__tip = crust(cone(.4,.1,1.1,segs=6) | rot(0,84,-28) | move(.85,.55,.47))
+body__boulders = crust(pebble(.8,.7,.75) | rot(20,30,0) | move(-1.2,-.55,.34) | add(pebble(.6,.5,.5) | rot(-20,10,40) | move(1.3,-.2,.3)) | add(pebble(.5,.44,.4) | rot(10,40,70) | move(-.55,-1.1,.26)))
+body__shell = teamdark(sheet([[(-.38,-.34,-.03),(.08,-.38,.07),(.34,-.3,0)],[(-.4,.16,.03),(.04,.3,.13),(.44,.08,.04)]],t=.1) | rot(22,-10,-24) | move(.3,-.76,.38))
+body__shell2 = team(sheet([[(-.3,-.24,0),(.26,-.3,.06)],[(-.2,.26,.04),(.3,.2,0)]],t=.09) | rot(-10,24,30) | move(1.0,-.62,.32))
+body__splinters = crust(cone(.2,0,.36,segs=3) | rot(0,0,20) | move(-.6,.95,.86) | add(cone(.17,0,.3,segs=3) | rot(0,0,70) | move(-.02,1.08,.8)))
+body__shards = dull(shard(.16,.75) | rot(18,14,0) | move(-1.05,.75,.2) | add(shard(.13,.5) | rot(-16,-24,0) | move(-1.35,.55,.12)) | add(shard(.15,.7) | rot(0,80,20) | move(.8,.98,.24)) | add(shard(.13,.55) | rot(-24,20,0) | move(1.2,.25,.16)))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-23",
+  "game": "star-claw",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "逆流而上",
+    "en": "Against the Stream"
+  }
+}

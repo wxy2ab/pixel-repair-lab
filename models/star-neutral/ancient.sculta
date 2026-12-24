@@ -1,0 +1,103 @@
+# title 远古巨械 / Ancient colossus
+# A war machine that stood up from its grave, 6 m tall and 5 m across the shoulders: weathered sandstone blocks on bronze joints, one
+# great eye under half a broken sun disc, a burning turquoise core in the chest and a mantle in army colour. Its left arm is
+# still the old stone fist, the right one is scrap: bare rods, cables and a three-pronged claw. Crystals grow on it like moss.
+def sand(m) = m | mat("sandstone", color=(.7,.61,.46), roughness=.9)
+def pale(m) = m | mat("pale sandstone", color=(.84,.76,.6), roughness=.85)
+def shade(m) = m | mat("dark sandstone", color=(.48,.41,.31), roughness=.95)
+def bronze(m) = m | mat("bronze", color=(.6,.41,.2), metallic=.6, roughness=.38)
+def dark(m) = m | mat("dark bronze", color=(.24,.19,.15), metallic=.5, roughness=.5)
+def scrap(m) = m | mat("scrap plate", color=(.5,.52,.36), metallic=.4, roughness=.6)
+def moss(m) = m | mat("crystal moss", color=(.2,.66,.52), emissive=(.03,.12,.1), roughness=.4)
+def glow(m) = m | mat("relic light", color=(.35,1,.88), emissive=(.35,1,.88))
+def hot(m) = m | mat("core light", color=(.85,1,.97), emissive=(.85,1,.97))
+def team(m) = m | mat("team", color=(1,0,1), roughness=.7)
+def teamdark(m) = m | mat("teamdark", color=(.6,0,.6), roughness=.8)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def ngon(n,r) = [(r*cos(rad(360*i/n+15)),r*sin(rad(360*i/n+15))) for i in range(n)]
+# A rod through the given points, k times as thick at its end.
+def rod(n,r,k,p) = sweep(ngon(n,r),p,scale_end=k)
+def ahead(m) = m | rot(90,0,0)
+def spike(r,h,ax,ay,px,py,pz) = cone(r,0,h,segs=5,z0=0) | rot(ax,ay,0) | move(px,py,pz)
+
+# Legs like gate posts, hips at 2.6.
+def foot(a) = extrude2d([(-.5,.62),(.5,.62),(.6,-.4),(.36,-.95),(-.36,-.95),(-.6,-.4)],0,.42) | bevel(top_rim,.13) | move(a,0,0)
+def ankle(a) = cyl(.33,.74,segs=8,axis=x) | move(a,.08,.52)
+def shin(a) = revolve([(.36,.6),(.58,.9),(.54,1.4),(.36,1.68)],segs=7) | move(a,.06,0)
+def greave(a) = ahead(extrude2d([(-.26,.62),(.26,.62),(.36,1.24),(0,1.62),(-.36,1.24)],.42,.62)) | move(a,0,0)
+def knee(a) = cyl(.34,.92,segs=8,axis=x) | move(a,.02,1.8)
+def thigh(a) = revolve([(.38,1.86),(.52,2.1),(.48,2.72)],segs=7) | move(a,.04,0)
+def rune(a) = ahead(extrude2d([(-.05,.8),(.05,.8),(.14,1.22),(0,1.36),(-.14,1.22)],.5,.66)) | move(a,0,0)
+legl__foot = shade(foot(.92))
+legl__ankle = dark(ankle(.92))
+legl__shin = sand(shin(.92))
+legl__greave = pale(greave(.92))
+legl__rune = glow(rune(.92))
+legl__knee = bronze(knee(.92))
+legl__thigh = sand(thigh(.92))
+legl__moss = moss(spike(.13,.5,24,20,1.2,-.3,.34) | add(spike(.1,.36,40,-10,1.0,-.55,.34)) | add(spike(.09,.3,10,50,1.36,-.05,.3)))
+legl__pivot = pivot() | move(.92,.04,2.6)
+legr__foot = shade(foot(-.92))
+legr__ankle = dark(ankle(-.92))
+legr__shin = sand(shin(-.92))
+legr__greave = pale(greave(-.92))
+legr__rune = glow(rune(-.92))
+legr__knee = bronze(knee(-.92))
+legr__thigh = sand(thigh(-.92))
+legr__pivot = pivot() | move(-.92,.04,2.6)
+
+body__pelvis = dark(box(1.9,.86,.56) | bevel(vertical,.24) | move(0,.06,2.72))
+body__loin = pale(ahead(extrude2d([(-.42,2.95),(.42,2.95),(.34,2.05),(0,1.75),(-.34,2.05)],.42,.62)))
+body__glyph = glow(ahead(extrude2d([(-.05,2.75),(.05,2.75),(.17,2.4),(0,2.1),(-.17,2.4)],.58,.66)))
+body__waist = bronze(cone(.92,1.02,.34,segs=8) | rot(0,0,22.5) | scale(1,.8,1) | move(0,.04,3.08))
+body__torso = sand(revolve([(.94,3.1),(1.3,3.6),(1.5,4.2),(1.3,4.75),(.7,5.02)],segs=8) | rot(0,0,22.5) | scale(1,.8,1))
+body__pecs = pale(ahead(extrude2d([(.5,3.42),(1.0,3.5),(1.36,4.2),(1.22,4.68),(.4,4.82),(.78,4.2)],.7,1.22)) | mirror(x))
+body__ring = bronze(ahead(pipe(.72,.52,.34,segs=10)) | rot(-16,0,0) | move(0,-1.12,4.08))
+body__core = glow(ahead(cone(.56,.42,.22,segs=10)) | rot(-16,0,0) | move(0,-1.16,4.09))
+body__heart = hot(ahead(cone(.28,.16,.12,segs=8)) | rot(-16,0,0) | move(0,-1.3,4.13))
+body__muzzle = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(0,-1.55,4.2)
+
+# Head low between the shoulders, half a sun disc behind it with a broken horn.
+body__head = sand(revolve([(.4,0),(.52,.24),(.47,.64),(.22,.9)],segs=8) | rot(8,0,0) | move(0,-.55,4.9))
+body__socket = bronze(ahead(cone(.42,.36,.16,segs=8)) | rot(-28,0,0) | move(0,-.99,5.34))
+body__eye = glow(ahead(cone(.3,.18,.12,segs=8)) | rot(-28,0,0) | move(0,-1.08,5.39))
+body__disc = bronze(ahead(extrude2d([(1.26,-.1),(1.2,.46),(.86,.92),(.36,1.2),(-.2,1.24),(-.68,1.04),(-.8,.8),(-.6,.74),(-.46,.84),(-.14,.92),(.24,.88),(.62,.68),(.88,.34),(.92,-.1)],-.1,.1)) | rot(-24,0,0) | move(0,.22,5.1))
+body__nerve = glow(ahead(extrude2d([(1.12,.06),(1.0,.44),(.94,.42),(1.03,.05)],-.13,.13) | add(extrude2d([(.64,.88),(.3,1.06),(.27,1.0),(.58,.82)],-.13,.13)) | add(extrude2d([(-.02,1.1),(-.34,1.06),(-.32,1.0),(-.02,1.03)],-.13,.13))) | rot(-24,0,0) | move(0,.22,5.1))
+
+# Shoulder boulders under the mantle.
+def side(s,m) = m | rot(0,20*s,0) | move(1.62*s,.04,4.72)
+body__shoulders = sand(side(1,revolve([(.5,-.5),(.86,-.12),(.8,.3)],segs=7)) | add(side(-1,revolve([(.5,-.5),(.86,-.12),(.8,.3)],segs=7))))
+body__caps = team(side(1,revolve([(.93,-.02),(.9,.34),(.5,.74),(0,.84)],segs=7)) | add(side(-1,revolve([(.93,-.02),(.9,.34),(.5,.74),(0,.84)],segs=7))))
+body__hems = bronze(side(1,cone(.97,.95,.13,segs=7)) | add(side(-1,cone(.97,.95,.13,segs=7))))
+body__straps = bronze(side(1,sweep([(-.13,-.05),(.13,-.05),(.13,.05),(-.13,.05)],[(0,-.96,-.04),(0,-.88,.36),(0,-.48,.78),(0,.48,.78),(0,.88,.36)])) | add(side(-1,sweep([(-.13,-.05),(.13,-.05),(.13,.05),(-.13,.05)],[(0,-.96,-.04),(0,-.88,.36),(0,-.48,.78),(0,.48,.78),(0,.88,.36)]))))
+body__studs = pale(side(1,cone(.3,.2,.16,segs=6) | move(0,0,.86)) | add(side(-1,cone(.3,.2,.16,segs=6) | move(0,0,.86))))
+# The mantle itself falls down the back in torn strips.
+body__mantle = team(sheet([[(-1.7,-.1,5.3),(-.8,-.2,5.2),(0,.0,5.12),(.8,-.2,5.2),(1.7,-.1,5.3)],[(-1.75,.72,4.95),(-.85,.95,4.98),(0,1.0,4.95),(.85,.95,4.98),(1.75,.72,4.95)],[(-1.6,1.2,3.7),(-.8,1.42,3.7),(0,1.34,3.7),(.8,1.42,3.7),(1.6,1.2,3.7)],[(-1.5,1.5,2.0),(-.8,1.72,2.5),(-.1,1.6,1.7),(.75,1.7,2.35),(1.45,1.44,1.9)]],t=.09))
+body__emblem = pale(ahead(extrude2d([(.62,-.1),(.56,.3),(.32,.58),(0,.68),(-.32,.58),(-.56,.3),(-.62,-.1),(-.38,-.1),(-.32,.2),(0,.42),(.32,.2),(.38,-.1)],-.05,.05) | add(extrude2d([(-.17,-.1),(0,-.34),(.17,-.1),(0,.14)],-.05,.05))) | rot(15.5,0,0) | move(0,1.29,4.12))
+body__clasps = bronze(cone(.22,.14,.14,segs=6) | rot(-24,0,0) | move(.94,-.28,5.24) | mirror(x))
+
+# Left arm: the old stone fist.
+gun__pivot = pivot() | move(0,.04,4.6)
+gun__upper = dark(rod(6,.3,.9,[(1.78,.04,4.5),(1.9,-.2,3.4)]))
+gun__elbow = bronze(cyl(.34,.66,segs=8,axis=x) | move(1.9,-.22,3.34))
+gun__fore = sand(rod(7,.36,1.35,[(1.9,-.3,3.3),(1.84,-1.02,2.44)]))
+gun__band = bronze(rod(7,.52,1.0,[(1.86,-.86,2.62),(1.848,-1.0,2.46)]))
+gun__palm = pale(box(.8,.62,.6) | bevel(vertical,.14) | rot(-38,0,0) | move(1.84,-1.3,2.14))
+gun__fingers = shade(box(.22,.5,.3,at=[(-.27,0,0),(0,0,0),(.27,0,0)]) | rot(28,0,0) | move(1.84,-1.66,1.86))
+gun__thumb = shade(box(.2,.46,.24) | rot(20,0,24) | move(1.4,-1.36,1.98))
+gun__vein = glow(rod(4,.07,1.0,[(1.9,-.62,3.32),(1.86,-1.2,2.66)]))
+gun__crystals = moss(spike(.15,.62,-30,38,2.12,-.5,3.02) | add(spike(.11,.44,10,60,2.16,-.72,2.8)) | add(spike(.1,.4,-52,12,2.0,-.36,3.3)))
+
+# Right arm: what the salvagers found.
+gun__rods = dark(rod(5,.13,1,[(-1.7,-.1,4.5),(-1.82,-.36,3.42)]) | add(rod(5,.13,1,[(-1.95,.2,4.5),(-2.0,-.06,3.4)])))
+gun__joint = bronze(cyl(.36,.7,segs=8,axis=x) | move(-1.92,-.24,3.32))
+gun__arm = dark(rod(6,.24,1.2,[(-1.92,-.34,3.24),(-1.86,-1.16,2.5)]))
+gun__plate = scrap(box(.62,.86,.12) | rot(-42,0,0) | rot(0,0,6) | move(-1.96,-.92,3.02))
+gun__wrist = bronze(rod(7,.42,1.1,[(-1.87,-1.06,2.6),(-1.85,-1.34,2.34)]))
+gun__claws = shade(rod(4,.17,.35,[(-1.6,-1.3,2.42),(-1.36,-1.8,2.3),(-1.6,-2.2,1.92)]) | add(rod(4,.17,.35,[(-2.1,-1.3,2.42),(-2.3,-1.8,2.3),(-2.06,-2.2,1.92)])) | add(rod(4,.17,.35,[(-1.85,-1.2,2.1),(-1.85,-1.62,1.72),(-1.85,-2.06,1.66)])))
+gun__spark = glow(cone(.24,.12,.16,segs=6) | rot(132,0,0) | move(-1.85,-1.42,2.27))
+
+# Cables from the back and moss-like crystals on the head and the shoulders.
+body__cables = dark(rod(4,.09,1,[(-.4,-.3,5.0),(-.95,-1.0,5.05),(-1.6,-.95,4.7),(-1.75,-.4,4.3)]) | add(rod(4,.08,1,[(-.75,-.92,3.5),(-1.35,-1.1,3.3),(-1.7,-.8,3.6),(-1.75,-.36,4.0)])) | add(rod(4,.08,1,[(.8,-.92,3.5),(1.3,-1.02,3.36),(1.66,-.66,3.7),(1.74,-.3,4.1)])))
+body__crystals = moss(spike(.26,.86,-10,34,2.0,.42,5.12) | add(spike(.19,.66,24,48,2.2,.1,4.98)) | add(spike(.18,.6,-40,20,1.8,.66,5.1)) | add(spike(.14,.42,-6,64,2.36,.36,4.86)))
+body__growth = moss(spike(.12,.5,-20,-30,-.12,-.28,5.66) | add(spike(.09,.36,14,-48,-.22,-.5,5.6)) | add(spike(.14,.6,14,-34,-.95,-.6,4.86)) | add(spike(.1,.42,34,-10,-.7,-.76,4.84)))

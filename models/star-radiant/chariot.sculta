@@ -1,0 +1,83 @@
+# title 光辇 / Light chariot
+# Hovering sled, 2.1 m long: a porcelain half ring whose two horns curl up in front and carry a lamp each, two big sun
+# wheels in army colour leaning out at the sides, a small lantern-headed driver in a cup of petals and a glowing keel.
+# Level 2 lets the wheels bloom, level 3 opens a tall fan of petals behind the driver, level 4 hangs a little sun between
+# the horns, swells the lamps and crowns the driver.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: petal(), leaf() and spike() stand along Z, w half wide, t half thick and l long; limb() is an arm along a line of
+# points; coin() and gem() lie flat, fwd() turns them to the front; ngon() is a profile for sweeps.
+def petal(w,t,l) = cone(.45,1,.58,segs=4) | move(0,0,.29) | add(cone(1,0,.42,segs=4) | move(0,0,.79)) | scale(w,t,l)
+def leaf(w,t,l) = cone(0,1,.55,segs=4) | move(0,0,.275) | add(cone(1,0,.45,segs=4) | move(0,0,.775)) | scale(w,t,l)
+def spike(w,t,l) = cone(1,0,1,segs=4) | move(0,0,.5) | scale(w,t,l)
+def limb(p,r) = sweep([(r,0),(0,r),(-r,0),(0,-r)],p)
+def coin(r,h,n=10) = cyl(r,h,segs=n)
+def gem(r,t,n=6) = revolve([(0,-t),(r,0),(0,t)],segs=n)
+def fwd(m) = m | rot(90,0,0)
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+# Half ring with rising horns, floor and keel; s is 1 on the left side, -1 on the right.
+def horn(s) = sweep(ngon(.15,8),[(s*-.04,.78,.46),(s*.33,.66,.43),(s*.51,.26,.38),(s*.48,-.3,.36),(s*.36,-.78,.48)],scale_end=.55)
+body__hornl = ivory(horn(1))
+body__hornr = ivory(horn(-1))
+body__bands = gold(cyl(.145,.07,segs=8,axis=y) | rot(8,0,-10) | move(.465,-.36,.37) | mirror(x))
+body__clasp = gold(cyl(.175,.11,segs=8,axis=x) | move(0,.775,.46))
+body__floor = umber(coin(.44,.08,8) | scale(1,1.3,1) | move(0,.16,.36))
+body__keel = honey(gem(.32,.18,8) | scale(1,1.8,1) | move(0,.1,.18))
+
+# A cup of petals round the driver, tallest in front.
+def cup(m,turn) = m | rot(24,0,0) | move(0,-.25,.36) | rot(0,0,turn) | move(0,.14,0)
+body__cup1 = ivory(cup(petal(.17,.05,.58),0))
+body__cup2 = ivory(cup(petal(.17,.05,.52),52) | mirror(x))
+body__cup3 = ivory(cup(petal(.16,.05,.44),104) | mirror(x))
+
+# Sun wheels at the sides.
+def wheel(m) = m | rot(0,50,0) | move(.68,.2,.62) | mirror(x)
+body__axles = gold(limb([(.46,.2,.42),(.68,.2,.62)],.07) | mirror(x))
+body__rims = gold(wheel(coin(.42,.06)))
+body__wheels = team(wheel(coin(.35,.11)))
+body__hubs = honey(wheel(gem(.12,.1)))
+
+# Driver.
+body__robe = ivory(revolve([(.22,.38),(.13,.86)],segs=8) | move(0,.16,0))
+body__sash = team(revolve([(.19,.82),(.08,.99)],segs=8) | move(0,.16,0))
+body__glass = honey(revolve([(.12,.99),(.165,1.07),(.12,1.19)],segs=8) | move(0,.16,0))
+body__flame = sunlit(leaf(.045,.03,.19) | move(0,.01,.99))
+body__cap = gold(revolve([(.14,1.17),(.09,1.23),(0,1.31)],segs=8) | move(0,.16,0))
+
+# Lamps on the horns.
+gun__pivot = pivot() | move(0,-.6,.5)
+u3_gun__pivot = pivot() | move(0,-.6,.5)
+u3_gun__shades = ivory(fwd(revolve([(.09,0),(.16,.09),(.17,.24)],segs=8)) | move(.35,-.76,.51) | mirror(x))
+u3_gun__lenses = honey(fwd(gem(.15,.09,8)) | move(.35,-1.0,.51) | mirror(x))
+u3_gun__muzzle1 = muzzle() | move(.35,-1.12,.51)
+u3_gun__muzzle2 = muzzle() | move(-.35,-1.12,.51)
+
+# Level 2: the wheels bloom.
+a2__blooms = ivory(wheel(leaf(.04,.14,.4) | rot(0,90,0) | radial(8,r=.36)))
+
+# Level 3: a tall fan of petals behind the driver.
+def fan(m,turn) = m | rot(0,turn,0) | rot(-20,0,0) | move(turn*.003,.72,.5)
+a3__fan1 = team(fan(petal(.19,.06,1.3),0))
+a3__edge1 = gold(fan(petal(.225,.03,1.38),0))
+a3__fan2 = ivory(fan(petal(.17,.06,1.14),30) | mirror(x))
+a3__fan3 = team(fan(petal(.17,.06,.95),60) | mirror(x))
+a3__edge3 = gold(fan(petal(.205,.03,1.02),60) | mirror(x))
+
+# Level 4: a little sun between the horns, bigger lamps, a crown.
+a4__bow = gold(limb([(-.38,-.66,.44),(-.2,-.84,.36),(.2,-.84,.36),(.38,-.66,.44)],.05))
+a4__ball = sunlit(revolve([(0,-.2),(.18,-.1),(.18,.1),(0,.2)],segs=8) | move(0,-.84,.6))
+a4__hoop = gold(coin(.25,.05,8) | rot(24,0,0) | move(0,-.84,.6))
+a4__crown = gold(spike(.02,.05,.26) | rot(0,42,0) | radial(8,r=.09) | move(0,.16,1.19))
+a4_gun__pivot = pivot() | move(0,-.6,.5)
+a4_gun__shades = ivory(fwd(revolve([(.1,0),(.21,.12),(.22,.3)],segs=8)) | move(.42,-.74,.54) | mirror(x))
+a4_gun__hoops = gold(fwd(coin(.25,.05,8)) | move(.42,-1.02,.54) | mirror(x))
+a4_gun__lenses = sunlit(fwd(gem(.2,.13,8)) | move(.42,-1.04,.54) | mirror(x))
+a4_gun__muzzle1 = muzzle() | move(.42,-1.2,.54)
+a4_gun__muzzle2 = muzzle() | move(-.42,-1.2,.54)

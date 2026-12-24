@@ -1,0 +1,75 @@
+# title 聚能激光塔 / Prism tower
+# A slender white pylon between four swept fins in army colour, 4.2 m across, with a glowing crystal floating above its
+# prongs and a gold lens ring that swings round to the target. Level 1 is a short stem with one crystal on a round foot;
+# level 2 is a storey taller and braced by four piers that make the foot a cross, a small crystal on each; level 3 opens a
+# broad white shoulder over the piers and turns two large crystals on a yoke; level 4 lifts the greatest crystal of all
+# above them, inside a turning crown.
+def hull(m) = m | mat("hull", color=(.72,.77,.86), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def steel(m) = m | mat("steel", color=(.44,.5,.6), metallic=.6, roughness=.4)
+def dark(m) = m | mat("gunmetal", color=(.16,.19,.26), metallic=.6, roughness=.45)
+def gold(m) = m | mat("gold", color=(.98,.72,.24), metallic=.7, roughness=.3)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def lamp(m) = m | mat("lamp", color=(.62,.93,1), emissive=(.6,.93,1))
+def warm(m) = m | mat("warm lamp", color=(1,.78,.4), emissive=(1,.75,.35))
+def muzzle(p) = box(.02,.02,.02,at=p) | mat("muzzle", color=(0,0,1))
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def along(p,a,b) = extrude2d(p,-b,-a) | rot(90,0,0)
+def glass(m) = m | mat("crystal", color=(.42,.86,1), roughness=.2, emissive=(.2,.5,.62))
+def crystal(r,lo,hi) = glass(revolve([(0,-lo),(r*.8,-lo*.35),(r,hi*.2),(0,hi)],segs=6))
+def lens(r,c) = pipe(r,r-c,c*.9,segs=10) | rot(90,0,0)
+
+def claws(lo,hi,r) = gold(side([(-r*.55,lo),(-r*1.25,lo+(hi-lo)*.45),(-r*1.05,hi),(-r,lo+(hi-lo)*.5),(-r*.3,lo)],.06) | radial(3) | rot(0,0,60))
+
+# Foot, all levels.
+a1__pad = dark(cyl(1.62,.18,segs=12) | move(0,0,.09))
+a1__disc = hull(revolve([(1.44,.17),(1.28,.42),(.74,.62)],segs=12))
+a1__glow = lamp(pipe(1.04,.9,.14,segs=8) | move(0,0,.5))
+a1__fins = team(side([(-1.52,.2),(-1.0,.2),(-.3,1.1),(-.3,1.7),(-.56,1.66),(-1.28,.74)],.11) | radial(4) | rot(0,0,45))
+a1__stem = pale(revolve([(.6,.5),(.36,1.0),(.28,1.72)],segs=8))
+
+# Level 1: a small crystal and one ring.
+u1__claws = claws(1.6,2.3,.36)
+u1_bob__crystal = crystal(.34,.4,.6) | move(0,0,2.14)
+u1_turret__collar = steel(cyl(.42,.2,segs=8) | move(0,0,1.44))
+u1_turret__arm = steel(side([(-.98,1.62),(-.3,1.36),(-.3,1.52),(-.9,1.78)],.09))
+u1_turret__ring = gold(lens(.48,.11) | move(0,-.94,2.14))
+u1_turret__muzzle = muzzle((0,-1.02,2.14))
+
+# Level 2: four swept piers with a crystal of their own lean on the stem, which has a second storey and two rings.
+a2__pads = dark(extrude2d([(-.56,-2.02),(.56,-2.02),(.56,-1.3),(-.56,-1.3)],0,.2) | radial(4))
+a2__piers = pale(side([(-1.98,.18),(-1.2,.18),(-.3,1.4),(-.3,2.16),(-.9,1.72),(-1.36,1.24),(-1.86,1.1)],.32) | radial(4))
+a2__caps = team(side([(-2.03,.86),(-1.96,1.2),(-1.36,1.36),(-1.2,1.16),(-1.34,.86)],.44) | bevel(all,.05) | radial(4))
+a2__slits = lamp(box(.36,.06,.4) | move(0,-1.99,.54) | radial(4))
+a2__sockets = gold(cyl(.26,.16,segs=6) | move(0,-1.66,1.34) | radial(4))
+a2__shards = glass(revolve([(.18,-.1),(.23,.2),(0,.74)],segs=6) | move(0,-1.66,1.5) | radial(4))
+a2__stem = pale(revolve([(.5,1.5),(.38,2.1),(.7,2.44),(.66,2.62),(.3,2.68)],segs=8))
+a2__band = lamp(cyl(.45,.14,segs=8) | move(0,0,2.14))
+a2u2__claws = claws(2.56,3.36,.46)
+a2u2_bob__crystal = crystal(.46,.48,.74) | move(0,0,3.12)
+a2u2_turret__arm = steel(side([(-1.4,2.72),(-.6,2.44),(-.6,2.62),(-1.34,2.9)],.1))
+a2u2_turret__rings = gold(lens(.58,.13) | move(0,-.94,3.14) | add(lens(.42,.12) | move(0,-1.38,3.14)))
+a2u2_turret__muzzle = muzzle((0,-1.46,3.14))
+
+# Level 3: a broad shoulder with a gold rim; a yoke turns two large crystals, each with a lens ring.
+a3__shoulder = pale(revolve([(.5,1.94),(1.52,2.3),(1.6,2.52),(1.14,2.76)],segs=8) | rot(0,0,22.5))
+a3__rim = gold(pipe(1.64,1.5,.1,segs=8) | rot(0,0,22.5) | move(0,0,2.42))
+a3__plates = team(side([(-1.7,2.54),(-1.76,2.66),(-1.06,2.82),(-1.0,2.62)],.42) | radial(4) | rot(0,0,45))
+a3_turret__yoke = steel(along([(-1.16,2.8),(1.16,2.8),(1.36,3.04),(.7,3.0),(-.7,3.0),(-1.36,3.04)],-.26,.26))
+a3_turret__hub = hull(cyl(.5,.36,segs=8) | move(0,0,2.94))
+a3_turret__cups = gold(revolve([(.2,2.94),(.54,3.12),(.48,3.2),(.1,3.16)],segs=6) | move(.98,0,0) | mirror(x))
+a3_turret__crystals = crystal(.5,.44,.8) | move(.98,0,3.62) | mirror(x)
+a3u3_turret__arms = steel(side([(-1.04,2.9),(-.1,2.84),(-.1,3.0),(-1.0,3.04)],.09) | move(.98,0,0) | mirror(x))
+a3u3_turret__rings = gold(lens(.52,.14) | move(.98,-1.0,3.56) | mirror(x))
+a3u3_turret__muzzles = muzzle((.98,-1.1,3.6)) | mirror(x)
+
+# Level 4: the great crystal on a jet of light over a turning crown, with a lens of its own.
+a4__stem = pale(revolve([(.42,2.8),(.3,3.3),(.34,3.7),(.62,3.98),(.3,4.06)],segs=8))
+a4_pulse__jet = lamp(cone(.34,.06,.4,segs=6) | move(0,0,4.2))
+a4_bob__crystal = crystal(.74,.56,.96) | move(0,0,4.72)
+a4_spin__crown = gold(pipe(1.3,1.12,.16,segs=12) | move(0,0,4.3))
+a4_spin__stars = glass(revolve([(0,-.3),(.19,0),(0,.42)],segs=6) | move(1.21,0,4.62) | radial(4))
+a4_turret__arm = steel(side([(-1.56,3.72),(-.3,3.4),(-.3,3.62),(-1.5,3.96)],.12))
+a4_turret__ring = gold(lens(.84,.17) | move(0,-1.5,4.68))
+a4_turret__muzzle = muzzle((0,-1.62,4.7))

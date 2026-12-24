@@ -1,0 +1,27 @@
+# title 菇丛 / Cap cluster
+# Seven small mushrooms of different size, up to 1.4 m high, that lean away from one another on a mossy lump. Two of them
+# glow softly, one pink and one amber.
+def flesh(m) = m | mat("stalk", color=(.72,.64,.57), roughness=.85)
+def moss(m) = m | mat("moss", color=(.42,.52,.27), roughness=.95)
+def plum(m) = m | mat("plum cap", color=(.52,.29,.43), roughness=.75)
+def sandy(m) = m | mat("tan cap", color=(.66,.47,.36), roughness=.75)
+def pink(m) = m | mat("pink light", color=(.85,.48,.6), emissive=(.32,.13,.2), roughness=.7)
+def amber(m) = m | mat("amber light", color=(.86,.6,.33), emissive=(.32,.18,.07), roughness=.7)
+# A mushroom h high with a cap of radius r stands at x, y and leans by t degrees towards heading a.
+def stand(m,x,y,a,t) = m | rot(0,t,0) | rot(0,0,a) | move(x,y,0)
+def stalk(h,r) = flesh(cone(.32*r+.03,.2*r+.03,h-.05,segs=4,z0=.05))
+def cap(h,r) = revolve([(r,h-.12*r),(.72*r,h+.38*r),(0,h+.62*r)],segs=6)
+
+body__moss = moss(revolve([(.85,0),(.6,.13),(0,.2)],segs=7))
+body__a = stand(stalk(1.1,.5),.05,.1,40,6)
+body__acap = plum(stand(cap(1.1,.5),.05,.1,40,6))
+body__b = stand(stalk(.8,.34),-.45,-.1,190,14)
+body__bcap = amber(stand(cap(.8,.34),-.45,-.1,190,14))
+body__c = stand(stalk(.62,.42),.35,-.4,-50,14)
+body__ccap = sandy(stand(cap(.62,.42),.35,-.4,-50,14))
+body__d = stand(stalk(.5,.26),-.25,.6,115,16)
+body__dcap = plum(stand(cap(.5,.26),-.25,.6,115,16))
+body__e = stand(stalk(.42,.24),.62,.3,20,18)
+body__ecap = pink(stand(cap(.42,.24),.62,.3,20,18))
+body__f = stand(stalk(.3,.2),-.2,-.65,-100,14)
+body__fcap = sandy(stand(cap(.3,.2),-.2,-.65,-100,14))

@@ -1,0 +1,61 @@
+# title 纳米云 / Nano cloud
+# Four nozzles around a white basin blow a cloud of pale shining globes that floats over them. The cloud says the level: a
+# small puff, a wide one between two tanks, a towering one over a hoop in army colour, and at level 4 a great bank of cloud
+# held by four arms, with mint drops circling around it.
+def shell1(m) = m | mat("pale shell", color=(.86,.88,.82), roughness=.6)
+def shade(m) = m | mat("dark sandstone", color=(.5,.45,.37), roughness=.9)
+def bronze(m) = m | mat("bronze", color=(.64,.44,.21), metallic=.6, roughness=.38)
+def gold(m) = m | mat("gold", color=(.98,.74,.32), metallic=.7, roughness=.3)
+def cloud(m) = m | mat("cloud", color=(.76,.92,.94), emissive=(.16,.2,.2), roughness=.9)
+def puff(m) = m | mat("bright cloud", color=(.95,1,.99), emissive=(.26,.28,.28), roughness=.9)
+def pool(m) = m | mat("mint pool", color=(.22,.68,.5), emissive=(.12,.4,.3))
+def mint(m) = m | mat("mint light", color=(.55,1,.72), emissive=(.55,1,.72))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def globe(r,px,py,pz) = revolve([(0,-r*.8),(r*.8,-r*.52),(r,0),(r*.78,r*.56),(0,r*.9)],segs=7) | move(px,py,pz)
+def corner(m) = m | radial(4) | rot(0,0,45)
+def ngon(n,r) = [(r*cos(rad(360*i/n+45)),r*sin(rad(360*i/n+45))) for i in range(n)]
+def rod(n,r,k,p) = sweep(ngon(n,r),p,scale_end=k)
+
+# Level 1.
+a1__edge = team(cyl(1.96,.18,segs=8,at=(0,0,.09)) | rot(0,0,22.5))
+a1__plinth = shade(cyl(1.7,.36,segs=8,at=(0,0,.18)) | rot(0,0,22.5))
+a1__basin = shell1(revolve([(1.0,.34),(1.26,.64),(1.1,.8),(.8,.66)],segs=8) | rot(0,0,22.5))
+a1__pool = pool(cyl(.86,.08,segs=8,at=(0,0,.76)) | rot(0,0,22.5))
+def nozzle(m) = corner(m | rot(0,-24,0) | move(1.6,0,.3))
+a1__pipes = bronze(nozzle(cone(.26,.18,.9,segs=6,z0=0)))
+a1__bells = shell1(nozzle(cone(.19,.42,.44,segs=8,z0=.8)))
+a1__jets = mint(nozzle(cyl(.31,.06,segs=8,z0=1.22)))
+a1__feet = team(corner(box(.56,.56,.34) | move(1.72,0,.17)))
+a1_bob__globea = cloud(globe(.68,-.62,.12,2.0))
+a1_bob__globeb = cloud(globe(.6,.66,.1,2.06))
+a1_bob__globec = puff(globe(.58,.04,-.36,1.94))
+a1_bob__globed = puff(globe(.6,-.04,.22,2.44))
+a1_bob__spray = mint(revolve([(0,-.12),(.13,0),(0,.12)],segs=6) | move(.95,0,1.74) | radial(4) | rot(0,0,45))
+
+# Level 2: two tanks and a wider cloud.
+a2__tanks = shell1(cyl(.4,1.2,segs=8) | move(1.8,0,.78) | mirror(x))
+a2__caps = team(cone(.44,.16,.34,segs=8) | move(1.8,0,1.55) | mirror(x))
+a2__gauges = mint(cyl(.43,.26,segs=8) | move(1.8,0,.8) | mirror(x))
+a2_bob__globee = cloud(globe(.52,-1.36,-.06,2.12))
+a2_bob__globef = cloud(globe(.54,1.4,.0,2.16))
+a2_bob__globeg = puff(globe(.5,-.78,-.26,2.5))
+a2_bob__globeh = puff(globe(.42,.8,-.2,2.52))
+
+# Level 3: a hoop on the nozzles, two more nozzles and a cloud that towers up.
+a3__hoop = team(pipe(1.72,1.52,.18,segs=12) | move(0,0,1.44))
+def stem(m) = m | rot(24,0,0) | move(0,-1.62,.3) | mirror(y)
+a3__pipes = bronze(stem(cone(.2,.14,.9,segs=6,z0=0)))
+a3__bells = gold(stem(cone(.15,.34,.4,segs=8,z0=.76)))
+a3__jets = mint(stem(cyl(.25,.06,segs=8,z0=1.14)))
+a3_bob__globei = puff(globe(.72,.08,.14,3.04))
+a3_bob__globej = cloud(globe(.58,-.84,.34,2.92))
+a3_bob__globek = cloud(globe(.56,.92,.3,2.94))
+
+# Level 4: arms around a great bank of cloud, and circling drops.
+a4__arms = shell1(corner(rod(4,.2,.45,[(1.86,0,.2),(2.32,0,1.7),(1.96,0,3.0)])))
+a4__claws = mint(corner(revolve([(0,2.84),(.2,3.16),(0,3.56)],segs=6) | move(1.92,0,0)))
+a4_bob__globel = puff(globe(.5,-1.56,.2,2.74))
+a4_bob__globem = puff(globe(.5,1.62,.22,2.78))
+a4_bob__globen = puff(globe(.64,-.3,.2,3.74))
+a4_bob__globeo = cloud(globe(.46,.52,.16,3.6))
+a4_spin__drops = mint(revolve([(0,-.26),(.19,0),(0,.4)],segs=6) | move(2.2,0,3.3) | radial(6))

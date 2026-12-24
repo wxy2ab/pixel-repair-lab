@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-49",
+  "game": "star-claw",
+  "order": 49,
+  "scenario": 49,
+  "title": {
+    "zh": "向灯许愿",
+    "en": "Wishing on a Lamp"
+  }
+}

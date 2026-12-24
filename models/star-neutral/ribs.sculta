@@ -1,0 +1,17 @@
+# title 巨兽骸骨 / Beast bones
+# The bleached ribs of an enormous beast, 4 m long: they rise from the ground like a broken hall, over a half-buried spine
+# and behind a horned skull that looks towards -Y.
+def bone(m) = m | mat("bleached bone", color=(.86,.82,.72), roughness=.8)
+def old(m) = m | mat("old bone", color=(.64,.58,.5), roughness=.85)
+def hollow(m) = m | mat("hollow", color=(.16,.13,.16), roughness=.95)
+def tri(r) = [(0,r),(-.87*r,-.5*r),(.87*r,-.5*r)]
+# One rib, w wide and h high, that stands at y and leans back by l.
+def rib(w,h,y,l) = sweep(tri(.2),[(w*.62,y,0),(w,y+l*.3,h*.42),(w*.92,y+l*.7,h*.78),(w*.4,y+l,h)],scale_end=.3)
+
+body__ribs = bone(rib(1.02,1.7,-.86,.2) | add(rib(1.2,2.1,-.22,.26)) | add(rib(1.22,2.05,.44,.32)) | add(rib(1.04,1.6,1.08,.34)) | mirror(x))
+body__stump = bone(sweep(tri(.18),[(.5,1.62,0),(.8,1.7,.44),(.8,1.78,.8)],scale_end=.6))
+body__spine = old(box(.34,.4,.34,at=[(0,-.86,.1),(0,-.24,.14),(0,.4,.14),(0,1.04,.1),(.04,1.66,.06)]))
+def skull(m) = m | rot(-12,0,6) | move(0,-1.3,.3)
+body__skull = bone(skull(sweep([(-.38,-.2),(.38,-.2),(.42,.12),(.2,.34),(-.2,.34),(-.42,.12)],[(0,.24,.06),(0,-.3,.04),(0,-.86,-.1)],scale_end=.45)))
+body__eyes = hollow(skull(box(.24,.26,.2) | rot(0,34,-14) | move(.3,-.2,.2) | mirror(x)))
+body__horns = old(skull(sweep(tri(.13),[(.3,.1,.16),(.74,.16,.34),(.98,-.16,.72)],scale_end=.2) | mirror(x)))

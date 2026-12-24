@@ -1,0 +1,76 @@
+# title 飞弹工坊 / Rack works
+# A blocky black building cracked in two by a jagged fissure of molten light, with missiles standing on its roof like
+# arrows in a stand. Level 1 has one row; level 2 a taller row on a second step and buttresses at the sides; level 3 a third
+# step with the tallest row; level 4 one giant missile rising out of the crack with a turning halo.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+# Black walls whose upward facets are a lighter grey.
+def hull(m) = black(m) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top)
+# A plate of outline p and thickness t with a silver border of width w: field in army colour, in black.
+def plate(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def flag(p,t,w) = plate(p,t,w) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+# A block of outline p from z0 to z1: black walls, a silver edge round a roof in army colour.
+def block(p,z0,z1) = flag(p,z1-z0-.03,.09) | move(0,0,z0)
+# Three arrows a side in a row at depth c, standing on z0, with shafts of length h.
+def shafts(c,z0,h) = cyl(.11,h,segs=4,at=[(.7,c,z0+h*.5),(1.15,c,z0+h*.5),(1.6,c,z0+h*.5)]) | mirror(x)
+def rings(c,z0,h) = cyl(.3,.07,segs=4,at=[(.7,c,z0+h-.03),(1.15,c,z0+h-.03),(1.6,c,z0+h-.03)]) | mirror(x)
+def heads(c,z0,h) = cone(.24,0,.56,segs=4,at=[(.7,c,z0+h+.28),(1.15,c,z0+h+.28),(1.6,c,z0+h+.28)]) | mirror(x)
+def stand(c,z0) = gun(box(1.36,.4,.16) | move(1.15,c,z0+.06)) | mirror(x)
+def rail(c,z0) = copper(box(1.36,.08,.1) | move(1.15,c-.14,z0)) | mirror(x)
+
+# The halves and the first row, all levels.
+a1__left = block([(-1.5,-1.5),(-.52,-1.5),(-.02,-.8),(-.4,-.1),(.02,.6),(-.19,1.45),(-1.5,1.45),(-1.95,1),(-1.95,-1.05)],0,.95)
+a1__right = block([(.32,-1.5),(1.5,-1.5),(1.95,-1.05),(1.95,1),(1.5,1.45),(.09,1.45),(.38,.6),(0,-.1),(.42,-.8)],0,.95)
+a1__fissure = ember(extrude2d([(-.54,-1.42),(.34,-1.42),(.44,-.8),(.02,-.1),(.4,.6),(.1,1.36),(-.2,1.36),(0,.6),(-.42,-.1),(-.04,-.8)],.02,.3))
+a1__stand = stand(-.42,.95)
+a1__shafts = gun(shafts(-.42,1,.7))
+a1__rings = eye(rings(-.42,1,.7))
+a1__heads = edge(heads(-.42,1,.7))
+a1__rail = rail(-.42,1.36)
+a1__slits = eye(box(.9,.05,.1) | move(1.02,-1.5,.8) | mirror(x))
+a1__shields = flag([(-.5,.32),(-.36,0),(.3,0),(.44,.24),(.44,.56),(-.5,.56)],.05,.05) | rot(90,0,0) | move(1.04,-1.48,.12) | mirror(x)
+u1__hatches = hull(extrude2d([(.62,.42),(1.7,.42),(1.7,1.0),(1.42,1.3),(.4,1.3)],.95,1.08)) | mirror(x)
+u1__hatchlights = eye(box(.8,.09,.08) | move(1.1,.66,1.07)) | mirror(x)
+a1__backs = flag([(-.55,0),(.55,0),(.38,.62),(-.38,.62)],.05,.06) | rot(90,0,180) | move(.86,1.43,.18) | mirror(x)
+a1__gate = edge(front([(-.72,0),(-.5,0),(-.42,.8),(.22,.8),(.3,0),(.52,0),(.36,1.02),(-.56,1.02)],.1) | move(0,-1.52,0))
+a1_door__door = black(box(.78,.06,.74) | move(-.1,-1.5,.4))
+
+# Level 2: a second step with a taller row, buttresses at the sides.
+a2__left = block([(-1.88,.02),(-.44,.02),(-.06,.62),(-.26,1.38),(-1.47,1.38),(-1.88,.97)],.9,1.55)
+a2__right = block([(.14,.02),(1.88,.02),(1.88,.97),(1.47,1.38),(.16,1.38),(.46,.62)],.9,1.55)
+a2__stand = stand(.4,1.55)
+a2__shafts = gun(shafts(.4,1.6,.8))
+a2__rings = eye(rings(.4,1.6,.8))
+a2__heads = edge(heads(.4,1.6,.8))
+a2__rail = rail(.4,1.98)
+a2__slits = eye(box(1.1,.05,.12) | move(1.2,.01,1.26) | mirror(x))
+a2__buttress = hull(front([(1.9,0),(2.24,0),(2.24,.5),(1.9,1.3)],.42)) | mirror(x)
+a2__backslits = eye(box(1.0,.05,.1) | move(.96,1.38,1.24) | mirror(x))
+
+# Level 3: a third step with the tallest row.
+a3__left = block([(-1.74,.72),(-.12,.72),(-.3,1.34),(-1.38,1.34),(-1.74,1)],1.5,2.15)
+a3__right = block([(.5,.72),(1.74,.72),(1.74,1),(1.38,1.34),(.2,1.34)],1.5,2.15)
+a3__shafts = gun(shafts(1.03,2.12,.86))
+a3__rings = eye(rings(1.03,2.12,.86))
+a3__heads = edge(heads(1.03,2.12,.86))
+a3__wards = flag([(-.4,0),(.4,0),(.52,1.25),(.14,2.0),(-.34,1.4)],.08,.07) | rot(90,0,0) | rot(-14,0,0) | rot(0,0,34) | move(1.76,-.92,.3) | mirror(x)
+a3__slits = eye(box(1.0,.05,.12) | move(1.16,.71,1.86) | mirror(x))
+
+# Level 4: the giant missile with a halo of red light round its head.
+a4__shaft = team(cyl(.36,2.9,segs=6) | rot(0,0,30) | move(0,.42,1.8))
+a4__bands = black(cyl(.4,.16,segs=6,at=[(0,.42,1.5),(0,.42,2.5)]) | rot(0,0,0))
+a4__fins = edge(side([(.3,1.5),(1.0,1.2),(1.0,2.0),(.3,2.7)],.05) | radial(3) | move(0,.42,0))
+a4__collar = ember(cone(.42,.6,.2,segs=4) | move(0,.42,3.2))
+a4__head = edge(cone(.58,0,1.3,segs=4) | move(0,.42,3.95))
+a4_spin__halo = eye(pipe(1.05,.92,.08,segs=6) | move(0,.42,3.72))
+a4_spin__studs = edge(box(.24,.14,.2) | move(.99,0,0) | radial(3)) | move(0,.42,3.72)
+a4_spin__pivot = pivot() | move(0,.42,3.72)

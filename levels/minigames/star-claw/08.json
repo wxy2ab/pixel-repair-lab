@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-08",
+  "game": "star-claw",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "无人空港",
+    "en": "The Empty Port"
+  }
+}

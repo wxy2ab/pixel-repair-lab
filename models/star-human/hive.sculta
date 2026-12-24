@@ -1,0 +1,78 @@
+# title 蜂巢导弹车 / Hive launcher
+# Missile truck, 2.7 m long: a low cab and six wheels under one big honeycomb box tilted to the sky, eight six-sided cells
+# glowing like honey on its face and broad roof plates in army colour.
+# Level 2 hangs a tall pod with three more cells on either side, level 3 puts a second storey on top and a radar behind it,
+# level 4 frames every comb with gold, loads glowing plasma heads and sets a small crown on the roof.
+def hull(m) = m | mat("hull", color=(.74,.79,.87), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def steel(m) = m | mat("steel", color=(.44,.5,.6), metallic=.6, roughness=.4)
+def dark(m) = m | mat("gunmetal", color=(.17,.2,.27), metallic=.6, roughness=.45)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def visor(m) = m | mat("visor", color=(.62,.95,1), emissive=(.6,.95,1))
+def hazard(m) = m | mat("hazard", color=(.98,.7,.16), roughness=.6)
+def honey(m) = m | mat("honey", color=(1,.62,.16), emissive=(1,.6,.14))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+
+body__wheels = dark(cyl(.27,.24,segs=8,axis=x,at=[(.52,-.9,.27),(.52,.32,.27),(.52,.94,.27)]) | mirror(x))
+body__frame = steel(box(.84,2.5,.2) | move(0,.06,.42))
+body__cab = hull(extrude2d([(-1.32,.34),(-1.3,.6),(-1.02,.98),(-.56,.98),(-.5,.34)],-.52,.52) | rot(90,0,90))
+body__glass = visor(box(.84,.36,.06) | rot(53.6,0,0) | move(0,-1.155,.785))
+body__bumper = team(box(1.1,.16,.2) | move(0,-1.3,.42))
+body__lamps = hazard(box(.14,.1,.1) | move(.4,-1.32,.56) | mirror(x))
+body__bed = dark(box(.5,.7,.3) | move(0,.6,.62))
+body__jacks = hazard(box(.1,.14,.4) | move(.5,1.26,.32) | mirror(x))
+
+# The launcher, 34 degrees up.
+gun__pivot = pivot() | move(0,.62,.86)
+def aim(m) = m | rot(-34,0,0) | move(0,.42,1.02)
+def cells(r,h) = cyl(r,h,segs=6,axis=y,at=[(-.36,0,.31),(0,0,.31),(.36,0,.31),(-.18,0,0),(.18,0,0),(-.36,0,-.31),(0,0,-.31),(.36,0,-.31)])
+gun__box = pale(aim(extrude2d([(-.44,-.54),(.44,-.54),(.68,0),(.44,.54),(-.44,.54),(-.68,0)],-.66,.6) | rot(90,0,0)))
+u2_gun__roof = team(aim(box(.8,.84,.07) | bevel(vertical,.1) | move(0,.06,.56)))
+gun__sides = team(aim(box(.46,.66,.07) | rot(0,66,0) | move(.57,.06,.28) | mirror(x)))
+gun__rim = dark(aim(extrude2d([(-.48,-.58),(.48,-.58),(.74,0),(.48,.58),(-.48,.58),(-.74,0)],0,.14) | rot(90,0,0) | move(0,-.5,0)))
+u3_gun__cells = honey(aim(cells(.15,.1) | move(0,-.64,0)))
+gun__vents = dark(aim(box(.7,.1,.5) | move(0,.68,0)))
+u3_gun__muzzle = aim(box(.02,.02,.02,at=[(-.36,-.8,.31),(0,-.8,.31),(.36,-.8,.31),(-.18,-.8,0),(.18,-.8,0),(-.36,-.8,-.31),(0,-.8,-.31),(.36,-.8,-.31)])) | mat("muzzle", color=(0,0,1))
+u2_gun__pivot = pivot() | move(0,.62,.86)
+u3_gun__pivot = pivot() | move(0,.62,.86)
+
+# Level 2: pods with three cells one above the other, held by an axle through the box.
+def comb(p,front,back) = extrude2d(p,back,front) | rot(90,0,0)
+a2_gun__pivot = pivot() | move(0,.62,.86)
+a2_gun__pods = pale(aim(comb([(-.14,-.4),(.14,-.4),(.25,0),(.14,.4),(-.14,.4),(-.25,0)],.48,-.5) | move(.98,0,0) | mirror(x)))
+a2_gun__axle = steel(aim(box(1.7,.3,.2) | move(0,.06,0)))
+a2_gun__podrims = dark(aim(comb([(-.17,-.44),(.17,-.44),(.29,0),(.17,.44),(-.17,.44),(-.29,0)],.52,.4) | move(.98,0,0) | mirror(x)))
+a2_gun__podroofs = team(aim(box(.3,.76,.06) | move(.98,.06,.41) | mirror(x)))
+a2_gun__podsides = team(aim(box(.32,.6,.06) | rot(0,75,0) | move(1.19,.06,.2) | mirror(x)))
+a2u3_gun__pivot = pivot() | move(0,.62,.86)
+a2u3_gun__podcells = honey(aim(cyl(.12,.1,segs=6,axis=y,at=[(.98,-.52,.26),(.98,-.52,0),(.98,-.52,-.26)]) | mirror(x)))
+a2u3_gun__muzzle = aim(box(.02,.02,.02,at=[(.98,-.66,.26),(-.98,-.66,.26),(.98,-.66,0),(-.98,-.66,0),(.98,-.66,-.26),(-.98,-.66,-.26)])) | mat("muzzle", color=(0,0,1))
+
+# Level 3: three more cells on top, and a radar on a mast at the tail that looks from side to side.
+a3_gun__pivot = pivot() | move(0,.62,.86)
+a3_gun__deck = pale(aim(comb([(-.46,.5),(.46,.5),(.6,.8),(.46,1.08),(-.46,1.08),(-.6,.8)],.42,-.54)))
+a3_gun__deckrim = dark(aim(comb([(-.49,.46),(.49,.46),(.65,.8),(.49,1.13),(-.49,1.13),(-.65,.8)],.46,.34)))
+a3_gun__deckroof = team(aim(box(.26,.7,.07,at=[(-.29,.1,1.1),(.29,.1,1.1)])))
+a3u3_gun__pivot = pivot() | move(0,.62,.86)
+a3u3_gun__deckcells = honey(aim(cyl(.15,.1,segs=6,axis=y,at=[(-.34,-.47,.81),(0,-.47,.81),(.34,-.47,.81)])))
+a3u3_gun__muzzle = aim(box(.02,.02,.02,at=[(-.34,-.62,.81),(0,-.62,.81),(.34,-.62,.81)])) | mat("muzzle", color=(0,0,1))
+a3__mast = steel(cone(.1,.06,2.0,segs=6) | move(0,1.2,1.47))
+def tray(m) = m | rot(46,0,0) | move(0,1.2,2.44)
+a3_tail__pivot = pivot() | move(0,1.2,2.4)
+a3_tail__bowl = team(tray(revolve([(0,-.04),(.3,0),(.66,.26),(.6,.3),(.28,.1),(0,.07)],segs=10)))
+a3_tail__rod = dark(tray(box(.06,.06,.3) | move(0,0,.2)))
+a3_tail__feed = visor(tray(cone(.12,.07,.16,segs=6) | move(0,0,.38)))
+
+# Level 4: gold frames, plasma heads that stand out of the cells, the crown, and a gold brow over the windscreen.
+def gilt(m) = m | mat("gilt", color=(1,.78,.28), emissive=(.35,.24,.04), metallic=.7, roughness=.3)
+_head = revolve([(.155,0),(.15,.13),(0,.3)],segs=6) | rot(90,0,0)
+a4_gun__pivot = pivot() | move(0,.62,.86)
+a4_gun__frame = gilt(aim(comb([(-.51,-.62),(.51,-.62),(.785,0),(.51,.62),(-.51,.62),(-.785,0)],.545,.47)))
+a4_gun__podframes = gilt(aim(comb([(-.195,-.475),(.195,-.475),(.325,0),(.195,.475),(-.195,.475),(-.325,0)],.47,.38) | move(.98,0,0) | mirror(x)))
+a4_gun__deckframe = gilt(aim(comb([(-.52,.6),(.52,.6),(.69,.8),(.52,1.17),(-.52,1.17),(-.69,.8)],.41,.32)))
+a4_gun__crown = gilt(aim(comb([(-.42,1.1),(.42,1.1),(.46,1.36),(.2,1.22),(0,1.46),(-.2,1.22),(-.46,1.36)],.34,.28)))
+a4_gun__heads = visor(aim(_head | move(-.36,-.6,.31) | add(_head, at=[(0,-.6,.31),(.36,-.6,.31),(-.18,-.6,0),(.18,-.6,0),(-.36,-.6,-.31),(0,-.6,-.31),(.36,-.6,-.31)])))
+a4_gun__podheads = visor(aim(_head | scale(.8,1,.8) | move(.98,-.5,.26) | add(_head | scale(.8,1,.8), at=[(.98,-.5,0),(.98,-.5,-.26)]) | mirror(x)))
+a4_gun__deckheads = visor(aim(_head | move(-.34,-.44,.81) | add(_head, at=[(0,-.44,.81),(.34,-.44,.81)])))
+a4_gun__muzzle = aim(box(.02,.02,.02,at=[(-.36,-1,.31),(0,-1,.31),(.36,-1,.31),(-.18,-1,0),(.18,-1,0),(-.36,-1,-.31),(0,-1,-.31),(.36,-1,-.31),(.98,-.9,.26),(-.98,-.9,.26),(.98,-.9,-.26),(-.98,-.9,-.26),(-.34,-.84,.81),(.34,-.84,.81)])) | mat("muzzle", color=(0,0,1))
+a4__brow = gilt(box(1.1,.09,.09) | bevel(vertical,.03) | move(0,-1.03,.975))

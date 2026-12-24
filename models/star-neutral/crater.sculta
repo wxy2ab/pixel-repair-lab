@@ -1,0 +1,17 @@
+# title 陨坑 / Crater
+# A low ring of thrown-up rock, 4 m across and .4 m high, around a meteor that still glows.
+def basalt(m) = m | mat("basalt", color=(.27,.24,.34), roughness=.9)
+def slate(m) = m | mat("lighter basalt", color=(.4,.36,.46), roughness=.85)
+def char(m) = m | mat("charred floor", color=(.12,.1,.13), roughness=.95)
+def ember(m) = m | mat("ember", color=(1,.42,.1), emissive=(1,.36,.08))
+def hot(m) = m | mat("hot ember", color=(1,.8,.4), emissive=(1,.74,.34))
+def blob(n,a,b,s) = [(a*(1+.12*sin(rad(137*i*i+71*s)))*cos(rad(360*i/n+8*sin(rad(97*i+53*s)))),b*(1+.12*sin(rad(137*i*i+71*s)))*sin(rad(360*i/n+8*sin(rad(97*i+53*s))))) for i in range(n)]
+def block(r,h,s,t,a,d) = sweep(blob(5,r,r*.8,s),[(0,0,0),(0,0,h)],scale_end=.5) | rot(0,t,0) | move(d,0,.12+.55*r*sin(rad(t))) | rot(0,0,a)
+
+body__rim = basalt(sweep([(-.42,-.16),(.34,-.16),(.1,.22),(-.12,.24)],[((1.62+.12*sin(rad(137*i*i)))*cos(rad(360*i/11)),(1.62+.12*sin(rad(137*i*i)))*sin(rad(360*i/11)),.24+.04*sin(rad(97*i))) for i in range(11)],closed=true))
+body__floor = char(cyl(1.4,.08,segs=9,at=(0,0,.04)))
+body__blocks = slate(block(.44,.56,1,46,24,1.5) | add(block(.34,.46,2,52,104,1.56)) | add(block(.48,.6,3,44,178,1.46)) | add(block(.38,.46,5,54,292,1.54)))
+def crack(l,w,b,a) = extrude2d([(.2,0-w),(l*.5,b-w*.7),(l,b*.2),(l*.5,b+w*.5),(.2,w)],.05,.1) | rot(0,0,a)
+body__cracks = ember(crack(1.34,.12,.14,8) | add(crack(.9,.1,-.12,74)) | add(crack(1.3,.14,.1,142)) | add(crack(.8,.1,.1,214)) | add(crack(1.2,.12,-.14,288)))
+body__meteor = basalt(sweep(blob(6,.42,.36,7),[(0,0,0),(.06,.04,.42)],scale_end=.45))
+blink__core = hot(cone(.62,.44,.16,segs=6) | move(0,0,.1))

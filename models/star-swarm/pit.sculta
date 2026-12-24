@@ -1,0 +1,71 @@
+# title 育虫坑 / Brood pit
+# A crater full of glowing broth where the crawlers hatch, 4.6 m across, a whirl turning in it. Level 1 is low with short
+# fangs round the rim; level 2 raises a cage of long ribs and lays eggs beside it; level 3 opens a lotus of leaves in
+# army colour with breathing sacs; level 4 closes six great horns into a crowned maw over a floating spawn.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+def ring(r,wave,n) = [((r+wave*cos(i*pi))*cos(i*2*pi/n), (r+wave*cos(i*pi))*sin(i*2*pi/n)) for i in range(n)]
+def disc(rx,rz,t,n=10) = cyl(1,1,segs=n) | scale(rx,rz,t) | rot(90,0,0)
+def blade(w,t) = [(-w,-t),(w,-t),(w,t),(-w,t)]
+
+# Crater and pool, all levels. Mantle lips in army colour hang over the rim.
+a1__foot = ridge(extrude2d(ring(2.16,.12,16),0,.16))
+a1__crater = husk(revolve([(2.0,.1),(1.8,.5),(1.44,.76),(1.2,.62),(1.1,.3),(0,.3)],segs=14))
+a1__pool = sac(cyl(1.16,.1,segs=14) | move(0,0,.5))
+def pt(r,a) = (r*cos(a*pi/180), r*sin(a*pi/180))
+a1_spin__whirl = acid(extrude2d([pt(.14,-30),pt(.46,6),pt(.8,44),pt(1.08,104),pt(.66,80),pt(.36,64),pt(.14,80)],0,.05) | move(0,0,.54) | radial(3))
+a1_spin__pivot = pivot() | move(0,0,.5)
+a1_pump__bubbles = acid(gem(.19,5) | move(.72,-.42,.58) | add(gem(.15,5) | move(-.86,-.1,.58)) | add(gem(.17,5) | move(.2,.9,.58)))
+def lx(i,r) = r*cos(i*pi/8)
+def ly(i,r) = r*sin(i*pi/8)
+def w(i) = cos(i*pi)
+a1__lips = team(sheet([[(lx(i,1.2),ly(i,1.2),.72) for i in range(16)],[(lx(i,1.64+.13*w(i)),ly(i,1.64+.13*w(i)),.96+.12*w(i)) for i in range(16)]],t=.08,closed=true))
+
+# Gate: a hood with two tusks, light behind a coral flap.
+def stump(rx,ry,rz,r,d) = revolve([(r,-d),(1,0),(.72,.68),(0,1)],segs=8) | scale(rx,ry,rz)
+a1__hood = husk(stump(.82,.62,.92,.84,.54) | move(0,-1.4,.5))
+a1__glow = acid(disc(.5,.56,.06) | move(0,-1.92,.62))
+a1_door__flap = coral(disc(.52,.58,.06) | move(0,-2.0,.62))
+a1__tusks = ivory(sweep(ngon(.17,5),[(.62,-1.98,.06),(.76,-2.02,.7),(.5,-2.02,1.24),(.08,-1.98,1.5)],scale_end=.3) | mirror(x))
+
+# Level 1: short fangs. Levels 2 and 3: a cage of ribs, eggs at its feet.
+u1__fangs = ivory(sweep(ngon(.2,3),[(1.62,0,.6),(1.74,0,1.14),(1.4,0,1.72)],scale_end=.15) | rot(0,0,22.5) | radial(8))
+a2u3__ribs = ivory(sweep(ngon(.2,4),[(1.66,0,.5),(2.04,0,1.2),(1.94,0,2.0),(1.36,0,2.64)],scale_end=.2) | rot(0,0,22.5) | radial(8))
+def clutch(m) = m | move(1.72,-1.02,.42) | add(m | scale(.8,.8,.8) | move(2.02,-.44,.36)) | mirror(x)
+a2__eggs = coral(clutch(egg(.34,.34,.44,6)))
+a2__yolks = acid(clutch(gem(.17,5) | move(0,-.08,.36)))
+
+# Level 3: a lotus of broad leaves between the ribs, sacs that breathe.
+def leaf(turn) = sweep(blade(.44,.05),[(1.5,0,.6),(2.0,0,1.3),(2.14,0,2.1),(2.38,0,2.72)],scale_end=.12) | rot(0,0,turn)
+a3__leaves = team(leaf(0) | add(leaf(45)) | add(leaf(90)) | add(leaf(135)) | add(leaf(180)) | add(leaf(225)) | add(leaf(-45)))
+a3_pulse__sac1 = bulb(egg(.36,.36,.42,6) | move(1.36,1.36,.9))
+a3_pulse__sac2 = bulb(egg(.36,.36,.42,6) | move(-1.36,1.36,.9))
+
+# Level 4: six horns close over the pool, a spawn of light floats between them.
+a4__horns = husk(sweep(ngon(.31,6),[(1.72,0,.4),(2.14,0,1.5),(1.96,0,2.8),(1.2,0,3.8)],scale_end=.42) | radial(6))
+a4__points = ivory(sweep(ngon(.18,3),[(1.3,0,3.68),(.88,0,4.14),(.74,0,4.7)],scale_end=.1) | radial(6))
+a4_bob__spawn = acid(egg(.56,.56,.7) | move(0,0,2.7))

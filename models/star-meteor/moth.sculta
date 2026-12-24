@@ -1,0 +1,80 @@
+# title 晶蝶 / Crystal moth
+# A moth with wings of glass, 2.9 m across: broad fore wings and round hind wings with fields in army colour and glowing
+# eye spots, a thick furry body of white and pink rings, and feelers like two feathers of crystal. Level 4 edges
+# the wings in pink, gives them long white tips and streamers that end in stars, and sets a pink crown behind the head.
+# Palette of the Meteor Folk, the same block in every file of this folder; ice is a crystal large enough to show facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.1,.25,.3), metallic=.5, roughness=.3)
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: stone, bead and gem are round to pointed bodies of the given half sizes, shard is a splinter r wide and h long that
+# stands on its foot, blade a flat one, ngon a profile for sweeps. twinkle is the four-pointed star that all of them wear
+# where the rock has cracked over the heart; it faces -Y.
+def stone(a,b,c,n=7) = revolve([(.55,-1),(.96,-.4),(1,.3),(.55,1)],segs=n) | scale(a,b,c)
+def bead(a,b,c) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=6) | scale(a,b,c)
+def gem(a,b,c) = revolve([(0,-1),(1,0),(0,1)],segs=6) | scale(a,b,c)
+def shard(r,h) = cone(r,0,h,segs=5,z0=0)
+def blade(r,t,h) = revolve([(.5,0),(1,.55),(0,1)],segs=6) | scale(r,t,h)
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+def twinkle(w,h) = extrude2d([(0,h),(.24*w,.24*h),(w,0),(.24*w,-.24*h),(0,-h),(-.24*w,-.24*h),(-w,0),(-.24*w,.24*h)],0,.06) | rot(90,0,0)
+
+# The body is drawn upright, head down, and laid along the line of flight.
+def back(m) = m | rot(-90,0,0) | move(0,0,.36)
+body__thorax = pale(back(revolve([(.14,-.42),(.27,-.27),(.23,-.22),(.32,-.02),(.2,.06)],segs=8)))
+body__collar = star(back(shard(.1,.34) | rot(0,36,0) | move(.21,0,-.42) | radial(6)))
+body__ring1 = rose(back(cone(.17,.27,.2,segs=8) | move(0,0,.13)))
+body__ring2 = star(back(cone(.13,.22,.18,segs=8) | move(0,0,.3)))
+body__ring3 = rose(back(cone(.08,.17,.16,segs=8) | move(0,0,.45)))
+body__sting = crystal(back(shard(.1,.34) | move(0,0,.52)))
+body__head = crust(bead(.17,.17,.16) | move(0,-.58,.38))
+body__eyes = rose(gem(.1,.12,.12) | move(.13,-.65,.43) | mirror(x))
+def side(i,n) = i-n+.5
+def plume(l,w,n) = extrude2d([(side(i,n)/abs(side(i,n))*w*sin(.2+2.8*abs(side(i,n))/n)*(.64+.36*cos(pi*(abs(side(i,n))-.5))),l*abs(side(i,n))/n) for i in range(2*n)],0,.035)
+body__feelers = crystal(plume(.8,.19,9) | rot(0,0,180) | rot(-24,0,0) | rot(0,0,30) | move(.09,-.66,.48) | mirror(x))
+body__muzzle = muzzle() | move(.5,-.3,.3) | mirror(x)
+
+# Wings: panes of glass, thicker plates for the pattern so that it shows on both faces.
+def pane(p,t) = extrude2d(p,-t,t)
+def fore() = [(.06,-.3),(.42,-.68),(.95,-.92),(1.38,-.94),(1.29,-.62),(1.14,-.3),(1.04,.04),(.55,.12),(.06,.1)]
+def hind() = [(.04,.04),(.6,.1),(.98,.26),(1.06,.56),(.88,.86),(.56,.94),(.3,.74),(.06,.4)]
+def lift(m) = m | rot(0,-10,0) | move(.1,0,.46)
+wingl__glass = ice(lift(pane(fore(),.02)))
+wingl__glass2 = ice(lift(pane(hind(),.02) | move(0,0,-.05)))
+wingl__field = team(lift(pane([(.12,-.24),(.46,-.56),(.9,-.76),(1.16,-.78),(1.05,-.46),(.9,-.1),(.5,.02),(.12,.02)],.035)))
+wingl__field2 = team(lift(pane([(.16,.18),(.58,.2),(.84,.33),(.88,.54),(.74,.72),(.54,.76),(.36,.6)],.035) | move(0,0,-.05)))
+def spot(r,t) = cone(r,r,t,segs=6)
+wingl__eye = star(lift(spot(.21,.1) | move(.74,-.42,0) | add(spot(.15,.1) | move(.6,.48,-.05))))
+wingl__pupil = rose(lift(spot(.12,.13) | move(.74,-.42,0) | add(spot(.08,.13) | move(.6,.48,-.05))))
+wingl__pivot = pivot() | move(.12,0,.46)
+wingr__glass = ice(lift(pane(fore(),.02)) | scale(-1,1,1))
+wingr__glass2 = ice(lift(pane(hind(),.02) | move(0,0,-.05)) | scale(-1,1,1))
+wingr__field = team(lift(pane([(.12,-.24),(.46,-.56),(.9,-.76),(1.16,-.78),(1.05,-.46),(.9,-.1),(.5,.02),(.12,.02)],.035)) | scale(-1,1,1))
+wingr__field2 = team(lift(pane([(.16,.18),(.58,.2),(.84,.33),(.88,.54),(.74,.72),(.54,.76),(.36,.6)],.035) | move(0,0,-.05)) | scale(-1,1,1))
+wingr__eye = star(lift(spot(.21,.1) | move(.74,-.42,0) | add(spot(.15,.1) | move(.6,.48,-.05))) | scale(-1,1,1))
+wingr__pupil = rose(lift(spot(.12,.13) | move(.74,-.42,0) | add(spot(.08,.13) | move(.6,.48,-.05))) | scale(-1,1,1))
+wingr__pivot = pivot() | move(-.12,0,.46)
+
+# Level 4: a glowing rim round each wing, pointed tips, ribbons that trail behind and end in stars.
+def rim() = lift(pane([(.1,-.36),(.42,-.74),(.98,-.99),(1.47,-1.0),(1.35,-.62),(1.19,-.27),(1.08,.09),(.56,.17),(.56,.1),(1.01,.02),(1.1,-.31),(1.25,-.63),(1.32,-.9),(.94,-.88),(.44,-.65),(.16,-.33)],.03) | add(pane([(.66,.05),(1.03,.21),(1.12,.56),(.93,.92),(.56,1.0),(.26,.79),(.02,.46),(.1,.44),(.32,.71),(.57,.9),(.85,.83),(1.02,.55),(.95,.29),(.64,.14)],.03) | move(0,0,-.05)))
+def tip() = lift(shard(.16,.62) | scale(1,.45,1) | rot(0,0,90) | rot(0,90,0) | rot(0,0,-36) | move(1.24,-.84,0))
+def ribbon() = lift(pane([(.94,.72),(1.08,1.06),(1.04,1.42),(1.1,1.74),(1.3,2.08),(1.02,1.96),(.86,1.72),(.78,1.42),(.76,1.12),(.52,.84)],.045) | move(0,0,-.05))
+def stars() = lift(gem(.11,.22,.11) | rot(0,0,-28) | move(1.36,2.26,-.05) | add(gem(.09,.09,.28) | rot(0,90,0) | rot(0,0,-36) | move(1.72,-1.2,0)))
+a4_wingl__rim = rose(rim())
+a4_wingl__tips = star(tip())
+a4_wingl__ribbons = ice(ribbon())
+a4_wingl__stars = star(stars())
+a4_wingl__pivot = pivot() | move(.12,0,.46)
+a4_wingr__rim = rose(rim() | scale(-1,1,1))
+a4_wingr__tips = star(tip() | scale(-1,1,1))
+a4_wingr__ribbons = ice(ribbon() | scale(-1,1,1))
+a4_wingr__stars = star(stars() | scale(-1,1,1))
+a4_wingr__pivot = pivot() | move(-.12,0,.46)
+a4__crown = rose(shard(.09,.62) | rot(-30,0,0) | move(0,-.5,.5) | add(shard(.08,.5) | rot(-30,34,0) | move(.13,-.48,.5) | mirror(x)))

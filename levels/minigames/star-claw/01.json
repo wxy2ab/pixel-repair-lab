@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-01",
+  "game": "star-claw",
+  "order": 1,
+  "scenario": 1,
+  "title": {
+    "zh": "第一座兵营",
+    "en": "The First Camp"
+  }
+}

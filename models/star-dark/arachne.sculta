@@ -1,0 +1,72 @@
+# title 飞弹蛛 / Missile spider
+# Walking launcher, 2.6 m from toe to toe: eight scalpel legs whose knees stand as high as the back, a six-sided nest with
+# seven glowing cells inside a star of folded plates in army colour, and a small wedge of a head with one red slit. Level 2
+# hangs a pod of cells on each side, level 3 raises a second storey between two tall blades, level 4 sets a ring of spikes
+# around the nest and makes every cell burn hotter.
+# Palette of the dark machines, the same block in every file of this folder.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: side() sweeps an outline [(y,z)] across x, front() an outline [(x,z)] along y; plate() is a sheet of armour with
+# bright chamfered edges around a face in army colour, steel() the same in gunmetal.
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def rimmed(p,h,rim,rise) = edge(extrude2d(p,0,h*8) | inset(top,rim,rise*8))
+def plate(p,h=.03,rim=.035,rise=.02) = rimmed(p,h,rim,rise) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces=top) | scale(1,1,.125)
+def steel(p,h=.03,rim=.03,rise=.02) = rimmed(p,h,rim,rise) | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4, faces=top) | scale(1,1,.125)
+
+
+# One leg points along +X and is turned into place: a femur that climbs to the knee, a shin like a scalpel.
+def femur(a) = sweep([(-.09,-.07),(.09,-.07),(.07,.08),(-.07,.08)],[(.28,0,.52),(1.12,0,.98)],scale_end=.65) | rot(0,0,a)
+def shin(a) = sweep([(0,-.15),(.055,0),(0,.1),(-.055,0)],[(1.04,0,1.32),(1.42,0,.005)],scale_end=.12) | rot(0,0,a)
+crawla__femurs = gun(femur(-64) | add(femur(16)) | add(femur(204)) | add(femur(120)))
+crawla__shins = edge(shin(-64) | add(shin(16)) | add(shin(204)) | add(shin(120)))
+crawlb__femurs = gun(femur(244) | add(femur(164)) | add(femur(-24)) | add(femur(60)))
+crawlb__shins = edge(shin(244) | add(shin(164)) | add(shin(-24)) | add(shin(60)))
+
+# The nest: a six-sided cone standing on its tip, seven bright cells with a missile in each.
+def nest(m) = m | move(0,.12,0)
+def cells(m) = m | move(.36,0,0) | radial(6) | rot(0,0,30)
+body__nest = black(nest(cone(.34,.64,.62,segs=6) | rot(0,0,30) | move(0,0,.85)))
+body__cells = edge(nest(cells(cyl(.185,.1,segs=6)) | add(cyl(.185,.1,segs=6)) | move(0,0,1.2)))
+u3_body__tips = eye(nest(cells(cone(.125,0,.17,segs=6,z0=0)) | add(cone(.125,0,.17,segs=6,z0=0)) | move(0,0,1.24)))
+body__star = nest(plate([(-.3,0),(.3,0),(.4,.22),(0,.54),(-.4,.22)],.045,.033,.025) | rot(-14,0,0) | move(0,.53,1.145) | rot(0,0,30) | radial(6))
+def muzzles(p) = box(.02,.02,.02,at=p) | mat("muzzle", color=(0,0,1))
+body__muzzles = muzzles([(.32,.3,1.44),(-.32,.3,1.44),(.32,-.06,1.44),(-.32,-.06,1.44)])
+u2_body__muzzles = muzzles([(0,.12,1.44)])
+
+# The head hangs low in front.
+_plan = extrude2d([(-.05,-1.22),(.05,-1.22),(.27,-.84),(.2,-.4),(-.2,-.4),(-.27,-.84)],0,2)
+body__head = gun(side([(-1.22,.66),(-1.2,.74),(-.82,.96),(-.4,1.0),(-.4,.62),(-.9,.56)],.4) | intersect(_plan))
+body__slit = eye(extrude2d([(-.04,-1.28),(.04,-1.28),(.32,-.83),(.29,-.74),(0,-1.18),(-.29,-.74),(-.32,-.83)],.68,.75))
+body__fangs = edge(cone(.06,0,.34,segs=4,z0=0) | rot(150,0,0) | move(.12,-1.0,.64) | mirror(x))
+
+# Level 2: a six-sided pod in army colour on each side, three more cells in it.
+def pod(m) = m | rot(0,16,0) | move(1.02,.12,1.3) | mirror(x)
+def three(m) = m | move(.17,0,0) | radial(3)
+a2__arms = black(sweep([(-.12,-.07),(.12,-.07),(.1,.07),(-.1,.07)],[(.5,.12,1.08),(1.02,.12,1.28)]) | mirror(x))
+a2__pods = pod(plate([(.42,0),(.21,.364),(-.21,.364),(-.42,0),(-.21,-.364),(.21,-.364)],.06,.045,.03))
+a2__cells = edge(pod(three(cyl(.145,.12,segs=6)) | move(0,0,.09)))
+a2__tips = eye(pod(three(cone(.1,0,.16,segs=6,z0=0)) | move(0,0,.14)))
+a2__muzzles = muzzles([(1.08,.12,1.6),(-1.08,.12,1.6)])
+
+# Level 3: the middle cell climbs onto a second storey between two tall blades.
+a3__tower = black(nest(cone(.24,.17,.5,segs=6) | move(0,0,1.45)))
+a3__collar = edge(nest(cone(.17,.27,.12,segs=6) | move(0,0,1.72)))
+a3__warhead = ember(nest(cone(.19,0,.36,segs=6,z0=0) | move(0,0,1.77)))
+a3__muzzles = muzzles([(0,.12,2.16)])
+a3__blades = edge(sweep([(0,-.2),(.05,0),(0,.16),(-.05,0)],[(.2,.86,1.0),(.32,1.02,1.6),(.52,1.06,2.24)],scale_end=.1) | mirror(x))
+a3__seams = ember(sweep([(.06,-.035),(-.06,-.035),(-.06,.035),(.06,.035)],[(.225,.88,1.15),(.35,1.02,1.72)],scale_end=.6) | mirror(x))
+
+# Level 4: a ring of spikes round the nest and hotter cells.
+a4__crown = edge(nest(cone(.12,0,.7,segs=4,z0=0) | rot(0,34,0) | move(.6,0,1.14) | radial(6) | rot(0,0,30)))
+a4__tips = ember(nest(cells(cone(.15,0,.3,segs=6,z0=0)) | move(0,0,1.24)))
+a4__podtips = ember(pod(three(cone(.125,0,.25,segs=6,z0=0)) | move(0,0,.142)))

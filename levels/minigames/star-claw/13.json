@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-13",
+  "game": "star-claw",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "友军误会",
+    "en": "Friendly Fire"
+  }
+}

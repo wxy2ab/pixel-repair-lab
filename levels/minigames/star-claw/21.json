@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-21",
+  "game": "star-claw",
+  "order": 21,
+  "scenario": 21,
+  "title": {
+    "zh": "空港开饭",
+    "en": "Dinner at the Port"
+  }
+}

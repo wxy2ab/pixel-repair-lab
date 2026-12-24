@@ -1,0 +1,73 @@
+# title 步兵营 / Barracks
+# Drop-ship hangar of the star fleet, 4.6 m across. Level 1 is one low armoured hall with a big lit gate and a fan on its
+# flat roof; level 2 puts a long wing with a ridged roof in army colour at either side; level 3 raises a tall white
+# watch gallery across the back, with a hipped roof, a lit window band and floodlights, and opens a second pair of gates
+# in the wings; level 4 crowns it with a control tower under a turning ring of light, between two swept blades.
+def hull(m) = m | mat("hull", color=(.72,.77,.86), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def steel(m) = m | mat("steel", color=(.44,.5,.6), metallic=.6, roughness=.4)
+def dark(m) = m | mat("gunmetal", color=(.16,.19,.26), metallic=.6, roughness=.45)
+def gold(m) = m | mat("gold", color=(.98,.72,.24), metallic=.7, roughness=.3)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def lamp(m) = m | mat("lamp", color=(.62,.93,1), emissive=(.6,.93,1))
+def warm(m) = m | mat("warm lamp", color=(1,.78,.4), emissive=(1,.75,.35))
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+# A profile in x and z, drawn out along y from a to b.
+def along(p,a,b) = extrude2d(p,-b,-a) | rot(90,0,0)
+
+# Foundation and hall, all levels.
+a1__pad = dark(extrude2d([(-1.0,-2.05),(1.0,-2.05),(1.8,-1.2),(1.8,1.2),(1.26,1.8),(-1.26,1.8),(-1.8,1.2),(-1.8,-1.2)],0,.16))
+a1__kerb = steel(extrude2d([(-.92,-1.92),(.92,-1.92),(1.68,-1.1),(1.68,1.12),(1.2,1.68),(-1.2,1.68),(-1.68,1.12),(-1.68,-1.1)],.15,.27))
+a1__hall = hull(extrude2d([(-1.3,-1.2),(1.3,-1.2),(1.58,-.8),(1.58,1.12),(1.14,1.55),(-1.14,1.55),(-1.58,1.12),(-1.58,-.8)],0,1.25) | bevel(top_rim,.16) | move(0,0,.24))
+a1__porch = steel(box(1.7,.5,1.66) | bevel(vertical,.12) | move(0,-1.25,1.05))
+a1__arch = team(box(1.86,.34,.26) | bevel(all,.04) | move(0,-1.42,1.92))
+a1_door__gate = dark(box(1.16,.08,.94) | move(0,-1.5,.74))
+a1__glow = lamp(box(1.2,.04,1) | move(0,-1.495,.74))
+a1__steps = steel(box(1.3,.44,.1) | move(0,-1.72,.3))
+a1__posts = warm(box(.1,.1,.5) | move(.78,-1.56,.62) | mirror(x))
+a1__vents = dark(box(.6,.08,.5) | move(.5,1.55,.74) | mirror(x))
+a1__ventbars = steel(box(.52,.1,.06,at=[(.5,1.56,.62),(.5,1.56,.74),(.5,1.56,.86)]) | mirror(x))
+u1__stripe = team(box(3.22,.6,.2) | move(0,.2,1.06))
+u1__windows = lamp(box(.05,.9,.14) | move(1.58,.2,.72) | mirror(x))
+
+# The flat roof with its fan, gone from level 3 on; only level 1 has army colour on it.
+u2__roof = steel(box(2.2,1.9,.3) | bevel(top_rim,.1) | move(0,.3,1.6))
+u1__flanks = team(box(.56,1.5,.08) | move(.74,.3,1.77) | mirror(x))
+u2__hatch = teamdark(cyl(.42,.14,segs=8) | move(0,.3,1.8))
+u2_spin__fan = dark(box(.7,.12,.05) | move(0,.3,1.9))
+
+# Level 2: a long wing at either side, under a ridged roof of its own.
+def ridge(k,a,b) = along([(1.08-k,1.44-k*.5),(2.06+k,1.44-k*.5),(1.84+k*.4,1.96+k),(1.3-k*.4,1.96+k)],a,b)
+a2__pads = dark(extrude2d([(1.0,-1.66),(1.56,-1.66),(2.16,-.76),(2.16,.76),(1.56,1.66),(1.0,1.66)],0,.18) | mirror(x))
+a2__wings = hull(extrude2d([(1.1,-1.4),(1.8,-1.4),(2.04,-1.02),(2.04,1.02),(1.8,1.4),(1.1,1.4)],.16,1.46) | mirror(x))
+a2__gables = pale(ridge(.1,-1.5,-1.22) | add(ridge(.1,1.18,1.46)) | mirror(x))
+a2__windows = lamp(box(.46,.06,.16) | move(1.57,-1.5,1.7) | mirror(x))
+a2__slits = lamp(box(.05,1.0,.14) | move(2.04,0,.86) | mirror(x))
+a2__backslits = lamp(box(.36,.05,.14) | move(1.5,1.4,.86) | mirror(x))
+a2u2__roofs = team(ridge(0,-1.24,1.2) | mirror(x))
+a2u2__ribs = pale(ridge(.05,-.11,.09) | mirror(x))
+
+# Level 3: a tall white gallery across the back under a hipped roof in army colour; white roofs and gates for the wings.
+a3__roofs = pale(ridge(0,-1.24,1.2) | mirror(x))
+a3__stripes = team(ridge(.05,-.9,-.5) | mirror(x))
+a3__glows = lamp(box(.6,.04,.86) | move(1.46,-1.41,.62) | mirror(x))
+a3_door__gates = dark(box(.56,.06,.8) | move(1.46,-1.45,.6) | mirror(x))
+a3__gallery = pale(extrude2d([(-1.3,-.12),(1.3,-.12),(1.6,.2),(1.6,1.2),(1.3,1.5),(-1.3,1.5),(-1.6,1.2),(-1.6,.2)],1.4,2.72))
+a3__band = lamp(box(2.3,.06,.24) | move(0,-.12,2.3))
+a3__backband = lamp(box(1.8,.06,.16) | move(0,1.5,2.3))
+a3__backfins = steel(box(.16,.2,1.2) | move(1.1,1.5,2.0) | mirror(x))
+a3__eaves = gold(extrude2d([(-1.4,-.28),(1.4,-.28),(1.78,.12),(1.78,1.26),(1.4,1.66),(-1.4,1.66),(-1.78,1.26),(-1.78,.12)],2.7,2.8))
+a3__roof = team(box(3.3,1.7,.5) | bevel(top_rim,.4) | move(0,.69,3.04))
+a3__ridge = pale(box(2.1,.56,.14) | bevel(top_rim,.06) | move(0,.69,3.34))
+a3__deck = steel(box(2.0,.9,.1) | move(0,-.56,1.52))
+a3__spots = warm(box(.24,.2,.2) | move(1.3,-.24,2.92) | mirror(x))
+
+# Level 4: control tower under a turning ring of light, a swept blade on either wing.
+a4__tower = pale(revolve([(.72,0),(.54,.66),(.86,1.0),(.7,1.32),(.2,1.5)],segs=8) | move(0,.69,3.3))
+a4__glass = lamp(cyl(.84,.17,segs=8) | move(0,.69,4.24))
+a4__spire = gold(cone(.1,.02,.5,segs=6) | move(0,.69,5.0))
+a4_spin__ring = gold(torus(1.36,.06,segs=12) | move(0,.69,4.4))
+a4_spin__gems = teamlamp(sphere(.16,segs=6,at=[(1.36,.69,4.4),(-1.36,.69,4.4),(0,2.05,4.4),(0,-.67,4.4)]))
+a4__blades = team(along([(1.7,1.5),(2.06,1.5),(2.36,2.9),(2.28,4.1),(2.04,3.3),(1.94,2.4)],1.0,1.12) | mirror(x))
+a4__bladelamps = lamp(box(.1,.16,.42) | rot(0,5,0) | move(2.3,1.06,4.16) | mirror(x))

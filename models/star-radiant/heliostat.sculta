@@ -1,0 +1,84 @@
+# title 定日镜塔 / Heliostat
+# A leaning mast with round silver mirrors on both sides, set like the eyes of a peacock's tail and all turned towards one
+# big lens on a boom at the front, which gathers their light. Level 1 is a clover of three mirrors; level 2 has five,
+# level 3 seven and a wider lens in a ring of rays, level 4 nine under a sun crest and a train of two lenses.
+def ivory(m) = m | mat("ivory", color=(.93,.89,.8), metallic=.2, roughness=.35)
+def gold(m) = m | mat("gold", color=(.96,.71,.27), metallic=.75, roughness=.3)
+def umber(m) = m | mat("umber", color=(.33,.23,.2), metallic=.3, roughness=.55)
+def silver(m) = m | mat("mirror", color=(.8,.88,.95), metallic=.9, roughness=.12)
+def honey(m) = m | mat("honey", color=(1,.76,.28), emissive=(1,.72,.24))
+def sunlit(m) = m | mat("sunlit", color=(1,.95,.74), emissive=(1,.94,.7))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.35, roughness=.45)
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+def at2(r,a) = (r*cos(a*pi/180), r*sin(a*pi/180))
+def ngon(r,n) = [at2(r,i*360/n) for i in range(n)]
+def ring(r,h,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n), h) for i in range(n)]
+def star(r0,r1,n) = [(((r0+r1)/2+(r1-r0)/2*cos(i*pi))*cos(i*pi/n),((r0+r1)/2+(r1-r0)/2*cos(i*pi))*sin(i*pi/n)) for i in range(2*n)]
+# A mirror leans towards the front and turns by a degrees to the middle; pair() sets one on either side.
+def lean(m,a,p,q,h) = m | rot(30,0,0) | rot(0,0,a) | move(p,q,h)
+def pair(m,p,q,h) = lean(m,-16,p,q,h) | mirror(x)
+def back() = cone(.42,.58,.1,segs=8)
+def face() = cyl(.43,.06,segs=8) | move(0,0,.06)
+def arm(p,q,h) = sweep([(.06,0),(-.03,.06),(-.03,-.06)],[(0,q*.7,h-.4),(p*.8,q,h-.1)]) | mirror(x)
+# A strand of light from the middle of a mirror to the lens.
+def strand(p,q,h,v,w) = sweep([(.04,0),(-.02,.035),(-.02,-.035)],[(p,q,h+.1),(0,v,w)],scale_end=.5)
+# The lens stands on edge, tilted up a little.
+def upright(m,v,w) = m | rot(66,0,0) | move(0,v,w)
+def glass(r) = revolve([(0,-r*.3),(r,0),(0,r*.3)],segs=10)
+def hoop(r,t) = sweep(ngon(t,3),ring(r,0,12),closed=true)
+
+# Foot, all levels.
+a1__foot = umber(cyl(1.3,.2,segs=12) | move(0,0,.1))
+a1__drum = ivory(revolve([(1.16,.2),(.92,.74),(.46,.96)],segs=12))
+a1__rim = gold(cyl(1.0,.1,segs=12) | move(0,0,.7))
+a1__awnings = team(extrude2d([(.5,-.18),(1.36,-.34),(1.6,0),(1.36,.34),(.5,.18)],0,.09) | rot(0,20,0) | move(0,0,1.08) | radial(4) | rot(0,0,45))
+a1__windows = honey(box(.12,.34,.34) | move(1.04,0,.44) | radial(4))
+
+# The turning head. Level 1: mast, first pair of mirrors, one more on top, the lens on its boom.
+a1_turret__mast = gold(sweep(ngon(.17,6),[(0,0,.9),(0,.02,1.3),(0,.32,1.94)]))
+a1_turret__backs = team(pair(back(),.76,.16,1.66))
+a1_turret__faces = silver(pair(face(),.76,.16,1.66))
+a1_turret__arms = gold(arm(.76,.16,1.66))
+a1_turret__boom = gold(sweep([(.07,-.07),(.07,.07),(-.07,.07),(-.07,-.07)],[(0,0,1.16),(0,-.8,1.16),(0,-1.16,1.4)]))
+u1_turret__back = team(lean(back(),0,0,.5,2.2))
+u1_turret__face = silver(lean(face(),0,0,.5,2.2))
+u1_turret__glass = sunlit(upright(glass(.38),-1.18,1.66))
+u1_turret__ring = gold(upright(hoop(.43,.09),-1.18,1.66))
+u1_turret__strands = sunlit(strand(.76,.16,1.66,-1.1,1.68) | mirror(x) | add(strand(0,.5,2.2,-1.1,1.68)))
+u1_turret__spot = muzzle() | move(0,-1.4,1.76)
+
+# Level 2: a second pair, the top mirror moves up, a wider lens.
+a2_turret__mast = gold(sweep(ngon(.13,5),[(0,.28,1.84),(0,.7,2.66)]))
+a2_turret__backs = team(pair(back(),1.08,.5,2.32))
+a2_turret__faces = silver(pair(face(),1.08,.5,2.32))
+a2_turret__arms = gold(arm(1.08,.5,2.32))
+a2u2_turret__back = team(lean(back(),0,0,.86,2.92))
+a2u2_turret__face = silver(lean(face(),0,0,.86,2.92))
+a2u2_turret__strand = sunlit(strand(0,.86,2.92,-1.16,1.86))
+a2_turret__glass = sunlit(upright(glass(.5),-1.24,1.84))
+a2_turret__ring = gold(upright(hoop(.56,.11),-1.24,1.84))
+a2_turret__strands = sunlit(strand(.76,.16,1.66,-1.16,1.86) | add(strand(1.08,.5,2.32,-1.16,1.86)) | mirror(x))
+a2_turret__spot = muzzle() | move(0,-1.5,1.96)
+
+# Level 3: a third pair, a sunburst behind the lens.
+a3_turret__mast = gold(sweep(ngon(.12,5),[(0,.64,2.56),(0,1.06,3.4)]))
+a3_turret__backs = team(pair(back(),1.02,.92,3.04))
+a3_turret__faces = silver(pair(face(),1.02,.92,3.04))
+a3_turret__arms = gold(arm(1.02,.92,3.04))
+a3_turret__strands = sunlit(strand(1.02,.92,3.04,-1.16,1.86) | mirror(x))
+a3u3_turret__back = team(lean(back(),0,0,1.22,3.66))
+a3u3_turret__face = silver(lean(face(),0,0,1.22,3.66))
+a3u3_turret__strand = sunlit(strand(0,1.22,3.66,-1.16,1.86))
+a3_turret__rays = honey(upright(extrude2d(star(.6,1.0,12),-.06,.02),-1.24,1.84))
+
+# Level 4: a fourth pair, a sun crest over the top mirror, a second lens in front of the first.
+a4_turret__mast = gold(sweep(ngon(.11,5),[(0,1.02,3.32),(0,1.4,4.06)]))
+a4_turret__backs = team(pair(back(),.72,1.24,3.78))
+a4_turret__faces = silver(pair(face(),.72,1.24,3.78))
+a4_turret__strands = sunlit(strand(.72,1.24,3.78,-1.16,1.86) | mirror(x) | add(strand(0,1.54,4.3,-1.16,1.86)))
+a4_turret__crest = gold(lean(extrude2d(star(.52,.9,10),-.06,.02),0,0,1.54,4.3))
+a4_turret__top = silver(lean(face(),0,0,1.54,4.3))
+a4_turret__glass = sunlit(upright(glass(.26),-1.98,2.17))
+a4_turret__ring = gold(upright(hoop(.31,.08),-1.98,2.17))
+a4_turret__focus = sunlit(cone(.4,.1,.8,segs=6,z0=0) | rot(66,0,0) | move(0,-1.28,1.86))
+a4_turret__spot = muzzle() | move(0,-2.14,2.24)

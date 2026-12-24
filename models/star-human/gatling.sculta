@@ -1,0 +1,77 @@
+# title 速射炮塔 / Gatling tower
+# Rapid-fire gun on a low eight-sided bunker, 3.6 m across: a rounded turret whose bundles of barrels grow with the level.
+# Level 1 has two barrels; level 2 four barrels, a shield and sandbag-like buttresses; level 3 six barrels in gold bands on a
+# white turret; level 4 two six-barrel clusters fed by large ammunition drums, with a radar mast between them.
+def hull(m) = m | mat("hull", color=(.72,.77,.86), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def steel(m) = m | mat("steel", color=(.44,.5,.6), metallic=.6, roughness=.4)
+def dark(m) = m | mat("gunmetal", color=(.16,.19,.26), metallic=.6, roughness=.45)
+def gold(m) = m | mat("gold", color=(.98,.72,.24), metallic=.7, roughness=.3)
+def hazard(m) = m | mat("hazard", color=(.98,.7,.16), roughness=.55)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def lamp(m) = m | mat("lamp", color=(.62,.93,1), emissive=(.6,.93,1))
+def warm(m) = m | mat("warm lamp", color=(1,.78,.4), emissive=(1,.75,.35))
+def muzzle(p) = box(.02,.02,.02,at=p) | mat("muzzle", color=(0,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+# A bundle of n barrels round the line x=0, z=0, pointing at -Y from y=-a to y=-b.
+def bundle(n,r,c,a,b) = cyl(c,b-a,segs=4) | move(r,0,-(a+b)/2) | radial(n) | rot(-90,0,0)
+
+# Bunker, all levels.
+a1__pad = dark(cyl(1.9,.18,segs=8) | rot(0,0,22.5) | move(0,0,.09))
+a1__skirt = hull(cone(1.72,1.3,.62,segs=8) | rot(0,0,22.5) | move(0,0,.47))
+a1__plates = team(box(.9,.1,.62) | rot(-36,0,0) | move(0,-1.42,.5) | radial(4) | rot(0,0,45))
+a1__ring = steel(cyl(1.16,.22,segs=8) | move(0,0,.86))
+u1__lights = warm(box(.12,.1,.12,at=[(1.36,0,.62),(-1.36,0,.62)]))
+
+# Levels 1 and 2: a low grey turret.
+u2_turret__dome = hull(revolve([(1.0,.96),(1.06,1.3),(.84,1.8),(.4,2.04)],segs=10))
+u2_turret__cap = team(revolve([(.62,1.92),(.52,2.1),(.16,2.2)],segs=8))
+u2_turret__eye = lamp(box(.5,.1,.14) | move(0,-.86,1.82))
+u1_turret__sleeve = dark(box(.86,.5,.46) | bevel(top_rim,.1) | move(0,-.98,1.42))
+u1_turret__mast = steel(cone(.09,.04,.5,segs=6) | move(.3,.36,2.3))
+u1_barrel__tubes = steel(cyl(.13,1.3,segs=6,axis=y,at=[(-.22,-1.46,1.42),(.22,-1.46,1.42)]))
+u1_barrel__tips = gold(cyl(.18,.2,segs=6,axis=y,at=[(-.22,-2.1,1.42),(.22,-2.1,1.42)]))
+u1_barrel__muzzles = muzzle([(-.22,-2.22,1.42),(.22,-2.22,1.42)])
+
+# Level 2: four barrels behind a split shield, buttresses round the bunker.
+a2__buttress = steel(side([(-1.86,.14),(-1.5,.14),(-1.0,.9),(-1.18,1.2),(-1.36,1.2)],.2) | radial(4))
+a2u2_turret__shield = team(box(.7,.14,1.0) | rot(-12,0,22) | move(.8,-.98,1.6) | mirror(x))
+a2u2_turret__sleeve = dark(box(.94,.6,.86) | bevel(top_rim,.12) | move(0,-.9,1.5))
+a2u2_barrel__tubes = steel(cyl(.13,1.3,segs=6,axis=y,at=[(-.24,-1.5,1.28),(.24,-1.5,1.28),(-.24,-1.5,1.74),(.24,-1.5,1.74)]))
+a2u2_barrel__tips = gold(cyl(.18,.2,segs=6,axis=y,at=[(-.24,-2.14,1.28),(.24,-2.14,1.28),(-.24,-2.14,1.74),(.24,-2.14,1.74)]))
+a2u2_barrel__muzzles = muzzle([(-.24,-2.26,1.74),(.24,-2.26,1.74)])
+a2u2_turret__drum = hazard(cyl(.36,.8,segs=8,axis=x) | move(0,.86,1.86))
+a2u2_turret__tower = steel(cone(.2,.1,.9,segs=6) | move(0,.2,2.6))
+a2u2_turret__lamp = lamp(revolve([(0,-.14),(.16,0),(0,.16)],segs=6) | move(0,.2,3.08))
+
+# Levels 3 and 4: the turret stands higher and turns white.
+a3__tier = pale(cone(1.36,1.1,.62,segs=8) | rot(0,0,22.5) | move(0,0,1.26))
+a3__tierrim = gold(cyl(1.18,.1,segs=8) | rot(0,0,22.5) | move(0,0,1.58))
+a3__tierlights = lamp(box(.5,.06,.16) | rot(-23,0,0) | move(0,-1.14,1.3) | radial(4) | rot(0,0,45))
+a3_turret__dome = pale(revolve([(.98,1.6),(1.06,1.96),(.86,2.5),(.42,2.76)],segs=10))
+a3_turret__cap = team(revolve([(.66,2.62),(.54,2.84),(.16,2.94)],segs=8))
+# Level 3: six barrels in gold bands and two drums.
+a3u3_turret__sleeve = dark(cyl(.5,.7,segs=8,axis=y) | move(0,-.94,2.06))
+a3u3_barrel__tubes = steel(bundle(6,.25,.12,1.2,2.24) | move(0,0,2.06))
+a3u3_barrel__bands = gold(cyl(.41,.12,segs=8,axis=y,at=[(0,-1.56,2.06),(0,-2.1,2.06)]))
+a3u3_barrel__muzzles = muzzle([(-.12,-2.3,2.26),(.12,-2.3,2.26)])
+a3u3_turret__cheeks = team(box(.16,1.0,.8) | rot(0,-12,12) | move(1.02,-.42,2.1) | mirror(x))
+a3u3_turret__drums = hazard(cyl(.4,.7,segs=8,axis=y) | move(.74,.86,2.1) | mirror(x))
+a3u3_turret__tower = steel(cone(.2,.1,.9,segs=6) | move(0,.14,3.3))
+a3u3_turret__lamp = lamp(revolve([(0,-.16),(.18,0),(0,.18)],segs=6) | move(0,.14,3.72))
+# Level 4: two clusters, each with its own drum, and a turning radar.
+a4_turret__shoulders = pale(box(2.5,.7,.5) | bevel(top_rim,.12) | move(0,-.1,2.3))
+a4_turret__sleeves = dark(cyl(.5,.8,segs=8,axis=y) | move(.98,-.66,2.3) | mirror(x))
+a4_barrel__tubes = steel(bundle(6,.27,.12,1.0,1.9) | move(.98,0,2.3) | mirror(x))
+a4_barrel__bands = gold(cyl(.44,.14,segs=8,axis=y) | move(.98,-1.66,2.3) | mirror(x))
+a4_barrel__muzzles = muzzle([(-1.1,-1.98,2.5),(1.1,-1.98,2.5),(-.86,-1.98,2.5),(.86,-1.98,2.5)])
+a4_turret__plates = team(box(.7,.9,.12) | bevel(vertical,.14) | rot(0,16,0) | move(1.06,-.3,2.82) | mirror(x))
+a4_turret__drums = hazard(cyl(.54,.62,segs=8,axis=x) | move(1.02,.82,2.34) | mirror(x))
+a4_turret__drumbands = dark(cyl(.57,.16,segs=8,axis=x) | move(1.02,.82,2.34) | mirror(x))
+a4_turret__tower = pale(revolve([(.4,2.8),(.24,3.2),(.2,3.9),(.36,4.1)],segs=6))
+a4_spin__axis = pivot() | move(0,0,4.36)
+a4_spin__bar = team(side([(-.16,4.1),(.16,4.1),(.06,4.62),(-.26,4.62)],.74))
+a4_spin__face = lamp(box(1.2,.05,.2) | rot(-11,0,0) | move(0,-.24,4.36))
+a4_blink__beacon = warm(revolve([(0,-.14),(.13,0),(0,.16)],segs=6) | move(0,0,4.7))

@@ -1,0 +1,77 @@
+# title 星火摇篮 / Spark cradle
+# A nest of rounded stones, 4.4 m across, with glowing eggs in it and a round gate at its foot. Level 2 stacks a smaller
+# nest on a stem above it, level 3 a third one; at level 4 a great egg breaks open on top, its painted lid afloat over
+# the star inside. Every level adds a floating ring of sparks.
+# Palette of the meteor folk, the same block in every building of this folder. `ice` and `glass` are the crystal, `opal` the
+# star and `blush` the rose with less light of their own, so that the sun can draw their facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.03,.08,.1), metallic=.5, roughness=.25)
+def glass(m) = m | mat("glass", color=(.5,.93,1), emissive=(.14,.3,.34))
+def opal(m) = m | mat("opal", color=(.88,1,1), emissive=(.28,.32,.32))
+def blush(m) = m | mat("blush", color=(1,.5,.86), emissive=(.34,.15,.28))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: put() places a part at heading a (0 = front, 90 = +X), at distance r and height h.
+def put(m,a,r,h) = m | move(0,-r,h) | rot(0,0,a)
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+def pebble(w,d,h) = revolve([(0,-.5),(.5,-.43),(.43,.18),(0,.5)],segs=6) | scale(w,d,h)
+def egg(r,h) = revolve([(r*.5,0),(r,h*.36),(r*.72,h*.72),(0,h)],segs=6)
+def spark(r) = revolve([(0,-r*1.5),(r,0),(0,r*1.5)],segs=6)
+
+# Level 1: the big nest. Two courses of stones on a bowl, most of the upper ones painted.
+a1__bowl = rock(revolve([(1.35,0),(1.8,.4),(1.75,1.0),(1.35,.74),(0,.6)],segs=9))
+def low(a) = put(pebble(1.16,.62,.72),a,1.82,.37)
+a1__low = crust(low(54) | add(low(126)) | add(low(162)) | add(low(198)) | add(low(234)) | add(low(306)))
+a1__lowteam = team(low(90) | add(low(270)))
+def high(a) = put(pebble(1.08,.62,.6),a,1.82,.98)
+a1__high = pale(high(108) | add(high(180)) | add(high(252)))
+a1__highteam = team(high(36) | add(high(72)) | add(high(144)) | add(high(216)) | add(high(288)) | add(high(324)))
+a1__porch = crust(cyl(.76,.6,segs=8,axis=y) | rot(0,22.5,0) | move(0,-1.72,.7))
+a1__ring = pale(sweep(ngon(.17,4),[(.65*cos((i+.5)*pi/4),-2.05,.8+.65*sin((i+.5)*pi/4)) for i in range(8)],closed=true))
+a1__glow = rose(cyl(.62,.06,segs=8,axis=y) | rot(0,22.5,0) | move(0,-2.03,.78))
+a1_door__stone = teamdark(cyl(.4,.1,segs=8,axis=y) | move(0,-2.1,.78))
+a1_door__star = star(extrude2d([(.33*(1-.66*sin(i*pi/2)*sin(i*pi/2))*cos(i*pi/4),.33*(1-.66*sin(i*pi/2)*sin(i*pi/2))*sin(i*pi/4)) for i in range(8)],-.04,.04) | rot(90,0,0) | move(0,-2.16,.78))
+a1__keystone = team(pebble(1.0,.7,.44) | move(0,-1.93,1.55))
+a1_pulse__glass = glass(egg(.42,1.05) | move(-.9,-.4,.62) | add(egg(.42,1.05) | move(.92,.2,.62)))
+a1_pulse__blush = blush(egg(.4,1.0) | move(.36,-.86,.62) | add(egg(.4,1.0) | move(-1.0,.6,.62)))
+u1_pulse__star = opal(egg(.52,1.38) | move(-.02,.35,.62))
+
+# Level 2: the second nest on its stem.
+a2__stem = rock(cone(.9,.6,1.1,segs=6) | move(0,.55,1.0))
+a2__bowl = crust(revolve([(.55,1.3),(1.06,1.6),(1.08,1.86),(0,1.72)],segs=8) | move(0,.55,0))
+def mid(a) = put(pebble(1.12,.58,.54),a,1.12,1.86) | move(0,.55,0)
+a2__stones = pale(mid(60) | add(mid(-60)))
+a2__stonesteam = team(mid(0) | add(mid(120)) | add(mid(180)) | add(mid(240)))
+a2_pulse__glass = glass(egg(.34,.86) | move(.42,.22,1.72))
+a2_pulse__blush = blush(egg(.34,.86) | move(-.42,.22,1.72))
+a2u2_pulse__star = opal(egg(.42,1.05) | move(0,.82,1.72))
+a2_spin__pivot = pivot() | move(0,.2,2.1)
+a2_spin__sparks = crystal(spark(.16) | move(2.05,0,2.1) | radial(4) | move(0,.2,0))
+
+# Level 3: the third nest, as wide as the second one.
+a3__stem = rock(cone(.6,.42,.9,segs=5) | move(0,.8,2.15))
+a3__bowl = crust(revolve([(.4,2.42),(.94,2.74),(0,2.86)],segs=8) | move(0,.8,0))
+def top(a) = put(pebble(1.06,.54,.5),a,1.0,2.9) | move(0,.8,0)
+a3__stones = pale(top(60) | add(top(-60)))
+a3__stonesteam = team(top(0) | add(top(120)) | add(top(180)) | add(top(240)))
+a3u3_pulse__star = opal(egg(.5,1.1) | move(0,.8,2.78))
+a3_spin__pivot = pivot() | move(0,.6,3.2)
+a3_spin__sparks = rose(spark(.16) | move(1.7,0,3.2) | radial(4) | move(0,.6,0))
+
+# Level 4: the great egg breaks open.
+a4__cup = pale(revolve([(.5,2.7),(.84,3.0),(.88,3.4),(0,3.42)],segs=8) | move(0,.8,0))
+a4__teeth = pale(put(cone(.34,0,.32,segs=4) | scale(1,.36,1),22.5,.79,3.53) | radial(8) | move(0,.8,0))
+a4_pulse__yolk = blush(revolve([(.7,0),(.7,.34),(.4,.7),(0,.8)],segs=8) | move(0,.8,3.33))
+a4_pulse__core = star(spark(.26) | move(0,.24,3.85))
+a4_bob__lid = team(revolve([(.72,0),(.6,.32),(0,.56)],segs=8) | rot(-32,8,0) | move(.06,1.28,4.12))
+a4_spin__pivot = pivot() | move(0,.8,3.9)
+a4_spin__heads = star(spark(.17) | move(1.45,0,3.9) | radial(3) | move(0,.8,0))
+a4_spin__tails = crystal(cone(.14,0,.8,segs=4) | rot(90,0,0) | move(1.45,-.46,3.9) | radial(3) | move(0,.8,0))

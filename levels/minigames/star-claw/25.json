@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-25",
+  "game": "star-claw",
+  "order": 25,
+  "scenario": 25,
+  "title": {
+    "zh": "新的母星",
+    "en": "A New Home"
+  }
+}

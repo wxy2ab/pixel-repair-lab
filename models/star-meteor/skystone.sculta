@@ -1,0 +1,69 @@
+# title 坠星环 / Falling star ring
+# A ring of six boulders with caps in army colour, 3.2 m across, that carries one huge meteor on beams of light: the
+# meteor hangs in the middle and glows through hot pink cracks, and the front stone has eyes. Level 2 drives a crystal
+# outwards from every stone, level 3 stands a tall crystal in every gap, level 4 carries a far greater, spiked meteor in a
+# halo of shards.
+# Palette of the Meteor Folk, the same block in every file of this folder; ice is a crystal large enough to show facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.1,.25,.3), metallic=.5, roughness=.3)
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: stone, bead and gem are round to pointed bodies of the given half sizes, shard is a splinter r wide and h long that
+# stands on its foot, blade a flat one, ngon a profile for sweeps. twinkle is the four-pointed star that all of them wear
+# where the rock has cracked over the heart; it faces -Y.
+def stone(a,b,c,n=7) = revolve([(.55,-1),(.96,-.4),(1,.3),(.55,1)],segs=n) | scale(a,b,c)
+def bead(a,b,c) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=6) | scale(a,b,c)
+def gem(a,b,c) = revolve([(0,-1),(1,0),(0,1)],segs=6) | scale(a,b,c)
+def shard(r,h) = cone(r,0,h,segs=5,z0=0)
+def blade(r,t,h) = revolve([(.5,0),(1,.55),(0,1)],segs=6) | scale(r,t,h)
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+def twinkle(w,h) = extrude2d([(0,h),(.24*w,.24*h),(w,0),(.24*w,-.24*h),(0,-h),(-.24*w,-.24*h),(-w,0),(-.24*w,.24*h)],0,.06) | rot(90,0,0)
+
+# The meteor: one boulder cut into three by upright cracks, the pieces drawn apart round a burning core.
+def rockball(k) = revolve([(.3,-.98),(.78,-.62),(1,.02),(.84,.58),(.36,.94)],segs=9) | scale(k*1.04,k*.96,k)
+def piece(k,a,b) = rockball(k) | bisect(normal=(sin(rad(a)),-cos(rad(a)),0),offset=0) | bisect(normal=(-sin(rad(b)),cos(rad(b)),0),offset=0) | move(.2*k*cos(rad((a+b)/2)),.2*k*sin(rad((a+b)/2)),0)
+def core(k) = revolve([(.3,-.9),(.88,-.3),(.9,.3),(.4,.9)],segs=8) | scale(k*1.04,k,k)
+u3__meteor = rock(piece(.68,-38,90) | move(0,0,.74))
+u3__meteor2 = rock(piece(.68,90,218) | move(0,0,.74))
+u3__meteor3 = rock(piece(.68,218,322) | move(0,0,.74))
+u3__core = rose(core(.68) | move(0,0,.74))
+body__muzzle = muzzle() | move(0,0,.1)
+
+# The ring sways slowly to and fro round the meteor: three great stones, one of them in front, and three smaller ones.
+def three(m,a) = m | radial(3) | rot(0,0,a)
+tail__pivot = pivot() | move(0,0,1.0)
+tail__stones = crust(three(stone(.42,.47,.34,6) | move(1.26,0,.98),-90))
+tail__stones2 = crust(three(stone(.33,.38,.28,6) | move(1.26,0,.98),-30))
+tail__caps = team(three(cone(.42,.27,.2,segs=7) | scale(.92,1.05,1) | rot(0,8,0) | move(1.27,0,1.32),-90))
+tail__caps2 = team(three(cone(.33,.21,.17,segs=7) | scale(.92,1.05,1) | rot(0,8,0) | move(1.27,0,1.25),-30))
+tail__links = crystal(cone(.1,.1,.66,segs=4) | rot(90,0,0) | move(1.12,0,.96) | radial(6))
+tail__eyes = star(gem(.1,.1,.11) | move(.17,-1.64,1.08) | mirror(x))
+
+# Level 2.
+a2_tail__pivot = pivot() | move(0,0,1.0)
+a2_tail__spikes = ice(three(blade(.22,.18,.86) | rot(0,86,0) | move(1.5,0,1.0),30) | add(three(blade(.2,.16,.72) | rot(0,86,0) | move(1.46,0,.98),-30)))
+
+# Level 3.
+a3_tail__pivot = pivot() | move(0,0,1.0)
+a3_tail__pillars = ice(three(blade(.25,.21,1.75) | rot(0,10,0) | move(1.16,0,.8),60))
+a3_tail__pillars2 = crystal(three(blade(.2,.17,1.3) | rot(0,12,0) | move(1.18,0,.8),0))
+
+# Level 4.
+a4__meteor = rock(piece(.84,-38,90) | move(0,0,.9))
+a4__meteor2 = rock(piece(.84,90,218) | move(0,0,.9))
+a4__meteor3 = rock(piece(.84,218,322) | move(0,0,.9))
+a4__core = rose(core(.84) | move(0,0,.9))
+a4__flames = rose(shard(.17,.66) | rot(0,36,0) | move(.26,0,1.62) | radial(5) | rot(0,0,18))
+a4__flame = star(shard(.16,.95) | move(0,0,1.62))
+a4_tail__pivot = pivot() | move(0,0,1.0)
+def halo(m,n,a) = m | rot(0,0,14) | move(1.98,0,0) | radial(n) | rot(0,0,a) | rot(16,12,0) | move(0,0,1.2)
+a4_tail__halo = star(halo(gem(.1,.36,.08),8,0))
+a4_tail__halo2 = rose(halo(gem(.14,.2,.12),8,22.5))

@@ -1,0 +1,20 @@
+# title 小型导弹 / Missile
+# A stubby missile, 1 m long, nose towards -Y: pale hull with a dark seeker tip and a golden ring, fins and a band in army
+# colour, and a hot exhaust that shows its way.
+def hull(m) = m | mat("hull", color=(.84,.88,.94), roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.74,.26), metallic=.6, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.2,.24,.32), metallic=.5, roughness=.5)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def fire(m) = m | mat("exhaust", color=(1,.62,.2), emissive=(1,.6,.2))
+def core(m) = m | mat("exhaust core", color=(1,.96,.8), emissive=(1,.96,.8))
+# Drawn upright with the nose at the top, then laid down towards -Y.
+def lay(m) = m | rot(90,0,0)
+def fins() = extrude2d([(-.33,-.32),(-.1,.02),(.1,.02),(.33,-.32),(.1,-.18),(-.1,-.18)],-.022,.022) | rot(90,0,0)
+
+body__hull = hull(lay(revolve([(.1,-.2),(.13,.0),(.13,.24),(.07,.44)],segs=6)))
+body__tip = gun(lay(cone(.075,0,.1,segs=6) | move(0,0,.47)))
+body__ring = gold(lay(cyl(.145,.05,segs=6) | move(0,0,.25)))
+body__fins = team(lay(fins() | rot(0,0,45)))
+body__finsb = team(lay(fins() | rot(0,0,-45)))
+body__core = core(lay(cone(.05,.1,.1,segs=5) | move(0,0,-.24)))
+body__fire = fire(lay(cone(0,.12,.28,segs=6) | move(0,0,-.38)))

@@ -1,0 +1,76 @@
+# title 放电水母 / Storm jelly
+# A great bell, 2 m across, over trailing arms, 2.5 m high: a violet dome with dark seams and a glowing clover in army
+# colour on top, a scalloped rim in army colour with lights, four frilled arms and six threads that twist on the tail joint.
+# Level 2 spreads a wide skirt of lobes, level 3 grows the float and the wavy sail of a man-o'-war on the bell, level 4
+# sets a halo of glowing pearls on golden stalks around it, from which the lightning leaps, and hems the skirt with gold.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def gilt(m) = m | mat("bone gold", color=(1,.8,.36), emissive=(.38,.27,.08), metallic=.6, roughness=.3)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+body__bell = veil(revolve([(.9,1.62),(.92,1.84),(.76,2.16),(.44,2.38),(0,2.46)],segs=10))
+def seam(turn) = sweep(ngon(.035,3),[(.9,0,1.86),(.76,0,2.17),(.44,0,2.4),(.2,0,2.46)],scale_end=.6) | rot(0,0,turn)
+body__seams = husk(seam(45) | add(seam(135)) | add(seam(225)) | add(seam(315)))
+u2__clover = teamlamp(bead(.2,.29,.08,8) | rot(-14,0,0) | move(0,.42,2.38) | radial(4))
+u2__crown = plasma(bead(.13,.13,.11) | move(0,0,2.47))
+def rimx(i,r) = r*cos(i*pi/6)
+def rimy(i,r) = r*sin(i*pi/6)
+def wave(i) = .06*cos(i*pi)
+body__rim = team(sheet([[(rimx(i,1.0+wave(i)),rimy(i,1.0+wave(i)),1.5-wave(i)) for i in range(12)],[(rimx(i,1.0),rimy(i,1.0),1.76) for i in range(12)],[(rimx(i,.9),rimy(i,.9),1.98) for i in range(12)]],t=.06,closed=true))
+u1__lights = teamlamp(gem(.085,4) | move(1.02,0,1.7) | radial(6))
+body__core = plasma(bead(.42,.42,.32) | move(0,0,1.5))
+tail__pivot = pivot() | move(0,0,1.4)
+def arm(turn) = sweep([(-.17,-.03),(0,.06),(.17,-.03)],[(.24,0,1.5),(.36,0,1.05),(.3,.1,.66),(.52,.04,.3)],scale_end=.4) | rot(0,0,turn)
+tail__arms = coral(arm(45) | add(arm(135)) | add(arm(225)) | add(arm(315)))
+def lash(turn,low) = sweep(ngon(.055,3),[(.84,0,1.6),(.98,0,1.1),(.84,.08,.66),(1.0,0,low)],scale_end=.3) | rot(0,0,turn)
+u1_tail__pivot = pivot() | move(0,0,1.4)
+u1_tail__threads = plasma(lash(0,.1) | add(lash(60,.3)) | add(lash(120,.02)) | add(lash(180,.24)) | add(lash(240,.02)) | add(lash(300,.3)) | move(0,0,.05))
+u3__muzzle = muzzle() | move(0,-.4,1.2)
+
+# Level 2: a wide skirt under the rim, violet inside, six round lobes in army colour outside, a light on each.
+def ang(i,n) = i*2*pi/n
+def ring(i,n,r,h) = (r*cos(ang(i,n)),r*sin(ang(i,n)),h)
+def lobe(i) = cos(ang(i-.5,3))
+def reach(i) = 1.48+.2*lobe(i)
+def fall(i) = 1.29-.11*lobe(i)
+a2__skirt = veil(sheet([[ring(i,12,1.0,1.71) for i in range(12)],[ring(i,12,1.36,1.57) for i in range(12)]],t=.05,closed=true))
+a2__lobes = team(sheet([[ring(i,18,1.18,1.6) for i in range(18)],[ring(i,18,reach(i),fall(i)) for i in range(18)]],t=.06,closed=true))
+a2__lights = teamlamp(gem(.1,4) | move(1.5,0,1.36) | rot(0,0,10) | radial(6))
+def string(turn,low) = sweep(ngon(.06,3),[(1.5,0,1.32),(1.64,0,.96),(1.46,.12,.54),(1.66,0,low)],scale_end=.3) | rot(0,0,10+turn)
+a2_tail__pivot = pivot() | move(0,0,1.4)
+a2_tail__threads = plasma(string(0,.1) | add(string(60,.3)) | add(string(120,.02)) | add(string(180,.24)) | add(string(240,.02)) | add(string(300,.3)))
+
+# Level 3: the float of a man-o'-war rides on the bell and carries a wavy sail in army colour.
+a3__float = coral(egg(.46,1,.42) | rot(12,0,0) | move(0,.1,2.74))
+def along(i) = -.84+i*.31
+def back(i) = 2.74+.4*sqrt(1-((along(i)-.1)/1)*((along(i)-.1)/1))+.21*(along(i)-.1)
+def tall(i) = .22+.66*sin((i+.6)*pi/7.4)
+a3__sail = team(sheet([[(.03*cos(i*pi),along(i),back(i)-.08) for i in range(7)],[(.19*cos(i*pi),along(i)*1.12+.24,back(i)+tall(i)) for i in range(7)]],t=.07))
+
+# Level 4: a halo of glowing pearls on golden stalks, the source of the lightning, and a golden hem on the skirt.
+a4__stalks = gilt(sweep(ngon(.075,3),[(.66,0,2.02),(1.12,0,2.24),(1.44,0,2.56),(1.5,0,2.94)],scale_end=.5) | radial(6))
+a4__pearls = foam(bead(.19,.19,.23) | move(1.5,0,3.08) | radial(6))
+a4__hem = gilt(sweep(ngon(.055,3),[ring(i,18,reach(i)+.02,fall(i)) for i in range(18)],closed=true))
+a4__muzzle = muzzle() | move(.75,-1.3,3.08) | mirror(x)

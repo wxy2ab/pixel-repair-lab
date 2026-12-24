@@ -1,0 +1,85 @@
+# title 岩壳殿 / Crust hall
+# A long hall under overlapping plates of rock, like an armadillo that sleeps: a glowing mouth at the front and an anvil
+# stone before it. Level 1 is a low shell of 1.7 m; level 2 a higher one with crystals on its back and a stone hammer that
+# floats over the anvil; level 3 has two small shells at its sides; at level 4 the shell has burst open, 4 m high: the
+# plates hover and the light of the body shines through the wide seams between them.
+# Palette of the meteor folk, the same block in every building of this folder. `ice` and `glass` are the crystal, `opal` the
+# star and `blush` the rose with less light of their own, so that the sun can draw their facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.03,.08,.1), metallic=.5, roughness=.25)
+def glass(m) = m | mat("glass", color=(.5,.93,1), emissive=(.14,.3,.34))
+def opal(m) = m | mat("opal", color=(.88,1,1), emissive=(.28,.32,.32))
+def blush(m) = m | mat("blush", color=(1,.5,.86), emissive=(.34,.15,.28))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+def put(m,a,r,h) = m | move(0,-r,h) | rot(0,0,a)
+def shard(r,h) = cone(r,0,h,segs=5) | move(0,0,h/2)
+def gem(r,h) = revolve([(0,-h),(r,0),(0,h)],segs=6)
+# A plate of the shell: an arch from side to side. y0 is its front edge and y1 its rear edge, w and h the half width and
+# the height there; s is how far the top lies behind the feet, so that the arch leans back.
+def plate(y0,w0,h0,y1,w1,h1,s) = sheet([[(-w0*cos(i*pi/4), y0+s*sin(i*pi/4), .03+h0*sin(i*pi/4)) for i in range(5)],[(-w1*cos(i*pi/4), y1+s*sin(i*pi/4), .03+h1*sin(i*pi/4)) for i in range(5)]],t=.13)
+# The wall in the mouth, of the same lean; k makes it smaller, d puts it further to the front.
+def mouth(y0,w,h,s,k,d) = extrude2d([(w*k,0),(w*k*.71,.71*k),(0,k),(-w*k*.71,.71*k),(-w*k,0)],-.04,.04) | scale(1,sqrt(h*h+s*s),1) | rot(atan2(h,s)*180/pi,0,0) | move(0,y0-d,.05)
+
+# The same, but its feet end above the ground: it hovers.
+def hover(y0,w0,h0,y1,w1,h1,s) = sheet([[(-w0*cos((i+.35)*pi/4.7), y0+s*sin((i+.35)*pi/4.7), h0*sin((i+.35)*pi/4.7)) for i in range(5)],[(-w1*cos((i+.35)*pi/4.7), y1+s*sin((i+.35)*pi/4.7), h1*sin((i+.35)*pi/4.7)) for i in range(5)]],t=.14)
+# A crystal of the crest beside the ridge (px > 0 is the right side), its narrow foot inside the plate; b is its lean back.
+def crest(px,y,z,r,h,b) = revolve([(r*.55,0),(r,h*.34),(0,h)],segs=6) | rot(b,px*56,0) | move(px,y,z)
+# A stone that closes the shell at the tail.
+def stub(y,w,h) = cone(w,w*.62,h,segs=5) | rot(0,0,18) | scale(1,.62,1) | move(0,y,h/2)
+# A small shell at the side.
+def side(m) = m | rot(0,0,90) | move(1.02,.15,0) | mirror(x)
+
+# Level 1.
+a1__anvil = crust(cone(.36,.27,.36,segs=4) | rot(0,0,45) | scale(1.2,1,1) | move(0,-1.72,.18))
+a1__face = pale(extrude2d([(-.74,0),(-.3,-.25),(.48,-.25),(.48,.25),(-.3,.25)],.34,.55) | move(0,-1.72,0))
+a1__ingot = rose(box(.42,.24,.14) | move(.06,-1.72,.61))
+u1__wall = rock(mouth(-.7,1.06,1.3,.5,1,0))
+u1__fire = rose(mouth(-.7,1.06,1.3,.5,.66,.06))
+u1__plates = crust(plate(-1.00,1.10,1.34,-0.38,1.29,1.59,0.50) | add(plate(0.29,1.16,1.45,0.98,1.06,1.23,0.32)))
+u1__plates2 = team(plate(-0.51,1.16,1.45,0.42,1.26,1.54,0.41) | add(plate(0.85,1.00,1.20,1.45,0.61,0.70,0.23)))
+u1__tail = pale(plate(1.32,0.65,0.76,1.78,0.23,0.27,0.14))
+u1__stub = pale(stub(1.8,.28,.3))
+
+# Level 2.
+a2u2__wall = rock(mouth(-.75,1.16,1.7,.62,1,0))
+a2u2__fire = rose(mouth(-.75,1.16,1.7,.62,.66,.06))
+a2u2__plates = crust(plate(-1.05,1.20,1.75,-0.44,1.40,2.05,0.62) | add(plate(0.23,1.30,1.98,0.86,1.25,1.79,0.40)))
+a2u2__plates2 = team(plate(-0.57,1.27,1.90,0.36,1.40,2.07,0.51) | add(plate(0.73,1.19,1.78,1.48,0.71,0.98,0.29)))
+a2u2__tail = pale(plate(1.35,0.75,1.09,1.90,0.23,0.29,0.18))
+a2__stub = pale(stub(1.96,.3,.34))
+
+a2u2__crest = glass(crest(-.42,.42,1.765,.2,.95,-14) | add(crest(.42,.85,1.67,.19,.9,-22)) | add(crest(-.36,1.28,1.265,.16,.75,-38)))
+a2_pump__hammer = crust(box(.66,.46,.36) | move(.06,-1.72,1.2))
+a2_pump__band = team(box(.24,.52,.42) | move(.06,-1.72,1.2))
+a2_pump__handle = glass(cone(.09,.07,.6,segs=4) | move(.06,-1.72,1.66))
+
+# Level 3.
+a3__podwall = rock(side(mouth(-.72,.5,1.0,.3,1,0)))
+a3__podfire = rose(side(mouth(-.72,.5,1.0,.3,.7,.06)))
+a3__pods = team(side(plate(-.95,.52,1.05,-.4,.68,1.3,.3)))
+a3__pods2 = crust(side(plate(-.5,.6,1.2,.1,.62,1.36,.3)))
+a3u3__crest = glass(crest(.45,.35,2.135,.22,1.05,-12) | add(crest(.42,.95,2.06,.2,.95,-26)) | mirror(x) | add(crest(0,1.5,1.7,.17,.75,-44)))
+a3u3__wall = rock(mouth(-.75,1.2,2.06,.7,1,0))
+a3u3__fire = rose(mouth(-.75,1.2,2.06,.7,.66,.06))
+a3u3__plates = crust(plate(-1.05,1.24,2.10,-0.44,1.45,2.50,0.70) | add(plate(0.21,1.37,2.47,0.86,1.31,2.26,0.45)))
+a3u3__plates2 = team(plate(-0.57,1.32,2.33,0.34,1.47,2.57,0.57) | add(plate(0.73,1.26,2.26,1.48,0.77,1.28,0.33)))
+a3u3__tail = pale(plate(1.35,0.81,1.44,1.95,0.23,0.31,0.20))
+
+# Level 4: the plates hover over the glowing body.
+a4__vault = rose(sheet([[(-1.31,-0.86,0.02),(-0.93,-0.29,2.01),(-0.00,-0.06,2.83),(0.93,-0.29,2.01),(1.31,-0.86,0.02)],[(-1.42,-0.20,0.02),(-1.00,0.27,2.28),(-0.00,0.47,3.22),(1.00,0.27,2.28),(1.42,-0.20,0.02)],[(-1.40,0.50,0.02),(-0.99,0.88,2.25),(-0.00,1.03,3.17),(0.99,0.88,2.25),(1.40,0.50,0.02)],[(-1.14,1.10,0.02),(-0.81,1.38,1.79),(-0.00,1.50,2.52),(0.81,1.38,1.79),(1.14,1.10,0.02)],[(-0.27,1.90,0.02),(-0.19,2.09,0.39),(-0.00,2.17,0.54),(0.19,2.09,0.39),(0.27,1.90,0.02)]],t=.1))
+a4__wall = rock(mouth(-.72,1.1,2.4,.78,.96,.12))
+a4__fire = rose(mouth(-.72,1.1,2.4,.78,.62,.2))
+a4_bob__pivot = pivot() | move(0,0,2)
+a4_bob__plates = crust(hover(-1.14,1.45,2.87,-0.56,1.57,3.20,0.80) | add(hover(0.86,1.41,2.93,1.30,1.20,2.31,0.53)))
+a4_bob__plates2 = team(hover(-0.12,1.59,3.36,0.46,1.61,3.36,0.67))
+a4_bob__tail = pale(hover(1.36,1.11,2.15,1.72,0.78,1.33,0.36))
+a4_bob__crest = glass(crest(.62,.78,2.9,.28,1.4,-14) | add(crest(.55,1.55,2.2,.23,1.15,-38)) | mirror(x))

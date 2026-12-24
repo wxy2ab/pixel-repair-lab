@@ -1,0 +1,76 @@
+# title 奇点炮 / Singularity gun
+# The doom tower: a black star that swallows light floats in a thin red ring between five horns, over a flower of plates in
+# army colour with a dark well in its heart. Level 1 is a closed fist; level 2 opens the horns and adds a second ring;
+# level 3 opens them wider and higher, with five fangs under the star; level 4 is the open flower, the star with three
+# rings high above it among floating shards.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+# Black walls whose upward facets are a lighter grey.
+def hull(m) = black(m) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top)
+# A plate of outline p and thickness t with a silver border of width w: field in army colour, in black.
+def plate(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def flag(p,t,w) = plate(p,t,w) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+def muzzle(z) = box(.02,.02,.02) | mat("muzzle", color=(0,0,1)) | move(0,0,z)
+# Army colour without a metal shine, for the petals that would mirror the sun.
+def bright(m) = m | mat("team bright", color=(1,0,1), metallic=.1, roughness=.8, faces="inner")
+# Horns stand between the petals, one petal looks to the front.
+def petals(m) = m | radial(5)
+def horns(m) = m | rot(0,0,36) | radial(5)
+# A horn: a black root up to the elbow b, and a silver blade that runs on from there to a needle point.
+def root(a,b,c) = black(sweep([(-.3,0),(0,-.27),(.3,0),(0,.27)],[a,b,c],scale_end=.7))
+def blade(a,b,c) = edge(sweep([(-.2,0),(0,-.22),(.2,0),(0,.16)],[a,b,c],scale_end=.08))
+# The star: two eight-sided bowls, black; its rings.
+def star(r,z) = black(cone(r*.5,r,r*.8,segs=8) | move(0,0,-r*.4) | add(cone(r,r*.5,r*.8,segs=8) | move(0,0,r*.4))) | move(0,0,z)
+def ring(r,ax,ay,z) = eye(pipe(r,r-.08,.07,segs=6) | rot(ax,ay,0) | move(0,0,z))
+
+# The flower and the well, all levels. The bowl has a dull finish, or one of its sides would mirror the sun.
+def dim(m) = m | mat("dull black", color=(.17,.17,.22), metallic=.5, roughness=.8)
+a1__bowl = dim(cone(1.75,1.15,.6,segs=10) | move(0,0,.3))
+a1__petals = petals(bright(flag([(0,-1.0),(.66,-.12),(.42,.6),(-.42,.6),(-.66,-.12)],.07,.09)) | rot(17,0,0) | move(0,-1.55,.42))
+a1__rim = eye(cyl(1.02,.12,segs=6) | move(0,0,.62))
+a1__well = black(cyl(.88,.12,segs=6) | move(0,0,.65))
+
+# Level 1: a closed fist.
+u1__roots = horns(root((0,-1.62,.24),(0,-2.4,1.05),(0,-2.05,1.7)))
+u1__blades = horns(blade((0,-2.4,1.12),(0,-1.75,2.12),(0,-.5,2.4)))
+u1_bob__star = star(.6,1.5)
+u1_spin__ring = ring(.98,14,8,1.5)
+u1__muzzle = muzzle(1.5)
+
+# Level 2: the horns open, a second ring.
+a2u2__roots = horns(root((0,-1.62,.24),(0,-2.5,1.3),(0,-2.3,2.1)))
+a2u2__blades = horns(blade((0,-2.5,1.4),(0,-2.1,2.7),(0,-.95,3.2)))
+a2u2_bob__star = star(.68,2.0)
+a2u2_spin__ring1 = ring(1.1,16,0,2.0)
+a2u2_spin__ring2 = ring(1.1,-16,14,2.0)
+a2u2__muzzle = muzzle(2.0)
+
+# Level 3: wider and higher, inner petals stand up round the well like a tulip.
+a3__inner = horns(flag([(-.3,0),(.3,0),(.56,.62),(0,1.5),(-.56,.62)],.07,.08) | rot(50,0,0) | rot(0,0,180) | move(0,-.86,.55))
+a3u3__roots = horns(root((0,-1.62,.24),(0,-2.62,1.5),(0,-2.55,2.4)))
+a3u3__blades = horns(blade((0,-2.62,1.6),(0,-2.5,3.0),(0,-1.45,3.8)))
+a3u3_bob__star = star(.76,2.7)
+a3u3_spin__ring1 = ring(1.22,18,0,2.7)
+a3u3_spin__ring2 = ring(1.22,-18,16,2.7)
+a3u3__muzzle = muzzle(2.7)
+
+# Level 4: the open flower with five long fangs between the horns, the star high above with three rings and shards.
+a4__fangs = petals(blade((0,-1.35,.5),(0,-1.95,1.7),(0,-1.3,3.0)))
+a4__roots = horns(root((0,-1.62,.24),(0,-2.72,1.7),(0,-2.8,2.7)))
+a4__blades = horns(blade((0,-2.72,1.8),(0,-2.9,3.4),(0,-2.05,4.7)))
+a4_bob__star = star(.86,3.5)
+a4_spin__ring1 = ring(1.36,30,0,3.5)
+a4_spin__ring2 = ring(1.36,-15,26,3.5)
+a4_spin__ring3 = ring(1.36,-15,-26,3.5)
+a4_spin__shards = ember(cone(.13,0,.36,segs=4) | move(1.75,0,.18) | add(cone(0,.13,.24,segs=4) | move(1.75,0,-.12)) | radial(3) | move(0,0,3.5))
+a4_spin__pivot = pivot() | move(0,0,3.5)
+a4__muzzle = muzzle(3.5)

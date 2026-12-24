@@ -1,0 +1,20 @@
+# title 巨晶 / Giant crystal
+# One huge leaning crystal, 4.5 m high, with smaller ones around it. Its root glows teal through the cracked rock.
+def rock(m) = m | mat("reef rock", color=(.17,.33,.36), roughness=.9)
+def ice(m) = m | mat("crystal", color=(.46,.78,.8), emissive=(.03,.07,.07), metallic=.5, roughness=.25)
+def deep(m) = m | mat("deep crystal", color=(.22,.54,.6), emissive=(.02,.06,.06), metallic=.5, roughness=.25)
+def tipped(m) = m | mat("bright crystal", color=(.8,.97,.94), emissive=(.08,.12,.12), metallic=.5, roughness=.25)
+def glow(m) = m | mat("root light", color=(.25,1,.8), emissive=(.25,1,.8))
+def blob(n,a,b,s) = [(a*(1+.2*sin(rad(137*i*i+71*s)))*cos(rad(360*i/n+12*sin(rad(97*i+53*s)))),b*(1+.2*sin(rad(137*i*i+71*s)))*sin(rad(360*i/n+12*sin(rad(97*i+53*s))))) for i in range(n)]
+# A crystal of n sides that leans t degrees towards heading a.
+def gem(n,r,h,t,a,px,py) = revolve([(r*.72,0),(r,h*.32),(r*.86,h*.74),(0,h)],segs=n) | scale(1,.84,1) | rot(0,0,17) | rot(0,t,0) | rot(0,0,a) | move(px,py,r*.72*sin(rad(t)))
+def spike(r,h,t,a,px,py) = revolve([(r*.72,0),(r,h*.45),(0,h)],segs=5) | rot(0,0,a*.37) | rot(0,t,0) | rot(0,0,a) | move(px,py,r*.72*sin(rad(t)))
+
+_big = gem(6,.88,4.75,20,62,-.3,-.35)
+body__big = ice(_big | bisect(normal=(.16,.4,1),offset=3.2))
+body__tip = tipped(_big | bisect(normal=(-.16,-.4,-1),offset=-3.2))
+body__side = deep(gem(6,.52,3.0,30,188,-.6,.12) | add(gem(6,.44,2.4,36,322,.5,-.45)))
+body__small = ice(spike(.3,1.6,46,258,-.3,-.75) | add(spike(.28,1.4,48,20,.8,.3)) | add(spike(.24,1.2,52,130,-.6,.75)))
+body__root = glow(cone(1.24,.66,.46,segs=6) | move(-.02,-.1,.2))
+body__rock = rock(sweep(blob(9,1.62,1.45,2),[(0,0,0),(0,0,.24)],scale_end=.82))
+body__stones = rock(sweep(blob(5,.42,.38,4),[(-1.2,-.85,0),(-1.15,-.8,.5)],scale_end=.5) | add(sweep(blob(5,.38,.38,6),[(1.3,-.55,0),(1.25,-.52,.44)],scale_end=.5)))

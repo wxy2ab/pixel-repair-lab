@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-20",
+  "game": "star-claw",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "一谷两巢",
+    "en": "One Canyon, Two Hives"
+  }
+}

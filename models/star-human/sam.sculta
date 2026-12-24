@@ -1,0 +1,81 @@
+# title 防空导弹塔 / Missile tower
+# Square missile battery, 3.4 m across the corners of its plinth: box launchers tilted up at the sky, their open fronts full
+# of orange missile noses. Level 1 has one box of four; level 2 two boxes on taller arms; level 3 two white boxes of six
+# with a dish between them; level 4 four boxes, two above two, under a big turning radar.
+def hull(m) = m | mat("hull", color=(.72,.77,.86), metallic=.5, roughness=.42)
+def pale(m) = m | mat("ceramic", color=(.9,.93,.98), metallic=.45, roughness=.35)
+def steel(m) = m | mat("steel", color=(.44,.5,.6), metallic=.6, roughness=.4)
+def dark(m) = m | mat("gunmetal", color=(.16,.19,.26), metallic=.6, roughness=.45)
+def gold(m) = m | mat("gold", color=(.98,.72,.24), metallic=.7, roughness=.3)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def lamp(m) = m | mat("lamp", color=(.62,.93,1), emissive=(.6,.93,1))
+def warm(m) = m | mat("warm lamp", color=(1,.78,.4), emissive=(1,.75,.35))
+def warhead(m) = m | mat("warhead", color=(1,.42,.1), roughness=.5, emissive=(.42,.14,.02))
+def muzzle(p) = box(.02,.02,.02,at=p) | mat("muzzle", color=(0,0,1))
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+# Launcher parts are drawn level, front towards -Y, and then lifted 34 degrees and set down at (k,j,i).
+def aim(m,k,j,i) = m | rot(-34,0,0) | move(k,j,i)
+# Missile noses in the open front (y=-f) of a box, in columns and rows.
+def noses(cols,rows,r,dx,dz,f) = cone(r,0,r*1.9,segs=6) | rot(90,0,0) | array(cols,step=(dx,0,0)) | array(rows,step=(0,0,dz)) | move(-dx/2*(cols-1),-f-r*.8,-dz/2*(rows-1))
+
+# Plinth, all levels.
+a1__pad = dark(extrude2d([(-1.7,-1.1),(-1.1,-1.7),(1.1,-1.7),(1.7,-1.1),(1.7,1.1),(1.1,1.7),(-1.1,1.7),(-1.7,1.1)],0,.18))
+a1__base = hull(box(2.9,2.9,.74) | bevel(vertical,.55) | bevel(top_rim,.3) | move(0,0,.55))
+a1__panels = team(box(1.24,.1,.42) | rot(-45,0,0) | move(0,-1.33,.8) | radial(4))
+a1__feet = steel(box(.5,.62,.44) | bevel(top_rim,.12) | move(0,-1.72,.3) | radial(4) | rot(0,0,45))
+a1__column = steel(cyl(.72,.5,segs=8) | move(0,0,1.1))
+u1__lights = warm(box(.1,.1,.24,at=[(-.68,-1.5,.5),(.68,-1.5,.5)]))
+
+# Level 1: one box of four.
+u1_turret__yoke = steel(cyl(.34,1.84,segs=8,axis=x) | move(0,.2,1.66))
+u1_turret__box = hull(aim(box(1.44,1.7,1.24) | bevel(vertical,.12),0,.1,1.86))
+u1_turret__face = dark(aim(box(1.22,.1,1.06) | move(0,-.86,0),0,.1,1.86))
+u1_turret__noses = warhead(aim(noses(2,2,.21,.56,.5,.9),0,.1,1.86))
+u1_turret__cheeks = team(aim(box(.1,1.2,.9) | move(.76,.08,0) | mirror(x),0,.1,1.86))
+u1_turret__visor = team(aim(box(1.3,1.5,.12) | move(0,-.14,.64),0,.1,1.86))
+u1_turret__muzzles = muzzle([(-.28,-1.02,2.75),(.28,-1.02,2.75)])
+
+# Level 2: a higher neck and two boxes on arms.
+a2__tier = steel(box(1.8,1.8,.5) | bevel(vertical,.4) | bevel(top_rim,.14) | move(0,0,1.16))
+a2__reloads = pale(cyl(.14,1.0,segs=6,axis=x,at=[(0,-1.16,1.04)]) | radial(4) | rot(0,0,45))
+a2__reloadtips = warhead(cone(.15,0,.26,segs=6) | rot(0,90,0) | move(.62,-1.16,1.04) | radial(4) | rot(0,0,45))
+a2u2_turret__neck = dark(box(2.1,.5,.44) | move(0,.2,1.9) | add(cyl(.5,.6,segs=8) | move(0,.2,1.6)))
+a2u2_turret__boxes = hull(aim(box(1.1,1.5,1.06) | bevel(vertical,.1),.84,.1,2.26) | mirror(x))
+a2u2_turret__faces = dark(aim(box(.92,.1,.88) | move(0,-.76,0),.84,.1,2.26) | mirror(x))
+a2u2_turret__noses = warhead(aim(noses(2,2,.17,.42,.4,.8),.84,.1,2.26) | mirror(x))
+a2u2_turret__caps = team(aim(box(1.0,1.4,.12) | move(0,-.12,.55),.84,.1,2.26) | mirror(x))
+a2u2_turret__eye = lamp(box(.34,.4,.3) | bevel(top_rim,.08) | move(0,.1,2.2))
+a2u2_turret__muzzles = muzzle([(-.84,-.86,3.1),(.84,-.86,3.1)])
+
+# Level 3: two white boxes of six and a dish.
+a3__deck = pale(box(2.0,2.0,.4) | bevel(vertical,.44) | bevel(top_rim,.14) | move(0,0,1.56))
+a3__rim = gold(box(2.1,2.1,.1) | bevel(vertical,.46) | move(0,0,1.4))
+a3u3_turret__neck = dark(cyl(.56,.7,segs=8) | move(0,.2,2.0) | add(box(2.2,.5,.5) | move(0,.2,2.3)))
+a3u3_turret__boxes = pale(aim(box(1.1,1.6,1.46) | bevel(vertical,.1),.86,.1,2.62) | mirror(x))
+a3u3_turret__faces = dark(aim(box(.92,.1,1.28) | move(0,-.81,0),.86,.1,2.62) | mirror(x))
+a3u3_turret__noses = warhead(aim(noses(2,3,.17,.42,.4,.85),.86,.1,2.62) | mirror(x))
+a3u3_turret__caps = team(aim(box(1.0,1.5,.12) | move(0,-.12,.75),.86,.1,2.62) | mirror(x))
+a3u3_turret__sides = team(aim(box(.1,1.2,.9) | move(.58,.04,0),.86,.1,2.62) | mirror(x))
+a3u3_turret__mast = steel(cyl(.1,1.0,segs=6) | move(0,.3,2.9))
+a3u3_turret__dish = pale(revolve([(0,0),(.4,.1),(.56,.26),(0,.08)],segs=8) | rot(44,0,0) | move(0,.24,3.4))
+a3u3_turret__horn = gold(cone(.1,0,.34,segs=4) | rot(44,0,0) | move(0,.06,3.58))
+a3u3_turret__muzzles = muzzle([(-.86,-.86,3.5),(.86,-.86,3.5)])
+
+# Level 4: four boxes in two steps under a turning radar.
+a4_turret__frame = steel(side([(-.7,1.6),(.9,1.6),(1.3,3.0),(.9,3.2),(-.4,2.2)],.34))
+a4_turret__low = pale(aim(box(1.14,1.4,1.0) | bevel(vertical,.1),.86,-.3,2.3) | mirror(x))
+a4_turret__high = pale(aim(box(1.14,1.4,1.0) | bevel(vertical,.1),.86,.52,3.24) | mirror(x))
+a4_turret__facesl = dark(aim(box(.96,.1,.82) | move(0,-.71,0),.86,-.3,2.3) | mirror(x))
+a4_turret__facesh = dark(aim(box(.96,.1,.82) | move(0,-.71,0),.86,.52,3.24) | mirror(x))
+a4_turret__nosesl = warhead(aim(noses(2,2,.18,.44,.4,.75),.86,-.3,2.3) | mirror(x))
+a4_turret__nosesh = warhead(aim(noses(2,2,.18,.44,.4,.75),.86,.52,3.24) | mirror(x))
+a4_turret__caps = team(aim(box(1.04,1.3,.12) | move(0,-.12,.52),.86,.52,3.24) | mirror(x))
+a4_turret__sides = team(aim(box(.1,1.0,.7) | move(.6,.04,0),.86,-.3,2.3) | mirror(x))
+a4_turret__lips = team(aim(box(1.04,.4,.12) | move(0,-.57,.52),.86,-.3,2.3) | mirror(x))
+a4_turret__mast = pale(cone(.3,.16,1.9,segs=8) | move(0,0,3.3))
+a4_spin__axis = pivot() | move(0,0,4.4)
+a4_spin__radar = team(side([(-.3,4.2),(.02,4.2),(.12,4.44),(.02,4.76),(-.3,4.76),(-.12,4.44)],.8))
+a4_spin__grid = lamp(box(1.3,.05,.12,at=[(0,-.19,4.36),(0,-.19,4.56)]))
+a4_turret__muzzles = muzzle([(-.86,-1.16,3.1),(.86,-1.16,3.1),(-.86,-.34,4.05),(.86,-.34,4.05)])

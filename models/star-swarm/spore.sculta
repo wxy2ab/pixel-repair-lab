@@ -1,0 +1,83 @@
+# title 孢子炮虫 / Spore mortar
+# A slow sea snail, 2.3 m long and 1.9 m high. Its coiled shell in army colour with a dark keel rises at the front
+# into a wide bone-rimmed mortar full of glowing spores; two frilled skirts ripple along the ground on crawla and crawlb.
+# Level 4 opens a ring of petals with golden tips around the swollen spore mass, like a sea anemone, grows two spore tubes
+# on the shell and a scalloped crest along the coil.
+# Palette of the swarm, the same block in every file of this folder.
+def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
+def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
+def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def bulb(m) = m | mat("lantern skin", color=(.6,1,.34), emissive=(.5,.82,.28))
+def honey(m) = m | mat("golden broth", color=(1,.7,.24), emissive=(.8,.5,.13))
+def foam(m) = m | mat("foam", color=(1,.88,.56), emissive=(1,.88,.56))
+def veil(m) = m | mat("violet veil", color=(.6,.44,.9), emissive=(.15,.1,.24))
+def plasma(m) = m | mat("plasma glow", color=(.66,.42,1), emissive=(.66,.42,1))
+def gilt(m) = m | mat("bone gold", color=(1,.8,.36), emissive=(.38,.27,.08), metallic=.6, roughness=.3)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def teamdark(m) = m | mat("teamdark", color=(.5,0,.5), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: egg, bead, dome and gem are cheap round bodies, oval() is a ring for lofts, ngon() a profile for sweeps.
+def egg(rx,ry,rz,n=8) = revolve([(0,-1),(.72,-.68),(1,0),(.72,.68),(0,1)],segs=n) | scale(rx,ry,rz)
+def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
+def dome(rx,ry,rz,n=8) = revolve([(1,0),(.8,.6),(0,1)],segs=n) | scale(rx,ry,rz)
+def gem(r,n=5) = revolve([(0,-r),(r,0),(0,r)],segs=n)
+def oval(cx,cy,rx,ry) = [(cx-rx*sin(i*pi/8), cy+ry*cos(i*pi/8)) for i in range(16)]
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+
+# Foot, neck and head with eyes on stalks.
+body__foot = husk(loft([(-1.1,oval(0,.12,.08,.06)),(-.5,oval(0,.22,.34,.17)),(.2,oval(0,.25,.4,.21)),(.75,oval(0,.3,.26,.2)),(1.02,oval(0,.42,.16,.15))],segs=8) | rot(90,0,0))
+body__stalks = husk(sweep(ngon(.055,4),[(.08,-.94,.5),(.2,-1.06,.72),(.25,-1.1,.9)],scale_end=.7) | mirror(x))
+body__eyes = acid(bead(.1,.1,.1) | move(.25,-1.1,.95) | mirror(x))
+def frill(a,b,wave,first) = [((1+wave*cos(i*pi+first))*a*sin(i*pi/8), (1+wave*cos(i*pi+first)*.6)*b*cos(i*pi/8)) for i in range(16)]
+crawla__skirt = coral(extrude2d(frill(.56,1.14,.09,0),.02,.08))
+crawlb__skirt = husk(extrude2d(frill(.47,1.02,.09,pi),.08,.15))
+
+# Coiled shell in the YZ plane, three quarters of a turn: over the back, down behind, and up at the front.
+def phi(i) = (90 - i*45)*pi/180
+def far(i) = .3 + .046*i
+def coil(profile,grow) = sweep(profile, [(0, .26+far(i)*cos(phi(i)), .82+far(i)*sin(phi(i))) for i in range(7)], scale_end=grow)
+body__shell = team(coil(ngon(.24,8),1.5))
+body__umbo = husk(egg(.27,.34,.34) | move(0,.26,.84))
+body__keel = ridge(coil([(-.17,-.14),(-.11,-.265),(.11,-.265),(.17,-.14)],1.5) | move(0,-.26,-.82) | rot(1.5,0,0) | move(0,.26,.82))
+def knob(i,long) = cone(.09,0,long,segs=4,z0=-.02) | rot(-i*45,0,0) | move(0,.26+(far(i)+.25+.02*i)*cos(phi(i)),.82+(far(i)+.25+.02*i)*sin(phi(i)))
+u3__knobs = ivory(knob(.05,.24) | add(knob(.6,.26)) | add(knob(1.4,.24)) | add(knob(2.2,.2)))
+body__spores = acid(gem(.1,6) | move(.27,.24,.88) | add(gem(.07,6) | move(.26,.44,.72)) | mirror(x))
+
+# The mortar: last length of the shell, a bone rim, glow inside.
+gun__pivot = pivot() | move(0,-.3,.8)
+gun__barrel = husk(sweep(ngon(.36,8),[(0,-.32,.72),(0,-.36,1.06),(0,-.46,1.4)],scale_end=1.14))
+gun__stripe = team(revolve([(.38,0),(.46,.05),(.47,.2),(.41,.26)],segs=8) | rot(8,0,0) | move(0,-.36,.96))
+u3_gun__pivot = pivot() | move(0,-.3,.8)
+u3_gun__rim = ivory(revolve([(.38,0),(.53,.2),(.49,.32),(.38,.24),(0,.12)],segs=8) | rot(18,0,0) | move(0,-.44,1.32))
+u3_gun__spores = acid(revolve([(.37,0),(.24,.1),(0,.15)],segs=8) | rot(18,0,0) | move(0,-.51,1.52))
+u3_gun__muzzle = muzzle() | move(0,-.64,1.9)
+
+# Level 4: the mouth opens like a sea anemone, eight petals with golden tips around a swollen, glowing mass of spores.
+def far3(dx,dy,dz) = sqrt(dx*dx+dy*dy+dz*dz)
+def thorn(r,px,py,pz,dx,dy,dz) = cone(r,0,far3(dx,dy,dz),segs=4,z0=0) | rot(acos(dz/far3(dx,dy,dz))*180/pi,0,atan2(dx,-dy)*180/pi) | move(px,py,pz)
+def mouth(m) = m | rot(18,0,0) | move(0,-.44,1.32)
+def petal(i,r,h) = (r*cos(i*pi/8),r*sin(i*pi/8),h)
+def tip(i) = .8+.14*cos(i*pi)
+a4_gun__pivot = pivot() | move(0,-.3,.8)
+a4_gun__petals = team(mouth(sheet([[petal(i,.47,.14) for i in range(16)],[petal(i,tip(i),.27+.09*cos(i*pi)) for i in range(16)]],t=.06,closed=true)))
+a4_gun__tips = gilt(mouth(thorn(.06,.8,0,.32,.36,0,.16) | radial(8)))
+a4_gun__rim = gilt(mouth(revolve([(.38,0),(.54,.18),(.51,.33),(.4,.26),(0,.14)],segs=8)))
+a4_gun__spores = acid(mouth(revolve([(.42,.2),(.42,.36),(.27,.54),(0,.62)],segs=8)))
+a4_gun__muzzle = muzzle() | move(0,-.7,2.02)
+# Two spore tubes on the flanks of the shell.
+def flank(m) = m | rot(-14,36,0) | move(.22,.4,.98) | mirror(x)
+a4__tubes = husk(flank(cone(.13,.22,.6,segs=6,z0=0)))
+a4__lips = gilt(flank(cone(.23,.29,.13,segs=6,z0=.54)))
+a4__buds = acid(flank(bead(.21,.21,.17) | move(0,0,.7)))
+# The keel grows into a crest that follows the coil, scalloped and swept back, a golden quill on every peak.
+def coiled(i,r) = (0,.26+r*cos(phi(i)),.82+r*sin(phi(i)))
+def high(j) = .3+.42*sin(j*pi/6)+.1*cos(j*pi)
+a4__crest = team(sheet([[coiled(j*.5,far(j*.5)+.16) for j in range(7)],[coiled(j*.5+.12,far(j*.5)+high(j)) for j in range(7)]],t=.07))
+def quill(j) = cone(.075,0,.4,segs=4,z0=-.1) | rot(-j*22.5-5.4,0,0) | move(0,.26+(far(j*.5)+high(j))*cos(phi(j*.5+.12)),.82+(far(j*.5)+high(j))*sin(phi(j*.5+.12)))
+a4__quills = gilt(quill(0) | add(quill(2)) | add(quill(4)))

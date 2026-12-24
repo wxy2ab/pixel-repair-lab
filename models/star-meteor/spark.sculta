@@ -1,0 +1,77 @@
+# title 星火儿 / Sparkling
+# A little stone spirit, 1.5 m: a big round head under an acorn cap in army colour with crystals bursting out of its top, two
+# bright eyes, a glowing heart in the chest and a round shell on the back. Both hands hold a small comet. Level 2 adds big
+# stone shoulders, level 3 a tall fan of crystals behind the head, level 4 a floating crown and a comet as large as the head.
+# Palette of the Meteor Folk, the same block in every file of this folder; ice is a crystal large enough to show facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.1,.25,.3), metallic=.5, roughness=.3)
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: stone, bead and gem are round to pointed bodies of the given half sizes, shard is a splinter r wide and h long that
+# stands on its foot, blade a flat one, ngon a profile for sweeps. twinkle is the four-pointed star that all of them wear
+# where the rock has cracked over the heart; it faces -Y.
+def stone(a,b,c,n=7) = revolve([(.55,-1),(.96,-.4),(1,.3),(.55,1)],segs=n) | scale(a,b,c)
+def bead(a,b,c) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=6) | scale(a,b,c)
+def gem(a,b,c) = revolve([(0,-1),(1,0),(0,1)],segs=6) | scale(a,b,c)
+def shard(r,h) = cone(r,0,h,segs=5,z0=0)
+def blade(r,t,h) = revolve([(.5,0),(1,.55),(0,1)],segs=6) | scale(r,t,h)
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+def twinkle(w,h) = extrude2d([(0,h),(.24*w,.24*h),(w,0),(.24*w,-.24*h),(0,-h),(-.24*w,-.24*h),(-w,0),(-.24*w,.24*h)],0,.06) | rot(90,0,0)
+
+# Legs, hips at .32.
+def foot(x) = revolve([(.13,0),(.16,.07),(.1,.3)],segs=6) | scale(1,1.2,1) | move(x,-.02,0)
+legl__foot = rock(foot(.15))
+legl__pivot = pivot() | move(.15,0,.34)
+legr__foot = rock(foot(-.15))
+legr__pivot = pivot() | move(-.15,0,.34)
+
+# Body, face and heart.
+body__trunk = rock(revolve([(.18,.2),(.27,.32),(.27,.5),(.17,.64)],segs=8) | rot(0,0,22.5))
+body__heart = rose(gem(.09,.08,.11) | move(0,-.26,.45))
+body__cracks = crystal(twinkle(.17,.25) | move(0,-.215,.45))
+body__head = crust(revolve([(.17,.57),(.33,.7),(.36,.88),(.29,1.08),(.2,1.17)],segs=8) | rot(0,0,22.5) | scale(1,.95,1))
+body__eyes = star(bead(.065,.06,.1) | move(.135,-.305,.83) | mirror(x))
+body__cap = team(revolve([(.35,.92),(.395,.97),(.37,1.06),(.3,1.11)],segs=8) | rot(0,0,22.5) | scale(1,.96,1))
+body__tuft = crystal(shard(.1,.34) | move(0,0,1.12) | add(shard(.08,.26) | rot(0,38,0) | move(.1,0,1.12) | radial(5) | rot(0,0,18)))
+# The shell, a dome that lies on the back, with a pale rim and three stars.
+def back(m) = m | rot(-62,0,0) | move(0,.17,.56)
+body__rim = pale(back(cone(.37,.35,.08,segs=8) | rot(0,0,22.5) | scale(1,1.2,1)))
+body__shell = team(back(revolve([(.33,0),(.29,.13),(.17,.24),(0,.28)],segs=8) | rot(0,0,22.5) | scale(1,1.2,1)))
+body__spots = crystal(back(gem(.055,.07,.05) | move(0,.2,.23) | add(gem(.055,.07,.05) | move(.13,-.08,.24)) | add(gem(.055,.07,.05) | move(-.13,-.08,.24))))
+
+gun__pivot = pivot() | move(0,0,.55)
+gun__arms = rock(sweep(ngon(.07,5),[(.26,.0,.54),(.31,-.24,.42),(.15,-.44,.4)],scale_end=.9) | mirror(x))
+gun__hands = pale(gem(.09,.09,.08) | move(.14,-.48,.4) | mirror(x))
+u3_gun__pivot = pivot() | move(0,0,.55)
+u3_gun__comet = star(bead(.12,.12,.12) | move(0,-.55,.46))
+u3_gun__trail = crystal(shard(.09,.28) | rot(8,0,0) | move(0,-.55,.5) | add(shard(.06,.22) | rot(8,38,0) | move(.05,-.55,.5) | mirror(x)))
+u3_gun__muzzle = muzzle() | move(0,-.69,.46)
+
+# Level 2: big stone shoulders with a plate in army colour on top.
+a2__shoulders = crust(stone(.21,.22,.18) | rot(0,18,0) | move(.44,.02,.62) | mirror(x))
+a2__caps = team(revolve([(.18,0),(.13,.09),(.04,.13)],segs=7) | rot(0,18,0) | move(.48,.02,.74) | mirror(x))
+a2__studs = crystal(shard(.07,.3) | rot(0,62,0) | move(.56,.02,.66) | mirror(x))
+
+# Level 3: a tall fan of crystals behind the head.
+def ray(turn,h) = blade(.12,.05,h) | rot(0,turn,0) | rot(-12,0,0) | move(0,.34,.72)
+a3__fan = crystal(ray(0,1.2) | add(ray(44,.92)) | add(ray(-44,.92)))
+a3__fan2 = ice(ray(22,1.1) | move(0,.03,0) | add(ray(-22,1.1) | move(0,.03,0)))
+a3__root = rock(stone(.2,.12,.14) | move(0,.36,.76))
+
+# Level 4: a floating crown and a great comet.
+a4_tail__pivot = pivot() | move(0,0,1.6)
+a4_tail__ring = star(sweep([(-.035,-.04),(.035,-.04),(0,.04)],[(.36*cos(i*pi/4),.36*sin(i*pi/4),1.56) for i in range(8)],closed=true))
+a4_tail__crown = rose(shard(.075,.3) | rot(0,14,0) | move(.35,0,1.56) | radial(6))
+a4_gun__pivot = pivot() | move(0,0,.55)
+a4_gun__core = star(bead(.2,.2,.2) | move(0,-.62,.5))
+a4_gun__rays = rose(shard(.09,.26) | rot(0,90,0) | move(.13,0,0) | radial(6) | rot(90,0,0) | move(0,-.6,.5))
+a4_gun__trail = crystal(shard(.12,.46) | rot(4,0,0) | move(0,-.58,.58) | add(shard(.09,.38) | rot(4,40,0) | move(.1,-.58,.56) | mirror(x)))
+a4_gun__muzzle = muzzle() | move(0,-.86,.5)

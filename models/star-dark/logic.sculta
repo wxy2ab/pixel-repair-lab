@@ -1,0 +1,61 @@
+# title 算法核心 / Logic core
+# A black cube on a chip with silver pins, cut unevenly into smaller cubes with red light in the cuts. Level 1 is one low
+# storey of four; level 2 cuts a second storey and gets cooling fins at its sides; level 3 pushes the parts away from a
+# glowing heart; level 4 has let the heart go: a great cube floats on its corner above the open box.
+def black(m) = m | mat("black", color=(.13,.13,.17), metallic=.7, roughness=.35)
+def gun(m) = m | mat("gunmetal", color=(.27,.28,.35), metallic=.65, roughness=.4)
+def edge(m) = m | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3)
+def copper(m) = m | mat("copper", color=(.62,.27,.18), metallic=.7, roughness=.4)
+def eye(m) = m | mat("eye", color=(1,.2,.12), emissive=(1,.18,.1))
+def ember(m) = m | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.5, roughness=.4)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), metallic=.4, roughness=.5)
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+# Black walls whose upward facets are a lighter grey.
+def hull(m) = black(m) | mat("slate", color=(.4,.42,.5), metallic=.65, roughness=.38, faces=top)
+# A plate of outline p and thickness t with a silver border of width w: field in army colour, in black.
+def plate(p,t,w) = black(extrude2d(p,0,t) | inset(top,w,depth=.03)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim")
+def flag(p,t,w) = plate(p,t,w) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces="inner")
+def side(p,w) = extrude2d(p,-w,w) | rot(90,0,90)
+def front(p,w) = extrude2d(p,-w,w) | rot(90,0,0)
+# Everything is built square and turned by 45 degrees, so that an edge looks to the front.
+def turned(m) = m | rot(0,0,45)
+# A cube from (a,c) to (b,d), of height h, standing at z: army colour on top, silver frames on top and on both front sides.
+def cell(a,b,c,d,z,h) = flag([(a,c),(b,c),(b,d),(a,d)],h,.08) | inset(front,.07,depth=.03) | inset(left,.07,depth=.03) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim") | move(0,0,z)
+# A slab of light from (a,c) to (b,d) at z, .16 high, on which an upper cube seems to float.
+def glow(a,b,c,d,z) = eye(extrude2d([(a,c),(b,c),(b,d),(a,d)],0,.16) | move(0,0,z))
+
+a1__chip = turned(hull(box(2.8,2.8,.24) | move(0,0,.12)))
+a1__pins = turned(edge(box(.26,.4,.14) | move(.8,-1.52,.09) | add(box(.26,.4,.14) | move(0,-1.52,.09)) | add(box(.26,.4,.14) | move(-.8,-1.52,.09)) | radial(4)))
+
+# Levels 1 and 2: four cubes, close together.
+u2__cells = turned(cell(-.25,1.2,-.25,1.2,.2,1.5) | add(cell(-.25,1.2,-1.2,-.38,.2,1.05)) | add(cell(-1.2,-.38,-.25,1.2,.2,.8)) | add(cell(-1.2,-.38,-1.2,-.38,.2,.5)))
+u2__slits = turned(eye(box(.06,.9,.12) | move(1.2,.48,1.2) | add(box(.9,.06,.12) | move(.48,1.2,1.2))))
+u2__seams = turned(eye(box(.1,2.3,.76) | move(-.315,0,.5) | add(box(2.3,.1,.62) | move(0,-.315,.42))))
+
+# Level 2: a second storey, cooling fins.
+a2u2__upper = turned(cell(.3,1.2,.3,1.2,1.84,.62) | add(cell(.42,1.2,-1.2,-.5,1.39,.5)))
+a2u2__glow = turned(glow(.38,1.12,.38,1.12,1.69) | add(glow(.5,1.12,-1.12,-.58,1.24)))
+a2__fins = turned(gun(box(.42,.09,1.5) | move(1.56,.34,.75) | add(box(.42,.09,1.5) | move(1.56,.0,.75)) | add(box(.42,.09,1.5) | move(1.56,-.34,.75)) | add(box(.42,.09,1.5) | move(1.56,-.68,.75)) | add(box(.42,.09,1.5) | move(1.56,.68,.75)) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces=top)))
+
+# Level 3: pushed apart round a glowing heart, the upper cubes slide outwards.
+a3__cells = turned(cell(.42,1.38,.42,1.38,.2,1.5) | add(cell(.42,1.38,-1.38,-.42,.2,1.1)) | add(cell(-1.38,-.42,.42,1.38,.2,1.0)) | add(cell(-1.38,-.42,-1.38,-.42,.2,.5)))
+a3u3__floor = turned(eye(box(.6,2.7,.1) | move(0,0,.25) | add(box(2.7,.6,.1) | move(0,0,.25))))
+a3__slits = turned(eye(box(.06,.6,.12) | move(1.38,.9,1.3) | add(box(.6,.06,.12) | move(.9,1.38,1.3))))
+a3u3__upper = turned(cell(.62,1.62,.62,1.62,1.9,.95) | add(cell(.6,1.56,-1.56,-.6,1.5,.5)) | add(cell(-1.56,-.6,.6,1.56,1.4,.7)))
+a3u3__glow = turned(glow(.72,1.3,.72,1.3,1.72) | add(glow(.7,1.3,-1.3,-.7,1.32)) | add(glow(-1.3,-.7,.7,1.3,1.22)))
+def lantern(s) = black(box(s,s,s) | inset(top,.08,depth=.03) | inset(front,.08,depth=.03) | inset(left,.08,depth=.03)) | mat("ember", color=(1,.48,.3), emissive=(1,.42,.24), faces="inner")
+a3u3_bob__heart = turned(lantern(.68) | move(0,0,1.2))
+a3u3_bob__pivot = pivot() | move(0,0,1.2)
+
+# Level 4: the great cube, cut into eight, floats tilted above beams of light, small cubes on their way round it.
+def bits(s,g) = box(s,s,s) | inset(top,.07,depth=.03) | inset(right,.07,depth=.03) | inset(back,.07,depth=.03) | move(s*.5+g*.5,s*.5+g*.5,s*.5+g*.5) | mirror(x) | mirror(y) | mirror(z)
+def tilted(m) = m | rot(0,0,45) | rot(-15,10,0) | move(0,0,3.08)
+a4_bob__cube = tilted(black(bits(.68,.14)) | mat("team", color=(1,0,1), metallic=.5, roughness=.4, faces=top) | mat("edge", color=(.56,.58,.66), metallic=.7, roughness=.3, faces="rim"))
+a4_bob__light = tilted(eye(box(1.32,1.32,1.32)))
+a4_bob__pivot = pivot() | move(0,0,3.08)
+a4_spin__bits = ember(box(.22,.22,.22) | rot(0,0,45) | rot(54.74,0,0) | move(1.5,0,0) | radial(3) | move(0,0,3.3))
+a4_spin__pivot = pivot() | move(0,0,3.3)
+a4__floor = turned(eye(box(.2,2.7,.1) | move(0,0,.25) | add(box(2.7,.2,.1) | move(0,0,.25))))
+a4__well = turned(ember(box(.72,.72,.14) | move(0,0,.3)))
+a4__beams = turned(ember(box(.05,.05,1.9) | move(.33,0,1.3) | radial(4)))

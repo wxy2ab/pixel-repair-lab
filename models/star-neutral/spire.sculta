@@ -1,0 +1,20 @@
+# title 玄武岩尖峰 / Basalt spire
+# A jagged basalt needle, 5 m high, that burst in two: embers still glow in the split between the tall half and the broken
+# one. Splinters lean around its foot, and pale dust lies on the broken top.
+def basalt(m) = m | mat("basalt", color=(.27,.24,.35), roughness=.8)
+def slate(m) = m | mat("lighter basalt", color=(.38,.34,.46), roughness=.8)
+def dust(m) = m | mat("pale dust", color=(.6,.52,.58), roughness=.95)
+def ember(m) = m | mat("ember", color=(1,.42,.1), emissive=(.9,.34,.08))
+# A ragged ring of n corners, a by b wide; s picks another shape.
+def blob(n,a,b,s) = [(a*(1+.2*sin(rad(137*i*i+71*s)))*cos(rad(360*i/n+12*sin(rad(97*i+53*s)))),b*(1+.2*sin(rad(137*i*i+71*s)))*sin(rad(360*i/n+12*sin(rad(97*i+53*s))))) for i in range(n)]
+# A splinter r thick and h long that leans t degrees towards heading a.
+def shard(r,h,s,t,a,px,py) = sweep(blob(5,r,r*.86,s),[(0,0,0),(0,0,h)],scale_end=.16) | rot(0,t,0) | rot(0,0,a) | move(px,py,r*.8*sin(rad(t)))
+
+body__tall = basalt(sweep(blob(6,.92,.86,1),[(-.44,.1,0),(-.6,.16,1.5),(-.36,.02,3.1),(-.1,0,5.0)],scale_end=.05))
+_short = sweep(blob(6,.8,.84,3),[(.66,-.06,0),(.86,-.12,1.9),(1.06,-.04,4.1)],scale_end=.4)
+body__short = slate(_short | bisect(normal=(.6,-.4,1),offset=3.5))
+body__shortcap = dust(_short | bisect(normal=(.6,-.4,1),offset=3.68) | bisect(normal=(-.6,.4,-1),offset=-3.5))
+body__ember = ember(sweep([(-.5,-.16),(.46,-.2),(.5,.14),(-.44,.2)],[(.06,0,.1),(.13,0,1.6),(.36,0,3.6)],scale_end=.05))
+body__shards = slate(shard(.36,1.9,3,22,205,-1.12,-.35) | add(shard(.32,1.4,5,30,300,.3,-.98)) | add(shard(.38,2.1,7,18,80,.16,.98)))
+body__splinters = basalt(shard(.28,1.1,2,40,250,-.5,-1.05) | add(shard(.32,1.3,4,36,350,1.46,-.3)) | add(shard(.26,1.0,6,42,140,-1.2,.7)))
+body__clods = slate(shard(.3,.5,8,14,20,1.2,-1.05) | add(shard(.26,.42,9,20,200,-1.6,-.05)))

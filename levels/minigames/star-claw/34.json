@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-34",
+  "game": "star-claw",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "万家灯火",
+    "en": "A Thousand Windows"
+  }
+}

@@ -1,0 +1,26 @@
+# title 卷叶蕨 / Curled fern
+# A big alien fern, 2.4 m high: five arching fronds, each with four pairs of pointed blue-green leaflets that droop a
+# little to both sides. Their violet stems curl in at the end round a tiny light. It sways.
+def stem(m) = m | mat("stem", color=(.45,.33,.45), roughness=.85)
+def leaf(m) = m | mat("leaflets", color=(.33,.56,.52), roughness=.85)
+def spark(m) = m | mat("tiny light", color=(.6,1,.86), emissive=(.35,.8,.62))
+# One frond in the plane of X and Z: its stem, its leaflets and its light, then grown s times as large towards heading a.
+def rib() = sweep([(-.07,-.05),(.07,-.05),(0,.09)],[(.07,0,.01),(.2,0,.95),(.62,0,1.75),(1.2,0,2.14),(1.68,0,1.96),(1.72,0,1.58),(1.42,0,1.46)],scale_end=.5)
+# Two leaflets w wide to either side that share l metres of the stem from (x, z) on, where it leans by t degrees.
+def pair(w,l,t,x,z) = cone(1,0,2.236,segs=3,z0=0) | rot(0,204.095,0) | move(.913,0,2.041) | scale(.11,w/.866,l/2.449) | rot(0,t,0) | move(x,0,z)
+def fan() = pair(.4,.42,20,.17,.72) | add(pair(.56,.46,27,.33,1.17)) | add(pair(.56,.46,42,.55,1.6)) | add(pair(.42,.42,58,.9,1.94))
+def drop() = cone(0,.11,.17,segs=4) | move(1.38,0,1.48)
+def grow(m,s,a) = m | scale(s) | rot(0,0,a)
+
+sway__pivot = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+sway__rib1 = stem(grow(rib(),1.08,10))
+sway__rib2 = stem(grow(rib(),.86,84))
+sway__rib3 = stem(grow(rib(),1.1,152))
+sway__rib4 = stem(grow(rib(),.92,226))
+sway__rib5 = stem(grow(rib(),.78,298))
+sway__fan1 = leaf(grow(fan(),1.08,10))
+sway__fan2 = leaf(grow(fan(),.86,84))
+sway__fan3 = leaf(grow(fan(),1.1,152))
+sway__fan4 = leaf(grow(fan(),.92,226))
+sway__fan5 = leaf(grow(fan(),.78,298))
+sway__sparks = spark(grow(drop(),1.08,10) | add(grow(drop(),.86,84)) | add(grow(drop(),1.1,152)) | add(grow(drop(),.92,226)) | add(grow(drop(),.78,298)))

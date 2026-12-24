@@ -1,0 +1,15 @@
+# title 空投舱 / Drop pod
+# A drop pod of the humans, 1.6 m high and standing on its heat shield, door towards -Y: pale tapered hull, golden cap,
+# three braking fins in army colour and a lit door.
+def hull(m) = m | mat("hull", color=(.76,.81,.89), roughness=.5)
+def gun(m) = m | mat("gunmetal", color=(.17,.2,.27), metallic=.5, roughness=.5)
+def gold(m) = m | mat("gold", color=(1,.74,.26), metallic=.6, roughness=.35)
+def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
+def lamp(m) = m | mat("door light", color=(1,.8,.44), emissive=(1,.76,.36))
+
+body__shield = gun(cone(.42,.58,.26,segs=6) | move(0,0,.13))
+body__hull = hull(revolve([(.5,.26),(.48,.62),(.27,1.34)],segs=6))
+body__cap = gold(cone(.31,.13,.24,segs=6) | move(0,0,1.44))
+body__fins = team(extrude2d([(.3,.5),(.72,.34),(.72,.66),(.4,1.24),(.2,1.3)],-.05,.05) | rot(90,0,0) | radial(3) | rot(0,0,90))
+body__door = gun(box(.4,.1,.6) | rot(-14,0,0) | move(0,-.43,.68))
+body__light = lamp(box(.24,.1,.26) | rot(-14,0,0) | move(0,-.44,.76))

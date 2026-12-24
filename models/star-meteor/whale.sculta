@@ -1,0 +1,87 @@
+# title 银河鲸 / Galaxy whale
+# A great whale of indigo stone, 7.9 m long and 5.3 m across its fins: a pale grooved jaw, shell plates in army colour on both
+# sides of a crest of crystals, a band of glowing stars along each flank, long fins and flukes edged with glass. Level 4
+# blows a fountain of light, lifts the crest into a range of peaks, trails ribbons and swims through a halo of shards.
+# Palette of the Meteor Folk, the same block in every file of this folder; ice is a crystal large enough to show facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.1,.25,.3), metallic=.5, roughness=.3)
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: stone, bead and gem are round to pointed bodies of the given half sizes, shard is a splinter r wide and h long that
+# stands on its foot, blade a flat one, ngon a profile for sweeps. twinkle is the four-pointed star that all of them wear
+# where the rock has cracked over the heart; it faces -Y.
+def stone(a,b,c,n=7) = revolve([(.55,-1),(.96,-.4),(1,.3),(.55,1)],segs=n) | scale(a,b,c)
+def bead(a,b,c) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=6) | scale(a,b,c)
+def gem(a,b,c) = revolve([(0,-1),(1,0),(0,1)],segs=6) | scale(a,b,c)
+def shard(r,h) = cone(r,0,h,segs=5,z0=0)
+def blade(r,t,h) = revolve([(.5,0),(1,.55),(0,1)],segs=6) | scale(r,t,h)
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+def twinkle(w,h) = extrude2d([(0,h),(.24*w,.24*h),(w,0),(.24*w,-.24*h),(0,-h),(-.24*w,-.24*h),(-w,0),(-.24*w,.24*h)],0,.06) | rot(90,0,0)
+
+# The body is a skin over stations along y; w and h are its half width and half height there, c the height of its middle.
+def ring(w,h,c,n) = [(w*sin(i*2*pi/n),-c-h*cos(i*2*pi/n)) for i in range(n)]
+def along(m) = m | rot(-90,0,0)
+# A row of points on that skin, k above it, from a to b degrees off the back.
+def skin(y,w,h,c,k,a,b) = [((w+k)*sin(rad(a+(b-a)*i/2)),y,c+(h+k)*cos(rad(a+(b-a)*i/2))) for i in range(3)]
+body__hull = crust(along(loft([(-3.72,ring(.26,.15,1.14,12)),(-3.6,ring(.5,.3,1.14,12)),(-3.3,ring(.92,.6,1.04,12)),(-2.6,ring(1.28,.86,1.06,12)),(-1.5,ring(1.46,1.0,1.08,12)),(-.3,ring(1.36,.98,1.1,12)),(.8,ring(1.04,.78,1.16,12)),(1.8,ring(.62,.5,1.22,12)),(2.6,ring(.3,.26,1.26,12))])))
+body__jaw = pale(along(loft([(-3.85,ring(.28,.1,.69,10)),(-3.73,ring(.52,.21,.69,10)),(-3.4,ring(.96,.5,.74,10)),(-2.6,ring(1.32,.7,.74,10)),(-1.4,ring(1.42,.72,.74,10)),(-.2,ring(1.16,.6,.76,10)),(.9,ring(.6,.32,.84,10))])))
+def groove(a) = sweep(ngon(.05,3),[(.98*sin(rad(a)),-3.36,.77-.52*cos(rad(a))),(1.32*sin(rad(a)),-2.6,.77-.71*cos(rad(a))),(1.42*sin(rad(a)),-1.4,.77-.73*cos(rad(a))),(1.16*sin(rad(a)),-.2,.79-.61*cos(rad(a)))])
+body__grooves = rock(groove(14) | add(groove(36)) | add(groove(58)) | mirror(x))
+body__lids = rock(bead(.13,.26,.22) | move(1.05,-2.92,1.36) | mirror(x))
+body__eyes = star(gem(.13,.17,.15) | move(1.12,-2.95,1.36) | mirror(x))
+body__sign = crystal(twinkle(.3,.46) | scale(1,1.4,1) | rot(-62,0,0) | move(0,-3.08,1.62))
+body__heart = rose(gem(.16,.2,.13) | rot(28,0,0) | move(0,-3.12,1.68))
+body__plates1 = team(sheet([skin(-2.7,1.23,.82,1.05,.04,22,46),skin(-2.34,1.34,.9,1.06,.1,17,56),skin(-1.94,1.41,.96,1.07,.15,20,50)],t=.07) | mirror(x))
+body__plates2 = team(sheet([skin(-1.78,1.43,.97,1.07,.04,20,50),skin(-1.28,1.45,1.0,1.08,.1,15,60),skin(-.78,1.41,.99,1.09,.15,20,52)],t=.07) | mirror(x))
+body__plates3 = team(sheet([skin(-.62,1.4,.99,1.09,.04,20,50),skin(-.12,1.3,.95,1.11,.1,16,60),skin(.36,1.17,.87,1.14,.15,21,52)],t=.07) | mirror(x))
+body__plates4 = team(sheet([skin(.52,1.13,.84,1.14,.04,21,50),skin(.94,.98,.74,1.17,.1,18,56),skin(1.34,.82,.63,1.19,.14,24,48)],t=.07) | mirror(x))
+# Stars along the flanks.
+body__band = crystal(sweep(ngon(.08,4),[(1.16,-2.72,1.3),(1.35,-2.0,1.4),(1.42,-1.3,1.42),(1.34,-.3,1.42),(1.03,.8,1.42),(.64,1.8,1.38),(.34,2.5,1.34)],scale_end=.4) | mirror(x))
+body__stars = star(gem(.13,.17,.17) | move(1.36,-1.95,1.42) | add(gem(.15,.22,.22) | move(1.43,-1.05,1.44)) | add(gem(.13,.18,.18) | move(1.3,-.1,1.44)) | add(gem(.12,.15,.15) | move(1.04,.8,1.44)) | add(gem(.1,.12,.12) | move(.7,1.66,1.4)) | mirror(x))
+body__stars2 = rose(gem(.11,.12,.12) | move(1.42,-1.5,1.44) | add(gem(.11,.12,.12) | move(1.39,-.58,1.44)) | add(gem(.1,.11,.11) | move(1.18,.36,1.44)) | add(gem(.09,.1,.1) | move(.88,1.24,1.42)) | mirror(x))
+def spike(r,h,y,z,a) = blade(r*.8,r,h) | rot(a,0,0) | move(0,y,z)
+body__crest = ice(spike(.2,.62,-2.2,1.84,-24) | add(spike(.25,.82,-1.55,1.98,-26)) | add(spike(.28,.94,-.8,2.0,-28)) | add(spike(.24,.8,-.05,1.96,-32)) | add(spike(.2,.64,.62,1.86,-36)) | add(spike(.16,.5,1.2,1.68,-40)))
+body__muzzle = muzzle() | move(0,-2.3,2.5) | add(muzzle() | move(0,-1.6,2.8)) | add(muzzle() | move(0,-.8,2.9)) | add(muzzle() | move(0,0,2.8)) | add(muzzle() | move(0,.7,2.6))
+
+# Fins, flapping slowly from the shoulders.
+def fin(s) = sheet([[(s*1.1,-2.1,.86),(s*1.24,-1.5,.84),(s*1.12,-.86,.82)],[(s*1.86,-1.78,.78),(s*1.9,-1.18,.76),(s*1.68,-.6,.74)],[(s*2.5,-.92,.7),(s*2.42,-.42,.7),(s*2.12,-.12,.7)]],t=.13)
+def glass(s) = sheet([[(s*1.1,-.9,.82),(s*1.12,-.46,.8)],[(s*1.67,-.64,.74),(s*1.7,-.16,.73)],[(s*2.11,-.16,.7),(s*2.3,.42,.7)]],t=.06)
+def edge(s) = sweep(ngon(.095,4),[(s*1.08,-2.14,.87),(s*1.88,-1.84,.79),(s*2.62,-.88,.7)],scale_end=.4)
+wingl__fin = crust(fin(1))
+wingl__glass = ice(glass(1))
+wingl__edge = crystal(edge(1))
+wingl__pivot = pivot() | move(1.16,-1.5,.84)
+wingr__fin = crust(fin(-1))
+wingr__glass = ice(glass(-1))
+wingr__edge = crystal(edge(-1))
+wingr__pivot = pivot() | move(-1.16,-1.5,.84)
+
+tail__pivot = pivot() | move(0,2.2,1.24)
+tail__stem = crust(along(revolve([(.34,2.3),(.26,2.8),(.16,3.3)],segs=8)) | scale(1.1,1,.8) | move(0,0,1.27))
+tail__flukes = team(sheet([[(.02,2.96,1.3),(.05,3.18,1.32),(.02,3.4,1.3)],[(.7,3.16,1.4),(.68,3.38,1.42),(.52,3.54,1.4)],[(1.36,3.6,1.54),(1.28,3.74,1.54),(1.1,3.8,1.52)]],t=.1) | mirror(x))
+tail__glass = ice(sheet([[(.03,3.38,1.3),(.03,3.6,1.3)],[(.52,3.52,1.4),(.44,3.78,1.4)],[(1.1,3.78,1.52),(1.06,4.0,1.53)]],t=.05) | mirror(x))
+tail__edge = crystal(sweep(ngon(.07,4),[(.02,2.9,1.32),(.72,3.1,1.42),(1.46,3.62,1.57)],scale_end=.4) | mirror(x))
+
+# Level 4.
+a4__peaks = crystal(spike(.36,1.7,-1.3,1.9,-24) | add(spike(.4,2.0,-.45,1.9,-28)) | add(spike(.32,1.5,.35,1.8,-34)))
+a4__spout = star(shard(.13,1.3) | move(0,-2.62,1.84) | add(shard(.12,1.0) | rot(0,34,0) | move(.12,0,0) | radial(6) | move(0,-2.62,1.86)))
+a4__spout2 = rose(shard(.1,.74) | rot(0,62,0) | move(.16,0,0) | radial(6) | rot(0,0,30) | move(0,-2.62,1.84))
+def halo(m,n,a) = m | rot(0,0,14) | move(2.75,0,0) | radial(n) | rot(0,0,a) | rot(22,18,0) | move(0,-.4,1.55)
+a4__halo = star(halo(gem(.13,.42,.1),9,0))
+a4__halo2 = rose(halo(gem(.17,.26,.15),9,20))
+a4_tail__pivot = pivot() | move(0,2.2,1.24)
+a4_tail__ribbons = rose(sheet([[(.92,3.66,1.5),(1.34,3.6,1.56)],[(1.06,4.16,1.62),(1.44,4.1,1.68)],[(1.0,4.66,1.6),(1.32,4.66,1.64)],[(1.14,5.14,1.5),(1.38,5.18,1.52)],[(1.46,5.62,1.54),(1.5,5.66,1.54)]],t=.05) | mirror(x))
+a4_tail__comet = star(gem(.14,.3,.14) | move(0,4.2,1.44) | add(gem(.1,.22,.1) | move(0,4.9,1.5)))
+def crystals(s) = blade(.18,.12,1.0) | rot(0,s*78,0) | rot(0,0,s*44) | move(s*2.3,-.42,.7)
+a4_wingl__tips = ice(crystals(1))
+a4_wingl__pivot = pivot() | move(1.16,-1.5,.84)
+a4_wingr__tips = ice(crystals(-1))
+a4_wingr__pivot = pivot() | move(-1.16,-1.5,.84)

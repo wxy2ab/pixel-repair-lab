@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-31",
+  "game": "star-claw",
+  "order": 31,
+  "scenario": 31,
+  "title": {
+    "zh": "沙里淘光",
+    "en": "Light in the Sand"
+  }
+}

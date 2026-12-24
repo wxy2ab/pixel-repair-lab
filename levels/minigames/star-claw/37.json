@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-37",
+  "game": "star-claw",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "库存清点",
+    "en": "Taking Stock"
+  }
+}

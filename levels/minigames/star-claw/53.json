@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-53",
+  "game": "star-claw",
+  "order": 53,
+  "scenario": 53,
+  "title": {
+    "zh": "逆雷而上",
+    "en": "Up through the Thunder"
+  }
+}

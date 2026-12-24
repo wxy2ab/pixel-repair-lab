@@ -1,0 +1,71 @@
+# title 滚岩 / Rolling rock
+# An armadillo of stone curled up into a ball, 1.5 m: six thick plates laid over one another like shingles, two of them in
+# army colour, pink light in the gaps, short legs, and in front a ram plate with crystal horns on the strike joint. Level 4
+# has a comb of crystals over the plates, spikes on its flanks and horns twice as long.
+# Palette of the Meteor Folk, the same block in every file of this folder; ice is a crystal large enough to show facets.
+def rock(m) = m | mat("rock", color=(.27,.27,.52), metallic=.1, roughness=.8)
+def crust(m) = m | mat("crust", color=(.4,.38,.68), metallic=.15, roughness=.7)
+def pale(m) = m | mat("pale", color=(.74,.76,.95), metallic=.3, roughness=.45)
+def crystal(m) = m | mat("crystal", color=(.42,.9,1), emissive=(.3,.75,.9))
+def ice(m) = m | mat("ice", color=(.42,.9,1), emissive=(.1,.25,.3), metallic=.5, roughness=.3)
+def star(m) = m | mat("star", color=(.88,1,1), emissive=(.85,1,1))
+def rose(m) = m | mat("rose", color=(1,.5,.86), emissive=(1,.42,.8))
+def team(m) = m | mat("team", color=(1,0,1), metallic=.3, roughness=.45)
+def teamdark(m) = m | mat("teamdark", color=(.55,0,.55), roughness=.6)
+def teamlamp(m) = m | mat("team lamp", color=(1,0,1), emissive=(1,0,1))
+def pivot() = box(.02,.02,.02) | mat("pivot", color=(0,1,0))
+def muzzle() = box(.02,.02,.02) | mat("muzzle", color=(0,0,1))
+# Shapes: stone, bead and gem are round to pointed bodies of the given half sizes, shard is a splinter r wide and h long that
+# stands on its foot, blade a flat one, ngon a profile for sweeps. twinkle is the four-pointed star that all of them wear
+# where the rock has cracked over the heart; it faces -Y.
+def stone(a,b,c,n=7) = revolve([(.55,-1),(.96,-.4),(1,.3),(.55,1)],segs=n) | scale(a,b,c)
+def bead(a,b,c) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=6) | scale(a,b,c)
+def gem(a,b,c) = revolve([(0,-1),(1,0),(0,1)],segs=6) | scale(a,b,c)
+def shard(r,h) = cone(r,0,h,segs=5,z0=0)
+def blade(r,t,h) = revolve([(.5,0),(1,.55),(0,1)],segs=6) | scale(r,t,h)
+def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
+def twinkle(w,h) = extrude2d([(0,h),(.24*w,.24*h),(w,0),(.24*w,-.24*h),(0,-h),(-.24*w,-.24*h),(-w,0),(-.24*w,.24*h)],0,.06) | rot(90,0,0)
+
+# The plates bend round the ball from one flank to the other; a is their angle over the ball, 0 in front and 90 on top.
+def bend(k) = rad(-75+25*k)
+def plate(a0,a1) = sheet([[(.6*sin(bend(k)),-.68*cos(bend(k))*cos(rad(a0)),.68*cos(bend(k))*sin(rad(a0))) for k in range(7)],[(.55*sin(bend(k)),-.6*cos(bend(k))*cos(rad(a1)),.6*cos(bend(k))*sin(rad(a1))) for k in range(7)]],t=.1) | move(0,.06,.74)
+body__core = rose(revolve([(.2,-.48),(.52,-.2),(.52,.2),(.2,.48)],segs=8) | rot(0,90,0) | move(0,.06,.76))
+body__plate0 = rock(plate(-30,5))
+body__plate1 = crust(plate(12,47))
+body__plate2 = team(plate(54,89))
+body__plate3 = crust(plate(96,131))
+body__plate4 = team(plate(138,173))
+body__plate5 = crust(plate(180,212))
+body__belly = rock(revolve([(.6,-1),(1,.1),(.7,1)],segs=7) | scale(.47,.5,.28) | move(0,.06,.46))
+body__hubs = rock(cone(.25,.1,.16,segs=7) | rot(0,90,0) | move(.57,.06,.74) | mirror(x))
+body__eyes = star(gem(.07,.07,.09) | move(.15,-.63,.78) | mirror(x))
+
+# Four short legs. A joint swings about the green speck next to it: that lies far out to one side, so the feet go to and fro.
+def leg(x,y) = revolve([(.13,0),(.15,.07),(.12,.4)],segs=6) | move(x,y,0)
+crawla__front = rock(leg(.32,-.28))
+crawla__pivot = pivot() | move(-.68,-.28,.2)
+crawla__rear = rock(leg(-.32,.42))
+crawla__pivot2 = pivot() | move(-1.32,.42,.2)
+crawlb__front = rock(leg(-.32,-.28))
+crawlb__pivot = pivot() | move(-1.32,-.28,.2)
+crawlb__rear = rock(leg(.32,.42))
+crawlb__pivot2 = pivot() | move(-.68,.42,.2)
+
+# Ram.
+strike__pivot = pivot() | move(0,-.3,.72)
+strike__ram = crust(sheet([[(-.46,-.6,.62),(-.24,-.76,.64),(0,-.82,.66),(.24,-.76,.64),(.46,-.6,.62)],[(-.5,-.62,.4),(-.26,-.82,.4),(0,-.9,.4),(.26,-.82,.4),(.5,-.62,.4)],[(-.36,-.54,.16),(-.2,-.68,.14),(0,-.74,.12),(.2,-.68,.14),(.36,-.54,.16)]],t=.1))
+strike__lip = pale(sweep([(-.05,-.05),(.05,-.05),(.05,.05),(-.05,.05)],[(-.47,-.62,.64),(-.24,-.78,.66),(0,-.84,.68),(.24,-.78,.66),(.47,-.62,.64)]))
+u3_strike__pivot = pivot() | move(0,-.3,.72)
+u3_strike__horns = crystal(sweep(ngon(.12,5),[(.36,-.64,.42),(.54,-.94,.42),(.48,-1.24,.62)],scale_end=.05) | mirror(x))
+u3_strike__nose = ice(shard(.13,.4) | rot(74,0,0) | move(0,-.86,.42))
+
+tail__pivot = pivot() | move(0,.6,.5)
+tail__shards = crystal(shard(.1,.5) | rot(-100,0,0) | move(0,.6,.5) | add(shard(.07,.38) | rot(-96,0,-34) | move(.12,.58,.46) | mirror(x)))
+
+# Level 4.
+def comb(a,h) = blade(.1,.13,h) | move(0,0,.62) | rot(90-a,0,0) | move(0,.06,.74)
+a4__comb = ice(comb(46,.42) | add(comb(88,.56)) | add(comb(130,.5)) | add(comb(168,.42)))
+a4__flanks = crystal(shard(.12,.42) | rot(0,90,0) | move(.62,.06,.74) | add(shard(.08,.3) | rot(0,62,0) | move(.54,-.12,.86)) | add(shard(.08,.3) | rot(0,62,0) | move(.54,.26,.86)) | mirror(x))
+a4_strike__pivot = pivot() | move(0,-.3,.72)
+a4_strike__horns = star(sweep(ngon(.14,5),[(.38,-.62,.42),(.64,-.96,.42),(.66,-1.3,.62),(.5,-1.5,.92)],scale_end=.05) | mirror(x))
+a4_strike__nose = rose(shard(.15,.5) | rot(70,0,0) | move(0,-.84,.42))

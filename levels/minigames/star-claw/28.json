@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-28",
+  "game": "star-claw",
+  "order": 28,
+  "scenario": 28,
+  "title": {
+    "zh": "林中无光",
+    "en": "No Light in the Grove"
+  }
+}

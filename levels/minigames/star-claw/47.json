@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-47",
+  "game": "star-claw",
+  "order": 47,
+  "scenario": 47,
+  "title": {
+    "zh": "虫窝里的星",
+    "en": "Stars in the Nest"
+  }
+}

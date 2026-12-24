@@ -1,0 +1,12 @@
+# title 炮弹 / Shell
+# A fat artillery shell, .6 m long, nose towards -Y: brass case, dark steel tip and a white-hot tail that draws a streak.
+def brass(m) = m | mat("brass", color=(.86,.58,.22), metallic=.6, roughness=.35)
+def tip(m) = m | mat("steel tip", color=(.32,.35,.42), metallic=.6, roughness=.35)
+def fire(m) = m | mat("tracer", color=(1,.62,.2), emissive=(1,.6,.2))
+def core(m) = m | mat("tracer core", color=(1,.94,.74), emissive=(1,.94,.74))
+def lay(m) = m | rot(90,0,0)
+
+body__case = brass(lay(cone(.12,.13,.16,segs=7) | move(0,0,.02)))
+body__tip = tip(lay(revolve([(.13,.1),(.1,.2),(0,.3)],segs=7)))
+body__core = core(lay(cyl(.145,.06,segs=7) | move(0,0,-.08)))
+body__fire = fire(lay(cone(0,.115,.24,segs=6) | move(0,0,-.18)))

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-star-claw-48",
+  "game": "star-claw",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "石头来信",
+    "en": "Letters of Stone"
+  }
+}
