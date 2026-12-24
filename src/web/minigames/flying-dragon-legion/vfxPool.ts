@@ -8,7 +8,7 @@ import { ShaderLanguage } from '@babylonjs/core/Materials/shaderLanguage'
 import { Constants } from '@babylonjs/core/Engines/constants'
 import type { Scene } from '@babylonjs/core/scene'
 
-export enum Shape { Spark, Smoke, Flame, Beam, Arrow, Wave, Seal, Scorch, Shard, Flash, Cut, Crystal, Focus, Jet, Gust, Bash, BowWave, Skid, Cinders }
+export enum Shape { Spark, Smoke, Flame, Beam, Arrow, Wave, Seal, Scorch, Shard, Flash, Cut, Crystal, Focus, Jet, Gust, Bash, BowWave, Skid, Cinders, Spall, Shock }
 
 // Only the declarations and stage inputs differ between the two little
 // programs. Generate native WGSL directly, without a remote GLSL transpiler.
@@ -64,7 +64,16 @@ void main() {
   ${vec(4,'point')} = eye*vec4(center,1.0);
   ${vec(2,'uv')} = quad;
   ${num('opacity')} = attrs.w*(1.0-age);
-  if (form == 16.0 || form == 17.0) {
+  if (form == 19.0) {
+    ${num('angle')} = attrs.y+age*5.2;
+    ${vec(2,'chip')} = vec2(quad.x,quad.y*0.72);
+    point += vec4(width*vec2(chip.x*cos(angle)-chip.y*sin(angle),chip.x*sin(angle)+chip.y*cos(angle)),0.0,0.0);
+    opacity = attrs.w*(1.0-smoothstep(0.71,1.0,age));
+  } else if (form == 20.0) {
+    ${num('extent')} = width*(0.24+age*(1.67-0.91*age));
+    ${vec(3,'wall')} = vec3(-velocity.z*quad.x,quad.y,velocity.x*quad.x);
+    point = eye*vec4(anchor.xyz+wall*extent+velocity.xyz*age*attrs.y,1.0);
+  } else if (form == 16.0 || form == 17.0) {
     ${vec(2,'heading')} = velocity.xz;
     ${vec(2,'fan')} = heading*quad.y+vec2(-heading.y,heading.x)*quad.x;
     ${num('advance')} = width*(0.16+age*(1.72-0.88*age));
@@ -164,6 +173,18 @@ void main() {
     ${num('strand')} = 1.0-smoothstep(0.018,0.19,abs(dist-0.54-0.15*twist));
     color = mix(color,vec3(1.0,0.94,0.68),0.78*core+0.42*strand);
     opacity *= (1.0-smoothstep(0.23,1.0,dist)+0.38*strand)*(1.0-smoothstep(0.66,1.04,travel+tongue+twist*0.064));
+  } else if (form == 19.0) {
+    if (abs(uv.x-0.16*uv.y)+0.67*abs(uv.y+0.23)>1.22 || uv.x+uv.y>1.17) { discard; }
+    if (uv.y<0.24*uv.x-0.18) { color *= 0.55; }
+    else if (uv.y-0.36*uv.x>0.52) { color = mix(color,vec3(1.0,0.94,0.81),0.49); }
+    if (uv.x>0.47+0.22*uv.y) { color *= 0.78; }
+  } else if (form == 20.0) {
+    ${num('az')} = ${webgpu?'atan2':'atan'}(uv.y,uv.x+0.00001);
+    ${num('sliver')} = abs(sin(9.0*az+sin(az*7.0)));
+    ${num('rim')} = abs(d-0.63-0.032*sin(az*11.0));
+    ${num('streak')} = (1.0-smoothstep(0.02,0.2,sliver))*(1.0-smoothstep(0.41,0.99,d));
+    opacity *= (0.81*(1.0-smoothstep(0.006,0.108,rim))+streak)*smoothstep(0.16,0.41,d);
+    color = mix(color,vec3(1.0,0.93,0.71),0.67*streak);
   } else if (form == 17.0) {
     ${num('run')} = uv.y*0.5+0.5;
     ${num('rut')} = abs(uv.x+0.022*sin(21.0*uv.y))-0.12-0.51*run*run;
@@ -220,7 +241,7 @@ export class FxPool {
   private readonly mesh: Mesh
   private readonly material: ShaderMaterial
   private cursor = 0
-  private dirty = false
+  private pending = 0
   private count = 0
   private end = 0
   constructor(scene: Scene, private readonly capacity: number, luminous: boolean) {
@@ -255,16 +276,24 @@ export class FxPool {
     this.end = Math.max(this.end,now+life)
     this.count = Math.max(this.count,this.cursor+1)
     this.cursor = (this.cursor+1)%this.capacity
-    this.dirty = true
+    this.pending++
   }
   render(now: number) {
-    if (now >= this.end) { this.mesh.isVisible=false; this.cursor=this.count=0; return }
+    if (now >= this.end) { this.mesh.isVisible=false; this.cursor=this.count=this.pending=0; return }
     this.material.setFloat('clock',now)
     this.mesh.isVisible=true
-    if (this.dirty) {
+    if (this.pending) {
       this.mesh.thinInstanceCount = this.count
-      this.mesh.thinInstanceBufferUpdated('matrix')
-      this.dirty=false
+      // Existing trajectories run entirely on the GPU. Only the contiguous
+      // span written since the last frame changed, split once on wraparound.
+      if (this.pending>=this.capacity) this.mesh.thinInstanceBufferUpdated('matrix')
+      else {
+        const first=this.cursor-this.pending
+        if (first<0) this.mesh.thinInstancePartialBufferUpdate('matrix',-first,this.capacity+first)
+        const start=Math.max(0,first)
+        if (this.cursor>start) this.mesh.thinInstancePartialBufferUpdate('matrix',this.cursor-start,start)
+      }
+      this.pending=0
     }
   }
 }

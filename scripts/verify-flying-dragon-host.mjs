@@ -10,16 +10,22 @@ const mirrorFlag=process.argv.includes('--mirror')
 const pairs=process.argv.includes('--pairs')
 const old=process.argv.includes('--previous')
 const comparison=process.argv.includes('--unmanaged')
-const routes=process.argv.includes('--routes')||process.argv.includes('--valley')
-const seeds=process.argv.includes('--valley')? [['bridges',11213,false],['bridges',12739,true]]
+const combined=process.argv.includes('--siege')
+const prior=process.argv.includes('--prior')
+const routes=combined||process.argv.includes('--routes')||process.argv.includes('--valley')
+// The extra pairs are reserved for checking the tuned rules on unseen seeds.
+const seeds=combined && process.argv.includes('--extra') ? [['bridges',21179,true],['lava',22751,false],['bridges',24317,false],['lava',25913,true]]
+  : combined?[["bridges",14033,false],["lava",15137,false],["bridges",16651,true],["lava",17581,true],["bridges",18211,false],["lava",19309,false]]
+  : process.argv.includes('--valley')? [['bridges',11213,false],['bridges',12739,true]]
   : [['isles',6143,false],['isles',7291,true],['bridges',8647,false],['lava',9781,false]]
+const subset=process.argv.find(s=>s.startsWith('--set='))?.slice(6).split(',').map(Number)
 const slot=Number(process.argv.find(s=>s.startsWith('--slot='))?.slice(7)??-1)
 const limit=Number(process.argv[3]??930)
 const area=()=>({samples:0,close:0,queued:0,peak:0})
 function run(map,seed,side=0,mirrored=mirrorFlag) {
   const mission={free:{mass:3000,map,side,band:'medium',mirror:mirrored,twist:'none'},seed}
   // --previous predates field reserves. --unmanaged replays the first field reserve rules.
-  const game=new Sortie(mission,old||comparison?{version:3,march:true,fieldReserves:!old,tick:0,mission,commands:[]}:undefined)
+  const game=new Sortie(mission,old||comparison||prior?{version:3,march:true,rightOfWay:prior,fieldReserves:!old,tick:0,mission,commands:[]}:undefined)
   const orders={relief:0,advance:0,wing:0},wait=[],line=[],timing=[]
   let last=0
   const b=game.battle
@@ -35,6 +41,42 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
   const stopped=new Map()
   const traffic={ridingBack:0,meeting:0,slowReturn:0,yielding:0,rerouted:0,clearance:0}
   const avoiding=new Set(),rerouted=new Set()
+  const roads=b.field.lanes
+  const push={mid60:[0,0],split:[0,0],sieges:[0,0],spotted:[0,0],breach:null,ram:0,escorted:0,blueFiles:roads.map(()=>0)}
+  const attacked=new Set(),observed=new Set(),cover=new Set()
+  const frames=[]
+  function observe(){
+    const sec=b.ticks/15
+    const counts=[roads.map(()=>0),roads.map(()=>0)]
+    for(let i=0;i<b.top;i++){
+      if(!b.alive[i]||UNITS[b.type[i]].armor==='air')continue
+      const team=b.side[i],x=b.x[i],y=b.y[i]
+      if(x>29&&x<54){
+        let near=0
+        for(let n=1;n<roads.length;n++)if(Math.abs(y-roads[n].way[0][1])<Math.abs(y-roads[near].way[0][1]))near=n
+        counts[team][near]++
+      }
+      if(!team && UNITS[b.type[i]].id==='ram' && x>=W/2 && !cover.has(b.gen[i]*4096+i)){
+        cover.add(b.gen[i]*4096+i);push.ram++
+        for(let j=0;j<b.top;j++)if(b.alive[j]&&!b.side[j]&&UNITS[b.type[j]].armor!=='air'&&!UNITS[b.type[j]].siege &&
+          Math.abs(y-b.y[j])<3.5 && b.x[j]-x>0 && b.x[j]-x<5){push.escorted++;break}
+      }
+    }
+    if(!push.breach && b.structs.filter(s=>s.alive && s.wall?.kind==='gate').length<gates.length)push.breach=sec
+    for(const team of [0,1]){
+      const order=b.sides[team].siege
+      if(order){
+        const key=team+'-'+order.starts
+        if(!attacked.has(key)){attacked.add(key);push.sieges[team]++}
+        if(order.spotted&&!observed.has(key)){observed.add(key);push.spotted[team]++}
+      }
+      if(sec<=60){
+        const total=counts[team].reduce((a,c)=>a+c,0)
+        if(total>=40 && Math.max(...counts[team])<=total*.78)push.split[team]++
+      }
+    }
+    if(sec%60===0||sec===30)frames.push([sec,...counts,...b.sides.map(s=>Math.round(s.core.hp/s.core.max*100)),...b.sides.map(s=>s.count), ...[0,1].map(side=>b.structs.filter(s=>s.side===side&&s.kind==='camp').map(s=>s.def.id+':'+s.lane).join(','))])
+  }
   while(b.winner===null && b.time<limit) {
     game.advance()
     for(const e of b.fx) if(e.k==='slam')slams++
@@ -63,6 +105,7 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
       const target=b.target[i]
       if(sweeps.has(c.id)&&b.fighting[i]&&target>=0&&b.gen[target]===b.tgen[i]&&UNITS[b.type[target]].range>3)rear.add(c.id)
     }
+    if(combined && b.ticks%15===0)observe()
     if(b.ticks%150===0&&b.ticks<=900){
       wait.push(pending)
       line.push(b.sides.map(s=>[s.count,Math.round(s.stats.earned)]))
@@ -87,7 +130,8 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
       if(deck>=0 && !crossings.has(key) && Math.abs(x-b.field.bridges[deck].at[0])<1) {
         lanes[deck][b.side[i]]++
         crossings.add(key)
-        if(b.ticks<=900)traffic.clearance++
+        if(b.ticks<=900){traffic.clearance++;push.mid60[b.side[i]]++}
+        if(!b.side[i])push.blueFiles[deck]++
       }
       if(b.ticks>900)continue
       const door=gates.some(g=>Math.abs(x-g.x)<=5 && Math.abs(y-g.y)<=6)
@@ -127,13 +171,13 @@ function run(map,seed,side=0,mirrored=mirrorFlag) {
   for(const a of [all,bridge,gate])for(const name of ['close','queued'])a[name+'Pct']=+(a[name]*100/(a.samples||1)).toFixed(2)
   traffic.yielding=avoiding.size
   traffic.rerouted=rerouted.size
-  const result={map,seed,side,mirrored,traffic,orders,last:timing.length===atStart?last:null,median:timing[Math.floor(atStart/2)]??null,wait,line,atStart,peak,seconds:+b.time.toFixed(2),winner:b.winner,lanes,all,bridge,gate,longestStop:+(slowest/3).toFixed(2),
+  const result={map,seed,side,mirrored,traffic,...(combined?{push,frames}:{}),orders,last:timing.length===atStart?last:null,median:timing[Math.floor(atStart/2)]??null,wait,line,atStart,peak,seconds:+b.time.toFixed(2),winner:b.winner,lanes,all,bridge,gate,longestStop:+(slowest/3).toFixed(2),
     flanking:wing.size,sweeps:sweeps.size,rear:rear.size,staged:holding.size,releaseSeconds:waves.size,cover:covering.size,
     slams,switched:switched.size,assemblies:assemblies.size,repeatRiders:repeats.size}
   console.log(JSON.stringify(result))
   return result
 }
-const report=routes ? seeds.flatMap(([map,seed,flip],i)=>slot<0||i===slot?[0,1].map(side=>run(map,seed,side,flip)):[])
+const report=routes ? seeds.flatMap(([map,seed,flip],i)=>(subset?subset.includes(i):slot<0||i===slot)?[0,1].map(side=>run(map,seed,side,flip)):[])
   : pairs ? ['isles','bridges','lava'].flatMap((map,i)=>[0,1].map(side=>run(map,3031+i,side)))
   : mirrorFlag ? [run('isles',4051),run('isles',4052,1)]
   : ['isles','bridges','lava'].map((map,i)=>run(map,3031+i))

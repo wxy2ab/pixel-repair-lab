@@ -6,7 +6,7 @@ import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Battle, STEP } from '../src/web/minigames/flying-dragon-legion/engine'
 import { BattlefieldFx } from '../src/web/minigames/flying-dragon-legion/vfx'
-import { Shape, type FxPool } from '../src/web/minigames/flying-dragon-legion/vfxPool'
+import { Shape, FxPool } from '../src/web/minigames/flying-dragon-legion/vfxPool'
 
 function fixture(t: TestContext) {
   const engine = new NullEngine(), scene = new Scene(engine)
@@ -86,6 +86,48 @@ test('the second warden strike switches from a sword arc to a shield ring at con
   assert.equal(instances(sparks, Shape.Cut).length, 1)
   assert.equal(instances(sparks, Shape.Bash).length, 1)
   assert.ok(instances(sparks, Shape.Spark).length > 0)
+  assert.ok(instances(sparks, Shape.Spark).some(row => row[3] > 1.02 && row[4] > 0))
+})
+
+test('a ram drives forward while gate masonry breaks outward and lands on a delayed second arc', t => {
+  const { battle, fx, solid, sparks } = fixture(t)
+  const gate = battle.structs.find(s => s.kind === 'gate')!
+  fx['ctx'].camera.position.set(gate.x*2 - 10, 8, gate.y*2+6)
+  const i = battle.spawn('ram', 0, gate.x - 2.5, gate.y)
+  battle.fighting[i] = 1
+  gate.hp -= 15
+  gate.hurtAt = .35
+  fx.begin(.35, .05); fx.finish()
+  const blows = instances(sparks, Shape.Shock)
+  assert.ok(blows.some(row => row[4] > .99 && row[1] < 1.1))
+  const chips = instances(solid, Shape.Spall)
+  const bounce = chips.find(row => row[3] > .7)!
+  assert.ok(bounce)
+  assert.ok(chips.some(row => Math.abs(row[3]+row[7]-bounce[3]) < .001 &&
+    Math.abs(row[0]+row[4]-bounce[0]) < .001 && Math.abs(row[2]+row[6]-bounce[2]) < .001))
+  fx.begin(.39, .04); fx.finish()
+  assert.equal(instances(solid, Shape.Spall).length, chips.length)
+})
+
+test('GPU updates cover newly emitted instances, including wraparound, saturation and pool reuse', t => {
+  const {scene} = fixture(t)
+  const pool = new FxPool(scene, 5, false), mesh = pool['mesh']
+  const uploads: number[][] = []
+  mesh.thinInstancePartialBufferUpdate = (_kind, length, offset) => uploads.push([offset, Number(length)])
+  mesh.thinInstanceBufferUpdated = () => uploads.push([0, 5])
+  const emit = (time:number, count:number) => {
+    for(let i=0;i<count;i++) pool.put(time, Shape.Spall, 0,1,0,0,-1,0,.5,0xaaaaaa,.1,.9)
+    pool.render(time)
+  }
+  emit(1, 4)
+  emit(1.1, 0)
+  emit(1.2, 3)
+  emit(1.3, 7)
+  emit(2, 0)
+  assert.equal(mesh.isVisible, false)
+  emit(2.1, 1)
+  assert.equal(mesh.thinInstanceCount, 1)
+  assert.deepEqual(uploads, [[0,4],[4,1],[0,2],[0,5],[0,1]])
 })
 
 test('moving riders kick up short-lived dust and repeated slams share a patch of ground', t => {

@@ -55,7 +55,10 @@ export function Orders({lang:l,game,selected,select,issue,aim,target,inspect}:De
       b.fighting[unit]?(company?.drill==='volley'?(zh?'齐射':'Volley'):(zh?'接战':'Engaged')):
       company?.calledAt && b.ticks-company.calledAt<108?
         company.call==='wing'?(zh?'侧翼增援':'Flank support'):company.call==='relief'?(zh?'驰援前线':'Relieving front'):(zh?'梯队跟进':'Reinforcing'):
-      b.rushing[unit]>.45?(zh?'冲锋':'Charging'):(zh?'行军':'Marching')
+      b.rushing[unit]>.45?(zh?'冲锋':'Charging'):
+      company?.duty==='breach'?(zh?'协同攻城':'Siege column'):
+      company?.duty==='wing'?(zh?'侧翼牵制':'Flank pressure'):
+      company?.duty==='screen'?(zh?'驰援桥头':'Covering the crossing'):(zh?'行军':'Marching')
     return <div className="orders">
       <button onClick={inspect}><Mark name="focus"/>{def.name[l]}</button>
       {company && present && bar(drills[company.drill][l],present.length+'/'+company.members.length+' · '+tactic)}

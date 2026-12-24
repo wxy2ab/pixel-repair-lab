@@ -39,6 +39,7 @@ export class BattlefieldFx {
   private wingBudget = 0
   private readonly tips = new WeakMap<Vector3,{x:number;y:number;z:number;time:number}>()
   private slamBudget = 0
+  private masonryBudget = 0
   private readonly hitTime = new Float32Array(W*H)
   private readonly slamTime = new Float32Array(W*H)
   private readonly dustTime = new Float32Array(W*H)
@@ -87,7 +88,7 @@ export class BattlefieldFx {
   private debris(x:number,y:number,z:number,n:number,strength:number,rock=false) {
     for (let i=this.count(n);i>0;i--) {
       const a=this.rand()*tau, d=strength*(.25+.83*this.rand())
-      if (rock) this.solid.put(this.now,Shape.Shard,x,y,z,d*cos(a),-y*.1-1,d*sin(a),
+      if (rock) this.solid.put(this.now,Shape.Spall,x,y,z,d*cos(a),-y*.1-1,d*sin(a),
         .57+this.rand()*.28,i%3===0?0x534742:0x948273,.092+.19*this.rand(),1.27,a,d*.58)
       else this.sparks.put(this.now,Shape.Spark,x,y,z,d*cos(a),this.scatter()*.48,d*sin(a),
         .22+.27*this.rand(),i%2 ? amber : 0xffebb8,.051+.042*this.rand(),1.76,3.7,d*.37)
@@ -106,13 +107,25 @@ export class BattlefieldFx {
   /** Distance and spin are cosmetic. One impact per short interval per
    * structure keeps a crowd hitting one stone from draining both pools. */
   private chip(x:number,y:number,z:number,height:number,dx:number,dz:number) {
-    const size=.76+this.rand()*.43
-    this.flash(x,y,z,0xffbe71,size,.86)
-    this.solid.put(this.now,Shape.Smoke,x,y,z,dx,.66,dz,.51,0xd9bf94,size,.69,this.rand()*tau)
-    for(let n=this.count(7);n>0;n--){
-      const forward=.66+this.rand()*1.81, spread=this.scatter()*1.54
-      this.solid.put(this.now,Shape.Shard,x,y,z,dx*forward-dz*spread,-height,dz*forward+dx*spread,
-        .42+height*.053,n%3?0xb4a28c:0x786054,.07+.119*this.rand(),1.42,this.rand()*tau,.36+height*.3)
+    const size=.76+this.rand()*.43, eye=this.ctx.camera.position
+    this.flash(x,y,z,0xffbe71,size,this.intensity<.2 ? .31:.64)
+    if(this.intensity<.2 || this.masonryBudget--<=0)return
+    const close=(x-eye.x)**2+(y-eye.y)**2+(z-eye.z)**2<49**2
+    this.solid.put(this.now,Shape.Smoke,x,y,z,dx,.51,dz,.41,0xd9bf94,size,.58,this.rand()*tau)
+    if(close) this.sparks.put(this.now,Shape.Shock,x,y,z,dx,0,dz,.19,0xffb04a,size*1.42,.93,.17)
+    for(let n=this.count(close ? 7:3);n>0;n--){
+      const forward=.73+this.rand()*1.81, spread=this.scatter()*1.54
+      const vx=dx*forward-dz*spread,vz=dz*forward+dx*spread
+      const life=.19+Math.sqrt(height*.061)+this.rand()*.13, large=close && n%3===1
+      this.solid.put(this.now,Shape.Spall,x,y,z,vx,-height+.07,vz,life,
+        n%3?0xb4a28c:0x786054,(large ? .192:.083)+.087*this.rand(),1.17,this.rand()*tau,.37+height*.29)
+      // After the first collision only the larger pieces bounce and kick
+      // dust back up. The two arcs share the same time and contact point.
+      if(large) {
+        const t=this.now+life, floor=y-height+.072
+        this.solid.put(t,Shape.Spall,x+vx,floor,z+vz,vx*.32,0,vz*.32,.29,0x9e846c,.145,1,.4,.23)
+        this.solid.put(t,Shape.Smoke,x+vx,floor,z+vz,vx*.26,.44,vz*.26,.42,0xe2c9a4,.81,.6,spread)
+      }
     }
   }
   private structure(s:Struct) {
@@ -169,7 +182,7 @@ export class BattlefieldFx {
         const a=tau*this.rand(),d=(.41+this.rand()*.85)*size*k
         this.solid.put(t,Shape.Smoke,u+.21*d*cos(a),y+.34,v+.21*d*sin(a),d*cos(a),.61+this.rand()*1.48,d*sin(a),
           .59+this.rand()*.48,n%4 ? 0xc2a485 : ash,1.19+this.rand()*1.23,.58,a)
-        this.solid.put(t,Shape.Shard,u,y+.68,v,1.29*d*cos(a),-.61,1.29*d*sin(a),
+        this.solid.put(t,Shape.Spall,u,y+.68,v,1.29*d*cos(a),-.61,1.29*d*sin(a),
           .53+this.rand()*.26,n%3 ? 0x998776 : 0x533e3b,.12+this.rand()*.15,1.46,a,1.16+this.rand()*1.39)
       }
     }
@@ -181,8 +194,8 @@ export class BattlefieldFx {
     for (let i=1;i<=n;i++) {
       const t = i/n, v = i === n ? 0 : Math.min(1.6,.077*d)
       const ex=x+(tx-x)*t+v*this.scatter(), ey=y+(ty-y)*t+v*this.scatter(), ez=z+(tz-z)*t+v*this.scatter()
-      this.sparks.put(at,Shape.Beam,a,b,h,ex-a,ey-b,ez-h,.105,c,width*3.6,.51)
-      this.sparks.put(at,Shape.Beam,a,b,h,ex-a,ey-b,ez-h,.073,0xc5faff,width,.81)
+      this.sparks.put(at,Shape.Beam,a,b,h,ex-a,ey-b,ez-h,.103,c,width*3.4,.45)
+      this.sparks.put(at,Shape.Beam,a,b,h,ex-a,ey-b,ez-h,.071,0xc5faff,width*.87,.69)
       a=ex; b=ey; h=ez
     }
   }
@@ -270,6 +283,12 @@ export class BattlefieldFx {
       this.sparks.put(this.now,Shape.BowWave,x,y+.24,z,dx,0,dz,.275,c,r*1.21,.88,1,.32)
       this.solid.put(this.now+.045,Shape.BowWave,x,y+.11,z,dx,0,dz,.47,0xc69255,r*1.48,.89,1,.15)
       this.solid.put(this.now,Shape.Skid,x+dx*r*.22,y+.071,z+dz*r*.22,dx,0,dz,1.04,0x4f331d,r*.74,.88)
+      // Loose soil rolls out to either side behind the point of the wedge.
+      if (this.ctx.quality) for(let sign=-1;sign<=1;sign+=2) {
+        const lateral=sign*r*.62
+        this.solid.put(this.now+.036,Shape.Smoke,x-dz*sign*.41,y+.22,z+dx*sign*.41,
+          -dx*.77-dz*lateral,.68,-dz*.77+dx*lateral,.46,0xcfab79,1.11,.62,heading+sign,.22)
+      }
     }
     const n=this.count(blast ? 12:6), a0=this.rand()*tau
     for(let i=0;i<n;i++) {
@@ -349,20 +368,24 @@ export class BattlefieldFx {
     this.solid.put(this.now,Shape.Jet,a.x,a.y,a.z,dx*reach,dy*reach,dz*reach,
       Math.max(.033,Math.min(.082,dt*1.46)),c,width,opacity*force,this.now*29%12.566)
     if (pulse && lightning && this.intensity>.2) this.lightning(a.x,a.y,a.z,a.x+dx*reach,a.y+dy*reach,a.z+dz*reach,c,.119)
-    const count=Math.min(this.plumeBudget,this.count(Math.min(14,dt*(lightning?74:153))))
+    const count=Math.min(this.plumeBudget,this.count(Math.min(14,dt*(lightning?68:141))))
     this.plumeBudget-=count
+    const fire=kind==='drake'||kind==='emperor', span=Math.hypot(dx,dz)||1
     for(let i=count;i>0;i--) {
       const t=this.rand()*.94*reach, r=.093+1.31*t
       const x=a.x+dx*t+r*this.scatter()*.57, y=a.y+dy*t+r*this.scatter()*.51, z=a.z+dz*t+r*this.scatter()*.57
-      const len=.53*(1-t)
+      const len=Math.min(.53*(1-t),reach-t)
       if (kind==='frost') {
         this.solid.put(this.now,Shape.Crystal,x,y,z,dx*len,dy*len,dz*len,.26,
           i%2 ? ice : 0xdbfcff,.129,1.39,3.59)
         if (i%2) this.mist(x,y,z,.74+r*.49,0xbbecff)
         continue
       }
-      this.solid.put(this.now,Shape.Flame,x,y,z,dx*len,dy*len,dz*len,.147+this.rand()*.14,
-        c,(.32+r)*(lightning ? .72 : 1.23),lightning ? .69 : 1.14,t*27)
+      // Curls peel off opposite sides of the jet as the hot core expands.
+      // They replace some round puffs and stay behind the advancing tip.
+      const curl=fire && i%3!==0 ? sin(t*14-this.now*21)*r*.92/span:0
+      this.solid.put(this.now,Shape.Flame,x,y,z,dx*len-dz*curl,dy*len,dz*len+dx*curl,.147+this.rand()*.14,
+        curl ? 0xff6c19:c,(.32+r)*(lightning ? .66 : curl ? .84:1.13),lightning ? .61 : .94,t*27,curl ? .37:0)
       this.sparks.put(this.now,Shape.Spark,x,y,z,dx*len+this.scatter(),dy*len,dz*len+this.scatter(),.188,
         lightning ? ice : 0xffc756,.091,.87,3.49)
     }
@@ -514,10 +537,10 @@ export class BattlefieldFx {
     const def=UNITS[b.type[i]], heavy=!!def.splash, phase=meleePhase(now,i,heavy)
     if (Math.floor(phase-.51+1e-8)===Math.floor(meleePhase(now-this.dt,i,heavy)-.51+1e-8))return false
     const odd=(Math.floor(phase)&1)!==0, rider=mounted(def)
-    const bash=(def.id==='warden' && odd) || (heavy && !rider) || def.id==='ram'
-    const h=b.heading[i],dx=cos(h),dz=sin(h), reach=rider ? 1.59:heavy||def.id==='ram' ? 1.77:1.21
+    const ram=def.id==='ram', bash=(def.id==='warden' && odd) || (heavy && !rider)
+    const h=b.heading[i],dx=cos(h),dz=sin(h), reach=ram ? 2.54:rider ? 1.59:heavy ? 1.77:1.21
     const x=b.x[i]*scale+dx*reach,z=b.y[i]*scale+dz*reach
-    const base=ground(b.x[i],b.y[i]), y=base+(def.armor==='air' ? 5.96:rider ? 1.47:1.11)
+    const base=ground(b.x[i],b.y[i]), y=base+(def.armor==='air' ? 5.96:rider ? 1.47:ram ? .98:1.11)
     const cell=Math.floor(x/scale)+W*Math.floor(z/scale)
     if(this.hitTime[cell]>now)return false
     const eye=camera.position, close=(eye.x-x)**2+(eye.z-z)**2+(eye.y-y)**2<44**2
@@ -528,8 +551,15 @@ export class BattlefieldFx {
     const slash=(eyeSide<0 ? -1:1)*(rider ? 1.17:odd ? .35:-.84)
     if(this.intensity<.2) {
       this.flash(x,y,z,color,.56,.35)
+    } else if (ram) {
+      this.sparks.put(now,Shape.Shock,x,y,z,dx,0,dz,.25,accent ?? 0xffbc65,1.73,1.01,.84)
+      this.solid.put(now,Shape.BowWave,x,base+.106,z,dx,0,dz,.39,0xe2bb7e,2.89,.92,1,.15)
+      if(close) for(const side of [-1,1]) {
+        this.solid.put(now+.046,Shape.Smoke,x,base+.21,z,dx-dz*side,1.04,dz+dx*side,.46,
+          0xdabc91,.89,.59,side,.11)
+      }
     } else if (bash) {
-      this.sparks.put(now,Shape.Bash,x,y,z,dx*.27,-.14,dz*.27,.184,color,heavy ? 1.42:.84,1.19)
+      this.sparks.put(now,Shape.Bash,x,y,z,dx*.27,-.14,dz*.27,.184,color,heavy ? 1.42:.84,1.02)
       if(heavy && close)this.pressure(x,base,z,1.86,0xd7bb8c,false)
     } else {
       this.sparks.put(now,Shape.Cut,x,y,z,dx*.29,rider ? .69:odd ? -.23:-.66,dz*.29,.173,color,rider ? 1.13:1,1.39,slash)
@@ -539,10 +569,12 @@ export class BattlefieldFx {
     if(close && this.intensity>.2) {
       if (accent && this.ctx.regalia?.strike?.cut) this.flash(x,y,z,accent,1.13)
       this.sparks.put(now,Shape.Focus,x,y,z,0,0,0,.097,accent ?? 0xffd272,heavy ? .86:.57,.96)
-      for(let n=this.count(heavy ? 6:4);n>0;n--) {
-        const spread=this.scatter()*(bash ? .73:1.1), kick=.42+this.rand()*.81
-        this.sparks.put(now,Shape.Spark,x,y,z,dx*kick-dz*spread,this.scatter()*.79,dz*kick+dx*spread,
-          .134+this.rand()*.129,n%2 ? 0xffd45b:0xfff6c9,.047+this.rand()*.03,1.62,3.58,.31)
+      for(let n=this.count(heavy || ram ? 6:4);n>0;n--) {
+        const parry=bash && n%2===0
+        const spread=this.scatter()*(bash ? .73:1.1), kick=(parry ? -1:1)*(.42+this.rand()*.81)
+        this.sparks.put(now+(parry ? .036:0),Shape.Spark,x,y,z,dx*kick-dz*spread,
+          this.scatter()*.79-(parry ? .72:0),dz*kick+dx*spread,.134+this.rand()*.129,
+          parry ? ice:n%2 ? 0xffd45b:0xfff6c9,.047+this.rand()*.03,1.31,parry || rider ? 5.26:3.58,.31)
       }
     }
     return true
@@ -558,6 +590,7 @@ export class BattlefieldFx {
     this.impactBudget=2+this.ctx.quality
     this.wingBudget=4+this.ctx.quality*3
     this.slamBudget=3+this.ctx.quality*2
+    this.masonryBudget=3+this.ctx.quality*2
     if (this.lamp) this.lamp.intensity*=Math.exp(-9*dt)
     const {battle}=this.ctx
     for(const e of battle.fx) this.event(e)

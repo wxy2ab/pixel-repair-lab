@@ -11,6 +11,33 @@ const gold=0xffc052, bright=0xffeb94, steel=0xd7e6f6, pewter=0x8194af, silk=0xff
   hair=0x5b3029, skin=0xf1a375, belt=0x713d2d, wood=0xbf7344, coal=0x393044
 const blue = [0x155df2,0x0d2866,0x63eaff], red = [0xea2434,0x641532,0xff8b38]
 const linear = (c:number) => Math.pow((c&255)/255,2.2)
+
+// Four bind-space swatches shared by every close formation. White leaves
+// the vertex dye intact. Only broad threads and changes of grain survive
+// at formation distance, where the instanced mesh uses solid dye instead.
+export function armourSwatches() {
+  const side=256, width=side*4, pixels=new Uint8Array(width*side*4)
+  let state=9876281
+  const noise=()=>((state=Math.imul(state,1664525)+1013904223)>>>24)/255
+  for(let y=0;y<side;y++) {
+    const grain=12*noise(),slope=8*Math.sin(y*.13)
+    for(let x=0;x<side;x++) {
+      const cell=(y*width+x)*4
+      const warp=(x+y)%12, weft=(x+side*3-y)%12
+      const dye=246-((warp===0||weft===0) ? 14:0)+((x^y)&1 ? 5:-3)
+      const steel=244-12*noise()+grain+5*Math.sin(x*.26+slope)
+      const gold=250-12*noise()+5*Math.sin(y*.39+x*.22)
+      for(let material=0;material<4;material++) {
+        const offset=cell+material*side*4
+        const value=material===0 ? (x<16 ? 255:dye):material===1 ? steel:material===2 ? gold:255
+        pixels[offset]=pixels[offset+1]=pixels[offset+2]=Math.min(255,value)
+        pixels[offset+3]=255
+      }
+    }
+  }
+  return {width,height:side,pixels}
+}
+
 class Armoury {
   readonly p:number[]=[]
   readonly i:number[]=[]
@@ -25,7 +52,12 @@ class Armoury {
     if(this.fine) {
       const finish=col===steel||col===pewter ? 1:col===gold||col===bright ? 2:
         col===blue[2]||col===red[2] ? 3:0
-      this.surface.push((finish+.5)/4,.5)
+      const grain=finish!==0||col===blue[0]||col===red[0]||col===blue[1]||col===red[1]
+      // The mesh is assembled in bind space so that the pattern never
+      // slides over a turning shield, cape, blade or airborne rider.
+      const u=grain ? Math.min(.98,Math.max(.07,.5+.209*x+.166*z)):.03125
+      const v=grain ? Math.min(.98,Math.max(.02,.254+.228*y-.108*z)):.5
+      this.surface.push((finish+u)/4,v)
     }
     // A collected finish replaces the metal inlays only. Livery, shield and
     // plume retain the combat colour even when an enemy-coloured award is worn.
@@ -330,6 +362,24 @@ function soldier(a:Armoury,id:string,team:number[],rank:number) {
     a.profile(J.head,helm,[[1.68,.295,.31],[1.824,.274,.275],[1.937,.13,.179],[1.962,.064,.084]])
     a.profile(J.head,trim,[[1.653,.294,.316],[1.719,.315,.333]])
     a.profile(J.head,gold,[[1.688,.318,.336],[1.722,.316,.337]])
+    if(rider||guardian||id==='talon') {
+      // Peaked visor with an enamel brow and a raised double arch. The
+      // coloured field stays visible over a shield, even at map elevation.
+      for(const s of [-1,1]) {
+        const brow=(u:number,h:number,d:number):P=>[s*u,h,d]
+        const spine=brow(0,1.938,.169),corner=brow(.176,1.725,.297)
+        const crown=brow(.163,1.884,.211),root=brow(0,1.718,.352)
+        a.face(J.head,trim,root,spine,crown,corner)
+        a.face(J.head,coat,root,brow(.056,1.863,.27),crown,corner)
+        a.face(J.head,bright,root,corner,brow(.128,1.757,.319))
+        if(fine) {
+          a.rod(J.head,gold,corner,crown,.013,.01,5)
+          a.rod(J.head,bright,crown,spine,.012,.009,5)
+          a.face(J.head,silk,brow(.031,1.77,.329),brow(.13,1.817,.273),brow(.063,1.811,.301))
+          a.face(J.head,crest,brow(.033,1.783,.321),brow(.056,1.902,.231),brow(.093,1.824,.284))
+        }
+      }
+    }
     if(fine) {
       for(const s of [-1,1]) {
         a.rod(J.head,trim,[s*.074,1.938,.137],[s*.165,1.854,.208],.022,.031,6)
@@ -343,7 +393,7 @@ function soldier(a:Armoury,id:string,team:number[],rank:number) {
       }
       a.rod(J.head,gold,[0,1.911,.102],[0,1.72,.329],.046,.041)
       a.rod(J.head,gold,[0,1.72,.326],[0,1.546,.31],.036,.018,5)
-      a.rod(J.head,gem,[0,1.719,.347],[0,1.719,.383],.053,.018,4)
+      a.rod(J.head,gem,[0,1.724,.347],[0,1.724,.393],.055,.018,4)
     }
     a.profile(J.mane,coat,[[1.919,.078,.11],[2.064,.094,.191,0,-.034],[2.16,.06,.163,0,-.112],[2.189,.022,.113,0,-.161]])
     if(!fine) {
@@ -978,6 +1028,29 @@ function mount(a:Armoury,boar:boolean,[coat,trim,gem]:number[]) {
       }
       if(f) a.oval(paw,boar ? coal:cheek,x,.111,z-.027,.127,.112,.134,8)
       else a.profile(paw,boar ? coal:cheek,[[.003,.125,.158,x,z+.049],[.108,.129,.172,x,z+.056],[.178,.088,.105,x,z+.019]],5)
+    }
+  }
+  // A breast collar carries the central clasp into the shoulder harness.
+  // Three articulated-looking lamellae overlap at the neck, leaving the
+  // running legs and reins free. A reduced outer plate persists in mid LOD.
+  for(const sign of [-1,1]) {
+    for(let row=0;row<(f ? 3:1);row++) {
+      const angle=(u:number,h:number,z:number):P=>[sign*u,h-.092*row,z-.028*row]
+      const clasp=angle(.026,.835,1.023),upper=angle(.338,1.138,.874)
+      const outside=angle(.471,1.22,.603),rear=angle(.455,1.067,.618)
+      const ridge=angle(.283,.901,.933),point=angle(.118,.735,.992)
+      a.face(B,row===1 ? trim:coat,clasp,upper,ridge,point)
+      a.face(B,row===1 ? coat:trim,upper,outside,rear,ridge)
+      a.face(B,boar ? gold:steel,point,ridge,angle(.283,.938,.936))
+      if(f) {
+        a.rod(B,gold,point,ridge,.014,.017,5)
+        a.rod(B,bright,ridge,rear,.016,.008,5)
+        a.rod(B,gold,angle(.251,.938,.952),angle(.273,.94,.982),.032,.019,6)
+        if(!row) {
+          a.rod(B,boar ? gold:steel,clasp,upper,.017,.027,5)
+          a.rod(B,gold,upper,outside,.024,.017,5)
+        }
+      }
     }
   }
   if(f) {

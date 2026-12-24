@@ -8,7 +8,7 @@ import { type StageContext } from './stage'
 import { UNITS } from './content'
 import { STEP, FLING, meleePhase } from './engine'
 import { LegionRig, sizeOf, turn, airborne, mounted, contactPose } from './armyRig'
-import { figure } from './armyFigures'
+import { armourSwatches, figure } from './armyFigures'
 import { type Platoon, frames, clips, impactFrames, shadowBatch, vatBatch, alternates } from './armyVat'
 
 const near=[14,20,27,33], medium=[39,55,72,84], rigLimit=[6,14,24,36]
@@ -61,6 +61,11 @@ export class Army {
     mat.metallicTexture=RawTexture.CreateRGBATexture(new Uint8Array([
       255,213,8,255, 255,105,72,255, 255,92,61,255, 255,56,29,255,
     ]),4,1,scene,false,false,Constants.TEXTURE_NEAREST_SAMPLINGMODE)
+    if(ctx.quality>=2) {
+      const {pixels,width,height}=armourSwatches()
+      mat.albedoTexture=RawTexture.CreateRGBATexture(pixels,width,height,
+        scene,false,false,Constants.TEXTURE_BILINEAR_SAMPLINGMODE)
+    }
     mat.metallic=1
     mat.roughness=1
     mat.useRoughnessFromMetallicTextureAlpha=false
@@ -89,7 +94,7 @@ export class Army {
     this.members=Array.from({length:capacity},()=>({
       x:0,y:0,z:0,yaw:0,size:1,distance:0,generation:-1,visible:false,
       attack:0,stride:0,charge:0,regroup:0,bank:0,cycle:0,strike:0,health:0,hit:0,rig:-1,ground:0,fall:0,
-      rounds:0,collision:0,
+      rounds:0,collision:0,guard:0,elevation:0,
     }))
   }
   update(now:number,dt:number) {
@@ -139,7 +144,7 @@ export class Army {
         s.generation=gen
         s.yaw=yaw;s.attack=fighting;s.stride=stride
         s.health=body ? 0:b.hp[i]
-        s.hit=s.charge=s.regroup=s.bank=s.collision=0
+        s.hit=s.charge=s.regroup=s.bank=s.collision=s.guard=s.elevation=0
         s.rounds=body ? 0:b.charges[i]
         s.cycle=i*.3627+gen*.714
       }
@@ -197,6 +202,38 @@ export class Army {
       this.owners[next]=i
     }
     for(let k=count;k<this.pool.length;k++) this.pool[k].mesh.setEnabled(false)
+    // Respond only to visible wind-ups in front of a shield. The simulation
+    // owns damage and targeting. This bounded pass has at most 36 actors and
+    // never queries, copies or sorts the entire army for an individual pose.
+    const response=1-Math.exp(-dt*27)
+    for(let k=0;k<count;k++) {
+      const i=this.owners[k]
+      if(i>=b.top)continue
+      const actor=this.members[i],kind=UNITS[b.type[i]].id,rider=mounted(kind)
+      if(!rider && !alternates(kind))continue
+      let guard=0, elevation=0, best=rider ? 17:11
+      if(actor.attack>.08 || actor.charge>.35) {
+        const dx=Math.sin(actor.yaw),dz=Math.cos(actor.yaw)
+        for(let n=0;n<count;n++) {
+          const j=this.owners[n]
+          if(j>=b.top || b.side[i]===b.side[j])continue
+          const foe=this.members[j],x=foe.x-actor.x,z=foe.z-actor.z
+          const distance=x*x+z*z,forward=x*dx+z*dz
+          if(distance>best || forward<=0 || forward*forward<.53*distance)continue
+          const unit=UNITS[b.type[j]]
+          if(airborne(unit.id))continue
+          best=distance
+          const targetHeight=foe.y+(mounted(unit.id) ? 1.73:1.12)*foe.size
+          elevation=Math.max(-.37,Math.min(.44,(targetHeight-actor.y-(rider ? 1.76:.877))*.49))
+          const beat=foe.strike%1
+          const facing=x*Math.sin(foe.yaw)+z*Math.cos(foe.yaw)<0
+          guard=unit.range<3 && facing ? Math.max(foe.collision,
+            foe.attack*clamp((beat-.22)*5.1)*clamp((.707-beat)*6.4)):0
+        }
+      }
+      actor.guard+=(guard-actor.guard)*response
+      actor.elevation+=(elevation-actor.elevation)*smoothing
+    }
     for(let i=0;i<b.top+bodies;i++) {
       const dead=i>=b.top ? this.fallen[i-b.top]:undefined
       if(dead && now-dead.time>.84) continue
@@ -228,7 +265,8 @@ export class Army {
         slot.mesh.position.set(s.x,s.y,s.z)
         slot.mesh.rotation.y=s.yaw
         slot.mesh.scaling.setAll(s.size)
-        slot.rig.pose(id,s.cycle,s.strike,s.stride,s.attack,now*3.4+i,s.hit,s.fall,s.charge,s.regroup,s.bank,s.collision)
+        slot.rig.pose(id,s.cycle,s.strike,s.stride,s.attack,now*3.4+i,s.hit,s.fall,s.charge,s.regroup,s.bank,s.collision,
+          s.guard,s.elevation)
         if(!dead) {
           slot.rig.skeleton.prepare(true)
           slot.mesh.position.y-=s.size*slot.rig.sole(id,slot.rig.skeleton.getTransformMatrices(null))

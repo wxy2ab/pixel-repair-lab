@@ -87,6 +87,8 @@ export interface Struct {
   hurtAt: number; mendedAt: number; jamUntil: number; bornAt: number
   /** Road its troops take, -1 for the nearest one. */
   lane: number
+  fixedRoad?:boolean
+  duty?:Company['duty']
   /** The first one is under way, the others wait their turn. */
   queue: Project[]
   invested: number
@@ -1072,7 +1074,8 @@ export class Battle {
     }
     siege.spotted = power >= SIEGE.scouts
     if (!siege.spotted || this.structById(siege.target)) return
-    const y = this.field.lanes[siege.lane].way[0][1]
+    const way = this.field.lanes[siege.lane].way
+    const y = this.config.jointAdvance && !side ? way[way.length-1][1] : way[0][1]
     let best = Infinity
     siege.target = -1
     for (const s of this.structs) {
@@ -1501,7 +1504,8 @@ export class Battle {
     const unit=UNITS[unitIndex.get(def.unit!)!]
     // Start with the front rank clear of the camp and the rear rank on its threshold.
     const depth=station(drillFor(unit),squad-1,squad,unit.r).depth
-    this.deploy(def.unit!,s.side,s.x+dir*(2.5+Math.min(3.4,depth)),s.y,squad,s.lane,s.level,s.brood)
+    const company=this.deploy(def.unit!,s.side,s.x+dir*(2.5+Math.min(3.4,depth)),s.y,squad,s.lane,s.level,s.brood)
+    if(company && s.duty)company.duty=s.duty
     own.stats.made += squad
     // Whoever comes along is a soldier of its own kind, without the skills of this camp.
     for (s.escort += perk.escort; s.escort >= .999; s.escort--) { this.spawn(s.path!.escort!, s.side, s.x + dir * 2.4, s.y + (s.escort % 2 ? 1.4 : -1.4), s.lane, MAX_LEVEL - 1); own.stats.made++ }
@@ -1636,6 +1640,15 @@ export class Battle {
       if (target && Math.hypot(target.x - s.x, target.y - s.y) <= weapon.range &&
           (weapon.prey !== 'batteries' || target.kind === 'battery' || this.breach(weapon)) &&
           (weapon.prey !== 'camps' || target.kind === 'camp')) return { x: target.x, y: target.y, struct: target }
+    }
+    // Once scouts signal, dive on the defenders in front of the siege train.
+    // Stay within the nest's usual range, and fall back to normal targeting if clear.
+    if(this.config.jointAdvance && siege?.spotted && weapon.look==='wyvern'){
+      const way=this.field.lanes[siege.lane].way
+      const [x,y]=way[way.length-1]
+      const knot=this.densest(s.side,W/2-4,x+3,x,y,10)
+      if(knot && knot[2]>=1.4 && Math.hypot(knot[0]-s.x,knot[1]-s.y)<=weapon.range)
+        return {x:knot[0],y:knot[1],struct:null}
     }
     const foes = this.structs.filter(o => o.alive && o.side !== s.side && !o.wall)
     const pick = (kinds: StructKind[]) => {
@@ -1978,8 +1991,16 @@ export class Battle {
       }
       if(giveWay && (!rally || Math.abs(c.rallyX-x[i])>1.6)){
         if(c)c.passing=true
-        if(!rally)vx*=.25
-        vy=giveWay*speed*.74
+        // Share one stride between lateral clearance and forward progress.
+        if(this.config.jointAdvance && !rally){
+          const stride=Math.max(0,vx*dir)
+          const sidestep=Math.min(speed*.74,Math.max(.8,stride*.78))
+          vx=dir*Math.min(stride,Math.sqrt(Math.max(0,speed*speed-sidestep*sidestep)))
+          vy=giveWay*sidestep
+        }else{
+          if(!rally)vx*=.25
+          vy=giveWay*speed*.74
+        }
         brake=Math.max(brake,.76)
         this.heading[i]=Math.atan2(vy,vx)
       }else if(near>2 && brake<.6 && !fighting && !flung && !air) {

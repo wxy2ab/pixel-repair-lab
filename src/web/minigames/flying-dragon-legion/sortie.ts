@@ -21,7 +21,7 @@ export type Command =
 // Earlier orders predate regrouping and cannot reproduce a v3 battle.
 // Keep that storage intact, along with the shared campaign progress and honors.
 export const rulesVersion = 3
-export interface Tape { rightOfWay?:boolean; fieldReserves?:boolean; march?:boolean; version: typeof rulesVersion; mission: Mission; tick: number; commands: [number,Command][] }
+export interface Tape { jointAdvance?:boolean; rightOfWay?:boolean; fieldReserves?:boolean; march?:boolean; version: typeof rulesVersion; mission: Mission; tick: number; commands: [number,Command][] }
 export const archive = 'pixel-repair-lab:flying-dragon-legion:orders:'+rulesVersion+':'
 export const loadTape = (id: string): Tape | undefined => {
   try {
@@ -58,6 +58,7 @@ export class Sortie {
   constructor(readonly mission: Mission, readonly tape?: Tape) {
     const spec = this.spec = scenario(mission,tape ? tape.fieldReserves===true : undefined)
     if(spec.config.fieldReserves && (!tape || tape.rightOfWay))spec.config.rightOfWay=true
+    if(spec.config.rightOfWay && (!tape || tape.jointAdvance))spec.config.jointAdvance=true
     const { n, side, seed, wit, doctrine } = spec
     this.general = generalFor(spec)
     const b = this.battle = new Battle(tape?.march===false ? {...spec.config,legacyMarch:true} : spec.config,seed)
@@ -97,7 +98,9 @@ export class Sortie {
       case 'repair': case 'demolish': return b[action[0]](s)
       case 'maintain': s.auto = !s.auto; return null
       case 'upgrade': case 'study': case 'research': return b[action[0]](s,action[2])
-      case 'lane': s.lane = action[2]; return null
+      case 'lane':
+        if(b.config.jointAdvance){s.fixedRoad=action[2]>=0;s.duty=undefined}
+        s.lane = action[2]; return null
       case 'besiege': return b.besiege(side,s.slot,action[2])
     }
   }
@@ -140,7 +143,7 @@ export class Sortie {
   }
   clearEffects() { this.battle.fx.length = this.observed = 0 }
   orders():Tape {
-    return {version:rulesVersion,march:!this.battle.config.legacyMarch,rightOfWay:this.battle.config.rightOfWay,fieldReserves:this.battle.config.fieldReserves,mission:this.mission,tick:this.battle.ticks,commands:this.commands}
+    return {version:rulesVersion,march:!this.battle.config.legacyMarch,jointAdvance:this.battle.config.jointAdvance,rightOfWay:this.battle.config.rightOfWay,fieldReserves:this.battle.config.fieldReserves,mission:this.mission,tick:this.battle.ticks,commands:this.commands}
   }
   save(id: string) {
     const log = this.orders()

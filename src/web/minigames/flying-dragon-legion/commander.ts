@@ -4,6 +4,7 @@ import { aidById, buildById, BUILDS, coreForLevel, CORE_COST, MAX_LEVEL, researc
 import { BREACH, BURNING, HAND_REPAIR_DELAY, SIEGE, type Battle, type SideState, type Struct } from './engine'
 import { GENERALS, type General, type Style } from './generals'
 import { W } from './maps'
+import { assignColumns,attackRoad } from './columns'
 import { pathsOf, PATHS } from './paths'
 import type { BuildDef, PathDef, Perk, Side, Text } from './types'
 
@@ -30,6 +31,7 @@ export interface CommanderState {
   seed: number; wake: number; saving: number; chosen: [number, string][]; deed: Deed | null
   reports: Dispatch[]; transitions: number; recon: number; focus: number; muster: Muster | null; setbacks: number
   screen?: Screen | null
+  columnsAt?:number
   siege?: CampaignRead
 }
 export type Deed = { k: 'art' | 'build' | 'upgrade' | 'research' | 'demolish' | 'cast' | 'aid' | 'resort' | 'siege'; id: string }
@@ -90,6 +92,13 @@ export class Commander {
   private setbacks = 0
   private screen: Screen | null = null
   private campaign?: CampaignRead
+  private columnsAt=0
+  private reserved(camp:Struct) {
+    const order=this.own.siege
+    return camp.fixedRoad || (this.battle.config.jointAdvance && order && order.camp===camp.id &&
+      !order.broken && this.battle.time<order.until)
+  }
+  private get coordinated(){return !this.side && this.battle.config.jointAdvance && this.battle.field.lanes.length>1}
   /** The latest order that was carried out. */
   deed: Deed | null = null
   constructor(private readonly battle: Battle, readonly side: Side, options: CommanderOptions = {}) {
@@ -111,6 +120,7 @@ export class Commander {
   state(): CommanderState {
     const { seed, wake, saving, deed, transitions, recon, focus, setbacks } = this
     return { seed, wake, saving, deed, transitions, recon, focus, setbacks, reports: this.reports.slice(), screen: structuredClone(this.screen),
+      ...(this.columnsAt && {columnsAt:this.columnsAt}),
       ...(this.campaign && { siege: { ...this.campaign } }),
       muster: this.muster && { ...this.muster }, chosen: [...this.chosen].map(([id, p]) => [id, p.build + '.' + p.id]) }
   }
@@ -119,6 +129,7 @@ export class Commander {
     this.transitions = state.transitions; this.recon = state.recon; this.focus = state.focus; this.muster = state.muster; this.setbacks = state.setbacks
     this.reports.splice(0, this.reports.length, ...state.reports)
     this.screen = structuredClone(state.screen ?? null)
+    this.columnsAt=state.columnsAt??0
     this.campaign = state.siege && { ...state.siege }
     this.chosen.clear()
     for (const [id, path] of state.chosen) {
@@ -147,6 +158,13 @@ export class Commander {
     // Keep the purse free during the short warning. Otherwise a planned hall
     // can consume all the crystals needed for a screen before the scouts return.
     if (this.screen?.escort && !this.screen.active) return
+    if(this.coordinated && !this.screen && this.battle.time>=this.columnsAt && this.camps.length>=3){
+      const order=this.own.siege
+      const committed=order && !order.broken && this.battle.time<order.until
+      this.focus=committed?order.lane:attackRoad(this.battle)
+      assignColumns(this.battle,this.camps,this.focus)
+      this.columnsAt=this.battle.time+16
+    }
     if (this.wit >= .55 && this.battle.time >= SIEGE.after - 15 && this.breakthrough()) return
     if (this.screen || !this.general || !this.operation(this.general.style)) this.spend()
   }
@@ -217,7 +235,7 @@ export class Commander {
     if (now >= screen.until || !works || now - screen.lastSeen >= (screen.active ? 9 : 4)) {
       for (const [id, previous] of screen.previous) {
         const camp = battle.structById(id)
-        if (camp) camp.lane = previous
+        if (camp && !this.reserved(camp)) camp.lane = previous
       }
       this.screen = null
       this.recon = Math.max(this.recon, now + 4)
@@ -238,8 +256,9 @@ export class Commander {
   }
   private screenRoad(camp: Struct) {
     const guard = this.screen!
-    if (camp.kind !== 'camp' || guard.previous.length >= 3) return
+    if (this.reserved(camp) || camp.kind !== 'camp' || guard.previous.length >= 3) return
     const flank = this.general?.style === 'feint' && guard.previous.length === 2 && this.battle.field.lanes.length > 1
+    if (camp.duty) camp.duty=undefined
     guard.previous.push([camp.id, camp.lane])
     camp.lane = flank ? (guard.lane + 1) % this.battle.field.lanes.length : guard.lane
   }
@@ -460,13 +479,14 @@ export class Commander {
     let lane = this.frontage(style)
     const turn = stalled && siege && b.field.lanes.length > 1 && siege.lane === lane
     if (turn) lane = (lane + 1) % b.field.lanes.length
-    const group = camps.filter(s => s.jamUntil <= now).sort((a,b) =>
+    const group = camps.filter(s => s.jamUntil <= now && !s.fixedRoad).sort((a,b) =>
       Number(b.def?.id === breakthrough) - Number(a.def?.id === breakthrough) || b.hp - a.hp)
     const key = group[0]
     if (!key || !this.did('siege',key.def!.id,b.besiege(side,key.slot,lane))) return false
     this.focus = lane
     const reserve = style === 'feint' || style === 'fort' ? 2 : 1
-    group.slice(1,Math.max(2,group.length-reserve)).forEach(camp => { camp.lane = lane })
+    if(this.coordinated)assignColumns(b,camps,lane)
+    else group.slice(1,Math.max(2,group.length-reserve)).forEach(camp => { camp.lane = lane })
     Object.assign(read, { at:now, x, lost:stats.lost, razed:stats.razed, next:now+SIEGE.cooldown,
       active:own.siege!.starts, waiting:undefined })
     this.report('siege', {
@@ -480,7 +500,7 @@ export class Commander {
     const open = b.slots[side].filter(site => !site.struct)
     // Only trade in a duplicate on the same road. Keep trained specialists,
     // research queues and the last camp serving a road.
-    const replace = open.length ? undefined : camps.filter(s => s.level <= (late ? 4 : 3) && !s.path && !s.queue.length &&
+    const replace = open.length ? undefined : camps.filter(s => !s.fixedRoad && s.level <= (late ? 4 : 3) && !s.path && !s.queue.length &&
       camps.some(other => other !== s && other.def === s.def && other.lane === s.lane))
       .sort((a,b) => a.invested - b.invested)[0]
     const site = open.length ? this.site(unit, open).index : replace?.slot
@@ -515,6 +535,7 @@ export class Commander {
   /** Recon samples visible troops near crossings, never the opponent's queued orders or savings. */
   private frontage(style: Style) {
     const { battle, side } = this
+    if(this.coordinated)return attackRoad(battle)
     const roads = battle.field.lanes.map(lane => ({ y: lane.way[0][1], weight: 0 }))
     for (let i = 0; i < battle.top; i++) {
       if (!battle.alive[i] || battle.side[i] === side || Math.abs(battle.x[i] - W / 2) > 18) continue
@@ -551,8 +572,9 @@ export class Commander {
       const line = battle.field.lanes[lane].name
       // New squads use these roads. Soldiers already marching stay where they are.
       const camps = this.camps
-      camps.forEach((s, i) => { s.lane = this.transitions >= 2 && camps.length > 2 && i === 0 ? (lane + 1) % battle.field.lanes.length : lane })
-      if (slot?.struct?.kind === 'camp') slot.struct.lane = lane
+      if(this.coordinated)assignColumns(battle,camps,lane)
+      else camps.forEach((s, i) => { if(!this.reserved(s)) s.lane = this.transitions >= 2 && camps.length > 2 && i === 0 ? (lane + 1) % battle.field.lanes.length : lane })
+      if (!this.coordinated && slot?.struct?.kind === 'camp' && !this.reserved(slot.struct)) slot.struct.lane = lane
       this.report('advance', { zh: line.zh + '集结完成，新兵正赶往前线。', en: line.en + ' muster complete. New squads are marching.' }, lane)
       return false
     }
@@ -635,6 +657,14 @@ export class Commander {
           score *= supports < wanted ? 1.9 : .3
         }
         if (def.kind === 'camp' && def.unit) score *= this.counter(def)
+        if(this.coordinated && !same && camps>=3){
+          if(def.id==='rams' && battle.structs.some(s=>s.kind==='gate'))score=Math.max(score,3.5)
+          if(def.id==='wyverns' && camps>=4)score=Math.max(score,2.4)
+        }
+        // Save the early slots for escorts and a first ram. A second yard
+        // for the other gate pays normal costs and shares the convoy cap.
+        if(this.coordinated && def.id==='rams' && same===1 && camps>=4 && battle.time>=45 &&
+           battle.field.walls.filter(w=>w.kind==='gate').length>=2)score=Math.max(score,2.55)
         if (style === 'sky' && camps && !batteries && ['wyverns', 'drakes'].includes(def.id)) score = 5
         if (this.screen?.active) {
           if (!side && def.id === 'wyverns' && !same) score = 9
@@ -652,6 +682,7 @@ export class Commander {
           this.did('build', def.id, battle.build(side, slot.index, def.id))
           if (slot.struct) {
             this.route(slot.struct)
+            if(this.coordinated && def.kind==='camp')this.columnsAt=0
             if (this.screen?.active) this.screenRoad(slot.struct)
           }
         } })
