@@ -238,7 +238,7 @@ export function session(rt,m,seat){
 
 const networks=new Map()
 // The value network in a file, checked against the sum that the driver has noted.
-function network({path,sha256}){
+export function network({path,sha256}){
   if(!networks.has(sha256)){
     const data=readFileSync(path)
     assert.equal(createHash('sha256').update(data).digest('hex'),sha256,'Another network than expected: '+path)
@@ -246,12 +246,12 @@ function network({path,sha256}){
   }
   return networks.get(sha256)
 }
-const pack=rows=>rows.length?gzipSync(Buffer.from(Float32Array.from(rows.flat()).buffer)).toString('base64'):''
-const width=m=>markFields.length+boardFields.length+seatFields.length*m.players
-const about=(t,m,j,seat)=>({j,seat,players:m.players,group:t.group,mode:m.config.mode,fog:m.config.fog})
+export const pack=rows=>rows.length?gzipSync(Buffer.from(Float32Array.from(rows.flat()).buffer)).toString('base64'):''
+export const width=m=>markFields.length+boardFields.length+seatFields.length*m.players
+export const about=(t,m,j,seat)=>({j,seat,players:m.players,group:t.group,mode:m.config.mode,fog:m.config.fog})
 
 // Collects playouts as rows of playFields, and their boards. The first column is an index into the given options.
-function sheet(){
+export function sheet(){
   const list=[],rows=[]
   return {rows,plays:options=>list.map(([o,...x])=>[options.indexOf(o),...x]),add(option,dice,r){
     for(const row of r.boards)rows.push([list.length,...row])
@@ -335,14 +335,14 @@ export function game(rt,{j,seat,arm,salt=0},m=mapAt(j)){
 }
 
 const operations={trial,fast,middle,blind,game,read:(rt,{value,rows})=>({chances:rows.map(network(value))})}
-if(import.meta.main){
+// Answers one request after the other until the driver closes the line. `info` is part of the greeting.
+export async function serve(operations,info){
   const rt=runtime()
   const send=x=>process.stdout.write(JSON.stringify(x)+'\n')
   // The engine may print. Keep stdout for replies only.
   console.log=console.error
   try{
-    send({ready:true,player:1,boardFields,seatFields,markFields,playFields,fast:FAST,handover:HANDOVER,
-      pid:process.pid,node:process.version})
+    send({ready:true,...info,boardFields,seatFields,markFields,playFields,pid:process.pid,node:process.version})
     for await(const line of createInterface({input:process.stdin,crlfDelay:Infinity})){
       if(!line.trim())continue
       const req=JSON.parse(line)
@@ -356,3 +356,4 @@ if(import.meta.main){
     }
   }finally{rt.close()}
 }
+if(import.meta.main)await serve(operations,{player:1,fast:FAST,handover:HANDOVER})

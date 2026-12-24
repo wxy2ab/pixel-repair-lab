@@ -44,8 +44,10 @@ export function guess(M,{truth,last,now,start,seat}){
     if(side)s.villages[k]=side
     else delete s.villages[k]
   }
-  eco.owners=eco.owners.map((side,i)=>seen(sources[i])?side:owner(far.eco.owners[i])??-1)
-  eco.sites=eco.sites.map((b,i)=>seen(plots[i])?b:owner(far.eco.sites[i]?.side)?copy(far.eco.sites[i]):null)
+  // A seat is shown its own sources and buildings also where it has never been, such as a source at its keep.
+  eco.owners=eco.owners.map((side,i)=>side===0||seen(sources[i])?side:owner(far.eco.owners[i])??-1)
+  eco.sites=eco.sites.map((b,i)=>b?.side===0||seen(plots[i])?b:
+    owner(far.eco.sites[i]?.side)?copy(far.eco.sites[i]):null)
   for(const k of new Set([...Object.keys(eco.forts),...Object.keys(far.eco.forts)]))if(!seen(place(k))){
     if(owner(far.eco.forts[k]?.side))eco.forts[k]=copy(far.eco.forts[k])
     else delete eco.forts[k]
