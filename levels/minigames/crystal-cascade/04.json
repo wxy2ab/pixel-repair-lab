@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-crystal-cascade-04",
+  "game": "crystal-cascade",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "晶格落块 · 第 4 关",
+    "en": "Crystal Cascade · Level 4"
+  }
+}

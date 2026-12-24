@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-crystal-cascade-18",
+  "game": "crystal-cascade",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "晶格落块 · 第 18 关",
+    "en": "Crystal Cascade · Level 18"
+  }
+}

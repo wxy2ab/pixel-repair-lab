@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-minesweeper-07",
+  "game": "minesweeper",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "扫雷 · 第 7 关",
+    "en": "Minesweeper · Level 7"
+  }
+}

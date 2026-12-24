@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-minesweeper-45",
+  "game": "minesweeper",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "扫雷 · 第 45 关",
+    "en": "Minesweeper · Level 45"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-crystal-cascade-26",
+  "game": "crystal-cascade",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "晶格落块 · 第 26 关",
+    "en": "Crystal Cascade · Level 26"
+  }
+}

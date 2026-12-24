@@ -1,0 +1,5 @@
+# title 落井晶石 / Cascade jewel
+# Faceted cushion cut on a dark plinth. A different tint per instance.
+root__base = box(.942,.84,.16) | bevel(vertical,.1) | move(0,0,.08) | mat("band",color=(.75,.72,.8))
+root__crystal = box(.942,.84,.36) | bevel(all,.166) | move(0,0,.195) | mat("prism",color=(1,1,1))
+root__table = box(.30,.30,.086) | bevel(all,.04) | rot(0,0,45) | move(0,0,.399) | mat("core",color=(.88,.91,.96))

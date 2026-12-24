@@ -3,6 +3,7 @@ import { starPoints } from './starCheckers'
 
 type Pen = CanvasRenderingContext2D
 const colors = {
+  minesweeper: ['#104050', '#419f90'], 'crystal-cascade': ['#282353', '#55589a'],
   '1024': ['#53382b', '#d29c50'], kenken: ['#193947', '#74c5b6'], sudoku: ['#2d3457', '#9aa9e1'],
   gomoku: ['#493527', '#cfa778'], chess: ['#223c46', '#8bb4b9'], xiangqi: ['#552f26', '#d1a076'],
   go: ['#3b4330', '#c1ad76'], halma: ['#28344d', '#6f9cbe'], jump: ['#203d4c', '#71ceb0'],
@@ -60,6 +61,41 @@ function paint(p: Pen, id: DrawnCover) {
       tile(p, x, y - 19, 58, 53, '#5b422e'); tile(p, x, y - 24, 58, 53, ['#fec77a', '#ffd752', '#f9ed9c'][i])
       textAt(p, value, x + 29, y + 3, i === 2 ? 22 : 25, '#513722')
     })
+  } else if (id === 'minesweeper') {
+    p.rotate(-.075)
+    tile(p, -94, -49, 188, 101, '#0b2736', 9)
+    for (const [row, clues] of [' 12###', ' 1#F##', ' 112##'].entries()) {
+      for (let col = 0; col < clues.length; col++) {
+        const x = col * 30 - 89, y = row * 30 - 44, mark = clues[col]
+        if (mark === '#' || mark === 'F') {
+          tile(p, x, y + 3, 28, 26, '#39787c')
+          tile(p, x, y, 28, 25, '#92e4cb')
+          if (mark === '#') disk(p, x + 14, y + 12, 2, '#57a8a1')
+          else {
+            p.strokeStyle = '#193849'; p.lineWidth = 3
+            line(p, x+10, y+4, x+10, y+22); line(p, x+5, y+22, x+19, y+22)
+            p.fillStyle = '#e74d36'; p.beginPath(); p.moveTo(x+10, y+3); p.lineTo(x+25, y+8); p.lineTo(x+10, y+14); p.fill()
+          }
+        } else {
+          tile(p, x, y, 28, 28, '#203f50')
+          textAt(p, mark, x + 14, y + 14, 20, mark === '1' ? '#8ccaff' : '#90f3bc')
+        }
+      }
+    }
+  } else if (id === 'crystal-cascade') {
+    const gems = ['#6ef0da', '#ffb16c', '#b496ff', '#ff7da2', '#67bcff']
+    for (const [row, pattern] of ['   11   ', '   1   4', '32    44', '322  553', '332  533'].entries()) {
+      for (let i = 0; i < pattern.length; i++) {
+        const color = gems[Number(pattern[i]) - 1]
+        if (!color) continue
+        const x = (i - 4) * 23, y = (row - 2) * 23 - 11
+        tile(p, x, y + 2, 21, 21, '#151634'); tile(p, x, y, 21, 20, color)
+        tile(p, x + 3, y + 2, 15, 3, '#ffffff73', 1)
+        textAt(p, '◆', x + 10.5, y + 11, 10, '#19174455')
+      }
+    }
+    p.strokeStyle = '#99f9e9'; p.setLineDash([3,3])
+    for (const [x,y] of [[-23,12],[0,12],[-23,35]]) p.strokeRect(x,y,20,20)
   } else if (id === 'sudoku' || id === 'kenken') {
     p.rotate(-.075)
     const w = 25, cols = 6, rows = 4, left = -75, top = -50

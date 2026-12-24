@@ -51,7 +51,7 @@ test('a pinned game keeps its level, record and place in the campaign across vis
   const group = page.getByRole('group', { name: '游戏分类' })
   const cards = page.locator('.mini-card')
   // The full and classic editions of Hero Towers share one library card.
-  await expect(cards).toHaveCount(40)
+  await expect(cards).toHaveCount(42)
   await expect(page.getByRole('link', { name: '英雄塔防', exact: true })).toHaveCount(1)
   await group.getByRole('button', { name: '牌类' }).click()
   await expect(cards).toHaveCount(10)
@@ -63,7 +63,10 @@ test('a pinned game keeps its level, record and place in the campaign across vis
   await expect(cinderwatch).toHaveAttribute('href', '#minigames/cinderwatch/1')
   await expect(cinderwatch).toContainText('已通关 0 / 50')
   await group.getByRole('button', { name: '益智' }).click()
-  await expect(cards).toHaveCount(7)
+  await expect(cards).toHaveCount(9)
+  for (const id of ['minesweeper', 'crystal-cascade']) {
+    await expect(page.locator('.mini-card[href="#minigames/' + id + '/1"]')).toContainText('已通关 0 / 50')
+  }
   await page.getByRole('button', { name: '收藏 色环归位', exact: true }).click()
   await group.getByRole('button', { name: '收藏' }).click()
   await expect(cards).toHaveCount(1)
