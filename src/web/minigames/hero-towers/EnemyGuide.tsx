@@ -4,13 +4,15 @@ import { ENEMIES, TRAIT_TEXT } from './enemies'
 import { bossProfile } from './bossDuels'
 import { BossGlyph, BossMechanics, bossRole, chapterTitle, encounterTitle } from './BossHud'
 import type { EndlessEncounter } from './endlessBosses'
-import { ENEMY_GLYPHS, enemyStatuses, type EnemyGlyph } from './enemyGlyphs'
+import { ENEMY_GLYPHS, enemyStatuses, rivalStance, type EnemyGlyph } from './enemyGlyphs'
 import { enemyIntel, interruptHint, tacticName, tacticsStage } from './enemyTactics'
 import type { Enemy, Engine } from './engine'
 import { DemandTag, WaveStrip } from './Forecast'
 import { GameIcon } from './icons'
 import { waveLooks } from './outlook'
 import { openingGuard } from './reinforcements'
+import { RivalEntry } from './RivalPanels'
+import { isRival } from './rivals'
 import { T } from './text'
 import { demandOf, fuses } from './threat'
 import { tx, type LevelDef, type Text } from './types'
@@ -36,11 +38,14 @@ const labels: Record<EnemyGlyph, Text> = {
   heal: tx('治疗', 'Healing'), stun: tx('眩晕', 'Stun'), root: tx('定身', 'Root'), slow: tx('减速', 'Slow'),
   mark: tx('易伤标记', 'Vulnerable'), shred: tx('护甲降低', 'Armor down'), sunder: tx('魔抗降低', 'Magic resist down'),
   burn: tx('灼烧', 'Burn'), poison: tx('中毒', 'Poison'), shock: tx('电抗', 'Shock resist'), interrupt: tx('施法打断', 'Interrupted'),
+  proofWeapon: tx('不怕箭炮', 'Proof against weapons'), proofSpell: tx('不怕魔法', 'Proof against spells'), proofForce: tx('不怕真实伤害', 'Proof against pure force'),
+  vault: tx('撑杆就绪', 'Ready to vault'), mirror: tx('镜子亮着', 'Mirror lit'), guard: tx('剑围', 'Sword guard'), opening: tx('破绽', 'Open'),
 }
 const legend: [Text, EnemyGlyph[]][] = [
   [tx('敌军增益', 'Enemy buffs'), ['focus', 'warcry', 'bastion', 'veil', 'march', 'heal', 'purge']],
   [tx('敌军减益', 'Enemy debuffs'), ['stun', 'root', 'slow', 'mark', 'shred', 'sunder', 'burn', 'poison']],
   [tx('抗性触发 · 图标带护环', 'Resistance · shield ring'), ['veil', 'poison', 'shock']],
+  [tx('克星的架势 · 外圈是剩余时间', 'Rival stances · the ring is the time left'), ['proofWeapon', 'proofSpell', 'proofForce', 'vault', 'mirror', 'guard', 'opening']],
 ]
 
 function Glyph({ id, resist }: { id: EnemyGlyph; resist?: boolean }) {
@@ -63,7 +68,13 @@ export function EnemyStatus({ enemy, locale }: { enemy: Enemy; locale: Locale })
   const bond = duel?.bond
   const kit = enemy.combat?.kit
   const icons = enemyStatuses(enemy)
+  const stance = rivalStance(enemy)
   return <>
+    {stance && <div className="ht-casting">
+      <Glyph id={stance.glyph} />{(stance.glyph === 'shock' ? tx('蓄雷', 'Stored lightning')
+        : stance.glyph === 'vault' && stance.ring < 1 ? tx('正在助跑', 'Running up') : labels[stance.glyph])[locale]}
+      <progress max={1} value={stance.ring} />
+    </div>}
     {duel && ability && <div className="ht-casting">
       <BossGlyph art={ability.art} />{bond && ability === bond.member.skill ? bossRole(bond.member, locale)
         : ability === bond?.encounter.finisher ? (locale === 'zh' ? '终裁' : 'Final strike') : duel.phase === 1 ? 'Ⅰ' : 'Ⅱ'} · {ability.name[locale]}
@@ -278,7 +289,8 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
             <span>{zh ? '漏怪扣血' : 'Lives lost'} {def.lives}</span>
           </div>
           {def.blurb && <p>{L(def.blurb)}</p>}
-          {def.traits.length > 0 && <p className="ht-tags">{def.traits.filter(t => !['air', 'armored', 'magicResist', 'boss'].includes(t)).map(t =>
+          {isRival(kind) && <RivalEntry kind={kind} offered={engine.level.towers} locale={locale} />}
+          {def.traits.length > 0 && <p className="ht-tags">{def.traits.filter(t => !['air', 'armored', 'magicResist', 'boss', 'rival'].includes(t)).map(t =>
             <span key={t} className="ht-tag">{L(TRAIT_TEXT[t])}</span>)}</p>}
           {showGuard && <p className="ht-guide-counter">
             {zh ? '前锋格挡' : 'Opening guard'}

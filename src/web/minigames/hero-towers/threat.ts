@@ -1,4 +1,5 @@
 import { ENEMIES } from './enemies'
+import { RIVAL_THREAT } from './rivals'
 
 // Threat of one enemy in goblin-grunt equivalents, used to budget waves.
 export const THREAT: Record<string, number> = {
@@ -10,9 +11,20 @@ export const THREAT: Record<string, number> = {
   rat: .32, scarab: .42, gremlin: .45, crow: .55, slime: .5, drummer: 4.5,
   pikeling: .36, legionary: .5, terracotta: .57, mosshulk: 14, bloodlord: 10,
   absorbguard: 5.5, wardweaver: 4, windbanner: 5, tidepriest: 5.5, stormchief: 12,
+  ...RIVAL_THREAT,
 }
 /** Swarm units light enough to come by the dozen. */
 export const isTiny = (kind: string) => (THREAT[kind] ?? 2) < .6
+
+/** What a unit does in the column: swarms, fast runners, the main body, escorts that guard a tougher ally, and heavies. */
+export type Role = 'swarm' | 'fast' | 'body' | 'escort' | 'heavy'
+export function roleOf(kind: string): Role {
+  const def = ENEMIES[kind]
+  if (def.escort || kind === 'duskmarshal') return 'escort'
+  if (def.traits.includes('swarm')) return 'swarm'
+  if ((THREAT[kind] ?? 2) >= 7 || def.traits.includes('tank')) return 'heavy'
+  return def.speed >= 1.5 ? 'fast' : 'body'
+}
 
 /** What an enemy asks of the defence beyond firepower. */
 export type Demand = 'air' | 'armor' | 'magic' | 'both'

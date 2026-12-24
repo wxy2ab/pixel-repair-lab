@@ -1,0 +1,31 @@
+# title 滚木架 / Log rack
+# Timber rack that slopes by 12 degrees down to the front (-Y), 2.8 m wide,
+# 2 m deep and 1.2 high. Two pointed stakes in front, just outside the ends
+# of the logs, hold a rope; the logs lie behind it. The logs are the model
+# `log`. Five of them rest with their centres at
+#   (0, -.58, .523)  (0, -.02, .642)  (0, .535, .760)   below
+#   (0, -.405, 1.065)  (0, .153, 1.184)                  on top
+# Turned about X by 225, 225, 345, 45 and 345 degrees their branch stubs stay
+# out of sight in the gaps, or show on top of the pile.
+def wood(m) = m | mat("rack timber", color=(.8,.55,.31), roughness=.85)
+def dark(m) = m | mat("rack beams", color=(.53,.33,.19), roughness=.9)
+def board(m) = m | mat("rack boards", color=(.66,.43,.25), roughness=.9)
+def stake(m) = m | mat("rack stakes", color=(.95,.77,.48), roughness=.85)
+def rope(m) = m | mat("rack rope", color=(1,.9,.66), roughness=.9)
+def red(m) = m | mat("rack tag", color=(.9,.18,.13), roughness=.8)
+# Lays a part drawn flat (top at z 0) on the slope.
+def slope(m) = m | rot(12,0,0) | move(0,0,.34)
+
+root__rails = wood(slope(box(.18,1.8,.15,at=(.95,.02,-.075))) | mirror(x))
+root__boards = board(slope(box(1.76,.24,.06,at=[(0,-.62,-.05),(0,-.04,-.05),(0,.54,-.05)])))
+root__legs = dark(box(.17,.17,1.2,z0=0,at=(.95,.86,0)) | mirror(x))
+root__feet = dark(box(.17,.17,.12,z0=0,at=(.95,-.66,0)) | mirror(x))
+root__back = dark(box(2.2,.1,.15,at=[(0,.9,.36),(0,.9,.98)]))
+root__sills = dark(box(.15,1.84,.12,z0=0,at=(1.24,0,0)) | mirror(x))
+root__ties = dark(box(.34,.13,.11,z0=.01,at=[(1.1,.7,0),(1.1,-.66,0)]) | mirror(x))
+# Stakes with sharpened tops and the rope between them.
+root__stakes = stake(cone(.085,.08,1.0,segs=6,z0=.06) | move(1.26,-.86,0) | mirror(x))
+root__tips = stake(cone(.08,0,.16,segs=6,z0=1.05) | move(1.26,-.86,0) | mirror(x))
+root__knots = rope(cone(.12,.12,.14,segs=6,z0=.78) | move(1.26,-.86,0) | mirror(x))
+root__rope = rope(tube([(-1.26,-.95,.85),(-.62,-.99,.76),(0,-1.0,.73),(.62,-.99,.76),(1.26,-.95,.85)],r=.042,segs=4))
+root__tag = red(extrude2d([(-.1,.0),(.1,.0),(.1,-.24),(0,-.17),(-.1,-.24)],-.012,.012) | rot(76,0,0) | move(0,-1.035,.74))

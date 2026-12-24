@@ -91,10 +91,10 @@ test('a cameo unlocks during a validated checkpoint replay and persists across o
   assert.deepEqual(encounteredBosses(),new Set(['bridgeTroll','hogBoss','tombWyrm']))
 })
 
-test('the hall has 100 unique bilingual awards and old saves only supply verifiable facts', t => {
+test('the hall has 103 unique bilingual awards and old saves only supply verifiable facts', t => {
   const data = storage(t)
-  assert.equal(new Set(ACHIEVEMENTS.map(a => a.id)).size, 100)
-  assert.equal(ACHIEVEMENTS.length, 100)
+  assert.equal(new Set(ACHIEVEMENTS.map(a => a.id)).size, 103)
+  assert.equal(ACHIEVEMENTS.length, 103)
   assert.equal(ACHIEVEMENTS.filter(a => a.hint).length, 10)
   for (const a of ACHIEVEMENTS) {
     assert.ok(GROUPS[a.group] && a.target > 0)
@@ -225,6 +225,28 @@ test('the orchard needs five timely taps on the right tree and other targets bre
   assert.deepEqual(r.commit(),[])
 })
 
+test('each rank of the castle earns its own medal, once, and a resumed battle does not earn it again', t => {
+  storage(t)
+  const e = new CheckpointEngine(getLevel(2))
+  e.record = new BattleRecord(e)
+  const names = () => e.record!.commit().map(a => a.title.zh)
+  assert.deepEqual(names(),[])
+  e.grant(1e6)
+  for (const title of ['有钱任性','富可敌国','我的城堡真好看']) {
+    assert.equal(e.upgradeCastle(),true)
+    for (const ev of e.drainEvents()) e.record.log(ev)
+    assert.deepEqual(names(),[title])
+  }
+  assert.equal(readJournal().scores.castle,3)
+  // The names are new: nothing else in the hall is called the same.
+  for (const lang of ['zh','en'] as const) assert.equal(new Set(ACHIEVEMENTS.map(a => a.title[lang])).size,103)
+  // A second battle that stops at the first rank keeps the best one.
+  const next = new BattleRecord(new Engine(getLevel(3)))
+  next.log({t:'castle',level:2,...point})
+  assert.deepEqual(next.commit(),[])
+  assert.equal(readJournal().scores.castle,3)
+})
+
 test('every medal has a reachable counter, including per-run, collection and exploration goals', t => {
   storage(t)
   const entries = (v:number) => Object.fromEntries(Array.from({length:80},(_,i)=>[i+1,v]))
@@ -261,6 +283,7 @@ test('every medal has a reachable counter, including per-run, collection and exp
     for (const action of ['build','upgrade','spec','skill'] as const)
       r.log({t:'tower',action,...point,tower:i,kind:TOWER_ORDER[i%TOWER_ORDER.length]})
     r.log({t:'pad',action:'repair',pad:0,refund:0})
+    if (i<3) r.log({t:'castle',level:i+2,...point})
     r.log({t:'barrier',kind:BARRIER_ORDER[i%BARRIER_ORDER.length],...point})
     r.log({t:'balloon',action:'launch',...point})
     r.log({t:'runner',action:'out',model:'bombrat',...point,heading:0})

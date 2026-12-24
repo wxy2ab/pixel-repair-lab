@@ -1,0 +1,37 @@
+# title 魔核 / Demon Core
+# Demon core, 2.0 m across and 2.1 m tall. Metres, Z up, facing -Y, base on
+# Z=0. root is a round stone base in charcoal and deep violet with four curved
+# iron claws that reach up around an empty middle. orb is a faceted glowing
+# sphere of radius .5 centred on its own origin; mount (0, 0, 1.25). Glowing
+# parts are drawn flat, so its colours step from a pale spot at the upper
+# front through magenta to dark crimson below, with a paler belt around it.
+def stone(m) = m | mat("core stone", color=(.44,.35,.58), roughness=.9)
+def deep(m) = m | mat("core stone shade", color=(.29,.24,.41), roughness=.92)
+def iron(m) = m | mat("claw iron", color=(.44,.42,.54), metallic=.55, roughness=.45)
+def edge(m) = m | mat("claw edge", color=(.82,.78,.92), metallic=.6, roughness=.35)
+def glow(m) = m | mat("core seam", color=(1,.2,.55), emissive=(1,.12,.45))
+def night(m) = m | mat("orb underside", color=(.6,.02,.24), emissive=(.5,.02,.2))
+def crimson(m) = m | mat("orb crimson", color=(.88,.06,.32), emissive=(.75,.04,.25))
+def magenta(m) = m | mat("orb magenta", color=(1,.2,.5), emissive=(.9,.14,.42))
+def rose(m) = m | mat("orb rose", color=(1,.45,.7), emissive=(1,.4,.65))
+def pale(m) = m | mat("orb belt", color=(1,.78,.9), emissive=(1,.72,.86))
+
+root__foot = deep(cone(1.0,.94,.2,segs=10,z0=0))
+root__step = stone(cone(.84,.72,.2,segs=10,z0=.19))
+root__dish = deep(cone(.5,.44,.08,segs=8,z0=.37) | rot(0,0,22.5))
+root__heart = glow(cone(.3,.1,.05,segs=6,z0=.44))
+# Seams glowing in the step between the claws.
+root__seams = glow(cone(.13,0,.05,segs=4) | scale(.45,1.3,1) | rot(0,30,0) | move(.76,0,.3) | radial(4,r=0))
+# Claws on the diagonals: a knuckle, an iron talon and a pale tip.
+def claw(m) = m | rot(0,0,45) | radial(4,r=0)
+root__knuckles = iron(claw(cone(.25,.17,.36,segs=4,z0=.17) | move(.77,0,0)))
+root__claws = iron(claw(sweep([(-.13,0),(0,-.12),(.13,0),(0,.12)],[(.78,0,.4),(1.0,0,.85),(.96,0,1.35),(.73,0,1.8)],scale_end=.6)))
+root__tips = edge(claw(cone(.085,0,.44,segs=4) | rot(0,-34,0) | move(.63,0,1.93)))
+
+# Zones of the sphere around an axis that leans to the upper front left.
+def ball(pts) = revolve(pts,segs=8) | rot(0,0,22.5) | rot(26,-16,0)
+orb__low = night(ball([(0,-.5),(.4,-.3),(.5,-.02),(0,0)]))
+orb__mid = crimson(ball([(0,-.04),(.5,-.03),(.45,.22),(0,.22)]))
+orb__top = magenta(ball([(0,.2),(.45,.215),(.3,.4),(0,.4)]))
+orb__spot = rose(ball([(0,.38),(.3,.395),(0,.48)]))
+orb__belt = pale(revolve([(.42,0),(.545,-.045),(.545,.045),(.42,0)],segs=8) | rot(0,0,22.5) | rot(-34,20,0))

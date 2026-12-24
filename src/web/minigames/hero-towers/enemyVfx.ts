@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { Enemy, Engine } from './engine'
-import { ENEMY_GLYPHS, enemyStatuses, type EnemyGlyph } from './enemyGlyphs'
+import { ENEMY_GLYPHS, enemyStatuses, rivalStance, type EnemyGlyph } from './enemyGlyphs'
 import type { Effects } from './fx'
 import type { TacticEvent } from './enemyTactics'
 import { HORDE_COMMANDERS } from './hordeWaves'
@@ -239,7 +239,8 @@ export class EnemyVfx {
     if (e.dead) return
     const cast = e.combat?.cast, echo = this.flashes.get(e.id)
     const states = enemyStatuses(e, this.states)
-    if (!cast && !echo && !states.length) return
+    const stance = e.rival && rivalStance(e)
+    if (!cast && !echo && !states.length && !stance) return
     if (echo) {
       const duplicate = states.indexOf(echo.glyph)
       if (duplicate >= 0 && !(echo.resisted && echo.glyph === 'poison')) {
@@ -271,6 +272,14 @@ export class EnemyVfx {
         } else this.crests.put(id, x, y, z, size / 2, dx, dy, index, -1)
       }
       top += size
+    }
+    // The stance decides which tower to use now, so it gets a line of its own with its time running round it.
+    if (stance) {
+      const index = styles[stance.glyph].index, radius = size * (this.crowded ? .5 : .66)
+      if (!compact || !this.clustered(index, 0, top + radius)) {
+        this.crests.put(stance.glyph, x, y, z, radius, 0, top + radius, index, stance.ring)
+        top += radius * 2
+      } else this.crests.put(stance.glyph, x, y, z, size * .24, 0, top + 1, index, -2)
     }
     if (cast) {
       const progress = THREE.MathUtils.clamp(1 - cast.remaining / cast.duration, 0, 1)

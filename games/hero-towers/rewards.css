@@ -69,7 +69,7 @@
   content:""; position:absolute; height:85%; aspect-ratio:1; border:1px solid color-mix(in srgb,var(--glint) 26%,transparent); border-radius:50%;
   box-shadow:0 0 0 5px #fff1,inset 0 0 17px #ffcf6a18
 }
-.tile-display i { position:absolute; height:100%; aspect-ratio:1; background:url(./art/wardrobe.webp) no-repeat; background-size:1000% 1000%; filter:drop-shadow(0 6px 5px #01081dcc) }
+.tile-display i { position:absolute; height:100%; aspect-ratio:1; background:url(./art/wardrobe.webp) no-repeat; filter:drop-shadow(0 6px 5px #01081dcc) }
 .reward-detail { padding:0; color:#fff1bf; width:min(780px,95vw); max-width:95vw; max-height:94dvh; border:2px solid #e5bf79;
   border-radius:15px; background:linear-gradient(135deg,#263e5e,#102136); box-shadow:0 20px 70px #0208179c; overscroll-behavior:contain }
 .reward-detail::backdrop { background:#020914c4; backdrop-filter:blur(5px) }
@@ -157,6 +157,9 @@
   .reward-current { margin:9px 0 }
   .reward-copy small { margin-top:7px }
   .hall button.hall-reward { min-height:36px; height:auto; font-size:12px }
+}
+@media (max-width:480px) {
+  .reward-kinds { display:grid; grid-template-columns:repeat(3,1fr); gap:4px }
 }
 @media (max-width:630px) and (orientation:portrait) {
   .reward-detail { width:min(420px,92vw) }

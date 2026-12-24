@@ -1,0 +1,34 @@
+# title 符文谜石 / Rune Stone
+# Waist-high riddle stone, .95 m wide (1.14 m with the stones at its foot),
+# .7 m deep and 1.3 m tall. Metres, Z up, facing -Y, base on Z=0. Its upper front leans back by 35 degrees and
+# holds a smooth, sunken round face .62 m across, where the game draws a
+# symbol: centre (0, -.017, .747), normal (0, -.819, .574).
+# rune is the glowing ring round that face and three glowing strokes below it,
+# at the same origin as root, shown only while the stone is lit.
+def stone(m) = m | mat("rune stone", color=(.62,.63,.72), roughness=.9)
+def pale(m) = m | mat("rune stone edge", color=(.82,.82,.88), roughness=.85)
+def slate(m) = m | mat("rune face", color=(.3,.33,.47), roughness=.7)
+def moss(m) = m | mat("moss", color=(.5,.74,.32), roughness=.95)
+def rock(m) = m | mat("foot stone", color=(.5,.51,.58), roughness=.92)
+def glow(m) = m | mat("rune light", color=(.45,.95,1), emissive=(.4,.9,1))
+def front(pts,y0,y1) = extrude2d(pts,-y1,-y0) | rot(90,0,0)
+def side(pts) = extrude2d(pts,-1,1) | rot(90,0,90)
+# Things drawn flat, +Z towards the reader, laid on the leaning face.
+def lean(m) = m | rot(55,0,0) | move(0,-.05,.77)
+
+root__stone = stone(front([(-.45,0),(.44,0),(.475,.25),(.44,.78),(.34,1.05),(.2,1.22),(.03,1.3),(-.19,1.19),(-.38,1.02),(-.465,.66),(-.475,.2)],-1,1)
+  | intersect(side([(-.309,0),(-.309,.4),(.195,1.12),(.225,1.3),(.31,1.24),(.33,.5),(.31,0)]))
+  | intersect(extrude2d([(-.475,-.08),(-.35,-.32),(.33,-.32),(.475,-.05),(.46,.2),(.32,.33),(-.3,.33),(-.475,.18)],-1,2)))
+  | cut(slate(lean(cyl(.312,.08,segs=12) | rot(0,0,15))))
+root__ring = pale(lean(revolve([(.305,-.03),(.4,-.03),(.385,.028),(.318,.028),(.305,-.03)],segs=12) | rot(0,0,15)))
+# Three carved strokes on the upright front below the face.
+def fork(e) = [(-.235-e,.08-e),(-.185+e,.08-e),(-.185+e,.19),(-.11+e,.3),(-.16,.345+e),(-.21,.265+e),(-.26,.345+e),(-.31-e,.3),(-.235-e,.19)]
+def seed(e) = [(0,.085-1.4*e),(.07+1.4*e,.215),(0,.345+1.4*e),(-.07-1.4*e,.215)]
+def bolt(e) = [(.27+e,.345+e),(.135-1.5*e,.195-e),(.2,.195-e),(.15-e,.08-e),(.285+1.5*e,.235+e),(.22,.235+e)]
+root__carved = slate(front(fork(.011),-.314,-.29) | add(front(seed(.011),-.314,-.29)) | add(front(bolt(.011),-.314,-.29)))
+# Moss on one shoulder, stones and grass at the foot.
+root__moss = moss(cone(.2,.1,.1,segs=6) | scale(1.2,.8,1) | rot(-14,-34,0) | move(-.27,.2,1.17) | add(cone(.13,.06,.1,segs=6,z0=.002) | scale(1.2,1,1) | move(.42,-.26,0)))
+root__rocks = rock(cone(.13,.08,.15,segs=5,z0=0) | rot(0,0,20) | move(-.44,-.25,.001))
+
+rune__ring = glow(lean(revolve([(.334,.02),(.372,.02),(.353,.052),(.334,.02)],segs=12) | rot(0,0,15)))
+rune__strokes = glow(front(fork(0),-.332,-.3) | add(front(seed(0),-.332,-.3)) | add(front(bolt(0),-.332,-.3)))

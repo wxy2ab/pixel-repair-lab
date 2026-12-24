@@ -101,7 +101,7 @@ test('the mobile vault filters and searches both languages and lets players prev
   await page.locator('.hall-link:not(.book-link)').tap()
   await page.locator('.hall-vault').tap()
   const items = page.locator('.reward-tile')
-  for (const [kind,count] of Object.entries({all:100,tower:36,kill:16,aura:12,hero:36})) {
+  for (const [kind,count] of Object.entries({all:103,tower:36,castle:3,kill:16,aura:12,hero:36})) {
     await page.locator(`.reward-kind[data-kind="${kind}"]`).tap()
     await expect(items).toHaveCount(count)
   }

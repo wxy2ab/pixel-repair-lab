@@ -1,0 +1,35 @@
+# title 化劲僧 / Softfist Monk
+# Round-bellied bald monk in a tai-chi stance, 1.25 m to the crown of his
+# head. Metres, Z up, facing -Y, sandals on Z=0. Saffron robe tied with a
+# dark red sash, a ring of fat prayer beads, and two big open palms pushed
+# forward: they glow softly and lean back so the high camera sees them.
+def saffron(m) = m | mat("saffron robe", color=(1,.64,.14), roughness=.85)
+def sash(m) = m | mat("dark red sash", color=(.68,.12,.14), roughness=.8)
+def skin(m) = m | mat("monk skin", color=(.98,.77,.58), roughness=.7)
+def bead(m) = m | mat("prayer beads", color=(.44,.2,.13), roughness=.5)
+def jade(m) = m | mat("jade bead", color=(.3,.8,.55), roughness=.4)
+def dark(m) = m | mat("brow", color=(.2,.14,.14), roughness=.7)
+def glow(m) = m | mat("soft palms", color=(1,.85,.55), emissive=(.4,.3,.15))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__sandals = bead(box(.17,.27,.1) | rot(0,0,14) | move(.17,-.07,.05) | mirror(x))
+root__robe = saffron(revolve([(.3,.09),(.39,.36),(.33,.64),(.17,.84)],segs=8) | rot(0,0,22.5) | move(0,.02,0))
+root__sash = sash(cone(.405,.395,.1,segs=8) | rot(6,0,22.5) | move(0,.02,.33))
+root__knot = sash(extrude2d([(-.075,.02),(.075,.02),(.05,-.11),(.09,-.28),(-.04,-.24),(-.05,-.11)],-.03,.03) | rot(90,0,0) | rot(-9,0,8) | move(.13,-.378,.38))
+# Wide sleeves, bare wrists and the two pushing palms, one a little higher.
+def pose(m) = m | mirror(x) | rot(0,7,0) | move(-.08,0,0)
+root__sleeves = saffron(pose(limb(.1,.15,6,.24,0,.72,.31,-.31,.65)))
+root__wrists = skin(pose(limb(.065,.065,4,.3,-.28,.66,.26,-.52,.7)))
+root__palms = glow(pose(extrude2d([(-.1,-.12),(.09,-.12),(.15,.07),(.12,.22),(.07,.18),(.04,.28),(0,.2),(-.04,.27),(-.1,.18),(-.11,.06),(-.21,.08),(-.2,-.04)],-.03,.03)
+  | rot(90,0,0) | rot(-38,0,-8) | move(.26,-.54,.74)))
+# Fat beads around the neck, a jade one in front.
+root__beads = bead(revolve([(0,-.09),(.095,0),(0,.09)],segs=4) | radial(8,r=.262) | rot(16,0,10) | move(0,-.03,.87))
+root__jade = jade(revolve([(0,-.09),(.09,0),(0,.09)],segs=4) | move(0,-.34,.765))
+# Bald head with long ears, bushy brows and eyes shut in calm.
+root__head = skin(revolve([(.14,-.05),(.225,.14),(.18,.3),(0,.38)],segs=8) | rot(0,0,22.5) | move(0,-.04,.872))
+root__ears = skin(box(.05,.07,.15) | move(.23,-.02,.98) | mirror(x))
+root__brows = dark(box(.095,.03,.035) | rot(0,14,0) | move(.085,-.235,1.075) | mirror(x))
+root__eyes = dark(box(.08,.025,.022) | rot(0,-8,0) | move(.085,-.24,1.01) | mirror(x))

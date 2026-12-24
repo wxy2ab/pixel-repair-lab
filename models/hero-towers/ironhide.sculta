@@ -1,0 +1,36 @@
+# title 铁皮犀 / Ironhide Rhino
+# Burly rhino under riveted cast-iron plates as thick as a cooking pot, 1.30 m
+# to the crest of the shoulder plate and 1.7 m long. Metres, Z up, facing -Y,
+# feet on Z=0. Three domed plates lap over each other down the back and molten
+# light glows in both gaps, so from above it is dark iron, two bright rings
+# and two big pale horns. Below z .36 there are only legs: the front pair at
+# y -.28, the back pair at y .38.
+def hide(m) = m | mat("rhino hide", color=(.56,.69,.88), roughness=.85)
+def fold(m) = m | mat("rhino hide shade", color=(.43,.54,.73), roughness=.9)
+def iron(m) = m | mat("cast iron", color=(.38,.42,.52), metallic=.55, roughness=.5)
+def rivet(m) = m | mat("rivets", color=(.78,.82,.9), metallic=.6, roughness=.35)
+def horn(m) = m | mat("horn", color=(.99,.95,.82), roughness=.55)
+def glow(m) = m | mat("molten seam", color=(1,.43,.08), emissive=(1,.4,.08))
+def amber(m) = m | mat("rhino eyes", color=(1,.72,.2), emissive=(1,.6,.1))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__belly = hide(revolve([(.26,-.56),(.38,-.26),(.38,.2),(.3,.48)],segs=8) | rot(90,0,0) | move(0,0,.62))
+root__legs = fold(cone(.18,.17,.44,segs=6) | move(.27,-.28,.22) | add(cone(.18,.17,.44,segs=6) | move(.27,.38,.22)) | mirror(x))
+# Pot-shaped plates, each opening over the edge of the next one.
+root__shoulder = iron(limb(.36,.5,8,0,-.52,.75,0,-.12,.803))
+root__back = iron(limb(.44,.475,8,0,-.05,.78,0,.26,.76))
+root__rump = iron(limb(.435,.22,8,0,.33,.75,0,.64,.7))
+root__seams = glow(limb(.45,.45,8,0,-.13,.785,0,-.04,.78) | add(limb(.427,.427,8,0,.25,.76,0,.34,.755)))
+def studs(r,a,y,z) = cone(.05,0,.06,segs=4) | rot(0,a,0) | move(r*sin(rad(a)),y,z+r*cos(rad(a)))
+root__rivets = rivet(studs(.46,22.5,-.18,.8) | add(studs(.46,67.5,-.18,.8)) | add(studs(.44,22.5,.2,.765)) | add(studs(.44,67.5,.2,.765)) | mirror(x))
+# Low-slung head with two horns, the front one taller.
+root__skull = hide(limb(.29,.21,6,0,-.44,.76,0,-.8,.64))
+root__snout = fold(limb(.215,.16,6,0,-.78,.645,0,-.95,.58))
+root__horns = horn(limb(.155,.095,6,0,-.76,.76,0,-.92,.95) | add(limb(.12,0,6,0,-.52,.92,0,-.63,1.22)))
+root__hornTip = horn(limb(.095,0,6,0,-.92,.95,0,-.98,1.28))
+root__ears = fold(cone(.08,0,.2,segs=4) | rot(0,38,0) | move(.26,-.5,.98) | mirror(x))
+root__eyes = amber(box(.06,.11,.08) | rot(0,0,-13) | move(.235,-.66,.78) | mirror(x))
+root__tail = fold(limb(.05,.03,4,0,.6,.72,0,.68,.5))

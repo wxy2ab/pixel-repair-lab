@@ -17,7 +17,7 @@ export const VIGOR: number[] = [
 const LAST = VIGOR.length
 
 /** The other difficulties send the waves of normal: how many enemies march in for every one there ... */
-export const HEADCOUNT: Record<Difficulty, number> = { easy: .8, normal: 1, hard: 1.1, expert: 1.2 }
+const HEADCOUNT: Record<Difficulty, number> = { easy: .8, normal: 1, hard: 1.1, expert: 1.2 }
 /** ... and how much health each of them has for every point there, by level: [level, factor], straight lines between.
  * Early in the campaign normal leaves a practised player a lot of room, and the harder settings take it. The last levels
  * are close to what can be held at all, so there fewer lives, stronger blows and more bosses make the difference. */
@@ -27,11 +27,21 @@ const TOUGHNESS: Record<Difficulty, [level: number, factor: number][]> = {
   hard: [[1, 1.2], [4, 1.5], [9, 2.1], [14, 1.8], [20, 1.3], [30, 1.12], [LAST, 1.03]],
   expert: [[1, 1.4], [4, 2], [9, 2.7], [14, 2.25], [20, 1.4], [30, 1.16], [LAST, 1.05]],
 }
-export function toughness(n: number, difficulty: Difficulty) {
+function toughness(n: number, difficulty: Difficulty) {
   const points = TOUGHNESS[difficulty], i = Math.max(1, points.findIndex(p => p[0] >= n))
   const [[a, u], [b, v]] = [points[i - 1], points[i]]
   return u + (v - u) * (n - a) / (b - a)
 }
+/** Where rivals march and a strategist sends them after the very towers that stand there, the enemy is stronger than its
+ * numbers. So on the harder settings fewer extra men come along, and each is a little less tough. Expert needs its men all
+ * the same: a pack of small bosses takes the place of a whole wave there, and it should still be the largest army. */
+const RIVAL_HEADCOUNT: Record<Difficulty, number> = { ...HEADCOUNT, hard: 1.05, expert: 1.15 }
+const RIVAL_TOUGHNESS: Record<Difficulty, number> = { easy: 1, normal: 1, hard: .98, expert: .962 }
+/** What a difficulty makes of the army of normal: heads for every one there, and health for every point. */
+export const armyOf = (n: number, difficulty: Difficulty, rivals: boolean) => ({
+  count: (rivals ? RIVAL_HEADCOUNT : HEADCOUNT)[difficulty],
+  hp: toughness(n, difficulty) * (rivals ? RIVAL_TOUGHNESS[difficulty] : 1),
+})
 /** What VIGOR adds. Easy keeps half of it. */
 export const vigorOf = (n: number, difficulty: Difficulty) => 1 + ((VIGOR[n - 1] ?? 1) - 1) * (difficulty === 'easy' ? .5 : 1)
 

@@ -105,7 +105,7 @@ export class Bot {
     if (hero) this.fortify()
     else this.reserve = 0
     if (towers) this.spend()
-    if (hero) this.heroic()
+    if (hero) { if (e.wonder) this.tend(); if (!e.wonder?.job) this.heroic() }
     if (this.mode !== 'all') return
     if (e.phase === 'prep' && e.towers.some(Boolean)) e.callWave()
     else if (e.canCallWave() && !e.enemies.length) e.callWave()
@@ -176,13 +176,13 @@ export class Bot {
     this.reserve = 0
     // One wall once archer walls unlock, two with cannon walls, three with the fort.
     const want = h.level >= 12 ? 3 : h.level >= 8 ? 2 : 1
-    if (e.wave < 3 || h.build || h.unit.dead || e.barriers.length >= Math.min(MAX_BARRIERS, want)) return
+    if (e.wave < 3 || h.build || h.unit.dead || e.wonder?.job || e.barrierCount() >= Math.min(MAX_BARRIERS, want)) return
     const built = e.towers.filter(Boolean).length
     const usable = e.padState.filter(st => st === 'open').length
     if (this.mode === 'all' && built < Math.min(usable, 6)) return
     const kind = (['fortress', 'cannonwall', 'archwall'] as BarrierKind[]).find(k => {
       const def = BARRIERS[k]
-      return h.level >= def.unlock && !(def.limit && e.barriers.filter(b => b.kind === k).length >= def.limit)
+      return h.level >= def.unlock && !(def.limit && e.barriers.filter(b => b.kind === k && !b.wonder).length >= def.limit)
     })
     if (!kind) return
     if (e.gold < e.barrierCost(kind)) { this.reserve = this.mode === 'all' ? e.barrierCost(kind) : 0; return }
@@ -200,6 +200,13 @@ export class Bot {
       }
     }
     if (best) e.orderBarrier(kind, best.x, best.z)
+  }
+
+  /** Uses what only this map has, when it pays. Playing the hero alone, it leaves the player's gold where it is. */
+  private tend() {
+    const e = this.engine, tip = e.wonder!.advice()
+    if (!tip || (this.mode === 'hero' && e.wonder!.price(e.wonder!.spots[tip[0]], tip[1]) > 0)) return
+    e.useWonder(tip[0], tip[1])
   }
 
   private heroic() {

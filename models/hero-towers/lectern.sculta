@@ -1,0 +1,39 @@
+# title 石经台 / Stone Lectern
+# Carved stone reading desk with a chain, .9 m wide, .7 m deep and 1.1 m tall.
+# Metres, Z up, facing the reader at -Y, base on Z=0. tome is a big open book,
+# .95 m wide, leaning 30 degrees towards the reader, origin at its bottom
+# centre; mount (0, 0, 1.01). The game tints it, so cover and pages are pale
+# and neutral and only the writing glows.
+def stone(m) = m | mat("lectern stone", color=(.72,.71,.76), roughness=.88)
+def shade(m) = m | mat("lectern shade", color=(.52,.52,.6), roughness=.9)
+def gold(m) = m | mat("lectern gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def iron(m) = m | mat("lectern chain", color=(.4,.43,.55), metallic=.55, roughness=.5)
+def cover(m) = m | mat("tome cover", color=(.62,.6,.6), roughness=.75)
+def page(m) = m | mat("tome page", color=(.93,.91,.86), roughness=.9)
+def under(m) = m | mat("tome page edge", color=(.78,.75,.7), roughness=.9)
+def glow(m) = m | mat("tome writing", color=(1,1,1), emissive=(1,1,1))
+def tilt(m) = m | rot(30,0,0)
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+def front(pts,y0,y1) = extrude2d(pts,-y1,-y0) | rot(90,0,0)
+
+root__foot = shade(box(.9,.7,.12,z0=0) | bevel(top_rim,.04))
+root__step = stone(box(.62,.5,.1,z0=.11))
+root__column = stone(cone(.27,.2,.62,segs=8,z0=.2) | rot(0,0,22.5))
+# Neck and slab under the book, a ledge at its lower edge.
+root__neck = shade(side([(-.13,.72),(.13,.72),(.24,1.03),(-.24,.78)],-.26,.26))
+root__slab = stone(tilt(box(.84,.6,.08)) | move(0,0,.96))
+root__ledge = shade(tilt(box(.88,.07,.17)) | move(0,-.312,.81))
+# Gold sun on the column.
+root__sun = gold(front([((.1+.035*cos(pi*i))*cos(pi*i/8),.5+(.1+.035*cos(pi*i))*sin(pi*i/8)) for i in range(16)],-.25,-.2))
+# Chain hanging in a bow from the two ends of the ledge.
+def link(x,z,a) = box(.1,.04,.055) | rot(0,a,0) | move(x,-.37,z)
+root__chain = iron(link(-.37,.69,60) | add(link(-.29,.58,45)) | add(link(-.18,.5,25)) | add(link(-.06,.46,8)) | mirror(x))
+root__rings = gold(box(.07,.07,.1,at=(.41,-.33,.77)) | mirror(x))
+
+tome__cover = cover(tilt(box(.95,.66,.035,at=(0,0,.018))))
+tome__under = under(tilt(box(.88,.6,.05,at=(0,0,.05))))
+tome__pages = page(tilt(front([(-.43,.06),(.43,.06),(.42,.11),(.17,.19),(.07,.185),(0,.1),(-.07,.185),(-.17,.19),(-.42,.11)],-.29,.29)))
+# Writing: four lines on the right page, a sigil on the left one.
+def inked(m) = tilt(m | rot(0,17.7,0) | move(.29,0,.153))
+tome__lines = glow(inked(box(.2,.03,.014,at=[(0,.19,.004),(0,.1,.004),(0,.01,.004)]) | add(box(.12,.03,.014,at=(-.04,-.08,.004)))))
+tome__sigil = glow(tilt(extrude2d([((.085+.045*cos(pi*i))*cos(pi*i/4),(.085+.045*cos(pi*i))*sin(pi*i/4)) for i in range(8)],-.004,.012) | rot(0,-17.7,0) | move(-.29,.02,.153)))

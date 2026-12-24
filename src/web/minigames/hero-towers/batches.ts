@@ -59,7 +59,8 @@ export class Batch {
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true
     if (this.pose) this.pose.needsUpdate = true
   }
-  dispose() { this.scene.remove(this.mesh); this.mesh.dispose() }
+  /** The shape goes along: battles fought again share one canvas, and whatever stays behind would pile up there. */
+  dispose() { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.dispose() }
 }
 
 /** All instanced geometry pieces of one model joint (solid and glowing faces). */

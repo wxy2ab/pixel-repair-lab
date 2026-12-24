@@ -1,4 +1,5 @@
 import type { Enemy } from './engine'
+import { TEMPER } from './rivalArts'
 
 // The battle and field guide use the same silhouettes. Fill these 20×20 paths with even-odd winding.
 export const ENEMY_GLYPHS = {
@@ -19,9 +20,36 @@ export const ENEMY_GLYPHS = {
   poison:    { color: '#b3f635', path: 'M10 0Q2 9 2 13a8 7 0 1 0 16 0Q18 9 10 0ZM6 12h2q0 3 3 3v2q-5 0-5-5Z' },
   shock:     { color: '#6baaff', path: 'M9 0h8l-6 8h7L5 20l3-9H2Z' },
   interrupt: { color: '#ff505a', path: 'M1 5l4-4 5 5 5-5 4 4-5 5 5 5-4 4-5-5-5 5-4-4 5-5Z' },
+  // Stances of the rivals: proof against weapons, spells or pure force, a pole at the ready, a lit mirror, a drawn sword, an opening.
+  proofWeapon: { color: '#57a8ff', path: 'M10 0l9 4v5q0 7-9 11Q1 16 1 9V4ZM6 4L4 6l4 4-4 4 2 2 4-4 4 4 2-2-4-4 4-4-2-2-4 4Z' },
+  proofSpell: { color: '#bd7bff', path: 'M10 0l9 4v5q0 7-9 11Q1 16 1 9V4ZM10 3L8 8l-5 2 5 2 2 5 2-5 5-2-5-2Z' },
+  proofForce: { color: '#ffd25e', path: 'M10 0l9 4v5q0 7-9 11Q1 16 1 9V4ZM10 5a5 5 0 1 0 .01 0Z' },
+  vault:     { color: '#ffd98a', path: 'M1 18Q2 2 10 2q6 0 7 8h3l-5 7-5-7h3q-1-4-3-4-4 0-5 12Z' },
+  mirror:    { color: '#dcb8ff', path: 'M10 0a7 7 0 0 1 2 13.7V20H8v-6.300A7 7 0 0 1 10 0ZM10 3a4 4 0 1 0 .01 0Z' },
+  guard:     { color: '#ffe9a8', path: 'M10 0l2 3v8h5v3h-5v6H8v-6H3v-3h5V3Z' },
+  opening:   { color: '#ff7a5c', path: 'M3 0h14v3H3ZM7 5h6v5h6L10 20 1 10h6Z' },
 } as const
 
 export type EnemyGlyph = keyof typeof ENEMY_GLYPHS
+
+export interface Stance { glyph: EnemyGlyph; ring: number }
+const PROOF: Partial<Record<string, EnemyGlyph>> = { physical: 'proofWeapon', magic: 'proofSpell', true: 'proofForce' }
+const _stance: Stance = { glyph: 'guard', ring: 0 }
+/** The stance a rival holds right now and, as a ring from 0 to 1, how much of it is left or how far it has charged. Shares
+ * one object, so read it before asking again. */
+export function rivalStance(e: Enemy): Stance | null {
+  const s = e.rival, art = e.def.art
+  if (!s || !art || e.dead) return null
+  const is = (glyph: EnemyGlyph, ring: number) => { _stance.glyph = glyph; _stance.ring = Math.max(0, Math.min(1, ring)); return _stance }
+  switch (art.kind) {
+    case 'vault': return s.leapT > 0 ? null : is('vault', s.on ? 1 : (e.dist - s.a) / art.run)
+    case 'rod': return s.n ? is('shock', s.n / art.load) : null
+    case 'temper': return s.n ? is(PROOF[TEMPER[s.n]!]!, 1 - s.b / (e.maxHp * art.forget)) : null
+    case 'mirror': return s.on && e.stunT <= 0 ? is('mirror', s.t / art.up) : null
+    case 'flawless': return s.on ? is('guard', s.t / art.guard) : is('opening', s.t / art.open)
+    default: return null
+  }
+}
 
 /** Read live timers, including effects already in progress when a save is loaded.
  * Supply a scratch array in the renderer to avoid allocating for each soldier. */

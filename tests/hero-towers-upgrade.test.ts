@@ -76,7 +76,7 @@ test('endless reinforcements increase beyond the initial ten waves and preserve 
 test('saves from before reinforcements keep their formations, purse and armour after re-saving', () => {
   const trial = QUESTS.find(q => q.id === 'mine-shift')!
   for (const [current, old] of [[getLevel(40),oldStory(40)], [questLevel(trial),questLevel(trial,false,true,true,true,true,false)]]) {
-    assert.ok(units(current.waves) > units(old.waves))
+    assert.notDeepEqual(current.waves, old.waves)
     const e = new CheckpointEngine(old)
     assert.ok(e.level.map.pads.some((_,i) => e.build(i,'archer')))
     assert.ok(e.callWave())

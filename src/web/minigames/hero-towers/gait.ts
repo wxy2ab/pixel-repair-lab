@@ -66,6 +66,16 @@ const GAITS: Record<string, Gait> = {
   wraith: robe(.6, { step: .08, lift: .16, bob: .1, weave: .12 }), warlock: robe(.45), medic: robe(.4), summoner: robe(.45), lich: robe(.9, { step: .12, lift: .16, bob: .08 }),
   // Tails of the big flyers.
   dragon: tail(-.4, .16), wyvern: tail(-.3, .13), phoenix: tail(-.3, .1), gargoyle: tail(-.15, .06),
+  // Rivals: each walks as its trade demands. The pavise never sways, the runner bounds, the copper sentinel is stiff in the knees.
+  pavise: stride(.16, .1, { bob: .03, roll: .05, twist: 0 }), vaulter: stride(.3, .2, { bob: .08, roll: .03, twist: .04 }),
+  ironhide: beast('trot', .3, .16, -.05, { bob: .05, roll: .07 }), softfist: stride(.09, .09, { bob: .03, roll: .11, twist: .05 }),
+  nightwalker: stride(.17, .15, { bob: .025, roll: .02, twist: .06, weave: .1 }), titan: stride(.8, .25, { bob: .06, roll: .09, twist: .1 }),
+  copperman: stride(.3, .13, { bob: .025, roll: .08, twist: .02 }), badger: stride(.1, .1, { bob: .06, roll: .11 }),
+  harpooner: stride(.13, .12, { bob: .05, roll: .07, twist: .05 }), sapper: stride(.1, .08, { bob: .08, roll: .11 }),
+  salamander: crawl(.25, .44, .12, { bob: .012, roll: .02, weave: .16 }), puppet: stride(.42, .18, { bob: .05, roll: .08, twist: .02 }),
+  testudo: { kind: 'still', hem: 0, step: 0, lift: 0, twist: 0, cycle: 1.3, bob: .012, roll: .014 },
+  exorcist: robe(.4, { bob: .03, roll: .04 }), mirrormage: robe(.25, { bob: .04, roll: .03 }), swordsaint: robe(.45, { step: .06, lift: .13, bob: .02, roll: .012, twist: .03 }),
+  kite: tail(-.5, .2), ironwing: tail(-.26, .05), spellmoth: tail(-.16, .06),
   // The player's side.
   // The hero's shoulder is already a separate joint. Keep it fixed to the cuirass as the boots stride.
   hero: stride(.21, .13, { twist: 0 }), ranger: stride(.2, .14, { twist: 0 }),

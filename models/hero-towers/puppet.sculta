@@ -1,0 +1,41 @@
+# title 百炼傀儡 / Tempered Puppet
+# Clockwork training dummy that learned to walk, 1.70 m to the knob on its
+# cap. Metres, Z up, facing -Y, feet on Z=0. A hooped barrel with a furnace
+# door in the chest, a post for a head, ball joints, mallets for fists and a
+# winding key in the back. Steel and wood are kept pale and neutral because
+# the game tints the whole figure blue or violet as it hardens.
+def steel(m) = m | mat("neutral steel", color=(.84,.85,.88), metallic=.5, roughness=.4)
+def iron(m) = m | mat("neutral iron", color=(.62,.63,.68), metallic=.5, roughness=.5)
+def wood(m) = m | mat("pale wood", color=(.82,.64,.44), roughness=.85)
+def grain(m) = m | mat("pale wood shade", color=(.66,.48,.31), roughness=.9)
+def dark(m) = m | mat("furnace iron", color=(.27,.26,.31), roughness=.8)
+def brass(m) = m | mat("key brass", color=(.98,.83,.5), metallic=.6, roughness=.35)
+def glow(m) = m | mat("furnace fire", color=(1,.46,.1), emissive=(1,.4,.06))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def ball(r) = revolve([(0,-r),(.87*r,-.5*r),(.87*r,.5*r),(0,r)],segs=6)
+
+root__feet = iron(cone(.2,.15,.15,segs=4) | rot(0,0,45) | scale(.8,1.25,1) | move(.18,-.05,.075) | mirror(x))
+root__legs = wood(cone(.12,.11,.46,segs=4) | rot(0,0,45) | move(.17,0,.36) | mirror(x))
+# Hooped barrel with a round furnace door sloping up to the sky.
+root__barrel = wood(revolve([(.27,.54),(.36,.7),(.35,.95),(.24,1.14)],segs=8) | rot(0,0,22.5))
+root__hoops = steel(cone(.35,.375,.08,segs=8) | rot(0,0,22.5) | move(0,0,.655) | add(cone(.38,.35,.08,segs=8) | rot(0,0,22.5) | move(0,0,.985)))
+root__door = dark(cyl(.18,.1,segs=8) | rot(0,0,22.5) | rot(66,0,0) | move(0,-.32,.83))
+root__fire = glow(cyl(.135,.05,segs=8) | rot(0,0,22.5) | rot(66,0,0) | move(0,-.375,.852))
+root__bars = dark(box(.035,.3,.04) | rot(-24,0,0) | rot(90,0,0) | move(.055,-.4,.862) | mirror(x))
+# A post with an iron cap, a peg through it, and two bored eyes.
+root__head = wood(cyl(.16,.32,segs=8) | rot(0,0,22.5) | move(0,-.03,1.29))
+root__eyes = dark(box(.07,.04,.09,at=(.065,-.175,1.31)) | mirror(x))
+root__peg = grain(limb(.05,.05,4,-.29,-.03,1.23,.29,-.03,1.23))
+root__cap = steel(cone(.21,.1,.15,segs=8) | rot(0,0,22.5) | move(0,-.03,1.5))
+root__knob = iron(revolve([(0,-.06),(.07,.02),(0,.1)],segs=6) | move(0,-.03,1.6))
+# Ball joints, short arms and mallet fists shod with iron.
+root__shoulders = steel(ball(.155) | move(.395,.02,1.0) | mirror(x))
+root__arms = wood(limb(.09,.07,5,.41,.02,.95,.42,-.14,.64) | mirror(x))
+root__mallets = steel(cyl(.145,.36,segs=6)) | mat("furnace iron", color=(.27,.26,.31), roughness=.8, faces="top") | rot(90,0,0) | rot(20,0,0) | move(.395,-.28,.6) | mirror(x)
+root__bands = grain(cyl(.158,.1,segs=6) | rot(90,0,0) | rot(20,0,0) | move(.395,-.28,.6) | mirror(x))
+# Winding key.
+root__stem = iron(limb(.035,.035,4,0,.28,.86,0,.5,.98))
+root__key = brass(extrude2d([(0,-.04),(-.2,-.12),(-.27,0),(-.2,.12),(0,.04),(.2,.12),(.27,0),(.2,-.12)],-.025,.025) | rot(50,0,0) | move(0,.5,.98))

@@ -22,7 +22,7 @@ const inputs = {
   callWave: [], setTowersOff: [towerList], build: [index, keyOf(TOWERS)], repairPad: [index],
   upgradeCastle: [], upgrade: [index], chooseSpec: [index, name], upgradeSkill: [index, name], sell: [index], setRally: [index, finite, finite],
   moveHero: [finite, finite], grant: [index], harvestNode: [index], tapPad: [index], clearSeal: [index],
-  orderBarrier: [keyOf(BARRIERS), finite, finite], upgradeHeroSkill: [skill], castSkill: [skill, finite, finite],
+  orderBarrier: [keyOf(BARRIERS), finite, finite], upgradeHeroSkill: [skill], castSkill: [skill, finite, finite], useWonder: [index, index],
 } satisfies Partial<Record<keyof Engine, ((v: unknown) => boolean)[]>>
 type Command = keyof typeof inputs
 type Action = [tick: number, command: Command, ...args: unknown[]] | [tick: number, command: 'walk', dx: number, dz: number, count: number]
@@ -41,6 +41,7 @@ export interface Checkpoint {
   formations?: true
   bossTeams?: true
   paced?: true
+  rivals?: true
   seed: number
   options: EngineOptions
   actions: Action[]
@@ -108,6 +109,7 @@ export class CheckpointEngine extends Engine {
       formations: this.level.formations || undefined,
       bossTeams: this.level.bossTeams || undefined,
       paced: this.level.paced || undefined,
+      rivals: this.level.rivals || undefined,
       version: 1, level: this.n, difficulty: this.level.difficulty, questId: this.level.questId, questMap: this.level.questMap,
       rules: this.level.legacy ? undefined : this.classicTowers ? 2 : this.level.duels ? 5 : this.level.tactics ? 4 : 3, runId: this.record?.id,
       endless: this.level.endless && { ...this.level.endless },
@@ -164,6 +166,7 @@ export function isCheckpoint(data: unknown): data is Checkpoint {
   const run = c.endless
   if (c.reinforced !== undefined && (c.reinforced !== true || c.rules !== 5)) return false
   if (c.paced !== undefined && (c.paced !== true || !c.reinforced)) return false
+  if (c.rivals !== undefined && (c.rivals !== true || !c.paced || c.questId !== undefined)) return false
   if (c.bossTeams !== undefined && (c.bossTeams !== true || !c.formations || c.rules !== 5)) return false
   if (c.formations !== undefined && (c.formations !== true || !run || !c.reinforced)) return false
   if (c.questMap !== undefined && (c.questMap !== 2 || c.rules !== 5 || !c.questId)) return false
@@ -188,10 +191,10 @@ export function checkpointLevel(c: Checkpoint): LevelDef {
   const counters = tactics || c.rules === 3
   if (c.questId) return questLevel(QUESTS.find(q => q.id === c.questId)!, legacy, counters, tactics, duels, c.questMap === 2, !!c.reinforced, !!c.paced)
   if (c.endless) {
-    const level = endlessLevel(c.endless, c.difficulty, counters, tactics, duels, !!c.reinforced, !!c.formations, !!c.bossTeams, !!c.paced)
+    const level = endlessLevel(c.endless, c.difficulty, counters, tactics, duels, !!c.reinforced, !!c.formations, !!c.bossTeams, !!c.paced, !!c.rivals)
     return legacy ? { ...level, legacy: true } : level
   }
-  return getLevel(c.level, c.difficulty, legacy, counters, tactics, duels, !!c.reinforced, !!c.paced)
+  return getLevel(c.level, c.difficulty, legacy, counters, tactics, duels, !!c.reinforced, !!c.paced, !!c.rivals)
 }
 
 /** Only live battles can be resumed. Reject incompatible or corrupt saves instead of silently starting over.
@@ -203,7 +206,7 @@ export function* replayCheckpoint(def: LevelDef, c: unknown): Generator<{ wave: 
   const end = tickAt(c.time)
   const revision = def.legacy ? undefined : def.antiSplash === false ? 2 : def.duels ? 5 : def.tactics ? 4 : 3
   if (revision !== c.rules || def.questMap !== c.questMap || !!def.reinforced !== !!c.reinforced || !!def.formations !== !!c.formations || !!def.bossTeams !== !!c.bossTeams
-    || !!def.paced !== !!c.paced) def = checkpointLevel(c)
+    || !!def.paced !== !!c.paced || !!def.rivals !== !!c.rivals) def = checkpointLevel(c)
   const engine = new CheckpointEngine(def, c.seed, c.options)
   // Replay the entire old battle on the first load too. Otherwise its earlier casts and deaths
   // are invisible to victory conditions, and old kills only appear after saving and loading again.

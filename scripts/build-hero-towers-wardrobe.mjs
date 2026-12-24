@@ -10,10 +10,11 @@ const {outputFiles} = await build({
       import { exhibit, previewAngle } from './games/hero-towers/RewardPreview'
       import { REWARDS } from './src/web/minigames/hero-towers/rewards'
       export function draw() {
-        if (REWARDS.length !== 100) throw Error('Update the 10 by 10 grid in the hall')
         const sheet = document.createElement('canvas')
         const size = 208
-        sheet.width = sheet.height = size * 10
+        // Ten to a row. The hall works out the number of rows in the same way.
+        sheet.width = size * 10
+        sheet.height = size * Math.ceil(REWARDS.length / 10)
         const ctx = sheet.getContext('2d', {willReadFrequently:true})
         const renderer = new WebGLRenderer({antialias:true, alpha:true})
         renderer.setSize(size,size)
@@ -29,7 +30,7 @@ const {outputFiles} = await build({
           view.dispose()
         }
         renderer.dispose()
-        return sheet.toDataURL('image/webp', .95)
+        return [REWARDS.length, sheet.toDataURL('image/webp', .95)]
       }
     `,
     loader:'ts', resolveDir:process.cwd()
@@ -40,8 +41,8 @@ const browser = await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL, a
 try {
   const page = await browser.newPage({offline:true})
   await page.addScriptTag({content:outputFiles[0].text})
-  const encoded = await page.evaluate(() => window.wardrobe.draw())
+  const [count, encoded] = await page.evaluate(() => window.wardrobe.draw())
   if (!encoded.startsWith('data:image/webp;base64,')) throw Error('WebP unavailable')
   await writeFile('games/hero-towers/art/wardrobe.webp',Buffer.from(encoded.split(',')[1],'base64'))
-  console.log('Rendered 100 cosmetics into games/hero-towers/art/wardrobe.webp')
+  console.log('Rendered ' + count + ' cosmetics into games/hero-towers/art/wardrobe.webp')
 } finally { await browser.close() }

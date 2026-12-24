@@ -6,6 +6,7 @@ import { ENEMIES, TRAIT_TEXT } from './enemies'
 import { additionalSquads, NextThreat } from './EnemyGuide'
 import { DemandTag, WaveStrip } from './Forecast'
 import { chapterTitle, encounterTitle } from './BossHud'
+import { RivalNotice } from './RivalPanels'
 import type { Engine } from './engine'
 import { GameIcon } from './icons'
 import type { WaveLook } from './outlook'
@@ -127,6 +128,8 @@ export function NextWave({ wave, locale, looks = [], onIntel, duels = false }: {
     </header>
     <span id="ht-next-hint" hidden>{L(folded ? T.nextUnfold : T.nextFold)}</span>
     {!folded && (encounter || wave.tactics || duels) && <NextThreat wave={wave} locale={locale} duels={duels} />}
+    {!folded && wave.armies?.slice(0, 2).map(kind => <RivalNotice key={kind} kind={kind} locale={locale}
+      target={wave.orders?.rival === kind ? wave.orders.tower : undefined} />)}
     {!folded && plan && <p className="ht-next-plan"><GameIcon name="sword" size={16} /><span>
       {encounter && L(plan.name) + ' · '}{L(plan.counter)}</span></p>}
     {!folded && <div>{groups.map((g, i) => {

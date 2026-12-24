@@ -1,0 +1,38 @@
+# title 镜甲术士 / Mirror Mage
+# Mage who hides behind a looking glass, 1.50 m to the point of the silver
+# hat. Metres, Z up, facing -Y, hem on Z=0. The mirror is nearly as wide as
+# the mage is tall, a glowing pale disc in an eight-pointed silver star, and
+# leans back so that it shows the sky to anyone above. Teal robe, a mirrored
+# breastplate, and a fan of mirror shards standing behind the neck.
+def teal(m) = m | mat("teal robe", color=(.1,.68,.64), roughness=.85)
+def deep(m) = m | mat("deep teal", color=(.08,.42,.48), roughness=.9)
+def silver(m) = m | mat("mirror silver", color=(.87,.92,.97), metallic=.75, roughness=.2)
+def steel(m) = m | mat("silver shade", color=(.6,.68,.8), metallic=.7, roughness=.3)
+def skin(m) = m | mat("skin", color=(.96,.77,.62), roughness=.8)
+def dark(m) = m | mat("eye", color=(.1,.2,.26), roughness=.6)
+def glow(m) = m | mat("looking glass", color=(.42,.86,.95), emissive=(.4,.85,1))
+def glint(m) = m | mat("glint", color=(1,1,1), emissive=(1,1,1))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__hem = silver(cone(.4,.385,.07,segs=8) | rot(0,0,22.5) | move(0,.04,.035))
+root__robe = teal(cone(.38,.22,.56,segs=8) | rot(0,0,22.5) | move(0,.04,.35))
+root__chest = teal(cone(.21,.27,.24,segs=8) | rot(0,0,22.5) | scale(1,.82,1) | move(0,.03,.74))
+root__plate = silver(cone(.17,.1,.07,segs=6) | scale(1.1,1,1) | rot(74,0,0) | move(0,-.2,.76))
+root__shoulders = silver(cone(.16,.05,.13,segs=6) | rot(0,24,0) | move(.27,.02,.9) | mirror(x))
+root__head = skin(cone(.145,.155,.2,segs=6) | move(0,-.04,.97))
+root__eyes = dark(box(.045,.03,.035,at=(.06,-.175,.98)) | mirror(x))
+# Tall silver hat over a teal band, and the fan of shards behind it.
+root__band = deep(cone(.21,.2,.07,segs=8) | rot(0,0,22.5) | move(0,-.02,1.08))
+root__hat = silver(cone(.19,0,.44,segs=8) | rot(0,0,22.5) | rot(-10,0,0) | move(0,.015,1.2835))
+root__shards = steel(extrude2d([(-.1,0),(-.42,.12),(-.22,.17),(-.3,.36),(-.1,.25),(0,.44),(.1,.25),(.3,.36),(.22,.17),(.42,.12),(.1,0)],-.02,.02) | rot(90,0,0) | rot(-24,0,0) | move(0,.17,.84))
+# Looking glass held out in both hands.
+def hold(m) = m | rot(90,0,0) | rot(-36,0,0) | move(0,-.5,.68)
+def ray(i) = .475+.065*cos(pi*i)
+root__frame = silver(hold(extrude2d([(ray(i)*cos(pi*i/8+pi/8),ray(i)*sin(pi*i/8+pi/8)) for i in range(16)],-.03,.03)))
+root__glass = glow(hold(cyl(.37,.03,segs=10) | move(0,0,.04)))
+root__glints = glint(hold(extrude2d([(-.25,.02),(-.17,.02),(.02,.29),(-.06,.29)],.05,.062) | add(extrude2d([(-.08,-.06),(-.04,-.06),(.15,.21),(.11,.21)],.05,.062))))
+root__sleeves = teal(limb(.08,.12,5,.27,.02,.86,.39,-.3,.66) | mirror(x))
+root__hands = skin(box(.1,.1,.1,at=(.4,-.425,.68)) | mirror(x))

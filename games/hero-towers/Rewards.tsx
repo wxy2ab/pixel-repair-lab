@@ -15,12 +15,14 @@ import './rewards.css'
 
 const grants = new Map(ACHIEVEMENTS.map(a => [a.id,a]))
 const category = {
-  zh:{all:'全部',hero:'英雄皮肤',tower:'防御塔皮肤',kill:'击杀特效',aura:'英雄光环'},
-  en:{all:'All',hero:'Hero skins',tower:'Tower skins',kill:'Kill effects',aura:'Auras'},
+  zh:{all:'全部',hero:'英雄皮肤',tower:'防御塔皮肤',castle:'城堡外观',kill:'击杀特效',aura:'英雄光环'},
+  en:{all:'All',hero:'Hero skins',tower:'Tower skins',castle:'Castle looks',kill:'Kill effects',aura:'Auras'},
 }
 const who = (r: Reward, locale: Locale) => r.hero ? HEROES[r.hero].name[locale] :
   r.tower ? TOWERS[r.tower].name[locale] : category[locale][r.kind]
 const palette = (r:Reward) => ({'--dye':r.colors[0],'--trim':r.colors[1],'--glint':r.colors[2]} as CSSProperties)
+// The thumbnail sheet holds ten to a row, in the order of the reward table.
+const rows = Math.ceil(REWARDS.length/10)
 const isOpen = (j:Journal,id:string) => Object.hasOwn(j.unlocked,id)
 const weaponName = (r:Reward) => r.hero ? HERO_WEAPONS[r.hero][r.variant] : r.tower ? TOWER_WEAPONS[r.tower]?.[r.variant] : undefined
 
@@ -65,7 +67,7 @@ export function RewardLink({closet,id}:{closet:Closet;id:string}) {
   const r = REWARD_BY_ID.get(id)!
   return <button type="button" className="hall-reward" style={palette(r)} data-claim={isOpen(journal,id) && !state.claimed.includes(id)}
     onClick={()=>show(r)}>
-    <GameIcon name={r.hero ? HEROES[r.hero].icon : r.tower ?? (r.kind === 'kill'?'lightning':'halo')} size={17}/>
+    <GameIcon name={r.hero ? HEROES[r.hero].icon : r.tower ?? ({castle:'castle',kill:'lightning',aura:'halo'} as Record<string,string>)[r.kind]} size={17}/>
     <span>{who(r,locale)} · {r.name[locale]}</span>
     <b>{status(id,state,journal,locale === 'zh')} ›</b>
   </button>
@@ -100,7 +102,7 @@ export function RewardVault({closet}:{closet:Closet}) {
   return <div className="reward-vault">
     <div className="reward-tools">
       <div className="reward-kinds">
-        {(['all','hero','tower','kill','aura'] as const).map(k =>
+        {(['all','hero','tower','castle','kill','aura'] as const).map(k =>
           <button type="button" key={k} className="reward-kind" data-kind={k} aria-pressed={kind===k}
             onClick={()=>choose(k)}>{category[locale][k]}</button>)}
       </div>
@@ -135,7 +137,7 @@ export function RewardVault({closet}:{closet:Closet}) {
           {isLegendary(r) && <span className="tile-legend" aria-label={zh?'传奇':'Legendary'} title={zh?'传奇':'Legendary'}>
             <svg viewBox="0 0 26 24" width="22" height="21" aria-hidden="true"><path fill="#ffdd80" d="M2 6l6 5 5-9 5 9 6-5-3 12H5Zm3 14h16v2H5Z"/><path fill="#934127" d="m13 9 3 4-3 4-3-4Z"/></svg>
           </span>}
-          <span className="tile-display"><i aria-hidden="true" style={{backgroundPosition:(index%10)*100/9+'% '+Math.floor(index/10)*100/9+'%'}}/></span>
+          <span className="tile-display"><i aria-hidden="true" style={{backgroundPosition:(index%10)*100/9+'% '+Math.floor(index/10)*100/(rows-1)+'%',backgroundSize:'1000% '+rows*100+'%'}}/></span>
           <b>{r.name[locale]}</b><small>{who(r,locale)}</small>
         </button>
       })}

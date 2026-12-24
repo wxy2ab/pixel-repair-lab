@@ -1,0 +1,20 @@
+# title 草捆 / Straw bale
+# Round straw bale, 1.1 m long along X, radius .62, centred on the origin,
+# because the game rolls it about X. Golden straw with lighter ribs, two rope
+# bands, a dark spiral on both ends, where the rolled-up layers show, and two
+# loose wisps.
+def straw(m) = m | mat("straw", color=(.97,.75,.27), roughness=.95)
+def light(m) = m | mat("light straw", color=(1,.89,.52), roughness=.95)
+def layer(m) = m | mat("straw layers", color=(.7,.44,.13), roughness=.95)
+def rope(m) = m | mat("bale rope", color=(.66,.31,.16), roughness=.9)
+def along(m) = m | rot(90,0,90)
+
+root__bale = straw(cyl(.605,1.1,segs=10,axis=x))
+# The same prism turned by half a side: its corners stand out as light ribs.
+root__ribs = light(cyl(.598,1.07,segs=10,axis=x) | rot(18,0,0))
+root__ropes = rope(cyl(.635,.095,segs=10,axis=x) | move(-.27,0,0) | add(cyl(.635,.095,segs=10,axis=x) | move(.27,0,0)))
+# One spiral ribbon reaches through the bale and shows on both ends.
+root__spiral = layer(along(extrude2d([(.531,.193),(.145,.506),(-.300,.385),(-.449,-.016),(-.230,-.341),(.127,-.350),(.321,-.092),(.233,.182),(-.009,.257),(-.181,.122),(-.169,-.062),(-.039,-.136),(-.022,-.076),(-.111,-.040),(-.130,.088),(-.007,.195),(.184,.144),(.261,-.075),(.106,-.292),(-.195,-.289),(-.387,-.014),(-.262,.336),(.128,.447),(.473,.172)],-.57,.57)))
+# Loose ends of straw, lying almost flat.
+def wisp(a,x0,t) = box(.05,.3,.03) | rot(0,0,t) | move(x0,0,.6) | rot(a,0,0)
+root__wisps = light(wisp(50,.02,28) | add(wisp(-130,-.43,-24)))

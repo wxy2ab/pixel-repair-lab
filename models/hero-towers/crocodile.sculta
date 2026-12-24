@@ -1,0 +1,46 @@
+# title 胖鳄鱼 / Fat Crocodile
+# Fat cartoon crocodile lying low, 3.2 m from snout to tail, 1.0 m wide over
+# the belly and .6 m high at the back. Metres, Z up, facing -Y, belly on Z=0.
+# root is the body with its legs and tail and the lower jaw with a pink mouth
+# and teeth. jaw is the upper jaw with the snout, teeth and big yellow eyes,
+# its hinge along X at the origin; mount (0, -.62, .3). It snaps by turning
+# about X: negative angles open it, up to -45 degrees.
+def green(m) = m | mat("croc hide", color=(.42,.74,.3), roughness=.8)
+def deep(m) = m | mat("croc ridge", color=(.2,.5,.27), roughness=.85)
+def cream(m) = m | mat("croc belly", color=(.96,.91,.6), roughness=.85)
+def pink(m) = m | mat("croc mouth", color=(.95,.42,.45), roughness=.8)
+def tooth(m) = m | mat("croc teeth", color=(1,1,.94), roughness=.6)
+def eye(m) = m | mat("croc eyes", color=(1,.85,.15), emissive=(1,.75,.08))
+def dark(m) = m | mat("croc pupil", color=(.14,.14,.15), roughness=.5)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Barrel of a body lying along Y, and a tail that sweeps to one side.
+root__body = green(revolve([(.34,0),(.54,.5),(.5,1.05),(.24,1.6)],segs=8) | rot(0,0,22.5) | scale(1,.54,1) | rot(-90,0,0) | move(0,-.62,.2696))
+root__tail = green(limb(.23,.17,5,0,.88,.24,.13,1.28,.2) | add(limb(.18,.03,5,.12,1.2,.2,-.05,1.6,.1)))
+# Two rows of ridges down the back, one along the tail.
+def ridge(x,y,z,s) = cone(s,0,1.1*s,segs=3) | rot(0,0,-90) | scale(.75,1.2,1) | move(x,y,z)
+root__ridges = deep(ridge(.17,-.26,.54,.14) | add(ridge(.2,.06,.55,.15)) | add(ridge(.18,.38,.53,.14)) | add(ridge(.12,.68,.47,.12)) | mirror(x))
+root__tailridges = deep(ridge(.03,.95,.44,.13) | add(ridge(.1,1.17,.39,.12)) | add(ridge(.06,1.36,.32,.1)))
+# Splayed legs with three-toed feet.
+def paw(x,y,a) = extrude2d([(0,.12),(-.18,-.12),(-.06,-.08),(0,-.2),(.06,-.08),(.18,-.12)],0,.07) | rot(0,0,a) | move(x,y,0)
+root__legs = green(limb(.15,.11,4,.34,-.3,.27,.55,-.43,.105) | add(limb(.16,.12,4,.32,.52,.27,.55,.62,.11)) | mirror(x))
+root__paws = deep(paw(.59,-.51,28) | add(paw(.59,.61,46)) | mirror(x))
+
+# Lower jaw: a pale trough with a pink mouth and teeth along its rim.
+def snout(k,l) = [(-.37*k,.05),(-.3*k,-.6*l),(-.17*k,-.85*l),(.17*k,-.85*l),(.3*k,-.6*l),(.37*k,.05)]
+root__lowjaw = cream(extrude2d(snout(1.04,1.02),.05,.21) | move(0,-.6,0))
+root__mouth = pink(extrude2d(snout(.74,.9),.17,.225) | move(0,-.65,0))
+root__lowteeth = tooth(cone(.055,0,.15,segs=3,at=[(.26,-.9,.27),(.22,-1.17,.27),(.08,-1.4,.27)]) | mirror(x))
+
+# Upper jaw, modelled from the hinge: snout, brow, nose, eyes, teeth that
+# hang over the edge of the lower jaw.
+jaw__snout = green(extrude2d(snout(1.02,1.03),-.05,.16) | bevel(top_rim,.05))
+jaw__brow = green(cone(.36,.26,.18,segs=6) | scale(1,.72,1) | move(0,-.1,.2))
+jaw__nose = green(cone(.2,.13,.12,segs=6) | scale(1,.7,1) | move(0,-.71,.18))
+jaw__nostrils = dark(cone(.05,0,.04,segs=3) | move(.07,-.73,.255) | mirror(x))
+jaw__eyes = eye(revolve([(0,-.12),(.135,0),(0,.13)],segs=6) | move(.19,-.18,.35) | mirror(x))
+jaw__pupils = dark(cone(.09,.09,.05,segs=4) | scale(.3,1,1) | rot(58,0,0) | move(.19,-.25,.41) | mirror(x))
+jaw__teeth = tooth(cone(0,.07,.19,segs=3) | rot(0,16,30) | move(.355,-.24,-.05) | add(cone(0,.07,.19,segs=3) | rot(0,16,30) | move(.33,-.5,-.05)) | add(cone(0,.065,.18,segs=3) | rot(-14,8,90) | move(.13,-.875,-.05)) | mirror(x))

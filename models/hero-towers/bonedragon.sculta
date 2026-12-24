@@ -1,0 +1,55 @@
+# title 骸骨古龙 / Bone Dragon
+# Skeleton of a dragon standing with its head raised, 4.2 m from snout to
+# tail, 2.5 m high, wings half spread to 4 m. Metres, Z up, facing -Y, feet on
+# Z=0. Its three joints share one origin and form the whole dragon together:
+# spine (ribcage, legs and tail), skull (neck and horned head with teal eyes
+# and a glow deep in the jaws) and wings (both wing skeletons). The bones are
+# far thicker than real ones, because the camera is high above.
+def bone(m) = m | mat("dragon bone", color=(.98,.93,.78), roughness=.75)
+def old(m) = m | mat("dragon old bone", color=(.78,.69,.52), roughness=.85)
+def socket(m) = m | mat("dragon socket", color=(.3,.24,.27), roughness=.95)
+def glow(m) = m | mat("dragon soul", color=(.25,1,.85), emissive=(.2,1,.8))
+def dia(w,t) = [(-w,0),(0,-t),(w,0),(0,t)]
+def wedge(w,t) = [(-w,-.5*t),(w,-.5*t),(0,t)]
+def thorn(y,z,r,h,a) = cone(r,0,h,segs=4) | scale(.6,1.2,1) | rot(a,0,0) | move(0,y,z)
+
+# Backbone, a row of thorns, four pairs of ribs hung on a breastbone.
+spine__back = bone(sweep(dia(.13,.14),[(0,-.72,1.52),(0,-.3,1.6),(0,.2,1.52),(0,.7,1.34),(0,1.0,1.1)],scale_end=.75))
+spine__thorns = old(thorn(-.42,1.8,.13,.34,-14) | add(thorn(-.1,1.82,.14,.38,-18)) | add(thorn(.24,1.74,.13,.34,-22)) | add(thorn(.56,1.6,.12,.3,-28)))
+def rib(y,s) = sweep(wedge(.075,.07),[(.06,y,1.56),(.44*s,y-.02,1.44),(.52*s,y-.1,1.02),(.14,y-.2,.74)],scale_end=.7)
+spine__ribs = bone(rib(-.42,.92) | add(rib(-.1,1)) | add(rib(.22,.94)) | add(rib(.5,.76)) | mirror(x))
+spine__keel = old(box(.22,.95,.12,at=(0,-.16,.74)))
+# Hips and legs: thick bones, three-clawed feet.
+spine__hips = old(box(.5,.3,.2) | rot(-24,0,0) | move(0,.76,1.26))
+def foot(x,y,a) = extrude2d([(-.1,.14),(-.2,-.2),(-.07,-.12),(0,-.3),(.07,-.12),(.2,-.2),(.1,.14)],0,.1) | rot(0,0,a) | move(x,y,0)
+spine__forelegs = bone(sweep(wedge(.09,.1),[(.34,-.46,1.4),(.6,-.24,.82),(.54,-.5,.05)],scale_end=.8) | mirror(x))
+spine__hindlegs = bone(sweep(wedge(.1,.11),[(.24,.78,1.24),(.6,.5,.82),(.56,.92,.42),(.56,.74,.05)],scale_end=.7) | mirror(x))
+spine__feet = old(foot(.54,-.54,14) | add(foot(.56,.7,14)) | mirror(x))
+# Tail that curls to one side, with a bone spade.
+spine__tail = bone(sweep(dia(.13,.13),[(0,.94,1.14),(.06,1.26,.72),(.02,1.58,.4),(-.16,1.84,.24),(-.42,1.98,.2)],scale_end=.35))
+spine__tailthorns = old(thorn(1.24,.86,.1,.26,-50) | add(thorn(1.56,.54,.09,.22,-40)))
+spine__spade = old(extrude2d([(0,-.1),(.17,.1),(0,.4),(-.17,.1)],-.04,.04) | rot(0,0,62) | move(-.4,1.97,.2))
+
+# Neck rising to a big horned skull with open jaws.
+skull__neck = bone(sweep(dia(.12,.13),[(0,-.66,1.52),(0,-.98,1.74),(0,-1.2,2.02),(0,-1.38,2.08)]))
+skull__thorns = old(thorn(-.84,1.86,.1,.26,20) | add(thorn(-1.08,2.1,.1,.26,30)))
+def side(pts,w) = extrude2d(pts,-w,w) | rot(90,0,90)
+def head(m) = m | scale(1.14) | move(0,.3,-.33)
+skull__cranium = bone(head(side([(-2.12,1.86),(-2.12,2.0),(-1.86,2.08),(-1.62,2.26),(-1.36,2.28),(-1.22,2.1),(-1.3,1.9)],.5)
+  | intersect(extrude2d([(-.12,-2.14),(.12,-2.14),(.2,-1.8),(.36,-1.56),(.34,-1.24),(-.34,-1.24),(-.36,-1.56),(-.2,-1.8)],1,3))))
+skull__sockets = socket(head(cone(.13,.1,.06,segs=5) | rot(0,0,18) | rot(50,34,0) | move(.2,-1.68,2.2) | mirror(x)))
+skull__eyes = glow(head(cone(.075,0,.05,segs=4) | rot(50,34,0) | move(.215,-1.7,2.225) | mirror(x)))
+skull__jaw = bone(head(extrude2d([(-.09,-1.98),(.09,-1.98),(.17,-1.7),(.3,-1.36),(-.3,-1.36),(-.17,-1.7)],0,.1) | move(0,1.36,0) | rot(16,0,0) | move(0,-1.36,1.76)))
+skull__fire = glow(head(cone(.13,.05,.3,segs=5) | rot(90,0,0) | move(0,-1.62,1.84)))
+skull__teeth = old(head(cone(0,.04,.14,segs=3) | move(.1,-2.07,1.82) | add(cone(0,.04,.12,segs=3) | move(.16,-1.88,1.83)) | mirror(x)))
+skull__horns = old(head(sweep(dia(.1,.09),[(.2,-1.42,2.24),(.42,-1.16,2.4),(.5,-.8,2.42)],scale_end=.12) | mirror(x)))
+skull__cheeks = old(head(cone(.07,0,.3,segs=4) | rot(-70,0,0) | rot(0,0,-34) | move(.38,-1.28,2.0) | mirror(x)))
+
+# Wings: a yoke over the shoulders, arms, a knuckle at the wrist, three
+# fingers fanning back from it, a thumb claw and an elbow spur.
+def finger(ax,ay,az,bx,by,bz,cx,cy,cz) = sweep(wedge(.08,.075),[(ax,ay,az),(bx,by,bz),(cx,cy,cz)],scale_end=.35)
+wings__yoke = old(box(.5,.24,.16) | rot(8,0,0) | move(0,-.3,1.66))
+wings__arms = bone(sweep(dia(.12,.12),[(.16,-.3,1.64),(.72,.02,2.0),(1.3,-.64,2.12)],scale_end=.85) | mirror(x))
+wings__knuckles = old(cone(.18,.13,.17,segs=5) | rot(0,0,54) | move(1.28,-.52,2.09) | mirror(x))
+wings__fingers = bone(finger(1.4,-.58,2.09,1.8,-.34,1.98,2.0,.12,1.58) | add(finger(1.35,-.37,2.07,1.6,.06,1.94,1.7,.64,1.52)) | add(finger(1.15,-.38,2.06,1.2,.18,1.9,1.16,.92,1.48)) | mirror(x))
+wings__claws = old(cone(.08,0,.32,segs=4) | rot(80,0,0) | move(1.3,-.82,2.12) | add(cone(.08,0,.26,segs=4) | rot(-70,0,0) | move(.76,.18,2.04)) | mirror(x))

@@ -1,0 +1,38 @@
+# title 机关拉杆 / Great lever
+# Waist-high trap lever: a squat stone block, .8 m wide and .6 m high, with two
+# iron cheeks that hold the hinge. arm is the 1.5 m timber with an iron head
+# and a red cloth tied below it. Its hinge is the origin and it points up; the
+# game mounts it at (0, 0, .5) and swings it about X by 35 degrees each way.
+def stone(m) = m | mat("lever stone", color=(.66,.66,.72), roughness=.9)
+def pale(m) = m | mat("lever stone top", color=(.84,.84,.88), roughness=.9, faces="top")
+def dark(m) = m | mat("lever foot", color=(.47,.47,.55), roughness=.9)
+def shade(m) = m | mat("lever slot", color=(.27,.26,.33), roughness=1)
+def iron(m) = m | mat("lever iron", color=(.42,.46,.56), metallic=.55, roughness=.45)
+def steel(m) = m | mat("lever steel", color=(.72,.77,.87), metallic=.6, roughness=.35)
+def gold(m) = m | mat("lever bolts", color=(1,.78,.3), metallic=.6, roughness=.35)
+def wood(m) = m | mat("lever wood", color=(.78,.52,.28), roughness=.85)
+def red(m) = m | mat("lever cloth", color=(.9,.16,.13), roughness=.8)
+# A profile drawn as (y, z) and extruded along X.
+def side(m) = m | rot(90,0,0) | rot(0,0,90)
+
+root__foot = dark(box(.86,.8,.13,z0=0))
+root__block = pale(stone(box(.76,.72,.4,z0=.02) | bevel(top_rim,.07)))
+# The slot shows which way the arm swings.
+root__slot = shade(box(.25,.56,.05,at=(0,0,.4)))
+root__cheeks = iron(side(extrude2d([(-.3,.34),(.3,.34),(.27,.47),(.09,.62),(-.09,.62),(-.27,.47)],.125,.2)) | mirror(x))
+root__bolts = gold(cyl(.075,.05,segs=6,axis=x,at=(.215,0,.5)) | mirror(x))
+
+arm__hub = steel(cyl(.125,.2,segs=8,axis=x))
+arm__beam = wood(cone(.12,.09,1.25,segs=6,z0=.02))
+arm__collar = iron(cone(.15,.145,.14,segs=6,z0=.17))
+arm__head = steel(revolve([(.1,1.18),(.16,1.26),(.16,1.4),(.09,1.5)],segs=6))
+arm__knot = red(cone(.14,.13,.14,segs=6,z0=.97))
+# Two cloth ends blown to the side, tipped so that the camera sees their face.
+arm__cloth = red(extrude2d([(.04,.09),(.3,.12),(.52,-.02),(.6,-.2),(.4,-.13),(.22,-.05),(.04,-.02)],-.014,.014) | rot(52,0,0) | move(.02,-.08,1.04)
+  | add(extrude2d([(.02,.02),(.2,-.02),(.32,-.2),(.3,-.4),(.16,-.24),(.02,-.1)],-.014,.014) | rot(38,0,0) | move(.02,-.12,1.0)))
+
+# Preview only: the arm at its mount.
+preview__beam = arm__beam | move(0,0,.5)
+preview__head = arm__head | move(0,0,.5)
+preview__knot = arm__knot | move(0,0,.5)
+preview__cloth = arm__cloth | move(0,0,.5)

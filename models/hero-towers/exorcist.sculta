@@ -1,0 +1,45 @@
+# title 镇魂师 / Requiem Priest
+# Solemn priest who rings the restless to sleep, 1.45 m to the point of a
+# very tall mitre. Metres, Z up, facing -Y, hem on Z=0. White mantle over a
+# slate robe, the mitre leaning back so its gold stripe faces the sky, a big
+# glowing hand bell lifted in the right hand and a censer on chains swinging
+# from the left. Everything under z .4 is cloth.
+def white(m) = m | mat("vestment white", color=(.97,.97,1), roughness=.85)
+def grey(m) = m | mat("vestment shade", color=(.78,.82,.92), roughness=.85)
+def slate(m) = m | mat("slate robe", color=(.4,.49,.68), roughness=.9)
+def deep(m) = m | mat("deep slate", color=(.27,.32,.47), roughness=.9)
+def gold(m) = m | mat("gold", color=(1,.78,.26), metallic=.65, roughness=.35)
+def bronze(m) = m | mat("bell bronze", color=(.93,.56,.22), metallic=.6, roughness=.35)
+def skin(m) = m | mat("skin", color=(.96,.76,.6), roughness=.8)
+def glow(m) = m | mat("bell light", color=(1,.72,.22), emissive=(1,.62,.12))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__hem = gold(cone(.41,.4,.06,segs=8) | rot(0,0,22.5) | scale(1,.95,1) | move(0,.02,.03))
+root__robe = slate(cone(.395,.24,.55,segs=8) | rot(0,0,22.5) | scale(1,.95,1) | move(0,.02,.315))
+root__front = white(extrude2d([(-.08,.52),(.08,.52),(.14,.0),(-.14,.0)],0,.03) | rot(90,0,0) | rot(-15.5,0,0) | move(0,-.325,.06))
+root__mantle = white(cone(.37,.15,.26,segs=8) | rot(0,0,22.5) | scale(1,.92,1) | move(0,.01,.65))
+root__stole = slate(extrude2d([(-.04,.0),(.04,.0),(.055,-.35),(-.055,-.35)],-.01,.02) | rot(90,0,0) | rot(-35.5,0,0) | move(.1,-.118,.78) | mirror(x))
+root__head = skin(cone(.15,.16,.22,segs=6) | move(0,-.05,.84))
+root__veil = deep(cone(.2,.17,.24,segs=6) | move(0,.02,.84))
+root__eyes = deep(box(.045,.03,.03,at=(.06,-.185,.87)) | mirror(x))
+# Mitre: a tall pointed arch leaning back, gold stripe through front and back.
+def crown(m) = m | rot(90,0,0) | rot(-18,0,0) | move(0,-.04,.891)
+root__mitre = white(crown(extrude2d([(-.17,0),(-.215,.27),(0,.555),(.215,.27),(.17,0)],-.1,.1)))
+root__band = gold(crown(extrude2d([(-.185,-.012),(-.2,.085),(.2,.085),(.185,-.012)],-.115,.115)))
+root__stripe = gold(crown(extrude2d([(-.045,.08),(-.045,.45),(0,.52),(.045,.45),(.045,.08)],-.115,.115)))
+# Bell swung out from the right hand, so its curve shows from above.
+root__sleeve = white(limb(.07,.11,5,.17,-.03,.71,.255,-.26,.86))
+root__hand = skin(box(.09,.09,.1,at=(.245,-.29,.92)))
+def ring(m) = m | rot(24,-54,0) | move(.21,-.29,.955)
+root__handle = deep(ring(cyl(.03,.16,segs=5) | move(0,0,-.03)))
+root__bell = bronze(ring(revolve([(.05,-.08),(.11,-.13),(.13,-.25),(.165,-.31)],segs=8)))
+root__lip = glow(ring(cone(.2,.17,.06,segs=8) | move(0,0,-.34)))
+# Censer on two chains.
+root__cuff = white(limb(.07,.11,5,-.17,-.03,.71,-.31,-.21,.64))
+root__fist = skin(box(.09,.09,.09,at=(-.33,-.24,.6)))
+root__chains = gold(limb(.014,.014,3,-.33,-.26,.6,-.33,-.41,.37) | add(limb(.014,.014,3,-.35,-.24,.6,-.43,-.37,.37)))
+root__censer = gold(revolve([(0,-.1),(.085,-.07),(.1,.02),(0,.1)],segs=6) | move(-.38,-.4,.32))
+root__embers = glow(cyl(.103,.035,segs=6) | move(-.38,-.4,.31))

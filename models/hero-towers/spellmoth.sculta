@@ -1,0 +1,46 @@
+# title 噬法蛾 / Spellmoth
+# Plump velvet moth, about .75 m long, that feeds on magic. The body is centred
+# on the origin and flies towards -Y: a cream ruff, a violet belly with pale
+# rings, big mint eyes and two combs for feelers. Only the right wings are
+# modelled, fore and hind in one piece: hinge at the origin, spanning +X to
+# .82, violet with a cream hem and a glowing eye on each. The game mirrors
+# them and mounts both at (±.07, 0, .06), which is (.07, .06, 0) in the
+# scene's axes.
+def velvet(m) = m | mat("moth velvet", color=(.5,.33,.78), roughness=.9)
+def night(m) = m | mat("moth night", color=(.25,.17,.45), roughness=.9)
+def lilac(m) = m | mat("moth lilac", color=(.83,.62,.96), roughness=.9)
+def cream(m) = m | mat("moth cream", color=(1,.93,.8), roughness=.95)
+def mint(m) = m | mat("moth mint glow", color=(.45,1,.86), emissive=(.35,.95,.8))
+def gold(m) = m | mat("moth gold glow", color=(1,.84,.4), emissive=(1,.72,.25))
+
+body__belly = velvet(revolve([(0,0),(.055,.05),(.105,.2),(.09,.36),(0,.4)],segs=7) | rot(90,0,0) | move(0,.4,-.015))
+body__ring1 = lilac(cone(.1,.11,.045,segs=7) | rot(90,0,0) | move(0,.19,-.012))
+body__ring2 = lilac(cone(.074,.09,.04,segs=7) | rot(90,0,0) | move(0,.29,-.014))
+body__ruff = cream(revolve([(0,0),(.12,.03),(.145,.1),(.1,.2),(0,.24)],segs=8) | rot(90,0,0) | move(0,.1,.02))
+body__head = velvet(revolve([(0,0),(.08,.03),(.075,.1),(0,.15)],segs=7) | rot(90,0,0) | move(0,-.12,.025))
+body__eyes = mint(revolve([(0,-.05),(.046,0),(0,.05)],segs=6) | move(.07,-.2,.05) | mirror(x))
+# Feelers like two combs, swept forward and out.
+body__stalk = cream(tube([(.03,-.22,.08),(.1,-.36,.14),(.2,-.45,.15)],r=.013,segs=4) | mirror(x))
+body__comb = cream(extrude2d([(.05,-.25),(.13,-.29),(.22,-.37),(.27,-.45),(.2,-.46),(.1,-.38)],0,.012) | move(0,0,.118) | mirror(x))
+# Right forewing, hem first so that the velvet lies on top of it.
+wing__hem = cream(extrude2d([(-.02,-.1),(.3,-.27),(.62,-.32),(.82,-.24),(.76,-.06),(.6,.06),(.3,.12),(-.02,.06)],-.012,.004))
+wing__fore = velvet(extrude2d([(-.02,-.085),(.3,-.25),(.6,-.295),(.76,-.23),(.7,-.07),(.56,.03),(.3,.09),(-.02,.05)],.004,.014))
+wing__vein = lilac(extrude2d([(.0,-.05),(.34,-.2),(.62,-.245),(.6,-.215),(.36,-.165),(.02,-.02)],.014,.02))
+wing__socket = night(cyl(.09,.014,segs=8,at=(.5,-.12,.02)))
+wing__eye = mint(cyl(.058,.014,segs=8,at=(.5,-.12,.03)))
+wing__pupil = night(cyl(.024,.012,segs=6,at=(.5,-.12,.041)))
+# Right hindwing with a short tail, lying lower.
+wing__hind = lilac(extrude2d([(-.02,.03),(.26,.06),(.5,.08),(.52,.22),(.4,.32),(.42,.52),(.3,.46),(.24,.34),(.08,.26),(-.02,.14)],-.03,-.018))
+wing__hindpatch = velvet(extrude2d([(.0,.06),(.24,.09),(.4,.12),(.4,.22),(.28,.28),(.1,.21)],-.018,-.01))
+wing__hindeye = gold(cyl(.044,.014,segs=7,at=(.29,.185,-.004)))
+# Preview only: both wings at the hinge, tips raised a little.
+def mount(m) = m | rot(0,-12,0) | move(.07,0,.06) | mirror(x)
+preview__hem = mount(wing__hem)
+preview__fore = mount(wing__fore)
+preview__vein = mount(wing__vein)
+preview__socket = mount(wing__socket)
+preview__eye = mount(wing__eye)
+preview__pupil = mount(wing__pupil)
+preview__hind = mount(wing__hind)
+preview__hindpatch = mount(wing__hindpatch)
+preview__hindeye = mount(wing__hindeye)

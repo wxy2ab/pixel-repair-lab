@@ -1,0 +1,45 @@
+# title 撑杆跳兵 / Pole Vaulter
+# Lean athlete running up for a jump, 1.20 m to the tip of his feather.
+# Metres, Z up, facing -Y, sandals on Z=0. Bright orange tunic, bare arms and
+# legs, a white headband whose long tails fly back, and a springy two-metre
+# bamboo pole carried across the body: butt behind the right hip, tip ahead of
+# the left shoulder. Only the legs reach below z .3, so they can stride freely.
+def orange(m) = m | mat("vaulter tunic", color=(1,.5,.1), roughness=.8)
+def rust(m) = m | mat("vaulter tunic shade", color=(.82,.3,.08), roughness=.85)
+def white(m) = m | mat("headband", color=(.98,.98,.95), roughness=.8)
+def skin(m) = m | mat("tanned skin", color=(.9,.64,.45), roughness=.8)
+def hair(m) = m | mat("dark hair", color=(.45,.27,.18), roughness=.8)
+def leather(m) = m | mat("leather", color=(.5,.32,.18), roughness=.85)
+def bamboo(m) = m | mat("bamboo", color=(1,.96,.74), roughness=.6)
+def node(m) = m | mat("pole wraps", color=(.86,.2,.12), roughness=.75)
+def teal(m) = m | mat("feather", color=(.15,.72,.68), roughness=.8)
+def dark(m) = m | mat("eye", color=(.13,.12,.16), roughness=.6)
+def glow(m) = m | mat("amulet", color=(.4,1,.9), emissive=(.35,1,.85))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Legs in a light stride, flared skirt, narrow waist, broad shoulders.
+root__sandals = leather(box(.12,.21,.07,at=(.1,-.1,.035)) | add(box(.12,.21,.07,at=(-.1,.04,.035))))
+root__legs = skin(limb(.055,.08,5,.1,-.07,.05,.09,0,.34) | add(limb(.055,.08,5,-.1,.07,.05,-.09,0,.34)))
+root__hem = rust(cone(.27,.255,.045,segs=6) | move(0,0,.315))
+root__skirt = orange(cone(.255,.14,.14,segs=6) | move(0,0,.4))
+root__belt = white(cyl(.155,.055,segs=6) | move(0,0,.475))
+root__chest = orange(cone(.14,.25,.2,segs=6) | scale(1,.8,1) | rot(6,0,0) | move(0,-.01,.59))
+# Bare arms: right hand low at the hip, left hand forward under the chin.
+root__arms = skin(limb(.06,.045,5,.2,.01,.65,.33,.19,.53) | add(limb(.06,.045,5,-.19,-.02,.65,.05,-.32,.7)))
+root__hands = skin(box(.1,.1,.1,at=(.33,.2,.52)) | add(box(.1,.1,.1,at=(.07,-.34,.71))))
+# The springy pole in four lengths, bending down at both ends.
+root__pole = bamboo(tube([(.55,.74,.33),(.33,.2,.53),(.08,-.34,.71),(-.12,-.78,.82),(-.29,-1.17,.87)],r=.034,segs=5))
+root__wraps = node(limb(.045,.045,5,.225,-.03,.606,.193,-.1,.63) | add(limb(.045,.045,5,-.09,-.71,.803,-.13,-.8,.825)) | add(limb(.045,.045,5,.45,.49,.422,.42,.41,.45)))
+root__bung = node(limb(.052,.045,5,-.28,-1.14,.866,-.32,-1.23,.876))
+# Big head, swept-back hair, headband with two long tails and one feather.
+root__face = skin(revolve([(.13,0),(.18,.1),(.165,.24)],segs=6) | move(0,-.03,.68))
+root__hair = hair(revolve([(.17,0),(.205,.09),(.15,.2),(0,.25)],segs=6) | rot(-14,0,0) | move(0,.015,.83))
+root__band = white(cone(.212,.215,.065,segs=6) | rot(-8,0,0) | move(0,-.005,.9))
+root__tails = white(extrude2d([(-.03,0),(.03,0),(.1,.2),(.08,.38),(.17,.62),(.05,.56),(0,.38),(.03,.2)],-.012,.012) | rot(14,8,0) | move(.03,.18,.9)
+  | add(extrude2d([(-.03,0),(.03,0),(.0,.18),(.05,.34),(-.01,.55),(-.09,.42),(-.04,.32),(-.08,.18)],-.012,.012) | rot(4,-14,14) | move(-.02,.18,.88)))
+root__eyes = dark(box(.045,.03,.07,at=(.07,-.185,.81)) | mirror(x))
+root__feather = teal(extrude2d([(-.02,0),(.02,0),(.055,.12),(.0,.29),(-.05,.12)],-.012,.012) | rot(90,0,0) | rot(-18,16,0) | move(.1,.08,.931))
+root__amulet = glow(cone(.06,0,.06,segs=4) | rot(90,0,0) | move(0,-.205,.585))

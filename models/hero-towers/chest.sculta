@@ -1,0 +1,44 @@
+# title 宝箱 / Treasure Chest
+# Big treasure chest, .95 m wide, .65 m deep and .5 m to the rim. Metres,
+# Z up, facing -Y, base on Z=0. root is the open box, heaped with gold coins
+# and two cut gems whose tops catch a small glint. lid is modelled shut, with
+# its hinge along X at the origin on its back edge, reaching forward (-Y); the
+# game mounts it at (0, .32, .5) and opens it by turning it about X by a
+# negative angle (-105 degrees lies back). The heap fits under the shut lid.
+def wood(m) = m | mat("chest wood", color=(.76,.43,.19), roughness=.8)
+def seam(m) = m | mat("chest seam", color=(.47,.25,.13), roughness=.9)
+def iron(m) = m | mat("chest iron", color=(.55,.6,.72), metallic=.55, roughness=.45)
+def brass(m) = m | mat("chest brass", color=(1,.8,.3), metallic=.6, roughness=.35)
+def dark(m) = m | mat("keyhole", color=(.22,.14,.16), roughness=.9)
+def lining(m) = m | mat("chest lining", color=(.78,.17,.25), roughness=.9)
+def gold(m) = m | mat("gold heap", color=(1,.7,.12), metallic=.5, roughness=.4)
+def coin(m) = m | mat("gold coin", color=(1,.86,.36), metallic=.5, roughness=.35)
+def ruby(m) = m | mat("ruby", color=(.98,.12,.3), roughness=.3)
+def aqua(m) = m | mat("aquamarine", color=(.12,.84,.9), roughness=.3)
+def glint(m) = m | mat("glint", color=(1,1,.94), emissive=(1,1,.9))
+def profile(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+# Rounded lid outline in (y, z) about its middle, grown by k.
+def dome(k,b) = [(-.32+.335*k,b),(-.32+.335*k,.1*k),(-.32+.25*k,.21*k),(-.32+.1*k,.275*k),(-.32-.1*k,.275*k),(-.32-.25*k,.21*k),(-.32-.335*k,.1*k),(-.32-.335*k,b)]
+def gem(r) = revolve([(0,-r),(r,0),(.62*r,.45*r),(0,.45*r)],segs=5)
+def disc(x,y,z,a,b) = cyl(.078,.024,segs=6) | rot(a,b,0) | move(x,y,z)
+
+# Box with its hollow, two plank seams, iron ends and straps.
+root__foot = seam(box(.95,.65,.07,z0=0))
+root__box = wood(box(.89,.626,.46,z0=.04,at=(0,.008,0)) | cut(lining(box(.77,.49,.4,z0=.3))))
+root__seams = seam(box(.9,.64,.022,at=[(0,.01,.21),(0,.01,.35)]))
+root__ends = iron(box(.07,.65,.436,z0=.07) | move(.436,0,0) | mirror(x))
+root__straps = iron(box(.1,.03,.433,z0=.07) | move(.235,-.307,0) | mirror(x))
+# Heap, loose coins on its slopes and two gems.
+root__heap = gold(cone(.42,.16,.27,segs=8) | rot(0,0,22.5) | scale(1,.62,1) | move(0,0,.525))
+root__coins = coin(disc(-.2,-.17,.55,48,-14) | add(disc(-.02,-.2,.52,58,0)) | add(disc(.23,-.16,.535,46,18)) | add(disc(-.07,-.02,.667,14,-10)) | add(disc(.1,.09,.65,-18,16)) | add(disc(-.3,.05,.56,8,-38)))
+root__ruby = ruby(gem(.1) | rot(24,10,0) | move(.12,-.09,.645))
+root__aqua = aqua(gem(.085) | rot(20,-22,30) | move(-.2,-.0,.645))
+root__glints = glint(cone(.042,0,.016,segs=4) | rot(24,10,0) | move(.128,-.112,.695) | add(cone(.036,0,.016,segs=4) | rot(20,-22,0) | move(-.217,-.017,.687)))
+
+# Lid, shut: hinge along X at the origin.
+lid__shell = wood(profile(dome(1,.006),-.445,.445))
+lid__bands = iron(profile(dome(1.05,.012),.185,.285) | mirror(x))
+lid__ends = iron(profile(dome(1.035,.009),.402,.474) | mirror(x))
+lid__lining = lining(box(.75,.47,.03,at=(0,-.32,.003)))
+lid__lock = brass(extrude2d([(-.12,.12),(.12,.12),(.13,-.03),(0,-.15),(-.13,-.03)],0,.05) | rot(90,0,0) | move(0,-.655,.01))
+lid__keyhole = dark(box(.045,.02,.1) | move(0,-.708,.02))

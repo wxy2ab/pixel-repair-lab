@@ -1,0 +1,42 @@
+# title 龟甲攻城车 / Testudo
+# Siege cart under a tortoise shell of shields, 1.75 m to the ridge of its
+# roof. Metres, Z up, facing -Y, wheels on Z=0. Four courses of bronze tiles
+# overlap from back to front in a steep arch, red shields hang along both
+# sides, and a ram's head on a beam sticks out in front between two lamps.
+def bronze(m) = m | mat("roof bronze", color=(.95,.66,.27), metallic=.6, roughness=.4)
+def shade(m) = m | mat("roof bronze shade", color=(.76,.46,.17), metallic=.55, roughness=.5)
+def rust(m) = m | mat("verdigris ridge", color=(.3,.66,.56), roughness=.8)
+def wood(m) = m | mat("cart wood", color=(.6,.4,.23), roughness=.9)
+def dark(m) = m | mat("cart shade", color=(.36,.23,.15), roughness=.9)
+def red(m) = m | mat("shield red", color=(.86,.16,.13), roughness=.7)
+def gold(m) = m | mat("shield boss", color=(1,.82,.36), metallic=.6, roughness=.35)
+def iron(m) = m | mat("ram iron", color=(.62,.66,.74), metallic=.6, roughness=.4)
+def horn(m) = m | mat("ram horn", color=(.97,.9,.72), roughness=.7)
+def glow(m) = m | mat("cart lamp", color=(1,.8,.25), emissive=(1,.7,.15))
+
+# Shell: arched courses, each tipped so that its front edge rides over the next.
+def course(w,h,l) = extrude2d([(-w,.5),(-.96*w,.92),(-.62*w,h-.22),(0,h),(.62*w,h-.22),(.96*w,.92),(w,.5)],-l/2,l/2) | rot(90,0,0)
+def tip(m,a,y) = m | move(0,0,-1) | rot(a,0,0) | move(0,y,1)
+root__roof1 = bronze(tip(course(.47,1.38,.44), 11, .72))
+root__roof2 = shade(tip(course(.58,1.58,.5), 5, .38))
+root__roof3 = bronze(tip(course(.62,1.67,.5), 3, -.03))
+root__roof4 = shade(tip(course(.53,1.5,.46), 3, -.42))
+# Green studs on the ridge.
+def stud(y,z) = cone(.15,0,.13,segs=4) | scale(.8,1.2,1) | move(0,y,z)
+root__studs = rust(stud(.67,1.43) | add(stud(.34,1.625)) | add(stud(-.06,1.685)) | add(stud(-.43,1.525)))
+# Wheels outside the shell, red shields leaning over them.
+def wheel(y) = cyl(.34,.13,segs=8) | rot(0,0,22.5) | rot(0,90,0) | move(.64,y,.3142)
+root__wheels = wood(wheel(-.36) | add(wheel(.58)) | mirror(x))
+def hub(y) = cone(.13,0,.05,segs=4) | rot(0,90,0) | move(.725,y,.314)
+root__hubs = gold(hub(-.36) | add(hub(.58)) | mirror(x))
+def shield(y) = box(.055,.37,.44) | rot(0,-24,0) | move(.625,y,.87)
+root__shields = red(shield(-.35) | add(shield(.06)) | add(shield(.47)) | mirror(x))
+def boss(y) = cone(.11,0,.07,segs=4) | rot(0,66,0) | move(.675,y,.89)
+root__bosses = gold(boss(-.35) | add(boss(.06)) | add(boss(.47)) | mirror(x))
+# Ram under the front arch, with curled horns, between two lamps.
+root__mouth = dark(extrude2d([(-.4,.56),(-.38,.9),(-.2,1.2),(.2,1.2),(.38,.9),(.4,.56)],0,.05) | rot(90,0,0) | move(0,-.64,0))
+root__beam = wood(cyl(.1,.5,segs=5) | rot(90,0,0) | move(0,-.8,.8))
+root__ram = iron(cone(.18,.12,.3,segs=6) | rot(90,0,0) | rot(14,0,0) | move(0,-1.0,.78))
+root__horns = horn(tube([(.08,-.92,.94),(.25,-.86,.93),(.3,-.92,.74),(.23,-1.06,.71)],r=.055,segs=4) | mirror(x))
+root__lamps = glow(cone(.1,.075,.15,segs=5) | move(.43,-.74,1.02) | mirror(x))
+root__hoods = iron(cone(.13,0,.1,segs=4) | move(.43,-.73,1.145) | mirror(x))

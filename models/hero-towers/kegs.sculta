@@ -1,0 +1,31 @@
+# title 火药桶堆 / Powder kegs
+# Stack of six powder kegs, 1.4 m wide, 1.1 deep and 1.09 high: three stand
+# behind, two on top of them, one lies in front and turns its lid to the
+# camera. Every keg has a broad red band, three lids carry a flame mark. A coil
+# of fuse lies in front on the left and leads out to a small glowing tip.
+def wood(m) = m | mat("keg wood", color=(.74,.46,.24), roughness=.85)
+def lid(m) = m | mat("keg lid", color=(.95,.75,.46), roughness=.85, faces="top")
+def red(m) = m | mat("keg band", color=(.9,.15,.12), roughness=.7, faces="sides")
+def mark(m) = m | mat("flame mark", color=(.93,.24,.07), roughness=.6)
+def fuse(m) = m | mat("fuse", color=(.98,.93,.78), roughness=.9)
+def spark(m) = m | mat("fuse spark", color=(1,.62,.15), emissive=(1,.55,.12))
+# A keg .54 high. Squashing it for a moment makes "sides" pick the upright
+# middle ring alone; stretching it leaves "top" with nothing but the lid.
+def keg() = lid(red(wood(revolve([(.2,0),(.245,.15),(.245,.39),(.2,.54)],segs=7)) | scale(1,1,.08)) | scale(1,1,37.5)) | scale(1,1,1/3)
+# A flame lying flat, its tip towards +Y.
+def flame() = mark(extrude2d([(-.1,-.09),(0,-.14),(.1,-.09),(.125,.06),(.045,.03),(-.01,.18),(-.12,.03)],0,.015))
+
+root__k1 = keg() | rot(0,0,12) | move(-.46,.24,0)
+root__k2 = keg() | rot(0,0,40) | move(.02,.27,0)
+root__k3 = keg() | rot(0,0,-8) | move(.47,.22,0)
+root__k4 = keg() | rot(0,0,25) | move(-.22,.2,.54)
+root__k5 = keg() | rot(0,0,3) | move(.27,.22,.54)
+# The keg in front leans back against the others.
+def lying(m) = m | rot(50,0,0) | rot(0,0,14) | move(.31,-.04,.156)
+root__k6 = lying(keg() | rot(0,0,10))
+root__marks = flame() | rot(0,0,8) | move(-.22,.2,1.075) | add(flame() | rot(0,0,-10) | move(.27,.22,1.075)) | add(lying(flame() | move(0,0,.535)))
+
+# Fuse: a coil on the ground, a stretch up to the stack and the lit end.
+root__coil = fuse(extrude2d([(.2*cos(a*2*pi/7),.17*sin(a*2*pi/7)) for a in range(7)],0,.07,holes=[[(.12*cos(a*2*pi/7),.095*sin(a*2*pi/7)) for a in range(7)]]) | move(-.28,-.2,0))
+root__fuse = fuse(tube([(-.11,-.25,.05),(.02,-.38,.05),(-.1,-.49,.05),(-.32,-.5,.07)],r=.032,segs=4))
+root__spark = spark(cone(.085,0,.17,segs=4) | rot(-40,-30,0) | move(-.36,-.49,.12))

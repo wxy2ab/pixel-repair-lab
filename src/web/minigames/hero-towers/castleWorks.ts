@@ -1,23 +1,14 @@
 import * as THREE from 'three'
-import { CASTLE_SOCKET } from './castleRig'
+import { CASTLE_FIT as FIT, CASTLE_SOCKET } from './castleRig'
+import { MASONRY, type Masonry } from './castleSkins'
 import type { Engine } from './engine'
 import type { Effects } from './fx'
 import type { CastleStyle } from './types'
 
-// Surveyed on the four shipped Sculta meshes. Keep the stair or arch open, leave
-// the original fire bowls on the great gate clear and build within the footings.
-const FIT = {
-  keep:      { front: [1.72, .95, 2.55], rear: [2.05, -1.3, 2.35], hall: [-.85, 2.75], radius: 2.8 },
-  citadel:   { front: [2.72, 1.55, 3.38], rear: [2.72, -1.75, 3.72], hall: [-.7, 4.29], radius: 3.6 },
-  palace:    { front: [3.32, 1.1, 3.35], rear: [3.32, -2.3, 4.05], hall: [-.65, 5.2], radius: 3.8 },
-  greatgate: { front: [2.27, 1, 5.4], rear: [2.27, -1.05, 5.88], hall: [-.66, 5.08], radius: 3.2 },
-}
-const GOLD = '#ffcb52', BRASS = '#bc6c27', STEEL = '#536488', STONE = '#e4d8c0'
-const BLUE = '#2254ae', SKY = '#51d9ff', SHADOW = '#172339', RUBY = '#d9313e'
-
 // Bake the stone and metal into one vertex-coloured mesh per added storey.
 // All the temporary primitives stay CPU-side. The finished geos belong to the scene.
-function masonry(style: CastleStyle, level: number) {
+function masonry(style: CastleStyle, level: number, paint: Masonry) {
+  const { gold: GOLD, brass: BRASS, steel: STEEL, stone: STONE, roof: BLUE, light: SKY, shadow: SHADOW, banner: RUBY } = paint
   const xyz: number[] = [], rgb: number[] = []
   const color = new THREE.Color()
   function append(geo: THREE.BufferGeometry, paint: string, x: number, y: number, z: number) {
@@ -121,7 +112,7 @@ export class CastleWorks {
   private lastShot = 0
 
   constructor(private keep: THREE.Group, private style: CastleStyle, level: number,
-    private stone: THREE.Material, private ballista: () => THREE.Mesh[]) {
+    private stone: THREE.Material, private ballista: () => THREE.Mesh[], private paint = MASONRY) {
     // A loaded game starts fully built without replaying the upgrade flash.
     this.build(level)
   }
@@ -129,7 +120,7 @@ export class CastleWorks {
     while (this.level < level) {
       // Several quick purchases must leave all earlier additions fully raised.
       if (this.raised) this.raised.scale.y = 1
-      const mesh = this.raised = new THREE.Mesh(masonry(this.style, ++this.level), this.stone)
+      const mesh = this.raised = new THREE.Mesh(masonry(this.style, ++this.level, this.paint), this.stone)
       mesh.castShadow = true
       this.keep.add(mesh)
       if (this.level === 2) {
@@ -153,7 +144,7 @@ export class CastleWorks {
     if (e.castleLevel > this.level) {
       this.build(e.castleLevel)
       const top = this.level === 2 ? y : this.level === 3 ? rear[2]+3 : hall[1]+3.1
-      const tint = this.level === 4 ? SKY : GOLD
+      const tint = this.level === 4 ? this.paint.light : this.paint.gold
       fx.ring(x,z,radius*.65,radius*1.3,tint,.46,.85)
       if (fx.reduced) shadow = true
       else {
@@ -179,7 +170,7 @@ export class CastleWorks {
     this.gun.position.z = forward-Math.cos(yaw)*kick
     if (e.castleShotT < this.lastShot && !fx.reduced) {
       const ox = x+Math.sin(angle)*forward, oz = z+Math.cos(angle)*forward
-      fx.vfx.strike(ox,y,oz,ox-Math.sin(e.castleAimAngle),oz-Math.cos(e.castleAimAngle),5,GOLD,.65)
+      fx.vfx.strike(ox,y,oz,ox-Math.sin(e.castleAimAngle),oz-Math.cos(e.castleAimAngle),5,this.paint.gold,.65)
     }
     this.lastShot = e.castleShotT
     return shadow

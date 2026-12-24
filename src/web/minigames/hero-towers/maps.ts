@@ -108,6 +108,8 @@ export interface MapRequest {
   ruins?: number; raise?: number; sink?: number
   /** The picture: the site's recipe and what the chapter adds to it. */
   site: Site; style?: SceneStyle
+  /** What only this map has: a key of WONDERS. */
+  wonder?: number
 }
 
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
@@ -221,7 +223,7 @@ function templateControls(template: number, mirrorX: boolean, mirrorZ: boolean, 
 }
 
 export function buildMap({ level, template, routes, mirrorX, mirrorZ, biome, pads: padCount, seed, caves: caveCount = 0, detours: detourCount = 0,
-  neutral: neutralCount = 0, ruins = 0, raise = 0, sink = 0, site, style }: MapRequest): MapDef {
+  neutral: neutralCount = 0, ruins = 0, raise = 0, sink = 0, site, style, wonder }: MapRequest): MapDef {
   const rng = seeded(seed)
   const width = 46 + Math.round(rng() * 4), height = 30 + Math.round(rng() * 3)
   const controls = routes
@@ -391,11 +393,17 @@ export function buildMap({ level, template, routes, mirrorX, mirrorZ, biome, pad
   }
 
   // Scenery comes last, on its own random stream, so it never moves a road or a pad.
-  const { decor, nodes, vignettes, entrances: ways, scene, reach } = planScene({ level, biome, width, height, seed, paths: all, lanes, caves, detours, pads,
-    castle, starts, riverside, wall }, site, style)
+  const { decor, nodes, vignettes, entrances: ways, scene, reach, wonder: planned } = planScene({ level, biome, width, height, seed, paths: all, lanes, caves, detours, pads,
+    castle, starts, riverside, wall, wonder }, site, style)
   const map: MapDef = { width, height, paths: all, lanes, hidden, castle, pads, decor, biome, nodes, vignettes, entrances: ways, caves, detours, neutral, scene,
     ruined, late, raise: raised, sink: sunk }
   if (reach) map.reach = reach
+  if (wonder && planned) {
+    // An ally's pad stays out of sight until he comes to stand on it.
+    const first = pads.length
+    for (const p of planned.pads) { pads.push(p); late.push(pads.length - 1) }
+    map.wonder = { of: wonder, spots: planned.spots.map(s => (s.pad < 0 ? s : { ...s, pad: first + s.pad })) }
+  }
   return map
 }
 

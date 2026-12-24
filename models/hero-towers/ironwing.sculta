@@ -1,0 +1,60 @@
+# title 铁羽鹰 / Ironfeather Hawk
+# War hawk in forged feathers, about 1 m from beak to tail. The body is centred
+# on the origin and flies towards -Y: a dark iron barrel under three
+# overlapping steel plates, a visored helmet with a brass beak and a red
+# crest, glowing amber eyes and a tail of five blades. Only the right wing is
+# modelled: hinge at the origin, spanning +X to .86, an iron arm with steel
+# coverts and long knives for feathers. The game mirrors it and mounts both at
+# (±.1, 0, .05), which is (.1, .05, 0) in the scene's axes.
+def steel(m) = m | mat("hawk steel", color=(.66,.74,.86), metallic=.6, roughness=.35)
+def edge(m) = m | mat("hawk bright edge", color=(.93,.96,1), metallic=.5, roughness=.3)
+def iron(m) = m | mat("hawk iron", color=(.27,.32,.45), metallic=.5, roughness=.5)
+def brass(m) = m | mat("hawk brass", color=(1,.73,.26), metallic=.4, roughness=.4)
+def crest(m) = m | mat("hawk crest", color=(.95,.24,.2), roughness=.8)
+def eye(m) = m | mat("hawk eyes", color=(1,.62,.16), emissive=(1,.5,.1))
+# A feather like a knife: l long, w wide, turned by a from +X, rooted at (px,py), lying at height pz.
+def blade(l,w,a,px,py,pz=0) = extrude2d([(0,-w*.42),(l*.72,-w*.5),(l,w*.08),(l*.66,w*.5),(0,w*.36)],-.008,.008) | rot(0,0,a) | move(px,py,pz)
+
+body__barrel = iron(revolve([(0,0),(.085,.08),(.15,.3),(.115,.5),(0,.6)],segs=7) | rot(90,0,0) | scale(1,1,.86) | move(0,.3,0))
+# Roof tiles down the back, the front one uppermost.
+body__plate1 = steel(extrude2d([(-.115,-.2),(0,-.27),(.115,-.2),(.125,-.04),(0,.04),(-.125,-.04)],0,.022) | rot(6,0,0) | move(0,0,.125))
+body__plate2 = steel(extrude2d([(-.12,-.06),(0,-.1),(.12,-.06),(.11,.1),(0,.17),(-.11,.1)],0,.02) | rot(-7,0,0) | move(0,0,.108))
+body__plate3 = edge(extrude2d([(-.09,.08),(0,.05),(.09,.08),(.07,.2),(0,.27),(-.07,.2)],0,.018) | rot(-10,0,0) | move(0,0,.092))
+body__collar = brass(cone(.118,.1,.05,segs=7) | rot(90,0,0) | move(0,-.25,.02))
+# Helmet, visor and hooked beak.
+body__head = steel(revolve([(0,0),(.1,.03),(.108,.11),(.07,.2),(0,.24)],segs=7) | rot(90,0,0) | move(0,-.24,.05))
+body__visor = iron(extrude2d([(-.09,-.4),(0,-.5),(.09,-.4),(.095,-.32),(-.095,-.32)],0,.02) | move(0,0,.1))
+body__eyes = eye(box(.186,.045,.036,at=(0,-.385,.082)))
+body__beak = brass(cone(.052,0,.17,segs=4) | rot(0,0,45) | rot(106,0,0) | move(0,-.53,.02))
+body__crest = crest(extrude2d([(-.46,.0),(-.3,.12),(-.12,.15),(-.2,.06),(-.26,-.01)],-.014,.014) | rot(90,0,0) | rot(0,0,90) | move(0,.02,.12))
+# Tail: five knives in a fan.
+body__tail1 = steel(blade(.36,.085,90,0,.24,.012))
+body__tail2 = iron(blade(.33,.08,72,.03,.23,.0) | mirror(x))
+body__tail3 = edge(blade(.27,.07,54,.05,.21,-.012) | mirror(x))
+body__claws = brass(cone(.03,.012,.12,segs=4) | rot(-70,0,0) | move(.06,.1,-.105) | mirror(x))
+
+# Right wing: arm, coverts, four long knives from the wrist and four short ones along the arm.
+wing__arm = iron(extrude2d([(-.05,-.1),(.24,-.19),(.46,-.17),(.5,-.1),(.44,-.05),(.22,-.07),(-.05,.0)],-.026,.026))
+wing__stud = brass(cyl(.034,.07,segs=6,at=(.45,-.115,0)))
+wing__coverts = steel(extrude2d([(-.05,-.03),(.24,-.09),(.47,-.08),(.5,.0),(.3,.07),(.12,.1),(-.05,.1)],-.014,.02))
+wing__knife1 = edge(blade(.4,.075,-2,.46,-.12,.006))
+wing__knife2 = steel(blade(.42,.08,16,.46,-.09,.0))
+wing__knife3 = edge(blade(.4,.08,34,.44,-.06,-.006))
+wing__knife4 = steel(blade(.35,.08,52,.4,-.02,-.012))
+wing__knife5 = iron(blade(.29,.085,68,.31,.01,-.006))
+wing__knife6 = steel(blade(.26,.085,78,.21,.03,-.012))
+wing__knife7 = iron(blade(.23,.085,86,.11,.05,-.006))
+wing__knife8 = steel(blade(.19,.08,92,.02,.06,-.012))
+# Preview only: both wings at the hinge, tips raised a little.
+def mount(m) = m | rot(0,-12,0) | move(.1,0,.05) | mirror(x)
+preview__arm = mount(wing__arm)
+preview__stud = mount(wing__stud)
+preview__coverts = mount(wing__coverts)
+preview__knife1 = mount(wing__knife1)
+preview__knife2 = mount(wing__knife2)
+preview__knife3 = mount(wing__knife3)
+preview__knife4 = mount(wing__knife4)
+preview__knife5 = mount(wing__knife5)
+preview__knife6 = mount(wing__knife6)
+preview__knife7 = mount(wing__knife7)
+preview__knife8 = mount(wing__knife8)

@@ -1,3 +1,4 @@
+import { ENEMIES } from './enemies'
 import { deployBosses, greats, minis } from './endlessBosses'
 import { CHAPTER_SIZE, CHAPTERS } from './chapters'
 import { deployOrders, endlessHealth } from './endlessArmies'
@@ -6,7 +7,9 @@ import { addEndlessHorde } from './hordeWaves'
 import { chapterScenery, DIFFICULTIES, laneSpread, LEVEL_COUNT, mixSplashCounters, roadFactor } from './levels'
 import { buildMap, seeded, TEMPLATE_PATHS } from './maps'
 import { paceWaves } from './pacing'
+import { endlessCompany, enlist } from './rivalWaves'
 import { TOWER_ORDER } from './towers'
+import { endlessWonder } from './wonders'
 import { tx, type Biome, type Difficulty, type EndlessOptions, type LevelDef, type SpawnGroup, type Text, type WaveDef } from './types'
 
 export type { EndlessOptions } from './types'
@@ -19,7 +22,7 @@ export const ENDLESS_BIOMES: Record<Biome, Text> = {
 const BASE_LEVEL = 10
 const pick = <T>(rng: () => number, values: T[]) => values[Math.floor(rng() * values.length)]
 
-export function endlessLevel(options: EndlessOptions, difficulty: Difficulty = 'normal', antiSplash = true, tactics = antiSplash, duels = tactics, reinforced = duels, formations = reinforced, bossTeams = formations, paced = bossTeams): LevelDef {
+export function endlessLevel(options: EndlessOptions, difficulty: Difficulty = 'normal', antiSplash = true, tactics = antiSplash, duels = tactics, reinforced = duels, formations = reinforced, bossTeams = formations, paced = bossTeams, rivals = paced): LevelDef {
   const rng = seeded(options.seed)
   const biome = options.biome === 'random' ? pick(rng, Object.keys(ENDLESS_BIOMES) as Biome[]) : options.biome
   const region = pick(rng, CHAPTERS.flatMap((ch, i) => ch.biome === biome ? [i] : []))
@@ -28,7 +31,7 @@ export function endlessLevel(options: EndlessOptions, difficulty: Difficulty = '
   const lanes = TEMPLATE_PATHS[template]
   const map = buildMap({
     level: BASE_LEVEL, template, mirrorX: rng() < .5, mirrorZ: rng() < .5, pads: 13 + lanes * 2,
-    seed: Math.floor(rng() * 0x100000000), ...chapterScenery(site),
+    seed: Math.floor(rng() * 0x100000000), wonder: rivals ? endlessWonder(options.seed) : undefined, ...chapterScenery(site),
   })
   // Short routes give towers less firing time. Split routes also leave fewer guns trained on each boss.
   const exposure = roadFactor(map) / Math.sqrt(laneSpread(map))
@@ -38,7 +41,7 @@ export function endlessLevel(options: EndlessOptions, difficulty: Difficulty = '
   // By the eleventh wave every kind of company has marched, and mixed columns take over.
   if (paced) paceWaves(waves, LEVEL_COUNT, false)
   return {
-    endless: { ...options }, number: BASE_LEVEL, region, difficulty, map, antiSplash, tactics, duels, reinforced, formations, bossTeams, paced,
+    endless: { ...options }, number: BASE_LEVEL, region, difficulty, map, antiSplash, tactics, duels, reinforced, formations, bossTeams, paced, ...(rivals && { rivals }),
     title: tx(`无尽模式 · ${name.zh}`, `Endless · ${name.en}`),
     story: bossTeams ? tx('每 5 波迎战首领，每 10 波迎战大首领，每 25 波迎战章节首领。第 30 波起提防首领联手。',
       'Bosses every 5 waves, great bosses every 10 and chapter bosses every 25. Watch for linked bosses from wave 30.') : tx('每 5 波迎战首领，每 10 波迎战大首领。第 21 波起有协同进攻，第 51 波起提防空降。',
@@ -66,7 +69,7 @@ const COMPANIES: Company[] = [
 ]
 
 /** One-based, random-access waves. Previewing a wave cannot perturb combat or later spawns. */
-export function endlessWave(seed: number, lanes: number, difficulty: Difficulty, wave: number, antiSplash = true, tactics = antiSplash, reinforced = tactics, formations = reinforced, bossTeams = formations): WaveDef {
+export function endlessWave(seed: number, lanes: number, difficulty: Difficulty, wave: number, antiSplash = true, tactics = antiSplash, reinforced = tactics, formations = reinforced, bossTeams = formations, rivals = false): WaveDef {
   const rng = seeded(seed ^ Math.imul(wave, 0x9e3779b1))
   const boss = wave % 10 === 0 ? 2 : wave % 5 === 0 ? 1 : undefined
   // Unlock one heavier company per wave after the first great boss.
@@ -105,6 +108,7 @@ export function endlessWave(seed: number, lanes: number, difficulty: Difficulty,
   if (antiSplash && wave >= 12 && (wave % 5 === 2 || (wave >= 24 && wave % 5 === 4))) {
     mixSplashCounters(def, wave % 5 === 4, wave < 32 ? 1 : wave < 52 ? 2 : 3)
   }
+  if (rivals && !boss) for (const kind of endlessCompany(seed, wave)) enlist(def, kind, ENEMIES[kind].flying ? .16 : Math.min(.4, .22 + wave * .003))
   if (tactics) addEndlessHorde(def, wave, lanes, lead, DIFFICULTIES[difficulty].count)
   if (formations && wave >= 21) deployOrders(def, wave, seed, lanes, lead, DIFFICULTIES[difficulty].count)
   else if (reinforced) reinforceEndless(def, wave, lead)

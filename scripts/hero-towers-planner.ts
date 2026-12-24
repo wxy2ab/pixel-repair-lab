@@ -1,18 +1,24 @@
 // A player who reads the enemy overview. The autopilot in the game builds a fixed rotation of towers whatever is coming;
 // this one works out what each tower, upgrade and specialization would do to the waves ahead and buys the best value.
 // The balance scripts use it to prove that a level the autopilot loses can still be won by planning for it. Everything
-// it knows is on the start card and in the enemy guide: kinds, numbers, armour, magic resistance and the road each takes.
+// it knows is on the start card and in the enemy guide: kinds, numbers, armour, magic resistance and the road each takes,
+// which towers a company is trained against, and what the strategist announced for the next wave.
 import { Bot } from '../src/web/minigames/hero-towers/bot'
 import type { Engine, EngineOptions, Tower } from '../src/web/minigames/hero-towers/engine'
 import { ENEMIES } from '../src/web/minigames/hero-towers/enemies'
 import { HERO_MAX_LEVEL, heroXpFor } from '../src/web/minigames/hero-towers/hero'
+import { isRival, RIVAL_FILES } from '../src/web/minigames/hero-towers/rivals'
+import { SCOUTING } from '../src/web/minigames/hero-towers/rivalWaves'
 import { applyTech, TECH_COSTS, TECH_MAX, TECH_ORDER, techRank, type TechLevels } from '../src/web/minigames/hero-towers/tech'
 import { computeTowerStats, TOWERS } from '../src/web/minigames/hero-towers/towers'
 import type { Active, Difficulty, TowerKind, TowerStats } from '../src/web/minigames/hero-towers/types'
 
-/** One kind of enemy in the waves ahead: total health, health of one, and how it takes a hit. */
-interface Foe { kind: string; total: number; hp: number; armor: number; mr: number; air: boolean; boss: boolean; crowd: number; speed: number; lanes: number[] }
+/** One kind of enemy in the waves ahead: total health, the most of it in a single wave, health of one, and how it takes a hit. */
+interface Foe { kind: string; total: number; peak: number; hp: number; armor: number; mr: number; air: boolean; boss: boolean; crowd: number; speed: number; lanes: number[] }
 const AHEAD = 4
+/** What to expect of a tower against a company trained for it. Its crew aims at others while there are any, so a wing that
+ * shrugs off its shots gets next to nothing. Those on foot stay in range for longer. */
+const blunted = (kind: string) => (ENEMIES[kind].flying ? .04 : .35)
 const avg = ([a, b]: [number, number]) => (a + b) / 2
 
 /** Damage a second these stats deal to a stream of one kind of enemy that keeps the tower busy. */
@@ -66,6 +72,8 @@ export class Planner extends Bot {
   /** How much more a flyer counts than its health, since nothing holds it on the road. The usual planner still loses
    * most of its battles to flyers; from about 5 on it buys enough against them. */
   guard = 1.7
+  /** Whether it minds which towers a company blunts, and keeps the strategist from finding one kind that stands out. */
+  heeds = true
   private foes: Foe[] = []
   private readFor = -1
   private reach = new Map<string, number[]>()
@@ -80,17 +88,22 @@ export class Planner extends Bot {
     const waves = Array.from({ length: AHEAD }, (_, i) => e.wave + i)
     if (last >= 0 && e.wave > last / 2) waves.push(last)
     for (const [i, index] of [...new Set(waves)].entries()) {
-      const wave = index <= last || last < 0 ? e.level.waves[index] : undefined
+      const wave = index > last && last >= 0 ? undefined : this.heeds && i === 0 ? e.waveAt(index) : e.level.waves[index]
       if (!wave) continue
+      const load = new Map<Foe, number>()
       for (const g of wave.groups) {
         const d = ENEMIES[g.kind]
         const hp = e.healthIn(index, g.kind) * (g.horde ? .4 : 1)
-        const foe = table.get(g.kind) ?? { kind: g.kind, total: 0, hp, armor: d.armor, mr: d.mr, air: !!d.flying, boss: !!d.boss, crowd: d.hp <= 26 ? 1.5 : d.hp <= 60 ? .7 : .35, speed: d.speed, lanes: [] }
-        const weight = (i === 0 ? 1.2 : 1 - i * .12) * (d.flying ? this.guard : 1)
+        const foe = table.get(g.kind) ?? { kind: g.kind, total: 0, peak: 0, hp, armor: d.armor, mr: d.mr, air: !!d.flying, boss: !!d.boss, crowd: d.hp <= 26 ? 1.5 : d.hp <= 60 ? .7 : .35, speed: d.speed, lanes: [] }
+        // Whoever has got through before is taken more seriously the next time.
+        const scare = this.heeds && e.level.rivals ? 1 + Math.min(3, (e.leaks.get(g.kind)?.count ?? 0) * .6) : 1
+        const weight = (i === 0 ? 1.2 : 1 - i * .12) * (d.flying ? this.guard : 1) * scare
         foe.total += hp * g.count * weight
+        load.set(foe, (load.get(foe) ?? 0) + hp * g.count)
         foe.lanes[g.path] = (foe.lanes[g.path] ?? 0) + hp * g.count
         table.set(g.kind, foe)
       }
+      for (const [foe, hp] of load) foe.peak = Math.max(foe.peak, hp)
     }
     return this.foes = [...table.values()]
   }
@@ -121,7 +134,7 @@ export class Planner extends Bot {
     return this.read().map(foe => {
       const all = foe.lanes.reduce((t, v) => t + (v ?? 0), 0) || 1
       const metres = this.road(pad, s.range).reduce((t, m, lane) => t + (everywhere ? this.engine.paths[lane].length * .45 : m) * (foe.lanes[lane] ?? 0) / all, 0)
-      return output(s, foe) * metres / foe.speed
+      return output(s, foe) * metres / foe.speed * (this.heeds && isRival(foe.kind) && RIVAL_FILES[foe.kind].blunts.includes(kind) ? blunted(foe.kind) : 1)
     })
   }
   private stats(t: { kind: TowerKind; level: number; spec: string | null; ranks: Record<string, number> }) {
@@ -138,11 +151,17 @@ export class Planner extends Bot {
       const own = new Map(built.map(t => [t.id, this.power(t.kind, t.pad, this.stats(t))]))
       for (const p of own.values()) p.forEach((v, i) => { have[i] += v })
       // The point of balance: what already falls easily gains little from more of the same.
-      const gain = (add: number[]) => foes.reduce((t, f, i) => t + f.total * Math.log(1 + add[i] / (f.total * .15 + have[i])), 0)
+      // Nothing holds a flyer on the road, so a wing the towers cannot bring down on its way in comes before all else.
+      const alarm = foes.map((f, i) => (this.heeds && e.level.rivals && f.air ? 1 + 5 * Math.max(0, 1 - have[i] / (f.peak * 1.5)) : 1))
+      const gain = (add: number[]) => foes.reduce((t, f, i) => t + f.total * alarm[i] * Math.log(1 + add[i] / (f.total * .15 + have[i])), 0)
       let best: { value: number; cost: number; act: () => boolean } | null = null
       const offer = (value: number, cost: number, act: () => boolean) => {
         if (value > 0 && (!best || value / cost > best.value / best.cost)) best = { value, cost, act }
       }
+      // More of the kind that already stands out only brings its nemesis, so it takes a very good reason.
+      const paid = (kind?: TowerKind) => built.reduce((n, t) => n + (!kind || t.kind === kind ? t.paid : 0), 0)
+      const mind = (kind: TowerKind, cost: number) => this.heeds && e.level.rivals && paid() + cost >= SCOUTING.worth
+        && (paid(kind) + cost) / (paid() + cost) > SCOUTING.heavy ? .1 : 1
       const free = this.padOrder.filter(i => !e.towers[i] && e.padState[i] === 'open')
       const blockers = built.filter(t => t.stats.soldiers).length
       // Soldiers hold the column under everyone's guns. One team for every six towers does it.
@@ -155,7 +174,7 @@ export class Planner extends Bot {
         let value = gain(this.power(kind, pad, s)) + .12 * gain(this.power(kind, pad, later))
         if (s.soldiers && built.length >= 2 && blockers < 1 + Math.floor(built.length / 6)) value += hold
         if (kind === 'binding' && built.length >= 5 && !built.some(t => t.kind === 'binding')) value += hold * .6
-        offer(value, cost, () => e.build(pad, kind))
+        offer(value * mind(kind, cost), cost, () => e.build(pad, kind))
       }
       const ruined = this.padOrder.find(i => e.padState[i] === 'ruined')
       if (ruined !== undefined && !free.length) offer(Infinity, e.level.repairCost, () => e.repairPad(ruined))
@@ -163,15 +182,18 @@ export class Planner extends Bot {
         const now = own.get(t.id)!
         const better = (next: Parameters<Planner['stats']>[0]) => this.power(t.kind, t.pad, this.stats(next)).map((v, i) => Math.max(0, v - now[i]))
         const up = e.upgradeCost(t)
-        if (up !== null) { offer(gain(better({ ...t, level: t.level + 1 })), up, () => e.upgrade(t.id)); continue }
+        if (up !== null) { offer(gain(better({ ...t, level: t.level + 1 })) * mind(t.kind, up), up, () => e.upgrade(t.id)); continue }
         const def = TOWERS[t.kind]
         if (!t.spec) {
-          for (const sp of def.specs) offer(gain(better({ ...t, spec: sp.id })) * 1.25, e.specCost(t.kind, sp.id) ?? sp.cost, () => e.chooseSpec(t.id, sp.id))
+          for (const sp of def.specs) {
+            const cost = e.specCost(t.kind, sp.id) ?? sp.cost
+            offer(gain(better({ ...t, spec: sp.id })) * 1.25 * mind(t.kind, cost), cost, () => e.chooseSpec(t.id, sp.id))
+          }
           continue
         }
         for (const sk of def.specs.find(sp => sp.id === t.spec)?.skills ?? []) {
           const cost = e.skillCost(t, sk.id)
-          if (cost !== null) offer(gain(better({ ...t, ranks: { ...t.ranks, [sk.id]: (t.ranks[sk.id] ?? 0) + 1 } })) + 1e-6, cost, () => e.upgradeSkill(t.id, sk.id))
+          if (cost !== null) offer(gain(better({ ...t, ranks: { ...t.ranks, [sk.id]: (t.ranks[sk.id] ?? 0) + 1 } })) * mind(t.kind, cost) + 1e-6, cost, () => e.upgradeSkill(t.id, sk.id))
         }
       }
       const pick = best as { value: number; cost: number; act: () => boolean } | null
@@ -183,6 +205,8 @@ export class Planner extends Bot {
 export const planner = (engine: Engine) => new Planner(engine)
 /** The same player after losing to flyers a few times. */
 export const flak = (engine: Engine) => Object.assign(new Planner(engine), { guard: 6 })
+/** The same player who takes no notice of the companies or the strategist, and stacks up the tower that looks strongest. */
+export const stubborn = (engine: Engine) => Object.assign(new Planner(engine), { heeds: false })
 
 /** The player who has come as far as level n: a knight with the experience of the battles behind them, and a workshop
  * paid for with a good but not perfect record. Measured by playing the campaign through from the first level. */

@@ -1,0 +1,39 @@
+# title 火蜥蜴 / Salamander
+# Low lizard snaking along with its belly just off the ground, 0.75 m to the
+# flame its tail curls up to. Metres, Z up, facing -Y, feet on Z=0. Plum hide
+# with bands of ember light, a wide flat head and a crest of flames on the
+# spine. Body and tail stay within .25 m of the middle, the splayed legs reach
+# out from there to .49 m on either side.
+def plum(m) = m | mat("salamander hide", color=(.5,.27,.5), roughness=.85)
+def shade(m) = m | mat("salamander limbs", color=(.38,.2,.42), roughness=.9)
+def pale(m) = m | mat("salamander jaw", color=(.93,.66,.55), roughness=.85)
+def ember(m) = m | mat("ember bands", color=(1,.4,.06), emissive=(1,.35,.05))
+def flame(m) = m | mat("flame", color=(1,.55,.1), emissive=(1,.45,.05))
+def spark(m) = m | mat("flame heart", color=(1,.9,.35), emissive=(1,.8,.2))
+def dark(m) = m | mat("eye slit", color=(.2,.1,.16), roughness=.6)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Trunk and tail in links of a bent chain.
+root__chest = plum(limb(.13,.17,6,0,-.46,.2,.045,-.14,.2))
+root__belly = plum(limb(.175,.15,6,.045,-.18,.2,-.03,.2,.2))
+root__hips = plum(limb(.155,.11,6,-.03,.16,.2,0,.46,.18))
+root__tail = plum(limb(.112,.08,6,0,.43,.18,.12,.64,.17))
+root__curl = plum(limb(.08,.055,5,.11,.62,.17,.18,.64,.36))
+root__bands = ember(limb(.182,.187,6,.03,-.27,.2,.045,-.2,.2) | add(limb(.188,.183,6,.028,-.06,.2,.012,.01,.2)) | add(limb(.172,.168,6,-.018,.13,.2,-.026,.19,.2)) | add(limb(.137,.128,6,-.008,.35,.187,0,.41,.183)))
+root__tailband = ember(limb(.102,.098,6,.055,.535,.177,.085,.585,.173))
+# Wide flat head.
+root__head = plum(cone(.24,.17,.13,segs=8) | rot(0,0,22.5) | scale(1,1.12,1) | rot(7,0,0) | move(0,-.6,.27))
+root__jaw = pale(cone(.19,.235,.07,segs=8) | rot(0,0,22.5) | scale(1,1.12,1) | rot(7,0,0) | move(0,-.61,.175))
+root__eyes = spark(revolve([(0,-.05),(.06,0),(0,.05)],segs=6) | move(.13,-.62,.345) | mirror(x))
+# Splayed legs and flat feet.
+def leg(m,y) = m | move(0,y,0)
+root__legs = shade(leg(tube([(.12,0,.2),(.3,-.05,.23),(.36,-.1,.04)],r=.05,segs=4), -.25) | add(leg(tube([(.12,0,.2),(.3,.05,.23),(.36,.03,.04)],r=.05,segs=4), .27)) | mirror(x))
+root__feet = shade(extrude2d([(-.05,.06),(-.1,-.07),(0,-.13),(.1,-.07),(.05,.06)],0,.045) | rot(0,0,24) | move(.37,-.37,0) | add(extrude2d([(-.05,.06),(-.1,-.07),(0,-.13),(.1,-.07),(.05,.06)],0,.045) | rot(0,0,24) | move(.37,.29,0)) | mirror(x))
+# Crest of little flames and the big one at the end of the tail.
+def tongue(x,y,h) = cone(.075,0,h,segs=4) | scale(.55,1.1,1) | rot(-24,0,0) | move(x,y,.33+h/2)
+root__crest = flame(tongue(.01,-.38,.13) | add(tongue(.045,-.14,.17)) | add(tongue(0,.08,.15)) | add(tongue(-.02,.29,.12)))
+root__flame = flame(revolve([(0,-.05),(.105,.06),(0,.33)],segs=6) | move(.18,.64,.42))
+root__heart = spark(revolve([(0,-.04),(.06,.03),(0,.17)],segs=6) | move(.155,.57,.44))

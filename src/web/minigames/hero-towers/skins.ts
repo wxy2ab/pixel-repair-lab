@@ -3,6 +3,7 @@ import { HEROES } from './hero'
 import { growthModel } from './heroGrowth'
 import { fitHero } from './heroArmory'
 import { fitTower } from './towerArmory'
+import { dressCastle } from './castleSkins'
 import type { Shapes } from './models'
 import type { Reward } from './rewards'
 import type { TowerKind } from './types'
@@ -37,6 +38,7 @@ export function skinShapes(source: Shapes, rewards: readonly Reward[]): Shapes {
   if (!rewards.length) return source
   const dressed = { ...source }
   for (const r of rewards) {
+    if (r.kind === 'castle') { dressCastle(source, dressed, r.variant); continue }
     const hero = r.hero
     const tower = r.tower
     if (!hero && !tower) continue
