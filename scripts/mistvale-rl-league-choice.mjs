@@ -55,3 +55,21 @@ export function choose({archived,extra,usual,dice:[first,second],keep,bonus},pla
   picks.wide=top(options.filter(o=>found.get(o).length===all.length))
   return {options,finalists,picks}
 }
+
+// The thriftier way of round 7, for openings and for strategic plans. Each step [keep, dice] lets the `keep` best
+// options stay in the race and plays them until they have had `dice` streams. The first step takes all options. The
+// best one after the last step is the pick. A tie goes to the usual option, then to the order of the menu.
+export function narrow({options,usual,steps,bonus},play){
+  assert.ok(options.includes(usual)&&new Set(options).size===options.length,'Invalid menu')
+  const found=new Map(options.map(o=>[o,[]]))
+  let race=options,had=0
+  const mean=o=>found.get(o).reduce((a,r)=>a+r.chance,0)/had
+  const order=()=>ranked(options.filter(o=>race.includes(o)),mean,usual,bonus)
+  for(const [keep,dice] of steps){
+    if(had)race=distinct(order(),o=>found.get(o).map(r=>r.hash).join(),keep)
+    if(race.length<2)break
+    for(let d=had;d<dice;d++)for(const o of race)found.get(o)[d]=play(o,d)
+    had=dice
+  }
+  return had?order()[0]:usual
+}
