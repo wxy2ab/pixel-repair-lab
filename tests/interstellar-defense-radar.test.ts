@@ -75,24 +75,26 @@ test('the web holds: whoever is said to beat somebody does, and everybody can be
 
 test('without a radar there is no report; with one it comes round after round, and tells what is really out there', () => {
   const battle = still({ ready: [{ role: 'line' }] }, { ready: [{ role: 'wings', level: 2 }], eco: 1 }), [own] = battle.sides
+  // Asked for anew every time: after a check for null the compiler would take the report itself for null for good.
+  const report = () => own.report
   run(battle, SWEEP + 6)
-  assert.equal(own.report, null)
+  assert.equal(report(), null)
   assert.equal(battle.build(0, 'radar'), null)
-  assert.equal(own.report, null)
+  assert.equal(report(), null)
   run(battle, SWEEP + 1)
-  assert.ok(own.report, 'a round is over and nothing is known')
-  assert.equal(own.report!.seen[0].klass, 'air')
-  assert.equal(UNITS[own.report!.seen[0].unit].id, 'wasp')
-  assert.ok(own.report!.heads > 0 && own.report!.power > 0)
-  assert.equal(own.report!.camps, null, 'camps are only seen once that has been learned')
+  assert.ok(report(), 'a round is over and nothing is known')
+  assert.equal(report()!.seen[0].klass, 'air')
+  assert.equal(UNITS[report()!.seen[0].unit].id, 'wasp')
+  assert.ok(report()!.heads > 0 && report()!.power > 0)
+  assert.equal(report()!.camps, null, 'camps are only seen once that has been learned')
   assert.equal(own.stats.sweeps, 1)
   // ---- without the building the sight is gone
-  const radar = battle.structs.find(s => s.def?.role === 'radar')!, first = own.report!.at
+  const radar = battle.structs.find(s => s.def?.role === 'radar')!, first = report()!.at
   run(battle, SWEEP + 1)
-  assert.ok(own.report!.at > first)
+  assert.ok(report()!.at > first)
   assert.equal(battle.sell(radar), null)
   battle.step()
-  assert.equal(own.report, null)
+  assert.equal(report(), null)
 })
 
 test('once the radar has looked, whoever beats an enemy hits him harder, and it shows; without the radar that is over', () => {
