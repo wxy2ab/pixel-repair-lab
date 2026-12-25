@@ -781,7 +781,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     const blur = () => { keys.current.clear(); if (overlayRef.current === null && engine.phase !== 'won' && engine.phase !== 'lost') setOverlay('pause') }
     const hidden = () => { if (document.hidden) blur() }
     window.addEventListener('blur', blur)
-    const leaving = () => { if (standalone) storeBattle(); else if (!miniGameWasCleared()) engine.record?.commit() }
+    const leaving = () => { if (standalone) storeBattle(); else if (!miniGameWasCleared('hero-towers')) engine.record?.commit() }
     window.addEventListener('pagehide', leaving)
     document.addEventListener('visibilitychange', hidden)
     const wheel = (event: WheelEvent) => {
@@ -790,7 +790,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     }
     canvas.addEventListener('wheel', wheel, { passive: false })
     return () => {
-      if (standalone || !miniGameWasCleared()) {
+      if (standalone || !miniGameWasCleared('hero-towers')) {
         if (!ended && (engine.wave > 0 || engine.hero.xp > engine.hero.startXp)) persist()
         engine.record?.commit()
       }

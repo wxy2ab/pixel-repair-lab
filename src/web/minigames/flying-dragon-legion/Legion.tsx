@@ -184,7 +184,7 @@ function Session({lang:l,language,launch,start}:{lang:'zh'|'en';language:(l:'zh'
     let dead=false,raf=0,engine:Awaited<ReturnType<typeof startEngine>>|undefined,field:Battlefield|undefined
     const release=()=>{ field?.dispose();field=undefined;engine?.dispose();engine=undefined;view.current=undefined }
     const key=(e:KeyboardEvent)=>live.current.keys(e)
-    const blur=()=>{if(document.hidden && b.winner===null){pause(true);if(!replay && b.ticks>0 && !miniGameWasCleared())game.save('auto')}}
+    const blur=()=>{if(document.hidden && b.winner===null){pause(true);if(!replay && b.ticks>0 && !miniGameWasCleared('flying-dragon-legion'))game.save('auto')}}
     const problem=(e:unknown)=>{
       if(dead)return
       console.warn('Battle renderer',e)

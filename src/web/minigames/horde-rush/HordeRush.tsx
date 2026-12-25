@@ -159,7 +159,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
     let raf = 0, last = performance.now(), acc = 0, told = 0, mapped = 0, pinned = 0, ended = 0, entered = 0, pin: Point | null = null, hurtAt = 0, warnedAt = -1e9, walkX = 0, walkZ = 0, peril = 0, beatT = 0, alarmed = -1
     const keep = () => {
       if (run) { if (!ended && !overlayRef.current) void save(); return }
-      if (!lesson && battle.phase === 'playing' && battle.wave > 0 && !miniGameWasCleared()) keepBattle(place, battle)
+      if (!lesson && battle.phase === 'playing' && battle.wave > 0 && !miniGameWasCleared('horde-rush')) keepBattle(place, battle)
     }
     let settlement: ReturnType<typeof setTimeout> | undefined
     const settle = (won: boolean, now: number) => {
