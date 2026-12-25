@@ -7,8 +7,8 @@ import { t, type SiteKind, type Text } from './types'
 export { BASE, distanceToSegment, H, halfOf, W, type Field, type Point, type Spot, type Theme } from './terrain'
 
 /** A clearing where a place may stand. `kinds` are those that suit the spot. */
-interface Nook { at: Point; dear: 0 | 1 | 2; kinds: readonly SiteKind[]; always?: true }
-interface Plan {
+export interface Nook { at: Point; dear: 0 | 1 | 2; kinds: readonly SiteKind[]; always?: true }
+export interface Plan {
   id: string; name: Text; tip: Text; theme: Theme
   /** How one side becomes the other: by half a turn, or as in a mirror. */
   twin: 'turn' | 'mirror'
@@ -86,7 +86,7 @@ export const LAYOUTS = 24
 /** Metres between the middle of a place and the open field. */
 const ASIDE = 9
 
-function outline(plan: Plan, layout: number): Outline {
+export function outline(plan: Plan, layout: number): Outline {
   const seed = (layout >> 1) * 7919 + plan.id.length * 131 + plan.id.charCodeAt(0), random = seeded(seed), east = noiseField(seed + 1), south = noiseField(seed + 2)
   const mirror = plan.twin === 'mirror', twin = ([x, y]: Point): Point => [W - x, mirror ? y : H - y], spin = (random() * 2 - 1) * (plan.lean ?? 0) * Math.PI / 180, cos = Math.cos(spin), sin = Math.sin(spin)
   const up = ([x, y]: Point): Point => { const dx = x - W / 2, dy = (layout & 1 ? -1 : 1) * (y - H / 2); return [W / 2 + dx * cos - dy * sin, H / 2 + dx * sin + dy * cos] }

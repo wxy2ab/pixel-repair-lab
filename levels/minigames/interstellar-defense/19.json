@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-19",
+  "game": "interstellar-defense",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "把门哼亮",
+    "en": "Humming It Awake"
+  }
+}

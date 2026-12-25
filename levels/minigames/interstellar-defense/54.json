@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-54",
+  "game": "interstellar-defense",
+  "order": 54,
+  "scenario": 54,
+  "title": {
+    "zh": "那不是鼾声",
+    "en": "That Was Not Snoring"
+  }
+}

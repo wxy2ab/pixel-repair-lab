@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-05",
+  "game": "interstellar-defense",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "运筹帷幄",
+    "en": "The Grand Plan"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-42",
+  "game": "interstellar-defense",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "小心轻放",
+    "en": "Handle with Care"
+  }
+}

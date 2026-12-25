@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-02",
+  "game": "interstellar-defense",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "雷达会说话",
+    "en": "What the Radar Says"
+  }
+}

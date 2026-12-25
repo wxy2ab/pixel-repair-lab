@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-07",
+  "game": "interstellar-defense",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "背后有虫",
+    "en": "Behind You!"
+  }
+}

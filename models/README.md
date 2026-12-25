@@ -115,6 +115,8 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 
 源文件按种族分成五个目录 [star-human](star-human/)、[star-swarm](star-swarm/)、[star-radiant](star-radiant/)、[star-dark](star-dark/)、[star-meteor](star-meteor/)，中立单位、资源点、布景和弹体在 [star-neutral](star-neutral/)。每个目录编译成一个 `<种族>.generated.json`，一局只下载出场的两族和中立目录。文件名就是种族数据里的 `id`，关节、配色、尺寸和看样子的工具 `scripts/star-claw-sheet.mjs` 见 [星爪军团模型约定](star-human/README.md)。士兵由 [sprites.ts](../src/web/minigames/star-claw/sprites.ts) 拍成贴图，巨型单位和观战镜头里的士兵由 [bodies.ts](../src/web/minigames/star-claw/bodies.ts) 直接画 3D 网格，两边用同一份模型。
 
+星际保卫战的建筑、资源点和布景也读这几个 `<种族>.generated.json`，由 [kit.ts](../src/web/minigames/interstellar-defense/scene/kit.ts) 切成会转动、会掉落的小块。它的士兵由 [art](../src/web/minigames/interstellar-defense/art/) 里的代码生成，不用这里的模型。改动建筑或布景后，两款游戏都要看一遍。
+
 ### 萤谷小镇
 
 源文件分两处：山谷里一开始就有的，加上海边的港口、沙滩和四神坛，都在 [firefly-glen](firefly-glen/)，关节、换色规则和尺寸见 [萤谷小镇模型约定](firefly-glen/README.md)。小镇长大后才出现的岛屿、装饰和客人在 [firefly-isles](firefly-isles/)，见 [岛屿、装饰和客人](firefly-isles/README.md)，编译成另一个文件单独下载，小镇还小时不用等它。[kit.ts](../src/web/minigames/firefly-glen/view/kit.ts) 把网格变成最终的几何体：切开过长的面、平滑边角，再按周围的遮挡算出屋檐下和墙角的暗处，整座山谷不用一张贴图。材质由粗糙度的末尾两位决定。房子和人物按固定的几种颜色重新上色，所以三种小屋和一个人形就能组成各不相同的邻居。

@@ -14,6 +14,7 @@
     "build:hero-towers": "node --import tsx scripts/build-hero-towers.mjs",
     "build:firefly-glen": "node --import tsx scripts/build-firefly-glen.mjs",
     "build:flying-dragon-legion": "node --import tsx scripts/build-flying-dragon-legion.mjs",
+    "build:interstellar-defense": "node --import tsx scripts/build-interstellar-defense.mjs",
     "build:dragon-claw": "node --import tsx scripts/build-dragon-claw.mjs",
     "build:horde-rush": "node --import tsx scripts/build-horde-rush.mjs",
     "models:build": "node scripts/sculta.mjs build",

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-55",
+  "game": "interstellar-defense",
+  "order": 55,
+  "scenario": 55,
+  "title": {
+    "zh": "第五盏灯",
+    "en": "The Fifth Lamp"
+  }
+}

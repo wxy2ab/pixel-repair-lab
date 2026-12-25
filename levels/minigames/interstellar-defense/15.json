@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-15",
+  "game": "interstellar-defense",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "守门人的灯",
+    "en": "The Keepers’ Lamp"
+  }
+}

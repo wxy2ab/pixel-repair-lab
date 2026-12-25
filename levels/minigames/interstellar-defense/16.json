@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-16",
+  "game": "interstellar-defense",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "歌声断了",
+    "en": "The Song Stops"
+  }
+}

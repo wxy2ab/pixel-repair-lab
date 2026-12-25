@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-30",
+  "game": "interstellar-defense",
+  "order": 30,
+  "scenario": 30,
+  "title": {
+    "zh": "两张借条",
+    "en": "Two Notes"
+  }
+}

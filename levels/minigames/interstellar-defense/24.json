@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-24",
+  "game": "interstellar-defense",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "静音模式",
+    "en": "Silent Mode"
+  }
+}

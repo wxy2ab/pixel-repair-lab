@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-36",
+  "game": "interstellar-defense",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "第一条：清场",
+    "en": "Rule One: Clear the Site"
+  }
+}

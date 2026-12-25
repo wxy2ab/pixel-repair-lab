@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-52",
+  "game": "interstellar-defense",
+  "order": 52,
+  "scenario": 52,
+  "title": {
+    "zh": "太亮了睡不着",
+    "en": "Too Bright to Sleep"
+  }
+}

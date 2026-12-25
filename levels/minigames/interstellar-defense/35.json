@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-35",
+  "game": "interstellar-defense",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "还光",
+    "en": "Paying It Back"
+  }
+}

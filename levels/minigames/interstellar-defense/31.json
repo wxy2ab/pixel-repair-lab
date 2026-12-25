@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-31",
+  "game": "interstellar-defense",
+  "order": 31,
+  "scenario": 31,
+  "title": {
+    "zh": "飞虫扑灯",
+    "en": "Moths to a Lamp"
+  }
+}

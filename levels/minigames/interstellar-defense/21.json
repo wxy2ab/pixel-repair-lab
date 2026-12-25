@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-21",
+  "game": "interstellar-defense",
+  "order": 21,
+  "scenario": 21,
+  "title": {
+    "zh": "石头不会唱歌",
+    "en": "Stones Can’t Sing"
+  }
+}

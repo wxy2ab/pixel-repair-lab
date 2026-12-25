@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-39",
+  "game": "interstellar-defense",
+  "order": 39,
+  "scenario": 39,
+  "title": {
+    "zh": "第四条：不得停工",
+    "en": "Rule Four: No Stopping"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-49",
+  "game": "interstellar-defense",
+  "order": 49,
+  "scenario": 49,
+  "title": {
+    "zh": "哄山睡觉",
+    "en": "Lullaby for a Hill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-08",
+  "game": "interstellar-defense",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "日轮压顶",
+    "en": "Suns Overhead"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-38",
+  "game": "interstellar-defense",
+  "order": 38,
+  "scenario": 38,
+  "title": {
+    "zh": "第三条：避免强光",
+    "en": "Rule Three: Avoid Bright Light"
+  }
+}

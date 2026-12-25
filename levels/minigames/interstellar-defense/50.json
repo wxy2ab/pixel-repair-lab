@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-50",
+  "game": "interstellar-defense",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "石头扔石头",
+    "en": "Stones Throwing Stones"
+  }
+}

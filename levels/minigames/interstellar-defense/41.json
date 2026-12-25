@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-41",
+  "game": "interstellar-defense",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "天上掉零件",
+    "en": "Parts from Above"
+  }
+}

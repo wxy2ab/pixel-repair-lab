@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-18",
+  "game": "interstellar-defense",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "大炮太吵",
+    "en": "Cannons Are Loud"
+  }
+}

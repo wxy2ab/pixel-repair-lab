@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-33",
+  "game": "interstellar-defense",
+  "order": 33,
+  "scenario": 33,
+  "title": {
+    "zh": "天亮之前",
+    "en": "Before Dawn"
+  }
+}

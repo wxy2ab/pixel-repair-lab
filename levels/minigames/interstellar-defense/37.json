@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-37",
+  "game": "interstellar-defense",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "第二条：清除异物",
+    "en": "Rule Two: Remove Foreign Matter"
+  }
+}

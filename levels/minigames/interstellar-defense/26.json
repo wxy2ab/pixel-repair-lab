@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-26",
+  "game": "interstellar-defense",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "上门讨债",
+    "en": "Calling In the Loan"
+  }
+}
