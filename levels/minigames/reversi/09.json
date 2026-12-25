@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-09",
+  "game": "reversi",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "黑白棋 · 边缘走廊",
+    "en": "Reversi · Edge Corridors"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-37",
+  "game": "reversi",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "黑白棋 · 坡道棋盘",
+    "en": "Reversi · Slope"
+  }
+}

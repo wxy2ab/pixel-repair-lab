@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-32",
+  "game": "reversi",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "黑白棋 · 高地棋盘",
+    "en": "Reversi · Highland"
+  }
+}

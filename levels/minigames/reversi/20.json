@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-20",
+  "game": "reversi",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "黑白棋 · 岬角棋盘",
+    "en": "Reversi · Cape"
+  }
+}

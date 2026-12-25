@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-18",
+  "game": "reversi",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "黑白棋 · 梯田棋盘",
+    "en": "Reversi · Terraces"
+  }
+}

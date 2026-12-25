@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-15",
+  "game": "reversi",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "黑白棋 · 暮云棋盘",
+    "en": "Reversi · Dusk Cloud"
+  }
+}

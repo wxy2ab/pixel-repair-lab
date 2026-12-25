@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-04",
+  "game": "reversi",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "黑白棋 · 双桥棋盘",
+    "en": "Reversi · Twin Bridges"
+  }
+}

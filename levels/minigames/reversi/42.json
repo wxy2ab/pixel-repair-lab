@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-42",
+  "game": "reversi",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "黑白棋 · 河岸棋盘",
+    "en": "Reversi · Riverbank"
+  }
+}

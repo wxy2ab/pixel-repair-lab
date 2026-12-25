@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-39",
+  "game": "reversi",
+  "order": 39,
+  "scenario": 39,
+  "title": {
+    "zh": "黑白棋 · 栈桥棋盘",
+    "en": "Reversi · Pier"
+  }
+}

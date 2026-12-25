@@ -1,0 +1,26 @@
+.reversi-game { display: grid; grid-template-columns: minmax(0, 560px) minmax(200px, 300px); justify-content: center; align-items: start; gap: clamp(16px, 3vw, 32px); }
+.reversi-board { display: grid; gap: clamp(2px, .5vw, 5px); padding: clamp(7px, 1.6vw, 15px); border: 2px solid #476256; border-radius: 14px; background: #263c36; box-shadow: var(--shadow-soft); }
+.reversi-cell, .reversi-void { aspect-ratio: 1; min-width: 0; }
+.reversi-cell { display: grid; place-items: center; padding: 0; min-height: 0; border: 1px solid #5b9b75; border-radius: 4px; background: linear-gradient(145deg, #448c61, #246747); cursor: pointer; touch-action: manipulation; }
+.reversi-cell:disabled { opacity: 1; cursor: default; }
+.reversi-cell:not(:disabled):hover { background: #63ac77; }
+.reversi-cell:focus-visible { outline: 3px solid #ffe2a0; outline-offset: -3px; }
+.reversi-disc { position: relative; display: block; width: 80%; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 -2px 3px #0004, 0 2px 4px #132b20a8; }
+.reversi-disc[data-side="1"] { background: radial-gradient(circle at 34% 25%, #66717b, #222b31 48%, #101619 87%); }
+.reversi-disc[data-side="2"] { background: radial-gradient(circle at 34% 25%, #fff, #f4f2e9 50%, #c8cabe 90%); }
+.reversi-cell[data-last] .reversi-disc::after { content: ''; position: absolute; inset: 40%; border-radius: 50%; background: #edb35c; }
+.reversi-hint { width: 21%; aspect-ratio: 1; border-radius: 50%; background: #cff6c0; box-shadow: 0 0 0 3px #215e43; }
+.reversi-panel { display: grid; gap: 14px; }
+.reversi-score, .reversi-status { padding: 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); }
+.reversi-score { display: grid; gap: 10px; }
+.reversi-score > div { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 9px; }
+.reversi-score .reversi-disc { width: 24px; }
+.reversi-score strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.reversi-status p { margin: 6px 0 0; line-height: 1.45; }
+.reversi-status .mini-result-next { margin-top: 10px; }
+.reversi-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.reversi-actions button { min-height: 40px; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.reversi-actions button:disabled { opacity: .45; cursor: default; }
+.reversi-guide { margin: 0; line-height: 1.6; }
+@media (max-width: 740px) { .reversi-game { grid-template-columns: minmax(0, 540px); gap: 12px; } .reversi-panel { gap: 10px; } }
+@container mini-landscape (width > 0px) { .mini-game-screen[data-landscape] .reversi-game { grid-template-columns: min(59cqw, 95cqh, 600px) minmax(0, 360px); align-items: center; height: 100%; gap: 12px; } .reversi-panel { max-height: 100cqh; overflow: auto; } }

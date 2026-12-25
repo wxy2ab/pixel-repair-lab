@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-07",
+  "game": "reversi",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "黑白棋 · 缺口棋盘",
+    "en": "Reversi · Notched Board"
+  }
+}

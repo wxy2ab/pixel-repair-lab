@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-47",
+  "game": "reversi",
+  "order": 47,
+  "scenario": 47,
+  "title": {
+    "zh": "黑白棋 · 曲径棋盘",
+    "en": "Reversi · Winding Path"
+  }
+}

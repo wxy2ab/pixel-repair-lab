@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-38",
+  "game": "reversi",
+  "order": 38,
+  "scenario": 38,
+  "title": {
+    "zh": "黑白棋 · 岚岛棋盘",
+    "en": "Reversi · Mist Isle"
+  }
+}

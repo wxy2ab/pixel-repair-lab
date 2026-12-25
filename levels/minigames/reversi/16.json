@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-16",
+  "game": "reversi",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "黑白棋 · 月牙棋盘",
+    "en": "Reversi · Crescent"
+  }
+}

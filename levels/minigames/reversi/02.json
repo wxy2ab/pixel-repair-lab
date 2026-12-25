@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-02",
+  "game": "reversi",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "黑白棋 · 菱形棋盘",
+    "en": "Reversi · Diamond"
+  }
+}

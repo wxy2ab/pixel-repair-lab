@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-46",
+  "game": "reversi",
+  "order": 46,
+  "scenario": 46,
+  "title": {
+    "zh": "黑白棋 · 晴川棋盘",
+    "en": "Reversi · Clear River"
+  }
+}

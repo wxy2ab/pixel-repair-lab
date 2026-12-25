@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-26",
+  "game": "reversi",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "黑白棋 · 云阶棋盘",
+    "en": "Reversi · Cloud Steps"
+  }
+}

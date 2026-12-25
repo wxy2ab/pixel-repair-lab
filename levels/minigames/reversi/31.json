@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-31",
+  "game": "reversi",
+  "order": 31,
+  "scenario": 31,
+  "title": {
+    "zh": "黑白棋 · 溪流棋盘",
+    "en": "Reversi · Stream"
+  }
+}

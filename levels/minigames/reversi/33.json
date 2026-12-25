@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-33",
+  "game": "reversi",
+  "order": 33,
+  "scenario": 33,
+  "title": {
+    "zh": "黑白棋 · 远帆棋盘",
+    "en": "Reversi · Far Sail"
+  }
+}
