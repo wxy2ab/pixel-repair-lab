@@ -128,7 +128,8 @@ dialog.economy:has(.eco-blocked){scroll-padding-top:129px}
 .eco-line{margin-top:auto}
 .eco-price{display:inline-flex;vertical-align:middle;gap:3px;margin-right:7px;font-size:14px;color:#f4e5c7;font-weight:600;white-space:nowrap}
 .eco-price.gain,.eco-card .eco-done{color:#8cdcaf}
-.eco-price.short,.eco-card .eco-alert{color:#ffad8c}
+.eco-price.short,.eco-card .eco-alert,.eco-person .eco-alert{color:#ffad8c}
+.eco-person .eco-alert{display:flex;gap:4px;align-items:center;font-size:13px}
 .eco-card small{font-size:12px}
 .eco-site .eco-head strong{overflow-wrap:anywhere}
 .eco-site .eco-head .home{width:25px;height:25px;color:#edce8d}
@@ -159,6 +160,7 @@ dialog.economy:has(.eco-blocked){scroll-padding-top:129px}
 .eco-roster{position:relative;display:flex;overflow:auto;padding:6px 2px 4px;gap:9px;scrollbar-width:thin}
 .eco-roster button{flex:none;min-width:65px;color:#b6c7cf}
 .eco-roster .portrait{width:42px;margin:0 auto 5px;border-width:1px;border-color:#687781}
+.eco-roster .eco-remote:not([aria-pressed=true]){opacity:.55}
 .eco-roster [aria-pressed=true]{color:#ffe79e}
 .eco-roster [aria-pressed=true] .portrait{border-color:#fff1ba;box-shadow:0 0 0 2px #b68c47,0 0 7px #efbc6e}
 .eco-person{margin:5px 0 11px;flex-wrap:wrap}

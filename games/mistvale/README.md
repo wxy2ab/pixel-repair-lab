@@ -16,6 +16,13 @@ For a three-chapter expedition, load [Large map command](examples/large-command.
 
 战役里，暮影亡灵的五种通用兵和领主比晨辉人族的弱，价钱却一样。对局中两边一样强：生命、伤害、治疗和移动都取晨辉人族的数值，名称、暴击、双防和昼夜加成仍是暮影自己的。改数值之前开的对局继续用旧数值下完。
 
+对局里还有两条战役没有的规则：
+
+- **急行军**：靠军令「急行」、疾风露、风行香或英雄技能补回移动点的部队算急行军，下回合才能攻击，也不能对敌人用技能。
+- **补给**：特训、研习、资源升级、换装和卸装都要在己方据点 3 格以内。据点指主城、村庄、产地和建筑。新占或新建的据点要到下回合才有补给，被敌人踩住的主城也不供补给。用经验升级不受限制。
+
+做不到的事，界面会写明原因。电脑对手守同样的规则，也不再用疾风露和风行香。经营次数默认「每回合 3 次」，开局时可以改成不限次数或每回合 1 次。这样的一对一对局通常要打十几回合。势均力敌时，可能到了回合上限仍分不出胜负，三四方混战更是如此。这两条规则出现之前开的对局，继续按旧规则下完。
+
 | 等级 | 对手怎么准备 | 每个对手大约要想多久 |
 | --- | --- | --- |
 | 常规 | 不推演，按战况出招 | 不用等 |
@@ -700,6 +707,13 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 Choose **Rival match** in the menu, or the blade in the toolbar on wide screens. Set up a map, the peoples and the turn order, then play against one to three of the strongest AIs. All armies start with the same resources and follow the same rules. The rivals cannot see through the fog and do not know the dice.
 
 In the campaigns the lord and the five common troops of the Duskborn are weaker than those of the Dawnfolk, at the same price. In a match they are equally strong: health, damage, healing and movement come from the Dawnfolk, while names, crit chances, resistances and the bonuses for day and night stay their own. A match that began before this change goes on with the old numbers.
+
+Matches have two more rules that the campaigns do not:
+
+- **Forced marches**: Troops that regain movement from the order March, Wind dew, Wind incense or a hero's skill are on a forced march. They cannot attack or use skills on enemies until the next round.
+- **Supply**: Training, studies, hero levels paid with resources and every change of gear need a site of yours within 3 hexes. Sites are your keep, villages, deposits and buildings. One that you have just taken or built has no supply until the next round, and neither has a keep with an enemy on it. Levels paid with experience are free of this rule.
+
+Where a rule stands in your way, the page says so. The rivals obey both rules and no longer use Wind dew or Wind incense. **Town actions** start at three a turn, and the setup also offers unlimited or one. A match against one rival then usually takes 13 rounds or more. Evenly matched armies may reach the last round without a winner, all the more so in matches of three or four. A match that began before these rules goes on without them.
 
 | Level | What a rival does before its first turn | Time for each rival |
 | --- | --- | --- |

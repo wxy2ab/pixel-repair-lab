@@ -102,7 +102,9 @@
     T({m:'云隙',h:'风环神坛',f:'彩树',w:'天池'},{m:'Void',h:'Wind shrine',f:'Sky grove',w:'Sky pool'})][p.z??0][tile(p)]||terrain()[tile(p)]
   const ready=u=>!u.acted&&(u.mp>0||M.targets(s,u.id).length>0||
     M.abilities(u).some(k=>M.skillTargets(s,u.id,k).length)||
-    !u.side&&M.wildUnits(s).some(v=>M.inReach(s,u,v,stats(u).reach)))
+    !u.side&&M.wildUnits(s).some(v=>M.inReach(s,u,v,stats(u).reach)&&(!M.rushed(s,u)||M.wildInfo(s,v.wild,u.id)?.tamed)))
+  // Why this troop of the player cannot strike in this turn, if it is only out of breath.
+  const winded=u=>M.supplyReason(s,{kind:'attack',id:u.id})
   const tile=p=>M.atLayer(s,p.z).tiles[p.y][p.x]
   const same=(p,q)=>p.x===q.x&&p.y===q.y&&(p.z??0)===(q.z??0)
   const downtime=n=>new Promise(resolve=>setTimeout(resolve,n))
@@ -488,6 +490,7 @@
         ${M.combatLine(ui(),M.combatProfile(s,u))}
         ${M.battleStrip(ui(),u,cast)}
         ${M.worldStrip(ui(),u)}
+        ${!u.acted&&winded(u)?`<div class="first-strike">${L(winded(u))}</div>`:''}
         <div class="section"><b>${T('战斗能力','Abilities')}</b><small>${u.order?L(M.commandTypes[u.order]):layerName(u)} · ${status}</small></div>
         <div class="skills">${r.attacks.map(a=>`<div>${attackIcon(a)}${L(a.name)}<small>${range(a)}</small><b class="${M.attackDamage(s,u,a)>a.damage?'bonus':''}">${M.attackDamage(s,u,a)} × ${a.strikes}</b></div>`).join('')}
         ${r.heal?`<div>${icon('heal')}${T('邻格疗愈','Heal adjacent')}<b>+${r.heal}</b></div>`:''}</div>
@@ -681,6 +684,7 @@
     if(u){
       M.sound('select')
       if(board.targets.includes(u.id))return combat(u,0)
+      if(u.side&&ally(selected)&&!selected.acted&&winded(selected)&&M.inReach(s,selected,u,stats(selected).reach))tell(L(winded(selected)))
       if(u===selected&&M.worldAt(s,p))return M.worldGuide(ui(),M.worldAt(s,p).tab)
       select(u)
     }else if(board.moves.some(q=>same(p,q)))enterSite({kind:'move',id:selected.id,...p})
@@ -1055,9 +1059,9 @@
       <p>${T('每回合可发一道军令，作用于选中部队和相邻友军。每回合恢复 1 点指挥，占有至少两村恢复 2 点，最多 5 点。','Issue one order per turn to the chosen unit and adjacent allies. Gain 1 point per turn, or 2 with two villages. Maximum 5.')}</p>
       ${pool.used?'<p>'+T('本回合已发令。','Order already issued this turn.')+'</p>':''}
       ${Object.entries(M.commandTypes).map(([k,o])=>{
-        const n=M.recipients(s,u.id,k).length
+        const n=M.recipients(s,u.id,k).length,tired=s.supply&&M.supplyNote(s,k)
         return `<div class="entry"><div><b>${L(o)} · ${o.cost} ${T('点','CP')}　${n}${T(' 队',' units')}</b>
-          <small>${L(o.detail)}</small></div>${btn('command:'+k+':'+u.id,T('下令','Issue'),'',!active()||!n||pool.used||o.cost>pool.points)}</div>`
+          <small>${L(o.detail)}${tired?T('',' ')+L(tired):''}</small></div>${btn('command:'+k+':'+u.id,T('下令','Issue'),'',!active()||!n||pool.used||o.cost>pool.points)}</div>`
       }).join('')}`)
   }
   function paintLargeMapSwitch(){
@@ -1195,7 +1199,7 @@
   }
   function showRivals(){
     M.showRivalSetup(ui(),draft=>replaceRival(()=>newRival(draft)),
-      M.rivalDraft({...savedMatch()?.setup?.draft,seed:undefined}),{resume:unfinished()})
+      M.rivalDraft({...M.rivalNext(savedMatch()?.setup),seed:undefined}),{resume:unfinished()})
   }
   function resumeRival(){
     if(rival){
@@ -1417,7 +1421,7 @@
   }
   function collection(){
     box('collection',T('道具图鉴','Item guide'),Object.entries(M.items).map(([id,m])=>
-      `<div class="entry ${m.rare?'rare':''}">${token(id)}<div><b>${L(m.name)} · ${m.rare?T('秘宝 · ','Relic · '):''}${m.heroOnly?T('英雄装备','Hero gear'):m.kind==='equip'?T('普通装备','Standard gear'):m.kind==='use'?T('消耗品','Consumable'):T('拾取','Pickup')}</b><small>${L(m.desc)}</small></div></div>`
+      `<div class="entry ${m.rare?'rare':''}">${token(id)}<div><b>${L(m.name)} · ${m.rare?T('秘宝 · ','Relic · '):''}${m.heroOnly?T('英雄装备','Hero gear'):m.kind==='equip'?T('普通装备','Standard gear'):m.kind==='use'?T('消耗品','Consumable'):T('拾取','Pickup')}</b><small>${L(m.desc)}${M.supplyNote(s,id)?T('',' ')+L(M.supplyNote(s,id)):''}</small></div></div>`
     ).join('')+btn('bag',T('打开背包','Open pack')))
     drawTokens()
   }
@@ -1507,7 +1511,7 @@
       ['AI 编剧','点羽毛笔，选独立地图或连续战役。可以试玩离线剧本、接入模型，或复制提示词给其他 AI，再粘贴剧本。预览时切换上章选择，对比桥位和任务。剧本与战局进度分开导出。'],
       ['故事战役','点「任务」定位两面金边旗帜。探访可换队，护送要同一队，双点驻守需同时到位。还要达成本图的其他目标。章末决定后续路线，领主和随行老兵保留训练。'],
       ['四种战役','点骰子生成随机战役。战略可选击败领主或全歼。选击败领主时，领主一倒，该军余部立即溃散。经营还需控制指定数量的建筑。解谜没有敌人。混合模式需要同时完成所选目标。点任务栏查看各方兵力、建筑与战报。'],
-      ['对手模式','在菜单选「对手模式」，与一到三个强力 AI 同图对战。它们在后台推演开局，你可以先走第一回合。轮到还没想好的对手时，可以点「不等了，直接开战」。没有揭开新地形的移动可以撤销。动画速度的第三档会跳过对手的回合。暮影亡灵的通用兵种和领主在这里与晨辉人族一样强，战役里较弱。对局自动保存，赛后公布对手的打法。'],
+      ['对手模式','在菜单选「对手模式」，与一到三个强力 AI 同图对战。它们在后台推演开局，你可以先走第一回合。轮到还没想好的对手时，可以点「不等了，直接开战」。没有揭开新地形的移动可以撤销。动画速度的第三档会跳过对手的回合。暮影亡灵的通用兵种和领主在这里与晨辉人族一样强，战役里较弱。'+M.supplyText.map(t=>t.zh).join('')+'对局自动保存，赛后公布对手的打法。'],
       ['特色兵种','每族有两支特色兵种。种族战役中，允许招募的章节会在招募页注明所需的一级特色建筑。新建的战斗远征可直接招募。种族图鉴列出弱点和应对方法。英雄组合能借用招式，兵种的坐骑、阵型与专属战术仍归原部队。'],
       ['城建与军令','小旗标出固定产地，站上后持续产出。散落物资每三回合补充。资源足够且满足条件时，可在同一回合连续建设、升级、训练、制作、交易和推进工程。地图设有次数上限时，城建面板会显示剩余次数。远征中可向身边友军发布军令，控制两座村庄可加快恢复指挥点。'],
       ['据点防御','打开「城建 → 据点」，为己方村庄、固定产地和建筑加固。三档防御在敌军进驻时分别反击 8、16、26 点。只有活下来的部队能夺取据点。易主后防御清零，建筑回到一级并清除分支。每次加固计一次建设。'],
@@ -1548,7 +1552,7 @@
       ['Story campaigns','Open Quest to locate the flags. A relay allows handoffs. An escort requires one unit. Hold both posts simultaneously for twin posts. Meet the other objectives too. Choose a route at each chapter end. Returning veterans keep their training.'],
       ['Realm travel','Maps spanning multiple realms have view buttons at the top left. Stand on a gate with at least 1 move left and use the travel button. Tunnels cost 1 move. Lifts spend all moves but keep your attack. Rifts end your action. Exits must be clear.'],
       ['Expeditions','Roll the dice to set up a campaign. Defeat rival lords or all forces, hold buildings or solve shrines. If lords are the goal, an army scatters as soon as its lord falls. Meet all objectives in mixed mode. Click the goal for army positions and recent events.'],
-      ['Rival matches','Choose Rival match in the menu to play one to three strong AIs on one map. They plan their openings in the background while you play your first turn. If one is still planning when its turn comes, you can tell it to start now. Take back a move that has revealed nothing. The third animation speed skips the turns of the rivals. The common troops and the lord of the Duskborn are as strong here as those of the Dawnfolk, in the campaigns they are weaker. Matches save themselves and end with a look at how the rivals played.'],
+      ['Rival matches','Choose Rival match in the menu to play one to three strong AIs on one map. They plan their openings in the background while you play your first turn. If one is still planning when its turn comes, you can tell it to start now. Take back a move that has revealed nothing. The third animation speed skips the turns of the rivals. The common troops and the lord of the Duskborn are as strong here as those of the Dawnfolk, in the campaigns they are weaker. '+M.supplyText.map(t=>t.en).join(' ')+' Matches save themselves and end with a look at how the rivals played.'],
       ['Specialist troops','Each faction has two specialists. In eligible campaign chapters, Recruit shows which tier I landmark to build. New combat expeditions offer them immediately. See Peoples for weaknesses and counters. A hero bond borrows attacks. The mount, formation and field tactic stay with the troop.'],
       ['Town and orders','Claim flagged deposits for steady production. Loose supplies replenish every three rounds. Build, upgrade, train, craft, trade and advance projects repeatedly while you meet the costs and requirements. Town shows any limits set by the map. In expeditions, issue orders to nearby allies. Hold two villages to gain more command points.'],
       ['Site defenses','Open Town → Sites to fortify villages, deposits and buildings you control. The three tiers inflict 8, 16 or 26 damage on an invading unit. Only survivors capture the site. A change of owner clears defenses and resets buildings to tier I with no branch. Each fortification counts as construction.'],
@@ -1859,7 +1863,7 @@
       case 'random':randomCampaign();break
       case 'rival':if(!level)showRivals();break
       case 'resumeRival':resumeRival();break
-      case 'rivalAgain':if(rival)replaceRival(()=>newRival(rival.setup.draft));break
+      case 'rivalAgain':if(rival)replaceRival(()=>newRival(M.rivalDraft(M.rivalNext(rival.setup))));break
       case 'resign':
         if(rival&&active())confirmBox(T('认输','Resign'),T('结束这一局并计为一负？','End this match as a loss?'),()=>{
           s=rival.resign()

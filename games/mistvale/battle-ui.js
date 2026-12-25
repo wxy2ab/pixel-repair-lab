@@ -163,7 +163,8 @@
     const skills=ids.map(id=>{
       const k=info(s,u,id)
       const targets=ready?M.skillTargets(s,u.id,id):[]
-      const hint=M.skillPoints(u)<k.spCost?spHint(T,u,k):ready?T('暂无有效目标','No eligible targets'):T('本次无法使用','Unavailable this turn')
+      const winded=ready&&s.supply&&M.supplyReason(s,{kind:'skill',id:u.id,skill:id})
+      const hint=M.skillPoints(u)<k.spCost?spHint(T,u,k):winded?L(winded):ready?T('暂无有效目标','No eligible targets'):T('本次无法使用','Unavailable this turn')
       const targetList=targets.map(t=>{
         const v=s.units.find(x=>x.id===t),verdict=M.skillPreview(s,u.id,id,t)
         return btn('castOn:'+id+':'+t,portrait(v)+`<span>${L(M.stats(v).name)}

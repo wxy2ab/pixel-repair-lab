@@ -23,7 +23,7 @@
   // `draft` is what the dialog edits. `peoples` lists the races by side, the player first. -1 is drawn at the start.
   M.rivalDraft=(old={})=>{
     const draft={rivals:1,level:'archived',order:'first',size:3,mode:'war',victory:'leaders',fog:'partial',richness:2,
-      buildings:3,project:'off',pace:'free',peoples:[-1,-1,-1,-1],seed:words(1)[0]}
+      buildings:3,project:'off',pace:'some',peoples:[-1,-1,-1,-1],seed:words(1)[0]}
     for(const [k,list] of Object.entries(options))if(list.includes(old?.[k]))draft[k]=old[k]
     if(Array.isArray(old?.peoples)&&old.peoples.length===4&&old.peoples.every(r=>r===-1||races.includes(r)))draft.peoples=[...old.peoples]
     if(word(old?.seed))draft.seed=old.seed
@@ -41,7 +41,13 @@
     const {human,races}=settle(draft),{size,mode,victory,fog,richness}=draft
     return {human,config:{seed:draft.seed,sides:races.length,races,mode,size,victory,fog,richness,
       ...(mode==='city'?{project:draft.project,buildings:draft.buildings}:{}),...(paces[draft.pace]?{townLimits:{...paces[draft.pace]}}:{}),
-      even:true}}
+      even:true,supply:true}}
+  }
+  // The draft for the match after `setup`. Before the rules of supply-rules.js the dialog began with unlimited town
+  // actions, so that a player who has them there has hardly asked for them.
+  M.rivalNext=setup=>{
+    const {pace,...draft}=setup?.draft??{}
+    return {...draft,...(pace==='free'&&!setup.config?.supply?{}:{pace})}
   }
   let shown={}
   M.rivalMap=draft=>{
@@ -61,8 +67,9 @@
   }
   function readSetup(raw){
     const draft=M.rivalDraft(raw?.draft),{human,config}=M.rivalConfig(draft),{salt,streams}=raw
-    // Until 26 December 2026 Dusk had weaker troops here too. A match from before that goes on as it began.
-    if(raw.config?.even===undefined)delete config.even
+    // Until 26 December 2026 Dusk had weaker troops here too, and refills, drill and gear knew no limits. A match from
+    // before that goes on as it began.
+    for(const rule of ['even','supply'])if(raw.config?.[rule]===undefined)delete config[rule]
     valid(JSON.stringify(draft)===JSON.stringify(raw.draft)&&JSON.stringify(config)===JSON.stringify(raw.config)&&
       raw.human===human&&raw.level===draft.level&&word(salt)&&Array.isArray(streams)&&streams.length===config.sides&&
       streams.every((s,seat)=>seat===human?s===null:Array.isArray(s)&&s.length===STREAMS&&s.every(word)))

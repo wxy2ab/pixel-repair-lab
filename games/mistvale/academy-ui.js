@@ -271,6 +271,7 @@
       const advanced = catalog.filter(a => a.sanctum)
       const unlocked = advanced.filter(a => a.unlocked).length
       const slots = M.studySlots(unit)
+      const remote = s.supply && M.supplyReason(s, { kind: 'learn', id: unit.id })
       const attrs = M.affinities(unit)
       const categories = {
         all: T('全部', 'All'), ready: T('可研习', 'Ready'),
@@ -309,6 +310,7 @@
         <p class="ac-caption">${learned.length ? learned.map(a => `<span class="ac-learned">${L(a.name)}</span>`).join(' ') :
           hero ? T('英雄初始有 4 个槽位，每 10 级增加 1 个。冥想天赋也能增加槽位。', 'Heroes start with 4 slots. Gain one every 10 levels or invest in Meditation.') :
           T('先选部队，再核对属性和费用。每项研习占用一个槽位。', 'Choose a unit and check its stats and costs. Each learned ability fills one slot.')}</p>
+        ${remote ? note(L(remote)) : ''}
         <div class="ac-filters">${filters}</div>
         ${filter === 'sanctum' ? note(T('圣堂只限制研习。携带已学法术进入下一章，未重建圣堂也能施放。',
           'You only need the Sanctum to learn. Returning veterans can cast these spells before you rebuild.')) : ''}

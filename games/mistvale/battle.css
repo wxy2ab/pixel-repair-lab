@@ -270,6 +270,7 @@ dialog.combat{width:min(540px,94vw)}
 }
 .first-strike,.plan-protection,.plan-danger{padding:7px 10px;border-left:2px solid #76cfc2;background:#113339;color:#a2e4d6;font-size:13px;line-height:1.5;margin-block:7px}
 .first-strike,.plan-danger.hot{border-color:#ee9365;color:#ffc4a5;background:#3c2a27}
+#details .first-strike{grid-column:1/-1;padding-block:5px;margin-block:5px}
 .battle-guide,.plan-return{color:#c7d8de;font-size:13px;line-height:1.55;margin-top:9px}
 .battle-guide summary,.plan-return summary{cursor:pointer;color:#ffdc9c;padding:7px 0}
 .battle-guide b{color:#ffdf9c}
