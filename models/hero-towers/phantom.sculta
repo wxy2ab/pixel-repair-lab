@@ -1,0 +1,35 @@
+# title 分身刺客 / Mirage Assassin
+# Ninja in a low lunge, 1.15 m to the crown of the hood, the two streamers of the
+# scarf 1.4 m long behind him. Metres, Z up, facing -Y, feet on Z=0. Only shins
+# and split-toed shoes reach below Z=.3.
+def cobalt(m) = m | mat("cobalt", color=(.17,.4,.95), roughness=.85)
+def navy(m) = m | mat("cobalt shade", color=(.15,.25,.62), roughness=.9)
+def cyan(m) = m | mat("mirage scarf", color=(.4,.74,.84), emissive=(.3,.3,.3))
+def wrap(m) = m | mat("wrappings", color=(.8,.88,1), roughness=.9)
+def steel(m) = m | mat("steel", color=(.92,.95,1), metallic=.6, roughness=.35)
+def skin(m) = m | mat("skin", color=(1,.8,.64), roughness=.8)
+def dark(m) = m | mat("eye", color=(.17,.15,.24), roughness=.6)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Split-toed shoe: a pyramid lying on its side, pointing forward.
+def foot(x,y) = cone(.125,0,.34,segs=4) | rot(0,0,45) | rot(90,0,0) | scale(1,1,.6) | move(x,y-.06,.0531)
+
+# Low lunge: right leg forward, left leg back.
+root__shins = wrap(limb(.055,.1,4,.29,-.14,.05,.27,-.12,.33) | add(limb(.055,.1,4,-.29,.18,.05,-.26,.12,.33)))
+root__feet = navy(foot(.29,-.16) | add(foot(-.29,.16)))
+root__thighs = navy(limb(.12,0,4,.29,-.14,.31,-.06,.16,.46) | add(limb(.12,0,4,-.28,.13,.31,.02,.1,.52)))
+root__body = cobalt(limb(.18,.23,5,0,.14,.33,0,-.08,.7))
+root__scarf = cyan(cone(.3,.21,.16,segs=5) | rot(0,0,18) | rot(10,0,0) | move(0,-.08,.76))
+# Round hood with a slit for the eyes and a steel forehead plate.
+root__head = cobalt(revolve([(.17,0),(.235,.15),(.12,.36)],segs=6) | scale(1.05,1,1) | rot(4,0,0) | move(0,-.14,.79))
+root__face = skin(extrude2d([(-.115,0),(.115,0),(.135,.12),(-.135,.12)],0,.06) | rot(90,0,0) | rot(3,0,0) | move(0,-.315,.87))
+root__eyes = dark(cone(.05,0,.04,segs=3) | rot(90,0,0) | rot(0,24,0) | move(.063,-.39,.925) | mirror(x))
+root__plate = steel(extrude2d([(-.14,0),(.14,0),(.09,.11),(-.09,.11)],0,.06) | rot(90,0,0) | rot(-14,0,0) | move(0,-.315,.985))
+root__streamerR = cyan(sweep([(-.08,0),(.08,0),(0,.025)], bezier([(.08,.1,.8),(.1,.7,1.15),(.5,.75,.55),(.3,1.4,1.05)],segs=5), scale_end=.3))
+root__streamerL = cyan(sweep([(-.08,0),(.08,0),(0,.025)], bezier([(-.08,.1,.78),(-.15,.7,1.0),(-.55,.6,.5),(-.5,1.35,.8)],segs=5), scale_end=.3))
+root__arms = cobalt(limb(0,.085,4,.08,-.06,.76,.44,-.12,.56) | mirror(x))
+root__bracers = navy(limb(.085,.06,4,.44,-.1,.57,.46,-.38,.62) | mirror(x))
+root__daggers = steel(extrude2d([(-.045,-.06),(.045,-.06),(.08,.2),(.0,.5),(-.02,.2)],-.018,.018) | rot(0,0,-66) | move(.46,-.43,.62) | mirror(x))

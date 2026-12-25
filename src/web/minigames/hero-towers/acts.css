@@ -129,8 +129,8 @@
 .ht-orders .ht-cd { position: absolute; top: 9px; font-size: .95rem; }
 .ht-orders button:not([data-ready]) > svg { opacity: .3; }
 .ht-orders button[data-ready] { border-color: var(--tc); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tc) 60%, transparent), 0 0 12px color-mix(in srgb, var(--tc) 45%, transparent); }
-.ht-orders button[data-best] { border-color: #ffe08a; animation: ht-order-best .9s ease-in-out infinite; }
-@keyframes ht-order-best { 50% { box-shadow: 0 0 0 2px #ffe08a, 0 0 18px #ffd166cc; } }
+.ht-orders button[data-best] { border-color: #ffe08a; box-shadow: 0 0 0 1px #ffe08a, 0 0 14px #ffd16699; }
+.hero-towers .ht-orders button[data-best]::after { inset: 0; box-shadow: inset 0 0 0 2px #ffe08a, inset 0 0 14px #ffd166cc; animation-duration: .9s; }
 .ht-apm { display: grid; justify-items: center; align-content: center; min-width: 44px; height: 50px; padding: 0 6px; border-radius: 12px; background: var(--ht-glass-2); border: 1px solid var(--ht-line); line-height: 1.15; }
 .ht-apm small { position: static; color: var(--ht-dim); }
 .ht-apm b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
@@ -195,5 +195,5 @@
   .ht-refit .ht-tower-grid { max-height: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ht-truce, .ht-truce[data-short] .ht-truce-clock b, .ht-orders button[data-best] { animation: none; }
+  .ht-truce, .ht-truce[data-short] .ht-truce-clock b { animation: none; }
 }

@@ -7,9 +7,11 @@ import { heroXpFor } from '../src/web/minigames/hero-towers/hero'
 import { getLevel } from '../src/web/minigames/hero-towers/levels'
 
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`)
+/** Before the troops wore chevrons and the heroes had skills of their own. */
+const plain = (n: number) => getLevel(n, 'normal', false, true, true, true, true, true, true, false)
 
 function battery(kind: 'cannon' | 'mage' | 'archer' = 'cannon') {
-  const e = new Engine(getLevel(40), 17)
+  const e = new Engine(plain(40), 17)
   e.gold = 10000
   assert.ok(e.level.map.pads.some((_, i) => e.build(i, kind)))
   const tower = e.towers.find(t => t?.kind === kind)!
@@ -84,7 +86,7 @@ test('specialists pick the corresponding escort but finish a runner at the gate'
 
 test('the three recruits burn, repel or siphon, and each earned level emits one event', () => {
   for (const id of ['flameblade', 'dragonlord', 'shadowlord'] as const) {
-    const e = new Engine(getLevel(40), 17, { hero: { id, xp: heroXpFor(4) } })
+    const e = new Engine(plain(40), 17, { hero: { id, xp: heroXpFor(4) } })
     const u = e.hero.unit
     const victim = e.spawnEnemy('golem', 0, 10)
     victim.x = u.x + 2

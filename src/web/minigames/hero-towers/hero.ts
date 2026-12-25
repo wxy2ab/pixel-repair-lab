@@ -1,3 +1,4 @@
+import { SIGNATURES, type SignatureEffect } from './signatures'
 import { tx, type DamageType, type SoldierModel, type Text } from './types'
 
 export const HERO_MAX_LEVEL = 20
@@ -23,6 +24,9 @@ export type HeroSkillId =
   | 'emberCut' | 'cinderfall' | 'fireDance' | 'bloodOath'
   | 'wingRush' | 'skyDive' | 'wyrmFire' | 'stormCry'
   | 'soulLink' | 'nightGuard' | 'darkSeal' | 'eclipse'
+  | 'gearUp'
+  | 'starCharge' | 'oathwall' | 'flashfire' | 'emberburst' | 'galeVolley' | 'falcon' | 'icelock' | 'starGate' | 'minefield'
+  | 'conversion' | 'dawnHymn' | 'stampede' | 'bearForm' | 'drakePatrol' | 'skyLances' | 'fateThreads' | 'deadMarch'
   | 'dragon'
 type Ranks = number[]
 /** What a skill does when cast; numbers in arrays go by skill rank. */
@@ -41,6 +45,7 @@ export type SkillEffect =
   | { kind: 'mark'; r: number; amp: Ranks; dur: number }
   | { kind: 'overclock'; r: number; speed: Ranks; dur: number }
   | { kind: 'dragon' }
+  | SignatureEffect
 export interface HeroSkillDef {
   id: HeroSkillId
   name: Text
@@ -51,10 +56,14 @@ export interface HeroSkillDef {
   /** Starting rank: the first three skills come at rank 1. */
   base: number
   cd: (rank: number) => number
+  /** The longer rest it needs since heroes have skills of their own; see restOf. */
+  rest?: (rank: number) => number
   desc: (rank: number) => Text
   effect: SkillEffect
   /** Gold spent on every cast. */
   gold?: (rank: number) => number
+  /** Only this one hero can do it. */
+  own?: boolean
 }
 const pick = (values: number[], rank: number) => values[Math.max(1, Math.min(values.length, rank)) - 1]
 /** A rank's value from a skill's table. */
@@ -69,6 +78,12 @@ export const dragonPower = (r: number) => pick([2.4, 2.8, 3.2], r)
 function skill(id: HeroSkillId, name: Text, targeted: boolean, maxRank: number, unlock: number, base: number, cd: number[], effect: SkillEffect,
   desc: (rank: number) => Text, gold?: (rank: number) => number): HeroSkillDef {
   return { id, name, targeted, maxRank, unlock, base, cd: cds(cd), effect, desc, gold }
+}
+/** Seconds between two casts. A battle saved before heroes had skills of their own goes on with the short rests it was fought with:
+ * back then one meteor after another did half of the towers' work. */
+export const restOf = (id: HeroSkillId, rank: number, veterans: boolean) => {
+  const def = HERO_SKILLS[id], r = Math.max(1, rank)
+  return veterans && def.rest ? def.rest(r) : def.cd(r)
 }
 const DMG_ZH: Record<DamageType, string> = { physical: '物理', magic: '魔法', true: '真实' }
 const DMG_EN: Record<DamageType, string> = { physical: 'physical', magic: 'magic', true: 'true' }
@@ -206,13 +221,41 @@ export const HERO_SKILLS: Record<HeroSkillId, HeroSkillDef> = {
   eclipse: skill('eclipse',tx('长夜降临','Nightfall'),true,4,3,0,[44,40,36,32],
     {kind:'zone',r:3.2,dur:[5,5.5,6,6.5],dps:[25,38,56,73],type:'magic',air:true,slow:.48,fx:'eclipse'},
     r=>tx(`召唤夜幕使敌人减速 52%，每秒造成 ${pick([25,38,56,73],r)} 魔法伤害`,`Shroud an area in night. Slow foes by 52% and deal ${pick([25,38,56,73],r)} magic damage per second.`)),
+  // The engineer's gears once more, for a kit in which they are there from the start.
+  gearUp: skill('gearUp', tx('超频齿轮', 'Overclock'), true, 5, 1, 1, [46, 44, 42, 40, 38],
+    { kind: 'overclock', r: 6, speed: [1.3, 1.42, 1.54, 1.66, 1.78], dur: 9 },
+    r => tx(`为一片区域内的防御塔超频，9 秒内攻速 +${round((pick([1.3, 1.42, 1.54, 1.66, 1.78], r) - 1) * 100)}%`,
+      `Overclocks the towers in an area: ${round((pick([1.3, 1.42, 1.54, 1.66, 1.78], r) - 1) * 100)}% faster attacks for 9s`)),
+  ...SIGNATURES,
   dragon: skill('dragon', tx('飞龙变身', 'Dragon Rider'), false, 3, 4, 0, [90, 80, 70], { kind: 'dragon' },
     r => tx(`花费 ${dragonCost(r)} 金币骑上飞龙 ${dragonDuration(r)} 秒：飞行移动更快，龙焰范围攻击地面和空中，伤害约为普通攻击的 ${dragonPower(r)} 倍。英雄 4 级自动解锁`,
       `Spend ${dragonCost(r)} gold to ride a dragon for ${dragonDuration(r)}s: fly faster and breathe fire on ground and air for about ${dragonPower(r)}× normal damage. Unlocks at hero level 4`),
     r => dragonCost(r)),
 }
+const REST: Partial<Record<HeroSkillId, number[]>> = {
+  whirlwind: [21, 20, 19, 18, 17],
+  meteor: [48, 46, 43, 40, 37],
+  arrowRain: [40, 38, 36, 34, 32],
+  snare: [30, 29, 28, 27, 26],
+  firestorm: [46, 44, 42, 39, 36],
+  chainLightning: [24, 23, 22, 21, 20],
+  dynamite: [38, 36, 34, 32, 30],
+  turret: [36, 34, 32, 30, 28],
+  smite: [33, 32, 31, 29, 27],
+  angels: [36, 34, 32, 30, 28],
+  wolfPack: [32, 30, 28, 27, 26],
+  roar: [26, 25, 24, 23, 22],
+  cinderfall: [38, 36, 34, 32, 30],
+  fireDance: [24, 23, 22, 21, 20],
+  wingRush: [32, 31, 30, 29, 28],
+  skyDive: [44, 42, 40, 38, 36],
+  soulLink: [22, 21, 20, 19, 18],
+  darkSeal: [36, 34, 32, 30, 28],
+}
+for (const [id, values] of Object.entries(REST)) HERO_SKILLS[id as HeroSkillId].rest = cds(values)
+HERO_SKILLS.turret.own = true
 /** Skills that land on everybody in reach at once. In the campaign a crowd weakens them: see HERO_PACE in engine.ts. */
-export const landsOnCrowd = (id: HeroSkillId) => ['nova', 'strike', 'line', 'zone'].includes(HERO_SKILLS[id].effect.kind)
+export const landsOnCrowd = (id: HeroSkillId) => ['nova', 'strike', 'line', 'zone', 'charge', 'bulwark', 'detonate', 'freeze', 'mines', 'stampede', 'patrol'].includes(HERO_SKILLS[id].effect.kind)
 /** Words for each kind of skill damage, used in the hero card. */
 export const damageWord = (type: DamageType, zh: boolean) => (zh ? DMG_ZH[type] : DMG_EN[type])
 
@@ -237,73 +280,76 @@ export interface HeroDef {
   base: HeroBase
   /** Its thrown or shot attack: projectile style and damage type. */
   shot: { style: 'hero' | 'arrow' | 'magic' | 'bolt'; type: DamageType }
+  /** Two everyday skills, the two only this hero has, and the dragon everybody can ride. */
   skills: HeroSkillId[]
+  /** The kit before heroes had skills of their own, for battles saved back then. */
+  before: HeroSkillId[]
   /** Share taken off the price of walls. */
   wallDiscount?: number
 }
 export const HEROES: Record<HeroId, HeroDef> = {
   knight: {
     id: 'knight', name: tx('艾琳', 'Aileen'), title: tx('晨星骑士', 'Dawnstar Knight'), role: tx('近战坦克 · 范围伤害', 'Melee tank · area damage'),
-    blurb: tx('身披重甲的骑士，能扛住整队敌人，流星和援军应付各种局面。', 'An armoured knight who holds whole columns; meteors and militia handle the rest.'),
+    blurb: tx('身披重甲的骑士。策马冲开敌阵，再立起巨盾，把整队敌人挡在城前。', 'An armoured knight who rides through a column, then plants her shield and holds the rest of it.'),
     model: 'hero', icon: 'sword', color: '#ffd166', unlock: 0,
     base: { hp: 300, hpGrow: 48, dmg: [13, 19], dmgGrow: [3.4, 4.4], armor: .2, armorGrow: .025, armorMax: .55, interval: .95, rangedInterval: 1.15, rangedRange: 4.8, rangedMul: .55, speed: 3.8, respawn: 14 },
-    shot: { style: 'hero', type: 'magic' }, skills: ['whirlwind', 'meteor', 'reinforce', 'rally', 'dragon'],
+    shot: { style: 'hero', type: 'magic' }, skills: ['whirlwind', 'meteor', 'starCharge', 'oathwall', 'dragon'], before: ['whirlwind', 'meteor', 'reinforce', 'rally', 'dragon'],
   },
   ranger: {
     id: 'ranger', name: tx('林岚', 'Linlan'), title: tx('风行游侠', 'Windwalker Ranger'), role: tx('远程物理 · 点杀', 'Ranged physical · picks off targets'),
-    blurb: tx('射程最远、出手最快的弓手，藤蔓和穿云箭擅长对付冲在前面的敌人。', 'The longest reach and fastest bow; vines and piercing shots stop whatever runs ahead.'),
+    blurb: tx('射程最远的弓手，能边跑边射。她的猎鹰专找最强的敌人，会把飞行怪拽到地面。', 'The longest reach, and she shoots on the run. Her falcon hunts the strongest foe and drags flyers to the ground.'),
     model: 'ranger', icon: 'bow', color: '#8fd36a', unlock: 5,
     base: { hp: 240, hpGrow: 36, dmg: [10, 15], dmgGrow: [2.6, 3.6], armor: .1, armorGrow: .015, armorMax: .35, interval: 1, rangedInterval: .7, rangedRange: 6.2, rangedMul: .85, speed: 4.3, respawn: 12 },
-    shot: { style: 'arrow', type: 'physical' }, skills: ['arrowRain', 'snare', 'piercing', 'eagleEye', 'dragon'],
+    shot: { style: 'arrow', type: 'physical' }, skills: ['arrowRain', 'snare', 'galeVolley', 'falcon', 'dragon'], before: ['arrowRain', 'snare', 'piercing', 'eagleEye', 'dragon'],
   },
   sorceress: {
     id: 'sorceress', name: tx('萝莎', 'Rosa'), title: tx('星辉法师', 'Starlight Sorceress'), role: tx('远程魔法 · 控场', 'Ranged magic · crowd control'),
-    blurb: tx('冰霜、烈焰和闪电样样精通，最擅长对付重甲和成群的敌人，但身体脆弱。', 'Frost, fire and lightning melt armour and crowds alike, but she is fragile.'),
+    blurb: tx('把敌人冻成冰块再敲碎，或者打开星门把他们送回来路。身体脆弱，要站远些。', 'Freezes foes for others to shatter, or opens a gate that sends them back up the road. Fragile, so keep her at a distance.'),
     model: 'sorceress', icon: 'wand', color: '#b98cff', unlock: 12,
     base: { hp: 220, hpGrow: 34, dmg: [12, 18], dmgGrow: [3.2, 4.2], armor: .05, armorGrow: .01, armorMax: .25, interval: 1.1, rangedInterval: 1, rangedRange: 5.6, rangedMul: .8, speed: 3.6, respawn: 13 },
-    shot: { style: 'magic', type: 'magic' }, skills: ['frostNova', 'firestorm', 'chainLightning', 'timeWarp', 'dragon'],
+    shot: { style: 'magic', type: 'magic' }, skills: ['firestorm', 'chainLightning', 'icelock', 'starGate', 'dragon'], before: ['frostNova', 'firestorm', 'chainLightning', 'timeWarp', 'dragon'],
   },
   engineer: {
     id: 'engineer', name: tx('布隆', 'Brom'), title: tx('工匠大师', 'Master Engineer'), role: tx('工事 · 炮台 · 防御塔增益', 'Walls · turrets · tower boosts'),
-    blurb: tx('修筑工事便宜四分之一，还能架设机枪炮台、给防御塔超频。', 'Builds walls for a quarter less, deploys gun turrets and overclocks towers.'),
+    blurb: tx('修筑工事便宜四分之一。架炮台，埋地雷，给防御塔超频，敌人躲不开他的地雷。', 'Builds walls for a quarter less. Turrets, overclocked towers, and mines that nobody can step away from.'),
     model: 'engineer', icon: 'gear', color: '#f0a050', unlock: 20,
     base: { hp: 280, hpGrow: 42, dmg: [12, 17], dmgGrow: [3, 4], armor: .25, armorGrow: .02, armorMax: .5, interval: 1, rangedInterval: 1.3, rangedRange: 5.2, rangedMul: .7, speed: 3.5, respawn: 14 },
-    shot: { style: 'bolt', type: 'physical' }, skills: ['dynamite', 'turret', 'ironGuard', 'overclock', 'dragon'], wallDiscount: .25,
+    shot: { style: 'bolt', type: 'physical' }, skills: ['dynamite', 'gearUp', 'turret', 'minefield', 'dragon'], before: ['dynamite', 'turret', 'ironGuard', 'overclock', 'dragon'], wallDiscount: .25,
   },
   priestess: {
     id: 'priestess', name: tx('瑟琳', 'Serin'), title: tx('圣光祭司', 'Priestess of Light'), role: tx('治疗 · 支援 · 魔法', 'Healing · support · magic'),
-    blurb: tx('治疗士兵、召唤天使，圣域能让前线久守不退。', 'Heals soldiers, calls angels, and her sanctuary keeps the front line standing.'),
+    blurb: tx('让弱小的敌人倒戈，让倒下的友军重新站起来。身边兵营越多，她越有用。', 'Weak foes change sides for her, and fallen allies get up again. The more soldiers around her, the better.'),
     model: 'priestess', icon: 'halo', color: '#fff0a0', unlock: 30,
     base: { hp: 250, hpGrow: 38, dmg: [11, 16], dmgGrow: [2.8, 3.8], armor: .15, armorGrow: .02, armorMax: .45, interval: 1, rangedInterval: 1.05, rangedRange: 5.4, rangedMul: .7, speed: 3.7, respawn: 12 },
-    shot: { style: 'hero', type: 'magic' }, skills: ['smite', 'sanctuary', 'angels', 'blessing', 'dragon'],
+    shot: { style: 'hero', type: 'magic' }, skills: ['smite', 'angels', 'conversion', 'dawnHymn', 'dragon'], before: ['smite', 'sanctuary', 'angels', 'blessing', 'dragon'],
   },
   beastcaller: {
     id: 'beastcaller', name: tx('托戈', 'Togo'), title: tx('荒野召唤师', 'Wild Beastcaller'), role: tx('近战 · 召唤野兽', 'Melee · summons beasts'),
-    blurb: tx('皮糙肉厚的野人首领，狼群和巨熊替他挡住道路，咆哮能震晕一片敌人。', 'A tough chieftain whose wolves and bear hold the road; his roar stuns a crowd.'),
+    blurb: tx('皮糙肉厚的野人首领。兽群替他把敌军撞回去，他自己能化身巨熊，一个人堵住整条路。', 'A tough chieftain. His herd drives a column back, and as a great bear he blocks the road by himself.'),
     model: 'beastcaller', icon: 'paw', color: '#d9a066', unlock: 40,
     base: { hp: 360, hpGrow: 55, dmg: [16, 22], dmgGrow: [3.8, 4.8], armor: .18, armorGrow: .02, armorMax: .48, interval: .9, rangedInterval: 1.2, rangedRange: 4.6, rangedMul: .6, speed: 3.9, respawn: 14 },
-    shot: { style: 'hero', type: 'physical' }, skills: ['wolfPack', 'bear', 'roar', 'wildCall', 'dragon'],
+    shot: { style: 'hero', type: 'physical' }, skills: ['wolfPack', 'roar', 'stampede', 'bearForm', 'dragon'], before: ['wolfPack', 'bear', 'roar', 'wildCall', 'dragon'],
   },
   flameblade: {
     id:'flameblade', name:tx('绯岚','Faye'), title:tx('火焰刺客','Flame Assassin'), role:tx('近战 · 灼烧 · 收割','Melee · burn · finishers'),
-    blurb:tx('双刃点燃整排敌人，再用烬灭追杀残血目标。身法轻快，但经不起围攻。','Ignite a column with twin blades, then finish wounded enemies with Cinderfall. Fast but fragile.'),
+    blurb:tx('在敌人之间连闪，杀得越多闪得越久，再把全场的火一起引爆。身法轻快，但经不起围攻。','Leaps from foe to foe, longer with every kill, then sets off every fire on the map at once. Fast but fragile.'),
     model:'flameblade', icon:'twinFire', color:'#ff784a', unlock:3,
     base:{hp:232,hpGrow:34,dmg:[13,18],dmgGrow:[3,3.9],armor:.09,armorGrow:.012,armorMax:.3,interval:.72,rangedInterval:1.2,rangedRange:4.3,rangedMul:.6,speed:4.85,respawn:12},
-    shot:{style:'bolt',type:'physical'}, skills:['emberCut','cinderfall','fireDance','bloodOath','dragon'],
+    shot:{style:'bolt',type:'physical'}, skills:['cinderfall','fireDance','flashfire','emberburst','dragon'], before:['emberCut','cinderfall','fireDance','bloodOath','dragon'],
   },
   dragonlord: {
     id:'dragonlord', name:tx('苍隼','Cael'), title:tx('飞龙领主','Drake Lord'), role:tx('龙枪 · 击退 · 对空','Lance · knockback · anti-air'),
-    blurb:tx('龙枪击退直线上的敌群，唤来飞龙俯冲猎杀空军。四级可亲自骑龙出击。','Drive back a column with a lance and call drakes to hunt flyers. Mount a dragon at level four.'),
+    blurb:tx('飞龙沿路巡弋，一把火烧过整条道。龙枪从天而降，把最强的敌人连同飞行怪一起钉在地上。','His drake sets a whole road on fire, and his lances fall on the strongest foes and nail even flyers to the ground.'),
     model:'dragonlord', icon:'dragon', color:'#6ce1f4', unlock:8,
     base:{hp:310,hpGrow:46,dmg:[14,19],dmgGrow:[3.2,4],armor:.19,armorGrow:.02,armorMax:.49,interval:1.04,rangedInterval:1.23,rangedRange:5.7,rangedMul:.8,speed:3.9,respawn:15},
-    shot:{style:'hero',type:'magic'}, skills:['wingRush','skyDive','wyrmFire','stormCry','dragon'],
+    shot:{style:'hero',type:'magic'}, skills:['wingRush','skyDive','drakePatrol','skyLances','dragon'], before:['wingRush','skyDive','wyrmFire','stormCry','dragon'],
   },
   shadowlord: {
     id:'shadowlord', name:tx('夜铎','Vesper'), title:tx('暗影统领','Shadow Commander'), role:tx('召唤 · 汲取 · 破阵','Summons · drain · expose'),
-    blurb:tx('影卫封路，魂链汲取敌人的生命。用暗印放大友军伤害，配合单体塔击破重卫。','Shadow guards block the road while soul chains drain life. Mark a guard for your sharpshooters.'),
+    blurb:tx('用丝线把敌人的命连在一起，单体塔打一个，全体都疼。倒在他脚下的敌人会爬起来为他作战。','Ties foes together so that one arrow hurts them all. Those who fall around him get up and fight for him.'),
     model:'shadowlord', icon:'shadeCrown', color:'#c196ff', unlock:16,
     base:{hp:255,hpGrow:38,dmg:[11,16],dmgGrow:[2.9,3.7],armor:.1,armorGrow:.015,armorMax:.37,interval:1.05,rangedInterval:1.08,rangedRange:5.4,rangedMul:.77,speed:3.7,respawn:14},
-    shot:{style:'magic',type:'magic'}, skills:['soulLink','nightGuard','darkSeal','eclipse','dragon'],
+    shot:{style:'magic',type:'magic'}, skills:['soulLink','darkSeal','fateThreads','deadMarch','dragon'], before:['soulLink','nightGuard','darkSeal','eclipse','dragon'],
   },
 }
 export const HERO_ORDER: HeroId[] = ([...FOUNDERS,'flameblade','dragonlord','shadowlord'] as HeroId[]).sort((a,b)=>HEROES[a].unlock-HEROES[b].unlock)
@@ -329,18 +375,21 @@ export function heroStats(level: number, id: HeroId = 'knight') {
     respawn: b.respawn,
   }
 }
+/** The skills a hero takes into battle. */
+export const kitOf = (id: HeroId, veterans = true) => (veterans ? HEROES[id].skills : HEROES[id].before)
 /** Ranks a hero starts with before any points are spent; the dragon comes free at its unlock level. */
-export function baseRanks(id: HeroId, level: number) {
+export function baseRanks(id: HeroId, level: number, kit = kitOf(id)) {
   const ranks: Partial<Record<HeroSkillId, number>> = {}
-  for (const sk of HEROES[id].skills) ranks[sk] = HERO_SKILLS[sk].base + (sk === 'dragon' && level >= HERO_SKILLS.dragon.unlock ? 1 : 0)
+  for (const sk of kit) ranks[sk] = HERO_SKILLS[sk].base + (sk === 'dragon' && level >= HERO_SKILLS.dragon.unlock ? 1 : 0)
   return ranks as Record<HeroSkillId, number>
 }
-/** Saved ranks checked against the hero's level: anything not affordable falls back to the starting ranks. */
-export function validRanks(id: HeroId, level: number, saved?: Partial<Record<string, number>>) {
-  const ranks = baseRanks(id, level)
+/** Saved ranks checked against the hero's level: anything not affordable falls back to the starting ranks, and points that went into a
+ * skill the hero no longer has are free again. */
+export function validRanks(id: HeroId, level: number, saved?: Partial<Record<string, number>>, kit = kitOf(id)) {
+  const ranks = baseRanks(id, level, kit)
   if (!saved) return { ranks, points: level - 1 }
   let points = level - 1
-  for (const sk of HEROES[id].skills) {
+  for (const sk of kit) {
     const def = HERO_SKILLS[sk]
     const want = Math.max(ranks[sk], Math.min(def.maxRank, Math.floor(saved[sk] ?? 0)))
     const extra = want - ranks[sk]

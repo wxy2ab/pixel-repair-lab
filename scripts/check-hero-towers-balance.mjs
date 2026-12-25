@@ -16,7 +16,7 @@
 //   battles     all (default), quests, 1,2,3 or 1-20, or the name of a quest such as apple-cart
 //   difficulty  easy, normal (default), hard or expert; quests keep their own
 //   seeds       1 (default) or several: 8,9. The tuner uses 1 and 2, so check its work with others
-//   rules       noacts    the campaign before its battles had acts with a host each
+//   rules       noacts    the campaign before heroes had skills of their own, and its battles acts with a host each
 //               norivals  the one before the companies trained against towers and the wonders on its maps
 //               before    the rules and waves of battles saved before the campaign was paced
 //               legacy    those of the first release
@@ -38,7 +38,7 @@ const RULES = ['', 'noacts', 'norivals', 'before', 'legacy']
 
 function levelOf({ battle, difficulty, rules }) {
   const quest = QUESTS.find(q => q.id === battle)
-  if (quest) return rules === 'legacy' ? questLevel(quest, true) : questLevel(quest, false, true, true, true, true, true, rules !== 'before')
+  if (quest) return rules === 'legacy' ? questLevel(quest, true) : questLevel(quest, false, true, true, true, true, true, rules !== 'before', !rules)
   return rules === 'legacy' ? getLevel(battle, difficulty, true) : getLevel(battle, difficulty, false, true, true, true, true, rules !== 'before', !rules || rules === 'noacts', !rules)
 }
 function play(job) {

@@ -29,6 +29,8 @@ const beast = (kind: 'trot' | 'gallop', hem: number, step: number, a: number, o:
 const crawl = (a: number, b: number, step: number, o: Partial<Gait> = {}): Gait =>
   ({ kind: 'crawl', hem: 0, step, lift: step * .9, a, b, twist: 0, bob: .02, roll: .03, weave: .12, ...o })
 const robe = (hem: number, o: Partial<Gait> = {}): Gait => ({ kind: 'robe', hem, step: .05, lift: .09, twist: .06, cycle: 1.1, bob: .05, roll: .05, ...o })
+/** Wheels, shells and dolls: nothing bends, the whole of it rocks or hops. */
+const rigid = (o: Partial<Gait> = {}): Gait => ({ kind: 'still', hem: 0, step: 0, lift: 0, twist: 0, cycle: 1.3, bob: .012, roll: .014, ...o })
 const tail = (a: number, step: number): Gait => ({ kind: 'tail', hem: 0, step, lift: 0, a, twist: 0, cycle: 1.4, bob: .04, roll: .05 })
 
 /** Measured from the models: hem heights and leg positions are theirs. */
@@ -54,6 +56,7 @@ const GAITS: Record<string, Gait> = {
   treantking: stride(.56, .24, { roll: .08 }), warlord: beast('trot', .4, .28, 0, { bob: .06 }),
   // Beasts.
   wolf: beast('gallop', .26, .17, -.05), boarrider: beast('gallop', .3, .15, -.08, { bob: .08 }), boar: beast('gallop', .3, .15, -.08, { bob: .08 }),
+  bear: beast('trot', .42, .16, 0, { bob: .05, roll: .05 }), deer: beast('gallop', .36, .2, 0, { bob: .1 }),
   foxspirit: beast('gallop', .36, .24, 0, { bob: .08, weave: .1 }), rat: beast('gallop', .11, .07, -.05, { bob: .05, weave: .1 }),
   hydra: beast('trot', .3, .2, .1, { roll: .05 }), tortoise: beast('trot', .3, .16, .05, { roll: .06 }),
   // Many legs.
@@ -73,9 +76,35 @@ const GAITS: Record<string, Gait> = {
   copperman: stride(.3, .13, { bob: .025, roll: .08, twist: .02 }), badger: stride(.1, .1, { bob: .06, roll: .11 }),
   harpooner: stride(.13, .12, { bob: .05, roll: .07, twist: .05 }), sapper: stride(.1, .08, { bob: .08, roll: .11 }),
   salamander: crawl(.25, .44, .12, { bob: .012, roll: .02, weave: .16 }), puppet: stride(.42, .18, { bob: .05, roll: .08, twist: .02 }),
-  testudo: { kind: 'still', hem: 0, step: 0, lift: 0, twist: 0, cycle: 1.3, bob: .012, roll: .014 },
+  testudo: rigid(),
   exorcist: robe(.4, { bob: .03, roll: .04 }), mirrormage: robe(.25, { bob: .04, roll: .03 }), swordsaint: robe(.45, { step: .06, lift: .13, bob: .02, roll: .012, twist: .03 }),
   kite: tail(-.5, .2), ironwing: tail(-.26, .05), spellmoth: tail(-.16, .06),
+  // Newcomers. A name with a colon is one of the figures a model turns into.
+  hyena: beast('gallop', .24, .15, -.06, { bob: .07 }), spurox: beast('trot', .38, .16, -.11, { bob: .05, roll: .05 }), ninecat: beast('gallop', .28, .16, -.01, { weave: .06 }),
+  nullhound: beast('gallop', .36, .2, -.05), scapegoat: beast('trot', .28, .13, -.02, { bob: .06 }), briarback: beast('trot', .2, .1, 0, { roll: .06 }),
+  leaper: rigid({ cycle: .7, bob: .1, roll: .03 }), spelltoad: rigid({ cycle: .9, bob: .13, roll: .03 }), nestdoll: rigid({ cycle: .9, bob: .15, roll: .13 }),
+  slimesnail: { kind: 'ooze', hem: 0, step: .05, lift: 0, twist: 0, cycle: 1.8, bob: .02, roll: .02 }, silkworm: { kind: 'ooze', hem: 0, step: .1, lift: 0, twist: 0, cycle: 1.1, bob: .03, roll: .03 },
+  grublet: { kind: 'ooze', hem: 0, step: .14, lift: 0, twist: 0, cycle: .5, bob: .05, roll: .04 },
+  lodecrab: crawl(.37, .62, .13, { roll: .04 }), armyant: crawl(.16, .34, .1, { bob: .02 }), eggmother: crawl(.4, .78, .12, { roll: .04, weave: .05 }),
+  boulderer: stride(.27, .16, { roll: .1 }), snowroll: stride(.24, .16, { twist: 0, bob: .04 }),
+  shutshell: stride(.2, .12, { roll: .12, bob: .06 }), platebearer: stride(.26, .14, { roll: .1, bob: .04 }), 'platebearer:bare': stride(.27, .16, { bob: .08, roll: .06 }),
+  stelebearer: stride(.4, .17, { bob: .03, twist: .04 }), gorger: stride(.24, .13, { roll: .12, twist: .06 }), anvilbrute: stride(.27, .16, { roll: .11, bob: .06 }),
+  twinhead: stride(.42, .18, { roll: .1, bob: .06, twist: .06 }), 'twinhead:one': stride(.42, .18, { roll: .12, bob: .08, twist: .06 }),
+  halberdier: stride(.26, .14, { roll: .02, bob: .035, twist: .05 }), bodyguard: stride(.27, .14, { roll: .03, bob: .03, twist: .03 }), bellmonk: robe(.35, { bob: .03, roll: .03 }),
+  echomonk: stride(.3, .15, { roll: .04, bob: .04, twist: .05 }), astralguard: stride(.27, .14, { roll: .03, bob: .035, twist: .05 }), bonepicker: stride(.26, .14, { roll: .08, twist: .12 }),
+  powderimp: stride(.15, .09, { bob: .1, roll: .12 }), coinsnatcher: stride(.17, .12, { roll: .1, weave: .08 }), strawcloak: stride(.2, .14), towershield: stride(.14, .1, { bob: .03, roll: .04, twist: 0 }),
+  drunkfist: stride(.2, .13, { roll: .14, weave: .14 }), bladetwin: stride(.28, .18), 'bladetwin:other': stride(.28, .18), chainmate: stride(.14, .11, { roll: .1 }),
+  parasol: stride(.2, .13, { bob: .03, twist: .04 }), waxrunner: stride(.2, .16, { bob: .08 }), flagheir: stride(.2, .14),
+  frostskater: stride(.12, .07, { lift: .01, bob: .01, roll: .08, weave: .12 }), relayrunner: stride(.39, .2, { bob: .08 }), billhook: stride(.2, .14),
+  ramcrew: rigid(), chariot: rigid({ bob: .02 }), 'chariot:horse': beast('gallop', .38, .2, 0), warwagon: rigid(), sailcart: rigid({ bob: .02, roll: .03 }),
+  mimic: stride(.14, .1, { bob: .1, roll: .08 }), hushstone: beast('trot', .24, .09, 0, { bob: .03, roll: .05 }),
+  fogbearer: robe(.4), soulbanner: robe(.45), plaguedoctor: robe(.4), rivetsmith: stride(.12, .1, { bob: .06, roll: .09 }), shieldroller: stride(.17, .1, { bob: .04 }), wrecker: stride(.24, .13),
+  hourmummy: stride(.24, .12, { bob: .04, roll: .1, twist: .04 }), avenger: stride(.28, .14, { bob: .04, roll: .04, twist: .06 }), phantom: stride(.3, .16, { bob: .03, roll: .03, twist: .06, weave: .1 }),
+  twofold: robe(.6, { bob: .03, roll: .03, twist: .04 }), stiltman: stride(1.25, .34, { roll: .08, twist: .04 }), 'stiltman:short': stride(.1, .08, { bob: .09, roll: .12 }),
+  shadestitcher: stride(.33, .13, { bob: .04, roll: .04, twist: .05, weave: .08 }), mountebank: stride(.18, .1, { bob: .07, roll: .08, twist: .12 }), forceborrower: stride(.23, .12, { bob: .025, twist: .08 }),
+  swooper: tail(-.2, .08), 'swooper:stand': stride(.2, .12, { bob: .06, roll: .09 }), stormpetrel: tail(-.14, .1), vulture: tail(-.25, .08), dreadowl: tail(-.2, .08), emberchick: tail(-.15, .12),
+  cloudray: tail(-.27, .14), cloudsheep: rigid(), airbarge: rigid(), dragonfly: tail(-.2, .12), hivequeen: tail(-.05, .1), bee: tail(-.05, .08), silkmoth: tail(-.05, .05),
+  lumenjelly: robe(.02, { step: .06, lift: .08, cycle: 2, twist: 0 }), falcon: tail(-.2, .08),
   // The player's side.
   // The hero's shoulder is already a separate joint. Keep it fixed to the cuirass as the boots stride.
   hero: stride(.21, .13, { twist: 0 }), ranger: stride(.2, .14, { twist: 0 }),
@@ -87,6 +116,8 @@ const GAITS: Record<string, Gait> = {
 }
 const PLAIN: Gait = stride(.12, .09)
 export const gaitOf = (model: string): Gait => GAITS[model] ?? PLAIN
+/** Whether this figure of a model has a walk of its own; one without it stands as it is. */
+export const walks = (figure: string) => figure in GAITS
 /** Distance covered by one full cycle of steps at a drawn scale; steps never blur, however fast the unit runs. */
 export function cycleOf(gait: Gait, scale: number, speed: number) {
   return Math.max((gait.cycle ?? gait.step * 4.6) * scale, speed / 3.6)

@@ -10,7 +10,7 @@
 // more health and heads by HEADCOUNT and TOUGHNESS. For these the script changes nothing. It prints which share of the
 // limit a level asks for, next to the one it should.
 //
-// From level 21 on battles have acts since, and tune-hero-towers-acts.mjs measures those. This script plays these levels as
+// Battles have gone by other numbers since, and tune-hero-towers-curve.mjs measures those. This script plays these levels as
 // they were before, because battles saved then go on under their old rules.
 //
 //   node --import tsx scripts/tune-hero-towers.mjs [normal|hard|expert] [levels] [file]

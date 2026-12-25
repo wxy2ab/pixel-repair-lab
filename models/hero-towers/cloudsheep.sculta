@@ -1,0 +1,30 @@
+# title 云绵羊 / Cloud Sheep
+# Sheep whose fleece is a heap of round clouds, .8 m tall and 1.1 m long,
+# drifting along without wings. Only `body`, centred on the origin, facing
+# -Y: white puffs, pink underneath like clouds at dawn, a sky blue face,
+# curled golden horns and four tiny blue legs that dangle down to z -.4.
+def cloud(m) = m | mat("fleece cloud", color=(1,1,1), roughness=.95)
+def pink(m) = m | mat("fleece dawn", color=(1,.6,.68), roughness=.95, faces="bottom")
+def blue(m) = m | mat("sheep sky", color=(.33,.68,.97), roughness=.8)
+def deep(m) = m | mat("sheep legs", color=(.2,.45,.84), roughness=.8)
+def gold(m) = m | mat("sheep horns", color=(1,.75,.22), metallic=.5, roughness=.4)
+def dark(m) = m | mat("sheep eyes", color=(.16,.16,.35), roughness=.5)
+# Paint whatever faces the ground pink, all the way round.
+def low(m,a) = pink(m | rot(0,0,-a) | rot(38,0,0)) | rot(-38,0,0) | rot(0,0,a)
+def dawn(m) = low(low(low(low(low(low(pink(m),0),60),120),180),240),300)
+# A round puff of radius r, turned by a.
+def puff(r,px,py,pz,a=0) = dawn(cloud(revolve([(0,-r),(r*.76,-r*.68),(r,-r*.12),(r*.74,r*.64),(0,r)],segs=6))) | rot(0,0,a) | move(px,py,pz)
+def tuft(r,px,py,pz,a=0) = dawn(cloud(revolve([(0,-r),(r*.95,-r*.35),(r*.85,r*.5),(0,r)],segs=6))) | rot(0,0,a) | move(px,py,pz)
+
+body__fleece = tuft(.3,0,.09,-.04,30)
+body__rump = puff(.225,.05,.28,.06,20)
+body__left = puff(.205,.2,-.05,.04,10)
+body__right = puff(.195,-.2,.0,.09,40)
+body__crown = tuft(.17,0,-.17,.23,5)
+body__tail = cloud(revolve([(0,-.09),(.09,.0),(0,.09)],segs=6) | move(.02,.52,.13))
+# Floppy ears, wider at the tip.
+body__ears = blue(cone(.04,.075,.17,segs=3) | rot(0,0,-90) | scale(.55,1.1,1) | rot(0,112,-14) | move(.2,-.31,.13) | mirror(x))
+body__face = blue(revolve([(0,0),(.13,.04),(.15,.14),(.11,.26),(0,.3)],segs=6) | rot(90,0,0) | rot(24,0,0) | move(0,-.22,.06))
+body__eyes = dark(cone(.055,0,.02,segs=5) | scale(.85,1.3,1) | rot(66,0,32) | move(.108,-.42,.045) | mirror(x))
+body__horns = gold(sweep([(-.05,-.045),(.05,-.045),(0,.055)],[(.08,-.26,.2),(.21,-.19,.2),(.29,-.24,.06),(.25,-.38,.02),(.24,-.38,.13)],scale_end=.35) | mirror(x))
+body__legs = deep(cone(.055,.05,.2,segs=3) | rot(0,0,30) | move(.12,-.1,-.3) | add(cone(.055,.05,.2,segs=3) | rot(0,0,30) | move(.12,.22,-.3)) | mirror(x))

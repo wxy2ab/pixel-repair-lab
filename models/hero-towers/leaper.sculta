@@ -1,0 +1,54 @@
+# title 沼泽跳蛙 / Bog Leaper
+# Big jolly frog wearing a lily leaf with its flower for a hat, 0.6 m to the
+# petals. Metres, Z up, facing -Y. Two joints that the game swaps while it
+# hops the frog along: root crouches with folded hind legs and its feet on
+# Z=0, leap is stretched out in mid-air over the origin with the hind legs
+# trailing, lowest point at Z=.15.
+def lime(m) = m | mat("leaper lime", color=(.58,.71,.32), roughness=.6)
+def green(m) = m | mat("leaper legs", color=(.39,.56,.25), roughness=.65)
+def yellow(m) = m | mat("leaper belly", color=(1,.95,.45), roughness=.7)
+def chest(m) = m | mat("leaper belly", color=(1,.95,.45), roughness=.7, faces="front")
+def leaf(m) = m | mat("lily leaf", color=(.07,.5,.36), roughness=.7)
+def pink(m) = m | mat("lily petals", color=(1,.52,.76), roughness=.7)
+def heart(m) = m | mat("lily heart", color=(1,.86,.25), roughness=.6)
+def white(m) = m | mat("leaper eyes", color=(1,.98,.88), roughness=.4)
+def dark(m) = m | mat("leaper pupils", color=(.17,.14,.22), roughness=.4, faces="top")
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Head frame: origin between the jaws, facing -Y. Eyes stand on the front
+# corners, the leaf lies behind them.
+def scalp() = lime(cone(.24,.17,.13,segs=8) | rot(0,0,22.5) | scale(1,.92,1) | move(0,0,.065))
+def jaw() = yellow(cone(.17,.235,.1,segs=8) | rot(0,0,22.5) | scale(1,.92,1) | move(0,0,-.05))
+def look(m) = m | rot(62,0,0) | rot(0,0,20) | move(.145,-.12,.155) | mirror(x)
+def balls(k) = look(dark(white(cone(.1,.05*k,.11,segs=6))))
+def hat(m) = m | rot(-10,0,0) | move(0,.07,.14)
+def pad() = leaf(hat(extrude2d([(.05,.02),(.2,.03),(.15,-.13),(0,-.19),(-.15,-.13),(-.2,.03),(-.12,.17),(.05,.2)],0,.03)))
+def petals() = pink(hat(cone(.05,0,.17,segs=4) | scale(1,.72,1) | rot(0,46,0) | move(.06,0,.06) | radial(5,r=.07) | move(-.01,.0,.02)))
+def core() = heart(hat(cone(.055,0,.09,segs=4) | move(-.01,0,.075)))
+
+def sit(m) = m | rot(-8,0,0) | move(0,-.12,.3)
+root__scalp = sit(scalp())
+root__jaw = sit(jaw())
+root__eyes = sit(balls(1))
+root__leaf = sit(pad())
+root__petals = sit(petals())
+root__core = sit(core())
+root__trunk = chest(lime(limb(.1,.19,6,0,.28,.14,0,-.1,.23)))
+root__haunches = green(revolve([(0,-.09),(.15,0),(0,.09)],segs=6) | scale(1.15,.85,1) | rot(0,90,0) | rot(-20,0,10) | move(.2,.12,.16) | mirror(x))
+root__feet = green(extrude2d([(-.04,.13),(-.07,-.17),(.08,-.19),(.04,.13)],0,.045) | rot(0,0,10) | move(.24,.01,0) | mirror(x))
+root__arms = green(limb(.045,.055,4,.15,-.12,.2,.2,-.24,.03) | mirror(x))
+
+def fly(m) = m | rot(-20,0,0) | move(0,-.38,.4)
+leap__scalp = fly(scalp())
+leap__jaw = fly(jaw())
+leap__eyes = fly(balls(1.05))
+leap__leaf = fly(pad())
+leap__petals = fly(petals())
+leap__core = fly(core())
+leap__trunk = chest(lime(limb(.12,.19,6,0,.04,.25,0,-.34,.36)))
+leap__legs = green(sweep([(-.075,0),(0,-.075),(.075,0),(0,.075)],[(.11,-.03,.26),(.25,.24,.27),(.17,.5,.22)],scale_end=.55) | mirror(x))
+leap__arms = green(limb(.055,.04,3,.15,-.36,.32,.25,-.58,.24) | mirror(x))
+leap__feet = green(extrude2d([(-.03,0),(-.1,.18),(.1,.2),(.03,0)],0,.035) | rot(-14,0,0) | move(.17,.46,.2) | mirror(x))

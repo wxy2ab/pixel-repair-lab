@@ -1,0 +1,79 @@
+# title 双头巨人 / Two-Headed Giant
+# Ogre with two heads that disagree about everything, 1.95 m to the red tuft.
+# Metres, Z up, facing -Y, feet on Z=0. The head at -X has flaming red hair
+# and rages, the one at +X has blue hair, leans on the shoulder and sleeps
+# with a bubble at its nose. Fur loincloth, a tree trunk for a club at +X.
+# Below z .42 there are only legs. The joint `one` is the same giant after the
+# red head has been knocked off: a bandage where it was, and blue wide awake.
+def skin(m) = m | mat("ogre skin", color=(.5,.78,.28), roughness=.75)
+def shade(m) = m | mat("ogre skin shade", color=(.36,.62,.24), roughness=.8)
+def belly(m) = m | mat("ogre belly", color=(.72,.9,.44), roughness=.75)
+def fur(m) = m | mat("fur", color=(.55,.33,.2), roughness=.95)
+def red(m) = m | mat("red hair", color=(1,.28,.1), roughness=.85)
+def blue(m) = m | mat("blue hair", color=(.2,.5,1), roughness=.85)
+def tusk(m) = m | mat("tusk", color=(1,.97,.86), roughness=.6)
+def bark(m) = m | mat("club bark", color=(.62,.4,.24), roughness=.9)
+def leaf(m) = m | mat("club leaves", color=(.24,.62,.2), roughness=.9)
+def dark(m) = m | mat("ogre pupils", color=(.16,.18,.18), roughness=.6)
+def white(m) = m | mat("ogre eyes", color=(1,.98,.86), roughness=.5)
+def bubble(m) = m | mat("snot bubble", color=(.75,.95,1), roughness=.2)
+def linen(m) = m | mat("bandage", color=(1,.99,.94), roughness=.85)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Body, shared by both joints.
+root__legs = shade(cone(.2,.23,.42,segs=5) | move(.25,.03,.25) | mirror(x))
+root__feet = skin(box(.3,.42,.15) | rot(0,0,10) | move(.27,-.06,.075) | mirror(x))
+root__fur = fur(cone(.46,.38,.28,segs=6) | scale(1,.84,1) | move(0,.02,.56))
+root__flap = fur(extrude2d([(-.16,.1),(.16,.1),(.08,-.14),(.02,-.03),(-.08,-.16)],0,.06) | rot(90,0,0) | move(0,-.35,.58))
+root__torso = skin(cone(.4,.58,.62,segs=6) | scale(1,.72,1) | rot(6,0,0) | move(0,0,.98))
+root__belly = belly(cone(.3,.24,.08,segs=6) | rot(90,0,0) | rot(-2,0,0) | move(0,-.33,.88))
+root__upper = skin(limb(.19,.15,5,.58,.0,1.16,.76,-.04,.84) | mirror(x))
+root__fore = shade(limb(.14,.17,5,.75,-.02,.86,.74,-.34,.72) | mirror(x))
+root__hands = skin(box(.24,.2,.24) | rot(-14,0,0) | move(.74,-.42,.7) | mirror(x))
+def club(r) = bark(cone(.09,r,1.0,segs=6)) | mat("club cut", color=(1,.82,.5), roughness=.9, faces="top") | rot(6,2,0) | move(.76,-.45,.94)
+root__club = club(.21)
+root__twig = leaf(cone(.13,0,.26,segs=4) | rot(20,52,0) | move(.98,-.5,1.16))
+# Left head, wide awake and furious.
+def angry(m) = m | rot(-6,-8,8) | move(-.29,-.12,1.32)
+root__skullA = skin(angry(revolve([(.17,-.06),(.24,.1),(.2,.32),(0,.38)],segs=6)))
+root__browA = shade(angry(extrude2d([(-.22,.06),(0,-.03),(.22,.06),(.22,.13),(0,.05),(-.22,.13)],0,.08) | rot(90,0,0) | move(0,-.16,.2)))
+root__eyesA = white(angry(box(.09,.05,.07) | move(.09,-.2,.18) | mirror(x)))
+root__hairA = red(angry(extrude2d([(-.25,.2),(-.2,.52),(-.08,.38),(.04,.64),(.12,.38),(.28,.44),(.3,.1)],-.055,.055) | rot(90,0,90)))
+root__jawA = shade(angry(box(.32,.14,.132) | move(0,-.18,.0)))
+root__tusksA = tusk(angry(cone(.045,0,.16,segs=4) | move(.11,-.24,.1) | mirror(x)))
+# Right head, fast asleep under a mop of bed hair.
+def sleepy(m) = m | rot(-4,18,-8) | move(.33,-.12,1.36)
+def tuft(a,b,px,py,pz) = cone(.09,0,.2,segs=4) | rot(a,b,0) | move(px,py,pz)
+root__skullB = skin(sleepy(revolve([(.17,-.06),(.23,.1),(.2,.3),(0,.36)],segs=6)))
+root__lidsB = shade(sleepy(box(.13,.05,.05) | move(.09,-.195,.17) | mirror(x)))
+root__hairB = blue(sleepy(revolve([(.26,.0),(.24,.16),(0,.24)],segs=6) | rot(-16,0,0) | move(0,.03,.2)))
+root__tuftsB = blue(sleepy(tuft(10,40,.2,.1,.4) | add(tuft(-30,-30,-.12,.2,.42)) | add(tuft(40,-20,-.06,-.16,.4))))
+root__jawB = shade(sleepy(box(.26,.14,.09) | move(0,-.17,.0)))
+root__bubbleB = bubble(sleepy(revolve([(0,-.09),(.09,0),(0,.09)],segs=6) | move(.07,-.32,.1)))
+
+# One head left: a knotted bandage at -X, the sleeper now wide awake at +X.
+one__legs = root__legs
+one__feet = root__feet
+one__fur = root__fur
+one__flap = root__flap
+one__torso = root__torso
+one__belly = root__belly
+one__upper = root__upper
+one__fore = root__fore
+one__hands = root__hands
+# Not the very same mesh: two joints sharing one with two materials would be packed into one of them.
+one__club = club(.213)
+one__twig = root__twig
+one__bandage = linen(revolve([(.27,-.06),(.25,.08),(.15,.16),(0,.18)],segs=6) | scale(1,.9,1) | rot(4,-10,0) | move(-.28,-.06,1.27))
+one__knot = linen(extrude2d([(0,-.03),(.18,-.12),(.2,.06),(0,.03)],-.03,.03) | rot(24,0,0) | move(.02,0,0) | mirror(x) | rot(0,0,20) | move(-.3,-.08,1.46))
+def awake(m) = m | rot(-8,6,-6) | move(.3,-.12,1.36)
+one__skull = skin(awake(revolve([(.17,-.06),(.24,.1),(.2,.3),(0,.36)],segs=6)))
+one__eyes = white(awake(box(.13,.07,.15) | move(.085,-.18,.2) | mirror(x)))
+one__pupils = dark(awake(box(.05,.03,.06) | move(.075,-.22,.19) | mirror(x)))
+one__hair = blue(awake(revolve([(.25,.0),(.23,.12),(0,.22)],segs=6) | rot(-14,0,0) | move(0,.05,.25)))
+one__tufts = blue(awake(tuft(0,34,.17,.08,.5) | add(tuft(0,-34,-.17,.08,.5)) | add(tuft(8,0,0,.0,.54))))
+one__jaw = shade(awake(box(.22,.12,.12) | move(0,-.17,-.02)))
+one__mouth = dark(awake(box(.13,.04,.07) | move(0,-.225,-.02)))

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
 test.setTimeout(150_000)
 
-test('a cleared profile can preview all recruits, select the assassin and cast her third skill', async ({page}) => {
+test('a cleared profile can preview all recruits, select the assassin and let her dance', async ({page}) => {
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   await page.setViewportSize({width:1280,height:800})
@@ -36,8 +36,11 @@ test('a cleared profile can preview all recruits, select the assassin and cast h
   await expect(game).toHaveAttribute('data-towers','1')
   await game.locator('.ht-call').click()
   await expect(game).toHaveAttribute('data-wave','1')
-  const dance = game.locator('.ht-skill > button').nth(2)
+  // Flashfire needs somebody to leap at. While nobody is near, it stays ready, and the dance of flames can always be danced.
+  const [dance, leap] = [1, 2].map(i => game.locator('.ht-skill > button').nth(i))
+  await leap.click()
   await dance.click()
   await expect(dance).toHaveAttribute('data-cooling','true')
+  await expect(leap).not.toHaveAttribute('data-cooling','true')
   expect(errors).toEqual([])
 })

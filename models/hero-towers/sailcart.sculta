@@ -1,0 +1,57 @@
+# title 风帆车 / Sail Cart
+# Land yacht on three wheels, 2.10 m to the ball on its mast. Metres, Z up,
+# facing -Y, wheels on Z=0. An orange tub shaped like a boat with a turquoise
+# rim, one wheel under the bow and two big ones at the stern, and a goblin in
+# a striped jersey at the tiller. sail is the canvas by itself: its mast line
+# is the Z axis, it hangs from its yard between z .55 and 2.0 and bellies
+# towards -Y, so the game can scale it along that axis with the wind.
+def orange(m) = m | mat("tub orange", color=(1,.5,.14), roughness=.75)
+def wood(m) = m | mat("cart wood", color=(.72,.47,.26), roughness=.9)
+def dark(m) = m | mat("cart shade", color=(.45,.28,.17), roughness=.9)
+def white(m) = m | mat("sail white", color=(1,.99,.95), roughness=.85)
+def teal(m) = m | mat("sail turquoise", color=(.08,.74,.74), roughness=.8)
+def navy(m) = m | mat("jersey stripe", color=(.17,.26,.62), roughness=.85)
+def gold(m) = m | mat("cart gold", color=(1,.78,.26), metallic=.6, roughness=.35)
+def red(m) = m | mat("sail sun", color=(.96,.2,.16), roughness=.8)
+def skin(m) = m | mat("goblin", color=(.52,.8,.26), roughness=.7)
+def shade(m) = m | mat("goblin shade", color=(.36,.6,.2), roughness=.7)
+def eye(m) = m | mat("eye", color=(1,.92,.3))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Tub: keel, planks and rim, the well inside painted dark.
+def tub(k,z0,z1) = extrude2d([(0,-.8*k),(.3*k,-.42*k),(.34*k,.55*k),(-.34*k,.55*k),(-.3*k,-.42*k)],z0,z1)
+root__keel = dark(tub(.84,.19,.28))
+root__tub = orange(tub(1,.26,.45))
+root__rim = teal(tub(1.08,.43,.51)) | inset(top,.075) | mat("cart shade", color=(.45,.28,.17), roughness=.9, faces="inner")
+# Wheels: one under the bow, two big ones at the stern.
+def wheel(r,w) = cyl(r,w,segs=7) | rot(0,0,-12.857) | rot(90,0,90) | move(0,0,r*.901)
+root__wheels = wood(wheel(.32,.1) | move(.48,.32,0) | mirror(x) | add(wheel(.22,.12) | move(0,-.66,0)))
+root__hubs = gold(cone(.16,0,.06,segs=4) | rot(0,90,0) | move(.56,.32,.288) | mirror(x))
+root__axle = dark(box(.86,.08,.08) | move(0,.32,.27))
+root__mast = wood(limb(.05,.035,5,0,.06,.44,0,.06,2.02))
+root__ball = gold(revolve([(0,-.06),(.075,0),(0,.06)],segs=5) | move(0,.06,2.04))
+
+# Goblin at the tiller, a sailor's jersey and a red kerchief.
+def hoop(r0,r1,z0,z1) = cone(r0,r1,z1-z0,segs=6) | move(0,0,(z0+z1)/2)
+root__jersey = white(hoop(.15,.13,.84,.92)) | add(navy(hoop(.165,.15,.75,.84))) | add(white(hoop(.175,.165,.66,.75))) | add(navy(hoop(.18,.175,.57,.66))) | add(white(hoop(.17,.18,.47,.57))) | move(0,.36,0)
+root__head = skin(cone(.13,.19,.2,segs=6) | move(0,.33,1.0))
+root__kerchief = red(cone(.205,.1,.11,segs=6) | rot(8,0,0) | move(0,.34,1.13))
+root__ears = skin(extrude2d([(0,-.07),(.26,.1),(0,.07)],-.02,.02) | rot(75,0,-14) | move(.14,.34,1.02) | mirror(x))
+root__nose = shade(cone(.05,0,.17,segs=3) | rot(102,0,0) | move(0,.13,.99))
+root__eyes = eye(cone(.042,0,.03,segs=3) | rot(80,0,0) | move(.07,.165,1.05) | mirror(x))
+root__arms = navy(limb(.05,.055,3,.14,.33,.86,.3,.2,.72) | mirror(x))
+root__fists = skin(box(.09,.09,.09) | move(.31,.18,.7) | mirror(x))
+
+# Canvas: two panels wide, four stripes high. Every stripe faces a little
+# higher than the one below it, so turning the canvas until only the upper
+# stripes count as its top paints them without a single extra edge.
+def whiteUp(m,a) = m | rot(a-45,0,0) | mat("sail white", color=(1,.99,.95), roughness=.85, faces="top") | rot(45-a,0,0)
+def tealUp(m,a) = m | rot(a-45,0,0) | mat("sail turquoise", color=(.08,.74,.74), roughness=.8, faces="top") | rot(45-a,0,0)
+_cloth = teal(sheet([[(-.72,0,.55),(0,-.02,.55),(.72,0,.55)],[(-.75,-.17,.9),(0,-.28,.9),(.75,-.17,.9)],[(-.75,-.25,1.28),(0,-.38,1.28),(.75,-.25,1.28)],[(-.74,-.17,1.66),(0,-.28,1.66),(.74,-.17,1.66)],[(-.72,0,2),(0,-.02,2),(.72,0,2)]],t=.03))
+def stripes(m,a) = whiteUp(tealUp(whiteUp(m,a-20),a),a+20)
+sail__cloth = stripes(stripes(_cloth,0),180)
+sail__sun = red(revolve([(0,-.15),(.28,0),(0,.04)],segs=7) | rot(75.3,0,0) | move(0,-.345,1.46))
+sail__yard = wood(limb(.04,.04,3,-.8,.02,2.0,.8,.02,2.0))

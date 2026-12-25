@@ -1,0 +1,53 @@
+# title 铆钉匠 / Rivet Smith
+# Stout dwarf, 1.10 m to the crown of his cap, behind an enormous orange beard
+# that spreads over his belly. Metres, Z up, facing -Y, boots on Z=0. Green
+# welding goggles tipped to the sky, a big hammer raised on +X and three
+# round golden plates fanned out in the rack on his back, so that he shines
+# from the front as well as from behind. Only the boots are below z .12.
+# plate is one of those plates by itself: radius .22, upright, facing -Y,
+# centred on the origin.
+def orange(m) = m | mat("smith beard", color=(1,.46,.08), roughness=.85)
+def ginger(m) = m | mat("smith moustache", color=(1,.66,.22), roughness=.85)
+def petrol(m) = m | mat("smith tunic", color=(.1,.45,.62), roughness=.85)
+def deep(m) = m | mat("smith trousers", color=(.12,.3,.47), roughness=.9)
+def hide(m) = m | mat("smith leather", color=(.52,.3,.18), roughness=.85)
+def frame(m) = m | mat("smith pack frame", color=(.82,.53,.3), roughness=.85)
+def cream(m) = m | mat("smith sleeves", color=(1,.94,.82), roughness=.9)
+def skin(m) = m | mat("skin", color=(.97,.72,.55), roughness=.8)
+def gold(m) = m | mat("smith plates", color=(1,.79,.22), metallic=.6, roughness=.3)
+def shine(m) = m | mat("smith plate backs", color=(1,.86,.28), metallic=.5, roughness=.3, faces="bottom")
+def amber(m) = m | mat("smith rivets", color=(.93,.55,.12), metallic=.55, roughness=.4)
+def steel(m) = m | mat("smith steel", color=(.82,.87,.95), metallic=.6, roughness=.35)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__boots = hide(box(.2,.29,.14) | rot(0,0,10) | move(.16,-.04,.07) | mirror(x))
+def ring(r0,r1,z0,z1) = cone(r0,r1,z1-z0,segs=6) | scale(1,.88,1) | move(0,.04,(z0+z1)/2)
+root__body = petrol(ring(.41,.26,.4,.66)) | add(deep(ring(.33,.41,.12,.4)))
+# Beard in three points spread over the belly, a moustache rolled over it.
+root__beard = orange(extrude2d([(-.22,.08),(.22,.08),(.34,-.24),(.23,-.52),(.12,-.4),(0,-.63),(-.12,-.4),(-.23,-.52),(-.34,-.24)],-.12,.06) | rot(90,0,0) | rot(-18,0,0) | move(0,-.25,.76))
+root__moustache = ginger(extrude2d([(0,.06),(.14,.05),(.29,-.12),(0,-.05),(-.29,-.12),(-.14,.05)],0,.1) | rot(90,0,0) | rot(-14,0,0) | move(0,-.26,.76))
+root__face = skin(cone(.2,.22,.2,segs=6) | move(0,-.05,.79))
+root__nose = skin(cone(.075,0,.12,segs=4) | rot(75,0,0) | move(0,-.34,.815))
+root__cap = hide(cone(.18,0,.07,segs=6) | move(0,-.03,1.065)) | add(hide(cone(.25,.18,.13,segs=6) | move(0,-.03,.965)))
+# Goggles: a brass ring each, the green glass is its upper face.
+def lens(m) = m | mat("smith goggles", color=(.35,1,.55), emissive=(.25,.8,.4), faces="top")
+root__goggles = lens(gold(cone(.11,.085,.09,segs=6))) | rot(48,0,0) | move(.114,-.24,.885) | mirror(x)
+# Rack on the back with three plates, their backs polished brighter still.
+def disc(r) = revolve([(0,-.03),(r,0),(0,.05)],segs=8) | rot(0,0,22.5)
+def rack(m,x,z,a) = m | rot(79,0,0) | rot(0,a,0) | move(x,.41,z)
+root__rack = frame(box(.26,.12,.34) | move(0,.36,.55))
+def plate(m) = shine(gold(m))
+root__plates = rack(plate(disc(.23)),0,.93,0) | add(rack(plate(disc(.23)),.33,.7,14)) | add(rack(plate(disc(.23)),-.33,.7,-14))
+# Hammer raised in one fist, the other thumb hooked into the pack strap.
+root__sleeves = cream(limb(.12,.11,4,.3,.03,.58,.46,-.12,.55) | add(limb(.12,.11,4,-.3,.03,.58,-.46,-.06,.5)))
+root__gloves = hide(limb(.09,.1,4,.46,-.1,.54,.49,-.27,.68) | add(limb(.09,.1,4,-.46,-.05,.51,-.36,-.26,.5)))
+root__handle = amber(limb(.04,.04,3,.47,-.17,.47,.55,-.41,1.0))
+def head(m) = m | rot(24,0,0) | rot(0,12,0) | rot(0,0,14) | move(.55,-.41,.99)
+root__hammer = steel(head(box(.2,.17,.21,at=(0,-.12,0)))) | add(gold(head(box(.2,.07,.21)))) | add(steel(head(box(.2,.17,.21,at=(0,.12,0)))))
+
+# One plate by itself, fresh from the anvil.
+plate__disc = gold(cone(.22,.17,.04,segs=7) | rot(0,0,-12.86) | rot(90,0,0))
+plate__rivet = amber(cone(.08,0,.08,segs=4) | rot(90,0,0) | move(0,-.05,0))

@@ -6,10 +6,12 @@ import { ENEMIES, TRAIT_TEXT } from './enemies'
 import { bossProfile } from './bossDuels'
 import { BossGlyph, BossMechanics, bossRole, chapterTitle, encounterTitle } from './BossHud'
 import type { EndlessEncounter } from './endlessBosses'
+import { BREW, brewing, brews, type Brewed } from './brewing'
 import { ENEMY_GLYPHS, enemyStatuses, rivalStance, type EnemyGlyph } from './enemyGlyphs'
 import { enemyIntel, interruptHint, tacticName, tacticsStage } from './enemyTactics'
 import type { Enemy, Engine } from './engine'
 import { DemandTag, WaveStrip } from './Forecast'
+import { seasonedDef } from './grades'
 import { GameIcon } from './icons'
 import { waveLooks } from './outlook'
 import { openingGuard } from './reinforcements'
@@ -17,6 +19,8 @@ import { RivalEntry } from './RivalPanels'
 import { isRival } from './rivals'
 import { T } from './text'
 import { demandOf, fuses } from './threat'
+import { GradeLine, TrickEntry } from './TrickPanels'
+import { isTrick } from './tricks'
 import { tx, type LevelDef, type Text } from './types'
 
 export type GuidePage = 'next' | 'field' | { selected: number } | { wave: number }
@@ -41,10 +45,12 @@ const labels: Record<EnemyGlyph, Text> = {
   mark: tx('易伤标记', 'Vulnerable'), shred: tx('护甲降低', 'Armor down'), sunder: tx('魔抗降低', 'Magic resist down'),
   burn: tx('灼烧', 'Burn'), poison: tx('中毒', 'Poison'), shock: tx('电抗', 'Shock resist'), interrupt: tx('施法打断', 'Interrupted'),
   proofWeapon: tx('不怕箭炮', 'Proof against weapons'), proofSpell: tx('不怕魔法', 'Proof against spells'), proofForce: tx('不怕真实伤害', 'Proof against pure force'),
+  call: tx('召唤', 'Summons'), hush: tx('封塔', 'Silences towers'), stamp: tx('震地', 'Stomp'),
   vault: tx('撑杆就绪', 'Ready to vault'), mirror: tx('镜子亮着', 'Mirror lit'), guard: tx('剑围', 'Sword guard'), opening: tx('破绽', 'Open'),
 }
 const legend: [Text, EnemyGlyph[]][] = [
   [tx('敌军增益', 'Enemy buffs'), ['focus', 'warcry', 'bastion', 'veil', 'march', 'heal', 'purge']],
+  [tx('正在起手的法术 · 外圈填满就放', 'Spells in the making · cast when the ring is full'), ['heal', 'call', 'hush', 'march', 'bastion', 'stamp']],
   [tx('敌军减益', 'Enemy debuffs'), ['stun', 'root', 'slow', 'mark', 'shred', 'sunder', 'burn', 'poison']],
   [tx('抗性触发 · 图标带护环', 'Resistance · shield ring'), ['veil', 'poison', 'shock']],
   [tx('克星的架势 · 外圈是剩余时间', 'Rival stances · the ring is the time left'), ['proofWeapon', 'proofSpell', 'proofForce', 'vault', 'mirror', 'guard', 'opening']],
@@ -63,8 +69,12 @@ function SkillGlyph({ skill }: { skill: Skill }) {
   return <Glyph id={skill.kind === 'arcane' ? 'veil' : skill.kind} resist={!isCast(skill)} />
 }
 
-export function EnemyStatus({ enemy, locale }: { enemy: Enemy; locale: Locale }) {
-  const cast = enemy.combat?.cast
+/** The old casters' spells, by their windup sign. */
+const SPELL_TEXT: Record<Brewed, Text> = { heal: labels.heal, disable: labels.hush, summon: labels.call, haste: tx('急行军', 'Double time'), fortify: tx('铁壁军令', 'Hold the line'),
+  stomp: labels.stamp, shield: tx('护盾', 'Shield'), drop: tx('呼叫空投', 'Calls an airdrop') }
+
+export function EnemyStatus({ enemy, locale, brews }: { enemy: Enemy; locale: Locale; brews?: boolean }) {
+  const cast = enemy.combat?.cast, brew = brews ? brewing(enemy) : null
   const duel = enemy.duel
   const ability = duel?.cast?.skill ?? (duel?.phase === 1 ? duel.profile.first : duel?.profile.second)
   const bond = duel?.bond
@@ -85,6 +95,10 @@ export function EnemyStatus({ enemy, locale }: { enemy: Enemy; locale: Locale })
     {cast && <div className="ht-casting">
       <Glyph id={cast.kind} />{tacticName(cast.kind)[locale]} · {cast.remaining.toFixed(1)}{locale === 'zh' ? ' 秒' : 's'}
       <progress max={cast.duration} value={cast.duration - cast.remaining} />
+    </div>}
+    {brew && <div className="ht-casting">
+      <Glyph id={brew.glyph} />{SPELL_TEXT[brew.kind][locale]} · {brew.left.toFixed(1)}{locale === 'zh' ? ' 秒' : 's'}
+      <progress max={BREW} value={BREW - brew.left} />
     </div>}
     {!!(icons.length || kit?.poison || kit?.shock) && <div className="ht-statuses">
       {icons.map(id => <span key={id}><Glyph id={id} />{labels[id][locale]}</span>)}
@@ -151,8 +165,8 @@ function StatusLegend({ locale, duels }: { locale: Locale; duels: boolean }) {
     {legend.map(([title, icons], index) => <section key={title.en}>
       <h3>{title[locale]}</h3>
       <div className="ht-statuses">{icons.map(id => <span key={id}>
-        <Glyph id={id} resist={index === 2} />
-        {index === 2 && id === 'poison' ? tacticName('poison')[locale] : labels[id][locale]}
+        <Glyph id={id} resist={index === 3} />
+        {index === 3 && id === 'poison' ? tacticName('poison')[locale] : labels[id][locale]}
       </span>)}</div>
     </section>)}
   </div>
@@ -276,7 +290,7 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
         </li>)}</ol>
       </section>}
       {showLegend ? <StatusLegend locale={locale} duels={!!engine.level.duels} /> : rows.map(({ kind, stage, count, skills, profile, boss, guarded, member, finisher }) => {
-        const def = ENEMIES[kind]
+        const grade = engine.gradeOf(kind), def = seasonedDef(kind, grade)
         const showGuard = guarded === undefined ? engine.level.reinforced && openingGuard(def, stage) > 0 : guarded > 0
         return <article key={kind + '-' + (boss?.id ?? stage)}>
           <h3>{L(def.name)} <b>{boss ? Math.ceil(100 * boss.hp / boss.maxHp) + '%' : '×' + count}</b>
@@ -294,6 +308,10 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
           </div>
           {def.blurb && <p>{L(def.blurb)}</p>}
           {isRival(kind) && <RivalEntry kind={kind} offered={engine.level.towers} locale={locale} />}
+          {isTrick(kind) && <TrickEntry kind={kind} locale={locale} />}
+          {!!engine.level.veterans && brews(def) && <p className="ht-guide-counter"><GameIcon name="sword" size={16} />
+            {zh ? '施法前要起手 1 秒，脚下亮圈。' : 'Every spell takes a windup of 1s with a circle underfoot. '}{L(interruptHint)}</p>}
+          <GradeLine kind={kind} grade={grade} locale={locale} />
           {def.traits.length > 0 && <p className="ht-tags">{def.traits.filter(t => !['air', 'armored', 'magicResist', 'boss', 'rival'].includes(t)).map(t =>
             <span key={t} className="ht-tag">{L(TRAIT_TEXT[t])}</span>)}</p>}
           {showGuard && <p className="ht-guide-counter">
@@ -303,7 +321,7 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
               : ' · If the first hit is physical, it deals 55% less damage. Lead with a quick arrow or bypass the guard with magic.'}
           </p>}
           {profile && def.boss && <BossMechanics profile={profile} tier={def.boss} live={boss} rate={rate} locale={locale}
-            member={member} finisher={finisher} />}
+            member={member} finisher={finisher} tires={!!engine.level.veterans} />}
           {skills.map(skill => <section key={skill.kind}>
             <h4><SkillGlyph skill={skill} />{L(skill.name)}</h4>
             <p>{L(skill.detail)}</p>

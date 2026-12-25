@@ -1,0 +1,38 @@
+# title 群猎鬣狗 / Pack Hyena
+# Laughing hyena that hunts in packs, 0.75 m to the tips of its ears, 1.1 m
+# from nose to tail. Metres, Z up, facing -Y, paws on Z=0. High shoulders and
+# a back that falls away steeply to a low rump, a stiff orange mane like a
+# brush, big round ears and a white grin across the whole muzzle. Sand yellow
+# with large umber spots. Below z .24 there are only legs: the front pair at
+# y -.14, the back pair at y .27.
+def sand(m) = m | mat("hyena coat", color=(1,.8,.36), roughness=.85)
+def umber(m) = m | mat("hyena umber", color=(.47,.26,.18), roughness=.85)
+def mane(m) = m | mat("hyena mane", color=(1,.45,.1), roughness=.9)
+def tooth(m) = m | mat("hyena teeth", color=(1,.99,.92), roughness=.5)
+def nose(m) = m | mat("hyena nose", color=(.24,.17,.2), roughness=.6, faces="front")
+def eye(m) = m | mat("hyena eyes", color=(.75,1,.3), emissive=(.6,.9,.2))
+# Side profiles are drawn in (y, z) and extruded across x.
+def side(pts, x0, x1) = extrude2d(pts, x0, x1) | rot(90,0,90)
+# Things modelled along +Z are laid down so that +Z points to the front (-Y).
+def fwd(m) = m | rot(90,0,0)
+# Trunk frame: +Z runs from the low rump up to the shoulders.
+def trunk(m) = m | rot(73,0,0) | move(0,.37,.25)
+# Head frame: the neck pivot, muzzle dipped a little.
+def head(m) = m | rot(9,0,0) | move(0,-.2,.5)
+
+root__legs = umber(cone(.075,.065,.4,segs=4) | rot(0,0,45) | rot(-9,0,0) | move(.1,-.14,.205) | mirror(x))
+root__hindlegs = umber(cone(.075,.07,.28,segs=4) | rot(0,0,45) | rot(8,0,0) | move(.09,.27,.145) | mirror(x))
+root__trunk = sand(trunk(cone(.1,.185,.56,segs=6) | move(0,0,.28)))
+# Large spots lie on the two upper side facets.
+def spot(r,t) = trunk(cone(r,0,.04,segs=5) | rot(0,0,20) | scale(1.3,1,1) | move(0,0,.012) | rot(0,97,0) | move((.1+t*.152)*.866,0,0) | rot(0,0,30) | move(0,0,t))
+root__spots = umber(spot(.085,.37) | add(spot(.07,.12)) | mirror(x))
+# Stiff brush of a mane from the brow to the middle of the back.
+root__mane = mane(side([(-.3,.55),(-.32,.75),(-.2,.68),(-.15,.74),(-.05,.61),(0,.66),(.2,.41),(.1,.36)],-.05,.05))
+root__head = sand(head(fwd(cone(.165,.13,.25,segs=6)) | move(0,-.12,0)))
+root__muzzle = nose(umber(head(fwd(cone(.12,.09,.17,segs=6)) | scale(1.1,1,1) | move(0,-.31,-.025))))
+# The grin: a white band around the muzzle that climbs to the cheeks, with fangs.
+root__grin = tooth(head(extrude2d([(-.155,-.16),(-.115,-.415),(.115,-.415),(.155,-.16)],-.022,.022) | rot(-10,0,0) | move(0,0,-.08)))
+root__fangs = tooth(head(cone(.032,0,.08,segs=3) | rot(180,0,30) | move(.07,-.4,-.055) | mirror(x)))
+root__eyes = eye(head(box(.25,.045,.045,at=(0,-.2,.065))))
+root__ears = sand(cyl(.1,.035,segs=5) | rot(90,0,0) | rot(0,18,0) | rot(-14,0,24) | move(.14,-.21,.665) | mirror(x)) | mat("hyena umber", color=(.47,.26,.18), roughness=.85, faces="front")
+root__tail = umber(cone(.03,.05,.22,segs=3) | rot(-150,0,0) | move(0,.41,.22))

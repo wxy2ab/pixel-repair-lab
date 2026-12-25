@@ -1,0 +1,30 @@
+# title 云鳐 / Cloud Ray
+# Manta ray that swims through the sky, 1.7 m from fin tip to fin tip. The
+# body is centred on the origin and flies towards -Y: sky blue above with big
+# white cloud curls, white below, two horn fins in front and a long thin tail
+# that sways behind y .3. Only the right fin is modelled as `wing`: hinge at
+# the origin, a broad triangle spanning +X to .76 with a white cloudy hem.
+# The game mirrors it and mounts both at (±.1, 0, .02), which is (.1, .02, 0)
+# in the scene's axes.
+def sky(m) = m | mat("ray sky", color=(.25,.64,.97), roughness=.7)
+def deep(m) = m | mat("ray deep sky", color=(.13,.43,.84), roughness=.7)
+def white(m,f="all") = m | mat("ray cloud", color=(1,1,1), roughness=.85, faces=f)
+def dark(m,f="all") = m | mat("ray eyes", color=(.15,.17,.38), roughness=.5, faces=f)
+# A curl of cloud: a ridge along the path p that thins out towards the middle.
+def curl(p) = sweep([(-.055,-.02),(.055,-.02),(0,.035)],p,scale_end=.45)
+
+body__trunk = white(sky(revolve([(0,0),(.17,.16),(.2,.42),(.12,.62),(0,.68)],segs=8) | rot(0,0,22.5) | rot(90,0,0) | scale(1,1,.55) | move(0,.34,0)),"bottom")
+# Horn fins like two scoops that funnel the wind.
+body__horns = deep(extrude2d([(.05,-.24),(.15,-.24),(.215,-.38),(.19,-.53),(.13,-.44),(.075,-.33)],-.03,.03) | rot(0,24,0) | move(0,0,.05) | mirror(x))
+body__eyes = dark(white(cone(.075,.048,.06,segs=6)),"top") | rot(0,62,14) | move(.18,-.2,.06) | mirror(x)
+body__curl = white(curl([(-.1,.2,.09),(.07,.17,.1),(.11,.0,.115),(-.02,-.1,.115),(-.1,-.01,.12),(-.02,.06,.125)]))
+body__tail = deep(sweep([(-.04,-.035),(.04,-.035),(0,.04)],[(0,.28,.02),(0,.52,.07),(0,.78,.04),(0,1.05,.1)],scale_end=.25))
+# Right fin, arched like a sail; the curl rides on it.
+wing__fin = white(sky(sheet([[(-.04,-.27,-.01),(.22,-.27,.04),(.48,-.1,.07),(.76,.18,.03)],[(-.04,0,.06),(.22,.02,.08),(.48,.08,.09),(.765,.2,.03)],[(-.04,.28,-.01),(.22,.22,.03),(.48,.2,.05),(.77,.22,.03)]],t=.022)),"back")
+wing__curl = white(curl([(.03,.14,.07),(.2,.14,.085),(.34,.07,.105),(.33,-.06,.1),(.19,-.08,.095),(.15,.02,.105)]))
+wing__hem = white(extrude2d([(-.04,.2),(.24,.15),(.5,.15),(.77,.2),(.58,.25),(.46,.22),(.36,.29),(.2,.25),(.08,.33),(-.04,.29)],-.012,.012) | rot(0,-3,0) | move(0,0,.022))
+# Preview only: both fins at the hinge, tips raised a little.
+def mount(m) = m | rot(0,-12,0) | move(.1,0,.02) | mirror(x)
+preview__fin = mount(wing__fin)
+preview__curl = mount(wing__curl)
+preview__hem = mount(wing__hem)

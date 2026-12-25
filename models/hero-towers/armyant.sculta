@@ -1,0 +1,24 @@
+# title 行军蚁 / Army Ant
+# Soldier ant seen by the dozen, so it stays under 190 triangles. 0.45 m to
+# the top of its banner, 1.0 m from the jaws to the tail. Metres, Z up,
+# facing -Y, feet on Z=0. Three clear body parts in bright red, huge pale
+# jaws, six brown legs and a tiny leaf-green banner. The body stays within
+# .16 m of the middle, the legs reach out from there to .34 m on either side.
+def red(m) = m | mat("ant red", color=(.96,.17,.12), roughness=.5)
+def brown(m) = m | mat("ant legs", color=(.52,.25,.17), roughness=.7)
+def bone(m) = m | mat("ant jaws", color=(1,.88,.58), roughness=.5)
+def green(m) = m | mat("ant banner", color=(.56,.7,.3), roughness=.8)
+def dark(m) = m | mat("ant eyes", color=(.22,.12,.18), roughness=.4)
+def fwd(m) = m | rot(90,0,0)
+
+root__tail = red(fwd(revolve([(0,0),(.155,.13),(.125,.27),(0,.35)],segs=6)) | scale(1,1,.92) | rot(-8,0,0) | move(0,.45,.225))
+root__chest = red(fwd(revolve([(0,0),(.095,.12),(0,.24)],segs=6)) | move(0,.15,.175))
+root__head = red(fwd(revolve([(0,0),(.15,.09),(.125,.2),(0,.25)],segs=6)) | scale(1.05,1,.86) | rot(8,0,0) | move(0,-.05,.2))
+root__jaws = bone(extrude2d([(0,0),(.135,-.08),(.0,-.32),(.05,-.12)],-.03,.03) | rot(5,0,0) | move(.045,-.23,.145) | mirror(x))
+root__eyes = dark(cone(.05,0,.045,segs=3) | rot(0,52,0) | move(.115,-.18,.245) | mirror(x))
+root__feelers = brown(cone(.024,0,.2,segs=3) | rot(55,34,0) | move(.095,-.31,.32) | mirror(x))
+def leg(a,dy) = extrude2d([(0,.12),(.17,.245),(.31,0),(.15,.165)],-.024,.024) | rot(90,0,0) | rot(0,0,a) | move(.03,dy,0)
+root__legs = brown(leg(-34,-.02) | add(leg(0,.04)) | add(leg(34,.1)) | mirror(x))
+# The banner is a flat pyramid: a pennant from whatever side one looks at it.
+root__pole = brown(cone(.026,.012,.3,segs=3) | move(0,-.005,.32))
+root__banner = green(cone(.105,0,.3,segs=4) | rot(-90,0,0) | scale(.62,1,.9) | rot(5,0,0) | move(0,.15,.375))

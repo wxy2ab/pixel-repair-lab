@@ -1,0 +1,45 @@
+# title 蜂后 / Hive Queen
+# Fat queen of the bees, .85 m from the points of her golden crown to her
+# sting. The body is centred on the origin and flies towards -Y: a white fur
+# collar, a big abdomen banded in yellow and chestnut that hangs down behind
+# her, and a sting like a dagger. Only the right wings are modelled, fore and
+# hind in one piece: hinge at the origin, pale blue, spanning +X to .7. The
+# game mirrors them and mounts both at (±.07, .0, .17), which is (.07, .17, 0)
+# in the scene's axes.
+def yellow(m) = m | mat("queen yellow", color=(1,.75,.12), roughness=.85)
+def brown(m,f="all") = m | mat("queen chestnut", color=(.47,.21,.12), roughness=.85, faces=f)
+def white(m) = m | mat("queen fur", color=(1,.98,.93), roughness=.95)
+def gold(m) = m | mat("queen crown", color=(1,.68,.08), metallic=.6, roughness=.35)
+def velvet(m) = m | mat("queen velvet", color=(.8,.12,.3), roughness=.8, faces="top")
+def gem(m) = m | mat("queen gem", color=(1,.2,.42), emissive=(.6,.06,.2))
+def ice(m) = m | mat("queen wings", color=(.68,.88,1), roughness=.4)
+def vein(m) = m | mat("queen veins", color=(.36,.6,.95), roughness=.5)
+def dark(m) = m | mat("queen eyes", color=(.24,.12,.18), roughness=.5)
+
+# Abdomen: the axis runs from the sting up to the waist.
+def hang(m) = m | rot(56,0,0) | move(0,.45,-.29)
+body__abdomen = hang(brown(yellow(revolve([(0,0),(.14,.06),(.235,.22),(.2,.41),(0,.54)],segs=8)),"cap"))
+body__band1 = brown(hang(cone(.212,.242,.07,segs=8) | move(0,0,.17)))
+body__band2 = brown(hang(cone(.234,.222,.07,segs=8) | move(0,0,.31)))
+body__sting = brown(hang(cone(.07,0,.24,segs=5) | rot(180,0,0) | move(0,0,-.08)))
+body__thorax = brown(revolve([(0,0),(.15,.06),(.15,.2),(0,.27)],segs=6) | rot(82,0,0) | move(0,.1,.03))
+# Collar of eight tufts of fur, in two parts so that neighbours may touch.
+def fur(a) = white(revolve([(0,-.09),(.09,0),(0,.09)],segs=6) | radial(4,r=.165) | rot(0,0,a) | rot(78,0,0) | move(0,-.13,.09))
+body__collar = fur(0)
+body__collar2 = fur(45)
+body__head = yellow(revolve([(0,0),(.14,.04),(.155,.14),(.1,.24),(0,.27)],segs=6) | rot(90,0,0) | move(0,-.15,.12))
+body__eyes = dark(cone(.07,.05,.05,segs=6) | scale(.85,1.3,1) | rot(70,0,32) | move(.1,-.35,.15) | mirror(x))
+body__feelers = brown(cone(.022,0,.2,segs=3) | rot(66,0,34) | move(.09,-.42,.27) | mirror(x))
+# Crown tipped back a little, a red gem in front.
+def head(m) = m | rot(-10,0,0) | move(0,-.255,.26)
+body__crown = velvet(gold(head(cone(.1,.135,.08,segs=5) | rot(0,0,18) | move(0,0,.035))))
+body__points = gold(head(cone(.062,0,.15,segs=3) | scale(.6,.9,1) | move(0,0,.135) | radial(5,r=.112) | rot(0,0,18)))
+body__gem = gem(head(cone(.045,0,.04,segs=4) | rot(90,0,0) | move(0,-.115,.03)))
+wing__fore = ice(extrude2d([(-.03,-.05),(.3,-.25),(.58,-.26),(.7,-.11),(.53,.05),(.2,.07),(-.03,.05)],-.006,.008))
+wing__hind = ice(extrude2d([(-.02,.02),(.26,.05),(.47,.13),(.45,.28),(.26,.29),(-.02,.1)],-.028,-.014))
+wing__vein = vein(extrude2d([(-.03,-.065),(.3,-.27),(.59,-.28),(.57,-.23),(.31,-.225),(-.03,-.02)],-.012,.018))
+# Preview only: both wings at the hinge, tips raised a little.
+def mount(m) = m | rot(0,-12,0) | move(.07,0,.17) | mirror(x)
+preview__fore = mount(wing__fore)
+preview__hind = mount(wing__hind)
+preview__vein = mount(wing__vein)

@@ -1,0 +1,23 @@
+# title 工蜂 / Worker Bee
+# Small round bee that flies in crowds, .4 m from the belly to the tips of
+# its feelers and under 130 triangles. The body is centred on the origin and
+# flies towards -Y: a big yellow head with chestnut eyes, a fat abdomen
+# banded in yellow and chestnut, a stub of a sting. Only the right wing is
+# modelled: hinge at the origin, spanning +X to .34. The game mirrors it and
+# mounts both at (±.04, .01, .13), which is (.04, .13, -.01) in the scene's
+# axes.
+def yellow(m) = m | mat("bee yellow", color=(1,.78,.14), roughness=.85)
+def brown(m,f="all") = m | mat("bee chestnut", color=(.46,.22,.12), roughness=.85, faces=f)
+def dark(m) = m | mat("bee eyes", color=(.24,.12,.18), roughness=.5)
+def wing(m) = m | mat("bee wing", color=(.88,.97,1), roughness=.4)
+
+body__abdomen = brown(yellow(revolve([(0,0),(.12,.08),(.165,.18),(.14,.29),(0,.33)],segs=6)),"cap") | rot(84,0,0) | move(0,.26,-.03)
+body__band = brown(cone(.17,.178,.06,segs=6) | rot(84,0,0) | move(0,.085,-.015))
+body__head = yellow(revolve([(0,0),(.15,.05),(.14,.15),(0,.21)],segs=6) | rot(90,0,0) | move(0,-.04,.02))
+body__eyes = dark(cone(.064,0,.02,segs=5) | scale(.85,1.2,1) | rot(75,0,25) | move(.083,-.219,.072) | mirror(x))
+body__sting = brown(cone(.04,0,.1,segs=3) | rot(-97,0,0) | move(0,.3,-.065))
+body__feelers = brown(cone(.02,0,.16,segs=3) | rot(38,22,0) | move(.075,-.18,.18) | mirror(x))
+wing__blade = wing(extrude2d([(-.02,-.03),(.16,-.12),(.31,-.07),(.34,.04),(.18,.11),(-.02,.03)],-.008,.008))
+# Preview only: both wings at the hinge, tips raised a little.
+def mount(m) = m | rot(0,-12,0) | move(.04,.01,.13) | mirror(x)
+preview__blade = mount(wing__blade)

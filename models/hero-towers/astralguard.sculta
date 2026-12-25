@@ -1,0 +1,53 @@
+# title 星陨近卫 / Starfall Guard
+# Knight of the falling stars, 1.65 m to the comet on his helmet. Metres,
+# Z up, facing -Y, boots on Z=0. Midnight blue armour with a golden star on
+# the breast, a white cape scattered with golden stars and a sword of light
+# raised at +X. The comet is the crest: a golden star over the brow with its
+# tail streaming back. Cape and skirt end above z .27, below only boots. The
+# joint `ring` is a circle of six shooting stars, radius .75, lying in the
+# plane Z=0 around the origin; seen from above they fly counter-clockwise.
+def navy(m) = m | mat("midnight blue", color=(.17,.24,.64), metallic=.45, roughness=.4)
+def blue(m) = m | mat("midnight blue lit", color=(.3,.42,.92), metallic=.45, roughness=.4)
+def gold(m) = m | mat("star gold", color=(1,.8,.27), metallic=.6, roughness=.3)
+def white(m) = m | mat("white cape", color=(.98,.99,1), roughness=.85)
+def light(m) = m | mat("starlight", color=(1,.92,.5), emissive=(.9,.75,.3))
+def blade(m) = m | mat("sword of light", color=(.62,.93,1), emissive=(.5,.85,1))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+# Upright stars facing -Y: five points and four.
+def star5(r,t) = extrude2d([(0,r),(-.235*r,.324*r),(-.951*r,.309*r),(-.38*r,-.124*r),(-.588*r,-.809*r),(0,-.4*r),(.588*r,-.809*r),(.38*r,-.124*r),(.951*r,.309*r),(.235*r,.324*r)],0,t) | rot(90,0,0)
+def star4(r,t) = extrude2d([(0,r),(-.24*r,.24*r),(-r,0),(-.24*r,-.24*r),(0,-r),(.24*r,-.24*r),(r,0),(.24*r,.24*r)],0,t) | rot(90,0,0)
+
+root__boots = blue(box(.2,.32,.3) | rot(0,0,8) | move(.17,-.02,.15) | mirror(x))
+root__skirt = navy(cone(.42,.3,.32,segs=6) | scale(1,.82,1) | move(0,.0,.43))
+root__belt = gold(cone(.33,.33,.08,segs=6) | scale(1,.82,1) | move(0,.0,.6))
+root__chest = navy(cone(.3,.4,.4,segs=6) | scale(1,.72,1) | move(0,.0,.82))
+root__star = gold(star5(.22,.06) | rot(-14,0,0) | move(0,-.27,.84))
+root__shoulders = blue(cone(.23,.12,.2,segs=5) | rot(0,34,0) | move(.42,.0,1.0) | mirror(x))
+root__arms = navy(limb(.12,.1,4,.44,.0,.92,.6,-.24,.78) | add(limb(.12,.1,4,-.44,.0,.92,-.54,-.2,.66)))
+root__fists = gold(box(.17,.17,.17,at=[(.61,-.3,.76),(-.55,-.26,.6)]))
+# Helmet with a slit of light and the comet.
+root__helmet = navy(revolve([(.2,-.075),(.24,.12),(.2,.3),(0,.38)],segs=6) | move(0,-.03,1.08))
+root__brim = gold(cone(.262,.245,.05,segs=6) | move(0,-.03,1.27))
+root__slit = blade(box(.27,.05,.06) | move(0,-.23,1.19))
+root__comet = light(star4(.24,.06) | rot(-44,0,0) | move(0,-.19,1.46))
+root__tail = white(sweep([(-.11,-.03),(.11,-.03),(.11,.03),(-.11,.03)],[(0,-.2,1.44),(0,.22,1.54),(0,.74,1.26)],scale_end=.12))
+root__streaks = gold(limb(.055,0,4,.12,-.1,1.49,.26,.46,1.4) | mirror(x))
+# Cape in two folds, with stars.
+root__cape = white(sheet([[(-.38,.2,1.06),(0,.25,1.13),(.38,.2,1.06)],[(-.47,.36,.72),(0,.44,.74),(.47,.36,.72)],[(-.56,.52,.3),(0,.64,.32),(.56,.52,.3)]],t=.03))
+root__capeStar = gold(star4(.2,.05) | rot(0,0,180) | rot(26,0,0) | move(.0,.47,.72))
+def spark(px,py,pz) = cone(.1,0,.05,segs=4) | rot(-66,0,0) | move(px,py,pz)
+root__sparks = gold(spark(-.36,.51,.47) | add(spark(.36,.51,.47)))
+# Sword of light, leaning out and back so that its flat side faces the camera.
+def draw(m) = m | rot(0,30,0) | rot(-22,0,0) | move(.61,-.33,.76)
+root__blade = blade(draw(extrude2d([(-.07,.12),(.07,.12),(.09,.78),(0,1.0),(-.09,.78)],-.02,.02) | rot(90,0,0)))
+root__guard = gold(draw(box(.32,.09,.08) | move(0,0,.13)))
+
+# Six shooting stars; each has a golden head with two side points and trails a long tail.
+def turn(m,a) = m | rot(0,0,a)
+def six(m) = m | add(turn(m,60)) | add(turn(m,120)) | add(turn(m,180)) | add(turn(m,240)) | add(turn(m,300))
+ring__tails = blade(six(limb(.1,0,4,.75,-.03,0,.7,-.42,0)))
+ring__heads = light(six(limb(.085,0,3,.75,.0,0,.74,.22,0)))
+ring__sides = light(six(extrude2d([(.57,-.05),(.93,-.05),(.75,.06)],-.02,.02)))

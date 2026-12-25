@@ -1,0 +1,31 @@
+# title 运兵飞艇 / Troop Airship
+# Stout airship full of soldiers, 1.7 m tall and 2.1 m long. Only `body`,
+# centred on the origin, flying towards -Y: a fat balloon in red and cream
+# gores with golden ribs, under it a wooden boat with five helmets peeping
+# over its rail, a rudder behind and a lantern fore and aft.
+def red(m) = m | mat("barge red", color=(.9,.2,.18), roughness=.7)
+def cream(m) = m | mat("barge cream", color=(1,.93,.76), roughness=.75)
+def gold(m,f="all") = m | mat("barge gold", color=(1,.74,.2), metallic=.5, roughness=.4, faces=f)
+def wood(m) = m | mat("barge wood", color=(.66,.42,.22), roughness=.85)
+def dwood(m) = m | mat("barge dark wood", color=(.42,.25,.15), roughness=.85)
+def deck(m) = m | mat("barge deck", color=(.87,.63,.36), roughness=.85, faces="top")
+def steel(m) = m | mat("barge helmets", color=(.62,.72,.86), metallic=.5, roughness=.4)
+def skin(m) = m | mat("barge faces", color=(.98,.77,.6), roughness=.8)
+def lamp(m) = m | mat("barge lanterns", color=(1,.85,.35), emissive=(1,.75,.2))
+def gore(a) = revolve([(0,-.76),(.26,-.64),(.46,-.3),(.5,.1),(.36,.5),(.14,.72),(0,.78)],segs=6) | rot(0,0,a) | rot(90,0,0) | scale(1,1,1.05) | move(0,.02,.34)
+
+# Golden caps at both ends of the balloon.
+body__red = gold(red(gore(0)),"cap")
+body__cream = gold(cream(gore(30)),"cap")
+body__hoops = gold(cone(.485,.51,.07,segs=12) | rot(90,0,0) | scale(1,1,1.05) | move(0,.16,.34) | add(cone(.45,.42,.07,segs=12) | rot(90,0,0) | scale(1,1,1.05) | move(0,-.4,.34)))
+body__hull = wood(cone(.3,.5,.34,segs=6) | rot(0,0,30) | scale(.66,1.7,1) | move(0,0,-.68))
+body__rail = deck(dwood(cone(.52,.52,.07,segs=6)) | rot(0,0,30) | scale(.68,1.7,1) | move(0,0,-.49))
+def soldier(px,py) = cone(.1,.085,.12,segs=5) | move(px,py,-.4)
+def helmet(px,py) = revolve([(.135,0),(.105,.085),(0,.14)],segs=6) | move(px,py,-.325)
+body__faces = skin(soldier(0,-.66) | add(soldier(.24,-.3)) | add(soldier(-.24,-.3)) | add(soldier(.24,.28)) | add(soldier(-.24,.28)))
+body__helmets = steel(helmet(0,-.66) | add(helmet(.24,-.3)) | add(helmet(-.24,-.3)) | add(helmet(.24,.28)) | add(helmet(-.24,.28)))
+body__plumes = red(cone(.035,0,.11,segs=3,at=[(0,-.66,-.15),(.24,-.3,-.15),(-.24,-.3,-.15),(.24,.28,-.15),(-.24,.28,-.15)]))
+body__rudder = red(extrude2d([(0,-.18),(.24,-.24),(.3,.1),(.05,.14)],-.02,.02) | rot(90,0,0) | rot(0,0,90) | move(0,.82,-.55))
+body__arms = dwood(box(.035,.26,.035,at=[(0,-.86,-.46),(0,.8,-.4)]))
+body__lamps = lamp(cone(.05,.06,.1,segs=5,at=[(0,-.94,-.42),(0,.88,-.36)]))
+body__ropes = dwood(cyl(.018,.4,segs=3) | rot(0,-14,0) | move(.3,-.42,-.3) | add(cyl(.018,.4,segs=3) | rot(0,-14,0) | move(.3,.42,-.3)) | mirror(x))

@@ -1,0 +1,32 @@
+# title 借力行者 / Force Borrower
+# Old master who gives every blow back, 1.25 m to the knot of his hair. His sleeves
+# draw a circle, a bronze coil spring is wound three times round his body.
+# Metres, Z up, facing -Y, feet on Z=0. Only trouser legs and sandals below Z=.23.
+def sky(m) = m | mat("pale blue silk", color=(.62,.85,1), roughness=.85)
+def blue(m) = m | mat("deep blue robe", color=(.2,.4,.72), roughness=.9)
+def bronze(m) = m | mat("spring bronze", color=(.89,.54,.22), metallic=.6, roughness=.35)
+def white(m) = m | mat("white beard", color=(1,1,1), roughness=.9)
+def whiteOn(m,f) = m | mat("white beard", color=(1,1,1), roughness=.9, faces=f)
+def straw(m) = m | mat("straw", color=(.95,.8,.42), roughness=.9)
+def skin(m) = m | mat("skin", color=(1,.78,.6), roughness=.8)
+def dark(m) = m | mat("eye", color=(.2,.15,.2), roughness=.6)
+def diamond(rx,ry) = [(rx*cos(pi*i/2), ry*sin(pi*i/2)) for i in range(4)]
+# White hair on the three facets at the back of a six-sided head.
+def nape(m) = whiteOn(whiteOn(whiteOn(m,"back") | rot(0,0,60),"back") | rot(0,0,-120),"back") | rot(0,0,60)
+
+root__sandals = straw(cone(.19,0,.15,segs=4) | rot(0,0,45) | scale(.72,1.15,1) | move(.16,-.06,.075) | mirror(x))
+root__legs = blue(cone(.15,0,.62,segs=4) | rot(0,0,45) | move(.15,0,.37) | mirror(x))
+root__robe = blue(revolve([(.27,.24),(.26,.6),(0,.96)],segs=6) | scale(1,.9,1) | move(0,.02,0))
+root__spring = bronze(sweep([(.05,0),(-.025,.04),(-.025,-.04)], [(.39*cos(2*pi*i/6),.37*sin(2*pi*i/6),.022*i) for i in range(19)]) | rot(0,-12,0) | move(0,.03,.35))
+# Arms held as if around a great ball: two curved sleeves that widen towards the hands.
+root__sleeveR = sky(sweep(diamond(.085,.09), bezier([(.12,.02,.78),(.46,.08,.8),(.62,-.5,.64),(.2,-.56,.56)],segs=4), scale_end=1.8))
+root__sleeveL = sky(sweep(diamond(.085,.09), bezier([(-.12,.02,.78),(-.46,.1,.86),(-.64,-.46,.96),(-.22,-.56,.96)],segs=4), scale_end=1.8))
+root__handR = skin(cone(.095,.055,.3,segs=3) | rot(0,-90,0) | rot(0,0,8) | move(.12,-.575,.56))
+root__handL = skin(cone(.095,.055,.3,segs=3) | rot(0,90,0) | rot(0,0,-12) | move(-.13,-.58,.95))
+root__head = nape(skin(cone(.17,.15,.28,segs=6))) | scale(1.15,1,1) | move(0,-.06,.94)
+root__hair = white(revolve([(.205,0),(.205,.1),(0,.25)],segs=6) | scale(1.13,1,1) | rot(-24,0,0) | move(0,-.02,1.0))
+root__bun = white(cone(.085,0,.08,segs=4) | move(0,0,.04) | add(cone(0,.085,.08,segs=4) | move(0,0,-.04)) | move(0,.08,1.21))
+root__beard = white(cone(0,.13,.42,segs=4) | rot(-14,0,0) | move(0,-.22,.7))
+root__tashR = white(cone(.045,0,.24,segs=3) | rot(0,122,0) | move(.1,-.235,.88))
+root__tashL = white(cone(.045,0,.24,segs=3) | rot(0,-122,0) | move(-.1,-.235,.88))
+root__eyes = dark(cone(.04,0,.03,segs=3) | rot(90,0,0) | rot(0,-90,0) | move(.064,-.21,.985) | mirror(x))

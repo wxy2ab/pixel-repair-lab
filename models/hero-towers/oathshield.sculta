@@ -1,0 +1,44 @@
+# title 誓约巨盾 / Oath Shield
+# The hero's oath in gold: a gigantic kite shield driven into the ground, 2.2 m to
+# the gem on its crest and 1.3 m wide. Metres, Z up, face towards -Y, tip in the
+# earth at Z=0. It leans back ten degrees, so that the sun looks up at the camera.
+def gold(m) = m | mat("oath gold", color=(1,.76,.24), metallic=.6, roughness=.35)
+def goldOn(m,f) = m | mat("oath gold", color=(1,.76,.24), metallic=.6, roughness=.35, faces=f)
+def deep(m) = m | mat("oath old gold", color=(.95,.56,.13), metallic=.6, roughness=.4)
+def edge(m) = m | mat("oath light", color=(1,.92,.6), emissive=(.4,.34,.18))
+def whiteOn(m,f) = m | mat("oath white", color=(1,.99,.95), roughness=.5, faces=f)
+def blueOn(m,f) = m | mat("oath blue", color=(.14,.38,.92), roughness=.5, faces=f)
+def gem(m) = m | mat("oath gem", color=(.4,.95,1), emissive=(.3,.5,.55))
+def earth(m) = m | mat("oath earth", color=(.58,.4,.27), roughness=1)
+
+# Half an outline from tip to crest, q=1 right and q=-1 left.
+def outer(q) = [(0,0),(q*.36,.72),(q*.63,1.38),(q*.67,2.08),(q*.3,1.99),(0,2.16)]
+def middle(q) = [(0,.17),(q*.315,.77),(q*.56,1.38),(q*.585,1.965),(q*.275,1.9),(0,2.05)]
+def inner(q) = [(0,.4),(q*.25,.83),(q*.44,1.38),(q*.455,1.81),(q*.225,1.76),(0,1.89)]
+# A slab whose front lies y in front of the middle; it folds back from the keel.
+def lean(m) = m | rot(-10,0,0)
+def slab(p,q,y,t) = extrude2d(p,0,t) | rot(90,0,0) | move(0,t,0) | rot(0,0,13*q) | move(0,-y,0)
+root__rimR = lean(blueOn(goldOn(edge(slab(outer(1),1,.05,.1)),"front"),"back"))
+root__rimL = lean(blueOn(goldOn(edge(slab(outer(-1),-1,.05,.1)),"front"),"back"))
+root__borderR = lean(blueOn(gold(slab(middle(1),1,.085,.05)),"front"))
+root__borderL = lean(blueOn(gold(slab(middle(-1),-1,.085,.05)),"front"))
+root__faceR = lean(whiteOn(gold(slab(inner(1),1,.12,.05)),"front"))
+root__faceL = lean(whiteOn(gold(slab(inner(-1),-1,.12,.05)),"front"))
+
+# The sun: a faceted boss and twelve ridged rays.
+def sun(m) = lean(m | move(0,-.12,1.37))
+def ray(a,r,l) = sun(cone(r,0,l,segs=3) | rot(0,0,90) | move(0,0,l/2+.12) | rot(0,a,0))
+root__boss = sun(gold(cone(.21,0,.13,segs=8) | rot(90,0,0) | move(0,-.065,0)))
+root__rayTop = gold(ray(0,.085,.34))
+root__rayTip = gold(ray(180,.085,.52))
+root__raysA = gold(ray(60,.085,.3) | add(ray(-60,.085,.3)))
+root__raysB = gold(ray(120,.085,.3) | add(ray(-120,.085,.3)))
+root__raysC = deep(ray(30,.075,.24) | add(ray(-30,.075,.24)))
+root__raysD = deep(ray(90,.075,.24) | add(ray(-90,.075,.24)))
+root__raysE = deep(ray(150,.075,.26) | add(ray(-150,.075,.26)))
+
+root__gem = lean(gem(cone(.09,0,.12,segs=4) | move(0,0,.06) | add(cone(0,.09,.12,segs=4) | move(0,0,-.06)) | move(0,-.02,2.18)))
+# On the back a brace along the keel and the bar that the arm goes through.
+root__spine = lean(gold(cone(.05,.08,1.6,segs=3) | rot(0,0,90) | move(0,.05,1.2)))
+root__bar = lean(gold(cone(.065,.065,.92,segs=3) | rot(0,0,90) | rot(0,90,0) | move(0,.155,1.42)))
+root__mound = earth(cone(.33,0,.24,segs=6) | scale(1.1,.8,1) | move(0,.0,.12))

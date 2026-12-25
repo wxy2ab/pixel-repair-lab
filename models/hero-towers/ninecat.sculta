@@ -1,0 +1,39 @@
+# title 九命猫妖 / Nine-Lives Cat
+# Slinky spirit cat, 0.95 m to the tips of its tails, 0.76 m to the ears.
+# Metres, Z up, facing -Y, paws on Z=0. Five upright tails open like a fan
+# behind it, each with a teal flame at the end for a life it has left. White
+# coat with orange patches, big ears and a red collar with a golden bell.
+# Below z .28 there are only legs: the front pair at y -.17, the back at .2.
+def white(m) = m | mat("cat white", color=(1,.98,.95), roughness=.85)
+def orange(m) = m | mat("cat orange", color=(1,.54,.12), roughness=.85)
+def pink(m) = m | mat("cat pink", color=(1,.55,.6), roughness=.7, faces="front")
+def red(m) = m | mat("cat collar", color=(.88,.12,.16), roughness=.7)
+def gold(m) = m | mat("cat bell", color=(1,.78,.2), metallic=.5, roughness=.35)
+def teal(m) = m | mat("life flame", color=(.12,.88,.78), emissive=(.1,.7,.6))
+def dark(m) = m | mat("cat pupils", color=(.2,.16,.26), roughness=.5)
+def fwd(m) = m | rot(90,0,0)
+
+root__legs = white(cone(.05,.065,.32,segs=4) | rot(0,0,45) | rot(-10,0,0) | move(.08,-.18,.165) | add(cone(.05,.075,.32,segs=4) | rot(0,0,45) | rot(12,0,0) | move(.085,.2,.165)) | mirror(x))
+root__body = white(fwd(revolve([(.09,0),(.145,.14),(.115,.56)],segs=6)) | rot(-4,0,0) | move(0,.32,.36))
+root__patches = orange(cone(.12,0,.05,segs=5) | scale(1,1.4,1) | move(-.01,.13,.505) | add(cone(.1,0,.05,segs=5) | rot(0,60,0) | move(.128,-.06,.42)))
+root__collar = red(fwd(cone(.155,.145,.065,segs=6)) | rot(-28,0,0) | move(0,-.23,.45))
+root__bell = gold(cone(.075,0,.12,segs=5) | move(0,-.36,.35))
+# Wide head whose flat face looks up a little.
+def head(m) = m | rot(-14,0,0) | move(0,-.27,.55)
+root__head = white(head(fwd(revolve([(.12,0),(.2,.08),(.155,.2)],segs=6)) | scale(1,1,.86) | move(0,.03,0)))
+root__cap = orange(head(cone(.1,0,.045,segs=5) | scale(.9,1,1) | rot(0,28,0) | move(.075,-.06,.135)))
+root__muzzle = white(head(cone(.085,0,.08,segs=4) | rot(0,0,45) | scale(1.2,.8,1) | rot(90,0,0) | move(0,-.195,-.05)))
+root__nose = red(head(cone(.028,0,.03,segs=3) | rot(0,0,-90) | rot(90,0,0) | move(0,-.225,-.02)))
+def eyes(r,out) = head(cone(r,0,.05,segs=4) | rot(90,0,0) | move(.082,-.17-out,.035) | mirror(x))
+root__eyes = teal(eyes(.062,.01))
+root__pupils = dark(head(cone(.045,0,.03,segs=4) | scale(.4,1,1) | rot(90,0,0) | move(.08,-.2,.035) | mirror(x)))
+def ear(s) = head(extrude2d([(-.095*s,0),(.08*s,0),(.03*s,.21)],-.022,.022) | rot(90,0,0) | rot(0,14*s,12*s) | move(.115*s,-.04,.08))
+root__earR = pink(orange(ear(1)))
+root__earL = pink(white(ear(-1)))
+# Five tails: swung back from the rump, then up, opening like a fan.
+def tail(ax,ay,az,bx,by,bz) = sweep([(-.035,-.02),(.035,-.02),(0,.04)],[(ax*.3,.31,.41),(ax,ay,az),(bx,by,bz)],scale_end=1.3)
+root__tail1 = orange(tail(0,.46,.56,0,.42,.79))
+root__tail2 = white(tail(.16,.45,.54,.2,.41,.76) | mirror(x))
+root__tail3 = orange(tail(.28,.42,.45,.39,.39,.62) | mirror(x))
+def flame(px,pz,a) = cone(.075,0,.23,segs=4) | rot(0,a,0) | move(px,.41,pz)
+root__flames = teal(flame(0,.86,0) | add(flame(.22,.83,10) | mirror(x)) | add(flame(.45,.68,30) | mirror(x)))

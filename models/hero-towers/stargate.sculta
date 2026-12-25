@@ -1,0 +1,29 @@
+# title 星界之门 / Star Gate
+# The heroes' gate to the astral realm: nine violet stones set in a ring, eight golden
+# stars on them and two crystal horns on top. Metres, Z up, plane towards -Y, 2.2 m
+# to the tips of the horns, low step on Z=0. The opening is empty: radius .82, its
+# middle at Z=1.0, stones .28 to .32 deep.
+def stone(m) = m | mat("astral stone", color=(.46,.27,.8), roughness=.85)
+def stoneB(m) = m | mat("astral stone light", color=(.63,.43,.96), roughness=.85)
+def step(m) = m | mat("astral step", color=(.36,.24,.6), roughness=.9)
+def stepOn(m,f) = m | mat("astral step tread", color=(.56,.44,.8), roughness=.9, faces=f)
+def gold(m) = m | mat("astral gold", color=(1,.82,.26), metallic=.6, roughness=.35)
+def crystal(m) = m | mat("astral crystal", color=(.62,.97,1), metallic=.4, roughness=.2)
+def arc(r,a) = (r*sin(rad(a)), r*cos(rad(a)))
+# One voussoir from angle a to b (degrees from the top), r0 to r1, d deep to either side.
+def block(a,b,r1,d) = extrude2d([arc(.82,a+.4),arc(r1,a+.4),arc(r1,(a+b)/2),arc(r1,b-.4),arc(.82,b-.4),arc(.82,(a+b)/2)],-d,d) | rot(90,0,0) | move(0,0,1.0)
+root__stonesA = stone(block(0,36,1.0,.14) | add(block(72,108,1.0,.14)) | add(block(-72,-36,1.0,.14)) | add(block(-144,-108,1.0,.14)))
+root__stonesB = stoneB(block(-36,0,1.03,.16) | add(block(36,72,1.03,.16)) | add(block(108,144,1.03,.16)) | add(block(-108,-72,1.03,.16)))
+root__sill = stone(block(144,216,.99,.14))
+# Every upright stone carries a star of two crossed lozenges.
+def set(m,a,y) = m | rot(90,0,0) | move(0,0,.93) | rot(0,a,0) | move(0,-y,1.0)
+def long(a,y) = set(cone(.14,0,.09,segs=4) | scale(.42,1,1),a,y)
+def wide(a,y) = set(cone(.15,0,.09,segs=4) | scale(1,.42,1),a,y)
+root__starsA = gold(long(18,.17) | add(long(90,.17)) | add(long(-54,.17)) | add(long(-126,.17)))
+root__starsB = gold(long(-18,.19) | add(long(54,.19)) | add(long(126,.19)) | add(long(-90,.19)))
+root__starsC = gold(wide(18,.17) | add(wide(90,.17)) | add(wide(-54,.17)) | add(wide(-126,.17)))
+root__starsD = gold(wide(-18,.19) | add(wide(54,.19)) | add(wide(126,.19)) | add(wide(-90,.19)))
+def horn() = crystal(sweep([(.13,0),(-.065,.113),(-.065,-.113)], [(.26,0,1.9),(.58,0,1.98),(.72,0,2.2)], scale_end=.08))
+root__hornR = horn()
+root__hornL = horn() | scale(-1,1,1)
+root__step = stepOn(step(box(1.42,.7,.17) | move(0,0,.085)),"top")

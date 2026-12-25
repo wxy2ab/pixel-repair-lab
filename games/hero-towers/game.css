@@ -102,14 +102,18 @@ button.slot:hover { background:#283f61 }
 .campaign,.setup { width:min(100%,1700px); margin:auto; display:grid; grid-template-columns:minmax(0,1fr) clamp(325px,28vw,430px); align-items:center; gap:2vw }
 .campaign { flex:1; min-height:0 }
 .routes { position:absolute; inset:0; width:100%; fill:none; stroke-linecap:round; pointer-events:none }
-.continent button { position:absolute; z-index:1; transform:translate(-50%,-50%); width:clamp(26px,6.1%,66px);
+.continent button { --tone:brightness(1); --glow:drop-shadow(0 2px 2px #130914b3);
+  position:absolute; z-index:1; transform:translate(-50%,-50%); width:clamp(26px,6.1%,66px);
   aspect-ratio:1; display:grid; place-items:center; border-radius:50%; transition:transform .2s ease-out }
-.continent button svg { display:block; width:100%; overflow:visible; filter:drop-shadow(0 2px 2px #130914b3); pointer-events:none }
+.continent button svg { display:block; width:100%; overflow:visible; filter:var(--tone) var(--glow); pointer-events:none }
+/* Colour is earned: a place nobody has beaten yet is grey, and darker still while the way there is closed. The rider shows where the campaign stands. */
+.continent button[data-state=open]:not([aria-current]) { --tone:grayscale(1) brightness(1.02) }
+.continent button[data-state=locked] { --tone:grayscale(1) brightness(.7) }
 .continent .beacon[aria-current] { width:8%; z-index:2 }
 .beacon[aria-current] svg { animation:canter 1.4s ease-in-out infinite alternate }
 .continent button:is([aria-pressed=true],[aria-current],:hover,:focus-visible) { z-index:3; transform:translate(-50%,-50%) scale(1.14) }
 .continent button:is([aria-pressed=true],[aria-current],:hover,:focus-visible)::before { position:absolute; inset:-24%; z-index:-1; content:""; pointer-events:none }
-.continent button:is([aria-pressed=true],[aria-current],:hover,:focus-visible) svg { filter:drop-shadow(0 0 2px #fffdc8) drop-shadow(0 2px 2px #4d1402) }
+.continent button:is([aria-pressed=true],[aria-current],:hover,:focus-visible) { --glow:drop-shadow(0 0 2px #fffdc8) drop-shadow(0 2px 2px #4d1402) }
 .continent .pointer { position:absolute; top:-29%; width:44%; aspect-ratio:1.4; pointer-events:none;
   filter:drop-shadow(0 1px 1px #562519) drop-shadow(0 0 3px #ffce39) }
 .pointer::before { display:block; content:""; width:100%; height:100%; clip-path:polygon(0 0,50% 20%,100% 0,50% 100%); background:linear-gradient(#fff9b1,#ffae19) }
@@ -125,8 +129,7 @@ button.slot:hover { background:#283f61 }
 .star-legend .ht-star { font-size:1.35em }
 .star-legend b { color:#fcd984 }
 .continent .quest-pin,.continent .quest-sealed { width:clamp(26px,5.6%,57px) }
-.continent .quest-pin[data-state=open] svg { filter:drop-shadow(0 0 2px white) drop-shadow(0 0 6px #ffbd39) drop-shadow(0 2px 2px #191022) }
-.continent .quest-sealed[data-state=locked] svg { filter:grayscale(.95) brightness(.74) drop-shadow(0 2px 2px #0a0b14) }
+.continent .quest-pin[data-state=open] { --glow:drop-shadow(0 0 2px white) drop-shadow(0 0 6px #ffbd39) drop-shadow(0 2px 2px #191022) }
 @keyframes canter { to { transform:translateY(-5%) rotate(-3deg) } }
 .route-tabs { display:flex; gap:4px; margin-bottom:12px; background:#09192c; border-radius:8px; padding:3px }
 .route-tabs button { position:relative; display:flex; justify-content:center; align-items:center; gap:5px; flex:1; min-height:40px; font-size:15px;

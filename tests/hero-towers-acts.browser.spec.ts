@@ -82,10 +82,12 @@ test('late in the campaign the drums give war orders by button and by key', asyn
   await game.getByRole('button', { name: '继续', exact: true }).click({ timeout: 120_000 })
   const bar = game.getByRole('group', { name: '战令' }), ready = bar.locator('button[data-ready]')
   await expect(bar.locator('button')).toHaveCount(e.drums!.size)
-  const before = await ready.count()
+  // The battle goes on, and other drums fill up meanwhile. The one that was beaten has to start over.
+  const names = () => ready.evaluateAll(all => all.map(b => b.getAttribute('aria-label'))), had = await names()
+  expect(had.length).toBeGreaterThan(1)
   await game.locator('canvas').focus()
   await page.keyboard.press('q')
-  await expect(ready).toHaveCount(before - 1)
+  await expect.poll(async () => { const now = await names(); return had.filter(name => !now.includes(name)).length }).toBe(1)
   await expect(bar.locator('.ht-apm b')).not.toHaveText('0')
 })
 

@@ -1,0 +1,47 @@
+# title 回声武僧 / Echo Monk
+# Fighting monk who carries his thunder with him: a bronze gong a metre wide
+# hangs in a frame on his back, 1.55 m to its upper beam. Metres, Z up,
+# facing -Y, feet on Z=0. Bare tanned arms, wine-red robe, saffron sash and
+# headband, black goatee; one wrapped fist is thrust far forward, the other
+# drawn back to the hip. The gong stands upright, so it shows from above and
+# behind and rises like a halo in front. Below z .3 there are only legs.
+def wine(m) = m | mat("wine robe", color=(.68,.1,.22), roughness=.8)
+def dusk(m) = m | mat("wine robe shade", color=(.48,.07,.18), roughness=.85)
+def saffron(m) = m | mat("saffron sash", color=(1,.68,.12), roughness=.8)
+def skin(m) = m | mat("tanned skin", color=(.88,.58,.38), roughness=.7)
+def lit(m) = m | mat("tanned skin lit", color=(1,.72,.5), roughness=.7)
+def white(m) = m | mat("eyes", color=(1,.97,.9), roughness=.5)
+def dark(m) = m | mat("goatee", color=(.24,.15,.18), roughness=.8)
+def bronze(m) = m | mat("gong bronze", color=(1,.69,.29), metallic=.6, roughness=.3)
+def rust(m) = m | mat("gong rim", color=(.76,.4,.17), metallic=.55, roughness=.4)
+def boss(m) = m | mat("gong heart", color=(1,.86,.42), emissive=(.6,.42,.12))
+def wood(m) = m | mat("gong frame", color=(.42,.2,.14), roughness=.85)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__legs = dusk(limb(.15,.18,4,.24,-.0,.08,.17,.03,.4) | mirror(x))
+root__feet = skin(box(.19,.3,.1) | rot(0,0,14) | move(.26,-.05,.05) | mirror(x))
+root__skirt = wine(cone(.4,.31,.26,segs=5) | rot(0,0,90) | scale(1,.88,1) | move(0,.03,.43))
+root__sash = saffron(cone(.32,.32,.12,segs=5) | rot(0,0,-90) | scale(1,.85,1) | move(0,.02,.58))
+root__torso = wine(cone(.26,.42,.42,segs=6) | scale(1,.72,1) | rot(6,0,0) | move(0,0,.82))
+root__chest = lit(extrude2d([(-.17,.2),(.17,.2),(0,-.16)],0,.05) | rot(90,0,0) | rot(20,0,0) | move(0,-.2,.84))
+# Right arm thrust forward, left fist drawn back to the hip.
+root__right = skin(limb(.15,.12,4,.38,-.02,.98,.33,-.5,.95))
+root__upper = skin(limb(.15,.12,4,-.4,.0,.98,-.56,.12,.74))
+root__fore = skin(limb(.13,.12,4,-.56,.14,.76,-.42,-.18,.66))
+root__wrap = saffron(box(.22,.16,.22) | rot(-4,0,-6) | move(.32,-.5,.95))
+root__fists = lit(box(.29,.25,.28) | rot(-6,0,-6) | move(.3,-.7,.96) | add(box(.22,.2,.21) | rot(0,0,24) | move(-.39,-.27,.65)))
+root__head = skin(revolve([(.15,-.04),(.21,.1),(.18,.27),(0,.35)],segs=6) | move(0,-.12,1.05))
+root__band = saffron(cone(.222,.21,.06,segs=6) | move(0,-.12,1.23))
+root__eyes = white(extrude2d([(.035,.0),(.13,.0),(.12,.055)],0,.04) | rot(90,0,0) | move(0,-.268,1.145) | mirror(x))
+root__brows = dark(extrude2d([(.02,-.02),(.15,.035),(.03,.03)],0,.05) | rot(90,0,0) | move(0,-.27,1.18) | mirror(x))
+root__goatee = dark(extrude2d([(-.09,.05),(.09,.05),(0,-.17)],0,.07) | rot(90,0,0) | rot(-8,0,0) | move(0,-.26,1.06))
+# The gong in its frame.
+def hang(m) = m | rot(8,0,0) | move(0,.34,.97)
+root__gongRim = rust(hang(cyl(.52,.09,segs=8) | rot(0,0,22.5) | rot(90,0,0)))
+root__gong = bronze(hang(cyl(.45,.13,segs=8) | rot(0,0,22.5) | rot(90,0,0)))
+root__heart = boss(hang(cone(.18,.1,.07,segs=5) | rot(-90,0,0) | move(0,.095,0)))
+root__posts = wood(hang(box(.07,.08,1.06) | move(.5,0,0) | mirror(x)))
+root__beam = wood(hang(extrude2d([(-.66,.09),(-.52,-.04),(.52,-.04),(.66,.09),(.5,.04),(-.5,.04)],-.05,.05) | rot(90,0,0) | move(0,0,.5)))

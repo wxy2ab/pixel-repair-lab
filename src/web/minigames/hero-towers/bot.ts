@@ -26,7 +26,8 @@ export interface BotResult {
 /** What the autopilot looks after: everything, only towers (with pads and jams), or only the hero (with walls). */
 export type BotMode = 'all' | 'towers' | 'hero'
 /** Skills worth points first: damage the hero aims, then crowd control, summons, then the rest. */
-const SKILL_PRIORITY: Record<string, number> = { strike: 0, chain: 0, line: 1, nova: 1, zone: 2, summon: 3, turret: 3, mark: 4, warp: 4, rally: 4, overclock: 4, dragon: 5 }
+const SKILL_PRIORITY: Record<string, number> = { strike: 0, chain: 0, line: 1, nova: 1, zone: 2, summon: 3, turret: 3, mark: 4, warp: 4, rally: 4, overclock: 4, dragon: 5,
+  charge: 1, stampede: 0, patrol: 0, flash: 0, freeze: 1, gale: 1, mines: 1, lances: 1, fate: 1, detonate: 2, convert: 2, falcon: 2, bulwark: 2, risen: 3, gate: 3, bear: 3, hymn: 3 }
 
 export class Bot {
   mode: BotMode = 'all'
@@ -259,7 +260,7 @@ export class Bot {
   private heroic() {
     const e = this.engine
     const h = e.hero
-    const skills = [...h.def.skills].sort((a, b) => SKILL_PRIORITY[HERO_SKILLS[a].effect.kind] - SKILL_PRIORITY[HERO_SKILLS[b].effect.kind])
+    const skills = [...e.kit].sort((a, b) => SKILL_PRIORITY[HERO_SKILLS[a].effect.kind] - SKILL_PRIORITY[HERO_SKILLS[b].effect.kind])
     for (const id of skills) {
       while (h.points > 0 && (h.ranks[id] ?? 0) < HERO_SKILLS[id].maxRank && e.upgradeHeroSkill(id)) { /* spend */ }
     }
@@ -292,7 +293,8 @@ export class Bot {
       const road = projectOnPath(e.paths[front.path], front.x, front.z)
       return samplePath(e.paths[front.path], Math.min(e.paths[front.path].length - 1, road.along + 2))
     }
-    for (const id of h.def.skills) {
+    const close = (r: number) => alive.filter(x => Math.hypot(x.x - h.unit.x, x.z - h.unit.z) < r)
+    for (const id of e.kit) {
       if (!e.skillReady(id)) continue
       const fx = HERO_SKILLS[id].effect
       switch (fx.kind) {
@@ -329,6 +331,55 @@ export class Bot {
           break
         case 'warp':
           if (boss || alive.length >= 20) e.castSkill(id)
+          break
+        case 'charge':
+          // It ends in the middle of them, so not with one foot in the grave.
+          if (count >= 3 && !cluster.def.flying && h.unit.hp > h.unit.maxHp * .35 && Math.hypot(cluster.x - h.unit.x, cluster.z - h.unit.z) < fx.len + .5) e.castSkill(id, cluster.x, cluster.z)
+          break
+        case 'bulwark':
+          if (close(fx.r + 2).filter(x => !x.def.flying).length >= 5 || (h.unit.hp < h.unit.maxHp * .4 && close(2.5).length)) e.castSkill(id)
+          break
+        case 'flash':
+          if (close(fx.reach).length >= 4 || (lead && close(fx.reach).includes(lead))) e.castSkill(id)
+          break
+        case 'detonate':
+          if (alive.filter(x => x.burnT > .5).length >= 5 || (lead && lead.burnT > .5)) e.castSkill(id)
+          break
+        case 'gale':
+          if (close(7).length >= 4 || (lead && close(7).includes(lead))) e.castSkill(id)
+          break
+        case 'falcon':
+          if (boss || alive.filter(x => x.def.flying).length >= 3 || alive.length >= 12) e.castSkill(id)
+          break
+        case 'freeze':
+          if (count >= 4) e.castSkill(id, cluster.x, cluster.z)
+          break
+        case 'gate':
+          if (progress > .6 && !front.def.flying && alive.length >= 4) { const p = ahead(); e.castSkill(id, p.x, p.z) }
+          break
+        case 'mines':
+          if (progress > .35 && !front.def.flying) { const p = ahead(); e.castSkill(id, p.x, p.z) }
+          break
+        case 'convert': case 'risen':
+          if (count >= 4 && !cluster.def.flying) e.castSkill(id, cluster.x, cluster.z)
+          break
+        case 'hymn':
+          if (e.units.filter(a => !a.dead && Math.hypot(a.x - h.unit.x, a.z - h.unit.z) < fx.r).length >= 3 && close(fx.r + 1).length >= 4) e.castSkill(id, h.unit.x, h.unit.z)
+          break
+        case 'stampede': case 'patrol':
+          if (count >= 4 || (lead && fx.kind === 'patrol')) {
+            const road = projectOnPath(e.paths[cluster.path], cluster.x, cluster.z), p = samplePath(e.paths[cluster.path], Math.min(e.paths[cluster.path].length - 1, road.along + 3))
+            e.castSkill(id, p.x, p.z)
+          }
+          break
+        case 'bear':
+          if (h.unit.engaged.length && (alive.length >= 8 || boss)) e.castSkill(id)
+          break
+        case 'lances':
+          if (boss || alive.length >= 6) e.castSkill(id)
+          break
+        case 'fate':
+          if (count >= 4) e.castSkill(id, cluster.x, cluster.z)
           break
         case 'dragon':
           if ((boss || alive.length >= 12) && e.gold >= dragonCost(h.ranks.dragon ?? 1) + (this.mode === 'all' ? 120 : 0)) e.castSkill(id)

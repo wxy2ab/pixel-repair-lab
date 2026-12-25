@@ -1,0 +1,34 @@
+# title 禁咒碑 / Hushing Obelisk
+# Obelisk that walked off its hill, 1.95 m to the point. Metres, Z up, facing
+# -Y, four stub legs of stone on Z=0. A glowing orange sign stands on every
+# face, golden chains cross below it on all four sides and one long paper
+# seal hangs down the front. Only the legs are below z .24.
+def stone(m) = m | mat("hush stone", color=(.2,.62,.6), roughness=.85)
+def deep(m) = m | mat("hush stone shade", color=(.13,.43,.46), roughness=.9)
+def pale(m) = m | mat("hush stone light", color=(.44,.82,.76), roughness=.8)
+def gold(m) = m | mat("hush chain", color=(1,.77,.24), metallic=.6, roughness=.35)
+def paper(m) = m | mat("seal paper", color=(1,.95,.7), roughness=.9)
+def red(m) = m | mat("seal ink", color=(.88,.12,.1), roughness=.8)
+def glow(m) = m | mat("hush sign", color=(1,.52,.1), emissive=(1,.45,.06))
+def block(w0,w1,z0,z1) = cone(w0*sqrt(2),w1*sqrt(2),z1-z0,segs=4) | rot(0,0,45) | move(0,0,(z0+z1)/2)
+
+root__legs = deep(cone(.19,.16,.27,segs=4) | rot(0,0,45) | move(.21,-.21,.135) | add(cone(.19,.16,.27,segs=4) | rot(0,0,45) | move(.21,.21,.135)) | mirror(x))
+root__plinth = deep(block(.385,.36,.24,.4))
+root__shaft = stone(block(.31,.205,.4,1.56))
+root__collar = gold(block(.235,.245,1.54,1.62))
+root__point = pale(block(.225,0,1.62,1.95))
+# Each sign is cut from one bar that runs right through the shaft.
+def sign(d) = extrude2d([(0,.27),(.045,.14),(.165,0),(.045,-.14),(0,-.27),(-.045,-.14),(-.165,0),(-.045,.14)],-d,d,holes=[[(0,.085),(.07,0),(0,-.085),(-.07,0)]]) | rot(90,0,0) | move(0,0,1.24)
+root__signs = glow(sign(.262))
+root__sideSigns = glow(sign(.262) | rot(0,0,90))
+# Chains crossing on every face, a golden lock where they meet.
+def link(a) = cyl(.05,.61,segs=3) | rot(0,a,0) | move(0,-.288,.68)
+def all(m) = m | radial(4,r=0)
+root__chains = gold(all(link(67)))
+root__chains2 = gold(all(link(-67)))
+root__locks = gold(box(.16,.1,.2) | move(0,.31,.68) | add(box(.1,.16,.2) | move(.31,0,.68)) | add(box(.1,.16,.2) | move(-.31,0,.68)))
+# Paper seal over the crossing in front, its lower end curling up.
+root__seal = paper(extrude2d([(-.285,.99),(-.335,.66),(-.41,.33),(-.385,.33),(-.31,.66),(-.26,.99)],-.15,.15) | rot(90,0,90))
+def brush(m) = m | rot(90,0,0) | rot(-8.5,0,0) | move(0,-.325,.72)
+# The character for "stop", in red ink.
+root__ink = red(brush(extrude2d([(-.13,-.2),(.13,-.2),(.13,-.135),(.035,-.135),(.035,-.01),(.115,-.01),(.115,.055),(.035,.055),(.035,.2),(-.035,.2),(-.035,-.135),(-.075,-.135),(-.075,.05),(-.13,.05)],0,.03)))

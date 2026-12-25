@@ -1,0 +1,42 @@
+# title 宝箱怪 / Mimic
+# Treasure chest that grew two feet and an appetite, .85 m to the rim of its
+# raised lid. Metres, Z up, facing -Y, boots on Z=0. The lid stands open like
+# the upper jaw: teeth all round, one big yellow eye in its plum lining, a red
+# tongue lolling over the front and a heap of gold that spills out between
+# the teeth. Below z .14 there are only the two legs.
+def wood(m) = m | mat("mimic wood", color=(.74,.27,.15), roughness=.8)
+def plank(m) = m | mat("mimic wood shade", color=(.55,.18,.13), roughness=.85)
+def brass(m) = m | mat("mimic brass", color=(1,.76,.24), metallic=.6, roughness=.35)
+def gold(m) = m | mat("mimic gold", color=(1,.68,.08), metallic=.5, roughness=.4)
+def coin(m) = m | mat("mimic coins", color=(1,.9,.42), metallic=.5, roughness=.35)
+def tooth(m) = m | mat("mimic teeth", color=(1,.98,.9), roughness=.5)
+def tongue(m) = m | mat("mimic tongue", color=(.97,.2,.3), roughness=.6)
+def eye(m) = m | mat("mimic eye", color=(1,.85,.15), emissive=(.8,.6,.05))
+def slit(m) = m | mat("mimic pupil", color=(.24,.1,.16), roughness=.5)
+def boot(m) = m | mat("mimic boots", color=(.46,.28,.2), roughness=.85)
+def side(pts,x0,x1) = extrude2d(pts,x0,x1) | rot(90,0,90)
+
+# Two stubby legs in big boots.
+root__legs = plank(cone(.09,.12,.12,segs=3) | rot(0,0,30) | move(.16,.02,.15) | mirror(x))
+root__boots = boot(box(.17,.27,.11) | rot(0,0,10) | move(.165,-.05,.055) | add(box(.17,.27,.11) | rot(0,0,-10) | move(-.165,-.01,.055)))
+# Flared box with a brass rim and two brass straps.
+def tub(k,z0,z1) = cone(1+.2*(z0-.15)/.27, 1+.2*(z1-.15)/.27, z1-z0, segs=4) | rot(0,0,45) | scale(.41*k,.285*k,1) | move(0,0,(z0+z1)/2)
+root__box = wood(tub(1,.15,.4))
+root__rim = brass(tub(1.05,.365,.425))
+root__straps = brass(tub(1.045,.145,.38) | intersect(box(.1,1,1) | move(.19,0,.3)) | mirror(x))
+# Raised lid, modelled shut with its hinge on the X axis, then thrown back.
+def raise(m) = m | rot(-99,0,0) | move(0,.21,.42)
+root__lid = raise(wood(side([(.01,0),(-.005,.12),(-.1,.21),(-.33,.21),(-.425,.12),(-.44,0)],-.345,.345))
+  | inset(bottom,.045) | mat("mimic throat", color=(.42,.12,.28), roughness=.9, faces="inner"))
+root__lidStraps = raise(brass(side([(.022,.02),(.006,.125),(-.094,.224),(-.336,.224),(-.436,.125),(-.452,.02)],-.05,.05) | move(.19,0,0) | mirror(x)))
+root__eye = raise(eye(cone(.15,.08,.07,segs=8) | rot(180,0,22.5) | move(0,-.225,-.025)))
+root__pupil = raise(slit(cone(.09,0,.05,segs=4) | scale(.5,.85,1) | rot(180,0,0) | move(0,-.225,-.083)))
+# Teeth: along the edge of the lid and along the rim of the box.
+def fang(x,y,h) = cone(.066,0,h,segs=3) | rot(0,0,30) | move(x,y,h/2)
+root__upper = raise(tooth(fang(.0,-.405,.12) | add(fang(.13,-.405,.1)) | add(fang(.26,-.405,.13)) | add(fang(-.13,-.405,.1)) | add(fang(-.26,-.405,.13)) | add(fang(.3,-.24,.09)) | add(fang(-.3,-.24,.09)) | rot(0,180,0)))
+root__lower = tooth(fang(.29,-.2,.13) | add(fang(.17,-.215,.1)) | add(fang(.31,-.03,.1)) | mirror(x) | move(0,0,.41))
+# Heap of gold, loose coins and the tongue.
+root__heap = gold(cone(.3,.1,.17,segs=6) | scale(1,.66,1) | move(0,.02,.475))
+def disc(x,y,z,a,b) = cyl(.08,.028,segs=5) | rot(a,b,0) | move(x,y,z)
+root__coins = coin(disc(-.17,-.1,.51,34,-18) | add(disc(.2,-.02,.515,14,36)))
+root__tongue = tongue(side([(-.02,.58),(-.25,.57),(-.36,.44),(-.38,.3),(-.48,.2),(-.33,.24),(-.3,.42)],-.095,.095))

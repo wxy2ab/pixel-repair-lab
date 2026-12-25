@@ -1,0 +1,43 @@
+# title 铁伞卫 / Iron Parasol Guard
+# Palace guard under a great iron parasol, 1.50 m to its golden knob. Metres,
+# Z up, facing -Y, boots on Z=0. Eight wide segments in turquoise and cream
+# span 1.1 m, with a golden tip on every rib; under them a red robe coat with
+# golden shoulders and hem. The guard stands on the axis, the parasol a hand's
+# breadth to +X. The coat ends at z .2, only the boots reach lower.
+def teal(m) = m | mat("parasol turquoise", color=(.05,.74,.72), metallic=.3, roughness=.5, faces="front")
+  | mat("parasol turquoise", color=(.05,.74,.72), metallic=.3, roughness=.5, faces="back")
+  | mat("parasol turquoise", color=(.05,.74,.72), metallic=.3, roughness=.5, faces="left")
+  | mat("parasol turquoise", color=(.05,.74,.72), metallic=.3, roughness=.5, faces="right")
+def cream(m) = m | mat("parasol cream", color=(1,.95,.8), roughness=.6)
+def gold(m) = m | mat("gold", color=(1,.78,.22), metallic=.6, roughness=.35)
+def red(m) = m | mat("robe coat", color=(.88,.13,.15), roughness=.85)
+def wine(m) = m | mat("robe coat shade", color=(.62,.08,.16), roughness=.85)
+def skin(m) = m | mat("skin", color=(.97,.76,.6), roughness=.8)
+def leather(m) = m | mat("leather", color=(.45,.29,.17), roughness=.85)
+def wood(m) = m | mat("parasol shaft", color=(.72,.5,.28), roughness=.7)
+def hair(m) = m | mat("black hair", color=(.28,.18,.28), roughness=.8)
+def hairline(m) = m | mat("black hair", color=(.28,.18,.28), roughness=.8, faces="sides")
+def crown(m) = m | mat("black hair", color=(.28,.18,.28), roughness=.8, faces="top")
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__boots = leather(box(.15,.24,.22) | move(.11,-.06,.11) | add(box(.15,.24,.22) | move(-.11,.04,.11)))
+root__coat = red(cone(.31,.19,.52,segs=6) | scale(1,.88,1) | move(0,.03,.47))
+root__hem = gold(cone(.325,.31,.05,segs=6) | scale(1,.88,1) | move(0,.03,.23))
+root__sash = wine(cone(.265,.25,.09,segs=6) | scale(1,.88,1) | move(0,.03,.46))
+root__shoulders = gold(cone(.17,0,.16,segs=5) | rot(0,20,0) | move(.21,.03,.72) | mirror(x))
+# Hair is colour on the head itself: the upright ring and what faces the sky.
+root__head = crown(hairline(skin(revolve([(.145,0),(.185,.2),(.185,.265),(0,.35)],segs=6)) | scale(1,1,.02))) | scale(1,1,50) | move(0,-.02,.725)
+root__knot = hair(cone(.05,.075,.09,segs=5) | move(0,.03,1.075))
+root__eyes = hair(cone(.04,0,.03,segs=4) | rot(0,0,45) | rot(90,0,0) | move(.062,-.178,.885) | mirror(x))
+root__whiskers = hair(extrude2d([(0,.02),(.13,-.05),(0,-.015),(-.13,-.05)],.14,.19) | rot(90,0,0) | move(0,-.02,.82))
+# Shaft in both fists, the parasol square on top of it.
+root__shaft = wood(limb(.034,.034,4,.28,-.25,.3,.11,-.03,1.33))
+root__sleeves = red(limb(.09,.08,5,.2,.02,.68,.25,-.19,.56) | add(limb(.09,.08,5,-.19,.0,.68,.12,-.26,.6)))
+root__fists = skin(box(.13,.12,.11) | move(.225,-.21,.6))
+def raise(m) = m | rot(-10,-7,0) | move(.09,-.015,1.155)
+root__canopy = raise(teal(cream(revolve([(.56,0),(.35,.14),(0,.24)],segs=8) | rot(0,0,22.5)) | scale(1,1,4)) | scale(1,1,.25))
+root__knob = gold(raise(cone(.09,.0,.16,segs=6) | move(0,0,.28)))
+root__tips = gold(raise(cone(.05,0,.15,segs=3) | rot(0,100,0) | radial(8,r=.575) | rot(0,0,22.5) | move(0,0,.0)))

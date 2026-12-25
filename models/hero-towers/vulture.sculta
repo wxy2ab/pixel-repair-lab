@@ -1,0 +1,40 @@
+# title 食腐秃鹫 / Carrion Vulture
+# Big ragged vulture, .8 m tall in the air from its feet to the bend of its
+# neck. The body is centred on the origin and flies towards -Y: a hunched
+# plum-brown back, a thick white ruff and a bald pink head that hangs forward
+# on a bent neck. Only the right wing is modelled: hinge at the origin, broad
+# as a door, spanning +X to 1.15, rust red with plum fingers. The game mirrors
+# it and mounts both at (±.14, .04, .1), which is (.14, .1, -.04) in the
+# scene's axes.
+def plum(m,f="all") = m | mat("vulture plum", color=(.4,.24,.35), roughness=.9, faces=f)
+def rust(m) = m | mat("vulture rust", color=(.74,.22,.15), roughness=.85)
+def white(m) = m | mat("vulture ruff", color=(1,.97,.92), roughness=.95)
+def pink(m) = m | mat("vulture skin", color=(1,.6,.62), roughness=.75)
+def rose(m) = m | mat("vulture eyelids", color=(.87,.36,.44), roughness=.75)
+def horn(m) = m | mat("vulture beak", color=(1,.78,.32), roughness=.5)
+def dark(m) = m | mat("vulture eyes", color=(.23,.12,.2), roughness=.5)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+body__trunk = plum(revolve([(0,0),(.13,.08),(.22,.3),(.18,.52),(0,.6)],segs=7) | rot(82,0,0) | move(0,.37,-.06))
+# Ruff: a collar with nine tufts of down standing out of it.
+def ruff(m) = m | rot(66,0,0) | move(0,-.2,.07)
+body__collar = white(ruff(cone(.2,.23,.12,segs=9)))
+body__tufts = white(ruff(cone(.1,0,.17,segs=4) | scale(1,.6,1) | rot(0,72,0) | radial(9,r=.255)))
+body__neck = pink(limb(.095,.075,5,0,-.22,.09,0,-.4,.33))
+body__nape = pink(limb(.082,.08,5,0,-.37,.33,0,-.55,.34))
+body__head = pink(revolve([(0,0),(.12,.05),(.135,.15),(.085,.25),(0,.28)],segs=6) | rot(116,0,0) | move(0,-.47,.36))
+body__beak = horn(limb(.075,.055,4,0,-.67,.24,0,-.78,.2))
+body__hook = horn(limb(.055,0,4,0,-.775,.205,0,-.82,.05))
+body__eyes = dark(box(.04,.05,.05) | move(.115,-.6,.32) | mirror(x))
+body__lids = rose(box(.07,.1,.03) | rot(14,0,0) | move(.105,-.6,.355) | mirror(x))
+body__tail = plum(extrude2d([(-.09,.2),(.09,.2),(.2,.5),(.1,.46),(.05,.56),(-.04,.46),(-.12,.55),(-.2,.46)],-.012,.012))
+body__legs = horn(limb(.045,0,4,.09,.04,-.2,.1,.17,-.39) | mirror(x))
+wing__fingers = plum(extrude2d([(-.06,-.06),(.7,-.2),(1.14,-.28),(1.0,-.17),(1.17,-.1),(.98,-.06),(1.12,.07),(.94,.05),(1.0,.2),(.82,.12),(.78,.34),(.64,.2),(.55,.42),(.42,.24),(.3,.44),(.2,.28),(.06,.4),(-.06,.26)],-.014,.004))
+wing__cover = rust(extrude2d([(-.06,-.13),(.35,-.28),(.8,-.3),(.96,-.2),(.84,-.04),(.7,.02),(.6,.12),(.46,.06),(.34,.2),(.22,.1),(.08,.2),(-.06,.14)],.004,.03))
+# Preview only: both wings at the hinge, tips raised a little.
+def mount(m) = m | rot(0,-12,0) | move(.14,.04,.1) | mirror(x)
+preview__fingers = mount(wing__fingers)
+preview__cover = mount(wing__cover)

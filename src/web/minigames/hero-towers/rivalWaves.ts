@@ -6,6 +6,7 @@ import { HORDE_COMMANDERS } from './hordeWaves'
 import { SPECIALISTS } from './reinforcements'
 import { isRival, NEMESES, RIVAL_THREAT, RIVAL_UNLOCK, type RivalKind } from './rivals'
 import { isTiny, roleOf, squadThreat } from './threat'
+import { isTrick } from './tricks'
 import type { Difficulty, SpawnGroup, TowerKind, WaveDef } from './types'
 
 /** First level where the enemy sends rivals: the one after the last new tower. */
@@ -45,7 +46,7 @@ const OFFICERS = new Set([...SPECIALISTS, ...HORDE_COMMANDERS, 'absorbguard', 'w
  * paratroops keep their spots. */
 const spare = (g: SpawnGroup, air: boolean) => {
   const d = ENEMIES[g.kind]
-  return !g.drop && !g.horde && !d.boss && !d.fuse && !OFFICERS.has(g.kind) && !isRival(g.kind) && roleOf(g.kind) !== 'escort' && !!d.flying === air && !d.traits.includes('formation')
+  return !g.drop && !g.horde && !d.boss && !d.fuse && !OFFICERS.has(g.kind) && !isRival(g.kind) && !isTrick(g.kind) && roleOf(g.kind) !== 'escort' && !!d.flying === air && !d.traits.includes('formation')
 }
 const strength = (wave: WaveDef) => wave.groups.reduce((n, g) => (ENEMIES[g.kind].boss ? n : n + squadThreat(g)), 0)
 

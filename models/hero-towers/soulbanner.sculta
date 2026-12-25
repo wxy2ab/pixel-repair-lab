@@ -1,0 +1,43 @@
+# title 招魂旗手 / Soul Banner-Bearer
+# Pale priest calling the dead home, 1.90 m to the top of the banner pole and
+# 1.25 m to the point of the hood. Metres, Z up, facing -Y, hem on Z=0. White
+# mourning robe with a green sash. A tall banner of white paper hangs from a
+# crossbar at +X, leaning back so that its glowing green sign shows to anyone
+# above, with green tassels at its three tails and a golden bell at either
+# end of the bar. Below z .45 there is only the robe and the foot of the pole.
+def white(m) = m | mat("mourning white", color=(.98,.99,.96), roughness=.9)
+def shade(m) = m | mat("mourning shade", color=(.78,.87,.82), roughness=.9)
+def green(m) = m | mat("mourning green", color=(.13,.6,.38), roughness=.85)
+def paper(m) = m | mat("banner paper", color=(1,1,.97), roughness=.95)
+def skin(m) = m | mat("pale skin", color=(1,.92,.82), roughness=.8)
+def dark(m) = m | mat("eye", color=(.18,.24,.24), roughness=.7)
+def wood(m) = m | mat("banner pole", color=(.7,.5,.28), roughness=.85)
+def gold(m) = m | mat("bell gold", color=(1,.78,.26), metallic=.6, roughness=.35)
+def glow(m) = m | mat("soul sign", color=(.34,.82,.56), emissive=(.18,.62,.38))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Priest: robe with a sash, a shawl over the shoulders, a soft pointed hood
+# with a green band and its tail hanging down the back.
+def ring(r0,r1,z0,z1) = cone(r0,r1,z1-z0,segs=8) | rot(0,0,22.5) | move(-.12,.04,(z0+z1)/2)
+root__robe = green(ring(.265,.24,.45,.58)) | add(white(ring(.39,.265,0,.45)))
+root__shawl = shade(cone(.31,.13,.27,segs=6) | move(-.12,.03,.73))
+root__face = skin(cone(.15,.18,.22,segs=5) | rot(0,0,18) | move(-.12,-.04,.92))
+root__eyes = dark(cone(.05,0,.03,segs=3) | rot(0,0,90) | scale(1,.45,1) | rot(90,0,0) | move(.065,0,0) | mirror(x) | move(-.12,-.175,.94))
+root__band = green(cone(.205,.19,.07,segs=6) | rot(-10,0,0) | move(-.12,-.01,1.02))
+root__hood = white(limb(.2,0,6,-.12,0,1.04,-.12,.13,1.26))
+root__tail = white(limb(.13,.07,4,-.12,.16,.98,-.12,.33,.5))
+# Banner in its own frame: the bar at the origin, the paper hanging down.
+def hang(m) = m | rot(-13.6,0,0) | move(.36,.1,1.78)
+root__pole = wood(limb(.03,.026,4,.36,-.298,.008,.36,.16,1.895))
+root__bar = gold(hang(limb(.03,.03,4,-.33,0,0,.33,0,0)))
+root__paper = paper(hang(extrude2d([(-.27,0),(.27,0),(.27,-.8),(.19,-.98),(.1,-.82),(0,-1.04),(-.1,-.82),(-.19,-.98),(-.27,-.8)],-.015,.015) | rot(90,0,0)))
+# Soul fire, cut right through the paper.
+root__sign = glow(hang(extrude2d([(0,-.25),(.14,-.17),(.17,-.02),(.1,.1),(.05,.28),(-.05,.13),(-.11,.18),(-.17,-.02),(-.14,-.17)],-.03,.03,holes=[[(0,.02),(.07,-.1),(0,-.18),(-.07,-.1)]]) | rot(90,0,0) | move(0,0,-.42)))
+root__tassels = green(hang(cone(0,.045,.15,segs=4) | move(.19,0,-1.0) | add(cone(0,.045,.15,segs=4) | move(-.19,0,-1.0)) | add(cone(0,.045,.15,segs=4) | move(0,0,-1.06))))
+root__bells = gold(hang(cone(.08,0,.16,segs=5) | move(.31,0,-.09) | mirror(x)))
+# Wide sleeves, both hands on the pole.
+root__sleeves = white(limb(.08,.13,4,.08,.0,.74,.27,-.13,.62) | add(limb(.08,.13,4,-.3,-.02,.72,-.06,-.3,.6)))
+root__hands = skin(limb(.06,.05,4,.26,-.12,.62,.37,-.15,.67) | add(limb(.06,.05,4,-.08,-.28,.6,.34,-.19,.55)))

@@ -1,0 +1,35 @@
+# title 金钟僧 / Bell Monk
+# Bald monk lost in prayer, 1.30 m to the four dots on his crown. Metres, Z
+# up, facing -Y, hem on Z=0. Jade green robe with a golden collar, palms
+# pressed together, a long string of cinnabar beads. There are no feet, below
+# z .35 all is robe. The joint `bell` is the great temple bell that guards him:
+# open below, base on Z=0, 1.65 m high, radius .62, with room for him inside.
+def jade(m) = m | mat("jade robe", color=(.12,.68,.47), roughness=.8)
+def mint(m) = m | mat("jade robe lit", color=(.42,.88,.66), roughness=.8)
+def stole(m) = m | mat("golden stole", color=(1,.76,.2), roughness=.75)
+def bead(m) = m | mat("cinnabar beads", color=(.93,.24,.16), roughness=.45)
+def skin(m) = m | mat("monk skin", color=(1,.81,.64), roughness=.7)
+def dark(m) = m | mat("lashes", color=(.24,.16,.18), roughness=.7)
+def gold(m) = m | mat("bell gold", color=(1,.78,.24), metallic=.6, roughness=.3)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__hem = stole(cone(.37,.35,.07,segs=8) | rot(0,0,22.5) | move(0,.02,.035))
+root__robe = jade(cone(.345,.23,.52,segs=8) | rot(0,0,22.5) | move(0,.02,.31))
+root__chest = jade(cone(.238,.238,.33,segs=8) | rot(0,0,22.5) | move(0,.02,.715))
+root__stole = stole(cone(.33,.23,.11,segs=6) | scale(1,.94,1) | move(0,.0,.92))
+# Wide sleeves meeting in front, palms together.
+root__sleeves = mint(limb(.12,.17,4,.27,.03,.82,.14,-.26,.67) | mirror(x))
+root__palms = skin(extrude2d([(-.08,-.1),(.08,-.1),(.075,.1),(0,.24),(-.075,.1)],-.055,.055) | rot(90,0,90) | rot(-20,0,0) | move(0,-.365,.83))
+# Long string of fat beads, over the shoulders and down to the knees.
+def pearl(a,px,py,pz) = cone(.082,0,.062,segs=4) | rot(a,0,0) | move(px,py,pz)
+root__beads = bead(pearl(75,.19,-.265,.44) | add(pearl(75,.105,-.29,.35)) | add(pearl(24,.25,-.13,.935)) | add(pearl(-28,.21,.16,.95)) | mirror(x) | add(pearl(75,0,-.315,.3)))
+root__head = skin(revolve([(.13,-.04),(.22,.12),(.18,.28),(0,.37)],segs=8) | rot(0,0,22.5) | move(0,-.03,.93))
+root__ears = skin(extrude2d([(0,-.1),(.065,.05),(0,.09)],-.03,.03) | rot(90,0,0) | move(.19,-.02,1.05) | mirror(x))
+root__eyes = dark(extrude2d([(.03,.015),(.08,-.03),(.135,.015)],0,.03) | rot(90,0,0) | move(0,-.21,1.08) | mirror(x))
+root__dots = stole(cone(.032,0,.012,segs=3) | rot(22,0,90) | move(.055,-.11,1.262) | add(cone(.032,0,.012,segs=3) | rot(4,0,90) | move(.05,-.015,1.284)) | mirror(x))
+
+bell__body = gold(revolve([(.62,0),(.62,.12),(.56,.22),(.53,.9),(.56,.96),(.42,1.29),(0,1.43),(0,1.38),(.43,1.2),(.56,0),(.62,0)],segs=8))
+bell__loop = gold(sweep([(-.05,-.045),(.05,-.045),(0,.055)],[(-.18,0,1.35),(-.13,0,1.6),(.13,0,1.6),(.18,0,1.35)]))

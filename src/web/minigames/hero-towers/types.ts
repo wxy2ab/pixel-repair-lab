@@ -24,7 +24,7 @@ export type EnemyModel = 'grunt' | 'wolf' | 'orc' | 'knight' | 'shaman' | 'golem
   | 'legionary' | 'pikeling' | 'terracotta' | 'mosshulk' | 'bloodlord' | 'absorbguard' | 'wardweaver'
   | 'windbanner' | 'tidepriest' | 'stormchief'
   | 'ironvanguard' | 'hexhunter' | 'cloudlancer' | 'siegecaller' | 'duskmarshal'
-  | import('./rivals').RivalKind
+  | import('./rivals').RivalKind | import('./tricks').TrickKind | 'grublet' | 'bee' | 'silkmoth'
 /** Easy, normal, hard and expert: enemy strength and numbers, starting gold, lives and elite waves. */
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'expert'
 
@@ -227,7 +227,8 @@ export interface EnemyDef {
   /** Fraction removed from the radius of explosions centred within r. */
   ward?: { r: number; reduce: number }
   /** Stops to shoot soldiers, the hero and barricades within range. */
-  ranged?: { range: number; dmg: [number, number]; cd: number }
+  /** `roll` for one that shoots without stopping for it. */
+  ranged?: { range: number; dmg: [number, number]; cd: number; roll?: true }
   /** Walks behind the toughest ally near it on its road instead of running ahead: healers, drummers, marksmen and summoners. */
   escort?: boolean
   /** One line for the start card when the enemy first appears. */
@@ -254,6 +255,10 @@ export interface EnemyDef {
   dash?: { cd: number; dist: number; style: 'burrow' | 'blink' }
   /** Trained against one way of defending; see rivals.ts. */
   art?: import('./rivals').RivalArt
+  /** What a newcomer from level 24 on can do; see tricks.ts. */
+  trick?: import('./tricks').Trick
+  /** It only stands in for somebody: no reward for it, and no life lost. */
+  sham?: true
   /** Its own battle cries, shouted before the stock taunts. */
   taunts?: Text[]
   boss?: 1 | 2 | 3
@@ -445,6 +450,9 @@ export interface LevelDef {
   /** The parts of the battle and the host that fights each. With them come the change of guard between two acts, dearer
    * copies of one kind and, late in the campaign, orders to the towers; see acts.ts. */
   acts?: import('./acts').Act[]
+  /** Heroes have two skills of their own and rest longer between casts, troops the player has long known come promoted, and
+   * ranks step out of a marked circle. Battles saved before have none of it. */
+  veterans?: boolean
   /** In endless play waves is only the opening preview. Later waves come from the seed and wave number. */
   endless?: EndlessOptions
   /** Mixed endless columns, tactical reserves and the corresponding income curve. */

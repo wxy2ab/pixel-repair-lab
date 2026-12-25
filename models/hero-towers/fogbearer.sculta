@@ -1,0 +1,45 @@
+# title 雾灯鬼 / Fog Lantern Ghoul
+# Ghoul bent double under the lantern it carries, 1.55 m to the bow of the
+# pole. Metres, Z up, facing -Y, rags on Z=0. The long pole stands on the
+# ground at +X, bends over the head and holds a huge round paper lantern in
+# front of it that glows a milky aqua. Tattered sea-green robe with a cowl,
+# a pale drooping face, and puffs of fog rolling round the hem. Everything
+# below z .4 is cloth or fog.
+def sea(m) = m | mat("ghoul robe", color=(.17,.6,.47), roughness=.9)
+def deep(m) = m | mat("ghoul robe shade", color=(.12,.42,.38), roughness=.95)
+def moss(m) = m | mat("ghoul cowl", color=(.36,.78,.54), roughness=.9)
+def skin(m) = m | mat("ghoul skin", color=(.88,.92,.72), roughness=.8)
+def wood(m) = m | mat("lantern pole", color=(.62,.38,.2), roughness=.85)
+def gold(m) = m | mat("lantern caps", color=(1,.74,.24), metallic=.6, roughness=.4)
+def fog(m) = m | mat("fog", color=(.88,.98,.97), roughness=1)
+def milk(m) = m | mat("lantern light", color=(.72,.98,.92), emissive=(.6,.95,.88))
+def aqua(m) = m | mat("lantern paper", color=(.24,.82,.78), emissive=(.2,.75,.7))
+def ember(m) = m | mat("ghoul eyes", color=(.2,.95,.85), emissive=(.1,.8,.7))
+def dark(m) = m | mat("ghoul sockets", color=(.17,.25,.3), roughness=.9)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Robe leaning forward, the hem cut into rags.
+root__skirt = sea(limb(.35,.25,6,0,.14,.2,0,.1,.5))
+root__rags = deep(cone(0,.2,.215,segs=3) | rot(0,0,30) | scale(1,.4,1) | move(0,.272,.1075) | radial(6,r=0) | rot(0,0,30) | move(0,.14,0))
+root__back = sea(limb(.285,.2,6,0,.18,.36,0,-.14,.67))
+# Head thrust forward in its cowl, peering up: hollow glowing eyes, long nose.
+root__cowl = moss(limb(.235,.1,6,0,-.34,.62,0,.05,.79))
+root__face = skin(limb(.2,.165,6,0,-.22,.6,0,-.43,.645))
+def eye(m) = m | rot(76,0,0) | rot(0,0,12)
+root__sockets = dark(eye(cone(.075,0,.02,segs=4) | rot(0,0,45)) | move(.075,-.435,.685) | mirror(x))
+root__eyes = ember(eye(cone(.036,0,.03,segs=4)) | move(.075,-.45,.688) | mirror(x))
+root__nose = skin(limb(.06,0,3,0,-.42,.64,0,-.6,.5))
+# Pole on the ground at +X, bent over the head.
+root__pole = wood(sweep([(-.036,-.024),(.036,-.024),(0,.042)],[(.44,-.22,.005),(.45,-.12,.85),(.36,-.14,1.3),(.14,-.24,1.52),(-.1,-.31,1.505)],scale_end=.8))
+def globe(r0,r1,z0,z1) = cone(r0,r1,z1-z0,segs=7) | move(-.07,-.31,1.175+(z0+z1)/2)
+root__lantern = aqua(globe(.26,.13,.14,.25)) | add(milk(globe(.335,.26,.0,.14))) | add(milk(globe(.26,.335,-.14,.0))) | add(aqua(globe(.13,.26,-.25,-.14)))
+root__caps = gold(cone(.18,0,.1,segs=5) | move(-.07,-.31,1.469) | add(cone(0,.2,.12,segs=4) | move(-.07,-.31,.868)))
+# Long arms: one hand on the pole, one reaching out.
+root__sleeves = sea(limb(.09,.14,3,.17,-.06,.64,.36,-.16,.55) | add(limb(.09,.14,3,-.17,-.08,.64,-.36,-.27,.5)))
+root__hands = skin(limb(.055,.07,4,.35,-.15,.56,.45,-.14,.7) | add(limb(.08,0,4,-.35,-.23,.52,-.42,-.49,.5)))
+# Fog rolling round the hem in low puffs.
+def puff(r,h) = revolve([(0,0),(r,h*.2),(0,h)],segs=5)
+root__fog = fog(puff(.23,.19) | move(.16,-.36,0) | add(puff(.24,.2) | move(-.39,-.16,0)) | add(puff(.2,.17) | move(.4,.22,0)) | add(puff(.24,.18) | move(-.2,.5,0)))

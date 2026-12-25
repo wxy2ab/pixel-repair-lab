@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import type { Engine } from './engine'
 import type { Effects } from './fx'
+import { LAID, laid } from './laid'
 import { assemble, Band, flap, WonderVfx, type Figure, type WonderParts } from './wonderVfx'
 import { BEAMS, RESCUE_TIME, WINDS } from './wonderPlay'
 import { MARKS, type ActDef, type Mark, type PropDef } from './wonders'
@@ -114,7 +115,7 @@ export class WonderView {
     root.updateMatrixWorld(true)
     const box = new THREE.Box3()
     for (const p of props) box.expandByObject(p.fig.group)
-    const ring = new THREE.Mesh(this.ringGeo, new THREE.MeshBasicMaterial({ color: def.color, transparent: true, opacity: .4, depthWrite: false }))
+    const ring = new THREE.Mesh(this.ringGeo, laid(def.color, .4))
     ring.position.set(spot.x, .07, spot.z)
     ring.scale.setScalar(spot.r + .12)
     ring.renderOrder = 2
@@ -128,7 +129,7 @@ export class WonderView {
     }
     if (def.play.kind === 'light' || def.play.kind === 'tide') {
       const water = def.play.kind === 'tide'
-      pool = new THREE.Mesh(this.discGeo, water ? new THREE.MeshLambertMaterial({ color: '#4ab4e0', emissive: '#0c4a6a', transparent: true, opacity: 0, depthWrite: false }) : new THREE.MeshBasicMaterial({ color: def.color, opacity: 0, ...LIGHT }))
+      pool = new THREE.Mesh(this.discGeo, water ? new THREE.MeshLambertMaterial({ color: '#4ab4e0', emissive: '#0c4a6a', opacity: 0, ...LAID }) : new THREE.MeshBasicMaterial({ color: def.color, opacity: 0, ...LIGHT, ...LAID }))
       pool.position.set(spot.x, .08, spot.z)
       pool.scale.setScalar(water ? spot.r * 1.5 : 5.5)
       pool.renderOrder = 2

@@ -1,0 +1,36 @@
+# title 接力跑者 / Relay Runner
+# Lanky goblin racing with the baton, 1.10 m to the tips of his ears. Metres,
+# Z up, facing -Y, shoes on Z=0. Long green legs, a lemon yellow shirt with a
+# big red number patch front and back, white shorts, a white headband with
+# flying tails, and a shining golden baton held out ahead. Only the legs reach
+# below z .39.
+def skin(m) = m | mat("goblin", color=(.5,.78,.26), roughness=.7)
+def scalp(m) = m | mat("goblin", color=(.5,.78,.26), roughness=.7, faces="top")
+def dark(m) = m | mat("pupil", color=(.2,.2,.18), roughness=.6)
+def yellow(m) = m | mat("running shirt", color=(1,.9,.12), roughness=.8)
+def red(m) = m | mat("number patch", color=(.92,.13,.15), roughness=.8)
+def white(m) = m | mat("headband", color=(1,1,.97), roughness=.8)
+def eye(m) = m | mat("eye", color=(1,.9,.3))
+def baton(m) = m | mat("golden baton", color=(1,.8,.2), emissive=(.6,.42,.08))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__shoes = red(box(.12,.24,.1) | move(.1,-.17,.05) | add(box(.12,.24,.1) | move(-.1,.2,.05)))
+root__legs = skin(limb(.055,.08,4,.1,-.12,.07,.09,.0,.46) | add(limb(.055,.08,4,-.1,.22,.07,-.09,.04,.46)))
+root__shorts = white(cone(.21,.16,.13,segs=6) | move(0,.02,.455))
+def lean(m) = m | rot(14,0,0) | move(0,.02,.48)
+root__shirt = yellow(lean(cone(.16,.215,.31,segs=6) | scale(1,.85,1) | move(0,0,.155)))
+root__patch = red(lean(box(.23,.41,.21) | move(0,0,.16)))
+root__number = white(lean(extrude2d([(-.02,-.075),(.045,-.075),(.045,.08),(-.005,.08),(-.065,.02),(-.02,.02)],-.215,.215) | rot(90,0,0) | move(0,0,.16)))
+root__head = skin(cone(.13,.19,.22,segs=5) | rot(0,0,90) | move(0,-.13,.9))
+root__ears = skin(extrude2d([(0,-.07),(.27,.14),(0,.08)],-.02,.02) | rot(50,-10,0) | move(.14,-.1,.9) | mirror(x))
+root__nose = skin(cone(.055,0,.22,segs=3) | rot(0,0,-90) | rot(104,0,0) | move(0,-.35,.865))
+root__eyes = eye(cone(.062,0,.02,segs=3) | rot(0,0,18) | rot(90,0,0) | move(.052,-.27,.915) | mirror(x))
+root__pupils = dark(cone(.036,0,.045,segs=3) | rot(0,0,18) | rot(90,0,0) | move(.05,-.278,.915) | mirror(x))
+# The band slants inward, so that a white ring shows from above too.
+root__headband = scalp(white(cone(.24,.18,.085,segs=5) | rot(0,0,90))) | move(0,-.13,1.032)
+root__tails = white(extrude2d([(-.04,0),(.04,0),(.11,.36),(-.03,.3)],-.014,.014) | rot(12,0,0) | move(0,.03,1.01))
+root__arms = skin(limb(.065,.055,3,-.17,-.06,.72,-.3,-.42,.72) | add(limb(.065,.055,3,.17,-.04,.72,.31,.2,.58)))
+root__baton = baton(cyl(.06,.48,segs=4) | rot(38,0,0) | rot(0,0,-50) | move(-.372,-.51,.815))

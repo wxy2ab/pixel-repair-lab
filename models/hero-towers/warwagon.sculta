@@ -1,0 +1,49 @@
+# title 弩车楼 / War Wagon
+# Rolling tower of planks with a crew of archers, 2.00 m to the tips of their
+# hoods. Metres, Z up, facing -Y, four big wheels on Z=0. A great crossbow
+# sticks out of the front, three orange shields hang on either side, and two
+# crossbowmen in blue hoods look over the battlements.
+def wood(m) = m | mat("wagon planks", color=(.9,.66,.36), roughness=.9)
+def beam(m) = m | mat("wagon beams", color=(.5,.28,.24), roughness=.9)
+def deck(m) = m | mat("wagon deck", color=(.72,.47,.27), roughness=.9)
+def orange(m) = m | mat("wagon shield", color=(1,.48,.1), roughness=.7)
+def cream(m) = m | mat("shield boss", color=(1,.93,.7), roughness=.6)
+def blue(m) = m | mat("bowman blue", color=(.15,.4,.92), roughness=.85)
+def navy(m) = m | mat("bowman coat", color=(.16,.27,.6), roughness=.85)
+def skin(m) = m | mat("bowman skin", color=(.96,.74,.56), roughness=.8)
+def steel(m) = m | mat("steel", color=(.86,.9,.96), metallic=.5, roughness=.35)
+def gold(m) = m | mat("wagon gold", color=(1,.77,.24), metallic=.6, roughness=.35)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Wheels and undercarriage.
+def wheel(m,y) = m | rot(0,0,-12.857) | rot(90,0,90) | move(.55,y,.3514)
+root__wheels = beam(wheel(cyl(.39,.13,segs=7),-.36) | add(wheel(cyl(.39,.13,segs=7),.46)) | mirror(x))
+root__hubs = gold(cone(.2,0,.07,segs=4) | rot(0,90,0) | move(.645,-.36,.3514) | add(cone(.2,0,.07,segs=4) | rot(0,90,0) | move(.645,.46,.3514)) | mirror(x))
+root__chassis = deck(box(.92,1.3,.16) | move(0,.05,.38))
+# Tower: four plank walls leaning in, a dark deck and pale battlements.
+root__tower = wood(cone(.43*sqrt(2),.36*sqrt(2),.88,segs=4) | rot(0,0,45) | scale(1,1.15,1) | move(0,.1,.88))
+root__deck = beam(box(.98,1.14,.14) | move(0,.1,1.36))
+def merlon(px,py) = box(.2,.2,.26) | move(px,py,1.5)
+root__merlons = wood(merlon(.41,-.39) | add(merlon(.41,.1)) | add(merlon(.41,.59)) | mirror(x) | add(merlon(0,-.39)) | add(merlon(0,.59)))
+# Shields along the sides.
+def hang(m,y) = m | rot(0,84,0) | move(.44,y,.86)
+def three(m) = hang(m,-.27) | add(hang(m,.1)) | add(hang(m,.47)) | mirror(x)
+root__shields = orange(three(cone(.205,0,.1,segs=6) | rot(0,0,30)))
+root__bosses = cream(three(cone(.1,0,.1,segs=4) | move(0,0,.05)))
+# Great crossbow on a ledge in front, drawn and loaded.
+root__stock = beam(box(.15,.72,.14) | move(0,-.6,.96))
+root__bow = steel(extrude2d([(-.68,-.5),(-.36,-.8),(0,-.88),(.36,-.8),(.68,-.5),(.3,-.67),(0,-.74),(-.3,-.67)],.98,1.08))
+root__string = cream(extrude2d([(-.64,-.53),(0,-.38),(.64,-.53),(0,-.42)],1.01,1.05))
+root__bolt = wood(limb(.03,.03,3,0,-.36,1.08,0,-1.02,1.08))
+root__point = gold(cone(.1,0,.22,segs=4) | rot(90,0,0) | move(0,-1.06,1.08))
+# Two crossbowmen, one at the front corner and one behind.
+def bowman(m) = m | move(-.17,-.1,0) | add(m | move(.2,.3,0))
+root__coats = navy(bowman(cone(.185,.13,.3,segs=5) | rot(0,0,18) | move(0,0,1.56)))
+root__faces = skin(bowman(cone(.1,.115,.17,segs=5) | rot(0,0,18) | move(0,-.045,1.75)))
+root__hoods = blue(bowman(cone(.165,0,.32,segs=5) | rot(12,0,18) | move(0,.02,1.84)))
+root__guns = cream(bowman(extrude2d([(-.23,-.22),(0,-.36),(.23,-.22),(0,-.29)],-.025,.025) | move(0,0,1.66)))
+root__tillers = beam(bowman(limb(.035,.035,3,.03,-.05,1.63,0,-.42,1.66)))
+root__arms = blue(bowman(limb(.06,.045,3,.14,.0,1.64,.03,-.24,1.63)))

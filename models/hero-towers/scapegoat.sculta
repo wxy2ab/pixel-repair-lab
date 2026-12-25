@@ -1,0 +1,31 @@
+# title 替罪羊 / Scapegoat
+# White goat that carries everybody's curses, 0.95 m to the crown of its
+# horns. Metres, Z up, facing -Y, hooves on Z=0. Yellow paper charms with red
+# marks hang all over it, one of them over its brow, a big red bow sits on its
+# back and its golden horns curl round the ears. Below z .28 there are only
+# legs: the front pair at y -.2, the back pair at y .24.
+def wool(m) = m | mat("scapegoat wool", color=(1,.99,.96), roughness=.95)
+def shade(m) = m | mat("scapegoat shade", color=(.88,.86,.88), roughness=.95)
+def beige(m) = m | mat("scapegoat muzzle", color=(1,.78,.66), roughness=.85)
+def dark(m) = m | mat("scapegoat eyes", color=(.2,.17,.24), roughness=.5)
+def gold(m) = m | mat("scapegoat horns", color=(1,.72,.18), metallic=.5, roughness=.4)
+def paper(m) = m | mat("paper charm", color=(1,.86,.2), roughness=.85)
+def red(m) = m | mat("charm red", color=(.9,.13,.13), roughness=.8)
+def fwd(m) = m | rot(90,0,0)
+
+root__legs = shade(cone(.06,.075,.32,segs=4) | rot(0,0,45) | move(.12,-.2,.16) | add(cone(.06,.075,.32,segs=4) | rot(0,0,45) | move(.12,.24,.16)) | mirror(x))
+root__body = wool(fwd(revolve([(.17,0),(.26,.2),(.2,.68)],segs=6)) | move(0,.36,.47))
+root__head = wool(fwd(cone(.165,.13,.24,segs=6)) | rot(14,0,0) | move(0,-.42,.68))
+root__muzzle = beige(fwd(cone(.115,.08,.14,segs=5) | rot(0,0,90)) | rot(14,0,0) | move(0,-.59,.63))
+root__beard = shade(cone(.07,0,.2,segs=4) | rot(180,0,0) | move(0,-.56,.47))
+root__eyes = dark(box(.25,.045,.05,at=(0,-.5,.715)))
+root__ears = shade(cone(.03,.075,.2,segs=3) | rot(0,0,30) | scale(.45,1,1) | rot(0,104,0) | rot(0,0,-14) | move(.225,-.36,.7) | mirror(x))
+root__horns = gold(sweep([(-.06,-.03),(.06,-.03),(0,.065)],[(.08,-.42,.8),(.14,-.27,.92),(.21,-.15,.84),(.26,-.2,.71),(.28,-.33,.74)],scale_end=.3) | mirror(x))
+# Paper charms: four on the flanks, one hanging from the brow.
+def flank(m,y) = m | rot(90,0,90) | rot(0,-12,0) | move(.268,y,.42) | mirror(x)
+def slip() = cone(.125,0,.05,segs=4) | rot(0,0,45) | scale(.9,1.45,1)
+root__charms = paper(flank(slip(),-.13) | add(flank(slip(),.15)) | add(box(.12,.03,.22) | rot(-24,0,0) | move(0,-.58,.75)))
+def mark(s) = cone(.1*s,0,.05,segs=4) | scale(.5,1,1)
+root__marks = red(flank(mark(1) | move(0,0,.02),-.13) | add(flank(mark(1) | move(0,0,.02),.15)) | add(mark(.85) | rot(90,0,0) | move(0,-.02,0) | rot(-24,0,0) | move(0,-.58,.75)))
+root__bow = red(extrude2d([(-.27,-.16),(0,-.05),(.27,-.16),(.27,.16),(0,.05),(-.27,.16)],-.04,.04) | rot(20,0,0) | move(0,.08,.75))
+root__knot = red(cone(.1,0,.12,segs=4) | rot(20,0,0) | move(0,.06,.8))

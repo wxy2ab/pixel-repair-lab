@@ -1,0 +1,53 @@
+# title 套娃兵 / Nesting Doll
+# Lacquered matryoshka that hops along without legs, 1.20 m to the crown of
+# its scarf. Metres, Z up, facing -Y, foot on Z=0. Three joints share one
+# turned shape and only change their colours, all at full size: root is red
+# and gold, mid is blue and white, small is green and pink. The game scales
+# the two inner ones and plays the hop. The doll opens where the two colours
+# of the belly meet, at z .3.
+def paint(m,n,c) = m | mat(n, color=c, roughness=.45)
+def skin(m) = m | mat("doll face", color=(1,.86,.72), roughness=.6)
+def rosy(m) = m | mat("doll cheeks", color=(1,.5,.44), roughness=.7)
+def dark(m) = m | mat("doll eyes", color=(.26,.17,.2), roughness=.5)
+# One turned ring of the body, a flat facet towards the front. Rings are
+# joined from the top down, which keeps the seams free of extra triangles.
+def ring(r0,r1,z0,z1) = cone(r0,r1,z1-z0,segs=8) | rot(0,0,22.5) | move(0,0,(z0+z1)/2)
+# n1, c1 colour the dress and scarf, n2, c2 the foot and the shawl.
+def body(n1,c1,n2,c2) = paint(ring(.28,0,1.07,1.2),n1,c1)
+  | add(paint(ring(.325,.28,.93,1.07),n1,c1))
+  | add(paint(ring(.255,.325,.8,.93),n1,c1))
+  | add(paint(ring(.325,.255,.66,.8),n2,c2))
+  | add(paint(ring(.42,.325,.3,.66),n1,c1))
+  | add(paint(ring(.31,.42,0,.3),n2,c2))
+# Things painted on the front: a shallow cone whose tip looks along -Y.
+def dot(r,h,n,a=0) = cone(r,0,h,segs=n) | rot(0,0,a) | rot(90,0,0)
+def face(m) = m | rot(-8,0,0) | move(0,-.319,.932)
+def looks() = skin(face(dot(.165,.03,7,-12.86)))
+def eyes() = dark(face(dot(.04,.035,4) | scale(.72,1,1.1) | move(.062,-.016,.03))) | mirror(x)
+def cheeks() = rosy(face(dot(.036,.03,4) | scale(1.15,1,.8) | move(.098,-.008,-.045))) | mirror(x)
+# Two pyramids across each other make a flower with eight petals.
+def belly(m) = m | rot(-14,0,0) | move(0,-.374,.48)
+def flower(n,c,a) = paint(belly(dot(.17,.05,4,a+22.5)),n,c)
+def heart(n,c) = paint(belly(dot(.07,.05,5,18) | move(0,-.032,0)),n,c)
+
+root__body = body("doll red",(.9,.15,.14),"doll gold",(1,.76,.2))
+root__face = looks()
+root__eyes = eyes()
+root__cheeks = cheeks()
+root__petals = flower("doll gold",(1,.76,.2),0)
+root__petals2 = flower("doll gold",(1,.76,.2),45)
+root__heart = heart("doll cream",(1,.95,.82))
+mid__body = body("doll blue",(.16,.42,.9),"doll white",(.97,.97,1))
+mid__face = looks()
+mid__eyes = eyes()
+mid__cheeks = cheeks()
+mid__petals = flower("doll white",(.97,.97,1),0)
+mid__petals2 = flower("doll white",(.97,.97,1),45)
+mid__heart = heart("doll yellow",(1,.82,.2))
+small__body = body("doll green",(.24,.7,.32),"doll pink",(1,.56,.72))
+small__face = looks()
+small__eyes = eyes()
+small__cheeks = cheeks()
+small__petals = flower("doll pink",(1,.56,.72),0)
+small__petals2 = flower("doll pink",(1,.56,.72),45)
+small__heart = heart("doll yellow",(1,.82,.2))

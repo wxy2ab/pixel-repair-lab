@@ -63,14 +63,19 @@
 .ht-lives svg { color: var(--ht-red); fill: #ff6b7a55; }
 .ht-stat.ht-gold svg { color: var(--ht-gold); }
 .ht-wave svg { color: #c9b6ff; }
-.ht-call { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px; border-radius: 11px; font-weight: 800;
-  color: #22160a; background: linear-gradient(#ffe08a, #f5b942); border: 1px solid #fff2c4; box-shadow: 0 3px 12px #f5b94255; animation: ht-glow 1.6s ease-in-out infinite; }
+.ht-call { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px; border-radius: 11px; font-weight: 800;
+  color: #22160a; background: linear-gradient(#ffe08a, #f5b942); border: 1px solid #fff2c4; box-shadow: 0 3px 12px #f5b94255; }
 .ht-call small { font-weight: 700; color: #5a3a10; }
 .ht-icon-button { display: inline-grid; grid-auto-flow: column; place-items: center; gap: 3px; min-width: 40px; min-height: 40px; padding: 0 8px;
   border-radius: 10px; background: var(--ht-glass); border: 1px solid var(--ht-line); box-shadow: 0 2px 10px #0006; font-weight: 700; }
 .ht-icon-button[aria-pressed=true] { color: #0e2a24; background: var(--ht-mint); border-color: #c9fff0; }
 .hero-towers .ht-sound { min-height: 40px; border-radius: 10px; background: var(--ht-glass); border: 1px solid var(--ht-line); color: var(--ht-ink); }
-@keyframes ht-glow { 50% { box-shadow: 0 3px 20px #ffd16699; } }
+/* What glows has a bright shadow of its own that only fades in and out. If a shadow grew instead, all the panels on the screen
+ * would be painted anew for every single frame, and a crowded battle would stutter. */
+.ht-call::after, .ht-skill:has(> button[data-active])::before, .ht-wonder-button:is([data-state='ripe'], [data-state='alarm'])::after, .ht-orders button[data-best]::after {
+  content: ''; position: absolute; border-radius: inherit; pointer-events: none; opacity: 0; will-change: opacity; animation: ht-breathe 1.6s ease-in-out infinite; }
+@keyframes ht-breathe { 50% { opacity: 1; } }
+.ht-call::after { inset: -1px; box-shadow: 0 3px 20px #ffd16699; }
 
 /* ------------------------------------------------------------ boss and wave */
 .ht-boss { --boss-hue: #ff7884; container: boss-hud / inline-size; box-sizing: border-box; justify-self: center; width: min(460px, 100%); padding: 4px 9px 7px;
@@ -94,6 +99,7 @@
 .ht-boss-judgment { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; color: #ffe09d; }
 .ht-boss-role { color: #ffdb93; font-size: .75rem; }
 .ht-boss-buff { display: inline-flex; }
+.ht-boss-weary { padding: 1px 6px; border-radius: 8px; background: #27455c; color: #d9efff; font-size: .75rem; white-space: nowrap; }
 .ht-boss-buff .ht-boss-glyph, .ht-boss-ally .ht-boss-glyph { width: 14px; height: 14px; }
 .ht-boss-team { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 9px; margin-top: 6px; }
 .ht-boss-ally { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; font-size: .77rem; }
@@ -231,8 +237,9 @@
 .ht-walls-button { display: grid; place-items: center; gap: 1px; width: 54px; height: 54px; padding: 2px 0 0; border-radius: 12px; font-size: .68rem; font-weight: 700;
   background: #2b2116ee; border: 1px solid #e8c48a55; color: #ffe2b0; box-shadow: 0 3px 12px #0007; }
 .ht-walls-button[aria-pressed=true] { background: #5a4220; border-color: #ffd28a; }
-.ht-points { align-self: center; padding: 3px 8px; border-radius: 999px; background: #0d2a24ee; border: 1px solid var(--ht-mint); color: var(--ht-mint);
-  font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.ht-herobar .ht-points { align-self: center; padding: 3px 8px; border-radius: 999px; background: #0d2a24ee; border: 1px solid var(--ht-mint); color: var(--ht-mint);
+  font: inherit; font-size: .78rem; font-weight: 800; white-space: nowrap; position: relative; cursor: pointer; }
+.ht-points::before { content: ''; position: absolute; inset: -9px -6px; }
 
 /* ------------------------------------------------------------------- panels */
 .ht-panel { position: absolute; right: 8px; top: 56px; width: min(330px, 44cqw); max-height: calc(100% - 64px); overflow: auto; overscroll-behavior: contain;
@@ -357,6 +364,7 @@
   .ht-guide:has(button) > div { display: contents; }
   .ht-guide:has(button) > div > span { text-align: center; }
   .ht-guide:has(button) .ht-role { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  .ht-guide:has(button) .ht-match-lines { grid-column: 1 / -1; grid-row: 3; margin: 0; }
   .ht-guide button { min-height: 34px; }
 }
 .ht-pick-hint { color: var(--ht-dim); }
@@ -491,8 +499,8 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
 .ht-neutral { margin: 0; color: var(--ht-dim); font-size: .8rem; }
 .ht-event-chip { background: #ff9b3d26; border-color: #ffb37a88; }
 .ht-banner[data-tone=event] strong { color: #fff0c9; text-shadow: 0 2px 0 #6b3a0a, 0 0 22px #ff9b3d, 0 0 2px #000; }
-.ht-skill > button[data-active] { border-color: #ff8a3a; color: #ffd2a8; box-shadow: 0 0 0 1px #ff8a3a88, 0 0 16px #ff6a2a66; animation: ht-dragon 1.2s ease-in-out infinite; }
-@keyframes ht-dragon { 50% { box-shadow: 0 0 0 1px #ffb37a, 0 0 24px #ff6a2aaa; } }
+.ht-skill > button[data-active] { border-color: #ff8a3a; color: #ffd2a8; box-shadow: 0 0 0 1px #ff8a3a88, 0 0 16px #ff6a2a66; }
+.ht-skill:has(> button[data-active])::before { inset: 0; border-radius: 12px; box-shadow: 0 0 0 1px #ffb37a, 0 0 24px #ff6a2aaa; animation-duration: 1.2s; }
 .ht-skill > button[data-active] svg { opacity: .28; }
 .ht-cd.ht-flying { color: #ffcf9a; }
 /* The learn badge sits on the top-right corner, so the price goes top centre. */
@@ -510,12 +518,12 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
   .ht-panel { left: 8px; right: 8px; top: auto; bottom: 80px; width: auto; max-height: min(56%, calc(100% - 150px)); }
   .ht-next { --ht-next-top: 90px; --ht-next-foot: 78px; top: auto; bottom: 80px; left: auto; right: 8px; max-width: 64%; }
   .hero-towers .ht-next-bar { min-height: 40px; }
-  .hero-towers:has(.ht-panel) .ht-next, .hero-towers[data-aiming] .ht-next, .hero-towers:has(.ht-panel) .ht-points { display: none; }
+  .hero-towers:has(.ht-panel) .ht-next, .hero-towers[data-aiming] .ht-next, .hero-towers:has(.ht-panel) .ht-herobar .ht-points { display: none; }
   .ht-aim { top: auto; bottom: 80px; }
   .ht-toast { bottom: 140px; }
   .ht-skill > button:first-child, .ht-walls-button { width: 50px; height: 50px; }
   .ht-portrait { width: 58px; height: 58px; }
-  .ht-points { position: absolute; left: 0; bottom: calc(100% + 6px); }
+  .ht-herobar .ht-points { position: absolute; left: 0; bottom: calc(100% + 6px); }
 }
 @container hero-towers (max-width: 420px) {
   .ht-herobar { gap: 4px; right: 8px; }
@@ -535,7 +543,7 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
 }
 @container hero-towers (max-height: 460px) {
   .ht-panel { top: 50px; bottom: 8px; left: auto; right: 8px; width: min(330px, 46cqw); max-height: none; }
-  .hero-towers:has(.ht-panel) .ht-points { display: none; }
+  .hero-towers:has(.ht-panel) .ht-herobar .ht-points { display: none; }
   .ht-next { display: none; }
 }
 @container hero-towers (320px <= height <= 460px) and (width >= 560px) {
@@ -563,7 +571,7 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
   .ht-build { width: min(330px, calc(100% - 16px)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ht-call, .ht-learn, .ht-jam, .ht-wonder, .ht-skill > button[data-active] { animation: none !important; }
+  .ht-call::after, .ht-learn, .ht-jam, .ht-wonder, .ht-skill::before, .ht-wonder-button::after, .ht-orders button::after { animation: none !important; }
   .ht-banner { animation-duration: .01s; animation-fill-mode: none; }
 }
 
@@ -853,7 +861,7 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
 
 /* Troops trained against towers: red points down at whom they blunt, green up at who deals with them. */
 .hero-towers { --ht-down: #ff8f7a; --ht-up: #86f0a8; }
-.ht-rival-face { display: inline-block; flex: none; width: var(--size); height: var(--size); border-radius: 22%; background: #1c2740 url('./rivals.webp') calc(var(--face) * 100%) 0 / 1700% 100%;
+.ht-rival-face { display: inline-block; flex: none; width: var(--size); height: var(--size); border-radius: 22%; background: #1c2740 url('./rivals.webp') calc(var(--face) * 100%) 0 / 1900% 100%;
   box-shadow: inset 0 0 0 1px #ffffff26; }
 .ht-rivals { display: grid; gap: 6px; }
 .ht-rivals > .ht-rival { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px; align-items: start; padding: 8px; border-radius: 11px; background: linear-gradient(100deg, #46222733, #ffffff0b 60%); border: 1px solid #ff9a8440; }
@@ -923,11 +931,13 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
 .ht-wonder-button > span[data-short] { font-size: 1rem; line-height: 1.25; }
 .ht-wonder-button > b { position: absolute; top: -9px; right: -7px; padding: 0 6px; border-radius: 9px; background: #1a140ff5; color: #fff; font-size: .72rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .hero-towers .ht-wonder-button[data-state='dark'], .hero-towers .ht-wonder-button[data-state='rest'] { color: color-mix(in srgb, var(--w) 62%, #8a8078); }
-.hero-towers .ht-wonder-button[data-state='ripe'] { color: #1a140f; background: linear-gradient(var(--w), var(--w)) padding-box, linear-gradient(#fff, #fff) border-box; animation: ht-wonder-call 1s ease-in-out infinite; }
+.hero-towers .ht-wonder-button[data-state='ripe'] { color: #1a140f; background: linear-gradient(var(--w), var(--w)) padding-box, linear-gradient(#fff, #fff) border-box; }
 .ht-wonder-button[data-state='ripe'] > span { color: #1a140f; }
-.hero-towers .ht-wonder-button[data-state='alarm'] { --w: #ff6a5a !important; color: #ffd0c8; animation: ht-wonder-call .7s ease-in-out infinite; }
-.hero-towers .ht-wonder-button[aria-pressed=true] { box-shadow: 0 0 0 2px #fff, 0 3px 12px #0007; animation: none; }
-@keyframes ht-wonder-call { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--w) 38%, transparent), 0 3px 12px #0007; } }
+.hero-towers .ht-wonder-button[data-state='alarm'] { --w: #ff6a5a !important; color: #ffd0c8; }
+.hero-towers .ht-wonder-button[aria-pressed=true] { box-shadow: 0 0 0 2px #fff, 0 3px 12px #0007; }
+.ht-wonder-button:is([data-state='ripe'], [data-state='alarm'])::after { inset: -3px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--w) 38%, transparent); animation-duration: 1s; }
+.ht-wonder-button[data-state='alarm']::after { animation-duration: .7s; }
+.ht-wonder-button[aria-pressed=true]::after { display: none; }
 .ht-wonder-badge, .ht-panel header > .ht-wonder-badge { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; color: var(--w);
   background: color-mix(in srgb, var(--w) 16%, #14100c); border: 2px solid var(--w); }
 .ht-wonder-panel { border-color: color-mix(in srgb, var(--w) 55%, transparent); background: linear-gradient(150deg, color-mix(in srgb, var(--w) 11%, #101928) , #0f1828f5 46%); }
@@ -999,7 +1009,7 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
 /* The row of skills is full on a phone: the button sits above the portrait, and unspent points move over. */
 @container hero-towers (max-width: 480px) {
   .hero-towers .ht-wonder-button { position: absolute; left: 0; bottom: calc(100% + 8px); width: 48px; height: 48px; }
-  .ht-wonder-button ~ .ht-points { left: 56px; bottom: calc(100% + 18px); }
+  .ht-herobar .ht-wonder-button ~ .ht-points { left: 56px; bottom: calc(100% + 18px); }
   .ht-wonder-button > span[data-short] { font-size: .76rem; }
   .hero-towers:has(.ht-panel) .ht-wonder-button { display: none; }
 }
@@ -1020,4 +1030,4 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
 @container hero-towers (max-width: 700px) and (height > 460px) {
   .hero-towers:has(.ht-panel) .ht-dispatch { top: 90px; bottom: auto; }
 }
-@media (prefers-reduced-motion: reduce) { .hero-towers .ht-wonder-button { animation: none; } .ht-wonder-act[data-busy]::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ht-wonder-act[data-busy]::before { transition: none; } }

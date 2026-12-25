@@ -444,7 +444,34 @@ function oldQuestScenery(q: Quest, duels: boolean) {
   return { ...scenery, seed: 3817 + n * 5783 }
 }
 
-export function questLevel(q: Quest, legacy = false, currentRules = !legacy, tactics = currentRules, duels = tactics, expedition = duels, reinforced = expedition, paced = reinforced): LevelDef {
+/** The quests were won by the hero, who did two thirds of all the damage. With `veterans` he rests longer between two skills, so there is
+ * more gold for towers from the start ... */
+const LOAN = 1.25
+/** ... and as they have no workshop and only a few sorts to choose from, the enemies have less health where that is not enough:
+ * so much for every point there was. scripts/tune-hero-towers-curve.mjs measures this. */
+export const EASE: Record<string, number> = {
+  'apple-cart': 1,
+  'owl-post': 0.95,
+  'echo-bell': 1,
+  'sand-tithe': 0.44,
+  'wax-seal': 0.37,
+  'reed-sluice': 0.6,
+  'hearth-watch': 0.9,
+  'tide-pools': 0.66,
+  'oil-barges': 0.97,
+  'mine-shift': 0.78,
+  'clay-stamps': 0.47,
+  'ash-vigil': 0.77,
+  'quiet-roots': 1,
+  'mirror-lesson': 1,
+  'paper-cranes': 0.6,
+  'four-moorings': 0.75,
+  'seed-bank': 1,
+  'scale-forge': 0.63,
+  'undelivered': 0.84,
+  'ferry-bell': 0.48,
+}
+export function questLevel(q: Quest, legacy = false, currentRules = !legacy, tactics = currentRules, duels = tactics, expedition = duels, reinforced = expedition, paced = reinforced, veterans = paced): LevelDef {
   const n = q.unlock
   const scenery = expedition ? questScenery(q.id, q.story) : oldQuestScenery(q, duels)
   const map = buildMap({
@@ -473,13 +500,13 @@ export function questLevel(q: Quest, legacy = false, currentRules = !legacy, tac
   return {
     ...(legacy && { legacy: true }),
     ...(!currentRules && { antiSplash: false }), tactics, duels,
-    questId: q.id, reinforced, paced, ...(expedition && { questMap: 2 as const }),
+    questId: q.id, reinforced, paced, ...(expedition && { questMap: 2 as const }), ...(veterans && { veterans }),
     number: n, region: chapterIndex(n), difficulty: q.difficulty,
     title: q.title, story: q.story, tip: q.objective,
     map, waves, events, towers: q.towers, lives: q.lives,
-    gold: !currentRules && q.id === 'owl-post' ? 320 : !duels ? oldRoadGold[q.id] ?? q.gold :
+    gold: veterans ? Math.round(q.gold * LOAN / 10) * 10 : !currentRules && q.id === 'owl-post' ? 320 : !duels ? oldRoadGold[q.id] ?? q.gold :
       !reinforced && q.id === 'mine-shift' ? 980 : q.gold,
-    hpMul: hpMultiplier(n) * tune.hp, bossHpMul: q.bossHp, dmgMul: tune.dmg, crowd: 1,
+    hpMul: hpMultiplier(n) * tune.hp * (veterans ? EASE[q.id] ?? 1 : 1), bossHpMul: q.bossHp, dmgMul: tune.dmg, crowd: 1,
     bountyMul: (q.bounty ?? 1) * (1 + .02 * (n - 1)), repairCost: 80 + n * 2,
     cameos: [], airdrops: waves.some(w => w.groups.some(g => g.drop)),
   }

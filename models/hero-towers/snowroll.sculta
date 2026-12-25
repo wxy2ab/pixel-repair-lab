@@ -1,0 +1,46 @@
+# title 雪球怪 / Snowball Imp
+# Blue-furred snow imp that rolls a snowball as big as itself, 0.85 m to the
+# bobble of its red hat. Metres, Z up, facing -Y, feet on Z=0. root leans far
+# forward with both arms stretched ahead to push. ball is its snowball, radius
+# .5, centred on the origin, with a stick, a carrot, coals and a red scarf
+# frozen into it, all that is left of a snowman.
+def fur(m) = m | mat("snow imp fur", color=(.3,.6,.98), roughness=.9)
+def deep(m) = m | mat("snow imp feet", color=(.2,.36,.78), roughness=.85)
+def pale(m) = m | mat("snow imp face", color=(.64,.88,1), roughness=.8)
+def red(m) = m | mat("wool red", color=(.93,.16,.18), roughness=.95)
+def white(m) = m | mat("snow", color=(1,1,1), roughness=.9)
+def shade(m) = m | mat("snow shade", color=(.72,.87,1), roughness=.9)
+def dark(m) = m | mat("snow imp eyes", color=(.17,.17,.3), roughness=.5)
+def wood(m) = m | mat("stick", color=(.55,.33,.2), roughness=.9)
+def orange(m) = m | mat("carrot", color=(1,.52,.1), roughness=.8)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__feet = deep(box(.14,.24,.1) | move(.12,.03,.05) | add(box(.14,.22,.1) | rot(22,0,0) | move(-.12,.3,.088)))
+root__legs = fur(limb(.08,.11,3,.12,.09,.06,.1,.15,.32) | add(limb(.08,.11,3,-.12,.28,.1,-.1,.17,.32)))
+root__body = fur(limb(.16,.2,6,0,.26,.24,0,-.06,.52))
+root__head = fur(revolve([(.13,0),(.22,.12),(.17,.25)],segs=6) | rot(18,0,0) | move(0,-.12,.4))
+root__face = pale(cone(.18,.14,.05,segs=6) | rot(0,0,30) | rot(90,0,0) | rot(-4,0,0) | move(0,-.36,.51))
+root__eyes = dark(cone(.05,0,.035,segs=5) | rot(0,0,18) | scale(.85,1.2,1) | rot(90,0,0) | move(.068,-.395,.555) | mirror(x))
+root__nose = red(cone(.038,0,.08,segs=4) | rot(90,0,0) | move(0,-.415,.505))
+# A gleeful grin.
+root__grin = dark(extrude2d([(-.085,.0),(.085,.0),(0,-.07)],-.01,.02) | rot(90,0,0) | rot(-4,0,0) | move(0,-.375,.47))
+root__ears = fur(cone(.06,0,.2,segs=4) | rot(0,64,0) | move(.26,-.15,.58) | mirror(x))
+def hat(m) = m | rot(24,0,0) | move(0,-.2,.62)
+root__brim = white(hat(cone(.22,.205,.07,segs=6)))
+root__hat = red(hat(cone(.19,.08,.16,segs=6) | move(0,0,.1)))
+root__bobble = white(hat(revolve([(0,-.08),(.08,0),(0,.08)],segs=6) | move(0,0,.2)))
+root__arms = fur(limb(.075,.06,4,.18,-.05,.42,.2,-.46,.5) | mirror(x))
+root__mittens = red(box(.12,.08,.15) | rot(-10,0,0) | move(.2,-.5,.52) | mirror(x))
+
+def tilt(m) = m | rot(-16,14,0)
+ball__snow = white(tilt(revolve([(0,-.5),(.33,-.4),(.5,-.06),(.4,.3),(0,.5)],segs=8)))
+ball__scarf = red(tilt(cone(.51,.525,.13,segs=8) | move(0,0,-.05)))
+ball__end = red(extrude2d([(-.07,.05),(.07,.05),(.1,-.3),(-.06,-.27)],0,.05) | rot(90,0,0) | rot(-14,0,8) | move(.14,-.47,-.08))
+def lump(r,t,p) = cone(r,0,.05,segs=5) | rot(0,0,40) | move(0,0,.45) | rot(t,0,p)
+ball__shade = shade(lump(.17,55,150) | add(lump(.15,70,250)) | add(lump(.15,140,30)) | add(lump(.13,28,60)))
+ball__stick = wood(limb(.035,.02,3,.24,.1,.32,.4,.18,.62) | add(cone(.02,0,.14,segs=3) | rot(0,-20,0) | move(.33,.14,.6)))
+ball__carrot = orange(cone(.08,0,.26,segs=5) | rot(90,0,0) | move(0,-.52,.2))
+ball__coals = dark(cone(.05,0,.05,segs=4) | rot(62,0,0) | move(.13,-.4,.32) | mirror(x))

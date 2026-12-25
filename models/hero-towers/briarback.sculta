@@ -1,0 +1,39 @@
+# title 荆甲刺猬 / Briar Hedgehog
+# A hedgehog as big as a pony whose back is a bush of long green thorns with
+# three big red roses in it, 1.10 m to the topmost thorns. Metres, Z up,
+# facing -Y, paws on Z=0. Cream face with a black nose, brown paws. Below
+# z .2 there are only legs: the front pair at y -.27, the back pair at y .28.
+def cream(m) = m | mat("hedgehog face", color=(1,.89,.7), roughness=.85)
+def brown(m) = m | mat("hedgehog paws", color=(.62,.38,.23), roughness=.85)
+def bush(m) = m | mat("briar shade", color=(.1,.42,.24), roughness=.9)
+def thorn(m) = m | mat("briar thorns", color=(.33,.57,.29), roughness=.7)
+def tip(m) = m | mat("briar thorns light", color=(.62,.75,.4), roughness=.7)
+def rose(m) = m | mat("rose", color=(1,.16,.24), roughness=.7) | mat("rose heart", color=(.66,.04,.16), roughness=.7, faces="top")
+def dark(m) = m | mat("hedgehog eyes", color=(.2,.16,.2), roughness=.4)
+def fwd(m) = m | rot(90,0,0)
+
+root__paws = brown(box(.17,.24,.24) | move(.2,-.27,.12) | add(box(.17,.24,.24) | move(.21,.28,.12)) | mirror(x))
+root__bush = bush(revolve([(.34,0),(.44,.18),(.34,.42),(0,.58)],segs=8) | scale(1,1.15,1) | move(0,.08,.17))
+# Face: a wide mask that runs out into a pointed snout.
+root__face = cream(fwd(revolve([(.27,0),(.24,.12),(.07,.36)],segs=6)) | rot(4,0,0) | move(0,-.3,.4))
+root__nose = dark(cone(.065,.03,.07,segs=5) | rot(90,0,0) | move(0,-.67,.41))
+root__eyes = dark(box(.07,.05,.09) | rot(0,0,30) | move(.13,-.47,.5) | mirror(x))
+root__ears = brown(cyl(.08,.04,segs=5) | rot(90,0,0) | rot(-10,0,20) | move(.2,-.37,.65) | mirror(x))
+# Rings of thorns, all combed back a little. Each thorn leaves the bush at
+# radius r and height h, leans out by a degrees and stands p degrees round
+# from the back; none grows over the face.
+def comb(m) = m | rot(-14,0,0) | scale(1,1.12,1) | move(0,.06,.3)
+def spike(p,r,h,a,l) = cone(.07,0,l,segs=3) | move(0,0,l/2) | rot(0,a,0) | move(r,0,h) | rot(0,0,90-p)
+def low(p) = spike(p,.38,.05,80,.32)
+def mid(p) = spike(p,.36,.19,60,.33)
+def high(p) = spike(p,.26,.32,38,.36)
+root__thorns1 = thorn(comb(low(15) | add(low(43)) | add(low(71)) | add(low(99)) | add(low(127)) | mirror(x)))
+root__thorns2 = tip(comb(mid(29) | add(mid(58)) | add(mid(87)) | add(mid(117)) | add(mid(144)) | mirror(x)))
+root__thorns3 = thorn(comb(high(22) | add(high(66)) | add(high(110)) | add(high(156)) | mirror(x)))
+root__thorns4 = tip(comb(spike(0,.36,.19,60,.33) | add(spike(45,.13,.4,18,.36)) | add(spike(-60,.13,.4,18,.36)) | add(spike(180,.13,.4,18,.38)) | add(spike(120,.14,.4,24,.32))))
+# Roses: a wide cup with a second one in it, both dark at the heart.
+def bloom(m,ax,ay,x0,y0,z0) = m | rot(ax,ay,0) | move(x0,y0,z0)
+def roses(m) = bloom(m,-8,-34,-.24,-.04,.79) | add(bloom(m,-10,34,.23,.1,.81)) | add(bloom(m,-52,0,0,.47,.7))
+root__roses = roses(rose(cone(.08,.18,.12,segs=6)))
+root__petals = roses(rose(cone(.05,.115,.1,segs=5) | move(0,0,.06)))
+root__hearts = roses(rose(cone(.03,.05,.08,segs=3) | move(0,0,.1)))

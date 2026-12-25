@@ -42,7 +42,8 @@ export interface Checkpoint {
   bossTeams?: true
   paced?: true
   rivals?: true
-  acts?: true
+  /** With it a late campaign battle has its acts as well. */
+  veterans?: true
   seed: number
   options: EngineOptions
   actions: Action[]
@@ -111,7 +112,7 @@ export class CheckpointEngine extends Engine {
       bossTeams: this.level.bossTeams || undefined,
       paced: this.level.paced || undefined,
       rivals: this.level.rivals || undefined,
-      acts: this.level.acts ? true : undefined,
+      veterans: this.level.veterans || undefined,
       version: 1, level: this.n, difficulty: this.level.difficulty, questId: this.level.questId, questMap: this.level.questMap,
       rules: this.level.legacy ? undefined : this.classicTowers ? 2 : this.level.duels ? 5 : this.level.tactics ? 4 : 3, runId: this.record?.id,
       endless: this.level.endless && { ...this.level.endless },
@@ -169,7 +170,7 @@ export function isCheckpoint(data: unknown): data is Checkpoint {
   if (c.reinforced !== undefined && (c.reinforced !== true || c.rules !== 5)) return false
   if (c.paced !== undefined && (c.paced !== true || !c.reinforced)) return false
   if (c.rivals !== undefined && (c.rivals !== true || !c.paced || c.questId !== undefined)) return false
-  if (c.acts !== undefined && (c.acts !== true || !c.rivals || run !== undefined)) return false
+  if (c.veterans !== undefined && (c.veterans !== true || !c.paced)) return false
   if (c.bossTeams !== undefined && (c.bossTeams !== true || !c.formations || c.rules !== 5)) return false
   if (c.formations !== undefined && (c.formations !== true || !run || !c.reinforced)) return false
   if (c.questMap !== undefined && (c.questMap !== 2 || c.rules !== 5 || !c.questId)) return false
@@ -192,12 +193,12 @@ export function checkpointLevel(c: Checkpoint): LevelDef {
   const duels = c.rules === 5
   const tactics = duels || c.rules === 4
   const counters = tactics || c.rules === 3
-  if (c.questId) return questLevel(QUESTS.find(q => q.id === c.questId)!, legacy, counters, tactics, duels, c.questMap === 2, !!c.reinforced, !!c.paced)
+  if (c.questId) return questLevel(QUESTS.find(q => q.id === c.questId)!, legacy, counters, tactics, duels, c.questMap === 2, !!c.reinforced, !!c.paced, !!c.veterans)
   if (c.endless) {
-    const level = endlessLevel(c.endless, c.difficulty, counters, tactics, duels, !!c.reinforced, !!c.formations, !!c.bossTeams, !!c.paced, !!c.rivals)
+    const level = endlessLevel(c.endless, c.difficulty, counters, tactics, duels, !!c.reinforced, !!c.formations, !!c.bossTeams, !!c.paced, !!c.rivals, !!c.veterans)
     return legacy ? { ...level, legacy: true } : level
   }
-  return getLevel(c.level, c.difficulty, legacy, counters, tactics, duels, !!c.reinforced, !!c.paced, !!c.rivals, !!c.acts)
+  return getLevel(c.level, c.difficulty, legacy, counters, tactics, duels, !!c.reinforced, !!c.paced, !!c.rivals, !!c.veterans)
 }
 
 /** Only live battles can be resumed. Reject incompatible or corrupt saves instead of silently starting over.
@@ -209,7 +210,7 @@ export function* replayCheckpoint(def: LevelDef, c: unknown): Generator<{ wave: 
   const end = tickAt(c.time)
   const revision = def.legacy ? undefined : def.antiSplash === false ? 2 : def.duels ? 5 : def.tactics ? 4 : 3
   if (revision !== c.rules || def.questMap !== c.questMap || !!def.reinforced !== !!c.reinforced || !!def.formations !== !!c.formations || !!def.bossTeams !== !!c.bossTeams
-    || !!def.paced !== !!c.paced || !!def.rivals !== !!c.rivals || !!def.acts !== !!c.acts) def = checkpointLevel(c)
+    || !!def.paced !== !!c.paced || !!def.rivals !== !!c.rivals || !!def.veterans !== !!c.veterans) def = checkpointLevel(c)
   const engine = new CheckpointEngine(def, c.seed, c.options)
   // Replay the entire old battle on the first load too. Otherwise its earlier casts and deaths
   // are invisible to victory conditions, and old kills only appear after saving and loading again.

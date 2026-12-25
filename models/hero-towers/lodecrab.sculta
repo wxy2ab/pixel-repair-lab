@@ -1,0 +1,33 @@
+# title 磁石蟹 / Lodestone Crab
+# Crab that carries a gigantic horseshoe magnet upright on its back, 1.0 m to
+# the white poles, 1.24 m across the feet. Metres, Z up, facing -Y, feet on
+# Z=0. The magnet is as wide as the shell and stays within .41 m of the
+# middle, the six legs reach out from there to .62 m on either side.
+def steel(m) = m | mat("lodecrab shell", color=(.36,.55,.82), metallic=.4, roughness=.5)
+def deep(m) = m | mat("lodecrab legs", color=(.25,.39,.64), roughness=.6)
+def pale(m) = m | mat("lodecrab claws", color=(.55,.76,1), roughness=.5)
+def red(m) = m | mat("magnet red", color=(.95,.14,.16), roughness=.45)
+def white(m) = m | mat("magnet poles", color=(1,1,1), roughness=.4)
+def spark(m) = m | mat("magnet spark", color=(.55,.95,1), emissive=(.45,.9,1))
+def dark(m) = m | mat("lodecrab pupils", color=(.16,.16,.26), roughness=.4, faces="top")
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__shell = steel(revolve([(.24,0),(.36,.1),(.3,.22),(.12,.28)],segs=8) | rot(0,0,22.5) | scale(1,.82,1) | move(0,.04,.13))
+# The magnet: drawn upright in (x, z), its bend resting on the shell.
+def upright(m) = m | rot(90,0,0) | rot(-10,0,0) | move(0,.1,.34)
+root__magnet = red(upright(extrude2d([(.36,.44),(.36,.34),(.31,.16),(.18,.04),(0,0),(-.18,.04),(-.31,.16),(-.36,.34),(-.36,.44),(-.17,.44),(-.17,.34),(-.12,.23),(0,.18),(.12,.23),(.17,.34),(.17,.44)],-.1,.1)))
+# A spark jumps between the poles, scrap iron sticks to them.
+root__spark = spark(upright(extrude2d([(-.19,.62),(-.04,.66),(-.02,.6),(.19,.6),(.03,.52),(.015,.585)],-.022,.022)))
+root__nut = steel(upright(cyl(.065,.05,segs=6) | rot(0,90,0) | move(-.385,.545,.02)))
+root__nail = steel(upright(cone(.045,0,.26,segs=4) | rot(0,84,0) | rot(0,24,0) | rot(0,0,0) | move(.29,.52,.115)))
+root__poles = white(upright(box(.2,.2,.205) | move(.265,.54,0) | mirror(x)))
+# Claws like small magnets themselves.
+root__arms = deep(limb(.06,.07,4,.24,-.16,.24,.36,-.42,.22) | mirror(x))
+root__claws = pale(extrude2d([(-.09,.02),(.09,.02),(.15,-.14),(.09,-.3),(.05,-.16),(0,-.12),(-.05,-.16),(-.1,-.28),(-.14,-.14)],-.06,.06) | rot(18,0,-8) | move(.37,-.42,.24) | mirror(x))
+def leg(a,dy) = extrude2d([(.0,.1),(.24,.24),(.42,0),(.27,.34),(0,.22)],-.04,.04) | rot(90,0,0) | rot(0,0,a) | move(.2,dy,0)
+root__legs = deep(leg(-24,-.06) | add(leg(8,.08)) | add(leg(38,.2)) | mirror(x))
+root__stalks = deep(limb(.035,.035,3,.1,-.24,.3,.13,-.32,.45) | mirror(x))
+root__eyes = dark(white(cone(.075,.045,.09,segs=6))) | rot(58,0,0) | rot(0,0,12) | move(.13,-.34,.47) | mirror(x)

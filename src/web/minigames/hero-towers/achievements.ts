@@ -22,6 +22,9 @@ export interface Journal {
 export type CampaignProof = { cleared: Counts; stars: Counts; quests: Counts; endless: number; heroLevel: number }
 export const JOURNAL_KEY = 'hero-towers:beacons:achievements'
 const metrics = new Set(ACHIEVEMENTS.map(a => a.metric))
+// Three medals were first won with skills that have since left the heroes' books. Their successors count for the same medal, so
+// whoever has it keeps it, and an old battle that is played back still scores.
+const HEIRS: Record<string, string> = { starGate: 'timeWarp', gearUp: 'overclock', bearForm: 'wildCall' }
 const valid = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0
 const clean = (data: Counts) => Object.fromEntries(Object.entries(data ?? {}).filter(([k,v]) => metrics.has(k) && valid(v)))
 export const emptyJournal = (): Journal => ({unlocked:{}, imported:{}, scores:{}, collections:{}, credits:{}})
@@ -167,7 +170,8 @@ export class BattleRecord {
   }
   private cast(skill: string) {
     this.add('casts')
-    if (metrics.has(skill)) this.add(skill)
+    const medal = HEIRS[skill] ?? skill
+    if (metrics.has(medal)) this.add(medal)
     this.best('spellbook', this.spells.add(skill).size)
   }
 

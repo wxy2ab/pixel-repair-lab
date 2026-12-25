@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { WING_MOUNT } from './bosslook'
 import type { Barrier, Engine } from './engine'
 import type { Effects } from './fx'
+import { LAID as FLAT } from './laid'
 import type { JointGeometry } from './models'
 import type { Falling, Flooding, Raining, Rolling } from './wonders'
 import type { Flood, WonderEvent, WonderWorks } from './wonderWorks'
@@ -67,8 +68,7 @@ export const flap = (f: Figure, angle: number) => {
 
 const smooth = (k: number) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k) }
 const mix = (a: number, b: number, k: number) => a + (b - a) * k
-/** Drawn over the road, whose own layers are pulled towards the camera too. */
-const LAID = { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -80, side: THREE.DoubleSide } as const
+const LAID = { ...FLAT, side: THREE.DoubleSide } as const
 
 const bandVertex = /* glsl */`
 #include <fog_pars_vertex>

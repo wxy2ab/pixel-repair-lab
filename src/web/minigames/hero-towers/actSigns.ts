@@ -5,6 +5,7 @@ import { Batch } from './batches'
 import type { Enemy, Engine, GameEvent, Tower } from './engine'
 import type { Effects } from './fx'
 import { HOSTS, standing } from './hosts'
+import { laid } from './laid'
 import { TOWERS } from './towers'
 import { WAR_ORDERS } from './warOrders'
 
@@ -24,8 +25,7 @@ export class ActSigns {
     const arrow = new THREE.Shape([[0, -.56], [.5, 0], [.2, 0], [.2, .44], [-.2, .44], [-.2, 0], [-.5, 0]].map(([x, y]) => new THREE.Vector2(x, y)))
     this.arrows = new Batch(new THREE.ShapeGeometry(arrow), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, depthTest: false, transparent: true, side: THREE.DoubleSide }), parent, 32)
     this.arrows.mesh.renderOrder = 22
-    this.feet = new Batch(new THREE.RingGeometry(.36, .52, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .62, depthWrite: false,
-      polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -90 }), parent, 96)
+    this.feet = new Batch(new THREE.RingGeometry(.36, .52, 20).rotateX(-Math.PI / 2), laid(0xffffff, .62), parent, 96)
     this.sparks = new Batch(new THREE.OctahedronGeometry(.1), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), parent, 64)
   }
 

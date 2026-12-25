@@ -1,0 +1,52 @@
+# title 蜻蜓骑手 / Dragonfly Rider
+# Goblin lancer astride a long emerald dragonfly, .7 m tall and 1.8 m from
+# the tip of the lance to the tail. The body is centred on the origin and
+# flies towards -Y: two ruby eyes as big as the rider's head, a banded tail
+# that sways behind y .3, on its back a goblin in an orange coat, brass
+# goggles and a leather cap. `wing` holds both right wings, fore and hind,
+# in pale gold: hinge at the origin, spanning +X to .9. The game mirrors
+# them and mounts both pairs at (±.07, .02, -.03), which is (.07, -.03,
+# -.02) in the scene's axes.
+def emerald(m) = m | mat("fly emerald", color=(.06,.68,.46), roughness=.5)
+def deep(m) = m | mat("fly deep green", color=(.07,.42,.4), roughness=.6)
+def ruby(m) = m | mat("fly eyes", color=(1,.1,.22), emissive=(.55,.03,.1))
+def pale(m) = m | mat("fly wings", color=(1,.92,.6), roughness=.4)
+def amber(m) = m | mat("fly veins", color=(.96,.6,.12), roughness=.5)
+def skin(m) = m | mat("rider skin", color=(.6,.71,.37), roughness=.7)
+def coat(m) = m | mat("rider coat", color=(.97,.4,.12), roughness=.8)
+def leather(m,f="all") = m | mat("rider leather", color=(.48,.28,.17), roughness=.85, faces=f)
+def lens(m) = m | mat("rider goggles", color=(.6,.93,1), roughness=.3, faces="top")
+def steel(m) = m | mat("lance tip", color=(.92,.95,1), metallic=.6, roughness=.35)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+body__thorax = emerald(revolve([(0,0),(.13,.08),(.155,.24),(.09,.4),(0,.44)],segs=6) | rot(90,0,0) | move(0,.2,-.13))
+body__face = deep(box(.12,.12,.12,at=(0,-.29,-.15)))
+body__eyes = ruby(revolve([(0,-.115),(.105,-.05),(.105,.05),(0,.115)],segs=6) | rot(0,70,0) | move(.105,-.31,-.1) | mirror(x))
+body__tail1 = deep(limb(.105,.08,5,0,.16,-.13,0,.42,-.1))
+body__tail2 = emerald(limb(.085,.07,5,0,.4,-.102,0,.63,-.07))
+body__tail3 = deep(limb(.068,.056,5,0,.61,-.072,0,.83,-.04))
+body__tail4 = emerald(limb(.082,.03,5,0,.81,-.04,0,1.0,-.01))
+# The rider sits with bent knees and a couched lance.
+body__rider = coat(limb(.135,.085,6,0,.09,-.02,0,.04,.21))
+body__legs = leather(limb(.06,.05,3,.1,.06,.03,.17,-.05,-.17) | mirror(x))
+# Bald green head; a leather flying cap covers the back of it.
+body__head = leather(leather(skin(revolve([(0,0),(.12,.03),(.158,.13),(.11,.23),(0,.265)],segs=7) | rot(0,0,90)) | rot(36,0,0),"top") | rot(44,0,0),"top") | rot(-80,0,0) | move(0,.0,.195)
+body__nose = skin(cone(.04,0,.13,segs=3) | rot(108,0,0) | move(0,-.17,.27))
+body__ears = skin(extrude2d([(0,-.08),(.27,.1),(0,.08)],-.022,.022) | rot(50,-10,0) | move(.1,.02,.3) | mirror(x))
+body__goggles = lens(amber(cone(.066,.048,.06,segs=5))) | rot(66,0,12) | move(.066,-.118,.355) | mirror(x)
+body__lance = leather(limb(.024,.024,3,.2,.35,.11,.17,-.62,.02))
+body__tip = steel(limb(.055,0,4,.17,-.6,.022,.165,-.82,.0))
+body__arm = coat(limb(.045,.035,3,.08,.05,.17,.19,-.1,.075))
+wing__fore = pale(extrude2d([(-.04,-.06),(.4,-.2),(.82,-.24),(.9,-.17),(.8,-.08),(.4,-.03),(-.04,.0)],-.006,.006))
+wing__hind = pale(extrude2d([(-.04,.03),(.3,.02),(.7,.1),(.78,.18),(.66,.24),(.3,.2),(-.04,.1)],-.03,-.018))
+wing__veins = amber(extrude2d([(-.04,-.075),(.4,-.215),(.83,-.255),(.83,-.225),(.4,-.18),(-.04,-.04)],-.012,.014))
+wing__spots = amber(extrude2d([(.74,-.25),(.84,-.25),(.86,-.17),(.76,-.18)],-.01,.012) | add(extrude2d([(.6,.09),(.69,.1),(.74,.17),(.63,.16)],-.034,-.012)))
+# Preview only: both pairs at the hinge, tips raised a little.
+def mount(m) = m | rot(0,-12,0) | move(.07,.02,-.03) | mirror(x)
+preview__fore = mount(wing__fore)
+preview__hind = mount(wing__hind)
+preview__veins = mount(wing__veins)
+preview__spots = mount(wing__spots)

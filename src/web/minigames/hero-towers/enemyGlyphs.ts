@@ -27,6 +27,10 @@ export const ENEMY_GLYPHS = {
   vault:     { color: '#ffd98a', path: 'M1 18Q2 2 10 2q6 0 7 8h3l-5 7-5-7h3q-1-4-3-4-4 0-5 12Z' },
   mirror:    { color: '#dcb8ff', path: 'M10 0a7 7 0 0 1 2 13.7V20H8v-6.300A7 7 0 0 1 10 0ZM10 3a4 4 0 1 0 .01 0Z' },
   guard:     { color: '#ffe9a8', path: 'M10 0l2 3v8h5v3h-5v6H8v-6H3v-3h5V3Z' },
+  // Old spells in the making: more of them, silence for the towers, a foot that comes down.
+  call:      { color: '#c58bff', path: 'M10 0l6 7h-4v6H8V7H4ZM1 11h4v5h10v-5h4v9H1Z' },
+  hush:      { color: '#d58cff', path: 'M4 0h3v3h2V0h2v3h2V0h3v6l-2 2v9h2v3H4v-3h2V8L4 6ZM1 16 16 1l3 3L4 19Z' },
+  stamp:     { color: '#e8bd84', path: 'M6 0h6v8l7 4v4H6ZM0 18h20v2H0Z' },
   opening:   { color: '#ff7a5c', path: 'M3 0h14v3H3ZM7 5h6v5h6L10 20 1 10h6Z' },
 } as const
 

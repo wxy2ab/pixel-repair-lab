@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { BREW, brewing } from './brewing'
 import type { Enemy, Engine } from './engine'
 import { ENEMY_GLYPHS, enemyStatuses, rivalStance, type EnemyGlyph } from './enemyGlyphs'
 import type { Effects } from './fx'
@@ -12,17 +13,19 @@ const symbols = Object.keys(ENEMY_GLYPHS) as EnemyGlyph[]
 const styles = Object.fromEntries(symbols.map((id, index) =>
   [id, { index, color: new THREE.Color(ENEMY_GLYPHS[id].color) }])) as Record<EnemyGlyph, { index: number; color: THREE.Color }>
 
+/** Symbols to a row of the sheet, and rows. */
+const CELLS = 6
 // Rasterise the same field-guide shapes only once. The extra border keeps adjacent
 // symbols from bleeding into one another under minification on a distant road.
 export function glyphAtlas(paths: string[]) {
   if (typeof document === 'undefined' || typeof Path2D === 'undefined') return null
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 320
+  canvas.width = canvas.height = CELLS * 64
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   ctx.fillStyle = '#fff'
   paths.forEach((path, i) => {
-    ctx.setTransform(3, 0, 0, 3, i % 5 * 64 + 2, Math.floor(i / 5) * 64 + 2)
+    ctx.setTransform(3, 0, 0, 3, i % CELLS * 64 + 2, Math.floor(i / CELLS) * 64 + 2)
     ctx.fill(new Path2D(path), 'evenodd')
   })
   const map = new THREE.CanvasTexture(canvas)
@@ -61,9 +64,9 @@ const crest = shared + `
     if (r > 1.) discard;
     // Interpolation can turn slot 5 into 4.999999 on a tilted camera.
     float slot = floor(data.z + .5);
-    vec2 cell = vec2(mod(slot, 5.), floor(slot / 5.));
+    vec2 cell = vec2(mod(slot, ${CELLS}.), floor(slot / ${CELLS}.));
     vec2 uv = vec2(p.x, -p.y) * .64 + .5;
-    float glyph = texture2D(atlas, (cell + clamp(uv, 0., 1.)) / 5.).a;
+    float glyph = texture2D(atlas, (cell + clamp(uv, 0., 1.)) / ${CELLS}.).a;
     float edge = smoothstep(.77-aa, .77+aa, r);
     float ring = 0.;
     if (data.w >= 0.) {
@@ -178,6 +181,9 @@ export class EnemyVfx {
   private step = 0
   private trails = 0
 
+  /** Whether old spells have a windup in this battle. */
+  brews = false
+
   constructor(private fx: Pick<Effects, 'vfx' | 'reduced' | 'rune' | 'ring'>) {
     this.group.add(this.crests.mesh, this.seals.mesh)
   }
@@ -239,8 +245,8 @@ export class EnemyVfx {
     if (e.dead) return
     const cast = e.combat?.cast, echo = this.flashes.get(e.id)
     const states = enemyStatuses(e, this.states)
-    const stance = e.rival && rivalStance(e)
-    if (!cast && !echo && !states.length && !stance) return
+    const stance = e.rival && rivalStance(e), brew = this.brews && !cast ? brewing(e) : null
+    if (!cast && !echo && !states.length && !stance && !brew) return
     if (echo) {
       const duplicate = states.indexOf(echo.glyph)
       if (duplicate >= 0 && !(echo.resisted && echo.glyph === 'poison')) {
@@ -259,7 +265,7 @@ export class EnemyVfx {
       if (buff && !isBuff(states[2])) states[2] = buff
       states.length = 3
     }
-    const compact = this.camera && !cast && !echo && !e.def.boss && !HORDE_COMMANDERS.includes(e.kind)
+    const compact = this.camera && !cast && !brew && !echo && !e.def.boss && !HORDE_COMMANDERS.includes(e.kind)
     if (compact) this.projected.set(x,y,z).project(this.camera!)
     for (let start = 0; start < states.length; start += 4) {
       const row = Math.min(4, states.length - start)
@@ -287,6 +293,20 @@ export class EnemyVfx {
       this.seals.put(cast.kind, e.x, .112, e.z, cast.r, reduced ? 0 : progress, reduced ? 0 : this.time * .13, .86, 0)
       this.crests.put(cast.kind, x, y, z, radius, 0, top + radius, styles[cast.kind].index, progress)
       if (echo?.resisted) this.crests.put(echo.glyph, x, y, z, size * .69, radius * 1.9, top + radius, styles[echo.glyph].index, 2)
+      top += radius * 2
+    } else if (brew) {
+      // A spell of the old school. It reads the same way: the reach on the ground, the ring over the head, and motes that run together.
+      const progress = 1 - brew.left / BREW, radius = size * .88, glyph = styles[brew.glyph]
+      this.seals.put(brew.glyph, e.x, .112, e.z, brew.r, reduced ? 0 : progress, reduced ? 0 : this.time * .13, .86, 0)
+      this.crests.put(brew.glyph, x, y, z, radius, 0, top + radius, glyph.index, progress)
+      if (!reduced && this.step) {
+        const { vfx } = this.fx, color = ENEMY_GLYPHS[brew.glyph].color, h = Math.max(.5, y - e.y - .35)
+        if (brew.left > BREW - this.step) { vfx.rise(e.x, e.z, Math.min(1.25, brew.r * .74), color, 9); vfx.glow(e.x, e.y + h * .7, e.z, 1.45, color, .34) }
+        else if (Math.floor(brew.left * 11) !== Math.floor((brew.left + this.step) * 11)) {
+          const a = (e.id * 1.7 + brew.left * 9) % TAU, r = Math.min(2.4, brew.r) * .9
+          vfx.streak('#ffffff', color, .07, .26, (k, out) => out.set(e.x + Math.cos(a) * r * (1 - k), .25 + e.y + h * k * .8, e.z + Math.sin(a) * r * (1 - k)))
+        }
+      }
       top += radius * 2
     } else if (echo) {
       const lift = reduced ? 0 : 6 * Math.max(0, 1 - echo.left * 2)

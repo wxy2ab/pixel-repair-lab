@@ -1,0 +1,24 @@
+# title 幽光水母 / Lumen Jelly
+# Jellyfish adrift in the air, 1.0 m from the crown to the tips of its
+# tentacles. Only `body`, centred on the origin, facing -Y: a bell of twelve
+# rose petals, a scalloped aqua rim, a bright heart shining out of the crown
+# and six thick tentacles, rose and glowing aqua in turn, which hang from z
+# .05 down to -.5.
+def rose(m) = m | mat("jelly rose", color=(.83,.5,.63), roughness=.5)
+def blush(m) = m | mat("jelly blush", color=(1,.68,.84), roughness=.5)
+def aqua(m) = m | mat("jelly aqua", color=(.25,.88,.88), roughness=.5)
+def heart(m) = m | mat("jelly heart", color=(1,.95,.6), emissive=(1,.85,.45))
+def glow(m) = m | mat("jelly glow", color=(.2,.82,.84), emissive=(.15,.55,.55))
+def dark(m) = m | mat("jelly eyes", color=(.32,.12,.42), roughness=.5)
+def lobes(r,d) = [((r-d*cos(rad(120*i)))*cos(rad(20*i)),(r-d*cos(rad(120*i)))*sin(rad(20*i))) for i in range(18)]
+def arm(a,s) = sweep([(-.065,-.055),(.065,-.055),(0,.075)],[(.22,0,.08),(.29,.06*s,-.1),(.22,-.07*s,-.3),(.29,.05*s,-.5)],scale_end=.4) | rot(0,0,a)
+def white(m) = m | mat("jelly glint", color=(1,1,1), roughness=.4)
+
+body__petals = rose(revolve([(0,.06),(.37,.07),(.385,.19),(.28,.39),(0,.48)],segs=6))
+body__between = blush(revolve([(0,.06),(.37,.07),(.385,.19),(.28,.39),(0,.48)],segs=6) | rot(0,0,30))
+body__rim = aqua(extrude2d(lobes(.4,.05),.02,.1))
+body__heart = heart(extrude2d([(0,-.17),(.15,-.02),(.15,.08),(.07,.12),(0,.06),(-.07,.12),(-.15,.08),(-.15,-.02)],.42,.5))
+body__roses = rose(arm(30,1) | add(arm(150,1)) | add(arm(270,1)))
+body__lights = glow(arm(90,-1) | add(arm(210,-1)) | add(arm(330,-1)))
+body__eyes = dark(box(.08,.04,.115) | rot(-14,0,16) | move(.125,-.338,.22) | mirror(x))
+body__glints = white(box(.032,.02,.036) | rot(-14,0,16) | move(.115,-.357,.253) | mirror(x))

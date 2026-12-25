@@ -1,0 +1,58 @@
+# title 稻草刀客 / Straw-Cloak Swordsman
+# Wandering swordsman, 1.20 m to the tip of a straw hat a metre wide. Metres,
+# Z up, facing -Y, sandals on Z=0. Shaggy raincoat of straw in two tiers, a
+# red scarf streaming back and a slim bright sword held out to +X.
+# Only the feet reach below z .2. `dummy` is the scarecrow he leaves behind:
+# the same hat and some of the coat on a cross of sticks, 1.15 m high.
+def straw(m) = m | mat("straw", color=(1,.9,.5), roughness=.95)
+def brim(m) = m | mat("straw brim", color=(.97,.76,.3), roughness=.95, faces="top")
+def tuft(m) = m | mat("straw tufts", color=(.98,.79,.36), roughness=.95)
+def husk(m) = m | mat("straw shade", color=(.74,.5,.2), roughness=.95)
+def red(m) = m | mat("scarf", color=(.92,.16,.14), roughness=.8)
+def band(m) = m | mat("scarf", color=(.92,.16,.14), roughness=.8, faces="sides")
+def skin(m) = m | mat("skin", color=(.95,.72,.54), roughness=.8)
+def cloth(m) = m | mat("swordsman cloth", color=(.32,.3,.5), roughness=.85)
+def steel(m) = m | mat("bright blade", color=(.93,.97,1), metallic=.6, roughness=.25)
+def wood(m) = m | mat("stick", color=(.6,.4,.22), roughness=.85)
+def burlap(m) = m | mat("burlap", color=(.87,.7,.48), roughness=.95)
+def dark(m) = m | mat("eye", color=(.24,.17,.22), roughness=.6)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Hat of height h: flat brim, red band, steep crown. The band is the only
+# upright ring, the brim the only one that faces the sky once stretched. Two
+# hats of equal shape would be merged by the exporter, hence the parameter.
+def hat(h) = brim(band(straw(revolve([(.5,0),(.22,.075),(.22,.125),(0,h)],segs=8) | rot(0,0,22.5)) | scale(1,1,.02)) | scale(1,1,90)) | scale(1,1,1/1.8)
+# Four straw tufts a quarter turn apart, spread by a degrees and turned by t:
+# neighbours belong to different parts, so their overlap is never fused.
+def tuft4(r,l,a,w,t,z) = tuft(cone(0,w,l,segs=3) | rot(0,-a,0) | radial(4,r=r) | rot(0,0,t) | move(0,0,z))
+
+root__feet = cloth(box(.13,.23,.22) | move(.11,-.06,.11) | add(box(.13,.23,.22) | move(-.11,.05,.11)))
+root__core = husk(cone(.27,.13,.56,segs=6) | move(0,0,.48))
+root__skirtA = tuft4(.26,.36,16,.115,0,.38)
+root__skirtB = tuft4(.26,.36,16,.115,45,.38)
+root__mantleA = tuft4(.26,.34,34,.112,22.5,.62)
+root__mantleB = tuft4(.26,.34,34,.112,67.5,.62)
+root__face = skin(cone(.13,.165,.26,segs=6) | move(0,-.04,.86))
+root__eyes = dark(cone(.045,0,.03,segs=4) | rot(0,0,45) | rot(90,0,0) | move(.062,-.18,.858) | mirror(x))
+root__hat = hat(.265) | rot(-17,0,0) | move(0,-.03,.945)
+root__scarf = red(cone(.2,.165,.12,segs=6) | move(0,-.03,.75))
+root__tailA = red(extrude2d([(-.045,0),(.045,0),(.13,.62),(-.02,.7)],-.014,.014) | rot(6,0,-14) | move(-.02,.12,.77))
+root__tailB = red(extrude2d([(-.045,0),(.045,0),(.05,.52),(-.08,.6)],-.014,.014) | rot(-12,0,20) | move(-.06,.12,.75))
+root__sleeve = cloth(limb(.1,.07,4,.14,-.02,.7,.4,-.12,.56))
+root__hand = skin(box(.1,.1,.1) | move(.43,-.14,.55))
+def draw(m) = m | rot(-6,0,0) | rot(0,0,62) | move(.43,-.14,.55)
+root__sword = steel(draw(extrude2d([(-.038,-.07),(.038,-.07),(.038,-.68),(-.038,-.8)],-.014,.014)))
+root__hilt = red(draw(cyl(.03,.24,segs=3,axis=y) | move(0,.03,0)))
+root__guard = husk(draw(box(.13,.035,.075) | move(0,-.085,0)))
+
+dummy__hat = hat(.3) | rot(-8,7,0) | move(0,0,.855)
+dummy__post = wood(cyl(.035,.9,segs=4) | move(0,0,.45))
+dummy__bar = wood(limb(.03,.03,4,.38,0,.605,-.38,0,.675))
+dummy__head = burlap(cone(.1,.15,.26,segs=6) | move(0,-.01,.82))
+dummy__coatA = tuft4(.26,.36,30,.108,10,.58)
+dummy__coatB = tuft4(.26,.36,30,.108,55,.58)
+dummy__scarf = red(extrude2d([(-.05,0),(.05,0),(.09,-.32),(-.03,-.38)],-.014,.014) | rot(90,0,0) | rot(-10,-14,0) | move(.09,-.14,.76))
+dummy__cuffs = tuft(limb(.075,0,3,.36,0,.612,.56,0,.55) | add(limb(.075,0,3,-.36,0,.672,-.56,0,.64)))

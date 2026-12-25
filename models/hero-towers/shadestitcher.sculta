@@ -1,0 +1,52 @@
+# title 缝影人 / Shade Stitcher
+# Crooked tailor who sews shadows, 1.45 m to the crown of the pincushion hat;
+# the pins stand a little higher. Metres, Z up, facing -Y, feet on Z=0.
+# Only shins and shoes reach below Z=.33; needle and thread pass above.
+def rose(m) = m | mat("dusky rose", color=(.93,.52,.6), roughness=.9)
+def roseOn(m,f) = m | mat("dusky rose", color=(.93,.52,.6), roughness=.9, faces=f)
+def plum(m) = m | mat("tailor plum", color=(.48,.21,.45), roughness=.85)
+def deep(m) = m | mat("plum shade", color=(.34,.17,.36), roughness=.9)
+def deepOn(m,f) = m | mat("plum shade", color=(.34,.17,.36), roughness=.9, faces=f)
+def pale(m) = m | mat("tailor skin", color=(1,.88,.82), roughness=.8)
+def paleOn(m,f) = m | mat("tailor skin", color=(1,.88,.82), roughness=.8, faces=f)
+def tape(m) = m | mat("measuring tape", color=(1,.86,.25), roughness=.7)
+def silver(m) = m | mat("needle silver", color=(.9,.93,1), metallic=.7, roughness=.25)
+def yarn(m) = m | mat("shade thread", color=(.76,.5,.72), emissive=(.4,.2,.36))
+def mint(m) = m | mat("pin mint", color=(.3,.9,.7), roughness=.4)
+def blue(m) = m | mat("pin blue", color=(.25,.55,1), roughness=.4)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = aim(cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+
+# Spindly bent legs in pointed shoes.
+root__shins = deep(limb(.055,.06,3,.15,-.09,.04,.2,-.16,.29) | add(limb(.055,.06,3,-.15,.09,.04,-.2,.02,.29)))
+root__thighs = plum(limb(.06,.08,3,.2,-.16,.25,.08,.06,.5) | add(limb(.06,.08,3,-.2,.02,.25,-.08,.1,.5)))
+root__shoes = rose(cone(.1,0,.32,segs=3) | rot(0,0,90) | rot(90,0,0) | rot(0,0,6) | move(.16,-.19,.05) | add(cone(.1,0,.32,segs=3) | rot(0,0,90) | rot(90,0,0) | rot(0,0,-6) | move(-.16,-.01,.05)))
+# Hunched body: a flaring striped coat, then a bent back.
+def stripes(m) = roseOn(roseOn(roseOn(m,"front") | rot(0,0,120),"front") | rot(0,0,120),"front") | rot(0,0,120)
+root__coat = stripes(plum(cone(.28,.15,.46,segs=6))) | rot(8,0,0) | move(0,.06,.6)
+root__back = plum(limb(.16,.21,6,0,.08,.76,0,-.06,.99))
+root__tape = tape(extrude2d([(.06,.0),(.15,.0),(.13,-.4)],-.02,.02) | add(extrude2d([(-.06,.0),(-.15,.0),(-.13,-.3)],-.02,.02)) | rot(90,0,0) | rot(16,0,0) | move(0,-.27,1.0))
+# Long-nosed face under the pincushion, which sits on the back of the head.
+root__head = pale(cone(.12,.19,.25,segs=6) | rot(-6,0,0) | move(0,-.2,1.04))
+root__nose = pale(cone(.06,0,.3,segs=4) | rot(118,0,0) | move(0,-.46,.98))
+root__eyes = yarn(cone(.055,0,.03,segs=3) | rot(90,0,0) | move(.085,-.375,1.08) | mirror(x))
+def tip(m) = m | rot(-12,0,0) | move(0,-.14,1.15)
+root__cushion = tip(deepOn(rose(revolve([(.17,0),(.28,.09),(.15,.23)],segs=7)),"bottom"))
+# Pins: a point sunk in the cushion, a bead on its other end.
+def shaft(rx,ry) = tip(cone(0,.017,.15,segs=3) | move(0,0,.24) | rot(rx,ry,0))
+def bead(rx,ry) = tip(cone(.058,0,.06,segs=4) | move(0,0,.03) | add(cone(0,.058,.06,segs=4) | move(0,0,-.03)) | move(0,0,.34) | rot(rx,ry,0))
+root__pins = silver(shaft(-8,12) | add(shaft(40,-28)) | add(shaft(38,44)) | add(shaft(-42,38)) | add(shaft(-38,-42)))
+root__beadsA = tape(bead(-8,12) | add(bead(-38,-42)))
+root__beadsB = mint(bead(40,-28))
+root__beadsC = blue(bead(38,44) | add(bead(-42,38)))
+# Needle carried like a spear, thread streaming from its eye.
+def arm(ax,ay,az,bx,by,bz) = aim(paleOn(plum(cone(.07,.055,span(ax,ay,az,bx,by,bz),segs=4)),"top"),ax,ay,az,bx,by,bz)
+root__arms = arm(.2,-.04,.92,.36,.06,.67) | add(arm(-.2,-.08,.92,.17,-.4,.79))
+root__needle = silver(limb(.0,.068,4,-.05,-1.05,.97,.46,.36,.59))
+def eye(m) = m | rot(-14,0,-20) | move(.5,.48,.555)
+root__loop = silver(eye(extrude2d([(-.04,-.2),(.04,-.2),(.105,.0),(.06,.19),(-.06,.19),(-.105,0)],-.03,.03)))
+root__knot = yarn(eye(cone(.1,0,.125,segs=4) | rot(0,0,45) | scale(.8,1.1,1.1) | move(0,.03,.0195)))
+root__yarn = yarn(sweep([(-.024,-.014),(.024,-.014),(0,.028)], bezier([(.52,.55,.57),(.95,1.0,.7),(.2,1.3,.5),(.1,.7,.7),(-.35,1.0,.75)],segs=5)))

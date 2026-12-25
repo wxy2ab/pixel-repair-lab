@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { LAID } from './laid'
 import { makeMotif, type MotifKind } from './skinMotifArt'
 
 type Art = ReturnType<typeof makeMotif>
@@ -45,7 +46,7 @@ export class SkinMotifs {
     geometry.setAttribute('color',this.color)
     geometry.setDrawRange(0,0)
     const material = new THREE.MeshBasicMaterial({
-      vertexColors:true, side:THREE.DoubleSide, transparent:true, depthWrite:false, toneMapped:false,
+      vertexColors:true, side:THREE.DoubleSide, ...LAID, toneMapped:false,
     })
     material.forceSinglePass = true
     const mesh = this.mesh = new THREE.Mesh(geometry,material)
