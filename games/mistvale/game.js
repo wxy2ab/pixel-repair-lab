@@ -208,6 +208,15 @@
   }
   function download(){M.downloadJSON(rival?`Mistvale-Rival-${s.config.seed}-${s.round}.json`:
     `Mistvale-${book()?s.campaign+'-':tide()?'Tide-':''}${s.chapter+1}-${s.round}.json`,encode())}
+  async function downloadRivals(){
+    try{
+      const matches=await M.keptRivals()
+      M.downloadJSON(`Mistvale-Rival-${matches.length}-matches.json`,JSON.stringify({rival:1,matches}))
+    }catch(e){
+      console.error(e)
+      tell(T('浏览器禁止读取对局记录。','The browser does not let the page read the matches.'),4000)
+    }
+  }
   $('#savefile').onchange=async e=>{
     const file=e.target.files[0]
     e.target.value=''
@@ -1169,7 +1178,8 @@
   }
   // A match against the strong AI. The rivals think in the background, so the board is ready at once.
   function openRival(raw,intro=false){
-    const match=M.rivalMatch(raw,thought)
+    const match=M.rivalMatch(raw,thought),last=savedMatch()
+    if(last&&(last.started!==raw.started||last.setup?.salt!==raw.setup.salt))M.keepRival(last)
     slot=rivalKey
     start(match.initial,match.state,intro,legible(raw.log,match.state)?raw.log:[],match)
     match.warm()
@@ -1740,6 +1750,7 @@
   function finale(refresh=false){
     if(rival){
       M.countRival(rival)
+      M.keepRival(rival.store())
       save()
       return M.showRivalResult(ui(),rival,goals(),verdict())
     }
@@ -2027,6 +2038,7 @@
         break
       }
       case 'export':download();break
+      case 'exportRivals':downloadRivals();break
       case 'import':$('#savefile').click();break
       case 'confirm':confirmed();break
       case 'result':finale();break

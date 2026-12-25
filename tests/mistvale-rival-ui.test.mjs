@@ -229,4 +229,32 @@ test('A page from a disk, a whole match and its result',async t=>{
   await click(page,'confirm')
   await mine(page)
   assert.deepEqual([(await board(page)).round,(await board(page)).phase],[2,'playing'])
+  // The finished match has been kept, though its slot has another one now. All that are kept leave as one file.
+  const kept=async()=>{
+    await click(page,'menu')
+    await click(page,'rival')
+    const [file]=await Promise.all([page.waitForEvent('download'),page.locator('dialog [data-do=exportRivals]').click()])
+    const {rival,matches}=JSON.parse(await readFile(await file.path(),'utf8'))
+    assert.deepEqual([rival,file.suggestedFilename()],[1,`Mistvale-Rival-${matches.length}-matches.json`])
+    return matches
+  }
+  const [whole,...rest]=await kept()
+  assert.deepEqual(rest,[])
+  assert.ok(whole.kept>=match.started)
+  for(const k of ['started','over','setup','openings','trace','thoughts'])assert.deepEqual(whole[k],match[k],k)
+  await click(page,'close')
+  // So is a match that the player gives up after two rounds, but not one that has hardly begun.
+  const ends=match.trace.flatMap((a,i)=>a.kind==='end'?[i]:[])
+  for(const [later,rounds] of [[1,1],[2,2]]){
+    await load({...match,started:match.started+later,over:false,counted:undefined,trace:match.trace.slice(0,ends[2*rounds-1]+1)})
+    await click(page,'confirm')
+    await mine(page)
+    assert.equal((await board(page)).round,rounds+1)
+  }
+  await click(page,'menu')
+  await click(page,'rival')
+  await click(page,'embark')
+  await click(page,'confirm')
+  await page.locator('dialog .btn.gold').click()
+  assert.deepEqual((await kept()).map(m=>[m.started-match.started,m.over]),[[0,true],[2,false]])
 })

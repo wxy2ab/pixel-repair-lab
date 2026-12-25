@@ -1,31 +1,34 @@
-// Engine-free stand-in for the workers of rounds 5 to 7 (scripts/mistvale-rl-
-// league-playout-worker.mjs, -player-worker.mjs and -replan-worker.mjs), used
-// only by the tests of their drivers, test_mistvale_rl_league_playouts.py,
-// _player.py and _replan.py. It speaks the same protocol and returns real
-// records.
+// Engine-free stand-in for the workers of rounds 5 to 8 (scripts/mistvale-rl-
+// league-playout-worker.mjs, -player-worker.mjs, -replan-worker.mjs and -cast-
+// worker.mjs), used only by the tests of their drivers, test_mistvale_rl_
+// league_playouts.py, _player.py, _replan.py and _cast.py. It speaks the same
+// protocol and returns real records.
 //
 // Every option of a state has a fixed chance to win, drawn from the map, the
 // seat and the round. MISTVALE_TOY sets the spread of these chances (`spread`:
-// 0 makes all options equal) and what goes wrong (`fail`: the name of a state
-// or of a release that always fails, `out`: share of the middle states that
-// never come up, `wrong`: the games and the boards that a preflight compares
-// are other ones, `leaky`: guessed boards depend on what is hidden).
+// 0 makes all options equal) and what goes wrong (`fail`: the name of a state,
+// a release or an opening that always fails, `out`: share of the middle states
+// that never come up, `wrong`: the games and the boards that a preflight
+// compares are other ones, `leaky`: guessed boards depend on what is hidden,
+// `moody`: rivals make a difference even if they are v13.12 as expected).
 // In a playout the `power` of the seat grows with the chance of its option, so
 // a network that reads the board can tell a good option from a bad one. With
 // `clear` 0 the power has nothing to do with the chance. `dull` names the way
 // of the fast playouts for which that is so. `noise`: how much the power also
-// depends on the dice.
+// depends on the dice. `style`: how much of the worth of an opening against
+// v13.12 is worth nothing against rivals with openings of their own (round 8).
 import {createInterface} from 'node:readline'
 import {readFileSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
 import {random} from '../scripts/mistvale-rl-menu.mjs'
 import {boardFields,seatFields} from '../scripts/mistvale-rl-league-ledger.mjs'
 import {reader} from '../scripts/mistvale-rl-league-chances.mjs'
-import {choose,narrow,wider} from '../scripts/mistvale-rl-league-choice.mjs'
+import {choose,draw,narrow,wider} from '../scripts/mistvale-rl-league-choice.mjs'
 
-const {spread=.25,fail='',out=0,clear=1,noise=0,slow=0,wrong=false,leaky=false,dull=''}=
+const {spread=.25,fail='',out=0,clear=1,noise=0,slow=0,wrong=false,leaky=false,dull='',style=0,moody=false}=
   JSON.parse(process.env.MISTVALE_TOY??'{}')
 const mix=(...keys)=>keys.reduce((h,k)=>Math.imul(h^k,16777619)>>>0,2166136261)
+const text=(...names)=>mix(...[...names.join()].map(c=>c.charCodeAt(0)))
 const markFields=['play','after','ms']
 const playFields=['option','stage','salt','win','winner','rounds','reason','out','hash','ms']
 const ROUTES=['base','early','late','raid','needle'],PLANS=['levy','guard','reserve','battery']
@@ -33,6 +36,14 @@ const shoalOf=(j,seat)=>ROUTES[mix(j,seat,5)%3]
 // The chance of an option of a state. The usual choice has the chance of an average option.
 const chance=(j,seat,round,i,usual)=>.35+spread*(i===usual?0:2*random(mix(j,seat,round,i))()-1)
 const hash=(...keys)=>mix(...keys).toString(16).padStart(8,'0').repeat(8)
+// The same in round 8, where the rivals have openings too. `own`: the seat's opening by name.
+function against(j,seat,own,rivals){
+  const options=[...ROUTES,...wider('eliminate/limited/2')],i=options.indexOf(own),usual=options.indexOf(shoalOf(j,seat))
+  const plain=chance(j,seat,1,i,usual)
+  if(rivals.every(o=>o==='base'))return plain
+  const other=.35+spread*(i===usual?0:2*random(mix(j,seat,1,i,77))()-1)
+  return (1-style)*plain+style*other+.1*spread*(2*random(mix(j,seat,i,text(...rivals)))()-1)
+}
 
 function record(j,seat,players,round,power){
   const board=Object.fromEntries(boardFields.map(k=>[k,0]))
@@ -58,10 +69,12 @@ const about=(j,seat)=>({j,seat,players:2+j%3,group:KIND[j%2]+(2+j%3),mode:'war',
 const width=j=>markFields.length+boardFields.length+(2+j%3)*seatFields.length
 // The playouts of round 6 with their boards. `clearly`: the boards tell the good options from the bad ones. `odds`:
 // the chance of an option.
-function sheet(j,seat,at,options,usual,marks,look,clearly=clear,odds=i=>chance(j,seat,at,i,options.indexOf(usual))){
+// `tag`: options with the same one are lucky together.
+function sheet(j,seat,at,options,usual,marks,look,clearly=clear,odds=i=>chance(j,seat,at,i,options.indexOf(usual)),
+  tag=i=>i+1){
   const list=[],rows=[]
   return {plays:list,data:()=>pack(rows),play(i,d,salt,read){
-    const p=odds(i),r=outcome(j,seat,at,p,salt,i+1)
+    const p=odds(i,d),r=outcome(j,seat,at,p,salt,tag(i))
     const sign=clearly*(p-.35)+(1-clearly)*.5*(random(mix(j,seat,at,i,8))()-.5)+
       noise*(random(mix(j,seat,at,i,salt,9))()-.5)
     const board=h=>record(j,seat,2+j%3,at+h,100*Math.exp(6*sign)),over=look===null||at+look>=r.rounds
@@ -141,7 +154,7 @@ const operations={
     const played=sheet(j,seat,1,arms,opening,[look],null,clear,i=>{
       const [o,plan]=arms[i].split('>'),worth=x=>chance(j,seat,5,PLANS.indexOf(x),PLANS.indexOf(habit))
       return chance(j,seat,1,options.indexOf(o),options.indexOf(usual))+(plan?worth(plan)-worth(habit):0)
-    })
+    },i=>text(arms[i]))
     for(const [d,salt] of score.entries())for(const o of new Set(['base',picks.wide,opening,later(replan[d])]))
       if(o)played.play(arms.indexOf(o),d,salt)
     return {...about(j,seat),options,archived:ROUTES.length,usual,look,streams,score,finalists,picks,own,opening,
@@ -160,6 +173,41 @@ const operations={
       playouts:play(streams,[look],look,network(value))}
   },
   blind:({j,seat,round=5})=>({...about(j,seat),round,equal:!leaky,apart:true}),
+  // One way of thinking of round 8. `moody`: the rivals make a difference even if they are v13.12 as expected.
+  think({j,seat,target,value,look,steps,bonus,streams,words=null,from}){
+    if([j,seat,target].join('-')===fail)throw Error('This seat always fails')
+    nap()
+    const usual=shoalOf(j,seat),options=[...ROUTES,...wider('eliminate/limited/2')],read=network(value)
+    const lines=words&&words.map((w,k)=>k===seat?streams.map(()=>null):draw(from??options,w))
+    const casts=lines&&streams.map((_,d)=>lines.map(line=>line[d]))
+    const rivals=d=>casts?casts[d].filter((_,k)=>k!==seat):['base']
+    const plays=sheet(j,seat,1,options,usual,[],look,clear,
+      (i,d)=>against(j,seat,options[i],rivals(d))+(moody&&casts?.1:0))
+    // Other rivals lead to other games under the same dice.
+    const salt=d=>rivals(d).every(o=>o==='base')?streams[d]:mix(streams[d],text(...rivals(d)))
+    const pick=narrow({options,usual,steps,bonus},(o,d)=>plays.play(options.indexOf(o),d,salt(d),read))
+    const turned=h=>[...h].reverse().join('')
+    return {...about(j,seat),target,options,usual,streams,casts,pick,
+      plays:wrong?plays.plays.map(([i,d,how,p,at,h,ms])=>[i,d,how,p,at,turned(h),ms]):plays.plays}
+  },
+  // Against v13.12 a seat wins by its chance, as above. At all other tables the stronger one wins more often.
+  games({j,target,salt,tables}){
+    if([j,'dice',target].join('-')===fail||tables.some(t=>t.includes(fail)))throw Error('This deal always fails')
+    nap()
+    const rows=tables.map(([seat,...cast])=>{
+      const odds=cast.map((o,k)=>against(j,k,ROUTES.includes(o)||wider('/limited/').includes(o)?o:'base',
+        cast.filter((_,i)=>i!==k)))
+      if(seat>=0&&cast.every((o,k)=>k===seat||o==='base')){
+        const r=outcome(j,seat,1,odds[seat],salt,text(cast[seat]))
+        return [r.out?'out':'end',r.winner,r.rounds,wrong?'other':r.hash.slice(0,16),r.ms]
+      }
+      const power=odds.map(p=>Math.exp(6*(p-.35))),r=random(mix(j,salt,text(cast)))
+      let left=r()*power.reduce((a,x)=>a+x,0)
+      const winner=power.findIndex(x=>(left-=x)<0),out=seat>=0&&winner!==seat
+      return [out?'out':'end',out?null:winner,20,hash(j,salt,text(cast)).slice(0,16),2]
+    })
+    return {j,seat:0,target,salt,tables,rows}
+  },
   read:({value,rows})=>({chances:rows.map(network(value))}),
   measure({kind,j,seat,round=1,first=[],second=[],also=[],marks=[]}){
     const players=2+j%3,common={kind,target:round,...about(j,seat)}
@@ -198,7 +246,7 @@ const operations={
   }
 }
 const send=x=>process.stdout.write(JSON.stringify(x)+'\n')
-send({ready:true,playouts:1,player:1,replan:1,shoal:'toy',boardFields,seatFields,markFields,playFields,pid:process.pid,
+send({ready:true,playouts:1,player:1,replan:1,cast:1,shoal:'toy',boardFields,seatFields,markFields,playFields,pid:process.pid,
   node:process.version})
 for await(const line of createInterface({input:process.stdin,crlfDelay:Infinity})){
   if(!line.trim())continue

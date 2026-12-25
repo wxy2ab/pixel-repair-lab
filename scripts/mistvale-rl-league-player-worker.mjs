@@ -67,9 +67,10 @@ export function session(rt,m,seat){
   // A turn of one of the published controllers with a memory of its own.
   const turn=(name,memory)=>v=>M[name+'Turn'](v,{...M[name+'Model'],memory})
   const rival=(k,name='v1312')=>mask.wrap(v=>turn(name,memories[k])(v))
-  const table=(mine,name)=>m.seats.map(k=>k===seat?mine:rival(k,name))
+  // `cast`: the openings of the rivals by seat. Without one a rival is the controller `name` from the first round on.
+  const table=(mine,name,cast)=>m.seats.map(k=>k===seat?mine:cast?.[k]?opening(cast[k],name,k):rival(k,name))
   // v13.12 with a hook at its choices. Without learned weights this controller is v13.12 (mistvale-v13-auto-policy).
-  const hooked=decide=>v=>M.v1313Turn(v,{memory:memories[seat],weights:empty(),decide})
+  const hooked=(decide,k=seat)=>v=>M.v1313Turn(v,{memory:memories[k],weights:empty(),decide})
 
   // Other dice for the rest of the real game, as in round 5. Salt 0 keeps the dice of the match.
   function roll(salt){
@@ -112,25 +113,25 @@ export function session(rt,m,seat){
     }catch(e){if(e!==CUT)throw e}
     return {how,chance,at:g.s.round,winner:g.winner,hash:traceHash(trace),ms:spent(),boards}
   }
-  // The controller of the seat for one opening. `name` is the controller that every opening falls back on.
-  function opening(arm,name='v1312'){
-    const parts=arm.split('+'),plan=plans.includes(parts.at(-1))?parts.pop().slice(5):null
-    let base=v=>turn(name,memories[seat])(v),free=true
+  // The controller of a seat for one opening. `name` is the controller that every opening falls back on.
+  function opening(arm,name='v1312',k=seat){
+    const parts=arm.split('+'),[how,plan]=/^(plan|keep)\//.test(parts.at(-1))?parts.pop().split('/'):[]
+    let base=v=>turn(name,memories[k])(v),free=true
     if(plan){
-      assert.equal(name,'v1312','Only v13.12 has these plans')
+      assert.ok(name==='v1312'&&plans.includes('plan/'+plan),'Only v13.12 has such plans')
       base=hooked((what,options,i)=>{
         if(what!=='strategy'||!free)return i
-        free=false
+        free=how==='keep'
         const at=options.findIndex(o=>o.name===plan)
         return at<0?i:at
-      })
+      },k)
     }
     if(['','base'].includes(parts.join()))return mask.wrap(v=>base(v))
     const [kind,x]=parts[0].split('/')
-    if(kind==='old'){
-      assert.ok(older.includes(arm),'Unknown opening '+arm)
-      const early={}
-      return mask.wrap(v=>v.round<HANDOVER?turn(x,early)(v):base(v))
+    if(kind==='old'||kind==='ever'){
+      assert.ok(kind==='ever'?M[x+'Turn']:older.includes(arm),'Unknown opening '+arm)
+      const own={}
+      return mask.wrap(v=>kind==='ever'||v.round<HANDOVER?turn(x,own)(v):base(v))
     }
     const ctx={fallback:base,notify(){}},routes={player:weights.player,model:weights.selector}
     const driver=parts.reduceRight((next,route)=>{
@@ -144,18 +145,18 @@ export function session(rt,m,seat){
     get menu(){return menu(group)},
     close:()=>g.dispose(),
     // A real game from the first round on.
-    real(arm,salt,options){
+    real(arm,salt,{cast=null,...options}={}){
       g.restore(start)
       fresh()
       roll(salt)
-      return run(table(opening(arm)),options)
+      return run(table(opening(arm),'v1312',cast),options)
     },
     // The same in the head of the seat. `rivals` and `own` name the controllers that play the parts.
-    think(arm,stream,{rivals='v1312',own='v1312',...options}){
+    think(arm,stream,{rivals='v1312',own='v1312',cast=null,...options}){
       g.restore(start)
       fresh()
       imagine(stream)
-      return run(table(opening(arm,own),rivals),options)
+      return run(table(opening(arm,own),rivals,cast),options)
     },
     // A game of v13.12 up to the first choice between plans that the seat makes in `round` or later, as in round 5.
     // Returns null when the seat never gets that far.

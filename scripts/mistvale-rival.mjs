@@ -1,4 +1,4 @@
-// The rivals of the web game's 对手模式: the player of round 6
+// The rivals of the web game's 对手模式: the player of rounds 6 and 7
 // (mistvale-rl-league-player-worker.mjs) for a browser.
 //
 // scripts/build-mistvale-rival.mjs packs this file and everything below it into
@@ -12,49 +12,54 @@ import {installKnownForts} from './mistvale-evolution-known-forts.mjs'
 import {protectedView} from './mistvale-evolution-inlet-sight.mjs'
 import {remnant} from './mistvale-v136-forks.mjs'
 import {reader} from './mistvale-rl-league-chances.mjs'
-import {choose,ranked,wider} from './mistvale-rl-league-choice.mjs'
+import {narrow,wider} from './mistvale-rl-league-choice.mjs'
 import {session} from './mistvale-rl-league-player-worker.mjs'
 import weights from '../training/mistvale/rival/shoal.json' with {type:'json'}
 import network from '../training/mistvale/rival/value.json' with {type:'json'}
 
-// A seat thinks as in round 6 (see its run sheet): every opening under four dice streams, the best four under four
-// more, 16 rounds ahead, with a small bonus for the opening that it would take without thinking.
+// A seat plays its openings 16 rounds ahead, with a small bonus for the one that it would take without thinking.
 export const LOOK=16
-export const DICE=Object.freeze([4,4])
-export const KEEP=4
 export const BONUS=.05
-export const LEVELS=Object.freeze(['plain','archived','wide'])
+// How the levels split eight dice streams, as steps of narrow(): [best openings that stay in the race, streams so far].
+// In round 6 every opening had four of them and the best four all eight. For the longer menu round 7 found a second way
+// that is as strong and needs a third less playouts.
+export const STEPS=Object.freeze({archived:[[0,4],[4,8]],wide:[[0,2],[6,4],[3,8]]})
 
 const table=config=>({config,seats:config.races.map((_,i)=>i)})
 
-// What the rival in `seat` chooses from. `plain` is v13.12 without an opening.
+// What the rival in `seat` chooses from, and how. `most`: playouts that this takes, or fewer if two openings turn out to
+// be one. `plain` is v13.12 without an opening.
 export function plan(config,seat,level){
   if(level==='plain')return null
   const t=session({M,weights},table(config),seat)
-  try{return {archived:t.menu,extra:level==='wide'?wider(t.group):[],usual:t.shoal,dice:[...DICE],keep:KEEP,bonus:BONUS}}
-  finally{t.close()}
+  try{
+    const options=[...t.menu,...level==='wide'?wider(t.group):[]],steps=STEPS[level],n=options.length
+    const most=steps.reduce((sum,[keep,dice],i)=>sum+(i?Math.min(keep,n)*(dice-steps[i-1][1]):n*dice),0)
+    return {options,usual:t.shoal,steps,bonus:BONUS,most}
+  }finally{t.close()}
 }
 
 const WAIT=Symbol('wait')
-// The choice of round 6 as far as the finished playouts allow. `done(option,d)` is the playout under stream d, or
-// undefined. Returns {pick}, or {missing}: every playout that the current step of the choice still needs. The step
-// asks for all of them before it looks at the first result, so the rule itself stays where it is, in choose().
+// The race between the openings as far as the finished playouts allow. `done(option,d)` is the playout under stream d,
+// or undefined. Returns {pick}, or {missing}: every playout that the current step still needs. The step asks for all of
+// them before it looks at the first result, so the rule itself stays where it is, in narrow().
 export function next(plan,done){
   const missing=[]
-  try{
-    const {picks}=choose(plan,(o,d)=>done(o,d)??(missing.push([o,d]),{get chance(){throw WAIT}}))
-    return {pick:picks.wide}
-  }catch(e){
+  try{return {pick:narrow(plan,(o,d)=>done(o,d)??(missing.push([o,d]),{get chance(){throw WAIT}}))}}
+  catch(e){
     if(e!==WAIT)throw e
     return {missing}
   }
 }
-// The pick of a seat that has to stop thinking: the best opening of the archive under the streams that all of them
-// have had. Without such a stream it takes the usual one.
+// The pick of a seat that has to stop thinking: the same race with one stream less, again and again, until the finished
+// playouts are enough for it. Without any the seat takes its usual opening.
 export function hasty(plan,done){
-  const streams=Array.from({length:plan.dice[0]+plan.dice[1]},(_,d)=>d).filter(d=>plan.archived.every(o=>done(o,d)))
-  if(!streams.length)return plan.usual
-  return ranked(plan.archived,o=>streams.reduce((a,d)=>a+done(o,d).chance,0)/streams.length,plan.usual,plan.bonus)[0]
+  const steps=plan.steps.map(step=>[...step])
+  for(;;){
+    const {pick}=next({...plan,steps},done)
+    if(pick!==undefined)return pick
+    if(--steps.at(-1)[1]<=(steps.at(-2)?.[1]??0))steps.pop()
+  }
 }
 
 // The match itself, on the page. Every command goes through the hot-seat engine of the trials, whoever gives it. The
