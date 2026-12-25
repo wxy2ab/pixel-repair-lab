@@ -67,11 +67,11 @@ export function replaceProgressEntries(entries: ProgressEntries) {
   forgetMatchNavigation()
 }
 
-export function clearProgressCategories(categories: readonly ClearCategory[], levelId?: string, miniGame?: MiniGameTarget) {
+export function clearProgressCategories(categories: readonly ClearCategory[], levelId?: string, miniGames?: MiniGameTarget) {
   const before = readProgressEntries()
   const after = removeSelectedProgress(before, categories.filter(category => category !== 'minigames'), levelId)
   if (levelId === undefined && categories.includes('minigames')) {
-    const games = miniGameProgressChanges(miniGame)
+    const games = miniGameProgressChanges(miniGames)
     applyChanges({ ...before, ...games.before }, { ...after, ...games.after })
   } else applyChanges(before, after)
   if (categories.includes('matches')) forgetMatchNavigation(levelId)

@@ -1,4 +1,4 @@
-import type { MiniGameId } from './minigames/gameCatalog'
+import type { MiniGameScope } from './miniGameProgress'
 
 // A game being unloaded must not save a stale checkpoint after a reset.
 // The same marker reaches other tabs and embedded games on this origin.
@@ -11,11 +11,11 @@ export function readProgressGeneration() {
   try { return localStorage.getItem(changeKey) ?? '' } catch { return '' }
 }
 
-export function markProgressReplaced(matchScope: string, miniGame?: MiniGameId | '*', singleGameOnly = false) {
+export function markProgressReplaced(matchScope: string, miniGames?: MiniGameScope, gamesOnly = false) {
   const id = globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
   pendingChange = id + '/' + matchScope
-  if (miniGame) pendingChange += miniGame === '*' ? '/minigames' : '/minigames/' + miniGame
-  if (singleGameOnly) pendingChange += '/only'
+  if (miniGames === '*') pendingChange += '/minigames'
+  else if (miniGames?.length) pendingChange += '/minigames/' + miniGames.join(',') + (gamesOnly ? '/only' : '')
   try { localStorage.setItem(changeKey, pendingChange) } catch { /* This tab still reloads. */ }
   return pendingChange
 }
@@ -29,11 +29,11 @@ export function matchWasReplaced(generation: string, levelId: string) {
 
 let initialGeneration = readProgressGeneration()
 
-// A reset of just one other game can be applied without unloading this page.
+// Clearing other games can be applied without unloading this page.
 // Advance the baseline so opening the reset game later allows fresh saves.
 export function acceptOtherGameClear(generation: string, activeGame?: string) {
   const [, , category, target, scope] = generation.split('/')
-  if (category !== 'minigames' || scope !== 'only' || !target || target === activeGame) return false
+  if (category !== 'minigames' || scope !== 'only' || !target || (activeGame && target.split(',').includes(activeGame))) return false
   initialGeneration = generation
   if (pendingChange === generation) pendingChange = undefined
   return true
@@ -42,5 +42,5 @@ export function acceptOtherGameClear(generation: string, activeGame?: string) {
 export function miniGameWasCleared(gameId: string) {
   const current = readProgressGeneration()
   const [, , category, target] = current.split('/')
-  return current !== initialGeneration && category === 'minigames' && (!target || target === gameId)
+  return current !== initialGeneration && category === 'minigames' && (!target || target.split(',').includes(gameId))
 }

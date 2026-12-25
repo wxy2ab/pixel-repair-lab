@@ -168,7 +168,7 @@ test('a single game clear follows exact game and catalog IDs, including shared a
   for (const { id } of games) {
     for (const [name, owner] of entries) device.setItem(name, owner)
     const levelIds = new Set([id === 'go' ? 'river-board' : 'mini-' + id + '-01'])
-    clearProgressCategories(['minigames'], undefined, { id, levelIds })
+    clearProgressCategories(['minigames'], undefined, { gameIds: new Set([id]), levelIds })
     for (const [name, owner] of entries) assert.equal(device.getItem(name), owner === id ? null : owner, id + ' / ' + name)
   }
 })
@@ -180,14 +180,31 @@ test('a single game clear preserves other resume links and settings stored along
   for (const value of ['star-claw', 'star-claw/free', 'star-claw/full', 'star-claw-extra/free', 'interstellar-defense/full']) {
     device.setItem(last, value)
     device.setItem(key('star-claw'), save)
-    clearProgressCategories(['minigames'], undefined, { id: 'star-claw', levelIds: new Set() })
+    clearProgressCategories(['minigames'], undefined, { gameIds: new Set(['star-claw']), levelIds: new Set() })
     assert.equal(device.getItem(last), value.split('/')[0] === 'star-claw' ? null : value)
     assert.equal(device.getItem(key('star-claw')), '{"speed":2}')
     assert.equal(device.getItem(key('interstellar-defense')), save)
   }
 })
 
-test('only the cleared game should suppress exit saves in another tab', context => {
+test('clearing a group of games removes only their levels, saves and last-played link', context => {
+  const removed = ['mini-campaign:won:river-board', 'mini-best:beacon', 'mini-campaign:won:beacon',
+    'boards:go:level', 'cinderwatch:upgrades', 'mini-campaign:free:1024', 'mini-numbers:1024:best'].map(key)
+  const kept = ['mini-campaign:favorite:go', 'mini-campaign:won:mini-gomoku-01', 'boards:gomoku:level',
+    'mini-best:castle-crush:free', 'mini-numbers:sudoku:level:0'].map(key)
+  const last = key('mini-campaign:last')
+  const original = { ...Object.fromEntries([...removed, ...kept].map(id => [id, 'saved'])), [last]: '1024/free' }
+  const device = installStore(context, 'localStorage', original)
+  clearProgressCategories(['minigames'], undefined, { gameIds: new Set(), levelIds: new Set() })
+  for (const [name, value] of Object.entries(original)) assert.equal(device.getItem(name), value)
+  clearProgressCategories(['minigames'], undefined, {
+    gameIds: new Set(['go', '1024', 'cinderwatch']), levelIds: new Set(['river-board', 'beacon']),
+  })
+  for (const id of [...removed, last]) assert.equal(device.getItem(id), null, id)
+  for (const id of kept) assert.equal(device.getItem(id), 'saved', id)
+})
+
+test('only cleared games should suppress exit saves in another tab', context => {
   const device = installStore(context, 'localStorage', { [changeKey]: 'one//minigames/hero-towers' })
   assert.equal(miniGameWasCleared('hero-towers'), true)
   assert.equal(miniGameWasCleared('horde-rush'), false)
@@ -195,24 +212,29 @@ test('only the cleared game should suppress exit saves in another tab', context 
   assert.equal(miniGameWasCleared('horde-rush'), true)
   device.setItem(changeKey, 'three/*')
   assert.equal(miniGameWasCleared('hero-towers'), false)
-  const generation = markProgressReplaced('', 'hero-towers', true)
+  const generation = markProgressReplaced('', ['hero-towers', 'gomoku'], true)
   assert.equal(acceptOtherGameClear(generation, 'hero-towers'), false)
+  assert.equal(acceptOtherGameClear(generation, 'gomoku'), false)
   assert.equal(miniGameWasCleared('hero-towers'), true)
-  assert.equal(acceptOtherGameClear(generation, 'horde-rush'), true)
+  assert.equal(miniGameWasCleared('gomoku'), true)
+  assert.equal(miniGameWasCleared('go'), false)
+  assert.equal(acceptOtherGameClear(generation, 'go'), true)
   assert.equal(pendingChange, undefined)
   assert.equal(miniGameWasCleared('hero-towers'), false)
 })
 
-test('a mixed clear rolls back both local categories when preserving a game setting fails', context => {
+test('a mixed clear rolls back every selected game and learning when preserving a game setting fails', context => {
   const original = { [key('mini-campaign:last')]: 'star-claw', [key('completed')]: '["first-steps"]',
-    [key('star-claw')]: '{"levels":{"1":{}},"speed":2}' }
+    [key('star-claw')]: '{"levels":{"1":{}},"speed":2}', [key('boards:chess:free')]: 'saved' }
   const device = installStore(context, 'localStorage', original)
   const set = device.setItem
   device.setItem = (id, value) => {
     if (value === '{"speed":2}') throw new Error('quota')
     set(id, value)
   }
-  assert.throws(() => clearProgressCategories(['minigames', 'learning']), /quota/)
+  assert.throws(() => clearProgressCategories(['minigames', 'learning'], undefined, {
+    gameIds: new Set(['star-claw', 'chess']), levelIds: new Set(),
+  }), /quota/)
   for (const [id, value] of Object.entries(original)) assert.equal(device.getItem(id), value)
 })
 

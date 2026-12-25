@@ -1,7 +1,8 @@
 import type { ProgressEntries } from '../shared/progressBackup'
 import type { MiniGameId } from './minigames/gameCatalog'
 
-export type MiniGameTarget = { id: MiniGameId; levelIds: ReadonlySet<string> }
+export type MiniGameScope = readonly MiniGameId[] | '*'
+export type MiniGameTarget = { gameIds: ReadonlySet<string>; levelIds: ReadonlySet<string> }
 
 // The arcade has always saved on this device. Keep these keys out of account
 // snapshots so that restoring an older backup cannot erase unrelated games.
@@ -39,13 +40,13 @@ const recordFields = new Map<string, string[]>([
 ])
 
 function includesKey(key: string, suffix: string, target?: MiniGameTarget) {
-  if (recordFields.has(suffix)) return !target || target.id === suffix
+  if (recordFields.has(suffix)) return !target || target.gameIds.has(suffix)
   if (suffix === 'mini-campaign:last') return true // The game ID is stored in the value.
   const levelId = /^(?:mini-campaign:won|mini-best):([\w-]+)$/.exec(suffix)?.[1]
   if (levelId) return !target || target.levelIds.has(levelId)
   for (const pattern of suffix ? progressKeys : unprefixedKeys) {
     const match = pattern.exec(suffix || key)
-    if (match) return !target || match[1] === target.id
+    if (match) return !target || target.gameIds.has(match[1])
   }
   return false
 }
@@ -59,7 +60,7 @@ export function miniGameProgressChanges(target?: MiniGameTarget) {
     if (!includesKey(key, suffix, target)) continue
     const raw = localStorage.getItem(key)
     if (raw === null) continue
-    if (target && suffix === 'mini-campaign:last' && raw.replace(/\/(free|full)$/, '') !== target.id) continue
+    if (target && suffix === 'mini-campaign:last' && !target.gameIds.has(raw.replace(/\/(free|full)$/, ''))) continue
     const fields = recordFields.get(suffix)
     if (fields) {
       let saved: unknown

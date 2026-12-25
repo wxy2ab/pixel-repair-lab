@@ -2,7 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { isProgressEntries, type ProgressCategory, type ProgressEntries } from '../shared/progressBackup'
 import { clearProgressCategories, readProgressEntries, replaceProgressEntries, type ClearCategory } from './progressStorage'
 import { acceptOtherGameClear, changeKey, markProgressReplaced, miniGameClearEvent, miniGameWasCleared, pendingChange } from './progressGeneration'
-import type { MiniGameId } from './minigames/gameCatalog'
+import type { MiniGameScope, MiniGameTarget } from './miniGameProgress'
 import { readArenaReload, saveArenaReload } from './arenaMatchProgress'
 import { autoSaveKey, autoSettings, sameProgress, storeAutoSettings, watchAutoSave } from './progressAutoSave'
 
@@ -257,16 +257,21 @@ export function useProgressAccount() {
     })
   }
 
-  function clear(categories: readonly ClearCategory[], levelId?: string, gameId?: MiniGameId) {
+  function clear(categories: readonly ClearCategory[], levelId?: string, games?: MiniGameScope) {
     return run(async () => {
       if (!ready || !categories.length) throw new AccountError('invalid-input')
       const backedUp = categories.filter(category => category !== 'minigames')
-      const gameScope = categories.includes('minigames') && levelId === undefined ? gameId ?? '*' : undefined
+      const gameScope = categories.includes('minigames') ? games : undefined
+      if (categories.includes('minigames') && (levelId !== undefined || !gameScope?.length)) throw new AccountError('invalid-input')
       // Resolve exact level IDs before changing either the account or the device.
-      const game = gameScope && gameScope !== '*' ? {
-        id: gameScope,
-        levelIds: new Set((await import('virtual:mini-game-levels')).default[gameScope]?.map(level => level.id)),
-      } : undefined
+      let target: MiniGameTarget | undefined
+      if (gameScope && gameScope !== '*') {
+        const { default: campaigns } = await import('virtual:mini-game-levels')
+        target = {
+          gameIds: new Set(gameScope),
+          levelIds: new Set(gameScope.flatMap(id => campaigns[id]?.map(level => level.id) ?? [])),
+        }
+      }
       let clearedRevision: number | undefined
       if (user && backedUp.length) {
         if (!latestBackup.current) throw new AccountError('unavailable')
@@ -274,10 +279,10 @@ export function useProgressAccount() {
         setBackup({ revision, savedAt })
         clearedRevision = revision
       }
-      try { clearProgressCategories(categories, levelId, game) } catch { throw new AccountError(clearedRevision !== undefined ? 'cleared-server-only' : 'local-storage') }
+      try { clearProgressCategories(categories, levelId, target) } catch { throw new AccountError(clearedRevision !== undefined ? 'cleared-server-only' : 'local-storage') }
       if (user && clearedRevision !== undefined) acknowledge(user, clearedRevision)
       const matchScope = categories.includes('matches') ? levelId ?? '*' : ''
-      const generation = markProgressReplaced(matchScope, gameScope, !!game && !backedUp.length)
+      const generation = markProgressReplaced(matchScope, gameScope, !backedUp.length)
       if (acceptOtherGameClear(generation, activeMiniGame())) {
         // Native storage events only update the gallery in other tabs.
         window.dispatchEvent(new Event(miniGameClearEvent))

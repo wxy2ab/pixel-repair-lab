@@ -318,9 +318,19 @@ test('a guest can clear mini-game progress from an open game without losing favo
   await expect(games).not.toBeChecked()
   await expect(clear).toBeDisabled()
   await games.check()
-  await expect(dialog.getByTestId('progress-clear-minigame')).toHaveValue('*')
+  const all = dialog.getByTestId('progress-clear-minigame').getByRole('checkbox', { name: 'All mini-games', exact: true })
+  await expect(all).not.toBeChecked()
+  await expect(clear).toBeDisabled()
+  await all.check()
+  const sudoku = dialog.getByRole('checkbox', { name: 'Sudoku', exact: true })
+  await expect(sudoku).toBeChecked()
+  await sudoku.uncheck()
+  await expect(all).toHaveJSProperty('indeterminate', true)
+  await sudoku.check()
+  await expect(all).toBeChecked()
   await clear.click()
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(all).toBeChecked()
   expect(await localValue(page, win)).toBe('1')
   expect(await localValue(page, campaign + 'recent:sudoku')).toBe('mini-sudoku-01')
   expect(await localValue(page, saved)).toBe('chess game')
@@ -348,11 +358,15 @@ for (const [id, title] of [['sudoku', '数独'], ['chess', '国际象棋']]) {
     const clear = dialog.getByRole('button', { name: '清除所选进度', exact: true })
     await expect(picker).toBeHidden()
     await dialog.getByRole('checkbox', { name: '小游戏进度' }).check()
-    await picker.selectOption(id)
+    const game = picker.getByRole('checkbox', { name: title, exact: true })
+    await game.check()
+    await game.uncheck()
+    await expect(clear).toBeDisabled()
+    await game.check()
     await clear.click()
     await expect(dialog.getByRole('region', { name: '确认操作' })).toContainText(title)
     await dialog.getByRole('button', { name: '取消', exact: true }).click()
-    await expect(picker).toHaveValue(id)
+    await expect(game).toBeChecked()
     expect(await localValue(page, win)).toBe('1')
     expect(await localValue(page, chess)).toBe('saved game')
     const started = await page.evaluate(() => performance.timeOrigin)
@@ -371,9 +385,11 @@ for (const [id, title] of [['sudoku', '数独'], ['chess', '国际象棋']]) {
   })
 }
 
-test('clearing one game updates the gallery and only reloads tabs playing that game', async ({ page, context }) => {
+test('clearing several games updates the gallery and only reloads tabs playing a selected game', async ({ page, context }) => {
+  const best = 'pixel-repair-lab:mini-numbers:1024:best'
+  const kenkenWin = 'pixel-repair-lab:mini-campaign:won:mini-kenken-01'
   const dialog = await openAccount(page, {
-    [languageKey]: 'en', 'pixel-repair-lab:mini-campaign:won:mini-sudoku-01': '1',
+    [languageKey]: 'en', 'pixel-repair-lab:mini-campaign:won:mini-sudoku-01': '1', [best]: '123', [kenkenWin]: '1',
   }, '/#minigames')
   const card = page.locator('.mini-card[aria-label="Sudoku"]')
   await expect(card).toContainText('1 / 50')
@@ -386,11 +402,27 @@ test('clearing one game updates the gallery and only reloads tabs playing that g
   const started = await kenken.evaluate(() => performance.timeOrigin)
   await dialog.getByRole('button', { name: 'Manage device progress' }).click()
   await dialog.getByRole('checkbox', { name: 'Mini-game progress' }).check()
-  await dialog.getByRole('combobox', { name: 'Choose a mini-game' }).selectOption({ label: 'Sudoku' })
-  await dialog.getByRole('button', { name: 'Clear selected progress' }).click()
+  const picker = dialog.getByTestId('progress-clear-minigame')
+  const selected = ['1024', 'Sudoku']
+  for (const name of selected) {
+    await picker.getByRole('searchbox').fill(name)
+    await picker.getByRole('checkbox', { name, exact: true }).check()
+  }
+  await expect(picker).toContainText('Selected 2 /')
+  const clear = dialog.getByRole('button', { name: 'Clear selected progress' })
+  await clear.click()
+  const confirm = dialog.locator('.progress-account-confirm')
+  for (const name of selected) await expect(confirm).toContainText(name)
+  await expect(confirm).not.toContainText('KenKen')
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  for (const name of selected) await expect(picker.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  expect(await localValue(page, best)).toBe('123')
+  await clear.click()
   await dialog.getByRole('button', { name: 'Confirm clear' }).click()
   await expect(dialog.getByRole('status')).toContainText('Selected progress cleared')
   await expect(card).toContainText('0 / 50')
+  expect(await localValue(page, best)).toBeNull()
+  expect(await localValue(page, kenkenWin)).toBe('1')
   await expect(sudoku).toHaveURL(/#minigames$/)
   await expect(sudoku.locator('.mini-hub')).toBeVisible()
   await expect(kenken).toHaveURL(/#minigames\/kenken\/1$/)
@@ -413,6 +445,7 @@ test('clearing only mini-game progress leaves a signed-in player’s backup unch
   })
   await dialog.getByRole('button', { name: '按类别清除' }).click()
   await dialog.getByRole('checkbox', { name: '小游戏进度' }).check()
+  await dialog.getByTestId('progress-clear-minigame').getByRole('checkbox', { name: '全部小游戏', exact: true }).check()
   await dialog.getByRole('button', { name: '清除所选进度' }).click()
   await dialog.getByRole('button', { name: '确认清除' }).click()
   await expect(dialog.getByRole('status')).toContainText('清除')
@@ -422,19 +455,26 @@ test('clearing only mini-game progress leaves a signed-in player’s backup unch
 
   // Mixing a local-only selection with a backed-up category still clears both.
   const other = 'pixel-repair-lab:mini-campaign:won:mini-sudoku-01'
-  await page.evaluate(({ best, other }) => {
+  const chess = 'pixel-repair-lab:boards:chess:free'
+  await page.evaluate(({ best, chess, other }) => {
     localStorage.setItem(best, '246')
+    localStorage.setItem(chess, 'saved game')
     localStorage.setItem(other, '1')
-  }, { best, other })
+  }, { best, chess, other })
   await dialog.getByRole('button', { name: '按类别清除' }).click()
   await dialog.getByRole('checkbox', { name: '小游戏进度' }).check()
-  await dialog.getByTestId('progress-clear-minigame').selectOption('1024')
   await dialog.getByRole('checkbox', { name: '代码与指令卡草稿' }).check()
+  await expect(dialog.getByRole('button', { name: '清除所选进度' })).toBeDisabled()
+  const picker = dialog.getByTestId('progress-clear-minigame')
+  await picker.getByRole('checkbox', { name: '1024', exact: true }).check()
+  await picker.getByRole('checkbox', { name: '国际象棋', exact: true }).check()
   await dialog.getByRole('button', { name: '清除所选进度' }).click()
   await expect(dialog.getByRole('region', { name: '确认操作' })).toContainText('1024')
+  await expect(dialog.getByRole('region', { name: '确认操作' })).toContainText('国际象棋')
   await dialog.getByRole('button', { name: '确认清除' }).click()
   await expect(dialog.getByRole('status')).toContainText('清除')
   expect(await localValue(page, best)).toBeNull()
+  expect(await localValue(page, chess)).toBeNull()
   expect(await localValue(page, other)).toBe('1')
   expect(await localValue(page, draftKey)).toBeNull()
   const { entries } = await remoteBackup(page, username)
