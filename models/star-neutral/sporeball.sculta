@@ -1,10 +1,10 @@
 # title 孢子弹 / Spore ball
 # A drifting spore bomb of the swarm, .7 m, nose towards -Y: a shining acid bubble under a violet shell with bone thorns,
 # a band in army colour and a trail of coral feelers.
-def hide(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
-def coral(m) = m | mat("coral membrane", color=(.95,.52,.6), roughness=.6)
-def bone(m) = m | mat("bone", color=(.95,.89,.73), roughness=.5)
-def acid(m) = m | mat("acid glow", color=(.6,1,.3), emissive=(.6,1,.3))
+def hide(m) = m | mat("carapace", color=(.37,.3,.4), metallic=.45, roughness=.4)
+def coral(m) = m | mat("clay membrane", color=(.68,.57,.5), roughness=.6)
+def bone(m) = m | mat("bone", color=(.92,.88,.78), roughness=.5)
+def acid(m) = m | mat("acid glow", color=(.73,.73,.56), emissive=(.99,1,.77))
 def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
 def lay(m) = m | rot(90,0,0)
 def feeler(a) = sweep([(0,.045),(-.045,-.03),(.045,-.03)],[(.12,0,-.12),(.2,0,-.3),(.1,0,-.44)],scale_end=.2) | rot(0,0,a)

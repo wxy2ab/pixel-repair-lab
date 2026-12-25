@@ -10,8 +10,8 @@ const paint = (hot: string[], body: string[], end: string): Paint => ({ hot: hot
 const PAINT: Record<Element, Paint> = {
   fire: paint(['#fff2c0', '#ffd860'], ['#ffb636', '#ff7d1c', '#f4480e'], '#4a1510'),
   ion: paint(['#ffffff', '#cdf0ff'], ['#9be0ff', '#4aa9ff', '#2f6cf2'], '#142a78'),
-  acid: paint(['#f6ffd0', '#d2ff7a'], ['#a6ff3e', '#5fdc22', '#2f9a1c'], '#0f3414'),
-  plasma: paint(['#fbe6ff', '#d9a0ff'], ['#bd6bff', '#8a35ee', '#5a1cb4'], '#1b0a34'),
+  acid: paint(['#f4f6e4', '#d9e2b8'], ['#aebb88', '#84915f', '#596344'], '#20231b'),
+  plasma: paint(['#eee8f8', '#c3b5e2'], ['#9b87c8', '#6f5da4', '#4b3f78'], '#1a162c'),
   relic: paint(['#f0fffb', '#a8fff0'], ['#5ff5dc', '#22cdb6', '#138a86'], '#08302f'),
   gold: paint(['#fffbe0', '#ffe9a0'], ['#ffdd72', '#ffc23c', '#f29c1c'], '#8a4e0c'),
   sun: paint(['#ffffff', '#fff6cc'], ['#ffe9a4', '#ffd05a', '#ffae34'], '#c2701c'),

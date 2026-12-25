@@ -2,7 +2,7 @@
 import { t, type RaceDef } from '../types'
 
 export const SWARM: RaceDef = {
-  id: 'swarm', name: t('不灭虫族', 'Undying Swarm'), tone: 0x9dff4a,
+  id: 'swarm', name: t('不灭虫族', 'Undying Swarm'), tone: 0xb9bb90,
   tip: t('酸液、骨刺和孢子，倒下的还会再来', 'Acid, bone and spores, and the fallen come back'),
   gift: { kind: 'clutch', full: 30, share: .08, troops: [{ unit: 'claw', count: 18 }, { unit: 'spit', count: 14 }, { unit: 'spine', count: 4 }], name: t('不灭', 'Undying'), tip: t('阵亡的虫攒成虫卵，攒满就从母巢冲出一波', 'The fallen gather into eggs; a full clutch hatches as one more wave') },
   core: { name: t('母巢之心', 'Hive heart'), gun: { look: 'lash', range: 18, every: .8, damage: 62, prey: 'both', chain: 3 } },
