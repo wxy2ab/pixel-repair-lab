@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-40",
+  "game": "interstellar-defense",
+  "order": 40,
+  "scenario": 40,
+  "title": {
+    "zh": "第二版手册",
+    "en": "The Second Edition"
+  }
+}

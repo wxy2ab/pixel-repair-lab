@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-23",
+  "game": "interstellar-defense",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "灯光下的摇篮",
+    "en": "A Cradle in the Light"
+  }
+}

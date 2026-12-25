@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-22",
+  "game": "interstellar-defense",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "铁巨人",
+    "en": "Iron Giants"
+  }
+}

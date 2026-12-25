@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-43",
+  "game": "interstellar-defense",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "最后一根保险丝",
+    "en": "The Last Fuse"
+  }
+}

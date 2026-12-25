@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-28",
+  "game": "interstellar-defense",
+  "order": 28,
+  "scenario": 28,
+  "title": {
+    "zh": "日轮启程",
+    "en": "The Sunship Sails"
+  }
+}

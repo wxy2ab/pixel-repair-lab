@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-48",
+  "game": "interstellar-defense",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "酸雨季节",
+    "en": "Acid Season"
+  }
+}

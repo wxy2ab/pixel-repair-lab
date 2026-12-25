@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-11",
+  "game": "interstellar-defense",
+  "order": 11,
+  "scenario": 11,
+  "title": {
+    "zh": "卵比兵多",
+    "en": "More Eggs than Soldiers"
+  }
+}

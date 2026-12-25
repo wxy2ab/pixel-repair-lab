@@ -1,0 +1,244 @@
+import { expect as quick, test, type Locator, type Page } from '@playwright/test'
+
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
+// A cold dev server bundles Babylon for the first page, and without a graphics card the first picture takes its time.
+test.beforeEach(() => { test.setTimeout(180_000) })
+// The interface moves on with the picture, and on a busy machine without a graphics card that may be one picture in two seconds.
+const expect = quick.configure({ timeout: 25_000 })
+
+/** The root of the page carries the battle, so a test can look inside and let minutes pass in a moment. */
+interface Peek extends HTMLElement {
+  battle: { build: (side: number, id: string) => string | null; time: number; winner: number | null; config: { hold?: number }; sides: { race: { id: string }; gold: number; core: { hp: number; max: number }; stats: { retools: number; made: number; sweeps: number } }[]; structs: { side: number; x: number; y: number; crew: number; level: number; def?: { id: string; role: string; crews?: unknown[] } }[] }
+  view: { project: (x: number, y: number) => [number, number] }
+  skip: (seconds: number) => void
+}
+const key = 'pixel-repair-lab:interstellar-defense', page0 = '/games/interstellar-defense/index.html'
+const calm = { taught: true, quality: 0 }
+/** Opens the game's own page and waits for the button that starts the battle. */
+async function open(page: Page, query: string, save: object = {}) {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => { if (message.type() === 'error' && !/favicon|404/.test(message.text())) errors.push(message.text()) })
+  await page.addInitScript(([name, text]) => { if (!localStorage.getItem(name)) localStorage.setItem(name, text) }, [key, JSON.stringify({ ...calm, ...save })] as const)
+  await page.goto(page0 + query)
+  const game = page.getByTestId('interstellar')
+  await expect(game.locator('.df-go')).toBeEnabled({ timeout: 90_000 })
+  return { game, errors }
+}
+const inside = <T>(game: Locator, look: (n: Peek) => T) => game.evaluate(look as (n: HTMLElement) => T)
+const skip = (game: Locator, seconds: number) => game.evaluate((n, s) => (n as Peek).skip(s), seconds)
+/** Waits until the page has drawn itself again. */
+const drawn = (game: Locator) => game.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
+const rich = (game: Locator) => inside(game, n => { n.battle.sides[0].gold = 3000 })
+const camps = (game: Locator) => inside(game, n => n.battle.structs.filter(s => s.side === 0 && s.def?.crews).length)
+
+test('the first lesson is played in the gallery, and the gallery hears of the victory', async ({ page }) => {
+  await page.addInitScript(([name, text]) => { localStorage.setItem('pixel-repair-lab:locale', 'zh'); if (!localStorage.getItem(name)) localStorage.setItem(name, text) }, [key, JSON.stringify(calm)] as const)
+  await page.goto('/#minigames/interstellar-defense/1')
+  const game = page.frameLocator('iframe.df-embed').getByTestId('interstellar')
+  await expect(game.locator('.df-go')).toBeEnabled({ timeout: 90_000 })
+  await expect(page.locator('.mini-stage-count')).toContainText('0 / 55')
+  await game.getByRole('button', { name: '开战' }).click()
+  await expect(game.locator('.df-coach')).toBeVisible()
+  // What has to be pressed glows.
+  for (let k = 0; k < 6 && !await game.locator('[data-glow="true"], [data-glow]:not([data-glow="false"])').count(); k++) await skip(game, 1)
+  await rich(game); await inside(game, n => { for (const id of ['barracks', 'armory', 'barracks', 'armory']) n.battle.build(0, id); n.battle.sides[1].core.hp = 1 }); await skip(game, 200)
+  await expect(game.getByRole('status', { name: '胜利' })).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('.mini-stage-count')).toContainText('1 / 55')
+  await game.getByRole('button', { name: '下一关' }).click()
+  await expect(page).toHaveURL(/interstellar-defense\/2$/)
+  await expect(page.frameLocator('iframe.df-embed').getByTestId('interstellar').locator('.df-go')).toBeEnabled({ timeout: 90_000 })
+})
+
+test('whoever does nothing but press what glows gets through the first lesson', async ({ page }) => {
+  const { game, errors } = await open(page, '?level=1')
+  await game.getByRole('button', { name: '开战' }).click()
+  const coach = game.locator('.df-coach')
+  await expect(coach).toBeVisible()
+  for (let k = 0; k < 40 && await coach.count(); k++) {
+    await drawn(game)
+    const got = coach.locator('button:not(.df-skip)')
+    if (await got.count()) { await got.first().click(); continue }
+    // What glows itself, or the first thing in it that can still be pressed.
+    await game.evaluate(n => { const glow = n.querySelector('[data-glow]:not([disabled])'), button = glow?.matches('button') ? glow : glow?.querySelector('button:not([disabled]):not([aria-pressed="true"])'); (button as HTMLElement | null | undefined)?.click() })
+    await skip(game, 2)
+  }
+  await expect(coach).toHaveCount(0)
+  expect(await camps(game)).toBeGreaterThanOrEqual(2)
+  expect(await inside(game, n => Math.max(...n.battle.structs.filter(s => s.side === 0 && s.def?.crews).map(s => s.level)))).toBe(2)
+  expect(errors).toEqual([])
+})
+
+test('nobody moves before the first building stands', async ({ page }) => {
+  const { game, errors } = await open(page, '?level=0', { free: { race: 'human', foe: 'swarm', map: 'causeway', band: 'captain' } })
+  await game.getByRole('button', { name: '开战' }).click()
+  const wait = game.locator('.df-wait'), time = () => inside(game, n => n.battle.time)
+  await expect(wait).toBeVisible()
+  for (let k = 0; k < 6; k++) await drawn(game)
+  expect(await time()).toBe(0)
+  await page.keyboard.press('b'); await game.locator('.df-card').first().click(); await game.getByRole('button', { name: '自动摆放' }).click()
+  await expect(wait).toHaveCount(0)
+  await expect.poll(time).toBeGreaterThan(0)
+  // Whoever forgets about his crystals is told so, until he buys something.
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape')
+  const build = game.locator('.df-build')
+  await expect(build).not.toHaveAttribute('data-glow', 'true')
+  await inside(game, n => n.skip(20))
+  await expect(game.locator('.df-toasts')).toContainText('晶体没用')
+  await expect(build).toHaveAttribute('data-glow', 'true')
+  await build.click(); await game.locator('.df-card').first().click(); await game.getByRole('button', { name: '自动摆放' }).click()
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape')
+  await expect(build).not.toHaveAttribute('data-glow', 'true')
+  expect(errors).toEqual([])
+})
+
+test('a tap on a building means that building, even with the next one in hand', async ({ page }) => {
+  const { game } = await open(page, '?level=0', { free: { race: 'human', foe: 'swarm', map: 'causeway', band: 'cadet' } })
+  await game.getByRole('button', { name: '开战' }).click()
+  await rich(game); await page.keyboard.press('b')
+  await game.locator('.df-card').first().click()
+  await game.getByRole('button', { name: '自动摆放' }).click()
+  expect(await camps(game)).toBe(1)
+  await expect(game.locator('.df-placing')).toBeVisible()
+  // The battle opens with a flight over the field. Once it is over, the camp stays where it is in the picture.
+  const spot = () => inside(game, n => { const s = n.battle.structs.find(s => s.side === 0 && s.def?.crews)!, [x, y] = n.view.project(s.x, s.y), box = n.querySelector('.df-canvas')!.getBoundingClientRect(); return [Math.round(box.left + x), Math.round(box.top + y)] })
+  let last = ''
+  await expect.poll(async () => { const now = String(await spot()), same = now === last; last = now; return same }, { timeout: 60_000, intervals: [1000] }).toBe(true)
+  const [x, y] = await spot()
+  await page.mouse.click(x, y)
+  await expect(game.locator('.df-sheet .df-main')).toBeVisible()
+  expect(await camps(game)).toBe(1)
+})
+
+test('the card names the enemy, and a new camp sends whoever beats him', async ({ page }) => {
+  const { game, errors } = await open(page, '?level=8')
+  await expect(game.locator('.df-scouts')).toContainText('日轮舰')
+  await game.getByRole('button', { name: '开战' }).click()
+  await page.keyboard.press('b')
+  const card = game.locator('.df-card').filter({ hasText: '突击营' })
+  await expect(card).toContainText('克制敌军')
+  await card.click()
+  await expect(game.locator('.df-placing')).toContainText('先派猎甲队')
+  await game.getByRole('button', { name: '自动摆放' }).click()
+  await expect.poll(() => inside(game, n => n.battle.structs.filter(s => s.side === 0 && s.def?.crews).map(s => s.crew).join())).toBe('1')
+  expect(errors).toEqual([])
+})
+
+test('the radar tells what the enemy sends, and one press answers it', async ({ page }) => {
+  const { game, errors } = await open(page, '?level=0', { free: { race: 'human', foe: 'dark', map: 'causeway', band: 'captain' } })
+  await game.getByRole('button', { name: '开战' }).click()
+  await rich(game)
+  // Three camps, picked from the menu and put down by themselves.
+  await page.keyboard.press('b')
+  for (const name of ['卫队兵营', '突击营', '战车厂']) {
+    const card = game.locator('.df-card').filter({ hasText: name })
+    if (await card.isDisabled()) continue
+    await card.click()
+    await game.getByRole('button', { name: '自动摆放' }).click()
+  }
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape')
+  expect(await inside(game, n => n.battle.structs.filter(s => s.side === 0 && s.def?.crews).length)).toBeGreaterThanOrEqual(2)
+  // The corner opens the menu with the radar already in hand.
+  await game.locator('.df-intel[data-state=none]').click(); await game.getByRole('button', { name: '自动摆放' }).click()
+  await expect(game.locator('.df-intel[data-state=first]')).toBeVisible()
+  await skip(game, 75)
+  await page.keyboard.press('r')
+  const report = game.locator('.df-sheet[data-kind=intel]')
+  await expect(report.locator('.df-force button').first()).toBeVisible()
+  await expect(report.locator('.df-force button').first()).toContainText('%')
+  // Whatever is advised can be done from here, and does what it says.
+  await rich(game)
+  const answer = report.locator('.df-answer').first()
+  if (await answer.count()) {
+    const state = () => inside(game, n => ({ camps: n.battle.structs.filter(s => s.side === 0 && s.def).map(s => s.def!.id + s.crew).join(), retools: n.battle.sides[0].stats.retools })), before = await state()
+    await answer.getByRole('button').click()
+    await expect.poll(async () => JSON.stringify(await state())).not.toBe(JSON.stringify(before))
+  } else await expect(report.locator('.df-fine')).toBeVisible()
+  await report.getByRole('button', { name: '克制表' }).click()
+  await expect(page.locator('.df-guide .df-wheel button')).toHaveCount(15)
+  expect(errors).toEqual([])
+})
+
+test('the aide can lead a whole battle, and the result says why it ended', async ({ page }) => {
+  const { game, errors } = await open(page, '?level=0&lang=en', { free: { race: 'swarm', foe: 'human', map: 'shards', band: 'cadet' }, duties: { base: true, sites: true, tactics: true, crews: true } })
+  await game.getByRole('button', { name: 'To battle' }).click()
+  for (let k = 0; k < 16 && await inside(game, n => n.battle.winner) === null; k++) await skip(game, 45)
+  const card = game.locator('.df-after [role=status]')
+  await expect(card).toBeVisible({ timeout: 30_000 })
+  await expect(card.locator('.df-reasons li').first()).not.toBeEmpty()
+  await expect(card.locator('.df-honours li').first()).toBeVisible()
+  await card.getByRole('button', { name: 'Fight again' }).click()
+  await expect(game.locator('.df-after')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('a gate that has been held until it glows counts as a victory', async ({ page }) => {
+  const { game } = await open(page, '?level=9')
+  await expect(game.locator('.df-facts')).toContainText('守到星门亮起')
+  await game.getByRole('button', { name: '开战' }).click()
+  await expect(game.locator('.df-gate')).toBeVisible()
+  await inside(game, n => { n.battle.time = n.battle.config.hold! - 3 }); await skip(game, 5)
+  // The gate is seen to light up first; without a graphics card that takes a while.
+  await expect(game.getByRole('status', { name: '胜利' })).toContainText('星门亮了', { timeout: 60_000 })
+  await game.getByRole('button', { name: '下一关' }).click()
+  await expect(game.locator('.df-go')).toBeEnabled({ timeout: 60_000 })
+  expect(await page.evaluate(name => Object.keys(JSON.parse(localStorage.getItem(name)!).levels), key)).toEqual(['9'])
+})
+
+test('all battles hang in the hall, in both languages', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(page0)
+  const hall = page.getByTestId('interstellar-hall')
+  await expect(hall.locator('button[data-grade]')).toHaveCount(55)
+  await hall.getByRole('button', { name: 'English' }).click()
+  await expect(hall.getByRole('heading', { name: 'Interstellar Defense' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await hall.locator('button[data-grade]').first().click()
+  await expect(page.getByTestId('interstellar').locator('.df-go')).toBeEnabled({ timeout: 90_000 })
+})
+
+for (const [width, height] of [[320, 640], [390, 844], [844, 390], [1024, 768]] as const) {
+  test(`everything stays on the screen at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    const { game } = await open(page, '?level=0&lang=en', { free: { race: 'radiant', foe: 'meteor', map: 'canopy', band: 'soldier' } })
+    await expect(game.locator('.df-go')).toBeInViewport({ ratio: .99 })
+    await game.getByRole('button', { name: 'To battle' }).click()
+    await rich(game)
+    const fits = async (what: string, name: string) => {
+      await expect(game.locator(what).first(), name).toBeInViewport({ ratio: .99 })
+      const wide = await game.locator(what).first().evaluate(n => n.scrollWidth - n.clientWidth)
+      expect(wide, name + ' is cut off').toBeLessThanOrEqual(1)
+    }
+    for (const what of ['.df-build', '.df-orders', '.df-score', '.df-row']) await fits(what, what)
+    // What hangs over the left edge of a row does not count as its width, so every button is looked at.
+    expect(await game.locator('.df-orders button, .df-row button').evaluateAll(list => list.map(n => [n.textContent, n.getBoundingClientRect()] as const).filter(([, r]) => r.left < 0 || r.right > innerWidth).map(([text]) => text)), 'buttons beyond the edge').toEqual([])
+    await page.keyboard.press('b'); await fits('.df-sheet', 'the build menu')
+    await page.keyboard.press('Escape')
+    await game.locator('.df-intel').click(); await skip(game, 40); await page.keyboard.press('r'); await fits('.df-sheet', 'the radar report')
+    await page.keyboard.press('Escape'); await page.keyboard.press('Space')
+    await fits('.df-paused', 'the pause bar')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  })
+}
+
+for (const quality of [0, 1, 2, 3]) {
+  test(`quality ${quality} draws the battle without a word of complaint`, async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 400 })
+    const { game, errors } = await open(page, '?level=0', { quality, free: { race: 'meteor', foe: 'radiant', map: 'anvil', band: 'captain' }, duties: { base: true, sites: true, tactics: true, crews: true } })
+    await game.getByRole('button', { name: '开战' }).click()
+    await skip(game, 90)
+    await expect.poll(async () => {
+      // Many different colours in the middle of the picture: ground, buildings, troops.
+      const shot = (await page.screenshot({ clip: { x: 160, y: 120, width: 320, height: 160 } })).toString('base64')
+      return page.evaluate(async data => {
+        const image = new Image(); image.src = 'data:image/png;base64,' + data; await image.decode()
+        const canvas = document.createElement('canvas'); canvas.width = 64; canvas.height = 32
+        const pen = canvas.getContext('2d')!; pen.drawImage(image, 0, 0, 64, 32)
+        const { data: dots } = pen.getImageData(0, 0, 64, 32), seen = new Set<number>()
+        for (let i = 0; i < dots.length; i += 4) seen.add((dots[i] >> 4) * 256 + (dots[i + 1] >> 4) * 16 + (dots[i + 2] >> 4))
+        return seen.size
+      }, shot)
+    }, { timeout: 110_000 }).toBeGreaterThan(60)
+    expect(errors).toEqual([])
+  })
+}

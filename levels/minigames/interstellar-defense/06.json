@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-06",
+  "game": "interstellar-defense",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "灯灭之夜",
+    "en": "The Night the Lamps Went Out"
+  }
+}

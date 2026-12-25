@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-53",
+  "game": "interstellar-defense",
+  "order": 53,
+  "scenario": 53,
+  "title": {
+    "zh": "别挠痒痒",
+    "en": "No Tickling"
+  }
+}

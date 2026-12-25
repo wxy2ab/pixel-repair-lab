@@ -10,7 +10,7 @@ test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-s
 
 const tables = ['doudizhu', 'guandan', 'shuangkou', 'big-two', 'tractor']
 const games = ['1024', 'kenken', 'sudoku', 'minesweeper', 'crystal-cascade', 'gomoku', 'chess', 'xiangqi', 'go', 'halma', 'mistvale', 'jump',
-  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers', 'horde-rush', 'dragon-claw', 'flying-dragon-legion', 'star-claw', 'firefly-glen',
+  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers', 'horde-rush', 'dragon-claw', 'flying-dragon-legion', 'star-claw', 'interstellar-defense', 'firefly-glen',
   ...openGameShelf.map(game => game.id)]
 
 async function touchGame(page: Page, game: string, screen: Locator) {
@@ -105,6 +105,14 @@ async function touchGame(page: Page, game: string, screen: Locator) {
     await screen.locator('.sc-card').first().tap()
     await screen.getByRole('button', { name: '自动摆放' }).tap()
     await expect(screen.getByRole('button', { name: /^步兵营，1 级/ })).toBeVisible()
+  } else if (game === 'interstellar-defense') {
+    const battle = screen.frameLocator('iframe')
+    await battle.locator('.df-go:enabled').tap({ timeout: 45_000 })
+    await battle.locator('.df-build').tap()
+    await battle.locator('.df-card').first().tap()
+    await battle.getByRole('button', { name: '自动摆放' }).tap()
+    // The camp stands at once; on a crowded machine without a graphics card the answer alone can take seconds.
+    await expect(battle.getByRole('button', { name: /^卫队兵营，1 级/ })).toBeVisible({ timeout: 30_000 })
   } else if (game === 'firefly-glen') {
     await screen.getByRole('button', { name: '开始', exact: true }).tap()
     await screen.getByRole('button', { name: /^清风/ }).tap()

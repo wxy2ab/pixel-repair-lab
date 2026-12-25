@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-04",
+  "game": "interstellar-defense",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "练出绝活",
+    "en": "Learning a Trick"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-46",
+  "game": "interstellar-defense",
+  "order": 46,
+  "scenario": 46,
+  "title": {
+    "zh": "山醒了",
+    "en": "The Hill Wakes"
+  }
+}

@@ -12,5 +12,5 @@
     "esModuleInterop": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "games/hero-towers", "games/horde-rush", "games/dragon-claw", "games/flying-dragon-legion", "games/firefly-glen", "tests", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "games/hero-towers", "games/horde-rush", "games/dragon-claw", "games/flying-dragon-legion", "games/interstellar-defense", "games/firefly-glen", "tests", "vite.config.ts", "playwright.config.ts"]
 }

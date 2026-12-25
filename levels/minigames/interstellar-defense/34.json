@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-34",
+  "game": "interstellar-defense",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "影子的账本",
+    "en": "The Shadows’ Ledger"
+  }
+}

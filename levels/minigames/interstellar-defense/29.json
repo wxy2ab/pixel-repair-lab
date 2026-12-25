@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-29",
+  "game": "interstellar-defense",
+  "order": 29,
+  "scenario": 29,
+  "title": {
+    "zh": "灯下最黑",
+    "en": "Darkest under the Lamp"
+  }
+}

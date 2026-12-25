@@ -11,6 +11,7 @@ const ratedKeys: Readonly<Record<string, string>> = {
   'flying-dragon-legion': 'pixel-repair-lab:flying-dragon-legion',
   'dragon-claw': 'pixel-repair-lab:dragon-claw',
   'star-claw': 'pixel-repair-lab:star-claw',
+  'interstellar-defense': 'pixel-repair-lab:interstellar-defense',
   'firefly-glen': 'pixel-repair-lab:firefly-glen',
 }
 

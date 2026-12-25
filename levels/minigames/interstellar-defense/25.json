@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-25",
+  "game": "interstellar-defense",
+  "order": 25,
+  "scenario": 25,
+  "title": {
+    "zh": "门后的歌",
+    "en": "The Song behind the Gate"
+  }
+}

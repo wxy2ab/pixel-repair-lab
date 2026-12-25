@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-03",
+  "game": "interstellar-defense",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "抢下晶矿",
+    "en": "Taking the Vein"
+  }
+}

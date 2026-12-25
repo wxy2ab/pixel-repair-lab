@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-17",
+  "game": "interstellar-defense",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "站得真整齐",
+    "en": "Such Neat Rows"
+  }
+}

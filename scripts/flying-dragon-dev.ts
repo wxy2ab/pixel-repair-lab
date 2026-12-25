@@ -3,12 +3,13 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
-const folder = 'games/flying-dragon-legion'
+/** The games drawn with Babylon.js. */
+const folders = ['games/flying-dragon-legion', 'games/interstellar-defense']
 const entry = '<script type="module" src="./main.tsx"></script>'
 
 /** A cold browser otherwise fans out into hundreds of Babylon modules, especially WGSL chunks.
- * Only the game iframe needs this build. Keep the rest of Vite and its HMR graph untouched. */
-async function developmentPage(root: string) {
+ * Only the game iframes need this build. Keep the rest of Vite and its HMR graph untouched. */
+async function developmentPage(root: string, folder: string) {
   const path = resolve(root, folder)
   const [html, bundle] = await Promise.all([
     readFile(resolve(path, 'index.html'), 'utf8'),
@@ -32,22 +33,26 @@ async function developmentPage(root: string) {
   const css = bundle.outputFiles.find(f=>f.path.endsWith('.css'))!.text
   return html.replace('</head>',()=>'<style>'+css+'</style></head>').replace(entry,()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>')
 }
-export function flyingDragonDev(): Plugin {
+export function babylonDev(): Plugin {
   return {
-    name: 'flying-dragon-dev', apply: 'serve',
+    name: 'babylon-dev', apply: 'serve',
     configureServer(server) {
-      let page: ReturnType<typeof developmentPage> | undefined
+      const pages = new Map<string, ReturnType<typeof developmentPage>>()
       server.watcher.on('all', (_,file) => {
-        if (file.replaceAll('\\','/').includes('/flying-dragon-legion/')) page=undefined
+        // They share code with other games, so any change to the source calls for a new page.
+        if (/\/(src|games)\//.test(file.replaceAll('\\','/'))) pages.clear()
       })
       server.middlewares.use(async (req,res,next)=>{
-        if (req.url?.split('?')[0] !== '/'+folder+'/index.html') return next()
+        const folder=folders.find(name => req.url?.split('?')[0] === '/'+name+'/index.html')
+        if (!folder) return next()
         try {
-          const html=await (page??=developmentPage(server.config.root))
+          let page=pages.get(folder)
+          if (!page) pages.set(folder, page=developmentPage(server.config.root, folder))
+          const html=await page
           res.setHeader('Content-Type','text/html; charset=utf-8')
           res.setHeader('Cache-Control','no-store')
           res.end(html)
-        } catch(e) { page=undefined;next(e) }
+        } catch(e) { pages.delete(folder);next(e) }
       })
     },
   }

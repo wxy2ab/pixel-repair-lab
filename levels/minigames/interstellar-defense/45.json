@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-45",
+  "game": "interstellar-defense",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "最后一页",
+    "en": "The Last Page"
+  }
+}

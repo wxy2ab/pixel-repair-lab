@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-27",
+  "game": "interstellar-defense",
+  "order": 27,
+  "scenario": 27,
+  "title": {
+    "zh": "圆圆的灯",
+    "en": "Round Little Lamps"
+  }
+}

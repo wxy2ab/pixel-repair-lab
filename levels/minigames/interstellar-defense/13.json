@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-13",
+  "game": "interstellar-defense",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "拆门的来了",
+    "en": "Here to Take It Apart"
+  }
+}

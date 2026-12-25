@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-14",
+  "game": "interstellar-defense",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "会走路的灯塔",
+    "en": "Lighthouses on Legs"
+  }
+}

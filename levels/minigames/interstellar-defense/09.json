@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-09",
+  "game": "interstellar-defense",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "第一次充能",
+    "en": "First Charge"
+  }
+}

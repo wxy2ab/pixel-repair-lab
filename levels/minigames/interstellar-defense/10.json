@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-10",
+  "game": "interstellar-defense",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "火山出门散步",
+    "en": "Volcanoes out for a Walk"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-32",
+  "game": "interstellar-defense",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "山抱着光",
+    "en": "The Hill That Kept the Light"
+  }
+}

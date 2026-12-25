@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-20",
+  "game": "interstellar-defense",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "两窝一首歌",
+    "en": "Two Nests, One Song"
+  }
+}

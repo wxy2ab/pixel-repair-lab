@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-47",
+  "game": "interstellar-defense",
+  "order": 47,
+  "scenario": 47,
+  "title": {
+    "zh": "别锯爷爷",
+    "en": "Don’t Saw Grandpa"
+  }
+}

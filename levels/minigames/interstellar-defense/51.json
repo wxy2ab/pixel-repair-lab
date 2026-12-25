@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-51",
+  "game": "interstellar-defense",
+  "order": 51,
+  "scenario": 51,
+  "title": {
+    "zh": "采石场",
+    "en": "The Quarry"
+  }
+}
