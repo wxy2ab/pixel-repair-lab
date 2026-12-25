@@ -1,9 +1,11 @@
 // The autopilot: tests and balance scripts use it to prove that every level can be won with ordinary play (build,
 // upgrade, repair pads, raise the hero's walls and use hero skills), and players can hand it the whole game, only
 // the towers, or only the hero.
+import { actIndex } from './acts'
 import { Engine, projectOnPath, samplePath, type EngineOptions, type Tower } from './engine'
 import { ENEMIES } from './enemies'
 import { BARRIERS, dragonCost, HERO_SKILLS, MAX_BARRIERS, type BarrierKind, type HeroSkillId } from './hero'
+import { standing } from './hosts'
 import { getLevel } from './levels'
 import { TOWERS } from './towers'
 import type { Difficulty, LevelDef, TowerKind } from './types'
@@ -33,6 +35,12 @@ export class Bot {
   private thinkT = 0
   /** Gold put aside for the next wall. */
   protected reserve = 0
+  /** Seconds between two war orders. Whoever has quick hands beats this easily. */
+  protected beat = 4
+  /** Most towers it refits for the next host. */
+  protected swaps = 4
+  private drumT = 0
+  private regrouped = -1
   private flyers: boolean
   private airShare: number
 
@@ -85,7 +93,14 @@ export class Bot {
   }
 
   private nextKind(): TowerKind {
-    const built = this.engine.towers.filter(Boolean) as Tower[]
+    const e = this.engine, built = e.towers.filter(Boolean) as Tower[]
+    // With a host on the road the next tower is the next one in the list that it cannot shrug off.
+    const host = e.level.acts?.[actIndex(e.level.acts, Math.min(e.wave, e.waveCount - 1))].host
+    if (host) {
+      const good = this.plan.filter(k => standing(host, k) === 'answer')
+      const many = (kind: TowerKind) => built.filter(t => t.kind === kind).length
+      if (good.length) return good.reduce((a, b) => (many(b) < many(a) ? b : a))
+    }
     const air = built.filter(t => ANTI_AIR.includes(t.kind)).length
     if (this.flyers && built.length >= 2 && air < Math.ceil(built.length * this.airShare)) {
       const options = this.plan.filter(k => ANTI_AIR.includes(k))
@@ -104,7 +119,11 @@ export class Bot {
     if (towers) this.clearJams()
     if (hero) this.fortify()
     else this.reserve = 0
-    if (towers) this.spend()
+    if (towers) {
+      if (e.truce && this.regrouped !== e.wave) { this.regrouped = e.wave; this.regroup() }
+      this.spend()
+      if (e.drums && (this.drumT -= .5) <= 0) this.drum()
+    }
     if (hero) { if (e.wonder) this.tend(); if (!e.wonder?.job) this.heroic() }
     if (this.mode !== 'all') return
     if (e.phase === 'prep' && e.towers.some(Boolean)) e.callWave()
@@ -122,6 +141,32 @@ export class Bot {
     })
   }
 
+  /** While both sides change their guard: the towers the next host shrugs off make way for some it cannot, best for those
+   * that also serve against whoever comes later. */
+  protected regroup() {
+    const e = this.engine, [act, ...later] = e.level.acts!.slice(e.truce!.act), { host } = act
+    const built = () => e.towers.filter(t => t && !t.neutral) as Tower[]
+    const weak = built().filter(t => standing(host, t.kind) === 'blunt').sort((a, b) => b.paid - a.paid)
+    const lasts = (kind: TowerKind) => later.filter(next => standing(next.host, kind) === 'answer').length
+    for (const t of weak.slice(0, this.swaps)) {
+      // One team of soldiers stays on the road, and no sort of tower takes over.
+      if (t.stats.soldiers && built().filter(o => o.stats.soldiers).length < 2) continue
+      const many = (kind: TowerKind) => built().filter(o => o.kind === kind).length
+      const [kind] = this.engine.level.towers.filter(k => standing(host, k) === 'answer' && many(k) < 3).sort((a, b) => many(a) - many(b) || lasts(b) - lasts(a))
+      if (kind) e.refit(t.id, kind)
+    }
+  }
+  /** Gives the war order that catches most enemies, as long as it is worth the breath. */
+  private drum() {
+    const e = this.engine
+    let best: TowerKind | null = null, most = 3.5
+    for (const [kind, left] of e.drums!) {
+      const load = left > 0 ? 0 : e.captain(kind)?.load ?? 0
+      if (load > most) { best = kind; most = load }
+    }
+    if (best && e.warOrder(best)) this.drumT = this.beat
+  }
+
   protected spend() {
     const e = this.engine
     const gold = () => e.gold - this.reserve
@@ -129,7 +174,9 @@ export class Bot {
       const built = e.towers.filter(Boolean) as Tower[]
       const free = this.padOrder.filter(i => !e.towers[i] && e.padState[i] === 'open')
       const usable = e.padState.filter(st => st === 'open' || st === 'ruined').length
-      const wantTowers = Math.min(usable, 3 + Math.ceil(e.wave * .75))
+      // A battle in acts starts with a full purse, so there the gold decides how many towers go up.
+      const wealth = e.level.acts ? (e.gold + built.reduce((n, t) => n + t.paid, 0)) / 360 : 0
+      const wantTowers = Math.min(usable, Math.max(3 + Math.ceil(e.wave * .75), Math.floor(wealth)))
       // Rebuild a ruined pad once the open ones are taken, or when it is one of the best spots and gold allows.
       const ruined = this.padOrder.find(i => e.padState[i] === 'ruined')
       if (ruined !== undefined && (free.length === 0 || this.padOrder.indexOf(ruined) < 4) && built.length >= Math.min(3, wantTowers)

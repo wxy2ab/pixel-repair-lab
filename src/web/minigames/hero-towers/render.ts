@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { ENEMIES } from './enemies'
 import { ELEMENT_COLORS, samplePath, type Enemy, type Engine, type GameEvent, type PadState, type Projectile, type Tower } from './engine'
+import { ActSigns, type ActEvent } from './actSigns'
 import { AirDrops } from './airdrop'
 import { Ambience } from './ambience'
 import { lordAction, lordForm, lordMatrix } from './lordRig'
@@ -100,6 +101,8 @@ interface TowerView {
   life: TowerLife; shot: number; droop: number; body: THREE.Group
   /** Height of the model at each rank, how large it is drawn now, what it grows from and how far it has got. */
   tops: number[]; size: Size; from: Size; grown: number
+  /** Still going up for the first time. */
+  rising: boolean
 }
 /** How an enemy goes down, by body: soldiers topple, stone crumbles, slime splats, bones scatter, spirits rise and fade,
  * critters flip over, flyers spiral down and fire creatures flare out. 'sink' is for any other way of leaving the road. */
@@ -206,6 +209,7 @@ export class HeroTowersRenderer {
   private padMarks = new Map<number, THREE.Mesh>()
   private padMarkGeo = new THREE.RingGeometry(.84, 1, 40).rotateX(-Math.PI / 2)
   private guardRings: Batch
+  private signs: ActSigns
   private lobs: { obj: THREE.Group; from: THREE.Vector3; to: THREE.Vector3; t: number; dur: number }[] = []
   private castleHome = new THREE.Vector3()
   private banner = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: '#5a8be0' })
@@ -299,6 +303,7 @@ export class HeroTowersRenderer {
   /** Names a skill in the player's language; shown over a boss as it uses one. */
   abilityText: ((kind: string) => string) | null = null
   /** Says in a word what a rival has just done to a tower's work. */
+  set actText(words: (ev: ActEvent) => string) { this.signs.words = words }
   set rivalText(words: ((ev: RivalEvent, by: Enemy | undefined) => string) | null) { this.rivals.words = words }
   private named = { id: -1, at: -9, row: 0 }
 
@@ -382,6 +387,7 @@ export class HeroTowersRenderer {
     }
     this.gates = new Gates(map, parts, this.world)
     this.drops = new AirDrops(parts, this.dynamic)
+    this.signs = new ActSigns(engine, this.dynamic, this.fx)
     this.rivals = new RivalVfx(this.fx, this.dynamic, mixColor(palette.road, palette.ground[1], .35))
     this.crow = new ScoutCrow(parts, this.dynamic)
     this.buildPads()
@@ -984,7 +990,7 @@ export class HeroTowersRenderer {
     const life = new TowerLife(tower.kind, idle, body, tower.id)
     this.dynamic.add(group)
     const size = towerSize(rankOf(tower), tops[rankOf(tower)])
-    return { tower, group, head, headY: head?.position.y ?? 0, tiers, master, trim, level: 0, spec: null, bounce: 0, lock, life, shot: 9, droop: 0, body, tops, size, from: size, grown: 1 }
+    return { tower, group, head, headY: head?.position.y ?? 0, tiers, master, trim, level: 0, spec: null, bounce: 0, lock, life, shot: 9, droop: 0, body, tops, size, from: size, grown: 1, rising: true }
   }
   private refreshTowerView(view: TowerView) {
     const t = view.tower
@@ -1254,6 +1260,13 @@ export class HeroTowersRenderer {
           break
         }
         case 'wonder': this.wonders?.event(ev); break
+        case 'truce': case 'drill': this.signs.event(ev); break
+        case 'order': {
+          const t = this.engine.towerById(ev.tower)
+          this.signs.event(ev, t ? this.shapeOf(t) : undefined)
+          this.shake(.12)
+          break
+        }
         case 'scout': {
           const gate = this.engine.paths[0].pts[0]
           this.crow.send(ev, gate)
@@ -1412,7 +1425,16 @@ export class HeroTowersRenderer {
           const color = TOWERS[ev.kind].color
           // What happens to a tower is as large as the tower is.
           const at = this.towerAt(ev.x, ev.z), wide = at?.size.wide ?? 1.2, tall = at ? at.tops[rankOf(at.tower)] * at.size.high : 3
-          if (ev.action === 'build') {
+          if (ev.action === 'refit') {
+            // The old tower comes down in a cloud of dust, and scaffolding in the new one's colours goes up in it.
+            vfx.skirt(ev.x, ev.z, 2.8, 22)
+            vfx.play('rock', { position: [ev.x, .8, ev.z], count: 12, scale: 1.1 })
+            vfx.coil(ev.x, ev.z, 1.35, 3.4, color, '#fff2c0', .9, 2, .16)
+            vfx.after(.45, () => vfx.skirt(ev.x, ev.z, 2.3, 12))
+            fx.ring(ev.x, ev.z, .4, 2.4, color, .5)
+            // Made to measure for the host that comes: gold runs up the new walls.
+            if (at && at.tower.fitted >= 0) vfx.after(.5, () => { vfx.coil(ev.x, ev.z, 1.3 * wide, tall + 1, '#ffc02e', '#fff2c0'); vfx.rise(ev.x, ev.z, 1.2 * wide, '#ffd45e', 18) })
+          } else if (ev.action === 'build') {
             vfx.skirt(ev.x, ev.z, 2.5, 18)
             vfx.play('rock', { position: [ev.x, .4, ev.z], count: 8, scale: .9 })
             vfx.after(.42, () => vfx.skirt(ev.x, ev.z, 2.2, 9))
@@ -2214,7 +2236,8 @@ export class HeroTowersRenderer {
       view.tower = t
       this.refreshTowerView(view)
       // Construction rise and upgrade bounce.
-      const build = t.buildT > 0 && t.level === 1 && !t.spec ? 1 - t.buildT / .6 : 1
+      if (t.buildT <= 0) view.rising = false
+      const build = view.rising ? 1 - t.buildT / t.works : 1
       if (view.bounce > 0) view.bounce = Math.max(0, view.bounce - dt * 2.4)
       const b = Math.sin(view.bounce * Math.PI) * .12, rank = rankOf(t)
       if (view.grown < 1) {
@@ -2322,6 +2345,7 @@ export class HeroTowersRenderer {
     this.shadows.begin()
     this.shields.begin()
     this.guardRings.begin()
+    this.signs.begin(dt)
     const seen = new Set<number>()
     const e = this.engine
     for (const en of e.enemies) {
@@ -2503,7 +2527,10 @@ export class HeroTowersRenderer {
         _m2.compose(_v.set(-mount[0], mount[1], mount[2]), _q.setFromAxisAngle(_v2.set(0, 0, 1), -flap), _s.set(1, 1, 1))
         this.enemyBatches.get(batchName(model, body) + ':wingL')!.push(_m3.multiplyMatrices(_m, _m2), _c)
       }
-      if (!out && !(guise && guise.sink > .5)) this.shadeUnder(lord ?? model, x, z, last.face, scale)
+      if (!out && !(guise && guise.sink > .5)) {
+        this.shadeUnder(lord ?? model, x, z, last.face, scale)
+        if (en.host) this.signs.troop(en, x, z, Math.max(...this.footprints.get(lord ?? model)!) * scale)
+      }
       if (guise) this.rivals.signs(en, guise, x, guise.sink > 0 || rival!.leapT > 0 ? 0 : y, z, tall, last.face, this.reach)
       const veil = (en.combat?.wardT ?? 0) > 0
       const barrier = (en.combat?.barrierT ?? 0) > 0
@@ -2677,8 +2704,14 @@ export class HeroTowersRenderer {
     this.rivals.end()
     this.shields.end()
     this.guardRings.end()
+    this.signs.update(this.camera, this.shapeOf)
   }
 
+  /** Where a tower's roof is, and how broad its foot. */
+  private readonly shapeOf = (t: Tower) => {
+    const view = this.towerViews.get(t.id)
+    return view ? { top: .25 + view.tops[rankOf(t)] * view.size.high, wide: view.size.wide } : { top: 3, wide: 1.2 }
+  }
   private readonly reach = (x: number, z: number, r: number, color: string) => {
     r *= 1 + Math.sin(this.time * 3 + x) * .015
     _m.compose(_v.set(x, .07, z), _q.identity(), _s.set(r, 1, r))

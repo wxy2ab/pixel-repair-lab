@@ -126,4 +126,5 @@ test('quest victories retain zero stars and personal bests without changing camp
   assert.equal(nextStoryLevel(readQuestStars()), 1)
   assert.equal(storage.getItem('pixel-repair-lab:minigames:hero-towers:cleared'), null)
   assert.equal(storage.getItem('pixel-repair-lab:minigames:hero-towers:stars'), null)
+  assert.equal(storage.getItem('pixel-repair-lab:minigames:hero-towers:medals'), null)
 })

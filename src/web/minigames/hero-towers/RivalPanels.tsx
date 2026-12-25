@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react'
 import type { Locale } from '../../../shared/types'
 import { ENEMIES } from './enemies'
 import type { Enemy } from './engine'
+import { standing, type HostKind } from './hosts'
 import { GameIcon } from './icons'
 import { TEMPER, type RivalEvent, type RivalShow } from './rivalArts'
 import { matchup, RIVAL_FILES, RIVAL_ORDER, RIVAL_UNLOCK, type RivalKind } from './rivals'
@@ -98,12 +99,17 @@ export function MatchLines({ tower, armies, locale }: { tower: TowerKind; armies
   </p>
 }
 
+/** Towers that hurt a company under the banner of its host. Both have a trick, so what helps against one may be lost on the other. */
+export function goodAgainst(kind: RivalKind, host: HostKind, offered: readonly TowerKind[]): TowerKind[] {
+  const { blunts, answers } = RIVAL_FILES[kind], out = (t: TowerKind) => !!ENEMIES[kind].flying && TOWERS[t].targets === 'ground'
+  return offered.filter(t => standing(host, t) !== 'blunt' && !blunts.includes(t) && !out(t)).sort((a, b) => Number(answers.includes(b)) - Number(answers.includes(a)))
+}
 /** One company in the next-wave panel: who comes and what to do about them, or that the strategist sent them. */
-export function RivalNotice({ kind, target, locale }: { kind: RivalKind; target?: TowerKind; locale: Locale }) {
-  const file = RIVAL_FILES[kind], zh = locale === 'zh'
+export function RivalNotice({ kind, target, host, offered = [], locale }: { kind: RivalKind; target?: TowerKind; host?: HostKind; offered?: readonly TowerKind[]; locale: Locale }) {
+  const file = RIVAL_FILES[kind], zh = locale === 'zh', good = host ? goodAgainst(kind, host, offered).slice(0, 4).map(t => TOWERS[t].name[locale]) : []
   return <p className="ht-next-rival" data-orders={!!target || undefined}><RivalFace kind={kind} size={30} />
     <span><b>{file.army[locale]}</b> · {target ? <em>{zh ? `军师点将，冲着${TOWERS[target].name.zh}来` : `sent against your ${TOWERS[target].name.en}`}</em> : file.art[locale]}
-      <small>{file.counter[locale]}</small></span></p>
+      <small>{good.length ? (zh ? '用得上：' : 'Of use: ') + good.join(zh ? '、' : ', ') : file.counter[locale]}</small></span></p>
 }
 
 /** The whole file on one rival, for the intel book. */

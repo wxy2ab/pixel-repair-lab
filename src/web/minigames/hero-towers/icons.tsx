@@ -107,6 +107,21 @@ glyphs.nightGuard = glyphs.shadeCrown
 glyphs.darkSeal = <><path d="M2 12q10-16 20 0-10 16-20 0Zm10-4-2 4 2 4 2-4Z"/></>
 glyphs.eclipse = <><path d="M20 16A9 9 0 0 1 9 3a9 9 0 1 0 11 13ZM17 2v9m-4-4h8"/></>
 
+// Crests of the hosts of the later campaign.
+glyphs['host-iron'] = <><path d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-5-2.2V12h-4v6.3Z"/><path d="M12 4v4.5M5 11h5m4 0h5"/></>
+glyphs['host-spellbane'] = <><circle cx="12" cy="12" r="9"/><path d="m12 6.5 1.6 3.9 3.9 1.6-3.9 1.6-1.6 3.9-1.6-3.9L6.5 12l3.9-1.6Z"/><path d="M5.6 18.4 18.4 5.6"/></>
+glyphs['host-colossus'] = <><path d="M7 21v-6l-3-4 2.5-6L12 3l5.5 2L20 11l-3 4v6h-3.5v-4h-3v4Z"/><path d="M9.5 9h.01M14.5 9h.01" strokeWidth={2.8}/></>
+glyphs['host-softhand'] = <><path d="M8 13V7a1.5 1.5 0 0 1 3 0v4M11 11V4.6a1.5 1.5 0 0 1 3 0V11M14 11V7a1.5 1.5 0 0 1 3 0v7.5c0 4-2.3 6.5-5.6 6.5-3 0-4.4-1.4-5.9-4.4L4 13.6c1.3-1.2 2.8-.8 4 1.2"/></>
+glyphs['host-swarm'] = <path d="M12 12h.01M7 8h.01M16.5 7h.01M6 15h.01M17.5 14.5h.01M11 18.5h.01M11.5 5h.01M20 10.5h.01M3.5 11.5h.01M15 19.5h.01M7.5 20h.01" strokeWidth={3.4}/>
+glyphs['host-gale'] = <path d="M3 8.5h11a2.8 2.8 0 1 0-2.8-2.8M3 12.5h15.5a2.8 2.8 0 1 1-2.8 2.8M3 16.5h7.5a2.4 2.4 0 1 1-2.4 2.4"/>
+glyphs['host-shade'] = <><path d="M5 21V11a7 7 0 0 1 14 0v10l-2.6-2-2.2 2-2.2-2-2.2 2-2.2-2Z"/><path d="M9.5 11.5h.01M14.5 11.5h.01" strokeWidth={2.8}/></>
+glyphs['host-pike'] = <><path d="M12 21V7M6 21V10.5M18 21V10.5M3.5 16.5h17"/><path d="m12 1.8 2 5.2h-4ZM6 5.3l1.9 5.2H4.1ZM18 5.3l1.9 5.2h-3.8Z"/></>
+glyphs['host-ironwing'] = <><path d="M2.5 19C3 10 9.500 4.500 21.500 4.500c-.7 2.600-2.600 3.900-5 4.300 1.200.7.900 2.300-1.300 3.100.7 1.100-.9 2.700-3.200 2.900C10.500 17.600 7.200 19 2.500 19Z"/><path d="M6 15.500C8 11.500 11 9 15 7.500"/></>
+glyphs['host-moth'] = <><path d="M12 8v11M12 10C9.500 4 3 3.500 3 8c0 4 4 6 9 5M12 10c2.500-6 9-6.500 9-2 0 4-4 6-9 5M12 13.500c-4.500-.3-6.500 2.500-4.800 4.700 1.500 1.800 4.500.3 4.800-3M12 13.500c4.500-.3 6.500 2.500 4.800 4.700-1.500 1.800-4.500.3-4.800-3M12 8 9.800 4.800M12 8l2.200-3.200"/></>
+glyphs.truce = <><path d="M4 21V4M20 21V4"/><path d="M4 5h6l-2 2.800 2 2.700H4M20 5h-6l2 2.800-2 2.700h6"/><path d="M9 17h6m-2.200-2.200L15 17l-2.200 2.200"/></>
+glyphs.refit = <><path d="M7 21V11l-3-3 2-3 3 1 1.500-2.500L13 5M7 21h5"/><path d="M14 9.500a5.500 5.500 0 0 1 6.500 5.400m0 0L18.500 13m2 1.900 1.700-2.200M20 18a5.500 5.500 0 0 1-6 2.300"/><path d="M4 8h9v4"/></>
+glyphs.drum = <><ellipse cx="12" cy="8" rx="8" ry="3.200"/><path d="M4 8v8c0 1.800 3.600 3.200 8 3.200s8-1.400 8-3.200V8M8 11l3 8M16 11l-3 8M9 5 5 2M15 5l4-3"/></>
+
 export function GameIcon({ name, size = 20 }: { name: string; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{glyphs[name] ?? glyphs.star}</svg>

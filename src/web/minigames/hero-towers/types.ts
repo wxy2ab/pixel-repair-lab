@@ -394,7 +394,9 @@ export interface SpawnGroup { kind: string; count: number; gap: number; delay: n
   /** Marches in ranks this many abreast across the road; gap is then the time between two ranks. */
   ranks?: number
   /** Comes down by parachute instead of marching in: each lands at a random spot between these shares of the road. */
-  drop?: [number, number] }
+  drop?: [number, number]
+  /** Marches under the banner of this host and knows its drill; see hosts.ts. */
+  host?: import('./hosts').HostKind }
 export interface WaveDef { groups: SpawnGroup[]; boss?: 1 | 2 | 3
   horde?: boolean
   encounter?: import('./endlessBosses').EndlessEncounter
@@ -408,10 +410,16 @@ export interface WaveDef { groups: SpawnGroup[]; boss?: 1 | 2 | 3
   formation?: string
   /** Companies of rivals that march in this wave, for the panels that name it. */
   armies?: import('./rivals').RivalKind[]
+  /** The host this act of the battle belongs to. Its bosses lead it. */
+  host?: import('./hosts').HostKind
   /** Health of this wave's enemies on top of the level's, which eases a harder difficulty in over the first waves. */
   hp?: number
   /** Toughness that answers a hero and workshop grown along the campaign. Troops take all of it, bosses a part. */
-  vigor?: number }
+  vigor?: number
+  /** In a battle with acts: what a kill in this wave pays on top of the usual, and how many times the usual numbers march
+   * in, by which experience is divided. */
+  pay?: number
+  swell?: number }
 export interface EndlessOptions {
   seed: number
   biome: Biome | 'random'
@@ -434,6 +442,9 @@ export interface LevelDef {
   rivals?: boolean
   /** The companies of this battle, the main one first. */
   armies?: import('./rivals').RivalKind[]
+  /** The parts of the battle and the host that fights each. With them come the change of guard between two acts, dearer
+   * copies of one kind and, late in the campaign, orders to the towers; see acts.ts. */
+  acts?: import('./acts').Act[]
   /** In endless play waves is only the opening preview. Later waves come from the seed and wave number. */
   endless?: EndlessOptions
   /** Mixed endless columns, tactical reserves and the corresponding income curve. */

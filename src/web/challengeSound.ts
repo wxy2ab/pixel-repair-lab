@@ -35,6 +35,7 @@ const sounds = {
   roar: [['sawtooth', 118, 52, .65, .06], ['noise', 620, 110, .6, .08], ['triangle', 84, 60, .5, .07, .08]],
   coin: [['sine', 988, 1318, .08, .045], ['sine', 1318, 1760, .1, .04, .06]],
   slash: [['noise', 3400, 650, .1, .07]],
+  drum: [['sine', 132, 48, .3, .13], ['noise', 620, 90, .12, .06], ['sine', 132, 50, .34, .12, .17], ['noise', 620, 90, .12, .05, .17]],
   horn: [['triangle', 220, 233, .32, .07], ['triangle', 330, 349, .42, .06, .26]],
   // Struck glass in four pitches, for a tune that is told by ear; bronze; water; steam.
   chime1: glass(523), chime2: glass(659), chime3: glass(784), chime4: glass(1047),

@@ -364,17 +364,15 @@
 .ht-pick-warn { color: #ffb3bd; }
 @media (any-pointer: coarse) { .ht-tower-pick button.ht-tower-dot { width: 40px; height: 40px; } }
 .ht-help { font-size: .8rem; }
-.ht-stars-small { color: var(--ht-gold); letter-spacing: 2px; }
+.ht-record { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 9px; margin: 0; color: var(--ht-dim); font-size: .88rem; }
+.ht-difficulty .ht-star-row { font-size: .72rem; justify-content: center; margin-inline-start: .3em; padding: .2em .35em; border-radius: 1em; vertical-align: -.1em; }
+/* Golden stars on the golden button would look hollow. */
+.ht-difficulty button[aria-checked='true'] .ht-star-row { background: #0b1220d9; }
 .ht-card > button, .ht-end > :is(button, a) { display: grid; place-items: center; width: min(280px, 100%); min-height: 46px; border-radius: 12px; font-weight: 800;
   background: #ffffff12; border: 1px solid #ffffff33; text-decoration: none; }
 .ht-end > .ht-primary { color: #22160a; background: linear-gradient(#ffe08a, #f5b942); border-color: #fff2c4; }
 .ht-win-title { color: #fff1b8; text-shadow: 0 0 20px #ffb347aa; }
 .ht-lose-title { color: #ffb3bd; }
-.ht-stars { display: flex; gap: 8px; }
-.ht-stars span { color: #ffffff30; animation: ht-star .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
-.ht-stars span[data-on] { color: var(--ht-gold); filter: drop-shadow(0 0 10px #ffb347); }
-.ht-stars span[data-on] svg { fill: #ffd166; }
-@keyframes ht-star { from { transform: scale(0) rotate(-40deg); opacity: 0; } }
 
 /* ------------------------------------------- living map: talk, jams, events */
 /* The lives counter is a button: eleven quick taps grant gold. */
@@ -844,7 +842,6 @@ button.ht-castle-toggle { position: relative; color: #ffe1a2; background: linear
   .ht-scroll { gap: 7px; padding-block: 12px 8px; }
   .ht-end { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; gap: 8px; padding-block: 7px 9px; border-top: 1px solid #ffffff1f; background: #0d1626; }
   .ht-end > :is(button, a) { width: 100%; min-height: 42px; padding: 3px 6px; line-height: 1.2; word-break: keep-all; box-sizing: border-box; }
-  .ht-stars span svg { width: 32px; height: 32px; }
 }
 
 /* What went wrong, after a lost battle. */

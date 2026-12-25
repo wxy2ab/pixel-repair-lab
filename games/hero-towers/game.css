@@ -114,10 +114,16 @@ button.slot:hover { background:#283f61 }
   filter:drop-shadow(0 1px 1px #562519) drop-shadow(0 0 3px #ffce39) }
 .pointer::before { display:block; content:""; width:100%; height:100%; clip-path:polygon(0 0,50% 20%,100% 0,50% 100%); background:linear-gradient(#fff9b1,#ffae19) }
 .continent [data-top] .pointer { top:102%; rotate:180deg }
-.continent button[data-state=done]::after,.route-tabs button[data-new]::after { position:absolute; content:""; height:8px; width:8px; border:1px solid #ffeb90;
+.route-tabs button[data-new]::after { position:absolute; content:""; height:8px; width:8px; border:1px solid #ffeb90;
   border-radius:50%; background:#ff8b17; box-shadow:0 0 7px #ffb004; top:4px; right:4px }
-.continent button[data-state=done]::after { content:"✓"; top:58%; right:-6%; color:#ffffcf; background:#087650; box-shadow:0 1px 2px #092d23;
-  font:bold clamp(10px,1vw,17px)/1 system-ui; width:36%; height:36%; display:grid; place-items:center }
+/* The stars hang under a castle on a small plate. They keep their size when the marker grows, and never catch a click. */
+.continent .ht-star-plate { position:absolute; z-index:2; top:86%; left:50%; transform:translateX(-50%); font-size:clamp(9px,1.02vw,17px) }
+.continent [data-top] .ht-star-plate { top:80% }
+.continent button .ht-star-plate svg { width:1em; height:1em; filter:none; animation:none }
+.star-legend { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 10px; margin:0 0 1.6vh!important; color:#d3dfeb; font-size:13px!important; font-weight:700 }
+.star-legend span { display:inline-flex; align-items:center; gap:.35em }
+.star-legend .ht-star { font-size:1.35em }
+.star-legend b { color:#fcd984 }
 .continent .quest-pin,.continent .quest-sealed { width:clamp(26px,5.6%,57px) }
 .continent .quest-pin[data-state=open] svg { filter:drop-shadow(0 0 2px white) drop-shadow(0 0 6px #ffbd39) drop-shadow(0 2px 2px #191022) }
 .continent .quest-sealed[data-state=locked] svg { filter:grayscale(.95) brightness(.74) drop-shadow(0 2px 2px #0a0b14) }
@@ -136,7 +142,9 @@ button.slot:hover { background:#283f61 }
 .quest-list button[data-locked] { color:#afc0d1; border-color:#34485f }
 .quest-list button:is([aria-pressed=true],:hover) { border-color:#ffd07e; color:#ffe6b4; background:#614027a8 }
 .quest-list button svg { width:1.3em; flex:none }
-.quest-list button b { color:#f7c763; font-size:.8em }
+.quest-list button b { font-size:.9em; flex:none }
+.quest-list button b .ht-star { width:1em }
+.kicker .ht-star-row { font-size:1.1em; vertical-align:-.12em }
 .dossier { max-height:100%; overflow:auto; padding:clamp(16px,1.65vw,30px); scrollbar-color:#c6a267 #15273d }
 .progress-line,.map-facts,.reroll { display:flex; align-items:center; gap:8px; color:#e4dfc8; font-weight:700 }
 .progress-line b { margin-left:auto; color:#fcd984 }
@@ -150,7 +158,8 @@ progress::-webkit-progress-value { background:#f6bd45 }
 .missions button:disabled { opacity:.64 }
 .missions span { color:#f5c970; font-family:Georgia,serif }
 .missions svg,.missions b { margin-left:auto; flex:none }
-.missions b { color:#ffd675; font-size:.88em }
+.missions b { font-size:1.12em }
+.missions b .ht-star { margin:0 }
 .missions button[aria-pressed=true]:enabled,.missions button:enabled:hover { color:#fff5cd; background:#8751206e; border-color:#f6c476 }
 .dossier details { margin:-8px 0 8px }
 .intel { --ht-ink:#f4ecd8; --ht-dim:#b9c6da; --ht-gold:#ffd675; margin:0 0 14px; padding:8px 10px 9px; border:1px solid #ffffff1f; border-radius:8px; background:#07152799 }

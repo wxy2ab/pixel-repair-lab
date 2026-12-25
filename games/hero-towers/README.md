@@ -6,7 +6,7 @@
 
 ## 玩法
 
-- 故事模式从风车渡口开始，20 章共 80 关。白马骑士标出当前章节，点城堡可以查看其他章节。绿旗标记已经通关的章节。点已过的关卡可查看战报、重玩和提升星级。第 80 关胜利后可读终章。
+- 故事模式从风车渡口开始，20 章共 80 关。白马骑士标出当前章节，点城堡可以查看其他章节。绿旗标记已经通关的章节。点已过的关卡可查看战报、重玩和提升星级。星星的样子写明在哪档难度得来：易是空心的，中是金色，难是五彩宝石，超难在宝石外再镶一圈金边和珍珠。换到更高的难度再打，低难度的星星仍会保留。第 80 关胜利后可读终章。
 - 大地图默认呈现羊皮卷底色。移动鼠标、触碰地图或用 Tab 聚焦图标，附近的地形会恢复彩色。移开鼠标或抬手后，地图渐渐褪回纸色。主线沿大陆城堡前进，支线和挑战在群岛航海图上各有十个任务点。
 - 大地图的关卡卡片和开局卡片都有「敌情总览」。每根柱子代表一波，高矮表示兵力，颜色表示需要的应对：蓝色是空中，橙色是重甲，紫色是魔抗，红色是泥怪和火怪合体，灰色是普通步兵。开局卡片还写明每类敌人第几波登场、哪波最多，以及哪些塔能对付它们。点任意一根柱子可以看这一波的兵种和人数。
 - 特殊兵种循序渐进登场。每一类先来一小队探路，之后逐波增加，中间留出攒钱换塔的时间。主线每波的空军大致不超过四成。
@@ -16,6 +16,21 @@
 - 每种塔至少有三种克星，后期没有哪种塔能单独守住一关。能打到天上的塔也分两路：铁羽鹰不怕箭弩和火箭，噬法蛾不怕法术，防空要两样都备。百炼傀儡和无瑕武圣几乎没有破绽，得几种塔和英雄配合。
 - 塔手会先打自己伤得了的敌人，射程里只剩克星时才硬打。所以混着建几种塔，各打各的对手，比把金币堆在一种塔上划算。
 - 第 5 波起，敌方军师会定期放乌鸦查看防线。一种塔占去造塔金币的 38% 以上，他就派它的克星加入下一波，堆得越多，来得越多，也越频繁。卡片会写明他盯上了哪种塔、降到多少才收手。如果各种塔都不超过三成，探子找不到破绽，会丢下一袋金币。
+- 第 21 关起，一场战斗按首领波分成两到四幕，每幕换一支军团主攻。军团两两相反，没有哪种塔能从头用到尾：
+
+  | 军团 | 打不动它的塔 | 相反的军团 | 打不动它的塔 |
+  | --- | --- | --- | --- |
+  | 铁甲军团 | 兵器 | 破法军团 | 法术 |
+  | 巨像军团 | 轻击 | 化劲军团 | 重击 |
+  | 虫潮军团 | 单点 | 疾风军团 | 范围 |
+  | 幽影军团 | 远射 | 长枪军团 | 近身 |
+  | 铁羽军团（会飞） | 兵器 | 月蛾军团（会飞） | 法术 |
+
+  打不动的塔对打着旗号的兵只剩两到五成伤害，其余的塔反而多打四成。整场的顺序写在开局卡片和大地图的关卡卡片上，可以提前安排。
+- 两幕之间是「换防」，趁这时把打不动的塔「改建」成别的塔。等级、专精和技能按塔价折算，多退少补。按 R 依次查看该换的塔，按数字键选新塔。换成克制这支军团的塔叫「对症改建」，这一幕里伤害再加五成。
+- 同一种塔从第三座起，石料和工匠不够用，建造、升级和专精都贵 25%，每多一座再贵 25%。
+- 第 21 至 56 关考验规划：换防约 40 秒，等路上清空才开始计时。第 57 关起考验手速：换防只有十几秒，敌人不等人。各种塔还会在战斗中蓄力，亮起后可以下「战令」放大招，Q 放最合适的一个，6 至 9 和 0 指定。塔的种类越多，战令越多。战报会写出改建次数和手速。
+- 战斗中卖塔和改建默认退还六成。用星星升级工坊的「拆建」，每级多退 8%，升满后全额退还。
 - 第 16 关起，每张主线地图都有一处别处见不到的「本图新意」，65 张地图各不相同：
   - 机关 27 处：撬下巨石堵路，拔掉木桩放滚木，落下千斤闸，引爆火药桶，借海浪或雷电杀敌。
   - 谜题 11 处：按顺序敲钟，听音敲水晶，辨认说真话的宝箱，找出药水配方，解开后领取资源或强力法术。
@@ -79,6 +94,8 @@
 - 运行 `node --import tsx scripts/bench-hero-towers.ts 2 8 both` 对比 18 种四级塔和 55 条满技能专精。脚本按同一塔位和相同预算分别测量六种敌人，输出击杀率、每千金有效伤害、实际削血百分比与延误秒数。直道数据适合定位异常，最终以主线和任务回放核对。
 - 调整英雄外形、成长装备或排列后，运行 `node scripts/build-hero-towers-portraits.mjs` 生成[英雄头像图集](../../src/web/minigames/hero-towers/portraits.webp)和[克星头像图集](../../src/web/minigames/hero-towers/rivals.webp)。
 - [rivals.ts](../../src/web/minigames/hero-towers/rivals.ts) 写明每种克星的数值、图鉴和克制关系，[rivalArts.ts](../../src/web/minigames/hero-towers/rivalArts.ts) 是它们的本事，[rivalWaves.ts](../../src/web/minigames/hero-towers/rivalWaves.ts) 安排每关的军团和军师。`node --import tsx scripts/hero-towers-counters.ts` 实测每种塔对每种克星的效果。
+- [hosts.ts](../../src/web/minigames/hero-towers/hosts.ts) 写明十支军团的兵种和克制关系，[acts.ts](../../src/web/minigames/hero-towers/acts.ts) 安排每关的分幕、兵力和换防时间，[warOrders.ts](../../src/web/minigames/hero-towers/warOrders.ts) 是 18 种塔的战令。[ActPanels.tsx](../../src/web/minigames/hero-towers/ActPanels.tsx) 是相应的界面。
+- [ratings.ts](../../src/web/minigames/hero-towers/ratings.ts) 按难度分别保存星级，[Stars.tsx](../../src/web/minigames/hero-towers/Stars.tsx) 画出四种星星。旧存档里的星星记在通过的最高难度上。
 - [wonders.ts](../../src/web/minigames/hero-towers/wonders.ts) 定义每张地图的新意，[wonderWorks.ts](../../src/web/minigames/hero-towers/wonderWorks.ts) 执行它的效果，[wonderPlay.ts](../../src/web/minigames/hero-towers/wonderPlay.ts) 是谜题规则，[wonderView.ts](../../src/web/minigames/hero-towers/wonderView.ts) 负责画面。
 
 - [剧情](../../src/web/minigames/hero-towers/story.ts) 按原关卡编号编排，[进度地图](Atlas.tsx) 使用同一章序。经典目录的通关 ID 来自 [关卡 JSON](../../levels/minigames/hero-towers)。
@@ -89,9 +106,9 @@
 - `node --import tsx scripts/hero-towers-endless-run.ts --seed=719 --lanes=1 --difficulty=normal --waves=105` 用真实引擎逐帧自动布防，输出每波收支、兵力、施法、漏怪和首领击杀数的 CSV。默认使用初始骑士、空工坊。加 `--legacy` 可对照最早的无尽规则，加 `--norivals` 可对照没有克星军团和本图新意的规则。换波时可能仍有敌人在场，`onRoad` 为当时存活敌人数，`bossKills` 为实际累计击杀的首领数。
 - 运行 `node --import tsx scripts/hero-towers-economy.ts --all --seeds=3` 可以对照增援前后每关的敌数、总生命、预算、单塔投入、同预算混编测试和各专精普攻首击击杀率。
 - [敌情总览](../../src/web/minigames/hero-towers/outlook.ts) 从波次表整理兵种分布，[pacing.ts](../../src/web/minigames/hero-towers/pacing.ts) 控制特殊兵种的登场节奏，[strength.ts](../../src/web/minigames/hero-towers/strength.ts) 是每关的难度倍率。规则和调参方法见[小游戏说明](../../MINIGAMES.md#英雄塔防的关卡与平衡)。
-- `node --import tsx scripts/check-hero-towers-balance.mjs planner 1-80 normal 8,9` 让会看敌情的玩家带着正常进度的英雄和工坊打完主线，输出每场的结果和每二十关的胜率。第一个参数换成 `fresh`、`seasoned`、`flak`、`stubborn`、`towers` 或 `hero` 可以换玩家，难度可选 `easy`、`normal`、`hard`、`expert`。末尾加 `norivals` 对比没有克星和新意的规则，加 `before` 对比重排波次之前的规则，加 `legacy` 对比首发版。关卡写 `quests` 可模拟支线和挑战。
+- `node --import tsx scripts/check-hero-towers-balance.mjs planner 1-80 normal 8,9` 让会看敌情的玩家带着正常进度的英雄和工坊打完主线，输出每场的结果和每二十关的胜率。第一个参数换成 `fresh`、`seasoned`、`flak`、`stubborn`、`settled`、`slow`、`devoted:ballista`、`towers` 或 `hero` 可以换玩家，难度可选 `easy`、`normal`、`hard`、`expert`。末尾加 `noacts` 对比没有分幕的规则，加 `norivals` 对比没有克星和新意的规则，加 `before` 对比重排波次之前的规则，加 `legacy` 对比首发版。关卡写 `quests` 可模拟支线和挑战。
 - `node --import tsx --test "tests/hero-towers*.test.ts"` 检查关卡、剧情、无尽波次、读档、成就和特效。
-- `npx playwright test tests/hero-towers-standalone.browser.spec.ts tests/hero-towers-atlas.browser.spec.ts tests/hero-towers-quests.browser.spec.ts tests/hero-towers-achievements.browser.spec.ts tests/hero-towers-rewards.browser.spec.ts tests/hero-towers-wonders.browser.spec.ts tests/hero-towers.browser.spec.ts` 检查新旧入口、任务解锁、成就殿、奖励领取、本图新意、读档和浏览器操作。
+- `npx playwright test tests/hero-towers-standalone.browser.spec.ts tests/hero-towers-atlas.browser.spec.ts tests/hero-towers-quests.browser.spec.ts tests/hero-towers-achievements.browser.spec.ts tests/hero-towers-rewards.browser.spec.ts tests/hero-towers-wonders.browser.spec.ts tests/hero-towers-acts.browser.spec.ts tests/hero-towers.browser.spec.ts` 检查新旧入口、任务解锁、成就殿、奖励领取、本图新意、分幕与改建、各难度的星星、读档和浏览器操作。
 
 ## 视听素材
 

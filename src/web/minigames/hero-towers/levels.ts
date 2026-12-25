@@ -10,6 +10,7 @@ import { SITE_BY_KEY } from './sites'
 import { paceWaves } from './pacing'
 import { isRival } from './rivals'
 import { armiesOf, marshalRivals, RIVAL_START } from './rivalWaves'
+import { ACT_START, actsOf, muster, NEXT_TO, provision } from './acts'
 import { armyOf, climb, vigorOf } from './strength'
 import { isTiny, roleOf, THREAT, type Role } from './threat'
 import { TOWER_ORDER } from './towers'
@@ -746,10 +747,11 @@ const cache = new Map<string, LevelDef>()
 export function clearLevelCache() {
   cache.clear()
 }
-export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = false, antiSplash = !legacy, tactics = antiSplash, duels = tactics, reinforced = duels, paced = reinforced, rivals = paced): LevelDef {
-  // Below the first rival nothing changes, and a battle saved there is the same under either rule.
+export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = false, antiSplash = !legacy, tactics = antiSplash, duels = tactics, reinforced = duels, paced = reinforced, rivals = paced, staged = rivals): LevelDef {
+  // Below the first rival nothing changes, and a battle saved there is the same under either rule. The same goes for acts.
   rivals &&= n >= RIVAL_START
-  const key = n + ':' + difficulty + (legacy ? ':legacy' : '') + (antiSplash ? '' : ':original') + (tactics ? ':tactics' : '') + (duels ? ':duels' : '') + (reinforced ? ':reinforced' : '') + (paced ? ':paced' : '') + (rivals ? ':rivals' : '')
+  staged &&= rivals && n >= ACT_START
+  const key = n + ':' + difficulty + (legacy ? ':legacy' : '') + (antiSplash ? '' : ':original') + (tactics ? ':tactics' : '') + (duels ? ':duels' : '') + (reinforced ? ':reinforced' : '') + (paced ? ':paced' : '') + (rivals ? ':rivals' : '') + (staged ? ':acts' : '')
   const hit = cache.get(key)
   if (hit) return hit
   const tune = DIFFICULTIES[difficulty]
@@ -807,8 +809,14 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = 
     const front = wave.groups.filter(g => roleOf(g.kind) === 'heavy')
     return Math.max(0, ...front.map(g => g.delay)) + .5
   })
-  if (rivals) marshalRivals(waves, n)
-  if (paced) {
+  const acts = staged ? actsOf(n, waves.length) : undefined
+  if (acts) muster(waves, n, acts)
+  else if (rivals) marshalRivals(waves, n)
+  const hpMul = hpMultiplier(n) * veteran, bountyMul = (1 + .025 * (effective(n) - 1)) * tune.bounty
+  // With acts the purse sets the size and the toughness of every wave.
+  const near = acts && NEXT_TO[difficulty], beside = near && getLevel(n, near, legacy, antiSplash, tactics, duels, reinforced, paced, rivals, staged).waves
+  const purse = acts ? provision(waves, n, difficulty, acts, { hpMul, bountyMul, crowd: tuneF }, beside) : 0
+  if (paced && !acts) {
     paceWaves(waves, n)
     const vigor = vigorOf(n, difficulty)
     if (vigor !== 1) waves.forEach((wave, i) => { wave.vigor = Math.round(climb(vigor, i + 1, count) * 1000) / 1000 })
@@ -817,21 +825,21 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = 
   const supplies = (tactics ? n === 47 ? 20 : n === 64 ? 40 : 0 : 0) + (duels ? ROAD_SUPPLIES[n] ?? 0 : 0)
   const level: LevelDef = {
     ...(legacy && { legacy: true }),
-    antiSplash, tactics, duels, reinforced, paced, ...(rivals && { rivals, armies: armiesOf(n) }),
+    antiSplash, tactics, duels, reinforced, paced, ...(rivals && { rivals, armies: acts ? [...new Set(acts.map(act => act.rival))] : armiesOf(n) }), ...(acts && { acts }),
     number: n,
     title: tx(`${chapter.name.zh} · ${stage.name.zh}`, `${chapter.name.en} · ${stage.name.en}`),
     difficulty,
     region,
     map,
     waves,
-    gold: Math.round((250 + 14 * Math.round(effective(n)) + (map.lanes - 1) * 80 + map.caves.length * 60 + supplies) * tune.gold / 5) * 5
+    gold: purse || Math.round((250 + 14 * Math.round(effective(n)) + (map.lanes - 1) * 80 + map.caves.length * 60 + supplies) * tune.gold / 5) * 5
       + (reinforced ? REINFORCEMENT_SUPPLIES[n] ?? 0 : 0),
     lives: tune.lives,
     towers: TOWER_ORDER.filter(k => TOWER_UNLOCK[k] <= n),
-    hpMul: hpMultiplier(n) * veteran,
+    hpMul,
     bossHpMul: tuneF / (1 + BOSS_LANE_TAX * (spread - 1)),
     finalHpMul: legacy ? undefined : duels ? DUEL_HEALTH[n] ?? FINALE[n] : FINALE[n],
-    bountyMul: (1 + .025 * (effective(n) - 1)) * tune.bounty,
+    bountyMul,
     crowd: tuneF,
     dmgMul: tune.dmg,
     repairCost: Math.round((50 + 3.2 * effective(n)) / 5) * 5,

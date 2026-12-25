@@ -14,6 +14,8 @@ import { squadThreat } from '../src/web/minigames/hero-towers/threat'
 import { TOWER_ORDER, TOWERS } from '../src/web/minigames/hero-towers/towers'
 import type { LevelDef, TowerKind } from '../src/web/minigames/hero-towers/types'
 
+/** The campaign as it was released with the rivals. From level 21 on, a battle now has acts and every act its own companies: hero-towers-acts.test.ts. */
+const released = (n: number) => getLevel(n, 'normal', false, true, true, true, true, true, true, false)
 /** An empty road under today's rules: one goblin far down the line, all towers on offer and gold to spare. The hero stays home. */
 const field = (n = 44, tune: Partial<LevelDef> = {}) => {
   const e = new Engine({ ...getLevel(n), waves: [{ groups: [{ kind: 'grunt', count: 1, gap: 1, delay: 900, path: 0 }] }], events: [], cameos: [], airdrops: false,
@@ -41,7 +43,7 @@ const near = (a: number, b: number, why: string, by = .02) => assert.ok(Math.abs
 test('every level after the last new tower has companies of its own, and neighbours never share one', () => {
   const all = new Set<RivalKind>()
   for (let n = 1; n <= LEVEL_COUNT; n++) {
-    const def = getLevel(n), sent = new Set(def.waves.flatMap(w => w.groups.map(g => g.kind)).filter(isRival))
+    const def = released(n), sent = new Set(def.waves.flatMap(w => w.groups.map(g => g.kind)).filter(isRival))
     if (n < RIVAL_START) {
       assert.equal(sent.size, 0, `level ${n} still introduces towers`)
       assert.ok(!def.rivals && !def.armies?.length)
@@ -70,7 +72,7 @@ test('every level after the last new tower has companies of its own, and neighbo
 
 test('rivals take the places of troops as strong as they are, and battles under older rules never meet them', () => {
   for (let n = RIVAL_START; n <= LEVEL_COUNT; n++) {
-    const now = getLevel(n), old = getLevel(n, 'normal', false, true, true, true, true, true, false)
+    const now = released(n), old = getLevel(n, 'normal', false, true, true, true, true, true, false)
     assert.ok(!old.rivals && !old.armies && old.waves.every(w => !w.armies && w.groups.every(g => !isRival(g.kind))), `level ${n} before the rivals`)
     const worth = (def: LevelDef) => def.waves.flatMap(w => w.groups).reduce((sum, g) => sum + (ENEMIES[g.kind].boss ? 0 : squadThreat(g)), 0)
     near(worth(now) / worth(old), 1, `level ${n} is about as strong as before`, .16)
@@ -527,7 +529,7 @@ test('where a company of the kind marches already, the strategist sends as many 
 })
 
 test('a battle with rivals and orders is resumed to the same step', () => {
-  const def = getLevel(30, 'easy')
+  const def = getLevel(30, 'easy', false, true, true, true, true, true, true, false)
   const e = new CheckpointEngine(def, 11, { hero: { id: 'ranger', xp: 30000 }, tech: { archery: 4, command: 4 } })
   // Half a dozen archers and nothing else: just what the strategist waits for.
   const pads = def.map.pads.map((_, i) => i).filter(i => e.padState[i] === 'open' && !e.towers[i]).slice(0, 6)

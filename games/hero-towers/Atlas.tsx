@@ -2,12 +2,14 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Locale } from '../../src/shared/types'
 import { CHAPTERS, CHAPTER_SIZE, chapterIndex, chapterLevel } from '../../src/web/minigames/hero-towers/chapters'
 import { nextStoryLevel, questUnlocked, readQuestStars } from '../../src/web/minigames/hero-towers/campaign'
+import { ActStrip } from '../../src/web/minigames/hero-towers/ActPanels'
 import { ENEMIES } from '../../src/web/minigames/hero-towers/enemies'
 import { WaveStrip } from '../../src/web/minigames/hero-towers/Forecast'
 import { demandLooks, finalBoss, waveLooks } from '../../src/web/minigames/hero-towers/outlook'
 import { QUESTS, questLevel, type Quest } from '../../src/web/minigames/hero-towers/quests'
-import { readCleared, readDifficulty, readStars } from '../../src/web/minigames/hero-towers/HeroTowers'
-import { DIFFICULTIES, getLevel, LEVEL_COUNT } from '../../src/web/minigames/hero-towers/levels'
+import { hardest, readCleared, readDifficulty, readMedals } from '../../src/web/minigames/hero-towers/ratings'
+import { ChapterStars, LevelStars, medalText, Star, StarRow } from '../../src/web/minigames/hero-towers/Stars'
+import { DIFFICULTIES, DIFFICULTY_ORDER, getLevel, LEVEL_COUNT } from '../../src/web/minigames/hero-towers/levels'
 import { DEMAND_TEXT } from '../../src/web/minigames/hero-towers/text'
 import type { LevelDef } from '../../src/web/minigames/hero-towers/types'
 import { STORY, storyFor } from '../../src/web/minigames/hero-towers/story'
@@ -39,7 +41,6 @@ const outposts = [
   [82,24], [39,25], [64,14], [87,17], [94,24],
 ]
 const position = ([x,y]: number[]) => ({left:x+'%', top:y+'%'})
-const rating = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n)
 const kinds = ['side','trial'] as const
 
 function Track({ path, done }: { path: string; done: boolean }) {
@@ -61,7 +62,7 @@ function Intel({ def, locale }: { def: LevelDef; locale: Locale }) {
       {demands.map(d => <span key={d.demand} data-demand={d.demand}><i/>{DEMAND_TEXT[d.demand].name[locale]}
         {d.share >= .01 && ' ' + Math.round(d.share * 100) + '%'}</span>)}
       {boss && <span><GameIcon name="skull" size={14}/>{ENEMIES[boss.kind].name[locale]}</span>}</p>
-    {!!def.armies?.length && <p className="intel-rivals"><span>{RIVAL_TEXT.here[locale]}</span>
+    {def.acts ? <ActStrip acts={def.acts} locale={locale}/> : !!def.armies?.length && <p className="intel-rivals"><span>{RIVAL_TEXT.here[locale]}</span>
       {def.armies.map(kind => <span key={kind} title={ENEMIES[kind].name[locale] + ' · ' + RIVAL_FILES[kind].art[locale]}><RivalFace kind={kind} size={26}/>{RIVAL_FILES[kind].army[locale]}</span>)}</p>}
     <WonderLine map={def.map} locale={locale}/>
   </div>
@@ -73,7 +74,7 @@ export function Atlas({ locale, start, read, deploy, initialQuest }: {
 }) {
   const zh = locale === 'zh'
   const [cleared] = useState(readCleared)
-  const [stars] = useState(readStars)
+  const [medals] = useState(readMedals)
   const [awards] = useState(readQuestStars)
   const [quest, inspect] = useState(initialQuest)
   const dossier = useRef<HTMLElement>(null)
@@ -126,12 +127,15 @@ export function Atlas({ locale, start, read, deploy, initialQuest }: {
           const open = CHAPTERS[i].levels.some((_, j) => available(base + j))
           const done = CHAPTERS[i].levels.every((_, j) => cleared[base + j] >= 0)
           const here = !done && chapterIndex(current) === i
+          const own = CHAPTERS[i].levels.map((_, j) => medals[base + j])
           const name = (zh ? '第 ' + (i+1) + ' 章 ' : 'Chapter ' + (i+1) + ' ') + CHAPTERS[i].name[locale]
+          const record = own.flatMap((medal, j) => (medal ? [(zh ? '第 ' + (base+j) + ' 关 ' : 'Level ' + (base+j) + ' ') + medalText(medal, locale)] : []))
           return <button className="beacon" key={i} style={position(site)} data-top={site[1] < 14 || undefined}
             aria-pressed={i === index} data-state={done ? 'done' : open ? 'open' : 'locked'} aria-current={here ? 'step' : undefined}
-            title={name} aria-label={name}
+            title={[name, ...record].join('\n')} aria-label={[name, ...record].join(' · ')}
             onClick={() => select(chapterIndex(current) === i ? current : base)}>
             {here ? <Rider/> : <Castle chapter={i} done={done}/>}
+            <ChapterStars medals={own}/>
             {i === index && <i className="pointer" aria-hidden="true"/>}
           </button>
         })}
@@ -142,6 +146,7 @@ export function Atlas({ locale, start, read, deploy, initialQuest }: {
             aria-pressed={quest === q} data-state={complete(q) ? 'done' : unlocked(q) ? 'open' : 'locked'} aria-label={name}
             title={name} data-top={point[1] < 14 || undefined} onClick={() => inspect(q)}>
             <Order trial={q.kind === 'trial'}/>
+            {complete(q) && <span className="ht-star-plate" aria-hidden="true">{[1,2,3].map(n => <Star key={n} tier={awards[q.id] >= n ? q.difficulty : null}/>)}</span>}
             {quest === q && <i className="pointer" aria-hidden="true"/>}
           </button>
         })}
@@ -156,10 +161,13 @@ export function Atlas({ locale, start, read, deploy, initialQuest }: {
       </nav>
       <div className="progress-line"><span>{quest ? (zh ? '任务完成' : 'Missions cleared') : (zh ? '故事模式' : 'Campaign')}</span><b>{progress} / {total}</b></div>
       <progress value={progress} max={total} aria-label={zh ? '通关进度' : 'Campaign progress'} />
+      {/* What the stars on the map mean, and how many levels were cleared that far. */}
+      <p className="star-legend">{DIFFICULTY_ORDER.map(d => <span key={d}><Star tier={d}/>{DIFFICULTIES[d].name[locale]}
+        {!quest && <b>{Object.values(medals).filter(m => hardest(m) === d).length}</b>}</span>)}</p>
       {quest ? <>
         <section className="quest-detail">
           <small className="kicker">{CHAPTERS[chapterIndex(quest.unlock)].name[locale]} · {DIFFICULTIES[quest.difficulty].name[locale]}
-            {complete(quest) && ' · ' + rating(awards[quest.id])}</small>
+            {complete(quest) && <> · <StarRow count={awards[quest.id]} tier={quest.difficulty} locale={locale}/></>}</small>
           <h2>{quest.title[locale]}</h2>
           {unlocked(quest) && <p>{quest.story[locale]}</p>}
           <p className="objective">{quest.objective[locale]}</p>
@@ -171,7 +179,7 @@ export function Atlas({ locale, start, read, deploy, initialQuest }: {
         </section>
         <div className="quest-list">{quests.map(q => <button key={q.id} aria-pressed={q === quest}
           data-unlock={q.unlock} data-locked={!unlocked(q) || undefined} onClick={() => inspect(q)}>
-          {complete(q) ? <b>{rating(awards[q.id])}</b> : unlocked(q) ? <Order trial={q.kind === 'trial'}/> :
+          {complete(q) ? <StarRow count={awards[q.id]} tier={q.difficulty} locale={locale}/> : unlocked(q) ? <Order trial={q.kind === 'trial'}/> :
             <GameIcon name="seal" size={16}/>}
           {q.title[locale]}
         </button>)}</div>
@@ -184,7 +192,7 @@ export function Atlas({ locale, start, read, deploy, initialQuest }: {
         const n = index * CHAPTER_SIZE + j + 1
         return <button key={n} aria-pressed={level === n} onClick={() => select(n)} disabled={!available(n)}>
           <span>{String(n).padStart(2, '0')}</span>{mission.name[locale]}
-          {cleared[n] >= 0 ? <b>{rating(stars[n] ?? 0)}</b>
+          {cleared[n] >= 0 ? <LevelStars medal={medals[n]} locale={locale}/>
             : <GameIcon name={available(n) ? 'sword' : 'seal'} size={18}/>}
         </button>
       })}</div>

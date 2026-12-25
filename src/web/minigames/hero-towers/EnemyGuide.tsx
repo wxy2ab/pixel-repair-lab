@@ -1,5 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Locale } from '../../../shared/types'
+import { HostSection } from './ActPanels'
+import { actIndex } from './acts'
 import { ENEMIES, TRAIT_TEXT } from './enemies'
 import { bossProfile } from './bossDuels'
 import { BossGlyph, BossMechanics, bossRole, chapterTitle, encounterTitle } from './BossHud'
@@ -259,6 +261,8 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
         <p>{L(encounter.detail)}</p>
         <p className="ht-guide-counter"><GameIcon name="sword" size={16} />{L(encounter.counter)}</p>
       </section>)}
+      {!showLegend && engine.level.acts && <HostSection acts={engine.level.acts} at={wave ? actIndex(engine.level.acts, wave.index) : engine.act()}
+        n={engine.n} difficulty={engine.level.difficulty} offered={engine.level.towers} locale={locale} />}
       {!showLegend && wave?.plan && <section className="ht-guide-plan">
         <h3><GameIcon name="flag" size={18} />{zh ? '进攻顺序' : 'Attack order'}
           <small>{zh ? '从本波开始计时' : 'Time from wave start'}</small></h3>

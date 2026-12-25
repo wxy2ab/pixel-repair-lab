@@ -22,6 +22,8 @@ import { keptTowers, MIN_TOWERS, NEUTRAL_TOWERS, TOWER_ORDER, TOWERS } from '../
 import type { JamMode, LevelDef } from '../src/web/minigames/hero-towers/types'
 
 const levels = Array.from({ length: LEVEL_COUNT }, (_, i) => getLevel(i + 1))
+/** The same battles without acts, whose hosts change who marches in the later ones. See hero-towers-acts.test.ts for those. */
+const unstaged = Array.from({ length: LEVEL_COUNT }, (_, i) => getLevel(i + 1, 'normal', false, true, true, true, true, true, true, false))
 const battlefields = [...levels, ...QUESTS.map(q => questLevel(q))]
 
 /** Steps the engine for up to `seconds`, collecting its events, and stops early once `done` says so. */
@@ -529,6 +531,8 @@ test('four difficulties change health, numbers, damage, gold and lives, and the 
     assert.ok(easy.dmgMul < 1 && normal.dmgMul === 1 && expert.dmgMul > hard.dmgMul, `level ${n} damage`)
     assert.ok(unitsIn(easy) < unitsIn(normal) && unitsIn(normal) < unitsIn(expert), `level ${n} numbers`)
     assert.deepEqual(normal.waves.map(w => w.hp ?? 1), normal.waves.map(() => 1))
+    // With acts the purse sets the health of every wave.
+    if (expert.acts) continue
     // Extra health builds up over the first waves instead of hitting the first one in full.
     const hp = expert.waves.map(w => w.hp ?? 1)
     assert.ok(hp[0] > 1 && hp[0] < hp[hp.length - 1], `level ${n} eases in`)
@@ -544,7 +548,7 @@ test('four difficulties change health, numbers, damage, gold and lives, and the 
 
 test('waves start small, grow with the gold banked from earlier waves, change make-up, and late levels send elite waves of mini bosses', () => {
   const health = (w: LevelDef['waves'][number]) => w.groups.reduce((t, g) => t + ENEMIES[g.kind].hp * g.count, 0)
-  for (const level of levels) {
+  for (const level of unstaged) {
     const where = `level ${level.number}`
     const opener = (health(level.waves[0]) + health(level.waves[1])) / 2
     const strongest = Math.max(...level.waves.slice(Math.floor(level.waves.length / 2)).map(health))
@@ -918,7 +922,7 @@ test('waves change size, pour in swarms of fragile units, send heavies ahead and
   const fragile = (kind: string) => !ENEMIES[kind].boss && ENEMIES[kind].hp <= 20
   const formations = new Set<string>()
   let hordes = 0
-  for (const level of levels) {
+  for (const level of unstaged) {
     const where = `level ${level.number}`
     const sizes = level.waves.map(w => w.groups.reduce((t, g) => t + g.count, 0))
     assert.ok(new Set(sizes).size >= sizes.length * .6, `${where}: waves keep the same size`)
@@ -1006,8 +1010,8 @@ test('autoplay runs the whole game, only the towers or only the hero, and leaves
   assert.ok(hero.hero > 0 && hero.towers === 0 && hero.built === 0 && hero.waves === 0, 'hero only: towers and waves stay with the player')
 })
 
-test('stars buy lasting workshop upgrades for every tower family, the treasury and the hero', () => {
-  assert.equal(TECH_ORDER.length, 8)
+test('stars buy lasting workshop upgrades for every tower family, the treasury, the dismantlers and the hero', () => {
+  assert.equal(TECH_ORDER.length, 9)
   assert.equal(TECH_COSTS.reduce((a, b) => a + b, 0), 26, 'a full track costs 26 stars')
   assert.equal(techSpent({ archery: 5, heroics: 2 }), 26 + 5)
   for (const id of TECH_ORDER) assert.ok(TECH[id].name.zh && TECH[id].name.en && TECH[id].desc(1).zh && TECH[id].desc(5).en, id)
