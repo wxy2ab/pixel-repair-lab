@@ -483,5 +483,349 @@ test('A match from before that change goes on with the weaker Duskborn',async()=
   for(const even of [false,1,null])assert.throws(()=>M.rivalMatch({...save,setup:{...save.setup,config:{...save.setup.config,even}}}))
 })
 
+// Matches with the rules of supply-rules.js. `f` arranges the board before the first command.
+function staged(f,more={supply:true}){
+  const match=brain.match(table([0,1],0,more)),point=match.point()
+  Object.assign(point.s.gold,{0:99})
+  for(const k in point.s.eco.stocks[0])point.s.eco.stocks[0][k]=99
+  f(point.s)
+  match.back(point)
+  return match
+}
+const troop=(s,type,side=0)=>s.units.find(u=>u.side===side&&u.type===type)
+const build=(s,type)=>{s.eco.sites[M.mapOf(s).economy.plots.findIndex(p=>!p.home&&p.type===type)]={type,side:0,level:1,branch:0}}
+// All free hexes of the surface where `u` can stand.
+function grounds(s,u){
+  const {w,h}=M.mapOf(s),list=[]
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const p={x,y,z:0}
+    if(!s.units.some(v=>v!==u&&M.distance(v,p)===0)&&M.canStand(s,p,u))list.push(p)
+  }
+  return list
+}
+
+test('In a match a refill carries a troop further, but not into a blow',()=>{
+  // The rider, the mage and the guard stand around one enemy. The first two have marched already.
+  const arrange=s=>{
+    const foe=troop(s,'infantry',1)
+    for(const type of ['rider','mage','infantry']){
+      const u=troop(s,type)
+      Object.assign(u,grounds(s,u).find(p=>M.distance(p,foe)===1),{mp:type==='infantry'?M.stats(u).mp:0})
+    }
+    s.bag={elixir:1,tailwind:1,hourglass:1}
+  }
+  const match=staged(arrange),{state,act}=match,at=type=>troop(state(),type),foe=troop(state(),'infantry',1).id
+  const hit=type=>({kind:'attack',id:at(type).id,target:foe}),curse=()=>({kind:'skill',id:at('mage').id,skill:'haze',target:foe})
+  const {id:rider}=at('rider'),{id:mage}=at('mage')
+  assert.ok(M.targets(state(),rider).includes(foe)&&M.skillTargets(state(),mage,'haze').includes(foe))
+  assert.ok(act({kind:'use',id:rider,item:'elixir'}))
+  assert.deepEqual([at('rider').mp,M.rushed(state(),at('rider')),M.rushed(state(),at('mage'))],[M.stats(at('rider')).mp,true,false])
+  // The board offers no blow, the match accepts none, and the reason can be told.
+  assert.deepEqual([M.targets(state(),rider),M.preview(state(),rider,foe),act(hit('rider'))],[[],null,null])
+  assert.match(M.supplyReason(state(),hit('rider')).zh,/急行军.*下回合/)
+  assert.ok(M.targets(state(),mage).includes(foe))
+  assert.ok(M.moves(state(),rider).length)
+  // The incense counts for those whom it moves on, so the guard may still strike.
+  const before=match.point()
+  assert.ok(act({kind:'use',id:rider,item:'tailwind'}))
+  assert.deepEqual(state().units.filter(u=>u.rushed).map(u=>u.type).sort(),['mage','rider'])
+  assert.deepEqual([M.skillTargets(state(),mage,'haze'),M.skillPreview(state(),mage,'haze',foe),act(curse()),act(hit('mage'))],[[],null,null,null])
+  // Healing is no blow.
+  assert.equal(M.supplyReason(state(),{kind:'skill',id:mage,skill:'heal'}),null)
+  assert.ok(act(hit('infantry')))
+  // The next turn begins with a clear mind, also for an enemy who counts the blows that may come.
+  assert.ok(act({kind:'end'}))
+  assert.ok(!match.point().s.units.some(u=>u.rushed))
+  assert.ok(act({kind:'end'}))
+  assert.equal(state().round,2)
+  if(troop(state(),'infantry',1))assert.ok(M.targets(state(),rider).includes(foe)&&act(hit('rider')))
+  // The hourglass gives back the attack, as it says.
+  match.back(before)
+  before.s.units.find(u=>u.id===rider).acted=true
+  match.back(before)
+  assert.ok(act({kind:'use',id:rider,item:'hourglass'})&&act(hit('rider')))
+  match.close()
+  // A guardian can still be won over, but not be struck.
+  const tame=staged(s=>{
+    arrange(s)
+    const u=troop(s,'rider'),den=M.wildUnits(s).find(v=>!v.z)
+    Object.assign(u,grounds(s,u).find(p=>M.distance(p,den)===1),{rushed:true})
+  }),{id}=troop(tame.state(),'rider'),{wild:den}=M.wildUnits(tame.state()).find(v=>!v.z),info=M.wildInfo(tame.state(),den,id)
+  assert.ok(info.ready&&info.adjacent&&info.previews.length&&!info.previews.some(Boolean))
+  assert.equal(tame.act({kind:'encounter',id,den,decline:true}),null)
+  assert.equal(!!tame.act({kind:'encounter',id,den}),info.tamed)
+  tame.close()
+  // Without the mark in the setup everything is as before.
+  const old=staged(arrange,{}),{id:free}=troop(old.state(),'rider')
+  assert.ok(old.act({kind:'use',id:free,item:'elixir'})&&old.act({kind:'attack',id:free,target:foe}))
+  assert.ok(!old.state().units.some(u=>u.rushed))
+  old.close()
+})
+
+test('The order to march and a skill that gives movement tire a troop as well',()=>{
+  // A rider who has spent its movement beside an enemy, the wind guide Fiora behind it and a guard who has not moved yet.
+  let origin=1
+  while(M.heroVariant('fiora',origin).quality)origin++
+  const match=staged(s=>{
+    const foe=troop(s,'infantry',1),u=troop(s,'rider'),guard=troop(s,'infantry')
+    Object.assign(u,grounds(s,u).find(p=>M.distance(p,foe)===1),{mp:0})
+    Object.assign(guard,grounds(s,guard).find(p=>M.distance(p,u)===1&&M.distance(p,foe)===1))
+    const p=grounds(s,u).find(p=>M.distance(p,u)===2&&M.distance(p,foe)>1)
+    M.spawn(s,{...p,side:0,type:'sunwing',hero:{id:'fiora',level:1,xp:0,talents:{},origin}})
+    s.commands[0]={points:5,used:false}
+  }),{state,act}=match,start=match.point(),ids=type=>troop(state(),type).id
+  const [rider,guard,guide,foe]=[ids('rider'),ids('infantry'),ids('sunwing'),troop(state(),'infantry',1).id],hit={kind:'attack',id:rider,target:foe}
+  const tired=()=>state().units.filter(u=>u.rushed).map(u=>u.id),mp=()=>state().units.find(u=>u.id===rider).mp
+  for(const order of ['ward','charge']){
+    assert.ok(act({kind:'order',order,id:rider}),order)
+    assert.deepEqual([tired(),M.targets(state(),rider).includes(foe)],[[],true],order)
+    match.back(start)
+  }
+  const wind={kind:'skill',id:guide,skill:'art_fiora',target:rider}
+  assert.match(M.skillPreview(state(),guide,'art_fiora',rider).detail.zh,/移动力 \+3 · 下回合才能攻击/)
+  for(const order of [{kind:'order',order:'march',id:rider},wind]){
+    assert.ok(act(order),order.kind)
+    assert.deepEqual([tired(),mp(),M.targets(state(),rider),act(hit)],[[rider],3,[],null],order.kind)
+    // The guard had all its movement left.
+    assert.ok(M.targets(state(),guard).includes(foe))
+    match.back(start)
+  }
+  assert.ok(act(hit))
+  match.close()
+})
+
+test('In a match drill, studies and gear reach troops within three hexes of a site of their army',()=>{
+  const match=staged(()=>{}),{s}=match.point(),{villages,sources,plots}=M.mapOf(s).economy,home=M.economy.keep(s,0)
+  match.close()
+  s.eco.owners=s.eco.owners.map(()=>-1)
+  const ground=grounds(s,troop(s,'leader')),supplied=p=>M.supplied(s,{...p,side:0})
+  // Only the hexes around one site at a time count. Nobody else is near.
+  const reach=(p,had=[])=>[1,2,3,4,5].map(n=>{
+    const ring=ground.filter(q=>M.distance(p,q)===n&&had.every(o=>M.distance(o,q)>3)).map(supplied)
+    assert.ok(ring.length&&ring.every(x=>x===ring[0]),n+' hexes from '+JSON.stringify(p))
+    return ring[0]
+  })
+  const near=[true,true,true,false,false],none=[false,false,false,false,false],far=list=>list.findIndex(p=>!p.z&&M.distance(p,home)>8)
+  assert.deepEqual(reach(home),near)
+  const village=villages[far(villages)],source=far(sources),plot=far(plots)
+  assert.deepEqual(reach(village,[home]),none)
+  s.villages[M.villageKey(village)]=1
+  assert.deepEqual(reach(village,[home]),none)
+  s.villages[M.villageKey(village)]=0
+  assert.deepEqual(reach(village,[home]),near)
+  delete s.villages[M.villageKey(village)]
+  for(const [site,own] of [[sources[source],side=>{s.eco.owners[source]=side}],[plots[plot],side=>{s.eco.sites[plot]=side<0?null:{type:plots[plot].type,side,level:1,branch:0}}]])
+    for(const side of [-1,1,0,-1]){
+      own(side)
+      assert.deepEqual(reach(site,[home]),side?none:near)
+    }
+  // Nothing leaves a keep on which an enemy stands.
+  const {x,y,z=0}=home
+  s.units=s.units.filter(u=>M.distance(u,home))
+  Object.assign(troop(s,'rider',1),{x,y,z})
+  assert.deepEqual(reach(home),none)
+})
+
+test('A site that has just been won supplies nobody until the next turn',()=>{
+  // Otherwise a raider could step on the deposit beside a keep and be armed and drilled there, right before the blow.
+  const {villages,sources,plots}=M.mapOf(staged(()=>{}).point().s).economy
+  const wins={
+    village:[villages,(s,i)=>{delete s.villages[M.villageKey(villages[i])]}],
+    source:[sources,(s,i)=>{s.eco.owners[i]=1}],
+    building:[plots,(s,i)=>{s.eco.sites[i]={type:plots[i].type,side:1,level:1,branch:0}}],
+  }
+  for(const [name,[list,prepare]] of Object.entries(wins)){
+    let site
+    const match=staged(s=>{
+      const home=M.economy.keep(s,0),i=list.findIndex(p=>!p.z&&M.distance(p,home)>8)
+      build(s,'academy')
+      s.bag={cloak:1}
+      prepare(s,i)
+      site=list[i]
+      const u=troop(s,'rider')
+      Object.assign(u,grounds(s,u).find(p=>M.distance(p,site)===1))
+      assert.ok(!M.supplied(s,u)&&!M.rushed(s,u),name)
+    }),{act}=match,{id}=troop(match.state(),'rider'),equip={kind:'equip',id,item:'cloak'},train={kind:'economy',op:'train',type:'vigor',id}
+    const start=match.point(),why=()=>M.supplyReason(match.state(),equip)?.zh
+    assert.match(why(),/据点 3 格以内/)
+    assert.ok(act({kind:'move',id,x:site.x,y:site.y}),name)
+    assert.ok(M.townSites(match.state()).some(p=>p.side===0&&M.distance(p,site)===0),name)
+    assert.match(why(),/新占或新建的据点，下回合才有补给/)
+    assert.deepEqual([act(equip),act(train)],[null,null],name)
+    const won=match.point()
+    // A move that is taken back leaves no trace.
+    match.back(start)
+    assert.match(why(),/据点 3 格以内/)
+    match.back(won)
+    assert.ok(act({kind:'end'})&&act({kind:'end'}),name)
+    assert.deepEqual([match.turn,why()],[0,undefined],name)
+    assert.ok(act(equip)&&act(train),name)
+    match.close()
+  }
+  // The same holds for a building of one's own that has only just been put up.
+  let type
+  const match=staged(s=>{
+    const u=troop(s,'rider'),ground=grounds(s,u)
+    build(s,'academy')
+    s.bag={cloak:1}
+    const plot=plots.find((p,i)=>p.home===0&&!s.eco.sites[i]&&ground.some(q=>M.distance(p,q)<=3&&!M.supplied(s,{...q,side:0})))
+    type=plot.type
+    Object.assign(u,ground.find(q=>M.distance(plot,q)<=3&&!M.supplied(s,{...q,side:0})))
+  }),{act}=match,{id}=troop(match.state(),'rider'),equip={kind:'equip',id,item:'cloak'},train={kind:'economy',op:'train',type:'vigor',id}
+  const why=()=>M.supplyReason(match.state(),equip)?.zh
+  assert.match(why(),/据点 3 格以内/)
+  assert.ok(act({kind:'economy',op:'build',type}))
+  assert.match(why(),/新占或新建的据点，下回合才有补给/)
+  assert.deepEqual([act(equip),act(train)],[null,null])
+  assert.ok(act({kind:'end'})&&act({kind:'end'}))
+  assert.equal(why(),undefined)
+  // An upgrade is no new site.
+  const {plots:all}=M.mapOf(match.state()).economy,index=all.findIndex((p,i)=>p.home===0&&p.type===type&&match.state().eco.sites[i])
+  assert.ok(act({kind:'economy',op:'upgrade',type,index,branch:1}))
+  assert.equal(why(),undefined)
+  assert.ok(act(equip)&&act(train))
+  match.close()
+})
+
+test('A troop without supply is refused everywhere, and told why',()=>{
+  const orders=(hero,archer,skill)=>({
+    equip:{kind:'equip',id:archer,item:'cloak'},train:{kind:'economy',op:'train',type:'vigor',id:archer},learn:{kind:'learn',id:archer,skill},
+    level:{kind:'levelHero',id:hero,method:'resources'},unequip:{kind:'unequip',id:hero},
+  })
+  for(const away of [false,true]){
+    const match=staged(s=>{
+      build(s,'hall')
+      build(s,'academy')
+      s.bag={cloak:2,prism:1}
+    }),{act}=match
+    const [{id:hero}]=act({kind:'hireHero',hero:M.heroOffers(match.state()).find(o=>!o.reason).id}),{id:archer}=troop(match.state(),'archer')
+    assert.ok(act({kind:'equip',id:hero,item:'prism'}))
+    const start=match.point()
+    for(const id of [hero,archer]){
+      const u=start.s.units.find(u=>u.id===id)
+      Object.assign(u,{acted:false},away?grounds(start.s,u).find(p=>!M.supplied(start.s,{...p,side:0})):{})
+    }
+    match.back(start)
+    const state=match.state(),unit=id=>state.units.find(u=>u.id===id),skill=M.studyList({...state,supply:false},unit(archer)).find(k=>!k.reason).id
+    const list=orders(hero,archer,skill),point=match.point()
+    for(const [name,order] of Object.entries(list)){
+      assert.equal(/据点 3 格以内/.test(M.supplyReason(state,order)?.zh),away,name)
+      const cost=JSON.stringify([state.gold,state.bag,state.eco.stocks]),done=act(order)
+      assert.equal(!!done,!away,name)
+      if(away)assert.equal(JSON.stringify([match.state().gold,match.state().bag,match.state().eco.stocks]),cost)
+      match.back(point)
+    }
+    // What the dialogs ask before they offer a button.
+    assert.equal(M.usable(state,unit(archer),'cloak'),!away)
+    assert.equal(!!M.economy.quote(state,list.train),!away)
+    assert.equal(M.studyList(state,unit(archer)).some(k=>!k.reason),!away)
+    const ways=Object.fromEntries(M.heroUpgrade(state,unit(hero)).methods.map(m=>[m.id,m.reason?.zh??'']))
+    assert.deepEqual([/3 格以内/.test(ways.resources),/3 格以内/.test(ways.xp)],[away,false])
+    // The quartermaster passes over them, and leaves them what they wear.
+    assert.equal(M.gearCandidates(state,'cloak').some(c=>[hero,archer].includes(c.unit.id)),!away)
+    act({kind:'autoEquip',scope:'all',id:hero,replace:true})
+    const {gear}=match.state().units.find(u=>u.id===hero),bow=match.state().units.find(u=>u.id===archer).gear
+    if(away)assert.deepEqual([gear,bow],['prism',undefined])
+    else assert.ok(gear&&bow)
+    match.close()
+  }
+})
+
+test('The rivals keep to these rules and never plan with a refill',()=>{
+  // The recorded game was decided by four rounds of incense. The same rivals, the same map and dice, with the rules.
+  const {config,seat,arm,salt}=records.game,human=1-seat,{recipes}=M.economy,brews=copy(recipes)
+  const play=config=>{
+    const match=brain.match({config,human,salt}),host=brain.host({config,human,salt}),used=[]
+    while(!match.over){
+      const turn=match.turn,round=match.state().round
+      for(const a of host.turn({seat:turn,arm:turn===seat?arm:'base',point:match.point()})){
+        if(['elixir','tailwind'].includes(a.item??a.type))used.push(round)
+        assert.ok(match.act(a),'Refused '+JSON.stringify(a))
+      }
+      assert.deepEqual(copy(recipes),brews)
+    }
+    const {rounds}=match.result()
+    host.close()
+    match.close()
+    return {used,rounds}
+  }
+  const old=play(config),now=play({...config,supply:true})
+  assert.ok(old.used.length>4)
+  assert.deepEqual(now.used,[])
+  assert.ok(now.rounds>old.rounds)
+  // An army that fights on without its lord asks the adviser of the campaigns, who must not send it on errands either.
+  const orphan=staged(s=>{
+    const u=troop(s,'archer')
+    s.units=s.units.filter(v=>v.side||v===u)
+    build(s,'academy')
+    build(s,'quarry')
+    s.gold[0]=0
+    // Enough for a lesson in health and for nothing else.
+    Object.assign(s.eco.stocks[0],{wood:0,stone:3,metal:0,gem:1,crystal:0})
+    Object.assign(u,{hp:9},grounds(s,u).find(p=>!M.supplied(s,{...p,side:0})))
+  },{mode:'city',victory:'eliminate',buildings:2,supply:true}),state=orphan.state()
+  assert.equal(M.ecoAI({...state,supply:false})?.op,'train')
+  assert.notEqual(M.ecoAI(state)?.op,'train')
+  orphan.close()
+})
+
+test('A rival marches on only where nobody is near',()=>{
+  const plan=(away,used=false)=>{
+    const match=staged(s=>{
+      const foe=troop(s,'infantry',1),u=troop(s,'rider'),{reach}=M.stats(u)
+      s.units=[u,troop(s,'leader'),troop(s,'leader',1),foe]
+      Object.assign(u,grounds(s,u).find(p=>M.distance(p,foe)===3+reach+away&&M.distance(p,troop(s,'leader',1))>=3+reach+away),{mp:0})
+      s.commands[0]={points:5,used}
+    }),v=match.state(),{id}=troop(v,'rider'),seen=[],march={kind:'order',order:'march',id}
+    const turn=M.supplyPlayer(()=>({next(v){seen.push(v.commands[0].used);return v.commands[0].used&&!used?{kind:'end'}:march}}))(v),answer=turn.next(v)
+    assert.equal(v.commands[0].used,used)
+    match.close()
+    return [answer.kind,seen]
+  }
+  assert.deepEqual(plan(0),['end',[false,true]])
+  assert.deepEqual(plan(1),['order',[false]])
+  // Asked once only, whatever the answer is.
+  assert.deepEqual(plan(0,true),['order',[true]])
+})
+
+test('A rival that aims without asking for targets is asked again',()=>{
+  const match=staged(s=>{
+    const foe=troop(s,'infantry',1),u=troop(s,'rider')
+    Object.assign(u,grounds(s,u).find(p=>M.distance(p,foe)===1),{rushed:true})
+  }),v=match.state(),{id}=troop(v,'rider'),target=troop(v,'infantry',1).id,blow={kind:'attack',id,target,attack:0}
+  const spent=v=>v.units.filter(u=>u.acted).map(u=>u.id),seen=[],before=copy(v)
+  const eager=M.supplyPlayer(()=>({next(v){seen.push(spent(v));return spent(v).length?{kind:'recruit'}:blow}}))
+  assert.deepEqual([eager(v).next(v),seen],[{kind:'recruit'},[[],[id]]])
+  // Whoever insists has finished its turn, and the board that it was shown stays as it was.
+  assert.deepEqual(M.supplyPlayer(()=>({next:()=>blow}))(v).next(v),{kind:'end'})
+  assert.deepEqual(copy(v),before)
+  // An order that the rules allow passes at once.
+  assert.deepEqual(M.supplyPlayer(()=>({next:()=>({kind:'move',id})}))(v).next(v),{kind:'move',id})
+  match.close()
+})
+
+test('New matches have these rules and three town actions a turn, older ones go on without',async()=>{
+  assert.deepEqual([M.rivalDraft().pace,M.rivalConfig(M.rivalDraft()).config.townLimits,M.rivalConfig(M.rivalDraft()).config.supply],['some',{actions:3,trade:2,build:2,train:1},true])
+  const setup=M.rivalSetup(M.rivalDraft({rivals:1,level:'plain',seed:31,pace:'free'}))
+  setup.streams=[null,Array.from({length:8},(_,i)=>i)]
+  delete setup.config.supply
+  const old=M.rivalMatch({setup:{...setup,salt:7}})
+  assert.ok(!('supply' in old.state))
+  for(let i=0;i<3;i++){own(old);await rivals(old)}
+  const save=copy(old.store()),end=bare(old.state)
+  assert.ok(!('supply' in save.setup.config))
+  old.close()
+  const again=M.rivalMatch(save)
+  assert.equal(bare(again.state),end)
+  again.close()
+  for(const supply of [false,1,null])assert.throws(()=>M.rivalMatch({...save,setup:{...save.setup,config:{...save.setup.config,supply}}}))
+  // Unlimited town actions were what the dialog began with. They do not outlive the match, everything else does.
+  const next=setup=>M.rivalDraft(M.rivalNext(setup)),{draft}=setup
+  assert.deepEqual(next(setup),{...draft,pace:'some'})
+  assert.deepEqual(next({...setup,draft:{...draft,pace:'one'}}),{...draft,pace:'one'})
+  assert.deepEqual(next(M.rivalSetup(draft)),draft)
+  assert.equal(next(undefined).pace,'some')
+})
+
 // Has to stay last, after matches and rivals have run on this page.
 test('The other modes play as if the rivals had never been there',()=>assert.deepEqual(others(),untouched))

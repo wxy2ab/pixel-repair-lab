@@ -160,6 +160,7 @@
       <p>${T('最多 '+map.limit+' 回合。时间到仍未分出胜负，则无人获胜。','At most '+map.limit+' rounds. If nobody has won by then, nobody does.')}
         ${match.setup.config.victory==='eliminate'?T('领主阵亡后，其余部队继续作战，但不能再招募。','When a lord falls, the army fights on but recruits no more.'):
           T('领主一旦阵亡，该军余部立即溃散。','When a lord falls, the rest of the army scatters at once.')}</p>
+      ${match.setup.config.supply?`<h3>${icon('move')}${T('行军与补给','Marches and supply')}</h3>${M.supplyText.map(t=>`<p>${L(t)}</p>`).join('')}`:''}
       <p class="muted">${T('对手与你用同样的资源和规则。它们看不到迷雾后的部队，也不知道骰子。没有揭开新地形的移动可以撤销。',
         'The rivals play with your resources and rules. They cannot see through the fog and do not know the dice. You may take back a move that has revealed nothing.')}</p>
       ${match.spare?`<p class="muted">${T('这一局的对手没有推演完开局，直接出战。','In this match the rivals went to war before their plans were complete.')}</p>`:''}

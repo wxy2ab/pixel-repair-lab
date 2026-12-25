@@ -411,8 +411,9 @@
       if (!unit) return ''
       const rank = M.stats(unit)
       const combat = M.combatProfile(s, unit)
+      const remote = u => s.supply && M.supplyReason(s, { kind: 'learn', id: u.id })
       const roster = troops.map(u => button('recipient:' + u.id,
-        portrait(u) + `<small>${L(M.stats(u).name)}</small>`, '', false, unit === u)).join('')
+        portrait(u) + `<small>${L(M.stats(u).name)}</small>`, remote(u) ? 'eco-remote' : '', false, unit === u)).join('')
       const slots = {
         attribute: T('属性', 'Attribute'), skill: T('技能', 'Skill'), temper: T('精炼', 'Refinement'),
         discipline: T('专修', 'Discipline'), mastery: T('精通', 'Mastery'), drill: T('操练', 'Drill'), legacy: T('传承', 'Legacy'),
@@ -443,12 +444,14 @@
             <span>${icon('blade')} ${rank.attacks.map(a => a.damage + '×' + a.strikes).join(' / ')}</span>
             <span>${T('物理暴击', 'Physical crit')} ${combat.crit}%</span><span>${T('魔法暴击', 'Magic crit')} ${combat.magicCrit}%</span>
             <span>${T('物防', 'Physical defense')} ${combat.physicalDefense}%</span><span>${T('魔防', 'Magic defense')} ${combat.magicDefense}%</span></div>
+          ${remote(unit) ? `<small class="eco-alert">${icon('info')}${L(remote(unit))}</small>` : ''}
         </div>` + grid(cards)
     }
     function craft() {
       const card = ([type, spec]) => {
         const item = M.items[type]
         const tactic = M.gearTacticText(type)
+        const march = s.supply && M.supplyNote(s, type)
         const route = spec.level && spec.branch && plans[spec.need].choices[spec.branch - 1]
         return `<article class="eco-card eco-recipe${item.heroOnly ? ' heroic' : spec.level ? ' master' : ''}" data-recipe="${type}">
           <div class="eco-head"><strong>${token(type)}${L(item.name)} ×${s.bag[type] || 0}</strong>
@@ -457,6 +460,7 @@
           ${route && spec.level > 2 ? `<small class="eco-unlock">${L(plans[spec.need].name)} → ${L(route.name)} Ⅱ</small>` : ''}
           ${prerequisite(spec)}<div>${L(item.effect ?? item.desc)}</div>
           ${tactic ? `<div class="eco-done">${icon('blade')}<span>${L(tactic)}</span></div>` : ''}
+          ${march ? `<small class="eco-alert">${L(march)}</small>` : ''}
           ${gearEffects[type] ? `<small>${T('精炼', 'Temper')} · ${L(gearEffects[type])}</small>` : ''}
           <div class="eco-line"><div>${resourceRow(spec.cost)}</div>${order({ op: 'craft', type }, T('制作', 'Craft'))}</div>
           ${shortage(spec.cost)}</article>`

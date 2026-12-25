@@ -14,15 +14,15 @@
     for(const key of ['use','normal','hero'])groups[key]=ids.filter(id=>M.packCategory(id)===key)
     const gear=[...groups.normal,...groups.hero]
     const enabled=gear.some(id=>M.usable(s,u,id))&&active
-    const locked=M.gearLocked(u)
+    const locked=M.gearLocked(u),remote=s.supply&&M.supplyReason(s,{kind:'equip',id:u.id})
     const line=(id,worn=false)=>{
-      const item=M.items[id], equip=item.kind==='equip'
+      const item=M.items[id], equip=item.kind==='equip',march=s.supply&&M.supplyNote(s,id)
       const label=worn?T('卸下','Remove'):equip?T('装备','Equip'):T('使用','Use')
       const suggest=equip&&!worn?btn('recommend:'+id,T('推荐','Suggest'),'suggest',!active):''
       return `<div class="entry ${item.rare?'rare':''} ${worn?'equipped':''}">
         ${token(id)}<b>${itemName(id)} <span class="stock">${worn?T('已装备','Equipped'):'×'+s.bag[id]}</span></b>
-        <span class="pack-actions">${suggest}${btn((worn?'unequip':item.kind)+':'+id,label,'',!active||(worn?locked:!M.usable(s,u,id)))}</span>
-        <small>${L(item.desc)}</small></div>`
+        <span class="pack-actions">${suggest}${btn((worn?'unequip':item.kind)+':'+id,label,'',!active||(worn?locked||remote:!M.usable(s,u,id)))}</span>
+        <small>${L(item.desc)}${march?T('',' ')+L(march):''}</small></div>`
     }
     const change=(old,item)=>old?itemName(old)+' → '+itemName(item):itemName(item)
     function receipt(){
@@ -54,7 +54,8 @@
         <span>HP ${u.hp}/${M.stats(u).hp}</span><span>SP ${M.skillPoints(u)}/${M.skillCap(u)}</span></h3>
       ${u.tonic?`<p class="pack-tonic">${token(u.tonic.item)} ${itemName(u.tonic.item)} · ${T('持续至第 '+u.tonic.until+' 轮结束，暂不能再用战斗药剂。','Active through round '+u.tonic.until+'. Wait for it to expire before using a new combat tonic.')}</p>`:''}
       ${u.gear?line(u.gear,true):''}
-      ${locked?`<p>${T('已行动，恢复行动后才能换装或卸下。','Refresh this unit’s action before swapping or removing gear.')}</p>`:''}
+      ${locked?`<p>${T('已行动，恢复行动后才能换装或卸下。','Refresh this unit’s action before swapping or removing gear.')}</p>`:
+        remote&&(u.gear||gear.length)?`<p>${T('不能换装：','No change of gear: ')}${L(remote)}${T('。','.')}</p>`:''}
       <div class="pack-auto">
         ${btn('autoGear:unit',icon('shield')+T('自动装备','Auto-equip'),'',!enabled)}
         ${btn('autoGear:all',icon('flag')+T('全队自动装备','Equip all'),'',
@@ -93,8 +94,8 @@
       </article>`
       const none=item==='crown'&&troops.some(v=>v.gear===item)?
         T('已有角色佩戴王冠，全军加成不会叠加。','A crown is already active. The army bonus does not stack.'):
-        T('暂无合适人选。已锁定的装备、已有更优装备或换装会损失生命或移动点的角色不参与推荐。',
-          'No suitable wearer. Suggestions skip locked gear, equal or better gear and swaps that would cost current HP or movement.')
+        T('暂无合适人选。'+(s.supply?'补给送不到的角色、':'')+'已锁定的装备、已有更优装备或换装会损失生命或移动点的角色不参与推荐。',
+          'No suitable wearer. Suggestions skip '+(s.supply?'units out of supply, ':'')+'locked gear, equal or better gear and swaps that would cost current HP or movement.')
       box('gearPick',T('推荐人选','Suggested wearers'),`
         <div class="pack-focus">${token(item)}<b>${itemName(item)}</b></div>
         <p>${L(M.items[item].desc)}</p>

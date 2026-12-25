@@ -273,6 +273,8 @@
         !ready ? T('这支部队无法行动，请换一支未行动的友军。', 'Choose a different ally with an action left.') :
         !adjacent && qualified ? T('条件已满足。移到邻格即可收服。', 'Terms met. Move adjacent to recruit.') +
           (canFight ? T('在这里确认只会交战。', ' Confirming from here starts combat.') : '') :
+        actor.rushed ? T('这支部队刚急行军赶到，下回合才能攻击。满足条件后，移至邻格仍可收服。',
+          'This unit is winded from a forced march and can attack next round. It can still recruit from an adjacent hex once the terms are met.') :
         !canFight ? T('需要进入攻击射程。满足条件后，移至邻格可直接收服。', 'Move into attack range, or meet the terms and move adjacent to recruit.') :
         T('收服条件尚未满足。确认会发起攻击，不会扣除收服费用。',
           'The terms are unmet. Confirm to attack without paying the recruitment cost.')
