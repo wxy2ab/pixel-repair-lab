@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { DRESSED, flooded, planBackdrop, runOn } from './backdrop'
 import { fallbackGeometry, type ModelLibrary } from './models'
 import { edgeAt } from './geo'
-import { BRIDGE_INNER, bridgeFrame, DECK_HALF, type RoadLayout } from './roads'
+import { BRIDGE_INNER, bridgeFrame, clearOfParapets, DECK_HALF, type RoadLayout } from './roads'
 import { groundHeight } from './scenery'
 import type { Biome, Decor, Fluid, MapDef, Mood, PatchKind, Point, SceneDef } from './types'
 
@@ -360,6 +360,10 @@ export class SceneryView {
       if (Math.abs(f.along) <= b.length / 2 && f.side <= (this.roads?.bridges[i] ?? BRIDGE_INNER)) return null
     }
     return FLUIDS[fluid]
+  }
+  /** Where something with this radius comes to lie that falls here: not in the wall of a bridge. */
+  offWalls(p: Point, r: number): Point {
+    return this.scene.bridges.reduce((q, b, i) => clearOfParapets(b, this.roads?.bridges[i] ?? BRIDGE_INNER, q, r), p)
   }
 
   private buildGround() {

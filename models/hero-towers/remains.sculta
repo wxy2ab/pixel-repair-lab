@@ -1,0 +1,76 @@
+# title 残迹 / Remains
+# What is left on the road of those who fell: rough shapes of ash that could have been anybody. Each is about 1 m long, lies with
+# its head towards -Y and is buried so deep that only the upper third of a body shows. Nothing reaches higher than 0.2, there is no
+# weapon among it, and everything goes down to -0.1 or deeper, because it comes up out of the road and sinks away again. The game
+# picks one by the body it was (fallen.ts) and draws it by the hundred: limbs are stumps that grow out of the trunk, 12 triangles each.
+def pale(m) = m | mat("pale ash", color=(.82,.82,.83), roughness=1)
+def ash(m) = m | mat("ash", color=(.66,.66,.68), roughness=1)
+def dark(m) = m | mat("dark ash", color=(.52,.52,.55), roughness=1)
+def lump(r,h) = revolve([(r,-.1),(r*.82,h*.66),(r*.34,h)],segs=6)
+# A limb lying flat: w wide, l long, its upper side h above the ground. It points from the trunk at (x,y) in the direction a, 0 being
+# towards the feet and 90 to the left of whoever lies there on his back.
+def limb(w,l,h,a,px,py) = cone(w*.74,w*.46,h+.12,segs=4) | rot(0,0,45) | scale(1,l/w,1) | move(0,l*.42,h/2-.06) | rot(0,0,-a) | move(px,py,0)
+
+# On the back, one arm beside the head and one flung out, the legs apart. Shoulders and hips are narrow, so that it reads as a body
+# and not as a stone from as far away as people play.
+person__chest = ash(cone(.205,.15,.29,segs=6) | rot(0,0,30) | scale(1,1.25,1) | move(0,-.15,.035))
+person__hips = ash(cone(.155,.11,.25,segs=6) | scale(1,1.2,1) | move(.01,.1,.015))
+person__head = pale(lump(.145,.18) | move(.03,-.47,0))
+person__arms = dark(limb(.12,.4,.1,-146,-.13,-.2) | add(limb(.12,.4,.09,74,.12,-.22)))
+person__legs = dark(limb(.155,.46,.115,-13,-.06,.14) | add(limb(.155,.46,.105,24,.07,.14)))
+
+# On one side, an arm in front, knees drawn up.
+curled__back = ash(cone(.19,.14,.3,segs=6) | scale(1,1.6,1) | rot(0,0,-14) | move(-.06,-.06,.04))
+curled__head = pale(lump(.145,.18) | move(.05,-.44,0))
+curled__arm = dark(limb(.12,.38,.11,66,.02,-.22))
+curled__legs = dark(limb(.17,.38,.13,100,-.04,.17) | add(limb(.15,.4,.11,-4,.29,.12)) | add(limb(.14,.36,.09,24,-.02,.24)))
+
+# A big one: broad, heavy hands, little head.
+giant__chest = ash(cone(.29,.2,.32,segs=7) | scale(1.15,1,1) | move(0,-.14,.04))
+giant__belly = ash(cone(.22,.14,.31,segs=7) | move(.01,.1,.035))
+giant__head = pale(lump(.125,.17) | move(.03,-.47,0))
+giant__arms = dark(limb(.19,.42,.13,-48,-.2,-.24) | add(limb(.19,.42,.12,38,.22,-.24)))
+giant__hands = ash(lump(.115,.13) | move(-.52,.06,0) | add(lump(.115,.13) | move(.5,.12,0)))
+giant__legs = dark(limb(.22,.4,.14,-14,-.1,.17) | add(limb(.22,.4,.13,22,.11,.17)))
+
+# Four legs, on its side.
+beast__trunk = ash(lump(.21,.18) | scale(1,1.65,1) | move(-.06,.05,0))
+beast__neck = ash(limb(.21,.3,.14,166,-.06,-.18))
+beast__head = pale(lump(.12,.15) | scale(1,1.4,1) | rot(0,0,-48) | move(.08,-.46,0))
+beast__legs = dark(limb(.12,.36,.09,104,.02,-.14) | add(limb(.12,.34,.08,78,.02,-.08)) | add(limb(.13,.36,.09,94,.02,.22)) | add(limb(.13,.34,.08,66,.02,.28)))
+beast__tail = dark(limb(.09,.2,.07,-24,-.08,.36))
+
+# One wing spread, one folded.
+wings__trunk = ash(lump(.13,.16) | scale(1,1.8,1) | move(0,.05,0))
+wings__head = pale(lump(.1,.14) | move(.03,-.25,0))
+wings__spread = dark(extrude2d([(.05,-.15),(.38,-.3),(.66,-.2),(.5,-.04),(.56,.14),(.33,.09),(.06,.2)],-.1,.055))
+wings__folded = dark(extrude2d([(-.05,-.14),(-.3,-.16),(-.42,.06),(-.34,.42),(-.24,.2),(-.06,.18)],-.1,.065))
+
+# On its back, short legs around a round belly.
+shell__belly = ash(revolve([(.31,-.1),(.27,.1),(.11,.18)],segs=8) | scale(1,1.15,1))
+shell__head = pale(lump(.11,.13) | move(.02,-.38,0))
+shell__legs = dark(limb(.1,.24,.08,122,.2,-.12) | add(limb(.1,.24,.08,92,.22,.03)) | add(limb(.1,.24,.08,58,.18,.16))
+  | add(limb(.1,.24,.08,-124,-.2,-.12)) | add(limb(.1,.24,.08,-88,-.22,.04)) | add(limb(.1,.24,.08,-56,-.18,.17)))
+
+# Stone and clay: a heap of broken pieces.
+rubble__big = ash(extrude2d([(-.27,-.2),(.06,-.29),(.27,-.06),(.15,.22),(-.2,.2)],-.12,.16) | bevel(top_rim,.08) | rot(6,-7,0) | move(-.05,-.06,0))
+rubble__mid = pale(extrude2d([(-.17,-.14),(.09,-.18),(.2,.04),(.02,.18),(-.16,.11)],-.12,.13) | bevel(top_rim,.05) | rot(-6,5,20) | move(.24,.2,0))
+rubble__small = dark(cone(.15,.09,.2,segs=5) | move(-.25,.24,0) | add(cone(.13,.08,.18,segs=4) | rot(0,0,20) | move(.27,-.2,0)) | add(cone(.11,.06,.18,segs=5) | rot(0,0,50) | move(.02,.4,-.02)))
+
+# Slime and mud: a puddle that has gone dull.
+puddle__pool = ash(extrude2d([(-.44,-.08),(-.3,-.32),(-.04,-.36),(.16,-.46),(.36,-.26),(.33,-.02),(.47,.16),(.28,.36),(.02,.31),(-.2,.46),(-.4,.24)],-.1,.04))
+puddle__heap = pale(lump(.22,.1) | scale(1.1,.9,1) | move(-.05,.02,0))
+puddle__drops = ash(cone(.09,.05,.15,segs=6) | move(.52,-.24,-.03) | add(cone(.075,.04,.14,segs=6) | move(-.5,.42,-.03)))
+
+# Ribs, a skull, two thigh bones, all flat on the ground.
+bones__skull = pale(lump(.15,.17) | move(.03,-.38,0))
+bones__spine = ash(limb(.1,.56,.08,0,0,-.28))
+bones__ribs = pale(limb(.08,.23,.1,96,0,-.17) | add(limb(.08,.23,.1,-96,0,-.17)) | add(limb(.08,.21,.1,92,0,-.05)) | add(limb(.08,.21,.1,-90,0,-.05)) | add(limb(.07,.17,.09,84,0,.07)) | add(limb(.07,.17,.09,-82,0,.07)))
+bones__hips = pale(lump(.12,.11) | scale(1.3,.8,1) | move(0,.24,0))
+bones__limbs = pale(limb(.09,.32,.08,-24,-.08,.26) | add(limb(.09,.32,.08,38,.08,.26)))
+
+# Carts and kites: a broken bed of planks and a wheel lying flat.
+wreck__bed = ash(box(.52,.56,.22) | rot(4,-6,10) | move(.06,-.08,-.01))
+wreck__planks = dark(limb(.16,.46,.13,14,.22,-.02) | add(limb(.15,.4,.14,152,-.1,-.16)) | add(limb(.14,.34,.09,-20,.0,.12)))
+wreck__wheel = pale(revolve([(.21,-.1),(.21,.05),(.17,.09)],segs=9) | move(-.3,.22,0))
+wreck__hub = dark(cone(.08,.06,.2,segs=6) | move(-.3,.22,.02))
