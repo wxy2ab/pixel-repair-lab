@@ -12,13 +12,13 @@ const guestProgress = { [completedKey]: completions, [algorithmsKey]: algorithms
 
 test.use({ reducedMotion: 'reduce' })
 
-async function openAccount(page: Page, entries: Record<string, string>) {
+async function openAccount(page: Page, entries: Record<string, string>, url = '/') {
   // Seed an existing browser before the game reads its persisted state.
   await page.goto('/api/ai/status')
   await page.evaluate(values => {
     for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value)
   }, entries)
-  await page.goto('/')
+  await page.goto(url)
   await page.getByTestId('progress-account-trigger').click()
   return page.getByTestId('progress-account-dialog')
 }
@@ -297,6 +297,78 @@ test('a guest clears only study history, and an open mistake notebook updates in
   expect(await localValue(notebook, languageKey)).toBe('en')
   expect(await (await page.request.get('/api/account/session')).json()).toEqual({ user: null })
   expect(backupRequests).toEqual([])
+})
+
+test('a guest can clear mini-game progress from an open game without losing favorites or lessons', async ({ page }) => {
+  const campaign = 'pixel-repair-lab:mini-campaign:'
+  const win = campaign + 'won:mini-sudoku-01'
+  const favorite = campaign + 'favorite:sudoku'
+  const saved = 'pixel-repair-lab:boards:chess:free'
+  const dialog = await openAccount(page, {
+    ...guestProgress, [languageKey]: 'en', [win]: '1', [favorite]: '1', [saved]: 'chess game',
+  }, '/#minigames/sudoku/1')
+  await expect(page.locator('.mini-stage-count')).toContainText('1 / 50')
+  await dialog.getByRole('button', { name: 'Manage device progress' }).click()
+  const games = dialog.getByRole('checkbox', { name: 'Mini-game progress' })
+  const clear = dialog.getByRole('button', { name: 'Clear selected progress' })
+  await games.check()
+  await dialog.getByRole('button', { name: 'One level' }).click()
+  await expect(games).toBeHidden()
+  await dialog.getByRole('button', { name: 'All levels' }).click()
+  await expect(games).not.toBeChecked()
+  await expect(clear).toBeDisabled()
+  await games.check()
+  await clear.click()
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  expect(await localValue(page, win)).toBe('1')
+  expect(await localValue(page, campaign + 'recent:sudoku')).toBe('mini-sudoku-01')
+  expect(await localValue(page, saved)).toBe('chess game')
+  await clear.click()
+  await dialog.getByRole('button', { name: 'Confirm clear', exact: true }).click()
+  await expect(dialog.getByRole('status')).toContainText('Selected progress cleared')
+  await expect(page).toHaveURL(/#minigames$/)
+  for (const key of [win, campaign + 'last', campaign + 'recent:sudoku', saved]) expect(await localValue(page, key)).toBeNull()
+  expect(await localValue(page, favorite)).toBe('1')
+  expect(await localValue(page, completedKey)).toBe(completions)
+})
+
+test('clearing only mini-game progress leaves a signed-in player’s backup unchanged', async ({ page }) => {
+  const username = 'sprout-' + randomUUID().slice(0, 12)
+  const best = 'pixel-repair-lab:mini-numbers:1024:best'
+  const dialog = await openAccount(page, { ...guestProgress, [best]: '123' })
+  await register(dialog, username, randomUUID())
+  await dialog.getByRole('button', { name: '保存进度', exact: true }).click()
+  await dialog.getByRole('button', { name: '确认保存', exact: true }).click()
+  await expect(dialog.getByRole('status')).toContainText('进度已保存到账号')
+  const before = await remoteBackup(page, username)
+  expect(before.entries[best]).toBeUndefined()
+  const deletes: string[] = []
+  page.on('request', request => {
+    if (request.method() === 'DELETE' && request.url().endsWith('/api/account/progress')) deletes.push(request.url())
+  })
+  await dialog.getByRole('button', { name: '按类别清除' }).click()
+  await dialog.getByRole('checkbox', { name: '小游戏进度' }).check()
+  await dialog.getByRole('button', { name: '清除所选进度' }).click()
+  await dialog.getByRole('button', { name: '确认清除' }).click()
+  await expect(dialog.getByRole('status')).toContainText('清除')
+  expect(await localValue(page, best)).toBeNull()
+  expect(await remoteBackup(page, username)).toEqual(before)
+  expect(deletes).toEqual([])
+
+  // Mixing a local-only selection with a backed-up category still clears both.
+  await page.evaluate(id => localStorage.setItem(id, '246'), best)
+  await dialog.getByRole('button', { name: '按类别清除' }).click()
+  await dialog.getByRole('checkbox', { name: '小游戏进度' }).check()
+  await dialog.getByRole('checkbox', { name: '代码与指令卡草稿' }).check()
+  await dialog.getByRole('button', { name: '清除所选进度' }).click()
+  await dialog.getByRole('button', { name: '确认清除' }).click()
+  await expect(dialog.getByRole('status')).toContainText('清除')
+  expect(await localValue(page, best)).toBeNull()
+  expect(await localValue(page, draftKey)).toBeNull()
+  const { entries } = await remoteBackup(page, username)
+  expect(entries[draftKey]).toBeUndefined()
+  expect(entries[completedKey]).toBe(completions)
+  expect(deletes).toHaveLength(1)
 })
 
 test('clearing one level removes only its selected data from the device and account', async ({ page }) => {

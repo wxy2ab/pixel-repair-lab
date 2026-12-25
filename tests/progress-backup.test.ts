@@ -101,6 +101,57 @@ test('clearing selected categories preserves every other progress category and i
   assert.equal(session.getItem(key('arena-reload')), null)
 })
 
+test('mini-game clear removes arcade progress while keeping settings, favorites and independent saves', context => {
+  const games = [
+    ...['mini-campaign:last', 'mini-campaign:won:mini-sudoku-01', 'mini-campaign:free:chess', 'mini-campaign:recent:reversi',
+      'mini-best:castle-crush:free', 'mini-best:mini-cinderwatch-01', 'mini-numbers:1024', 'mini-numbers:1024:best',
+      'mini-numbers:sudoku:level:0', 'mini-numbers:kenken:free:12', 'mini-numbers:kenken:free-index',
+      'boards:reversi:level', 'cards:session:big-two:free', 'solitaire:spider:level', 'bridge:v1:2', 'holdem:v1:free',
+      'three-kingdoms:1:12', 'minigames:jump-best', 'minigames:sky-runner:best:3', 'minigames:hero-towers:medals',
+      'minigames:horde-rush:battles', 'minigames:horde-rush:records', 'cinderwatch:pass', 'cinderwatch:upgrades',
+      'flying-dragon-legion:orders:3:auto', 'flying-dragon-legion:honors:1', 'firefly-glen:chapter', 'firefly-glen:valley'].map(key),
+    'cinderwatch.best', 'mistvale:station:v1:2', 'mistvale:station:v1:2:recovery', 'hero-towers:beacons:achievements',
+  ]
+  const keep = [
+    ...['mini-campaign:favorite:chess', 'mini-campaign:future:chess', 'minigames:hero-towers:difficulty', 'cards:speed',
+      'cards:sort:big-two', 'minigames:horde-rush:prefs', 'firefly-glen:album', 'flying-dragon-legion:quality', 'cinderwatch:loadout'].map(key),
+    'mistvale:station:prefs', 'cinderwatch.muted', 'hero-towers:beacons:story', 'another-app:mini-campaign:last',
+  ]
+  const learning = { [key('completed')]: '["first-steps"]' }
+  const device = installStore(context, 'localStorage', {
+    ...learning, ...Object.fromEntries([...games, ...keep].map(id => [id, 'original'])),
+    [key('star-claw')]: '{"levels":{"2":{"stars":3}},"best":{"easy":18},"speed":2,"free":{"race":"human"}}',
+    [key('dragon-claw')]: '{"levels":{"1":{"stars":1}}}',
+    [key('firefly-glen')]: '{"levels":{},"finish":"auto","seen":["book"]}',
+    [key('interstellar-defense')]: 'unrecognized format',
+  })
+  assert.deepEqual(readProgressEntries(), learning)
+  replaceProgressEntries(learning)
+  clearProgressCategories(['minigames'], 'first-steps')
+  for (const id of games) assert.equal(device.getItem(id), 'original', id)
+  clearProgressCategories(['minigames'])
+  for (const id of games) assert.equal(device.getItem(id), null, id)
+  for (const id of keep) assert.equal(device.getItem(id), 'original', id)
+  assert.deepEqual(readProgressEntries(), learning)
+  assert.deepEqual(JSON.parse(device.getItem(key('star-claw'))!), { speed: 2, free: { race: 'human' } })
+  assert.equal(device.getItem(key('dragon-claw')), null)
+  assert.deepEqual(JSON.parse(device.getItem(key('firefly-glen'))!), { finish: 'auto', seen: ['book'] })
+  assert.equal(device.getItem(key('interstellar-defense')), 'unrecognized format')
+})
+
+test('a mixed clear rolls back both local categories when preserving a game setting fails', context => {
+  const original = { [key('mini-campaign:last')]: 'star-claw', [key('completed')]: '["first-steps"]',
+    [key('star-claw')]: '{"levels":{"1":{}},"speed":2}' }
+  const device = installStore(context, 'localStorage', original)
+  const set = device.setItem
+  device.setItem = (id, value) => {
+    if (value === '{"speed":2}') throw new Error('quota')
+    set(id, value)
+  }
+  assert.throws(() => clearProgressCategories(['minigames', 'learning']), /quota/)
+  for (const [id, value] of Object.entries(original)) assert.equal(device.getItem(id), value)
+})
+
 test('a failed restore rolls back the original progress and leaves the current navigation intact', context => {
   const original = { [key('completed')]: '["done"]', [key('algorithms')]: 'old', [key('last-lesson')]: 'untouched' }
   const device = installStore(context, 'localStorage', original)

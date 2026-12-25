@@ -1,4 +1,7 @@
 import { isProgressEntries, progressCategoryForKey, removeSelectedProgress, type ProgressCategory, type ProgressEntries } from '../shared/progressBackup'
+import { miniGameProgressChanges } from './miniGameProgress'
+
+export type ClearCategory = ProgressCategory | 'minigames'
 
 const listeners = new Set<() => void>()
 
@@ -64,9 +67,12 @@ export function replaceProgressEntries(entries: ProgressEntries) {
   forgetMatchNavigation()
 }
 
-export function clearProgressCategories(categories: readonly ProgressCategory[], levelId?: string) {
+export function clearProgressCategories(categories: readonly ClearCategory[], levelId?: string) {
   const before = readProgressEntries()
-  const after = removeSelectedProgress(before, categories, levelId)
-  applyChanges(before, after)
+  const after = removeSelectedProgress(before, categories.filter(category => category !== 'minigames'), levelId)
+  if (levelId === undefined && categories.includes('minigames')) {
+    const games = miniGameProgressChanges()
+    applyChanges({ ...before, ...games.before }, { ...after, ...games.after })
+  } else applyChanges(before, after)
   if (categories.includes('matches')) forgetMatchNavigation(levelId)
 }

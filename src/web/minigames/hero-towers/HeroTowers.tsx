@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type { Locale } from '../../../shared/types'
 import { ChallengeSoundControl } from '../../ChallengeSoundControl'
 import { playGameSound, type GameSoundCue } from '../../challengeSound'
+import { miniGameWasCleared } from '../../progressGeneration'
 import { gamePoint, gameRect } from '../gameGeometry'
 import { ENEMIES, ENEMY_UNLOCK, TRAIT_TEXT } from './enemies'
 import { ActLine, ActLines, ActMarks, ActPlan, actText, HostBanner, OrderBar, RefitGrid, refitKinds, ReserveNote, TruceCard } from './ActPanels'
@@ -780,7 +781,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     const blur = () => { keys.current.clear(); if (overlayRef.current === null && engine.phase !== 'won' && engine.phase !== 'lost') setOverlay('pause') }
     const hidden = () => { if (document.hidden) blur() }
     window.addEventListener('blur', blur)
-    const leaving = () => { if (standalone) storeBattle(); else engine.record?.commit() }
+    const leaving = () => { if (standalone) storeBattle(); else if (!miniGameWasCleared()) engine.record?.commit() }
     window.addEventListener('pagehide', leaving)
     document.addEventListener('visibilitychange', hidden)
     const wheel = (event: WheelEvent) => {
@@ -789,8 +790,10 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     }
     canvas.addEventListener('wheel', wheel, { passive: false })
     return () => {
-      if (!ended && (engine.wave > 0 || engine.hero.xp > engine.hero.startXp)) persist()
-      engine.record?.commit()
+      if (standalone || !miniGameWasCleared()) {
+        if (!ended && (engine.wave > 0 || engine.hero.xp > engine.hero.startXp)) persist()
+        engine.record?.commit()
+      }
       cancelAnimationFrame(raf)
       clearTimeout(resultTimer)
       window.removeEventListener('pagehide', leaving)

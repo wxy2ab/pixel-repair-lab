@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import type { Locale } from '../../../shared/types'
 import { gameSoundEnabled, subscribeChallengeSound, toggleChallengeSound } from '../../challengeSound'
+import { miniGameWasCleared } from '../../progressGeneration'
 import { chapterBy, freeSetup } from './chapters'
 import { act, blessRoom, canCall, canCast, canForm, canGrow, canPray, canRaise, costOf, createGlen, DAY, dayOf, festive, folkById, freeSlots, giftOpen, glowCap, hallReady, hourOf, isBuilt, mainNeeds, mostTier, nameOf, nextLevel, offers, pays, raisePrice, seasonOf, siteRoom, stands, starsOf, STEP, step, tellEntry, tierOf, uncarved, visited, yearAt, type Entry, type Folk, type Glen } from './glen'
 import { AltarCard } from './altar'
@@ -204,7 +205,9 @@ function Valley({ edition, locale, level, onComplete, nextHref, sounds, hurried,
   }
   const score = () => { if (chapter && g.won) { record(chapter.n, starsOf(g, chapter.days), Math.floor(g.wonAt / DAY) - Math.floor(g.t0 / DAY) + 1); onComplete?.() } }
   // A valley that was given up must not save itself once more on its way out.
-  const given = useRef(false), store = () => { if (live.current.phase !== 'title' && !given.current) keepValley(g) }, again = () => { if (edition) store(); else given.current = true; onAgain() }
+  const given = useRef(false)
+  const store = () => { if (live.current.phase !== 'title' && !given.current && (edition || !miniGameWasCleared())) keepValley(g) }
+  const again = () => { if (edition) store(); else given.current = true; onAgain() }
 
   // ---- What the player does ------------------------------------------------------------------------------------------
   const sweeping = useRef<{ x: number; y: number; z: number } | null>(null), brimmed = useRef(-9000)

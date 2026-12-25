@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { progressCategories, type ProgressCategory } from '../shared/progressBackup'
 import type { Level, Locale } from '../shared/types'
 import { Icon } from './icons'
+import type { ClearCategory } from './progressStorage'
 import { tr } from './text'
 import { useProgressAccount } from './useProgressAccount'
 import './progress-account.css'
@@ -11,7 +12,9 @@ import './settings-dialog.css'
 type Account = ReturnType<typeof useProgressAccount>
 type LevelOption = Pick<Level, 'id' | 'title'>
 type Messages = Record<string, readonly [string, string]>
-const categories: Record<ProgressCategory, readonly [string, string]> = {
+const clearCategories: ClearCategory[] = [...progressCategories, 'minigames']
+const supportsLevel = (key: ClearCategory) => key !== 'algorithms' && key !== 'minigames'
+const categories: Record<ClearCategory, readonly [string, string]> = {
   learning: ['通关进度与学习位置', 'Cleared levels and lesson position'],
   records: ['学习记录与错题本', 'Study history and mistakes'],
   challenges: ['挑战成绩与路线', 'Challenge scores and routes'],
@@ -20,6 +23,7 @@ const categories: Record<ProgressCategory, readonly [string, string]> = {
   matches: ['未完成的对局', 'Unfinished matches'],
   algorithms: ['我的算法', 'My algorithms'],
   repairs: ['面包板与维修记录', 'Breadboards and repair records'],
+  minigames: ['小游戏进度', 'Mini-game progress'],
 }
 
 const errors: Messages = {
@@ -127,14 +131,15 @@ function LevelPicker({ levels, locale, value, onChange, disabled }: {
 function AccountProgress({ account, levels, locale, dismiss }: { account: Account; levels: readonly LevelOption[]; locale: Locale; dismiss: () => void }) {
   const t = (zh: string, en: string) => tr(locale, zh, en)
   const autoSaveHint = useId()
-  const categoryName = (key: ProgressCategory) => tr(locale, ...categories[key])
+  const categoryName = (key: ClearCategory) => tr(locale, ...categories[key])
   const [panel, setPanel] = useState<Panel>('overview')
   const [confirm, setConfirm] = useState<Operation>()
-  const [selected, setSelected] = useState<ProgressCategory[]>([])
+  const [selected, setSelected] = useState<ClearCategory[]>([])
   const [oneLevel, setOneLevel] = useState(false)
   const [levelId, setLevelId] = useState('')
   const target = oneLevel && levelId ? levels.find(level => level.id === levelId) : undefined
-  const canClear = selected.length > 0 && (!oneLevel || Boolean(target))
+  const miniGamesOnly = selected.length === 1 && selected[0] === 'minigames'
+  const canClear = selected.length > 0 && (!oneLevel || Boolean(target)) && (miniGamesOnly || !account.conflict)
   const [reportType, setReportType] = useState<ProgressCategory>('learning')
   const [message, setMessage] = useState('')
   const cancel = useRef<HTMLButtonElement>(null)
@@ -190,17 +195,21 @@ function AccountProgress({ account, levels, locale, dismiss }: { account: Accoun
         : confirm === 'restore' ? t('用备份恢复本机进度？', 'Restore the backup on this device?') : t('清除所选进度？', 'Clear the selected progress?')}</h3>
       <p>{confirm === 'save' ? (account.hasBackup ? t('本机的学习与挑战进度将替换这个账号的现有备份。', 'Progress from this device will replace this account’s backup.') : t('本机的学习与挑战进度会保存到这个账号。', 'Study and challenge progress on this device will be saved to this account.'))
         : confirm === 'restore' ? t('这个账号的备份将替换本机当前的学习与挑战进度，然后重新载入游戏。', 'This account’s backup will replace the progress on this device and reload the game.')
-          : account.user ? t('以下内容将从本机和当前账号的备份中清除，随后重新载入游戏。', 'The following data will be deleted from this device and this account’s backup. The game will then reload.')
+          : account.user && !miniGamesOnly ? t('将清除本机所选进度及当前账号中对应的备份，随后重新载入游戏。', 'The selected progress and any matching account backups will be deleted. The game will then reload.')
             : t('以下内容将从这个浏览器中清除，随后重新载入游戏。', 'The following data will be deleted from this browser. The game will then reload.')}</p>
       {confirm === 'clear' && <>
         <strong className="progress-clear-target">{oneLevel ? target?.title[locale] : t('所有关卡', 'All levels')}
           {target && <small>{target.id}</small>}
         </strong>
         <ul>{selected.map(category => <li key={category}>{categoryName(category)}</li>)}</ul>
+        {selected.includes('minigames') && <p>{t(
+          '小游戏只清除本机的通关记录、成绩和续玩存档，包括与完整版共用的进度。收藏、设置、相册和独立存档会保留。',
+          'Mini-game completion records, scores and saves will be cleared only on this device, including progress shared with full games. Favorites, settings, photos and separate saves are kept.',
+        )}</p>}
       </>}
       <div className="progress-account-actions">
         <button type="button" className="subtle-button" ref={cancel} disabled={account.busy} onClick={closeConfirm}>{t('取消', 'Cancel')}</button>
-        <button type="button" className={confirm === 'clear' ? 'subtle-button progress-account-delete' : 'primary-button'} disabled={blocked || account.conflict || (confirm === 'clear' && !canClear)} onClick={() => void execute()}>
+        <button type="button" className={confirm === 'clear' ? 'subtle-button progress-account-delete' : 'primary-button'} disabled={blocked || (confirm === 'clear' ? !canClear : account.conflict)} onClick={() => void execute()}>
           {confirm === 'save' ? t('确认保存', 'Confirm save') : confirm === 'restore' ? t('确认恢复', 'Confirm restore') : t('确认清除', 'Confirm clear')}
         </button>
       </div>
@@ -242,16 +251,16 @@ function AccountProgress({ account, levels, locale, dismiss }: { account: Accoun
         <button type="button" aria-pressed={!oneLevel} disabled={blocked} onClick={() => setOneLevel(false)}>{t('所有关卡', 'All levels')}</button>
         <button type="button" aria-pressed={oneLevel} disabled={blocked} onClick={() => {
           setOneLevel(true)
-          setSelected(items => items.filter(category => category !== 'algorithms'))
+          setSelected(items => items.filter(supportsLevel))
         }}>{t('指定关卡', 'One level')}</button>
       </div>
       {oneLevel && <LevelPicker levels={levels} locale={locale} value={levelId} onChange={setLevelId} disabled={blocked} />}
       <fieldset><legend>{t('选择要清除的进度', 'Choose progress to clear')}</legend>
-        <div className="progress-category-list">{progressCategories.filter(key => !oneLevel || key !== 'algorithms').map(key =>
+        <div className="progress-category-list">{clearCategories.filter(key => !oneLevel || supportsLevel(key)).map(key =>
           <label key={key}><input type="checkbox" checked={selected.includes(key)} disabled={blocked}
             onChange={event => setSelected(event.target.checked ? [...selected, key] : selected.filter(item => item !== key))} />{categoryName(key)}</label>)}</div>
       </fieldset>
-      <button type="button" className="subtle-button progress-account-delete" disabled={blocked || !canClear || account.conflict}
+      <button type="button" className="subtle-button progress-account-delete" disabled={blocked || !canClear}
         data-account-action="clear" onClick={() => setConfirm('clear')}>{t('清除所选进度', 'Clear selected progress')}</button>
     </section> : <form className="settings-form progress-account-form" onSubmit={event => {
       event.preventDefault()
