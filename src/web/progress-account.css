@@ -101,6 +101,20 @@
 .progress-game-group h4 { grid-column: 1 / -1; margin: 0; padding: 9px 6px 3px; font-size: .8rem; color: var(--muted); }
 .progress-game-group + .progress-game-group { border-top: 1px solid var(--border); margin-top: 5px; }
 .progress-game-group label { overflow-wrap: anywhere; }
+.progress-game-group small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+.progress-game-group small[data-cleared] { color: var(--mint); }
+@media (max-width: 360px) {
+  .progress-game-group label { gap: 5px; padding-inline: 2px; }
+  .progress-game-group small { font-size: .75rem; }
+}
 .progress-account-confirm ul { margin: 0; padding-inline-start: 1.3em; }
 .progress-account-dialog .progress-account-delete { color: var(--danger); border-color: #80534e; }
 .progress-account-feedback { display: grid; justify-items: start; gap: 6px; color: var(--danger); }

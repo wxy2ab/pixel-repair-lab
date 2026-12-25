@@ -1,9 +1,9 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type RefObject } from 'react'
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { progressCategories, type ProgressCategory } from '../shared/progressBackup'
 import type { Level, Locale } from '../shared/types'
 import { Icon } from './icons'
-import { categories as gameCategories, games, groups as gameGroups, type MiniGameId } from './minigames/gameCatalog'
+import { games, type MiniGameId } from './minigames/gameCatalog'
 import type { ClearCategory } from './progressStorage'
 import { tr } from './text'
 import { useProgressAccount } from './useProgressAccount'
@@ -14,7 +14,7 @@ type Account = ReturnType<typeof useProgressAccount>
 type LevelOption = Pick<Level, 'id' | 'title'>
 type Messages = Record<string, readonly [string, string]>
 const clearCategories: ClearCategory[] = [...progressCategories, 'minigames']
-const gameGenres = [...new Set(Object.values(gameCategories))]
+const MiniGamePicker = lazy(() => import('./minigames/MiniGamePicker'))
 const supportsLevel = (key: ClearCategory) => key !== 'algorithms' && key !== 'minigames'
 const categories: Record<ClearCategory, readonly [string, string]> = {
   learning: ['通关进度与学习位置', 'Cleared levels and lesson position'],
@@ -128,50 +128,6 @@ function LevelPicker({ levels, locale, value, onChange, disabled }: {
       </select>
     </label>
   </div>
-}
-
-function MiniGamePicker({ locale, selected, onChange, disabled }: {
-  locale: Locale; selected: MiniGameId[]; onChange: (ids: MiniGameId[]) => void; disabled: boolean
-}) {
-  const t = (zh: string, en: string) => tr(locale, zh, en)
-  const [search, setSearch] = useState('')
-  const query = search.trim().toLowerCase()
-  const matches = games.filter(game => [game.zh, game.en, game.id].some(name => name.toLowerCase().includes(query)))
-  const all = selected.length === games.length
-  const searchLabel = t('搜索小游戏', 'Search mini-games')
-  const picker = useRef<HTMLFieldSetElement>(null)
-  useLayoutEffect(() => {
-    picker.current?.scrollIntoView({ block: 'nearest' })
-  }, [])
-  return <fieldset className="progress-game-picker" ref={picker} data-testid="progress-clear-minigame" disabled={disabled}>
-    <legend>{t('选择小游戏', 'Choose mini-games')}</legend>
-    <div className="progress-game-summary">
-      <label><input type="checkbox" checked={all}
-        ref={input => { if (input) input.indeterminate = !all && selected.length > 0 }}
-        onChange={event => onChange(event.target.checked ? games.map(game => game.id) : [])} />
-        {t('全部小游戏', 'All mini-games')}
-      </label>
-      <span aria-live="polite">{t('已选', 'Selected')} {selected.length} / {games.length}</span>
-    </div>
-    <div className="settings-form">
-      <input type="search" aria-label={searchLabel} placeholder={searchLabel} value={search}
-        onChange={event => setSearch(event.target.value)} />
-    </div>
-    <div className="progress-game-list">
-      {gameGenres.map(genre => {
-        const items = matches.filter(game => gameCategories[game.id] === genre)
-        return items.length > 0 && <div key={genre} className="progress-game-group">
-          <h4>{gameGroups[genre][locale === 'zh' ? 0 : 1]}</h4>
-          {items.map(game => <label key={game.id}>
-            <input type="checkbox" checked={selected.includes(game.id)} onChange={event =>
-              onChange(event.target.checked ? [...selected, game.id] : selected.filter(id => id !== game.id))} />
-            {game[locale]}
-          </label>)}
-        </div>
-      })}
-      {!matches.length && <p>{t('没有匹配的小游戏', 'No matching mini-games')}</p>}
-    </div>
-  </fieldset>
 }
 
 function AccountProgress({ account, levels, locale, dismiss }: { account: Account; levels: readonly LevelOption[]; locale: Locale; dismiss: () => void }) {
@@ -321,7 +277,9 @@ function AccountProgress({ account, levels, locale, dismiss }: { account: Accoun
               setSelected(event.target.checked ? [...selected, key] : selected.filter(item => item !== key))
             }} />{categoryName(key)}</label>)}</div>
       </fieldset>
-      {includeGames && <MiniGamePicker locale={locale} selected={gameIds} onChange={setGameIds} disabled={blocked} />}
+      {includeGames && <Suspense fallback={<p role="status">{t('正在读取小游戏进度…', 'Loading mini-game progress…')}</p>}>
+        <MiniGamePicker locale={locale} selected={gameIds} onChange={setGameIds} disabled={blocked} />
+      </Suspense>}
       <button type="button" className="subtle-button progress-account-delete" disabled={blocked || !canClear}
         data-account-action="clear" onClick={() => setConfirm('clear')}>{t('清除所选进度', 'Clear selected progress')}</button>
     </section> : <form className="settings-form progress-account-form" onSubmit={event => {

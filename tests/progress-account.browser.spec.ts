@@ -299,6 +299,34 @@ test('a guest clears only study history, and an open mistake notebook updates in
   expect(backupRequests).toEqual([])
 })
 
+test('the clear picker shows current campaign counts and play modes on a phone', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const won = 'pixel-repair-lab:mini-campaign:won:mini-'
+  const dialog = await openAccount(page, {
+    ...Object.fromEntries(Array.from({ length: 12 }, (_, index) => [won + 'mistvale-' + String(index + 1).padStart(2, '0'), '1'])),
+    [won + 'sudoku-01']: '1', [won + 'sudoku-99']: '1', [won + 'horde-rush-story-01']: '1',
+  })
+  await dialog.getByRole('button', { name: '管理本机进度' }).click()
+  await dialog.getByRole('checkbox', { name: '小游戏进度' }).check()
+  const picker = dialog.getByTestId('progress-clear-minigame')
+  const game = (name: string) => picker.getByRole('checkbox', { name, exact: true })
+  await expect(game('数独')).toHaveAccessibleDescription('已通关 1 / 50')
+  await expect(game('雾河战记')).toHaveAccessibleDescription('全部通关 12 / 12')
+  await expect(game('英雄塔防')).toHaveAccessibleDescription('已通关 0 / 80')
+  await expect(game('军团塔防')).toHaveAccessibleDescription('经典版 · 已通关 0 / 50')
+  await expect(game('1024')).toHaveAccessibleDescription('无尽模式')
+  await expect(game('江汉春秋')).toHaveAccessibleDescription('自由模式')
+  expect(await picker.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+
+  await game('数独').check()
+  await picker.getByRole('searchbox').fill('Sudoku')
+  const other = await context.newPage()
+  await other.goto('/api/ai/status')
+  await other.evaluate(key => localStorage.setItem(key, '1'), won + 'sudoku-02')
+  await expect(game('数独')).toHaveAccessibleDescription('已通关 2 / 50')
+  await expect(game('数独')).toBeChecked()
+})
+
 test('a guest can clear mini-game progress from an open game without losing favorites or lessons', async ({ page }) => {
   const campaign = 'pixel-repair-lab:mini-campaign:'
   const win = campaign + 'won:mini-sudoku-01'
@@ -427,6 +455,11 @@ test('clearing several games updates the gallery and only reloads tabs playing a
   await expect(sudoku.locator('.mini-hub')).toBeVisible()
   await expect(kenken).toHaveURL(/#minigames\/kenken\/1$/)
   expect(await kenken.evaluate(() => performance.timeOrigin)).toBe(started)
+  await dialog.getByRole('button', { name: 'Manage device progress' }).click()
+  await dialog.getByRole('checkbox', { name: 'Mini-game progress' }).check()
+  await expect(picker.getByRole('checkbox', { name: 'Sudoku', exact: true })).toHaveAccessibleDescription('Cleared 0 / 50')
+  await expect(picker.getByRole('checkbox', { name: 'KenKen', exact: true })).toHaveAccessibleDescription('Cleared 1 / 50')
+  await expect(picker.getByRole('checkbox', { name: '1024', exact: true })).toHaveAccessibleDescription('Endless play')
 })
 
 test('clearing only mini-game progress leaves a signed-in player’s backup unchanged', async ({ page }) => {
