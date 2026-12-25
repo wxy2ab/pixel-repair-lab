@@ -121,7 +121,7 @@ export function guess(M,{truth,last,now,start,seat}){
     if(placed)spare.splice(spare.indexOf(u),1)
     else{
       const side=rivals.reduce((a,b)=>size(b)>size(a)?b:a),{x,y,z=0}=camp(side)
-      u={x,y,z,id:s.nextId++,type,side,branch:0,xp:0,hp:1,mp:0,acted:false,ffa:true}
+      u={x,y,z,id:s.nextId++,type,side,branch:0,xp:0,hp:1,mp:0,acted:false,ffa:true,...(s.even?{even:true}:{})}
       s.units.push(u)
     }
     for(const k of ['twilight','gear'])delete u[k]

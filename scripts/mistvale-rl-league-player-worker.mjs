@@ -39,7 +39,8 @@ import {mapAt} from './mistvale-rl-arena.mjs'
 import {ledger,boardFields,seatFields} from './mistvale-rl-league-ledger.mjs'
 import {reader} from './mistvale-rl-league-chances.mjs'
 import {guess} from './mistvale-rl-league-guess.mjs'
-import {HANDOVER,plans,older,wider,choose} from './mistvale-rl-league-choice.mjs'
+import {HANDOVER,plans,older,elders,styles,wider,choose} from './mistvale-rl-league-choice.mjs'
+import '../games/mistvale/even-match.js'
 
 // The controller of the fast playouts. A turn costs it about a fifth of what v13.12 needs.
 export const FAST='v134'
@@ -58,6 +59,8 @@ export function session(rt,m,seat){
   const {M,mask,weights}=rt,group=domain(m.config),n=m.seats.length
   assert.ok(m.seats.includes(seat),'Invalid seat')
   const g=open(m.config),view=g.view
+  // Since round 9 the matches say that the shared troops of Dusk are as strong as Dawn's. Older ones do not.
+  if(m.config.even)M.evenMatch(g.s)
   g.s.rng=g.s.rng>>>0
   assert.equal(digest(M.mapOf(view()).tiles),m.terrain,'Terrain differs from the registered map')
   g.view=()=>{const v=view();v.config.seed=0;return v}
@@ -129,9 +132,9 @@ export function session(rt,m,seat){
     if(['','base'].includes(parts.join()))return mask.wrap(v=>base(v))
     const [kind,x]=parts[0].split('/')
     if(kind==='old'||kind==='ever'){
-      assert.ok(kind==='ever'?M[x+'Turn']:older.includes(arm),'Unknown opening '+arm)
-      const own={}
-      return mask.wrap(v=>kind==='ever'||v.round<HANDOVER?turn(x,own)(v):base(v))
+      assert.ok(kind==='ever'?M[x+'Turn']:older.includes(arm)||elders.includes(arm),'Unknown opening '+arm)
+      const own={},[style,k]=kind==='old'&&styles[x]||[],first=style?v=>M[style](v,k):turn(x,own)
+      return mask.wrap(v=>kind==='ever'||v.round<HANDOVER?first(v):base(v))
     }
     const ctx={fallback:base,notify(){}},routes={player:weights.player,model:weights.selector}
     const driver=parts.reduceRight((next,route)=>{

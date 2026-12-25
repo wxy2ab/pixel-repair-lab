@@ -405,5 +405,83 @@ test('Altered records are refused, and a match counts once',async()=>{
   }
 })
 
+// The troops that Dawnfolk and Duskborn have in common. The campaigns give the player weaker foes for the same price.
+const common=['leader','infantry','archer','priest','rider','mage']
+const force=u=>{const {hp,mp,heal,cost,attacks}=M.stats(u);return [hp,mp,heal,cost,attacks.map(a=>[a.damage,a.strikes])]}
+// Counts how often the strength of a common troop of the Duskborn is looked up while `f` runs, and how often without the
+// mark. A recruit gets the mark at the end of the command that brings it. So every command has to begin without a troop
+// that lacks it.
+async function lookups(f){
+  const {baseRank,act}=M,n=[0,0]
+  let busy=false
+  M.act=(s,a)=>{
+    n[1]+=s.units.filter(u=>!u.even).length
+    busy=true
+    try{return act(s,a)}finally{busy=false}
+  }
+  M.baseRank=u=>{
+    if(common.includes(u.type)&&M.armyIndex(u)===1&&!u.tideLord&&!u.bookLord&&(u.even||!busy))n[+!u.even]++
+    return baseRank(u)
+  }
+  try{await f()}finally{Object.assign(M,{baseRank,act})}
+  return n
+}
+
+test('In a match the Duskborn are as strong as the Dawnfolk',async()=>{
+  // The mark means something from the first such match on.
+  M.evenMatch({units:[]})
+  for(const type of common)for(const branch of [0,1,2]){
+    const dawn={type,side:0,branch},dusk={type,side:1,branch},even={...dusk,even:true}
+    assert.deepEqual(force(even),force(dawn))
+    assert.deepEqual(force({...dawn,twilight:true,even:true}),force(dawn))
+    assert.ok(M.stats(dusk).hp<M.stats(dawn).hp)
+    // Everything else stays: names, looks, wards, and Dawnfolk with the mark.
+    const rest=({hp,mp,heal,attacks,...r})=>JSON.stringify({...r,attacks:attacks.map(({damage,strikes,...a})=>a)})
+    assert.equal(rest(M.stats(even)),rest(M.stats(dusk)))
+    assert.equal(M.baseRank({...dawn,even:true}),M.baseRank(dawn))
+  }
+  for(const mode of ['war','city'])for(const order of ['first','last']){
+    const match=open({rivals:2,level:'plain',seed:31,mode,order,peoples:[1,0,4,-1]})
+    const dusk=s=>s.units.filter(u=>M.townRace(s,u.side)===1&&common.includes(u.type))
+    assert.equal(match.setup.config.even,true)
+    assert.ok(dusk(match.state).length>=3)
+    for(const u of dusk(match.state))assert.deepEqual([u.even,u.hp,force(u)],[true,M.stats(u).hp,force({...u,side:0,twilight:false,even:false})])
+    if(order==='first'){
+      const {x,y,z=0}=M.recruitCells(match.state)[0]
+      assert.ok(match.act({kind:'recruit',type:'infantry',x,y,z}))
+      const guard=match.state.units.at(-1)
+      assert.deepEqual([guard.type,guard.side,M.stats(guard).name.zh,guard.even,guard.hp,guard.mp],['infantry',0,'骸骨守卫',true,34,0])
+    }
+    // The rivals set up a board of their own when they move for the first time, and mark its troops right after.
+    own(match)
+    await rivals(match)
+    // Bought, promoted and borrowed troops too, in the hands of the player and of the rivals, and whatever these imagine.
+    const [marked,bare]=await lookups(async()=>{
+      for(let i=0;i<4;i++){own(match);await rivals(match)}
+    })
+    assert.ok(marked>1000)
+    assert.equal(bare,0)
+    assert.ok(match.state.units.every(u=>u.even))
+    assert.equal(M.stats(M.twilightUnit(match.state,{type:'infantry',side:0})).hp,34)
+    match.close()
+  }
+})
+
+test('A match from before that change goes on with the weaker Duskborn',async()=>{
+  const setup=M.rivalSetup(M.rivalDraft({rivals:1,level:'plain',seed:31,peoples:[1,0,-1,-1]}))
+  setup.streams=[null,Array.from({length:8},(_,i)=>i)]
+  delete setup.config.even
+  const old=M.rivalMatch({setup:{...setup,salt:7}}),guard=s=>s.units.find(u=>!u.side&&u.type==='infantry')
+  assert.deepEqual([guard(old.state).hp,'even' in old.state,old.state.units.some(u=>u.even)],[30,false,false])
+  for(let i=0;i<3;i++){own(old);await rivals(old)}
+  const save=copy(old.store()),end=bare(old.state)
+  assert.ok(!('even' in save.setup.config))
+  old.close()
+  const again=M.rivalMatch(save)
+  assert.equal(bare(again.state),end)
+  again.close()
+  for(const even of [false,1,null])assert.throws(()=>M.rivalMatch({...save,setup:{...save.setup,config:{...save.setup.config,even}}}))
+})
+
 // Has to stay last, after matches and rivals have run on this page.
 test('The other modes play as if the rivals had never been there',()=>assert.deepEqual(others(),untouched))

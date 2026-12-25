@@ -40,7 +40,8 @@
   M.rivalConfig=draft=>{
     const {human,races}=settle(draft),{size,mode,victory,fog,richness}=draft
     return {human,config:{seed:draft.seed,sides:races.length,races,mode,size,victory,fog,richness,
-      ...(mode==='city'?{project:draft.project,buildings:draft.buildings}:{}),...(paces[draft.pace]?{townLimits:{...paces[draft.pace]}}:{})}}
+      ...(mode==='city'?{project:draft.project,buildings:draft.buildings}:{}),...(paces[draft.pace]?{townLimits:{...paces[draft.pace]}}:{}),
+      even:true}}
   }
   let shown={}
   M.rivalMap=draft=>{
@@ -60,6 +61,8 @@
   }
   function readSetup(raw){
     const draft=M.rivalDraft(raw?.draft),{human,config}=M.rivalConfig(draft),{salt,streams}=raw
+    // Until 26 December 2026 Dusk had weaker troops here too. A match from before that goes on as it began.
+    if(raw.config?.even===undefined)delete config.even
     valid(JSON.stringify(draft)===JSON.stringify(raw.draft)&&JSON.stringify(config)===JSON.stringify(raw.config)&&
       raw.human===human&&raw.level===draft.level&&word(salt)&&Array.isArray(streams)&&streams.length===config.sides&&
       streams.every((s,seat)=>seat===human?s===null:Array.isArray(s)&&s.length===STREAMS&&s.every(word)))
