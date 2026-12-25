@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-14",
+  "game": "reversi",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "黑白棋 · 石桥棋盘",
+    "en": "Reversi · Stone Bridge"
+  }
+}

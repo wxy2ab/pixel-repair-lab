@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-50",
+  "game": "reversi",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "黑白棋 · 群星棋盘",
+    "en": "Reversi · Constellation"
+  }
+}

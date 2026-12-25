@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-27",
+  "game": "reversi",
+  "order": 27,
+  "scenario": 27,
+  "title": {
+    "zh": "黑白棋 · 山脊棋盘",
+    "en": "Reversi · Ridge"
+  }
+}

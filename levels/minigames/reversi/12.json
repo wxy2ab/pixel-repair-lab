@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-12",
+  "game": "reversi",
+  "order": 12,
+  "scenario": 12,
+  "title": {
+    "zh": "黑白棋 · 折岸棋盘",
+    "en": "Reversi · Bent Shore"
+  }
+}

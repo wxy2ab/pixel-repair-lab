@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-43",
+  "game": "reversi",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "黑白棋 · 风峡棋盘",
+    "en": "Reversi · Wind Gorge"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-11",
+  "game": "reversi",
+  "order": 11,
+  "scenario": 11,
+  "title": {
+    "zh": "黑白棋 · 水湾棋盘",
+    "en": "Reversi · Cove"
+  }
+}

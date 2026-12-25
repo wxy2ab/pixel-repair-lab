@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-06",
+  "game": "reversi",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "黑白棋 · 大菱形",
+    "en": "Reversi · Grand Diamond"
+  }
+}

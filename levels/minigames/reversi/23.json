@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-23",
+  "game": "reversi",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "黑白棋 · 回廊棋盘",
+    "en": "Reversi · Gallery"
+  }
+}

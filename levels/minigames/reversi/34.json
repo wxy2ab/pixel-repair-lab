@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-34",
+  "game": "reversi",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "黑白棋 · 林间棋盘",
+    "en": "Reversi · Woodland"
+  }
+}

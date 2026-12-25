@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-45",
+  "game": "reversi",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "黑白棋 · 浮岛棋盘",
+    "en": "Reversi · Sky Island"
+  }
+}

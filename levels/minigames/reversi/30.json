@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-30",
+  "game": "reversi",
+  "order": 30,
+  "scenario": 30,
+  "title": {
+    "zh": "黑白棋 · 木桥棋盘",
+    "en": "Reversi · Timber Bridge"
+  }
+}

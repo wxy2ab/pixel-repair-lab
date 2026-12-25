@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-48",
+  "game": "reversi",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "黑白棋 · 石湾棋盘",
+    "en": "Reversi · Rock Bay"
+  }
+}

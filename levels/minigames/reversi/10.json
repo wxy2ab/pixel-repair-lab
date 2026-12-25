@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-10",
+  "game": "reversi",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "黑白棋 · 双翼棋盘",
+    "en": "Reversi · Twin Wings"
+  }
+}

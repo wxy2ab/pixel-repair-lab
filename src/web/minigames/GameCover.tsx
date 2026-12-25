@@ -5,7 +5,7 @@ type Pen = CanvasRenderingContext2D
 const colors = {
   minesweeper: ['#104050', '#419f90'], 'crystal-cascade': ['#282353', '#55589a'],
   '1024': ['#53382b', '#d29c50'], kenken: ['#193947', '#74c5b6'], sudoku: ['#2d3457', '#9aa9e1'],
-  gomoku: ['#493527', '#cfa778'], chess: ['#223c46', '#8bb4b9'], xiangqi: ['#552f26', '#d1a076'],
+  gomoku: ['#493527', '#cfa778'], reversi: ['#163d36', '#55a889'], chess: ['#223c46', '#8bb4b9'], xiangqi: ['#552f26', '#d1a076'],
   go: ['#3b4330', '#c1ad76'], halma: ['#28344d', '#6f9cbe'], jump: ['#203d4c', '#71ceb0'],
   doudizhu: ['#593926', '#b68c58'], guandan: ['#174b43', '#70aa91'], shuangkou: ['#243e61', '#83a8bb'],
   'big-two': ['#47273e', '#bb7f96'], tractor: ['#294335', '#a1ae6c'],
@@ -184,6 +184,16 @@ function paint(p: Pen, id: DrawnCover) {
       const offset = index - (faces.length - 1) / 2
       face(p, offset * 34, 1 + Math.abs(offset) * 5, rank, suit, offset * .115)
     })
+  } else if (id === 'reversi') {
+    p.rotate(-.06)
+    const pattern = [' 1111 ', '111111', '111111', ' 1111 ']
+    for (const [y, row] of pattern.entries()) for (const [x, cell] of [...row].entries()) {
+      if (cell === '1') tile(p, (x - 3) * 26, (y - 2) * 26, 24, 24, (x + y) % 2 ? '#4c9a76' : '#63b68c', 2)
+    }
+    for (const [x, y, color] of [[1,1,'#182b32'],[2,1,'#f9f5df'],[3,1,'#182b32'],[2,2,'#182b32'],[3,2,'#f9f5df'],[4,2,'#f9f5df']] as const) {
+      disk(p, (x - 2.5) * 26, (y - 1.5) * 26 + 2, 10, '#123b35')
+      disk(p, (x - 2.5) * 26, (y - 1.5) * 26, 10, color)
+    }
   } else if (id === 'chess') {
     p.rotate(-.07); const s=28
     for (let y=0; y<4; y++) for (let x=0; x<6; x++) {

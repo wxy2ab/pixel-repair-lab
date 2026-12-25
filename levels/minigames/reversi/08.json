@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-08",
+  "game": "reversi",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "黑白棋 · 交错棋局",
+    "en": "Reversi · Crossed Disks"
+  }
+}

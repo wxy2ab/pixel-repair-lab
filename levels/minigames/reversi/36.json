@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-36",
+  "game": "reversi",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "黑白棋 · 曙光棋盘",
+    "en": "Reversi · Daybreak"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-05",
+  "game": "reversi",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "黑白棋 · 八角棋盘",
+    "en": "Reversi · Octagon"
+  }
+}

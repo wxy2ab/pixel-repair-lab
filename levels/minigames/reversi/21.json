@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-21",
+  "game": "reversi",
+  "order": 21,
+  "scenario": 21,
+  "title": {
+    "zh": "黑白棋 · 浅滩棋盘",
+    "en": "Reversi · Shallows"
+  }
+}

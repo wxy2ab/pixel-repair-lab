@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-13",
+  "game": "reversi",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "黑白棋 · 小山棋盘",
+    "en": "Reversi · Hill"
+  }
+}

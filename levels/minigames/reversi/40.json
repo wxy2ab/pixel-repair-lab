@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-40",
+  "game": "reversi",
+  "order": 40,
+  "scenario": 40,
+  "title": {
+    "zh": "黑白棋 · 星桥棋盘",
+    "en": "Reversi · Star Bridge"
+  }
+}

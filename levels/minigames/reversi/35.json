@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-35",
+  "game": "reversi",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "黑白棋 · 花窗棋盘",
+    "en": "Reversi · Rose Window"
+  }
+}

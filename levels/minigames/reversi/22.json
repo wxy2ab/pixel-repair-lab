@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-22",
+  "game": "reversi",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "黑白棋 · 风车棋盘",
+    "en": "Reversi · Windmill"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-25",
+  "game": "reversi",
+  "order": 25,
+  "scenario": 25,
+  "title": {
+    "zh": "黑白棋 · 星洲棋盘",
+    "en": "Reversi · Star Isle"
+  }
+}

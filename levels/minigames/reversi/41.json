@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-41",
+  "game": "reversi",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "黑白棋 · 弯湾棋盘",
+    "en": "Reversi · Inlet"
+  }
+}

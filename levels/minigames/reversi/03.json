@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-reversi-03",
+  "game": "reversi",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "黑白棋 · 斜角开局",
+    "en": "Reversi · Slanted Corners"
+  }
+}

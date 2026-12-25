@@ -13,6 +13,7 @@ const Minesweeper = lazy(() => import('./grid-games/Minesweeper'))
 const CrystalCascade = lazy(() => import('./grid-games/CrystalCascade'))
 const RoyalGames = lazy(() => import('./RoyalGames'))
 const StoneGames = lazy(() => import('./StoneGames'))
+const ReversiGame = lazy(() => import('./reversi/ReversiGame'))
 const StrategyGame = lazy(() => import('./StrategyGame'))
 const JumpGame = lazy(() => import('./JumpGame'))
 const CardGames = lazy(() => import('./cards/CardGames'))
@@ -40,6 +41,7 @@ const games = [
   { id: 'minesweeper', zh: '扫雷', en: 'Minesweeper', rule: ['看数字找出地雷，翻开所有安全格。', 'Read the clues, flag the mines and uncover every safe tile.'] },
   { id: 'crystal-cascade', zh: '晶格落块', en: 'Crystal Cascade', rule: ['旋转晶块，填满整行，挑战经典或连锁模式。', 'Rotate falling crystals and fill rows in Classic or Cascade mode.'] },
   { id: 'gomoku', zh: '五子棋', en: 'Gomoku', rule: ['在对手之前连成五子。', 'Build a line of five before your rival.'] },
+  { id: 'reversi', zh: '黑白棋', en: 'Reversi', rule: ['在不规则棋盘上夹住对手的棋子，结束时棋子多的一方获胜。', 'Bracket your rival’s discs on irregular boards and finish with the most discs.'] },
   { id: 'chess', zh: '国际象棋', en: 'Chess', rule: ['调动棋子，将死对方的王。', 'Coordinate your pieces to deliver checkmate.'] },
   { id: 'xiangqi', zh: '中国象棋', en: 'Xiangqi', rule: ['隔河布阵，擒住对方将帅。', 'Cross the river and corner the general.'] },
   { id: 'go', zh: '围棋', en: 'Go', rule: ['在九路棋盘上围地、提子。', 'Surround territory on a nine-line board.'] },
@@ -87,7 +89,7 @@ const fullGames: Partial<Record<MiniGameId, string>> = {
 const categories: Record<MiniGameId, Exclude<Group, 'all' | 'favorites' | 'full'>> = {
   minesweeper: 'puzzle', 'crystal-cascade': 'puzzle',
   '1024': 'puzzle', sudoku: 'puzzle', kenken: 'puzzle', 'glyph-garden': 'puzzle', 'sort-stack': 'puzzle', 'merge-bakery': 'puzzle', 'firefly-glen': 'puzzle',
-  gomoku: 'board', go: 'board', chess: 'board', xiangqi: 'board', halma: 'board', mistvale: 'board', jianghan: 'board',
+  gomoku: 'board', reversi: 'board', go: 'board', chess: 'board', xiangqi: 'board', halma: 'board', mistvale: 'board', jianghan: 'board',
   doudizhu: 'cards', guandan: 'cards', shuangkou: 'cards', 'big-two': 'cards', tractor: 'cards',
   bridge: 'cards', spider: 'cards', 'three-kingdoms': 'cards', freecell: 'cards', holdem: 'cards',
   jump: 'action', 'gate-legion': 'action', 'sky-runner': 'action', 'hero-towers': 'action', 'horde-rush': 'action', 'dragon-claw': 'action', 'flying-dragon-legion': 'action', 'star-claw': 'action', 'interstellar-defense': 'action', 'lantern-hop': 'action', 'castle-crush': 'action',
@@ -244,6 +246,7 @@ function ClassicGame({ id, title, seed, nextHref, ...props }: {
   if (id === '1024' || id === 'sudoku' || id === 'kenken') return <NumberGames game={id} {...props} />
   if (id === 'minesweeper') return <Minesweeper {...props} />
   if (id === 'crystal-cascade') return <CrystalCascade {...props} />
+  if (id === 'reversi') return <ReversiGame {...props} nextHref={nextHref} />
   if (id === 'mistvale' || id === 'jianghan') return <StrategyGame id={id} title={title} nextHref={nextHref} {...props} />
   if (id === 'glyph-garden') return <GlyphGarden {...props} nextHref={nextHref} />
   if (id === 'gate-legion') return <GateLegion {...props} nextHref={nextHref} />
