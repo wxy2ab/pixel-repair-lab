@@ -84,6 +84,15 @@ export function bridgeFrame(b: { x: number; z: number; rot: number }, p: Point) 
   const ax = Math.sin(b.rot), az = Math.cos(b.rot)
   return { along: (p.x - b.x) * ax + (p.z - b.z) * az, side: Math.abs((p.x - b.x) * az - (p.z - b.z) * ax) }
 }
+/** The nearest place where something with this radius lies clear of a bridge's parapets, whose inner faces stand this far from its axis:
+ * on the planks, or out on the water for whoever went over the wall. */
+export function clearOfParapets(b: { x: number; z: number; rot: number; length: number }, inner: number, p: Point, r: number): Point {
+  const ax = Math.sin(b.rot), az = Math.cos(b.rot), along = (p.x - b.x) * ax + (p.z - b.z) * az, side = (p.x - b.x) * az - (p.z - b.z) * ax
+  const wall = inner + .14, room = r + .2, over = Math.abs(side) - wall
+  if (Math.abs(along) > b.length / 2 + r || Math.abs(over) >= room) return p
+  const by = Math.sign(side) * (over > 0 ? room - over : -room - over)
+  return { x: p.x + by * az, z: p.z - by * ax }
+}
 
 /** The drawn stretch of each route, as the view has always drawn it. */
 function stretch(map: MapDef, i: number) {

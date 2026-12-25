@@ -55,6 +55,8 @@ export class Batch {
   }
   end() {
     this.mesh.count = this.count
+    // A kind of which nobody is about costs nothing at all.
+    this.mesh.visible = this.count > 0
     this.mesh.instanceMatrix.needsUpdate = true
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true
     if (this.pose) this.pose.needsUpdate = true
@@ -63,14 +65,31 @@ export class Batch {
   dispose() { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.dispose() }
 }
 
-/** All instanced geometry pieces of one model joint (solid and glowing faces). */
+/** The same shape with its colours gone and its lights out: light and dark stay apart, but closer together. */
+function ashen(from: THREE.BufferGeometry, lit: boolean) {
+  const out = new THREE.BufferGeometry(), color = from.getAttribute('color')
+  for (const [name, attr] of Object.entries(from.attributes)) if (name !== 'color') out.setAttribute(name, attr)
+  if (!color) return out
+  const grey = new Float32Array(color.count * 3)
+  for (let i = 0; i < color.count; i++) {
+    const light = Math.sqrt(Math.min(1, .2126 * color.getX(i) + .7152 * color.getY(i) + .0722 * color.getZ(i)))
+    grey.fill(lit ? .07 : (.48 + (light - .48) * .5) ** 2, i * 3, i * 3 + 3)
+  }
+  out.setAttribute('color', new THREE.BufferAttribute(grey, 3))
+  return out
+}
+
+/** All instanced geometry pieces of one model joint: its solid faces first, then its glowing ones. */
 export class JointBatch {
   private batches: Batch[] = []
-  constructor(geos: (THREE.BufferGeometry | null)[], materials: THREE.Material[], scene: THREE.Object3D, capacity?: number, posed = false) {
+  private grey: JointBatch | null = null
+  constructor(private geos: (THREE.BufferGeometry | null)[], private materials: THREE.Material[], private scene: THREE.Object3D, capacity?: number, private posed = false) {
     geos.forEach((g, i) => { if (g) this.batches.push(new Batch(g, materials[i], scene, capacity, posed)) })
   }
-  begin() { for (const b of this.batches) b.begin() }
+  /** The same body as the dead are drawn, without any colour. It is made when the first of its kind falls. */
+  get ashes(): JointBatch { return this.grey ??= new JointBatch(this.geos.map((g, i) => g && ashen(g, i > 0)), this.materials, this.scene, 8, this.posed) }
+  begin() { for (const b of this.batches) b.begin(); this.grey?.begin() }
   push(m: THREE.Matrix4, c: THREE.Color, pose?: Pose) { for (const b of this.batches) b.push(m, c, pose) }
-  end() { for (const b of this.batches) b.end() }
-  dispose() { for (const b of this.batches) b.dispose() }
+  end() { for (const b of this.batches) b.end(); this.grey?.end() }
+  dispose() { for (const b of this.batches) b.dispose(); this.grey?.dispose() }
 }

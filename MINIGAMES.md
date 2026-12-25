@@ -413,9 +413,19 @@ node --import tsx scripts/tune-hero-towers-curve.mjs quests
 - **军衔。** [grades.ts](src/web/minigames/hero-towers/grades.ts) 让同一种兵在登场 8、20、36 关之后依次升为老兵、精锐和王牌，生命和伤害升到 1.1、1.2、1.32 倍，再按本行添一点专长：小兵跑得更快，重甲更厚，骑兵更不怕减速，施法者法术更强。护甲不会跨过需要换塔的那条线，否则昨天的答案今天就错了。
 - **躲避。** [evade.ts](src/web/minigames/hero-towers/evade.ts) 让列队的兵看见落点预警后跳出圈外，跳不出去的伏低少受三成，等招数落完再归队，之后要喘五秒。反应过来的比例从第 1 关的四成升到第 56 关的全部。减速、定身、眩晕和埋在土里的地雷都躲不开。位置只是暂时偏离，队伍照常往前走，所以归队不会乱。
 - **起手。** [brewing.ts](src/web/minigames/hero-towers/brewing.ts) 让治疗、召唤、封塔和加速在出手前亮一秒：脚下是法术的范围，头顶的圆环填满才放。眩晕，或者一击打掉最大生命的 12%，都能打断。
-- **倒下。** [fallen.ts](src/web/minigames/hero-towers/fallen.ts) 按身体和挨打的方式决定怎么倒，尸体躺两三秒再沉下去。它只是画面，不影响战斗。
 
 以上都归 `LevelDef` 的 `veterans` 标记管，由 `tests/hero-towers-veterans.test.ts` 检查，没有这个标记的旧存档照旧。
+
+### 倒下以后
+
+[fallen.ts](src/web/minigames/hero-towers/fallen.ts) 按身体和挨打的方式决定怎么倒。它只是画面，不影响战斗，敌人和玩家的士兵都一样。
+
+- **褪色。** 命中的亮光只有十分之一秒，之后身体变灰，不留原来的颜色。
+- **压平。** 落地前后连同手里的兵器一起压平，再沉进地里，所以战场上没有竖着的长枪和旗杆。
+- **残迹。** 原地换成一处粗略的灰色残迹，三分之一露出地面，躺五秒再沉下去。残迹有人、兽、甲虫、骷髅、战车等十种，模型见[本地建模说明](models/hero-towers/README.md)，`traceOf` 决定谁留哪一种。灵体和火焰不留残迹，落进水里的也不留。
+- **不挡视线。** 残迹不写深度，技能圈和预警圈都画在它上面。同一个地方最多叠三具，全场最多 240 具，多了就让最早的先沉。
+
+改动后运行 `node --import tsx --test tests/hero-towers-fallen.test.ts`。
 
 ### 克星军团与军师
 
