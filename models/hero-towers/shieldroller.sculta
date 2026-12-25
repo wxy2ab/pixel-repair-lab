@@ -1,0 +1,49 @@
+# title 滚盾兵 / Shield Roller
+# Soldier with one huge round shield, 1.15 m to the knob of his cap. Metres,
+# Z up, facing -Y, boots on Z=0. root holds the shield before him, tipped back
+# so that its red and white sectors show from above; it ends at his knees, at
+# z .17. wheel is the same soldier curled up between two such shields and
+# is centred on the origin: radius .52, .4 wide, the axle lies on the X axis.
+def white(m) = m | mat("roller white", color=(1,.97,.9), roughness=.6)
+def gold(m) = m | mat("roller gold", color=(1,.76,.22), metallic=.6, roughness=.35)
+def teal(m) = m | mat("roller tunic", color=(.08,.58,.62), roughness=.85)
+def deep(m) = m | mat("roller trousers", color=(.12,.36,.48), roughness=.9)
+def steel(m) = m | mat("roller steel", color=(.8,.86,.95), metallic=.6, roughness=.35)
+def skin(m) = m | mat("skin", color=(.97,.76,.6), roughness=.8)
+def dark(m) = m | mat("eye", color=(.17,.14,.19), roughness=.6)
+def boot(m) = m | mat("roller boots", color=(.52,.31,.18), roughness=.85)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Shield as a shallow twelve-sided cone looking up. Tilting it leaves just the
+# two facets around angle a facing the sky; those are painted red.
+def sector(m,a) = m | rot(0,0,-a) | rot(0,-51.5,0)
+  | mat("roller red", color=(.93,.15,.13), roughness=.6, faces="top") | rot(0,51.5,0) | rot(0,0,a)
+def shield(r) = sector(sector(sector(white(revolve([(0,0),(r,0),(r,.035),(0,.105)],segs=12)),30),150),270)
+  | mat("roller gold", color=(1,.76,.22), metallic=.6, roughness=.35, faces="sides")
+def boss(r,h) = gold(cone(r,0,h,segs=6))
+
+# Standing: boots, trousers, tunic with a belt, steel cap with a gold brim.
+root__boots = boot(box(.16,.26,.12) | rot(0,0,10) | move(.13,-.03,.06) | mirror(x))
+root__legs = deep(cone(.1,.12,.17,segs=4) | rot(0,0,45) | move(.12,.01,.18) | mirror(x))
+root__tunic = teal(cone(.3,.2,.4,segs=6) | scale(1,.85,1) | move(0,.02,.45))
+root__belt = gold(cone(.292,.275,.07,segs=6) | scale(1,.85,1) | move(0,.02,.35))
+root__face = skin(cone(.17,.2,.2,segs=6) | move(0,.01,.74))
+root__eyes = dark(box(.2,.04,.05) | move(0,-.145,.78))
+root__brim = gold(cone(.26,.24,.05,segs=8) | rot(0,0,22.5) | move(0,.02,.855))
+root__cap = steel(cone(.115,0,.06,segs=8) | rot(0,0,22.5) | move(0,.02,1.05) | add(cone(.23,.115,.15,segs=8) | rot(0,0,22.5) | move(0,.02,.945)))
+root__knob = gold(cone(.05,.03,.09,segs=5) | move(0,.02,1.105))
+root__arms = teal(limb(.095,.075,5,.21,.03,.58,.27,-.26,.6) | mirror(x))
+def hold(m) = m | rot(70,0,0) | rot(0,0,-9) | move(-.05,-.35,.615)
+root__shield = hold(shield(.47))
+root__boss = hold(boss(.13,.12) | move(0,0,.1))
+
+# Rolling: a shield on either side and the soldier between them, one slice of
+# the drum each for his cap, brim, face, sleeves, back, belt and boots.
+wheel__shields = shield(.52) | rot(0,90,0) | move(.08,0,0) | mirror(x)
+wheel__bosses = gold(cone(.14,0,.1,segs=6) | rot(0,90,0) | move(.15,0,0) | mirror(x))
+def slice(a,b) = extrude2d([(0,0),(.43*cos(rad(a)),.43*sin(rad(a))),(.43*cos(rad(b)),.43*sin(rad(b)))],-.1,.1) | rot(90,0,90)
+wheel__soldier = steel(slice(90,126)) | add(steel(slice(54,90))) | add(gold(slice(126,146))) | add(skin(slice(146,176)))
+  | add(teal(slice(176,216))) | add(boot(slice(216,252))) | add(deep(slice(252,292))) | add(gold(slice(292,310))) | add(teal(slice(310,344))) | add(teal(slice(-16,54)))

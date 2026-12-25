@@ -1,0 +1,62 @@
+# title 掠地隼 / Swooping Raptor
+# Broad falcon that dives at the soldiers on the road, .8 m tall in the air.
+# `body` is centred on the origin and flies towards -Y, breast up, both huge
+# golden talons thrown forward past its beak: copper back, cream belly, a
+# red breastplate with a golden rim. `wing` is the right wing only: hinge at
+# the origin, spanning +X to 1.0, copper and cream with five scarlet
+# fingers. The game mirrors it and mounts both at (±.13, -.02, .16), which
+# is (.13, .16, .02) in the scene's axes. `stand` is the same bird on the
+# road with its wings folded, .95 m tall, feet on Z=0; below z .2 there are
+# only legs.
+def copper(m) = m | mat("raptor copper", color=(.8,.43,.18), roughness=.8)
+def umber(m,f="top") = m | mat("raptor umber", color=(.47,.24,.14), roughness=.85, faces=f)
+def cream(m,f="all") = m | mat("raptor cream", color=(1,.92,.74), roughness=.8, faces=f)
+def scarlet(m) = m | mat("raptor scarlet", color=(.95,.14,.1), roughness=.7)
+def plate(m) = m | mat("raptor breastplate", color=(.8,.1,.13), metallic=.5, roughness=.45)
+def gold(m,f="all") = m | mat("raptor gold", color=(1,.72,.15), metallic=.5, roughness=.4, faces=f)
+def eye(m) = m | mat("raptor eyes", color=(1,.88,.25), emissive=(1,.78,.12))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+# Umber hood on the upper half of a head that lies along Y, cream below.
+def hood(m) = umber(umber(umber(cream(m)) | rot(0,55,0)) | rot(0,-110,0)) | rot(0,55,0)
+
+body__trunk = cream(copper(revolve([(0,0),(.13,.1),(.2,.3),(.16,.5),(0,.58)],segs=6) | rot(56,0,0)),"bottom") | move(0,.23,-.15)
+body__plate = gold(plate(cone(.225,.205,.2,segs=6)),"top") | rot(56,0,0) | move(0,-.09,.075)
+body__head = hood(revolve([(0,0),(.14,.04),(.155,.15),(.1,.26),(0,.3)],segs=6) | rot(90,0,0)) | rot(8,0,0) | move(0,-.17,.3)
+body__beak = gold(limb(.075,.05,4,0,-.42,.28,0,-.51,.24))
+body__hook = gold(limb(.05,0,4,0,-.505,.245,0,-.55,.11))
+body__eyes = eye(box(.05,.075,.05) | rot(0,-20,16) | move(.122,-.33,.32) | mirror(x))
+# Legs like cream trousers, and the talons.
+body__thighs = cream(limb(.12,.075,5,.12,-.02,-.16,.16,-.27,-.25) | mirror(x))
+body__palms = gold(limb(.085,.1,4,.16,-.25,-.24,.18,-.39,-.24) | mirror(x))
+def claw(ax,ay,az,bx,by,bz) = limb(.075,0,4,ax,ay,az,bx,by,bz) | mirror(x)
+body__talonIn = gold(claw(.12,-.37,-.21,.04,-.69,-.36))
+body__talonMid = gold(claw(.19,-.39,-.18,.2,-.8,-.29))
+body__talonOut = gold(claw(.25,-.36,-.21,.38,-.66,-.36))
+body__tail = cream(extrude2d([(-.06,.1),(.06,.1),(.21,.42),(.08,.4),(0,.48),(-.08,.4),(-.21,.42)],-.012,.012) | rot(-14,0,0) | move(0,.08,-.12))
+# Right wing: cream quills, scarlet fingers, copper arm on top.
+wing__feathers = cream(extrude2d([(-.06,-.05),(.4,-.15),(.62,.05),(.52,.23),(.44,.16),(.35,.3),(.26,.2),(.16,.32),(.07,.2),(-.06,.24)],-.014,.004))
+wing__fingers = scarlet(extrude2d([(.42,-.25),(.72,-.26),(1.0,-.12),(.8,-.1),(.95,.06),(.74,.0),(.82,.18),(.63,.08),(.62,.26),(.48,.1)],-.012,.012))
+wing__arm = copper(extrude2d([(-.06,-.13),(.26,-.27),(.62,-.29),(.76,-.18),(.6,-.03),(.38,.01),(.2,.11),(-.06,.15)],.004,.04))
+wing__edge = umber(extrude2d([(-.06,-.145),(.26,-.285),(.64,-.305),(.6,-.24),(.28,-.21),(-.06,-.06)],-.01,.058),"all")
+# On the road: chest out, wings folded like a cloak, scarlet tips behind.
+stand__trunk = cream(copper(revolve([(0,0),(.18,.12),(.2,.4),(0,.54)],segs=6) | rot(14,0,0)),"bottom") | move(0,.07,.2)
+stand__plate = gold(plate(cone(.24,.21,.19,segs=6)),"top") | rot(14,0,0) | move(0,-.02,.53)
+stand__head = hood(revolve([(0,0),(.145,.05),(.16,.16),(.1,.27),(0,.3)],segs=6) | rot(90,0,0)) | rot(5,0,0) | move(0,.05,.82)
+stand__beak = gold(limb(.08,.055,4,0,-.2,.81,0,-.29,.77))
+stand__hook = gold(limb(.055,0,4,0,-.285,.775,0,-.33,.64))
+stand__eyes = eye(box(.31,.07,.05) | rot(8,0,0) | move(0,-.1,.855))
+def folded(m) = m | rot(90,0,90) | move(0,0,-.66) | rot(0,-26,0) | rot(0,0,13) | move(.15,0,.68) | mirror(x)
+stand__wings = copper(folded(extrude2d([(-.14,.58),(.02,.72),(.2,.58),(.3,.34),(.12,.25),(-.07,.38)],-.02,.035)))
+stand__tips = scarlet(folded(extrude2d([(.14,.34),(.29,.42),(.5,.24),(.26,.2)],-.012,.026)))
+stand__tail = cream(extrude2d([(-.07,.1),(.07,.1),(.12,.46),(-.12,.46)],-.014,.014) | rot(-20,0,0) | move(0,.07,.44))
+stand__legs = gold(limb(.055,.045,4,.1,.04,.3,.11,.0,.05) | mirror(x))
+stand__feet = gold(extrude2d([(-.05,.08),(-.13,-.15),(-.035,-.06),(0,-.23),(.035,-.06),(.13,-.15),(.05,.08)],0,.06) | rot(0,0,6) | move(.12,-.02,0) | mirror(x))
+# Preview only: both wings at the hinge, tips raised a little.
+def mount(m) = m | rot(0,-12,0) | move(.13,-.02,.16) | mirror(x)
+preview__feathers = mount(wing__feathers)
+preview__fingers = mount(wing__fingers)
+preview__arm = mount(wing__arm)
+preview__edge = mount(wing__edge)

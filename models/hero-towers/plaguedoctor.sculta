@@ -1,0 +1,37 @@
+# title 瘟疫医生 / Plague Doctor
+# Physician in a long coat behind a beaked mask, 1.40 m to the crown of the
+# hat. Metres, Z up, facing -Y, hem on Z=0. The wide flat hat sits far back
+# so that the whole ivory beak and its round green glasses look out from
+# under it towards the sky. A censer full of green fire swings from the hand
+# on +X. Below z .4 there are only the coat and that censer.
+def plum(m) = m | mat("doctor plum", color=(.5,.17,.36), roughness=.85)
+def wine(m) = m | mat("doctor plum light", color=(.7,.27,.47), roughness=.85)
+def deep(m) = m | mat("doctor plum shade", color=(.34,.12,.29), roughness=.9)
+def ivory(m) = m | mat("doctor mask", color=(1,.93,.76), roughness=.6)
+def leather(m) = m | mat("doctor leather", color=(.72,.46,.25), roughness=.85)
+def brass(m) = m | mat("doctor brass", color=(1,.76,.26), metallic=.6, roughness=.35)
+def glow(m) = m | mat("doctor green", color=(.62,.84,.42), emissive=(.38,.6,.24))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+def ring(r0,r1,z0,z1) = cone(r0,r1,z1-z0,segs=8) | rot(0,0,22.5) | move(0,.03,(z0+z1)/2)
+root__coat = plum(ring(.39,.2,0,.68))
+root__cape = wine(ring(.33,.15,.6,.84))
+# Mask: a hood of leather, a long beak bending down, two round glasses.
+root__head = ivory(cone(.15,.18,.24,segs=6) | move(0,-.04,.94))
+root__beak = ivory(limb(.14,.075,6,0,-.12,1.0,0,-.45,.9) | add(limb(.075,0,6,0,-.45,.9,0,-.66,.74)))
+def lens(m) = m | mat("doctor green", color=(.62,.84,.42), emissive=(.38,.6,.24), faces="top")
+root__glasses = lens(brass(cone(.092,.075,.08,segs=6))) | rot(48,0,0) | rot(0,0,26) | move(.108,-.24,1.045) | mirror(x)
+# Hat tipped onto the back of the head.
+def tip(m) = m | rot(-14,0,0) | move(0,.04,1.13)
+root__brim = deep(tip(cone(.37,.35,.04,segs=8) | rot(0,0,22.5)))
+root__crown = plum(tip(cone(.2,.165,.15,segs=6) | move(0,0,.17))) | add(brass(tip(cone(.215,.2,.085,segs=6) | move(0,0,.0525))))
+# Sleeves with wide cuffs and leather gloves; the censer hangs from one hand.
+root__sleeves = plum(limb(.085,.14,4,.18,0,.74,.4,-.2,.6) | add(limb(.085,.14,4,-.18,0,.74,-.38,-.24,.56)))
+root__gloves = leather(limb(.07,.055,4,.4,-.18,.61,.47,-.32,.62) | add(limb(.07,.055,4,-.38,-.22,.57,-.35,-.38,.55)))
+root__chain = brass(limb(.018,.018,3,.47,-.32,.62,.52,-.4,.33))
+def pot(r0,r1,z0,z1) = cone(r0,r1,z1-z0,segs=6) | move(.53,-.41,(z0+z1)/2)
+root__censer = brass(pot(.085,0,.3,.38)) | add(glow(pot(.12,.085,.22,.3))) | add(brass(pot(.05,.12,.13,.22)))
+root__fumes = glow(revolve([(0,-.055),(.05,0),(0,.08)],segs=4) | move(.6,-.3,.46) | add(revolve([(0,-.045),(.04,0),(0,.06)],segs=4) | move(.57,-.2,.58)))

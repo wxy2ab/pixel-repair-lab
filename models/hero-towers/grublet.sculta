@@ -1,0 +1,21 @@
+# title 幼虫 / Grublet
+# Fat larva that hatches from the brood beetle's eggs and comes by the dozen,
+# 0.30 m high and .7 long. Metres, Z up, facing -Y, belly on Z=0. Three pale
+# yellow rolls behind a big orange head with two dark eyes. It creeps by
+# squeezing itself together, so everything is one soft lump.
+def cream(m) = m | mat("larva", color=(1,.93,.55), roughness=.7)
+def butter(m) = m | mat("larva shade", color=(.96,.8,.36), roughness=.7)
+def orange(m) = m | mat("larva head", color=(1,.5,.1), roughness=.6)
+def dark(m) = m | mat("larva eyes", color=(.24,.14,.2), roughness=.5)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+def roll(r,l,py,pz,a) = cone(r,r*.76,l,segs=6) | rot(-90+a,0,0) | move(0,py,pz)
+root__rollA = cream(roll(.155,.18,-.04,.158,-8))
+root__rollB = butter(roll(.165,.2,.1,.16,6))
+root__rollC = cream(roll(.13,.2,.25,.133,12))
+root__head = orange(cone(.115,.16,.17,segs=6) | rot(-90,0,0) | move(0,-.2,.14))
+root__eyes = dark(cone(.05,0,.045,segs=4) | rot(62,0,14) | move(.08,-.262,.205) | mirror(x))
+root__jaws = dark(limb(.03,0,3,.05,-.26,.08,.02,-.36,.07) | mirror(x))

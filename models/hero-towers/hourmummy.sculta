@@ -1,0 +1,43 @@
+# title 沙漏木乃伊 / Hourglass Mummy
+# Shuffling mummy that carries its own time on its back, 1.40 m to the lid of
+# the hourglass, 1.27 m to the crown. Metres, Z up, facing -Y, feet on Z=0.
+# Only the wrapped legs reach below Z=.24.
+def linen(m) = m | mat("mummy linen", color=(1,.94,.78), roughness=.9)
+def shade(m) = m | mat("mummy wrap shade", color=(.84,.68,.45), roughness=.9)
+def gold(m) = m | mat("mask gold", color=(1,.76,.24), metallic=.6, roughness=.35)
+def pale(m) = m | mat("mask face", color=(1,.87,.45), metallic=.5, roughness=.35)
+def lapis(m) = m | mat("lapis", color=(.16,.34,.78), roughness=.5)
+def lap(m,f) = m | mat("lapis", color=(.16,.34,.78), roughness=.5, faces=f)
+def glass(m) = m | mat("hourglass", color=(.86,.96,1), roughness=.2)
+def sand(m) = m | mat("turquoise sand", color=(.12,.86,.8), emissive=(.1,.7,.65))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = aim(cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n),ax,ay,az,bx,by,bz)
+
+root__legs = linen(aim(cone(.128,0,.5,segs=4) | rot(0,0,45) | scale(1,1.25,1),.11,-.018,.1,.06,0,.6) | mirror(x))
+root__feet = shade(cone(.145,.13,.13,segs=4) | rot(0,0,45) | scale(1,1.25,1) | move(.112,-.02,.065) | mirror(x))
+root__wrap1 = shade(cone(.2,.235,.22,segs=6) | scale(1,.86,1) | rot(3,5,0) | move(0,0,.37))
+root__wrap2 = linen(cone(.245,.215,.14,segs=6) | scale(1,.86,1) | rot(-4,-6,0) | move(0,0,.51))
+root__chest = shade(cone(.23,.18,.22,segs=6) | scale(1,.86,1) | rot(3,4,0) | move(0,0,.68))
+root__upperArms = shade(limb(.09,.075,4,.22,.02,.74,.26,-.22,.72) | add(limb(.09,.075,4,-.22,.02,.74,-.26,-.22,.66)))
+root__foreArms = linen(limb(.09,.07,4,.26,-.18,.72,.2,-.52,.8) | add(limb(.09,.07,4,-.26,-.18,.67,-.2,-.5,.63)))
+
+# Pharaoh's mask under a striped nemes, tipped back so the face looks up at the camera.
+def nemes(m) = lap(lap(lap(lap(m | rot(0,0,45),"right"),"left"),"front"),"back") | rot(0,0,-45)
+def head(m) = m | rot(-9,0,0) | move(0,-.06,.84)
+root__hood = head(nemes(gold(revolve([(.31,0),(.26,.25),(.14,.42)],segs=8) | rot(0,0,22.5))) | scale(1,.9,1))
+root__face = head(pale(extrude2d([(-.08,-.04),(.08,-.04),(.16,.1),(.14,.27),(-.14,.27),(-.16,.1)],0,.05) | rot(90,0,0) | rot(-7,0,0) | move(0,-.245,0)))
+root__eyes = head(sand(cone(.062,0,.04,segs=4) | scale(1,.6,1) | rot(90,0,0) | rot(-7,12,0) | move(.072,-.292,.155) | mirror(x)))
+root__beard = head(lapis(cone(.03,.045,.2,segs=4) | rot(6,0,0) | move(0,-.3,-.09)))
+root__cobra = head(lapis(cone(.05,0,.16,segs=3) | rot(12,0,0) | move(0,-.25,.33)))
+
+# Hourglass on the back.
+def back(m) = m | rot(-6,0,0) | move(0,.41,.925)
+root__lids = gold(back(cone(.28,.21,.09,segs=6) | move(0,0,.43) | mirror(z)))
+root__posts = gold(back(cyl(.028,.8,segs=3) | move(.215,0,0) | add(cyl(.028,.8,segs=3) | rot(0,0,180) | move(-.215,0,0))))
+root__glassTop = glass(back(cone(.13,.2,.14,segs=5) | move(0,0,.33)))
+root__sandTop = sand(back(cone(.04,.145,.28,segs=5) | move(0,0,.14)))
+root__glassLow = glass(back(cone(.14,.035,.2,segs=5) | move(0,0,-.1)))
+root__sandLow = sand(back(cone(.2,.135,.21,segs=5) | move(0,0,-.295)))

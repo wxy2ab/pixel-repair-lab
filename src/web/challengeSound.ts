@@ -35,12 +35,35 @@ const sounds = {
   roar: [['sawtooth', 118, 52, .65, .06], ['noise', 620, 110, .6, .08], ['triangle', 84, 60, .5, .07, .08]],
   coin: [['sine', 988, 1318, .08, .045], ['sine', 1318, 1760, .1, .04, .06]],
   slash: [['noise', 3400, 650, .1, .07]],
+  drum: [['sine', 132, 48, .3, .13], ['noise', 620, 90, .12, .06], ['sine', 132, 50, .34, .12, .17], ['noise', 620, 90, .12, .05, .17]],
   horn: [['triangle', 220, 233, .32, .07], ['triangle', 330, 349, .42, .06, .26]],
   // Struck glass in four pitches, for a tune that is told by ear; bronze; water; steam.
   chime1: glass(523), chime2: glass(659), chime3: glass(784), chime4: glass(1047),
   bell: [['sine', 196, 195, 1.5, .062], ['sine', 392, 390, 1.1, .04], ['sine', 470, 468, .8, .028], ['sine', 588, 586, .6, .023], ['triangle', 1176, 1170, .2, .022]],
   splash: [['noise', 2600, 320, .5, .12], ['noise', 900, 130, .7, .085, .09]],
   steam: [['noise', 4600, 2100, .55, .06]],
+  // Heroes and monsters of Hero Towers: hooves, wing beats, a choir, a gate between stars, breaking ice, a thread that is plucked,
+  // earth that opens, feet that jump aside, a call to do so.
+  hooves: [0, .09, .2, .31, .4, .51, .62].flatMap((at, i): Voice[] => [['triangle', i % 2 ? 118 : 96, 46, .1, .1, at], ['noise', 760, 170, .06, .055, at]]),
+  wings: [0, .19, .38].flatMap((at): Voice[] => [['noise', 420, 1350, .1, .07, at], ['noise', 1100, 240, .12, .06, at + .09]]),
+  choir: [392, 494, 587, 784].map((hz, i): Voice => ['sine', hz, hz * 1.003, 1 - i * .12, .042 - i * .006, i * .07]),
+  portal: [['sine', 170, 690, .42, .06], ['triangle', 340, 1240, .36, .03, .05], ['sine', 1480, 1120, .3, .022, .26]],
+  shatter: [['noise', 6200, 1500, .16, .09], ['sine', 2350, 2100, .12, .03], ['sine', 3120, 2800, .16, .024, .05], ['sine', 1760, 1500, .14, .026, .1]],
+  pluck: [['triangle', 880, 858, .16, .05], ['triangle', 1320, 1290, .2, .032, .045]],
+  grave: [['sine', 92, 61, .6, .1], ['noise', 340, 1150, .42, .035, .05], ['triangle', 233, 196, .5, .03, .16]],
+  scatter: [['noise', 1900, 620, .07, .055], ['noise', 1500, 480, .08, .05, .075], ['triangle', 210, 140, .06, .03, .08]],
+  shout: [['sawtooth', 262, 214, .08, .032], ['sawtooth', 330, 236, .13, .036, .1], ['noise', 1500, 900, .1, .022, .1]],
+  // What the newcomers get up to: a fuse, a shell that claps shut, a mouthful, something soft that parts, a hammer on iron, a swarm,
+  // a purse that runs away, an hourglass turned over, a crowd that hits the ground.
+  hiss: [['noise', 5200, 3100, .42, .05], ['noise', 2600, 1900, .3, .025, .1]],
+  snap: [['noise', 2600, 700, .05, .08], ['triangle', 430, 150, .07, .07, .015]],
+  gulp: [['sine', 330, 95, .13, .085], ['sine', 120, 250, .09, .05, .12]],
+  squelch: [['noise', 800, 180, .12, .07], ['sine', 260, 90, .14, .06], ['sine', 180, 340, .08, .04, .1]],
+  rivet: [['triangle', 1480, 1390, .12, .045], ['triangle', 2210, 2100, .07, .03], ['noise', 3600, 1300, .035, .07]],
+  buzz: [['sawtooth', 196, 208, .42, .026], ['sawtooth', 233, 221, .4, .022, .03]],
+  thief: [['sine', 1760, 1318, .07, .045], ['sine', 1318, 988, .08, .04, .06], ['noise', 2400, 800, .09, .04, .02]],
+  rewind: [['sine', 330, 990, .3, .04], ['triangle', 990, 330, .22, .03, .26]],
+  thud: [['sine', 104, 42, .2, .1], ['noise', 520, 120, .16, .08], ['sine', 88, 40, .18, .07, .11], ['noise', 460, 110, .14, .055, .12]],
 } satisfies Record<string, Voice[]>
 
 export type GameSoundCue = keyof typeof sounds
@@ -68,7 +91,9 @@ let resuming: Promise<void> | undefined
 const lastPlayed = new Map<GameSoundCue, number>()
 const activeVoices = new Set<AudioScheduledSourceNode>()
 const cooldowns: Partial<Record<GameSoundCue, number>> = { walk: .075, towerMove: .25, shoot: .09, hit: .09, intercept: .12, leak: .18, blocked: .10,
-  boom: .12, zap: .1, coin: .07, slash: .08, roar: .8, horn: .6, splash: .3, steam: .2, bell: .4 }
+  boom: .12, zap: .1, coin: .07, slash: .08, roar: .8, horn: .6, splash: .3, steam: .2, bell: .4,
+  hooves: .5, wings: .35, choir: .5, portal: .22, shatter: .08, pluck: .1, grave: .18, scatter: .3, shout: .7,
+  hiss: .4, snap: .12, gulp: .25, squelch: .16, rivet: .14, buzz: .6, thief: .15, rewind: .3, thud: .35 }
 const listeners = new Set<() => void>()
 const activationEvents = ['pointerup', 'touchend', 'keydown', 'click']
 export const gameSoundEnabled = () => enabled

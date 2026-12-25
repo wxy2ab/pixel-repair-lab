@@ -1,3 +1,4 @@
+import { callsAgain } from './brewing'
 import { ASCEND_SECONDS, bossProfile, breakPercent, type BossCast, type BossDuel, type BossEvent, type BossSkill, type BossZone } from './bossDuels'
 import { FINISHER_HP, type BossBond } from './endlessBosses'
 import type { Engine, Enemy, Unit } from './engine'
@@ -145,7 +146,8 @@ export class BossBattle {
       const siege = d.casts > 0 && d.profile.siege && e.cds.jam <= 0 ? d.profile.siege : undefined
       if (siege) e.cds.jam = e.def.jam!.cd
       const skill = d.phase === 1 ? d.profile.first : d.profile.second
-      d.cast = (siege && this.aim(e,d,siege)) || this.aim(e,d,skill)
+      const idle = skill.art === 'summon' && this.game.level.veterans && !callsAgain(e,this.game.enemies)
+      d.cast = (siege && this.aim(e,d,siege)) || (idle ? undefined : this.aim(e,d,skill))
     }
     if (!d.cast) { d.cooldown = 1; return false }
     d.casts++
@@ -276,6 +278,7 @@ export class BossBattle {
     const reinforcements = (kind: string, at: number, n: number) => Array.from({length:n},(_,i) => {
       const u = game.spawnEnemy(kind,e.path,Math.max(0,at - Math.floor(i/2)*.5),i%2 ? .35 : -.35)
       u.pauseT = .25
+      u.caller = e.id
       return u
     })
     const siphon = (count: number) => { e.hp = Math.min(e.maxHp,e.hp + e.maxHp * Math.min(3,count)*.02) }

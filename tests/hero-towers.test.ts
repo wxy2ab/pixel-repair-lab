@@ -22,6 +22,8 @@ import { keptTowers, MIN_TOWERS, NEUTRAL_TOWERS, TOWER_ORDER, TOWERS } from '../
 import type { JamMode, LevelDef } from '../src/web/minigames/hero-towers/types'
 
 const levels = Array.from({ length: LEVEL_COUNT }, (_, i) => getLevel(i + 1))
+/** The same battles without acts, whose hosts change who marches in the later ones. See hero-towers-acts.test.ts for those. */
+const unstaged = Array.from({ length: LEVEL_COUNT }, (_, i) => getLevel(i + 1, 'normal', false, true, true, true, true, true, true, false))
 const battlefields = [...levels, ...QUESTS.map(q => questLevel(q))]
 
 /** Steps the engine for up to `seconds`, collecting its events, and stops early once `done` says so. */
@@ -185,19 +187,21 @@ test('ground-only towers ignore flyers and armor or magic resistance blunts the 
   assert.equal(hit(knight, 'true'), 50)
 })
 
-test('the hero walks, casts skills with cooldowns, unlocks rally later and builds walls only on the road', () => {
+test('the hero walks, casts skills with cooldowns, learns the last one later and builds walls only on the road', () => {
   const engine = new Engine(getLevel(1))
   const hero = engine.hero
-  assert.deepEqual(hero.ranks, { whirlwind: 1, meteor: 1, reinforce: 1, rally: 0, dragon: 0 })
-  assert.ok(HERO_SKILLS.rally.unlock > 1)
-  assert.equal(engine.castSkill('rally'), false)
+  assert.deepEqual(hero.ranks, { whirlwind: 1, meteor: 1, starCharge: 1, oathwall: 0, dragon: 0 })
+  assert.ok(HERO_SKILLS.oathwall.unlock > 1)
+  assert.equal(engine.castSkill('oathwall'), false)
   const road = engine.paths[0].pts[Math.floor(engine.paths[0].pts.length / 2)]
   assert.ok(engine.castSkill('meteor', road.x, road.z))
   assert.ok(hero.cds.meteor > 0)
   assert.equal(engine.castSkill('meteor', road.x, road.z), false)
-  const units = engine.units.length
-  assert.ok(engine.castSkill('reinforce', road.x, road.z))
-  assert.ok(engine.units.length > units, 'reinforcements arrive')
+  // Battles from before the heroes had skills of their own still call for reinforcements.
+  const before = new Engine(getLevel(1, 'normal', false, true, true, true, true, true, true, false)), units = before.units.length
+  assert.deepEqual(before.hero.ranks, { whirlwind: 1, meteor: 1, reinforce: 1, rally: 0, dragon: 0 })
+  assert.ok(before.castSkill('reinforce', road.x, road.z))
+  assert.ok(before.units.length > units, 'reinforcements arrive')
   const target = engine.level.map.pads[3]
   assert.ok(engine.moveHero(target.x + 2, target.z))
   for (let i = 0; i < 30 * 8; i++) engine.step()
@@ -527,8 +531,11 @@ test('four difficulties change health, numbers, damage, gold and lives, and the 
     assert.ok(easy.lives > normal.lives && normal.lives > hard.lives && hard.lives > expert.lives, `level ${n} lives`)
     assert.ok(easy.gold > normal.gold && normal.gold >= hard.gold && hard.gold >= expert.gold, `level ${n} gold`)
     assert.ok(easy.dmgMul < 1 && normal.dmgMul === 1 && expert.dmgMul > hard.dmgMul, `level ${n} damage`)
-    assert.ok(unitsIn(easy) < unitsIn(normal) && unitsIn(normal) < unitsIn(expert), `level ${n} numbers`)
+    // With acts a wave that is full already gets tougher men instead of more.
+    assert.ok(unitsIn(easy) < unitsIn(normal) && unitsIn(expert) > unitsIn(normal) * (expert.acts ? .88 : 1), `level ${n} numbers`)
     assert.deepEqual(normal.waves.map(w => w.hp ?? 1), normal.waves.map(() => 1))
+    // With acts the purse sets the health of every wave.
+    if (expert.acts) continue
     // Extra health builds up over the first waves instead of hitting the first one in full.
     const hp = expert.waves.map(w => w.hp ?? 1)
     assert.ok(hp[0] > 1 && hp[0] < hp[hp.length - 1], `level ${n} eases in`)
@@ -544,7 +551,7 @@ test('four difficulties change health, numbers, damage, gold and lives, and the 
 
 test('waves start small, grow with the gold banked from earlier waves, change make-up, and late levels send elite waves of mini bosses', () => {
   const health = (w: LevelDef['waves'][number]) => w.groups.reduce((t, g) => t + ENEMIES[g.kind].hp * g.count, 0)
-  for (const level of levels) {
+  for (const level of unstaged) {
     const where = `level ${level.number}`
     const opener = (health(level.waves[0]) + health(level.waves[1])) / 2
     const strongest = Math.max(...level.waves.slice(Math.floor(level.waves.length / 2)).map(health))
@@ -884,7 +891,8 @@ test('long roads bring more enemies, roads that run apart ease the waves and bos
     const tune = LEVEL_TUNE[level.number - 1]
     assert.ok(tune >= .3 && tune <= 2.5, `level ${level.number} tune ${tune}`)
     assert.ok(Math.abs(level.crowd - tune * roadFactor(level.map)) < 1e-9, `level ${level.number}: crowd ${level.crowd}`)
-    const ease = level.bossHpMul / level.crowd
+    // Since bosses follow the level number, only the released rules tie their health to the numbers of a level.
+    const ease = getLevel(level.number, 'normal', false, true, true, true, true, true, true, false).bossHpMul / level.crowd
     assert.ok(level.map.lanes === 1 ? Math.abs(ease - 1) < 1e-9 : ease < .9, `level ${level.number}: bosses weaken where the roads part`)
     // Battles saved before the campaign was paced put the square root of hard's and expert's own factor into the numbers
     // and the other into every enemy's health, and never go below their base settings.
@@ -918,7 +926,7 @@ test('waves change size, pour in swarms of fragile units, send heavies ahead and
   const fragile = (kind: string) => !ENEMIES[kind].boss && ENEMIES[kind].hp <= 20
   const formations = new Set<string>()
   let hordes = 0
-  for (const level of levels) {
+  for (const level of unstaged) {
     const where = `level ${level.number}`
     const sizes = level.waves.map(w => w.groups.reduce((t, g) => t + g.count, 0))
     assert.ok(new Set(sizes).size >= sizes.length * .6, `${where}: waves keep the same size`)
@@ -1006,8 +1014,8 @@ test('autoplay runs the whole game, only the towers or only the hero, and leaves
   assert.ok(hero.hero > 0 && hero.towers === 0 && hero.built === 0 && hero.waves === 0, 'hero only: towers and waves stay with the player')
 })
 
-test('stars buy lasting workshop upgrades for every tower family, the treasury and the hero', () => {
-  assert.equal(TECH_ORDER.length, 8)
+test('stars buy lasting workshop upgrades for every tower family, the treasury, the dismantlers and the hero', () => {
+  assert.equal(TECH_ORDER.length, 9)
   assert.equal(TECH_COSTS.reduce((a, b) => a + b, 0), 26, 'a full track costs 26 stars')
   assert.equal(techSpent({ archery: 5, heroics: 2 }), 26 + 5)
   for (const id of TECH_ORDER) assert.ok(TECH[id].name.zh && TECH[id].name.en && TECH[id].desc(1).zh && TECH[id].desc(5).en, id)

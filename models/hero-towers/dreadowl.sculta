@@ -1,0 +1,38 @@
+# title 摄魂枭 / Dread Owl
+# A great round owl that flies upright, .95 m from its claws to the tips of
+# its feather horns. The body is centred on the origin and flies towards -Y:
+# deep violet with a lilac breast; two enormous amber eyes in golden rings
+# lean back so that the high camera looks straight into them, under angry
+# brows and two horns. Only the right wing is modelled: hinge at the origin,
+# broad and round, spanning +X to .8, violet with a golden hem. The game
+# mirrors it and mounts both at (±.22, .06, .04), which is (.22, .04, -.06)
+# in the scene's axes.
+def violet(m) = m | mat("owl violet", color=(.42,.25,.74), roughness=.85)
+def deep(m,f="all") = m | mat("owl deep violet", color=(.25,.15,.48), roughness=.85, faces=f)
+def lilac(m) = m | mat("owl lilac", color=(.84,.72,1), roughness=.85)
+def gold(m) = m | mat("owl gold", color=(1,.74,.2), metallic=.5, roughness=.4)
+def amber(m) = m | mat("owl eyes", color=(1,.56,.06), emissive=(.9,.4,.03))
+def dark(m) = m | mat("owl pupils", color=(.18,.09,.28), roughness=.5)
+
+body__trunk = violet(revolve([(.12,-.41),(.29,-.24),(.33,.02),(.24,.26),(0,.35)],segs=8) | rot(0,0,22.5) | scale(1,.9,1))
+body__breast = lilac(revolve([(0,-.26),(.17,-.14),(.16,.05),(0,.14)],segs=6) | scale(1.2,.62,1.1) | rot(-10,0,0) | move(0,-.18,-.13))
+# Everything on the face lies in one plane that leans back 34 degrees.
+def lean(m) = m | rot(90,0,0) | rot(-34,0,0) | move(0,-.24,.15)
+def eye(m) = lean(m | rot(0,10,0) | move(.155,.01,0) | mirror(x))
+body__rings = gold(deep(gold(cone(.18,.15,.1,segs=8)),"top") | rot(0,0,22.5) | rot(0,10,0) | move(.155,.01,0) | mirror(x) | rot(90,0,0) | rot(-34,0,0) | move(0,-.24,.15))
+body__eyes = amber(eye(cyl(.12,.03,segs=7) | move(0,0,.06)))
+body__pupils = dark(eye(cyl(.054,.03,segs=5) | move(-.02,0,.075)))
+body__beak = gold(cone(.06,0,.17,segs=4) | rot(128,0,0) | move(0,-.33,.05))
+body__brows = deep(lean(extrude2d([(.012,.0),(.1,.12),(.31,.14),(.27,.21),(.012,.13)],-.05,.1) | mirror(x)))
+body__horns = deep(cone(.13,0,.4,segs=4) | scale(1,.6,1) | rot(10,32,0) | move(.21,-.06,.29) | mirror(x))
+body__feet = gold(cone(.045,0,.13,segs=4) | rot(152,0,0) | move(.1,-.12,-.42) | mirror(x))
+body__tail = deep(extrude2d([(-.09,0),(.09,0),(.17,.24),(.06,.2),(0,.3),(-.06,.2),(-.17,.24)],-.016,.016) | rot(-30,0,0) | move(0,.14,-.26))
+# Right wing: golden hem, violet fan, lilac covert.
+wing__hem = gold(extrude2d([(-.08,-.1),(.3,-.24),(.62,-.2),(.8,.02),(.7,.12),(.67,.26),(.54,.22),(.46,.35),(.34,.26),(.22,.35),(.12,.24),(-.08,.2)],-.014,.004))
+wing__fan = violet(extrude2d([(-.08,-.07),(.3,-.2),(.6,-.165),(.74,.0),(.64,.07),(.61,.19),(.5,.15),(.42,.27),(.32,.18),(.2,.27),(.1,.17),(-.08,.14)],.004,.022))
+wing__covert = lilac(extrude2d([(-.06,-.05),(.3,-.165),(.55,-.13),(.44,.02),(.34,-.03),(.24,.07),(.14,.02),(-.06,.06)],.02,.04))
+# Preview only: both wings at the hinge, tips raised a little.
+def mount(m) = m | rot(0,-12,0) | move(.22,.06,.04) | mirror(x)
+preview__hem = mount(wing__hem)
+preview__fan = mount(wing__fan)
+preview__covert = mount(wing__covert)

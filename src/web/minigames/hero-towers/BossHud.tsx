@@ -6,6 +6,7 @@ import type { Enemy } from './engine'
 import { FINISHER_HP, type BossBond, type EndlessEncounter } from './endlessBosses'
 import { GameIcon } from './icons'
 import { T } from './text'
+import { WEARY } from './weary'
 
 // The player's selected rate is never changed. A second caster can only slow things further.
 export function warningSpeed(enemies: readonly Enemy[], requested: number) {
@@ -65,7 +66,7 @@ export function bossSnapshot(enemies: readonly Enemy[]) {
   return {
     id: main.id, name: main.def.name, tier: main.def.boss!, hp: main.hp, maxHp: main.maxHp, count:bosses.length,
     member:bond?.member, buffs:buffs(main), others, finisher,
-    phase: duel?.phase, profile: duel?.profile, ascending: !!duel && duel.ascendT > 0,
+    weary: main.weary ?? 0, phase: duel?.phase, profile: duel?.profile, ascending: !!duel && duel.ascendT > 0,
     cast: duel?.cast && { ...duel.cast, needed: toBreak(main) }, cap: duel?.cast ? warningSpeed(enemies, 3) : 3,
   }
 }
@@ -110,6 +111,8 @@ export function BossHud({ boss, requested, locale, inspect }: {
       <strong>{name[locale]}</strong>
       {hidden > 0 && <span>+{hidden}</span>}
       {boss.member && <BossBuffs active={boss.buffs} zh={zh} />}
+      {boss.weary >= .05 && <span className="ht-boss-weary" title={zh ? '打得太久，喘不过气了。挨打越来越疼，也没力气喊援军。' : 'Out of breath after a long fight. Every blow hurts more and more, and there is no air left to shout for help.'}>
+        {zh ? '力竭' : 'Winded'} +{Math.round(boss.weary * 100)}%</span>}
       {profile && <em>{phase === 1 ? 'Ⅰ' : 'Ⅱ'}</em>}
       <span className="ht-boss-hp">{Math.ceil(hp)} / {Math.ceil(maxHp)}</span>
       <b>{Math.ceil(health * 100)}%</b>
@@ -161,8 +164,8 @@ export function BossHud({ boss, requested, locale, inspect }: {
   </div>
 }
 
-export function BossMechanics({ profile, tier, live, locale, rate, member, finisher }: {
-  profile: BossProfile; tier: number; live?: Enemy; locale: Locale; rate: number; member?: Member; finisher?: BossSkill
+export function BossMechanics({ profile, tier, live, locale, rate, member, finisher, tires }: {
+  profile: BossProfile; tier: number; live?: Enemy; locale: Locale; rate: number; member?: Member; finisher?: BossSkill; tires?: boolean
 }) {
   const zh = locale === 'zh'
   const percent = breakPercent(tier, profile.chapter)
@@ -179,6 +182,8 @@ export function BossMechanics({ profile, tier, live, locale, rate, member, finis
       : 'At half health the boss takes a new form, ' + profile.form.en + ', and switches to the second skill. It moves 10% faster and attacks more often.'}</p>
     <p>{zh ? '蓄力时累计造成最大生命 ' + percent + '% 的伤害即可打断。' + (tier === 1 ? '眩晕也能打断。' : '免疫眩晕。')
       : 'Deal ' + percent + '% of max HP during the windup to interrupt. ' + (tier === 1 ? 'Stuns also interrupt.' : 'Immune to stuns.')}</p>
+    {tires && <p>{zh ? '在路上撑过 ' + WEARY.after + ' 秒就会力竭：喊不来援军，每过一秒挨打再疼 ' + WEARY.step * 100 + '%。'
+      : 'Out of breath after ' + WEARY.after + ' seconds on the road: no more calls for help, and every further second makes blows hurt ' + WEARY.step * 100 + '% more.'}</p>}
     {skills.map(({label, skill, phase}) => <section key={label} data-current={(cast ? cast.skill === skill : phase && live?.duel?.phase === phase) || undefined}>
       <h4><BossGlyph art={skill.art} />{label} · {skill.name[locale]} <small>{zh ? '蓄力 ' : 'Windup '}{seconds(skill.windup, locale)}</small></h4>
       <p>{skill.detail[locale]}</p>

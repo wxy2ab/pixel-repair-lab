@@ -772,7 +772,7 @@ test('the panel can follow whoever comes and goes: the place that is lit, and no
 
 test('a battle with a wonder is resumed to the same step', () => {
   for (const [n, seed] of [[25, 4], [38, 6], [51, 9]] as const) {
-    const def = getLevel(n, 'easy'), e = new CheckpointEngine(def, seed, { hero: { id: 'knight', xp: 20000 } })
+    const def = getLevel(n, 'easy', false, true, true, true, true, true, true, false), e = new CheckpointEngine(def, seed, { hero: { id: 'knight', xp: 20000 } })
     const pads = def.map.pads.map((_, i) => i).filter(i => e.padState[i] === 'open' && !e.towers[i])
     e.grant(4000)
     e.callWave()

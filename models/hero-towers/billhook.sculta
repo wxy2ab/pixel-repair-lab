@@ -1,0 +1,40 @@
+# title 钩镰手 / Billhook Man
+# Levy soldier with a horse-catcher's hook, 1.40 m to the top of the sickle and
+# 1.14 m to his leather cap, which has a rim of sheepskin. Metres, Z up, facing
+# -Y, boots on Z=0. Brown jerkin over a teal shirt; the long pole crosses the
+# body and carries a huge steel sickle with a red tassel, its flat side turned
+# to the sky. Only the boots reach below z .2.
+def teal(m) = m | mat("teal shirt", color=(.08,.68,.66), roughness=.85)
+def yoke(m) = m | mat("teal shirt", color=(.08,.68,.66), roughness=.85, faces="top")
+def jerkin(m) = m | mat("brown jerkin", color=(.62,.36,.18), roughness=.85)
+def cap(m) = m | mat("leather cap", color=(.7,.4,.2), roughness=.8)
+def rim(m) = m | mat("sheepskin rim", color=(1,.92,.72), roughness=.95, faces="sides")
+def leather(m) = m | mat("leather", color=(.42,.26,.17), roughness=.85)
+def belt(m) = m | mat("leather", color=(.42,.26,.17), roughness=.85, faces="sides")
+def skin(m) = m | mat("skin", color=(.97,.76,.6), roughness=.8)
+def steel(m) = m | mat("sickle steel", color=(.88,.93,1), metallic=.6, roughness=.3)
+def wood(m) = m | mat("pole", color=(.9,.7,.4), roughness=.75)
+def red(m) = m | mat("tassel", color=(.95,.14,.14), roughness=.8)
+def beard(m) = m | mat("chestnut moustache", color=(.45,.24,.14), roughness=.85)
+def dark(m) = m | mat("eye", color=(.24,.17,.2), roughness=.6)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__boots = leather(box(.15,.24,.21) | move(.1,-.05,.105) | add(box(.15,.24,.21) | move(-.1,.05,.105)))
+root__skirt = teal(cone(.29,.24,.18,segs=6) | scale(1,.88,1) | move(0,0,.29))
+# Squashed a little, only the shoulders face the sky (shirt); squashed flat,
+# only the upright ring is a side (belt): three colours on one shape.
+root__jerkin = belt(yoke(jerkin(revolve([(.26,.36),(.26,.43),(.23,.6),(.15,.76)],segs=6)) | scale(1,.88,.3)) | scale(1,1,1/15)) | scale(1,1,50)
+root__head = skin(cone(.145,.18,.24,segs=6) | move(0,-.02,.86))
+root__cap = rim(cap(revolve([(.212,-.03),(.212,.055),(0,.19)],segs=6)) | scale(1,1,.02)) | scale(1,1,50) | rot(-8,0,0) | move(0,.0,.95)
+root__flaps = cap(cone(.04,.1,.2,segs=3) | rot(0,-6,0) | move(.17,.0,.85) | mirror(x))
+root__eyes = dark(cone(.04,0,.03,segs=4) | rot(0,0,45) | rot(90,0,0) | move(.065,-.182,.89) | mirror(x))
+root__moustache = beard(extrude2d([(0,.03),(.14,-.05),(0,-.015),(-.14,-.05)],.14,.2) | rot(90,0,0) | move(0,-.02,.825))
+# Pole across the body, butt low behind one hip, hook high on the other side.
+root__pole = wood(limb(.036,.036,4,-.44,.17,.24,.42,-.31,1.07))
+root__sleeves = teal(limb(.1,.08,4,.17,-.01,.69,.3,-.18,.8) | add(limb(.1,.08,4,-.19,-.02,.68,-.22,-.04,.52)))
+root__hands = skin(box(.11,.11,.11) | rot(0,20,0) | move(.27,-.22,.93) | add(box(.11,.11,.11) | move(-.2,.02,.48)))
+root__hook = steel(extrude2d([(-.05,-.12),(-.07,.14),(.09,.4),(.37,.46),(.6,.29),(.68,.0),(.47,.22),(.23,.23),(.05,-.12)],-.024,.024) | rot(40,0,0) | rot(0,0,-14) | move(.43,-.32,1.08))
+root__tassel = red(cone(.12,0,.28,segs=5) | move(.36,-.28,.96))

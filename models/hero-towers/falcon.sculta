@@ -1,0 +1,34 @@
+# title 猎鹰 / Hunting Falcon
+# A hero's friend: a noble white falcon, .9 m from beak to tail. The body is
+# centred on the origin and flies towards -Y: white with pale blue shading, a
+# golden beak and a green hood ribbon that is tied behind the head and
+# streams back over the shoulders. Only the right wing is modelled: hinge at
+# the origin, long and pointed, spanning +X to .7, with a golden tip. The game
+# mirrors it and mounts both at (±.07, -.02, .06), which is (.07, .06, .02)
+# in the scene's axes.
+def white(m) = m | mat("falcon white", color=(.99,.98,.95), roughness=.75)
+def pale(m) = m | mat("falcon shade", color=(.7,.81,.95), roughness=.75)
+def gold(m) = m | mat("falcon gold", color=(1,.74,.2), metallic=.5, roughness=.4)
+def green(m) = m | mat("hood ribbon", color=(.08,.64,.34), roughness=.7)
+def dark(m) = m | mat("falcon eyes", color=(.2,.18,.3), roughness=.5)
+
+body__trunk = white(revolve([(0,0),(.075,.1),(.125,.28),(.1,.42),(0,.5)],segs=7) | rot(90,0,0) | move(0,.24,0))
+body__head = white(revolve([(0,0),(.1,.04),(.112,.11),(.07,.19),(0,.22)],segs=6) | rot(90,0,0) | move(0,-.17,.07))
+body__beak = gold(cone(.052,0,.13,segs=4) | rot(0,0,45) | rot(114,0,0) | move(0,-.41,.045))
+body__eyes = dark(cone(.05,.03,.03,segs=4) | rot(0,72,-20) | move(.092,-.315,.1) | mirror(x))
+body__glints = white(cone(.018,0,.014,segs=4) | rot(0,72,-20) | move(.108,-.328,.118) | mirror(x))
+body__hood = green(cone(.121,.104,.06,segs=6) | rot(90,0,0) | rot(-18,0,0) | move(0,-.195,.075))
+body__ribbons = green(sheet([[(.01,-.17,.18),(.06,.0,.2),(.1,.18,.17)],[(.07,-.17,.17),(.12,.0,.17),(.18,.16,.15)]],t=.014) | mirror(x))
+body__tail = pale(extrude2d([(-.05,.16),(.05,.16),(.12,.38),(0,.42),(-.12,.38)],-.01,.01))
+body__tailtip = gold(extrude2d([(-.105,.33),(.105,.33),(.13,.41),(0,.45),(-.13,.41)],-.016,.016))
+body__feet = gold(cone(.035,0,.12,segs=4) | rot(-70,0,0) | move(.055,.08,-.1) | mirror(x))
+# Right wing: flight feathers with a notched edge, a white arm on top and a
+# golden tip that wraps around both.
+wing__long = pale(extrude2d([(-.05,-.08),(.2,-.17),(.38,-.15),(.68,.08),(.52,.05),(.5,.11),(.38,.07),(.34,.14),(.22,.1),(.16,.17),(-.05,.13)],-.01,.004))
+wing__arm = white(extrude2d([(-.05,-.075),(.2,-.165),(.38,-.145),(.5,-.05),(.3,.0),(.14,.07),(-.05,.08)],.004,.024))
+wing__tip = gold(extrude2d([(.4,-.14),(.7,.09),(.51,.03),(.46,-.03)],-.016,.03))
+# Preview only: both wings at the hinge, tips raised a little.
+def mount(m) = m | rot(0,-12,0) | move(.07,-.02,.06) | mirror(x)
+preview__long = mount(wing__long)
+preview__arm = mount(wing__arm)
+preview__tip = mount(wing__tip)

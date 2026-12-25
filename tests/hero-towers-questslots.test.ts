@@ -47,7 +47,7 @@ test('side quests and trials restore their own field and reject changed IDs, mod
   for (const q of QUESTS) {
     const e = new CheckpointEngine(questLevel(q), 42, { tech, hero: { id: 'ranger', xp: 46700 } })
     assert.equal(e.maxLives, q.lives)
-    assert.equal(e.gold, q.gold)
+    assert.equal(e.gold, Math.round(q.gold * 1.25 / 10) * 10)
     const bot = new Bot(e)
     const target = Math.max(3, ...e.level.events.map(ev => ev.wave))
     while (e.time < 280 && e.phase !== 'lost' && e.phase !== 'won' && e.wave < target) {
@@ -126,4 +126,5 @@ test('quest victories retain zero stars and personal bests without changing camp
   assert.equal(nextStoryLevel(readQuestStars()), 1)
   assert.equal(storage.getItem('pixel-repair-lab:minigames:hero-towers:cleared'), null)
   assert.equal(storage.getItem('pixel-repair-lab:minigames:hero-towers:stars'), null)
+  assert.equal(storage.getItem('pixel-repair-lab:minigames:hero-towers:medals'), null)
 })

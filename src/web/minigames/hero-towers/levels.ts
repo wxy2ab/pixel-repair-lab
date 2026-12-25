@@ -9,8 +9,10 @@ import type { SceneStyle, Site } from './scenery'
 import { SITE_BY_KEY } from './sites'
 import { paceWaves } from './pacing'
 import { isRival } from './rivals'
+import { isTrick } from './tricks'
 import { armiesOf, marshalRivals, RIVAL_START } from './rivalWaves'
-import { armyOf, climb, vigorOf } from './strength'
+import { ACT_START, actsOf, levy, muster, NEXT_TO, provision } from './acts'
+import { armyOf, bossHealth, climb, lastStand, MASS, vigorOf } from './strength'
 import { isTiny, roleOf, THREAT, type Role } from './threat'
 import { TOWER_ORDER } from './towers'
 import { WONDERS } from './wonders'
@@ -347,7 +349,7 @@ function buildWaves(n: number, flavour: Record<string, number>, bossPlan: BossPl
   const count = waveCount(n)
   // Commanders have a dedicated formation. Keep them out of the automatic
   // debut groups, particularly when reconstructing a pre-tactics save.
-  const unlocked = Object.keys(ENEMY_UNLOCK).filter(k => ENEMY_UNLOCK[k] <= n && !HORDE_COMMANDERS.includes(k) && !SPECIALISTS.includes(k) && !isRival(k))
+  const unlocked = Object.keys(ENEMY_UNLOCK).filter(k => ENEMY_UNLOCK[k] <= n && !HORDE_COMMANDERS.includes(k) && !SPECIALISTS.includes(k) && !isRival(k) && !isTrick(k))
   // Splash counters take existing marching slots after the wave budget and reserves are final.
   const newest = unlocked.filter(k => ENEMY_UNLOCK[k] === n && !ENEMIES[k].absorb && !ENEMIES[k].ward)
   let early = false
@@ -746,10 +748,13 @@ const cache = new Map<string, LevelDef>()
 export function clearLevelCache() {
   cache.clear()
 }
-export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = false, antiSplash = !legacy, tactics = antiSplash, duels = tactics, reinforced = duels, paced = reinforced, rivals = paced): LevelDef {
-  // Below the first rival nothing changes, and a battle saved there is the same under either rule.
+export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = false, antiSplash = !legacy, tactics = antiSplash, duels = tactics, reinforced = duels, paced = reinforced, rivals = paced, staged = rivals): LevelDef {
+  // The last switch stands for all of the current rules. Those that concern the heroes and the troops hold on every level.
+  const veterans = staged
+  // Below the first rival nothing changes, and a battle saved there is the same under either rule. The same goes for acts.
   rivals &&= n >= RIVAL_START
-  const key = n + ':' + difficulty + (legacy ? ':legacy' : '') + (antiSplash ? '' : ':original') + (tactics ? ':tactics' : '') + (duels ? ':duels' : '') + (reinforced ? ':reinforced' : '') + (paced ? ':paced' : '') + (rivals ? ':rivals' : '')
+  staged &&= rivals && n >= ACT_START
+  const key = n + ':' + difficulty + (legacy ? ':legacy' : '') + (antiSplash ? '' : ':original') + (tactics ? ':tactics' : '') + (duels ? ':duels' : '') + (reinforced ? ':reinforced' : '') + (paced ? ':paced' : '') + (rivals ? ':rivals' : '') + (staged ? ':acts' : '') + (veterans ? ':veterans' : '')
   const hit = cache.get(key)
   if (hit) return hit
   const tune = DIFFICULTIES[difficulty]
@@ -780,7 +785,7 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = 
   // New battles on hard and expert are normal's, with a few more enemies who are all tougher. DIFFICULTY_TUNE set in at
   // full from the first waves, so the opening was the hardest part of a level and its last waves the easiest.
   const veteran = paced ? 1 : veteranFactor(n, difficulty, legacy)
-  const army = paced ? armyOf(n, difficulty, rivals) : tune
+  const army = paced ? armyOf(n, difficulty, rivals, veterans) : tune
   const density = (legacy ? LEGACY_OPENING.density[n - 1] : undefined) ?? LEVEL_TUNE[n - 1] ?? 1
   const tuneF = density * roadFactor(map) * veteran
   const airdrops = AIRDROP_LEVELS.has(n)
@@ -807,31 +812,39 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = 
     const front = wave.groups.filter(g => roleOf(g.kind) === 'heavy')
     return Math.max(0, ...front.map(g => g.delay)) + .5
   })
-  if (rivals) marshalRivals(waves, n)
-  if (paced) {
+  const acts = staged ? actsOf(n, waves.length) : undefined
+  if (acts) muster(waves, n, acts)
+  else if (rivals) marshalRivals(waves, n)
+  const hpMul = hpMultiplier(n) * veteran, bountyMul = (1 + .025 * (effective(n) - 1)) * tune.bounty
+  // With acts the purse sets the size and the toughness of every wave.
+  const near = acts && NEXT_TO[difficulty], beside = near && getLevel(n, near, legacy, antiSplash, tactics, duels, reinforced, paced, rivals, veterans).waves
+  const purse = acts ? provision(waves, n, difficulty, acts, { hpMul, bountyMul, crowd: tuneF, lanes: map.lanes }, beside) : 0
+  if (paced && !acts) {
+    if (veterans) levy(waves, MASS[n - 1] ?? 1, tuneF, n)
     paceWaves(waves, n)
-    const vigor = vigorOf(n, difficulty)
+    const vigor = vigorOf(n, difficulty, veterans)
     if (vigor !== 1) waves.forEach((wave, i) => { wave.vigor = Math.round(climb(vigor, i + 1, count) * 1000) / 1000 })
   }
+  const ground = roadFactor(map) / (1 + BOSS_LANE_TAX * (spread - 1))
   // A little more opening room before the crow swarm and the massed boar charge.
   const supplies = (tactics ? n === 47 ? 20 : n === 64 ? 40 : 0 : 0) + (duels ? ROAD_SUPPLIES[n] ?? 0 : 0)
   const level: LevelDef = {
     ...(legacy && { legacy: true }),
-    antiSplash, tactics, duels, reinforced, paced, ...(rivals && { rivals, armies: armiesOf(n) }),
+    antiSplash, tactics, duels, reinforced, paced, ...(rivals && { rivals, armies: acts ? [...new Set(acts.map(act => act.rival))] : armiesOf(n) }), ...(acts && { acts }), ...(veterans && { veterans }),
     number: n,
     title: tx(`${chapter.name.zh} · ${stage.name.zh}`, `${chapter.name.en} · ${stage.name.en}`),
     difficulty,
     region,
     map,
     waves,
-    gold: Math.round((250 + 14 * Math.round(effective(n)) + (map.lanes - 1) * 80 + map.caves.length * 60 + supplies) * tune.gold / 5) * 5
+    gold: purse || Math.round((250 + 14 * Math.round(effective(n)) + (map.lanes - 1) * 80 + map.caves.length * 60 + supplies) * tune.gold / 5) * 5
       + (reinforced ? REINFORCEMENT_SUPPLIES[n] ?? 0 : 0),
     lives: tune.lives,
     towers: TOWER_ORDER.filter(k => TOWER_UNLOCK[k] <= n),
-    hpMul: hpMultiplier(n) * veteran,
-    bossHpMul: tuneF / (1 + BOSS_LANE_TAX * (spread - 1)),
-    finalHpMul: legacy ? undefined : duels ? DUEL_HEALTH[n] ?? FINALE[n] : FINALE[n],
-    bountyMul: (1 + .025 * (effective(n) - 1)) * tune.bounty,
+    hpMul,
+    bossHpMul: veterans ? bossHealth(n, ground) : tuneF / (1 + BOSS_LANE_TAX * (spread - 1)),
+    finalHpMul: legacy ? undefined : veterans ? lastStand(n) : duels ? DUEL_HEALTH[n] ?? FINALE[n] : FINALE[n],
+    bountyMul,
     crowd: tuneF,
     dmgMul: tune.dmg,
     repairCost: Math.round((50 + 3.2 * effective(n)) / 5) * 5,

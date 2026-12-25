@@ -1,5 +1,6 @@
 import { BOSSES } from './bosses'
 import { RIVAL_UNLOCK, RIVALS } from './rivals'
+import { TRICK_UNLOCK, TRICKS } from './tricks'
 import { tx, type EnemyDef } from './types'
 
 // Base values are for level 1. Each level multiplies health and bounty, and
@@ -80,7 +81,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
     blurb: tx('边走边召唤亡骨兵，拖得越久骷髅越多。', 'Raises skeletons as it walks. The longer it lives, the more bones.') }),
   hurler: e({ id: 'hurler', name: tx('投掷巨人', 'Imp Hurler'), model: 'hurler', scale: 1, hp: 480, speed: .6, armor: .25, mr: .15,
     bounty: 30, lives: 3, dmg: [14, 22], interval: 1.5, hurl: { kind: 'imp', count: 1, cd: 4.5, ahead: 6 }, traits: ['thrower', 'tank'], height: 2.05,
-    blurb: tx('把背篓里的小鬼扔到前方的路上，小鬼跑得飞快。', 'Throws imps from its basket far ahead along the road. Imps are fast.') }),
+    blurb: tx('把背篓里的六个小鬼一个个扔到前方的路上，小鬼跑得飞快。', 'Throws the six imps in its basket far ahead along the road, one by one. Imps are fast.') }),
   imp: e({ id: 'imp', name: tx('飞掷小鬼', 'Hurled Imp'), model: 'imp', scale: 1, hp: 30, speed: 2.2, armor: 0, mr: 0,
     bounty: 2, lives: 1, dmg: [2, 3], interval: .7, traits: ['fast', 'swarm'], height: .55,
     blurb: tx('被投掷巨人扔到前方的小鬼，落地就冲向城门。城门附近留一座塔接住它们。', 'Thrown far ahead by the hurler, it sprints for the gate. Keep a tower near the castle to catch it.') }),
@@ -163,6 +164,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
 
   // Every chapter brings its own bosses; see bosses.ts.
   ...RIVALS,
+  ...TRICKS,
   ...BOSSES,
 }
 
@@ -176,6 +178,7 @@ export const ENEMY_UNLOCK: Record<string, number> = {
   absorbguard: 17, wardweaver: 33, windbanner: 37, tidepriest: 49, stormchief: 61,
   ironvanguard: 6, hexhunter: 15, cloudlancer: 27, siegecaller: 41, duskmarshal: 57,
   ...RIVAL_UNLOCK,
+  ...TRICK_UNLOCK,
 }
 
 export const TRAIT_TEXT: Record<string, { zh: string; en: string }> = {

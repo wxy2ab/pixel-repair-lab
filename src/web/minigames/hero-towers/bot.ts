@@ -1,9 +1,11 @@
 // The autopilot: tests and balance scripts use it to prove that every level can be won with ordinary play (build,
 // upgrade, repair pads, raise the hero's walls and use hero skills), and players can hand it the whole game, only
 // the towers, or only the hero.
+import { actIndex } from './acts'
 import { Engine, projectOnPath, samplePath, type EngineOptions, type Tower } from './engine'
 import { ENEMIES } from './enemies'
 import { BARRIERS, dragonCost, HERO_SKILLS, MAX_BARRIERS, type BarrierKind, type HeroSkillId } from './hero'
+import { standing } from './hosts'
 import { getLevel } from './levels'
 import { TOWERS } from './towers'
 import type { Difficulty, LevelDef, TowerKind } from './types'
@@ -24,7 +26,8 @@ export interface BotResult {
 /** What the autopilot looks after: everything, only towers (with pads and jams), or only the hero (with walls). */
 export type BotMode = 'all' | 'towers' | 'hero'
 /** Skills worth points first: damage the hero aims, then crowd control, summons, then the rest. */
-const SKILL_PRIORITY: Record<string, number> = { strike: 0, chain: 0, line: 1, nova: 1, zone: 2, summon: 3, turret: 3, mark: 4, warp: 4, rally: 4, overclock: 4, dragon: 5 }
+const SKILL_PRIORITY: Record<string, number> = { strike: 0, chain: 0, line: 1, nova: 1, zone: 2, summon: 3, turret: 3, mark: 4, warp: 4, rally: 4, overclock: 4, dragon: 5,
+  charge: 1, stampede: 0, patrol: 0, flash: 0, freeze: 1, gale: 1, mines: 1, lances: 1, fate: 1, detonate: 2, convert: 2, falcon: 2, bulwark: 2, risen: 3, gate: 3, bear: 3, hymn: 3 }
 
 export class Bot {
   mode: BotMode = 'all'
@@ -33,6 +36,12 @@ export class Bot {
   private thinkT = 0
   /** Gold put aside for the next wall. */
   protected reserve = 0
+  /** Seconds between two war orders. Whoever has quick hands beats this easily. */
+  protected beat = 4
+  /** Most towers it refits for the next host. */
+  protected swaps = 4
+  private drumT = 0
+  private regrouped = -1
   private flyers: boolean
   private airShare: number
 
@@ -85,7 +94,14 @@ export class Bot {
   }
 
   private nextKind(): TowerKind {
-    const built = this.engine.towers.filter(Boolean) as Tower[]
+    const e = this.engine, built = e.towers.filter(Boolean) as Tower[]
+    // With a host on the road the next tower is the next one in the list that it cannot shrug off.
+    const host = e.level.acts?.[actIndex(e.level.acts, Math.min(e.wave, e.waveCount - 1))].host
+    if (host) {
+      const good = this.plan.filter(k => standing(host, k) === 'answer')
+      const many = (kind: TowerKind) => built.filter(t => t.kind === kind).length
+      if (good.length) return good.reduce((a, b) => (many(b) < many(a) ? b : a))
+    }
     const air = built.filter(t => ANTI_AIR.includes(t.kind)).length
     if (this.flyers && built.length >= 2 && air < Math.ceil(built.length * this.airShare)) {
       const options = this.plan.filter(k => ANTI_AIR.includes(k))
@@ -104,7 +120,11 @@ export class Bot {
     if (towers) this.clearJams()
     if (hero) this.fortify()
     else this.reserve = 0
-    if (towers) this.spend()
+    if (towers) {
+      if (e.truce && this.regrouped !== e.wave) { this.regrouped = e.wave; this.regroup() }
+      this.spend()
+      if (e.drums && (this.drumT -= .5) <= 0) this.drum()
+    }
     if (hero) { if (e.wonder) this.tend(); if (!e.wonder?.job) this.heroic() }
     if (this.mode !== 'all') return
     if (e.phase === 'prep' && e.towers.some(Boolean)) e.callWave()
@@ -122,6 +142,32 @@ export class Bot {
     })
   }
 
+  /** While both sides change their guard: the towers the next host shrugs off make way for some it cannot, best for those
+   * that also serve against whoever comes later. */
+  protected regroup() {
+    const e = this.engine, [act, ...later] = e.level.acts!.slice(e.truce!.act), { host } = act
+    const built = () => e.towers.filter(t => t && !t.neutral) as Tower[]
+    const weak = built().filter(t => standing(host, t.kind) === 'blunt').sort((a, b) => b.paid - a.paid)
+    const lasts = (kind: TowerKind) => later.filter(next => standing(next.host, kind) === 'answer').length
+    for (const t of weak.slice(0, this.swaps)) {
+      // One team of soldiers stays on the road, and no sort of tower takes over.
+      if (t.stats.soldiers && built().filter(o => o.stats.soldiers).length < 2) continue
+      const many = (kind: TowerKind) => built().filter(o => o.kind === kind).length
+      const [kind] = this.engine.level.towers.filter(k => standing(host, k) === 'answer' && many(k) < 3).sort((a, b) => many(a) - many(b) || lasts(b) - lasts(a))
+      if (kind) e.refit(t.id, kind)
+    }
+  }
+  /** Gives the war order that catches most enemies, as long as it is worth the breath. */
+  private drum() {
+    const e = this.engine
+    let best: TowerKind | null = null, most = 3.5
+    for (const [kind, left] of e.drums!) {
+      const load = left > 0 ? 0 : e.captain(kind)?.load ?? 0
+      if (load > most) { best = kind; most = load }
+    }
+    if (best && e.warOrder(best)) this.drumT = this.beat
+  }
+
   protected spend() {
     const e = this.engine
     const gold = () => e.gold - this.reserve
@@ -129,7 +175,9 @@ export class Bot {
       const built = e.towers.filter(Boolean) as Tower[]
       const free = this.padOrder.filter(i => !e.towers[i] && e.padState[i] === 'open')
       const usable = e.padState.filter(st => st === 'open' || st === 'ruined').length
-      const wantTowers = Math.min(usable, 3 + Math.ceil(e.wave * .75))
+      // A battle in acts starts with a full purse, so there the gold decides how many towers go up.
+      const wealth = e.level.acts ? (e.gold + built.reduce((n, t) => n + t.paid, 0)) / 360 : 0
+      const wantTowers = Math.min(usable, Math.max(3 + Math.ceil(e.wave * .75), Math.floor(wealth)))
       // Rebuild a ruined pad once the open ones are taken, or when it is one of the best spots and gold allows.
       const ruined = this.padOrder.find(i => e.padState[i] === 'ruined')
       if (ruined !== undefined && (free.length === 0 || this.padOrder.indexOf(ruined) < 4) && built.length >= Math.min(3, wantTowers)
@@ -212,7 +260,7 @@ export class Bot {
   private heroic() {
     const e = this.engine
     const h = e.hero
-    const skills = [...h.def.skills].sort((a, b) => SKILL_PRIORITY[HERO_SKILLS[a].effect.kind] - SKILL_PRIORITY[HERO_SKILLS[b].effect.kind])
+    const skills = [...e.kit].sort((a, b) => SKILL_PRIORITY[HERO_SKILLS[a].effect.kind] - SKILL_PRIORITY[HERO_SKILLS[b].effect.kind])
     for (const id of skills) {
       while (h.points > 0 && (h.ranks[id] ?? 0) < HERO_SKILLS[id].maxRank && e.upgradeHeroSkill(id)) { /* spend */ }
     }
@@ -245,7 +293,8 @@ export class Bot {
       const road = projectOnPath(e.paths[front.path], front.x, front.z)
       return samplePath(e.paths[front.path], Math.min(e.paths[front.path].length - 1, road.along + 2))
     }
-    for (const id of h.def.skills) {
+    const close = (r: number) => alive.filter(x => Math.hypot(x.x - h.unit.x, x.z - h.unit.z) < r)
+    for (const id of e.kit) {
       if (!e.skillReady(id)) continue
       const fx = HERO_SKILLS[id].effect
       switch (fx.kind) {
@@ -282,6 +331,55 @@ export class Bot {
           break
         case 'warp':
           if (boss || alive.length >= 20) e.castSkill(id)
+          break
+        case 'charge':
+          // It ends in the middle of them, so not with one foot in the grave.
+          if (count >= 3 && !cluster.def.flying && h.unit.hp > h.unit.maxHp * .35 && Math.hypot(cluster.x - h.unit.x, cluster.z - h.unit.z) < fx.len + .5) e.castSkill(id, cluster.x, cluster.z)
+          break
+        case 'bulwark':
+          if (close(fx.r + 2).filter(x => !x.def.flying).length >= 5 || (h.unit.hp < h.unit.maxHp * .4 && close(2.5).length)) e.castSkill(id)
+          break
+        case 'flash':
+          if (close(fx.reach).length >= 4 || (lead && close(fx.reach).includes(lead))) e.castSkill(id)
+          break
+        case 'detonate':
+          if (alive.filter(x => x.burnT > .5).length >= 5 || (lead && lead.burnT > .5)) e.castSkill(id)
+          break
+        case 'gale':
+          if (close(7).length >= 4 || (lead && close(7).includes(lead))) e.castSkill(id)
+          break
+        case 'falcon':
+          if (boss || alive.filter(x => x.def.flying).length >= 3 || alive.length >= 12) e.castSkill(id)
+          break
+        case 'freeze':
+          if (count >= 4) e.castSkill(id, cluster.x, cluster.z)
+          break
+        case 'gate':
+          if (progress > .6 && !front.def.flying && alive.length >= 4) { const p = ahead(); e.castSkill(id, p.x, p.z) }
+          break
+        case 'mines':
+          if (progress > .35 && !front.def.flying) { const p = ahead(); e.castSkill(id, p.x, p.z) }
+          break
+        case 'convert': case 'risen':
+          if (count >= 4 && !cluster.def.flying) e.castSkill(id, cluster.x, cluster.z)
+          break
+        case 'hymn':
+          if (e.units.filter(a => !a.dead && Math.hypot(a.x - h.unit.x, a.z - h.unit.z) < fx.r).length >= 3 && close(fx.r + 1).length >= 4) e.castSkill(id, h.unit.x, h.unit.z)
+          break
+        case 'stampede': case 'patrol':
+          if (count >= 4 || (lead && fx.kind === 'patrol')) {
+            const road = projectOnPath(e.paths[cluster.path], cluster.x, cluster.z), p = samplePath(e.paths[cluster.path], Math.min(e.paths[cluster.path].length - 1, road.along + 3))
+            e.castSkill(id, p.x, p.z)
+          }
+          break
+        case 'bear':
+          if (h.unit.engaged.length && (alive.length >= 8 || boss)) e.castSkill(id)
+          break
+        case 'lances':
+          if (boss || alive.length >= 6) e.castSkill(id)
+          break
+        case 'fate':
+          if (count >= 4) e.castSkill(id, cluster.x, cluster.z)
           break
         case 'dragon':
           if ((boss || alive.length >= 12) && e.gold >= dragonCost(h.ranks.dragon ?? 1) + (this.mode === 'all' ? 120 : 0)) e.castSkill(id)

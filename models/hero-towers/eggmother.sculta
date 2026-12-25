@@ -1,0 +1,44 @@
+# title 负卵虫母 / Brood Beetle
+# Broad crimson beetle carrying her brood, 1.10 m to the top of the highest
+# egg. Metres, Z up, facing -Y, feet on Z=0. Six pale green eggs sit in a
+# cluster on her back and glow from above; golden stripes run down the shell
+# between them and a golden rim goes around it. Legs leave the body at |x| .4
+# and end at |x| .78. The joint `egg` is one egg laid on the ground, .4 high,
+# in a crimson splash .48 across.
+def crimson(m) = m | mat("brood shell", color=(.86,.1,.2), metallic=.4, roughness=.4)
+def wine(m) = m | mat("brood shell shade", color=(.56,.07,.2), roughness=.6)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def egg(m) = m | mat("egg shell", color=(.7,.96,.6), roughness=.5)
+def glow(m) = m | mat("egg glow", color=(.72,1,.5), emissive=(.1,.4,.08), faces="top")
+def eye(m) = m | mat("beetle eyes", color=(1,.95,.7), roughness=.4)
+def dark(m) = m | mat("beetle pupils", color=(.22,.1,.18), roughness=.5)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__rim = gold(cone(.6,.62,.08,segs=8) | rot(0,0,22.5) | scale(.92,1.08,1) | move(0,.08,.26))
+root__shell = crimson(revolve([(.57,.0),(.5,.2),(.3,.36),(0,.42)],segs=8) | rot(0,0,22.5) | scale(.92,1.08,1) | move(0,.08,.28))
+root__stripe = gold(extrude2d([(-.555,.012),(-.5,.215),(-.3,.38),(.3,.38),(.5,.215),(.555,.012)],-.035,.035) | rot(90,0,90) | move(0,.08,.28))
+root__stripes = gold(extrude2d([(-.5,.0),(-.44,.17),(-.2,.33),(.2,.33),(.44,.17),(.5,.0)],-.03,.03) | rot(90,0,90) | rot(0,24,0) | move(.27,.08,.26) | mirror(x))
+root__head = wine(cone(.27,.18,.24,segs=6) | rot(90,0,0) | scale(1.1,1,.9) | move(0,-.62,.32))
+root__eyes = eye(revolve([(0,-.1),(.115,0),(0,.1)],segs=6) | move(.17,-.68,.45) | mirror(x))
+root__pupils = dark(cone(.055,0,.04,segs=4) | rot(64,0,16) | move(.19,-.755,.485) | mirror(x))
+root__jaws = gold(limb(.08,0,4,.15,-.72,.24,.05,-1.0,.2) | mirror(x))
+root__feelers = gold(limb(.035,.02,3,.08,-.68,.5,.3,-.98,.72) | mirror(x))
+def leg(py,ky,fy) = sweep([(-.07,-.05),(.07,-.05),(0,.08)],[(.36,py,.24),(.64,ky,.4),(.8,fy,.025)],scale_end=.5)
+root__legs = wine(leg(-.28,-.42,-.56) | add(leg(.1,.1,.12)) | add(leg(.44,.6,.78)) | mirror(x))
+# Eggs: shaded shells whose caps glow. Five lean outwards around the sixth.
+def ovum(px,py,pz,a,b) = glow(egg(revolve([(0,-.2),(.185,-.04),(.15,.14),(0,.25)],segs=6))) | rot(a,b,0) | move(px,py,pz)
+root__eggA = ovum(0,.08,.86,0,0)
+root__eggB = ovum(0,-.27,.72,24,0)
+root__eggC = ovum(.31,-.04,.74,8,24)
+root__eggD = ovum(-.31,-.04,.74,8,-24)
+root__eggE = ovum(.2,.38,.73,-22,14)
+root__eggF = ovum(-.2,.38,.73,-22,-14)
+
+# The egg on the ground sits in a splash of crimson and wears two spots, so that it stands out on grass and on stone.
+egg__shell = glow(egg(revolve([(0,.01),(.15,.035),(.18,.16),(.125,.31),(0,.4)],segs=6)))
+egg__splash = crimson(cone(.24,.165,.08,segs=6) | rot(0,0,30) | move(0,0,.04))
+def spot(r,a) = cone(r,0,.024,segs=4) | rot(0,70,0) | move(.148,0,.215) | rot(0,0,a)
+egg__spots = crimson(spot(.055,-90) | add(spot(.055,150)))

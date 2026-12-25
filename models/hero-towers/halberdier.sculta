@@ -1,0 +1,55 @@
+# title 斩马戟卫 / Horse-Cutter Halberdier
+# Guardsman in lacquered purple scale armour, 1.65 m to the arch of the two
+# pheasant feathers on his helmet. Metres, Z up, facing -Y, boots on Z=0.
+# Tiers of scales edged with gold and, held across the body, a halberd whose
+# crescent blade is wider than his shoulders, its head out at +X. The feathers
+# sweep up and back in two long arcs, barred cream and russet, and are what
+# the high camera sees first. Below z .26 there are only boots.
+def purple(m) = m | mat("lacquer purple", color=(.56,.2,.76), roughness=.4)
+def lilac(m) = m | mat("lacquer purple lit", color=(.74,.38,.95), roughness=.4)
+def plum(m) = m | mat("lacquer purple shade", color=(.4,.12,.55), roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def steel(m) = m | mat("steel", color=(.88,.93,1), metallic=.6, roughness=.3)
+def red(m) = m | mat("lacquered pole", color=(.86,.17,.15), roughness=.5)
+def cream(m) = m | mat("pheasant feather", color=(1,.91,.68), roughness=.85)
+def russet(m) = m | mat("pheasant feather bar", color=(.93,.4,.12), roughness=.85)
+def skin(m) = m | mat("skin", color=(.98,.76,.58), roughness=.8)
+def dark(m) = m | mat("beard", color=(.26,.16,.24), roughness=.7)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__boots = plum(box(.19,.3,.31) | rot(0,0,8) | move(.16,-.02,.155) | mirror(x))
+# Skirts of scales, each over a golden hem.
+def ring(r0,r1,h,pz) = cone(r0,r1,h,segs=6) | scale(1,.88,1) | move(0,.01,pz)
+root__hemA = gold(ring(.49,.46,.07,.295))
+root__tierA = purple(ring(.47,.35,.26,.43))
+root__hemB = gold(ring(.43,.4,.06,.536))
+root__tierB = lilac(ring(.41,.29,.22,.65))
+root__chest = purple(cone(.29,.36,.3,segs=5) | rot(0,0,-90) | scale(1,.8,1) | move(0,.01,.87))
+# Square shoulder guards.
+def guard(r0,r1,h,out) = cone(r0,r1,h,segs=4) | rot(0,0,45) | move(0,0,out) | rot(0,36,0) | move(.33,.01,.9) | mirror(x)
+root__rims = gold(guard(.26,.24,.05,.02))
+root__guards = lilac(guard(.235,.12,.17,.12))
+# Head with beard and helmet.
+root__head = skin(cone(.2,.23,.22,segs=4) | rot(0,0,45) | move(0,-.02,1.12))
+root__beard = dark(extrude2d([(-.15,.06),(.15,.06),(.05,-.2),(-.05,-.2)],0,.08) | rot(90,0,0) | rot(-10,0,0) | move(0,-.13,1.05))
+root__eyes = dark(extrude2d([(.02,-.025),(.11,-.02),(.115,.035)],0,.03) | rot(90,0,0) | move(0,-.17,1.15) | mirror(x))
+root__brim = gold(cone(.28,.26,.06,segs=6) | rot(6,0,0) | move(0,-.02,1.225))
+root__helmet = purple(revolve([(.24,0),(.21,.14),(0,.27)],segs=6) | move(0,-.01,1.235))
+root__knob = gold(cone(.07,0,.17,segs=4) | move(0,-.01,1.53))
+# Feathers in four bars from a to b, u and v wide to either side.
+def bar(ax,ay,az,bx,by,bz,u,v) = sheet([[(ax-u*.86,ay+u*.5,az),(ax+u*.86,ay-u*.5,az)],[(bx-v*.86,by+v*.5,bz),(bx+v*.86,by-v*.5,bz)]],t=.022) | mirror(x)
+root__quills = cream(limb(.035,.062,3,.1,-.04,1.36,.195,.13,1.605) | mirror(x))
+root__bars = russet(bar(.185,.11,1.6,.33,.36,1.64,.064,.078))
+root__plumes = cream(bar(.325,.35,1.645,.46,.6,1.5,.075,.064))
+root__tips = russet(limb(.07,0,4,.45,.58,1.51,.54,.86,1.2) | mirror(x))
+# Halberd held across the body, spear point up at +X.
+def hold(m) = m | rot(0,50,0) | rot(-14,0,0) | move(.03,-.42,.76)
+root__pole = red(hold(cyl(.036,1.66,segs=3) | move(0,0,.1)))
+root__crescent = steel(hold(extrude2d([(-.02,1.09),(.18,1.03),(.32,.84),(.32,.56),(.18,.37),(-.02,.31),(.12,.5),(.15,.7),(.12,.9)],-.024,.024) | rot(90,0,0)))
+root__point = steel(hold(cone(.08,0,.32,segs=4) | move(0,0,1.03)))
+root__socket = gold(hold(box(.22,.08,.1) | move(.05,0,.7)))
+root__arms = purple(limb(.11,.09,4,.42,.01,.92,.3,-.35,.95) | add(limb(.11,.09,4,-.42,.01,.9,-.33,-.42,.54)))
+root__hands = skin(box(.14,.14,.14,at=[(.26,-.37,.95),(-.33,-.49,.47)]))

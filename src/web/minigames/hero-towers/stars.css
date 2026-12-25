@@ -1,0 +1,35 @@
+/* Stars in the colours of the difficulty they were earned on. */
+.ht-star { display: block; width: 1em; height: 1em; overflow: visible; flex: none; }
+.ht-star-rim { fill: #5b2f12; stroke: #5b2f12; stroke-width: 9; stroke-linejoin: round; }
+.ht-star-shine { fill: none; stroke: #ffffffb0; stroke-width: 3; stroke-linejoin: round; }
+/* Easy: nothing but the outline, light on a dark edge so it reads on parchment and on the night-blue cards alike. */
+.ht-star[data-tier=easy] .ht-star-rim { fill: none; stroke: #50311c; stroke-width: 19; }
+.ht-star-line { fill: none; stroke: #fff3d1; stroke-width: 9; stroke-linejoin: round; }
+.ht-star[data-tier=hard] .ht-star-rim { fill: #33155c; stroke: #33155c; }
+.ht-star[data-tier=hard] .ht-star-shine { stroke: #ffffffd9; }
+/* Expert: the gem in a golden setting with a pearl between every two points. */
+.ht-star-setting { fill: #ffd45e; stroke: #6d3a08; stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
+.ht-star-bed { fill: #34105f; stroke: #fff4bd; stroke-width: 2.5; stroke-linejoin: round; }
+.ht-star-pearl { fill: #fffbe6; stroke: #a8640e; stroke-width: 2; }
+.ht-star[data-tier=expert] .ht-star-shine { stroke-width: 2; }
+.ht-star[data-tier=none] circle { fill: #00000038; stroke: #ffffff5c; stroke-width: 4; }
+
+.ht-star-row { display: inline-flex; align-items: center; gap: .14em; font-size: 1.25em; line-height: 1; letter-spacing: 0; }
+.ht-star-row .ht-star:not([data-tier=none]) { filter: drop-shadow(0 .06em .06em #0009); }
+.ht-star-row .ht-star[data-tier=expert] { filter: drop-shadow(0 0 .16em #ffcf57) drop-shadow(0 .06em .05em #0009); }
+
+/* The result card: they come down one after the other, and the finer ones catch the light. */
+.ht-star-row[data-pop] { font-size: clamp(38px, 12cqh, 62px); gap: .16em; }
+.ht-star-row[data-pop] span { animation: ht-star-land .55s calc(var(--i) * .25s) cubic-bezier(.3, 1.6, .5, 1) backwards; }
+@keyframes ht-star-land { from { transform: scale(0) rotate(-40deg); opacity: 0; } }
+.ht-star-row[data-pop] :is([data-tier=hard], [data-tier=expert]) .ht-star-shine { animation: ht-star-shine 2.2s ease-in-out infinite alternate; }
+@keyframes ht-star-shine { to { stroke: #fff; stroke-width: 5; } }
+
+.ht-star-plate { display: flex; justify-content: center; gap: .08em; padding: .16em .34em; border-radius: 1em; line-height: 1; white-space: nowrap; pointer-events: none;
+  background: linear-gradient(#5a3a23f2, #38210ff2); border: 1px solid #c79a5d; box-shadow: 0 1px 3px #2b1204b8; }
+.ht-star-plate[data-plate=easy] { border-color: #fff3d1; }
+.ht-star-plate[data-plate=normal] { background: linear-gradient(#8f5b16, #5a340b); border-color: #ffd45e; box-shadow: 0 0 0 1px #6d3a08, 0 0 6px #ffc83fb0; }
+.ht-star-plate[data-plate=hard] { border: 1.5px solid transparent; box-shadow: 0 0 0 1px #2b1050, 0 0 6px #b98bffc0;
+  background: linear-gradient(#45207a, #251044) padding-box, linear-gradient(90deg, #ff5f7e, #ffc93d, #4fd06f, #46b8ff, #b07bff) border-box; }
+.ht-star-plate[data-plate=expert] { background: linear-gradient(#45207a, #1d0b38); border: 2px solid #ffd45e; box-shadow: 0 0 0 1px #6d3a08, 0 0 0 2px #fff0b5, 0 0 9px 2px #ffcf57d0; }
+@media (prefers-reduced-motion: reduce) { .ht-star-row[data-pop] :is(span, .ht-star-shine) { animation: none; } }

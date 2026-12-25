@@ -1,0 +1,35 @@
+# title 天蚕蛾 / Silk Moth
+# What comes out of the cocoon: a great moon-white moth, 1.8 m from wing tip
+# to wing tip, whose hind wings trail behind it in two long curling tails.
+# The body is centred on the origin and flies towards -Y: white fur and golden
+# feelers like feathers. Only the right wings are modelled, fore and hind in
+# one piece: hinge at the origin, spanning +X to .86, a golden front edge, on
+# each wing a turquoise eye under a golden crescent. The game mirrors them and
+# mounts both at (±.06, 0, .05), which is (.06, .05, 0) in the scene's axes.
+def moon(m) = m | mat("moth moonlight", color=(.97,.99,1), roughness=.9)
+def dew(m) = m | mat("moth dew", color=(.7,.93,.9), roughness=.9)
+def gold(m) = m | mat("moth gold", color=(1,.76,.2), metallic=.4, roughness=.45)
+def teal(m) = m | mat("moth turquoise", color=(.1,.82,.82), emissive=(.05,.55,.55))
+def fur(m) = m | mat("moth fur", color=(1,.97,.9), roughness=.95)
+def dark(m) = m | mat("moth eyes", color=(.17,.22,.42), roughness=.5)
+
+body__belly = fur(revolve([(0,0),(.06,.05),(.115,.2),(.1,.34),(0,.4)],segs=7) | rot(90,0,0) | move(0,.38,-.015))
+body__ruff = fur(revolve([(0,0),(.13,.04),(.15,.12),(.1,.22),(0,.25)],segs=7) | rot(90,0,0) | move(0,.08,.02))
+body__head = fur(revolve([(0,0),(.095,.04),(.09,.11),(0,.17)],segs=6) | rot(90,0,0) | move(0,-.15,.03))
+body__eyes = dark(cone(.05,.03,.05,segs=6) | rot(0,60,-20) | move(.085,-.25,.05) | mirror(x))
+body__feelers = gold(extrude2d([(.02,-.26),(.05,-.44),(.12,-.41),(.14,-.55),(.21,-.48),(.27,-.61),(.3,-.42),(.06,-.23)],0,.016) | rot(10,0,0) | move(0,0,.13) | mirror(x))
+wing__hind = dew(extrude2d([(-.04,.02),(.3,.0),(.52,.1),(.53,.27),(.4,.4),(.32,.58),(.36,.78),(.5,.95),(.33,.92),(.2,.76),(.2,.54),(.16,.38),(.02,.28),(-.04,.16)],-.026,-.012))
+wing__fore = moon(extrude2d([(-.04,-.1),(.24,-.29),(.55,-.4),(.84,-.37),(.72,-.2),(.7,-.02),(.52,.09),(.24,.13),(-.04,.08)],-.006,.012))
+wing__edge = gold(extrude2d([(-.04,-.12),(.24,-.31),(.55,-.42),(.86,-.38),(.56,-.36),(.26,-.25),(-.04,-.06)],-.012,.022))
+wing__crescent = gold(extrude2d([(.35,-.13),(.38,-.22),(.48,-.27),(.58,-.22),(.62,-.13),(.56,-.185),(.485,-.21),(.41,-.185)],.012,.026))
+wing__eye = teal(cyl(.082,.014,segs=8,at=(.485,-.115,.018)))
+wing__hindeye = teal(cyl(.066,.014,segs=7,at=(.345,.215,-.006)))
+wing__hindcrescent = gold(extrude2d([(.235,.18),(.265,.12),(.345,.09),(.43,.12),(.455,.19),(.41,.155),(.345,.135),(.28,.155)],-.012,.0))
+def mount(m) = m | rot(0,-12,0) | move(.06,0,.05) | mirror(x)
+preview__hind = mount(wing__hind)
+preview__fore = mount(wing__fore)
+preview__edge = mount(wing__edge)
+preview__crescent = mount(wing__crescent)
+preview__eye = mount(wing__eye)
+preview__hindeye = mount(wing__hindeye)
+preview__hindcrescent = mount(wing__hindcrescent)

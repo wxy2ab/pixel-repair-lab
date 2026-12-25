@@ -1,0 +1,31 @@
+# title 黏液蜗牛 / Slime Snail
+# Big snail, 1.15 m to the tip of its tall spiral shell. Metres, Z up, facing
+# -Y, the foot flat on Z=0, 1.6 m from the feelers to the tail. A cream cone
+# with one thick turquoise whorl wound round it three times stands on a long
+# soft body in dusty rose with two eye stalks and a smile.
+def pink(m) = m | mat("snail body", color=(.8,.46,.54), roughness=.5)
+def sole(m) = m | mat("snail sole", color=(1,.68,.82), roughness=.5)
+def teal(m) = m | mat("snail whorls", color=(.08,.74,.72), roughness=.5)
+def cream(m) = m | mat("snail shell", color=(1,.95,.78), roughness=.6)
+def white(m) = m | mat("snail eyes", color=(1,1,.96), roughness=.4)
+def dark(m) = m | mat("snail pupils", color=(.24,.12,.26), roughness=.4, faces="top")
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# The shell leans back a little. Whorl: point i of 0..19 on a narrowing helix,
+# six points to the turn, its first turn lies round the foot of the shell.
+def onback(m) = m | rot(-9,0,0) | move(0,.15,.13)
+def wr(i) = .235*(1-i/22)
+def wz(i) = .13+.355*(i/6)-.036*(i/6)*(i/6)
+root__whorls = teal(onback(sweep([(.16*cos(j*1.2566),.16*sin(j*1.2566)) for j in range(5)],[(wr(i)*cos(i*1.0472),wr(i)*sin(i*1.0472),wz(i)) for i in range(20)],scale_end=.17)))
+root__cone = cream(onback(cone(.33,.0,1.0,segs=8) | move(0,0,.53)))
+# Foot: flat pink sole, a long back over it, neck and head raised.
+root__sole = sole(extrude2d([(0,.88),(.13,.55),(.26,.1),(.22,-.3),(.1,-.54),(-.1,-.54),(-.22,-.3),(-.26,.1),(-.13,.55)],0,.06))
+root__back = pink(revolve([(0,0),(.12,.3),(.21,.8),(.17,1.15)],segs=6) | rot(90,0,0) | scale(1,1,.62) | move(0,.82,.125))
+root__neck = pink(limb(.18,.12,6,0,-.22,.14,0,-.52,.42))
+root__head = pink(revolve([(.1,0),(.185,.1),(.11,.25)],segs=6) | rot(100,0,0) | move(0,-.42,.47))
+root__smile = dark(extrude2d([(-.075,.015),(.075,.015),(0,-.05)],-.02,.02) | rot(90,0,0) | rot(10,0,0) | move(0,-.665,.42)) | mat("snail pupils", color=(.24,.12,.26), roughness=.4)
+root__stalks = pink(limb(.055,.035,3,.07,-.5,.54,.17,-.62,.78) | mirror(x))
+root__eyes = dark(white(cone(.095,.055,.11,segs=6))) | rot(58,0,0) | rot(0,0,14) | move(.175,-.64,.81) | mirror(x)

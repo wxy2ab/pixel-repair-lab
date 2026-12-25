@@ -1,0 +1,48 @@
+# title 换位戏子 / Mountebank
+# Opera performer, 1.25 m to the pompoms of the crown. All mask, crown and flags;
+# the body is a bell of yellow and violet lozenges on two white boots.
+# Metres, Z up, facing -Y, feet on Z=0. Only the boots reach below Z=.18.
+def yellow(m) = m | mat("opera yellow", color=(1,.82,.2), roughness=.8)
+def violet(m) = m | mat("opera violet", color=(.52,.25,.84), roughness=.8)
+def violetOn(m,f) = m | mat("opera violet", color=(.52,.25,.84), roughness=.8, faces=f)
+def deep(m) = m | mat("violet shade", color=(.34,.17,.56), roughness=.85)
+def white(m) = m | mat("grease white", color=(1,.99,.96), roughness=.6)
+def red(m) = m | mat("grease red", color=(.92,.12,.18), roughness=.6)
+def dark(m) = m | mat("eye", color=(.17,.14,.2), roughness=.6)
+def gold(m) = m | mat("gold", color=(1,.75,.22), metallic=.6, roughness=.35)
+def teal(m) = m | mat("pompom teal", color=(.15,.8,.78), roughness=.9)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+# Every other side of an eight-sided skirt in violet.
+def checks(m) = violetOn(violetOn(violetOn(violetOn(m,"front"),"back"),"left"),"right")
+# The same for the six-sided chest, half a step on, which makes lozenges.
+def thirds(m) = violetOn(violetOn(violetOn(m,"back") | rot(0,0,120),"back") | rot(0,0,120),"back") | rot(0,0,120)
+
+root__boots = white(cone(.13,.1,.26,segs=4) | rot(0,0,45) | scale(1,1.2,1) | move(.14,-.02,.13) | mirror(x))
+root__skirt = checks(yellow(cone(.36,.2,.36,segs=8) | rot(0,0,22.5))) | move(0,.01,.36)
+root__chest = thirds(yellow(cone(.18,.27,.2,segs=6))) | scale(1,.85,1) | move(0,.01,.63)
+def face(m) = m | rot(90,0,0) | rot(-18,0,0) | move(0,-.21,.7)
+root__mask = white(face(extrude2d([(-.1,-.02),(.1,-.02),(.21,.12),(.22,.32),(.12,.4),(-.12,.4),(-.22,.32),(-.21,.12)],0,.06)))
+root__paint = red(face(extrude2d([(.03,.2),(.11,.09),(.19,.2),(.14,.38)],.045,.07) | mirror(x)))
+root__eyes = dark(face(cone(.055,0,.03,segs=4) | scale(1,.7,1) | rot(0,0,14) | move(.11,.2,.08) | mirror(x)))
+root__lips = red(face(cone(.05,0,.03,segs=4) | scale(1,.7,1) | move(0,.05,.07)))
+root__skull = deep(cone(.2,.19,.34,segs=6) | rot(-14,0,0) | move(0,.0,.9))
+def hat(m) = m | rot(-14,0,0) | move(0,-.03,1.07)
+root__crown = gold(hat(cone(.23,.26,.09,segs=6)))
+def pom(a,q,z,r) = cone(r,0,r,segs=4) | move(0,0,r/2) | add(cone(0,r,r,segs=4) | move(0,0,-r/2)) | move(q*sin(rad(a)),-q*cos(rad(a)),z)
+root__poms = red(hat(pom(0,.21,.08,.095) | add(pom(120,.21,.08,.095)) | add(pom(-120,.21,.08,.095)) | add(pom(0,0,.12,.115))))
+root__pomsB = teal(hat(pom(60,.21,.08,.095) | add(pom(-60,.21,.08,.095)) | add(pom(180,.21,.08,.095))))
+root__sleeves = violet(limb(.08,.12,4,.2,-.02,.66,.44,-.18,.58) | add(limb(.08,.12,4,-.2,-.02,.66,-.42,-.14,.78)))
+root__cuffs = white(limb(.09,.14,4,.43,-.17,.58,.62,-.32,.42) | add(limb(.09,.14,4,-.41,-.13,.77,-.6,-.26,.88)))
+# Four pennants fanned out behind the shoulders.
+def fan(m,a) = m | rot(-12,a,0) | move(0,.2,.6)
+def pole(a) = fan(cone(.028,0,.85,segs=3) | move(0,0,.425),a)
+def pennant(a) = fan(cone(.2,0,.4,segs=3) | scale(1,.12,1) | rot(0,90,0) | move(.2,0,.62),a)
+root__poleA = gold(pole(62))
+root__poleB = gold(pole(26))
+root__poleC = gold(pole(-26))
+root__poleD = gold(pole(-62))
+root__flagsA = violet(pennant(62) | mirror(x))
+root__flagsB = red(pennant(26) | mirror(x))

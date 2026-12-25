@@ -4,7 +4,9 @@ import { ChallengeSoundControl } from '../../ChallengeSoundControl'
 import { playGameSound, type GameSoundCue } from '../../challengeSound'
 import { gamePoint, gameRect } from '../gameGeometry'
 import { ENEMIES, ENEMY_UNLOCK, TRAIT_TEXT } from './enemies'
+import { ActLine, ActLines, ActMarks, ActPlan, actText, HostBanner, OrderBar, RefitGrid, refitKinds, ReserveNote, TruceCard } from './ActPanels'
 import { Bot } from './bot'
+import { Hands } from './hands'
 import { CASTLE_TIERS } from './castle'
 import { CheckpointEngine } from './checkpoint'
 import { ACHIEVEMENTS, BattleRecord, readJournal, type Achievement } from './achievements'
@@ -15,13 +17,15 @@ import { endlessLevel, type EndlessOptions } from './endless'
 import { QUESTS, questLevel, type Quest } from './quests'
 import { towerSpecs } from './legacyTowers'
 import { STORY, storyFor } from './story'
-import { Engine, STEP, type GameEvent, type Tower } from './engine'
+import { Engine, HERO_CROWD, HERO_PACE, STEP, type GameEvent, type Tower } from './engine'
+import type { SignatureEffect } from './signatures'
+import { artWord, DODGE_WORD, HeroKit, OWN_SKILL, refunded } from './HeroSkills'
 import {
   BARRIER_ORDER, BARRIERS, dragonCost, HERO_MAX_LEVEL, HERO_ORDER, HERO_SKILLS, heroFullName, heroLevelFor, HEROES, heroXpFor,
-  landsOnCrowd, MAX_BARRIERS,
+  landsOnCrowd, MAX_BARRIERS, validRanks,
   type BarrierKind, type HeroId, type HeroSave, type HeroSkillId,
 } from './hero'
-import { TECH, TECH_COSTS, TECH_MAX, TECH_ORDER, techNextCost, techRank, techSpent, type TechId, type TechLevels } from './tech'
+import { TECH, TECH_COSTS, TECH_MAX, TECH_ORDER, techNextCost, techRank, techRefund, techSpent, type TechId, type TechLevels } from './tech'
 import { GameIcon } from './icons'
 import { DIFFICULTIES, DIFFICULTY_ORDER, freePlayLevel, getLevel, LEVEL_COUNT, towerUnlockLevel } from './levels'
 import { CHAPTERS, chapterIndex } from './chapters'
@@ -32,68 +36,36 @@ import { WonderButton, WonderCard, WonderPanel } from './WonderPanel'
 import { priced } from './wonders'
 import { foremost, venue, wonderSound } from './wonderStatus'
 import type { WonderWorks } from './wonderWorks'
+import { promoted } from './grades'
+import type { TrickShow } from './trickArts'
+import { Newcomers, Promotions, towerWord, trickWord } from './TrickPanels'
 import { DispatchCard, MatchLines, MatchMark, matchText, RivalMatch, RivalRoster, rivalWord, type Dispatch } from './RivalPanels'
 import { isRival, type RivalKind } from './rivals'
 import { battleEvents, waveLooks } from './outlook'
+import { readCleared, readDifficulty, readMedals, readStars, saveClear, saveDifficulty } from './ratings'
+import { LevelStars, medalText, StarRow } from './Stars'
 import { EnemyGuide, EnemyStatus, GuideButton, type GuidePage } from './EnemyGuide'
 import { BossHud, bossSnapshot, warningSpeed } from './BossHud'
 import { bossProfile } from './bossDuels'
-import { tacticName } from './enemyTactics'
+import { tacticName, type TacticKind } from './enemyTactics'
 import type { Shapes } from './models'
 import { HeroTowersRenderer, type Selection } from './render'
 import shapes from './sculpts.generated.json'
 import { ABILITY_TEXT, AREA_TEXT, DAMAGE_TEXT, SPEED_TEXT, T, TARGET_TEXT, tauntFor } from './text'
 import { keptTowers, MIN_TOWERS, TOWER_ORDER, TOWERS } from './towers'
+import { WAR_ORDERS } from './warOrders'
 import { TOWER_GUIDE, towerRole } from './towerRoles'
 import type { Difficulty, JamMode, Point, Text, TowerKind } from './types'
 import { heroGrowthStage } from './heroGrowth'
+import './acts.css'
+import './stars.css'
 import './hero-towers.css'
+import './signatures.css'
+import './tricks.css'
 
-type Sel = { kind: 'none' } | { kind: 'pad'; pad: number; choice?: TowerKind } | { kind: 'tower'; id: number } | { kind: 'enemy'; id: number } | { kind: 'hero' } | { kind: 'castle' } | { kind: 'wonder'; spot: number; act?: number }
+type Sel = { kind: 'none' } | { kind: 'pad'; pad: number; choice?: TowerKind } | { kind: 'tower'; id: number; refit?: boolean; pick?: TowerKind } | { kind: 'enemy'; id: number } | { kind: 'hero' } | { kind: 'castle' } | { kind: 'wonder'; spot: number; act?: number }
 type Aim = null | { kind: 'skill'; id: HeroSkillId } | { kind: 'barrier'; barrier: BarrierKind } | { kind: 'rally'; tower: number }
 type Overlay = 'start' | 'pause' | 'won' | 'lost' | null
-
-const starsKey = 'pixel-repair-lab:minigames:hero-towers:stars'
-const unsavedRatings = new Map<string, Record<string, number>>()
-function readRatings(key: string, max: number): Record<string, number> {
-  const pending = unsavedRatings.get(key)
-  if (pending) return { ...pending }
-  try {
-    const all = JSON.parse(localStorage.getItem(key) ?? '{}')
-    return Object.fromEntries(Object.entries<number>(all).filter(([id, n]) => Number.isInteger(Number(id))
-      && Number(id) >= 1 && Number(id) <= LEVEL_COUNT && Number.isInteger(n) && n >= 0 && n <= max))
-  } catch { return {} }
-}
-function writeRatings(key: string, all: Record<string, number>) {
-  try {
-    localStorage.setItem(key, JSON.stringify(all))
-    unsavedRatings.delete(key)
-  } catch { unsavedRatings.set(key, all) }
-}
-export const readStars = () => readRatings(starsKey, 3)
-function saveStars(level: number, stars: number) {
-  const all = readStars()
-  if ((all[level] ?? 0) >= stars) return
-  all[level] = stars
-  writeRatings(starsKey, all)
-}
-const difficultyKey = 'pixel-repair-lab:minigames:hero-towers:difficulty'
-const clearedKey = 'pixel-repair-lab:minigames:hero-towers:cleared'
-export function readDifficulty(): Difficulty {
-  try {
-    const value = localStorage.getItem(difficultyKey) as Difficulty | null
-    return value && DIFFICULTY_ORDER.includes(value) ? value : 'normal'
-  } catch { return 'normal' }
-}
-/** The hardest difficulty each level was won on, as an index into DIFFICULTY_ORDER. */
-export const readCleared = () => readRatings(clearedKey, DIFFICULTY_ORDER.length - 1)
-function saveCleared(level: number, difficulty: Difficulty) {
-  const all = readCleared()
-  const rank = DIFFICULTY_ORDER.indexOf(difficulty)
-  if ((all[level] ?? -1) >= rank) return
-  all[level] = rank
-  writeRatings(clearedKey, all)
-}
 
 // Heroes keep their experience and skill ranks between levels; the star workshop's ranks are bought with campaign stars.
 const heroesKey = 'pixel-repair-lab:minigames:hero-towers:heroes'
@@ -157,25 +129,75 @@ function snap(e: Engine) {
     phase: e.phase, gold: Math.floor(e.gold), lives: e.lives, maxLives: e.maxLives, castleLevel: e.castleLevel, wave: e.wave, waves: e.waveCount,
     nextWaveT: e.nextWaveT, canCall: e.canCallWave(), spawning: e.spawning, enemies: e.enemies.length, time: e.time,
     hero: {
-      id: h.id, skills: h.def.skills, level: h.level, xp: h.xp, startXp: h.startXp, prev, next, hp: u.hp, maxHp: u.maxHp, dead: u.dead,
+      id: h.id, skills: e.kit, ready: e.kit.filter(id => e.skillReady(id)), level: h.level,
+      rests: Object.fromEntries(e.kit.map(id => [id, e.skillCooldown(id)])) as Partial<Record<HeroSkillId, number>>,
+      lasting: Object.fromEntries(e.kit.map(id => [id, id === 'dragon' ? h.dragonT : e.heroArts?.lasting(id) ?? 0])) as Partial<Record<HeroSkillId, number>>, xp: h.xp, startXp: h.startXp, prev, next, hp: u.hp, maxHp: u.maxHp, dead: u.dead,
       respawnT: h.respawnT, points: h.points,
       ranks: { ...h.ranks }, cds: { ...h.cds }, building: !!h.build, dragonT: h.dragonT, harvesting: h.harvest >= 0,
     },
     boss: bossSnapshot(e.enemies),
+    crowd: (e.level.veterans ? HERO_CROWD : HERO_PACE).crowd,
     barriers: e.barrierCount(), stats: { ...e.stats }, rallyT: e.rallyT, streak: e.record?.streak ?? 0,
-    towers: e.towers.reduce((n, t) => n + (t ? 1 : 0), 0),
+    towers: e.towers.reduce((n, t) => n + (t ? 1 : 0), 0), refits: e.refits,
+    act: e.act(), truce: e.truce && { act: e.truce.act, waiting: e.truce.wait > 0, weak: e.misfits().length },
+    drums: e.drums && TOWER_ORDER.filter(kind => e.drums!.has(kind)).map(kind => ({ kind, left: e.drums!.get(kind)! })), order: e.drums ? bestOrder(e) : undefined,
   }
+}
+/** The war order that would hit most enemies now. */
+function bestOrder(e: Engine): TowerKind | undefined {
+  let best: TowerKind | undefined, most = 0
+  for (const [kind, left] of e.drums!) {
+    const load = left > 0 ? 0 : e.captain(kind)?.load ?? 0
+    if (load > most) { best = kind; most = load }
+  }
+  return best
 }
 type Ui = ReturnType<typeof snap>
 
+/** Why a skill that has rested does nothing just now. While it still rests the clock on the button says enough. */
+function whyNot(e: Engine, id: HeroSkillId): Text | undefined {
+  const h = e.hero, kind = HERO_SKILLS[id].effect.kind
+  if ((h.cds[id] ?? 0) > 0) return
+  if (h.unit.dead) return T.skillDead
+  if (h.dragonT > 0) return id === 'dragon' ? undefined : T.skillRiding
+  return kind === 'detonate' ? T.skillNoFire : T.skillNoFoe
+}
+/** The same for a spot the player has pointed at. */
+const whyNotThere = (id: HeroSkillId): Text => {
+  const kind = HERO_SKILLS[id].effect.kind
+  return kind === 'convert' ? T.skillNobody : kind === 'fate' ? T.skillPair : kind === 'summon' ? T.reinforceBad : T.skillRoad
+}
+
 const SOUND: Partial<Record<string, GameSoundCue>> = {
   arrow: 'shoot', elfArrow: 'shoot', bolt: 'shoot', magic: 'prism', element: 'prism', boneBolt: 'prism', chain: 'zap', rocket: 'shoot', rider: 'shoot',
+}
+/** The skills only one hero has: how each one sounds when it is cast, and what follows. */
+const ART_SOUND: Record<SignatureEffect['kind'], GameSoundCue> = {
+  charge: 'hooves', bulwark: 'guard', flash: 'slash', detonate: 'activate', gale: 'action', falcon: 'wings', freeze: 'scan', gate: 'portal', mines: 'build',
+  convert: 'choir', hymn: 'choir', stampede: 'hooves', patrol: 'wings', bear: 'roar', lances: 'horn', fate: 'pluck', risen: 'grave',
+}
+const BEAT_SOUND: Partial<Record<string, GameSoundCue>> = {
+  'starCharge hit': 'hit', 'starCharge end': 'guard', 'flashfire step': 'slash', 'oathwall burst': 'boom', 'emberburst burst': 'boom', 'icelock hit': 'frost',
+  'icelock burst': 'shatter', 'starGate send': 'portal', 'minefield burst': 'boom', 'dawnHymn rise': 'choir', 'stampede hit': 'hit', 'bearForm hit': 'boom',
+  'skyLances hit': 'hit', 'fateThreads hit': 'pluck', 'deadMarch rise': 'grave', 'falcon hit': 'slash', 'falcon fall': 'push', 'falcon step': 'burst',
 }
 /** Only what the player should look up for. Shields and hides are hit many times a second and stay silent. */
 const RIVAL_SOUND: Partial<Record<string, GameSoundCue>> = {
   vault: 'action', discharge: 'zap', snatch: 'blocked', defuse: 'blocked', throw: 'push', harpoon: 'push', dive: 'push', unearth: 'burst',
   temper: 'guard', crack: 'hit', reflect: 'prism', toll: 'scan', sheathe: 'activate', draw: 'guard',
 }
+/** The newcomers' tricks. What a blow sets off many times a second stays silent: shells that ring, thorns, slippery slime. */
+const TRICK_SOUND: Partial<Record<TrickShow, GameSoundCue>> = {
+  fuse: 'hiss', boom: 'boom', bowl: 'hit', halt: 'blocked', chip: 'hit', spur: 'hooves', leap: 'jump', land: 'push', shut: 'snap', open: 'snap',
+  steal: 'thief', return: 'coin', coins: 'coin', decoy: 'action', appear: 'portal', mirage: 'portal', burst: 'shatter', sway: 'action', gulp: 'gulp', eat: 'gulp', feed: 'gulp',
+  shed: 'hit', lay: 'squelch', hatch: 'squelch', split: 'squelch', fall: 'stuck', rise: 'grave', raise: 'grave', up: 'grave', umbrella: 'guard', guard: 'guard', ram: 'hit',
+  vow: 'shout', gather: 'shout', rewind: 'rewind', stele: 'burst', flag: 'horn', drop: 'push', bees: 'buzz', stoop: 'wings', takeoff: 'wings', moth: 'wings',
+  skate: 'frost', hook: 'push', magnet: 'activate', scape: 'pluck', share: 'pluck', spin: 'slash', sweep: 'slash', topple: 'burst', bell: 'chime2', bellbreak: 'bell',
+  wrench: 'rivet', rivet: 'rivet', crack: 'rivet', clang: 'rivet', ash: 'hiss', reborn: 'roar', lost: 'undo', swap: 'portal', roll: 'hooves', gust: 'steam', baton: 'action',
+  null: 'blocked', echo: 'chime1', ring: 'choir', windup: 'scan', phase: 'frost',
+}
+/** Skills that only work on a road; the picture snaps onto it. */
+const ROAD_SKILLS = new Set(['summon', 'gate', 'mines', 'stampede', 'patrol'])
 /** Towers whose fighters leave the pad: a range ring would only mislead. */
 const ROAMING = new Set(['balloon', 'rat', 'rider'])
 function soundFor(ev: GameEvent, wonder: WonderWorks | null): GameSoundCue | undefined {
@@ -190,22 +212,27 @@ function soundFor(ev: GameEvent, wonder: WonderWorks | null): GameSoundCue | und
     case 'kill': return 'coin'
     case 'hit': return ev.crit ? 'hit' : undefined
     case 'leak': return 'leak'
-    case 'tower': return ev.action === 'build' ? 'build' : ev.action === 'sell' ? 'undo' : 'upgrade'
+    case 'truce': return 'bell'
+    case 'order': return 'drum'
+    case 'tower': return ev.action === 'build' || ev.action === 'refit' ? 'build' : ev.action === 'sell' ? 'undo' : 'upgrade'
     case 'melee': return ev.hero ? 'slash' : undefined
     case 'heroLevel': return 'park'
     case 'heroDeath': return 'stuck'
     case 'heroRespawn': return 'activate'
     case 'skill': {
       const kind = HERO_SKILLS[ev.id].effect.kind
-      return kind === 'nova' ? (ev.id === 'frostNova' ? 'frost' : ev.id === 'roar' ? 'roar' : 'slash') : kind === 'chain' ? 'zap'
+      return kind in ART_SOUND ? ART_SOUND[kind as SignatureEffect['kind']] : kind === 'nova' ? (ev.id === 'frostNova' ? 'frost' : ev.id === 'roar' ? 'roar' : 'slash') : kind === 'chain' ? 'zap'
         : kind === 'strike' || kind === 'line' || kind === 'zone' || kind === 'mark' ? 'activate' : kind === 'warp' ? 'frost' : 'horn'
     }
+    case 'art': return BEAT_SOUND[ev.id + ' ' + ev.on]
+    case 'evade': return ev.out >= 3 ? 'shout' : 'scatter'
     case 'wave': return 'horn'
     case 'boss': return 'roar'
     case 'duel': return ev.stage === 'windup' ? 'scan' : ev.stage === 'interrupt' ? 'blocked' : ev.stage === 'transform' ? 'roar' : undefined
+    case 'spoil': return 'blocked'
     case 'tactic': return ev.stage === 'interrupt' ? 'blocked' : ev.stage === 'release' ? 'guard' : undefined
     case 'ability': return ev.kind === 'disable' ? 'blocked' : ev.kind === 'stomp' || ev.kind === 'surface' ? 'burst' : ev.kind === 'summon' ? 'scan'
-      : ev.kind === 'selfHeal' ? 'activate' : ev.kind === 'drop' ? 'horn'
+      : ev.kind === 'selfHeal' ? 'activate' : ev.kind === 'drop' ? 'horn' : ev.kind === 'haste' ? 'drum'
       : ev.kind === 'rage' || ev.kind === 'charge' ? 'roar' : ev.kind === 'revive' ? 'horn' : ev.kind === 'burrow' ? 'push' : ev.kind === 'blink' ? 'frost' : 'guard'
     case 'barrier': return 'build'
     case 'barrierBreak': return 'push'
@@ -237,6 +264,7 @@ function soundFor(ev: GameEvent, wonder: WonderWorks | null): GameSoundCue | und
     case 'scout': return ev.gold ? 'coin' : 'scan'
     case 'castle': return 'upgrade'
     case 'rival': return RIVAL_SOUND[ev.show]
+    case 'trick': return TRICK_SOUND[ev.show]
     default: return undefined
   }
 }
@@ -299,7 +327,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
   const [difficulty, setDifficultyState] = useState<Difficulty>(() => quest?.difficulty ?? adventure?.difficulty ?? readDifficulty())
   const chooseDifficulty = (value: Difficulty) => {
     setDifficultyState(value)
-    if (!endless) try { localStorage.setItem(difficultyKey, value) } catch { /* The choice still holds this visit. */ }
+    if (!endless) saveDifficulty(value)
   }
   const [session, setSession] = useState(0)
   // A resumed battle keeps the rules it began under. Starting over uses today's.
@@ -340,6 +368,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
   const [result, setResult] = useState<{ stars: number; best: number } | null>(null)
   const [best, setBest] = useState(() => readStars())
   const [cleared, setCleared] = useState(() => readCleared())
+  const [medals, setMedals] = useState(() => readMedals())
   const [newQuests, setNewQuests] = useState<Quest[]>([])
   const [heroId, setHeroIdState] = useState<HeroId>(() => {
     const id = readHero()
@@ -407,9 +436,11 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     guideRef.current = page
     setGuide(page)
   }
+  const hands = useRef(new Hands())
   const completed = useRef(onComplete)
   useEffect(() => { completed.current = onComplete }, [onComplete])
-  const refresh = useCallback(() => { const e = engineRef.current; if (e) setUi(snap(e)) }, [])
+  /** After a command that went through: shows what it changed, and counts it. */
+  const refresh = useCallback(() => { const e = engineRef.current; if (e) { hands.current.tap(); setUi(snap(e)) } }, [])
   const say = useCallback((text: Text) => setToast({ id: Date.now(), text: text[locale] }), [locale])
 
   useEffect(() => {
@@ -467,9 +498,17 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     }
     view.lvText = zh ? '等级 ' : 'LV '
     view.dismountText = zh ? '落马！' : 'Unhorsed!'
-    view.abilityText = kind => (ABILITY_TEXT[kind] ? L(ABILITY_TEXT[kind]) : '')
+    view.abilityText = kind => {
+      const order = tacticName(kind as TacticKind)
+      return ABILITY_TEXT[kind] ? L(ABILITY_TEXT[kind]) : order ? L(order) + (zh ? '！' : '!') : ''
+    }
     view.bubbleText = ev => L(tauntFor(ev.tier, ev.line, ev.cameo, ENEMIES[ev.kind]?.taunts))
     view.rivalText = (ev, by) => rivalWord(ev, by, localeRef.current)
+    view.artText = ev => artWord(ev, localeRef.current)
+    view.trickText = ev => trickWord(ev, localeRef.current)
+    view.towerText = how => towerWord(how, localeRef.current)
+    view.dodgeText = L(DODGE_WORD)
+    view.actText = ev => ev.t === 'order' ? L(WAR_ORDERS[ev.kind].name) + (localeRef.current === 'zh' ? '！' : '!') : ev.way === 'hide' ? (localeRef.current === 'zh' ? '挡住了' : 'Blocked') : localeRef.current === 'zh' ? '闪开了' : 'Dodged'
     const { width, height } = engine.level.map
     view.focus(width / 2, height / 2)
     engineRef.current = engine
@@ -481,6 +520,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     setNotice([])
     setNews(null)
     setUi(snap(engine))
+    hands.current = new Hands()
     let raf = 0, last = performance.now(), acc = 0, lastUi = 0, hitstop = 0, ended = false, resultTimer = 0, calls = -1
     // Mounted riders and fusing pairs are explained the first time they happen.
     const seen = new Set<string>()
@@ -513,6 +553,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
       last = now
       const running = !guideRef.current && overlayRef.current === null && engine.phase !== 'won' && engine.phase !== 'lost'
       if (running) {
+        if (engine.phase === 'play') hands.current.clock += dt
         if (hitstop > 0) hitstop -= dt
         else {
           const rate = engine.level.duels ? warningSpeed(engine.enemies, speedRef.current) : speedRef.current
@@ -537,6 +578,8 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
       if (events.length) {
         view.handle(events)
         let risen = 0, sunk = 0, refund = 0, quaked = false, solved = false
+        // Many at once hit the ground together.
+        if (events.reduce((n, ev) => n + (ev.t === 'kill' ? 1 : 0), 0) >= 4) playGameSound('thud')
         for (const ev of events) {
           // Persist the actual arrival immediately, even if the player exits before the next wave.
           if (ev.t === 'boss' || (ev.t === 'cameo' && ev.action === 'arrive')) settle(engine)
@@ -562,6 +605,11 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
           } else if (ev.t === 'tactic' && ev.stage === 'interrupt' && now - lastInterrupt > 4000) {
             lastInterrupt = now
             setToast({ id: now + 15, text: (zh ? '成功打断 · ' : 'Interrupted · ') + L(tacticName(ev.kind)) })
+          } else if (ev.t === 'spoil' && now - lastInterrupt > 4000) {
+            lastInterrupt = now
+            setToast({ id: now + 15, text: (zh ? '成功打断 · ' : 'Interrupted · ') + L(ABILITY_TEXT[ev.kind]!).replace(/[！!]$/, '') })
+          } else if (ev.t === 'weary') {
+            if (!seen.has('weary')) { seen.add('weary'); setToast({ id: now + 16, text: zh ? L(ENEMIES[ev.kind].name) + '喘不过气了：拖得越久，他挨打越疼' : L(ENEMIES[ev.kind].name) + ' is out of breath: the longer it lasts, the harder your blows land' }) }
           } else if (ev.t === 'duel') {
             lastUi = -Infinity
             const profile = bossProfile(ev.kind)
@@ -634,14 +682,14 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
             if (quest) saveQuestStars(quest.id, stars)
             if (level) {
               const before = readCleared()
-              saveStars(level, stars)
-              saveCleared(level, def.difficulty)
+              saveClear(level, def.difficulty, stars)
               const after = readCleared()
               if (standalone) setNewQuests(QUESTS.filter(q => !questUnlocked(q, before) && questUnlocked(q, after)))
             }
             const record = readStars()
             setBest(record)
             setCleared(readCleared())
+            setMedals(readMedals())
             settle(engine, true)
             setResult({ stars, best: quest ? readQuestStars()[quest.id] : level ? record[level] ?? stars : stars })
             resultTimer = window.setTimeout(() => setOverlay('won'), 1300)
@@ -692,11 +740,13 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
       if (a && hover.current) {
         const g = hover.current
         if (a.kind === 'skill') {
-          const fx = HERO_SKILLS[a.id].effect
+          const skill = HERO_SKILLS[a.id], fx = skill.effect
+          const seen = skill.own && fx.kind !== 'turret' ? engine.heroArts?.foresee(fx as SignatureEffect, engine.hero.ranks[a.id] ?? 1, g.x, g.z) : undefined
           const road = fx.kind === 'summon'
           const ok = !road || !!engine.roadPoint(g.x, g.z)
-          const r = fx.kind === 'strike' || fx.kind === 'zone' || fx.kind === 'mark' || fx.kind === 'overclock' ? fx.r : fx.kind === 'turret' ? .8 : fx.kind === 'line' ? .6 : 1.4
-          selection.cursor = { x: g.x, z: g.z, r, ok }
+          const r = fx.kind === 'strike' || fx.kind === 'zone' || fx.kind === 'mark' || fx.kind === 'overclock' ? fx.r : fx.kind === 'turret' ? .8 : fx.kind === 'line' ? fx.width : 1.4
+          const { x, z } = engine.hero.unit
+          selection.cursor = seen ? { ...seen, own: true } : { x: g.x, z: g.z, r, ok, own: skill.own, line: fx.kind === 'line' ? { x, z, len: fx.len } : undefined }
         } else if (a.kind === 'barrier') {
           selection.cursor = { x: g.x, z: g.z, r: 1.2, ok: !engine.barrierProblem(a.barrier, g.x, g.z) }
         } else {
@@ -931,7 +981,11 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
       playGameSound('blocked')
       return
     }
-    if (!e.skillReady(id)) return
+    if (!e.skillReady(id)) {
+      const why = whyNot(e, id)
+      if (why) { say(why); playGameSound('blocked') }
+      return
+    }
     if (def.targeted) {
       if (aimRef.current?.kind === 'skill' && aimRef.current.id === id) { setAim(null); return }
       setAim({ kind: 'skill', id })
@@ -991,6 +1045,40 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     if (cost !== null && e.gold < cost) { say(T.noGold); playGameSound('blocked'); return }
     if (e.upgradeSkill(t.id, skillId)) refresh()
   }
+  /** Two taps, like every purchase: the first shows what the tower would become, the second does it. */
+  const refitTo = (t: Tower, kind: TowerKind) => {
+    const e = engineRef.current, s = selRef.current, plan = e?.refitPlan(t, kind)
+    if (!e || !plan) return
+    if (s.kind !== 'tower' || s.pick !== kind) { setSel({ kind: 'tower', id: t.id, refit: true, pick: kind }); playGameSound('action'); return }
+    if (e.gold < plan.short) { say(T.noGold); playGameSound('blocked'); return }
+    if (!e.refit(t.id, kind)) return
+    const fresh = e.towers[t.pad]
+    setSel(fresh ? { kind: 'tower', id: fresh.id } : { kind: 'none' })
+    refresh()
+  }
+  /** Opens the refit grid of the chosen tower, or goes on to the next one that is of little use against this host. */
+  const tour = () => {
+    const e = engineRef.current, v = viewRef.current, s = selRef.current
+    if (!e || !v || overlayRef.current || guideRef.current) return
+    const here = s.kind === 'tower' ? e.towerById(s.id) : null, weak = e.misfits()
+    const mine = here && !here.neutral && !(s.kind === 'tower' && s.refit) && (!weak.length || weak.includes(here))
+    const next = mine ? here : weak[(here ? weak.indexOf(here) + 1 : 0) % Math.max(1, weak.length)]
+    if (!next) { say(e.level.acts ? T.allFit : T.refitHint); playGameSound('blocked'); return }
+    setAim(null)
+    setWallMenu(false)
+    setConfirm(null)
+    if (next !== here) { v.follow = false; setFollowState(false); v.focus(next.x, next.z) }
+    setSel({ kind: 'tower', id: next.id, refit: true })
+    playGameSound('action')
+  }
+  const giveOrder = (kind?: TowerKind) => {
+    const e = engineRef.current
+    if (!e?.drums || overlayRef.current || guideRef.current) return
+    const pick = kind ?? bestOrder(e)
+    if (pick && e.warOrder(pick)) { refresh(); return }
+    say(!pick || !e.drums.get(pick) ? T.orderNobody : T.orderWait)
+    playGameSound('blocked')
+  }
   const sell = (t: Tower) => {
     const e = engineRef.current
     if (!e) return
@@ -1017,15 +1105,15 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     if (node?.id === orchard) v.wakeTree()
     if (button === 2) {
       if (a) { setAim(null); return }
-      if (p.ground && e.moveHero(p.ground.x, p.ground.z)) { v.markMove(p.ground.x, p.ground.z); setConfirm(null) }
+      if (p.ground && e.moveHero(p.ground.x, p.ground.z)) { hands.current.tap(); v.markMove(p.ground.x, p.ground.z); setConfirm(null) }
       return
     }
     if (a) {
       const g = p.ground
       if (!g) return
       if (a.kind === 'skill') {
-        if (HERO_SKILLS[a.id].effect.kind === 'summon' && !e.roadPoint(g.x, g.z)) { say(T.reinforceBad); playGameSound('blocked'); return }
         if (e.castSkill(a.id, g.x, g.z)) { setAim(null); refresh() }
+        else { say(whyNot(e, a.id) ?? whyNotThere(a.id)); playGameSound('blocked') }
       } else if (a.kind === 'barrier') {
         const problem = e.orderBarrier(a.barrier, g.x, g.z)
         if (problem) { say(T.barrierProblem[problem]); playGameSound('blocked'); return }
@@ -1063,6 +1151,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
       return
     }
     if (p.ground && e.moveHero(p.ground.x, p.ground.z)) {
+      hands.current.tap()
       v.markMove(p.ground.x, p.ground.z)
       setSel({ kind: 'none' })
     }
@@ -1142,6 +1231,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     if (dir) {
       if (overlayRef.current) return
       event.preventDefault()
+      if (!event.repeat) hands.current.tap()
       keys.current.add(dir)
       return
     }
@@ -1163,7 +1253,20 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     if (event.repeat) return
     if (key === 'p') { event.preventDefault(); togglePause() }
     else if (overlayRef.current) return
-    else if (key >= '1' && key <= String(e.hero.def.skills.length)) { event.preventDefault(); castSkill(e.hero.def.skills[Number(key) - 1]) }
+    else if (key === 'r' && !event.shiftKey) { event.preventDefault(); tour() }
+    else if (key === 'q') { event.preventDefault(); giveOrder() }
+    else if (/^[0-9]$/.test(key) && selRef.current.kind === 'tower' && selRef.current.refit) {
+      // While the refit grid is open the digits pick what the tower becomes.
+      event.preventDefault()
+      const t = e.towerById(selRef.current.id), kind = t && refitKinds(e, t)[(Number(key) + 9) % 10]
+      if (t && kind) refitTo(t, kind)
+    }
+    else if (e.drums && /^[06-9]$/.test(key)) {
+      event.preventDefault()
+      const kind = TOWER_ORDER.filter(k => e.drums!.has(k))[(Number(key) + 4) % 10]
+      if (kind) giveOrder(kind)
+    }
+    else if (key >= '1' && key <= String(e.kit.length)) { event.preventDefault(); castSkill(e.kit[Number(key) - 1]) }
     else if (key === 'e') { event.preventDefault(); harvestNear() }
     else if (key === 'f') toggleFollow()
     else if (key === 'h') { const u = e.hero.unit; viewRef.current?.focus(u.x, u.z) }
@@ -1228,14 +1331,14 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
   }, [def, engine, looks, ui?.wave])
   const aimKind = aim?.kind === 'skill' ? HERO_SKILLS[aim.id].effect.kind : null
   const aimText = aim ? (aim.kind === 'skill'
-    ? L(aimKind === 'summon' ? T.aimRoad(L(HERO_SKILLS[aim.id].name)) : aimKind === 'line' ? T.aimLine(L(HERO_SKILLS[aim.id].name)) : T.aimSkill(L(HERO_SKILLS[aim.id].name)))
+    ? L(aimKind && ROAD_SKILLS.has(aimKind) ? T.aimRoad(L(HERO_SKILLS[aim.id].name)) : aimKind === 'line' || aimKind === 'charge' ? T.aimLine(L(HERO_SKILLS[aim.id].name)) : T.aimSkill(L(HERO_SKILLS[aim.id].name)))
     : L(aim.kind === 'barrier' ? T.aimBarrier : T.aimRally)) : null
   const heroDef = HEROES[ui?.hero.id ?? heroId]
   const regionName = CHAPTERS[def.region].name
   const questKind = (q: Quest) => q.kind === 'side' ? (zh ? '支线' : 'Side quest') : (zh ? '挑战' : 'Trial')
-  const bestStars = level ? best[level] ?? 0 : 0
   const nextLocked = quest ? undefined : TOWER_ORDER.find(k => !def.towers.includes(k))
   const mapEvents = useMemo(() => battleEvents(def), [def])
+  const promotions = useMemo(() => (level && def.veterans ? promoted(level, def.waves.flatMap(w => w.groups.map(g => g.kind))) : []), [level, def])
   const newcomers = useMemo(() => (level ? Object.keys(ENEMY_UNLOCK).filter(k => ENEMY_UNLOCK[k] === level && ENEMIES[k].blurb && !isRival(k)) : []), [level])
   const padJam = sel.kind === 'pad' && engine ? engine.jamOf(sel.pad) : null
   const padRuined = sel.kind === 'pad' && !!engine && engine.padState[sel.pad] === 'ruined'
@@ -1300,6 +1403,8 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
         <GameIcon name="pause" /></button>
       <ChallengeSoundControl locale={locale} className="ht-sound" label={zh ? '游戏音效' : 'Game sound'} />
     </header>
+    {ui.truce && engine && overlay === null && <TruceCard engine={engine} act={ui.truce.act} secs={ui.nextWaveT} waiting={ui.truce.waiting} weak={ui.truce.weak} locale={locale}
+      onTour={tour} onOpen={() => showGuide('next')} />}
     {ui.boss && <BossHud boss={ui.boss} locale={locale} requested={speed} inspect={() => showGuide({ selected: ui.boss!.id })} />}
     </div>}
 
@@ -1317,11 +1422,18 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
     {ui && overlay === null && <HeroBar ui={ui} L={L} zh={zh} campaign={campaign} aim={aim} onCast={castSkill} onLearn={learn}
       wonder={engine?.wonder && <WonderButton works={engine.wonder} locale={locale} open={sel.kind === 'wonder'} onClick={() => (sel.kind === 'wonder' ? setSel({ kind: 'none' }) : openWonder())} />}
       onWalls={() => { setWallMenu(m => !m); setSel({ kind: 'none' }); setAim(null) }} wallMenu={wallMenu}
-      onFocus={() => { const e = engineRef.current; if (e) viewRef.current?.focus(e.hero.unit.x, e.hero.unit.z) }} />}
+      onFocus={() => {
+        const e = engineRef.current
+        if (e) viewRef.current?.focus(e.hero.unit.x, e.hero.unit.z)
+        setSel(selRef.current.kind === 'hero' ? { kind: 'none' } : { kind: 'hero' })
+      }} />}
+
+    {ui?.drums && overlay === null && <OrderBar drums={ui.drums} best={ui.order} apm={hands.current.apm()} locale={locale} onOrder={giveOrder} />}
 
     {news && overlay === null && <DispatchCard key={news.id} news={news} locale={locale} onOpen={() => { setNews(null); showGuide({ wave: news.wave }) }} />}
     {/* After the hero bar, so its title bar can always be reached; before the panels, which cover it. */}
-    {upcoming && ui && overlay === null && <NextWave wave={upcoming} locale={locale} duels={!!def.duels} looks={ahead} onIntel={() => showGuide('next')} />}
+    {upcoming && ui && overlay === null && <NextWave wave={upcoming} locale={locale} duels={!!def.duels} looks={ahead} onIntel={() => showGuide('next')}
+      offered={def.towers} act={def.acts && <ActLine acts={def.acts} wave={upcoming.index} locale={locale} />} />}
 
     {ui && overlay === null && wallMenu && <div className="ht-panel ht-walls" role="dialog" aria-label={L(T.walls)}>
       <header><strong>{L(T.walls)}</strong><small>{L(T.wallsLeft)} {MAX_BARRIERS - ui.barriers}/{MAX_BARRIERS}</small>
@@ -1362,6 +1474,8 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
       onSpot={openWonder} onHover={act => { const s = selRef.current; if (s.kind === 'wonder') setSel({ kind: 'wonder', spot: s.spot, act: act ?? undefined }) }} onClose={() => setSel({ kind: 'none' })} />}
 
     {ui && overlay === null && selTower && engine && <TowerPanel engine={engine} tower={selTower} gold={ui.gold} L={L} zh={zh} confirm={confirm}
+      refit={sel.kind === 'tower' && sel.refit ? { pick: sel.pick } : undefined} onRefit={kind => refitTo(selTower, kind)}
+      onGrid={open => { setConfirm(null); setSel({ kind: 'tower', id: selTower.id, refit: open }) }}
       onUpgrade={() => upgrade(selTower)} onSpec={id => chooseSpec(selTower, id)} onSkill={id => trainSkill(selTower, id)}
       onSell={() => sell(selTower)} onRally={() => setAim({ kind: 'rally', tower: selTower.id })} onClose={() => { setSel({ kind: 'none' }); setConfirm(null) }}
       onStrike={() => strikeJam(selTower.pad)} onPay={() => paySeal(selTower.pad)} />}
@@ -1370,7 +1484,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
       <header><strong>{L(selEnemy.def.name)}</strong>
         <button type="button" className="ht-close" onClick={() => setSel({ kind: 'none' })} aria-label={L(T.close)}><GameIcon name="minus" /></button></header>
       <div className="ht-hp"><i style={{ width: selEnemy.hp / selEnemy.maxHp * 100 + '%' }} /><span>{Math.ceil(selEnemy.hp)} / {Math.ceil(selEnemy.maxHp)}</span></div>
-      <EnemyStatus enemy={selEnemy} locale={locale} />
+      <EnemyStatus enemy={selEnemy} locale={locale} brews={!!def.veterans} />
       <GuideButton locale={locale} onClick={() => showGuide({ selected: selEnemy.id })} />
       <dl className="ht-facts">
         <div><dt>{zh ? '基础护甲' : 'Base armor'}</dt><dd>{Math.round(selEnemy.def.armor * 100)}%</dd></div>
@@ -1382,6 +1496,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
         .filter(t => !selEnemy.duel || !['stomp', 'charge', 'blink', 'disabler'].includes(t)).map(t =>
         <span key={t} className="ht-tag">{L(TRAIT_TEXT[t])}</span>)}</p>
       {selEnemy.def.blurb && <p className="ht-blurb">{L(selEnemy.def.blurb)}</p>}
+      {selEnemy.host && <HostBanner host={selEnemy.host} n={def.number} difficulty={def.difficulty} boss={!!selEnemy.def.boss} locale={locale} />}
       {isRival(selEnemy.kind) && <RivalMatch kind={selEnemy.kind} offered={def.towers} locale={locale} />}
     </div>}
 
@@ -1389,14 +1504,15 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
       <header><strong>{L(heroFullName(heroDef.id))}</strong>
         <button type="button" className="ht-close" onClick={() => setSel({ kind: 'none' })} aria-label={L(T.close)}><GameIcon name="minus" /></button></header>
       <p className="ht-hero-role">{L(heroDef.role)}</p>
-      <GrowthStrip id={heroDef.id} level={ui.hero.level} zh={zh}/>
-      <p>{L(heroDef.blurb)} {zh ? '拦住地面敌人时最多同时缠住两名，远程攻击可以打到空中单位。点地面移动，或用 WASD 走位。点树木、石头或晶石可以采集金币。4 级起可以花金币变身飞龙。5 级起能修箭楼墙，8 级起能修炮墙，12 级能修小型堡垒。'
-        : 'Holds up to two ground foes at once, and the ranged attack reaches flyers. Tap the ground or use WASD to move. Tap trees, rocks or crystals to harvest gold. From level 4 the hero can spend gold to ride a dragon. Archer walls come at level 5, cannon walls at 8 and a field fort at 12.'}</p>
       <dl className="ht-facts">
         <div><dt>{L(T.level)}</dt><dd>{ui.hero.level}</dd></div>
         <div><dt>{zh ? '生命' : 'Health'}</dt><dd>{Math.ceil(ui.hero.hp)} / {Math.ceil(ui.hero.maxHp)}</dd></div>
         <div><dt>{L(T.points)}</dt><dd>{ui.hero.points}</dd></div>
       </dl>
+      {def.veterans && <HeroKit id={heroDef.id} ranks={ui.hero.ranks} points={ui.hero.points} level={ui.hero.level} rest={ui.hero.rests} zh={zh} onLearn={learn} />}
+      <GrowthStrip id={heroDef.id} level={ui.hero.level} zh={zh}/>
+      <p>{L(heroDef.blurb)} {zh ? '拦住地面敌人时最多同时缠住两名，远程攻击可以打到空中单位。点地面移动，或用 WASD 走位。点树木、石头或晶石可以采集金币。4 级起可以花金币变身飞龙。5 级起能修箭楼墙，8 级起能修炮墙，12 级能修小型堡垒。'
+        : 'Holds up to two ground foes at once, and the ranged attack reaches flyers. Tap the ground or use WASD to move. Tap trees, rocks or crystals to harvest gold. From level 4 the hero can spend gold to ride a dragon. Archer walls come at level 5, cannon walls at 8 and a field fort at 12.'}</p>
     </div>}
 
     {overlay && !renderError && <div className="ht-overlay" data-kind={overlay}>
@@ -1413,8 +1529,8 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
             <div className="ht-brief-column">
               {!endless && !quest && <div className="ht-difficulty" role="radiogroup" aria-label={L(T.difficulty)}>
                 <span>{L(T.difficulty)}</span>
-                <div>{DIFFICULTY_ORDER.map(d => <button type="button" key={d} role="radio" aria-checked={difficulty === d} data-level={d}
-                  onClick={() => chooseDifficulty(d)}>{L(DIFFICULTIES[d].name)}</button>)}</div>
+                <div>{DIFFICULTY_ORDER.map((d, i) => <button type="button" key={d} role="radio" aria-checked={difficulty === d} data-level={d}
+                  onClick={() => chooseDifficulty(d)}>{L(DIFFICULTIES[d].name)}{level && <StarRow count={Math.max(0, medals[level]?.[i] ?? 0)} tier={d} locale={locale} />}</button>)}</div>
                 <small>{L(T.difficultyHint[difficulty])}</small>
               </div>}
               {!level && !endless && !quest && <label className="ht-map-pick">{L(T.map)}
@@ -1425,11 +1541,12 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
                 <div><dt>{L(T.wave)}</dt><dd>{endless ? '∞' : def.waves.length}</dd></div>
                 <div><dt>{L(T.lives)}</dt><dd>{ui?.lives ?? def.lives}</dd></div>
                 <div><dt>{L(T.gold)}</dt><dd>{ui?.gold ?? def.gold}</dd></div>
-                {level ? <div><dt>{L(T.stars)}</dt><dd className="ht-stars-small" title={clearedRank !== undefined ? L(T.bestDifficulty) : undefined}>
-                  {'★'.repeat(bestStars)}{'☆'.repeat(3 - bestStars)}
+                {level ? <div><dt>{L(T.stars)}</dt><dd title={clearedRank !== undefined ? L(T.bestDifficulty) : undefined}>
+                  <LevelStars medal={medals[level]} locale={locale} />
                   {clearedRank !== undefined && <small className="ht-cleared">{L(DIFFICULTIES[DIFFICULTY_ORDER[clearedRank]].name)}</small>}</dd></div> : null}
               </dl>
               {def.tip && <p className="ht-tip">{L(def.tip)}</p>}
+              {def.acts && <ActPlan key={def.number + difficulty} n={def.number} difficulty={def.difficulty} acts={def.acts} offered={def.towers} kept={kept} locale={locale} refund={techRefund(tech)} />}
               <WonderCard map={def.map} locale={locale} />
               <Forecast key={def.waves.length + ':' + difficulty + ':' + (level ?? freeMap)} looks={looks} events={mapEvents} offered={def.towers} kept={kept}
                 locale={locale} endless={!!endless} onIntel={wave => showGuide({ wave })} />
@@ -1437,9 +1554,9 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
             <div className="ht-brief-column">
               <TowerPicker offered={def.towers} kept={kept} label={level || quest ? L(T.towersHere) : L(T.allTowers)} L={L} locale={locale} armies={def.armies}
                 onToggle={toggleTower} classic={!!def.legacy || def.antiSplash === false} />
+              {newcomers.length > 0 && <Newcomers kinds={newcomers} label={L(T.newEnemies)} locale={locale} />}
               {!!def.armies?.length && <RivalRoster level={level} armies={def.armies} offered={def.towers} kept={kept} locale={locale} />}
-              {newcomers.length > 0 && <div className="ht-roster ht-newcomers"><span>{L(T.newEnemies)}</span>
-                <div>{newcomers.map(kind => <p key={kind} className="ht-newcomer"><strong>{L(ENEMIES[kind].name)}</strong> {L(ENEMIES[kind].blurb!)}</p>)}</div></div>}
+              {level && <Promotions kinds={promotions} level={level} locale={locale} />}
               <div className="ht-loadout" data-quest={!!quest || undefined}>
                 <button type="button" className="ht-loadout-hero" onClick={() => setPanel(panel === 'heroes' ? null : 'heroes')} aria-expanded={panel === 'heroes'}
                   style={{ '--hc': HEROES[heroId].color } as CSSProperties}>
@@ -1453,6 +1570,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
                   <GameIcon name="star" size={24} /><span><small>{L(T.workshop)}</small><strong>{starsLeft} / {totalStars}</strong></span>
                 </button>}
               </div>
+              {!quest && refunded(heroId, heroSaves[heroId]) > 0 && <p className="ht-kit-note">{L(T.skillsChanged(refunded(heroId, heroSaves[heroId])))}</p>}
               {panel === 'heroes' && <HeroPicker L={L} zh={zh} campaign={campaign} current={heroId} saves={heroSaves} cleared={cleared}
                 onPick={id => { chooseHero(id); setPanel(null) }} onReset={quest ? undefined : resetHeroRanks} />}
               {panel === 'workshop' && <Workshop L={L} tech={tech} left={starsLeft} total={totalStars} onBuy={buyTech} onReset={() => setTech({})} />}
@@ -1485,13 +1603,15 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
         </footer></>}
         {overlay === 'won' && ui && <><div className="ht-scroll">
           <h2 className="ht-win-title">{L(T.victory)}</h2>
-          <div className="ht-stars" aria-label={(result?.stars ?? 0) + ' / 3'}>{[0, 1, 2].map(i =>
-            <span key={i} data-on={(result?.stars ?? 0) > i || undefined} style={{ animationDelay: i * .25 + 's' }}><GameIcon name="star" size={44} /></span>)}</div>
+          <StarRow count={result?.stars ?? 0} tier={def.difficulty} locale={locale} pop />
+          {level && <p className="ht-record"><span>{L(T.onTheMap)}</span><LevelStars medal={medals[level]} locale={locale} /><small>{medalText(medals[level], locale)}</small></p>}
           <dl className="ht-facts">
             <div><dt>{L(T.lives)}</dt><dd>{ui.lives} / {ui.maxLives}</dd></div>
             <div><dt>{L(T.kills)}</dt><dd>{ui.stats.kills}</dd></div>
             <div><dt>{L(T.heroLevel)}</dt><dd>{ui.hero.level}{gained && gained.level > gained.from ? ` (+${gained.level - gained.from})` : ''}</dd></div>
             <div><dt>{L(T.time)}</dt><dd>{Math.floor(ui.time / 60)}:{String(Math.floor(ui.time % 60)).padStart(2, '0')}</dd></div>
+            {def.acts && <div><dt>{L(T.refits)}</dt><dd>{ui.refits}</dd></div>}
+            {ui.drums && <div><dt>{L(T.apm)}</dt><dd>{hands.current.average()}<small> · {zh ? '最高' : 'best'} {hands.current.best}</small></dd></div>}
           </dl>
           {recruit && <div className="ht-recruit"><HeroPortrait id={recruit} level={1}/>
             <span><strong>{L(heroFullName(recruit))}</strong>
@@ -1501,7 +1621,7 @@ export default function HeroTowers({ locale, level, onComplete, nextHref, advent
           {awards}
           {adventure && (level || quest) && <>
             <p className="ht-story">{quest ? L(quest.after) : level && L(storyFor(level).after)}</p>
-            {quest && result && result.best > result.stars && <p className="ht-gained">{zh ? '历史最佳' : 'Best'} · {'★'.repeat(result.best)}</p>}
+            {quest && result && result.best > result.stars && <p className="ht-gained">{zh ? '历史最佳' : 'Best'} · <StarRow count={result.best} tier={quest.difficulty} locale={locale} /></p>}
             {newQuests.map(q => <p key={q.id} className="ht-gained">
               {zh ? '已解锁' + questKind(q) : questKind(q) + ' unlocked'} · {L(q.title)}</p>)}
           </>}
@@ -1594,7 +1714,7 @@ function HeroBar({ ui, L, zh, campaign, aim, onCast, onLearn, onWalls, wallMenu,
   const xp = h.next > h.prev ? (h.xp - h.prev) / (h.next - h.prev) : 1
   return <div className="ht-herobar" style={{ '--hc': hero.color } as CSSProperties}>
     <button type="button" className="ht-portrait" onClick={onFocus} data-dead={h.dead || undefined}
-      aria-label={L(heroFullName(h.id)) + ' · ' + L(T.level) + ' ' + h.level} title={L(heroFullName(h.id))}>
+      aria-label={L(heroFullName(h.id)) + ' · ' + L(T.level) + ' ' + h.level} title={zh ? '看向英雄，打开技能卡' : 'Look at the hero and open the skill card'}>
       <HeroPortrait id={h.id} level={h.level}/><b>{h.level}</b>
       {h.dead && <span className="ht-revive">{Math.ceil(h.respawnT)}</span>}
       <i className="ht-bar ht-hpbar"><b style={{ width: (h.dead ? 0 : h.hp / h.maxHp * 100) + '%' }} /></i>
@@ -1604,23 +1724,25 @@ function HeroBar({ ui, L, zh, campaign, aim, onCast, onLearn, onWalls, wallMenu,
       const def = HERO_SKILLS[id]
       const rank = h.ranks[id] ?? 0
       const cd = h.cds[id] ?? 0
-      const total = rank > 0 ? Math.max(cd, def.cd(rank)) : 1
+      const total = rank > 0 ? Math.max(cd, h.rests[id] ?? cd) : 1, left = h.lasting[id] ?? 0
       const canLearn = h.points > 0 && rank < def.maxRank && h.level >= def.unlock
       const price = def.gold && rank > 0 ? def.gold(rank) : 0
-      const flying = id === 'dragon' && h.dragonT > 0
-      const self = !def.targeted
-      const ready = rank > 0 && cd <= 0 && !(self && h.dead) && ui.gold >= price && !flying
+      // While it still goes on, the button counts that down and only then the rest it needs.
+      const flying = left > 0
+      const ready = h.ready.includes(id)
       return <div className="ht-skill" key={id}>
         <button type="button" onClick={() => onCast(id)} data-ready={ready || undefined} data-locked={rank === 0 || undefined}
           data-cooling={(cd > 0 && rank > 0 && !flying) || undefined} data-active={flying || undefined}
+          data-own={def.own || undefined} data-idle={(rank > 0 && cd <= 0 && !ready && !flying) || undefined}
           aria-pressed={aim?.kind === 'skill' && aim.id === id}
-          title={L(def.name) + ' (' + (i + 1) + ') · ' + L(def.desc(Math.max(1, rank))) + (campaign && landsOnCrowd(id) ? ' · ' + L(T.crowdShield) : '')
+          title={L(def.name) + ' (' + (i + 1) + ') · ' + (def.own ? L(OWN_SKILL) + ' · ' : '') + L(def.desc(Math.max(1, rank)))
+            + (campaign && landsOnCrowd(id) ? ' · ' + L(T.crowdShield(ui.crowd)) : '')
             + (price ? ' · ' + L(T.dragonGold(price)) : '')}
-          aria-label={L(def.name) + (rank ? '' : ' · ' + L(T.heroLocked(def.unlock))) + (flying ? ' · ' + L(T.dragonLeft) + ' ' + Math.ceil(h.dragonT) : '')}
+          aria-label={L(def.name) + (rank ? '' : ' · ' + L(T.heroLocked(def.unlock))) + (flying ? ' · ' + L(id === 'dragon' ? T.dragonLeft : T.skillLeft) + ' ' + Math.ceil(left) : '')}
           style={{ '--cd': rank > 0 && cd > 0 && !flying ? cd / total : 0 } as CSSProperties}>
           <GameIcon name={id} size={24} />
           <kbd>{i + 1}</kbd>
-          {flying ? <span className="ht-cd ht-flying">{Math.ceil(h.dragonT)}</span>
+          {flying ? <span className="ht-cd ht-flying">{Math.ceil(left)}</span>
             : cd > 0 && rank > 0 && <span className="ht-cd">{Math.ceil(cd)}</span>}
           {price > 0 && !flying && cd <= 0 && <b className="ht-skill-cost">{price}</b>}
           <span className="ht-pips" aria-hidden="true">{Array.from({ length: def.maxRank }, (_, k) => <i key={k} data-on={k < rank || undefined} />)}</span>
@@ -1634,7 +1756,7 @@ function HeroBar({ ui, L, zh, campaign, aim, onCast, onLearn, onWalls, wallMenu,
       <GameIcon name="barricade" size={24} /><span>{zh ? '工事' : 'Walls'}</span>
     </button>
     {wonder}
-    {h.points > 0 && <span className="ht-points">{L(T.points)} +{h.points}</span>}
+    {h.points > 0 && <button type="button" className="ht-points" onClick={onFocus}>{L(T.points)} +{h.points}</button>}
   </div>
 }
 
@@ -1648,7 +1770,10 @@ function HeroPicker({ L, zh, campaign, current, saves, cleared, onPick, onReset 
     <GrowthStrip id={current} level={heroLevelFor(heroProgress(saves,current).xp)} zh={zh}/>
     <p className="ht-picker-note">{zh?'英雄在 5、10、15 级获得新装饰。':'New gear appears at levels 5, 10 and 15.'}</p>
     {onReset && <p className="ht-picker-note">{L(T.heroCarry)} {L(T.heroCatchUp)}</p>}
-    {campaign && <p className="ht-picker-note">{L(T.crowdNote)}</p>}
+    {campaign && <p className="ht-picker-note">{L(T.crowdNote(HERO_CROWD.crowd))}</p>}
+    <HeroKit id={current} {...validRanks(current, heroLevelFor(heroProgress(saves, current).xp), saves[current]?.ranks)}
+      level={heroLevelFor(heroProgress(saves, current).xp)} zh={zh} />
+    <p className="ht-picker-note">{zh ? '每名英雄单独加点，专属技能只有自己会用。' : 'Every hero has points of his own to spend, and the golden skills belong to him alone.'}</p>
     {HERO_ORDER.map(id => {
       const hero = HEROES[id]
       const open = heroUnlocked(id, cleared)
@@ -1661,7 +1786,9 @@ function HeroPicker({ L, zh, campaign, current, saves, cleared, onPick, onReset 
           <span><strong>{L(heroFullName(id))}</strong>
             <small>{open ? `${L(T.level)} ${lv}${lv < top - 1 ? ' · ×1.5' : ''} · ${L(hero.role)}` : L(T.heroJoin(hero.unlock))}</small>
             {open && <i className="ht-bar ht-xpbar" aria-hidden="true"><b style={{ width: next * 100 + '%' }} /></i>}
-            {open && <em>{hero.skills.map(sk => L(HERO_SKILLS[sk].name)).join(' · ')}</em>}</span>
+            {open && <span className="ht-own-names">{hero.skills.filter(sk => HERO_SKILLS[sk].own).map(sk =>
+              <b key={sk}><GameIcon name={sk} size={15} />{L(HERO_SKILLS[sk].name)}</b>)}</span>}
+            {open && <em>{hero.skills.filter(sk => !HERO_SKILLS[sk].own).map(sk => L(HERO_SKILLS[sk].name)).join(' · ')}</em>}</span>
         </button>
         {onReset && open && saves[id] && Object.keys(saves[id]!.ranks).length > 0 && <button type="button" className="ht-hero-reset" onClick={() => onReset(id)}
           title={L(T.heroReset)} aria-label={L(T.heroReset) + ' · ' + L(hero.name)}>{zh ? '洗点' : 'Reset'}</button>}
@@ -1705,7 +1832,7 @@ function BuildMenu({ engine, choice, gold, L, zh, onChoose, onHover, onClose, ne
   onChoose: (kind: TowerKind) => void; onHover: (kind: TowerKind) => void; onClose: () => void; nextLocked?: TowerKind
 }) {
   const preview = choice ?? engine.level.towers[0]
-  const locale: Locale = zh ? 'zh' : 'en', foes = engine.companies()
+  const locale: Locale = zh ? 'zh' : 'en', foes = engine.companies(), { acts } = engine.level, from = engine.act()
   const shown = TOWERS[preview]
   const targets = shown?.levels[0].targets ?? 1
   return <div className="ht-panel ht-build" role="dialog" aria-label={L(T.build)}>
@@ -1715,17 +1842,20 @@ function BuildMenu({ engine, choice, gold, L, zh, onChoose, onHover, onClose, ne
       const t = TOWERS[kind]
       const cost = engine.buildCost(kind)
       return <button type="button" key={kind} onClick={() => onChoose(kind)} onPointerEnter={event => { if (event.pointerType === 'mouse') onHover(kind) }}
-        title={engine.classicTowers ? undefined : [L(t.role), ...matchText(kind, foes, locale)].join(' · ')}
+        title={engine.classicTowers ? undefined : [L(t.role), ...(acts ? actText(kind, acts, locale, from) : []), ...matchText(kind, foes, locale)].join(' · ')}
         onFocus={event => { if (event.currentTarget.matches(':focus-visible')) onHover(kind) }}
-        aria-pressed={choice === kind} data-poor={gold < cost || undefined} style={{ '--tc': t.color } as CSSProperties} aria-label={[L(t.name), cost, ...matchText(kind, foes, locale)].join(' · ')}>
-        <GameIcon name={kind} size={24} /><span>{L(t.name)}</span><b className="ht-cost"><GameIcon name="coin" size={12} />{cost}</b><MatchMark tower={kind} armies={foes} />
+        aria-pressed={choice === kind} data-poor={gold < cost || undefined} style={{ '--tc': t.color } as CSSProperties} aria-label={[L(t.name), cost, ...(acts ? actText(kind, acts, locale, from) : []), ...matchText(kind, foes, locale)].join(' · ')} data-dear={engine.crowding(kind, 1) > 1 || undefined}>
+        <GameIcon name={kind} size={24} /><span>{L(t.name)}</span><b className="ht-cost"><GameIcon name="coin" size={12} />{cost}</b>
+        {acts ? <ActMarks tower={kind} acts={acts} from={from} /> : <MatchMark tower={kind} armies={foes} />}
       </button>
     })}</div>
     {shown && <div className="ht-info" aria-live="polite" aria-atomic="true">
       <div className="ht-info-name"><strong>{L(shown.name)}</strong>
         <small>{zh ? `5 级可选 ${shown.specs.length} 种专精` : `${shown.specs.length} paths at level 5`}</small></div>
       <TowerRole kind={preview} L={L} classic={engine.classicTowers} />
+      {acts && <ActLines tower={preview} acts={acts} from={from} locale={locale} />}
       <MatchLines tower={preview} armies={foes} locale={locale} />
+      <ReserveNote engine={engine} kind={preview} more={1} locale={locale} />
       <p className="ht-tags">
         <span className="ht-tag" data-type={shown.type}>{L(DAMAGE_TEXT[shown.type])}</span>
         <span className="ht-tag">{L(TARGET_TEXT[shown.targets])}</span>
@@ -1793,12 +1923,12 @@ function JamActions({ jam, gold, L, onStrike, onPay }: {
   </div>
 }
 
-function TowerPanel({ engine, tower, gold, L, zh, confirm, onUpgrade, onSpec, onSkill, onSell, onRally, onClose, onStrike, onPay }: {
+function TowerPanel({ engine, tower, gold, L, zh, confirm, refit, onUpgrade, onSpec, onSkill, onSell, onRally, onClose, onStrike, onPay, onRefit, onGrid }: {
   engine: Engine; tower: Tower; gold: number; L: (t: Text) => string; zh: boolean; confirm: string | null
   onUpgrade: () => void; onSpec: (id: string) => void; onSkill: (id: string) => void; onSell: () => void; onRally: () => void; onClose: () => void
-  onStrike: () => void; onPay: () => void
+  onStrike: () => void; onPay: () => void; refit?: { pick?: TowerKind }; onRefit: (kind: TowerKind) => void; onGrid: (open: boolean) => void
 }) {
-  const def = TOWERS[tower.kind]
+  const def = TOWERS[tower.kind], locale: Locale = zh ? 'zh' : 'en', { acts } = engine.level
   const s = tower.stats
   const targets = s.runners?.volley ?? s.targetsCount
   const damageType = s.soldiers?.ranged?.type ?? s.type
@@ -1812,8 +1942,10 @@ function TowerPanel({ engine, tower, gold, L, zh, confirm, onUpgrade, onSpec, on
     <header><span className="ht-tower-badge"><GameIcon name={tower.kind} size={22} /></span>
       <span><strong>{L(def.name)}</strong><small>{levelLabel}</small></span>
       <button type="button" className="ht-close" onClick={onClose} aria-label={L(T.close)}><GameIcon name="minus" /></button></header>
+    {acts && <ActLines tower={tower.kind} acts={acts} from={engine.act()} fitted={tower.fitted} locale={locale} />}
+    {refit && !jam ? <RefitGrid engine={engine} tower={tower} gold={gold} picked={refit.pick} locale={locale} onPick={onRefit} onBack={() => onGrid(false)} /> : <>
     <TowerRole kind={tower.kind} L={L} classic={engine.classicTowers} />
-    <MatchLines tower={tower.kind} armies={engine.companies()} locale={zh ? 'zh' : 'en'} />
+    <MatchLines tower={tower.kind} armies={engine.companies()} locale={locale} />
     <p className="ht-tags">
       <span className="ht-tag" data-type={damageType}>{L(DAMAGE_TEXT[damageType])}</span>
       <span className="ht-tag">{L(TARGET_TEXT[s.soldiers?.ranged?.air ? 'both' : s.targets])}</span>
@@ -1867,10 +1999,13 @@ function TowerPanel({ engine, tower, gold, L, zh, confirm, onUpgrade, onSpec, on
         </div>
       })}
     </div>}
+    <ReserveNote engine={engine} kind={tower.kind} more={0} locale={locale} />
     <div className="ht-row">
       {s.soldiers && <button type="button" className="ht-action" onClick={onRally}><GameIcon name="flag" size={18} />{L(T.rally)}</button>}
+      {!tower.neutral && <button type="button" className="ht-action ht-refit-open" onClick={() => onGrid(true)} disabled={!!jam} aria-keyshortcuts="r" title={L(T.refitHint) + ' (R)'}>
+        <GameIcon name="refit" size={18} />{L(T.refit)}</button>}
       {!tower.neutral && <button type="button" className="ht-action ht-sell" onClick={onSell} aria-pressed={confirm === 'sell'} disabled={!!jam}>
         <GameIcon name="coin" size={18} />{confirm === 'sell' ? (zh ? '确认拆除' : 'Confirm') : L(T.sell)} +{value}</button>}
-    </div>
+    </div></>}
   </div>
 }

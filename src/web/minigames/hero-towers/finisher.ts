@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { LAID } from './laid'
 import type { Reward } from './rewards'
 import type { BattleVfx } from './vfx'
 
@@ -202,7 +203,7 @@ function motif({ variant, colors }: Style, ground: boolean) {
 
 function paint() {
   const mat = new THREE.MeshBasicMaterial({
-    vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
+    vertexColors: true, ...LAID, toneMapped: false, side: THREE.DoubleSide,
   })
   mat.forceSinglePass = true
   return mat

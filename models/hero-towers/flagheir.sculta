@@ -1,0 +1,49 @@
+# title 接旗兵 / Colour Guard
+# Soldier of the colour party in moss green and gold, 1.15 m to the long white
+# feather on his broad cap. Metres, Z up, facing -Y, boots on Z=0. A white
+# shoulder belt, gold shoulders, a short sword in the +X hand, the other one
+# free for the standard. Only the boots reach below z .2. `flag` is that
+# standard, passed on from man to man: a golden pole with an eagle, 2.1 m high,
+# base on Z=0, the scarlet banner waving out to the +X side.
+def moss(m) = m | mat("moss green", color=(.36,.58,.15), roughness=.85)
+def gold(m) = m | mat("gold", color=(1,.78,.22), metallic=.6, roughness=.35)
+def trim(m) = m | mat("gold", color=(1,.78,.22), metallic=.6, roughness=.35, faces="sides")
+def white(m) = m | mat("cross-belts", color=(1,.99,.93), roughness=.85)
+def skin(m) = m | mat("skin", color=(.97,.76,.6), roughness=.8)
+def leather(m) = m | mat("leather", color=(.45,.29,.17), roughness=.85)
+def steel(m) = m | mat("steel", color=(.88,.92,.97), metallic=.6, roughness=.3)
+def scarlet(m) = m | mat("scarlet banner", color=(.95,.12,.12), roughness=.8)
+def sun(m) = m | mat("banner sun", color=(1,.84,.2), roughness=.6)
+def dark(m) = m | mat("eye", color=(.24,.17,.2), roughness=.6)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Upright rings of coat and cap are the gold trimmings.
+def trimmed(m) = trim(moss(m) | scale(1,1,.02)) | scale(1,1,50)
+root__boots = leather(box(.14,.23,.22) | move(.11,-.04,.11) | add(box(.14,.23,.22) | move(-.11,.03,.11)))
+root__coat = trimmed(revolve([(.3,.2),(.3,.25),(.19,.68)],segs=6) | scale(1,.86,1))
+# The shoulder belt is a slab cut to the coat's section, set right through it.
+root__belt = white(extrude2d([(-.225,-.2),(.225,-.2),(.185,.16),(.118,.255),(-.118,.255),(-.185,.16)],-.045,.045) | rot(90,0,0) | rot(0,0,90) | rot(0,-38,0) | move(.02,0,.5))
+root__shoulders = gold(cone(.13,0,.13,segs=5) | rot(0,16,0) | move(.21,0,.69) | mirror(x))
+root__head = skin(cone(.145,.185,.24,segs=6) | move(0,-.02,.78))
+root__eyes = dark(cone(.042,0,.03,segs=4) | rot(0,0,45) | rot(90,0,0) | move(.07,-.182,.81) | mirror(x))
+def cap(m) = m | rot(-8,10,0) | move(0,-.01,.87)
+root__cap = cap(trimmed(revolve([(.205,0),(.3,.065),(.3,.11),(0,.23)],segs=6)))
+root__feather = white(cap(extrude2d([(-.03,-.05),(.06,0),(.17,.3),(.02,.68),(-.07,.3)],-.018,.018) | rot(16,-22,-16) | move(-.17,-.12,.15)))
+root__sleeves = moss(limb(.09,.08,3,.18,.0,.6,.34,-.13,.46) | add(limb(.09,.08,3,-.2,.01,.58,-.31,-.08,.44)))
+root__hands = skin(cone(.075,.075,.1,segs=3) | rot(0,0,60) | move(.35,-.16,.44) | add(cone(.075,.075,.1,segs=3) | move(-.33,-.1,.42)))
+def draw(m) = m | rot(-20,0,0) | rot(0,0,16) | move(.36,-.18,.45)
+root__blade = steel(draw(extrude2d([(-.06,-.06),(.06,-.06),(0,-.52)],-.018,.018)))
+root__hilt = gold(draw(cone(.045,.045,.18,segs=3) | rot(0,90,0) | move(0,-.07,0)))
+
+# Banner in four waves, the sun set right through it; the eagle spreads flat
+# wings, so both show from above and from the side.
+flag__pole = gold(cyl(.036,1.95,segs=3) | rot(0,0,30) | move(0,0,.975))
+flag__banner = scarlet(sheet([[(.01,0,1.82),(.27,-.12,1.8),(.55,.06,1.78),(.86,-.1,1.74)],[(.01,0,1.0),(.27,-.12,1.02),(.55,.06,1.0),(.74,-.04,1.12)]],t=.03))
+def disc(m) = m | rot(0,0,32) | move(.41,-.03,1.4)
+flag__sun = sun(disc(box(.25,.095,.25)))
+flag__rays = sun(disc(box(.25,.075,.25) | rot(0,45,0)))
+flag__wings = gold(extrude2d([(0,-.05),(.3,.03),(.05,.12)],-.02,.02) | rot(38,-22,0) | move(.015,0,1.98) | mirror(x))
+flag__eagle = gold(cone(.075,0,.2,segs=4) | rot(24,0,0) | move(0,-.015,2.01))

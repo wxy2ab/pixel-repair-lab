@@ -1,0 +1,50 @@
+# title 滚石怪 / Boulder Roller
+# A fellow made of one big round sandstone boulder, 1.35 m tall. Metres, Z up,
+# facing -Y. root stands on Z=0 on short legs, ball is the same boulder curled
+# up with its eyes shut, radius .55, centred on the origin, face to the front:
+# the game spins it about the X axis. Slanting yellow strata run through it
+# and moss grows on its crown.
+def sand(m) = m | mat("sandstone", color=(.92,.62,.3), roughness=.95)
+def band(m) = m | mat("yellow stratum", color=(1,.88,.42), roughness=.95)
+def dusk(m) = m | mat("sandstone shade", color=(.7,.43,.24), roughness=.95)
+def moss(m) = m | mat("boulder moss", color=(.4,.74,.24), roughness=.95)
+def white(m) = m | mat("boulder eyes", color=(1,.98,.88), roughness=.5)
+def dark(m) = m | mat("boulder mouth", color=(.29,.17,.17), roughness=.7)
+
+# Layers of rock with matching rims, all on one slant.
+def layer(r0,r1,z0,z1) = cone(r0,r1,z1-z0,segs=8) | move(0,0,(z0+z1)/2)
+def slant(m) = m | rot(0,0,22.5) | rot(-6,15,0)
+def rock() = sand(slant(layer(.27,.45,-.54,-.35)))
+def low() = band(slant(layer(.45,.545,-.35,-.17)))
+def core() = sand(slant(layer(.545,.55,-.17,.12)))
+def high() = band(slant(layer(.55,.46,.12,.31)))
+def crown() = sand(slant(layer(.46,.25,.31,.53)))
+def cap() = moss(cone(.33,.19,.13,segs=6) | rot(8,20,10) | move(.09,.05,.5))
+def brow() = dusk(extrude2d([(-.31,.0),(-.25,.13),(0,.06),(.25,.13),(.31,.0),(0,-.05)],-.07,.1) | rot(90,0,0) | move(0,-.48,.17))
+def mouth() = dark(box(.36,.07,.1) | move(0,-.5,-.14))
+
+def up(m) = m | move(0,0,.78)
+root__rock = up(rock())
+root__core = up(core())
+root__crown = up(crown())
+root__low = up(low())
+root__high = up(high())
+root__cap = up(cap())
+root__brow = up(brow())
+root__eyes = up(white(box(.15,.07,.13) | move(.13,-.51,.07) | mirror(x)))
+root__pupils = up(dark(cone(.055,0,.05,segs=4) | rot(0,0,45) | scale(1,1.2,1) | rot(90,0,0) | move(.11,-.56,.06) | mirror(x)))
+root__mouth = up(mouth())
+root__teeth = up(white(box(.08,.07,.06) | move(.075,-.515,-.12) | mirror(x)))
+root__legs = dusk(extrude2d([(-.27,0),(.15,0),(.13,.36),(-.13,.36),(-.12,.13),(-.26,.12)],-.14,.14) | rot(90,0,90) | move(.23,0,0) | mirror(x))
+root__arms = dusk(cone(.1,.13,.32,segs=5) | rot(0,-28,0) | move(.62,-.04,.72) | mirror(x))
+root__fists = sand(cone(.17,.13,.24,segs=5) | rot(8,-14,10) | move(.72,-.08,.5) | mirror(x))
+
+ball__rock = rock()
+ball__core = core()
+ball__crown = crown()
+ball__low = low()
+ball__high = high()
+ball__cap = cap()
+ball__brow = brow()
+ball__lids = dark(box(.15,.05,.035) | rot(0,-10,0) | move(.13,-.51,.05) | mirror(x))
+ball__mouth = mouth()

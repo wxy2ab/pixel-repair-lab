@@ -1,0 +1,29 @@
+# title 风暴海燕 / Storm Petrel
+# Slim seabird that rides the thunder, .8 m from beak to tail tips. The body
+# is centred on the origin and flies towards -Y: slate blue above, white
+# below, a white band over the rump and a deeply forked tail. Only the right
+# wing is modelled: hinge at the origin, a narrow sickle spanning +X to .5
+# with a glowing yellow zigzag along it. The game mirrors it and mounts both
+# at (±.045, -.03, .03), which is (.045, .03, .03) in the scene's axes.
+def slate(m) = m | mat("petrel slate", color=(.25,.43,.66), roughness=.7)
+def deep(m) = m | mat("petrel deep slate", color=(.17,.29,.5), roughness=.7)
+def white(m,f="all") = m | mat("petrel white", color=(.97,.98,1), roughness=.75, faces=f)
+def beak(m) = m | mat("petrel beak", color=(1,.7,.2), roughness=.5)
+def bolt(m) = m | mat("petrel zigzag", color=(1,.88,.2), emissive=(1,.8,.1))
+# Slate on the back, white on the three facets that face the sea.
+def coat(m) = white(white(white(slate(m),"bottom") | rot(0,60,0),"bottom") | rot(0,-120,0),"bottom") | rot(0,60,0)
+
+body__trunk = coat(revolve([(0,0),(.075,.16),(.075,.29),(0,.41)],segs=6) | rot(90,0,0) | move(0,.21,0))
+body__head = coat(revolve([(0,0),(.082,.05),(.07,.13),(0,.17)],segs=6) | rot(90,0,0) | move(0,-.1,.03))
+body__beak = beak(cone(.034,0,.09,segs=4) | rot(100,0,0) | move(0,-.295,.02))
+body__eyes = white(box(.136,.04,.04,at=(0,-.19,.055)))
+body__pupils = deep(box(.148,.022,.024,at=(0,-.198,.053)))
+body__rump = white(extrude2d([(-.055,.05),(.055,.05),(.04,.13),(-.04,.13)],0,.09) | rot(-8,0,0))
+body__tail = white(deep(extrude2d([(-.035,.12),(.035,.12),(.07,.24),(.18,.45),(.03,.28),(-.03,.28),(-.18,.45),(-.07,.24)],-.008,.008) | rot(8,0,0)),"bottom")
+# Right wing, white underneath, with the zigzag lying on top.
+wing__sickle = white(slate(extrude2d([(-.035,-.055),(.15,-.13),(.31,-.09),(.44,.01),(.5,.145),(.35,.05),(.19,.005),(-.035,.07)],-.008,.008)),"bottom")
+wing__bolt = bolt(extrude2d([(.01,-.05),(.18,-.1),(.17,-.06),(.31,-.055),(.29,-.02),(.45,.09),(.245,.012),(.25,-.025),(.11,-.012),(.12,-.05),(.01,.0)],.006,.02))
+# Preview only: both wings at the hinge, tips raised a little.
+def mount(m) = m | rot(0,-12,0) | move(.045,-.03,.03) | mirror(x)
+preview__sickle = mount(wing__sickle)
+preview__bolt = mount(wing__bolt)

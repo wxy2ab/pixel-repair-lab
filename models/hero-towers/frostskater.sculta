@@ -1,0 +1,41 @@
+# title 冰刀客 / Ice Skater
+# Racer in full glide, 1.15 m to the top of the fur hat. Metres, Z up, facing
+# -Y, blades on Z=0. Leaning far forward, one leg stretched back, long blades
+# of ice under the boots, a white and pale blue suit trimmed with fur, and a
+# scarlet scarf almost as long as he is streaming behind. Only blades and
+# boots reach below z .12, so the stride has a very low hem.
+def white(m) = m | mat("skating suit", color=(.98,.99,1), roughness=.85)
+def blue(m) = m | mat("pale blue suit", color=(.5,.78,1), roughness=.8)
+def navy(m) = m | mat("skating boots", color=(.22,.42,.8), roughness=.8)
+def fur(m) = m | mat("fur trim", color=(1,.97,.9), roughness=.95)
+def band(m) = m | mat("fur trim", color=(1,.97,.9), roughness=.95, faces="sides")
+def scarlet(m) = m | mat("scarlet scarf", color=(.96,.1,.12), roughness=.8)
+def mittA(m) = m | mat("fur trim", color=(1,.97,.9), roughness=.95, faces="front")
+def mittB(m) = m | mat("fur trim", color=(1,.97,.9), roughness=.95, faces="back")
+def skin(m) = m | mat("skin", color=(1,.8,.66), roughness=.8)
+def ice(m) = m | mat("ice blades", color=(.45,.95,1), emissive=(.3,.75,.85))
+def dark(m) = m | mat("eye", color=(.22,.2,.34), roughness=.6)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Blade in profile: x forward, y up; curled up at the toe.
+def runner() = extrude2d([(-.27,0),(.28,0),(.42,.09),(.38,.14),(.25,.07),(-.27,.07)],-.026,.026) | rot(90,0,0) | rot(0,0,-90)
+root__bladeR = ice(runner() | move(.1,-.12,0))
+root__bladeL = ice(runner() | rot(-14,0,8) | move(-.13,.5,.066))
+root__boots = navy(box(.13,.25,.17) | move(.1,-.13,.145) | add(box(.13,.25,.17) | rot(-14,0,8) | move(-.13,.5,.2)))
+root__legR = white(limb(.075,.11,4,.1,-.1,.2,.1,-.14,.42))
+root__thigh = white(limb(.12,.13,3,.1,-.15,.4,.05,.08,.48))
+root__legL = white(limb(.065,.135,3,-.13,.45,.26,-.05,.1,.48))
+root__skirt = fur(limb(.22,.2,6,0,.14,.45,0,.06,.53))
+root__body = blue(limb(.19,.205,6,0,.08,.5,0,-.2,.77))
+# Head up, eyes on the finish; the upright ring of the hat is its fur.
+root__head = skin(cone(.145,.18,.22,segs=6) | rot(4,0,0) | move(0,-.32,.91))
+root__eyes = dark(cone(.042,0,.03,segs=4) | rot(0,0,45) | rot(90,0,0) | move(.06,-.473,.912) | mirror(x))
+root__hat = band(blue(revolve([(.22,0),(.22,.1),(.14,.18),(0,.2)],segs=6)) | scale(1,1,.02)) | scale(1,1,50) | rot(2,0,0) | move(0,-.31,.965)
+# One arm swings forward, the other far back.
+root__armF = mittA(blue(limb(.09,.08,4,-.17,-.17,.7,-.25,-.54,.6)))
+root__armB = mittB(blue(limb(.09,.08,4,.17,-.12,.72,.33,.27,.7)))
+root__scarf = scarlet(cone(.21,.18,.11,segs=6) | rot(24,0,0) | move(0,-.25,.815))
+root__tail = scarlet(sheet([[(-.05,-.12,.86),(-.09,.2,.97),(-.03,.5,.85),(-.1,.8,.95),(-.02,1.12,.82)],[(.13,-.12,.84),(.1,.2,.96),(.17,.5,.84),(.11,.8,.94),(.22,1.08,.81)]],t=.03))

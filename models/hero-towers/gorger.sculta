@@ -1,0 +1,45 @@
+# title 饕餮巨汉 / Gorger
+# A walking belly, 1.75 m to the horns of a head far too small for it. Metres,
+# Z up, facing -Y, feet on Z=0. The real mouth is in the belly: a maw almost a
+# metre wide that leans back so the high camera looks straight into it, ringed
+# with teeth, tongue hanging out. Mustard-yellow skin, a purple apron below
+# the maw and a purple kerchief above, a cleaver at +X, a wooden spoon at -X.
+# The apron ends at z .24, below that there are only feet.
+def skin(m) = m | mat("mustard skin", color=(.96,.74,.14), roughness=.75)
+def shade(m) = m | mat("mustard skin shade", color=(.82,.56,.1), roughness=.8)
+def purple(m) = m | mat("apron", color=(.55,.2,.78), roughness=.85)
+def plum(m) = m | mat("apron shade", color=(.4,.13,.6), roughness=.85)
+def lip(m) = m | mat("lips", color=(.93,.35,.2), roughness=.6)
+def tongue(m) = m | mat("tongue", color=(1,.5,.58), roughness=.6)
+def tooth(m) = m | mat("teeth", color=(1,.99,.92), roughness=.5)
+def wood(m) = m | mat("wooden spoon", color=(.68,.42,.2), roughness=.85)
+def steel(m) = m | mat("steel", color=(.86,.9,.96), metallic=.6, roughness=.35)
+def dark(m) = m | mat("gorger eyes", color=(.2,.12,.2), roughness=.6)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__legs = shade(cone(.24,.26,.3,segs=4) | rot(0,0,45) | move(.27,.02,.155) | mirror(x))
+root__toes = skin(box(.3,.2,.13) | rot(0,0,10) | move(.29,-.2,.065) | mirror(x))
+root__belly = skin(revolve([(.48,.26),(.63,.56),(.58,.86),(.25,1.25)],segs=8) | rot(0,0,22.5))
+root__apron = purple(cone(.56,.655,.3,segs=8) | rot(0,0,22.5) | move(0,0,.4))
+# The maw is drawn lying on its back and then tipped up against the belly.
+def maw(m) = m | rot(56,0,0) | move(0,-.535,.84)
+root__maw = maw(lip(cone(.5,.5,.16,segs=8)) | mat("gullet", color=(.5,.06,.14), roughness=.9, faces="top") | rot(0,0,22.5) | scale(1,.72,1))
+root__upperTeeth = tooth(maw(cone(.1,0,.22,segs=4,at=[(-.32,.18,.12),(-.11,.265,.12),(.11,.265,.12),(.32,.18,.12)])))
+root__lowerTeeth = tooth(maw(cone(.1,0,.22,segs=4,at=[(-.39,-.06,.12),(-.23,-.23,.12),(.23,-.23,.12),(.39,-.06,.12)])))
+root__tongue = tongue(sweep([(-.13,-.035),(.13,-.035),(.13,.035),(-.13,.035)],[(0,-.52,.84),(0,-.79,.7),(0,-.8,.4)],scale_end=.75))
+# Tiny head, kerchief, horns.
+root__kerchief = purple(cone(.42,.2,.17,segs=8) | rot(0,0,22.5) | move(0,-.01,1.24))
+root__head = skin(revolve([(.13,-.02),(.17,.1),(.13,.22),(0,.27)],segs=6) | move(0,-.05,1.36))
+root__horns = tooth(limb(.06,0,4,.11,-.04,1.55,.24,-.06,1.75) | mirror(x))
+root__eyes = dark(box(.05,.04,.06) | move(.065,-.195,1.48) | mirror(x))
+# Arms spread, dinner tools ready.
+root__upper = skin(limb(.17,.14,5,.42,.02,1.06,.76,-.02,.84) | mirror(x))
+root__fore = shade(limb(.15,.12,4,.75,.0,.83,.78,-.36,.98) | mirror(x))
+def right(m) = m | rot(-26,8,0) | move(.79,-.44,1.02)
+def left(m) = m | rot(-26,-12,0) | move(-.79,-.44,1.02)
+root__cleaver = steel(right(extrude2d([(-.09,.12),(.13,.12),(.25,.2),(.25,.62),(-.09,.62)],-.025,.025) | rot(90,0,0)))
+root__spoon = wood(left(revolve([(0,-.05),(.16,.0),(.19,.05),(0,.03)],segs=6) | scale(1,1.3,1) | rot(90,0,0) | move(0,0,.52)))
+root__grips = wood(right(cyl(.045,.36,segs=4) | move(0,0,.02)) | add(left(cyl(.04,.6,segs=4) | move(0,0,.1))))

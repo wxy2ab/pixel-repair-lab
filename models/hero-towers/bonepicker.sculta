@@ -1,0 +1,46 @@
+# title 拾骨者 / Bone Picker
+# Hunched ghoul under a load of old bones, 1.45 m to the crown of the horned
+# skull that rides on top. Metres, Z up, facing -Y, feet on Z=0. The skull is
+# far bigger than the ghoul's own head and looks ahead over it; under it a
+# wicker basket with bones sticking out. Teal skin, a rag of ochre cloth, arms
+# that nearly drag on the ground, a thigh bone for a club at +X. Below z .26
+# only the legs; the hands stay above it.
+def teal(m) = m | mat("ghoul skin", color=(.1,.66,.62), roughness=.75)
+def lit(m) = m | mat("ghoul skin lit", color=(.32,.85,.76), roughness=.75)
+def deep(m) = m | mat("ghoul skin shade", color=(.08,.46,.5), roughness=.8)
+def bone(m) = m | mat("ivory bone", color=(1,.95,.78), roughness=.7)
+def old(m) = m | mat("old bone", color=(.88,.76,.52), roughness=.8)
+def wicker(m) = m | mat("wicker", color=(.74,.45,.2), roughness=.95)
+def band(m) = m | mat("wicker rim", color=(.52,.29,.14), roughness=.95)
+def dark(m) = m | mat("sockets", color=(.27,.14,.24), roughness=.9)
+def eye(m) = m | mat("ghoul eyes", color=(1,.85,.2), emissive=(1,.7,.1))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__legs = deep(limb(.11,.15,4,.22,.02,.06,.17,.08,.4) | mirror(x))
+root__feet = teal(box(.19,.32,.09) | rot(0,0,14) | move(.24,-.06,.045) | mirror(x))
+root__rag = wicker(cone(.32,.26,.2,segs=4) | rot(0,0,45) | rot(18,0,0) | move(0,.05,.4))
+root__trunk = teal(limb(.21,.3,6,0,.08,.44,0,-.2,.8))
+# The ghoul's own small head hangs in front.
+root__head = lit(limb(.2,.12,6,0,-.3,.84,0,-.62,.72))
+root__ears = teal(extrude2d([(0,-.05),(.26,.1),(0,.08)],-.02,.02) | rot(60,0,-14) | move(.13,-.36,.86) | mirror(x))
+root__eyes = eye(extrude2d([(.03,-.02),(.12,.0),(.1,.075)],0,.05) | rot(90,0,0) | rot(-24,0,0) | move(0,-.57,.79) | mirror(x))
+# Long arms.
+root__upper = teal(limb(.11,.09,4,.27,-.18,.8,.47,-.2,.54) | mirror(x))
+root__fore = lit(limb(.09,.11,4,.47,-.18,.56,.43,-.46,.36) | mirror(x))
+root__hands = deep(box(.17,.17,.15) | move(.43,-.5,.34) | mirror(x))
+root__shaft = bone(limb(.055,.065,3,.43,-.5,.28,.6,-.64,.84))
+root__knobs = bone(cone(.12,.085,.15,segs=4) | rot(0,0,20) | move(.52,-.65,.9) | add(cone(.12,.085,.15,segs=4) | rot(0,0,20) | move(.72,-.68,.87)))
+# Basket on the bent back, bones sticking out.
+root__basket = wicker(cone(.2,.33,.42,segs=6) | rot(-14,0,0) | move(0,.24,.76))
+root__rim = band(cone(.365,.36,.07,segs=6) | rot(-14,0,0) | move(0,.29,.95))
+root__sticks = old(limb(.045,.045,3,.2,.4,.9,.42,.62,1.2) | add(limb(.07,0,4,-.16,.42,.9,-.42,.74,1.18)))
+root__end = old(box(.17,.1,.1) | rot(0,34,30) | move(.43,.63,1.22))
+# Huge horned skull on top.
+def skull(m) = m | rot(-14,0,0) | move(0,.1,.99)
+root__cranium = bone(skull(revolve([(.21,.0),(.31,.16),(.26,.36),(0,.45)],segs=7) | rot(0,0,90)))
+root__muzzle = bone(skull(cone(.14,.19,.24,segs=5) | rot(0,0,-90) | move(0,-.27,.07)))
+root__sockets = dark(skull(cone(.115,0,.05,segs=5) | rot(78,0,0) | rot(0,0,14) | move(.135,-.275,.2) | mirror(x)))
+root__horns = old(skull(sweep([(-.09,-.07),(.09,-.07),(0,.1)],[(.2,-.02,.24),(.5,-.02,.24),(.66,-.16,.43)],scale_end=.1) | mirror(x)))

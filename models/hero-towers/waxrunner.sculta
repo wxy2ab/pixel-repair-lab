@@ -1,0 +1,37 @@
+# title 蜡人信使 / Wax Courier
+# Candle that learned to run, 1.15 m to the tip of its flame. Metres, Z up,
+# facing -Y, feet on Z=0. Ivory wax, melted at the crown and running down in
+# drips at shoulders and hips, a big flame on the crown, a red bag with a
+# letter at the hip. Only legs, feet and the tips of a few drips reach below
+# z .2.
+def wax(m) = m | mat("ivory wax", color=(1,.95,.8), roughness=.5)
+def melt(m) = m | mat("melted wax", color=(1,.82,.48), roughness=.4)
+def red(m) = m | mat("post bag", color=(.9,.13,.14), roughness=.8)
+def wine(m) = m | mat("post bag shade", color=(.64,.07,.14), roughness=.8, faces="top")
+def paper(m) = m | mat("letter", color=(1,1,1), roughness=.9)
+def dark(m) = m | mat("face umber", color=(.4,.2,.14), roughness=.6)
+def flame(m) = m | mat("candle flame", color=(1,.52,.08), emissive=(1,.42,.05))
+def heart(m) = m | mat("flame heart", color=(1,.92,.4), emissive=(1,.85,.3))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__legs = wax(limb(.05,.085,3,.1,-.12,.06,.1,0,.32) | add(limb(.05,.085,3,-.1,.15,.06,-.1,.02,.32)))
+root__feet = melt(box(.12,.21,.09) | move(.1,-.16,.045) | add(box(.12,.21,.09) | move(-.1,.14,.045)))
+def lean(m) = m | rot(9,0,0) | move(0,.02,.24)
+root__body = wax(lean(cone(.205,.175,.3,segs=6) | move(0,0,.15)))
+root__shoulders = melt(lean(cone(.24,.15,.09,segs=6) | move(0,0,.295)))
+def drip(a,z,l) = cone(0,.065,l,segs=3) | rot(0,0,a+180) | move(.195*cos(rad(a)),.195*sin(rad(a)),z-l/2)
+root__drips = melt(lean(drip(-114,.27,.14) | add(drip(18,.27,.2)) | add(drip(150,.27,.15)) | add(drip(210,.27,.2)) | add(drip(75,.27,.19)) | add(drip(-70,.08,.14))))
+root__head = wax(lean(cone(.165,.175,.24,segs=6) | move(0,-.01,.43)))
+root__crown = melt(lean(cone(.205,.17,.07,segs=6) | move(0,-.01,.56)))
+root__eyes = dark(lean(cone(.036,0,.03,segs=4) | rot(0,0,45) | scale(1,1.6,1) | rot(90,0,0) | move(.065,-.175,.47) | mirror(x)))
+root__smile = dark(lean(extrude2d([(-.05,.395),(.05,.395),(0,.35)],.14,.175) | rot(90,0,0)))
+root__flame = flame(lean(revolve([(0,0),(.135,.1),(0,.345)],segs=6) | rot(-14,0,0) | move(0,.0,.575)))
+root__heart = heart(lean(cone(.085,0,.2,segs=6) | rot(-4,0,0) | move(0,-.075,.69)))
+# Arms pumping, bag on a strap from the other shoulder.
+root__arms = wax(limb(.065,.05,3,.19,-.03,.49,.31,.12,.41) | add(limb(.065,.05,3,-.19,-.03,.49,-.28,-.2,.45)))
+root__strap = red(lean(extrude2d([(-.15,-.23),(.15,-.23),(.235,.12),(.12,.23),(-.12,.23),(-.235,.12)],-.03,.03) | rot(90,0,0) | rot(0,0,90) | rot(0,46,0) | move(0,0,.17)))
+root__bag = wine(red(box(.15,.3,.24) | rot(6,-10,0))) | move(-.275,.04,.35)
+root__letter = paper(box(.05,.22,.16) | rot(6,-10,0) | move(-.28,.04,.5))

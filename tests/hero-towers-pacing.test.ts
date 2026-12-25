@@ -8,7 +8,7 @@ import { CheckpointEngine, isCheckpoint, restoreCheckpoint, saveCheckpoint } fro
 import { DefeatReport } from '../src/web/minigames/hero-towers/DefeatReport'
 import { endlessLevel } from '../src/web/minigames/hero-towers/endless'
 import { ENEMIES } from '../src/web/minigames/hero-towers/enemies'
-import { Engine, HERO_PACE, STEP } from '../src/web/minigames/hero-towers/engine'
+import { Engine, HERO_CROWD, HERO_PACE, STEP } from '../src/web/minigames/hero-towers/engine'
 import { EnemyGuide } from '../src/web/minigames/hero-towers/EnemyGuide'
 import { Forecast } from '../src/web/minigames/hero-towers/Forecast'
 import { heroXpFor } from '../src/web/minigames/hero-towers/hero'
@@ -26,6 +26,8 @@ import type { LevelDef } from '../src/web/minigames/hero-towers/types'
 const campaign = DIFFICULTY_ORDER.flatMap(d => Array.from({ length: LEVEL_COUNT }, (_, i) => getLevel(i + 1, d)))
 const quests = QUESTS.map(q => questLevel(q))
 const nameOf = (l: LevelDef) => l.questId ?? `level ${l.number} ${l.difficulty}`
+/** Marching orders without acts. From level 21 on acts send whole hosts at once instead, see hero-towers-acts.test.ts. */
+const unstaged = DIFFICULTY_ORDER.flatMap(d => Array.from({ length: LEVEL_COUNT }, (_, i) => getLevel(i + 1, d, false, true, true, true, true, true, true, false)))
 /** The rules battles were saved with before the waves were paced. */
 const unpaced = (n: number, difficulty: LevelDef['difficulty'] = 'normal') => getLevel(n, difficulty, false, true, true, true, true, false)
 
@@ -33,7 +35,7 @@ const unpaced = (n: number, difficulty: LevelDef['difficulty'] = 'normal') => ge
 const officers = new Set<string>([...SPECIALISTS, ...HORDE_COMMANDERS, 'absorbguard', 'wardweaver'])
 
 test('every kind of trouble arrives as a small party first and never jumps to a mass', () => {
-  for (const level of [...campaign, ...quests]) {
+  for (const level of [...unstaged, ...quests]) {
     const seen: Record<Demand, number> = { air: 0, armor: 0, magic: 0, both: 0 }
     const debut: Partial<Record<Demand, number>> = {}
     const pairs = fuses(level.waves)
@@ -126,8 +128,8 @@ test('levels get tougher towards the end, and each difficulty asks for more than
     })
     for (let i = 1; i < steps.length; i++) {
       const [mild, harsh] = [steps[i - 1], steps[i]], where = `level ${n} ${DIFFICULTY_ORDER[i]}`
-      // Boss packs come earlier on the harder settings and march in place of a few troops.
-      assert.ok(armies[i].heads > armies[i - 1].heads * .9, `${where}: ${armies[i].heads} enemies after ${armies[i - 1].heads}`)
+      // Boss packs come earlier on the harder settings and march in place of a few troops. Where a wave is full, its men get tougher.
+      assert.ok(armies[i].heads > armies[i - 1].heads * .84, `${where}: ${armies[i].heads} enemies after ${armies[i - 1].heads}`)
       assert.ok(armies[i].health > armies[i - 1].health * 1.02, `${where}: ${armies[i].health} health after ${armies[i - 1].health}`)
       // The intel book shows health, so no enemy may be weaker on the harder setting, in any wave.
       harsh.level.waves.forEach((w, at) => {
@@ -160,9 +162,12 @@ test('in the campaign a hero shares one blow among a crowd; saved battles, missi
     assert.ok(e.castSkill(nova))
     return Math.max(...e.enemies.map(foe => foe.maxHp - foe.hp))
   }
-  const level = getLevel(40)
-  assert.ok(Math.abs(blow(level, HERO_PACE.crowd) - blow(level, 1)) < 1e-6, 'a handful is hit at full strength')
-  assert.ok(blow(level, 24) < blow(level, 1) * .6, 'a crowd is not')
+  const level = getLevel(40), released = getLevel(40, 'normal', false, true, true, true, true, true, true, false)
+  for (const [rules, { crowd }] of [[level, HERO_CROWD], [released, HERO_PACE]] as const) {
+    assert.ok(Math.abs(blow(rules, crowd) - blow(rules, 1)) < 1e-6, 'a handful is hit at full strength')
+    assert.ok(blow(rules, 24) < blow(rules, 1) * .6, 'a crowd is not')
+  }
+  assert.ok(blow(level, 24) < blow(released, 24) * .8, 'and heroes with skills of their own share it out more')
   for (const other of [unpaced(40), questLevel(QUESTS[9]), endlessLevel({ seed: 7, lanes: 1, biome: 'meadow' })]) {
     assert.ok(Math.abs(blow(other, 24) - blow(other, 1)) < 1e-6)
   }

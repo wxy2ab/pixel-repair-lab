@@ -1,5 +1,6 @@
 import { ENEMIES } from './enemies'
 import { RIVAL_THREAT } from './rivals'
+import { TRICK_THREAT } from './tricks'
 
 // Threat of one enemy in goblin-grunt equivalents, used to budget waves.
 export const THREAT: Record<string, number> = {
@@ -12,6 +13,7 @@ export const THREAT: Record<string, number> = {
   pikeling: .36, legionary: .5, terracotta: .57, mosshulk: 14, bloodlord: 10,
   absorbguard: 5.5, wardweaver: 4, windbanner: 5, tidepriest: 5.5, stormchief: 12,
   ...RIVAL_THREAT,
+  ...TRICK_THREAT,
 }
 /** Swarm units light enough to come by the dozen. */
 export const isTiny = (kind: string) => (THREAT[kind] ?? 2) < .6

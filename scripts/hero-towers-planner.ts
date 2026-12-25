@@ -3,23 +3,31 @@
 // The balance scripts use it to prove that a level the autopilot loses can still be won by planning for it. Everything
 // it knows is on the start card and in the enemy guide: kinds, numbers, armour, magic resistance and the road each takes,
 // which towers a company is trained against, and what the strategist announced for the next wave.
+import { ACT_START, actIndex } from '../src/web/minigames/hero-towers/acts'
 import { Bot } from '../src/web/minigames/hero-towers/bot'
 import type { Engine, EngineOptions, Tower } from '../src/web/minigames/hero-towers/engine'
 import { ENEMIES } from '../src/web/minigames/hero-towers/enemies'
 import { HERO_MAX_LEVEL, heroXpFor } from '../src/web/minigames/hero-towers/hero'
+import { FITTED, HOSTS, standing, type HostKind } from '../src/web/minigames/hero-towers/hosts'
 import { isRival, RIVAL_FILES } from '../src/web/minigames/hero-towers/rivals'
 import { SCOUTING } from '../src/web/minigames/hero-towers/rivalWaves'
-import { applyTech, TECH_COSTS, TECH_MAX, TECH_ORDER, techRank, type TechLevels } from '../src/web/minigames/hero-towers/tech'
+import { applyTech, TECH_COSTS, TECH_MAX, TECH_ORDER, techRank, type TechId, type TechLevels } from '../src/web/minigames/hero-towers/tech'
 import { computeTowerStats, TOWERS } from '../src/web/minigames/hero-towers/towers'
 import type { Active, Difficulty, TowerKind, TowerStats } from '../src/web/minigames/hero-towers/types'
 
 /** One kind of enemy in the waves ahead: total health, the most of it in a single wave, health of one, and how it takes a hit. */
-interface Foe { kind: string; total: number; peak: number; hp: number; armor: number; mr: number; air: boolean; boss: boolean; crowd: number; speed: number; lanes: number[] }
+interface Foe { kind: string; total: number; peak: number; hp: number; armor: number; mr: number; air: boolean; boss: boolean; crowd: number; speed: number; lanes: number[]; host?: HostKind }
 const AHEAD = 4
 /** What to expect of a tower against a company trained for it. Its crew aims at others while there are any, so a wing that
  * shrugs off its shots gets next to nothing. Those on foot stay in range for longer. */
 const blunted = (kind: string) => (ENEMIES[kind].flying ? .04 : .35)
 const avg = ([a, b]: [number, number]) => (a + b) / 2
+/** What experience teaches about the sums below: the damage a kind really did in battles with acts, against what they promise,
+ * on the ground and in the air. A fire tower burns whole columns, and a ballista often fires at someone already dying. */
+const PROVEN: Partial<Record<TowerKind, readonly [ground: number, sky: number]>> = {
+  rocket: [2, 2], binding: [2.4, 1.5], fire: [1.75, 1.5], bomb: [1.35, 1], archer: [1.35, 1.3], mage: [1.25, .9], lightning: [1.2, 2.4], ratnest: [1.15, 1],
+  elves: [1.1, .8], balloon: [.95, 2.4], ballista: [.85, .8], outriders: [.8, .65], elemental: [.8, .8],
+}
 
 /** Damage a second these stats deal to a stream of one kind of enemy that keeps the tower busy. */
 export function output(s: TowerStats, foe: Foe): number {
@@ -74,6 +82,11 @@ export class Planner extends Bot {
   guard = 1.7
   /** Whether it minds which towers a company blunts, and keeps the strategist from finding one kind that stands out. */
   heeds = true
+  /** How many towers it refits when a new host comes: as many as somebody at the keyboard gets done in a late change of guard. */
+  protected override swaps = 8
+  /** The kind it puts at least three fifths of its gold into, come what may. */
+  main: TowerKind | null = null
+  protected override beat = 1
   private foes: Foe[] = []
   private readFor = -1
   private reach = new Map<string, number[]>()
@@ -85,8 +98,13 @@ export class Planner extends Bot {
     this.readFor = e.wave
     const table = new Map<string, Foe>()
     const last = e.waveCount === Infinity ? -1 : e.waveCount - 1
-    const waves = Array.from({ length: AHEAD }, (_, i) => e.wave + i)
+    let waves = Array.from({ length: AHEAD }, (_, i) => e.wave + i)
     if (last >= 0 && e.wave > last / 2) waves.push(last)
+    // Whoever refits their towers for each host buys for the one on the road.
+    if (this.swaps && e.level.acts) {
+      const act = e.level.acts[actIndex(e.level.acts, Math.min(e.wave, last))]
+      waves = Array.from({ length: act.to - act.from + 1 }, (_, i) => act.from + i).filter(w => w >= e.wave)
+    }
     for (const [i, index] of [...new Set(waves)].entries()) {
       const wave = index > last && last >= 0 ? undefined : this.heeds && i === 0 ? e.waveAt(index) : e.level.waves[index]
       if (!wave) continue
@@ -94,14 +112,15 @@ export class Planner extends Bot {
       for (const g of wave.groups) {
         const d = ENEMIES[g.kind]
         const hp = e.healthIn(index, g.kind) * (g.horde ? .4 : 1)
-        const foe = table.get(g.kind) ?? { kind: g.kind, total: 0, peak: 0, hp, armor: d.armor, mr: d.mr, air: !!d.flying, boss: !!d.boss, crowd: d.hp <= 26 ? 1.5 : d.hp <= 60 ? .7 : .35, speed: d.speed, lanes: [] }
+        const host = this.heeds ? d.boss ? wave.host : g.host : undefined, key = g.kind + ':' + (host ?? '')
+        const foe = table.get(key) ?? { host, kind: g.kind, total: 0, peak: 0, hp, armor: d.armor, mr: d.mr, air: !!d.flying, boss: !!d.boss, crowd: d.hp <= 26 ? 1.5 : d.hp <= 60 ? .7 : .35, speed: d.speed, lanes: [] }
         // Whoever has got through before is taken more seriously the next time.
         const scare = this.heeds && e.level.rivals ? 1 + Math.min(3, (e.leaks.get(g.kind)?.count ?? 0) * .6) : 1
         const weight = (i === 0 ? 1.2 : 1 - i * .12) * (d.flying ? this.guard : 1) * scare
         foe.total += hp * g.count * weight
         load.set(foe, (load.get(foe) ?? 0) + hp * g.count)
         foe.lanes[g.path] = (foe.lanes[g.path] ?? 0) + hp * g.count
-        table.set(g.kind, foe)
+        table.set(key, foe)
       }
       for (const [foe, hp] of load) foe.peak = Math.max(foe.peak, hp)
     }
@@ -129,16 +148,53 @@ export class Planner extends Bot {
     return row
   }
   /** Damage a tower deals to one passing stream of each kind of enemy. */
-  private power(kind: TowerKind, pad: number, s: TowerStats) {
+  private power(kind: TowerKind, pad: number, s: TowerStats, fitted = false) {
     const everywhere = !!(s.balloons || s.runners)
+    const proven = this.heeds && this.engine.level.acts ? PROVEN[kind] : undefined
     return this.read().map(foe => {
       const all = foe.lanes.reduce((t, v) => t + (v ?? 0), 0) || 1
       const metres = this.road(pad, s.range).reduce((t, m, lane) => t + (everywhere ? this.engine.paths[lane].length * .45 : m) * (foe.lanes[lane] ?? 0) / all, 0)
-      return output(s, foe) * metres / foe.speed * (this.heeds && isRival(foe.kind) && RIVAL_FILES[foe.kind].blunts.includes(kind) ? blunted(foe.kind) : 1)
+      return output(s, foe) * metres / foe.speed * (proven?.[foe.air ? 1 : 0] ?? 1) * (this.heeds && isRival(foe.kind) && RIVAL_FILES[foe.kind].blunts.includes(kind) ? blunted(foe.kind) : this.drill(foe, kind, fitted))
     })
+  }
+  /** What a host's drill leaves of a tower's work. */
+  private drill(foe: Foe, kind: TowerKind, fitted: boolean) {
+    if (!foe.host) return 1
+    const { blunt, answer } = this.engine.drills, how = standing(foe.host, kind)
+    if (how === 'plain') return 1
+    // Plate and drill do not add up, so a tower that hardly scratched them before loses less.
+    const left = how === 'answer' ? answer * (fitted ? FITTED : 1) : HOSTS[foe.host].way === 'hide' ? Math.min(1, blunt / Math.max(.05, 1 - foe.armor)) : blunt
+    return foe.boss ? (1 + left) / 2 : left
   }
   private stats(t: { kind: TowerKind; level: number; spec: string | null; ranks: Record<string, number> }) {
     return applyTech(t.kind, computeTowerStats(t.kind, t.level, t.spec, t.ranks), this.engine.tech)
+  }
+
+  /** Before a new host arrives: turns the towers it blunts most into what it cannot stand, one after the other, as long as
+   * that does more for the act to come than the gold lost on the way would do. */
+  protected override regroup() {
+    const e = this.engine, foes = this.read()
+    // How much of the act the towers get through in the time they have, everybody taking a share of it.
+    const holds = (total: number[]) => 1 / foes.reduce((t, f, i) => t + f.total / (total[i] + f.total * .02), 0)
+    for (let round = 0; round < this.swaps; round++) {
+      const all = e.towers.filter(Boolean) as Tower[], built = all.filter(t => !t.neutral && !e.jammed(t))
+      const own = new Map(all.map(t => [t.id, this.power(t.kind, t.pad, this.stats(t), t.fitted === e.act())]))
+      const have = foes.map((_, i) => [...own.values()].reduce((n, p) => n + p[i], 0)), now = holds(have)
+      let best: { gain: number; act: () => boolean } | null = null
+      const blockers = built.filter(t => t.stats.soldiers).length, invested = built.reduce((n, t) => n + t.paid, 1)
+      for (const t of built) for (const kind of e.level.towers) {
+        const plan = e.refitPlan(t, kind)
+        if (!plan || plan.short > e.gold * .3) continue
+        const next = this.stats({ kind, level: plan.level, spec: plan.spec, ranks: plan.ranks })
+        // One team of soldiers stays to hold the road.
+        if (t.stats.soldiers && !next.soldiers && blockers < 2) continue
+        const p = this.power(kind, t.pad, next, plan.fits), was = own.get(t.id)!
+        // What is left over goes into the towers again, and what is lost is gone for the rest of the battle.
+        const gain = Math.log(holds(have.map((v, i) => v - was[i] + p[i])) / now) + (plan.back - plan.fee * 1.2) / invested - .004
+        if (gain > 0 && (!best || gain > best.gain)) best = { gain, act: () => e.refit(t.id, kind) }
+      }
+      if (!best?.act()) return
+    }
   }
 
   protected override spend() {
@@ -148,7 +204,7 @@ export class Planner extends Bot {
       const foes = this.read()
       const built = e.towers.filter(Boolean) as Tower[]
       const have = foes.map(() => 0)
-      const own = new Map(built.map(t => [t.id, this.power(t.kind, t.pad, this.stats(t))]))
+      const own = new Map(built.map(t => [t.id, this.power(t.kind, t.pad, this.stats(t), t.fitted === e.act())]))
       for (const p of own.values()) p.forEach((v, i) => { have[i] += v })
       // The point of balance: what already falls easily gains little from more of the same.
       // Nothing holds a flyer on the road, so a wing the towers cannot bring down on its way in comes before all else.
@@ -160,7 +216,7 @@ export class Planner extends Bot {
       }
       // More of the kind that already stands out only brings its nemesis, so it takes a very good reason.
       const paid = (kind?: TowerKind) => built.reduce((n, t) => n + (!kind || t.kind === kind ? t.paid : 0), 0)
-      const mind = (kind: TowerKind, cost: number) => this.heeds && e.level.rivals && paid() + cost >= SCOUTING.worth
+      const mind = (kind: TowerKind, cost: number) => this.main ? (kind === this.main ? 1 : paid(this.main) < .6 * (paid() + cost) ? 0 : 1) : this.heeds && e.level.rivals && paid() + cost >= SCOUTING.worth
         && (paid(kind) + cost) / (paid() + cost) > SCOUTING.heavy ? .1 : 1
       const free = this.padOrder.filter(i => !e.towers[i] && e.padState[i] === 'open')
       const blockers = built.filter(t => t.stats.soldiers).length
@@ -180,7 +236,7 @@ export class Planner extends Bot {
       if (ruined !== undefined && !free.length) offer(Infinity, e.level.repairCost, () => e.repairPad(ruined))
       for (const t of built) {
         const now = own.get(t.id)!
-        const better = (next: Parameters<Planner['stats']>[0]) => this.power(t.kind, t.pad, this.stats(next)).map((v, i) => Math.max(0, v - now[i]))
+        const better = (next: Parameters<Planner['stats']>[0]) => this.power(t.kind, t.pad, this.stats(next), t.fitted === e.act()).map((v, i) => Math.max(0, v - now[i]))
         const up = e.upgradeCost(t)
         if (up !== null) { offer(gain(better({ ...t, level: t.level + 1 })) * mind(t.kind, up), up, () => e.upgrade(t.id)); continue }
         const def = TOWERS[t.kind]
@@ -206,7 +262,13 @@ export const planner = (engine: Engine) => new Planner(engine)
 /** The same player after losing to flyers a few times. */
 export const flak = (engine: Engine) => Object.assign(new Planner(engine), { guard: 6 })
 /** The same player who takes no notice of the companies or the strategist, and stacks up the tower that looks strongest. */
-export const stubborn = (engine: Engine) => Object.assign(new Planner(engine), { heeds: false })
+export const stubborn = (engine: Engine) => Object.assign(new Planner(engine), { heeds: false, swaps: 0 })
+/** Someone who plans a mixed defence for all that is coming but leaves every tower as it was built. */
+export const settled = (engine: Engine) => Object.assign(new Planner(engine), { swaps: 0 })
+/** Someone in love with one tower: three fifths of the gold go into it, and the planner spends the rest around it. */
+export const devoted = (main: TowerKind) => (engine: Engine) => Object.assign(new Planner(engine), { swaps: 0, main })
+/** The planner with slow hands: it refits two towers for each new host, and gives six war orders a minute. */
+export const slow = (engine: Engine) => Object.assign(new Planner(engine), { swaps: 2, beat: 10 })
 
 /** The player who has come as far as level n: a knight with the experience of the battles behind them, and a workshop
  * paid for with a good but not perfect record. Measured by playing the campaign through from the first level. */
@@ -223,7 +285,9 @@ export function seasoned(n: number, difficulty: Difficulty = 'normal'): Required
   for (let k = 1; k < n; k++) stars += (k <= 20 ? 3 : k <= 40 ? 2.6 : 2.1) + extra
   const tech: TechLevels = {}
   for (;;) {
-    const next = TECH_ORDER.filter(id => techRank(tech, id) < TECH_MAX).sort((x, y) => techRank(tech, x) - techRank(tech, y))[0]
+    // Whoever has read what a refit costs buys that back first, once towers have to be refitted.
+    const wish = (id: TechId) => techRank(tech, id) - (id === 'salvage' && n >= ACT_START ? 3 : 0)
+    const next = TECH_ORDER.filter(id => techRank(tech, id) < TECH_MAX).sort((x, y) => wish(x) - wish(y))[0]
     if (!next || stars < TECH_COSTS[techRank(tech, next)]) break
     stars -= TECH_COSTS[techRank(tech, next)]
     tech[next] = techRank(tech, next) + 1

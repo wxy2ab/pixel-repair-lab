@@ -16,6 +16,26 @@ export const VIGOR: number[] = [
 
 const LAST = VIGOR.length
 
+/** With `veterans` in LevelDef one rule holds from the first level to the last: every soldier is a little tougher than on the
+ * level before, always by the same step. The hero grows as steadily, and nobody should wonder why yesterday's guard falls at one
+ * blow today. How hard a level is comes from how many of them march, and scripts/tune-hero-towers-curve.mjs measures that. */
+export const MIGHT = .06
+/** The same goes for bosses. The first tables had set each level's by hand, and the same ogre on level 55 took nearly five times
+ * the blows he took on 54. Now the level number decides, and in part `ground`, which says how long the towers of a map get to shoot at one
+ * enemy. In part, because a boss is mostly the hero's fight, above all early on, when few towers stand. The hero rests longer
+ * after each skill now, so there he has less health, or a duel would take twice as long as it did: [level, factor], straight
+ * lines between. */
+const DUEL: [level: number, factor: number][] = [[1, .8], [3, .7], [6, .33], [12, .38], [17, .5], [24, .72], [33, .87], [56, .97], [LAST, .95]]
+export const bossHealth = (n: number, ground: number) => along(DUEL, n) * ground ** .6
+/** The last boss of a level against what his rank says. */
+const LAST_STAND: [level: number, factor: number][] = [[1, .25], [3, .38], [5, .62], [12, .75], [20, .85], [40, .9], [60, .9], [LAST, 1.1]]
+export const lastStand = (n: number) => along(LAST_STAND, n)
+/** Men of the first twenty levels for every one there was, for the same gold and the same experience. The levels after them have
+ * GRIT in acts.ts. */
+export const MASS: number[] = [
+  0.94, 0.95, 1.7, 1.87, 1.69, 1.27, 1.59, 3.67, 2.39, 2.2, 1.73, 1.39, 1.3, 1.14, 0.82, 1.23, 0.77, 0.56, 0.78, 0.61,
+]
+
 /** The other difficulties send the waves of normal: how many enemies march in for every one there ... */
 const HEADCOUNT: Record<Difficulty, number> = { easy: .8, normal: 1, hard: 1.1, expert: 1.2 }
 /** ... and how much health each of them has for every point there, by level: [level, factor], straight lines between.
@@ -27,9 +47,13 @@ const TOUGHNESS: Record<Difficulty, [level: number, factor: number][]> = {
   hard: [[1, 1.2], [4, 1.5], [9, 2.1], [14, 1.8], [20, 1.3], [30, 1.12], [LAST, 1.03]],
   expert: [[1, 1.4], [4, 2], [9, 2.7], [14, 2.25], [20, 1.4], [30, 1.16], [LAST, 1.05]],
 }
-function toughness(n: number, difficulty: Difficulty) {
-  const points = TOUGHNESS[difficulty], i = Math.max(1, points.findIndex(p => p[0] >= n))
-  const [[a, u], [b, v]] = [points[i - 1], points[i]]
+/** Normal no longer leaves that much room, so with `veterans` the harder settings need less to fill it. From the acts on fewer lives,
+ * stronger blows and more bosses do most of the work. */
+const TOUGHER: Record<Difficulty, [level: number, factor: number][]> = {
+  ...TOUGHNESS, hard: [[1, 1.22], [18, 1.18], [28, 1.09], [LAST, 1.04]], expert: [[1, 1.42], [18, 1.34], [28, 1.17], [LAST, 1.1]],
+}
+function along(points: [level: number, factor: number][], n: number) {
+  const i = Math.max(1, points.findIndex(p => p[0] >= n)), [[a, u], [b, v]] = [points[i - 1], points[i]]
   return u + (v - u) * (n - a) / (b - a)
 }
 /** Where rivals march and a strategist sends them after the very towers that stand there, the enemy is stronger than its
@@ -38,12 +62,14 @@ function toughness(n: number, difficulty: Difficulty) {
 const RIVAL_HEADCOUNT: Record<Difficulty, number> = { ...HEADCOUNT, hard: 1.05, expert: 1.15 }
 const RIVAL_TOUGHNESS: Record<Difficulty, number> = { easy: 1, normal: 1, hard: .98, expert: .962 }
 /** What a difficulty makes of the army of normal: heads for every one there, and health for every point. */
-export const armyOf = (n: number, difficulty: Difficulty, rivals: boolean) => ({
+export const armyOf = (n: number, difficulty: Difficulty, rivals: boolean, veterans = false) => ({
   count: (rivals ? RIVAL_HEADCOUNT : HEADCOUNT)[difficulty],
-  hp: toughness(n, difficulty) * (rivals ? RIVAL_TOUGHNESS[difficulty] : 1),
+  hp: along((veterans ? TOUGHER : TOUGHNESS)[difficulty], n) * (rivals ? RIVAL_TOUGHNESS[difficulty] : 1),
 })
-/** What VIGOR adds. Easy keeps half of it. */
-export const vigorOf = (n: number, difficulty: Difficulty) => 1 + ((VIGOR[n - 1] ?? 1) - 1) * (difficulty === 'easy' ? .5 : 1)
+/** What VIGOR adds, or MIGHT with `veterans`. Easy keeps half of the first and most of the second. */
+export const vigorOf = (n: number, difficulty: Difficulty, veterans = false) => veterans
+  ? 1 + MIGHT * (n - 1) * (difficulty === 'easy' ? .7 : 1)
+  : 1 + ((VIGOR[n - 1] ?? 1) - 1) * (difficulty === 'easy' ? .5 : 1)
 
 /** The first waves meet bare ground and the last ones a finished defence, so extra health arrives step by step: a third
  * of it at the start, all of it and a little more at the end. */

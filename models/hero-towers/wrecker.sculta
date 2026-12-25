@@ -1,0 +1,42 @@
+# title 拆塔匠 / Tower Wrecker
+# Burly workman with a giant red pipe wrench over his shoulder, 1.35 m to the
+# ridge of his hard hat. Metres, Z up, facing -Y, boots on Z=0. Yellow hat,
+# blue dungarees over a cream shirt and a moustache like a broom. The wrench
+# lies flat across the shoulder on +X with its steel hook up behind him, so
+# that its outline shows from above. Only boots and legs are below z .24.
+def blue(m) = m | mat("dungarees", color=(.15,.42,.85), roughness=.85)
+def shirt(m) = m | mat("work shirt", color=(1,.95,.84), roughness=.9)
+def yellow(m) = m | mat("hard hat", color=(1,.82,.1), roughness=.45)
+def amber(m) = m | mat("hard hat rim", color=(.97,.6,.08), roughness=.5)
+def skin(m) = m | mat("skin", color=(.97,.72,.55), roughness=.8)
+def slate(m) = m | mat("moustache", color=(.23,.24,.32), roughness=.85)
+def boot(m) = m | mat("work boots", color=(.52,.31,.18), roughness=.85)
+def red(m) = m | mat("wrench red", color=(.92,.16,.12), roughness=.45)
+def steel(m) = m | mat("wrench jaw", color=(.84,.88,.95), metallic=.6, roughness=.3)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__boots = boot(box(.19,.29,.14) | rot(0,0,9) | move(.155,-.03,.07) | mirror(x))
+root__legs = blue(cone(.14,.165,.17,segs=3) | rot(0,0,90) | move(.155,.01,.205) | mirror(x))
+# Dungarees and shirt in one barrel; the bib and the panel at the back are the
+# front and back facets of the chest, the straps run over both shoulders.
+def ring(r0,r1,z0,z1) = cone(r0,r1,z1-z0,segs=6) | scale(1,.84,1) | move(0,.02,(z0+z1)/2)
+def bib(m) = m | mat("dungarees", color=(.15,.42,.85), roughness=.85, faces="front") | mat("dungarees", color=(.15,.42,.85), roughness=.85, faces="back")
+root__body = shirt(ring(.39,.24,.7,.85)) | add(bib(shirt(ring(.35,.39,.5,.7)))) | add(blue(ring(.3,.35,.24,.5)))
+root__straps = blue(extrude2d([(-.285,.67),(-.18,.872),(.22,.872),(.325,.67)],.09,.17) | rot(90,0,90) | mirror(x))
+# Head: hard hat with a ridge and a peak, a red nose and a moustache.
+root__face = skin(cone(.2,.22,.24,segs=5) | rot(0,0,18) | move(0,-.02,.96))
+root__nose = skin(cone(.06,0,.13,segs=4) | rot(80,0,0) | move(0,-.27,.955))
+root__eyes = slate(cone(.036,0,.03,segs=4) | rot(90,0,0) | move(.085,-.21,1.02) | mirror(x))
+root__moustache = slate(extrude2d([(0,.07),(.13,.04),(.23,-.09),(0,-.04),(-.23,-.09),(-.13,.04)],0,.08) | rot(90,0,0) | move(0,-.17,.9))
+root__brim = amber(extrude2d([(-.27,.1),(-.2,-.29),(.2,-.29),(.27,.1),(.13,.25),(-.13,.25)],-.025,.025) | rot(-5,0,0) | move(0,-.03,1.085))
+root__hat = yellow(cone(.17,0,.08,segs=7) | rot(0,0,12.86) | move(0,-.02,1.28)) | add(yellow(cone(.25,.17,.14,segs=7) | rot(0,0,12.86) | move(0,-.02,1.17)))
+root__ridge = amber(extrude2d([(-.24,1.12),(-.1,1.35),(.07,1.35),(.2,1.12)],-.035,.035) | rot(90,0,90))
+# Wrench across the shoulder, one fist on the handle, the other on the hip.
+def carry(m) = m | rot(27,0,0) | rot(0,0,4) | move(.32,-.46,.67)
+root__wrench = red(carry(extrude2d([(.06,0),(-.06,0),(-.07,.7),(-.12,.78),(-.12,.98),(.24,.98),(.24,.82),(.07,.7)],-.042,.042)))
+root__jaw = steel(carry(extrude2d([(-.02,.9),(-.105,.9),(-.105,1.17),(-.04,1.32),(.16,1.36),(.29,1.25),(.27,1.12),(-.02,1.12)],-.032,.032)))
+root__sleeves = shirt(limb(.13,.11,4,.31,.02,.72,.43,-.14,.6) | add(limb(.13,.11,4,-.31,.02,.72,-.47,.0,.57)))
+root__arms = skin(limb(.085,.08,4,.43,-.12,.62,.34,-.37,.71) | add(limb(.085,.08,4,-.47,.0,.6,-.35,-.16,.44)))

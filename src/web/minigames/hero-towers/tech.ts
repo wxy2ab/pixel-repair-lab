@@ -2,7 +2,7 @@
 // treasury. Pure data plus the maths the engine applies; the page keeps what was bought in local storage.
 import { tx, type Text, type TowerKind, type TowerStats } from './types'
 
-export type TechId = 'archery' | 'arcane' | 'artillery' | 'control' | 'garrison' | 'engineering' | 'command' | 'heroics'
+export type TechId = 'archery' | 'arcane' | 'artillery' | 'control' | 'garrison' | 'engineering' | 'salvage' | 'command' | 'heroics'
 export const TECH_MAX = 5
 /** Stars for each rank of a track; a full track costs 26. */
 export const TECH_COSTS = [2, 3, 5, 7, 9]
@@ -15,6 +15,8 @@ export interface TechDef {
   desc: (rank: number) => Text
 }
 const pct = (v: number) => Math.round(v * 100)
+/** Part of a tower's price that comes back when it is taken down in battle, and what each rank of salvage adds: all of it at the last. */
+const REFUND = .6, SALVAGE = .08
 export const TECH: Record<TechId, TechDef> = {
   archery: {
     id: 'archery', name: tx('箭术', 'Archery'), icon: 'archer', towers: ['archer', 'ballista', 'watchtower'],
@@ -44,6 +46,11 @@ export const TECH: Record<TechId, TechDef> = {
     id: 'engineering', name: tx('工程', 'Engineering'), icon: 'repair', towers: [],
     desc: r => tx(`建塔、升级、专精和技能都便宜 ${pct(.03 * r)}%`, `Building, upgrades, specializations and skills cost ${pct(.03 * r)}% less`),
   },
+  salvage: {
+    id: 'salvage', name: tx('拆建', 'Salvage'), icon: 'sell', towers: [],
+    desc: r => tx(`战斗中卖塔和改建退还 ${pct(REFUND + SALVAGE * r)}%${r >= 5 ? '，一分不亏' : ''}`,
+      `Selling or refitting a tower in battle gives back ${pct(REFUND + SALVAGE * r)}%${r >= 5 ? ': nothing is lost' : ''}`),
+  },
   command: {
     id: 'command', name: tx('统帅', 'Command'), icon: 'flag', towers: [],
     desc: r => tx(`开局金币 +${pct(.05 * r)}%${r >= 5 ? '，额外 2 点生命' : ''}`, `Starting gold +${pct(.05 * r)}%${r >= 5 ? ', and 2 extra lives' : ''}`),
@@ -53,7 +60,7 @@ export const TECH: Record<TechId, TechDef> = {
     desc: r => tx(`英雄生命和伤害 +${pct(.05 * r)}%，技能冷却 -${pct(.03 * r)}%`, `Hero health and damage +${pct(.05 * r)}%, skill cooldowns -${pct(.03 * r)}%`),
   },
 }
-export const TECH_ORDER: TechId[] = ['archery', 'arcane', 'artillery', 'control', 'garrison', 'engineering', 'command', 'heroics']
+export const TECH_ORDER: TechId[] = ['archery', 'arcane', 'artillery', 'control', 'garrison', 'engineering', 'salvage', 'command', 'heroics']
 export type TechLevels = Partial<Record<TechId, number>>
 
 export const techRank = (tech: TechLevels | undefined, id: TechId) => Math.max(0, Math.min(TECH_MAX, Math.floor(tech?.[id] ?? 0)))
@@ -68,6 +75,8 @@ export const techNextCost = (tech: TechLevels, id: TechId) => (techRank(tech, id
 
 /** Multiplier on every tower price. */
 export const techCostMul = (tech?: TechLevels) => 1 - .03 * techRank(tech, 'engineering')
+/** What selling or refitting a tower in battle gives back, never more than was paid. */
+export const techRefund = (tech?: TechLevels) => Math.min(1, REFUND + SALVAGE * techRank(tech, 'salvage'))
 /** Starting gold multiplier and extra lives. */
 export const techGold = (tech?: TechLevels) => 1 + .05 * techRank(tech, 'command')
 export const techLives = (tech?: TechLevels) => (techRank(tech, 'command') >= 5 ? 2 : 0)
@@ -79,6 +88,8 @@ export function techFor(kind: TowerKind): TechId | null {
   for (const id of TECH_ORDER) if (TECH[id].towers.includes(kind)) return id
   return null
 }
+/** What the workshop adds to a sort of tower's war order. */
+export const techMight = (kind: TowerKind, tech?: TechLevels) => { const id = techFor(kind); return id ? 1 + .05 * techRank(tech, id) : 1 }
 /** Applies the workshop's bonuses to freshly computed tower stats, in place. */
 export function applyTech(kind: TowerKind, s: TowerStats, tech?: TechLevels) {
   const id = techFor(kind)

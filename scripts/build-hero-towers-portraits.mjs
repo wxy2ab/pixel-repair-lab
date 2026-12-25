@@ -1,5 +1,5 @@
 // Render after models:build. portraits.webp: rows follow HERO_ORDER, columns follow the four growth stages.
-// rivals.webp: one row in RIVAL_ORDER. Name a sheet (heroes or rivals) to draw only that one.
+// rivals.webp: one row in RIVAL_ORDER. tricks.webp: twelve to a row in TRICK_ORDER. Name a sheet (heroes, rivals or tricks) to draw only that one.
 import { existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -7,7 +7,7 @@ import { build } from 'esbuild'
 import { chromium } from 'playwright'
 
 const game = new URL('../src/web/minigames/hero-towers/', import.meta.url)
-const sheets = process.argv[2] ? [process.argv[2]] : ['heroes', 'rivals']
+const sheets = process.argv[2] ? [process.argv[2]] : ['heroes', 'rivals', 'tricks']
 const { outputFiles } = await build({
   stdin: {
     resolveDir: fileURLToPath(game),
@@ -18,6 +18,7 @@ const { outputFiles } = await build({
       import { ModelLibrary } from './models'
       import { WING_MOUNT } from './bosslook'
       import { RIVAL_ORDER } from './rivals'
+      import { TRICK_ORDER } from './tricks'
       import shapes from './sculpts.generated.json'
 
       // Fit the fully equipped hero once so the framing stays fixed across level changes.
@@ -85,39 +86,56 @@ const { outputFiles } = await build({
         return { canvas, ctx, renderer, camera, scene, stand, library, mount, dispose }
       }
 
-      export function rivals() {
-        const tile = 160
-        const { canvas, ctx, renderer, camera, scene, stand, library, mount, dispose } = studio(tile, RIVAL_ORDER.length, 1)
-        for (const [column, id] of RIVAL_ORDER.entries()) {
+      // Newcomers: how much is shown from the top, the turn of the body, the tilt of what flies flat, the wings, and what belongs to them besides the body.
+      const FACES = {
+        powderimp: [.86, .3], hyena: [1, .75], boulderer: [.92, .2], spurox: [1, .7], leaper: [1, .5], fogbearer: [.78, .25], shutshell: [1, .4], coinsnatcher: [.86, -.3], strawcloak: [.78, .3],
+        towershield: [.86, .35], drunkfist: [.8, -.3], platebearer: [.74, .25], eggmother: [1, .6], bladetwin: [.78, .3], chainmate: [.8, .3], parasol: [.8, .3], snowroll: [1, .85],
+        waxrunner: [.72, .2], ramcrew: [1, .8], avenger: [.7, .3], hourmummy: [.72, .3], stelebearer: [.76, .3], flagheir: [1, .25], slimesnail: [1, .85], chariot: [1, .95], soulbanner: [.7, .2],
+        nestdoll: [1, .25], phantom: [.72, .3], briarback: [1, .7], frostskater: [.76, .5], hushstone: [.7, .3], twofold: [.72, .15], gorger: [.8, .3], billhook: [.72, .3], lodecrab: [1, .5],
+        scapegoat: [1, .6], silkworm: [1, .8], bodyguard: [.74, .2], stiltman: [1, .3], mimic: [1, .45], ninecat: [1, .55], bellmonk: [.76, .25], wrecker: [.74, .3], shadestitcher: [.68, .3],
+        spelltoad: [1, .4], warwagon: [1, .7], mountebank: [.74, .25], forceborrower: [.74, .35], anvilbrute: [.72, .3], plaguedoctor: [.7, .45], bonepicker: [.76, .3], rivetsmith: [.8, .35],
+        shieldroller: [.8, .35], sailcart: [1, .7], armyant: [1, .65], twinhead: [.64, .15], relayrunner: [.76, .35], nullhound: [1, .7], halberdier: [.72, .3], echomonk: [.76, .3],
+        astralguard: [.72, .25],
+        airbarge: [1, .7], hivequeen: [1, .6, .2, .5], swooper: [1, .55, .45, .5], lumenjelly: [1, .3], dragonfly: [1, .6, .6, .2], dreadowl: [1, .3, .25, .35], emberchick: [1, .45, .2, .5],
+        stormpetrel: [1, .5, .8, .3], cloudray: [1, .45, .8, .3], cloudsheep: [1, .55], vulture: [1, .5, .45, .45],
+      }
+      const PARTS = {
+        twofold: [['disc', 0, 1.1, -.44, 1.25]], ramcrew: [['ram', 0, .62, .1]], sailcart: [['sail', 0, 0, 0]], chariot: [['horse', -.3, 0, 1.4], ['horse', .3, 0, 1.4]], snowroll: [['ball', 0, .5, .99]],
+        flagheir: [['flag', -.34, .16, .1]], astralguard: [['ring', 0, .5, 0, 1.25]],
+      }
+      export function tricks() {
+        const tile = 128, columns = 12
+        const { canvas, ctx, renderer, camera, scene, stand, library, mount, dispose } = studio(tile, columns, Math.ceil(TRICK_ORDER.length / columns))
+        for (const [at, id] of TRICK_ORDER.entries()) {
+          const [show, turn, tilt = 0, fold = -.12] = FACES[id] ?? [1, .3], wing = WING_MOUNT[id]
           stand.clear()
-          stand.rotation.set(TILT[id] ?? 0, TURN[id] ?? .22, 0)
-          const wing = WING_MOUNT[id]
-          mount(id, wing ? 'body' : 'root')
+          stand.rotation.set(tilt, turn, 0)
+          mount(id, library.has(id, 'root') ? 'root' : 'body')
           if (wing) for (const side of [1, -1]) {
             const g = mount(id, 'wing')
             g.position.set(wing[0] * side, wing[1], wing[2])
-            g.rotation.z = (WINGS[id] ?? -.12) * side
+            g.rotation.z = fold * side
             g.scale.x = side
           }
+          for (const [joint, x, y, z, size = 1] of PARTS[id] ?? []) { const g = mount(id, joint); g.position.set(x, y, z); g.scale.setScalar(size) }
           frame(stand, camera)
-          const show = BUST[id] ?? 1
           if (show < 1) {
-            const side = (camera.top - camera.bottom) * show
-            const middle = (camera.left + camera.right) / 2
+            const side = (camera.top - camera.bottom) * show, middle = (camera.left + camera.right) / 2
             camera.bottom = camera.top - side
             camera.left = middle - side / 2
             camera.right = middle + side / 2
             camera.updateProjectionMatrix()
           }
           renderer.render(scene, camera)
-          ctx.drawImage(renderer.domElement, column * tile, 0, tile, tile)
-          const pixels = ctx.getImageData(column * tile, 0, tile, tile).data
+          const x = at % columns * tile, y = Math.floor(at / columns) * tile
+          ctx.drawImage(renderer.domElement, x, y, tile, tile)
+          const pixels = ctx.getImageData(x, y, tile, tile).data
           let opaque = 0
           for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) opaque++
-          if (opaque < tile * tile * .15) throw Error('Empty portrait: ' + id)
+          if (opaque < tile * tile * .12) throw Error('Empty portrait: ' + id)
         }
         dispose()
-        return canvas.toDataURL('image/webp', .92)
+        return canvas.toDataURL('image/webp', .9)
       }
 
       export function heroes() {
@@ -165,7 +183,7 @@ try {
   for (const sheet of sheets) {
     const encoded = await page.evaluate(name => window.portraits[name](), sheet)
     if (!encoded.startsWith('data:image/webp;base64,')) throw Error('WebP unavailable')
-    const target = new URL(sheet === 'heroes' ? 'portraits.webp' : 'rivals.webp', game)
+    const target = new URL(sheet === 'heroes' ? 'portraits.webp' : sheet + '.webp', game)
     await writeFile(target, Buffer.from(encoded.split(',')[1], 'base64'))
     console.log('Rendered ' + sheet + ' to ' + fileURLToPath(target))
   }

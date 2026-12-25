@@ -9,6 +9,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { BattleVfx } from './vfx'
 import { EnemyVfx } from './enemyVfx'
 import { BossVfx } from './bossVfx'
+import { laid } from './laid'
 
 const FRAMES = 16
 const sheetUrls = import.meta.glob('./pixelfx/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
@@ -296,7 +297,7 @@ export class Effects {
   private dust: Particles
   private rings: Ring[] = []
   private runes: Rune[] = []
-  private runeMap: THREE.Texture | null
+  readonly runeMap: THREE.Texture | null
   private bolts: Bolt[] = []
   private texts: { el: HTMLSpanElement; x: number; y: number; z: number; t: number; dur: number; active: boolean; bounty?: number }[] = []
   private v = new THREE.Vector3()
@@ -324,9 +325,7 @@ export class Effects {
     this.group.add(this.glow.points, this.dust.points, this.vfx.group, this.foes.group, this.bosses.group)
     const ringGeometry = new THREE.RingGeometry(.86, 1, 48).rotateX(-Math.PI / 2)
     for (let i = 0; i < 28; i++) {
-      const mesh = new THREE.Mesh(ringGeometry, new THREE.MeshBasicMaterial({
-        color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      }))
+      const mesh = new THREE.Mesh(ringGeometry, laid(0xffffff, 1, { side: THREE.DoubleSide, toneMapped: false }))
       mesh.visible = false
       mesh.renderOrder = 4
       this.group.add(mesh)
@@ -336,9 +335,7 @@ export class Effects {
     if (this.runeMap) {
       const runeGeometry = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2)
       for (let i = 0; i < 16; i++) {
-        const mesh = new THREE.Mesh(runeGeometry, new THREE.MeshBasicMaterial({
-          map: this.runeMap, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
-        }))
+        const mesh = new THREE.Mesh(runeGeometry, laid(0xffffff, 1, { map: this.runeMap, toneMapped: false }))
         mesh.visible = false
         mesh.renderOrder = 4
         this.group.add(mesh)

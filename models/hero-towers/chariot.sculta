@@ -1,0 +1,80 @@
+# title 三马战车 / Three-Horse Chariot
+# War chariot on two wheels, 1.40 m to the driver's crest. Metres, Z up,
+# facing -Y, wheels on Z=0 with their axle over the origin. Red car with a
+# golden rail and a golden sun on its front, blue-caped driver with crested
+# helmet, whip and reins; the pole ends in a crossbar at y -.86. horse is one
+# white horse in red harness at full gallop, .95 m to the top of its plume,
+# centred on the origin: the game sets up to three of them before the bar.
+def red(m) = m | mat("car red", color=(.88,.15,.13), roughness=.7)
+def gold(m) = m | mat("car gold", color=(1,.76,.2), metallic=.6, roughness=.35)
+def wood(m) = m | mat("car wood", color=(.6,.37,.22), roughness=.9)
+def white(m) = m | mat("linen", color=(.98,.96,.9), roughness=.85)
+def blue(m) = m | mat("driver blue", color=(.16,.42,.92), roughness=.8)
+def skin(m) = m | mat("driver skin", color=(.95,.7,.5), roughness=.8)
+def dark(m) = m | mat("eye", color=(.2,.18,.24), roughness=.7)
+def coat(m) = m | mat("horse white", color=(1,.99,.96), roughness=.8)
+def mane(m) = m | mat("horse mane", color=(.8,.8,.92), roughness=.9)
+def hoof(m) = m | mat("horse hoof", color=(.45,.34,.32), roughness=.8)
+def rose(m) = m | mat("horse muzzle", color=(1,.76,.72), roughness=.8)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Wheels: golden tyre, red dish, eight golden spokes.
+def star(r,h) = cone(r,0,h,segs=4)
+root__wheels = gold(cyl(.4,.1,segs=8) | rot(0,0,22.5)) | inset(top,.075) | mat("car red", color=(.88,.15,.13), roughness=.7, faces="inner") | rot(0,90,0) | move(.52,0,.3696) | mirror(x)
+root__spokes = gold(star(.3,.09) | rot(0,90,0) | move(.605,0,.3696) | mirror(x))
+root__spokes2 = gold(star(.3,.09) | rot(0,0,45) | rot(0,90,0) | move(.605,0,.3696) | mirror(x))
+root__axle = wood(limb(.05,.05,3,-.5,0,.37,.5,0,.37))
+# Car: one curved wall open at the back, its rail gilded, front riding high.
+def ride(m) = m | rot(-9,0,0) | move(0,.05,.36)
+root__car = red(ride(extrude2d([(-.38,.36),(-.38,-.14),(-.2,-.38),(.2,-.38),(.38,-.14),(.38,.36),(.31,.36),(.31,-.1),(.16,-.3),(-.16,-.3),(-.31,-.1),(-.31,.36)],0,.46))) | mat("car gold", color=(1,.76,.2), metallic=.6, roughness=.35, faces="top")
+root__floor = wood(ride(box(.68,.66,.06) | move(0,.0,.02)))
+root__sun = gold(ride(star(.17,.06) | rot(90,0,0) | move(0,-.4,.24)))
+root__sun2 = gold(ride(star(.17,.06) | rot(0,0,45) | rot(90,0,0) | move(0,-.4,.24)))
+root__pole = wood(limb(.045,.04,4,0,-.2,.34,0,-.88,.55))
+root__bar = gold(limb(.04,.04,4,-.55,-.86,.55,.55,-.86,.55))
+
+# Driver.
+root__tunic = white(limb(.19,.13,6,0,.12,.38,0,.06,.9))
+root__cape = blue(extrude2d([(-.12,.5),(.12,.5),(.24,0),(0,-.06),(-.24,0)],-.02,.02) | rot(90,0,0) | rot(42,0,0) | move(0,.5,.55))
+root__head = skin(cone(.125,.15,.2,segs=6) | move(0,.02,1.0))
+root__helmet = gold(cone(.175,.1,.15,segs=6) | rot(-8,0,0) | move(0,.035,1.15))
+root__crest = blue(extrude2d([(-.2,1.17),(-.13,1.35),(.06,1.4),(.24,1.28),(.27,1.02),(.13,1.14)],-.035,.035) | rot(90,0,90))
+root__arms = skin(limb(.06,.05,4,.13,.05,.84,.3,-.03,1.02) | add(limb(.06,.05,4,-.13,.05,.84,-.13,-.26,.8)))
+root__whip = wood(sweep([(-.02,-.02),(.02,-.02),(0,.025)],[(.3,-.0,.98),(.37,-.06,1.2),(.4,-.3,1.38),(.38,-.62,1.24)],scale_end=.6))
+root__rein = wood(limb(.02,.02,3,-.15,-.25,.8,-.36,-.86,.58))
+root__rein2 = wood(limb(.02,.02,3,-.11,-.25,.8,.14,-.86,.58))
+root__eyes = dark(cone(.026,0,.03,segs=3) | rot(90,0,0) | move(.055,-.12,1.02) | mirror(x))
+
+# The horse, stretched out in the gallop. Body, neck, head and legs are each
+# one run of rings, so that harness, muzzle and hooves are only paint.
+def run(r0,r1,n,a,b) = cone(r0,r1,b-a,segs=n) | move(0,0,(a+b)/2)
+def aim(m,ay,az,by,bz) = m | rot(-atan2(by-ay,bz-az)*180/pi,0,0) | move(0,ay,az)
+horse__body = aim(coat(run(.165,.14,6,.48,.72)) | add(red(run(.165,.165,6,.28,.48))) | add(coat(run(.125,.165,6,0,.28))),.4,.53,-.32,.54)
+horse__neck = aim(coat(run(.125,.09,5,.1,.31)) | add(red(run(.15,.125,5,0,.1))),-.22,.55,-.4,.81)
+horse__head = aim(rose(run(.085,.065,5,.24,.35)) | add(coat(run(.12,.085,5,0,.24))),-.34,.82,-.64,.65)
+horse__ears = coat(cone(.04,0,.13,segs=3) | move(.07,-.34,.915) | mirror(x))
+horse__eyes = dark(cone(.034,0,.03,segs=3) | rot(0,72,0) | move(.105,-.44,.79) | mirror(x))
+horse__mane = mane(extrude2d([(-.1,.62),(-.06,.71),(-.25,.92),(-.36,.9),(-.3,.73)],-.035,.035) | rot(90,0,90))
+horse__plume = red(extrude2d([(-.4,.87),(-.4,.985),(-.2,.95),(-.05,.8)],-.045,.045) | rot(90,0,90))
+horse__tail = mane(limb(.045,.09,3,0,.36,.58,0,.56,.6))
+horse__tip = mane(limb(.09,0,3,0,.555,.6,0,.78,.44))
+def leg(px,ay,by) = aim(hoof(run(.055,.085,3,.44,.54)) | add(coat(run(.085,.055,3,0,.44))),ay,.52,by,.02) | move(px,0,0)
+horse__fore = leg(.1,-.18,-.42) | mirror(x)
+horse__hind = leg(.1,.26,.5) | mirror(x)
+
+# Preview only: the team of three in its place (the game ignores preview__).
+def team(m) = m | move(0,-1.45,0) | add(m | move(.5,-1.35,0)) | add(m | move(-.5,-1.35,0))
+preview__body = team(horse__body)
+preview__neck = team(horse__neck)
+preview__head = team(horse__head)
+preview__ears = team(horse__ears)
+preview__eyes = team(horse__eyes)
+preview__mane = team(horse__mane)
+preview__plume = team(horse__plume)
+preview__tail = team(horse__tail)
+preview__tip = team(horse__tip)
+preview__fore = team(horse__fore)
+preview__hind = team(horse__hind)

@@ -1,0 +1,60 @@
+# title 合甲龟 / Shutter Turtle
+# Turtle warrior on two stubby legs, 1.15 m to the crown of its head. Metres,
+# Z up, facing -Y, feet on Z=0. It walks between two half shells of pale jade
+# with thick golden rims: the big one on its back stands up behind the head
+# like a collar, the smaller one is held before the breast with both hands.
+# Both end at z .2, below that there are only legs. The joint `shut` is what
+# is left when it claps them together: one closed shell standing on its edge,
+# 0.95 m high, with a golden seam all around.
+def skin(m) = m | mat("turtle skin", color=(.11,.66,.31), roughness=.7)
+def lit(m) = m | mat("turtle skin lit", color=(.34,.64,.36), roughness=.7)
+def lime(m) = m | mat("turtle throat", color=(.8,.94,.45), roughness=.75)
+def jade(m) = m | mat("jade shell", color=(.47,.9,.78), roughness=.45)
+def deep(m) = m | mat("jade scute", color=(.06,.54,.54), roughness=.45)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def dark(m) = m | mat("turtle pupil", color=(.16,.17,.24), roughness=.5)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# A half shell lies on its rim with the dome up; w and l are its radii, h its
+# depth. Three thin plates standing in the dome show as the seams of the scutes.
+def dome(w,l,h) = revolve([(.94,0),(.68,.72),(0,1)],segs=8) | rot(0,0,22.5) | scale(w,l,h)
+def rim(w,l,t) = gold(cyl(1,t,segs=8)) | mat("shell lining", color=(.98,.9,.66), roughness=.8, faces="bottom") | rot(0,0,22.5) | scale(w,l,1)
+def scute(w,l,h) = cone(.46,.36,.07,segs=6) | rot(0,0,30) | scale(w,l,1) | move(0,0,h*.93)
+def crease(a,w,l,h) = extrude2d([(-.88,.04),(-.67,.78),(0,.9),(.67,.78),(.88,.04)],-.03,.03) | rot(90,0,0) | rot(0,0,a) | scale(w,l,h)
+def back(m) = m | rot(-90,0,0) | rot(7,0,0) | move(0,.15,.63)
+def breast(m) = m | rot(90,0,0) | rot(-12,0,0) | move(0,-.24,.51)
+
+root__legs = skin(cone(.14,.17,.24,segs=4) | rot(0,0,45) | move(.17,.02,.17) | mirror(x))
+root__feet = lit(box(.2,.29,.1) | rot(0,0,8) | move(.185,-.05,.05) | mirror(x))
+root__core = lime(cone(.3,.24,.62,segs=4) | rot(0,0,45) | move(0,-.03,.51))
+root__tail = skin(cone(.07,0,.2,segs=3) | rot(-115,0,0) | move(0,.3,.24))
+root__backRim = back(rim(.44,.46,.09))
+root__back = jade(back(dome(.44,.46,.27)))
+root__backScute = deep(back(scute(.44,.46,.27)))
+root__creaseA = deep(back(crease(90,.44,.46,.27)))
+root__creaseB = deep(back(crease(30,.44,.46,.27)))
+root__creaseC = deep(back(crease(-30,.44,.46,.27)))
+root__breastRim = breast(rim(.36,.34,.08))
+root__breast = jade(breast(dome(.36,.34,.2)))
+root__breastScute = deep(breast(scute(.36,.34,.2)))
+# Arms bent outwards, hands closed around the rim of the breast shell.
+root__shoulders = skin(limb(.1,.09,5,.22,.02,.76,.44,-.1,.56) | mirror(x))
+root__hands = lit(box(.14,.24,.17) | rot(0,0,-14) | move(.38,-.24,.5) | mirror(x))
+# Head with a broad beak and wide-awake eyes under heavy lids.
+root__head = skin(revolve([(.17,-.05),(.24,.1),(.19,.25),(0,.32)],segs=8) | rot(0,0,22.5) | scale(1,1.1,1) | move(0,-.1,.83))
+root__beak = lime(cone(.13,.2,.16,segs=5) | rot(0,0,-90) | scale(1.05,1,1) | move(0,-.23,.88))
+root__eyes = box(.14,.12,.15) | mat("turtle eye", color=(1,.99,.94), roughness=.5) | mat("turtle skin lit", color=(.34,.64,.36), roughness=.7, faces="top") | rot(-8,12,-20) | move(.13,-.25,1.03) | mirror(x)
+root__pupils = dark(extrude2d([(-.035,-.05),(.035,-.05),(.035,.03),(-.035,.05)],0,.03) | rot(90,0,0) | rot(-8,12,-20) | move(.105,-.302,1.02) | mirror(x))
+
+# Clapped together: a lens with its axis along Y between two sets of scutes.
+def lens(m) = m | rot(90,0,0) | move(0,0,.475)
+shut__seam = gold(lens(cyl(1,.14,segs=8) | rot(0,0,22.5) | scale(.46,.514,1)))
+shut__shell = jade(lens(revolve([(0,-1),(.68,-.74),(.94,0),(.68,.74),(0,1)],segs=8) | rot(0,0,22.5) | scale(.46,.5,.34)))
+shut__scutes = deep(lens(cone(.46,.36,.07,segs=6) | rot(0,0,30) | scale(.46,.5,1) | move(0,0,.32) | mirror(z)))
+def ridge(a) = lens(extrude2d([(-.89,0),(-.67,.8),(0,.93),(.67,.8),(.89,0),(.67,-.8),(0,-.93),(-.67,-.8)],-.03,.03) | rot(90,0,0) | rot(0,0,a) | scale(.46,.5,.34))
+shut__creaseA = deep(ridge(90))
+shut__creaseB = deep(ridge(30))
+shut__creaseC = deep(ridge(-30))

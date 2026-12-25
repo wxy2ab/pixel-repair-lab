@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { Batch } from './batches'
 import type { Enemy } from './engine'
 import type { Effects } from './fx'
+import { laid } from './laid'
 import { TEMPER, type RivalEvent, type RivalShow } from './rivalArts'
 
 /** How a rival's body differs from its model at this moment. */
@@ -47,8 +48,7 @@ export class RivalVfx {
   private frame = 0
 
   constructor(private readonly fx: Effects, parent: THREE.Object3D, earth: string) {
-    const light = (opacity: number) => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity, depthWrite: false,
-      blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false })
+    const light = (opacity: number) => laid(0xffffff, opacity, { blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false })
     this.mounds = new Batch(new THREE.IcosahedronGeometry(.62, 1).scale(1, .5, 1), new THREE.MeshLambertMaterial({ color: earth, flatShading: true }), parent, 24)
     this.discs = new Batch(new THREE.CircleGeometry(.5, 24), light(.72), parent, 12)
     this.blades = new Batch(new THREE.TorusGeometry(1, .035, 4, 28, Math.PI * .8).rotateX(Math.PI / 2), light(.9), parent, 12)

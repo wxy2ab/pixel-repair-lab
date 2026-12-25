@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { Engine } from '../src/web/minigames/hero-towers/engine'
@@ -111,4 +112,13 @@ test('pooled scuffs and wingtip trails stay bounded, pause, fade and respect red
   marks.mesh.geometry.dispose()
   marks.mesh.material.dispose()
   fx.dispose()
+})
+
+test('what blinks without end over the battlefield only fades or moves, so that the browser need not paint the panels anew for every frame', () => {
+  // The stars of stars.css shine on the victory card, when nobody fights any more.
+  const css = ['acts', 'hero-towers', 'signatures', 'tricks'].map(name => readFileSync(new URL(`../src/web/minigames/hero-towers/${name}.css`, import.meta.url), 'utf8')).join('\n')
+  const frames = new Map([...css.matchAll(/@keyframes ([\w-]+) \{((?:[^{}]*\{[^{}]*\})*)/g)].map(m => [m[1], [...m[2].matchAll(/([\w-]+):/g)].map(p => p[1])]))
+  const endless = [...new Set([...css.matchAll(/animation: ([\w-]+)[^;}]*\binfinite\b/g)].map(m => m[1]))]
+  assert.ok(endless.length > 3 && frames.size > 8, 'the styles are read as expected')
+  for (const name of endless) for (const property of frames.get(name) ?? ['no keyframes']) assert.ok(['opacity', 'transform', 'scale', 'rotate', 'translate', 'filter'].includes(property), `${name} changes ${property}`)
 })

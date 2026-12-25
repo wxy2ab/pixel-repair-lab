@@ -1,0 +1,32 @@
+# title 铁索囚徒 / Chained Convict
+# Burly convict in broad orange and cream stripes, 1.05 m to his cap. Metres,
+# Z up, facing -Y, bare feet on Z=0. A big iron collar, and a heavy iron ball
+# carried on one shoulder. The game draws the chains from man to man: they
+# meet the collar at about z .66, .22 m from the middle. Only the feet reach
+# below z .14.
+def cream(m) = m | mat("convict cream", color=(1,.95,.8), roughness=.85)
+def lid(m) = m | mat("convict cream", color=(1,.95,.8), roughness=.85, faces="top")
+def orange(m) = m | mat("convict orange", color=(1,.48,.08), roughness=.85)
+def stripe(m) = m | mat("convict orange", color=(1,.48,.08), roughness=.85, faces="sides")
+def skin(m) = m | mat("convict skin", color=(.95,.7,.52), roughness=.8)
+def iron(m) = m | mat("collar iron", color=(.56,.62,.76), metallic=.55, roughness=.45)
+def ball(m) = m | mat("iron ball", color=(.34,.38,.54), metallic=.55, roughness=.4)
+def dark(m) = m | mat("eye", color=(.24,.17,.2), roughness=.6)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__feet = skin(box(.15,.24,.17) | move(.13,-.04,.085) | mirror(x))
+# Upright rings are orange, slanted ones cream: stripes for free.
+root__suit = stripe(cream(revolve([(0,.1),(.24,.18),(.24,.29),(.285,.39),(.285,.5),(0,.74)],segs=6)) | scale(1,.88,.02)) | scale(1,1,50)
+root__collar = iron(cone(.245,.22,.105,segs=6) | rot(10,0,0) | move(0,-.02,.665))
+root__head = skin(cone(.15,.18,.24,segs=6) | move(0,-.04,.82))
+root__cap = lid(orange(cone(.205,.17,.12,segs=6))) | rot(-6,0,0) | move(0,-.03,.98)
+root__eyes = dark(cone(.058,0,.035,segs=3) | rot(0,0,38) | rot(90,0,0) | move(.065,-.19,.86) | mirror(x))
+root__frown = dark(extrude2d([(-.05,-.026),(.05,-.026),(0,.012)],.14,.195) | rot(90,0,0) | move(0,0,.775))
+# Ball on one shoulder, propped up by that arm; the other fist is clenched.
+root__ball = ball(revolve([(0,-.21),(.182,-.105),(.182,.105),(0,.21)],segs=6) | rot(12,20,0) | move(.33,.04,.8))
+root__sleeves = orange(limb(.11,.085,3,.2,0,.57,.36,-.075,.51) | add(limb(.11,.095,3,-.2,0,.56,-.37,-.07,.38)))
+root__forearm = skin(limb(.08,.075,3,.39,-.1,.46,.37,-.12,.72))
+root__fist = skin(box(.13,.14,.13) | rot(0,24,0) | move(-.385,-.1,.32))

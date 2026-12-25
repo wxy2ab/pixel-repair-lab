@@ -10,6 +10,8 @@ export const WING_MOUNT: Record<string, [number, number, number]> = {
   cloudlancer: [.19, .08, -.04],
   bat: [.1, .04, 0], gargoyle: [.16, .22, -.05], wyvern: [.18, .18, 0], dragon: [.45, .35, -.1], crow: [.06, .03, 0], phoenix: [.3, .25, -.1],
   kite: [.08, .41, .08], ironwing: [.1, .05, 0], spellmoth: [.07, .06, 0],
+  swooper: [.13, .16, .02], stormpetrel: [.045, .03, .03], vulture: [.14, .1, -.04], dreadowl: [.22, .04, -.06], emberchick: [.17, 0, -.02], cloudray: [.1, .02, 0],
+  dragonfly: [.07, -.03, -.02], hivequeen: [.07, .17, 0], bee: [.04, .13, -.01], silkmoth: [.06, .05, 0], falcon: [.07, .06, .02],
 }
 
 /** The space a model fills at scale 1: width and length over the ground, top and bottom, and how far its front reaches. */

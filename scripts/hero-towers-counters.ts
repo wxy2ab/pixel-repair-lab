@@ -26,7 +26,8 @@ const arena = (base: LevelDef, vigor: number): LevelDef => ({ ...base, waves: [{
 
 /** Share of the column's health that three towers take. */
 export function toll(arms: Arms, foe: string, vigor: number, towers = 3) {
-  const e = new Engine(arena(getLevel(STAGE), vigor), 3)
+  // Without acts: a host's drill would mix with what the rivals can do on their own.
+  const e = new Engine(arena(getLevel(STAGE, 'normal', false, true, true, true, true, true, true, false), vigor), 3)
   const road = e.paths[0]
   // Pads along the middle of the road, closest first: every kind of tower gets the same three.
   const pads = e.level.map.pads.map((p, i) => ({ i, ...projectOnPath(road, p.x, p.z) }))

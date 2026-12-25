@@ -1,0 +1,38 @@
+/* Skills that only one hero has: a golden frame and a star, on the bar, on the hero's card and in the picker. */
+.ht-skill > button[data-own] { border-color: #d9a83e; background: linear-gradient(180deg, #4a3716, #1c1a24 70%); }
+.ht-skill > button[data-own]::before { content: ''; position: absolute; top: -1px; right: -1px; width: 15px; height: 15px; z-index: 1; pointer-events: none;
+  background: linear-gradient(135deg, #0000 50%, #ffd166 50%) top right / 100% 100% no-repeat; transform: scaleY(-1); }
+.ht-skill .ht-learn { z-index: 2; }
+.ht-skill > button[data-own][data-ready] { border-color: #ffe08a; color: #fff0b8; box-shadow: 0 0 0 1px #ffd16688, 0 0 14px #ffb93a66; }
+.ht-skill > button[data-own][data-active] { border-color: #fff0b0; color: #ffe7a0; box-shadow: 0 0 0 2px #ffd166, 0 0 20px #ffc23caa; }
+.ht-skill:has(> button[data-own][data-active])::before { box-shadow: 0 0 0 2px #fff3c4, 0 0 28px #ffcf55; }
+.ht-skill > button[data-own][aria-pressed=true] { background: #5a4414; border-color: #fff0b0; }
+/* Rested, but with nobody to use it on. */
+.ht-skill > button[data-idle] { opacity: .72; }
+.ht-skill > button[data-idle] svg { opacity: .62; }
+
+.ht-kit { display: grid; gap: 5px; width: 100%; text-align: start; }
+.ht-kit-skill { display: flex; align-items: flex-start; gap: 9px; padding: 7px 9px; border-radius: 10px; background: #ffffff0a; border: 1px solid #ffffff14; }
+.ht-kit-skill > svg { flex: none; margin-top: 2px; color: var(--hc, #ffe9a8); }
+.ht-kit-skill > span { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.ht-kit-skill strong { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: .86rem; }
+.ht-kit-skill strong > b { padding: 1px 6px; border-radius: 999px; background: linear-gradient(180deg, #ffe08a, #e0a52e); color: #2b1a00; font-size: .64rem; font-weight: 900; }
+.ht-kit-skill .ht-pips { position: static; transform: none; }
+.ht-kit-skill small { color: #c9d4e6; font-size: .76rem; line-height: 1.5; }
+.ht-kit-skill small em { font-style: normal; color: var(--ht-dim); }
+.ht-kit-skill[data-own] { background: linear-gradient(100deg, #54401a88, #2a243844); border-color: #d9a83e99; }
+.ht-kit-skill[data-own] > svg { color: #ffd97a; }
+.ht-kit-skill[data-locked] { opacity: .62; }
+.ht-kit-skill > button { align-self: center; flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 10px;
+  background: #2f7a4f; border: 1px solid #9ff0bd; color: #eafff1; cursor: pointer; }
+.ht-kit-note { margin: 0; color: #ffe0a0; font-size: .78rem; font-weight: 700; text-align: start; }
+
+/* In the picker every hero names the two skills that are the point of choosing him. */
+.ht-hero-option .ht-own-names { display: flex; flex-wrap: wrap; gap: 3px 10px; }
+.ht-hero-option .ht-own-names b { display: inline-flex; align-items: center; gap: 4px; color: #ffd97a; font-size: .76rem; font-weight: 800; white-space: nowrap; }
+.ht-hero-option .ht-own-names b svg { color: #ffd97a; }
+
+/* Words of the battle: what a skill of the hero's own has done, and troops that see a blow coming. */
+.ht-float.ht-art-word { color: #fff0b8; font-size: 18px; letter-spacing: .04em; text-shadow: 0 1px 0 #4a2c05, 0 0 9px #ffb93acc, 0 0 3px #000; }
+.ht-float.ht-dodge { color: #ffe45e; font-size: 21px; font-weight: 900; text-shadow: 0 1px 0 #402c00, 0 0 6px #000, 0 0 2px #000; }
+.ht-float.ht-shout { color: #ffe9e0; font-size: 19px; letter-spacing: .06em; padding: 1px 10px; border-radius: 999px; background: #5a1c1ccc; text-shadow: 0 1px 2px #000; }

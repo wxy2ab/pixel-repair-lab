@@ -1,0 +1,53 @@
+# title 两仪道人 / Twofold Taoist
+# Bearded sage split down the middle, 1.4 m to the crown on his topknot; whatever is
+# white on one side is plum on the other. Metres, Z up, facing -Y, hem on Z=0.
+# disc: the yin-yang disc that turns behind him. It stands upright towards -Y with
+# its middle on the origin, radius .42.
+def white(m) = m | mat("yang white", color=(1,.98,.94), roughness=.9)
+def plum(m) = m | mat("yin plum", color=(.44,.2,.52), roughness=.9)
+def whiteOn(m,f) = m | mat("yang white", color=(1,.98,.94), roughness=.9, faces=f)
+def plumOn(m,f) = m | mat("yin plum", color=(.44,.2,.52), roughness=.9, faces=f)
+def gold(m) = m | mat("taoist gold", color=(1,.78,.26), metallic=.6, roughness=.35)
+def yang(m,f) = m | mat("yang light", color=(1,.86,.42), emissive=(.35,.3,.15), faces=f)
+def yin(m) = m | mat("yin light", color=(.6,.3,.95), emissive=(.3,.2,.4))
+def yangdot(m) = m | mat("yang light", color=(1,.86,.42), emissive=(.35,.3,.15))
+def skin(m) = m | mat("skin", color=(1,.8,.62), roughness=.8)
+def dark(m) = m | mat("eye", color=(.22,.16,.24), roughness=.6)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def aim(m,ax,ay,az,bx,by,bz) = m
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+# Paint the +X half of an eight-sided solid, whatever its slope.
+def tall(m) = m | scale(1,1,9)
+def low(m) = m | scale(1,1,1/9)
+def halfplum(m) = low(plumOn(plumOn(plumOn(tall(m),"right") | rot(0,0,45),"right") | rot(0,0,-90),"right") | rot(0,0,45))
+def halfwhite(m) = low(whiteOn(whiteOn(whiteOn(tall(m),"right") | rot(0,0,45),"right") | rot(0,0,-90),"right") | rot(0,0,45))
+
+root__hem = gold(cone(.44,.42,.06,segs=8) | move(0,.02,.03))
+root__robe = halfplum(white(revolve([(.415,.04),(.23,.6),(.27,.8),(0,1.04)],segs=8))) | move(0,.02,0)
+root__sash = halfwhite(plum(cone(.262,.25,.1,segs=8))) | move(0,.02,.6)
+# One sleeve low, one raised; each is lined with the other's colour.
+root__sleeveL = aim(plumOn(white(cone(.05,.2,.5,segs=6)),"top"),-.1,.02,.82,-.5,-.26,.66)
+root__sleeveR = aim(whiteOn(plum(cone(.05,.2,.5,segs=6)),"top"),.1,.02,.82,.5,-.2,.98)
+root__hands = skin(aim(cone(.07,.05,.16,segs=4),-.47,-.24,.67,-.6,-.33,.62) | add(aim(cone(.07,.05,.16,segs=4),.47,-.19,.97,.6,-.25,1.02)))
+# A dot of the other colour on each side of the skirt.
+def dot(m,s) = m | rot(90,0,0) | rot(-18,0,0) | move(0,-.312,.29) | rot(0,0,22.5*s) | move(0,.02,0)
+root__dotR = white(dot(cone(.118,0,.045,segs=6),1))
+root__dotL = plum(dot(cone(.118,0,.045,segs=6),-1))
+# The head is tipped back a little, so that the face looks up.
+def head(m) = m | rot(-12,0,0) | move(0,-.03,.92)
+root__head = skin(head(cone(.16,.17,.26,segs=8) | move(0,-.015,.12)))
+root__hair = head(halfwhite(plum(revolve([(.215,0),(.205,.12),(0,.24)],segs=8))) | rot(-5,0,0) | move(0,.0,.18))
+root__beard = head(whiteOn(plum(cone(0,.16,.46,segs=4)) | rot(0,0,45),"right") | rot(0,0,-45) | move(0,-.175,-.15))
+root__browR = white(head(cone(.032,0,.17,segs=3) | rot(0,114,0) | move(.1,-.2,.2)))
+root__browL = plum(head(cone(.032,0,.17,segs=3) | rot(0,-114,0) | move(-.1,-.2,.2)))
+root__eyes = dark(head(cone(.04,0,.03,segs=4) | rot(90,0,0) | move(.07,-.2,.14) | mirror(x)))
+root__crown = gold(head(cone(.07,.115,.1,segs=6) | move(0,.03,.45)))
+root__pin = gold(head(cyl(.018,.38,segs=3) | rot(0,90,0) | rot(0,0,12) | move(0,.03,.44)))
+
+# Yin and yang, the same from both sides; the eyes are studs through the disc.
+disc__yang = yang(yang(gold(cyl(.42,.05,segs=10,axis=y) | rot(0,18,0)),"front"),"back")
+disc__yin = yin(extrude2d([(0,.37),(.217,.3),(.352,.114),(.352,-.114),(.217,-.3),(0,-.37),(.17,-.27),(.16,-.1),(-.16,.1),(-.17,.27)],-.032,.032) | rot(90,0,0))
+def stud(z) = cone(.1,0,.07,segs=4) | move(0,0,.035) | add(cone(0,.1,.07,segs=4) | move(0,0,-.035)) | rot(90,0,0) | move(0,0,z)
+disc__eyeA = yangdot(stud(.185))
+disc__eyeB = yin(stud(-.185))

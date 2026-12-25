@@ -1,0 +1,199 @@
+/* The acts of a battle: the hosts and their crests, the change of guard, refitting towers and the war drums. */
+.ht-crest { flex: none; display: inline-grid; place-items: center; width: var(--size); height: var(--size); border-radius: 50% 50% 44% 44%; color: #fff;
+  background: radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--host) 62%, #1a2236), color-mix(in srgb, var(--host) 18%, #0e1626));
+  box-shadow: inset 0 0 0 1.5px var(--host); }
+/* Up where a tower bites, down where it is shrugged off: the shape says it as well as the colour. */
+.ht-act-mark { flex: none; display: inline-block; width: .72em; height: .62em; margin-inline: 1px; background: var(--ht-mint); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.ht-act-mark[data-how=blunt] { background: #ff8d7a; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.ht-act-mark[data-how=plain] { background: #8593a8; clip-path: inset(38% 8%); }
+.ht-act-mark[data-how=fit], .ht-act-marks .ht-act-mark[data-how=fit]:first-child { width: .9em; height: 1em; background: var(--ht-gold); clip-path: polygon(50% 0, 100% 50%, 70% 50%, 100% 100%, 0 100%, 30% 50%, 0 50%); }
+.ht-act-marks { display: inline-flex; align-items: center; gap: 2px; min-height: 12px; font-size: 12px; }
+/* The act on the road counts most, so its arrow is the largest. */
+.ht-act-marks .ht-act-mark:first-child { width: 1em; height: .86em; }
+
+/* ---------------------------------------------------- start card and overview */
+.ht-acts { display: grid; gap: 8px; width: 100%; padding: 10px; border-radius: 12px; background: #ffffff0a; border: 1px solid #ffffff1c; text-align: start; font-size: .82rem; }
+.ht-acts > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.ht-acts > header span { color: var(--ht-gold); font-weight: 800; font-size: .92rem; }
+.ht-acts > header small { color: var(--ht-dim); }
+.ht-act-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
+.ht-act-tabs button { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; padding: 7px 3px 8px; border-radius: 10px;
+  background: color-mix(in srgb, var(--host) 9%, #0f1828); border: 1px solid color-mix(in srgb, var(--host) 34%, transparent); text-align: center; }
+.ht-act-tabs button > span { display: grid; min-width: 0; line-height: 1.25; }
+.ht-act-tabs small { color: var(--ht-dim); font-size: .7rem; }
+.ht-act-tabs strong { color: color-mix(in srgb, var(--host) 60%, #fff); font-size: .84rem; }
+.ht-act-tabs button[aria-pressed=true] { background: color-mix(in srgb, var(--host) 26%, #0f1828); border-color: var(--host); box-shadow: 0 0 0 1px var(--host); }
+/* The acts follow one another. */
+.ht-act-tabs button + button::before { content: ''; position: absolute; left: -7px; top: 21px; width: 8px; height: 10px; background: #ffffff66; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.ht-host-file { display: grid; gap: 6px; }
+.ht-act-row { display: grid; gap: 4px; padding: 6px 8px; border-radius: 9px; background: #ff8d7a14; border-left: 3px solid #ff8d7a; }
+.ht-act-row[data-how=answer] { background: #7de8b814; border-left-color: var(--ht-mint); }
+.ht-card .ht-act-row p, .ht-act-row p { margin: 0; line-height: 1.4; color: var(--ht-dim); }
+.ht-act-row p b { color: #ffc2b6; }
+.ht-act-row[data-how=answer] p b { color: #b5f3cd; }
+.ht-act-row > span { display: flex; flex-wrap: wrap; gap: 3px; }
+.ht-act-row > span > span { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 7px; background: #ffffff12; }
+.ht-act-row > span > span[data-off] { opacity: .34; filter: grayscale(.8); }
+.ht-card .ht-host-company, .ht-host-company { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--ht-dim); line-height: 1.35; }
+.ht-host-company b { color: var(--ht-ink); }
+.ht-card .ht-act-note, .ht-act-note { display: flex; gap: 7px; margin: 0; padding-top: 7px; border-top: 1px solid #ffffff1a; color: #d9dfec; line-height: 1.45; }
+.ht-act-note svg { flex: none; margin-top: 1px; color: var(--ht-gold); }
+
+/* On the world map: who comes, in order. */
+.ht-act-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-weight: 700; }
+.ht-act-strip > span { position: relative; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ht-act-strip > span + span::before { content: ''; position: absolute; left: -11px; width: 6px; height: 8px; background: #ffffff70; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+/* The enemy guide gives the host a page of its own colour. */
+.ht-guide-host { border-color: color-mix(in srgb, var(--host) 55%, transparent); background: color-mix(in srgb, var(--host) 10%, #101a2b); }
+.ht-guide-host h3 { color: color-mix(in srgb, var(--host) 55%, #fff); }
+
+/* ---------------------------------------------------------------- the panels */
+.ht-act-line, .ht-host-line { display: flex; align-items: center; gap: 8px; margin: 0; }
+.ht-act-line { padding: 5px 9px 6px; border-bottom: 1px solid color-mix(in srgb, var(--host) 40%, transparent); }
+.ht-act-line > span, .ht-host-line > span { display: grid; min-width: 0; line-height: 1.35; }
+.ht-act-line b, .ht-host-line b { color: color-mix(in srgb, var(--host) 60%, #fff); }
+.ht-act-line small, .ht-host-line small { color: #d5dbe8; }
+.ht-host-line { padding: 7px 8px; border-radius: 10px; background: color-mix(in srgb, var(--host) 13%, #101a2b); }
+.ht-act-lines { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+.ht-act-lines > span { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px 2px 3px; border-radius: 999px; background: #7de8b81f; color: #b5f3cd; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.ht-act-lines > span[data-how=fit] { background: #ffd45e2b; color: #ffe29a; }
+.ht-act-lines > span[data-how=blunt] { background: #ff8d7a1f; color: #ffc2b6; }
+.ht-act-lines > span[data-how=plain] { background: #ffffff14; color: var(--ht-dim); }
+.ht-act-lines > span + span { opacity: .78; }
+.ht-reserve { display: flex; gap: 6px; margin: 0; color: #ffd28a; font-size: .77rem; line-height: 1.4; }
+.ht-reserve svg { flex: none; margin-top: 2px; }
+
+.ht-refit { display: grid; gap: 7px; }
+.ht-refit-note { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; }
+.ht-refit-note span { display: grid; line-height: 1.35; }
+.ht-refit-note small { color: var(--ht-gold); font-weight: 600; }
+.ht-refit-note button { flex: none; width: 34px; height: 34px; padding: 0 0 3px; border-radius: 9px; background: #ffffff12; border: 1px solid #ffffff22; font: 700 1.3rem/1 system-ui; color: var(--ht-ink); }
+.ht-refit-fits { display: flex; align-items: center; gap: 6px; margin: 0; padding: 4px 9px; border-radius: 8px; background: #ffd45e1f; color: #ffe29a; font-size: .8rem; font-weight: 700; }
+.ht-refit .ht-tower-grid { max-height: min(420px, 52cqh); grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 5px; }
+.ht-refit .ht-tower-grid button { position: relative; min-height: 68px; padding: 5px 2px; gap: 0; font-size: .76rem; }
+.ht-refit .ht-tower-grid small { color: var(--ht-dim); font-size: .7rem; }
+.ht-refit .ht-tower-grid button[data-how=blunt] { background: #ffffff06; border-style: dashed; }
+.ht-refit .ht-tower-grid button[data-how=blunt] > :is(svg, span:not(.ht-act-marks)) { opacity: .62; }
+.ht-refit kbd { position: absolute; top: 3px; left: 5px; font: 700 .65rem system-ui; color: var(--ht-dim); }
+.hero-towers .ht-refit-go { justify-content: space-between; min-height: 48px; background: linear-gradient(#3a6d4a, #26503a); border-color: #8fe3a8; text-align: start; }
+.ht-refit-go > span { display: grid; line-height: 1.3; }
+.ht-refit-go small { color: #d3f3dd; font-weight: 600; }
+.ht-refit-go > b { flex: none; padding: 4px 10px; border-radius: 8px; background: #0003; }
+.hero-towers .ht-refit-go[data-poor] { background: #2a2f38; border-color: #ffffff2a; }
+.ht-refit-go[data-poor] small { color: #ff9f9f; }
+
+/* ------------------------------------------------------- the change of guard */
+.ht-truce { --ring: var(--host); justify-self: center; display: flex; align-items: stretch; gap: 4px; max-width: 100%; padding: 4px; border-radius: 16px; pointer-events: auto;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--host) 24%, #101a2df5), #0d1526f5 62%); border: 1px solid var(--host); box-shadow: 0 4px 20px #0009; animation: ht-truce .3s ease-out; }
+@keyframes ht-truce { from { opacity: 0; transform: translateY(-14px); } }
+.ht-truce > button { border: 0; border-radius: 12px; background: none; }
+.ht-truce > button:hover { background: #ffffff12; }
+.ht-truce-host { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 3px 10px 3px 4px; text-align: start; }
+.ht-truce-clock { position: relative; flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%;
+  background: conic-gradient(var(--ring) calc(var(--left) * 1turn), #ffffff1c 0); }
+.ht-truce-clock::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: #0c1322; }
+.ht-truce-clock .ht-crest { position: relative; opacity: .5; }
+.ht-truce-clock b { position: absolute; font-size: 1.55rem; font-weight: 900; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.ht-truce[data-short] { --ring: #ff7a6b; }
+.ht-truce[data-short] .ht-truce-clock b { color: #ffb8ad; animation: ht-pulse .5s ease-in-out infinite; }
+.ht-truce-text { display: grid; min-width: 0; line-height: 1.3; font-size: .82rem; }
+.ht-truce-text small { color: var(--ht-dim); }
+.ht-truce-text strong { color: color-mix(in srgb, var(--host) 55%, #fff); font-size: 1.12rem; }
+.ht-truce-text > span { display: flex; flex-wrap: wrap; gap: 0 11px; }
+.ht-truce-text > span i { display: inline-flex; align-items: center; gap: 4px; font-style: normal; white-space: nowrap; }
+.hero-towers .ht-truce-tour { position: relative; flex: none; display: grid; align-content: center; justify-items: center; gap: 3px; min-width: 96px; padding: 6px 12px; font-weight: 800; font-size: .82rem;
+  color: #2b1205; background: linear-gradient(#ffd27a, #f59a4e); }
+.hero-towers .ht-truce-tour:hover { background: linear-gradient(#ffe09a, #ffab5e); }
+.hero-towers .ht-truce-tour[data-none] { color: #b5f3cd; background: #7de8b81c; }
+.ht-truce-tour kbd { position: absolute; top: 4px; right: 6px; font: 800 .65rem system-ui; opacity: .7; }
+
+/* ------------------------------------------------------- the card of a victory */
+/* Five or six figures: three in the first row, the rest share the second. */
+.ht-overlay[data-kind='won'] .ht-facts:has(> :nth-child(5)) { display: flex; flex-wrap: wrap; }
+.ht-overlay[data-kind='won'] .ht-facts:has(> :nth-child(5)) > div { flex: 1 1 30%; }
+
+/* ------------------------------------------------------------ the war drums */
+.ht-orders { position: absolute; left: 8px; bottom: 86px; display: flex; align-items: flex-end; flex-wrap: wrap; gap: 5px; max-width: min(620px, 100% - 16px); pointer-events: none; }
+.ht-orders > * { pointer-events: auto; }
+.ht-orders button { --cd: 0; position: relative; display: grid; place-items: center; align-content: center; width: 50px; height: 50px; padding: 0 0 10px; border-radius: 12px; overflow: hidden; color: var(--tc);
+  background: var(--ht-glass-2); border: 1px solid var(--ht-line); box-shadow: 0 3px 10px #0007; }
+/* The drum fills up from below while the order gathers strength. */
+.ht-orders button::before { content: ''; position: absolute; inset: calc(var(--cd) * 100%) 0 0; background: color-mix(in srgb, var(--tc) 26%, transparent); }
+.ht-orders button > * { position: relative; }
+.ht-orders small { position: absolute; left: 0; right: 0; bottom: 2px; overflow: hidden; color: #e8edf7; font-size: .6rem; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; }
+/* English names are longer: two short lines on a wider drum, and on a small screen only the sign. */
+.ht-orders:lang(en) { max-width: min(760px, 100% - 16px); }
+.ht-orders button:lang(en) { width: 62px; height: 54px; padding-bottom: 17px; }
+.ht-orders button:lang(en) small { font-size: .52rem; line-height: 1; white-space: normal; }
+.ht-orders kbd { position: absolute; top: 1px; left: 4px; font: 700 .62rem system-ui; color: var(--ht-dim); }
+.ht-orders .ht-cd { position: absolute; top: 9px; font-size: .95rem; }
+.ht-orders button:not([data-ready]) > svg { opacity: .3; }
+.ht-orders button[data-ready] { border-color: var(--tc); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tc) 60%, transparent), 0 0 12px color-mix(in srgb, var(--tc) 45%, transparent); }
+.ht-orders button[data-best] { border-color: #ffe08a; box-shadow: 0 0 0 1px #ffe08a, 0 0 14px #ffd16699; }
+.hero-towers .ht-orders button[data-best]::after { inset: 0; box-shadow: inset 0 0 0 2px #ffe08a, inset 0 0 14px #ffd166cc; animation-duration: .9s; }
+.ht-apm { display: grid; justify-items: center; align-content: center; min-width: 44px; height: 50px; padding: 0 6px; border-radius: 12px; background: var(--ht-glass-2); border: 1px solid var(--ht-line); line-height: 1.15; }
+.ht-apm small { position: static; color: var(--ht-dim); }
+.ht-apm b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.hero-towers:has(.ht-orders) .ht-toast { bottom: 152px; }
+.hero-towers:has(.ht-orders) .ht-medal { bottom: 146px; }
+.hero-towers:has(.ht-orders) .ht-walls { bottom: 146px; }
+.ht-float.ht-order-word { color: #fff1c0; font-size: 21px; letter-spacing: .05em; text-shadow: 0 1px 0 #4a2305, 0 0 10px #ffae42, 0 0 3px #000; }
+
+@container hero-towers (max-width: 700px) {
+  .ht-truce { width: 100%; justify-content: space-between; }
+  .ht-truce-clock { width: 46px; height: 46px; }
+  .ht-truce-clock .ht-crest { --size: 36px !important; }
+  .ht-truce-clock b { font-size: 1.25rem; }
+  .ht-truce-host { gap: 7px; padding-right: 4px; }
+  .ht-truce-text { font-size: .75rem; }
+  .ht-truce-text strong { font-size: .98rem; }
+  .hero-towers .ht-truce-tour { min-width: 74px; padding: 4px 7px; font-size: .75rem; }
+  .ht-truce-tour kbd, .ht-orders kbd, .ht-refit kbd { display: none; }
+  /* One row that slides sideways, right above the hero. */
+  .ht-orders { right: 8px; bottom: 76px; flex-wrap: nowrap; max-width: none; padding: 2px; overflow-x: auto; pointer-events: auto; scrollbar-width: none; }
+  .ht-orders::-webkit-scrollbar { display: none; }
+  .ht-orders button, .ht-orders button:lang(en), .ht-apm { flex: none; width: 46px; height: 46px; min-width: 0; padding-inline: 0; }
+  .ht-orders button:lang(en) { padding-bottom: 0; }
+  .ht-orders button:lang(en) small { display: none; }
+  .hero-towers:has(.ht-orders) .ht-next { --ht-next-foot: 134px; }
+  .hero-towers:has(.ht-orders) :is(.ht-next.ht-next:not([data-placed]), .ht-aim) { bottom: 134px; }
+  .hero-towers:has(.ht-orders) :is(.ht-toast, .ht-medal) { bottom: 190px; }
+  .hero-towers:has(.ht-orders) .ht-points { bottom: calc(100% + 60px); }
+}
+@container hero-towers (max-width: 700px) and (height > 460px) {
+  .hero-towers:has(.ht-orders) .ht-dispatch { bottom: 188px; }
+  .hero-towers:has(.ht-orders) .ht-panel { bottom: 134px; max-height: min(52%, 100% - 204px); }
+  .hero-towers:has(.ht-orders):has(.ht-boss, .ht-truce) .ht-panel { max-height: min(52%, 100% - 299px); }
+  .hero-towers:has(.ht-orders):has(.ht-boss-cast) .ht-panel, .hero-towers:has(.ht-orders):has(.ht-boss):has(.ht-truce) .ht-panel { max-height: max(230px, min(52%, 100% - 372px)); }
+}
+@container hero-towers (max-width: 480px) {
+  .hero-towers:has(.ht-orders) .ht-wonder-button { bottom: calc(100% + 68px); }
+  .hero-towers:has(.ht-orders) .ht-wonder-button ~ .ht-points { bottom: calc(100% + 74px); }
+}
+/* The drums need a row of their own. With a boss about, the next wave stands above them, and an open panel narrows them. */
+@container hero-towers (700px < width <= 1160px) and (height > 460px) {
+  .hero-towers:has(.ht-orders):has(.ht-boss) .ht-next:not([data-placed]) { bottom: 146px; }
+}
+@container hero-towers (700px < width <= 980px) and (height > 460px) {
+  .hero-towers:has(.ht-panel) .ht-orders.ht-orders { max-width: calc(100% - min(330px, 44cqw) - 24px); }
+}
+@container hero-towers (max-width: 460px) {
+  .ht-act-tabs { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ht-act-tabs button { grid-template-columns: auto minmax(0, 1fr); align-items: center; text-align: start; padding: 5px; }
+  .ht-act-tabs button + button::before { display: none; }
+}
+@container hero-towers (max-height: 460px) {
+  .ht-truce-clock { width: 42px; height: 42px; }
+  .ht-truce-clock .ht-crest { --size: 32px !important; }
+  .ht-truce-text small { display: none; }
+  /* The panel of a tower takes the right side. */
+  .hero-towers:has(.ht-panel) .ht-truce { justify-self: start; max-width: calc(100% - min(330px, 46cqw) - 8px); }
+  .ht-orders, .ht-orders:lang(en) { right: auto; bottom: 76px; flex-wrap: nowrap; max-width: calc(54% - 16px); overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
+  .ht-orders button, .ht-orders button:lang(en), .ht-apm { flex: none; width: 42px; height: 42px; }
+  .ht-orders button:lang(en) { padding-bottom: 0; }
+  .ht-orders button:lang(en) small { display: none; }
+  .ht-refit .ht-tower-grid { max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ht-truce, .ht-truce[data-short] .ht-truce-clock b { animation: none; }
+}

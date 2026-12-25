@@ -1,6 +1,6 @@
 // The panel naming the enemies of the next wave. Its title bar folds it to one line when pressed and moves it when
 // dragged; both choices are kept. Only the header takes the pointer, so the battlefield under the list stays playable.
-import { useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useRef, useState, type CSSProperties, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import type { Locale } from '../../../shared/types'
 import { ENEMIES, TRAIT_TEXT } from './enemies'
 import { additionalSquads, NextThreat } from './EnemyGuide'
@@ -12,7 +12,7 @@ import { GameIcon } from './icons'
 import type { WaveLook } from './outlook'
 import { T, THEME_TEXT } from './text'
 import { demandOf, fuses } from './threat'
-import type { Point, Text } from './types'
+import type { Point, Text, TowerKind } from './types'
 
 const key = 'pixel-repair-lab:minigames:hero-towers:next-wave'
 const COMPACT_GROUPS = 5
@@ -33,9 +33,8 @@ function readLayout(): Layout {
 }
 const STEPS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 
-export function NextWave({ wave, locale, looks = [], onIntel, duels = false }: {
-  wave: NonNullable<ReturnType<Engine['upcoming']>>; locale: Locale; looks?: WaveLook[]; onIntel: () => void; duels?: boolean
-}) {
+export function NextWave({ wave, locale, looks = [], onIntel, duels = false, act, offered }: {
+  wave: NonNullable<ReturnType<Engine['upcoming']>>; locale: Locale; looks?: WaveLook[]; onIntel: () => void; duels?: boolean; act?: ReactNode; offered?: readonly TowerKind[] }) {
   const L = (text: Text) => text[locale]
   const [layout, setLayout] = useState(readLayout)
   const [dragging, setDragging] = useState(false)
@@ -127,8 +126,9 @@ export function NextWave({ wave, locale, looks = [], onIntel, duels = false }: {
       title={locale === 'zh' ? '敌情手册 (I)' : 'Enemy intel (I)'}>{locale === 'zh' ? '敌情' : 'Intel'}</button>
     </header>
     <span id="ht-next-hint" hidden>{L(folded ? T.nextUnfold : T.nextFold)}</span>
+    {!folded && act}
     {!folded && (encounter || wave.tactics || duels) && <NextThreat wave={wave} locale={locale} duels={duels} />}
-    {!folded && wave.armies?.slice(0, 2).map(kind => <RivalNotice key={kind} kind={kind} locale={locale}
+    {!folded && wave.armies?.slice(0, 2).map(kind => <RivalNotice key={kind} kind={kind} host={wave.host} offered={offered} locale={locale}
       target={wave.orders?.rival === kind ? wave.orders.tower : undefined} />)}
     {!folded && plan && <p className="ht-next-plan"><GameIcon name="sword" size={16} /><span>
       {encounter && L(plan.name) + ' · '}{L(plan.counter)}</span></p>}

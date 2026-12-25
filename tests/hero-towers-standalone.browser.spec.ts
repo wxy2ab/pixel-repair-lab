@@ -123,7 +123,7 @@ test('a real saved first-level victory unlocks the next story stage and awards g
   await page.getByText('返回大地图').click({timeout:30000})
   await expect(page.locator('.missions button:enabled')).toHaveCount(2)
   await expect(page.locator('.missions button[aria-pressed=true]')).toContainText('苹果园小径')
-  await expect(page.locator('.missions button').first()).toContainText('★')
+  await expect(page.locator('.missions button').first().locator('.ht-star').first()).toHaveAttribute('data-tier', 'easy')
   expect(await page.evaluate(() => localStorage.getItem('pixel-repair-lab:mini-campaign:won:mini-hero-towers-01'))).toBe('1')
   expect(await page.evaluate(() => localStorage.getItem('hero-towers:beacons:story'))).toBeNull()
   await page.locator('.back').click()

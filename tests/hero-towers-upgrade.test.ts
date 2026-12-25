@@ -11,6 +11,8 @@ import { computeTowerStats } from '../src/web/minigames/hero-towers/towers'
 import type { WaveDef } from '../src/web/minigames/hero-towers/types'
 
 const oldStory = (n: number) => getLevel(n, 'normal', false, true, true, true, false)
+/** Before the troops wore chevrons. */
+const released = (n: number) => getLevel(n, 'normal', false, true, true, true, true, true, true, false)
 /** Rules 5 with reserves, before battles paced their threats. */
 const reserves = (n: number) => getLevel(n, 'normal', false, true, true, true, true, false)
 const units = (waves: WaveDef[]) => waves.flatMap(w => w.groups).reduce((sum, g) => sum + g.count, 0)
@@ -18,7 +20,7 @@ const units = (waves: WaveDef[]) => waves.flatMap(w => w.groups).reduce((sum, g)
 test('armoured troops can take one opening bolt, fast shots or magic can strip the guard', () => {
   assert.deepEqual(computeTowerStats('ballista',4).dmg, [88,124])
   assert.equal(computeTowerStats('ballista',4,'sniper').dmg[1], 124 * 1.8)
-  const e = new Engine(getLevel(40))
+  const e = new Engine(released(40))
   const knight = e.spawnEnemy('knight',0,1)
   const old = new Engine(oldStory(40)).spawnEnemy('knight',0,1)
   assert.ok(!old.openingGuard)

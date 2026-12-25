@@ -1,0 +1,36 @@
+# title 护主死士 / Sworn Bodyguard
+# Broad man in scarlet and gold plate, 1.50 m to the crest of his helmet, who
+# holds his arms out wide so that others can walk behind him. Metres, Z up,
+# facing -Y, boots on Z=0. On each arm a round golden shield almost as wide as
+# his chest, tipped up so that the high camera sees two suns beside a scarlet
+# back. Shields and skirt end above z .27, below that there are only boots.
+def red(m) = m | mat("scarlet plate", color=(.95,.17,.14), metallic=.4, roughness=.45)
+def crimson(m) = m | mat("scarlet plate shade", color=(.72,.09,.14), metallic=.4, roughness=.5)
+def gold(m) = m | mat("gold", color=(1,.78,.3), metallic=.6, roughness=.35)
+def pale(m) = m | mat("bright gold", color=(1,.91,.5), metallic=.6, roughness=.3)
+def skin(m) = m | mat("skin", color=(.93,.68,.5), roughness=.8)
+def dark(m) = m | mat("visor", color=(.24,.12,.16), roughness=.6)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+root__boots = crimson(box(.22,.32,.3) | rot(0,0,8) | move(.19,-.02,.15) | mirror(x))
+root__skirt = red(cone(.44,.36,.24,segs=6) | scale(1,.8,1) | move(0,.01,.4))
+root__belt = gold(cone(.39,.39,.09,segs=6) | scale(1,.8,1) | move(0,.01,.54))
+root__chest = red(cone(.36,.52,.42,segs=6) | scale(1,.68,1) | rot(5,0,0) | move(0,.0,.79))
+root__plate = gold(extrude2d([(-.22,.14),(.22,.14),(.13,-.12),(0,-.2),(-.13,-.12)],0,.05) | rot(90,0,0) | rot(20,0,0) | move(0,-.28,.8))
+root__collar = gold(cone(.38,.25,.11,segs=5) | rot(0,0,-90) | scale(1,.88,1) | move(0,-.03,1.03))
+root__shoulders = crimson(cone(.24,.13,.2,segs=6) | rot(0,32,0) | move(.5,.0,1.0) | mirror(x))
+root__arms = red(limb(.13,.12,4,.48,.0,.92,.76,-.1,.8) | mirror(x))
+# Shields: golden dish, scarlet ring, bright boss. Carried rather flat, so they show from behind as well.
+def hold(m) = m | rot(28,12,0) | rot(0,0,20) | move(.8,-.2,.83) | mirror(x)
+root__dish = gold(hold(cone(.38,.3,.08,segs=8) | rot(0,0,22.5)))
+root__ringA = red(hold(cone(.24,.21,.05,segs=8) | rot(0,0,22.5) | move(0,0,.055)))
+root__boss = pale(hold(cone(.14,0,.13,segs=6) | move(0,0,.13)))
+# Helmet with a golden crest and a dark visor.
+root__face = skin(cone(.17,.2,.2,segs=5) | rot(0,0,-90) | move(0,-.04,1.1))
+root__helmet = red(revolve([(.26,0),(.23,.15),(0,.28)],segs=6) | move(0,-.03,1.13))
+root__visor = dark(box(.32,.08,.09) | move(0,-.225,1.17))
+root__eyes = pale(extrude2d([(.03,-.022),(.125,-.022),(.13,.032)],0,.03) | rot(90,0,0) | move(0,-.25,1.17) | mirror(x))
+root__crest = gold(extrude2d([(-.27,.0),(-.2,.17),(-.02,.24),(.2,.2),(.32,.0),(.16,.06)],-.045,.045) | rot(90,0,90) | move(0,-.02,1.26))

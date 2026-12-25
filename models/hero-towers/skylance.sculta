@@ -1,0 +1,43 @@
+# title 天降龙枪 / Sky Lance
+# Dragon lance that has fallen from the sky and stands on its point, 2.6 m to the
+# pommel. Metres, Z up, facing -Y, the point at Z=0. A golden dragon looks down
+# along the blade; its spread wings are the guard.
+def gold(m) = m | mat("lance gold", color=(1,.84,.36), metallic=.6, roughness=.35)
+def web_(m) = m | mat("lance wing gold", color=(1,.68,.16), metallic=.6, roughness=.4)
+def ivory(m) = m | mat("lance horn", color=(1,.95,.8), roughness=.6)
+def blue(m) = m | mat("lance blue", color=(.13,.38,.95), roughness=.5)
+def steel(m) = m | mat("sky steel", color=(.6,.9,1), metallic=.5, roughness=.25)
+def glow(m) = m | mat("sky light", color=(.3,.92,1), emissive=(.2,.45,.5))
+def red(m) = m | mat("lance ribbon", color=(.95,.13,.17), roughness=.9)
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+# Two pyramids foot to foot: lower point at Z=0, girth r at z, upper point at h.
+def crystal(r,z,h) = cone(0,r,z,segs=4) | move(0,0,z/2) | add(cone(r,0,h-z,segs=4) | move(0,0,(h+z)/2))
+
+root__blade = steel(crystal(.24,.52,1.15) | scale(1,.42,1))
+root__core = glow(crystal(.15,.46,1.05) | scale(.5,1,1))
+# The dragon's head, snout down.
+root__head = gold(cone(.08,.16,.44,segs=5) | scale(1,.95,1) | rot(0,0,18) | move(0,-.01,.99))
+root__eyes = glow(cone(.05,0,.03,segs=3) | rot(90,0,0) | rot(0,30,0) | move(.062,-.13,1.06) | mirror(x))
+root__horns = ivory(limb(.055,0,3,.1,-.04,1.12,.3,-.08,1.46) | add(limb(.055,0,3,-.1,-.04,1.12,-.3,-.08,1.46)))
+root__shaft = blue(cone(.085,.075,1.3,segs=4) | rot(0,0,45) | move(0,0,1.75))
+root__ring = gold(crystal(.14,.08,.2) | rot(0,0,45) | move(0,0,2.2))
+root__pommel = gold(crystal(.12,.12,.28) | rot(0,0,45) | move(0,0,2.32))
+
+# Wings, drawn flat and then swept back: membrane, arm and two fingers.
+def web(q) = [(q*.03,.93),(q*.3,.86),(q*.36,1.07),(q*.6,.98),(q*.62,1.24),(q*.88,1.2),(q*.42,1.74),(q*.03,1.26)]
+def sweepback(m,q) = m | rot(0,0,16*q) | move(0,.03,0)
+def bone(q,r,s,ax,az,bx,bz) = sweepback(limb(r,s,3,q*ax,0,az,q*bx,0,bz),q)
+root__webR = web_(sweepback(extrude2d(web(1),-.014,.014) | rot(90,0,0),1))
+root__webL = web_(sweepback(extrude2d(web(-1),-.014,.014) | rot(90,0,0),-1))
+root__armR = gold(bone(1,0,.05,.0,1.1,.435,1.77))
+root__armL = gold(bone(-1,0,.05,.0,1.1,.435,1.77))
+root__outerR = gold(bone(1,.05,0,.41,1.78,.91,1.17))
+root__outerL = gold(bone(-1,.05,0,.41,1.78,.91,1.17))
+root__fingerR = gold(bone(1,.045,0,.42,1.74,.62,.9))
+root__fingerL = gold(bone(-1,.045,0,.42,1.74,.62,.9))
+
+root__tailA = red(sweep([(-.07,-.03),(.07,.03),(.01,-.024)], bezier([(0,0,2.36),(.45,.1,2.75),(.6,-.05,1.9),(1.05,.1,2.35)],segs=4), scale_end=.8))
+root__tailB = red(sweep([(-.07,-.03),(.07,.03),(.01,-.024)], [(0,0,2.34),(.28,.18,2.24),(.6,.2,2.02)], scale_end=.8))

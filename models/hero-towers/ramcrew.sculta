@@ -1,0 +1,66 @@
+# title 撞城槌 / Battering Ram
+# Roofed frame on four wheels with two goblins shoving from behind, 1.35 m to
+# the ridge pole. Metres, Z up, facing -Y, wheels on Z=0. The tent of hides
+# is striped red and ochre, with dags along the eaves, and open in front, so
+# the ram under it is seen. ram is the swinging log by itself: along Y,
+# centred on the origin, 1.5 m long, a golden ram's head with curled horns at
+# the -Y end. It hangs at z .62 and may swing .3 m either way.
+def wood(m) = m | mat("cart wood", color=(.66,.43,.24), roughness=.9)
+def dark(m) = m | mat("cart shade", color=(.42,.26,.16), roughness=.9)
+def ochre(m) = m | mat("hide ochre", color=(1,.74,.28), roughness=.85)
+def red(m) = m | mat("hide red", color=(.88,.2,.14), roughness=.85)
+def gold(m) = m | mat("ram gold", color=(1,.78,.2), metallic=.6, roughness=.3)
+def bright(m) = m | mat("ram horn", color=(1,.93,.62), metallic=.4, roughness=.4)
+def skin(m) = m | mat("goblin", color=(.5,.78,.26), roughness=.7)
+def shade(m) = m | mat("goblin shade", color=(.34,.58,.2), roughness=.7)
+def rag(m) = m | mat("goblin shirt", color=(.24,.5,.72), roughness=.85)
+def eye(m) = m | mat("eye", color=(1,.9,.3))
+def gem(m) = m | mat("ram eyes", color=(1,.3,.12), emissive=(1,.25,.05))
+def span(ax,ay,az,bx,by,bz) = sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay)+(bz-az)*(bz-az))
+def limb(r0,r1,n,ax,ay,az,bx,by,bz) = cone(r0,r1,span(ax,ay,az,bx,by,bz),segs=n)
+  | rot(-asin((by-ay)/span(ax,ay,az,bx,by,bz))*180/pi, atan2(bx-ax,bz-az)*180/pi, 0)
+  | move((ax+bx)/2,(ay+by)/2,(az+bz)/2)
+
+# Frame: seven-sided wheels, two long beams, posts under the eaves.
+def wheel(y) = cyl(.28,.12,segs=7) | rot(0,0,-12.857) | rot(90,0,90) | move(.56,y,.2523)
+root__wheels = wood(wheel(-.3) | add(wheel(.34)) | mirror(x))
+def hub(y) = cone(.12,0,.06,segs=4) | rot(0,90,0) | move(.65,y,.2523)
+root__hubs = gold(hub(-.3) | add(hub(.34)) | mirror(x))
+root__beams = dark(box(.1,1.22,.12) | move(.43,.03,.36) | mirror(x))
+root__posts = dark(limb(.06,.06,3,.43,-.34,.4,.43,-.34,.875) | add(limb(.06,.06,3,.43,.42,.4,.43,.42,.875)) | mirror(x))
+root__axle = dark(box(1.0,.09,.09) | move(0,-.3,.25))
+# Roof: five stripes of hide in one piece, dags along the eaves.
+def hide(a,b) = extrude2d([(-.68,.76),(-.65,.71),(0,1.2),(.65,.71),(.68,.76),(0,1.3)],-b,-a) | rot(90,0,0)
+root__roof = red(hide(-.55,-.33)) | add(ochre(hide(-.33,-.11))) | add(red(hide(-.11,.11))) | add(ochre(hide(.11,.33))) | add(red(hide(.33,.55)))
+def dag(y) = cone(0,.125,.17,segs=3) | scale(.35,1,1) | move(.655,y,.675)
+root__dags = ochre(dag(-.44) | add(dag(0)) | add(dag(.44)) | mirror(x))
+root__dags2 = red(dag(-.22) | add(dag(.22)) | mirror(x))
+root__ridge = dark(box(.09,1.24,.09) | move(0,0,1.305))
+# Two goblins leaning into the push bar behind the cart.
+def crew(m) = m | move(.3,0,0) | mirror(x)
+root__bar = wood(limb(.04,.04,4,-.54,.64,.42,.54,.64,.42))
+root__legs = shade(crew(limb(.07,.085,3,.085,1.14,.04,.07,.97,.3) | add(limb(.07,.085,3,-.085,1.04,.03,-.07,.95,.3))))
+root__shirts = rag(crew(limb(.17,.15,5,0,.99,.22,0,.84,.52)))
+root__heads = skin(crew(cone(.13,.185,.2,segs=5) | rot(-8,0,18) | move(0,.76,.67)))
+root__noses = shade(crew(cone(.05,0,.16,segs=3) | rot(105,0,0) | move(0,.59,.655)))
+root__ears = skin(crew(extrude2d([(0,-.07),(.18,.12),(0,.08)],-.022,.022) | rot(60,-8,0) | move(.12,.78,.7) | mirror(x)))
+root__eyes = eye(crew(cone(.04,0,.03,segs=3) | rot(90,0,0) | move(.065,.61,.715) | mirror(x)))
+root__caps = ochre(crew(cone(.2,0,.13,segs=5) | rot(8,0,18) | move(0,.77,.83)))
+root__arms = skin(crew(limb(.045,.055,3,.13,.64,.43,.14,.87,.5) | mirror(x)))
+
+# The ram: log with a red band, golden head and curled horns.
+def log(a,b) = cyl(.12,b-a,segs=6) | rot(90,0,0) | move(0,(a+b)/2,0)
+ram__log = wood(log(-.42,-.04)) | add(red(log(-.04,.2))) | add(wood(log(.2,.75)))
+ram__head = gold(limb(.13,.215,6,0,-.75,-.07,0,-.38,.02))
+ram__nose = bright(box(.17,.1,.12) | rot(14,0,0) | move(0,-.755,-.085))
+ram__horns = bright(sweep([(-.075,-.055),(.075,-.055),(0,.1)],[(.09,-.42,.15),(.2,-.33,.19),(.285,-.38,.03),(.28,-.55,-.08),(.25,-.68,.0)],scale_end=.4) | mirror(x))
+ram__eyes = gem(cone(.045,0,.03,segs=4) | rot(0,60,0) | move(.137,-.6,.075) | mirror(x))
+
+# Preview only: the ram under the roof (the game ignores preview__). The log
+# is cut anew: a moved copy of a part in two colours would take its name away.
+def hung(m) = m | move(0,0,.62)
+preview__log = hung(wood(log(-.42,.75)))
+preview__head = hung(ram__head)
+preview__nose = hung(ram__nose)
+preview__horns = hung(ram__horns)
+preview__eyes = hung(ram__eyes)

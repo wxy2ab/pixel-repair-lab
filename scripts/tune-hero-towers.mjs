@@ -10,6 +10,9 @@
 // more health and heads by HEADCOUNT and TOUGHNESS. For these the script changes nothing. It prints which share of the
 // limit a level asks for, next to the one it should.
 //
+// Battles have gone by other numbers since, and tune-hero-towers-curve.mjs measures those. This script plays these levels as
+// they were before, because battles saved then go on under their old rules.
+//
 //   node --import tsx scripts/tune-hero-towers.mjs [normal|hard|expert] [levels] [file]
 //
 //   levels      1-80 (default) or a list such as 10,20,40-44
@@ -43,7 +46,7 @@ const along = (points, n) => {
 
 /** Lives lost against lives there are, once every enemy of the level has come; stops when the castle has long fallen. */
 function strain(difficulty, n, who, factor, seed) {
-  const level = getLevel(n, difficulty)
+  const level = getLevel(n, difficulty, false, true, true, true, true, true, true, false)
   const waves = level.waves.map((w, i) => ({ ...w, vigor: climb(factor, i + 1, level.waves.length) }))
   const e = new Engine({ ...level, waves, lives: 1e6 }, seed, seasoned(n, difficulty))
   const bot = who === 'planner' ? planner(e) : new Bot(e)
