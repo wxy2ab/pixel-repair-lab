@@ -1,0 +1,4 @@
+interface:
+  display_name: "Eteru Three.js VFX"
+  short_description: "搜索 Eteru 特效预设，导出并接入 Three.js 场景"
+  default_prompt: "用 $eteru-vfx 找到合适的冰霜法术预设，导出到当前 Three.js 项目并验证播放与释放。"
