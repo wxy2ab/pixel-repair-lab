@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { isProgressEntries, type ProgressCategory, type ProgressEntries } from '../shared/progressBackup'
 import { clearProgressCategories, readProgressEntries, replaceProgressEntries, type ClearCategory } from './progressStorage'
-import { changeKey, markProgressReplaced, miniGameWasCleared, pendingChange } from './progressGeneration'
+import { acceptOtherGameClear, changeKey, markProgressReplaced, miniGameClearEvent, miniGameWasCleared, pendingChange } from './progressGeneration'
+import type { MiniGameId } from './minigames/gameCatalog'
 import { readArenaReload, saveArenaReload } from './arenaMatchProgress'
 import { autoSaveKey, autoSettings, sameProgress, storeAutoSettings, watchAutoSave } from './progressAutoSave'
 
@@ -9,19 +10,19 @@ type Backup = { revision: number; savedAt: number | null; entries: ProgressEntri
 type BackupInfo = Pick<Backup, 'revision' | 'savedAt'>
 const receiptKey = 'pixel-repair-lab:progress-notice'
 
-function reloadProgress() {
-  // Reopening a game immediately recreates its last-played and resume keys.
-  if (miniGameWasCleared() && location.hash.startsWith('#minigames/')) {
-    history.replaceState(history.state, '', '#minigames')
-  }
-  location.reload()
+function activeMiniGame() {
+  return /^#minigames\/([\w-]+)/.exec(location.hash)?.[1]
 }
 
-function refreshGame(receipt: 'restored' | 'cleared', matchesChanged: boolean, levelId?: string, miniGames = false) {
-  markProgressReplaced(matchesChanged ? levelId ?? '*' : '', miniGames)
-  try { sessionStorage.setItem(receiptKey, receipt) } catch { /* The progress was applied. */ }
-  if (/^#(?:prepare|review-challenge)\//.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search)
-  reloadProgress()
+function reloadProgress(receipt?: 'restored' | 'cleared') {
+  if (receipt) {
+    try { sessionStorage.setItem(receiptKey, receipt) } catch { /* The progress was applied. */ }
+    if (/^#(?:prepare|review-challenge)\//.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search)
+  }
+  // Reopening a game immediately recreates its last-played and resume keys.
+  const game = activeMiniGame()
+  if (game && miniGameWasCleared(game)) history.replaceState(history.state, '', '#minigames')
+  location.reload()
 }
 
 class AccountError extends Error {}
@@ -131,6 +132,7 @@ export function useProgressAccount() {
     try { sessionStorage.removeItem(receiptKey) } catch { /* Optional receipt. */ }
     const changed = (event: StorageEvent) => {
       if (event.key !== changeKey || !event.newValue) return
+      if (acceptOtherGameClear(event.newValue, activeMiniGame())) return
       const matchScope = event.newValue.split('/')[1]
       if (matchScope === '*' || matchScope === readArenaReload()?.levelId) saveArenaReload()
       reloadProgress()
@@ -250,14 +252,21 @@ export function useProgressAccount() {
       if (!isProgressEntries(snapshot.entries)) throw new AccountError('invalid-input')
       try { replaceProgressEntries(snapshot.entries) } catch { throw new AccountError('local-storage') }
       acknowledge(user, snapshot.revision)
-      refreshGame('restored', true)
+      markProgressReplaced('*')
+      reloadProgress('restored')
     })
   }
 
-  function clear(categories: readonly ClearCategory[], levelId?: string) {
+  function clear(categories: readonly ClearCategory[], levelId?: string, gameId?: MiniGameId) {
     return run(async () => {
       if (!ready || !categories.length) throw new AccountError('invalid-input')
       const backedUp = categories.filter(category => category !== 'minigames')
+      const gameScope = categories.includes('minigames') && levelId === undefined ? gameId ?? '*' : undefined
+      // Resolve exact level IDs before changing either the account or the device.
+      const game = gameScope && gameScope !== '*' ? {
+        id: gameScope,
+        levelIds: new Set((await import('virtual:mini-game-levels')).default[gameScope]?.map(level => level.id)),
+      } : undefined
       let clearedRevision: number | undefined
       if (user && backedUp.length) {
         if (!latestBackup.current) throw new AccountError('unavailable')
@@ -265,9 +274,15 @@ export function useProgressAccount() {
         setBackup({ revision, savedAt })
         clearedRevision = revision
       }
-      try { clearProgressCategories(categories, levelId) } catch { throw new AccountError(clearedRevision !== undefined ? 'cleared-server-only' : 'local-storage') }
+      try { clearProgressCategories(categories, levelId, game) } catch { throw new AccountError(clearedRevision !== undefined ? 'cleared-server-only' : 'local-storage') }
       if (user && clearedRevision !== undefined) acknowledge(user, clearedRevision)
-      refreshGame('cleared', categories.includes('matches'), levelId, categories.includes('minigames') && levelId === undefined)
+      const matchScope = categories.includes('matches') ? levelId ?? '*' : ''
+      const generation = markProgressReplaced(matchScope, gameScope, !!game && !backedUp.length)
+      if (acceptOtherGameClear(generation, activeMiniGame())) {
+        // Native storage events only update the gallery in other tabs.
+        window.dispatchEvent(new Event(miniGameClearEvent))
+        setNotice('cleared')
+      } else reloadProgress('cleared')
     })
   }
 

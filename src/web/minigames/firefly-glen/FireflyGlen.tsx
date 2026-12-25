@@ -206,7 +206,7 @@ function Valley({ edition, locale, level, onComplete, nextHref, sounds, hurried,
   const score = () => { if (chapter && g.won) { record(chapter.n, starsOf(g, chapter.days), Math.floor(g.wonAt / DAY) - Math.floor(g.t0 / DAY) + 1); onComplete?.() } }
   // A valley that was given up must not save itself once more on its way out.
   const given = useRef(false)
-  const store = () => { if (live.current.phase !== 'title' && !given.current && (edition || !miniGameWasCleared())) keepValley(g) }
+  const store = () => { if (live.current.phase !== 'title' && !given.current && (edition || !miniGameWasCleared('firefly-glen'))) keepValley(g) }
   const again = () => { if (edition) store(); else given.current = true; onAgain() }
 
   // ---- What the player does ------------------------------------------------------------------------------------------

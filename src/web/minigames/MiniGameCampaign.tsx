@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Locale } from '../../shared/types'
 import type { MiniGameLevel } from '../../shared/miniGameLevel'
 import { Icon } from '../icons'
+import { miniGameClearEvent } from '../progressGeneration'
 import { stageSections } from './stageSections'
 
 const storagePrefix = 'pixel-repair-lab:mini-campaign:'
@@ -59,14 +60,17 @@ export const recordMiniGameWin = (id: string) => save('won:' + id, '1')
 export function useMiniGameProgress() {
   const [progress, setProgress] = useState(readProgress)
   useEffect(() => {
+    const refresh = () => setProgress(readProgress())
     const update = (e: StorageEvent) => {
-      if (e.key === null || e.key.startsWith(storagePrefix)) setProgress(readProgress())
+      if (e.key === null || e.key.startsWith(storagePrefix)) refresh()
     }
     window.addEventListener('storage', update)
-    const restore = (e: PageTransitionEvent) => { if (e.persisted) setProgress(readProgress()) }
+    window.addEventListener(miniGameClearEvent, refresh)
+    const restore = (e: PageTransitionEvent) => { if (e.persisted) refresh() }
     window.addEventListener('pageshow', restore)
     return () => {
       window.removeEventListener('storage', update)
+      window.removeEventListener(miniGameClearEvent, refresh)
       window.removeEventListener('pageshow', restore)
     }
   }, [])

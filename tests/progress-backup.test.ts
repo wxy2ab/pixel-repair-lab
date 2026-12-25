@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import { isProgressEntries, isProgressLevelId, maxProgressBytes, progressCategories, progressCategoryForKey, removeSelectedProgress, type ProgressCategory } from '../src/shared/progressBackup'
 import { clearProgressCategories, observeProgressWrites, readProgressEntries, replaceProgressEntries, writeGameStorage } from '../src/web/progressStorage'
+import { acceptOtherGameClear, changeKey, markProgressReplaced, miniGameWasCleared, pendingChange } from '../src/web/progressGeneration'
+import { games } from '../src/web/minigames/gameCatalog'
 
 const key = (suffix: string) => 'pixel-repair-lab:' + suffix
 
@@ -137,6 +139,68 @@ test('mini-game clear removes arcade progress while keeping settings, favorites 
   assert.equal(device.getItem(key('dragon-claw')), null)
   assert.deepEqual(JSON.parse(device.getItem(key('firefly-glen'))!), { finish: 'auto', seen: ['book'] })
   assert.equal(device.getItem(key('interstellar-defense')), 'unrecognized format')
+})
+
+test('a single game clear follows exact game and catalog IDs, including shared and unprefixed saves', context => {
+  const saves = {
+    go: ['mini-campaign:recent:go', 'boards:go:free', 'mini-campaign:won:river-board'],
+    gomoku: ['mini-campaign:recent:gomoku', 'boards:gomoku:level', 'mini-campaign:won:mini-gomoku-01'],
+    '1024': ['mini-numbers:1024', 'mini-numbers:1024:best'],
+    sudoku: ['mini-numbers:sudoku:level:1', 'mini-numbers:sudoku:free-index'],
+    'big-two': ['cards:session:big-two:level'],
+    spider: ['solitaire:spider:free'],
+    bridge: ['bridge:v1:free'],
+    'three-kingdoms': ['three-kingdoms:1:12'],
+    jump: ['minigames:jump-best:2'],
+    'sky-runner': ['minigames:sky-runner:best'],
+    'hero-towers': ['minigames:hero-towers:medals'],
+    'horde-rush': ['minigames:horde-rush:battles'],
+    'flying-dragon-legion': ['flying-dragon-legion:orders:3:auto'],
+    'firefly-glen': ['firefly-glen:chapter'],
+    cinderwatch: ['mini-best:cinderwatch:free', 'mini-best:mini-cinderwatch-01', 'cinderwatch:upgrades'],
+  }
+  const entries = Object.entries(saves).flatMap(([game, keys]) => keys.map(id => [key(id), game]))
+  for (const { id } of games) entries.push([key('mini-campaign:free:' + id), id])
+  entries.push(['cinderwatch.best', 'cinderwatch'], ['mistvale:station:v1:2:recovery', 'mistvale'],
+    ['hero-towers:beacons:achievements', 'hero-towers'], [key('mini-campaign:favorite:go'), 'keep'],
+    [key('mini-campaign:won:mini-go-unknown'), 'keep'], [key('mini-campaign:won:mini-horde-rush-story-01'), 'keep'])
+  const device = installStore(context, 'localStorage', {})
+  for (const { id } of games) {
+    for (const [name, owner] of entries) device.setItem(name, owner)
+    const levelIds = new Set([id === 'go' ? 'river-board' : 'mini-' + id + '-01'])
+    clearProgressCategories(['minigames'], undefined, { id, levelIds })
+    for (const [name, owner] of entries) assert.equal(device.getItem(name), owner === id ? null : owner, id + ' / ' + name)
+  }
+})
+
+test('a single game clear preserves other resume links and settings stored alongside scores', context => {
+  const last = key('mini-campaign:last')
+  const save = '{"levels":{"2":{"stars":3}},"best":{"easy":18},"speed":2}'
+  const device = installStore(context, 'localStorage', { [key('interstellar-defense')]: save })
+  for (const value of ['star-claw', 'star-claw/free', 'star-claw/full', 'star-claw-extra/free', 'interstellar-defense/full']) {
+    device.setItem(last, value)
+    device.setItem(key('star-claw'), save)
+    clearProgressCategories(['minigames'], undefined, { id: 'star-claw', levelIds: new Set() })
+    assert.equal(device.getItem(last), value.split('/')[0] === 'star-claw' ? null : value)
+    assert.equal(device.getItem(key('star-claw')), '{"speed":2}')
+    assert.equal(device.getItem(key('interstellar-defense')), save)
+  }
+})
+
+test('only the cleared game should suppress exit saves in another tab', context => {
+  const device = installStore(context, 'localStorage', { [changeKey]: 'one//minigames/hero-towers' })
+  assert.equal(miniGameWasCleared('hero-towers'), true)
+  assert.equal(miniGameWasCleared('horde-rush'), false)
+  device.setItem(changeKey, 'two//minigames')
+  assert.equal(miniGameWasCleared('horde-rush'), true)
+  device.setItem(changeKey, 'three/*')
+  assert.equal(miniGameWasCleared('hero-towers'), false)
+  const generation = markProgressReplaced('', 'hero-towers', true)
+  assert.equal(acceptOtherGameClear(generation, 'hero-towers'), false)
+  assert.equal(miniGameWasCleared('hero-towers'), true)
+  assert.equal(acceptOtherGameClear(generation, 'horde-rush'), true)
+  assert.equal(pendingChange, undefined)
+  assert.equal(miniGameWasCleared('hero-towers'), false)
 })
 
 test('a mixed clear rolls back both local categories when preserving a game setting fails', context => {
