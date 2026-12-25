@@ -7,7 +7,8 @@ import assert from 'node:assert/strict'
 // of the turn to the name on its right, at last to v13.12. `plan/x`: v13.12 with x as the first strategic plan of the
 // seat, which it chooses in round 5 or as soon as the routes let it, if x is on offer there. `old/x`: the older
 // controller x moves the seat until v13.12 takes over in round HANDOVER. So every opening ends in v13.12, which is
-// what the value network has learned to expect.
+// what the value network has learned to expect. Two more kinds are only for rivals in round 8, who are to be strangers:
+// `keep/x` goes back to the plan x at every choice of v13.12, `ever/x` is the older controller x to the end.
 export const HANDOVER=12
 export const plans=Object.freeze(['plan/reserve','plan/levy','plan/guard','plan/battery','plan/finish'])
 export const older=Object.freeze(['old/v136','old/v13'])
@@ -72,4 +73,11 @@ export function narrow({options,usual,steps,bonus},play){
     had=dice
   }
   return had?order()[0]:usual
+}
+// What a rival may do, one opening for every dice stream: a random draw from the menu that takes no opening twice.
+// `words` are 32-bit numbers. The driver of round 8 draws once more from the same ones.
+export function draw(menu,words){
+  assert.ok(words.length<=menu.length,'More dice streams than openings')
+  const left=[...menu]
+  return words.map(w=>left.splice(Math.floor(w/2**32*left.length),1)[0])
 }

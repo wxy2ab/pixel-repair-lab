@@ -18,13 +18,15 @@ For a three-chapter expedition, load [Large map command](examples/large-command.
 | --- | --- | --- |
 | 常规 | 不推演，按战况出招 | 不用等 |
 | 推演 | 开局前把多种打法各试打 4 盘，最好的几种再试 4 盘，然后选胜算最高的 | 通常 10 秒，慢的 30 秒 |
-| 深度推演 | 打法多一倍，也会试不同的战略计划 | 通常 25 秒，慢的 1 分钟 |
+| 深度推演 | 打法多一倍，也会试不同的战略计划。每种先试打 2 盘，最好的 6 种加试 2 盘，其中最好的 3 种再加试 4 盘 | 通常 19 秒，慢的 45 秒 |
 
 时间在一台 10 核电脑上测得，手机要更久。对手在后台推演，你可以同时走第一回合。轮到还没想好的对手时，屏幕会显示进度。不想等就点「不等了，直接开战」，它会按目前最看好的打法出战。
 
 击败所有对手即获胜，经营玩法还要达成建筑和工程目标。到了回合上限仍未分出胜负，则无人获胜。选「击败领主」时，领主一旦阵亡，该军余部立即溃散。选「全歼部队」时，领主阵亡后其余部队继续作战，但不能再招募。对方领主在棋盘和头像上都带皇冠标记。结算页写明各方在第几回合出局，以及领主倒在谁手里。
 
 没有揭开新地形的移动可以撤销。动画速度除了 1× 和 3.5×，还能选「跳过」。对局自动保存，随时可以离开再回来。赛后会公布每个对手选了哪种打法，以及它在开局时自估的胜算。
+
+打完的对局会留底，中途放弃的从第 3 回合起也留，最多留最近的 100 局。在「对手模式」的开局设置里点「导出留底的 N 局」，可以把它们一次存成一个文件。留底只存在这个浏览器里，清除浏览数据会一并删掉。
 
 从源码文件夹直接打开 `index.html` 时，浏览器不允许开后台线程，所以只能选「常规」。单文件版和网站没有这个限制。[对手的来历与重新打包](../../training/mistvale/rival/README.md)
 
@@ -699,13 +701,15 @@ Choose **Rival match** in the menu, or the blade in the toolbar on wide screens.
 | --- | --- | --- |
 | Standard | No planning ahead | None |
 | Foresight | Plays each of several openings through four times, the best ones four times more, and takes the most promising | About 10 seconds, 30 on slow maps |
-| Deep foresight | Tries twice as many openings, with other strategic plans among them | About 25 seconds, 1 minute on slow maps |
+| Deep foresight | Tries twice as many openings, with other strategic plans among them. Each is played twice, the best six two times more, and the best three of these another four times | About 19 seconds, 45 on slow maps |
 
 These times come from a computer with ten cores. Phones need longer. The rivals plan in the background while you play your first turn. If one of them is not ready, choose **Stop planning, start now** and it goes to war with the best opening it has found so far.
 
 Defeat every rival to win. City matches also ask for buildings and a project. If nobody has won when the rounds run out, nobody does. In **Defeat lords** the rest of an army scatters as soon as its lord falls. In **Eliminate all** it fights on, but recruits no more. The lords of your rivals wear a crown on the board and in their portraits. The result tells in which round each army left and who felled its lord.
 
 You may take back a move that has revealed nothing. The animation speed has a third step that skips the turns of the rivals. Matches are saved automatically. Afterwards you see which opening each rival chose and what it thought of its chances.
+
+Finished matches are kept, and so are those that you give up in round 3 or later, up to the last 100. The setup of a rival match has a button that exports all of them as one file. They stay in this browser only and are lost when you clear its data.
 
 A page opened straight from the source folder cannot start background threads, so it only offers **Standard**. The single-file edition and the website have no such limit.
 

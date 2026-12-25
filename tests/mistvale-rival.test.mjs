@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {promisify} from 'node:util'
-import {choose,plans,older,wider} from '../scripts/mistvale-rl-league-choice.mjs'
+import {choose,narrow,plans,older,wider} from '../scripts/mistvale-rl-league-choice.mjs'
 
 const root=new URL('../games/mistvale/',import.meta.url)
 const drawn=['ui.js','battle-fx.js','board.js','game.js','rival-ui.js']
@@ -67,20 +67,23 @@ test('The page thinks and plays exactly like the training machine',()=>{
   match.close()
 })
 
-test('Asking for playouts one step at a time leads to the pick of round 6',()=>{
+test('Asking for playouts one step at a time leads to the pick of the trials',()=>{
   let x=7
   const random=()=>(x=Math.imul(x^x>>>15,0x2c1b3c6d)+0x9e3779b9>>>0)/2**32
   const routes=['prior','base','selector','guild','line','caravan','foundry','raid','needle']
   for(let i=0;i<300;i++){
-    const archived=routes.slice(0,3+i%7),extra=i%3?[...plans,...older]:[],plan={archived,extra,usual:archived[i%3],dice:[4,4],keep:4,bonus:.05}
+    const wide=i%3>0,archived=routes.slice(0,3+i%7),options=[...archived,...wide?[...plans,...older]:[]],usual=archived[i%3]
+    const plan={options,usual,steps:brain.STEPS[wide?'wide':'archived'],bonus:.05}
     // Coarse chances for ties, few hashes for twins: openings that led to the same games.
-    const table=new Map(),hashes=1+i%6
+    const table=new Map(),hashes=1+i%6,coarse=i%2===0
     const playout=(o,d)=>{
       const k=o+d
-      if(!table.has(k))table.set(k,{chance:Math.round(random()*8)/8,hash:'g'+Math.floor(random()*hashes)})
+      if(!table.has(k))table.set(k,{chance:coarse?Math.round(random()*8)/8:random(),hash:'g'+Math.floor(random()*hashes)})
       return table.get(k)
     }
-    const played=[],wanted=choose(plan,(o,d)=>(played.push(o+d),playout(o,d))).picks.wide
+    const played=[],wanted=narrow(plan,(o,d)=>(played.push(o+d),playout(o,d)))
+    // The shorter menu is thought through as in round 6, but for the order of openings that are equally good.
+    if(!wide&&!coarse)assert.equal(choose({archived,extra:[],usual,dice:[4,4],keep:4,bonus:.05},playout).picks.archived,wanted)
     const done=new Map()
     let answer,steps=0
     while((answer=brain.next(plan,(o,d)=>done.get(o+d))).pick===undefined){
@@ -93,12 +96,13 @@ test('Asking for playouts one step at a time leads to the pick of round 6',()=>{
       assert.ok(++steps<=4)
     }
     assert.equal(answer.pick,wanted)
-    // The same playouts as in round 6. Only a single finalist is not thought through any further.
-    const all=new Set(played)
-    assert.ok([...done.keys()].every(k=>all.has(k))&&[0,4].includes(all.size-done.size))
-    // Cut short, the rival takes an opening of the archive, or the usual one as long as it knows nothing.
-    assert.equal(brain.hasty(plan,()=>undefined),plan.usual)
-    assert.ok(archived.includes(brain.hasty(plan,(o,d)=>done.get(o+d))))
+    assert.deepEqual([...done.keys()].sort(),played.sort())
+    // Cut short, the rival makes the most of what it has: nothing, some openings, all under one stream, everything.
+    const hasty=known=>brain.hasty(plan,(o,d)=>known(o,d)?done.get(o+d):undefined)
+    assert.equal(hasty(()=>false),usual)
+    assert.equal(hasty((o,d)=>!d&&o!==options.at(-1)),usual)
+    assert.equal(hasty((o,d)=>!d||o===usual),narrow({...plan,steps:[[0,1]]},(o,d)=>done.get(o+d)))
+    assert.equal(hasty(()=>true),wanted)
   }
 })
 
@@ -116,11 +120,18 @@ test('Every setup gives a map, a seat for the player and a menu for the rivals',
     const lords=map.spawns.filter(u=>u.type==='leader')
     assert.deepEqual(lords.map(u=>u.side).sort(),config.races.map((_,i)=>i))
     for(let seat=0;seat<config.sides;seat++){
-      const {archived,extra,usual,dice,keep,bonus}=brain.plan(config,seat,'archived'),wide=brain.plan(config,seat,'wide')
-      assert.ok(archived.includes(usual)&&archived.includes('base'))
-      assert.deepEqual([extra,dice,keep,bonus],[[],[4,4],4,.05])
-      assert.deepEqual(wide.archived,archived)
-      assert.ok(wide.extra.length>=plans.length+older.length&&wide.extra.every(o=>!archived.includes(o)))
+      const {options,usual,steps,bonus,most}=brain.plan(config,seat,'archived'),wide=brain.plan(config,seat,'wide')
+      assert.ok(options.includes(usual)&&options.includes('base'))
+      assert.deepEqual([steps,bonus,wide.steps],[[[0,4],[4,8]],.05,[[0,2],[6,4],[3,8]]])
+      assert.deepEqual([wide.options.slice(0,options.length),wide.usual],[options,usual])
+      assert.ok(wide.options.length>=options.length+plans.length+older.length&&new Set(wide.options).size===wide.options.length)
+      // The number that the progress is measured by. Openings that lead to the same games need fewer.
+      for(const plan of [{options,usual,steps,bonus,most},wide]){
+        let n=0
+        narrow(plan,(o,d)=>(n++,{chance:plan.options.indexOf(o)/99,hash:o+d}))
+        assert.equal(n,plan.most)
+      }
+      assert.ok(wide.most<most*2)
     }
   }
   assert.equal(brain.plan(M.rivalConfig(drafts[0]).config,0,'plain'),null)

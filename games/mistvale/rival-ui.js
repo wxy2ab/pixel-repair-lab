@@ -102,12 +102,17 @@
           <small>${T('● 部队　▪ 产地','● Units　▪ Deposits')}</small>`:''}
           <p>${T('获胜条件：'+aims.map(a=>a[0]).join('，')+'。时间到则无人获胜。','To win, '+aims.map(a=>a[1]).join(', ')+'. Nobody wins when time runs out.')}</p>
           ${played.length?`<p class="muted">${T('战绩（胜-负-平） ','Won-lost-drawn ')}${played.map(k=>texts[k][0]+' '+scores[k].join('-')).join(' · ')}</p>`:''}
+          <div class="kept-matches"></div>
         </div>
       </div>
       <div role="status" id="config-note">${error||(draft.level==='plain'?'':T('对手在后台推演，你可以同时走第一回合。','The rivals plan in the background while you play your first turn.'))}</div>
       <div class="row">${resume?btn('resumeRival',icon('play')+T('继续上一局','Resume')):btn('close',T('取消','Cancel'))}
       ${btn('embark',icon('blade')+T('开始对局','Begin'),'gold',!map)}</div>`)
     if(map)M.sketch(dialog.querySelector('#draftmap'),map,z)
+    M.countKeptRivals().then(n=>{
+      const room=dialog.querySelector('.kept-matches')
+      if(n&&room)room.innerHTML=btn('exportRivals',icon('save')+T('导出留底的 '+n+' 局','Export '+n+(n>1?' kept matches':' kept match')))
+    })
     const seed=dialog.querySelector('[name=seed]')
     const again=(change={},more={})=>setup(ui,launch,{...draft,...change},{resume,z,...more})
     function read(){
@@ -125,7 +130,7 @@
     }
     bind(e=>{
       const el=e.target.closest('button')
-      if(!el||['close','resumeRival'].includes(el.dataset.do))return
+      if(!el||['close','resumeRival','exportRivals'].includes(el.dataset.do))return
       e.stopPropagation()
       const {level,realm,rival,do:action}=el.dataset
       if(rival==='dice')return again({seed:crypto.getRandomValues(new Uint32Array(1))[0]})
@@ -174,7 +179,8 @@
       <h3>${T('对手这一局的打法','How they played')}</h3>${table(ui,match,true)}
       <div class="choices">${btn('report',icon('flag')+T('查看战报','Field report'))}${btn('export',icon('save')+T('导出对局','Export match'))}
       ${btn('rivalAgain',icon('turn')+T('同图再战','Same map again'))}${btn('rival',icon('dice')+T('换一局','Another match'))}</div>
-      <p class="muted">${T('同图再战会换一副骰子，对手也会重新推演。','On the same map the dice are new and the rivals plan afresh.')}</p>
+      <p class="muted">${T('同图再战会换一副骰子，对手也会重新推演。打完的对局会自动留底，点「换一局」可以一次导出。',
+        'On the same map the dice are new and the rivals plan afresh. Finished matches are kept. Choose Another match to export them all.')}</p>
       ${btn('close',T('看看战场','Look at the field'),'gold')}`)
   }
   M.showRivalSetup=setup

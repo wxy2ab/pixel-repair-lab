@@ -140,7 +140,6 @@
     // the playouts that the current step of the choice needs, `done` holds the finished ones.
     const minds=level==='plain'?[]:others.map(seat=>{
       const plan=brain.plan(config,seat,level),mind={seat,plan,done:new Map(),asked:new Set(),missing:[],failed:0}
-      mind.total=(plan.archived.length+plan.extra.length)*plan.dice[0]+(plan.extra.length?2:1)*plan.keep*plan.dice[1]
       mind.decided=new Promise(resolve=>{mind.resolve=resolve})
       return mind
     })
@@ -162,14 +161,14 @@
     function restore({openings:known={},thoughts={},trace:commands=[]}){
       valid(Array.isArray(commands)&&commands.length<=30000)
       for(const mind of minds){
-        const {seat,plan}=mind,menu=[...plan.archived,...plan.extra],arm=known[seat]
+        const {seat,plan}=mind,arm=known[seat]
         for(const [o,d,how,chance,at,hash] of thoughts[seat]??[]){
-          valid(menu.includes(o)&&Number.isInteger(d)&&d>=0&&d<STREAMS&&['end','out','look'].includes(how)&&
+          valid(plan.options.includes(o)&&Number.isInteger(d)&&d>=0&&d<STREAMS&&['end','out','look'].includes(how)&&
             chance>=0&&chance<=1&&Number.isInteger(at)&&/^[0-9a-f]{16}$/.test(hash))
           mind.done.set(key(o,d),{how,chance,at,hash})
         }
         if(arm!==undefined){
-          valid(menu.includes(arm))
+          valid(plan.options.includes(arm))
           decide(mind,arm)
         }
         weigh(mind)
@@ -304,7 +303,7 @@
       progress(){
         const list=undecided()
         if(!list.length)return null
-        const sum=f=>list.reduce((n,m)=>n+f(m),0),total=sum(m=>m.total),done=sum(m=>m.done.size)
+        const sum=f=>list.reduce((n,m)=>n+f(m),0),total=sum(m=>m.plan.most),done=sum(m=>m.done.size)
         return {part:done/total,seats:list.map(m=>m.seat),
           seconds:finished>2?Math.ceil((total-done)*spent/finished/1000/Math.max(1,crew.size)):null}
       },
@@ -399,5 +398,42 @@
     match.count()
     scores[match.level][phase==='won'?0:reason==='timeout'||reason==='draw'?2:1]++
     try{localStorage.setItem(sheet,JSON.stringify(scores))}catch{ /* The match itself is not affected. */ }
+  }
+
+  // The last hundred matches stay in the browser's own database, so that a player can hand in a whole evening at once.
+  // The saves of the campaigns need the smaller local storage for themselves. Without a database nothing is kept.
+  const KEPT=100
+  const shelf=(mode,use)=>new Promise((yes,no)=>{
+    const open=indexedDB.open('mistvale:rival',1)
+    open.onupgradeneeded=()=>open.result.createObjectStore('matches')
+    open.onerror=()=>no(open.error)
+    open.onsuccess=()=>{
+      const db=open.result
+      try{
+        const tx=db.transaction('matches',mode),request=use(tx.objectStore('matches'))
+        tx.oncomplete=()=>yes(request.result)
+        tx.onabort=()=>no(tx.error)
+      }catch(e){no(e)}finally{db.close()}
+    }
+  })
+  M.keptRivals=()=>shelf('readonly',list=>list.getAll())
+  M.countKeptRivals=()=>shelf('readonly',list=>list.count()).catch(()=>0)
+  // Keeps a record of store(). One that the player has given up counts from the third round on.
+  M.keepRival=async raw=>{
+    try{
+      if(!raw.over&&raw.trace.filter(a=>a.kind==='end').length<2*raw.setup.config.sides)return
+      const key=raw.started+'-'+raw.setup.salt
+      await shelf('readwrite',list=>{
+        const old=list.get(key)
+        old.onsuccess=()=>{
+          // A match ends once, however often its result is opened.
+          if(old.result?.over)return
+          list.put({...raw,kept:Date.now()},key)
+          const keys=list.getAllKeys()
+          keys.onsuccess=()=>{for(const k of keys.result.slice(0,-KEPT))list.delete(k)}
+        }
+        return old
+      })
+    }catch(e){console.warn('The match was not kept',e)}
   }
 })()
