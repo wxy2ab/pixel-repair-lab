@@ -48,10 +48,10 @@ export class Orchestra<Name extends string> {
   private readonly last = new Map<Name, number>()
   private readonly ends: number[] = []
   private readonly beds = new Map<string, { gain: GainNode; pan: StereoPannerNode | null; stop: () => void }>()
-  constructor(readonly audio: BaseAudioContext, readonly out: AudioNode, private readonly book: Record<Name, Cue>) {
+  constructor(readonly audio: BaseAudioContext, readonly out: AudioNode, private readonly book: Record<Name, Cue>, loudness = .7) {
     this.bus = audio.createGain(); this.send = audio.createGain(); this.limiter = audio.createDynamicsCompressor(); this.ceiling = audio.createWaveShaper(); this.master = audio.createGain()
     // The other games play single short tones; the battle should not jump out at whoever comes from them.
-    this.master.gain.value = .7
+    this.master.gain.value = loudness
     // Transients slip past the limiter; they are rounded off instead of clipping.
     this.ceiling.curve = Float32Array.from({ length: 1025 }, (_, i) => { const x = i / 512 - 1, a = Math.abs(x); return Math.sign(x) * (a < .5 ? a : .5 + .38 * Math.tanh((a - .5) / .38)) })
     const { threshold, ratio, knee, attack, release } = this.limiter
