@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Locale } from '../../src/shared/types'
 import { playGameSound } from '../../src/web/challengeSound'
-import { ACHIEVEMENTS, type Achievement, type Category, type AchievementBook } from './achievements'
+import { GRADES } from '../../src/web/minigames/horde-rush/grades'
+import { StarSign } from '../../src/web/minigames/horde-rush/stars'
+import { ACHIEVEMENTS, marksIn, type Achievement, type Category, type AchievementBook } from './achievements'
 import { missions, mission, type EndlessOptions } from './campaign'
 import { difficulties } from './siege'
 import { Medal, Banner } from './seals'
@@ -157,6 +159,7 @@ export function Hall({ lang, book, flag, equip, replay }: HallProps) {
         <h2>{k ? zh ? '托管' : 'Auto' : zh ? '手动' : 'Manual'}</h2>
         <dl>
           <dt>{zh ? '战役星级' : 'Campaign stars'}</dt><dd>★ {Object.values(r.stars).reduce((a,b)=>a+b,0)}/150</dd>
+          {([0,1,2] as const).map(g => <div key={g}><dt>{GRADES[g].name[lang]}</dt><dd><StarSign grade={g}/> {missions.reduce((n,m) => n + marksIn(r, m.id)[g], 0)}</dd></div>)}
           <dt>{zh ? '击败敌军' : 'Defeated'}</dt><dd>{r.kills.toLocaleString()}</dd>
           <dt>{zh ? '击败首领' : 'Bosses slain'}</dt><dd>{r.bosses}</dd>
           <dt>{zh ? '无尽 · 最高守住' : 'Endless · best'}</dt><dd>{r.endless}{zh ? ' 波' : ' waves'}</dd>

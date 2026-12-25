@@ -9,10 +9,11 @@ import { Squads, type Squad } from '../../src/web/minigames/horde-rush/squads'
 import { Rng } from '../../src/web/minigames/horde-rush/rng'
 import { CRACKS } from '../../src/web/minigames/horde-rush/tactics'
 import { UNITS } from '../../src/web/minigames/horde-rush/units'
+import type { Grade } from '../../src/web/minigames/horde-rush/grades'
 import type { LevelDef } from '../../src/web/minigames/horde-rush/levels'
 import type { Point } from '../../src/web/minigames/horde-rush/ground'
 import type { Tab, Tool } from '../../src/web/minigames/horde-rush/panels'
-import type { Text } from '../../src/web/minigames/horde-rush/types'
+import type { AceKind, Text } from '../../src/web/minigames/horde-rush/types'
 import type { EndlessOptions } from './campaign'
 import type { TrackerData } from './achievements'
 
@@ -20,6 +21,8 @@ export type Slot = 'story' | 'side' | 'endless'
 export interface SaveInfo {
   slot: Slot
   level: number
+  /** How hard it is. Saves from before there was a choice have none: they are ordinary ones. */
+  grade?: Grade
   title: Text
   wave: number
   cleared: number
@@ -40,17 +43,18 @@ export interface Controls {
   follow?: boolean
   tool?: Tool | null
   hold?: (Point & { set: boolean; a?: Point; b?: Point }) | null
-  pick?: { do: 'building' | 'wall'; id: number } | { do: 'auto' } | null
+  pick?: { do: 'building' | 'wall'; id: number } | { do: 'auto' } | { do: 'ace'; kind: AceKind } | null
 }
 
 // Change this when interpreting saved simulation state requires a migration. Version 1 knew neither the breath of the war horn,
-// tactics and commands nor the cracks in the crystal.
-const RULES = 2
+// tactics and commands nor the cracks in the crystal. In version 2 troops on hold waited in front of their tower, there was no
+// command tent, and the stand-in never blew the horn.
+const RULES = 3
 
 export function capture(battle: Battle, pilot: Autopilot) {
   const { level, fx: _fx, ...state } = battle
   return structuredClone({
-    rules: RULES, level: level.id, waves: level.waves.length, endless: !!level.endless,
+    rules: RULES, level: level.id, grade: level.grade ?? 0, waves: level.waves.length, endless: !!level.endless,
     state, pilot: { ...pilot, b: undefined },
   })
 }
@@ -73,6 +77,8 @@ function modernise(def: LevelDef, { state: s, pilot }: Snapshot) {
   fill(s, fresh)
   const idle: Partial<Squad> = { rest: 0, tie: '', wing: 0, lurks: false, raider: false, levy: 0, fray: -9, pin: -9, dazed: 0, upset: 0, foeId: 0, foeSide: 0, foeT: -9 }
   for (const q of s.squads.list) fill(q, idle)
+  // Camps on hold look for a new place, behind the tower this time.
+  for (const o of s.buildings) if (o.stance === 'hold' && o.post && !o.post.pass) { o.post = null; o.posted = -1 }
   const { b: _b, ...clerk } = new Autopilot(new Battle(def)) as unknown as Record<string, unknown>
   fill(pilot, clerk)
 }
@@ -80,14 +86,14 @@ function modernise(def: LevelDef, { state: s, pilot }: Snapshot) {
 /** Consumes the copy returned by IndexedDB. Never touch the persisted entry on load failure. */
 export function restore(def: LevelDef, snapshot: Snapshot) {
   const { state: s } = snapshot
-  if (snapshot.rules !== RULES && snapshot.rules !== 1 || snapshot.level !== def.id || snapshot.waves !== def.waves.length ||
+  if (![1, 2, RULES].includes(snapshot.rules) || snapshot.level !== def.id || (snapshot.grade ?? 0) !== (def.grade ?? 0) || snapshot.waves !== def.waves.length ||
     snapshot.endless !== !!def.endless || s.map.spec.seed !== def.map.seed || s.map.spec.topology !== def.map.topology ||
     s.map.spec.biome !== def.map.biome || s.map.spec.gates !== def.map.gates || s.map.spec.mirror !== def.map.mirror ||
     s.phase !== 'playing' && s.phase !== 'ready' || !Number.isSafeInteger(s.wave) || s.wave < 0 ||
     !def.endless && s.wave > def.waves.length || !Number.isFinite(s.clock) || !(s.core.hp > 0) ||
     !(s.crowd.hp instanceof Float32Array) || s.crowd.hp.length !== CAP || s.crowd.n > CAP ||
     !(s.squads.byId instanceof Map) || !AUTO_MODES.includes(snapshot.pilot.mode)) throw new Error('Incompatible battle')
-  if (snapshot.rules === 1) modernise(def, snapshot)
+  if (snapshot.rules < RULES) modernise(def, snapshot)
 
   // Classes have no native private slots. The navigation caches and their exact ages matter
   // while a unit is turning or is waiting at a blocked entrance.

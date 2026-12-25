@@ -11,7 +11,7 @@ export type Stance = 'charge' | 'hold' | 'flank' | 'ambush'
 export const STANCES: Stance[] = ['charge', 'hold', 'flank', 'ambush']
 export const STANCE_PLANS: Record<Stance, { name: Text; about: Text; tint: string; /** The study that teaches it. */ study?: string }> = {
   charge: { name: T('冲锋', 'Charge'), about: T('看见敌人就迎头冲上去，打得最远，也最费兵。搅成一团时，大学教的战术用不上。', 'Runs head on at whatever comes. Fights furthest out, loses the most, and in the melee no tactics are of any use.'), tint: '#ff8a4d' },
-  hold: { name: T('守塔', 'Hold'), about: T('在塔下列阵，等敌人进了火力圈再打，打完归队。', 'Draws up under the towers, fights only what comes into their fire, then falls in again.'), tint: '#5fb2ff' },
+  hold: { name: T('守塔', 'Hold'), about: T('在塔后列阵，等敌人过了塔才动手，打完归队。塔先轰上一轮，兵再来收拾。', 'Draws up behind a tower and leaves the horde to it until they have come past. Then the troops finish what is left, and fall in again.'), tint: '#5fb2ff' },
   flank: { name: T('包抄', 'Flank'), about: T('在路两侧待命，敌阵进了火力圈就左右夹击。专破长枪阵和盾阵。', 'Waits on both sides of the road and closes in once a block is under fire. The answer to pikes and shield walls.'), tint: '#ffd257', study: 'tac-flank' },
   ambush: { name: T('伏击', 'Ambush'), about: T('藏在路边，放敌阵过去一半，再从背后杀出，敌阵会乱上一阵。', 'Hides beside the road, lets half of a block go by and strikes from behind. The block is thrown into confusion.'), tint: '#8fdc6a', study: 'tac-ambush' },
 }
@@ -38,8 +38,8 @@ export const commandLast = (k: Command, studies: Studies) => COMMAND_PLANS[k].la
 export const COVER = 11
 /** Metres from rock, water or their own wall within which soldiers have the ground on their side. */
 export const ROUGH = 1.8
-/** How near the horde has to come before troops with orders to hold go for it, and how far they follow it. */
-export const HOLD = { near: 11, far: 16 }
+/** Troops with orders to hold draw up so many metres behind a tower that stands beside the road, at most `aside` metres off it, and up to `room` metres behind it where others stand already. Nobody is game for them before he has come past that tower. Whoever has is theirs if he is no further from the tower than `fall`; they stay after him for `chase` metres, and let go of whoever is `give` metres before the tower again. Where there is no tower to hold they go for what comes `near`, and follow it as `far` as this. */
+export const HOLD = { behind: 4.5, room: 12, aside: 14, give: 4, fall: 18, chase: 28, near: 11, far: 16 }
 /** The same for those who wait beside the road to strike from the side, and from how far they come to help against a block that others hold up. */
 export const SWEEP = { near: 16, far: 24, help: 30 }
 /** An ambush falls on whoever is this near once this share of the block has gone by on the road. By the time the ambushers get there the rest has as well. */

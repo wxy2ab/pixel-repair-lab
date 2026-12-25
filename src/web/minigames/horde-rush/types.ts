@@ -6,7 +6,9 @@ export type Side = 0 | 1
 
 export type FoeKind = 'grunt' | 'runner' | 'pikeman' | 'bomber' | 'hurler' | 'berserker' | 'legion' | 'acolyte' | 'rider' | 'brute' | 'drummer' | 'necromancer' | 'skeleton' | 'ogre' | 'golem' | 'titan' | 'overlord' | 'ram' | 'wagon' | 'catapult'
   | 'bat' | 'gargoyle' | 'airship' | 'drake'
-export type AllyKind = 'footman' | 'warrior' | 'knight' | 'mech' | 'spellblade' | 'arcknight' | 'balloon' | 'eagle' | 'griffin' | 'hero'
+export type AllyKind = 'footman' | 'warrior' | 'knight' | 'mech' | 'spellblade' | 'arcknight' | 'balloon' | 'eagle' | 'griffin' | 'hero' | AceKind
+/** The four specialists of the command tent. There is never more than one of each. */
+export type AceKind = 'sapper' | 'tambour' | 'sergeant' | 'engineer'
 export type UnitKind = FoeKind | AllyKind
 
 export type DamageType = 'pierce' | 'fire' | 'magic' | 'blast' | 'holy' | 'charge'

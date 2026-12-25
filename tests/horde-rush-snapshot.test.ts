@@ -6,6 +6,7 @@ import { capture, restore } from '../games/horde-rush/snapshot'
 import { Autopilot } from '../src/web/minigames/horde-rush/autopilot'
 import { Battle, DT } from '../src/web/minigames/horde-rush/engine'
 import { siteFor } from '../src/web/minigames/horde-rush/lessons'
+import { levelDef } from '../src/web/minigames/horde-rush/levels'
 import { towerStats } from '../src/web/minigames/horde-rush/tech'
 import { UNITS } from '../src/web/minigames/horde-rush/units'
 
@@ -100,6 +101,26 @@ test('A battle saved before the horn drew breath and the troops learnt tactics g
   assert.deepEqual([battle.core.cracks, battle.horn >= 0, battle.readiness('focus'), battle.tally.commands], [1, true, 1, 0])
   step(battle, pilot, 2400)
   assert.ok(battle.clock > b.clock + 79 && battle.tally.commands > 0)
+  assert.ok(isDeepStrictEqual(Object.keys(capture(battle, pilot).state).sort(), Object.keys(capture(b, p).state).sort()))
+})
+
+test('A battle saved before the command tent goes on, and its troops on hold move behind their towers', () => {
+  const def = levelDef(27), b = new Battle(def), p = new Autopilot(b)
+  p.lead('all')
+  b.start()
+  step(b, p, 9000)
+  const camps = b.buildings.filter(o => o.camp && o.stance === 'hold' && o.post)
+  assert.ok(camps.length, 'somebody holds')
+  const old = structuredClone(capture(b, p)) as unknown as { rules: number; state: Record<string, never>; pilot: Record<string, never> }
+  old.rules = 2
+  for (const k of ['aces', 'morale', 'drill', 'golden', 'pits']) { assert.ok(k in old.state, k); delete old.state[k] }
+  for (const k of ['feats', 'aceFalls']) { assert.ok(k in old.state.tally, k); delete old.state.tally[k] }
+  for (const o of old.state.buildings as { post?: { pass?: unknown } }[]) if (o.post) delete o.post.pass
+  for (const k of ['horn', 'blown', 'log', 'tents', 'nextCall']) { assert.ok(k in old.pilot, k); delete old.pilot[k] }
+  const { battle, pilot } = restore(def, old as never)
+  assert.deepEqual(battle.aces.map(a => a.hired), [false, false, false, false])
+  step(battle, pilot, 1800)
+  assert.ok(battle.buildings.some(o => o.camp && o.stance === 'hold' && o.post?.pass), 'the tower that is held has a point the horde must pass')
   assert.ok(isDeepStrictEqual(Object.keys(capture(battle, pilot).state).sort(), Object.keys(capture(b, p).state).sort()))
 })
 

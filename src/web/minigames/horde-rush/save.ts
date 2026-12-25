@@ -1,6 +1,7 @@
 // What the browser remembers: stars and records for each level, and battles that were left halfway.
 import { AUTO_MODES, type AutoMode } from './autopilot'
 import type { Battle, Saved } from './engine'
+import { GRADES, asGrade, type Grade } from './grades'
 import { MOVED, type LevelDef } from './levels'
 
 const PLACE = 'pixel-repair-lab:minigames:horde-rush:', KEPT = 4
@@ -19,6 +20,8 @@ export function noteRecord(place: string, now: Best): Best {
   const all = readRecords(), was = all[place]
   all[place] = was ? { stars: Math.max(was.stars, now.stars), slain: Math.max(was.slain, now.slain), wave: Math.max(was.wave, now.wave) } : now
   write('records', all)
+  // Other tabs hear of it from the browser; the list of levels on this very page does not.
+  try { dispatchEvent(new StorageEvent('storage', { key: PLACE + 'records' })) } catch { /* It reads them again when it is opened. */ }
   return all[place]
 }
 
@@ -39,6 +42,12 @@ export function dropBattle(place: string) {
   if (all.some(k => k.place === place)) write('battles', all.filter(k => k.place !== place))
 }
 
+/** The difficulty on which a level was left halfway, the latest one if there are several. */
+export function keptGrade(level: number): Grade | undefined {
+  const [last] = read<Kept>('battles', []).flatMap(k => GRADES.flatMap((g, i) => (k.place === level + g.mark ? [{ at: k.at, grade: i as Grade }] : []))).sort((a, b) => b.at - a.at)
+  return last?.grade
+}
+
 /** What the stand-in was told to do holds for this visit, a reload in the middle of a battle included, but not for the next one. */
 export function readAuto(): AutoMode {
   try { return AUTO_MODES.find(m => m === sessionStorage.getItem(PLACE + 'auto')) ?? 'off' } catch { return 'off' }
@@ -48,6 +57,6 @@ export function writeAuto(mode: AutoMode) {
 }
 
 /** Small choices that should still hold next time. */
-export interface Prefs { speed: number; map: boolean; field: number; /** The shop is folded away. */ fold: boolean }
-export const readPrefs = (): Prefs => ({ speed: 1, map: true, field: 1, fold: false, ...read<Partial<Prefs>>('prefs', {}) })
+export interface Prefs { speed: number; map: boolean; field: number; /** How hard the next level is to be. */ grade: Grade; /** The shop is folded away. */ fold: boolean }
+export const readPrefs = (): Prefs => { const p = read<Partial<Prefs>>('prefs', {}); return { speed: 1, map: true, field: 1, fold: false, ...p, grade: asGrade(p.grade) } }
 export const writePrefs = (p: Partial<Prefs>) => write('prefs', { ...readPrefs(), ...p })

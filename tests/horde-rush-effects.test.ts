@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import * as THREE from 'three'
+import { ACES } from '../src/web/minigames/horde-rush/aces'
 import { Blasts } from '../src/web/minigames/horde-rush/blasts'
 import { fireTowers, moveShots, runCore, runHero, runMines, runPools } from '../src/web/minigames/horde-rush/combat'
 import { CrowdView } from '../src/web/minigames/horde-rush/crowdview'
@@ -16,28 +17,29 @@ import { ModelLibrary, type Shapes } from '../src/web/minigames/horde-rush/model
 import { LOOPS, loop, loudness, make, NOISES, RATE, render, SOUNDS, type Noise, type Piece } from '../src/web/minigames/horde-rush/sounds'
 import type { Made } from '../src/web/minigames/horde-rush/sounds.worker'
 import { COMMANDS } from '../src/web/minigames/horde-rush/tactics'
-import { BUILDS, MINES, TOWERS, WALLS, type TowerKind } from '../src/web/minigames/horde-rush/tech'
+import { BUILDS, HOUSES, MINES, TOWERS, WALLS, type TowerKind } from '../src/web/minigames/horde-rush/tech'
 import { UNITS } from '../src/web/minigames/horde-rush/units'
 import { TONES, Vfx } from '../src/web/minigames/horde-rush/vfx'
 import { Works } from '../src/web/minigames/horde-rush/works'
 
 const folder = new URL('../src/web/minigames/horde-rush/', import.meta.url), shapes = JSON.parse(readFileSync(new URL('sculpts.generated.json', folder), 'utf8')) as Shapes
 /** Everything the battle can report, taken from its own source: a new kind of event has to be given a look and a sound. */
-const kinds = [...new Set(['engine.ts', 'combat.ts', 'wrath.ts'].flatMap(f => [...readFileSync(new URL(f, folder), 'utf8').matchAll(/emit\(\{ k: ([^,]+),/g)].flatMap(m => [...m[1].matchAll(/'([a-z]+)'/g)].map(q => q[1]))))].filter(k => k !== 'ward').sort()
+const kinds = [...new Set(['engine.ts', 'combat.ts', 'wrath.ts', 'aces.ts'].flatMap(f => [...readFileSync(new URL(f, folder), 'utf8').matchAll(/emit\(\{ k: ([^,]+),/g)].flatMap(m => [...m[1].matchAll(/'([a-z]+)'/g)].map(q => q[1]))))].filter(k => k !== 'ward').sort()
 /** The kinds within a kind, with what else such an event says. */
 const VARIANTS: Record<string, Partial<Event>[]> = {
-  die: Object.values(UNITS).flatMap(d => [0, 1, 2, 3].map(n => ({ kind: d.kind, r: d.r, y: d.y ?? 0, n, side: 0, vx: 1, vz: 2 }))),
+  die: Object.values(UNITS).flatMap(d => [0, 1, 2, 3, 4].map(n => ({ kind: d.kind, r: d.r, y: d.y ?? 0, n, side: 0, vx: 1, vz: 2 }))),
   shoot: ['arrow', 'heavy', 'spark', 'ball', 'bomb', 'pot'].map(kind => ({ kind, y: 3, a: 1, n: 4 })), grape: [{ a: 1, y: 2, r: 9 }], beam: [{ y: 4, x2: 34, z2: 40, y2: 1 }], spark: [{ y: 1 }],
   bolt: [{ pts: [30, 4, 40, 33, 1, 42, 35, 1, 44] }, { kind: 'core', pts: [30, 4, 40, 33, 4, 42, 35, 1, 44] }], nova: ['frost', 'light'].map(kind => ({ kind, r: 5 })),
   boom: ['ball', 'bomb', 'quake', 'shell', 'pot', 'shard', ...MINES.map(m => `mine-${m}`)].map(kind => ({ kind, r: 2.6 })), burst: ['spellblade', 'balloon', 'mech', 'griffin'].map(kind => ({ kind, r: 1.6, y: 0 })),
   shieldhit: [{ y: 1 }], wardhit: [{ y: 1 }], shieldbreak: [{ r: 4 }], wardbreak: [{ r: 4 }], wreck: [{ a: 1, kind: 'ram' }],
   slam: WALLS.map((_, n) => ({ n, a: 0, side: 1 })), smite: WALLS.map((_, n) => ({ n, a: 0, side: 1, r: 1 })), wallfall: WALLS.map((_, n) => ({ n, a: 0, side: 1 })), wall: WALLS.map((_, n) => ({ n, a: 0 })),
-  build: BUILDS.map(kind => ({ kind })), ready: BUILDS.map(kind => ({ kind })), upgrade: BUILDS.flatMap(kind => [2, 3, 4, 5].map(n => ({ kind, n }))), sell: [{ kind: 'arrow', n: 40 }], ruin: BUILDS.map(kind => ({ kind, r: 1.5 })),
+  build: HOUSES.map(kind => ({ kind })), ready: HOUSES.map(kind => ({ kind })), upgrade: HOUSES.flatMap(kind => [2, 3, 4, 5].map(n => ({ kind, n }))), sell: [{ kind: 'arrow', n: 40 }], ruin: HOUSES.map(kind => ({ kind, r: 1.5 })),
   learnt: [{ kind: 'arrows' }, { kind: 'core-guard' }], corehit: [{ kind: 'grunt', r: .32, y: 0, a: 0 }], wave: [{ n: 3 }], mine: MINES.map(kind => ({ kind })), crack: [{ kind: 'arrow', r: 1.5, n: .5 }], drum: [{ r: 6 }], exhume: [{ r: 2 }],
   windup: ['sweep', 'slam', 'rock', 'stomp', 'boulder', 'blaze', 'meteor', 'breath', 'bomb', 'butt', 'pot', 'stone'].map(kind => ({ kind, r: 1.5, y: 0 })), hurl: ['rock', 'boulder', 'meteor', 'bomb', 'pot', 'stone'].map(kind => ({ kind, y: 3 })),
   blow: ['sweep', 'slam', 'rock', 'stomp', 'boulder', 'blaze', 'meteor', 'breath', 'bomb', 'butt', 'pot', 'stone', 'powder'].map(kind => ({ kind, r: 3, y: 0 })),
-  horn: [{ n: 30 }], purse: [{ n: 30 }], order: COMMANDS.map(kind => ({ kind, r: 4, n: 6 })), rested: COMMANDS.map(kind => ({ kind })), raid: [{ kind: 'runner', n: 40, a: 0 }], rift: [{ r: 16, n: 1 }, { r: 16, n: 2 }],
+  horn: [{ n: 30 }], purse: [{ n: 30 }], order: COMMANDS.map(kind => ({ kind, r: 4, n: 6 })), rested: [...COMMANDS, ...ACES].map(kind => ({ kind })), raid: [{ kind: 'runner', n: 40, a: 0 }], rift: [{ r: 16, n: 1 }, { r: 16, n: 2 }],
   spring: [{ r: 3, n: 20 }], ambush: [{ r: 3, n: 20 }], disband: [{ r: 3, n: 12 }],
+  aceback: ACES.map(kind => ({ kind })), acefall: ACES.map(kind => ({ kind })), feat: ACES.map(kind => ({ kind, r: 12, n: 10 })), pit: [{ r: 2.6 }], pitfull: [{ r: 2.6 }], snare: [{ kind: 'ogre', r: 1.4 }],
 }
 const events = kinds.flatMap(k => (VARIANTS[k] ?? [{}]).map(v => ({ k, x: 32, z: 40, ...v }) as Event))
 
@@ -65,7 +67,7 @@ const name = (e: Event) => VARIANTS[e.k]?.length > 1 && e.kind ? `${e.k} ${e.kin
 
 test('everything the battle reports can be seen, but for what another part of the game shows', () => {
   assert.ok(kinds.length > 35, `only ${kinds.length} kinds of events were found in the source`)
-  const s = stage(), unseen = new Set<string>(), bodies = (s.crowd as unknown as { bodies: unknown[] }).bodies
+  const s = stage(), unseen = new Set<string>(), bodies = s.crowd.fallen.list
   for (const e of events) {
     s.fresh()
     bodies.length = 0

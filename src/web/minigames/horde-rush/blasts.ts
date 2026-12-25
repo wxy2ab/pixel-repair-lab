@@ -2,6 +2,7 @@
 // something. Arrows fly as little models; fire, smoke, sparks and splinters come from vfx.ts, light on the ground and lightning
 // from fx.ts.
 import * as THREE from 'three'
+import { ACES, ACE_PLANS } from './aces'
 import { Batch, toy } from './batch'
 import type { Shot } from './combat'
 import type { CrowdView } from './crowdview'
@@ -11,6 +12,7 @@ import type { Land } from './land'
 import { PROP, propMaterial } from './style'
 import { COMMAND_PLANS, type Command } from './tactics'
 import { planOf, type BuildKind } from './tech'
+import type { AceKind } from './types'
 import { TONES, stuff, type Kind, type Spray, type Tone, type Vfx } from './vfx'
 import { WALL_TONES, type Works } from './works'
 import { type Omen } from './wrath'
@@ -20,6 +22,8 @@ const C = {
   violet: rgb('#b46bff'), ember: rgb('#e2441c'), deep: rgb('#2f7dff'), lilac: rgb('#e3b8ff'), core: rgb('#63e0ff'), holy: rgb('#fff1a6'), green: rgb('#7dffb0'), leaf: rgb('#6fae45'), wood: rgb('#c98a4e'), stone: rgb('#c9ccd6'), mithril: rgb('#a6fff2'), steel: rgb('#dfe9f7'), pink: rgb('#ff8fc0'),
 }
 
+/** Gold as it has to be to look like gold on grass. */
+const GOLD = rgb('#ffa21f')
 /** Tints of what the horde throws. */
 const HOT = [1.25, .72, .55], RUST = [1.25, .7, .62]
 const STONE = stuff(C.stone), WOOD = stuff(C.wood), STEAM = stuff(rgb('#eef2f8')), MITHRIL = stuff(C.mithril), PARTY = [TONES.holy, TONES.core, TONES.mint, TONES.arcane, TONES.wrath]
@@ -247,6 +251,43 @@ export class Blasts {
       this.shake(.3, x, z)
     }
   }
+  /** A specialist shows what they can do. What goes on for as long as it lasts is drawn in works.ts. */
+  private feat(k: AceKind, x: number, z: number, r: number) {
+    const { fx, vfx, works, soil, battle: b } = this, tint = rgb(ACE_PLANS[k].tint)
+    if (k === 'sapper') { vfx.roll(9, x, z, .5, 3, .7, soil); fx.ring(SHOCK, x, z, .3, 2, tint, .4, .9); return }
+    /** A ring that starts fast and slows down; what it comes past answers when it gets there. */
+    const wave = (far: number, life: number, c: readonly number[], list: { x: number; z: number }[], answer: (o: { x: number; z: number }) => void) => {
+      fx.ring(SHOCK, x, z, 1, far, c, life, .95)
+      for (const o of list) this.later(life * (1 - Math.cbrt(1 - Math.min(.99, Math.hypot(o.x - x, o.z - z) / far))), () => answer(o))
+    }
+    fx.ring(RAYS, x, z, 0, 4.4, k === 'engineer' ? GOLD : tint, .9, .95, .4)
+    if (k === 'tambour') {
+      for (let i = 1; i < 4; i++) this.later(i * .2, () => fx.ring(SHOCK, x, z, .8, r, i & 1 ? C.amber : tint, .85, .8))
+      vfx.flash(x, 1.6, z, 3.6, TONES.fire)
+      vfx.spray('mote', 24, x, 1.8, z, TONES.fire, { ...UP, spread: .9, speed: [4, 10] })
+      wave(r, .85, tint, b.squads.list.filter(q => q.side && q.count).map(q => b.squads.centre(q)), o => { fx.ring(SHOCK, o.x, o.z, .3, 2.2, C.amber, .4, .9); vfx.spray('glint', 3, o.x, 1.2, o.z, TONES.holy, { ...UP, spread: .6, speed: [3, 6] }) })
+    } else if (k === 'sergeant') {
+      vfx.flash(x, 1.7, z, 3, TONES.core)
+      vfx.spray('mote', 12, x, 1.7, z, TONES.core, { ...UP, spread: 1, speed: [4, 9] })
+      this.later(.16, () => fx.ring(SHOCK, x, z, .5, 7, C.white, .5, .9))
+      wave(52, 1.3, tint, b.buildings.filter(o => o.camp && o.raise <= 0), o => {
+        works.pop(o.x, o.z)
+        fx.ring(RAYS, o.x, o.z, 0, 3.6, tint, .8, .9, 1); fx.ring(SHOCK, o.x, o.z, .6, 3.4, C.white, .45, .9)
+        vfx.spray('mote', 9, o.x, 1.6, o.z, TONES.core, { ...UP, spread: .7, speed: [4, 8] })
+      })
+    } else {
+      // A wave of light runs out over the town, and whatever tower it comes past is gilded. Yellow light on grass is a poisonous green, so the rings are amber.
+      vfx.flash(x, 1.6, z, 6, TONES.holy)
+      this.column(x, z, TONES.holy, .8)
+      this.later(.2, () => fx.ring(SHOCK, x, z, 1, 40, C.amber, 1.2, .7, .2))
+      wave(56, 1.4, GOLD, b.buildings.filter(o => o.tower && o.raise <= 0), o => {
+        works.pop(o.x, o.z)
+        fx.line([o.x, 13, o.z, o.x, 0, o.z], .75, C.gold, .7, .9)
+        fx.ring(RAYS, o.x, o.z, 0, 3.4, GOLD, .9, .95, .3); fx.ring(SHOCK, o.x, o.z, .5, 3.2, C.amber, .5, .9, .2)
+        vfx.spray('glint', 8, o.x, 2.6, o.z, TONES.holy, { ...UP, spread: .6, speed: [5, 10], lifetime: [.7, 1.3] })
+      })
+    }
+  }
   /** Dust along the foot of a square building, driven outwards. */
   private skirt(x: number, z: number, half: number, n: number, speed: number, size: number, t: Tone) {
     for (let i = 0; i < n; i++) {
@@ -463,6 +504,37 @@ export class Blasts {
         break
       }
       case 'wreck': vfx.spray('chunk', 22, x, 1, z, WOOD, { ...FLAT, speed: [5, 11] }); works.rubble(x, z, 1.4, C.wood, 12); this.boom(x, z, 2.2, TONES.fire, .9); this.kindle(x, z, 1.2, 3.4); this.shake(.4, x, z); break
+      case 'aceback': { const c = rgb(ACE_PLANS[e.kind as AceKind].tint); this.column(x, z, { ...TONES.holy, glow: c }, .7); vfx.roll(8, x, z, .4, 3.6, .7, soil); break }
+      case 'acefall': { const c = rgb(ACE_PLANS[e.kind as AceKind].tint), t = stuff(c); fx.ring(SHOCK, x, z, .3, 2.6, c, .6, .9); vfx.flash(x, 1, z, 3, t); vfx.spray('mote', 14, x, 1, z, t, { ...FLAT, speed: [3, 7], lifetime: [.6, 1.1] }); break }
+      case 'feat': this.feat(e.kind as AceKind, x, z, e.r ?? 8); break
+      case 'rested': {
+        // A specialist who is ready again lights up for a moment; for a command it is the button that does so.
+        if (!ACES.includes(e.kind as AceKind)) break
+        const c = rgb(ACE_PLANS[e.kind as AceKind].tint)
+        fx.ring(RAYS, x, z, 0, 1.7, c, .6, .8, 1); vfx.spray('glint', 5, x, 1.5, z, stuff(c), { ...UP, spread: .4, speed: [3, 5.5] })
+        break
+      }
+      case 'spade': vfx.spray('chunk', 5, x, .3, z, soil, { ...UP, spread: .7, speed: [3, 6.5], size: [.12, .26] }); vfx.spray('dust', 2, x, .3, z, soil, { size: [.45, .8], speed: [.6, 1.6] }); break
+      case 'pit': {
+        // The branches break, and dust shoots up out of the hole.
+        const r = e.r ?? 2.6
+        fx.ring(SHOCK, x, z, r * .5, r * 1.9, C.amber, .45, .9)
+        vfx.roll(12, x, z, r, 3.4, 1, soil)
+        vfx.spray('dust', 6, x, .4, z, soil, { ...UP, spread: .5, speed: [2, 4.5], size: [.9, 1.5] })
+        for (let i = 0; i < 16; i++) { const a = Math.random() * 6.28, d = Math.random() * r, s = Math.sin(a), c = Math.cos(a); fx.puff(CHIP, x + s * d, .3, z + c * d, i % 3 ? C.wood : C.leaf, { life: .9, size: .12 + Math.random() * .12, vx: s * 3, vy: 4 + Math.random() * 5, vz: c * 3, g: 15, spin: 10 }) }
+        this.shake(.14, x, z)
+        break
+      }
+      case 'pitfull': works.fill(x, z); vfx.roll(10, x, z, (e.r ?? 2.6) * .8, 2.6, .9, soil); break
+      case 'snare': {
+        // A giant goes in up to the knee.
+        const r = e.r ?? 1.5
+        fx.ring(SHOCK, x, z, r * .4, r * 2.6, C.amber, .5, .95)
+        vfx.roll(12, x, z, r * .7, 5, 1.1, soil)
+        vfx.spray('chunk', 12, x, .2, z, soil, { ...UP, spread: .7, speed: [5, 10], size: [.14, .32] })
+        this.shake(.3, x, z)
+        break
+      }
       case 'herofall': fx.ring(SHOCK, x, z, .3, 3, C.white, .6); vfx.flash(x, 1, z, 4, TONES.core); vfx.spray('mote', 20, x, 1, z, TONES.core, { ...FLAT, speed: [3, 8], lifetime: [.6, 1.2] }); vfx.spray('glint', 9, x, 1, z, TONES.core, { ...UP, speed: [5, 9] }); break
       case 'heroback': this.column(x, z, TONES.holy, 1); vfx.roll(12, x, z, .5, 5, .8, soil); break
       case 'wall': for (let i = 0; i < 5; i++) vfx.spray('dust', 1, x + (Math.random() - .5) * 1.8, .3, z + (Math.random() - .5) * 1.2, soil, { size: [.5, .8] }); if (e.n === 3) vfx.spray('glint', 5, x, 1, z, MITHRIL, { ...UP, spread: .6 }); break

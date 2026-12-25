@@ -24,9 +24,12 @@ function fireflyGlen(): StageSection[] {
   return ([['第一年 · 萤谷', 'Year one · Firefly Glen', 12], ['第二年 · 听愿岛', 'Year two · Wishing Isle', 8], ['第三年 · 百草岛', 'Year three · Herb Isle', 8], ['第四年 · 四季峰', 'Year four · Season Peak', 8], ['第五年 · 云港', 'Year five · Cloud Haven', 7], ['第六年 · 星屿', 'Year six · Star Isle', 7]] as const)
     .map(([zh, en, size]) => ({ from: to + 1, to: to += size, name: { zh, en } }))
 }
+/** The same names as in the game's own list, which is not loaded here. */
+const hordeRush = (): StageSection[] => ([['学习', 'Lessons'], ['前哨战', 'Outposts'], ['会战', 'Field battles'], ['鏖战', 'Long battles'], ['决战', 'Last stands']] as const)
+  .map(([zh, en], k) => ({ from: k * 10 + 1, to: k * 10 + 10, name: { zh, en } }))
 /** Headings in the level picker, by scenario number. Games without an entry show one plain grid. */
 export const stageSections: Readonly<Record<string, readonly StageSection[]>> = {
-  'dragon-claw': dragonClaw(), 'star-claw': starClaw(), 'interstellar-defense': interstellarDefense(), 'firefly-glen': fireflyGlen(),
+  'horde-rush': hordeRush(), 'dragon-claw': dragonClaw(), 'star-claw': starClaw(), 'interstellar-defense': interstellarDefense(), 'firefly-glen': fireflyGlen(),
   'flying-dragon-legion': [...dragonClaw(), { from: 56, to: 65, name: { zh: '支线', en: 'Side missions' } },
     { from: 66, to: 75, name: { zh: '挑战', en: 'Trials' } }],
 }

@@ -1,6 +1,7 @@
 // Only the standalone campaign creates a Tracker. Credit comes from simulation counters, not
 // the lossy UI/particle event stream. Collection, awards and run watermarks are saved together.
 import type { Battle } from '../../src/web/minigames/horde-rush/engine'
+import type { Grade, Marks } from '../../src/web/minigames/horde-rush/grades'
 import type { Text } from '../../src/web/minigames/horde-rush/types'
 import { TOWERS, TOWER_PLANS } from '../../src/web/minigames/horde-rush/tech'
 import type { EndlessOptions } from './campaign'
@@ -19,16 +20,17 @@ export interface Achievement {
 }
 
 type Counts = Record<string, number>
-export interface RunRecord {
-  stars: Record<number, number>
+/** `stars` holds the most stars won on a level, no matter how hard it was. `marks` tells the three difficulties apart. Books
+ *  from before there were any have none, and their stars were won on the ordinary one. */
+interface StarBook { stars: Record<number, number>; marks?: Record<number, Marks> }
+export interface RunRecord extends StarBook {
   kills: number
   bosses: number
   endless: number
   best: Record<'easy' | 'normal' | 'hard', number>
   options?: EndlessOptions
 }
-export interface AchievementBook {
-  stars: Record<number, number>
+export interface AchievementBook extends StarBook {
   progress: Counts
   unlocked: Counts
   records: Record<'manual' | 'auto', RunRecord>
@@ -141,6 +143,14 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   endless('manual20', T('不落要塞', 'Fortress Eternal'), T('全程手动连续守住 20 波。', 'Hold 20 waves in a fully manual run.'), 20, manual),
 ]
 
+export const marksIn = ({ stars, marks }: StarBook, level: number): Marks => marks?.[level] ?? [stars[level] ?? 0, 0, 0]
+function award(book: StarBook, level: number, grade: Grade, stars: number) {
+  const marks = [...marksIn(book, level)] as [number, number, number]
+  marks[grade] = Math.max(marks[grade], stars)
+  book.marks = { ...book.marks, [level]: marks }
+  book.stars[level] = Math.max(...marks)
+}
+
 function emptyRecord(): RunRecord { return { stars: {}, kills: 0, bosses: 0, endless: 0, best: { easy: 0, normal: 0, hard: 0 } } }
 function emptyBook(): Store {
   return { progress: {}, unlocked: {}, stars: {}, runs: {}, records: { manual: emptyRecord(), auto: emptyRecord() } }
@@ -176,7 +186,7 @@ function collect(data: Store, log: Ledger, b: Battle, { slot, options }: Run, fi
   const record = data.records[log.autoUsed ? 'auto' : 'manual']
   // A second browser tab can still have an old snapshot open after settlement.
   if (log.recorded && !log.goldUsed) return
-  if (won) data.stars[level] = Math.max(data.stars[level] ?? 0, b.stars)
+  if (won) award(data, level, b.level.grade ?? 0, b.stars)
   if (log.goldUsed) return
   // Settle in exactly one category. A gift closes the eligible portion of this
   // battle early, without awarding challenges requiring a fully manual finish.
@@ -184,7 +194,7 @@ function collect(data: Store, log: Ledger, b: Battle, { slot, options }: Run, fi
     log.recorded = true
     record.kills += Math.max(t.slain, high.firstBlood ?? 0)
     record.bosses += Math.max(t.mini, high.mini ?? 0) + Math.max(t.major, high.major ?? 0)
-    if (won) record.stars[level] = Math.max(record.stars[level] ?? 0, b.stars)
+    if (won) award(record, level, b.level.grade ?? 0, b.stars)
     if (slot === 'endless') {
       const n = Math.max(b.cleared, high.cleared ?? 0), difficulty = options?.difficulty ?? 'normal'
       if (n > record.endless) { record.endless = n; record.options = options }

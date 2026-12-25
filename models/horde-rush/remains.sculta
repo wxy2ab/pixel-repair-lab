@@ -1,0 +1,40 @@
+# title 遗骸 / Remains
+# What is left of the fallen, on purpose no more than rough outlines lying on their backs: one per build, 1 m long and half as
+# tall, head towards -Y. The game sinks each of them until only the top third shows, gives it the colour of whoever fell there and
+# lets it turn grey, so everything here is pale and only the part above Z=0.33 is ever seen. `blade` goes with some of the people.
+def cloth(m) = m | mat("cloth", color=(1,.98,.95), roughness=1)
+def pale(m) = m | mat("pale", color=(1,1,1), roughness=1)
+def dull(m) = m | mat("dull", color=(.72,.7,.7), roughness=1)
+def dark(m) = m | mat("dark", color=(.44,.42,.44), roughness=1)
+def lump(r,h) = revolve([(r*.7,.12),(r,h*.62),(r*.74,h*.86),(r*.3,h)],segs=6)
+
+person__chest = cloth(revolve([(.15,.12),(.21,.31),(.16,.43),(.06,.5)],segs=7) | scale(1,1.1,1) | move(0,-.1,0))
+person__hips = dull(lump(.16,.43) | move(.02,.15,0))
+person__head = pale(lump(.125,.49) | move(.05,-.38,0))
+person__arms = cloth(box(.1,.24,.11) | rot(-14,0,34) | move(-.2,-.33,.36) | add(box(.1,.24,.1) | rot(10,0,24) | move(.25,-.02,.34)))
+person__legs = dull(box(.12,.26,.12) | rot(8,0,8) | move(-.07,.36,.33) | add(box(.11,.22,.12) | rot(-22,0,-40) | move(.19,.32,.37)))
+blade__steel = pale(box(.055,.02,.42) | rot(14,16,0) | move(.36,.2,.36))
+blade__guard = dark(box(.18,.05,.05) | rot(14,16,0) | move(.42,.15,.55) | add(cyl(.026,.12,segs=5) | rot(14,16,0) | move(.45,.13,.63)))
+
+mount__trunk = cloth(revolve([(.19,.12),(.27,.32),(.2,.45),(.08,.52)],segs=8) | scale(1,1.5,1))
+mount__neck = cloth(box(.17,.34,.14) | rot(10,0,28) | move(.1,-.47,.4))
+mount__head = dull(box(.13,.25,.13) | rot(-6,0,62) | move(.29,-.62,.4))
+mount__legs = dark(box(.42,.075,.09) | rot(0,-8,16) | move(.4,-.2,.38) | add(box(.4,.075,.09) | rot(0,-3,-6) | move(.4,-.06,.36)) | add(box(.4,.075,.09) | rot(0,-9,-22) | move(.37,.3,.38)))
+mount__rider = pale(lump(.12,.46) | move(-.34,.1,0))
+
+wings__trunk = cloth(lump(.16,.47) | scale(1,1.5,1))
+wings__head = pale(lump(.1,.46) | move(.02,-.31,0))
+wings__flat = dull(extrude2d([(.08,-.16),(.62,-.24),(.48,0),(.56,.2),(.1,.16)],0,.05) | rot(0,-6,0) | move(0,0,.33))
+wings__raised = dull(extrude2d([(-.08,-.14),(-.56,-.22),(-.44,0),(-.5,.18),(-.1,.14)],0,.05) | rot(0,30,0) | move(0,0,.25))
+
+wreck__bed = cloth(box(.56,.74,.1) | rot(9,-13,8) | move(0,0,.35))
+wreck__beams = dull(box(.09,.94,.1) | rot(-16,0,-22) | move(.3,.02,.36) | add(box(.08,.6,.09) | rot(24,0,58) | move(-.26,-.3,.38)) | add(box(.08,.5,.08) | rot(-8,0,84) | move(.05,.42,.4)))
+wreck__wheel = dark(cyl(.23,.07,segs=9) | rot(58,0,34) | move(-.32,.34,.34))
+
+giant__chest = cloth(revolve([(.2,.12),(.29,.31),(.23,.43),(.09,.5)],segs=7) | scale(1.05,1,1) | move(0,-.06,0))
+giant__hips = dull(lump(.2,.44) | move(.03,.24,0))
+giant__head = pale(lump(.14,.48) | move(.05,-.4,0))
+giant__horns = dark(cone(.04,.01,.18,segs=4) | rot(24,52,0) | move(.2,-.46,.43) | add(cone(.04,.01,.18,segs=4) | rot(24,-52,0) | move(-.1,-.46,.43)))
+giant__arms = cloth(box(.15,.26,.14) | rot(-10,0,38) | move(-.31,-.25,.34) | add(box(.14,.24,.13) | rot(8,0,20) | move(.33,.03,.33)))
+giant__fists = dull(cone(.12,.08,.2,segs=5) | move(-.4,-.4,.37) | add(cone(.12,.08,.2,segs=4) | move(.37,.19,.32)))
+giant__legs = dull(box(.16,.22,.14) | rot(8,0,8) | move(-.1,.42,.33) | add(box(.15,.2,.14) | rot(-18,0,-34) | move(.2,.42,.35)))

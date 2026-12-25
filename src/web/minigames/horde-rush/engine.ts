@@ -1,6 +1,7 @@
 // The battle itself: waves pour in, camps send blocks out to meet them, bodies that touch wipe each other out, and whatever
 // stands in the only way gets trampled. Everything advances in fixed steps from a seed, so a level always replays the same.
-import { blast, fireTowers, hurt, moveShots, runCore, runHero, runMines, runPools, type Pool, type Shot } from './combat'
+import { ACES, ACE_PLANS, DRILL, MORALE, PIT, aceStats, badge, recruit, runAces, runPits, type Ace, type Pit, type Walker } from './aces'
+import { armed, blast, fireTowers, hurt, moveShots, runCore, runHero, runMines, runPools, type Pool, type Shot } from './combat'
 import { ALLY, ALLY_AIR, CAP, Crowd, FOE, FOE_AIR, TOUCH_WALL } from './crowd'
 import { BLOCKED, FlowField, SQUEEZE, SWAY, layRoute, nearestOn, plankDistance, straightRoute, type Box, type Point, type Route } from './ground'
 import { waveAt, type Chief, type Group, type LevelDef } from './levels'
@@ -11,10 +12,10 @@ import {
   BACK, COMMANDS, COMMAND_PLANS, COVER, CRACKS, DASH, DRUMS, FRONT, HOLD, LAIR, PIKES, ROUGH, SIDE, STANCES, STANCE_PLANS, SWEEP, commandLast, commandWait, edge, militia, surprise, type Command, type Stance,
 } from './tactics'
 import {
-  CORE, HERO, LIMITS, MINE_PLANS, RESEARCH, RESEARCH_BY_ID, WALLS, WALL_PLANS, campStats, isCamp, isLab, isTower, labNeed, planOf, researchCost, researchTime,
+  CORE, HERO, LIMITS, MINE_PLANS, RESEARCH, RESEARCH_BY_ID, WALLS, WALL_PLANS, campStats, isCamp, isHall, isLab, isTower, labNeed, planOf, researchCost, researchTime,
   skillCost, studyPace, SKILL_RANKS, topLevel, towerStats, upgradeCost, type BuildKind, type CampStats, type Mine, type Research, type Studies, type TowerKind, type TowerStats, type Wall,
 } from './tech'
-import type { CoverKind, FoeKind, Text, UnitDef } from './types'
+import type { AceKind, CoverKind, FoeKind, Text, UnitDef } from './types'
 import { UNITS, worth } from './units'
 import { DRUM, harry, ignite, prowl, rage, type Omen } from './wrath'
 
@@ -104,25 +105,16 @@ export interface Building {
   study: { id: string; left: number; total: number } | null
   next: string[]
 }
-/** Room for one block in ranks: the middle of its front, the way it looks, and its size. */
-export interface Post { x: number; z: number; dx: number; dz: number; files: number; rows: number }
+/** Room for one block in ranks: the middle of its front, the way it looks, and its size. Those who hold have a tower before them: `pass` is the spot on the road beside it, and nobody is game for them before he has come past it. */
+export interface Post { x: number; z: number; dx: number; dz: number; files: number; rows: number; pass?: Point }
 /** `hurt` counts the seconds since the last blow, and `push` tells from which of its two sides the blows come. */
 export interface WallPiece { id: number; x: number; z: number; c: number; s: number; grade: number; hp: number; max: number; hurt: number; push: number }
 export interface MineState { id: number; kind: Mine; x: number; z: number; arm: number; fuse: number }
-export interface Hero {
-  /** Its body in the crowd, or -1 while it is away. */
-  i: number
+export interface Hero extends Walker {
   hp: number
   max: number
   away: number
   cool: number
-  route: Route | null
-  ri: number
-  /** The ground his way was laid on, where he was a moment ago, and for how long he has not got anywhere. */
-  seen: number
-  lx: number
-  lz: number
-  stuck: number
   /** Direction held on the keyboard. */
   px: number
   pz: number
@@ -154,6 +146,9 @@ export interface Saved {
   /** Missing in battles kept before the horn and the commands. */
   purses?: Battle['purses']
   wait?: Battle['wait']
+  /** Missing as long as nobody has been called to the command tent: those who have, with their health, the seconds until they are back and those until they can use their skill again. */
+  aces?: { kind: AceKind; hp: number; away: number; wait: number; manual?: boolean }[]
+  pits?: [x: number, z: number, room: number, whole: number][]
 }
 /** A block that has not come through its gate yet. A raid picks its way in only when the scouts have seen it, and that may be a side path: those are counted on from the gates. */
 export type Waiting = Group & { due: number; wave: number; raid?: boolean; seen?: boolean }
@@ -195,6 +190,12 @@ export class Battle {
   /** Where the signal flag points, and how long the drums go on. */
   focus: (Point & { r: number; left: number }) | null = null
   drums = 0
+  /** The four specialists, hired or not, and for how many seconds what they do still goes on: soldiers near the drummer take heart, camps are drilled, towers live their golden age. */
+  aces: Ace[] = ACES.map(recruit)
+  morale = 0
+  drill = 0
+  golden = 0
+  pits: Pit[] = []
   /** Metres the foremost foe still has to go. */
   closest = Infinity
   buildings: Building[] = []
@@ -218,6 +219,8 @@ export class Battle {
     mini: 0, major: 0, heroFalls: 0, peakTroops: 0, research: 0, masters: 0, cleared: 0, breaches: [] as number[],
     /** Foes struck down by soldiers in the cover of a tower, from the side, from behind and by the first blow of an ambush, commands given, and raids met. */
     guarded: 0, flanked: 0, behind: 0, sprung: 0, commands: 0, raids: 0,
+    /** How often the specialists have used their skills, and how many of them have fallen. */
+    feats: 0, aceFalls: 0,
     /** When the crystal cracked, and who had done it the most harm by then. The last entry of a lost battle is its end. */
     rifts: [] as { wave: number; kind: FoeKind }[],
   }
@@ -385,7 +388,7 @@ export class Battle {
     return true
   }
   /** How many towers can reach a spot. */
-  guns(x: number, z: number) { return this.buildings.reduce((n, o) => n + (o.tower && o.raise <= 0 && Math.hypot(o.x - x, o.z - z) < o.tower.range ? 1 : 0), 0) }
+  guns(x: number, z: number) { return this.buildings.reduce((n, o) => n + (o.tower && o.raise <= 0 && Math.hypot(o.x - x, o.z - z) < armed(this, o.tower).range ? 1 : 0), 0) }
   /** Where the tunnel of the militia could come up nearest to a spot, if it can do so at all. */
   tunnel(px: number, pz: number): Point | null {
     const at = this.footing(px, pz)
@@ -432,7 +435,7 @@ export class Battle {
     if (this.drums <= 0) return
     this.drums -= dt
     const { n, alive, layer, slowK, slowT } = this.crowd
-    for (let i = 0; i < n; i++) if (alive[i] && layer[i] & 1 && i !== this.hero.i) { slowK[i] = DRUMS.haste; slowT[i] = .1 }
+    for (let i = 0; i < n; i++) if (alive[i] && layer[i] & 1 && !this.solo(i)) { slowK[i] = DRUMS.haste; slowT[i] = .1 }
   }
 
   has(kind: BuildKind) { return this.level.open.includes(kind) || (this.studies[`open-${kind}`] ?? 0) > 0 }
@@ -445,7 +448,7 @@ export class Battle {
   /** Buildings sit on whole cells. */
   snap(x: number, z: number): Point { return { x: Math.floor(x) + .5, z: Math.floor(z) + .5 } }
   /** Whether a building fits, and what the horde will do about it. */
-  canPlace(kind: BuildKind, x: number, z: number): { ok: boolean; why?: 'edge' | 'water' | 'taken' | 'core' | 'gate' | 'foes' | 'limit' } {
+  canPlace(kind: BuildKind, x: number, z: number): { ok: boolean; why?: 'edge' | 'water' | 'taken' | 'core' | 'gate' | 'foes' | 'limit' | 'single' } {
     const half = planOf(kind).size / 2, { ground, core, gates } = this.map
     if (x - half < .4 || z - half < 1 || x + half > this.map.w - .4 || z + half > this.map.h - .4) return { ok: false, why: 'edge' }
     if (Math.abs(x - core.x) < half + 3.4 && Math.abs(z - core.z) < half + 3.4) return { ok: false, why: 'core' }
@@ -458,6 +461,7 @@ export class Battle {
     if (this.walls.some(w => Math.abs(w.x - x) < half + 1.4 && Math.abs(w.z - z) < half + 1.4 && boxTouchesWall(x, z, half, w))) return { ok: false, why: 'taken' }
     if (this.crowd.around(FOE, x, z, half)) return { ok: false, why: 'foes' }
     if (isLab(kind) && this.buildings.filter(b => b.kind === kind).length >= LIMITS.labs) return { ok: false, why: 'limit' }
+    if (isHall(kind) && this.buildings.some(b => b.kind === kind)) return { ok: false, why: 'single' }
     return { ok: true }
   }
   private guess = { key: '', result: 'clear' as 'clear' | 'detour' | 'crushed' }
@@ -530,6 +534,7 @@ export class Battle {
     b.spent += price
     this.tally.spent += price
     b.level++
+    if (isHall(b.kind)) for (const a of this.aces) this.fit(a)
     if (b.level === 5) { this.tally.masters++; b.spec = calling; b.skills = planSkills(b).map(() => 0) }
     this.retune(b)
     this.emit({ k: 'upgrade', x: b.x, z: b.z, n: b.level, kind: b.kind })
@@ -651,14 +656,107 @@ export class Battle {
     h.work = []
     return this.sendHero(x, z)
   }
-  private sendHero(x: number, z: number, passes = 10) {
-    const h = this.hero, c = this.openCell(x, z)
+  private sendHero(x: number, z: number, passes?: number) { return this.send(this.hero, -1, x, z, passes) }
+  /** Lays the way for somebody who does not march in a block. `id` tells his ways from everybody else's. */
+  private send(h: Walker, id: number, x: number, z: number, passes = 10) {
+    const c = this.openCell(x, z)
     if (h.i < 0 || c < 0) return false
-    const field = this.fieldTo(-1, x, z, true)
+    const field = this.fieldTo(id, x, z, true)
     h.route = layRoute(this.map.ground, field, this.crowd.x[h.i], this.crowd.z[h.i], 1, { passes, end: this.map.ground.natural[this.map.ground.cell(x, z)] >= 1 && !this.map.ground.occ[this.map.ground.cell(x, z)] ? { x, z } : undefined })
     h.ri = 0
     h.seen = this.map.ground.version
     return true
+  }
+
+  // ---- the specialists -------------------------------------------------------------------------------------------------
+
+  get tent() { return this.buildings.find(b => isHall(b.kind)) }
+  ace(kind: AceKind) { return this.aces.find(a => a.kind === kind)! }
+  /** Whether a body goes its own way, as the hero and the specialists do, instead of marching in a block. */
+  solo(i: number) { return i === this.hero.i || this.crowd.home[i] < -1 }
+  /** The skills of a specialist as the tent stands now. */
+  aceStats(kind: AceKind) { return aceStats(kind, this.tent?.level ?? 1) }
+  /** Calls one of the four to the tent. That is paid for once: whenever one falls, the tent trains a successor by itself. */
+  hire(kind: AceKind) {
+    const a = this.ace(kind), { cost } = ACE_PLANS[kind], { tent } = this
+    if (a.hired || !tent || tent.raise > 0 || this.gold < cost || this.phase === 'won' || this.phase === 'lost') return false
+    this.gold -= cost
+    this.tally.spent += cost
+    Object.assign(a, { hired: true, away: this.aceStats(kind).train })
+    this.emit({ k: 'study', x: tent.x, z: tent.z })
+    this.revision++
+    return true
+  }
+  /** One of them steps out of the tent. */
+  callAce(a: Ace) {
+    const { tent } = this, stats = this.aceStats(a.kind)
+    if (!tent) return
+    const { x, z } = this.doorstep(tent, UNITS[a.kind].r + .4)
+    Object.assign(a, { i: this.crowd.add(UNITS[a.kind], x, z, tent.turn, 0, stats.hp, stats.atk), away: 0, wait: 0, route: null, job: null, dug: 0, cool: .3, stuck: 0 })
+    if (a.i < 0) { a.away = 1; return }
+    this.crowd.home[a.i] = badge(a.kind)
+    this.boonAtk[a.i] = this.boonHp[a.i] = this.boonBack[a.i] = this.covered[a.i] = 0
+    this.emit({ k: 'aceback', x, z, kind: a.kind })
+    this.revision++
+  }
+  /** Brings somebody in the field up to what the tent has to offer. */
+  private fit(a: Ace) {
+    if (a.i < 0) return
+    const { crowd: c } = this, stats = this.aceStats(a.kind), more = stats.hp - c.maxHp[a.i]
+    c.maxHp[a.i] = stats.hp
+    c.hp[a.i] += Math.max(0, more)
+    c.atk[a.i] = stats.atk
+  }
+  sendAce(a: Ace, x: number, z: number, passes?: number) { return this.send(a, -8000 - ACES.indexOf(a.kind), x, z, passes) }
+  /** The player sends somebody he leads himself to a spot. */
+  moveAce(kind: AceKind, x: number, z: number) {
+    const a = this.ace(kind)
+    if (a.i < 0 || !a.manual) return false
+    a.job = null
+    return this.sendAce(a, x, z)
+  }
+  /** Takes one of them by the hand, or leaves him to himself again. */
+  leadAce(kind: AceKind, manual: boolean) {
+    const a = this.ace(kind)
+    if (a.manual === manual) return
+    Object.assign(a, { manual, route: null, job: null, dug: 0, cool: 0 })
+    this.revision++
+  }
+  /** Whether a pit can be dug at a spot. */
+  pitGround(x: number, z: number) {
+    const { ground, core, gates } = this.map, far = (list: Point[], d: number) => list.every(p => Math.hypot(p.x - x, p.z - z) >= d)
+    return ground.inside(x, z) && ground.clearAt(x, z) > 1 && !ground.occ[ground.cell(x, z)] && ground.roomAt(x, z) > 1 && far([core], 6) && far(gates, 8) && far(this.pits, PIT.apart) && far(this.mines, 2.8) && far(this.walls, 2.4)
+  }
+  /** What keeps a specialist from using the skill right now, if anything does. */
+  aceBar(kind: AceKind): 'none' | 'away' | 'rest' | 'busy' | null {
+    const a = this.ace(kind)
+    return !a.hired || this.phase !== 'playing' ? 'none' : a.i < 0 ? 'away' : a.wait > 0 ? 'rest' : a.job ? 'busy' : null
+  }
+  /** Lets one of them show what he can do, at a spot in the road if it is a pit. */
+  useAce(kind: AceKind, x = 0, z = 0) {
+    const a = this.ace(kind)
+    if (this.aceBar(kind) || kind === 'sapper' && !this.pitGround(x, z)) return false
+    if (kind === 'sapper') { Object.assign(a, { job: { x, z }, dug: 0 }); this.sendAce(a, x, z); this.revision++; return true }
+    const { last, reach } = this.aceStats(kind)
+    if (kind === 'tambour') { this.morale = last; this.lightFalls(true) }
+    else if (kind === 'sergeant') this.drill = last
+    else this.golden = last
+    this.feat(a, last, reach)
+    return true
+  }
+  private feat(a: Ace, last: number, reach: number) {
+    const { x, z } = this.crowd
+    a.wait = this.aceStats(a.kind).wait
+    this.tally.feats++
+    this.emit({ k: 'feat', x: x[a.i], z: z[a.i], r: reach, kind: a.kind, n: last })
+    this.revision++
+  }
+  /** The sapper has finished: the cover is laid, and the horde does not see a thing. With one pit too many the oldest is filled in. */
+  openPit(a: Ace, { x, z }: Point) {
+    const { room, reach } = this.aceStats('sapper')
+    if (this.pits.length >= PIT.most) { const [old] = this.pits.splice(Math.max(0, this.pits.findIndex(p => !p.open)), 1); this.emit({ k: 'pitfull', x: old.x, z: old.z, r: reach }) }
+    this.pits.push({ id: this.seq++, x, z, room, whole: room, open: 0, laid: this.clock })
+    this.feat(a, 0, reach)
   }
   /** Wall pieces that may still be ordered. */
   get wallRoom() { return Math.max(0, this.wallLimit - this.walls.length - this.hero.work.filter(w => w.do === 'wall').length) }
@@ -780,6 +878,7 @@ export class Battle {
     this.guide(dt)
     this.squads.update(dt, [this.toCore, null])
     runHero(this, dt)
+    runAces(this, dt)
     this.crowd.move(dt)
     this.clash(dt)
     this.wearOff(dt)
@@ -790,6 +889,7 @@ export class Battle {
     moveShots(this, dt)
     runPools(this, dt)
     runMines(this, dt)
+    runPits(this, dt)
     runCore(this, dt)
     this.sweepUp()
     if (!this.unlimited && this.phase === 'playing' && this.wave >= this.level.waves.length && !this.queue.length && !this.crowd.count[FOE] && !this.crowd.count[FOE_AIR]) {
@@ -1066,25 +1166,35 @@ export class Battle {
     }
     return null
   }
-  /** Where troops draw up who do not charge: near the flag if there is one, otherwise where the towers are of most help to them. Those who hold stand on the road, those who flank on both sides of it, and an ambush where rock and trees hide it. */
+  /** Where troops draw up who do not charge: near the flag if there is one, otherwise where the towers are of most help to them. Those who hold stand on the road behind a tower, those who flank on both sides of it, and an ambush where rock and trees hide it. */
   private station(b: Building, now: Post | null): Post | null {
-    const s = b.camp!, def = UNITS[s.unit], { ground, w, h } = this.map, how = this.stanceOf(b), lurk = how === 'ambush', aside = how !== 'hold', cap = Math.round(s.cap), full = parade(def)
-    const wings = aside ? this.buildings.filter(o => o !== b && o.camp && o.post && this.stanceOf(o) === how).map(o => o.post!) : []
-    const towers = this.buildings.filter(o => o.tower?.ground), { flag } = b, flames = new Map<Route, number[]>(), paired = new Map<Route, Beside[]>()
-    /** How much fire falls on a spot on the road, and whether anybody can fight there right under a tower. */
+    const s = b.camp!, def = UNITS[s.unit], { ground, w, h } = this.map, how = this.stanceOf(b), lurk = how === 'ambush', aside = how !== 'hold', cap = Math.round(s.cap), full = parade(def), half = (Math.min(full[1], Math.ceil(cap / full[0])) - 1) * def.gapR / 2
+    const mates = this.buildings.filter(o => o !== b && o.camp && o.post && this.stanceOf(o) === how).map(o => o.post!)
+    const towers = this.buildings.filter(o => o.tower?.ground), { flag } = b, flames = new Map<Route, number[]>(), paired = new Map<Route, Beside[]>(), lined = new Map<Route, number[]>()
+    /** How much fire falls on a spot on the road, and whether anybody can fight there right under a tower. Of the towers somebody holds only those count that he stands behind. */
     const fire = (r: Route, i: number) => {
       let row = flames.get(r)
       if (!row) flames.set(r, row = [])
       if (row[i] !== undefined) return row[i]
       let v = 0
-      for (const o of towers) { const d = Math.hypot(o.x - r.x[i], o.z - r.z[i]), k = 1 + .35 * (o.level - 1); v += d < COVER ? k : d < o.tower!.range * .85 ? k * .3 : 0 }
+      towers.forEach((o, n) => { const d = Math.hypot(o.x - r.x[i], o.z - r.z[i]), k = 1 + .35 * (o.level - 1); if (aside || abreast(r)[n] <= i) v += d < COVER ? k : d < o.tower!.range * .85 ? k * .3 : 0 })
       return row[i] = v
     }
-    const others = (r: Route) => { let all = paired.get(r); if (!all) paired.set(r, all = wings.map(o => beside(r, o.x, o.z))); return all }
-    /** What a place is worth. The fight will be a few steps up the road from those who hold, and down the road from an ambush. */
+    /** At which metre of a road each tower stands. */
+    const abreast = (r: Route) => { let all = lined.get(r); if (!all) lined.set(r, all = towers.map(o => { const t = beside(r, o.x, o.z); return t.far < HOLD.aside ? t.at : Infinity })); return all }
+    const others = (r: Route) => { let all = paired.get(r); if (!all) paired.set(r, all = mates.map(o => beside(r, o.x, o.z))); return all }
+    /** What a place is worth. The fight will be between the tower and those who hold behind it, and down the road from an ambush. */
     const value = ({ x, z, road: r, at, far, left }: Verge) => {
-      const v = fire(r, clamp(at + (lurk ? 5 : aside ? 0 : -4), 0, r.n - 1)), walk = Math.hypot(x - b.x, z - b.z) * .06
-      if (!aside) return v ? v - walk - Math.max(0, far - 3) * .3 : -99
+      const walk = Math.hypot(x - b.x, z - b.z) * .06
+      if (!aside) {
+        const front = at - half, all = abreast(r), gap = front - this.lastOf(all, front - 2)
+        // They would rather have all of the towers nearby before them than stand in the midst of them, a tower near their own door than one far away, and one that nobody else holds yet.
+        let less = walk * 2 + Math.max(0, far - 3) * .3 + Math.abs(gap - HOLD.behind) * .2
+        towers.forEach((o, n) => { if (all[n] > front - 2 && all[n] < front + 8) less += .3 * (1 + .35 * (o.level - 1)) })
+        for (const o of others(r)) if (Math.abs(o.at - front) < 12 && o.far < 6) less += .8
+        return gap > HOLD.room ? -99 : fire(r, clamp(Math.round(front - 2), 0, r.n - 1)) - less
+      }
+      const v = fire(r, clamp(at + (lurk ? 5 : 0), 0, r.n - 1))
       if (!lurk) {
         // One wing on this side and another on that one, level with each other.
         let pair = 0
@@ -1099,19 +1209,39 @@ export class Battle {
     if (flag) for (let r = 0; r < (aside ? 13 : 9); r += 1.2) for (let a = 0; a < (r ? 14 : 1); a++) { const x = flag.x + Math.sin(a / 7 * Math.PI) * r, z = flag.z + Math.cos(a / 7 * Math.PI) * r; note(x, z, -r - (aside && this.byRoad(x, z).far < VERGE ? 20 : 0)) }
     else for (const p of this.verges(aside)) note(p.x, p.z, value(p))
     spots.sort((p, q) => q.v - p.v)
-    if (!flag && (!spots.length || spots[0].v < -90)) return this.findPost(b)
+    const settle = (p: Post | null, at: Point | null = p) => { if (p && at && !aside) p.pass = this.gatepost(at, flag ? 1 : -1.5); return p }
+    if (!flag && (!spots.length || spots[0].v < -90)) return settle(this.findPost(b))
     // Nobody strikes camp for a place that is only a little better.
-    if (now && !flag && spots[0].v < value(this.byRoad(now.x, now.z)) + 1.5) return now
+    if (now && !flag && spots[0].v < Math.max(...(aside ? [this.byRoad(now.x, now.z)] : this.roadsAt(now.x - now.dx * half, now.z - now.dz * half)).map(value)) + 1.5) return settle(now)
     // They would rather draw up in a smaller block than stand in the middle of the road.
     for (const least of flag && aside ? [-15, -99] : [-99]) for (const k of [1, .8, .6, .4]) {
       const files = Math.max(2, Math.round(full[0] * k)), rows = Math.max(1, Math.min(Math.round(full[1] * (k > .7 ? 1 : .8)), Math.ceil(cap / files))), depth = (rows - 1) * def.gapR
       for (const { x, z, v } of spots) {
         if (v < least || !flag && v < spots[0].v - 4) break
-        const up = aside ? this.toRoad(x, z) : this.upRoad(x, z), p = { x: x + up.dx * depth / 2, z: z + up.dz * depth / 2, dx: up.dx, dz: up.dz, files, rows }
-        if (this.stands(b, p) && this.toCore.at(p.x, p.z) < 1e6) return p
+        // A flag is where the front of those who hold it stands.
+        const up = aside ? this.toRoad(x, z) : this.upRoad(x, z), lead = flag && !aside ? 0 : depth / 2, p = { x: x + up.dx * lead, z: z + up.dz * lead, dx: up.dx, dz: up.dz, files, rows }
+        if (this.stands(b, p) && this.toCore.at(p.x, p.z) < 1e6) return settle(p)
       }
     }
-    return this.findPost(b)
+    // No room behind the tower: they wait at their own door for whoever comes past it.
+    return settle(this.findPost(b), flag ?? { x: spots[0].x, z: spots[0].z })
+  }
+  /** The last of the towers beside a road that somebody has behind him who has got this far. */
+  private lastOf(towers: number[], at: number) { let last = -Infinity; for (const t of towers) if (t <= at && t > last) last = t; return last }
+  /** The spot on the road beside the tower that whoever holds a place has before him, if there is one that near. */
+  private gatepost(p: Point, slack: number): Point | undefined {
+    const towers = this.buildings.filter(o => o.tower?.ground)
+    let near = HOLD.room + 6, pass: Point | undefined
+    for (const { road: r, at } of this.roadsAt(p.x, p.z)) {
+      const i = this.lastOf(towers.map(o => beside(r, o.x, o.z)).filter(t => t.far < HOLD.aside).map(t => t.at), at + slack)
+      if (at - i <= near) { near = at - i; pass = { x: r.x[i], z: r.z[i] } }
+    }
+    return pass
+  }
+  /** Every road that runs through a spot. Where two of them join, a tower may stand beside only one of them. */
+  private roadsAt(x: number, z: number): Verge[] {
+    const all = this.roads.map(road => ({ x, z, road, ...beside(road, x, z) })), least = Math.min(...all.map(p => p.far))
+    return all.filter(p => p.far < least + 2)
   }
   /** The road of the horde that passes nearest to a spot, and how the spot lies to it. */
   private byRoad(x: number, z: number): Verge {
@@ -1155,7 +1285,9 @@ export class Battle {
     })
     for (const b of this.buildings) {
       if (!b.camp || !this.stationed(b)) continue
-      const p = b.post ?? b, how = this.stanceOf(b), lurk = how === 'ambush', reach = how === 'flank' ? SWEEP : HOLD, lair = lurk ? this.abreast(p) : 0, list: Squad[] = []
+      const p = b.post ?? b, how = this.stanceOf(b), lurk = how === 'ambush', sweep = how === 'flank', reach = sweep ? SWEEP : HOLD, lair = lurk ? this.abreast(p) : 0, list: Squad[] = []
+      // The tower those who hold have before them: where the road passes it, and how far that is from where they stand.
+      const pass = how === 'hold' ? b.post?.pass : undefined, line = this.lineOf(b), way = pass && this.byRoad(pass.x, pass.z).road, gap = pass ? Math.hypot(p.x - pass.x, p.z - pass.z) : 0
       for (const [k, o] of prey.entries()) {
         if (Math.abs(o.x - p.x) > 50 || Math.abs(o.z - p.z) > 50) continue
         const on = hunted.has(b.id * 1e6 + o.id)
@@ -1166,11 +1298,17 @@ export class Battle {
           const past = lair - o.rem, halted = o.v < .3 || this.clock - o.fray < 1.5, falls = d < LAIR.reach && past > Math.max(2.5, halted ? 0 : o.len * LAIR.pass) && past < o.len + LAIR.reach
           if (falls) ripe.set(b.id, [...ripe.get(b.id) ?? [], o])
           if (falls || d < 3 || on && past > 0 && d < LAIR.reach + 10) list.push(o)
-        } else if (heat[k] < (on ? COVER + 5 : COVER + 1) || d < (on ? reach.far : reach.near) && (d < 5 || this.sees(p, x, z)) || how === 'flank' && d < SWEEP.help && this.clock - o.fray < 1.5) list.push(o)
+        } else if (way) {
+          // Nobody is game before he has come past the tower, unless he runs right into them. Whoever has is theirs, and they do not go after him the other way.
+          const past = line - o.rem
+          if (d < 3 || past > (on ? -HOLD.give : .3) && d < gap + (on ? HOLD.chase : HOLD.fall) && (d < 5 || this.sees(p, x, z) || nearestOn(way, x, z).distance < 5)) list.push(o)
+        } else if (sweep && heat[k] < (on ? COVER + 5 : COVER + 1) || d < (on ? reach.far : reach.near) && (d < 5 || this.sees(p, x, z)) || sweep && d < SWEEP.help && this.clock - o.fray < 1.5) list.push(o)
       }
       if (list.length) games.set(b.id, list)
     }
   }
+  /** How far a block still has to go when it passes the tower that a camp holds, or nothing if there is no such tower. */
+  private lineOf(b: Building | undefined) { const pass = b && this.stanceOf(b) === 'hold' ? b.post?.pass : undefined; return pass ? this.toCore.at(pass.x, pass.z) : Infinity }
   /** Whether nothing but open ground lies between two spots. */
   private sees(p: Point, x: number, z: number) {
     for (let k = 1; k < 6; k++) if (this.map.ground.clearAt(p.x + (x - p.x) * k / 6, p.z + (z - p.z) * k / 6) < 0) return false
@@ -1214,7 +1352,7 @@ export class Battle {
       }
       // Soldiers keep coming until as many are waiting as the camp can feed; in battle until the door is choked.
       const batch = Math.round(s.batch), idle = this.resting(b), room = busy ? b.stock + batch <= s.cap : idle + batch <= s.cap + .5
-      if (b.ready < 1) b.ready = Math.min(1, b.ready + dt / s.interval * rations)
+      if (b.ready < 1) b.ready = Math.min(1, b.ready + dt / s.interval * rations * (this.drill > 0 ? DRILL : 1))
       if (b.ready >= 1 && room) { b.ready = 0; b.stock += batch; this.tally.trained += batch }
       if (!b.out && b.stock > 0 && alive < TROOP_CAP) {
         const most = b.post ? b.post.files * b.post.rows : 0, free = most - idle + b.stock
@@ -1394,7 +1532,8 @@ export class Battle {
           q.target = t.id
         }
       }
-      const round = how === 'flank' ? this.swing(q, t!, prey) : null, p = round ?? (how === 'ambush' ? this.tail(q, t!) : this.opening(q, t!)), bd = Math.hypot(p.x - q.x, p.z - q.z)
+      const line = how === 'hold' ? this.lineOf(camp) : Infinity
+      const round = how === 'flank' ? this.swing(q, t!, prey) : null, p = round ?? (how === 'ambush' ? this.tail(q, t!) : this.opening(q, t!, line - t!.rem)), bd = Math.hypot(p.x - q.x, p.z - q.z)
       const ahead = round?.wide ? 0 : clamp(bd / (q.speed + t!.v), 0, 2) * t!.v * (q.air ? 1 : .6)
       const tx = p.x + t!.dx * ahead, tz = p.z + t!.dz * ahead
       // On its way round a block keeps its ranks: whoever breaks out now would run into the front.
@@ -1406,9 +1545,9 @@ export class Battle {
         if (bd > .6) this.take(q, straightRoute(q.x, q.z, tx, tz))
         q.think = .3 + (q.id % 5) * .03
       } else if (direct) {
-        // Straight through it, and out on the other side.
+        // Straight through it, and out on the other side. Whoever holds a tower goes no further than that.
         const l = Math.hypot(tx - q.x, tz - q.z) || 1
-        q.over = 7
+        q.over = clamp(line - t!.rem, .5, 7)
         this.take(q, straightRoute(q.x, q.z, tx + (tx - q.x) / l * q.over, tz + (tz - q.z) / l * q.over))
         q.think = .4 + (q.id % 5) * .03
       } else {
@@ -1419,12 +1558,13 @@ export class Battle {
     }
     if (this.tick % 20 === 0) this.squads.merge(96)
   }
-  /** Where to hit a block: head on or in a flank, wherever nobody else is going already. That way several blocks close in on one at once. */
-  private opening(q: Squad, t: Squad): Point {
+  /** Where to hit a block: head on or in a flank, wherever nobody else is going already. That way several blocks close in on one at once. Those who hold a tower only go for as much of it as has come past. */
+  private opening(q: Squad, t: Squad, past: number): Point {
     const rivals = this.squads.list.filter(o => o !== q && o.side && o.target === t.id && o.mode === 'charge' && (o.rem < q.rem || o.rem === q.rem && o.id < q.id))
     const wide = t.hw > q.hw + .8
     let best: Point = { x: t.x, z: t.z }, bs = Infinity
     for (const [d, lat] of [...(wide ? [[-.3, -t.hw * .5], [-.3, t.hw * .5]] : [[-.3, 0]]), [t.len * .3, -t.hw], [t.len * .3, t.hw], [t.len * .8, -t.hw], [t.len * .8, t.hw]]) {
+      if (d > Math.max(0, past)) continue
       const p = this.squads.place(t, d, lat)
       let s = Math.hypot(p.x - q.x, p.z - q.z) + Math.max(0, d) * .7 - (Math.abs(q.hitD - d) < .5 && q.hitL * lat >= 0 ? 2.5 : 0)
       for (const o of rivals) { const e = this.squads.place(t, o.hitD, o.hitL), need = (q.hw + o.hw) * .95; s += Math.max(0, need - Math.hypot(p.x - e.x, p.z - e.z)) * 3 }
@@ -1598,8 +1738,8 @@ export class Battle {
 
   // ---- bodies meet -----------------------------------------------------------------------------------------------------
 
-  private lightFalls() {
-    if (this.tick % 12) return
+  private lightFalls(now = false) {
+    if (this.tick % 12 && !now) return
     const { boonAtk, boonHp, boonBack, covered, crowd } = this
     boonAtk.fill(0); boonHp.fill(0); boonBack.fill(0); covered.fill(0)
     for (const b of this.buildings) {
@@ -1615,6 +1755,11 @@ export class Battle {
           boonAtk[i] = Math.max(boonAtk[i], s.auraAtk); boonHp[i] = Math.max(boonHp[i], s.auraHp); boonBack[i] = Math.max(boonBack[i], s.auraBack)
         }
       }
+    }
+    const { i: at } = this.ace('tambour')
+    if (this.morale > 0 && at >= 0) for (const layer of [ALLY, ALLY_AIR]) {
+      const n = crowd.around(layer, crowd.x[at], crowd.z[at], ACE_PLANS.tambour.reach)
+      for (let k = 0; k < n; k++) { const i = crowd.found[k]; boonAtk[i] += MORALE.might; boonHp[i] += MORALE.grit }
     }
   }
   private clash(dt: number) {
@@ -1635,7 +1780,7 @@ export class Battle {
   }
   /** Two bodies hit each other until one of them is gone. */
   private trade(a: number, f: number) {
-    const { crowd: c } = this, hero = a === this.hero.i, s = hero ? undefined : this.campOf(a)
+    const { crowd: c } = this, hero = this.solo(a), s = hero ? undefined : this.campOf(a), own = a === this.hero.i ? 'hero' : 'troops'
     const q = this.squads.byId.get(c.squad[f]), cover = q?.cover
     const from = q && !q.air ? this.bearing(q, a, f) : FRONT, skill = hero || !q || q.air ? null : this.edgeAt(a, from), pikes = !!c.def[f].pikes && from === FRONT
     let da = c.atk[a] * (1 + this.boonAtk[a]) * (c.big[f] && s ? s.vsBig : 1) * (c.weakT[f] > 0 ? 1.25 : 1) * (this.drums > 0 && !hero ? DRUMS.might : 1) * (skill ? skill.atk : 1) * (pikes ? PIKES.parry : 1)
@@ -1654,7 +1799,7 @@ export class Battle {
     // One against a crowd: in the crush of a charge the hero is struck by more than the one in front.
     c.hp[a] -= df * (hero ? Math.max(t, .45) : t)
     const { x, z } = c
-    if (sheltered) this.batter(q!, force * t, x[f], z[f], hero ? 'hero' : 'troops')
+    if (sheltered) this.batter(q!, force * t, x[f], z[f], own)
     else {
       c.hp[f] -= force * t
       if (s?.slow) { c.slowT[f] = 1.3; c.slowK[f] = Math.min(c.slowT[f] > 0 ? c.slowK[f] : 1, 1 - s.slow) }
@@ -1664,7 +1809,7 @@ export class Battle {
         if (sprung) this.tally.sprung++
         if (from === BACK) this.tally.behind++
         else if (from === SIDE) this.tally.flanked++
-        this.slay(f, 'clash', 0, 0, hero ? 'hero' : 'troops')
+        this.slay(f, 'clash', 0, 0, own)
       }
     }
     if (s?.sweep) {
@@ -1736,7 +1881,7 @@ export class Battle {
     if (q?.chief) this.tally[q.chief.rank]++
     if (how === 'clash' || how === 'charge') this.tally.byTroops++
     else this.tally.byTowers++
-    this.emit({ k: 'die', x: c.x[i], z: c.z[i], y: d.y ?? 0, a: c.hd[i], kind: d.kind, vx: fx, vz: fz, side: 0, r: d.r, pts: undefined, n: how === 'clash' || how === 'charge' ? 0 : how === 'blast' ? 1 : how === 'fire' ? 2 : 3 })
+    this.emit({ k: 'die', x: c.x[i], z: c.z[i], y: d.y ?? 0, a: c.hd[i], kind: d.kind, vx: fx, vz: fz, side: 0, r: d.r, pts: undefined, n: how === 'clash' || how === 'charge' ? 0 : how === 'blast' ? 1 : how === 'fire' ? 2 : how === 'pit' ? 4 : 3 })
     this.squads.leave(i)
     if (q && q.cover?.kind === 'vehicle' && q.vehicle < 0) { q.cover = null; q.split = 0; q.lead = 0; q.speed = q.def.speed; this.squads.measure(q); this.emit({ k: 'wreck', x: c.x[i], z: c.z[i], a: c.hd[i], kind: d.kind }) }
     if (d.powder) ignite(this, i)
@@ -1758,12 +1903,25 @@ export class Battle {
       c.remove(i)
       return
     }
+    if (c.home[i] < -1) { this.mourn(this.aces.find(a => a.i === i)!); c.remove(i); return }
     this.tally.fallen++
     const hx = c.x[i], hz = c.z[i], layer = c.layer[i], back = (s?.back ?? 0) + this.boonBack[i]
     if (back && this.rng.next() < back) { const b = this.byId(c.home[i]); if (b && s) b.stock++ }
     this.squads.leave(i)
     c.remove(i)
     if (s?.burst) { this.emit({ k: 'burst', x: hx, z: hz, y: d.y ?? 0, r: s.burstR, kind: d.kind }); blast(this, hx, hz, s.burstR, s.burst, 'blast', { air: layer === ALLY_AIR, ground: layer === ALLY, push: 1.2, source: 'troops' }) }
+  }
+
+  /** One of the four has fallen, and what he had going stops at once. */
+  private mourn(a: Ace) {
+    const { x, z } = this.crowd
+    this.tally.aceFalls++
+    this.emit({ k: 'acefall', x: x[a.i], z: z[a.i], kind: a.kind })
+    Object.assign(a, { i: -1, away: this.aceStats(a.kind).train, wait: 0, route: null, job: null, dug: 0 })
+    if (a.kind === 'tambour') this.morale = 0
+    else if (a.kind === 'sergeant') this.drill = 0
+    else if (a.kind === 'engineer') this.golden = 0
+    this.revision++
   }
 
   private wearOff(dt: number) {
@@ -1901,7 +2059,7 @@ export class Battle {
   }
   private sweepUp() {
     const { list } = this.squads
-    this.tally.peakTroops = Math.max(this.tally.peakTroops, this.crowd.count[ALLY] + this.crowd.count[ALLY_AIR] - Number(this.hero.i >= 0))
+    this.tally.peakTroops = Math.max(this.tally.peakTroops, this.crowd.count[ALLY] + this.crowd.count[ALLY_AIR] - Number(this.hero.i >= 0) - this.aces.filter(a => a.i >= 0).length)
     let clear = this.wave
     for (const g of this.queue) clear = Math.min(clear, g.wave)
     this.tally.most = Math.max(this.tally.most, this.crowd.count[FOE] + this.crowd.count[FOE_AIR] + this.crowd.count[ALLY] + this.crowd.count[ALLY_AIR])
@@ -1995,6 +2153,8 @@ export class Battle {
       walls: this.walls.map(w => [w.id, near(w.x), near(w.z), near(w.c), near(w.s), w.grade, near(w.hp), near(w.max)]),
       mines: this.mines.map(m => [m.kind, near(m.x), near(m.z)]),
       purses: this.purses.map(p => ({ ...p })), wait: { focus: near(this.wait.focus), drums: near(this.wait.drums), militia: near(this.wait.militia) },
+      ...(this.aces.some(a => a.hired) ? { aces: this.aces.filter(a => a.hired).map(a => ({ kind: a.kind, hp: near(a.i < 0 ? 0 : this.crowd.hp[a.i]), away: near(a.away), wait: near(a.wait), ...(a.manual ? { manual: true } : {}) })) } : {}),
+      ...(this.pits.length ? { pits: this.pits.map(p => [near(p.x), near(p.z), near(p.room), p.whole] as [number, number, number, number]) } : {}),
     }
   }
   static unpack(level: LevelDef, o: Saved): Battle {
@@ -2018,6 +2178,15 @@ export class Battle {
     }
     for (const [id, x, z, c, s, grade, hp, max] of o.walls) { b.walls.push({ id, x, z, c, s, grade, hp, max, hurt: 9, push: 1 }); b.seq = Math.max(b.seq, id + 1) }
     for (const [kind, x, z] of o.mines) b.mines.push({ id: b.seq++, kind, x, z, arm: 0, fuse: -1 })
+    for (const [x, z, room, whole] of o.pits ?? []) b.pits.push({ id: b.seq++, x, z, room, whole, open: 0, laid: b.clock })
+    for (const { kind, hp, away, wait, manual } of o.aces ?? []) {
+      const a = b.ace(kind)
+      Object.assign(a, { hired: true, manual: !!manual, away })
+      if (hp <= 0 || !b.tent) continue
+      b.callAce(a)
+      a.wait = wait
+      if (a.i >= 0) b.crowd.hp[a.i] = hp
+    }
     b.rebuildWalls()
     b.refreshWays()
     b.hero.max = HERO.hp * (1 + .4 * (o.studies['hero-life'] ?? 0))

@@ -275,6 +275,13 @@ test('everything in the shop can be held over the ground and put back', async ({
     for (const ware of await game.locator('[data-ware]').all()) {
       const name = (await ware.getAttribute('data-ware'))!
       await ware.click()
+      // The command tent has to be learnt first, even on a free field.
+      if (name === 'tent') {
+        await expect(ware).toHaveAttribute('data-locked')
+        await expect(game.locator('.hr-toast')).toContainText('去大学解锁')
+        await expect(game).not.toHaveAttribute('data-tool')
+        continue
+      }
       await expect(game, name).toHaveAttribute('data-tool', /./)
       for (const x of [.4, .6]) {
         await page.mouse.move(box.x + box.width * x, box.y + box.height * .45)

@@ -1,21 +1,22 @@
 // What stands around the battlefield: the buttons to build with, the panel of whatever is selected, and the numbers on top.
 import { useEffect, useReducer, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Locale } from '../../../shared/types'
+import { ACES, ACE_PLANS } from './aces'
 import { AUTO_MODES, type AutoMode } from './autopilot'
 import type { Battle, Building, Phase, WallPiece } from './engine'
 import { Glyph, type GlyphName } from './icons'
 import { faceAt, lookOf, onShot, shotOf } from './portraits'
 import {
-  CAMPS, LABS, LIMITS, MAX_LEVEL, MINES, MINE_PLANS, RESEARCH_BY_ID, SKILL_RANKS, TOWERS, WALLS, WALL_PLANS, CAMP_PLANS, TOWER_PLANS, campStats, heroKit, isCamp, isLab, isTower, labNeed, planOf, researchCost, researchTime,
+  CAMPS, HALLS, LABS, LIMITS, MAX_LEVEL, MINES, MINE_PLANS, RESEARCH_BY_ID, SKILL_RANKS, TOWERS, WALLS, WALL_PLANS, CAMP_PLANS, TOWER_PLANS, campStats, heroKit, isCamp, isHall, isLab, isTower, labNeed, planOf, researchCost, researchTime,
   skillCost, studyPace, topLevel, towerStats, type BuildKind, type CampKind, type Mine, type Research, type TowerKind, type Wall,
 } from './tech'
 import { COMMANDS, COMMAND_PLANS, STANCES, STANCE_PLANS, commandLast, type Command, type Stance } from './tactics'
-import { AUTO, CALLED, SAY, TEXT, campFacts, reaches, towerFacts, type Fact } from './text'
-import type { Text } from './types'
+import { AUTO, CALLED, FEATS, SAY, TEXT, campFacts, reaches, tentFacts, towerFacts, type Fact } from './text'
+import type { AceKind, Text } from './types'
 import { UNITS } from './units'
 
 export type Say = (t: Text) => string
-export type Tool = { do: 'build'; kind: BuildKind } | { do: 'wall'; wall: Wall } | { do: 'mine'; mine: Mine } | { do: 'order'; command: Command } | { do: 'flag'; id: number }
+export type Tool = { do: 'build'; kind: BuildKind } | { do: 'wall'; wall: Wall } | { do: 'mine'; mine: Mine } | { do: 'order'; command: Command } | { do: 'flag'; id: number } | { do: 'feat'; kind: AceKind }
 export const sameTool = (a: Tool | null, b: Tool | null) => JSON.stringify(a) === JSON.stringify(b)
 
 export interface Ui {
@@ -41,6 +42,8 @@ export interface Ui {
   closest: number
   /** The commands known here: how far each has recovered, seconds until it has, and seconds it still goes on. */
   orders: { k: Command; ready: number; wait: number; live: number }[]
+  /** The specialists that have been called: seconds until the next one is trained, how far each has recovered, seconds until it has, and how much of the skill is left. */
+  aces: { k: AceKind; hp: number; away: number; ready: number; wait: number; live: number; manual: boolean; busy: boolean }[]
   mouths: number
   fed: number
   raids: { gate: number; left: number; place: Text }[]
@@ -55,13 +58,16 @@ function going(b: Battle, k: Command) {
   for (const q of b.squads.list) if (q.levy && q.count) left = Math.max(left, q.levy)
   return left
 }
+/** How much of a specialist's skill is left, from 1 down to 0. */
+function lasting(b: Battle, k: AceKind) { const left = k === 'tambour' ? b.morale : k === 'sergeant' ? b.drill : k === 'engineer' ? b.golden : 0; return left > 0 ? Math.min(1, left / b.aceStats(k).last) : 0 }
 export function look(b: Battle): Ui {
   const { count } = b.crowd, h = b.hero
   return {
     phase: b.phase, gold: Math.floor(b.gold), core: Math.ceil(b.core.hp), coreMax: Math.round(b.core.max), wave: b.wave, nextIn: b.nextIn, bonus: b.callBonus(), clock: b.clock,
-    foes: count[0] + count[2], allies: count[1] + count[3] - (h.i >= 0 ? 1 : 0) + b.buildings.reduce((n, o) => n + o.stock + o.out, 0), slain: b.tally.slain,
+    foes: count[0] + count[2], allies: count[1] + count[3] - (h.i >= 0 ? 1 : 0) - b.aces.filter(a => a.i >= 0).length + b.buildings.reduce((n, o) => n + o.stock + o.out, 0), slain: b.tally.slain,
     hero: { hp: h.i >= 0 ? b.crowd.hp[h.i] : 0, max: h.max, away: h.away, busy: h.work.length, kit: heroKit(b.studies) }, walls: b.walls.length, mines: b.mines.length,
     horn: b.horn, owed: b.purses.reduce((n, p) => n + p.gold, 0), cracks: b.core.cracks, closest: b.closest, orders: COMMANDS.filter(k => b.can(k)).map(k => ({ k, ready: b.readiness(k), wait: b.wait[k], live: going(b, k) })),
+    aces: b.aces.filter(a => a.hired).map(a => ({ k: a.kind, hp: a.i >= 0 ? b.crowd.hp[a.i] / b.crowd.maxHp[a.i] : 0, away: a.i >= 0 ? 0 : Math.max(0, a.away), ready: a.i < 0 ? 0 : 1 - a.wait / b.aceStats(a.kind).wait, wait: a.wait, live: lasting(b, a.kind), manual: a.manual, busy: !!a.job })),
     mouths: b.mouths, fed: b.fed, raids: b.raids.map(r => ({ ...r, place: placeOf(b, r.gate) })),
   }
 }
@@ -95,7 +101,7 @@ export function wares(b: Battle, tab: Tab): Ware[] {
   const sky = (k: CampKind) => !!UNITS[CAMP_PLANS[k].base(1).unit].air
   switch (tab) {
     case 'towers': return TOWERS.flatMap(house)
-    case 'camps': return CAMPS.filter(k => !sky(k)).flatMap(house)
+    case 'camps': return [...CAMPS.filter(k => !sky(k)), ...HALLS].flatMap(house)
     case 'sky': return CAMPS.filter(sky).flatMap(house)
     case 'labs': return LABS.flatMap(house)
     default: return [
@@ -157,7 +163,9 @@ function factsOf(b: Battle, o: Building, level: number, spec: number, skills: re
 
 export interface Acts { upgrade(id: number, calling?: number): void; train(id: number, skill: number): void; sell(id: number): void; study(id: number, topic: string): void; callOff(id: number, place: number): void; raze(id: number): void; close(): void
   /** Standing orders for one camp or for all of them, and its flag: planted by hand, or taken back. */
-  order(id: number, stance: Stance): void; orderAll(stance: Stance): void; flag(id: number, on: boolean): void }
+  order(id: number, stance: Stance): void; orderAll(stance: Stance): void; flag(id: number, on: boolean): void
+  /** Calls a specialist to the tent, and takes one by the hand or leaves them to themselves again. */
+  hire(kind: AceKind): void; lead(kind: AceKind, manual: boolean): void }
 
 export function BuildingPanel({ battle: b, ui, building: o, point, L, acts }: { battle: Battle; ui: Ui; building: Building; /** The button the lesson is talking about. */ point?: string; L: Say; acts: Acts }) {
   const [calling, setCalling] = useState(0), [skill, setSkill] = useState(-1), [sure, setSure] = useState(false)
@@ -176,7 +184,9 @@ export function BuildingPanel({ battle: b, ui, building: o, point, L, acts }: { 
       {o.camp && <CampState b={b} o={o} L={L} />}
       {standing}
       {isLab(o.kind) && <LabState battle={b} lab={o} L={L} acts={acts} />}
+      {isHall(o.kind) && <Court battle={b} ui={ui} L={L} acts={acts} />}
       {plan && <Facts now={now} then={then} L={L} />}
+      {isHall(o.kind) && <Facts now={tentFacts(o.level)} then={grown ? undefined : tentFacts(o.level + 1)} L={L} />}
       {fork && plan && <div className="hr-callings" role="group" aria-label={L(TEXT.choose)}><h3>{L(TEXT.choose)}</h3>{plan.callings.map((c, i) => <button key={c.name.zh} type="button" aria-pressed={calling === i + 1} onClick={() => setCalling(i + 1)}>
         <Face name={bodyOf(o, 5, i + 1)} /><strong>{L(c.name)}</strong><small>{L(c.about)}</small></button>)}</div>}
       {!grown && <button type="button" className="hr-main" data-act="upgrade" disabled={fork && !calling} data-poor={ui.gold < price || undefined} onClick={() => { acts.upgrade(o.id, calling); setCalling(0) }}>
@@ -220,6 +230,24 @@ function Standing({ b, o, L, acts, point }: { b: Battle; o: Building; L: Say; ac
     </div>}
     {b.mouths > b.fed && <p className="hr-short"><Glyph name="food" size={16} />{L(SAY.hungry(b.fed, Math.round((1 - b.rations) * 100)))}</p>}
   </section>
+}
+/** Whether a specialist acts alone or is led by the player. */
+function Lead({ kind, manual, L, onLead }: { kind: AceKind; manual: boolean; L: Say; onLead(kind: AceKind, manual: boolean): void }) {
+  return <div className="hr-lead2" role="radiogroup" aria-label={L(UNITS[kind].name)}>{[false, true].map(m => <button key={String(m)} type="button" role="radio" data-lead={m ? 'hand' : 'auto'} aria-checked={m === manual} onClick={() => onLead(kind, m)}>
+    <Glyph name={m ? 'hand' : 'robot'} size={15} />{L(m ? TEXT.lead1 : TEXT.free1)}</button>)}</div>
+}
+/** The four who live in the command tent: who can still be called, who is on the way, and who leads those in the field. */
+function Court({ battle: b, ui, L, acts }: { battle: Battle; ui: Ui; L: Say; acts: Acts }) {
+  return <section className="hr-court"><p className="hr-quiet">{L(TEXT.court)}</p><ul className="hr-skills">{ACES.map(k => {
+    const a = b.ace(k), p = ACE_PLANS[k], { train } = b.aceStats(k), { name } = UNITS[k]
+    return <li key={k} data-ace={k} style={tinted(p.tint)}><Face name={k} />
+      <div><strong>{L(name)}<em>{L(p.skill)}</em></strong><small>{L(p.about)}</small>
+        {a.hired && a.i < 0 && <Meter share={1 - a.away / train} />}
+        {a.hired && a.i >= 0 && <Lead kind={k} manual={a.manual} L={L} onLead={acts.lead} />}</div>
+      {!a.hired ? <button type="button" data-hire={k} aria-label={`${L(TEXT.hire)} ${L(name)} · ${p.cost}`} data-poor={ui.gold < p.cost || undefined} onClick={() => acts.hire(k)}><Cost gold={p.cost} poor={ui.gold < p.cost} /><small>{L(TEXT.hire)}</small></button>
+        : a.i < 0 ? <span className="hr-need"><Glyph name="clock" size={14} />{Math.ceil(a.away)}{L(TEXT.seconds)}</span> : <span className="hr-done"><Glyph name="check" size={16} /></span>}
+    </li>
+  })}</ul></section>
 }
 /** What a lab is busy with, and what waits its turn. A tap on something in the line calls it off. */
 function LabState({ battle: b, lab, L, acts }: { battle: Battle; lab: Building; L: Say; acts: Acts }) {
@@ -287,6 +315,32 @@ export function Orders({ battle: b, ui, tool, point, L, onOrder, onHint }: { bat
       onClick={() => onOrder(k)} onPointerEnter={e => { if (e.pointerType === 'mouse') onHint(k) }} onPointerLeave={() => onHint(null)}>
       <Glyph name={k} size={27} />{full ? <span>{L(CALLED[k])}</span> : <b>{Math.ceil(wait)}</b>}<kbd>{ORDER_KEYS[k].toUpperCase()}</kbd></button>
   })}</div>
+}
+// ---- the specialists ---------------------------------------------------------------------------------------------------
+
+export const ACE_KEYS: Record<AceKind, string> = { sapper: 'j', tambour: 'k', sergeant: 'l', engineer: 'n' }
+export const ACE_SIGNS: Record<AceKind, GlyphName> = { sapper: 'spade', tambour: 'rally', sergeant: 'whistle', engineer: 'gear' }
+/** Their portraits. A tap picks one, another uses the skill; the ring fills up while they rest. */
+export function Aces({ battle: b, ui, picked, tool, L, onAce, onHint }: { battle: Battle; ui: Ui; picked?: AceKind; tool: Tool | null; L: Say; onAce(k: AceKind): void; onHint(k: AceKind | null): void }) {
+  const level = b.tent?.level ?? 1
+  return <div className="hr-aces" role="group" aria-label={L(TEXT.aces)}>{ui.aces.map(({ k, hp, away, ready, wait, live, manual, busy }) => {
+    const full = ready >= 1 && !busy, left = away || wait
+    return <button key={k} type="button" className="hr-ace" data-ace={k} data-ready={full || undefined} data-live={live > 0 || undefined} data-away={away > 0 || undefined} data-manual={manual || undefined} aria-pressed={picked === k || tool?.do === 'feat' && tool.kind === k}
+      style={{ ...tinted(ACE_PLANS[k].tint), '--ready': away ? 1 - away / b.aceStats(k).train : ready, '--live': live, '--hp': hp } as CSSProperties} aria-label={`${L(UNITS[k].name)} · ${L(ACE_PLANS[k].skill)}${left ? ` · ${Math.ceil(left)}${L(TEXT.seconds)}` : ''}`} aria-keyshortcuts={ACE_KEYS[k].toUpperCase()}
+      onClick={() => onAce(k)} onPointerEnter={e => { if (e.pointerType === 'mouse') onHint(k) }} onPointerLeave={() => onHint(null)}>
+      <Face name={lookOf(k, level)} />{full ? <span>{L(FEATS[k])}</span> : <b>{busy ? <Glyph name="spade" size={15} /> : Math.ceil(left)}</b>}<i className="hr-life" aria-hidden="true" />{manual && <Glyph name="hand" size={14} />}<kbd>{ACE_KEYS[k].toUpperCase()}</kbd></button>
+  })}</div>
+}
+/** One line about whoever is picked: who leads them, and the skill. The field stays free, for they are sent about on it. */
+export function AceCard({ battle: b, ui, kind: k, L, onLead, onFeat, onClose }: { battle: Battle; ui: Ui; kind: AceKind; L: Say; onLead(kind: AceKind, manual: boolean): void; onFeat(k: AceKind): void; onClose(): void }) {
+  const a = ui.aces.find(o => o.k === k), p = ACE_PLANS[k]
+  if (!a) return null
+  const rests = a.away || a.wait, full = !rests && !a.busy
+  return <div className="hr-aim hr-acecard" data-tone="idle" data-ace={k} role="group" aria-label={L(UNITS[k].name)} style={tinted(p.tint)}><Face name={lookOf(k, b.tent?.level ?? 1)} />
+    <span><strong>{L(UNITS[k].name)}</strong>{L(a.away ? SAY.inside(Math.ceil(a.away)) : a.manual ? TEXT.byHand : p.about)}</span>
+    <Lead kind={k} manual={a.manual} L={L} onLead={onLead} />
+    <button type="button" className="hr-yes hr-feat" data-act="feat" disabled={!full} onClick={() => onFeat(k)} title={`${L(p.skill)} (${ACE_KEYS[k].toUpperCase()})`}><Glyph name={ACE_SIGNS[k]} size={20} />{full ? L(p.skill) : a.busy ? L(TEXT.digs) : `${Math.ceil(rests)}${L(TEXT.seconds)}`}</button>
+    <button type="button" className="hr-round" data-act="cancel" onClick={onClose} aria-label={L(TEXT.close)} title={L(TEXT.close) + ' (Esc)'}><Glyph name="close" size={16} /></button></div>
 }
 /** A raid that the scouts have seen: where it will come through, and how soon. */
 export function RaidBell({ ui, L, onLook }: { ui: Ui; L: Say; onLook(gate: number): void }) {

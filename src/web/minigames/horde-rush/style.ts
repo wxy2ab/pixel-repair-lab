@@ -20,10 +20,16 @@ function finish(shader: THREE.WebGLProgramParametersWithUniforms, rim: { value: 
 outgoingLight += uRim * rimK * rimK * rimK * (0.4 + 0.6 * clamp(normal.y, 0.0, 1.0)) * (1.0 - vGlow);
 #include <opaque_fragment>`)
 }
-/** Buildings, scenery and everything else that stands still. */
-export function stillMaterial(rim: { value: THREE.Color }) {
+/** Buildings, scenery and everything else that stands still. With `gild` it turns to gold: how far, and where the glint is that runs over it. */
+export function stillMaterial(rim: { value: THREE.Color }, gild = { value: new THREE.Vector2() }) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true })
-  mat.onBeforeCompile = s => finish(s, rim)
+  mat.onBeforeCompile = s => {
+    finish(s, rim)
+    s.uniforms.uGild = gild
+    s.fragmentShader = 'uniform vec2 uGild;\n' + s.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.53, 0.05) * (0.42 + 1.1 * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), uGild.x);')
+      .replace('#include <opaque_fragment>', 'outgoingLight += vec3(1.0, 0.7, 0.2) * uGild.x * (0.06 + 0.7 * smoothstep(0.88, 1.0, sin((vViewPosition.x - vViewPosition.y) * 0.5 + uGild.y)));\n#include <opaque_fragment>')
+  }
   mat.customProgramCacheKey = () => 'hr-still'
   return mat
 }
@@ -48,20 +54,25 @@ void placed(inout vec3 p, inout vec3 n) {
   p += iPos.xyz;
 }
 `
+/** Puts every copy of a still model in its place, in its own tint. */
+function place(s: THREE.WebGLProgramParametersWithUniforms, time: { value: number }, sway: { value: number }) {
+  s.uniforms.uTime = time
+  s.uniforms.uSway = sway
+  s.vertexShader = PLACED + s.vertexShader
+    .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normal;\nvec3 posed = position;\nplaced(posed, objectNormal);')
+    .replace('#include <begin_vertex>', 'vec3 transformed = posed;')
+    .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= iTint.rgb;')
+}
 /** Many copies of a still model: trees, shields, walls, arrows. `sway` lets the wind move it; `cap` settles on whatever faces the sky, as snow or moss does. */
 export function propMaterial(rim: { value: THREE.Color }, time: { value: number }, sway = 0, cap?: { color: string; amount: number }) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), uSway = { value: sway }
   const uCap = { value: cap ? new THREE.Vector4(...new THREE.Color(cap.color).toArray(), cap.amount) : new THREE.Vector4(0, 0, 0, 0) }
   mat.onBeforeCompile = s => {
     finish(s, rim)
-    s.uniforms.uTime = time
-    s.uniforms.uSway = uSway
+    place(s, time, uSway)
     s.uniforms.uCap = uCap
     s.fragmentShader = 'uniform vec4 uCap;\nvarying float vUp;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uCap.rgb, uCap.a * smoothstep(0.5, 0.78, vUp));')
-    s.vertexShader = 'varying float vUp;\n' + PLACED + s.vertexShader
-      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normal;\nvec3 posed = position;\nplaced(posed, objectNormal);\nvUp = objectNormal.y;')
-      .replace('#include <begin_vertex>', 'vec3 transformed = posed;')
-      .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= iTint.rgb;\nvGlow = max(vGlow, iTint.a);')
+    s.vertexShader = 'varying float vUp;\n' + s.vertexShader.replace('placed(posed, objectNormal);', 'placed(posed, objectNormal);\nvUp = objectNormal.y;').replace('vGlow = aGlow;', 'vGlow = max(aGlow, iTint.a);')
   }
   mat.customProgramCacheKey = () => 'hr-prop'
   return mat
@@ -98,6 +109,7 @@ export const GAITS: Record<UnitKind, Gait> = {
   arcknight: run(3.4, { leg: 0, arm: .05, bob: .17, roll: .02, lean: .05, gallop: .8 }),
   balloon: run(3, { leg: 0, arm: 0, bob: .22, roll: .07, lean: .05 }), eagle: run(2.4, { leg: 0, arm: 0, bob: .2, roll: .08, lean: .12, flap: .8 }),
   griffin: run(3.6, { leg: 0, arm: 0, bob: .3, roll: .06, lean: .08, flap: .62, gallop: .2 }), hero: run(1.9, { arm: .55, bob: .08, lean: .2 }),
+  sapper: run(1.6, { arm: .5, bob: .1, roll: .06, lean: .22 }), tambour: run(1.75, { leg: .7, arm: .3, bob: .09, roll: .1, lean: .02 }), sergeant: run(1.7, { leg: .95, arm: .8, bob: .06, roll: .02, lean: .02 }), engineer: run(1.65, { arm: .45, bob: .08, roll: .05, lean: .1 }),
 }
 
 const TURNS = /* glsl */`
@@ -114,7 +126,7 @@ uniform vec4 uGait;
 uniform vec4 uGait2;
 uniform float uBoth;
 ` + TURNS + /* glsl */`
-// iAct: phase of the run, how hard it runs, swing of a blow (below zero while a giant raises its arms for one), tumble. iLook: tint, and size plus eight times the level whose kit it wears. uGait: legs, arms, bounce, roll. uGait2: lean, wings, gallop, height.
+// iAct: phase of the run, how hard it runs, swing of a blow (below zero while a giant raises its arms for one), tumble: how far it has fallen over backwards or forwards, or to one side when a hundred is added. iLook: tint, and size plus eight times the level whose kit it wears. uGait: legs, arms, bounce, roll. uGait2: lean, wings, gallop, height.
 void runner(inout vec3 p, inout vec3 n) {
   float kit = floor(aLimb.w / 32.0), level = floor(iLook.w / 8.0), size = iLook.w - level * 8.0;
   float ph = iAct.x, on = iAct.y, hit = iAct.z, code = aLimb.w - kit * 32.0, side = aLimb.x < 0.0 ? -1.0 : 1.0;
@@ -142,17 +154,51 @@ void runner(inout vec3 p, inout vec3 n) {
   rx(p, n, uGait2.x * on + (hit < 0.0 ? hit * 0.13 : -hit * 0.18) + (uGait2.z > 0.4 ? cos(ph) * 0.1 * on : 0.0));
   rz(p, n, sin(ph) * uGait.w * on);
   p.y += beat * uGait.z * on;
-  if (iAct.w != 0.0) { p.y -= uGait2.w * 0.5; rx(p, n, iAct.w); p.y += uGait2.w * 0.5; }
+  if (iAct.w != 0.0) { p.y -= uGait2.w * 0.5; if (iAct.w > 60.0) rz(p, n, iAct.w - 100.0); else rx(p, n, iAct.w); p.y += uGait2.w * 0.5; }
   ry(p, n, iPos.w);
   p = p * size + iPos.xyz;
 }
 `
-/** A copy of the look for one kind of runner. Every kind shares one program; only the gait numbers differ. */
-export function crowdMaterial(gait: Gait, height: number, rim: { value: THREE.Color }) {
+/** What tells the fallen from the living: up to 1 their colours go, and from there to 2 they fade away. They cover fewer and fewer of the samples of each pixel, or fewer pixels where there is only one sample to each, so that nobody has to be sorted by distance. */
+const GONE = /* glsl */`
+float ash = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.96, 0.98, 1.03) * (0.1 + ash * 0.46), min(vGone, 1.0));
+if (vGone > 1.0) {
+  float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+#ifdef ALPHA_TO_COVERAGE
+  diffuseColor.a = 2.0 - vGone + (grain - 0.5) * 0.24;
+  if (diffuseColor.a < 0.01) discard;
+#else
+  if (grain < vGone - 1.0) discard;
+#endif
+}
+`
+/** `smooth` tells whether each pixel has several samples. */
+function fading(mat: THREE.MeshLambertMaterial, smooth: boolean) {
+  mat.alphaToCoverage = smooth
+  // How much of a pixel they cover says it all. The picture itself stays opaque, or the page behind it would shine through.
+  return Object.assign(mat, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor })
+}
+function fade(s: THREE.WebGLProgramParametersWithUniforms) {
+  s.vertexShader = 'attribute float iGone;\nvarying float vGone;\n' + s.vertexShader.replace('vGlow = aGlow;', 'vGlow = aGlow * (1.0 - min(iGone, 1.0));\nvGone = iGone;')
+  s.fragmentShader = 'varying float vGone;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + GONE)
+}
+/** The rough trace that is left of somebody, and shields lying about: placed and tinted like any other still model. */
+export const TRACE = [...PROP, ['iGone', 1]] as const
+export function traceMaterial(rim: { value: THREE.Color }, smooth: boolean) {
+  const mat = fading(new THREE.MeshLambertMaterial({ vertexColors: true }), smooth), still = { value: 0 }
+  mat.onBeforeCompile = s => { finish(s, rim); fade(s); place(s, still, still) }
+  mat.customProgramCacheKey = () => 'hr-trace'
+  return mat
+}
+/** A copy of the look for one kind of runner. Every kind shares one program, and the fallen another; only the gait numbers differ. `smooth` tells whether each pixel has several samples. */
+export function crowdMaterial(gait: Gait, height: number, rim: { value: THREE.Color }, fallen = false, smooth = false) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true })
+  if (fallen) fading(mat, smooth)
   const uGait = { value: new THREE.Vector4(gait.leg, gait.arm, gait.bob, gait.roll) }, uGait2 = { value: new THREE.Vector4(gait.lean, gait.flap, gait.gallop ?? 0, height) }, uBoth = { value: gait.both ? 1 : 0 }
   mat.onBeforeCompile = s => {
     finish(s, rim)
+    if (fallen) fade(s)
     s.uniforms.uGait = uGait
     s.uniforms.uGait2 = uGait2
     s.uniforms.uBoth = uBoth
@@ -161,7 +207,7 @@ export function crowdMaterial(gait: Gait, height: number, rim: { value: THREE.Co
       .replace('#include <begin_vertex>', 'vec3 transformed = posed;')
       .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= iLook.rgb;')
   }
-  mat.customProgramCacheKey = () => 'hr-crowd'
+  mat.customProgramCacheKey = () => (fallen ? 'hr-fallen' : 'hr-crowd')
   return mat
 }
 

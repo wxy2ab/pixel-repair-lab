@@ -24,7 +24,7 @@ const FOES: Record<FoeKind, Omit<UnitDef, 'kind' | 'side'>> = {
     hp: 30, atk: 20, speed: 6, r: .52, mass: 3, siege: 9, core: 7, bounty: 2.6, gapF: 1.24, gapR: 1.7, height: 1.4 },
   brute: { name: T('重甲蛮兵', 'Iron brute'), about: T('披着厚甲的大块头步兵，会顶着城墙硬砸。', 'A thick-armoured bruiser that hammers on walls.'),
     hp: 62, atk: 24, speed: 3.2, r: .5, mass: 4, siege: 20, core: 10, bounty: 4.4, breaker: true, gapF: 1.18, gapR: 1.3, height: 1.5 },
-  drummer: { name: T('战鼓手', 'War drummer'), about: T('鼓声一响，周围的敌军跑得更快、打得更狠。', 'Its drum makes everyone around it run faster and hit harder.'),
+  drummer: { name: T('魔鼓手', 'Horde drummer'), about: T('鼓声一响，周围的敌军跑得更快、打得更狠。', 'Its drum makes everyone around it run faster and hit harder.'),
     hp: 70, atk: 10, speed: 3.6, r: .5, mass: 4, siege: 4, core: 8, bounty: 5, wild: true, gapF: 1.5, gapR: 1.6, height: 1.65 },
   necromancer: { name: T('亡灵法师', 'Necromancer'), about: T('走一路，从地里拉起一路骷髅兵。先放倒它，骷髅才会断。', 'Pulls skeletons out of the ground all along the way. They only stop when it falls.'),
     hp: 90, atk: 18, speed: 3, r: .44, mass: 2.4, siege: 4, core: 12, bounty: 9, wild: true, gapF: 1, gapR: 1.1, height: 1.9 },
@@ -75,6 +75,14 @@ const ALLIES: Record<AllyKind, Omit<UnitDef, 'kind' | 'side'>> = {
     air: true, hp: 180, atk: 60, speed: 6.4, r: .85, mass: 10, siege: 0, core: 0, bounty: 0, big: true, gapF: 2.3, gapR: 2.4, height: 1.8, y: 5.8 },
   hero: { name: T('守核英雄', 'Core warden'), about: T('会打飞兵，会筑墙，会埋雷。别站在冲锋的路上。', 'Shoots flyers, raises walls and lays mines. Keep out of the charge.'),
     hp: 320, atk: 60, speed: 6.2, r: .45, mass: 30, siege: 0, core: 0, bounty: 0, gapF: 1, gapR: 1, height: 1.5 },
+  sapper: { name: T('陷阱工兵', 'Trap sapper'), about: T('扛着铁锹溜到敌军路上，挖好大坑就跑。', 'Slips out to the horde\'s road with a spade, digs a pit and runs.'),
+    hp: 260, atk: 28, speed: 6, r: .42, mass: 20, siege: 0, core: 0, bounty: 0, gapF: 1, gapR: 1, height: 1.35 },
+  tambour: { name: T('战鼓手', 'War drummer'), about: T('背着大鼓跟在队伍后面，鼓声一起，身边的士兵越战越勇。', 'Follows the troops with a great drum. When it rolls, those around it fight like lions.'),
+    hp: 360, atk: 32, speed: 5.4, r: .5, mass: 24, siege: 0, core: 0, bounty: 0, gapF: 1, gapR: 1, height: 1.65 },
+  sergeant: { name: T('教官', 'Drill sergeant'), about: T('嗓门最大的老兵，守在兵营中间，一声哨响，新兵出得飞快。', 'An old soldier with the loudest voice of all. One blow of the whistle, and recruits come out at the double.'),
+    hp: 360, atk: 44, speed: 5.4, r: .44, mass: 24, siege: 0, core: 0, bounty: 0, gapF: 1, gapR: 1, height: 1.55 },
+  engineer: { name: T('工程师', 'Engineer'), about: T('守在塔群里，把每座塔调到最好的状态。', 'Stays among the towers and tunes every one of them to perfection.'),
+    hp: 260, atk: 28, speed: 5.4, r: .42, mass: 20, siege: 0, core: 0, bounty: 0, gapF: 1, gapR: 1, height: 1.45 },
 }
 
 export const UNITS = Object.fromEntries([

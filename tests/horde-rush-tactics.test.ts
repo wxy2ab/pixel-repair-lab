@@ -152,21 +152,58 @@ test('pikes break a charge, and the troops that come from the side or from behin
   assert.ok(clash(crowd, 'charge', false).worth > charge * 1.5)
 })
 
-test('troops with orders to hold stand under a tower until the horde is close, and go back afterwards', () => {
-  const b = alone(field([{ kind: 'grunt', count: 60 }], { prep: 25, commands: [] }, 12)), tower = raise(b, 'arrow', .6, 6), camp = raise(b, 'barracks', .72, 10)
-  assert.ok(b.order(camp.id, 'hold'))
-  assert.equal(b.stanceOf(camp), 'hold')
-  run(b, 24)
-  const { post } = camp
-  assert.ok(post && Math.hypot(post.x - tower.x, post.z - tower.z) < tower.tower!.range + 2, `they wait ${post && Math.hypot(post.x - tower.x, post.z - tower.z).toFixed(1)} m from the tower`)
-  let out = 0
-  assert.ok(run(b, 90, () => {
-    const foe = b.squads.list.filter(q => !q.side && q.count).reduce((m, q) => Math.min(m, Math.hypot(q.x - post.x, q.z - post.z)), 1e9)
-    for (const i of bodies(b, ALLY)) if (foe > 40) out = Math.max(out, Math.hypot(b.crowd.x[i] - post.x, b.crowd.z[i] - post.z))
-    return b.tally.byTroops > 10
-  }), 'they fight in the end')
-  assert.ok(out < 16, `nobody runs ahead: ${out.toFixed(1)} m`)
-  assert.ok(b.tally.guarded > 0, 'in the cover of the tower')
+test('troops with orders to hold wait behind a tower, start when the horde has come past it, and never run out before it', () => {
+  for (const level of [12, 22, 27, 33]) {
+    const b = alone(field([], { prep: 25, gap: 400, commands: [], waves: [wave(...[0, 9, 18].map(at => ({ kind: 'grunt' as const, count: 60, at }))), wave({ kind: 'grunt', count: 1 })] }, level)), tower = raise(b, 'arrow', .6, 6), camp = raise(b, 'barracks', .72, 10)
+    assert.ok(b.order(camp.id, 'hold'))
+    assert.equal(b.stanceOf(camp), 'hold')
+    run(b, 24)
+    const post = camp.post!, road = b.roads.reduce((m, r) => (nearestOn(r, post.x, post.z).distance < nearestOn(m, post.x, post.z).distance ? r : m)), along = (x: number, z: number) => nearestOn(road, x, z).index, line = along(tower.x, tower.z)
+    assert.ok(post.pass && Math.abs(along(post.pass.x, post.pass.z) - line) < 2, `level ${level}: they know which tower they hold`)
+    const waiting = bodies(b, ALLY).map(i => along(b.crowd.x[i], b.crowd.z[i]) - line)
+    assert.ok(waiting.length > 10 && Math.min(...waiting) > .5 && Math.min(...waiting) < 13, `level ${level}: the first of them stands ${Math.min(...waiting)} m behind the tower`)
+    let early = 0, ahead = 0, fights = 0
+    assert.ok(run(b, 150, () => {
+      b.core.hp = b.core.max
+      const foes = b.squads.list.filter(q => !q.side && q.count), front = Math.max(-1e9, ...foes.map(q => along(q.x, q.z)))
+      // Everybody who is out of the door, but not those who have only just left it.
+      for (const q of b.squads.list) if (q.side && q.count && q.mode === 'charge') {
+        fights++
+        if (front < line - 1.5 && !b.tally.byTroops) early++
+        for (const i of q.slots) if (i >= 0) ahead = Math.max(ahead, line - along(b.crowd.x[i], b.crowd.z[i]))
+      }
+      return b.wave > 0 && !b.queue.length && !foes.length
+    }), `level ${level}`)
+    assert.ok(fights > 0 && b.tally.byTroops > 5, `level ${level}: they fight in the end, and strike down ${b.tally.byTroops}`)
+    assert.equal(early, 0, `level ${level}: nobody starts before the horde has come past the tower`)
+    assert.ok(ahead < 6, `level ${level}: somebody ran ${ahead} m out before the tower`)
+    assert.ok(b.tally.guarded > b.tally.byTroops * .5, `level ${level}: ${b.tally.guarded} of ${b.tally.byTroops} in the cover of the tower`)
+    run(b, 25)
+    assert.ok(resting(b, camp.id) >= 1 && b.squads.list.every(q => !q.side || !q.count || q.mode === 'muster' || q.mode === 'march'), `level ${level}: they fall in again`)
+  }
+})
+
+test('several camps on hold spread over the towers, and a flag names the tower before it, wherever roads join', () => {
+  for (const level of [12, 22, 27, 33, 41]) {
+    const b = alone(field([], { prep: 300, commands: [], waves: [wave({ kind: 'grunt', count: 1 })] }, level))
+    for (const at of [.45, .58, .71]) raise(b, 'arrow', at, 5)
+    const camps = [.55, .65, .75].map(at => raise(b, 'barracks', at, 9))
+    b.orderAll('hold')
+    run(b, 30)
+    // The buildings may have moved the road.
+    const [road] = b.roads, along = (p: { x: number; z: number }) => nearestOn(road, p.x, p.z).index, first = along(b.buildings.find(o => o.tower)!)
+    const held = camps.map(o => along(o.post!.pass!))
+    assert.ok(new Set(held).size > 1, `level ${level}: they hold the towers at ${held}`)
+    for (const behind of [3, 5, 8]) {
+      assert.ok(b.plant(camps[0].id, { x: road.x[first + behind], z: road.z[first + behind] }))
+      run(b, 8)
+      const { pass } = camps[0].post!
+      assert.ok(pass && along(pass) < along(camps[0].post!) + 2 && b.buildings.some(o => o.tower && Math.abs(along(o) - along(pass)) < 3), `level ${level}: a flag ${behind} m behind the tower at ${first} means ${pass && along(pass)}`)
+    }
+    assert.ok(b.plant(camps[0].id, { x: road.x[first - 24], z: road.z[first - 24] }))
+    run(b, 8)
+    assert.equal(camps[0].post!.pass, undefined, `level ${level}: no tower stands before this flag`)
+  }
 })
 
 test('a flag moves the place where troops wait, and an order is only followed once it has been learnt', () => {
@@ -616,6 +653,66 @@ test('after a raid from the sky the stand-in puts two towers beside the core, an
   }
 })
 
+/** Five waves far apart that towers and camps deal with well before the core, with the stand-in in charge. */
+function calmly(o: Partial<LevelDef> = {}) {
+  const b = field([], { prep: 45, gap: 90, gold: 3000, waves: Array.from({ length: 5 }, () => wave({ kind: 'grunt', count: 40 })), ...o }, 22), pilot = new Autopilot(b)
+  for (const k of [.4, .45, .5, .55]) raise(b, 'arrow', k, 6)
+  for (const k of [.6, .7]) raise(b, 'barracks', k, 10)
+  b.start()
+  pilot.lead('all')
+  return { b, pilot, go: (time: number, each?: () => void) => { for (let i = 0; i < seconds(time) && b.phase === 'playing'; i++) { pilot.step(DT); b.step(); b.fx.length = 0; each?.() } } }
+}
+
+test('the stand-in blows the horn when a wave has been held far out, and saves time with it', () => {
+  const { b, pilot, go } = calmly()
+  go(45 + 90 * 4)
+  assert.ok(b.tally.early >= 2, `${b.tally.early} waves called`)
+  assert.equal(pilot.blown, b.tally.early)
+  assert.equal(b.core.hp, b.core.max)
+  assert.ok(b.wave === 5, 'all five are there long before their time')
+})
+
+test('it leaves the horn alone while the player is at work, and whenever it does not lead everything', () => {
+  const calls = (change: (o: ReturnType<typeof calmly>) => void, each?: (o: ReturnType<typeof calmly>) => void) => { const o = calmly(); change(o); o.go(45 + 90 * 3, () => each?.(o)); return o.b.tally.early }
+  assert.ok(calls(() => {}) > 0)
+  assert.equal(calls(o => o.pilot.lead('build')), 0)
+  assert.equal(calls(o => o.pilot.lead('hero')), 0)
+  assert.equal(calls(o => { o.pilot.busy = true }), 0, 'the player is holding something over the ground')
+  assert.equal(calls(() => {}, o => o.pilot.yield()), 0, 'the player leads the hero')
+  assert.equal(calls(o => { o.pilot.horn = false }), 0)
+})
+
+test('it does not blow the horn after a blow to the crystal, before a raid, or for a wave that is far stronger than any before', () => {
+  const sore = calmly()
+  sore.go(45 + 30, () => { if (sore.b.clock > 47) sore.b.core.hp = Math.min(sore.b.core.hp, sore.b.core.max * .95) })
+  const hurt = sore.b.wave
+  assert.ok(hurt >= 1)
+  sore.go(400, () => { if (sore.b.tally.early) assert.ok(sore.b.wave > hurt + 1, 'two waves have to go well first') })
+  assert.ok(sore.b.tally.early > 0, 'after that it dares again')
+
+  const crack = calmly()
+  crack.b.core.hp = crack.b.core.max * (CRACKS.at[0] + .05)
+  crack.go(45 + 90 * 3, () => { crack.b.core.hp = Math.min(crack.b.core.hp, crack.b.core.max * (CRACKS.at[0] + .05)) })
+  assert.equal(crack.b.tally.early, 0, 'so close to the next crack nothing is risked')
+
+  const raided = calmly({ raid: () => [{ at: 60, kind: 'runner', count: 20, files: 5, gate: 0, lane: 0 }] })
+  let early = 0
+  raided.go(45 + 90 * 3, () => { if (raided.b.tally.early > early) { early = raided.b.tally.early; assert.equal(raided.b.raids.length, 0, 'raiders are on their way') } })
+
+  const steep = calmly({ waves: [...Array.from({ length: 2 }, () => wave({ kind: 'grunt', count: 40 })), wave({ kind: 'ogre', count: 60 }), wave({ kind: 'grunt', count: 40 })] }), hurried: number[] = []
+  steep.go(45 + 90 * 2, () => { if (steep.b.tally.early > hurried.length) hurried.push(steep.b.wave) })
+  assert.ok(hurried.includes(2) && !hurried.includes(3), `waves ${hurried} came early, but the giants come when they come`)
+})
+
+test('who takes over everything leads the specialists as well, even those the player led by hand', () => {
+  const { b, pilot } = calmly()
+  b.leadAce('tambour', true)
+  pilot.lead('build')
+  assert.equal(b.ace('tambour').manual, true)
+  pilot.lead('all')
+  assert.equal(b.ace('tambour').manual, false)
+})
+
 test('the stand-in knows what has been spent on learning when it takes over again', () => {
   const b = new Battle({ ...levelDef(35), gold: 1e5 }), pilot = new Autopilot(b), counted = () => (pilot as unknown as { studied: number }).studied
   const lab = raise(b, 'university', .7, 9)
@@ -627,6 +724,19 @@ test('the stand-in knows what has been spent on learning when it takes over agai
   assert.ok(lab.study && b.tally.research > 0, 'one has been learnt, another is under way')
   pilot.lead('build')
   assert.equal(counted(), b.tally.spent, 'the bigger house and what is still being learnt count as well')
+})
+
+test('the stand-in founds no lab that would have no time left to earn its price', () => {
+  const labs = (waves: number) => {
+    const level = levelDef(18), b = new Battle({ ...level, gold: 2400, waves: Array.from({ length: waves }, () => level.waves[0]) }), pilot = new Autopilot(b)
+    pilot.lead('build')
+    b.start()
+    for (let i = 0; i < seconds(40); i++) { pilot.step(DT); b.step(); b.fx.length = 0 }
+    assert.ok(b.tally.spent > 1500, 'there was gold enough for one')
+    return b.buildings.filter(o => o.kind === 'university' || o.kind === 'workshop').length
+  }
+  assert.ok(labs(9) > 0)
+  assert.equal(labs(4), 0)
 })
 
 // ---- keeping a battle --------------------------------------------------------------------------------------------------

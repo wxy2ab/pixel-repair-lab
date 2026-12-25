@@ -1,10 +1,11 @@
 // What the defenders have built: towers whose heads follow the enemy, camps, labs, walls, mines and the magic core, together
 // with the outline of whatever the player is about to place.
 import * as THREE from 'three'
+import { ACE_PLANS, dugOut } from './aces'
 import { Batch, toy } from './batch'
-import { muzzleOf } from './combat'
+import { armed, muzzleOf } from './combat'
 import type { Battle, Building } from './engine'
-import { CHEVRON, CHIP, DOT, GLOW, PLOT, PUFF, RANGE, SPOT, rgb, type Fx } from './fx'
+import { CHEVRON, CHIP, DOT, GLOW, PLOT, PUFF, RANGE, SHOCK, SPOT, rgb, type Fx } from './fx'
 import type { Point } from './ground'
 import type { Land } from './land'
 import { courtOf, partsOf, type ModelLibrary } from './models'
@@ -44,14 +45,21 @@ export class Works {
   plannedGrade = 0
   /** Where a mine is about to be laid. */
   trap: { kind: Mine; x: number; z: number; ok: boolean } | null = null
-  /** Where a command is about to be given, or the flag of a camp to be planted. */
-  sign: { kind: Command | 'flag'; x: number; z: number; r: number; ok: boolean; from?: Point } | null = null
+  /** Where a command is about to be given, the flag of a camp to be planted or a pit to be dug. */
+  sign: { kind: Command | 'flag' | 'pit'; x: number; z: number; r: number; ok: boolean; from?: Point } | null = null
   private views = new Map<number, View>()
   private trash: { dispose(): void }[] = []
   private solid: THREE.Material
   private struck: THREE.Material
+  /** Towers in the golden age, and how golden they are. */
+  private gilded: THREE.Material
+  private gild = { value: new THREE.Vector2() }
   private walls: Batch[]
   private mines: Batch[]
+  /** The heap of earth round a pit, the hole, and the cover that hides it; and the pits that are being filled in. */
+  private pits: Batch[]
+  private filled: { x: number; z: number; yaw: number; t: number }[] = []
+  private soil: readonly number[]
   private wallAge = new Map<number, number>()
   /** Pieces that have just given way: they topple over and lie about for a while. */
   private fallen: { x: number; z: number; yaw: number; side: number; grade: number; t: number }[] = []
@@ -76,6 +84,7 @@ export class Works {
     const struck = stillMaterial(rim)
     struck.emissive.set('#ff8a6a'); struck.emissiveIntensity = .55
     this.struck = this.keep(struck)
+    this.gilded = this.keep(stillMaterial(rim, this.gild))
     const depth = this.keep(propDepth(land.time))
     const set = (names: string[], cap: number) => names.map(n => {
       const b = new Batch(lib.still(n), this.keep(propMaterial(rim, land.time)), PROP, cap)
@@ -86,6 +95,8 @@ export class Works {
     })
     this.walls = set(WALLS.map(w => 'wall-' + w), 32)
     this.mines = set(MINES.map(m => 'mine-' + m), 8)
+    this.pits = ['rim', 'hole', 'cover'].map(joint => { const b = new Batch(lib.still('pit', [joint]), this.keep(propMaterial(rim, land.time)), PROP, 4); b.mesh.receiveShadow = true; this.group.add(b.mesh); return b })
+    this.soil = new THREE.Color(land.palette.dirt).toArray()
     const sheer = this.keep(propMaterial(rim, land.time)) as THREE.MeshLambertMaterial
     sheer.transparent = true; sheer.opacity = .6; sheer.depthWrite = false
     this.sheer = WALLS.map(w => { const b = new Batch(lib.still('wall-' + w), sheer, PROP, 16); b.mesh.renderOrder = 4; this.group.add(b.mesh); return b })
@@ -133,6 +144,7 @@ export class Works {
     const { battle: b, fx, views } = this, t = fx.time.value
     for (const [id, v] of views) if (!b.byId(id)) { this.group.remove(v.root); views.delete(id); this.moved = true }
     this.gems.begin(); this.poles.begin(); this.cloth.begin()
+    this.gild.value.set(.86 * Math.min(1, b.golden), t * 3.4)
     for (const o of b.buildings) {
       let v = views.get(o.id)
       if (!v) {
@@ -155,7 +167,7 @@ export class Works {
       const squash = 1 + Math.sin(v.pop * Math.PI * 2) * .13 * v.pop, up = (o.raise > 0 ? back(grow) : v.rise > 0 ? .35 + .65 * back(1 - v.rise) : 1) * squash
       v.root.scale.set(1 / Math.sqrt(squash), up, 1 / Math.sqrt(squash))
       const hit = o.hurt < .16
-      v.base.material = hit ? this.struck : this.solid
+      v.base.material = hit ? this.struck : b.golden > 0 && o.tower && o.raise <= 0 ? this.gilded : this.solid
       v.root.position.x = o.x + (hit ? Math.sin(t * 90) * .05 : 0)
       if (o.raise > 0 && Math.random() < dt * 16) fx.puff(PUFF, o.x + (Math.random() - .5) * o.half * 2.2, .2, o.z + (Math.random() - .5) * o.half * 2.2, rgb(this.land.palette.dirt), { life: .6, size: .22, grow: .5, vy: .9, a: .7 })
       if (v.head) {
@@ -176,9 +188,11 @@ export class Works {
       if (o.hp < o.max * .5 && o.raise <= 0) this.smoulder(o, v.top, 1 - o.hp / (o.max * .5), dt)
       if (o.study) { this.work(o, v.top, dt); if (o.raise <= 0) fx.bar(o.x, v.top + 1, o.z, .9, 1 - o.study.left / o.study.total, VIOLET) }
       if (o.spec) this.adorn(o, v, t)
+      if (b.golden > 0 && o.tower && o.raise <= 0) this.gilt(o, v.top, t, Math.min(1, b.golden), dt)
+      if (b.drill > 0 && o.camp && o.raise <= 0) this.drilled(o, t, Math.min(1, b.drill))
       if (o.id === this.selected) {
         fx.mark(PLOT, o.x, o.z, o.half + .6, SELECT, 1)
-        if (o.tower) fx.mark(RANGE, o.x, o.z, o.tower.range, rgb(planOf(o.kind).tint), .9)
+        if (o.tower) fx.mark(RANGE, o.x, o.z, armed(b, o.tower).range, rgb(planOf(o.kind).tint), .9)
         if (o.post && isCamp(o.kind)) { fx.mark(SPOT, o.post.x, o.post.z, 1.1, SELECT, .8); fx.beam(o.x, .3, o.z, o.post.x, .3, o.post.z, .09, SELECT, .7, 0) }
       }
     }
@@ -186,6 +200,7 @@ export class Works {
     this.gems.end()
     this.fence(dt)
     this.traps(dt)
+    this.holes(dt)
     this.heart(dt)
     this.preview()
     this.poles.end(); this.cloth.end()
@@ -219,6 +234,18 @@ export class Works {
       if (b.drums > 0) fx.mark(GLOW, p.x, p.z, r, rgb(COMMAND_PLANS.drums.tint), (.3 + .16 * Math.sin(t * 13)) * Math.min(1, b.drums), 1)
       if (q.lurks) { fx.mark(RANGE, p.x, p.z, r, rgb(STANCE_PLANS.ambush.tint), .42); if (Math.random() < dt * 2.5) fx.puff(CHIP, p.x + (Math.random() - .5) * r * 1.6, .7 + Math.random() * .6, p.z + (Math.random() - .5) * r * 1.6, LEAF, { life: .9, size: .12, vy: .9, g: 2.4, spin: 6 }) }
     }
+    // The drum goes on beating as long as the rally lasts, and those who hear it glow.
+    const drummer = b.morale > 0 ? b.ace('tambour').i : -1
+    if (drummer >= 0) {
+      const x = b.crowd.x[drummer], z = b.crowd.z[drummer], { reach, tint: hue } = ACE_PLANS.tambour, tint = rgb(hue), left = Math.min(1, b.morale), beat = .62
+      if (Math.floor(t / beat) > Math.floor((t - dt) / beat)) { fx.ring(SHOCK, x, z, 1, reach, tint, .95, .6 * left); this.vfx.spray('mote', 3, x, 2, z, TONES.fire, { direction: [0, 1, 0], spread: .7, speed: [2, 5], size: [.3, .55] }) }
+      fx.mark(RANGE, x, z, reach, tint, .34 * left)
+      for (const q of b.squads.list) {
+        if (!q.side || !q.count) continue
+        const p = b.squads.centre(q)
+        if (Math.hypot(p.x - x, p.z - z) < reach) fx.mark(GLOW, p.x, p.z, Math.max(q.hw, q.len / 2) + 1.4, tint, (.34 + .16 * Math.sin(t / beat * 6.2832)) * left, 1)
+      }
+    }
     // The way in that a raid will take: red arrows run down it, faster and faster. On a side path they go all the way to the core.
     for (const { gate, left } of b.raids) {
       const r = b.way(gate), marks = gate < b.roads.length ? 9 : Math.floor((r.n - 10) / 2)
@@ -230,6 +257,22 @@ export class Works {
     }
   }
 
+  /** A tower in the golden age stands in warm light, and sparks of gold rise from it. */
+  private gilt(o: Building, top: number, t: number, left: number, dt: number) {
+    const { fx, vfx } = this
+    // Yellow light on grass would look a poisonous green, so what lies on the ground is nearer to amber.
+    fx.mark(GLOW, o.x, o.z, o.half + 1.9, GILDED, (.62 + .14 * Math.sin(t * 5 + o.id)) * left, .3)
+    fx.mark(SPOT, o.x, o.z, o.half + .75 + .06 * Math.sin(t * 5 + o.id), GILDED, .9 * left)
+    for (let k = 0; k < 2; k++) { const a = t * 1.6 + o.id + k * 3.1416, x = o.x + Math.sin(a) * (o.half + .45), z = o.z + Math.cos(a) * (o.half + .45); fx.beam(x, .1, z, x, top * .8, z, .13, GILT, .5 * left, .9, .9, .1) }
+    if (Math.random() < dt * 2.4) vfx.spray('glint', 1, o.x + (Math.random() - .5) * o.half, top * (.5 + Math.random() * .5), o.z + (Math.random() - .5) * o.half, TONES.holy, { direction: [0, 1, 0], spread: .5, speed: [1.5, 4], size: [.45, .85] })
+  }
+  /** A camp under drill: arrows run out of its gate, one after the other. */
+  private drilled(o: Building, t: number, left: number) {
+    const { fx } = this, s = Math.sin(o.turn), c = Math.cos(o.turn), u = (t * 1.9 + o.id * .37) % 1
+    fx.mark(GLOW, o.x, o.z, o.half + 1.5, DRILLED, (.34 + .12 * Math.sin(t * 9)) * left, 1)
+    if (!WALKERS.has(o.kind)) { fx.mark(SPOT, o.x, o.z, o.half + .4 + u * .9, DRILLED, (1 - u) * left); return }
+    for (let k = 0; k < 3; k++) { const d = o.half + .2 + (k + u) * .95, a = Math.min(1, k + u, 3 - k - u) * left; fx.mark(CHEVRON, o.x + s * d, o.z + c * d, .8, DRILLED, .9 * a, .4, 0, o.turn, .1) }
+  }
   /** Each skill hangs a string of stones in the air beside the building, one stone for every rank, and the strings go round it together. */
   private adorn(o: Building, v: View, t: number) {
     const known = o.skills.reduce((n, r) => n + (r ? 1 : 0), 0)
@@ -278,10 +321,10 @@ export class Works {
     } else this.vfx.spray('mote', rate, o.x + (Math.random() - .5) * 3, top * (.6 + Math.random() * .5), o.z + (Math.random() - .5) * 3, Math.random() < .6 ? TONES.arcane : TONES.core, { direction: [0, 1, 0], spread: .3, speed: [.6, 1.6], size: [.25, .5], lifetime: [.6, 1.1] })
   }
 
-  private piece(batch: Batch, x: number, y: number, z: number, yaw: number, pitch: number, roll: number, tall: number, tint: readonly number[], hot = 0) {
+  private piece(batch: Batch, x: number, y: number, z: number, yaw: number, pitch: number, roll: number, tall: number, tint: readonly number[], hot = 0, wide = 1) {
     const k = batch.next() * 4, [P, O, T] = batch.data
     P[k] = x; P[k + 1] = y; P[k + 2] = z; P[k + 3] = yaw
-    O[k] = pitch; O[k + 1] = roll; O[k + 2] = 1; O[k + 3] = tall
+    O[k] = pitch; O[k + 1] = roll; O[k + 2] = wide; O[k + 3] = tall
     T[k] = tint[0]; T[k + 1] = tint[1]; T[k + 2] = tint[2]; T[k + 3] = hot
   }
   private fence(dt: number) {
@@ -321,6 +364,31 @@ export class Works {
   }
   /** A piece of wall gives way and falls over, away from those who pushed. */
   topple(x: number, z: number, a: number, grade: number, side: number) { this.fallen.push({ x, z, yaw: -a, side, grade, t: 0 }) }
+  /** A pit has been filled up, or given up for a better one. */
+  fill(x: number, z: number) { this.filled.push({ x, z, yaw: x * 3 + z, t: 0 }) }
+  /** The pits: a heap of earth that grows while he digs, a cover hardly anybody notices, and after that a hole in the ground. */
+  private holes(dt: number) {
+    const { battle: b, fx } = this, [rim, hole, cover] = this.pits, t = fx.time.value, tint = rgb(ACE_PLANS.sapper.tint)
+    for (const p of this.pits) p.begin()
+    for (const a of b.aces) if (a.job && a.dug > 0) { const u = dugOut(a); this.piece(rim, a.job.x, 0, a.job.z, a.job.x * 3 + a.job.z, 0, 0, .3 + .7 * u, this.soil, 0, .35 + .65 * u); fx.mark(SPOT, a.job.x, a.job.z, 2.6 * (.35 + .65 * u), SOOT, .55) }
+    for (const p of b.pits) {
+      const yaw = p.x * 3 + p.z, young = Math.max(0, 1 - (b.clock - p.laid) * 3)
+      this.piece(rim, p.x, 0, p.z, yaw, 0, 0, 1, this.soil)
+      if (p.open < .5) { const u = p.open / .5; this.piece(cover, p.x, .02 + young * .5 - u * u * 1.5, p.z, yaw, u * .5, u * -.35, 1, WHITE) }
+      if (p.open) {
+        this.piece(hole, p.x, 0, p.z, yaw, 0, 0, 1, WHITE)
+        fx.bar(p.x, 1.5, p.z, .8, p.room / p.whole, tint)
+      } else fx.mark(SPOT, p.x, p.z, 2.75 + .07 * Math.sin(t * 2.4 + p.id), tint, .38)
+    }
+    // Earth closes over it.
+    for (let i = this.filled.length - 1; i >= 0; i--) {
+      const f = this.filled[i], u = (f.t += dt) / 4
+      if (u >= 1) { this.filled.splice(i, 1); continue }
+      this.piece(rim, f.x, -u * .25, f.z, f.yaw, 0, 0, 1 - u, this.soil, 0, 1 - u * .25)
+      this.piece(hole, f.x, -u * .7, f.z, f.yaw, 0, 0, 1, WHITE, 0, 1 - u * .5)
+    }
+    for (const p of this.pits) p.end()
+  }
   private traps(dt: number) {
     const { battle: b, fx } = this, t = fx.time.value
     for (const m of this.mines) m.begin()
@@ -394,7 +462,7 @@ export class Works {
       fx.mark(SPOT, x, z, .8, tint, .9)
     }
     if (this.sign) {
-      const { kind, x, z, r, ok, from } = this.sign, t = fx.time.value, tint = ok ? rgb(kind === 'flag' ? '#a9f0ff' : COMMAND_PLANS[kind].tint) : STATES.no
+      const { kind, x, z, r, ok, from } = this.sign, t = fx.time.value, tint = ok ? rgb(kind === 'flag' ? '#a9f0ff' : kind === 'pit' ? ACE_PLANS.sapper.tint : COMMAND_PLANS[kind].tint) : STATES.no
       if (kind === 'flag') { fx.hint(SPOT, x, z, r, tint, .8); if (ok) this.banner(x, z, tint, t); if (from) fx.beam(from.x, .3, from.z, x, .3, z, .09, tint, .7, 0) }
       else this.aim(x, z, r, tint, t)
       // Whoever will turn on that spot shows it.
@@ -415,7 +483,7 @@ export class Works {
   }
 
   dispose() {
-    for (const b of [...this.walls, ...this.mines, ...this.sheer, this.gems, this.poles, this.cloth]) b.dispose()
+    for (const b of [...this.walls, ...this.mines, ...this.pits, ...this.sheer, this.gems, this.poles, this.cloth]) b.dispose()
     for (const t of this.trash) t.dispose()
   }
 }
@@ -427,7 +495,7 @@ export const WALL_TONES = [rgb('#c98a4e'), rgb('#c9ccd6'), rgb('#93a1b8'), rgb('
 const HEART = [[.03, 2.7], [.78, 3.9], [.66, 4.7], [.03, 5.9]]
 const girth = (y: number) => { for (let k = 1; k < HEART.length; k++) { const [r0, y0] = HEART[k - 1], [r1, y1] = HEART[k]; if (y <= y1) return r0 + (r1 - r0) * clamp((y - y0) / (y1 - y0), 0, 1) } return .03 }
 const FLAWS = [[[0, 5.5], [.42, 4.9], [.1, 4.45], [.55, 3.95], [.2, 3.3]], [[3.1, 5.2], [2.75, 4.65], [3.25, 4.2], [2.8, 3.6]], [[1.6, 5.4], [1.95, 4.8], [1.5, 4.3], [1.9, 3.8], [1.6, 3.2]], [[4.7, 5.3], [4.35, 4.7], [4.9, 4.2], [4.5, 3.7], [4.8, 3.1]]]
-const WHITE = [1, 1, 1], LEAF = rgb('#7fbf4d')
+const WHITE = [1, 1, 1], LEAF = rgb('#7fbf4d'), SOOT = rgb('#4a3526'), GILT = rgb(ACE_PLANS.engineer.tint), GILDED = rgb('#ffa92b'), DRILLED = rgb(ACE_PLANS.sergeant.tint)
 const HURT = rgb('#ffb347'), ALARM = rgb('#ff5a5a'), SELECT = rgb('#a9f0ff'), YOLK = rgb('#ffd257'), VIOLET = rgb('#c79bff'), CORE_LIGHT = rgb('#59d7ff')
 /** One colour for each skill of a calling. */
 const GEMS = [[1, .82, .28], [.4, .95, 1], [1, .5, .72], [.6, 1, .5], [.8, .66, 1]]

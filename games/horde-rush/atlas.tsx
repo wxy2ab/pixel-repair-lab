@@ -1,13 +1,16 @@
 import { useRef, useState } from 'react'
 import type { Locale } from '../../src/shared/types'
+import type { Grade } from '../../src/web/minigames/horde-rush/grades'
 import { Glyph } from '../../src/web/minigames/horde-rush/icons'
-import type { LevelDef } from '../../src/web/minigames/horde-rush/levels'
+import { forays, type LevelDef } from '../../src/web/minigames/horde-rush/levels'
+import { GradePicker, LevelStars, Stars } from '../../src/web/minigames/horde-rush/stars'
 import { planOf } from '../../src/web/minigames/horde-rush/tech'
 import { chapters, mission, missions, type Mission } from './campaign'
 import { trials, battleFor, stopAt, isTrial } from './trials'
-import { readReport } from './reports'
+import { marksAt, readReport } from './reports'
 import { Banner, Icon } from './seals'
 import type { AchievementBook } from './achievements'
+import type { SaveInfo } from './snapshot'
 
 interface AtlasProps {
   lang: Locale
@@ -15,10 +18,13 @@ interface AtlasProps {
   flag: number
   id: number
   select(id: number): void
-  play(id: number): void
+  /** The difficulty chosen last, for every stop that has no battle waiting. */
+  last: Grade
+  remember(grade: Grade): void
+  play(id: number, grade: Grade): void
   read(m: Mission): void
   scout(def: LevelDef): void
-  saved?: number
+  saved?: SaveInfo
   resume(): void
 }
 export const frontier = (book: AchievementBook) => missions.find(m => !m.side && !book.stars[m.id])?.id ?? 30
@@ -71,15 +77,18 @@ function Compass(){
   </svg>
 }
 
-export function Atlas({ lang, flag, book, id, select, play, read, saved, resume, scout }: AtlasProps) {
+export function Atlas({ lang, flag, book, id, select, play, read, saved, resume, scout, last, remember }: AtlasProps) {
   const [world, overview] = useState(false)
+  const [chosen, choose] = useState<{ id: number; grade: Grade }>()
   const paper = useRef<HTMLDivElement>(null)
   const zh = lang === 'zh', m = stopAt(id), c = m.chapter, region = chapters[c - 1], trial = isTrial(id)
   const chart = trial ? 5 : c-1
   const stops = trial ? trials : missions.filter(x => x.chapter === c), route = world ? lands : paths[chart]
   const march = frontier(book), destination = mission(march)
-  const def = battleFor(id), ready = opened(m, book), report = readReport(id)
-  const stars = (s:Mission) => (isTrial(s.id) ? readReport(s.id)?.stars : book.stars[s.id]) ?? 0
+  // A battle left halfway comes before the difficulty chosen last.
+  const waits = saved?.level === id ? saved.grade ?? 0 : undefined, grade = chosen?.id === id ? chosen.grade : waits ?? last, kept = waits === grade
+  const def = battleFor(id, grade), ready = opened(m, book), report = readReport(id, grade), marks = marksAt(book, id)
+  const stars = (s:Mission) => Math.max(...marksAt(book, s.id))
   const score = stars(m)
   const go = (chapter: number) => {
     overview(false)
@@ -131,8 +140,8 @@ export function Atlas({ lang, flag, book, id, select, play, read, saved, resume,
             {march === stop.id && <span className="convoy"><Banner id={flag}/></span>}
             <strong>{!trial && stop.side && <Glyph name="flag" size={13}/>}{zh && !trial ? <><span>{stop.title.zh}</span><span className="compact-label">{shortNames[stop.id-1]}</span></> : zh ? stop.title.zh : placeNames[stop.id-1]}</strong>
             {!open && <i><Glyph name="lock" size={14}/></i>}
-            {!!done && <small>{'★'.repeat(done)}</small>}
-            {saved === stop.id && <em><Icon name="saves" size={17}/></em>}
+            {!!done && <small><LevelStars marks={marksAt(book, stop.id)} locale={lang}/></small>}
+            {saved?.level === stop.id && <em><Icon name="saves" size={17}/></em>}
           </button>
         })}
         <div className="atlas-key">{world ? (zh ? '选择章节' : 'Select a region') : <>
@@ -156,18 +165,19 @@ export function Atlas({ lang, flag, book, id, select, play, read, saved, resume,
             </> : <p>{zh ? '先通过' : 'First clear'} {m.requires.map(r => '「' + mission(r).title[lang] + '」').join(' ')}</p>}
             {trial && <p>{zh?'配发建筑　':'Arsenal　'}{def.open.map(k=>planOf(k).name[lang]).join(zh?'、':', ')}</p>}
             {m.reward && <div className="tactic"><Banner id={id}/><span>{m.reward[lang]}<br/>{zh ? '支线回信与战旗外观' : 'Letter and cosmetic banner'}</span></div>}
-            {report && <p className="best-report"><b>{zh?'最佳战报':'Best result'}　{'★'.repeat(report.stars)}</b><br/>
+            {report && <p className="best-report"><b>{zh?'最佳战报':'Best result'}　<Stars n={report.stars} grade={grade} locale={lang}/></b><br/>
               {zh?'核心 ':'Core '}{report.corePercent}% · {zh?'击退 ':'Kills '}{report.slain} · {Math.floor(report.seconds/60)}:{String(Math.floor(report.seconds%60)).padStart(2,'0')} · {report.autoUsed ? zh?'托管':'Auto' : zh?'手动':'Manual'}</p>}
-            {!!score && !trial && <button className="plain" onClick={() => read(m)}>{'★'.repeat(score)}　{zh ? '回看剧情' : 'Read again'}</button>}
+            {!!score && !trial && <button className="plain" onClick={() => read(m)}>{zh ? '回看剧情' : 'Read again'}</button>}
             {!ready && <button className="plain" onClick={()=>select(m.requires[0])}>{zh ? '前往前置关卡' : 'Show prerequisite'}</button>}
           </>}
         </div>
+        {!world && ready && <GradePicker grade={grade} marks={marks} raids={forays(def) > 0} locale={lang} onPick={g => { choose({ id, grade: g }); remember(g) }}/>}
         {world ? <button className="gold" onClick={() => go(destination.chapter)}>{zh ? '返回车队' : 'Find the convoy'}</button>
           : <div className="march-orders">
             <button className="plain" onClick={()=>scout(def)}><Glyph name="map"/>{zh ? '查看敌情' : 'Scout'}</button>
-            <button className="gold" disabled={!ready} onClick={() => saved===id ? resume() : play(id)}>{!ready ? zh ? '尚未解锁' : 'Locked' :
-              saved === id ? zh ? '继续存档' : 'Resume' : score ? zh ? '重新挑战' : 'Replay' : zh ? '出征' : 'Deploy'}<Icon name="next" size={19}/></button>
-            {saved===id && <button className="plain restart" onClick={()=>play(id)}>{zh?'重新挑战':'Start over'}</button>}
+            <button className="gold" disabled={!ready} onClick={() => kept ? resume() : play(id, grade)}>{!ready ? zh ? '尚未解锁' : 'Locked' :
+              kept ? zh ? '继续存档' : 'Resume' : marks[grade] ? zh ? '重新挑战' : 'Replay' : zh ? '出征' : 'Deploy'}<Icon name="next" size={19}/></button>
+            {kept && <button className="plain restart" onClick={()=>play(id, grade)}>{zh?'重新挑战':'Start over'}</button>}
           </div>}
       </aside>
     </div>

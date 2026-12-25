@@ -1,5 +1,6 @@
 // The fifty levels. Ten lessons of about five minutes, then ten each of easy (10 min), medium (20), hard (30) and extreme (40).
 // The length of a level is its number of waves times the gap between them, so more waves always means a longer, bigger battle.
+import type { Grade } from './grades'
 import type { Biome, MapSpec, Topology } from './maps'
 import { Rng, clamp } from './rng'
 import { COMMANDS, type Command, type Stance } from './tactics'
@@ -21,6 +22,8 @@ export interface Group { at: number; kind: FoeKind; count: number; files: number
 export interface LevelDef {
   id: number
   tier: number
+  /** Which of the three difficulties this is. The first if nothing is said, and free play has none. */
+  grade?: Grade
   title: Text
   map: MapSpec
   gold: number
@@ -63,10 +66,10 @@ export function waveAt(level: LevelDef, wave: number): Group[] {
 const T = (zh: string, en: string): Text => ({ zh, en })
 export const TIERS: { name: Text; about: Text; minutes: number }[] = [
   { name: T('学习', 'Lessons'), about: T('一关学一招，每关约 5 分钟。', 'One idea at a time, about 5 minutes each.'), minutes: 5 },
-  { name: T('简单', 'Easy'), about: T('敌军数千，每关约 10 分钟。', 'Thousands of runners, about 10 minutes each.'), minutes: 10 },
-  { name: T('中等', 'Medium'), about: T('多路并进，每关约 20 分钟。', 'Several roads at once, about 20 minutes each.'), minutes: 20 },
-  { name: T('困难', 'Hard'), about: T('巨兽、战车和飞龙轮番上阵，每关约 30 分钟。', 'Giants, siege engines and drakes in turn, about 30 minutes each.'), minutes: 30 },
-  { name: T('超难', 'Extreme'), about: T('数万大军的总攻，每关约 40 分钟。', 'An all-out assault by tens of thousands, about 40 minutes each.'), minutes: 40 },
+  { name: T('前哨战', 'Outposts'), about: T('敌军数千，每关约 10 分钟。', 'Thousands of runners, about 10 minutes each.'), minutes: 10 },
+  { name: T('会战', 'Field battles'), about: T('多路并进，每关约 20 分钟。', 'Several roads at once, about 20 minutes each.'), minutes: 20 },
+  { name: T('鏖战', 'Long battles'), about: T('巨兽、战车和飞龙轮番上阵，每关约 30 分钟。', 'Giants, siege engines and drakes in turn, about 30 minutes each.'), minutes: 30 },
+  { name: T('决战', 'Last stands'), about: T('数万大军的总攻，每关约 40 分钟。', 'An all-out assault by tens of thousands, about 40 minutes each.'), minutes: 40 },
 ]
 export const PER_TIER = 10
 export const LEVEL_COUNT = TIERS.length * PER_TIER
@@ -111,9 +114,9 @@ const PACE = [
 /** The horde of each level from the eleventh on, as a multiple of what its pace says. Found by scripts/tune-horde-rush.mjs. */
 export const FORCE = [
   3, 2.33, 2.48, 2.64, 3.44, 3.02, 3.09, 3.2, 2.86, 2.28,
-  3.21, 2.57, 3.1, 2.56, 3.3, 3.25, 3.2, 1.98, 2.16, 2.06,
-  2.72, 2.4, 2.67, 2.04, 1.84, 1.68, 3.07, 2.4, 1.72, 1.85,
-  2.03, 2.25, 2.4, 2.69, 2.83, 1.67, 2.55, 2.37, 1.92, 2.21,
+  3.1, 2.49, 3.06, 2.54, 2.83, 3.11, 3.2, 2.01, 2.16, 2.03,
+  2.73, 2.15, 2.66, 2.02, 1.85, 1.67, 3.11, 2.39, 1.71, 1.81,
+  2.04, 2.24, 2.47, 2.77, 2.8, 1.64, 2.62, 2.42, 1.89, 2.2,
 ]
 /** How much of that comes as more heads. Beyond this they would only queue up before the gates and drag the battle out, so whatever is left makes every single runner stronger. From the same script. */
 export const ROOM = [
@@ -122,8 +125,27 @@ export const ROOM = [
   1.14, 2.3, 1.96, 1.47, 1.54, 0.89, 2.03, 1.67, 1.13, 1.19,
   1.21, 1.31, 1.56, 1.19, 1.25, 1.15, 1.25, 1.25, 1.25, 1.25,
 ]
+/** The horde on the two harder difficulties, level by level from the first on, as a multiple of the ordinary one. From the same script. */
+export const HARD = [
+  7, 5.2, 5.6, 5.5, 6.4, 6.2, 3.2, 3.3, 6.5, 4,
+  1.18, 1.19, 1.28, 1.37, 1.31, 1.42, 1.18, 1.31, 1.2, 1.54,
+  1.02, 1.02, 1.14, 1.02, 1.06, 1.02, 1.05, 1.07, 1.05, 1.04,
+  1.23, 1.09, 1.12, 1.04, 1.19, 1.12, 1.02, 1.17, 1.12, 1.08,
+  1.13, 1.06, 1.09, 1.14, 1.08, 1.11, 1.17, 1.1, 1.1, 1.08,
+]
+export const EXTREME = [
+  9.5, 7.3, 6.6, 6.9, 7.5, 7.5, 3.9, 4, 9, 4.3,
+  1.4, 1.39, 1.48, 1.57, 1.49, 1.61, 1.33, 1.47, 1.34, 1.7,
+  1.05, 1.05, 1.19, 1.05, 1.1, 1.05, 1.08, 1.1, 1.08, 1.07,
+  1.35, 1.2, 1.22, 1.14, 1.3, 1.21, 1.11, 1.27, 1.21, 1.17,
+  1.26, 1.11, 1.21, 1.26, 1.2, 1.22, 1.29, 1.21, 1.14, 1.19,
+]
+/** How many times the ordinary heads a horde brings that is so many times the ordinary one. The roads do not take many more than they already do, so what is left makes every single runner stronger. */
+export const crowd = (more: number) => Math.min(more, 1.25)
 /** How much stronger the runners are when a horde wants to be larger than the roads allow. */
 export const stout = (force: number, heads: number, late: number) => (swell(force, late) / swell(Math.min(force, heads), late)) ** .67
+/** The same for a horde of one of the harder difficulties beside the ordinary one: nobody is weaker there. */
+export const sturdy = (grade: Grade, [force, heads]: [number, number], [usual, wide]: [number, number]) => (late: number) => Math.max(stout(force, heads, late), grade ? stout(usual, wide, late) : 0)
 const EARLY: BuildKind[] = ['arrow', 'flame', 'magic', 'barracks', 'warriors', 'balloons', 'workshop', 'university']
 
 // ---- waves -------------------------------------------------------------------------------------------------------------
@@ -138,11 +160,11 @@ const LIGHT = new Set<FoeKind>(['grunt', 'runner', 'bat'])
 
 export class Score {
   out: Group[] = []
-  /** `pikes` is the share of the common foot soldiers who carry them. */
-  constructor(private rng: Rng, private gates: number, private gap: number, private tier: number, readonly pikes = 0) {}
+  /** `pikes` is the share of the common foot soldiers who carry them, and `times` how many come for each one the score asks for. */
+  constructor(private rng: Rng, private gates: number, private gap: number, private tier: number, readonly pikes = 0, private times = 1) {}
   /** Spreads a number of bodies over blocks that come one behind the other, two abreast where the road is wide. */
   mass(kind: FoeKind, count: number, from: number, to: number, o: { block?: number; files?: number; cover?: 'shields' | 'ward'; gate?: number } = {}) {
-    const def = UNITS[kind], n = Math.round(count)
+    const def = UNITS[kind], n = Math.round(count * this.times)
     if (n < 1) return this
     const block = o.block ?? [60, 84, 96, 108, 120][this.tier], files = o.files ?? 12
     const blocks = Math.max(1, Math.round(n / block)), abreast = files * def.gapF < 9.8 && blocks > 1 && !def.air
@@ -157,7 +179,7 @@ export class Score {
     return this
   }
   big(kind: FoeKind, count: number, from: number, to: number, files = 1) {
-    const n = Math.round(count)
+    const n = Math.round(count * this.times)
     if (n < 1) return this
     const per = files * (files > 1 ? 2 : 1), blocks = Math.max(1, Math.ceil(n / per))
     for (let k = 0; k < blocks; k++) {
@@ -167,7 +189,7 @@ export class Score {
     return this
   }
   engine(vehicle: 'ram' | 'wagon', count: number, from: number, to: number, crew: FoeKind) {
-    const n = Math.round(count)
+    const n = Math.round(count * this.times)
     for (let k = 0; k < n; k++) this.out.push({
       at: from + (to - from) * (n > 1 ? k / (n - 1) : .5), kind: crew, gate: k % this.gates, lane: 0, vehicle,
       ...(vehicle === 'ram' ? { count: crew === 'grunt' ? 16 : 8, files: 2 } : { count: crew === 'grunt' ? 48 : 16, files: crew === 'grunt' ? 8 : 4 }),
@@ -247,6 +269,11 @@ export function foray(rng: Rng, purse: number, tier: number, gap: number, wings 
   const [kind, files, block] = rng.pick(bands), n = Math.max(tier * 2 + 2, Math.round(purse / SWIFT[kind])), blocks = Math.ceil(n / block), at = gap * rng.range(.5, .66)
   return Array.from({ length: blocks }, (_, k) => ({ at: at + Math.min(3.6, k * .4), kind, count: Math.round(n * (k + 1) / blocks) - Math.round(n * k / blocks), files, gate: 0, lane: 0 }))
 }
+/** Deals out the bands of a level. The harder difficulties have every one that comes on the ordinary difficulty as well, just as it is there, and more of them in between. So it stays the same battle, and no stroke of bad luck makes the hard one worse than the extreme. */
+export function bandits(seed: number, tier: number, gap: number, wings = true) {
+  const usual = new Rng(seed)
+  return (w: number, purse: number, extra: boolean) => foray(extra ? new Rng(seed + Math.imul(w + 1, 50993)) : usual, purse, tier, gap, wings)
+}
 
 /** The kinds of waves a level is dealt from, and the one each level of a tier leans towards. */
 const DECK: Beat[] = ['flood', 'swift', 'pike', 'powder', 'sky', 'raid', 'shield', 'giant', 'ward', 'charge', 'grave', 'siege']
@@ -280,8 +307,12 @@ function deal(waves: number, lean: Beat, rng: Rng, ripe: (b: Beat, w: number) =>
 const PULSE = [[.88, 1, 1, 1, 1.15], [.84, 1, .92, 1.06, 1.3]]
 /** Share of the common foot soldiers who carry pikes, tier by tier, once a level has got going. */
 export const armed = (tier: number, late: number) => [0, .2, .32, .4, .45][tier] * clamp(late * 1.8 - .3, 0, 1)
-/** Whether a band slips in after a wave, counted from nought. The harder the tier, the fewer waves go by without one. */
-export const raided = (tier: number, w: number) => tier === 1 ? w === 4 || w === 7 : tier === 2 ? w > 3 && w % 2 === 0 : tier === 3 ? w > 2 && (w % 2 === 1 || w > 13) : tier === 4 && w > 2 && (w % 2 === 1 || w > 9)
+/** Whether a band slips in after a wave, counted from nought. The later the tier, the fewer waves go by without one. On the extreme difficulty one follows every wave from the fourth on. The hard one has all those of the ordinary and some of the rest. */
+export const raided = (tier: number, w: number, grade: Grade = 0) => {
+  if (!tier || w < 3) return false
+  const usual = [w === 4 || w === 7, w > 3 && w % 2 === 0, w % 2 === 1 || w > 13, w % 2 === 1 || w > 9][tier - 1]
+  return usual || grade > 1 || (grade > 0 && (tier > 2 ? w > 5 : w % 3 === 2))
+}
 /** What such a band is worth beside the wave it follows. */
 export const BAND = [0, .1, .22, .28, .32]
 /** How much of a level's extra force a wave brings, `late` being its place in the level between 0 and 1: none at the very start, when there is little to stop it with, and most at the end, when a good defence would otherwise have outgrown everything. */
@@ -296,15 +327,15 @@ export function rhythm(tier: number, index: number): Beat[] {
   const end = PACE[tier].waves - 1
   return deal(end + 1, leaning(tier, index), new Rng(tier * 577 + index * 3571 + 11), (b, w) => w / end * (1 + tier * .35) >= (SINCE[b] ?? 0), w => w === end || w % 10 === 9)
 }
-function campaignWaves(tier: number, index: number, gates: number, force: number): { waves: Group[][]; raids: Group[][] } {
-  const pace = PACE[tier], rng = new Rng(tier * 1009 + index * 9176 + 5), end = pace.waves - 1, out: Group[][] = [], bands = new Rng(tier * 419 + index * 2741 + 3), raids: Group[][] = [], beats = rhythm(tier, index)
+function campaignWaves(tier: number, index: number, gates: number, force: number, grade: Grade): { waves: Group[][]; raids: Group[][] } {
+  const pace = PACE[tier], rng = new Rng(tier * 1009 + index * 9176 + 5), end = pace.waves - 1, out: Group[][] = [], bands = bandits(tier * 419 + index * 2741 + 3, tier, pace.gap), raids: Group[][] = [], beats = rhythm(tier, index)
   for (let w = 0; w < pace.waves; w++) {
     const late = w / end, last = w === end, beat = beats[w]
     const plain = (pace.from + (pace.to - pace.from) * late ** 1.12) * swell(force, late), budget = plain * (last ? 1.3 : PULSE[tier > 1 ? 1 : 0][w % 5]) * heft(beat, late)
     // Fewer gates are open at first.
     const open = clamp(1 + Math.floor(late * (tier + 1.4) * 1.1), 1, gates)
     out.push(compose(new Score(rng, open, pace.gap, tier, armed(tier, late)), beat, budget, last, tier, late, (index + (last ? 0 : w)) % 2 === 1))
-    raids.push(!last && raided(tier, w) ? foray(bands, plain * BAND[tier], tier, pace.gap) : [])
+    raids.push(!last && raided(tier, w, grade) ? bands(w, plain * BAND[tier], !raided(tier, w)) : [])
   }
   return { waves: out, raids }
 }
@@ -326,34 +357,34 @@ const LESSONS: Lesson[] = [
   { topology: 'trident', gates: 1, gold: 700, open: EARLY, walls: ['wood'], mines: ['blast'], waves: five((s, w) => s.mass('grunt', [120, 180, 240, 310, 400][w], 0, [4, 8, 12, 16, 20][w]).mass('legion', w > 1 ? 80 : 0, 4, 16, { cover: 'shields', files: 10, block: 80 }).mass('bat', w > 2 ? 56 : 0, 6, 16, { block: 42, files: 7 }).big('ogre', w > 2 ? w - 1 : 0, 8, 24, 2)) },
 ]
 
-/** One of the fifty levels. `force` and `room` are for the tuning script, which tries other hordes. */
-export function levelDef(id: number, force?: number, room?: number): LevelDef {
-  const n = clamp(Math.round(id), 1, LEVEL_COUNT) - 1, tier = Math.floor(n / PER_TIER), index = n % PER_TIER, pace = PACE[tier], [zh, en] = TITLES[n]
-  const base = {
-    id: n + 1, tier, title: T(zh, en), gap: pace.gap, prep: pace.prep, bounty: () => pace.bounty, bite: () => 1, callRate: 1.4 + tier * .5,
-    power: (w: number) => 1 + pace.grow * w, waveGold: (w: number) => 30 + 6 * w,
-  }
+/** One of the fifty levels, on one of the three difficulties. `force` and `room` are for the tuning script, which tries other hordes. */
+export function levelDef(id: number, grade: Grade = 0, force?: number, room?: number): LevelDef {
+  const n = clamp(Math.round(id), 1, LEVEL_COUNT) - 1, tier = Math.floor(n / PER_TIER), index = n % PER_TIER, pace = PACE[tier], [zh, en] = TITLES[n], more = [1, HARD[n], EXTREME[n]][grade]
+  const base = { id: n + 1, tier, grade, title: T(zh, en), gap: pace.gap, prep: pace.prep, bite: () => 1, callRate: 1.4 + tier * .5, waveGold: (w: number) => 30 + 6 * w }
   if (!tier) {
-    const l = LESSONS[index]
+    // The roads of the lessons are far from full, so there the horde grows in number as much as in strength. Only flocks wait for one another at their gate, where more of them would just make the battle longer.
+    const l = LESSONS[index], much = force ?? more, heads = index === 8 ? 1 + .15 * grade : much ** .4
     return {
-      ...base, map: { topology: l.topology, biome: BIOMES[0][index], seed: SEEDS[0][index], mirror: l.mirror, w: 60, h: 88, gates: l.gates },
+      ...base, bounty: () => pace.bounty / heads, power: w => (1 + pace.grow * w) * (much / heads) ** .67, map: { topology: l.topology, biome: BIOMES[0][index], seed: SEEDS[0][index], mirror: l.mirror, w: 60, h: 88, gates: l.gates },
       // The commands come one at a time, in the last three lessons.
       commands: COMMANDS.slice(0, Math.max(0, index - 6)),
-      gold: l.gold, open: l.open, walls: l.walls ?? [], mines: l.mines ?? [], studies: r => index === 9 && !r.id.startsWith('open-ar') && !r.id.startsWith('open-g'),
-      waves: l.waves(w => new Score(new Rng(index * 31 + w), 1, pace.gap, 0)),
+      gold: l.gold, open: l.open, walls: l.walls ?? [], mines: l.mines ?? [], studies: r => index === 9 && !r.id.startsWith('open-ar') && !r.id.startsWith('open-g') && r.unlocks !== 'tent',
+      waves: l.waves(w => new Score(new Rng(index * 31 + w), 1, pace.gap, 0, 0, heads)),
     }
   }
   const topology = ORDER[index], gates = Math.min(tier + 1, topology === 'isles' || topology === 'trident' || topology === 'ring' ? 3 : 2)
-  const much = force ?? FORCE[n - PER_TIER], heads = Math.min(much, room ?? ROOM[n - PER_TIER]), { waves, raids } = campaignWaves(tier, index, gates, heads), beats = rhythm(tier, index)
-  const lateness = (w: number) => clamp(w / (pace.waves - 1), 0, 1)
+  const usual = FORCE[n - PER_TIER], wide = ROOM[n - PER_TIER], much = force ?? usual * more, heads = Math.min(much, room ?? (grade ? Math.min(usual, wide) * crowd(more) : wide))
+  const { waves, raids } = campaignWaves(tier, index, gates, heads, grade), beats = rhythm(tier, index)
+  const lateness = (w: number) => clamp(w / (pace.waves - 1), 0, 1), tough = sturdy(grade, [much, heads], [usual, wide])
   return {
     ...base, map: { topology, biome: BIOMES[tier][index], seed: SEEDS[tier][index], mirror: (index + tier) % 2 === 1, gates },
     // A bigger horde pays less a head, so that every wave is worth the same whatever its size.
     bounty: (w: number) => pace.bounty / swell(heads, lateness(w)) / heft(beats[clamp(w, 0, pace.waves - 1)], lateness(w)),
-    power: (w: number) => (1 + pace.grow * w) * stout(much, heads, lateness(w)),
+    power: (w: number) => (1 + pace.grow * w) * tough(lateness(w)),
     // They make their first appearance on the medium levels, and walk one road while the towers are spread over all of them.
     ...(tier === 2 ? { boss: 1.2 - gates * .19 } : {}),
-    gold: pace.gold, open: EARLY, walls: ['wood'], mines: ['blast'], studies: () => true, waves, raid: w => raids[w] ?? [],
+    // Ten waves are over before the specialists of the command tent could make themselves useful.
+    gold: pace.gold, open: EARLY, walls: ['wood'], mines: ['blast'], studies: r => tier > 1 || r.unlocks !== 'tent', waves, raid: w => raids[w] ?? [],
   }
 }
 
@@ -401,6 +432,8 @@ export function endlessDef(field: number): LevelDef {
   }
 }
 
+/** How many bands slip in between its waves. */
+export const forays = (l: LevelDef) => l.waves.filter((_, w) => l.raid?.(w).length).length
 /** How many runners a level sends in all. */
 export const headcount = (l: LevelDef) => l.waves.reduce((s, w) => s + w.reduce((a, g) => a + g.count + (g.vehicle ? 1 : 0), 0), 0)
 export const lasts = (l: LevelDef) => l.prep + l.gap * (l.waves.length - 1) + 60

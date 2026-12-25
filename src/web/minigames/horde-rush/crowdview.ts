@@ -1,27 +1,29 @@
 // Draws every runner on the field. Each kind of body is one or two draw calls however many there are: a rounded model up
 // close and a coarser one farther off, both animated on the graphics card from a phase that follows the ground they cover.
 import * as THREE from 'three'
+import { ACES, ACE_PLANS, badge } from './aces'
 import { Batch, square } from './batch'
 import { ALLY, CAP, FOE, FOE_AIR } from './crowd'
 import type { Battle, Fx as Event } from './engine'
-import { CHIP, PUFF, SHOCK, STAR, rgb, type Fx } from './fx'
-import type { Land } from './land'
+import { Fallen, LIE, SINK, TRACES, type Body, type Hollow, type Trace } from './fallen'
+import { CHIP, DOT, PUFF, SHOCK, STAR, rgb, type Fx } from './fx'
+import { WATER_Y, type Land } from './land'
 import { liftGrid } from './maps'
 import type { ModelLibrary } from './models'
 import { clamp } from './rng'
 import type { Squad } from './squads'
-import { crowdMaterial, GAITS, PROP, propMaterial } from './style'
+import { crowdMaterial, GAITS, PROP, propMaterial, TRACE, traceMaterial } from './style'
 import { heroKit } from './tech'
 import type { UnitKind } from './types'
 import { UNITS } from './units'
 import { TONES, stuff, type Vfx } from './vfx'
 
-const KINDS = Object.keys(UNITS) as UnitKind[], TAU = Math.PI * 2
+const KINDS = Object.keys(UNITS) as UnitKind[], SHAPES = Object.keys(TRACES) as Trace[], TAU = Math.PI * 2
 /** How the giants strike: how high the arms go, where they come to rest after the blow, how far the body turns into it, and how high it leaps before it lands. */
 export const POSE: Partial<Record<UnitKind, { up: number; end?: number; twist?: number; hop?: number }>> = {
   ogre: { up: 1.1, twist: 1.15 }, golem: { up: 1.8, hop: .35 }, titan: { up: 1.8, hop: .8 }, overlord: { up: 1.5, twist: .7, hop: .2 }, catapult: { up: .9, end: -.3 }, ram: { up: .8 }, drake: { up: .5, hop: .5 },
 }
-const RUNNER = [['iPos', 4], ['iAct', 4], ['iLook', 4]] as const
+const RUNNER = [['iPos', 4], ['iAct', 4], ['iLook', 4]] as const, LOST = [...RUNNER, ['iGone', 1]] as const
 const DOME_VERT = /* glsl */`
 attribute vec4 iPos; attribute vec4 iDome;
 varying vec3 vN; varying vec3 vP; varying vec3 vE; varying float vFlash;
@@ -94,15 +96,19 @@ export class Eye {
 
 /** Soldiers of a high camp stand a little taller. */
 const stature = (kit: number) => 1 + .035 * Math.max(0, kit - 1)
-interface Body { kind: number; kit: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; a: number; spin: number; turn: number; t: number; life: number; how: number; size: number }
-
 export class CrowdView {
   readonly group = new THREE.Group()
   /** Runners in sight, and how many of them each side has: for the rumble. */
   seen = 0
   private near: Batch[] = []
   private far: Batch[] = []
+  /** The same two for those who are just falling, the rough traces that are left of them, and the colour of each kind. */
+  private lost: Batch[] = []
+  private lostFar: Batch[] = []
+  private traces: Batch[] = []
+  private tones: THREE.Color[] = []
   private shields: Batch
+  private strewn: Batch
   private domes: Batch
   private blobs: Batch
   private phase = new Float32Array(CAP)
@@ -114,10 +120,11 @@ export class CrowdView {
   private gen = new Uint16Array(CAP)
   private vis = new Int32Array(CAP)
   private shoves = new Uint8Array(CAP)
-  /** The level of each camp, whose kit its soldiers wear. */
+  /** The level of each camp, whose kit its soldiers wear, and that of the command tent for the specialists. */
   private kits = new Map<number, number>()
-  private bodies: Body[] = []
-  private loose: { x: number; y: number; z: number; vx: number; vy: number; vz: number; yaw: number; pitch: number; spin: number; t: number }[] = []
+  private court = 1
+  readonly fallen = new Fallen()
+  private loose: { x: number; y: number; z: number; vx: number; vy: number; vz: number; yaw: number; pitch: number; spin: number; goal: number; sunk: number; t: number; life: number }[] = []
   /** Height of the ground, or of the leap over a brook or trunk, at each half metre. */
   private lift: Float32Array
   private sw: number
@@ -126,15 +133,25 @@ export class CrowdView {
   private walk = 0
   private clashes = 0
 
-  constructor(private battle: Battle, lib: ModelLibrary, private land: Land, private fx: Fx, private vfx: Vfx, rim: { value: THREE.Color }) {
+  constructor(private battle: Battle, lib: ModelLibrary, private land: Land, private fx: Fx, private vfx: Vfx, rim: { value: THREE.Color }, smooth = false) {
     for (const kind of KINDS) {
       const def = UNITS[kind], mat = this.keep(crowdMaterial(GAITS[kind], def.height, rim))
       const near = new Batch(lib.body(kind), mat, RUNNER, 64), far = new Batch(lib.body(kind, def.height * .15), mat, RUNNER, 128)
-      near.mesh.receiveShadow = far.mesh.receiveShadow = true
-      near.mesh.name = kind; far.mesh.name = kind + '~'
-      this.near.push(near); this.far.push(far)
-      this.group.add(near.mesh, far.mesh)
+      const grey = this.keep(crowdMaterial(GAITS[kind], def.height, rim, true, smooth)), lost = new Batch(lib.body(kind), grey, LOST, 16), lostFar = new Batch(lib.body(kind, def.height * .15), grey, LOST, 64)
+      for (const b of [near, far, lost, lostFar]) b.mesh.receiveShadow = true
+      near.mesh.name = kind; far.mesh.name = kind + '~'; lost.mesh.name = kind + '-lost'; lostFar.mesh.name = kind + '-lost~'
+      this.near.push(near); this.far.push(far); this.lost.push(lost); this.lostFar.push(lostFar)
+      this.group.add(near.mesh, far.mesh, lost.mesh, lostFar.mesh)
+      this.tones.push(lib.tone(kind))
     }
+    const grey = this.keep(traceMaterial(rim, smooth)), lay = (name: string, g: THREE.BufferGeometry) => {
+      const b = new Batch(g, grey, TRACE, 128)
+      b.mesh.receiveShadow = true; b.mesh.name = 'trace-' + name
+      this.group.add(b.mesh)
+      return b
+    }
+    this.traces = SHAPES.map(t => lay(t, lib.still('remains', TRACES[t])))
+    this.strewn = lay('shield', lib.still('legionshield'))
     this.shields = new Batch(lib.still('legionshield'), this.keep(propMaterial(rim, land.time)), PROP, 256)
     this.group.add(this.shields.mesh)
     const premul = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor } as const
@@ -162,9 +179,9 @@ export class CrowdView {
 
   draw(alpha: number, dt: number, eye: Eye) {
     const b = this.battle, c = b.crowd, { phase, ang, age, flash, hp, code, gen, vis, shoves } = this
-    for (const x of this.near) x.begin()
-    for (const x of this.far) x.begin()
-    this.shields.begin(); this.domes.begin(); this.blobs.begin()
+    const all = [this.near, this.far, this.lost, this.lostFar, this.traces]
+    for (const list of all) for (const x of list) x.begin()
+    this.shields.begin(); this.strewn.begin(); this.domes.begin(); this.blobs.begin()
     const fine = eye.fine * eye.fine, turn = Math.min(1, dt * 11)
     let seen = 0
     // Whoever is held up by a wall runs on the spot and shoves.
@@ -174,6 +191,8 @@ export class CrowdView {
     for (const q of b.squads.list) if (q.lurks) for (const i of q.slots) if (i >= 0) shoves[i] = 2
     this.kits.clear()
     for (const o of b.buildings) if (o.camp) this.kits.set(o.id, o.level)
+    if (b.tent) this.court = b.tent.level
+    for (const k of ACES) this.kits.set(badge(k), this.court)
     for (let i = 0; i < c.n; i++) {
       if (!c.alive[i]) continue
       if (code[i] === 255 || gen[i] !== c.gen[i]) {
@@ -226,9 +245,8 @@ export class CrowdView {
     for (const q of b.squads.list) if (q.cover) this.shelter(q, alpha, eye)
     this.fall(dt, eye, fine)
     this.fling(dt)
-    for (const x of this.near) x.end()
-    for (const x of this.far) x.end()
-    this.shields.end(); this.domes.end(); this.blobs.end()
+    for (const list of all) for (const x of list) x.end()
+    this.shields.end(); this.strewn.end(); this.domes.end(); this.blobs.end()
     this.raise(seen, dt)
     this.clashes = Math.max(0, this.clashes - dt * 90)
   }
@@ -288,26 +306,37 @@ export class CrowdView {
     O[k] = pitch; O[k + 1] = roll; O[k + 2] = 1; O[k + 3] = 1
     T[k] = T[k + 1] = T[k + 2] = 1; T[k + 3] = hot
   }
-  /** Shields scatter when a tortoise breaks. */
+  /** Shields scatter when a tortoise breaks, and stick in the ground among the fallen. */
   scatter(x: number, z: number, r: number) {
-    for (let k = 0; k < 26 && this.loose.length < 120; k++) {
+    this.loose.splice(0, Math.max(0, this.loose.length - 182))
+    for (let k = 0; k < 26; k++) {
       const a = Math.random() * TAU, d = Math.random() * r, v = 3 + Math.random() * 6
-      this.loose.push({ x: x + Math.sin(a) * d, y: 1 + Math.random(), z: z + Math.cos(a) * d, vx: Math.sin(a) * v, vy: 5 + Math.random() * 5, vz: Math.cos(a) * v, yaw: Math.random() * TAU, pitch: Math.random() * TAU, spin: 6 + Math.random() * 10, t: 0 })
+      this.loose.push({ x: x + Math.sin(a) * d, y: 1 + Math.random(), z: z + Math.cos(a) * d, vx: Math.sin(a) * v, vy: 5 + Math.random() * 5, vz: Math.cos(a) * v, yaw: Math.random() * TAU, pitch: Math.random() * TAU, spin: 6 + Math.random() * 10, goal: 0, sunk: 0, t: 0, life: LIE.whole * (.92 + Math.random() * .16) })
     }
   }
   private fling(dt: number) {
-    for (let i = this.loose.length - 1; i >= 0; i--) {
-      const s = this.loose[i]
-      if ((s.t += dt) > 1.7) { this.loose[i] = this.loose[this.loose.length - 1]; this.loose.pop(); continue }
-      s.vy -= 20 * dt
-      s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt
-      if (s.y < .12 && s.vy < 0) { s.y = .12; s.vy *= -.3; s.vx *= .5; s.vz *= .5; s.spin *= .4 }
-      s.pitch += s.spin * dt
-      this.shield(s.x, s.t > 1.3 ? s.y - (s.t - 1.3) * 2 : s.y, s.z, s.yaw, s.pitch, 0)
+    let n = 0
+    for (const s of this.loose) {
+      if ((s.t += dt) > s.life) continue
+      this.loose[n++] = s
+      if (s.spin) {
+        s.vy -= 20 * dt
+        s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt
+        if (s.y < .12 && s.vy < 0) { s.y = .12; s.vy *= -.3; s.vx *= .5; s.vz *= .5; s.spin *= .4 }
+        s.pitch += s.spin * dt
+        // It bites into the ground aslant.
+        if (s.y < .2 && s.spin < 1) { s.spin = 0; s.goal = Math.round(s.pitch / TAU) * TAU + (Math.random() < .5 ? -1 : 1) * (.45 + Math.random() * .65) }
+      } else if (s.sunk < 1) { s.sunk = Math.min(1, s.sunk + dt / SINK.time); s.pitch += (s.goal - s.pitch) * Math.min(1, dt * 12) }
+      const gone = Fallen.gone(s), k = this.strewn.next(), o = k * 4, [P, O, T, G] = this.strewn.data
+      P[o] = s.x; P[o + 1] = s.y * (1 - s.sunk) - SHIELD * Math.cos(s.goal) * s.sunk * (1 - SINK.shows * (1 - .5 * Math.max(0, gone - 1))); P[o + 2] = s.z; P[o + 3] = s.yaw
+      O[o] = s.pitch; O[o + 1] = 0; O[o + 2] = 1; O[o + 3] = 1
+      T[o] = T[o + 1] = T[o + 2] = 1; T[o + 3] = 0
+      G[k] = gone
     }
+    this.loose.length = n
   }
 
-  /** A body that has just been struck down: `how` is 0 for a clash, 1 for a blast, 2 for fire, 3 for anything else. */
+  /** A body that has just been struck down: `how` is 0 for a clash, 1 for a blast, 2 for fire, 4 for a fall into a pit, 3 for anything else. */
   fell(e: Event) {
     const kind = KINDS.indexOf(e.kind as UnitKind), def = UNITS[e.kind as UnitKind], how = e.n ?? 3, y = e.y ?? 0, foe = e.side === FOE || e.side === FOE_AIR
     if (kind < 0) return
@@ -321,7 +350,8 @@ export class CrowdView {
       vfx.spray('spark', 2.5 * calm, e.x, y + h * .6, e.z, tone, { direction: [0, .7, 0], spread: 1, speed: [4, 9] })
       vfx.spray('mote', .7 * calm, e.x, y + h * .6, e.z, tone, { size: [.3, .55], speed: [1, 3.5] })
       if (Math.random() < calm) this.fx.puff(CHIP, e.x, y + h * .6, e.z, colour, { life: .5, size: .09 + h * .03, vx: (Math.random() - .5) * 6, vy: 3 + Math.random() * 3, vz: (Math.random() - .5) * 6, g: 16, spin: 9 })
-    } else if (how === 2) { vfx.spray('flame', 1, e.x, y + h * .4, e.z, TONES.fire, { size: [.5 + h * .3, .8 + h * .4] }); vfx.spray('smoke', .5, e.x, y + h * .7, e.z, TONES.fire, { size: [.4 + h * .15, .7 + h * .2] }) }
+    } else if (how === 4) { if (Math.random() < .4) this.fx.puff(PUFF, e.x, .3, e.z, rgb(this.land.palette.dirt), { life: .5, size: .24, grow: .4, vy: 1.3, a: .7 }) }
+    else if (how === 2) { vfx.spray('flame', 1, e.x, y + h * .4, e.z, TONES.fire, { size: [.5 + h * .3, .8 + h * .4] }); vfx.spray('smoke', .5, e.x, y + h * .7, e.z, TONES.fire, { size: [.4 + h * .15, .7 + h * .2] }) }
     else if (Math.random() < .5) this.fx.puff(PUFF, e.x, y + h * .4, e.z, WHITE, { life: .3, size: .16 + h * .08, grow: .24, vy: 1, a: .65 })
     if (def.big) {
       this.fx.ring(SHOCK, e.x, e.z, .5, h * 1.3, foe ? WARM : PALE, .5)
@@ -330,37 +360,67 @@ export class CrowdView {
       vfx.spray('chunk', 5 + h * 2, e.x, y + h * .5, e.z, stuff(colour), { direction: [0, .8, 0], spread: 1, speed: [4, 9], size: [.08 + h * .04, .16 + h * .09] })
       vfx.spray('smoke', 2 + h, e.x, y + h * .4, e.z, tone, { size: [h * .25, h * .42], speed: [1, 3] })
     }
-    if (this.bodies.length > 620) return
-    const speed = Math.hypot(e.vx ?? 0, e.vz ?? 0), a = e.a ?? 0, light = 1 / Math.sqrt(def.mass)
-    const flung = how === 1 || (how === 3 && speed > 2.5)
-    const kit = foe ? 0 : def.kind === 'hero' ? heroKit(this.battle.studies) : this.kits.get(e.id ?? -1) ?? 1
-    this.bodies.push({
-      kind, kit, x: e.x, y, z: e.z, a, how,
-      vx: flung ? (e.vx ?? 0) * (1.1 + Math.random() * .5) * light + (Math.random() - .5) * 1.5 : -Math.sin(a) * 1.4, vz: flung ? (e.vz ?? 0) * (1.1 + Math.random() * .5) * light + (Math.random() - .5) * 1.5 : -Math.cos(a) * 1.4,
-      vy: flung ? (4 + Math.random() * 5) * Math.min(1, light + .2) : how === 0 ? 2.4 : 1, turn: 0, spin: flung ? -(7 + Math.random() * 9) * light : -5.5, t: 0, life: how === 0 ? .2 : flung ? .85 : def.big ? .8 : .42, size: 1,
-    })
+    const speed = Math.hypot(e.vx ?? 0, e.vz ?? 0), kit = foe ? 0 : def.kind === 'hero' ? heroKit(this.battle.studies) : this.kits.get(e.id ?? -1) ?? 1
+    this.fallen.add(def.kind, kit, { x: e.x, y, z: e.z, a: e.a ?? 0, vx: e.vx ?? 0, vz: e.vz ?? 0 }, how, how === 1 || how === 3 && speed > 2.5, how === 4 ? this.hollow(e.x, e.z) : undefined)
+  }
+  /** The pit at a spot. The first who fall in are gone from sight, and the last lie on top of the others; whoever fills it up may find it closed already. */
+  private hollow(x: number, z: number): Hollow {
+    const p = this.battle.pits.find(o => Math.hypot(o.x - x, o.z - z) < 3.5), r = ACE_PLANS.sapper.reach
+    return p ? { x: p.x, z: p.z, r: r - .5, floor: HEAP - .5 * Math.max(0, p.room / p.whole) } : { x, z, r: r * .4, floor: HEAP }
   }
   private fall(dt: number, eye: Eye, fine: number) {
-    const { bodies } = this
-    for (let i = bodies.length - 1; i >= 0; i--) {
-      const o = bodies[i], def = UNITS[KINDS[o.kind]]
-      if ((o.t += dt) >= o.life) { bodies[i] = bodies[bodies.length - 1]; bodies.pop(); continue }
-      const u = o.t / o.life
-      // A giant hits the ground with a thud, and a cloud of dust hides how it is gone.
-      if (def.big && !(def.y ?? 0) && o.t - dt < THUD && o.t >= THUD) { const c = stuff(rgb(this.land.palette.dirt)); this.vfx.roll(9 + def.height * 2, o.x, o.z, def.height * .2, def.height * 1.3, def.height * .34, c); this.vfx.spray('dust', 3 + def.height, o.x, .5, o.z, c, { size: [def.height * .3, def.height * .5], speed: [.4, 1.6] }) }
-      if (def.big && dt > 0) { const at = def.height * (.2 + Math.random() * .6), tone = o.kit ? TONES.core : TONES.wrath; this.vfx.spray('spark', dt * 40, o.x, o.y + at, o.z, tone, { direction: [0, .6, 0], spread: 1.2, speed: [3, 8] }); this.vfx.spray('smoke', dt * 14, o.x, o.y + at, o.z, tone, { size: [def.height * .16, def.height * .3] }) }
-      o.x += o.vx * dt; o.z += o.vz * dt
-      if (o.vy > 0 || o.y > 0) { o.vy -= 21 * dt; o.y = Math.max(0, o.y + o.vy * dt); if (!o.y) { o.vx *= .4; o.vz *= .4; o.spin *= .3 } }
-      o.turn = o.how === 1 || o.life === .85 ? o.turn + o.spin * dt : Math.max(-1.45, o.turn + o.spin * dt)
-      if (!eye.sees(o.x, o.y + 1, o.z, def.height + 1)) continue
-      const dx = o.x - eye.x, dy = o.y - eye.y, dz = o.z - eye.z, batch = dx * dx + dy * dy + dz * dz < fine ? this.near[o.kind] : this.far[o.kind]
-      const k = batch.next() * 4, [P, A, L] = batch.data
-      P[k] = o.x; P[k + 1] = o.y; P[k + 2] = o.z; P[k + 3] = o.a
-      A[k] = o.t * 8; A[k + 1] = .4; A[k + 2] = 0; A[k + 3] = o.how === 0 ? o.turn * .4 : o.turn
-      const hot = o.how === 0 ? 1 + 2.4 * (1 - u) : o.how === 2 ? .3 : 1 + .8 * Math.max(0, 1 - u * 4)
-      L[k] = hot; L[k + 1] = hot; L[k + 2] = o.how === 2 ? hot * 1.1 : hot
-      L[k + 3] = (o.how === 0 ? 1.12 * (1 - u * u) : u < .6 ? 1 : 1 - (u - .6) / .4) * stature(o.kit) + o.kit * 8
+    if (dt > 0) this.fallen.step(dt, this.watch)
+    for (const o of this.fallen.list) {
+      const def = UNITS[o.kind]
+      if (!eye.sees(o.x, o.y + .6, o.z, def.height + 1)) continue
+      if (dt > 0 && def.big && o.t < THROES) this.throes(o, def.height, dt)
+      else if (dt > 0 && Fallen.smokes(o) && Math.random() < dt * (def.big ? 4 : .22)) this.vfx.spray('smoke', 1, o.x, .2 + o.long * .15, o.z, TONES.fire, { size: [o.long * .22, o.long * .5], speed: [.4, 1.2] })
+      const k = KINDS.indexOf(o.kind), gone = Fallen.gone(o), ground = Math.min(0, this.stand(o.x, o.z)), left = 1 - o.sunk
+      // The flash of the blow. Whoever was burnt is black.
+      const hot = (o.how === 2 ? .35 : 1) + (o.how === 0 ? 2.6 : 1) * Math.max(0, 1 - o.t * 5)
+      if (left) {
+        const dx = o.x - eye.x, dy = o.y - eye.y, dz = o.z - eye.z, batch = dx * dx + dy * dy + dz * dz < fine * (def.big ? 1 : .3) ? this.lost[k] : this.lostFar[k]
+        const i = batch.next(), n = i * 4, [P, A, L, G] = batch.data
+        P[n] = o.x; P[n + 1] = o.y + ground - Fallen.depth(o); P[n + 2] = o.z; P[n + 3] = o.a
+        A[n] = o.limbs; A[n + 1] = .35; A[n + 2] = o.arms; A[n + 3] = Fallen.tilt(o)
+        L[n] = L[n + 1] = L[n + 2] = hot; L[n + 3] = stature(o.kit) * (1 - .35 * o.sunk) + o.kit * 8
+        G[i] = gone
+      }
+      if (o.sunk && !o.wet) {
+        const batch = this.traces[SHAPES.indexOf(o.trace)], tone = this.tones[k], i = batch.next(), n = i * 4, [P, O, T, G] = batch.data
+        P[n] = o.x; P[n + 1] = o.y + ground - Fallen.bury(o); P[n + 2] = o.z; P[n + 3] = o.a + (Math.sin(o.turn) < 0 ? Math.PI : 0)
+        O[n] = o.pitch; O[n + 1] = o.roll; O[n + 2] = o.long; O[n + 3] = 1
+        T[n] = tone.r * hot; T[n + 1] = tone.g * hot; T[n + 2] = tone.b * hot; T[n + 3] = 0
+        G[i] = gone
+      }
+      if (o.y > .3 || o.floor || o.wet) continue
+      const m = this.blobs.next(), [S, D] = this.blobs.data
+      S[m * 4] = o.x; S[m * 4 + 1] = ground + .03; S[m * 4 + 2] = o.z; S[m * 4 + 3] = Math.max(def.r * 1.2, def.height * .46) * left + o.long * .46 * o.sunk
+      D[m] = (.32 - .12 * o.sunk) * Math.min(1, 2 - gone)
     }
+  }
+  /** Sparks and smoke while a giant goes down. */
+  private throes(o: Body, h: number, dt: number) {
+    const at = h * (.2 + Math.random() * .6), tone = o.kit ? TONES.core : TONES.wrath
+    this.vfx.spray('spark', dt * 40, o.x, o.y + at, o.z, tone, { direction: [0, .6, 0], spread: 1.2, speed: [3, 8] })
+    this.vfx.spray('smoke', dt * 14, o.x, o.y + at, o.z, tone, { size: [h * .16, h * .3] })
+  }
+  private watch = {
+    /** A giant hits the ground: dust all round it, and clods of earth. */
+    thud: (o: Body) => {
+      const { height: h } = UNITS[o.kind], c = stuff(rgb(this.land.palette.dirt)), reach = UNITS[o.kind].air ? 0 : Math.sign(Math.sin(o.goal)) * h * .4, x = o.x + Math.sin(o.a) * reach, z = o.z + Math.cos(o.a) * reach
+      this.vfx.roll(9 + h * 2, x, z, h * .2, h * 1.3, h * .34, c)
+      this.vfx.spray('dust', 3 + h, x, .5, z, c, { size: [h * .3, h * .5], speed: [.4, 1.6] })
+      if (h > 2.4) this.vfx.spray('chunk', 3 + h, x, .2, z, c, { direction: [0, 1, 0], spread: .8, speed: [3, 7], size: [.1, .28] })
+    },
+    /** Whoever comes down in a lake goes under with a splash. */
+    drowns: (o: Body) => {
+      if (this.stand(o.x, o.z) > -.4) return false
+      const { height: h } = UNITS[o.kind], foam = rgb(this.land.palette.foam), n = UNITS[o.kind].big ? 16 : 4
+      this.fx.ring(SHOCK, o.x, o.z, .2, .5 + h * .8, foam, .8, .8, .3, WATER_Y + .04)
+      for (let i = 0; i < n; i++) this.fx.puff(DOT, o.x + (Math.random() - .5) * h * .6, WATER_Y + .1, o.z + (Math.random() - .5) * h * .6, foam, { life: .5 + Math.random() * .3, size: .07 + h * .03, vx: (Math.random() - .5) * 3, vy: 2.4 + Math.random() * (1.6 + h * .6), vz: (Math.random() - .5) * 3, g: 13, a: .95 })
+      return true
+    },
   }
 
   /** Dust behind running feet, and tracks worn into the turf. */
@@ -382,14 +442,16 @@ export class CrowdView {
     }
   }
   dispose() {
-    for (const b of [...this.near, ...this.far, this.shields, this.domes, this.blobs]) b.dispose()
+    for (const b of [...this.near, ...this.far, ...this.lost, ...this.lostFar, ...this.traces, this.shields, this.strewn, this.domes, this.blobs]) b.dispose()
     for (const t of this.trash) t.dispose()
   }
 }
 const BLUE = rgb('#4cc3ff'), RED = rgb('#ff5a5a'), VIOLET = rgb('#c07bff'), GOLD = rgb('#ffc94d'), WOOD = rgb('#e09a55')
 const WARM = rgb('#ffb648'), PALE = rgb('#86d0ff'), WHITE = rgb('#ffffff'), EMBER = rgb('#ff6f4e'), AZURE = rgb('#5bb8ff')
-/** Seconds until a giant that has been struck down lies on the ground. */
-const THUD = .5
+/** Seconds a giant that has been struck down goes on throwing sparks. */
+const THROES = .8
+/** Height of a legion's shield, and how high the fallen are piled up in a pit that is full. */
+const SHIELD = .84, HEAP = .14
 
 /** A round-cornered dome that fits over a block of runners. */
 function dome() {

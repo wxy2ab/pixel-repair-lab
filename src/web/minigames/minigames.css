@@ -205,6 +205,15 @@ html:has(.mini-workbench [data-landscape]) { overflow: hidden; }
 .mini-stage-grid a small { position: absolute; inset: 0 2px auto auto; font-size: .6rem; }
 .mini-stage-grid a:has(.mini-watch-stars) { padding-bottom: 12px; }
 .mini-stage-grid a .mini-watch-stars { inset: auto 0 3px; text-align: center; color: #ffd478; line-height: 1; font-size: 11px; }
+/* Legion TD: a border of five colours for a win on the second difficulty, velvet framed in gold for one on the third. */
+.mini-stage-grid a:has(.mini-graded-stars) { padding-bottom: 15px; }
+.mini-stage-grid a .mini-graded-stars { inset: auto 0 3px; display: grid; justify-content: center; line-height: 1; }
+.mini-graded-stars .hr-stars { font-size: 11px; }
+.mini-stage-grid a[data-crest='0'] { color: #ffd478; }
+.mini-stage-grid a[data-crest='1'] { color: #e4ecff; border: 1.5px solid transparent;
+  background: linear-gradient(#1d2f55, #2a2456) padding-box, linear-gradient(110deg, #e8486b, #f7a63b 26%, #35b5a2 50%, #4a9cf2 74%, #9a6cf0) border-box; }
+.mini-stage-grid a[data-crest='2'] { color: #fff0bd; border: 2px solid transparent;
+  background: radial-gradient(circle at 50% 0, #7a43c4, #2a1058 78%) padding-box, linear-gradient(125deg, #fff3b8, #c98622 32%, #ffdf86 55%, #a35f12 78%, #ffe9a6) border-box; }
 .mini-stage-grid a[aria-current], .mini-stage-grid a:hover { border-color: var(--mint); box-shadow: inset 0 0 0 1px var(--mint); }
 .mini-stage-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 4px 22px; }
 .mini-stage-sections h3 { margin: 6px 0 2px; font-size: .92rem; }

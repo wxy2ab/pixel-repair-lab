@@ -3,13 +3,15 @@ import { createRoot } from 'react-dom/client'
 import type { Locale } from '../../src/shared/types'
 import { gameSoundEnabled, playGameSound, subscribeChallengeSound, toggleChallengeSound } from '../../src/web/challengeSound'
 import { Glyph } from '../../src/web/minigames/horde-rush/icons'
+import { GRADES, asGrade, type Grade, type Marks } from '../../src/web/minigames/horde-rush/grades'
 import type { LevelDef } from '../../src/web/minigames/horde-rush/levels'
+import { StarSign, Stars } from '../../src/web/minigames/horde-rush/stars'
 import { StandaloneBattle, deleteSave, listSaves, type SaveInfo, type Slot, type Result } from './battle'
-import { readAchievements, type Achievement } from './achievements'
-import { chapters, endless, type Mission, type EndlessOptions } from './campaign'
+import { readAchievements, type Achievement, type AchievementBook } from './achievements'
+import { chapters, endless, missions, type Mission, type EndlessOptions } from './campaign'
 import { Atlas, frontier } from './atlas'
 import { battleFor, stopAt, isTrial, trials } from './trials'
-import { readReport } from './reports'
+import { marksAt } from './reports'
 import { Codex, BOSS_COUNT, seenBosses } from './codex'
 import { pendingRewards } from './rewards'
 import { FieldGuide } from './defenders'
@@ -55,6 +57,12 @@ function Firelight() {
     {[0,1,2,3,4].map(i=><b key={i} style={{left:(32+i*7)+'%', animationDelay:(-1.4*i)+'s'}}/>)}
   </div>
 }
+const rank = (s: SaveInfo, lang: Locale) => GRADES[s.grade ?? 0].name[lang]
+/** Every star won, and how many of them on the two harder difficulties. */
+function Counter({book,trial}: {book: AchievementBook; trial: boolean}) {
+  const all = (trial ? trials : missions).map(m=>marksAt(book,m.id)), sum = (pick: (m: Marks) => number) => all.reduce((n,m)=>n+pick(m),0)
+  return <span className="map-counter">★ {sum(m=>Math.max(...m))} / {all.length*3}{([1,2] as const).map(g=>{const n = sum(m=>m[g]); return n > 0 && <span key={g} title={GRADES[g].name.zh + ' / ' + GRADES[g].name.en}><StarSign grade={g}/> {n}</span>})}</span>
+}
 const localTime = (lang: Locale, at: number) => new Date(at).toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-GB')
 function App() {
   const [lang, language] = useState<Locale>(() => (search.get('lang') || read('lang')) === 'en' ? 'en' : 'zh')
@@ -64,6 +72,8 @@ function App() {
   const [book, refresh] = useState(readAchievements)
   const [flag, standard] = useState(() => Number(read('banner')) || 0)
   const [stage, select] = useState(() => frontier(book))
+  const [grade, remember] = useState<Grade>(() => asGrade(Number(read('grade'))))
+  const harder = (g: Grade) => {remember(g);write('grade',String(g))}
   const [saves, update] = useState<SaveInfo[]>([])
   const [loaded, ready] = useState(false)
   const [error, warn] = useState(false)
@@ -144,7 +154,7 @@ function App() {
         deploy({slot:s.slot,def:endless(savedOptions),options:savedOptions,resume:true})
       } else {
         select(s.level)
-        deploy({slot:s.slot,def:battleFor(s.level),resume:true})
+        deploy({slot:s.slot,def:battleFor(s.level,s.grade),resume:true})
       }
     } catch { warn(true) }
   }
@@ -173,7 +183,7 @@ function App() {
         {!home ? <><button className="coin" aria-label={zh ? '返回主菜单' : 'Main menu'} onClick={() => go('home')}><Glyph name="back"/></button><h1>{screens[screen][i]}</h1></> :
           !offline && search.get('from') === 'minigames' && <a className="plain" href="../../#minigames/full"><Glyph name="back"/>{zh ? '返回小游戏' : 'Back to mini games'}</a>}
         <div className="space"/>
-        {screen === 'story' && <span className="map-counter">★ {isTrial(stage) ? trials.reduce((sum,t)=>sum+(readReport(t.id)?.stars ?? 0),0) + ' / 30' : Object.values(book.stars).reduce((a,b)=>a+b,0) + ' / 150'}</span>}
+        {screen === 'story' && <Counter book={book} trial={isTrial(stage)}/>}
         {home && <button className="coin quick-music" aria-label={zh ? '音乐' : 'Music'} aria-pressed={music} onClick={toggleMusic}><Icon name="music" size={21}/></button>}
         {document.fullscreenEnabled && <button className="coin expand" aria-label={zh ? '全屏' : 'Fullscreen'} onClick={()=>{
           void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(()=>{})
@@ -199,8 +209,8 @@ function App() {
           </div>
         </div>
       </>}
-      {screen==='story' && <Atlas lang={lang} id={stage} book={book} flag={banner} select={select} saved={saved?.level} resume={()=>saved && resume(saved)}
-        scout={def=>ask({kind:'scout',def})} read={stop=>ask({kind:'story',stop})} play={id => deploy({slot:stopAt(id).side ? 'side':'story',def:battleFor(id),resume:false})}/>}
+      {screen==='story' && <Atlas lang={lang} id={stage} book={book} flag={banner} select={select} saved={saved} resume={()=>saved && resume(saved)} last={grade} remember={harder}
+        scout={def=>ask({kind:'scout',def})} read={stop=>ask({kind:'story',stop})} play={(id,g) => deploy({slot:stopAt(id).side ? 'side':'story',def:battleFor(id,g),resume:false})}/>}
       {screen==='endless' && <Siege lang={lang} scout={def=>ask({kind:'scout',def})} options={options} set={choose} book={book} play={def => deploy({slot:'endless',def,options,resume:false})}/>}
       {screen==='hall' && <Hall lang={lang} flag={banner} equip={equip} book={book} replay={v=>{choose({...v,rules:3});go('endless')}}/>}
       {screen==='codex' && <Codex lang={lang} book={book} locate={id=>{if (id){select(id);go('story')}else open('endless')}}/>}
@@ -212,7 +222,7 @@ function App() {
             <Icon name={k==='side'?'saves':k} size={32}/>
             <div><small>{slots[k][i]}</small>
               <h3>{s ? s.title[lang] + (s.endless ? ' #' + s.endless.seed : '') : !loaded ? '…' : zh ? '暂无存档' : 'Empty slot'}</h3>
-              {s && <small>{zh ? '第 ' + s.wave + ' 波 · 核心 ' : 'Wave ' + s.wave + ' · Core '}{Math.ceil(s.core)}/{s.coreMax} · {localTime(lang,s.at)}</small>}
+              {s && <small>{s.endless ? '' : rank(s,lang) + ' · '}{zh ? '第 ' + s.wave + ' 波 · 核心 ' : 'Wave ' + s.wave + ' · Core '}{Math.ceil(s.core)}/{s.coreMax} · {localTime(lang,s.at)}</small>}
             </div>
             {s && <><button className="plain" onClick={()=>resume(s)}>{zh ? '继续' : 'Resume'}</button>
               <button className="remove" aria-label={zh ? '删除存档' : 'Delete save'} onClick={()=>ask({kind:'delete',old:s})}><Glyph name="close"/></button></>}
@@ -237,7 +247,8 @@ function App() {
             <FieldGuide lang={lang} def={dialog.def}/>
           </div>
         </> : dialog.kind==='story' ? <>
-          <div className="eyebrow">{dialog.result ? isTrial(dialog.stop.id) && dialog.result.goldUsed ? (zh ? '彩蛋金币 · 不计挑战星级' : 'Bonus gold · Unranked') : '★'.repeat(dialog.result.stars) : zh ? '战役回顾' : 'Chronicle'}</div>
+          <div className="eyebrow">{dialog.result ? isTrial(dialog.stop.id) && dialog.result.goldUsed ? (zh ? '彩蛋金币 · 不计挑战星级' : 'Bonus gold · Unranked') :
+            <><span className="won-on">{GRADES[dialog.result.grade].name[lang]}</span><Stars n={dialog.result.stars} grade={dialog.result.grade} locale={lang}/></> : zh ? '战役回顾' : 'Chronicle'}</div>
           <h2>{dialog.stop.title[lang]}</h2>
           {!dialog.result && <p>{dialog.stop.intro[lang]}</p>}
           <p>{dialog.stop.victory[lang]}</p>
@@ -247,7 +258,7 @@ function App() {
           <button className="gold" onClick={dismiss}>{zh ? '返回大地图' : 'Campaign map'}</button>
         </> : <>
           <h2>{dialog.kind==='delete' ? zh?'删除这份存档？':'Delete this save?' : zh?'替换未完战场？':'Replace unfinished battle?'}</h2>
-          <p>{dialog.old.title[lang]} · {localTime(lang,dialog.old.at)}</p>
+          <p>{dialog.old.title[lang]}{dialog.old.endless ? '' : ' · ' + rank(dialog.old,lang)} · {localTime(lang,dialog.old.at)}</p>
           <p>{zh ? '这个战场将无法继续。已通关的关卡、成就和战旗都会保留。' : 'This battle will no longer be playable. Completed stages, medals and banners are kept.'}</p>
           <button className="plain" onClick={dismiss}>{zh?'取消':'Cancel'}</button>
           <button className="gold" onClick={()=>{

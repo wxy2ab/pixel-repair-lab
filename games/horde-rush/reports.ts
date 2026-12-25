@@ -1,4 +1,7 @@
 import type { Battle } from '../../src/web/minigames/horde-rush/engine'
+import { GRADES, type Grade, type Marks } from '../../src/web/minigames/horde-rush/grades'
+import { marksIn, type AchievementBook } from './achievements'
+import { isTrial } from './trials'
 
 export interface Report {
   stars: number
@@ -10,18 +13,22 @@ export interface Report {
   at: number
 }
 
-// Keep the figures of one real victory together, separate from campaign unlocks.
-const key = (id: number) => 'horde-rush:' + (globalThis.location?.protocol === 'file:' ? 'offline' : 'web') + ':report:' + id
+// Keep the figures of one real victory together, separate from campaign unlocks. Every difficulty has its own.
+const key = (id: number, grade: Grade) => 'horde-rush:' + (globalThis.location?.protocol === 'file:' ? 'offline' : 'web') + ':report:' + id + GRADES[grade].mark
 
-export function readReport(id: number): Report | undefined {
+export function readReport(id: number, grade: Grade = 0): Report | undefined {
   try {
-    const r: Report | null = JSON.parse(localStorage.getItem(key(id)) ?? 'null')
+    const r: Report | null = JSON.parse(localStorage.getItem(key(id, grade)) ?? 'null')
     if (r && Number.isInteger(r.stars) && r.stars >= 1 && r.stars <= 3 &&
         Number.isInteger(r.slain) && r.slain >= 0 && Number.isFinite(r.seconds) && r.seconds >= 0 &&
         Number.isFinite(r.corePercent) && r.corePercent > 0 && r.corePercent <= 100 &&
         Number.isFinite(r.at) && r.at > 0 && typeof r.autoUsed === 'boolean' && r.goldUsed === false) return r
   } catch { /* Missing storage and unreadable reports should never lock a mission. */ }
 }
+
+/** The stars won at a stop of the map on each difficulty. Trials keep them in their reports, missions in the book. */
+export const marksAt = (book: AchievementBook, id: number): Marks =>
+  isTrial(id) ? [readReport(id)?.stars ?? 0, readReport(id, 1)?.stars ?? 0, readReport(id, 2)?.stars ?? 0] : marksIn(book, id)
 
 export function improves(next: Report, best?: Report) {
   if (!next.stars || next.goldUsed) return false
@@ -34,8 +41,8 @@ export function improves(next: Report, best?: Report) {
 }
 
 export function recordReport(b: Battle, flags: Pick<Report, 'autoUsed' | 'goldUsed'>) {
-  const id = b.level.id
-  const previous = b.level.endless ? undefined : readReport(id)
+  const { id, grade = 0 } = b.level
+  const previous = b.level.endless ? undefined : readReport(id, grade)
   const current: Report = {
     stars: b.stars, slain: b.tally.slain, seconds: Math.round(b.clock),
     corePercent: Math.ceil(Math.max(0, b.core.hp) / b.core.max * 100),
@@ -43,7 +50,7 @@ export function recordReport(b: Battle, flags: Pick<Report, 'autoUsed' | 'goldUs
   }
   let improved = false
   if (b.phase === 'won' && !b.level.endless && improves(current, previous)) {
-    try { localStorage.setItem(key(id), JSON.stringify(current)); improved = true }
+    try { localStorage.setItem(key(id, grade), JSON.stringify(current)); improved = true }
     catch { if (typeof window !== 'undefined') window.dispatchEvent(new Event('horde-rush-storage-error')) }
   }
   return { current, previous, improved }

@@ -1,0 +1,31 @@
+# title 陷阱坑 / Pitfall
+# What the sapper digs, 2.6 m from the middle to the edge. `cover` is the mat of branches that hides it, `rim` the earth thrown
+# up round the open hole (tinted like the soil of the field), `hole` what gapes when the mat has given way.
+def soil(m) = m | mat("soil", color=(.98,.95,.9), roughness=.98)
+def clod(m) = m | mat("clod", color=(.78,.72,.64), roughness=.98)
+def wood(m) = m | mat("wood", color=(.66,.46,.3), roughness=.9)
+def straw(m) = m | mat("straw", color=(.86,.74,.46), roughness=.95)
+def leaf(m) = m | mat("leaf", color=(.55,.62,.36), roughness=.95)
+def side(m) = m | mat("side", color=(.3,.2,.16), roughness=1)
+def deep(m) = m | mat("deep", color=(.09,.06,.08), roughness=1)
+def point(m) = m | mat("stake", color=(.86,.66,.42), roughness=.8)
+def tip(m) = m | mat("tip", color=(.98,.93,.8), roughness=.6)
+def mark1(m) = m | mat("marker", color=(1,.76,.36), roughness=.5, emissive=(.9,.55,.16))
+def stick(l,a,x,y,z) = cyl(.055,l,segs=5) | rot(0,90,a) | move(x,y,z)
+def heap(r,h) = revolve([(r,0),(r*.7,h*.7),(r*.1,h)],segs=6)
+
+rim__ring = soil(revolve([(2.12,.02),(2.95,.02),(2.62,.2),(2.3,.24),(2.12,.02)],segs=16))
+rim__heaps = soil(heap(.62,.44) | move(2.5,.9,0) | add(heap(.5,.36) | move(-1.9,1.9,0)) | add(heap(.56,.4) | move(-2.2,-1.5,0)) | add(heap(.46,.32) | move(1.2,-2.4,0)))
+rim__clods = clod(heap(.24,.22) | move(2.9,-.7,0) | add(heap(.2,.18) | move(-.4,2.9,0)) | add(heap(.22,.2) | move(-2.95,.3,0)) | add(heap(.18,.16) | move(.4,-2.95,0)))
+
+hole__side = side(cyl(2.22,.05,segs=16) | move(0,0,.035))
+hole__deep = deep(cyl(1.86,.05,segs=16) | move(.0,.14,.05))
+hole__stakes = point(cone(.12,.08,.42,segs=5,at=[(-.9,.5,.26),(.1,1.1,.26),(1.0,.4,.26),(-.35,-.35,.26),(.65,-.75,.26),(-1.1,-.85,.26)]))
+hole__tips = tip(cone(.08,.01,.38,segs=5,at=[(-.9,.5,.66),(.1,1.1,.66),(1.0,.4,.66),(-.35,-.35,.66),(.65,-.75,.66),(-1.1,-.85,.66)]))
+hole__broken = wood(stick(1.5,20,-1.9,.9,.2) | rot(0,0,0) | add(stick(1.3,-50,1.7,1.4,.2)) | add(stick(1.4,75,1.5,-1.6,.2)) | add(stick(1.1,-15,-1.4,-1.8,.2)))
+hole__shreds = straw(box(.7,.4,.05) | rot(0,-12,30) | move(-2.0,.5,.24) | add(box(.6,.44,.05) | rot(0,14,-20) | move(1.9,1.0,.24)) | add(box(.62,.4,.05) | rot(10,0,60) | move(1.2,-1.9,.24)))
+
+cover__mat = straw(cone(2.3,2.1,.07,segs=11) | move(0,0,.05))
+cover__sticks = wood(stick(4.2,8,0,.9,.11) | add(stick(4.5,-6,0,-.1,.11)) | add(stick(4.0,4,0,-1.1,.11)) | add(stick(4.2,96,.9,0,.16)) | add(stick(4.5,84,-.2,0,.16)) | add(stick(3.9,92,-1.2,0,.16)))
+cover__leaves = leaf(box(.9,.6,.05) | rot(0,0,24) | move(-.8,1.0,.2) | add(box(.8,.56,.05) | rot(0,0,-34) | move(1.1,.6,.2)) | add(box(.86,.6,.05) | rot(0,0,70) | move(.3,-1.0,.2)) | add(box(.7,.5,.05) | rot(0,0,10) | move(-1.3,-.7,.2)))
+cover__pegs = mark1(cone(.1,.03,.5,segs=5) | move(0,0,.25) | radial(4,r=2.45) | rot(0,0,45))

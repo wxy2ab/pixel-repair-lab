@@ -2,7 +2,7 @@
 import type { Fx } from './engine'
 import { clamp } from './rng'
 import type { Noise } from './sounds'
-import type { UnitKind } from './types'
+import type { AceKind, UnitKind } from './types'
 import { UNITS } from './units'
 
 /** A sound; how loud it is beside its usual loudness; its pitch, below 1 for anything large; and after how many seconds it comes. */
@@ -14,6 +14,8 @@ const FALLEN: readonly Noise[] = ['splinter', 'crumble', 'crash', 'glass']
 /** Seconds until a giant that has been struck down lies on the ground, as in crowdview.ts, and between two fireworks, as in blasts.ts. */
 const THUD = .5, FIREWORKS = 16, APART = .22
 const NONE: readonly Cue[] = []
+/** What a specialist's skill sounds like. A pit is dug without a flourish: the spade says enough. */
+const FEATS: Record<AceKind, readonly Cue[]> = { sapper: [['rustle', .8, .85]], tambour: [['tattoo']], sergeant: [['pipe'], ['cry', .45, 1.25, .35]], engineer: [['golden']] }
 
 /**
  * Events that make no sound of their own here. The buttons' clicks of this app go with some of them; clashes, burning runners and walls
@@ -23,7 +25,7 @@ const NONE: readonly Cue[] = []
 export const QUIET = ['spark', 'mend', 'poor', 'study', 'mine', 'horn', 'purse'] as const
 
 /** What the player should hear wherever they are looking. */
-export const NEWS: ReadonlySet<string> = new Set(['build', 'ready', 'upgrade', 'learnt', 'ruin', 'herofall', 'heroback', 'corehit', 'wave', 'won', 'lost', 'order', 'rested', 'raid', 'rift', 'spring'])
+export const NEWS: ReadonlySet<string> = new Set(['build', 'ready', 'upgrade', 'learnt', 'ruin', 'herofall', 'heroback', 'corehit', 'wave', 'won', 'lost', 'order', 'rested', 'raid', 'rift', 'spring', 'feat', 'aceback', 'acefall'])
 
 export function cues(e: Fx): readonly Cue[] {
   const r = e.r ?? 1, n = e.n ?? 0
@@ -128,6 +130,13 @@ export function cues(e: Fx): readonly Cue[] {
     // ---- orders and tactics ----
     case 'order': return [[e.kind === 'focus' ? 'bugle' : e.kind === 'drums' ? 'roll' : 'sally']]
     case 'rested': return [['done', .35, 1.3]]
+    case 'feat': return FEATS[e.kind as AceKind]
+    case 'aceback': return [['bless', .8, 1.12]]
+    case 'acefall': return [['fall', .55, 1.35, .15]]
+    case 'spade': return [['dig']]
+    case 'pit': return [['splinter', .8, 1.1], ['fall', .5, 1.2, .1]]
+    case 'pitfull': return [['crumble', .5, 1.1]]
+    case 'snare': return [['crack', 1.1, .8], ['stomp', .5, 1.1, .08]]
     case 'flag': return [['toss', .6, 1.3], ['wood', 1.6, .8, .12]]
     case 'spring': return [['rustle'], ['cry', .5, 1.2]]
     case 'ambush': return [['crash', .5, 1.2]]

@@ -1,4 +1,5 @@
-import { armed, BAND, compose, foray, heft, raided, Score, siege, stout, swell, type Beat, type Chief, type Group, type LevelDef } from '../../src/web/minigames/horde-rush/levels'
+import type { Grade } from '../../src/web/minigames/horde-rush/grades'
+import { armed, BAND, bandits, compose, crowd, foray, heft, raided, Score, siege, sturdy, swell, type Beat, type Chief, type Group, type LevelDef } from '../../src/web/minigames/horde-rush/levels'
 import { buildMap, narrowest, type BattleMap, type Biome, type MapSpec, type Topology } from '../../src/web/minigames/horde-rush/maps'
 import { Rng } from '../../src/web/minigames/horde-rush/rng'
 import { COMMANDS } from '../../src/web/minigames/horde-rush/tactics'
@@ -50,11 +51,11 @@ const plans: Plan[] = [
 ]
 /** The horde of each mission as a multiple of what its chapter says. Found by scripts/tune-horde-rush.mjs. */
 export const STRENGTH = [
-  2.89, 4, 4, 4, 4, 3.2, 3.49, 5.85, 4.83, 3.44,
-  4.96, 3.55, 1.63, 2.75, 3.65, 2.32, 1.65, 2.04, 1.71, 2.45,
-  1.67, 2.3, 2.84, 1.08, 1.51, 1.83, 1.54, 1.74, 1.67, 2.3,
-  3.21, 4, 4, 4, 5.63, 3.46, 3.27, 3.65, 5.03, 2.07,
-  3.21, 1.83, 2.8, 3.77, 1.83, 2.14, 2.9, 1.87, 1.83, 1.68,
+  2.89, 4, 4, 4, 4, 3.2, 3.35, 5.87, 4.88, 4.14,
+  4.94, 4.1, 1.69, 2.7, 3.69, 2.3, 1.69, 2.06, 1.72, 2.43,
+  1.71, 2.37, 2.77, 1.08, 1.46, 1.81, 1.5, 1.75, 1.66, 2.39,
+  3.21, 4, 4, 4, 5.7, 4.12, 3.26, 3.61, 5.23, 2.15,
+  3.57, 2.23, 2.8, 3.74, 2.17, 2.12, 3.01, 1.87, 1.83, 1.67,
 ]
 /** How much of that comes as more heads. Beyond this they would only queue up before the gates, so whatever is left makes every single runner stronger. From the same script. */
 export const ROOM = [
@@ -64,35 +65,53 @@ export const ROOM = [
   2.78, 3.25, 2.62, 2.9, 2.47, 3.26, 4, 3.73, 1.53, 4,
   2.49, 4, 2.26, 4, 1.02, 4, 2.85, 4, 1.73, 1.4,
 ]
+/** The horde on the two harder difficulties, as a multiple of the ordinary one. From the same script too. */
+export const HARD = [
+  1.8, 2.2, 1.38, 1.7, 1.12, 1.25, 1.1, 1.1, 1.08, 1.05,
+  1.09, 1.12, 1.18, 1.1, 1.04, 1.29, 1.23, 1.23, 1.07, 1.09,
+  1.07, 1.02, 1.02, 1.14, 1.1, 1.09, 1.19, 1.15, 1.09, 1.06,
+  1.75, 2, 1.5, 1.08, 1.08, 1.09, 1.08, 1.19, 1.03, 1.11,
+  1.06, 1.05, 1.02, 1.05, 1.02, 1.06, 1.03, 1.06, 1.15, 1.09,
+]
+export const EXTREME = [
+  2, 2.65, 1.5, 1.9, 1.2, 1.42, 1.21, 1.2, 1.17, 1.13,
+  1.17, 1.19, 1.42, 1.31, 1.22, 1.5, 1.42, 1.41, 1.23, 1.25,
+  1.22, 1.14, 1.14, 1.29, 1.19, 1.17, 1.28, 1.23, 1.17, 1.12,
+  2.05, 2.4, 1.6, 1.32, 1.19, 1.18, 1.16, 1.27, 1.24, 1.31,
+  1.23, 1.21, 1.1, 1.2, 1.15, 1.2, 1.11, 1.14, 1.23, 1.16,
+]
+/** How much stronger the lord of a chapter is on them. */
+const PROUD = [1, 1.15, 1.3]
 const arsenal: BuildKind[] = ['arrow', 'barracks', 'flame', 'magic', 'warriors', 'balloons', 'workshop', 'university']
 /** `times` and `room` are for the tuning script, which tries other hordes. */
-export function storyDef(id: number, times = 1, room = ROOM[id - 1]): LevelDef {
-  const m = mission(id), chapter = chapters[m.chapter - 1], [topology, gates, score] = plans[id - 1], force = STRENGTH[id - 1] * times, heads = Math.min(force, room)
-  const boss = !!m.boss, n = score.length, c = m.chapter, at = boss ? n - 1 : -1
+export function storyDef(id: number, grade: Grade = 0, times = 1, room?: number): LevelDef {
+  const m = mission(id), chapter = chapters[m.chapter - 1], [topology, gates, score] = plans[id - 1], usual = STRENGTH[id - 1], wide = ROOM[id - 1]
+  const more = [1, HARD[id - 1], EXTREME[id - 1]][grade], force = usual * more * times, heads = Math.min(force, room ?? (grade ? Math.min(usual, wide) * crowd(more) : wide))
+  const tough = sturdy(grade, [force, heads], [usual, wide]), boss = !!m.boss, n = score.length, c = m.chapter, at = boss ? n - 1 : -1
   const kind = captains[c - 1]
   // Runners grow stronger where the roads take no more of them. There is only one chief, so nothing of that is for him.
-  const chief: Chief = { rank: 'major', kind, name: chapter.boss, hint: counters[kind], gate: (c - 1) % gates, power: [2.1, 1.3, 1.35, .68, .94][c - 1] / stout(force, heads, 1) }
+  const chief: Chief = { rank: 'major', kind, name: chapter.boss, hint: counters[kind], gate: (c - 1) % gates, power: [2.1, 1.3, 1.35, .68, .94][c - 1] * PROUD[grade] / tough(1) }
   const gap = [49, 54, 56, 58, 60][c - 1], tier = Math.min(4, c)
-  const rng = new Rng(id * 9461 + 512), waves: Group[][] = [], bands = new Rng(id * 6263 + 77), raids: Group[][] = []
+  const rng = new Rng(id * 9461 + 512), waves: Group[][] = [], bands = bandits(id * 6263 + 77, tier, gap), raids: Group[][] = []
   for (let w = 0; w < n; w++) {
     const late = w / (n - 1), open = Math.min(gates, 1 + Math.floor(w / 2))
     const base = (c === 1 ? 56 + n * 5 : 105 + c * 18) + w * (42 + c * 9)
     const size = base * swell(heads, late), beat = beats[score[w]]
     const groups = compose(new Score(rng, open, gap, tier, id > 3 ? armed(tier, late) : 0), beat, size * (w === at ? .8 : w === n - 1 ? 1.12 : 1) * heft(beat, late), false, tier, late, false)
     waves.push(w === at ? lead(groups, chief, 4) : groups)
-    raids.push(id > 4 && w < n - 1 && raided(tier, w) ? foray(bands, size * BAND[tier] * .6, tier, gap) : [])
+    raids.push(id > 4 && w < n - 1 && raided(tier, w, grade) ? bands(w, size * BAND[tier] * .6, !raided(tier, w)) : [])
   }
   return {
-    id, title: m.title, tier, map: { topology, gates, biome: chapter.biome, seed: m.seed, mirror: id % 3 === 2 },
+    id, grade, title: m.title, tier, map: { topology, gates, biome: chapter.biome, seed: m.seed, mirror: id % 3 === 2 },
     waves, raid: w => raids[w] ?? [], gap, prep: 30, gold: 335 + c * 36, callRate: 2,
     chief: w => w >= 0 && w === at ? chief : null,
     // The commands come one at a time, on the first three missions.
     commands: COMMANDS.slice(0, id),
     open: id <= 3 ? arsenal.slice(0, id + 1) : [...arsenal],
-    walls: id <= 2 ? [] : ['wood'], mines: id <= 3 ? [] : ['blast'], studies: () => id >= 4,
+    walls: id <= 2 ? [] : ['wood'], mines: id <= 3 ? [] : ['blast'], studies: r => id >= 4 && (c > 2 || r.unlocks !== 'tent'),
     // The same people march all the way: what the troops have learnt in one chapter they still know in the next.
     stances: c > 2 ? ['flank', 'ambush'] : c > 1 ? ['flank'] : [],
-    power: w => (.85 + .04 * c + w * (.014 + c * .005)) * stout(force, heads, Math.min(1, Math.max(0, w / (n - 1)))), bite: () => 1,
+    power: w => (.85 + .04 * c + w * (.014 + c * .005)) * tough(Math.min(1, Math.max(0, w / (n - 1)))), bite: () => 1,
     // A bigger horde pays less a head, so that every wave is worth the same whatever its size.
     bounty: w => { const k = Math.min(n - 1, Math.max(0, w)), late = k / (n - 1); return (1.2 - .06 * c) / swell(heads, late) / heft(beats[score[k]], late) }, waveGold: w => 30 + 6 * w,
   }

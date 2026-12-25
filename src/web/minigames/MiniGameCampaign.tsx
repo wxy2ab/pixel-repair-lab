@@ -3,6 +3,8 @@ import type { Locale } from '../../shared/types'
 import type { MiniGameLevel } from '../../shared/miniGameLevel'
 import { Icon } from '../icons'
 import { miniGameClearEvent } from '../progressGeneration'
+import { looks, marksOf, type Marks } from './horde-rush/grades'
+import { LevelStars, starText } from './horde-rush/stars'
 import { stageSections } from './stageSections'
 
 const storagePrefix = 'pixel-repair-lab:mini-campaign:'
@@ -15,6 +17,9 @@ const ratedKeys: Readonly<Record<string, string>> = {
   'interstellar-defense': 'pixel-repair-lab:interstellar-defense',
   'firefly-glen': 'pixel-repair-lab:firefly-glen',
 }
+
+/** Legion TD has three difficulties and stars for each of them. */
+const gradedKeys: Readonly<Record<string, string>> = { 'horde-rush': 'pixel-repair-lab:minigames:horde-rush:records' }
 
 /** What a game calls playing on without a level. */
 export const freeName = (game: string, zh: boolean) => game === 'firefly-glen' ? (zh ? '无尽小镇' : 'Endless town') : zh ? '自由模式' : 'Free play'
@@ -40,6 +45,13 @@ function readStars(game: string): Record<number, number> {
     }
   } catch { /* Levels then show plain check marks. */ }
   return {}
+}
+function readMarks(game: string, levels: MiniGameLevel[]): Record<number, Marks> {
+  if (!gradedKeys[game]) return {}
+  try {
+    const records = JSON.parse(localStorage.getItem(gradedKeys[game]) ?? 'null') ?? {}
+    return Object.fromEntries(levels.map(level => [level.scenario, marksOf(records, level.scenario)]))
+  } catch { return {} }
 }
 function readProgress() {
   const cleared = new Set<string>(), recent: Record<string, string> = {}
@@ -137,16 +149,17 @@ type Props = {
   recent?: string; cleared: Set<string>
 }
 export default function MiniGameCampaign({ locale, game, levels, selected, recent, cleared }: Props) {
-  const [stars, setStars] = useState(() => readStars(game))
+  const [stars, setStars] = useState(() => readStars(game)), [marks, setMarks] = useState(() => readMarks(game, levels))
+  const refresh = useCallback(() => { setStars(readStars(game)); setMarks(readMarks(game, levels)) }, [game, levels])
   useEffect(() => {
     // The embedded game can improve an already cleared level without
     // changing the campaign's cleared count.
     const update = (e: StorageEvent) => {
-      if (e.key === watchKey || e.key === ratedKeys[game] || e.key === null) setStars(readStars(game))
+      if (e.key === watchKey || e.key === ratedKeys[game] || e.key === gradedKeys[game] || e.key === null) refresh()
     }
     window.addEventListener('storage', update)
     return () => window.removeEventListener('storage', update)
-  }, [game])
+  }, [game, refresh])
   const zh = locale === 'zh'
   const index = selected ? levels.indexOf(selected) : -1
   const clearedCount = levels.filter(item => cleared.has(item.id)).length
@@ -165,10 +178,13 @@ export default function MiniGameCampaign({ locale, game, levels, selected, recen
     const done = cleared.has(level.id)
     const n = stars[level.scenario]
     const rated = done && [1, 2, 3].includes(n)
-    const status = rated ? (zh ? `，已通关，${n} 星` : `, cleared, ${n} of 3 stars`) : done ? (zh ? '，已通关' : ', cleared') : ''
+    const graded = marks[level.scenario]?.some(Boolean) ? marks[level.scenario] : undefined
+    const status = graded ? (zh ? '，已通关，' : ', cleared, ') + starText(graded, locale)
+      : rated ? (zh ? `，已通关，${n} 星` : `, cleared, ${n} of 3 stars`) : done ? (zh ? '，已通关' : ', cleared') : ''
     return <a key={level.id} href={miniGameLink(game, level)} aria-current={level === selected ? 'step' : undefined}
-      aria-label={level.title[locale] + status} title={sections && level.title[locale]} data-cleared={done || undefined}>
-      {levels.indexOf(level) + 1}{done && <small className={rated ? 'mini-watch-stars' : undefined} aria-hidden="true">
+      aria-label={level.title[locale] + status} title={sections && level.title[locale]} data-cleared={done || undefined}
+      data-crest={graded && Math.max(...looks(graded))}>
+      {levels.indexOf(level) + 1}{graded ? <small className="mini-graded-stars" aria-hidden="true"><LevelStars marks={graded} locale={locale} /></small> : done && <small className={rated ? 'mini-watch-stars' : undefined} aria-hidden="true">
         {rated ? '★'.repeat(n) + '☆'.repeat(3 - n) : '✓'}
       </small>}
     </a>
@@ -182,7 +198,7 @@ export default function MiniGameCampaign({ locale, game, levels, selected, recen
         <a className="mini-free" href={miniGameLink(game)}>{freeName(game, zh)}</a></>
         : <a className="mini-stage-step" href={miniGameLink(game, resume)}>{zh ? '进入关卡' : 'Play levels'}<Icon name="next" /></a>}
     </div>
-    <details className="mini-stage-picker" onToggle={() => setStars(readStars(game))}>
+    <details className="mini-stage-picker" onToggle={refresh}>
       <summary>{zh ? '选关' : 'Choose level'}{won && <span>{zh ? '本关已通关 ✓' : 'Level cleared ✓'}</span>}</summary>
       {sections ? <div className="mini-stage-sections">{sections.map(section => <section key={section.from}>
         <h3>{section.name[locale]}</h3>
