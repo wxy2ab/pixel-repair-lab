@@ -3,7 +3,7 @@ import type { Locale } from '../../src/shared/types'
 import type { Battle } from '../../src/web/minigames/horde-rush/engine'
 import { Glyph } from '../../src/web/minigames/horde-rush/icons'
 import type { LevelDef } from '../../src/web/minigames/horde-rush/levels'
-import { Face, clock } from '../../src/web/minigames/horde-rush/panels'
+import { Face, clock, placeOf } from '../../src/web/minigames/horde-rush/panels'
 import { COUNTER } from '../../src/web/minigames/horde-rush/text'
 import type { FoeKind } from '../../src/web/minigames/horde-rush/types'
 import { UNITS } from '../../src/web/minigames/horde-rush/units'
@@ -40,7 +40,7 @@ export function Scouting({ lang, def, battle }: Props) {
   const queued = !!battle?.unlimited && battle.queue.some(g => g.wave < next - 1)
   const until = (battle?.nextIn ?? def.prep) + (selection - next) * def.gap
   const name = (w: number) => zh ? '第 ' + (w + 1) + ' 波' : 'Wave ' + (w + 1)
-  const gateName = (i: number) => (zh ? '入口 ' : 'Gate ') + (i + 1)
+  const gateName = (i: number) => battle && i >= battle.map.gates.length ? placeOf(battle, i)[lang] : (zh ? '入口 ' : 'Gate ') + (i + 1)
   const change = (i: number) => { chooseGate(-1); select(i) }
   const gateCount = Object.keys(all.gates).length
   const cover = { shields: zh ? '盾阵' : 'Shields', ward: zh ? '魔法护罩' : 'Ward', vehicle: zh ? '战车掩护' : 'Vehicle cover' }
@@ -65,7 +65,7 @@ export function Scouting({ lang, def, battle }: Props) {
       <div><strong>{summary.count.toLocaleString('en')}</strong><span>{zh ? '地面 ' : 'Ground '}{summary.count - summary.air} · {zh ? '空中 ' : 'Air '}{summary.air}</span></div>
     </div>
     {!present && <small>{zh ? '按战场时间估算，提前叫兵会改变时刻。' : 'Battle clock estimate. Calling early changes the schedule.'}
-      {battle && selection === next && !queued && battle.callBonus() > 0 && (zh ? ' 现在叫兵可得 ' + battle.callBonus() + ' 金。' : ' Call now for ' + battle.callBonus() + ' gold.')}</small>}
+      {battle && selection === next && !queued && battle.callBonus() > 0 && (zh ? ' 现在吹号角，全歼后可领 ' + battle.callBonus() + ' 金悬赏。' : ' Sound the horn now for a bounty of ' + battle.callBonus() + ' gold.')}</small>}
     {gateCount > 0 && <div className="hrs-gates">
       {gateCount > 1 && <button aria-pressed={gate < 0} onClick={() => chooseGate(-1)}>{zh ? '全部入口' : 'All gates'}</button>}
       {Object.entries(all.gates).map(([i, n]) => <button key={i} aria-pressed={gate === +i || gateCount === 1} onClick={() => chooseGate(+i)}>{gateName(+i)} · {n}</button>)}
@@ -96,7 +96,9 @@ export function Scouting({ lang, def, battle }: Props) {
     <details className="hrs-manual">
       <summary>{zh ? '出兵策略手册' : 'Deployment guide'}</summary>
       <p><b>{zh ? '集结 ' : 'Muster '}</b>{zh ? '兵营自动训练和派兵。把兵营放在道路一侧，留出集结空地。把塔的射程交叠在士兵接敌的位置。' : 'Camps train and dispatch troops automatically. Keep space to muster off the road and overlap tower fire where the lines meet.'}</p>
-      <p><b>{zh ? '叫兵 ' : 'Early waves '}</b>{zh ? '第二波起，倒计时每剩一秒可换 ' + def.callRate + ' 金，最多算 40 秒。上一波还在场时，新兵会一起冲锋。先检查漏敌和空中兵力。' : 'From wave two, each second saved earns ' + def.callRate + ' gold for up to 40 seconds. Waves can overlap. Check for leaks and flyers before sounding the horn.'}</p>
+      <p><b>{zh ? '打法 ' : 'Tactics '}</b>{zh ? '点开兵营就能换。冲锋打得最远，也最费兵，大学的战术都用不上；守塔让士兵在塔下少挨打。大学教会包抄和伏击后，成群的小兵、骑兵和盾阵从两侧卷，长枪兵、狂战士和巨怪放过去再从背后打。' : 'Open a camp to change them. A charge fights furthest out, costs the most and gains nothing from tactics; on hold the towers cover your troops. Once the university has taught them, flank crowds, riders and shield walls, and ambush pikemen, berserkers and giants from behind.'}</p>
+      <p><b>{zh ? '号令 ' : 'Commands '}</b>{zh ? '集火让够得着的塔一起打一处，擂鼓让全军跑得更快、打得更狠，民团从地道钻出来堵缺口。每道号令用完都要歇，该用就用。' : 'Focus fire turns every tower in reach on one spot, war drums drive the whole army on, and militia climb out of a tunnel to plug a gap. Each needs a rest afterwards, so do not save them up.'}</p>
+      <p><b>{zh ? '号角 ' : 'War horn '}</b>{zh ? '上一波倒下七成，号角才蓄足气。吹响后下一波马上进场，第二波起带着悬赏：倒计时每剩一秒值 ' + def.callRate + ' 金，最多算 40 秒，也不超过这一波自身赏金的四分之一。打完这一波才发，漏进来的不算。先检查漏敌和空中兵力。' : 'The horn has breath again once seven in ten of the last wave are down. Sound it and the next wave comes at once. From wave two on it carries a bounty of ' + def.callRate + ' gold for each second saved, up to 40 seconds and never more than a quarter of what the wave itself is worth. It is paid when that wave is beaten, less for those who got through. Check for leaks and flyers first.'}</p>
       <p><b>{zh ? '转防 ' : 'Reinforce '}</b>{zh ? '按入口核对敌军数量。拖动画面或点小地图转向最拥挤的入口，点地面调动英雄。空军会飞越城墙，沿直线冲向核心。' : 'Compare gate counts. Drag the view or use the minimap to find the busiest gate, then tap the ground to send your hero. Flyers cross walls and head straight for the core.'}</p>
     </details>
   </section>

@@ -5,8 +5,9 @@ import { Autopilot, AUTO_MODES } from '../../src/web/minigames/horde-rush/autopi
 import { Battle } from '../../src/web/minigames/horde-rush/engine'
 import { CAP, Crowd } from '../../src/web/minigames/horde-rush/crowd'
 import { FlowField, Ground } from '../../src/web/minigames/horde-rush/ground'
-import { Squads } from '../../src/web/minigames/horde-rush/squads'
+import { Squads, type Squad } from '../../src/web/minigames/horde-rush/squads'
 import { Rng } from '../../src/web/minigames/horde-rush/rng'
+import { CRACKS } from '../../src/web/minigames/horde-rush/tactics'
 import { UNITS } from '../../src/web/minigames/horde-rush/units'
 import type { LevelDef } from '../../src/web/minigames/horde-rush/levels'
 import type { Point } from '../../src/web/minigames/horde-rush/ground'
@@ -42,8 +43,9 @@ export interface Controls {
   pick?: { do: 'building' | 'wall'; id: number } | { do: 'auto' } | null
 }
 
-// Change this when interpreting saved simulation state requires a migration.
-const RULES = 1
+// Change this when interpreting saved simulation state requires a migration. Version 1 knew neither the breath of the war horn,
+// tactics and commands nor the cracks in the crystal.
+const RULES = 2
 
 export function capture(battle: Battle, pilot: Autopilot) {
   const { level, fx: _fx, ...state } = battle
@@ -61,16 +63,31 @@ export interface StoredGame {
   tracker: TrackerData
 }
 
+function fill(old: object, now: object) { for (const [k, v] of Object.entries(now)) if (!(k in old)) Object.assign(old, { [k]: v }) }
+/** An older battle goes on where it stopped, under the new rules: whatever it has never heard of is taken from a new one. */
+function modernise(def: LevelDef, { state: s, pilot }: Snapshot) {
+  const { level: _level, fx: _fx, ...fresh } = new Battle(def), { hp, max } = s.core
+  fill(s.core, { cracks: CRACKS.at.filter(k => hp <= max * k).length })
+  fill(s.tally, fresh.tally)
+  fill(s.map, fresh.map)
+  fill(s, fresh)
+  const idle: Partial<Squad> = { rest: 0, tie: '', wing: 0, lurks: false, raider: false, levy: 0, fray: -9, pin: -9, dazed: 0, upset: 0, foeId: 0, foeSide: 0, foeT: -9 }
+  for (const q of s.squads.list) fill(q, idle)
+  const { b: _b, ...clerk } = new Autopilot(new Battle(def)) as unknown as Record<string, unknown>
+  fill(pilot, clerk)
+}
+
 /** Consumes the copy returned by IndexedDB. Never touch the persisted entry on load failure. */
 export function restore(def: LevelDef, snapshot: Snapshot) {
   const { state: s } = snapshot
-  if (snapshot.rules !== RULES || snapshot.level !== def.id || snapshot.waves !== def.waves.length ||
+  if (snapshot.rules !== RULES && snapshot.rules !== 1 || snapshot.level !== def.id || snapshot.waves !== def.waves.length ||
     snapshot.endless !== !!def.endless || s.map.spec.seed !== def.map.seed || s.map.spec.topology !== def.map.topology ||
     s.map.spec.biome !== def.map.biome || s.map.spec.gates !== def.map.gates || s.map.spec.mirror !== def.map.mirror ||
     s.phase !== 'playing' && s.phase !== 'ready' || !Number.isSafeInteger(s.wave) || s.wave < 0 ||
     !def.endless && s.wave > def.waves.length || !Number.isFinite(s.clock) || !(s.core.hp > 0) ||
     !(s.crowd.hp instanceof Float32Array) || s.crowd.hp.length !== CAP || s.crowd.n > CAP ||
     !(s.squads.byId instanceof Map) || !AUTO_MODES.includes(snapshot.pilot.mode)) throw new Error('Incompatible battle')
+  if (snapshot.rules === 1) modernise(def, snapshot)
 
   // Classes have no native private slots. The navigation caches and their exact ages matter
   // while a unit is turning or is waiting at a blocked entrance.

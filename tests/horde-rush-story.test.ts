@@ -102,7 +102,7 @@ test('endless map selection respects biome, entrances and terrain, and reproduce
 const heads = (wave: Group[]) => wave.reduce((n, g) => n + g.count + Number(!!g.vehicle), 0)
 test('through wave 1000 the horde grows, with exactly one captain or one warlord every five waves', () => {
   for (const difficulty of ['easy', 'normal', 'hard'] as const) {
-    const a = endless({ seed: 281, gates: 3, difficulty })
+    const a = endless({ seed: 281, gates: 3, difficulty }), old = endless({ seed: 281, gates: 3, difficulty, rules: 1 })
     const start = waveAt(a, 0)
     let count = 0
     const seen = new Set<string>()
@@ -120,9 +120,11 @@ test('through wave 1000 the horde grows, with exactly one captain or one warlord
         bilingual(chief.hint)
         if (chief.rank === 'major') assert.ok(wave.some(g => g.cover === 'shields'))
       }
-      assert.ok(next >= count, difficulty + ' wave ' + n + ' has ' + next + ' after ' + count)
+      // Under the first rules every wave is at least as big as the one before. Now floods are bigger still.
+      const least = heads(waveAt(old, n - 1))
+      assert.ok(least >= count && next >= least * .98, difficulty + ' wave ' + n + ' has ' + next + ' instead of ' + least + ' after ' + count)
       if (n > 1) assert.ok(a.power(n - 1) > a.power(n - 2))
-      count = next
+      count = least
       for (const g of wave) {
         assert.ok(g.gate >= 0 && g.gate < 3 && g.count > 0 && g.count < 250)
         seen.add(g.kind)
@@ -136,13 +138,26 @@ test('through wave 1000 the horde grows, with exactly one captain or one warlord
   }
 })
 
+test('a new endless run outgrows its towers, the faster the harder it is, and an old one goes on as it began', () => {
+  const lead = (['easy', 'normal', 'hard'] as const).map(difficulty => {
+    const [first, second, now] = ([1, 2, 3] as const).map(rules => endless({ seed: 281, gates: 3, difficulty, rules })), ratio = (w: number) => now.power(w) / first.power(w)
+    assert.equal(ratio(0), 1, 'nobody is any stronger at the start')
+    for (let w = 1; w < 200; w++) {
+      assert.equal(second.power(w), first.power(w))
+      assert.ok(ratio(w) > ratio(w - 1), `${difficulty}, wave ${w + 1}`)
+    }
+    return ratio(60)
+  })
+  assert.ok(lead[0] > 2 && lead[1] > lead[0] * 2 && lead[2] > lead[1] * 1.2, lead.join(' '))
+})
+
 test('rushing overlapping waves earns no record until all earlier troops are gone', () => {
   const group: Group = { kind: 'grunt', at: 0, count: 1, files: 1, lane: 0, gate: 0 }
   const def = endless({seed: 83, difficulty: 'normal'})
   const battle = new Battle({ ...def, prep: DT, loop: w => [{ ...group, at: w === 0 ? 2 : 0 }] })
   battle.start()
   battle.step()
-  battle.callWave()
+  battle.nextIn = 0
   battle.step()
   assert.equal(battle.wave, 2)
   assert.equal(battle.cleared, 0)
@@ -156,10 +171,11 @@ test('rushing overlapping waves earns no record until all earlier troops are gon
   assert.equal(battle.cleared, 2)
   assert.deepEqual(battle.tally.sources, { mines: 1, flame: 1 })
   assert.equal(battle.tally.kinds.grunt, 2)
-  battle.callWave()
+  battle.nextIn = 0
   battle.step()
   const i = enemy()
   battle.core.hp = .01
+  battle.core.cracks = 2
   battle.crowd.x[i] = battle.map.core.x
   battle.crowd.z[i] = battle.map.core.z
   battle.step()

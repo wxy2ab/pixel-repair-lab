@@ -31,16 +31,28 @@ test('The live tab separates active and queued forces while waves overlap', () =
   const b = new Battle(endless({seed:4321,difficulty:'hard',gates:2}))
   b.start()
   b.wave = 18
-  b.callWave()
+  b.nextIn = 0
   b.step()
-  b.callWave()
+  b.nextIn = 0
   for (let n=0; n<200 && !b.bosses.length; n++) b.step()
   const {active, waiting} = field(b)
   assert.ok(active.some(g=>g.chief && g.wave === 19))
   assert.ok(waiting.some(g=>g.wave === 18) && waiting.some(g=>g.wave === 19))
   assert.equal(totals(active).count,b.crowd.count[0] + b.crowd.count[2])
-  assert.equal(totals(waiting).count,b.queue.reduce((n,g)=>n + g.count + Number(!!g.vehicle),0))
+  assert.equal(totals(waiting).count,b.queue.filter(g=>!g.raid || g.seen).reduce((n,g)=>n + g.count + Number(!!g.vehicle),0), 'all but the raid that nobody has seen yet')
   assert.ok(waiting.every(g=>g.at! >= 0))
+})
+
+test('Nobody reads about a raid, or the way it takes, before the scouts have seen it', () => {
+  const b = new Battle(storyDef(12)), raiders = () => field(b).waiting.filter(g => b.queue.some(q => q.raid && q.wave === g.wave && q.kind === g.kind && q.count === g.count))
+  b.start()
+  let hidden = 0, shown = 0
+  for (let n = 0; n < 30 * 400 && !(hidden && shown); n++) {
+    b.step(); b.fx.length = 0; b.core.hp = b.core.max
+    if (b.queue.some(g => g.raid) && !b.queue.some(g => g.raid && g.seen)) { hidden++; assert.deepEqual(raiders(), []) }
+    if (b.raids.length) { shown++; assert.ok(raiders().length && raiders().every(g => g.gate === b.raids[0].gate)) }
+  }
+  assert.ok(hidden && shown, `${hidden} steps before the scouts came, ${shown} after`)
 })
 
 test('A campaign best is a single eligible victory. Hidden gold and losses cannot replace it', t => {

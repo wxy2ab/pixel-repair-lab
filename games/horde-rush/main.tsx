@@ -140,7 +140,7 @@ function App() {
       if (s.slot === 'endless') {
         if (!s.endless) throw Error()
         const savedOptions = {...s.endless, rules:s.endless.rules ?? 1}
-        choose({...savedOptions,rules:2})
+        choose({...savedOptions,rules:3})
         deploy({slot:s.slot,def:endless(savedOptions),options:savedOptions,resume:true})
       } else {
         select(s.level)
@@ -202,7 +202,7 @@ function App() {
       {screen==='story' && <Atlas lang={lang} id={stage} book={book} flag={banner} select={select} saved={saved?.level} resume={()=>saved && resume(saved)}
         scout={def=>ask({kind:'scout',def})} read={stop=>ask({kind:'story',stop})} play={id => deploy({slot:stopAt(id).side ? 'side':'story',def:battleFor(id),resume:false})}/>}
       {screen==='endless' && <Siege lang={lang} scout={def=>ask({kind:'scout',def})} options={options} set={choose} book={book} play={def => deploy({slot:'endless',def,options,resume:false})}/>}
-      {screen==='hall' && <Hall lang={lang} flag={banner} equip={equip} book={book} replay={v=>{choose({...v,rules:2});go('endless')}}/>}
+      {screen==='hall' && <Hall lang={lang} flag={banner} equip={equip} book={book} replay={v=>{choose({...v,rules:3});go('endless')}}/>}
       {screen==='codex' && <Codex lang={lang} book={book} locate={id=>{if (id){select(id);go('story')}else open('endless')}}/>}
       {screen==='saves' && <section className="panel saves">
         <p>{zh ? '每波开战自动保存。暂停可随时保存，读档后由你决定何时继续。' : 'Each wave saves automatically. Pause to save anytime. Restored games start paused.'}</p>

@@ -57,20 +57,26 @@ test('an old completion proves a sighting, a preview or an ordinary monster does
 })
 
 test('formations retain their budget and match the exact warning, path and delay through wave 1000', () => {
-  for (const gates of [1,2,3] as const) {
+  for (const gates of [1,2,3] as const) for (const rules of [2,3] as const) {
     const config = {seed:8764,difficulty:'normal' as const,gates}
-    const def = endless(config), old = endless({...config,rules:1})
+    const def = endless({...config,rules}), old = endless({...config,rules:1})
     assert.deepEqual(def.map, old.map)
     const seen = new Set<string>()
     for (let w = 0; w < 1000; w++) {
       const n = w+1
       const wave = waveAt(def,w), legacy = waveAt(old,w), orders = upcomingOrders(def,w)
       const headcount = (v:typeof wave) => v.reduce((sum,g) => sum + g.count + Number(!!g.vehicle),0)
-      assert.equal(headcount(wave),headcount(legacy))
-      assert.deepEqual(def.chief!(w),old.chief!(w))
+      // The newest rules size a wave by how dangerous its kind is, but never below what it used to be.
+      if (rules === 2) assert.equal(headcount(wave),headcount(legacy))
+      else assert.ok(headcount(wave) >= headcount(legacy) * .98, `wave ${n} has ${headcount(wave)} instead of ${headcount(legacy)}`)
+      const { power: worth = 0, ...boss } = def.chief!(w) ?? {}, { power: before = 0, ...was } = old.chief!(w) ?? {}
+      assert.deepEqual(boss,was)
+      // The newest rules make the crowd stronger to keep the defence busy. The boss has no part in that, and is still worth no less than he was.
+      if (rules === 2) assert.equal(worth,before)
+      else assert.ok(worth <= before && worth * def.power(w) >= before * old.power(w) * .999, `boss of wave ${n}`)
       assert.equal(upcomingOrders(old,w).length,0)
       assert.equal(orders.length, n < 21 ? 0 : n < 36 ? 1 : n < 61 ? 2 : n < 86 ? 3 : n < 111 ? 4 : 5)
-      if (n < 21) assert.deepEqual(wave,legacy)
+      if (n < 21) { if (rules === 2) assert.deepEqual(wave,legacy) }
       else {
         assert.ok(upcomingTactics(def,w)!.zh.includes(orders[0].name.zh))
         if (def.chief!(w)) assert.equal(orders[0].gate,def.chief!(w)!.gate)

@@ -53,8 +53,8 @@ export function Siege({lang,book,options,set,play,scout}: {lang: Locale; book: A
           set({seed:next,difficulty: (['easy','normal','hard'] as const)[Math.floor(Math.random()*3)]})
         }}><Icon name="reroll" size={17}/>{zh ? '全部随机' : 'Randomize all'}</button>
       </div>
-      <p>{zh ? '一张地图，坚守到底。每 5 波迎战小首领，每 10 波由大首领率精锐取代。' :
-        'Hold one field to the last. A captain attacks every 5 waves. Every 10th wave a warlord and elite guard take its place.'}</p>
+      <p>{zh ? '一张地图，坚守到底。每 5 波迎战小首领，每 10 波由大首领率精锐取代。敌军一波强过一波，看你能撑到第几波。' :
+        'Hold one field to the last. A captain attacks every 5 waves. Every 10th wave a warlord and elite guard take its place. They only grow stronger, so see how far you get.'}</p>
       <div className="segments">{(Object.keys(difficulties) as (keyof typeof difficulties)[]).map(d =>
         <button key={d} aria-pressed={options.difficulty === d} onClick={() => edit({difficulty:d})}>{difficulties[d][i]}</button>)}</div>
       <div className="fields">

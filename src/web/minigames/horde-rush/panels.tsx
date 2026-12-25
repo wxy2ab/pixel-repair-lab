@@ -9,12 +9,13 @@ import {
   CAMPS, LABS, LIMITS, MAX_LEVEL, MINES, MINE_PLANS, RESEARCH_BY_ID, SKILL_RANKS, TOWERS, WALLS, WALL_PLANS, CAMP_PLANS, TOWER_PLANS, campStats, heroKit, isCamp, isLab, isTower, labNeed, planOf, researchCost, researchTime,
   skillCost, studyPace, topLevel, towerStats, type BuildKind, type CampKind, type Mine, type Research, type TowerKind, type Wall,
 } from './tech'
-import { AUTO, SAY, TEXT, campFacts, reaches, towerFacts, type Fact } from './text'
+import { COMMANDS, COMMAND_PLANS, STANCES, STANCE_PLANS, commandLast, type Command, type Stance } from './tactics'
+import { AUTO, CALLED, SAY, TEXT, campFacts, reaches, towerFacts, type Fact } from './text'
 import type { Text } from './types'
 import { UNITS } from './units'
 
 export type Say = (t: Text) => string
-export type Tool = { do: 'build'; kind: BuildKind } | { do: 'wall'; wall: Wall } | { do: 'mine'; mine: Mine }
+export type Tool = { do: 'build'; kind: BuildKind } | { do: 'wall'; wall: Wall } | { do: 'mine'; mine: Mine } | { do: 'order'; command: Command } | { do: 'flag'; id: number }
 export const sameTool = (a: Tool | null, b: Tool | null) => JSON.stringify(a) === JSON.stringify(b)
 
 export interface Ui {
@@ -32,6 +33,27 @@ export interface Ui {
   hero: { hp: number; max: number; away: number; busy: number; /** Which of its looks the hero wears. */ kit: number }
   walls: number
   mines: number
+  /** Breath in the war horn, from 0 to 1, and gold on the heads of waves that were called early. */
+  horn: number
+  owed: number
+  cracks: number
+  /** Metres between the core and whoever is nearest to it. */
+  closest: number
+  /** The commands known here: how far each has recovered, seconds until it has, and seconds it still goes on. */
+  orders: { k: Command; ready: number; wait: number; live: number }[]
+  mouths: number
+  fed: number
+  raids: { gate: number; left: number; place: Text }[]
+}
+/** What a way in is called. */
+export const placeOf = (b: Battle, entry: number) => SAY.entry(entry, b.map.gates.length, b.door(entry).x < b.map.w / 2)
+/** Seconds a command still has an effect in the field. */
+function going(b: Battle, k: Command) {
+  if (k === 'focus') return b.focus?.left ?? 0
+  if (k === 'drums') return Math.max(0, b.drums)
+  let left = 0
+  for (const q of b.squads.list) if (q.levy && q.count) left = Math.max(left, q.levy)
+  return left
 }
 export function look(b: Battle): Ui {
   const { count } = b.crowd, h = b.hero
@@ -39,6 +61,8 @@ export function look(b: Battle): Ui {
     phase: b.phase, gold: Math.floor(b.gold), core: Math.ceil(b.core.hp), coreMax: Math.round(b.core.max), wave: b.wave, nextIn: b.nextIn, bonus: b.callBonus(), clock: b.clock,
     foes: count[0] + count[2], allies: count[1] + count[3] - (h.i >= 0 ? 1 : 0) + b.buildings.reduce((n, o) => n + o.stock + o.out, 0), slain: b.tally.slain,
     hero: { hp: h.i >= 0 ? b.crowd.hp[h.i] : 0, max: h.max, away: h.away, busy: h.work.length, kit: heroKit(b.studies) }, walls: b.walls.length, mines: b.mines.length,
+    horn: b.horn, owed: b.purses.reduce((n, p) => n + p.gold, 0), cracks: b.core.cracks, closest: b.closest, orders: COMMANDS.filter(k => b.can(k)).map(k => ({ k, ready: b.readiness(k), wait: b.wait[k], live: going(b, k) })),
+    mouths: b.mouths, fed: b.fed, raids: b.raids.map(r => ({ ...r, place: placeOf(b, r.gate) })),
   }
 }
 
@@ -95,7 +119,8 @@ export function Dock({ battle, ui, tab, tool, point, folded, L, onTab, onTool, o
       <button type="button" className="hr-fold" data-act="fold" aria-expanded={!folded} aria-controls="hr-wares" aria-label={L(folded ? TEXT.unfold : TEXT.fold)} title={L(folded ? TEXT.unfold : TEXT.fold) + ' (B)'}
         data-point={(folded && !tool && shown.some(s => s.list.some(w => w.id === point))) || undefined} onClick={onFold}>
         {folded && <><Glyph name="hammer" size={18} /><span>{L(TEXT.build)}</span></>}<Glyph name="chevron" size={18} /></button></div>
-    {!folded && <div className="hr-wares" id="hr-wares">{now.list.map((w, i) => <button key={w.id} type="button" className="hr-ware" data-ware={w.id} style={tinted(w.tint)} data-locked={!w.open || undefined}
+    {!folded && <div className="hr-wares" id="hr-wares">{(now.t === 'camps' || now.t === 'sky') && <span className="hr-food" data-short={ui.mouths > ui.fed || undefined} role="img" aria-label={L(SAY.food(ui.mouths, ui.fed))} title={L(ui.mouths > ui.fed ? SAY.hungry(ui.fed, Math.round((1 - ui.fed / ui.mouths) * 100)) : SAY.food(ui.mouths, ui.fed))}>
+      <Glyph name="food" size={20} /><b>{ui.mouths}<small>/{ui.fed}</small></b><small>{L(TEXT.food)}</small></span>}{now.list.map((w, i) => <button key={w.id} type="button" className="hr-ware" data-ware={w.id} style={tinted(w.tint)} data-locked={!w.open || undefined}
       data-poor={(w.open && ui.gold < w.cost) || undefined} data-point={(point === w.id && !tool) || undefined} aria-pressed={sameTool(tool, w.tool)}
       aria-label={`${L(w.name)} · ${w.open ? `${w.cost} ${L(TEXT.gold)}` : L(TEXT.locked)}`} onClick={() => onTool(w)}
       onPointerEnter={e => { if (e.pointerType === 'mouse') onHint(w) }} onPointerLeave={() => onHint(null)}>
@@ -130,22 +155,26 @@ function factsOf(b: Battle, o: Building, level: number, spec: number, skills: re
   return isTower(o.kind) ? towerFacts(towerStats(o.kind, level, spec, skills, b.studies)) : isCamp(o.kind) ? campFacts(campStats(o.kind, level, spec, skills, b.studies)) : []
 }
 
-export interface Acts { upgrade(id: number, calling?: number): void; train(id: number, skill: number): void; sell(id: number): void; study(id: number, topic: string): void; callOff(id: number, place: number): void; raze(id: number): void; close(): void }
+export interface Acts { upgrade(id: number, calling?: number): void; train(id: number, skill: number): void; sell(id: number): void; study(id: number, topic: string): void; callOff(id: number, place: number): void; raze(id: number): void; close(): void
+  /** Standing orders for one camp or for all of them, and its flag: planted by hand, or taken back. */
+  order(id: number, stance: Stance): void; orderAll(stance: Stance): void; flag(id: number, on: boolean): void }
 
-export function BuildingPanel({ battle: b, ui, building: o, L, acts }: { battle: Battle; ui: Ui; building: Building; L: Say; acts: Acts }) {
+export function BuildingPanel({ battle: b, ui, building: o, point, L, acts }: { battle: Battle; ui: Ui; building: Building; /** The button the lesson is talking about. */ point?: string; L: Say; acts: Acts }) {
   const [calling, setCalling] = useState(0), [skill, setSkill] = useState(-1), [sure, setSure] = useState(false)
   const plan = isTower(o.kind) ? TOWER_PLANS[o.kind as TowerKind] : isCamp(o.kind) ? CAMP_PLANS[o.kind as CampKind] : null, own = plan && o.spec ? plan.callings[o.spec - 1] : null
   const base = planOf(o.kind), price = b.upgradePrice(o), fork = o.level === MAX_LEVEL - 1 && !!plan, grown = o.level >= topLevel(o.kind)
   const now = factsOf(b, o, o.level, o.spec, o.skills)
   const then = !plan || o.raise > 0 ? undefined : own ? (skill >= 0 && o.skills[skill] < SKILL_RANKS ? factsOf(b, o, o.level, o.spec, o.skills.map((r, i) => (i === skill ? r + 1 : r))) : undefined)
     : fork ? (calling ? factsOf(b, o, 5, calling, [0, 0, 0, 0, 0]) : undefined) : factsOf(b, o, o.level + 1, 0, [])
-  const refund = b.refund(o)
+  // Orders can be given while the camp is still going up, so that nobody has to come back for them.
+  const refund = b.refund(o), standing = o.camp && !UNITS[o.camp.unit].air && <Standing b={b} o={o} point={point} L={L} acts={acts} />
   return <Panel face={bodyOf(o)} tint={base.tint} title={L(own?.name ?? base.name)} L={L} onClose={acts.close}
     sub={<><Pips on={o.level} of={topLevel(o.kind)} />{L(SAY.rank(o.level))}{o.tower && <> · {L(reaches(o.tower))}</>}</>}>
     {o.hp < o.max - .5 && <Meter share={o.hp / o.max} kind="health" />}
     <p>{L(own?.about ?? base.about)}</p>
-    {o.raise > 0 ? <p className="hr-quiet">{L(TEXT.raising)}</p> : <>
+    {o.raise > 0 ? <><p className="hr-quiet">{L(TEXT.raising)}</p>{standing}</> : <>
       {o.camp && <CampState b={b} o={o} L={L} />}
+      {standing}
       {isLab(o.kind) && <LabState battle={b} lab={o} L={L} acts={acts} />}
       {plan && <Facts now={now} then={then} L={L} />}
       {fork && plan && <div className="hr-callings" role="group" aria-label={L(TEXT.choose)}><h3>{L(TEXT.choose)}</h3>{plan.callings.map((c, i) => <button key={c.name.zh} type="button" aria-pressed={calling === i + 1} onClick={() => setCalling(i + 1)}>
@@ -174,6 +203,24 @@ function CampState({ b, o, L }: { b: Battle; o: Building; L: Say }) {
     <Meter share={o.ready} /><small>{full ? L(TEXT.full2) : `${L(TEXT.nextBatch)} ${Math.ceil((1 - o.ready) * s.interval)}${L(TEXT.seconds)}`}{unit.air ? ' · ' + L(TEXT.skyWait) : ''}</small>
   </div></div>
 }
+/** How the troops of a camp fight. An order they have not learnt yet says where to learn it. */
+function Standing({ b, o, L, acts, point }: { b: Battle; o: Building; L: Say; acts: Acts; point?: string }) {
+  const now = b.stanceOf(o), [shown, setShown] = useState<Stance | null>(null), plan = STANCE_PLANS[shown ?? now], locked = !!shown && !b.knows(shown), all = b.buildings.filter(x => x.camp && !UNITS[x.camp.unit].air)
+  const placed = now !== 'charge', alike = all.every(x => b.stanceOf(x) === now)
+  return <section className="hr-stances" style={tinted(plan.tint)}>
+    <h3>{L(TEXT.stance)}</h3>
+    <div role="radiogroup" aria-label={L(TEXT.stance)}>{STANCES.map(s => <button key={s} type="button" role="radio" data-stance={s} data-point={(point === 'stance-' + s && s !== now) || undefined} aria-checked={s === now} data-locked={!b.knows(s) || undefined} style={tinted(STANCE_PLANS[s].tint)}
+      aria-label={`${L(STANCE_PLANS[s].name)}${b.knows(s) ? '' : ` · ${L(TEXT.lesson)}`}`} onPointerEnter={() => setShown(s)} onPointerLeave={() => setShown(null)}
+      onClick={() => { if (b.knows(s)) { setShown(null); acts.order(o.id, s) } else setShown(s) }}>
+      <Glyph name={s} size={24} /><span>{L(STANCE_PLANS[s].name)}</span>{!b.knows(s) && <Glyph name="lock" size={13} />}</button>)}</div>
+    <p>{locked ? <b>{L(TEXT.lesson)}{L({ zh: '。', en: '. ' })}</b> : null}{L(plan.about)}</p>
+    {(all.length > 1 && !alike || placed || o.flag) && <div className="hr-row">
+      {all.length > 1 && !alike && <button type="button" data-act="all-camps" onClick={() => acts.orderAll(now)}>{L(TEXT.toAll)}</button>}
+      {(placed || o.flag) && <button type="button" data-act={o.flag ? 'unflag' : 'flag'} onClick={() => acts.flag(o.id, !o.flag)}><Glyph name="pennant" size={16} />{L(o.flag ? TEXT.unflag : TEXT.flag)}</button>}
+    </div>}
+    {b.mouths > b.fed && <p className="hr-short"><Glyph name="food" size={16} />{L(SAY.hungry(b.fed, Math.round((1 - b.rations) * 100)))}</p>}
+  </section>
+}
 /** What a lab is busy with, and what waits its turn. A tap on something in the line calls it off. */
 function LabState({ battle: b, lab, L, acts }: { battle: Battle; lab: Building; L: Say; acts: Acts }) {
   const { study, next } = lab
@@ -191,10 +238,10 @@ function LabState({ battle: b, lab, L, acts }: { battle: Battle; lab: Building; 
 function Topics({ battle: b, ui, lab, L, acts }: { battle: Battle; ui: Ui; lab: Building; L: Say; acts: Acts }) {
   const groups = new Map<string, { name: Text; list: Research[] }>()
   for (const r of b.studiesFor(lab.kind as 'workshop' | 'university')) { const g = groups.get(r.group.zh); if (g) g.list.push(r); else groups.set(r.group.zh, { name: r.group, list: [r] }) }
-  return <div className="hr-topics">{[...groups.values()].map(g => <section key={g.name.zh}><h3>{L(g.name)}</h3><ul className="hr-skills">{g.list.map(r => {
+  return <div className="hr-topics">{[...groups.values()].map(g => <section key={g.name.zh}><h3>{L(g.name)}</h3>{g.list.some(r => r.id.startsWith('tac-')) && <p className="hr-quiet">{L(TEXT.drill)}</p>}<ul className="hr-skills">{g.list.map(r => {
     const known = b.studies[r.id] ?? 0, paid = b.pending(r.id), rank = known + paid + 1, bar = b.studyBar(lab, r), cost = researchCost(r, rank), here = lab.study?.id === r.id || lab.next.includes(r.id), waits = !!lab.study
     return <li key={r.id} data-topic={r.id} data-here={here || undefined}>{r.unlocks ? <Face name={r.unlocks} /> : r.wall ? <Face name={'wall-' + r.wall} /> : r.mine ? <Face name={'mine-' + r.mine} /> : null}
-      <div><strong>{L(r.name)}{r.max > 1 && <Pips on={known} next={paid} of={r.max} />}</strong>{known < r.max && <small>{L(r.about)}</small>}</div>
+      <div><strong>{L(r.name)}{r.max > 1 && <Pips on={known} next={paid} of={r.max} />}</strong>{known < r.max && <small>{r.teaches && !b.knows(r.teaches) && L(SAY.teaches(L(STANCE_PLANS[r.teaches].name)))}{L(r.about)}</small>}</div>
       {known >= r.max ? <span className="hr-done" title={L(TEXT.known)}><Glyph name="check" size={16} /></span>
         : bar === 'done' ? <span className="hr-need"><Glyph name="clock" size={14} />{L(TEXT.lined)}</span>
           : bar === 'level' ? <span className="hr-need"><Glyph name="lock" size={14} />{L(SAY.rank(labNeed(r, rank)))}</span>
@@ -226,6 +273,25 @@ export function AutoPanel({ mode, L, onMode, onClose }: { mode: AutoMode; L: Say
     <div className="hr-callings" role="group" aria-label={L(TEXT.auto)}>{AUTO_MODES.map((m, i) => <button key={m} type="button" data-auto={m} aria-pressed={m === mode} onClick={() => onMode(m)}>
       <strong>{L(AUTO[m].name)}<kbd>{i + 1}</kbd></strong><small>{L(AUTO[m].about)}</small></button>)}</div>
   </Panel>
+}
+
+// ---- commands ----------------------------------------------------------------------------------------------------------
+
+export const ORDER_KEYS: Record<Command, string> = { focus: 'z', drums: 'c', militia: 'v' }
+/** What the player calls out in the thick of it. A button fills up again while the command rests and burns down while it lasts. */
+export function Orders({ battle: b, ui, tool, point, L, onOrder, onHint }: { battle: Battle; ui: Ui; tool: Tool | null; point?: string; L: Say; onOrder(k: Command): void; onHint(k: Command | null): void }) {
+  return <div className="hr-orders" role="group" aria-label={L(TEXT.orders)}>{ui.orders.map(({ k, ready, wait, live }) => {
+    const plan = COMMAND_PLANS[k], full = ready >= 1
+    return <button key={k} type="button" className="hr-order" data-cmd={k} data-ready={full || undefined} data-live={live > 0 || undefined} aria-pressed={tool?.do === 'order' && tool.command === k} data-point={(point === 'order-' + k && !tool) || undefined}
+      style={{ ...tinted(plan.tint), '--ready': ready, '--live': Math.min(1, live / commandLast(k, b.studies)) } as CSSProperties} aria-label={`${L(plan.name)}${full ? '' : ` · ${Math.ceil(wait)}${L(TEXT.seconds)}`}`} aria-keyshortcuts={ORDER_KEYS[k].toUpperCase()}
+      onClick={() => onOrder(k)} onPointerEnter={e => { if (e.pointerType === 'mouse') onHint(k) }} onPointerLeave={() => onHint(null)}>
+      <Glyph name={k} size={27} />{full ? <span>{L(CALLED[k])}</span> : <b>{Math.ceil(wait)}</b>}<kbd>{ORDER_KEYS[k].toUpperCase()}</kbd></button>
+  })}</div>
+}
+/** A raid that the scouts have seen: where it will come through, and how soon. */
+export function RaidBell({ ui, L, onLook }: { ui: Ui; L: Say; onLook(gate: number): void }) {
+  const r = ui.raids[0]
+  return r ? <button type="button" className="hr-raid" data-act="raid" onClick={() => onLook(r.gate)}><Glyph name="bolt" size={18} fill />{L(SAY.raidChip(r.place, Math.ceil(r.left)))}</button> : null
 }
 
 // ---- numbers on top ----------------------------------------------------------------------------------------------------

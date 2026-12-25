@@ -4,7 +4,7 @@ export type Text = Record<Locale, string>
 /** 0 is the attacking horde, 1 the defenders. */
 export type Side = 0 | 1
 
-export type FoeKind = 'grunt' | 'runner' | 'bomber' | 'hurler' | 'berserker' | 'legion' | 'acolyte' | 'rider' | 'brute' | 'drummer' | 'necromancer' | 'skeleton' | 'ogre' | 'golem' | 'titan' | 'overlord' | 'ram' | 'wagon' | 'catapult'
+export type FoeKind = 'grunt' | 'runner' | 'pikeman' | 'bomber' | 'hurler' | 'berserker' | 'legion' | 'acolyte' | 'rider' | 'brute' | 'drummer' | 'necromancer' | 'skeleton' | 'ogre' | 'golem' | 'titan' | 'overlord' | 'ram' | 'wagon' | 'catapult'
   | 'bat' | 'gargoyle' | 'airship' | 'drake'
 export type AllyKind = 'footman' | 'warrior' | 'knight' | 'mech' | 'spellblade' | 'arcknight' | 'balloon' | 'eagle' | 'griffin' | 'hero'
 export type UnitKind = FoeKind | AllyKind
@@ -44,6 +44,8 @@ export interface UnitDef {
   powder?: { r: number; harm: number; smash: number }
   /** How many more it wounds with each blow. */
   cleave?: number
+  /** Marches behind a hedge of points: from the front it is hard to hurt and strikes harder. From the side and from behind it is like anybody else. */
+  pikes?: boolean
   /** Room between files and between ranks. */
   gapF: number
   gapR: number

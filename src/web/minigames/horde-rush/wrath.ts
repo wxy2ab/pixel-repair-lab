@@ -7,6 +7,7 @@ import type { Battle, Building } from './engine'
 import { layRoute, plankDistance, type Point } from './ground'
 import type { Squad } from './squads'
 import { isTower } from './tech'
+import { shade } from './tactics'
 import type { FoeKind } from './types'
 import { UNITS } from './units'
 
@@ -104,7 +105,7 @@ export function harry(b: Battle, i: number, dmg: number, x: number, z: number, p
   const c = b.crowd
   if (!c.alive[i]) return
   const dx = c.x[i] - x, dz = c.z[i] - z, d = Math.hypot(dx, dz) || .01, shove = push / Math.sqrt(c.def[i].mass)
-  c.hp[i] -= dmg / (1 + b.boonHp[i])
+  c.hp[i] -= dmg / (1 + b.boonHp[i]) * (b.covered[i] && i !== b.hero.i ? shade(b.studies, b.loose(i)) : 1)
   if (c.hp[i] <= .01) b.fall(i, c.x[i] - dx / d * (1 + push), c.z[i] - dz / d * (1 + push), push ? 1 : 0)
   else if (shove > .2 && i !== b.hero.i) { c.vx[i] += dx / d * shove * 1.6; c.vz[i] += dz / d * shove * 1.6; c.stunT[i] = Math.max(c.stunT[i], .16) }
 }
@@ -117,6 +118,15 @@ export function maul(b: Battle, x: number, z: number, r: number, dmg: number, o:
     harry(b, i, dmg * (Math.hypot(c.x[i] - x, c.z[i] - z) < r * .6 ? 1 : .7), x, z, o.push)
     if (o.stun && c.alive[i] && i !== b.hero.i) c.stunT[i] = Math.max(c.stunT[i], o.stun)
   }
+}
+/** Whether somebody lies in ambush where the horde does not see him. */
+const hidden = (b: Battle, i: number) => !!b.squads.byId.get(b.crowd.squad[i])?.lurks
+/** Defenders in a circle whom the horde can see. */
+function seen(b: Battle, layer: number, x: number, z: number, r: number) {
+  const c = b.crowd, n = c.around(layer, x, z, r)
+  let m = 0
+  for (let k = 0; k < n; k++) if (!hidden(b, c.found[k])) m++
+  return m
 }
 const edge = (o: Building, x: number, z: number) => Math.hypot(Math.max(0, Math.abs(o.x - x) - o.half), Math.max(0, Math.abs(o.z - z) - o.half))
 /** Harm to every building and every piece of wall in a circle. */
@@ -144,7 +154,7 @@ function threaten(b: Battle, i: number, s: Strike, x: number, z: number, late = 
 /** A blow at whoever stands close by, as long as it is worth the effort. */
 function strike(b: Battle, i: number, s: Strike) {
   const c = b.crowd, at = before(b, i, s.ahead!), h = b.hero.i
-  const worth = c.around(s.air ? ALLY_AIR : ALLY, at.x, at.z, s.r) >= s.least! || !s.air && (h >= 0 && Math.hypot(c.x[h] - at.x, c.z[h] - at.z) < s.r
+  const worth = seen(b, s.air ? ALLY_AIR : ALLY, at.x, at.z, s.r) >= s.least! || !s.air && (h >= 0 && Math.hypot(c.x[h] - at.x, c.z[h] - at.z) < s.r
     || s.smash > 0 && (b.buildings.some(o => edge(o, at.x, at.z) < s.r * .8) || b.walls.some(w => w.hurt < 1.4 && Math.hypot(w.x - at.x, w.z - at.z) < s.r)))
   if (worth) threaten(b, i, s, at.x, at.z)
   return worth
@@ -159,7 +169,7 @@ function target(b: Battle, i: number, s: Strike): Point | null {
   }
   for (const o of b.buildings) if (Math.hypot(o.x - x, o.z - z) < s.reach!) weigh(o.x, o.z, (isTower(o.kind) ? 1.1 : .8) * (s.razes ? 2 : 1))
   const n = c.around(ALLY, x, z, s.reach!)
-  if (n) for (const j of Array.from({ length: 8 }, () => c.found[rng.int(0, n - 1)])) weigh(c.x[j] + c.vx[j] * lead, c.z[j] + c.vz[j] * lead, j === b.hero.i ? .5 : c.density(ALLY, c.x[j], c.z[j]) / 12)
+  if (n) for (const j of Array.from({ length: 8 }, () => c.found[rng.int(0, n - 1)])) if (!hidden(b, j)) weigh(c.x[j] + c.vx[j] * lead, c.z[j] + c.vz[j] * lead, j === b.hero.i ? .5 : c.density(ALLY, c.x[j], c.z[j]) / 12)
   for (const w of b.walls) if (w.hurt < 1.5) weigh(w.x, w.z, .9)
   return best
 }
@@ -258,7 +268,7 @@ export function ignite(b: Battle, i: number) {
 
 function axe(b: Battle, i: number) {
   const c = b.crowd, n = c.around(ALLY, c.x[i], c.z[i], AXE.reach), j = n ? c.found[b.rng.int(0, n - 1)] : -1
-  if (j < 0 || j === b.hero.i && b.rng.next() > AXE.hero) { c.rest[i] = b.rng.range(.3, .6); return }
+  if (j < 0 || hidden(b, j) || j === b.hero.i && b.rng.next() > AXE.hero) { c.rest[i] = b.rng.range(.3, .6); return }
   const d = Math.hypot(c.x[j] - c.x[i], c.z[j] - c.z[i])
   c.rest[i] = AXE.rest * b.rng.range(.8, 1.25)
   c.swing[i] = .24

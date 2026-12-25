@@ -8,6 +8,8 @@ const FOES: Record<FoeKind, Omit<UnitDef, 'kind' | 'side'>> = {
     hp: 10, atk: 10, speed: 3.7, r: .32, mass: 1, siege: 3, core: 2, bounty: .5, gapF: .76, gapR: .84, height: 1.05 },
   runner: { name: T('疾行幼魔', 'Swift imp'), about: T('跑得最快的小个子，专找没人守的空当。', 'The quickest of the small ones, first through any gap.'),
     hp: 7, atk: 9, speed: 5.6, r: .29, mass: .8, siege: 2, core: 1.6, bounty: .5, gapF: .72, gapR: .9, height: .85 },
+  pikeman: { name: T('长枪兵', 'Pikeman'), about: T('密密一排长枪朝前，迎头撞上去的士兵成片倒下。从侧面、背后打，或者交给塔来收拾。', 'A hedge of points. Whoever runs into its front falls in droves: take it from the side or from behind, or leave it to the towers.'),
+    hp: 15, atk: 12, speed: 3.3, r: .33, mass: 1.3, siege: 4, core: 3, bounty: .9, pikes: true, gapF: .78, gapR: .92, height: 1.2 },
   bomber: { name: T('爆弹小魔', 'Powder imp'), about: T('抱着火药桶散开猛冲，撞上谁就炸谁。几桶一起爆，连自己人也会炸上天。', 'Hugs a powder keg and blows up on whatever it meets. A few kegs at once blow up their own side, too.'),
     hp: 12, atk: 10, speed: 4.7, r: .33, mass: 1, siege: 3, core: 5, bounty: .7, powder: { r: 2.6, harm: 24, smash: 45 }, gapF: 1.45, gapR: 1.7, height: 1.45 },
   hurler: { name: T('飞斧手', 'Axe hurler'), about: T('边跑边扔飞斧，隔着十米就能放倒士兵，也会盯上英雄。', 'Throws axes on the run and drops soldiers from ten metres away. The hero is not safe either.'),

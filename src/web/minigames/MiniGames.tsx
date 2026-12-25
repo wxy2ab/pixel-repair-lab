@@ -61,7 +61,7 @@ const games = [
   { id: 'gate-legion', zh: '草原军团', en: 'Gate Legion', rule: ['带队穿过算术门，在终点击败敌军。', 'Lead your squad through arithmetic gates to defeat the final army.'] },
   { id: 'sky-runner', zh: '霓虹天际跑者', en: 'Sky Runner', rule: ['在三条高架轨道间换道，收金币、躲路障。', 'Switch sky lanes, collect coins and dodge obstacles.'] },
   { id: 'hero-towers', zh: '英雄塔防', en: 'Hero Towers', rule: ['跟随艾琳点亮烽火，征战 20 章故事，或在随机地图上迎战无尽大军。', 'Light the beacons with Aileen across 20 chapters, or face endless armies on random maps.'] },
-  { id: 'horde-rush', zh: '军团塔防', en: 'Legion TD', rule: ['成千上万的敌军列队狂奔，冲向魔法核心。随处建塔、开兵营，让自家大军迎头对撞，再派英雄筑墙埋雷。', 'Thousands of runners charge the magic core in step. Build anywhere, train an army that charges back, and send the hero to wall roads and lay mines.'] },
+  { id: 'horde-rush', zh: '军团塔防', en: 'Legion TD', rule: ['成千上万的敌军列队狂奔，冲向魔法核心。随处建塔、开兵营，学会守塔、包抄和伏击，再趁乱集火、擂鼓、唤出民团。', 'Thousands of runners charge the magic core in step. Build anywhere, teach your army to hold, flank and ambush, and call for fire, drums and militia in the thick of it.'] },
   { id: 'flying-dragon-legion', zh: '飞龙军团', en: 'Flying Dragon Legion', rule: ['指挥骑兵冲过双桥，跟随飞龙越过城墙，在山谷中夺取敌方核心。', 'Lead a charge across the twin bridges. Ride with your dragons and take the enemy keep.'] },
   { id: 'dragon-claw', zh: '龙爪军团', en: 'Dragon Claw Legion', rule: ['率领蓝方攻城或红方守城，建兵营、养飞龙，用千军万马的兵海攻下敌方核心。', 'Storm the city in blue or hold it in red. Raise camps and dragons and flood the enemy core.'] },
   { id: 'star-claw', zh: '星爪军团', en: 'Star Claw Legion', rule: ['几千名星际士兵隔空对射，兵营自动出兵。争夺散布各处的资源点，攻下敌方核心。', 'Thousands of star soldiers trade fire while your camps keep them coming. Contest the places scattered across the map and take the enemy core.'] },

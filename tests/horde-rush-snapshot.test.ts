@@ -25,10 +25,11 @@ test('Endless snapshot preserves overlapping waves, a wounded chief, a live proj
   const b = new Battle(endless(options)), p = new Autopilot(b)
   p.lead('all')
   b.start()
+  // Two waves on top of each other, as happens when the first one holds out until the next is due.
   b.wave = 18
-  b.callWave()
+  b.nextIn = 0
   step(b, p, 1)
-  b.callWave()
+  b.nextIn = 0
   for (let t = 0; !b.bosses.length && t < 300; t++) step(b, p, 1)
   const [boss] = b.bosses
   assert.equal(boss.wave, 20)
@@ -78,6 +79,28 @@ test('Campaign snapshot keeps an active research queue, training troops and part
   compare(b, p, restored, 450)
   assert.equal(b.studies.weapon, 1)
   assert.equal(lab.study?.id, 'armour')
+})
+
+test('A battle saved before the horn drew breath and the troops learnt tactics goes on under the new rules', () => {
+  const def = storyDef(12), b = new Battle(def), p = new Autopilot(b)
+  p.lead('all')
+  b.start()
+  step(b, p, 2400)
+  b.core.hp = b.core.max * .6
+  const old = structuredClone(capture(b, p)) as unknown as { rules: number; state: Record<string, never>; pilot: Record<string, never> }
+  old.rules = 1
+  for (const k of ['purses', 'wait', 'focus', 'drums', 'closest', 'covered', 'games', 'ripe', 'lore', 'priced', 'harm', 'sides', 'raided']) { assert.ok(k in old.state, k); delete old.state[k] }
+  delete (old.state.map as { trails?: unknown }).trails
+  for (const k of ['rifts', 'guarded', 'flanked', 'behind', 'sprung', 'commands', 'raids']) { assert.ok(k in old.state.tally, k); delete old.state.tally[k] }
+  delete (old.state.core as { cracks?: number }).cracks
+  for (const q of (old.state.squads as { list: Record<string, unknown>[] }).list) for (const k of ['rest', 'tie', 'wing', 'lurks', 'raider', 'levy', 'fray', 'pin', 'dazed', 'foeId', 'foeSide', 'foeT']) { assert.ok(k in q, k); delete q[k] }
+  for (const o of old.state.buildings as { stance?: unknown; flag?: unknown }[]) { delete o.stance; delete o.flag }
+  for (const k of ['slack', 'saving', 'harried', 'turns', 'drawn', 'callT']) { assert.ok(k in old.pilot, k); delete old.pilot[k] }
+  const { battle, pilot } = restore(def, old as never)
+  assert.deepEqual([battle.core.cracks, battle.horn >= 0, battle.readiness('focus'), battle.tally.commands], [1, true, 1, 0])
+  step(battle, pilot, 2400)
+  assert.ok(battle.clock > b.clock + 79 && battle.tally.commands > 0)
+  assert.ok(isDeepStrictEqual(Object.keys(capture(battle, pilot).state).sort(), Object.keys(capture(b, p).state).sort()))
 })
 
 test('A pre-wave save can be restored, but incompatible, corrupted and terminal state cannot', () => {

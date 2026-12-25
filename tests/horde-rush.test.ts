@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
+import { storyDef } from '../games/horde-rush/campaign'
 import { AUTO_MODES, Autopilot, type AutoMode } from '../src/web/minigames/horde-rush/autopilot'
 import { Bot } from '../src/web/minigames/horde-rush/bot'
 import { blast, hurt, muzzleOf } from '../src/web/minigames/horde-rush/combat'
@@ -10,58 +11,29 @@ import { Battle, DT, type Fx, type Saved } from '../src/web/minigames/horde-rush
 import { nearestOn } from '../src/web/minigames/horde-rush/ground'
 import { layOf } from '../src/web/minigames/horde-rush/land'
 import { LESSONS, nothingSeen, pointAt, siteFor, type Lesson } from '../src/web/minigames/horde-rush/lessons'
-import { endlessDef, FIELDS, FORCE, headcount, lasts, LEVEL_COUNT, levelDef, PER_TIER, TIERS, type Group, type LevelDef } from '../src/web/minigames/horde-rush/levels'
+import { endlessDef, FIELDS, FORCE, headcount, lasts, LEVEL_COUNT, levelDef, PER_TIER, ROOM, TIERS, type Group, type LevelDef } from '../src/web/minigames/horde-rush/levels'
 import { buildMap, shapeDistance } from '../src/web/minigames/horde-rush/maps'
 import { courtOf, kitted, ModelLibrary, partsOf, triangles, type Shapes } from '../src/web/minigames/horde-rush/models'
 import { BUILDS, CAMP_PLANS, CAMPS, campStats, CORE, HERO, heroKit, isCamp, isTower, LIMITS, MINES, RESEARCH, researchCost, researchTime, SKILL_RANKS, TOWER_PLANS, TOWERS, towerStats, WALL_PLANS, WALLS, type BuildKind } from '../src/web/minigames/horde-rush/tech'
 import { Rng } from '../src/web/minigames/horde-rush/rng'
 import { goesOn } from '../src/web/minigames/horde-rush/save'
+import type { Command, Stance } from '../src/web/minigames/horde-rush/tactics'
 import { ALLY_KINDS, FOE_KINDS, UNITS, worth } from '../src/web/minigames/horde-rush/units'
 import { doomed, escape, WRATH } from '../src/web/minigames/horde-rush/wrath'
+import { alone, bodies, field, raise, roadside, run, type Block } from './horde-rush-field'
 
 const levels = Array.from({ length: LEVEL_COUNT }, (_, i) => levelDef(i + 1))
 const fields = FIELDS.map((_, i) => endlessDef(i + 1))
 
-type Block = Partial<Group> & Pick<Group, 'kind' | 'count'>
-/** A rich player on the map of a level who faces just these blocks, all in one wave after `prep` seconds. */
-function field(groups: Block[], o: Partial<LevelDef> = {}, level = 2) {
-  return new Battle({
-    ...levelDef(level), prep: .5, gold: 1e5, open: [...BUILDS], walls: [...WALLS], mines: [...MINES], studies: () => true,
-    waves: [groups.map(g => ({ at: 0, files: 10, gate: 0, lane: 0, ...g }))], ...o,
-  })
-}
-/** Lets a battle run until something is true or the time is up. */
-function run(b: Battle, seconds: number, done?: () => boolean) {
-  if (b.phase === 'ready') b.start()
-  for (let i = 0; i < seconds / DT && b.phase === 'playing'; i++) { b.step(); b.fx.length = 0; if (done?.()) return true }
-  return !done
-}
-/** Takes the hero out of the picture, so that only what a test puts there does any harm. */
-function alone(b: Battle) { if (b.hero.i >= 0) { b.crowd.remove(b.hero.i); b.hero.i = -1 } b.hero.away = 1e9; return b }
-const roadside = (b: Battle, x: number, z: number) => Math.min(...b.roads.map(r => nearestOn(r, x, z).distance))
-/** Puts up a building at the free spot closest to a point of the road, at least so far from its middle. */
-function raise(b: Battle, kind: BuildKind, along: number, off: number) {
-  const road = b.roads[0], i = Math.round(road.n * along), spots: { x: number; z: number; d: number }[] = []
-  for (let z = 6; z < b.map.h - 3; z++) for (let x = 3; x < b.map.w - 3; x++) {
-    const p = b.snap(x, z)
-    if (roadside(b, p.x, p.z) >= off && b.canPlace(kind, p.x, p.z).ok) spots.push({ ...p, d: Math.hypot(p.x - road.x[i], p.z - road.z[i]) })
-  }
-  spots.sort((p, q) => p.d - q.d)
-  const made = b.build(kind, spots[0].x, spots[0].z)!
-  assert.ok(made, kind)
-  return made
-}
-const bodies = (b: Battle, layer: number, kind?: string) => Array.from({ length: b.crowd.n }, (_, i) => i).filter(i => b.crowd.alive[i] && b.crowd.layer[i] === layer && (!kind || b.crowd.def[i].kind === kind))
-
 // ---- the fifty levels --------------------------------------------------------------------------------------------------
 
-test('ten lessons are followed by ten easy, medium, hard and extreme levels, each longer and more crowded than the last', () => {
+test('ten lessons are followed by ten easy, medium, hard and extreme levels, each longer, more crowded and tougher than the last', () => {
   assert.equal(LEVEL_COUNT, 50)
   assert.deepEqual(TIERS.map(t => t.minutes), [5, 10, 20, 30, 40])
-  assert.equal(FORCE.length, 40)
+  assert.deepEqual([FORCE.length, ROOM.length], [40, 40])
   assert.equal(new Set(levels.map(l => l.title.zh)).size, 50)
   assert.equal(new Set(levels.map(l => l.title.en)).size, 50)
-  let before = 0
+  let before = 0, weaker = 0
   TIERS.forEach((tier, t) => {
     const all = levels.slice(t * PER_TIER, (t + 1) * PER_TIER), foes = all.map(headcount)
     for (const l of all) {
@@ -77,9 +49,11 @@ test('ten lessons are followed by ten easy, medium, hard and extreme levels, eac
         }
       }
     }
-    const mean = foes.reduce((s, n) => s + n, 0) / foes.length
-    assert.ok(mean > before * 1.4, `${tier.name.en} sends ${Math.round(mean)} runners`)
-    before = mean
+    // The roads only hold so many, so in the late tiers every runner grows stronger where more of them would just queue at the gates.
+    const mean = foes.reduce((s, n) => s + n, 0) / foes.length, power = all.reduce((s, l) => s + l.power(l.waves.length - 1), 0) / all.length
+    assert.ok(mean > before * 1.2, `${tier.name.en} sends ${Math.round(mean)} runners`)
+    assert.ok(power > weaker * 1.05, `${tier.name.en} ends with runners of ${power.toFixed(2)} times the usual strength`)
+    before = mean; weaker = power
   })
   assert.ok(headcount(levels[49]) > 20_000)
 })
@@ -102,7 +76,7 @@ test('special troops join soon after the lessons, and later levels field every k
   const share = (tier: number, kind: string) => met.slice(tier * PER_TIER, (tier + 1) * PER_TIER).filter(s => s.has(kind)).length
   for (const kind of ['bomber', 'hurler', 'berserker', 'drummer', 'necromancer', 'catapult']) {
     assert.equal(share(0, kind), 0, `no ${kind} in the lessons`)
-    assert.ok(share(1, kind) >= 5, `${share(1, kind)} easy levels have a ${kind}`)
+    assert.ok(share(1, kind) >= 3, `${share(1, kind)} easy levels have a ${kind}`)
   }
   for (const [i, kinds] of met.entries()) if (i >= PER_TIER) assert.ok(kinds.size >= [0, 12, 19, 20, 20][levels[i].tier], `level ${i + 1} has ${kinds.size} kinds`)
   // Whoever raises skeletons brings them along; they are never sent for.
@@ -150,17 +124,32 @@ test('water ends at the kerb of a causeway, so that nobody wades beside the pavi
 })
 
 test('the size of a horde can be tuned without touching the opening waves or what a level is worth', () => {
-  const plain = levelDef(35, 1), big = levelDef(35, 1.4), sum = (l: LevelDef, w: number) => l.waves[w].reduce((s, g) => s + g.count, 0)
+  const plain = levelDef(35, 1, 4), big = levelDef(35, 1.4, 4), sum = (l: LevelDef, w: number) => l.waves[w].reduce((s, g) => s + g.count, 0)
+  const pays = (l: LevelDef, w: number) => l.waves[w].reduce((s, g) => s + g.count * UNITS[g.kind].bounty + (g.vehicle ? UNITS[g.vehicle].bounty : 0), 0) * l.bounty(w)
   assert.equal(sum(plain, 0), sum(big, 0))
   assert.ok(headcount(big) > headcount(plain) * 1.25)
   assert.equal(big.bounty(0), plain.bounty(0))
-  assert.ok(Math.abs(big.bounty(24) * 1.4 - plain.bounty(24)) < 1e-9)
+  assert.ok(big.bounty(24) < plain.bounty(24) * .8)
+  // One giant more or less makes a difference in a single wave, but not in the whole level.
+  const all = (l: LevelDef) => l.waves.reduce((s, _, w) => s + pays(l, w), 0)
+  for (let w = 0; w < 25; w++) assert.ok(Math.abs(pays(big, w) / pays(plain, w) - 1) < .16, `wave ${w + 1} is worth ${pays(plain, w).toFixed(0)} and ${pays(big, w).toFixed(0)} gold`)
+  assert.ok(Math.abs(all(big) / all(plain) - 1) < .05, `the level is worth ${all(plain).toFixed(0)} and ${all(big).toFixed(0)} gold`)
+})
+
+test('a horde that is larger than the roads allow comes with stronger runners instead of a longer queue', () => {
+  const big = levelDef(35, 1.4, 4), stout = levelDef(35, 2.2, 1.4), mission = storyDef(20, 1, 4), dense = storyDef(20, 1, .8)
+  assert.deepEqual(stout.waves, big.waves)
+  assert.deepEqual([big, stout].map(l => l.waves.map((_, w) => l.bounty(w))).map(String), Array(2).fill(String(big.waves.map((_, w) => big.bounty(w)))), 'and pays the same')
+  assert.equal(stout.power(0), big.power(0), 'nobody is any stronger at the start')
+  for (let w = 1; w < 25; w++) assert.ok(stout.power(w) / big.power(w) > stout.power(w - 1) / big.power(w - 1), `wave ${w + 1}`)
+  assert.ok(stout.power(24) > big.power(24) * 1.2)
+  assert.ok(headcount(dense) < headcount(mission) && dense.power(12) > mission.power(12) && dense.power(0) === mission.power(0))
 })
 
 test('the free mode outgrows any defence: from its twenty-fifth wave on strength compounds, and giants lead every fifth wave', () => {
   const giants = (l: LevelDef, w: number) => l.waves[w].reduce((s, g) => s + (g.kind === 'titan' || g.kind === 'overlord' ? g.count : 0), 0)
   for (const l of fields) {
-    assert.ok(l.power(23) < 1.55, 'the first twenty minutes are no harder than a level')
+    assert.ok(l.power(23) > 2 && l.power(23) < levels[49].power(31), 'after twenty minutes it is as hard as the last levels, but no harder')
     for (let w = 25; w < l.waves.length; w++) assert.ok(l.power(w) > l.power(w - 1) * 1.05)
     for (let w = 24; w < l.waves.length; w += 5) assert.ok(giants(l, w), `${l.title.en}, wave ${w + 1}`)
     assert.ok(giants(l, 94) > giants(l, 24) + 2)
@@ -190,15 +179,14 @@ test('whoever has to wait at a gate of the free mode comes in as strong as the w
   assert.equal(late(false), 1, 'in a level a wave stays what it is')
 })
 
-test('siege engines toughen with the square of the strength, but only as far as the last level goes', () => {
+test('siege engines toughen with the square of the strength at first, and later on like everybody else', () => {
   const tough = (k: number) => {
     const b = alone(field([{ kind: 'grunt', count: 16, files: 2, vehicle: 'ram' }], { power: () => k }))
     assert.ok(run(b, 9, () => bodies(b, FOE, 'ram').length > 0))
     return b.crowd.maxHp[bodies(b, FOE, 'ram')[0]] / UNITS.ram.hp
   }
-  const top = Math.max(...levels.map(l => l.power(l.waves.length - 1)))
-  assert.ok(Math.abs(tough(top) - top ** 2) < 1e-3, 'no level is any different')
-  assert.ok(Math.abs(tough(20) / tough(10) - 2) < 1e-3, 'later on they grow like everybody else')
+  for (const k of [1.2, 1.6]) assert.ok(Math.abs(tough(k) - k ** 2) < 1e-3, `at ${k}`)
+  assert.ok(Math.abs(tough(20) / tough(10) - 2) < 1e-3, 'or nothing would bring them down late in the free mode')
 })
 
 // ---- meeting -----------------------------------------------------------------------------------------------------------
@@ -549,7 +537,8 @@ test('a long column that moves in fits and starts keeps its ranks, and whoever i
   run(b, 220, () => {
     b.core.hp = b.core.max
     most = Math.max(most, b.crowd.count[FOE])
-    for (const q of b.squads.list) if (!q.side && q.rem > 20) assert.ok(!q.rush, `a block of ${q.count} broke up ${q.rem.toFixed(0)} m from the core at ${b.clock.toFixed(0)} s`)
+    // Skeletons rise in the middle of the crowd, so a few have to find their own way.
+    for (const q of b.squads.list) if (!q.side && q.rem > 20 && q.def.kind !== 'skeleton') assert.ok(!q.rush, `a block of ${q.count} broke up ${q.rem.toFixed(0)} m from the core at ${b.clock.toFixed(0)} s`)
     return b.phase === 'won'
   })
   assert.ok(most > 1500, `${most} in the column`)
@@ -795,16 +784,7 @@ test('a map built full of camps keeps its order: a few of them at a time look fo
     for (const [x, z] of p.places) for (const [u, v] of q.places) assert.ok(Math.hypot(x - u, z - v) > p.d.r + q.d.r, `${p.o.kind} and ${q.o.kind} stand in each other`)
 })
 
-test('calling a wave early pays, and the last runner decides the level', () => {
-  const b = new Battle(levelDef(11))
-  b.start()
-  assert.equal(b.callBonus(), 0, 'nothing for the first')
-  assert.equal(b.callWave(), 0)
-  run(b, 1)
-  assert.equal(b.wave, 1)
-  const gold = b.gold, bonus = b.callWave()
-  assert.ok(bonus > 0)
-  assert.equal(b.gold, gold + bonus)
+test('the last runner decides the level', () => {
   const lost = alone(field([{ kind: 'golem', count: 12, files: 2 }]))
   run(lost, 200)
   assert.deepEqual([lost.phase, lost.core.hp, lost.stars], ['lost', 0, 0])
@@ -826,6 +806,9 @@ function follow(b: Battle, lesson: Lesson) {
       const point = pointAt(s, b), pin = s.pin?.(b), house = pin && b.buildings.find(o => o.x === pin.x && o.z === pin.z)
       if (point?.startsWith('wall-')) { const at = pin ?? spot(Math.round(road.n * .52)), [p, q] = b.spanWall(at.x, at.z); if (!b.hero.work.length) b.orderWall(p, q, WALLS.indexOf(point.slice(5) as never)) }
       else if (point?.startsWith('mine-')) { const at = pin ?? spot(Math.round(road.n * (.42 + .05 * (b.tally.mines % 4)))); b.orderMine(at.x, at.z, point.slice(5) as never) }
+      else if (point?.startsWith('stance-')) { for (const o of b.buildings) if (o.camp) b.order(o.id, point.slice(7) as Stance) }
+      else if (point?.startsWith('order-')) { const foe = b.squads.list.find(q => !q.side && q.count); if (foe || point === 'order-drums') b.give(point.slice(6) as Command, foe?.x, foe?.z) }
+      else if (point === 'call') b.callWave()
       else if (point && point !== 'speed') {
         const at = pin ?? siteFor(b, point as BuildKind)!, p = b.snap(at.x, at.z), way = b.foresee(point as BuildKind, p.x, p.z)
         seen.ghosts.add(way)

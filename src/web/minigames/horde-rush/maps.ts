@@ -1,12 +1,16 @@
 // Battlefields. A map is a handful of lakes, ridges and woods drawn as thick lines; everything else is open ground that
 // runners can cross and buildings can stand on. The same shapes drive the crowd's obstacles and the scenery on screen.
-import { FlowField, Ground, layRoute, type Point, type Route } from './ground'
+import { FlowField, Ground, layRoute, nearestOn, type Point, type Route } from './ground'
 import { Rng, clamp, noise2 } from './rng'
 
 export type Biome = 'meadow' | 'valley' | 'desert' | 'snow' | 'volcano'
 export type ShapeKind = 'lake' | 'ridge' | 'wood'
 export interface Shape { kind: ShapeKind; pts: number[][]; r: number }
 export interface Gate { x: number; z: number; dx: number; dz: number }
+/** A narrow path through the brush at the side of the map, where a raid steals in past the gates. */
+export interface Trail extends Gate { road: Route }
+/** Metres from the woods over which such a path can be made out in the grass. */
+export const TRAIL = 30
 /** A causeway carrying the road over water. */
 export interface Crossing { x: number; z: number; w: number; len: number; dx: number; dz: number }
 /** Something low that every runner leaps over: a brook between two lakes, a fallen trunk, a broken wall. */
@@ -28,6 +32,8 @@ export interface BattleMap {
   ground: Ground
   /** Ways the horde takes before anything is built. */
   roads: Route[]
+  /** At most one on the left and one on the right. */
+  trails: Trail[]
 }
 
 const lake = (r: number, ...pts: number[][]): Shape => ({ kind: 'lake', pts, r })
@@ -173,7 +179,28 @@ export function buildMap(spec: MapSpec): BattleMap {
   const field = new FlowField(w, h)
   field.run(ground.cost(0), coreCells(ground, core))
   const roads = gates.map(g => layRoute(ground, field, g.x - g.dx * 2, g.z - g.dz * 2, 0, { end: core }))
-  return { spec, w, h, biome: spec.biome, shapes, gates, crossings, hurdles: layHurdles(ground, roads, shapes, crossings, spec.seed, rng), core, ground, roads }
+  return { spec, w, h, biome: spec.biome, shapes, gates, crossings, hurdles: layHurdles(ground, roads, shapes, crossings, spec.seed, rng), core, ground, roads, trails: blazeTrails(ground, field, gates, roads, core) }
+}
+/** Raiders come in where open ground reaches the side of the map: on each side at the spot whose way to the core has least to do with the roads. */
+function blazeTrails(ground: Ground, field: FlowField, gates: Gate[], roads: Route[], core: Point): Trail[] {
+  const { w, h } = ground, out: Trail[] = []
+  for (const dx of [1, -1]) {
+    const x = dx > 0 ? 0 : w
+    let best: Trail | null = null, least = Infinity
+    for (let z = Math.round(h * .28); z < h * .66; z += 2) {
+      if (gates.some(g => Math.abs(g.x - x) < 8 && Math.abs(g.z - z) < 18)) continue
+      // Room for eight abreast, as far as the edge of the map itself allows.
+      if ([1, 2.5, 4, 5.5, 7, 8.5].some(d => [-3.5, 0, 3.5].some(k => ground.clearAt(x + dx * d, z + k) < Math.min(d + 1.2, 3.2) - .05))) continue
+      const road = layRoute(ground, field, x - dx * 2, z, 0, { end: core }), own = road.n - 14
+      if (own < 22) continue
+      let shared = 0
+      for (let i = 0; i < own; i++) if (roads.some(r => nearestOn(r, road.x[i], road.z[i]).distance < 6)) shared++
+      const cost = shared / own * 40 + Math.abs(road.n - 58) * .3
+      if (cost < least) { least = cost; best = { x, z, dx, dz: 0, road } }
+    }
+    if (best) out.push(best)
+  }
+  return out
 }
 /** The cells the horde runs to. */
 export function coreCells(ground: Ground, core: Point) {

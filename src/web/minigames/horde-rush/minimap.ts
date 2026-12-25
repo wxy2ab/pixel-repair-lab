@@ -2,6 +2,7 @@
 import type { Battle } from './engine'
 import { PALETTES, type Land } from './land'
 import { clamp } from './rng'
+import { COMMAND_PLANS, STANCE_PLANS } from './tactics'
 import { isTower, planOf } from './tech'
 
 /** Pixels to a metre. */
@@ -75,7 +76,15 @@ export class MiniMap {
     for (const m of b.mines) { ctx.beginPath(); ctx.arc(m.x * K, m.z * K, 2.4, 0, 7); ctx.fill() }
     const dot = (x: number, z: number, r: number, fill: string) => { ctx.beginPath(); ctx.arc(x * K, z * K, r, 0, 7); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = '#0b1424'; ctx.lineWidth = 1.6; ctx.stroke() }
     dot(core.x, core.z, 6.5, b.core.hp / b.core.max > .3 ? '#5be0ff' : '#ff6a6a')
+    for (const o of b.buildings) if (o.flag) dot(o.flag.x, o.flag.z, 3.4, STANCE_PLANS[b.stanceOf(o)].tint)
     if (b.hero.i >= 0) dot(c.x[b.hero.i], c.z[b.hero.i], 4.4, '#ffe27a')
+    if (b.focus) { ctx.beginPath(); ctx.arc(b.focus.x * K, b.focus.z * K, b.focus.r * K, 0, 7); ctx.strokeStyle = COMMAND_PLANS.focus.tint; ctx.lineWidth = 2.5; ctx.stroke() }
+    // A raid flashes where it will come in, and a dotted line shows a way nobody has seen the horde take before.
+    for (const r of b.raids) if (performance.now() % 500 < 330) {
+      const g = b.door(r.gate), way = b.way(r.gate)
+      if (r.gate >= b.map.gates.length) for (let i = 8; i < way.n - 6; i += 6) { ctx.beginPath(); ctx.arc(way.x[i] * K, way.z[i] * K, 2.6, 0, 7); ctx.fillStyle = '#ff5b4a'; ctx.fill() }
+      dot(clamp(g.x, 5, w - 5), clamp(g.z, 5, h - 5), 8, '#ff3b3b')
+    }
     ctx.strokeStyle = '#ffffffd0'
     ctx.lineWidth = 1.8
     ctx.beginPath()

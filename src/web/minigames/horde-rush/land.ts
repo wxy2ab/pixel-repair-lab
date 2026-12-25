@@ -2,7 +2,7 @@
 // lush by the shore and dries out on the flats, rock breaks through at the ridges, and wherever thousands of feet have run the
 // turf turns to dirt while the battle goes on.
 import * as THREE from 'three'
-import { onDeck, shapeDistance, type BattleMap, type Biome } from './maps'
+import { onDeck, shapeDistance, TRAIL, type BattleMap, type Biome } from './maps'
 import { clamp, hash2, lerp, noise2 } from './rng'
 
 export interface Palette {
@@ -232,14 +232,20 @@ export class Land {
 
   /** Distances and the well-trodden road, as one texture. */
   private paint() {
-    const { w, h, roads } = this.map, tw = (w + PAD * 2) * RES, th = (h + PAD * 2) * RES, px = new Uint8Array(tw * th * 4)
+    const { w, h, roads, trails } = this.map, tw = (w + PAD * 2) * RES, th = (h + PAD * 2) * RES, px = new Uint8Array(tw * th * 4)
     const road = new Float32Array(tw * th)
-    for (const r of roads) for (let i = 0; i < r.n; i++) {
-      const cx = (r.x[i] + PAD) * RES, cz = (r.z[i] + PAD) * RES, R = 5.4 * RES
+    const tread = (x: number, z: number, wide: number, worn = 1) => {
+      const cx = (x + PAD) * RES, cz = (z + PAD) * RES, R = wide * RES
       for (let j = Math.max(0, Math.floor(cz - R)); j <= Math.min(th - 1, cz + R); j++) for (let k = Math.max(0, Math.floor(cx - R)); k <= Math.min(tw - 1, cx + R); k++) {
-        const v = ease(1 - Math.hypot(k - cx, j - cz) / R)
+        const v = ease(1 - Math.hypot(k - cx, j - cz) / R) * worn
         if (v > road[j * tw + k]) road[j * tw + k] = v
       }
+    }
+    for (const r of roads) for (let i = 0; i < r.n; i++) tread(r.x[i], r.z[i], 5.4)
+    // A side path comes out of the woods and loses itself in the grass.
+    for (const t of trails) for (let i = -PAD; i < TRAIL; i += .5) {
+      const k = Math.floor(Math.max(0, i)), a = Math.min(1, Math.max(0, i) - k), { x, z } = t.road, winds = Math.sin(i * .5 + t.z) * .4
+      tread(x[k] + (x[k + 1] - x[k]) * a + Math.min(0, i) * t.dx, z[k] + (z[k + 1] - z[k]) * a + winds, 2.7, Math.min(1, (TRAIL - i) / 14))
     }
     const code = (d: number) => clamp(Math.round((d + SPAN) / (SPAN * 2) * 255), 0, 255)
     for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) {

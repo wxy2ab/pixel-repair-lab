@@ -12,6 +12,8 @@ export interface Route { x: Float32Array; z: Float32Array; n: number; /** Buildi
 export const BLOCKED = 1e9
 /** Bodies keep their middle this far from water and rock. */
 const MIN_CLEAR = 1
+/** A length on the ground. Math.hypot does the same but guards against overflow, which takes five times as long and leaves garbage behind at every call. */
+export const dist = (x: number, z: number) => Math.sqrt(x * x + z * z)
 const NX = [1, -1, 0, 0, 1, 1, -1, -1], NZ = [0, 0, 1, -1, 1, -1, 1, -1]
 const NL = [1, 1, 1, 1, Math.SQRT2, Math.SQRT2, Math.SQRT2, Math.SQRT2]
 
@@ -25,6 +27,8 @@ const tight = (room: number) => (room < 1.5 ? 1.6 : room < 2.5 ? .7 : room < 3.5
 export const SWAY = 5
 /** The same for ground that is taken by a building or squeezed in beside one. Straight through it is the shortest. */
 const trample = (inside: boolean) => BUILDING_COST * (inside ? 1 : 1.15)
+/** What a metre through a building of their own costs defenders, who cannot trample it: only when they are shut in do they look that way at all. */
+const SHUT = 24
 
 export class Ground {
   readonly cells: number
@@ -102,7 +106,7 @@ export class Ground {
         const c = z * w + x
         const dx = Math.abs(x + .5 - b.x) - b.hx, dz = Math.abs(z + .5 - b.z) - b.hz
         if (dx < 0 && dz < 0) occ[c] = b.id + 1
-        const d = dx > 0 || dz > 0 ? Math.hypot(Math.max(0, dx), Math.max(0, dz)) : Math.max(dx, dz)
+        const d = dx > 0 || dz > 0 ? dist(Math.max(0, dx), Math.max(0, dz)) : Math.max(dx, dz)
         if (d < room[c]) room[c] = d
       }
     }
@@ -111,7 +115,7 @@ export class Ground {
       if (n < MIN_CLEAR) { this.costFoe[c] = this.costAlly[c] = BLOCKED; continue }
       const pen = tight(r)
       this.costFoe[c] = 1 + pen + (occ[c] || (r < SQUEEZE && r < n - .01) ? trample(!!occ[c]) : 0)
-      this.costAlly[c] = 1 + pen + (occ[c] ? 24 : r < .5 ? 4 : 0)
+      this.costAlly[c] = 1 + pen + (occ[c] ? SHUT : r < .5 ? 4 : 0)
     }
     this.version++
   }
@@ -126,7 +130,7 @@ export class Ground {
       const c = z * w + x
       if (out[c] >= BLOCKED) continue
       const dx = Math.abs(x + .5 - box.x) - box.hx, dz = Math.abs(z + .5 - box.z) - box.hz
-      const d = dx > 0 || dz > 0 ? Math.hypot(Math.max(0, dx), Math.max(0, dz)) : Math.max(dx, dz), r = this.room[c]
+      const d = dx > 0 || dz > 0 ? dist(Math.max(0, dx), Math.max(0, dz)) : Math.max(dx, dz), r = this.room[c]
       if (d >= r) continue
       const taken = this.occ[c] || (r < SQUEEZE && r < this.natural[c] - .01)
       out[c] += tight(d) - tight(r) + (taken ? 0 : d < 0 ? trample(true) : d < SQUEEZE ? trample(false) : 0)
@@ -138,7 +142,7 @@ export class Ground {
   /** How far a cell is from a box, or less than nothing inside it. */
   apart(box: Box, c: number) {
     const dx = Math.abs(c % this.w + .5 - box.x) - box.hx, dz = Math.abs(Math.floor(c / this.w) + .5 - box.z) - box.hz
-    return dx > 0 || dz > 0 ? Math.hypot(Math.max(0, dx), Math.max(0, dz)) : Math.max(dx, dz)
+    return dx > 0 || dz > 0 ? dist(Math.max(0, dx), Math.max(0, dz)) : Math.max(dx, dz)
   }
   roomAt(x: number, z: number) {
     const fx = clamp(x - .5, 0, this.w - 1.001), fz = clamp(z - .5, 0, this.h - 1.001)
@@ -153,7 +157,7 @@ export class Ground {
 export function plankDistance(p: Plank, x: number, z: number) {
   const dx = x - p.x, dz = z - p.z
   const u = Math.abs(dx * p.c + dz * p.s) - p.half, v = Math.abs(-dx * p.s + dz * p.c) - p.thick
-  return u > 0 || v > 0 ? Math.hypot(Math.max(0, u), Math.max(0, v)) : Math.max(u, v)
+  return u > 0 || v > 0 ? dist(Math.max(0, u), Math.max(0, v)) : Math.max(u, v)
 }
 
 /** Distances to a goal over the whole map and, for each cell, the neighbour that leads there. */
@@ -207,8 +211,8 @@ export class FlowField {
         if (nx < 0 || nz < 0 || nx >= w || nz >= h) continue
         const m = nz * w + nx
         if (cost[m] >= BLOCKED) continue
-        // No cutting corners through rock.
-        if (k > 3 && (cost[z * w + nx] >= BLOCKED || cost[nz * w + x] >= BLOCKED)) continue
+        // No cutting corners through rock, and for defenders none between two buildings that touch.
+        if (k > 3) { const a = cost[z * w + nx], b = cost[nz * w + x]; if (a >= BLOCKED || b >= BLOCKED || a > SHUT && b > SHUT) continue }
         const nd = d + NL[k] * (cost[m] + cost[c]) * .5
         if (nd < dist[m] - 1e-4) { dist[m] = nd; next[m] = c; push(m, nd) }
       }
@@ -227,8 +231,8 @@ export class FlowField {
     const d = this.dist[Math.min(this.h - 1, j) * this.w + Math.min(this.w - 1, i)]
     return d + (z < 0 ? -z : 0) + (x < 0 ? -x : x > this.w ? x - this.w : 0)
   }
-  /** The open cell nearest to a point, for bodies that were pushed into a corner. */
-  nearest(x: number, z: number) {
+  /** The open cell nearest to a point, for bodies that were pushed into a corner. With `occ` nobody is sent under a building as long as there is another way out. */
+  nearest(x: number, z: number, occ?: Int16Array): number {
     const { w, h, dist } = this
     const cx = clamp(Math.floor(x), 0, w - 1), cz = clamp(Math.floor(z), 0, h - 1)
     if (dist[cz * w + cx] < BLOCKED) return cz * w + cx
@@ -237,12 +241,12 @@ export class FlowField {
       for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
         if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue
         const nx = cx + dx, nz = cz + dz
-        if (nx < 0 || nz < 0 || nx >= w || nz >= h || dist[nz * w + nx] >= BLOCKED) continue
+        if (nx < 0 || nz < 0 || nx >= w || nz >= h || dist[nz * w + nx] >= BLOCKED || occ?.[nz * w + nx]) continue
         const d = (nx + .5 - x) ** 2 + (nz + .5 - z) ** 2
         if (d < bd) { bd = d; best = nz * w + nx }
       }
     }
-    return best
+    return best < 0 && occ ? this.nearest(x, z) : best
   }
 }
 
@@ -283,7 +287,7 @@ export function layRoute(ground: Ground, field: FlowField, x: number, z: number,
       if (r >= keep[i]) continue
       const gx = ground.roomAt(px[i] + .5, pz[i]) - ground.roomAt(px[i] - .5, pz[i])
       const gz = ground.roomAt(px[i], pz[i] + .5) - ground.roomAt(px[i], pz[i] - .5)
-      const l = Math.hypot(gx, gz)
+      const l = dist(gx, gz)
       if (l > .05) { px[i] += gx / l * (keep[i] - r) * .8; pz[i] += gz / l * (keep[i] - r) * .8 }
     }
   }
@@ -295,7 +299,7 @@ function resample(px: number[], pz: number[], through: Iterable<number>): Route 
   let left = 1
   for (let i = 1; i < px.length; i++) {
     let ax = px[i - 1], az = pz[i - 1]
-    let len = Math.hypot(px[i] - ax, pz[i] - az)
+    let len = dist(px[i] - ax, pz[i] - az)
     while (len >= left && len > 0) {
       const t = left / len
       ax += (px[i] - ax) * t; az += (pz[i] - az) * t
@@ -306,7 +310,7 @@ function resample(px: number[], pz: number[], through: Iterable<number>): Route 
     left -= len
   }
   const last = px.length - 1
-  if (Math.hypot(px[last] - ox[ox.length - 1], pz[last] - oz[oz.length - 1]) > .3 || ox.length < 2) { ox.push(px[last]); oz.push(pz[last]) }
+  if (dist(px[last] - ox[ox.length - 1], pz[last] - oz[oz.length - 1]) > .3 || ox.length < 2) { ox.push(px[last]); oz.push(pz[last]) }
   return { x: Float32Array.from(ox), z: Float32Array.from(oz), n: ox.length, through: [...through] }
 }
 

@@ -170,6 +170,8 @@ export class CrowdView {
     // Whoever is held up by a wall runs on the spot and shoves.
     shoves.fill(0, 0, c.n)
     for (const q of b.squads.list) if (q.leaning && !q.side) for (const i of q.slots) if (i >= 0) shoves[i] = 1
+    // Whoever lies in wait crouches in the leaves.
+    for (const q of b.squads.list) if (q.lurks) for (const i of q.slots) if (i >= 0) shoves[i] = 2
     this.kits.clear()
     for (const o of b.buildings) if (o.camp) this.kits.set(o.id, o.level)
     for (let i = 0; i < c.n; i++) {
@@ -180,7 +182,7 @@ export class CrowdView {
       const def = c.def[i], k = code[i], gait = GAITS[KINDS[k]], layer = c.layer[i], air = layer >= FOE_AIR, pace = c.pace[i]
       const x = c.px[i] + (c.x[i] - c.px[i]) * alpha, z = c.pz[i] + (c.z[i] - c.pz[i]) * alpha
       age[i] += dt
-      const shove = shoves[i] && c.stunT[i] <= 0, run = c.stunT[i] > 0 ? 0 : clamp(pace / (def.speed * .55), shove ? .5 : 0, 1)
+      const shove = shoves[i] === 1 && c.stunT[i] <= 0, lurks = shoves[i] === 2, run = c.stunT[i] > 0 ? 0 : clamp(pace / (def.speed * .55), shove ? .5 : 0, 1)
       phase[i] += dt * (air ? (gait.flap ? TAU * 9 / (3 + def.height * 3) : 2.2) + pace * .5 : c.stunT[i] > 0 ? 0 : Math.max(pace, shove ? def.speed * .6 : 0) / gait.stride * TAU + (pace < .3 ? 2.4 : 0))
       let turnBy = c.hd[i] - ang[i]
       turnBy -= Math.round(turnBy / TAU) * TAU
@@ -210,9 +212,10 @@ export class CrowdView {
       else if (c.stunT[i] > .2) { r *= .85; g *= 1.12; u *= 1.6 }
       else if (c.slowT[i] > 0) { if (c.slowK[i] < 1) { r *= .68; g *= .95; u *= 1.35 } else { const w = .5 + .5 * Math.sin(age[i] * 9); r *= 1.16 + w * .16; u *= .82 } }
       else if (c.weakT[i] > 0) { r *= 1.25; g *= 1.15; u *= .7 }
+      if (lurks) { r *= .6; g *= .92; u *= .5 }
       L[o] = r; L[o + 1] = g; L[o + 2] = u
       const kit = layer === FOE || layer === FOE_AIR ? 0 : i === b.hero.i ? heroKit(b.studies) : this.kits.get(c.home[i]) ?? 1
-      L[o + 3] = (age[i] < .26 && layer !== FOE ? .35 + 2.5 * age[i] : 1) * stature(kit) + kit * 8
+      L[o + 3] = (age[i] < .26 && layer !== FOE ? .35 + 2.5 * age[i] : 1) * stature(kit) * (lurks ? .74 : 1) + kit * 8
       const s = this.blobs.next(), [S, D] = this.blobs.data
       S[s * 4] = x + (air ? 1.6 : .14); S[s * 4 + 1] = air ? .05 : Math.min(0, y) + .04; S[s * 4 + 2] = z - (air ? 1.4 : .1); S[s * 4 + 3] = def.r * (def.big ? 1.25 : 1.42) * (air ? 1.15 : 1)
       D[s] = air ? .26 : .42 - Math.max(0, y) * .16

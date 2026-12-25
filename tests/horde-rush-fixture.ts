@@ -8,9 +8,9 @@ export async function seedBossBattle() {
   const def = endless(options), b = new Battle(def), pilot = new Autopilot(b)
   b.start()
   b.wave = 18
-  b.callWave()
+  b.nextIn = 0
   b.step()
-  b.callWave()
+  b.nextIn = 0
   for (let i = 0; !b.bosses.length && i < 300; i++) b.step()
   const boss = b.bosses[0]
   b.crowd.hp[boss.i] = boss.max / 4

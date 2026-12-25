@@ -1,6 +1,6 @@
 // Every runner on the field, kept in flat arrays so thousands can be moved, kept apart and matched against the other side
 // each step. Bodies never overlap: they are discs pushed off each other, off rock and water, and off buildings and walls.
-import { plankDistance, type Ground } from './ground'
+import { dist, plankDistance, type Ground } from './ground'
 import type { UnitDef } from './types'
 
 export const CAP = 6000
@@ -12,6 +12,8 @@ export const FOE = 0, ALLY = 1, FOE_AIR = 2, ALLY_AIR = 3
 /** What a body is leaning against. */
 export const TOUCH_NONE = 0, TOUCH_BOX = 1, TOUCH_WALL = 2
 const TERRAIN_R = .9
+/** Buildings may stand a metre apart. Defenders know their own alleys: even their mechs squeeze through sideways. */
+const SIDEWAYS = .46
 
 class Layer {
   readonly items = new Int32Array(CAP)
@@ -150,7 +152,7 @@ export class Crowd {
     for (let i = 0; i < n; i++) {
       if (!alive[i]) continue
       const dx = x[i] - px[i], dz = z[i] - pz[i]
-      const v = Math.hypot(dx, dz) / dt
+      const v = dist(dx, dz) / dt
       pace[i] += (v - pace[i]) * .35
       if (v > .7 && !stare[i]) {
         let a = Math.atan2(dx, dz) - hd[i]
@@ -323,12 +325,12 @@ export class Crowd {
         const d = s0 + (s1 - s0) * tz
         if (d < rr) {
           const gx = (sdf[k + 1] - sdf[k]) * (1 - tz) + (sdf[k + sw + 1] - sdf[k + sw]) * tz, gz = s1 - s0
-          const l = Math.hypot(gx, gz)
+          const l = dist(gx, gz)
           if (l > .02) { x[i] += gx / l * (rr - d); z[i] += gz / l * (rr - d) }
         }
       }
       const cx = x[i] | 0, cz = z[i] | 0
-      const body = r[i] * (r[i] > 1 ? .8 : 1)
+      const body = layer[i] ? Math.min(r[i], SIDEWAYS) : r[i] * (r[i] > 1 ? .8 : 1)
       const x0 = Math.max(0, (x[i] - body) | 0), x1 = Math.min(w - 1, (x[i] + body) | 0)
       const z0 = Math.max(0, (z[i] - body) | 0), z1 = Math.min(h - 1, (z[i] + body) | 0)
       let last = 0
@@ -346,7 +348,7 @@ export class Crowd {
           if (ox > oz) x[i] = box.x + Math.sign(dx || 1) * (box.hx + body)
           else z[i] = box.z + Math.sign(dz || 1) * (box.hz + body)
         } else {
-          const nx = Math.max(0, ox) * Math.sign(dx), nz = Math.max(0, oz) * Math.sign(dz), d = Math.hypot(nx, nz)
+          const nx = Math.max(0, ox) * Math.sign(dx), nz = Math.max(0, oz) * Math.sign(dz), d = dist(nx, nz)
           if (d >= body) continue
           x[i] += nx / d * (body - d); z[i] += nz / d * (body - d)
         }
@@ -367,7 +369,7 @@ export class Crowd {
             x[i] -= p.s * move; z[i] += p.c * move
           } else {
             const cu = Math.sign(u) * p.half, cv = Math.max(-p.thick, Math.min(p.thick, v))
-            const eu = u - cu, ev = v - cv, d = Math.hypot(eu, ev)
+            const eu = u - cu, ev = v - cv, d = dist(eu, ev)
             if (d < near && d > 1e-3) {
               const m = (near - d) / d
               x[i] += (p.c * eu - p.s * ev) * m; z[i] += (p.s * eu + p.c * ev) * m
@@ -425,7 +427,7 @@ export class Crowd {
       for (let b = l.start[gz * gw + x0], e = l.start[gz * gw + x1 + 1]; b < e; b++) {
         const i = l.items[b]
         if (!alive[i]) continue
-        const d = Math.hypot(x[i] - cx, z[i] - cz) - r[i]
+        const d = dist(x[i] - cx, z[i] - cz) - r[i]
         if (d < bd) { bd = d; best = i }
       }
     }
