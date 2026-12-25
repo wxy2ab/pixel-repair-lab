@@ -84,7 +84,8 @@ test('Story keeps the tutorial, army, auto orders and crystal decision across sa
   expect(await state(g)).toEqual(paused)
   await action(page, 'resume').click()
   await expect(action(page, 'auto')).toHaveAttribute('data-mode', 'all')
-  await expect(g).toHaveAttribute('data-step', '5')
+  // The AI has taken over everything, which ends the lesson. It is beyond the last of its eight steps and stays there.
+  await expect(g).toHaveAttribute('data-step', '8')
 })
 
 test('Mobile endless save retains a wounded boss and the correct cleared count', async ({ page }) => {

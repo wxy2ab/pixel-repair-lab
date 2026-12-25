@@ -31,13 +31,23 @@ async function marked(game: Locator) {
   await expect.poll(async () => { const was = at; at = await read(); return !!at && !!was && at.x === was.x && at.y === was.y }, { timeout: 60_000 }).toBe(true)
   return at!
 }
+/** Clicks a spot of the field, told as a share of its size. The page may have scrolled since the last click, as it does to bring a button into view. */
+async function press(page: Page, game: Locator, at: { x: number; y: number }) {
+  const field = game.locator('.hr-field')
+  await field.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const box = (await field.boundingBox())!
+  await page.mouse.click(box.x + box.width * at.x, box.y + box.height * at.y)
+}
 /** Puts what is in hand on the first free ground it finds in the lower half of the picture, and tells where that was. */
 async function settle(page: Page, game: Locator) {
-  const box = (await game.locator('.hr-field').boundingBox())!
   for (let k = 0; k < 24; k++) {
-    const at = { x: box.x + box.width * (.24 + .52 * (k * .37 % 1)), y: box.y + box.height * (.34 + .3 * (k * .61 % 1)) }
-    await page.mouse.click(at.x, at.y)
-    if (await number(game, 'buildings')) return at
+    const at = { x: .24 + .52 * (k * .37 % 1), y: .34 + .3 * (k * .61 % 1) }
+    await press(page, game, at)
+    // What a click does shows some pictures later. Going on too soon would tell of the wrong spot.
+    for (let i = 0; i < 6; i++) {
+      if (await number(game, 'buildings')) return at
+      await page.evaluate(() => new Promise(done => setTimeout(() => requestAnimationFrame(done), 150)))
+    }
   }
   throw new Error('no free ground')
 }
@@ -45,7 +55,7 @@ async function settle(page: Page, game: Locator) {
 const covered = (game: Locator) => game.evaluate(el => {
   // Without waiting for it to rise: on a slow machine it would be gone by then.
   for (const a of el.querySelector('.hr-toast')?.getAnimations() ?? []) a.finish()
-  const parts = [...el.querySelectorAll('.hr-toast, .hr-aim, .hr-hero, .hr-looks button, .hr-map, .hr-tabs button, .hr-fold, .hr-wares')].map(e => ({ name: e.className || e.id || e.tagName, r: e.getBoundingClientRect() })).filter(p => p.r.width && p.r.height), found: string[] = []
+  const parts = [...el.querySelectorAll('.hr-toast, .hr-aim, .hr-hero, .hr-looks button, .hr-map, .hr-orders button, .hr-tabs button, .hr-fold, .hr-wares')].map(e => ({ name: e.className || e.id || e.tagName, r: e.getBoundingClientRect() })).filter(p => p.r.width && p.r.height), found: string[] = []
   if (!el.querySelector('.hr-toast')) found.push('no message')
   parts.forEach((a, i) => parts.slice(i + 1).forEach(b => { if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2) found.push(`${a.name} and ${b.name}`) }))
   return found
@@ -140,7 +150,7 @@ test('a workshop takes a line of studies, pays back what is called off, and keep
   await game.locator('[data-tab=labs]').click()
   await game.locator('[data-ware=workshop]').click()
   const at = await settle(page, game), panel = () => game.locator('.hr-panel'), waiting = () => panel().locator('[data-wait]')
-  await page.mouse.click(at.x, at.y)
+  await press(page, game, at)
   await expect(panel()).toContainText('工坊')
 
   // The first study starts at once, the others line up behind it and are paid for at once.
@@ -169,9 +179,72 @@ test('a workshop takes a line of studies, pays back what is called off, and keep
   game = page.getByTestId('horde-rush')
   await expect(game).toHaveAttribute('data-overlay', 'start', { timeout: 60_000 })
   await game.getByRole('button', { name: /^接着打/ }).click()
-  await page.mouse.click(at.x, at.y)
+  await expect(game).toHaveAttribute('data-overlay', 'none')
+  await press(page, game, at)
   await expect(waiting()).toHaveCount(3)
   expect(await waiting().evaluateAll(all => all.map(el => el.getAttribute('data-wait')))).toEqual(line)
+})
+
+test('a camp is told how to fight, the horn needs breath, and commands are given by key and click', async ({ page }) => {
+  test.setTimeout(300_000)
+  await page.setViewportSize({ width: 960, height: 640 })
+  const game = await open(page, 14), panel = game.locator('.hr-panel'), order = (stance: string) => panel.locator(`[data-stance=${stance}]`)
+  await game.locator('[data-act=begin]').click()
+  const crystal = (await game.locator('.hr-crystal').boundingBox())!
+  for (let i = 0; i < 11; i++) await page.mouse.click(crystal.x + crystal.width / 2, crystal.y + crystal.height / 2)
+  await expect.poll(() => number(game, 'gold')).toBeGreaterThan(999_999)
+  await game.locator('[data-tab=camps]').click()
+  await game.locator('[data-ware=barracks]').click()
+  const at = await settle(page, game)
+  // The order can be given while the camp is still going up.
+  await press(page, game, at)
+  await expect(order('charge')).toHaveAttribute('aria-checked', 'true')
+
+  // The order in force stands out from the others, and one that has not been learnt tells where to learn it.
+  const look = (stance: string) => order(stance).evaluate(el => getComputedStyle(el).borderTopColor)
+  expect(await look('charge')).not.toBe(await look('hold'))
+  await order('hold').click()
+  await expect(order('hold')).toHaveAttribute('aria-checked', 'true')
+  await expect(order('charge')).toHaveAttribute('aria-checked', 'false')
+  expect(await look('hold')).not.toBe(await look('charge'))
+  await order('flank').click()
+  await expect(order('hold')).toHaveAttribute('aria-checked', 'true')
+  await expect(panel).toContainText('去大学学会')
+
+  // The flag says where the troops are to stand.
+  await panel.locator('[data-act=flag]').click()
+  await expect(game).toHaveAttribute('data-tool', 'flag')
+  await press(page, game, { x: at.x + .07, y: at.y - .06 })
+  await expect(game).not.toHaveAttribute('data-tool')
+  if (!await panel.isVisible()) await press(page, game, at)
+  await expect(panel.locator('[data-act=unflag]')).toBeVisible()
+  await panel.getByRole('button', { name: '关闭' }).click()
+
+  // However often it is asked for, the second wave does not come before the first one is mostly down.
+  await page.keyboard.press('Space')
+  await expect(game).toHaveAttribute('data-wave', '1')
+  const gold = await number(game, 'gold')
+  for (let i = 0; i < 12; i++) await page.keyboard.press('Space')
+  await expect(game.locator('[data-act=call]')).toHaveAttribute('data-winded')
+  await expect(game).toHaveAttribute('data-wave', '1')
+  expect(await number(game, 'gold')).toBeLessThan(gold + 60)
+
+  // Drums roll at once, the other two want a place, and each rests afterwards.
+  const command = (name: string) => game.locator(`[data-cmd=${name}]`)
+  for (const name of ['focus', 'drums', 'militia']) await expect(command(name)).toHaveAttribute('data-ready')
+  await page.keyboard.press('c')
+  await expect(command('drums')).not.toHaveAttribute('data-ready')
+  await page.keyboard.press('z')
+  await expect(game).toHaveAttribute('data-tool', 'order')
+  await page.keyboard.press('Escape')
+  await expect(game).not.toHaveAttribute('data-tool')
+  await expect(command('focus')).toHaveAttribute('data-ready')
+  const troops = await number(game, 'allies')
+  await command('militia').click()
+  await expect(game).toHaveAttribute('data-tool', 'order')
+  await press(page, game, { x: at.x + .05, y: at.y + .06 })
+  await expect(command('militia')).not.toHaveAttribute('data-ready')
+  await expect.poll(() => number(game, 'allies')).toBeGreaterThan(troops + 10)
 })
 
 test('a building on the only way turns red before it is placed, and a leaner spot beside the road is green', async ({ page }) => {

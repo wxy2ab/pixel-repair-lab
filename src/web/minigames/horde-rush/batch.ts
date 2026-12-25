@@ -55,3 +55,18 @@ export function square() {
   g.setIndex([0, 1, 2, 0, 2, 3])
   return g
 }
+
+/** A small shape in one colour, or with a second colour towards its front. */
+export function toy(parts: [THREE.BufferGeometry, string, number?][]) {
+  const pos: number[] = [], nor: number[] = [], col: number[] = [], glow: number[] = [], tint = new THREE.Color()
+  for (const [g0, hex, light] of parts) {
+    const g = g0.index ? g0.toNonIndexed() : g0, p = g.attributes.position, n = g.attributes.normal
+    tint.set(hex)
+    for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); col.push(tint.r, tint.g, tint.b); glow.push(light ?? 0) }
+    g.dispose(); g0.dispose()
+  }
+  const out = new THREE.BufferGeometry()
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
+  out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); out.setAttribute('aGlow', new THREE.Float32BufferAttribute(glow, 1))
+  return out
+}

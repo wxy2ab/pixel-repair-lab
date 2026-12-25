@@ -17,12 +17,13 @@ const NONE: readonly Cue[] = []
 
 /**
  * Events that make no sound of their own here. The buttons' clicks of this app go with some of them; clashes, burning runners and walls
- * that are being hacked at are far too many, so HordeRush.tsx turns each lot of them into one sound.
+ * that are being hacked at are far too many, so HordeRush.tsx turns each lot of them into one sound. The war horn is heard with the
+ * wave that it calls, and the heart beats as long as the horde is near the crystal, which is no event.
  */
-export const QUIET = ['spark', 'mend', 'poor', 'study', 'mine'] as const
+export const QUIET = ['spark', 'mend', 'poor', 'study', 'mine', 'horn', 'purse'] as const
 
 /** What the player should hear wherever they are looking. */
-export const NEWS: ReadonlySet<string> = new Set(['build', 'ready', 'upgrade', 'learnt', 'ruin', 'herofall', 'heroback', 'corehit', 'wave', 'won', 'lost'])
+export const NEWS: ReadonlySet<string> = new Set(['build', 'ready', 'upgrade', 'learnt', 'ruin', 'herofall', 'heroback', 'corehit', 'wave', 'won', 'lost', 'order', 'rested', 'raid', 'rift', 'spring'])
 
 export function cues(e: Fx): readonly Cue[] {
   const r = e.r ?? 1, n = e.n ?? 0
@@ -123,6 +124,16 @@ export function cues(e: Fx): readonly Cue[] {
     case 'wall': return [[STRUCK[n], 1.4]]
     case 'learnt': return [['learnt']]
     case 'ruin': return [['ruin']]
+
+    // ---- orders and tactics ----
+    case 'order': return [[e.kind === 'focus' ? 'bugle' : e.kind === 'drums' ? 'roll' : 'sally']]
+    case 'rested': return [['done', .35, 1.3]]
+    case 'flag': return [['toss', .6, 1.3], ['wood', 1.6, .8, .12]]
+    case 'spring': return [['rustle'], ['cry', .5, 1.2]]
+    case 'ambush': return [['crash', .5, 1.2]]
+    case 'disband': return [['crumble', .35, 1.2]]
+    case 'raid': return [['alarm']]
+    case 'rift': return [['glass', 1.4, .8], ['quake'], ['crystal', 1.3, .85, .2]]
 
     // ---- the course of the battle ----
     case 'corehit': return [['crystal', clamp(.5 + r * .4, .6, 1.2), clamp(1.2 - r * .15, .85, 1.15)]]

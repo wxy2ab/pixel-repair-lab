@@ -119,6 +119,12 @@
   .horde-rush[data-slot] .hr-choices > * { min-width: 17%; min-height: 40px; }
   .hr-chief em { display: none; }
 }
+/* A raid is announced beside the captain and never on top of him, and a medal does not cover it. */
+@container horde-rush (max-width: 900px) { .horde-rush:has(.hr-chief) .hr-raid { top: 132px; } }
+@container horde-rush (max-width: 640px) { .horde-rush:has(.hr-chief) .hr-raid { top: 156px; } }
+@container horde-rush (max-height: 460px) { .horde-rush:has(.hr-chief) .hr-raid { top: 56px; left: 264px; } }
+@media (max-width: 640px) { .horde-rush:has(.hr-raid) ~ .rush-toast { top: 200px; } }
+@media (max-height: 460px) { .horde-rush:has(.hr-raid) ~ .rush-toast { top: 138px; } }
 @media (prefers-reduced-motion: reduce) {
   .horde-rush[data-slot] :is(.hr-sheet, .hr-banner, .hr-toast, .hr-pin i, [data-point]) { animation: none; }
 }

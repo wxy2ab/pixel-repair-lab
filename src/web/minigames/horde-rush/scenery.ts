@@ -7,7 +7,7 @@ import { plots, type Cover, type Home } from './critters'
 import { rgb } from './fx'
 import { nearestOn, type Box } from './ground'
 import type { Land } from './land'
-import { onDeck, type BattleMap, type Biome } from './maps'
+import { onDeck, TRAIL, type BattleMap, type Biome } from './maps'
 import type { ModelLibrary } from './models'
 import { clamp, noise2, Rng } from './rng'
 import { PROP, propDepth, propMaterial } from './style'
@@ -203,7 +203,7 @@ export class Scenery {
     scatter(map, rng, 1.6, -.5, (x, z) => {
       if (map.ground.clearAt(x, z) < .7 || Math.hypot(x - map.core.x, z - map.core.z) < 5) return
       if (map.gates.some(g => Math.hypot(x - g.x, z - g.z) < 13) || onDeck(map.crossings, x, z) > -.7) return
-      const road = Math.min(...map.roads.map(r => nearestOn(r, x, z).distance)), wet = land.lakeAt(x, z)
+      const road = Math.min(...map.roads.map(r => nearestOn(r, x, z).distance), ...map.trails.map(t => nearestOn(t.road, x, z, 0, TRAIL).distance + 2)), wet = land.lakeAt(x, z)
       const lush = clamp(1.15 - wet / 9, .12, 1) * clamp((road - 3.4) / 4, 0, 1), patch = noise2(x * .19, z * .19, map.spec.seed + 40)
       if (rng.next() > lush * (.2 + patch * 1.25)) return
       const bloom = patch > .56 && wet < 7
@@ -221,12 +221,14 @@ export class Scenery {
       const px = x + rng.range(-1.7, 1.7), pz = z + rng.range(-1.7, 1.7), out = Math.max(-px, px - w, -pz, pz - h)
       if (out < 1.3) continue
       const lane = Math.min(...map.gates.map(g => { const u = clamp(-(px - g.x) * g.dx - (pz - g.z) * g.dz, 0, 60); return Math.hypot(px - g.x + g.dx * u, pz - g.z + g.dz * u) }))
-      if (lane < 15 || land.lakeAt(px, pz) < 1.2 || this.homes.some(o => o.place !== 'grove' && Math.hypot(px - o.x, pz - o.z) < o.r + .8)) continue
+      if (lane < 15 || map.trails.some(t => (px < 0) === (t.x === 0) && Math.abs(pz - t.z) < 4.6) || land.lakeAt(px, pz) < 1.2 || this.homes.some(o => o.place !== 'grove' && Math.hypot(px - o.x, pz - o.z) < o.r + .8)) continue
       const n = noise2(px * .06 + 20, pz * .06 + 20, map.spec.seed), south = pz > h - 2
       if (south) { if (rng.next() < .16) this.add(biome === 'desert' ? 'rock-c' : 'bush', px, pz, { yaw: rng.next() * 6, size: .9, tint: biome === 'desert' ? this.stone(rng) : this.leaf(rng) }); continue }
       if (n > .62) { if (rng.next() < .5) this.rock(px, pz, rng, rng.range(1, 2.6), .22) }
       else if (n > .24 && rng.next() < (biome === 'desert' ? .36 : biome === 'volcano' ? .5 : .86)) this.tree(px, pz, rng, 1.2)
     }
+    // Two bushes mark the spot where a side path comes out of the woods.
+    for (const t of map.trails) for (const k of [-1, 1]) this.add(biome === 'desert' || biome === 'volcano' ? 'rock-c' : 'bush', t.x - t.dx * 1.6, t.z + k * 4.6, { yaw: rng.next() * 6, size: 1.25, tint: biome === 'desert' || biome === 'volcano' ? this.stone(rng) : this.leaf(rng) })
     this.village(rng)
   }
   /** Homes the core shelters. Each country builds with what it has. */

@@ -13,7 +13,7 @@ export interface Step {
   say: Text
   /** When this holds the lesson goes on. Without it the player taps a button. */
   until?(b: Battle, seen: Seen): boolean
-  /** The button to point at: a kind of building, `wall-…` or `mine-…`, or `speed`. */
+  /** The button to point at: a kind of building, `wall-…` or `mine-…`, `order-…` for a command, `stance-…` for a tactic in the panel of a camp, `call` or `speed`. */
   point?: string | ((b: Battle) => string | undefined)
   /** A place in the field to point at. */
   pin?(b: Battle): Point | null
@@ -60,12 +60,16 @@ export const LESSONS: Lesson[] = [
     { say: T('看，小兵一换一：两边一碰就一起消失，后面的人接着冲。', 'Watch: small ones trade one for one. Both vanish, and the next rank runs on.'), look: 'pin', pin: b => (b.crowd.count[0] ? b.squads.list.filter(q => !q.side && q.count).sort((p, q) => p.rem - q.rem)[0] ?? null : null), until: b => b.tally.byTroops >= 40 },
     { say: T('再造一座兵营。两队士兵可以同时撞正面和侧面。', 'Build a second barracks. Two blocks can hit the front and the flank at once.'), point: 'barracks', until: b => count(b, 'barracks') >= 2 },
     { say: T('点兵营升到 2 级，每批人更多，出得也更快。', 'Tap a barracks and raise it to level 2: bigger batches, and sooner.'), pin: b => first(b, 'barracks'), until: b => highest(b, 'barracks') >= 2 },
+    { say: T('在路边补一座箭塔，给士兵撑腰。', 'Add an arrow tower by the road to back your soldiers.'), point: until1('arrow'), pin: b => siteFor(b, 'arrow', .72), until: b => count(b, 'arrow') >= 1 },
+    { say: T('再点兵营，把打法从「冲锋」换成「守塔」。士兵改在塔下列阵，敌人进了火力圈才打，能少死很多人。', 'Tap a barracks and change its tactics from charge to hold. The soldiers draw up under the tower, fight only what comes into its fire, and far fewer of them fall.'), point: 'stance-hold', pin: b => first(b, 'barracks'), until: b => b.buildings.some(o => o.camp && b.stanceOf(o) === 'hold') },
+    { say: T('冲锋打得远，守塔省人命。看敌情换着用，守住 5 波。', 'Charging fights further out, holding saves lives. Switch as you need, and hold out for five waves.') },
   ] },
   { aim: T('建筑别放在必经之路上', 'Keep buildings out of the only way'), steps: [
     { say: T('先选「兵营」，把它移到桥上看看。轮廓变红，说明它挡住了必经之路，敌军会把它冲垮。', 'Pick the barracks and hold it over the bridge. Red means it blocks the only way, and the horde will trample it.'), point: 'barracks', pin: b => b.map.crossings[0] ?? null, look: 'pin', roads: true, hold: true, until: (_, s) => s.ghosts.has('crushed') },
     { say: T('现在把它放到路边。绿色最安全，黄色会让敌军绕着它跑。', 'Now place it beside the road. Green is safest. Yellow makes the horde run around it.'), point: 'barracks', pin: b => siteFor(b, 'barracks', .75), roads: true, hold: true, until: b => b.buildings.some(o => o.kind === 'barracks' && !b.roads.some(r => r.through.includes(o.id))) },
     { say: T('「火焰塔」够不远，但一喷就是一片。放在桥头，敌军非得从火里过。', 'The flame tower is short but wide. By the end of the bridge everyone has to run through its fire.'), point: 'flame', pin: b => siteFor(b, 'flame', .58), hold: true, until: b => count(b, 'flame') >= 1 },
     { say: T('小兵只想跑到核心，路边的建筑看都不看。以后遇到的巨怪不一样，路过就会砸。', 'Small foes only want the core and do not even look at buildings beside the road. The giants you will meet later are different: they strike at whatever they pass.'), until: b => b.tally.slain >= 60 },
+    { say: T('守得稳，就点上面的「提前来袭」吹响号角：下一波马上到，全歼它能领一笔悬赏。号角吹一次要重新蓄气，敌人倒得越多，蓄得越快。', 'When all is calm, sound the horn at the top: the next wave comes at once, and there is a bounty once all of it is down. The horn then has to draw breath, which it does as the horde falls.'), point: 'call' },
     { say: T('继续补塔、补兵营，守住 5 波。', 'Add more towers and camps and hold out for five waves.') },
   ] },
   { aim: T('指挥英雄筑墙堵路', 'Send the hero to wall off the road'), steps: [
@@ -102,6 +106,7 @@ export const LESSONS: Lesson[] = [
     { say: T('「炮塔」和「炸弹塔」拆车最快。炸弹塔射程远，但打不到近处。', 'Cannons and bomb towers wreck them fastest. Bombs reach far, but not close by.'), point: 'cannon', pin: b => siteFor(b, 'cannon'), look: 'pin', hold: true, until: b => count(b, 'cannon', 'bomb') >= 1 },
     { say: T('一座还不够。隔一段路再造一座，让他们轮流开炮。', 'One is not enough. Add another further along, so that they take turns.'), point: 'cannon', pin: b => siteFor(b, 'cannon', .78), hold: true, until: b => count(b, 'cannon', 'bomb') >= 2 },
     { say: T('车边的小兵交给「兵营」，不然炮塔忙不过来。', 'Leave the foot soldiers beside it to a barracks, or the cannons will be swamped.'), point: until1('barracks'), pin: b => siteFor(b, 'barracks', .8), hold: true, until: b => count(b, 'barracks', 'mechs') >= 1 },
+    { say: T('车来了就点「集火」，再点车：够得着的塔全都转过去打，伤害加五成。用过要歇一会儿。', 'When a ram comes, call focus fire and tap it: every tower in reach turns on it and hits half as hard again. The command then needs a rest.'), point: 'order-focus', until: b => b.tally.commands >= 1 },
     { say: T('冲木车砸墙特别快，城墙挡不了它多久。别停火，先把它打烂。', 'Rams tear walls down fast, so no wall will hold them for long. Keep firing until they break.'), until: (_, s) => s.events.has('wreck') },
     { say: T('车一毁，躲着的人就露出来了。「魔法机械营」的大块头也能正面撞车。', 'With the wagon gone its crew is in the open. Constructs can meet vehicles head on as well.'), point: 'mechs' },
   ] },
@@ -110,6 +115,7 @@ export const LESSONS: Lesson[] = [
     { say: T('「箭塔」「魔法塔」「圣光塔」都能打天上。在核心附近造两座。', 'Arrow, magic and holy towers can all hit flyers. Build two near the core.'), point: 'arrow', pin: b => siteFor(b, 'arrow', .84), hold: true, until: b => count(b, 'arrow', 'magic', 'holy') >= 2 },
     { say: T('打开「空军」栏造一座气球兵营。气球先在营里备好，天上来了敌人才放出去。', 'Open the air tab and build a balloon yard. Balloons wait inside and only rise when something flies in.'), point: 'balloons', until: b => count(b, 'balloons', 'eagles') >= 1 },
     { say: T('英雄也会射飞兵，让他守在核心旁边。', 'The hero shoots flyers too. Keep him by the core.'), look: 'hero', until: b => b.wave >= 2 && b.tally.slain >= 120 },
+    { say: T('天上忙，地上也会吃紧。士兵顶不住时点「擂鼓」，七秒里跑得更快，攻击加四成。', 'While you watch the sky the ground can give way. When your soldiers waver, beat the drums: for seven seconds they run faster and strike 40% harder.'), point: 'order-drums', until: b => b.tally.commands >= 1 },
     { say: T('地面上的敌军别忘了，兵营和塔都要补。守住 5 波！', 'Do not forget the ones on the ground. Keep adding camps and towers for five waves!') },
   ] },
   { aim: T('用工坊和大学变强', 'Grow stronger with the two labs'), steps: [
@@ -117,6 +123,8 @@ export const LESSONS: Lesson[] = [
     { say: T('点大学，挑一项来研究，比如「核心耐久」，或者解锁炮塔。', 'Tap the university and pick a topic, such as core endurance or the cannon.'), pin: b => first(b, 'university'), until: b => b.buildings.some(o => o.kind === 'university' && o.study) || Object.keys(b.studies).length > 0 },
     { say: T('「工坊」升级兵器、护甲和塔的弹药，所有士兵和塔一起变强。', 'The workshop forges weapons, armour and ammunition, for all troops and towers at once.'), point: 'workshop', until: b => count(b, 'workshop') >= 1 },
     { say: T('在工坊里研究「锋利兵器」。金币够就多点几项，它们会排队，一项接一项研究。', 'Study sharper weapons there. With gold to spare tap more topics: they wait in line and follow one after another.'), pin: b => first(b, 'workshop'), until: b => b.buildings.some(o => o.kind === 'workshop' && o.study) || (b.studies.weapon ?? 0) + (b.studies.armour ?? 0) > 0 },
+    { say: T('大学里还有「战术」：学会包抄和伏击，就能给兵营换上这些打法。长枪阵最怕人从侧面和背后来。', 'The university also teaches tactics. Once your troops know how to flank and to lie in ambush, a camp can be told to. Pikes fear nothing more than a blow from the side.'), pin: b => first(b, 'university') },
+    { say: T('哪里要漏，就点「民团」，再点那个缺口。一队民兵会从地道钻出来，当场堵住。', 'Where the line is about to break, call the militia and tap the gap. They climb out of a tunnel and plug it on the spot.'), point: 'order-militia', until: b => b.tally.commands >= 1 },
     { say: T('学会了全部本领！守住这 5 波，真正的大军在等你。', 'That is everything. Hold these five waves, and the real hordes await.') },
   ] },
 ]

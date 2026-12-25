@@ -15,6 +15,7 @@ import { levelDef } from '../src/web/minigames/horde-rush/levels'
 import { ModelLibrary, type Shapes } from '../src/web/minigames/horde-rush/models'
 import { LOOPS, loop, loudness, make, NOISES, RATE, render, SOUNDS, type Noise, type Piece } from '../src/web/minigames/horde-rush/sounds'
 import type { Made } from '../src/web/minigames/horde-rush/sounds.worker'
+import { COMMANDS } from '../src/web/minigames/horde-rush/tactics'
 import { BUILDS, MINES, TOWERS, WALLS, type TowerKind } from '../src/web/minigames/horde-rush/tech'
 import { UNITS } from '../src/web/minigames/horde-rush/units'
 import { TONES, Vfx } from '../src/web/minigames/horde-rush/vfx'
@@ -35,6 +36,8 @@ const VARIANTS: Record<string, Partial<Event>[]> = {
   learnt: [{ kind: 'arrows' }, { kind: 'core-guard' }], corehit: [{ kind: 'grunt', r: .32, y: 0, a: 0 }], wave: [{ n: 3 }], mine: MINES.map(kind => ({ kind })), crack: [{ kind: 'arrow', r: 1.5, n: .5 }], drum: [{ r: 6 }], exhume: [{ r: 2 }],
   windup: ['sweep', 'slam', 'rock', 'stomp', 'boulder', 'blaze', 'meteor', 'breath', 'bomb', 'butt', 'pot', 'stone'].map(kind => ({ kind, r: 1.5, y: 0 })), hurl: ['rock', 'boulder', 'meteor', 'bomb', 'pot', 'stone'].map(kind => ({ kind, y: 3 })),
   blow: ['sweep', 'slam', 'rock', 'stomp', 'boulder', 'blaze', 'meteor', 'breath', 'bomb', 'butt', 'pot', 'stone', 'powder'].map(kind => ({ kind, r: 3, y: 0 })),
+  horn: [{ n: 30 }], purse: [{ n: 30 }], order: COMMANDS.map(kind => ({ kind, r: 4, n: 6 })), rested: COMMANDS.map(kind => ({ kind })), raid: [{ kind: 'runner', n: 40, a: 0 }], rift: [{ r: 16, n: 1 }, { r: 16, n: 2 }],
+  spring: [{ r: 3, n: 20 }], ambush: [{ r: 3, n: 20 }], disband: [{ r: 3, n: 12 }],
 }
 const events = kinds.flatMap(k => (VARIANTS[k] ?? [{}]).map(v => ({ k, x: 32, z: 40, ...v }) as Event))
 
@@ -70,8 +73,8 @@ test('everything the battle reports can be seen, but for what another part of th
     if (!s.fx.count && !s.vfx.count && !bodies.length) unseen.add(e.k === 'windup' ? e.k : name(e))
   }
   // Arrows, bombs and meteors are seen in flight, and a giant's wind-up by its arms and the mark on the ground. An empty purse is a
-  // message, and a wave has a banner and a horn.
-  assert.deepEqual([...unseen].sort(), ['hurl bomb', 'hurl meteor', 'poor', 'shoot arrow', 'shoot heavy', 'wave', 'windup'])
+  // message, and a wave has a banner and a horn. The button of a command lights up when it can be given again.
+  assert.deepEqual([...unseen].sort(), ['hurl bomb', 'hurl meteor', 'poor', ...COMMANDS.map(k => `rested ${k}`).sort(), 'shoot arrow', 'shoot heavy', 'wave', 'windup'])
   s.dispose()
 })
 
@@ -243,7 +246,7 @@ test('fire and smoke use the shaders of the GameFactory kit with two changes, an
 // ---- what is heard -----------------------------------------------------------------------------------------------------------
 
 test('everything the battle reports has a sound or is silent on purpose, and no sound is left over', () => {
-  const heard = new Set<Noise>(['clash', 'sizzle', ...STRUCK]), silent = new Set<string>()
+  const heard = new Set<Noise>(['clash', 'sizzle', 'heart', ...STRUCK]), silent = new Set<string>()
   for (const e of events) {
     const list = cues(e)
     if (!list.length) silent.add(e.k === 'die' ? (UNITS[e.kind as 'grunt'].big ? `die ${e.kind}` : 'die') : e.k === 'windup' ? name(e) : e.k)

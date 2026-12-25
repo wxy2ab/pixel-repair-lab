@@ -1,14 +1,19 @@
 // The player's stand-in. It runs everything, only the building or only the hero, and it gives way as soon as the player lends a
 // hand. It builds the way the plain player in bot.ts does, whose results the levels were balanced with. The hero is led with more
 // care, because people watch what he does: he falls back beside the foremost foes, out of the way of their charge, goes to meet
-// the flyers, and puts up walls where the towers reach whoever is held up by them.
-import { Bot, type Dam } from './bot'
+// the flyers, and puts up walls where the towers reach whoever is held up by them. Unlike the plain player it knows its tactics:
+// its troops go round the horde or lie in wait for it, it calls for fire, drums and militia when they are worth it, and somebody
+// is waiting before the core when a raid gets there.
+import { Bot, STUDY_ORDER, type Dam } from './bot'
 import { FOE } from './crowd'
 import type { Building, Work } from './engine'
 import { nearestOn, type Point, type Route } from './ground'
 import { waveAt } from './levels'
-import { CORE, HERO, LIMITS, MINES, MINE_PLANS, WALLS, isCamp, isLab, isTower, planOf, researchCost, RESEARCH_BY_ID, topLevel, type BuildKind, type Mine } from './tech'
-import { UNITS } from './units'
+import type { Squad } from './squads'
+import { COMMAND_PLANS, STANCES, type Stance } from './tactics'
+import { CORE, HERO, LIMITS, MINES, MINE_PLANS, WALLS, isCamp, isLab, isTower, labNeed, planOf, researchCost, RESEARCH_BY_ID, topLevel, type BuildKind, type Mine, type Research } from './tech'
+import type { FoeKind } from './types'
+import { UNITS, worth } from './units'
 import { escape } from './wrath'
 
 export const AUTO_MODES = ['off', 'all', 'build', 'hero'] as const
@@ -19,15 +24,32 @@ const builds = (mode: AutoMode) => mode === 'all' || mode === 'build'
 const GRACE = 8
 /** With this much gold in hand money is no object. */
 const RICH = 3000
+/** How raiders are met: how many metres before the core, by what share of the camps, and how slow they are at worst. */
+const RAID = { stand: 17, share: 1 / 3, pace: 2.6 }
+/** Metres round the core within which a tower guards it against raiders from the sky. */
+const BESIDE = 10
+/** Which tactic answers which foe: a swarm is rolled up from its sides, whoever is worth ten of us is struck from behind, and powder is met as far out as can be. */
+const ANSWERS: { [kind in FoeKind]?: Stance } = {
+  grunt: 'flank', runner: 'flank', skeleton: 'flank', rider: 'flank', legion: 'flank', drummer: 'flank', ram: 'flank', wagon: 'flank', catapult: 'flank', bomber: 'charge',
+  pikeman: 'ambush', hurler: 'ambush', berserker: 'ambush', acolyte: 'ambush', brute: 'ambush', necromancer: 'ambush', ogre: 'ambush', golem: 'ambush', titan: 'ambush', overlord: 'ambush',
+}
+/** What helps every camp and every tower comes first, and a few things learnt well are worth more than many learnt a little: every further rank waits for this many other studies. */
+const DEEPER = 6
+const FIRST = ['tac-hold', 'tac-pin', 'weapon', 'armour', 'tac-flank', 'shot', 'runes', 'open-cannon', 'tac-ambush', 'open-knights', 'supply', 'tac-pass', 'open-holy', 'way-barracks', 'gears', 'core-hp', 'tac-orders']
+const SYLLABUS = [...FIRST, ...STUDY_ORDER.filter(id => !FIRST.includes(id))]
 
 export class Autopilot extends Bot {
   mode: AutoMode = 'off'
+  /** Seconds of rest after each command. A person needs longer to look round than a machine does, and the levels are tuned for people. */
+  slack = 0
   /** Set while the player holds something in hand, so that the gold for it is not spent meanwhile. */
   busy = false
   private hands = 0
   private heroT = 0
   /** Gold the hero is waiting for. The builder leaves it alone. */
   private want = 0
+  /** The same for the study that comes next. */
+  private saving = 0
   private mendT = 0
   /** The line where he puts up his wall, and the wave he chose it for. */
   private dam: Dam | null = null
@@ -42,11 +64,20 @@ export class Autopilot extends Bot {
   private others = 7
   /** Places the player has cleared by hand, with half the width of what stood there. Nothing is put up there again. */
   private cleared: (Point & { half: number })[] = []
+  /** The orders it hands out, camp by camp, and the wave it drew them up for. */
+  private turns: Stance[] = ['hold', 'hold', 'hold']
+  private drawn = -1
+  private callT = 0
+  /** The raid it has heard of last, until when it expects trouble from it, and the camps that wait for it with their flags before the core. */
+  private alarm: { gate: number; due: number; over: number; flags: Set<number> } | null = null
+  /** Whether raiders have come from the sky before. */
+  private harried = false
 
   /** Hands over the whole battle, a part of it or nothing at all. */
   lead(mode: AutoMode) {
     if (mode === this.mode) return
-    if (builds(mode) && !builds(this.mode)) this.studied = Object.entries(this.b.studies).reduce((s, [id, rank]) => { const r = RESEARCH_BY_ID.get(id); for (let k = 1; r && k <= rank; k++) s += researchCost(r, k); return s }, 0)
+    if (builds(mode) && !builds(this.mode)) this.studied = Object.entries(this.b.studies).reduce((s, [id, rank]) => { const r = RESEARCH_BY_ID.get(id); for (let k = 1; r && k <= rank; k++) s += researchCost(r, k); return s }, this.b.buildings.reduce((s, o) => s + (isLab(o.kind) ? o.spent + this.b.owed(o) : 0), 0))
+    if (!builds(mode)) this.dismiss()
     // While it only led the hero it had no eye for the ground.
     if (this.mode === 'hero') this.others = -1
     this.mode = mode
@@ -80,7 +111,31 @@ export class Autopilot extends Bot {
     return this.rich ? b.gold : b.tally.spent * Math.max(0, late - .4) * .3 - b.tally.field
   }
   protected get most() { return this.rich ? 60 : super.most }
-  protected get learning() { return this.rich ? 9 : super.learning }
+  /** Takes up the studies in their order and saves for the next one, instead of whatever happens to be cheap. */
+  protected labs() {
+    const { b } = this
+    this.saving = 0
+    if (this.rich) { super.labs(); return }
+    if (this.tuition <= 0) return
+    const rank = (r: Research) => (b.studies[r.id] ?? 0) + 1, place = (r: Research) => { const at = this.syllabus.indexOf(r.id); return (at < 0 ? 40 : at) + (rank(r) - 1) * DEEPER }
+    const wanted = (lab: 'workshop' | 'university') => b.studiesFor(lab).filter(r => rank(r) <= r.max && this.useful(r)).sort((p, q) => place(p) - place(q))[0] as Research | undefined
+    // A lab that is still missing has its turn as soon as it could teach what is wanted most.
+    const missing = (['workshop', 'university'] as const).filter(k => b.has(k) && !this.count(o => o.kind === k)).map(wanted).filter(r => !!r).map(r => place(r!)), turn = Math.min(Infinity, ...missing)
+    for (const lab of b.buildings) {
+      if (!isLab(lab.kind) || lab.study || lab.raise > 0) continue
+      const next = wanted(lab.kind as 'workshop' | 'university')
+      if (!next || place(next) > turn) continue
+      // What is taught only in a bigger house has to wait until it is built.
+      const small = lab.level < labNeed(next, rank(next)), price = small ? b.upgradePrice(lab) : researchCost(next, rank(next))
+      if (this.purse >= price && (small ? b.upgrade(lab.id, 0) : b.study(lab.id, next.id))) this.studied += price
+      else this.saving = Math.max(this.saving, price)
+    }
+  }
+  /** Tactics come first for somebody who makes use of them, and they are taught at the university. */
+  protected get school() { return { ...super.school, first: 'university' as const } }
+  protected get tuition() { return this.rich ? Infinity : super.tuition }
+  protected get syllabus() { return SYLLABUS }
+  protected useful(r: Research) { return r.id.startsWith('tac-') || super.useful(r) }
 
   // ---- building --------------------------------------------------------------------------------------------------------
 
@@ -121,6 +176,13 @@ export class Autopilot extends Bot {
   }
   protected buy() {
     const { b } = this
+    // With the horde at the door nobody saves for school.
+    if (this.saving && b.closest > 30 && this.purse < this.saving + 60) return false
+    // Raiders from the sky go straight for the core. Once some have been seen, two towers beside it reach up to them, if there is any room for them.
+    if (this.harried && b.buildings.filter(o => o.tower?.air && Math.hypot(o.x - b.map.core.x, o.z - b.map.core.z) < BESIDE).length < 2) {
+      const kind = (['arrow', 'magic', 'holy'] as const).find(k => b.has(k)), site = kind && this.siteBy(kind, b.map.core, BESIDE)
+      if (kind && site) { if (this.purse < planOf(kind).cost) return false; if (this.note(b.build(kind, site.x, site.z))) return true }
+    }
     if (this.grounded) {
       const flock = (['griffins', 'eagles', 'balloons'] as const).filter(k => b.has(k)), kind = flock.find(k => this.purse >= planOf(k).cost)
       if (kind) return !!this.placeYard(kind) || super.buy()
@@ -150,12 +212,88 @@ export class Autopilot extends Bot {
     this.mendT -= dt
     this.postT -= dt
     if (this.leadsHero && (this.heroT -= dt) <= 0) { this.heroT = .3; this.scout(); if (this.hands <= 0) this.guide() }
+    if (this.mode === 'all' && (this.callT -= dt) <= 0) { const given = b.tally.commands; this.call(); this.callT = b.tally.commands > given ? Math.max(.5, this.slack) : .5 }
     if ((this.t -= dt) > 0) return
     this.t = .5
     this.look()
     if (!builds(this.mode) || this.busy) return
+    this.meet()
+    this.deploy()
     this.labs()
     for (let k = 0; k < 3; k++) if (!this.buy()) break
+  }
+
+  // ---- tactics ---------------------------------------------------------------------------------------------------------
+
+  /** Standing orders: two camps in three do what answers the horde of the moment best, the third holds the ground under the towers. Until they have learnt how, they all hold. */
+  private deploy() {
+    const { b } = this
+    if (this.drawn !== b.wave) {
+      this.drawn = b.wave
+      const weight = { charge: 0, hold: 0, flank: 0, ambush: 0 }
+      for (const q of b.squads.list) if (!q.side && !q.air) weight[ANSWERS[q.def.kind as FoeKind] ?? 'hold'] += q.count * worth(q.def)
+      for (const g of waveAt(b.level, b.wave)) if (!UNITS[g.kind].air) weight[ANSWERS[g.kind] ?? 'hold'] += g.count * worth(UNITS[g.kind]) * .6
+      const [first, second] = STANCES.filter(s => s !== 'hold').sort((p, q) => weight[q] - weight[p])
+      this.turns = [first, weight[second] > weight[first] * .35 ? second : first, 'hold']
+    }
+    let k = 0
+    for (const o of b.buildings) {
+      if (!o.camp || UNITS[o.camp.unit].air) continue
+      const turn = this.turns[k++ % 3]
+      // Where the player has given the order himself it has no say.
+      if (o.ordered || this.alarm?.flags.has(o.id)) continue
+      // A flag from a raid that was still on when the battle was put away.
+      if (o.flag) b.plant(o.id, null, false)
+      b.order(o.id, b.knows(turn) && !(turn === 'ambush' && UNITS[o.camp.unit].big) ? turn : turn !== 'hold' && b.knows('flank') ? 'flank' : 'hold', false)
+    }
+  }
+  /** Raiders come where nobody stands. As soon as they are announced some camps plant their flags on their way, a stone's throw before the core, and take them back when it is over. */
+  private meet() {
+    const { b } = this, now = this.alarm, next = b.raids[0]
+    if (now && (b.clock > now.over || next && next.gate !== now.gate || b.clock > now.due + 4 && !b.squads.list.some(q => !q.side && q.count && q.entry === now.gate))) this.dismiss()
+    if (!next || this.alarm) return
+    const r = b.way(next.gate), i = Math.max(4, r.n - RAID.stand), at = { x: r.x[i], z: r.z[i] }, flags = new Set<number>()
+    this.alarm = { gate: next.gate, due: b.clock + next.left, over: b.clock + next.left + r.n / RAID.pace, flags }
+    if (b.queue.every(g => !g.raid || g.gate !== next.gate || UNITS[g.kind].air)) { this.harried = true; return }
+    const camps = b.buildings.filter(o => o.camp && !UNITS[o.camp.unit].air && !o.ordered)
+    const far = (o: Building) => Math.hypot(o.x - at.x, o.z - at.z) - (o.stance === 'hold' ? 30 : 0)
+    for (const o of camps.sort((p, q) => far(p) - far(q)).slice(0, Math.max(1, Math.round(camps.length * RAID.share)))) {
+      b.order(o.id, 'hold', false)
+      if (b.plant(o.id, at, false)) flags.add(o.id)
+    }
+  }
+  /** Sends those who have waited for raiders back to their places. */
+  private dismiss() {
+    const { b } = this, { flags } = this.alarm ?? {}
+    this.alarm = null
+    for (const id of flags ?? []) if (b.byId(id)?.flag && !b.byId(id)!.ordered) b.plant(id, null, false)
+  }
+  /** Commands in the thick of it, each as soon as it is worth its wait. */
+  private call() {
+    const { b } = this, foes = b.squads.list.filter(q => !q.side && q.count && (q.air || q.ri - q.back > 7)), ready = (k: 'focus' | 'drums' | 'militia') => b.can(k) && b.readiness(k) >= 1
+    if (!foes.length) return
+    if (ready('focus')) {
+      let best: Squad | null = null, most = 0
+      for (const q of foes) {
+        const guns = b.buildings.reduce((n, o) => n + (o.tower && o.raise <= 0 && (q.air ? o.tower.air : o.tower.ground) && Math.hypot(o.x - q.x, o.z - q.z) < o.tower.range ? o.level : 0), 0)
+        const s = guns * (q.count * worth(q.def) + (q.vehicle >= 0 ? 60 : 0)) * (q.rem < 40 ? 1.6 : 1)
+        if (guns >= 3 && s > most) { most = s; best = q }
+      }
+      if (best && most > 90) { const p = b.squads.place(best, Math.min(2.5, best.len / 2) - best.v * COMMAND_PLANS.focus.last * .3, 0); if (b.give('focus', p.x, p.z)) return }
+    }
+    if (ready('drums')) {
+      const met = b.squads.list.reduce((n, q) => n + (q.side && q.near ? q.count : 0), 0)
+      if ((met > 70 || met > 25 && b.closest < 32) && b.give('drums')) return
+    }
+    if (ready('militia')) {
+      // Behind whoever has got furthest and is not held up yet.
+      const first = foes.filter(q => !q.air && q.rem < 46 && q.rem > 9 && q.count * worth(q.def) > 6 && (!this.alarm || q.entry === this.alarm.gate)).sort((p, q) => p.rem - q.rem)[0]
+      if (first) {
+        const back = b.squads.place(first, first.len + 4.5 - first.v * .8, 0), ahead = b.squads.place(first, -7 - first.v, 0)
+        if (!foes.some(q => q !== first && Math.hypot(q.x - back.x, q.z - back.z) < 5 + q.len) && b.give('militia', back.x, back.z)) return
+        b.give('militia', ahead.x, ahead.z)
+      }
+    }
   }
 
   private guide() {
@@ -191,8 +329,8 @@ export class Autopilot extends Bot {
     if (last && last.rem < first.rem + 14) first = last
     this.foe = first?.id ?? 0
     if (!first) return null
-    const road = b.roads.reduce<Route>((m, r) => (nearestOn(r, first.x, first.z).distance < nearestOn(m, first.x, first.z).distance ? r : m), b.roads[0]), i = nearestOn(road, first.x, first.z).index
-    if (i < road.n * .4) return null
+    const aside = first.entry >= b.roads.length, road = aside ? b.way(first.entry) : b.roads.reduce<Route>((m, r) => (nearestOn(r, first.x, first.z).distance < nearestOn(m, first.x, first.z).distance ? r : m), b.roads[0]), i = nearestOn(road, first.x, first.z).index
+    if (!aside && i < road.n * .4) return null
     const k = Math.max(0, Math.min(i + 3, road.n - 8))
     return { at: { x: road.x[k], z: road.z[k] }, road }
   }

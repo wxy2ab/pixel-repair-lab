@@ -1,5 +1,6 @@
 // Everything the defenders can build, how it grows, and what the two labs can study.
 // Buildings climb four plain levels, pick one of two callings on the fifth, and then train that calling's skills.
+import type { Stance } from './tactics'
 import type { AllyKind, DamageType, Text } from './types'
 import { UNITS } from './units'
 
@@ -266,7 +267,7 @@ const more = {
 
 export const CAMP_PLANS: Record<CampKind, Plan<CampStats>> = {
   barracks: {
-    name: T('兵营', 'Barracks'), about: T('一队接一队的步兵，自己会冲向敌军最前头。', 'Squad after squad of footmen who charge the head of the horde on their own.'),
+    name: T('兵营', 'Barracks'), about: T('一队接一队的步兵，造得快，补得也快。', 'Squad after squad of footmen, quick to train and quick to replace.'),
     cost: 100, hp: 520, size: 5, tint: '#4f9bff',
     base: l => camp('footman', l, at(l, 24, 28, 32, 38, 40), at(l, 7, 6.8, 6.5, 6.2, 6), at(l, 72, 84, 96, 114, 120)),
     callings: [
@@ -440,8 +441,8 @@ export const CAMP_PLANS: Record<CampKind, Plan<CampStats>> = {
 
 export interface LabPlan { name: Text; about: Text; cost: number; hp: number; size: number; tint: string }
 export const LAB_PLANS: Record<LabKind, LabPlan> = {
-  workshop: { name: T('工坊', 'Workshop'), about: T('打造兵器、护甲、塔的弹药和城墙石料。', 'Forges weapons, armour, tower ammunition and wall stone.'), cost: 150, hp: 700, size: 5, tint: '#ff9f4a' },
-  university: { name: T('大学', 'University'), about: T('研究魔法核心、新建筑、地雷、城墙材料和各营的独门战法。', 'Studies the core, new buildings, mines, wall materials and each camp\'s own doctrine.'), cost: 200, hp: 700, size: 5, tint: '#7f8cff' },
+  workshop: { name: T('工坊', 'Workshop'), about: T('打造兵器、护甲、塔的弹药和城墙石料。', 'Forges weapons, armour, tower ammunition and wall stone.'), cost: 100, hp: 700, size: 5, tint: '#ff9f4a' },
+  university: { name: T('大学', 'University'), about: T('研究战术、魔法核心、新建筑、地雷和城墙材料，还有各营的独门战法。', 'Studies tactics, the core, new buildings, mines and wall materials, and each camp\'s own doctrine.'), cost: 120, hp: 700, size: 5, tint: '#7f8cff' },
 }
 export const planOf = (k: BuildKind): { name: Text; about: Text; cost: number; hp: number; size: number; tint: string } =>
   isTower(k) ? TOWER_PLANS[k] : isCamp(k) ? CAMP_PLANS[k] : LAB_PLANS[k]
@@ -476,6 +477,8 @@ export interface Research {
   time: number
   /** Level the lab needs for the first rank; every second rank after that needs one more. */
   need: number
+  /** The standing order that comes with its first rank. */
+  teaches?: Stance
   /** What it lets the defenders build. */
   unlocks?: BuildKind
   wall?: Wall
@@ -484,44 +487,51 @@ export interface Research {
 }
 const G = {
   arms: T('军械', 'Arms'), towers: T('防御塔', 'Towers'), works: T('营造', 'Works'),
-  core: T('魔法核心', 'Magic core'), build: T('新建筑', 'New buildings'), field: T('地雷与城墙', 'Mines and walls'), hero: T('英雄', 'Hero'), camp: T('各营战法', 'Camp doctrines'),
+  tactics: T('战术', 'Tactics'), core: T('魔法核心', 'Magic core'), build: T('新建筑', 'New buildings'), field: T('地雷与城墙', 'Mines and walls'), hero: T('英雄', 'Hero'), camp: T('各营战法', 'Camp doctrines'),
 }
 const unlock = (kind: BuildKind, cost: number, time: number, need: number): Research =>
   ({ id: `open-${kind}`, lab: 'university', group: G.build, name: planOf(kind).name, about: planOf(kind).about, max: 1, cost, time, need, unlocks: kind })
 const doctrine = (kind: CampKind, name: Text, about: Text): Research =>
-  ({ id: `way-${kind}`, lab: 'university', group: G.camp, name, about, max: 3, cost: Math.round(planOf(kind).cost * .9), time: 22, need: 1, doctrine: kind })
+  ({ id: `way-${kind}`, lab: 'university', group: G.camp, name, about, max: 3, cost: Math.round(planOf(kind).cost * .7), time: 22, need: 1, doctrine: kind })
 
 export const RESEARCH: Research[] = [
-  { id: 'weapon', lab: 'workshop', group: G.arms, name: T('锋利兵器', 'Sharper weapons'), about: T('每级所有士兵攻击加 9%', 'All troops strike 9% harder per rank'), max: 6, cost: 110, time: 18, need: 1 },
-  { id: 'armour', lab: 'workshop', group: G.arms, name: T('坚固护甲', 'Stronger armour'), about: T('每级所有士兵生命加 9%', 'All troops are 9% tougher per rank'), max: 6, cost: 110, time: 18, need: 1 },
-  { id: 'supply', lab: 'workshop', group: G.arms, name: T('军需补给', 'Supply lines'), about: T('每级所有兵营出兵快 5%', 'All camps train 5% faster per rank'), max: 5, cost: 130, time: 20, need: 1 },
-  { id: 'wings', lab: 'workshop', group: G.arms, name: T('飞行装具', 'Flying gear'), about: T('每级空军攻击和生命加 10%', 'Flyers gain 10% attack and health per rank'), max: 4, cost: 120, time: 20, need: 1 },
-  { id: 'shot', lab: 'workshop', group: G.towers, name: T('精制弹药', 'Fine ammunition'), about: T('每级箭塔、炮塔、炸弹塔伤害加 8%', 'Arrow, cannon and bomb towers hit 8% harder per rank'), max: 6, cost: 120, time: 18, need: 1 },
-  { id: 'runes', lab: 'workshop', group: G.towers, name: T('元素符文', 'Elemental runes'), about: T('每级火焰塔、魔法塔、圣光塔伤害加 8%', 'Flame, magic and holy towers hit 8% harder per rank'), max: 6, cost: 120, time: 18, need: 1 },
-  { id: 'gears', lab: 'workshop', group: G.towers, name: T('精密机括', 'Fine gears'), about: T('每级所有塔攻速加 5%', 'All towers attack 5% faster per rank'), max: 4, cost: 170, time: 24, need: 2 },
-  { id: 'sights', lab: 'workshop', group: G.towers, name: T('远望瞄具', 'Long sights'), about: T('每级所有塔射程加 4%', 'All towers reach 4% further per rank'), max: 3, cost: 180, time: 24, need: 2 },
-  { id: 'masonry', lab: 'workshop', group: G.works, name: T('坚固石工', 'Solid masonry'), about: T('每级城墙和建筑耐久加 22%', 'Walls and buildings are 22% sturdier per rank'), max: 4, cost: 100, time: 18, need: 1 },
+  { id: 'weapon', lab: 'workshop', group: G.arms, name: T('锋利兵器', 'Sharper weapons'), about: T('每级所有士兵攻击加 10%', 'All troops strike 10% harder per rank'), max: 6, cost: 80, time: 18, need: 1 },
+  { id: 'armour', lab: 'workshop', group: G.arms, name: T('坚固护甲', 'Stronger armour'), about: T('每级所有士兵生命加 10%', 'All troops are 10% tougher per rank'), max: 6, cost: 80, time: 18, need: 1 },
+  { id: 'supply', lab: 'workshop', group: G.arms, name: T('军需补给', 'Supply lines'), about: T('每级粮草多养 1 座兵营，出兵快 5%', 'Provisions for 1 more camp and 5% faster training per rank'), max: 5, cost: 100, time: 20, need: 1 },
+  { id: 'wings', lab: 'workshop', group: G.arms, name: T('飞行装具', 'Flying gear'), about: T('每级空军攻击和生命加 10%', 'Flyers gain 10% attack and health per rank'), max: 4, cost: 90, time: 20, need: 1 },
+  { id: 'shot', lab: 'workshop', group: G.towers, name: T('精制弹药', 'Fine ammunition'), about: T('每级箭塔、炮塔、炸弹塔伤害加 12%', 'Arrow, cannon and bomb towers hit 12% harder per rank'), max: 6, cost: 80, time: 18, need: 1 },
+  { id: 'runes', lab: 'workshop', group: G.towers, name: T('元素符文', 'Elemental runes'), about: T('每级火焰塔、魔法塔、圣光塔伤害加 12%', 'Flame, magic and holy towers hit 12% harder per rank'), max: 6, cost: 80, time: 18, need: 1 },
+  { id: 'gears', lab: 'workshop', group: G.towers, name: T('精密机括', 'Fine gears'), about: T('每级所有塔攻速加 6%', 'All towers attack 6% faster per rank'), max: 4, cost: 140, time: 24, need: 2 },
+  { id: 'sights', lab: 'workshop', group: G.towers, name: T('远望瞄具', 'Long sights'), about: T('每级所有塔射程加 4%', 'All towers reach 4% further per rank'), max: 3, cost: 150, time: 24, need: 2 },
+  { id: 'masonry', lab: 'workshop', group: G.works, name: T('坚固石工', 'Solid masonry'), about: T('每级城墙和建筑耐久加 22%', 'Walls and buildings are 22% sturdier per rank'), max: 4, cost: 80, time: 18, need: 1 },
 
-  { id: 'core-hp', lab: 'university', group: G.core, name: T('核心耐久', 'Core endurance'), about: T('每级核心耐久加 20%，并立即修复同样多', 'The core holds 20% more per rank and is repaired by as much'), max: 5, cost: 130, time: 20, need: 1 },
-  { id: 'core-guard', lab: 'university', group: G.core, name: T('核心防御', 'Core defence'), about: T('每级让核心少受 9% 伤害', 'The core takes 9% less harm per rank'), max: 5, cost: 130, time: 20, need: 1 },
-  { id: 'core-power', lab: 'university', group: G.core, name: T('核心攻击', 'Core power'), about: T('每级核心闪电更强，多劈 1 个敌人', 'The core\'s bolts hit harder and strike 1 more enemy per rank'), max: 5, cost: 130, time: 20, need: 1 },
+  { id: 'tac-hold', lab: 'university', group: G.tactics, name: T('塔下协防', 'Under the towers'), about: T('士兵在防御塔 11 米内作战，本来就少受 15% 伤害，每级再少 15%', 'Soldiers who fight within 11 m of a tower take 15% less harm as it is, and another 15% less per rank'), max: 3, cost: 50, time: 12, need: 1 },
+  { id: 'tac-pin', lab: 'university', group: G.tactics, name: T('交叉火网', 'Crossfire'), about: T('被士兵缠住的敌人，每级多受 25% 塔的伤害', 'Towers hit 25% harder per rank at whoever is locked in a fight with soldiers'), max: 3, cost: 60, time: 13, need: 1 },
+  { id: 'tac-flank', lab: 'university', group: G.tactics, name: T('两翼包抄', 'Pincer'), about: T('从侧面或背后打，每级攻击加 35%，少受 15% 伤害', 'From the side or behind they strike 35% harder and take 15% less harm per rank'), max: 3, cost: 50, time: 13, need: 1, teaches: 'flank' },
+  { id: 'tac-ambush', lab: 'university', group: G.tactics, name: T('伏兵四起', 'Ambush'), about: T('敌阵中伏会乱上一阵，长枪和盾牌都顾不上正面。每级从背后打的攻击加 40%，敌人也乱得更久', 'A block that is caught falls into confusion, and neither pikes nor shields cover its front any more. From behind they strike 40% harder per rank, and the confusion lasts longer'), max: 3, cost: 50, time: 14, need: 1, teaches: 'ambush' },
+  { id: 'tac-pass', lab: 'university', group: G.tactics, name: T('据险而守', 'Hold the pass'), about: T('贴着山石、水边或自家城墙作战，每级攻击加 20%，少受 12% 伤害', 'Beside rock, water or their own wall, soldiers strike 20% harder and take 12% less harm per rank'), max: 3, cost: 50, time: 12, need: 1 },
+  { id: 'tac-orders', lab: 'university', group: G.tactics, name: T('令行禁止', 'Swift orders'), about: T('每级号令少歇 12%，效果多撑 1 秒', 'Commands rest 12% less and last 1 s longer per rank'), max: 3, cost: 50, time: 12, need: 1 },
 
-  unlock('cannon', 120, 16, 1), unlock('bomb', 140, 18, 1), unlock('holy', 160, 20, 2),
-  unlock('knights', 140, 18, 1), unlock('mechs', 200, 22, 2), unlock('spellblades', 230, 24, 2), unlock('arcknights', 280, 28, 3),
-  unlock('eagles', 120, 16, 1), unlock('griffins', 220, 24, 3),
+  { id: 'core-hp', lab: 'university', group: G.core, name: T('核心耐久', 'Core endurance'), about: T('每级核心耐久加 20%，并立即修复同样多', 'The core holds 20% more per rank and is repaired by as much'), max: 5, cost: 100, time: 20, need: 1 },
+  { id: 'core-guard', lab: 'university', group: G.core, name: T('核心防御', 'Core defence'), about: T('每级让核心少受 9% 伤害', 'The core takes 9% less harm per rank'), max: 5, cost: 100, time: 20, need: 1 },
+  { id: 'core-power', lab: 'university', group: G.core, name: T('核心攻击', 'Core power'), about: T('每级核心闪电更强，多劈 1 个敌人', 'The core\'s bolts hit harder and strike 1 more enemy per rank'), max: 5, cost: 100, time: 20, need: 1 },
 
-  { id: 'mine-count', lab: 'university', group: G.field, name: T('多埋几颗', 'More mines'), about: T('每级场上可以多埋 2 颗雷', '2 more mines on the field per rank'), max: 3, cost: 90, time: 14, need: 1 },
-  { id: 'mine-power', lab: 'university', group: G.field, name: T('烈性装药', 'Stronger charges'), about: T('每级地雷伤害加 30%，范围加 6%', 'Mines hit 30% harder and 6% wider per rank'), max: 4, cost: 100, time: 16, need: 1 },
+  unlock('cannon', 90, 16, 1), unlock('bomb', 100, 18, 1), unlock('holy', 120, 20, 2),
+  unlock('knights', 100, 18, 1), unlock('mechs', 150, 22, 2), unlock('spellblades', 170, 24, 2), unlock('arcknights', 210, 28, 3),
+  unlock('eagles', 90, 16, 1), unlock('griffins', 160, 24, 3),
+
+  { id: 'mine-count', lab: 'university', group: G.field, name: T('多埋几颗', 'More mines'), about: T('每级场上可以多埋 2 颗雷', '2 more mines on the field per rank'), max: 3, cost: 70, time: 14, need: 1 },
+  { id: 'mine-power', lab: 'university', group: G.field, name: T('烈性装药', 'Stronger charges'), about: T('每级地雷伤害加 30%，范围加 6%', 'Mines hit 30% harder and 6% wider per rank'), max: 4, cost: 80, time: 16, need: 1 },
   { id: 'mine-frost', lab: 'university', group: G.field, name: MINE_PLANS.frost.name, about: MINE_PLANS.frost.about, max: 1, cost: 70, time: 12, need: 1, mine: 'frost' },
   { id: 'mine-fire', lab: 'university', group: G.field, name: MINE_PLANS.fire.name, about: MINE_PLANS.fire.about, max: 1, cost: 90, time: 14, need: 1, mine: 'fire' },
   { id: 'mine-storm', lab: 'university', group: G.field, name: MINE_PLANS.storm.name, about: MINE_PLANS.storm.about, max: 1, cost: 160, time: 20, need: 2, mine: 'storm' },
   { id: 'wall-stone', lab: 'university', group: G.field, name: WALL_PLANS.stone.name, about: WALL_PLANS.stone.about, max: 1, cost: 80, time: 12, need: 1, wall: 'stone' },
   { id: 'wall-iron', lab: 'university', group: G.field, name: WALL_PLANS.iron.name, about: WALL_PLANS.iron.about, max: 1, cost: 160, time: 18, need: 2, wall: 'iron' },
   { id: 'wall-mithril', lab: 'university', group: G.field, name: WALL_PLANS.mithril.name, about: WALL_PLANS.mithril.about, max: 1, cost: 300, time: 26, need: 3, wall: 'mithril' },
-  { id: 'wall-count', lab: 'university', group: G.field, name: T('筑墙队', 'Wall crews'), about: T('每级场上可以多筑 8 段城墙', '8 more wall segments on the field per rank'), max: 3, cost: 90, time: 14, need: 1 },
+  { id: 'wall-count', lab: 'university', group: G.field, name: T('筑墙队', 'Wall crews'), about: T('每级场上可以多筑 8 段城墙', '8 more wall segments on the field per rank'), max: 3, cost: 70, time: 14, need: 1 },
 
-  { id: 'hero-power', lab: 'university', group: G.hero, name: T('英雄武艺', 'Hero\'s arms'), about: T('每级英雄攻击加 35%，多打 1 个目标', 'The hero hits 35% harder and 1 more target per rank'), max: 4, cost: 110, time: 18, need: 1 },
-  { id: 'hero-life', lab: 'university', group: G.hero, name: T('英雄体魄', 'Hero\'s vigour'), about: T('每级英雄生命加 40%，复活快 15%', 'The hero has 40% more health and returns 15% sooner per rank'), max: 4, cost: 100, time: 18, need: 1 },
+  { id: 'hero-power', lab: 'university', group: G.hero, name: T('英雄武艺', 'Hero\'s arms'), about: T('每级英雄攻击加 35%，多打 1 个目标', 'The hero hits 35% harder and 1 more target per rank'), max: 4, cost: 90, time: 18, need: 1 },
+  { id: 'hero-life', lab: 'university', group: G.hero, name: T('英雄体魄', 'Hero\'s vigour'), about: T('每级英雄生命加 40%，复活快 15%', 'The hero has 40% more health and returns 15% sooner per rank'), max: 4, cost: 80, time: 18, need: 1 },
 
   doctrine('barracks', T('步兵操典', 'Infantry drill'), T('每级步兵每批多 4 人，多驻 12 人', 'Barracks train 4 more a batch and hold 12 more per rank')),
   doctrine('warriors', T('战斧淬火', 'Tempered axes'), T('每级勇士攻击加 12%，破盾加 20%', 'Warriors strike 12% harder, 20% harder on cover, per rank')),
@@ -565,10 +575,10 @@ export function towerStats(kind: TowerKind, level: number, spec: number, skills:
     c.apply(s)
     c.skills.forEach((k, i) => { if (skills[i]) k.apply(s, skills[i]) })
   }
-  const k = 1 + .08 * rank(studies, kind === 'arrow' || kind === 'cannon' || kind === 'bomb' ? 'shot' : 'runes')
+  const k = 1 + .12 * rank(studies, kind === 'arrow' || kind === 'cannon' || kind === 'bomb' ? 'shot' : 'runes')
   s.dmg *= k; s.burn *= k; s.poolDmg *= k
-  if (s.style !== 'cone') s.reload /= 1 + .05 * rank(studies, 'gears')
-  else s.dmg *= 1 + .05 * rank(studies, 'gears')
+  if (s.style !== 'cone') s.reload /= 1 + .06 * rank(studies, 'gears')
+  else s.dmg *= 1 + .06 * rank(studies, 'gears')
   s.range *= 1 + .04 * rank(studies, 'sights')
   return s
 }
@@ -580,8 +590,8 @@ export function campStats(kind: CampKind, level: number, spec: number, skills: r
     c.skills.forEach((k, i) => { if (skills[i]) k.apply(s, skills[i]) })
   }
   const air = !!UNITS[s.unit].air, way = rank(studies, `way-${kind}`)
-  s.atk *= 1 + .09 * rank(studies, 'weapon')
-  s.hp *= 1 + .09 * rank(studies, 'armour')
+  s.atk *= 1 + .1 * rank(studies, 'weapon')
+  s.hp *= 1 + .1 * rank(studies, 'armour')
   s.interval *= .95 ** rank(studies, 'supply')
   if (air) { const k = 1 + .1 * rank(studies, 'wings'); s.atk *= k; s.hp *= k }
   if (way) switch (kind) {
@@ -601,4 +611,4 @@ export function campStats(kind: CampKind, level: number, spec: number, skills: r
 /** The magic core. */
 export const CORE = { hp: 1000, range: 11.5, reload: 1.1, dmg: 16, targets: 2, radius: 2.3 }
 export const HERO = { hp: 320, atk: 60, range: 9.5, reload: .62, dmg: 15, targets: 2, respawn: 16, build: 9 }
-export const LIMITS = { walls: 24, mines: 4, labs: 2, /** Studies that may wait in one lab. */ studies: 6 }
+export const LIMITS = { walls: 24, mines: 4, labs: 2, /** Studies that may wait in one lab. */ studies: 6, /** Camps the fortress can feed. Any more share the same provisions, and all of them train more slowly. */ camps: 8 }

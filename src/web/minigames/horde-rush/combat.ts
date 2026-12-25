@@ -3,6 +3,7 @@ import { FOE, FOE_AIR } from './crowd'
 import type { Battle, Building, MineState } from './engine'
 import type { Squad } from './squads'
 import { CORE, HERO, MINE_PLANS, type BuildKind, type Mine, type TowerKind, type TowerStats } from './tech'
+import { FOCUS, pinned } from './tactics'
 import type { CoverKind, DamageType } from './types'
 import { harry, maul } from './wrath'
 
@@ -54,12 +55,17 @@ function mark(b: Battle, i: number, s: TowerStats | null) {
   if (s.stun) c.stunT[i] = Math.max(c.stunT[i], s.stun * (c.big[i] ? .25 : 1))
   if (s.weak) c.weakT[i] = Math.max(c.weakT[i], s.weak)
 }
+/** Whether a spot lies where the signal flag points. */
+const flagged = (b: Battle, x: number, z: number) => !!b.focus && Math.hypot(b.focus.x - x, b.focus.z - z) < b.focus.r
+/** What a tower makes of a blow at a block that soldiers have pinned down, or at the spot the signal flag points to. */
+const aimed = (b: Battle, q: Squad | undefined, x: number, z: number) => (q && b.clock - q.pin < 1.5 ? pinned(b.studies) : 1) * (flagged(b, x, z) ? FOCUS : 1)
 /** Harm to one body, or to whatever its block shelters behind. */
 export function hurt(b: Battle, i: number, dmg: number, type: DamageType, s: TowerStats | null = null, vx = 0, vz = 0, source: string | undefined = s?.tower) {
   const c = b.crowd
   if (!c.alive[i]) return
   const q = b.squads.byId.get(c.squad[i])
   if (q?.cover && i !== q.vehicle) { shelter(b, q, dmg, 1, type, s, c.x[i], c.z[i], source); return }
+  if (s) dmg *= aimed(b, q, c.x[i], c.z[i])
   let d = dmg
   if (q && i === q.vehicle) d *= TAKES.vehicle[type] * (s?.vsCover ?? 1)
   else if (c.big[i]) d *= s?.vsBig ?? 1
@@ -74,6 +80,7 @@ function shelter(b: Battle, q: Squad, dmg: number, n: number, type: DamageType, 
   // The first blow of a volley may already have broken it.
   if (!q.cover) return
   const { kind } = q.cover
+  if (s) dmg *= aimed(b, q, x, z)
   b.batter(q, dmg * n ** .72 * TAKES[kind][type] * (s ? s.vsCover * (kind === 'ward' ? s.vsWard : 1) : 1), x, z, source ?? s?.tower)
 }
 interface BlastOptions { air?: boolean; ground?: boolean; push?: number; s?: TowerStats | null; flat?: boolean; source?: string }
@@ -107,8 +114,8 @@ function leaders(b: Battle, x: number, z: number, s: Pick<TowerStats, 'range' | 
       const i = c.found[k]
       if (b.doom[i] >= c.hp[i] && expect) continue
       if (s.min && Math.hypot(c.x[i] - x, c.z[i] - z) < s.min) continue
-      // Flyers pass few towers, so they are shot first.
-      const v = b.left(i) - (layer === FOE_AIR ? 14 : 0)
+      // Flyers pass few towers, so they are shot first. Nothing comes before the signal flag.
+      const v = b.left(i) - (layer === FOE_AIR ? 14 : 0) - (flagged(b, c.x[i], c.z[i]) ? 500 : 0)
       if (best.length === n && v >= score[n - 1]) continue
       let p = best.length < n ? best.length : n - 1
       if (best.length < n) { best.push(i); score.push(v) }
@@ -129,7 +136,7 @@ function thickest(b: Battle, t: Building, s: TowerStats) {
     const i = c.found[k], d = Math.hypot(c.x[i] - t.x, c.z[i] - t.z)
     if (d < s.min) continue
     const q = b.squads.byId.get(c.squad[i])
-    const v = c.density(FOE, c.x[i], c.z[i]) + (q?.cover ? 8 * s.vsCover : 0) + (c.big[i] ? 5 * s.vsBig + c.hp[i] / 90 : 0) - b.left(i) * .12
+    const v = c.density(FOE, c.x[i], c.z[i]) + (q?.cover ? 8 * s.vsCover : 0) + (c.big[i] ? 5 * s.vsBig + c.hp[i] / 90 : 0) - b.left(i) * .12 + (flagged(b, c.x[i], c.z[i]) ? 60 : 0)
     if (v > top) { top = v; at = i }
   }
   return at
@@ -254,7 +261,7 @@ function fire(b: Battle, t: Building, s: TowerStats): boolean {
             const i = c.found[m]
             if (picks.includes(i)) continue
             const q = b.squads.byId.get(c.squad[i])
-            const v = c.hp[i] * (c.big[i] ? 2 : 1) + (q?.cover?.kind === 'ward' ? 500 : 0) + (layer === FOE_AIR ? 30 : 0) - b.left(i) * .1
+            const v = c.hp[i] * (c.big[i] ? 2 : 1) + (q?.cover?.kind === 'ward' ? 500 : 0) + (layer === FOE_AIR ? 30 : 0) - b.left(i) * .1 + (flagged(b, c.x[i], c.z[i]) ? 9000 : 0)
             if (v > top || at < 0) { top = v; at = i }
           }
         }

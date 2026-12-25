@@ -23,6 +23,8 @@
 .horde-rush .hr-field:focus-visible { outline: none; }
 .hr-field[data-holding] { cursor: crosshair; }
 .hr-hurt { position: absolute; inset: 0; opacity: 0; pointer-events: none; box-shadow: inset 0 0 90px 24px #ff2b3ccc; }
+/* The edge of the picture reddens as the horde closes in on the crystal. */
+.hr-peril { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 56%, #ff1f3a55 84%, #ff1f3aa8); }
 .hr-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--hr-dim); }
 .hr-face { display: block; flex: none; width: 44px; height: 44px; background-image: var(--hr-faces); background-size: var(--hr-sheet); background-repeat: no-repeat; }
 
@@ -45,6 +47,10 @@
 .hr-core > span { width: clamp(46px, 9cqw, 120px); height: 12px; border-radius: 6px; background: #0a1122; overflow: hidden; box-shadow: inset 0 1px 3px #000a; pointer-events: none; }
 .hr-core > span i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(#a4f4ff, #35b9f2); transition: width .25s; }
 .hr-core b { min-width: 3.1ch; text-align: right; }
+/* Two notches where the crystal cracks. Each part that is still whole is worth a star. */
+.hr-core > span { position: relative; }
+.hr-core > span::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(33.3% - 1px), #0a1122 0 calc(33.3% + 1px), transparent 0 calc(66.6% - 1px), #0a1122 0 calc(66.6% + 1px), transparent 0); }
+.hr-core[data-cracks] svg { color: var(--hr-gold); } .hr-core[data-cracks='2'] svg { color: var(--hr-red); }
 .hr-core[data-low] { border-color: #ff8a8a; animation: hr-alarm .7s ease-in-out infinite alternate; }
 .hr-core[data-low] svg { color: var(--hr-red); }
 .hr-core[data-low] > span i { background: linear-gradient(#ffb0a0, #ff5a5a); }
@@ -56,6 +62,9 @@
 .hr-call { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 13px; border-radius: 14px; border: 1.5px solid #fff0b8; background: linear-gradient(#ffe28a, #ffb93e); color: #3a2205; font-weight: 850; white-space: nowrap; box-shadow: 0 3px 0 #a7660f, 0 6px 16px #0006; }
 .hr-call:active { transform: translateY(2px); box-shadow: 0 1px 0 #a7660f; }
 .hr-call small { font-weight: 750; color: #6b430c; }
+/* Out of breath: the button fills up again as the last wave is beaten down. */
+.hr-call[data-winded] { border-color: #b7c4e280; color: #fff2d0; background: linear-gradient(90deg, #c98a2c calc(var(--breath) * 100%), #38405a 0); box-shadow: 0 3px 0 #1c2233, 0 6px 16px #0006; }
+.hr-call[data-winded] small { color: #ffe4b0; }
 .hr-forces { display: flex; align-items: center; gap: 7px; flex: 1 1 120px; max-width: 420px; min-width: 0; height: 38px; margin: 0 auto; padding: 0 11px; border-radius: 13px; background: var(--hr-glass); border: 1.5px solid var(--hr-line); box-shadow: 0 3px 0 #0a112299; pointer-events: none !important; }
 .hr-forces b { display: inline-flex; align-items: center; gap: 4px; min-width: 4.4ch; font-size: 15px; }
 .hr-forces b[data-side=foe] { color: #ff9d92; }
@@ -81,8 +90,19 @@
 .hr-banner strong { font-size: clamp(26px, 5.4cqw, 46px); font-weight: 950; line-height: 1.1; color: #fff; letter-spacing: .03em; -webkit-text-stroke: 7px #17284e; paint-order: stroke fill; }
 .hr-banner span { font-size: clamp(13px, 1.9cqw, 17px); font-weight: 800; color: #ffe7a8; -webkit-text-stroke: 4px #17284e; paint-order: stroke fill; }
 .hr-banner[data-tone=boss] strong { color: #ffd9d2; -webkit-text-stroke-color: #6e1220; }
-.hr-banner[data-tone=boss] span { -webkit-text-stroke-color: #6e1220; }
+.hr-banner[data-tone=boss] span, .hr-banner[data-tone=raid] span { -webkit-text-stroke-color: #6e1220; }
+.hr-banner[data-tone=raid] strong { color: #ffd257; -webkit-text-stroke-color: #8a1220; }
+.hr-banner[data-tone=rift] strong { color: #d9fbff; -webkit-text-stroke-color: #17407e; }
 @keyframes hr-banner { 0% { opacity: 0; transform: translate(-50%, 16px) scale(.7); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.08); } 20% { transform: translate(-50%, 0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -12px); } }
+
+/* ------------------------------------------------- a raid on its way in */
+.hr-raid { position: absolute; top: 58px; left: 50%; z-index: 2; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 15px 0 11px; transform: translateX(-50%); border: 2px solid #ffd257; border-radius: 14px; background: #a51d2cf2; color: #fff; font-weight: 900; white-space: nowrap; box-shadow: 0 4px 0 #0a112299, 0 0 22px #ff3b3b90; animation: hr-raid .5s ease-in-out infinite alternate; }
+.hr-raid svg { color: #ffd257; }
+/* A long list of what comes next makes way for the bell. */
+@container horde-rush (min-width: 641px) and (min-height: 461px) {
+  .horde-rush.horde-rush:has(.hr-raid) .hr-next { max-width: calc(50% - 116px); overflow: hidden; mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); }
+}
+@keyframes hr-raid { to { background: #dc2f3cf2; box-shadow: 0 4px 0 #0a112299, 0 0 34px #ff5b4be0; } }
 
 /* ------------------------------------------------------------------ coach */
 .hr-coach { position: absolute; top: 56px; left: 50%; z-index: 2; display: flex; align-items: flex-start; gap: 8px; width: min(500px, 62cqw); padding: 9px 12px 9px 6px; border-radius: 18px; background: #fff8e4; color: #2b2340; border: 2px solid #ffd166; box-shadow: 0 5px 0 #0a112277, 0 12px 26px #0006; transform: translateX(-50%); }
@@ -122,6 +142,11 @@
 .horde-rush[data-folded] .hr-fold { width: auto; min-height: 42px; margin: 0; padding: 0 13px 0 14px; gap: 7px; border: 1.5px solid #8fb0ff70; border-radius: 14px; background: var(--hr-glass); color: #fff; font-size: 15px; box-shadow: 0 3px 0 #0a112299; }
 .horde-rush[data-folded] .hr-fold svg:first-child { color: var(--hr-gold); }
 .horde-rush[data-folded] .hr-fold svg:last-child { margin-left: 1px; transform: rotate(180deg); }
+/* What the camps eat, and what there is. */
+.hr-food { flex: none; display: grid; justify-items: center; align-content: center; gap: 1px; width: 46px; border-radius: 12px; background: #0b1429; color: #e9d9a4; }
+.hr-food b { font-size: 16px; font-weight: 900; line-height: 1.1; } .hr-food b small { color: var(--hr-dim); font-size: 12px; }
+.hr-food > small { font-size: 11px; font-weight: 750; color: var(--hr-dim); }
+.hr-food[data-short] { background: #5a1a2a; color: #ffb0a4; }
 .hr-ware { position: relative; flex: none; display: grid; justify-items: center; align-content: end; width: 80px; height: 94px; padding: 0 2px 5px; border-radius: 13px; border: 2px solid #ffffff2e; background: radial-gradient(circle at 50% 30%, var(--tint, #5a7bd0) -40%, #22325c 72%); box-shadow: 0 3px 0 #060b18; font-size: 12px; overflow: hidden; }
 .hr-ware .hr-face { width: 51px; height: 51px; }
 .hr-ware > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; line-height: 1.2; }
@@ -149,6 +174,28 @@
 .hr-yes { display: inline-flex; align-items: center; gap: 5px; min-height: 42px; padding: 0 15px; border: 0; border-radius: 12px; background: #45cf74; color: #06270f; font-weight: 900; box-shadow: 0 3px 0 #1d7a3c; }
 .hr-yes:disabled { background: #5a657e; box-shadow: none; }
 
+/* ---------------------------------------------------------------- commands */
+.hr-orders { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 8px; }
+.hr-order { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; width: 62px; height: 62px; padding: 0; border: 0; border-radius: 19px; background: conic-gradient(var(--tint) calc(var(--ready) * 360deg), #ffffff24 0); color: #fff; box-shadow: 0 4px 0 #0a112299; }
+.hr-order::before { content: ''; position: absolute; inset: 4px; border-radius: 15px; background: #18233f; }
+.hr-order > * { position: relative; }
+.hr-order > span { font-size: 12px; font-weight: 850; line-height: 1.15; white-space: nowrap; }
+.hr-order > b { font-size: 15px; font-weight: 900; line-height: 1; }
+.hr-order > svg { color: var(--tint); }
+.hr-order kbd { position: absolute; top: 7px; left: 9px; color: #ffffffa0; }
+.hr-order:not([data-ready]) > svg { opacity: .38; }
+.hr-order[data-ready]::before { background: radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--tint) 62%, #18233f), #18233f 78%); }
+.hr-order[data-ready] > svg { color: #fff; }
+.hr-order[data-ready] { animation: hr-ready .5s ease-out; }
+.hr-order:hover::before { filter: brightness(1.25); }
+.hr-order:active { transform: translateY(2px); box-shadow: 0 2px 0 #0a112299; }
+.hr-order[aria-pressed=true] { outline: 3px solid #fff; outline-offset: 1px; }
+/* While a command lasts, its own light burns down round the button. */
+.hr-order[data-live] { background: conic-gradient(#fff calc(var(--live) * 360deg), color-mix(in srgb, var(--tint) 45%, #18233f) 0); box-shadow: 0 4px 0 #0a112299, 0 0 20px var(--tint); }
+.hr-order[data-live]::before { background: radial-gradient(circle, var(--tint), color-mix(in srgb, var(--tint) 40%, #18233f)); }
+.hr-order[data-live] > svg { color: #fff; opacity: 1; }
+@keyframes hr-ready { 0% { transform: scale(1); } 35% { transform: scale(1.16); box-shadow: 0 4px 0 #0a112299, 0 0 30px var(--tint); } 100% { transform: scale(1); } }
+
 /* ------------------------------------------------- small map and looks */
 .hr-side { position: absolute; left: 8px; bottom: 8px; display: grid; gap: 6px; justify-items: start; }
 .hr-looks { display: grid; grid-template-columns: repeat(3, 36px); gap: 5px; }
@@ -164,7 +211,7 @@
 .hr-map { display: block; width: 118px; border-radius: 12px; border: 2px solid #8fb0ff90; box-shadow: 0 4px 0 #0a112299; cursor: pointer; touch-action: none; }
 
 /* ------------------------------------------------------------------ panel */
-.hr-panel { position: absolute; z-index: 3; top: 56px; right: 8px; display: grid; align-content: start; gap: 9px; width: min(330px, 46cqw); max-height: calc(100% - 212px); padding: 11px; overflow: auto; overscroll-behavior: contain; border-radius: 18px; background: #14203af5; border: 2px solid var(--tint, #8fb0ff); box-shadow: 0 5px 0 #0a112299, 0 14px 30px #0007; animation: hr-rise .16s ease-out; }
+.hr-panel { position: absolute; z-index: 3; top: 56px; right: 8px; display: grid; align-content: start; gap: 9px; width: min(330px, 46cqw); max-height: calc(100% - 278px); padding: 11px; overflow: auto; overscroll-behavior: contain; border-radius: 18px; background: #14203af5; border: 2px solid var(--tint, #8fb0ff); box-shadow: 0 5px 0 #0a112299, 0 14px 30px #0007; animation: hr-rise .16s ease-out; }
 .hr-panel header { display: flex; align-items: center; gap: 9px; }
 .hr-panel header > .hr-face { width: 54px; height: 54px; border-radius: 13px; background-color: #ffffff14; }
 .hr-panel header > div { flex: 1; min-width: 0; }
@@ -191,7 +238,10 @@
 .hr-main { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 14px; background: linear-gradient(#ffe28a, #ffb93e); color: #3a2205; font-weight: 900; font-size: 16px; text-decoration: none; box-shadow: 0 4px 0 #a7660f; }
 .hr-main:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #a7660f; }
 .hr-main .hr-cost { color: #6b3f05; }
-.hr-callings + .hr-main:not(:disabled) { position: sticky; z-index: 1; bottom: -3px; }
+/* The upgrade is what a player looks for in a hurry, so it stays in sight however long the panel is. It rests on the lower edge, with nothing showing below it. */
+.horde-rush .hr-panel { padding-bottom: 0; }
+.hr-panel > :last-child { margin-bottom: 11px; }
+.hr-panel .hr-main:not(:disabled) { position: sticky; z-index: 1; bottom: 4px; }
 .hr-soon { display: inline-flex; margin: -5px 0 -5px -10px; filter: drop-shadow(0 2px 1px #5b34063d); }
 .hr-soon .hr-face { width: 52px; height: 52px; }
 .hr-soon .hr-face + .hr-face { width: 40px; height: 40px; margin: 10px 0 0 -8px; }
@@ -229,6 +279,22 @@
 .hr-camp > div { flex: 1; display: grid; gap: 3px; min-width: 0; }
 .hr-camp span { color: var(--hr-dim); font-size: 13px; } .hr-camp span b { color: #fff; }
 .hr-camp small { color: var(--hr-dim); font-size: 12px; }
+/* How the troops of a camp fight. */
+.hr-stances { display: grid; gap: 7px; }
+.hr-stances > div[role=radiogroup] { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.hr-stances > div[role=radiogroup] button { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 7px 0 6px; border: 2px solid #ffffff26; border-radius: 13px; background: #22325c; font-size: 12.5px; font-weight: 850; }
+.hr-stances button > svg:first-child { color: var(--tint); }
+.hr-stances > div[role=radiogroup] button[data-locked] { background: #1b2744; color: var(--hr-dim); }
+.hr-stances > div[role=radiogroup] button[aria-checked=true] { border-color: var(--tint); background: color-mix(in srgb, var(--tint) 42%, #22325c); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tint) 30%, transparent); }
+.hr-stances button[aria-checked=true] > svg:first-child { color: #fff; }
+.hr-stances button[data-locked] > svg:first-child { opacity: .45; }
+.hr-stances button[data-locked] > svg:last-child { position: absolute; top: 5px; right: 5px; color: var(--hr-gold); }
+.hr-stances p { min-height: 2.7em; font-size: 13px; line-height: 1.35; }
+.hr-stances p b { color: var(--hr-gold); }
+.hr-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.hr-row button { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 36px; padding: 0 10px; border: 1.5px solid #8fb0ff70; border-radius: 11px; background: #2a3b6b; font-size: 13px; font-weight: 800; }
+.hr-panel .hr-short { display: flex; align-items: center; gap: 6px; min-height: 0; padding: 6px 9px; border-radius: 11px; background: #5a1a2a; color: #ffd0c6; font-weight: 700; }
+.hr-short svg { flex: none; }
 .hr-running { display: grid; gap: 5px; padding: 8px 10px; border-radius: 13px; background: #3b2d63; }
 .hr-running > div { display: flex; align-items: center; gap: 8px; }
 .hr-running span { flex: 1; min-width: 0; display: flex; gap: 7px; } .hr-running span b { margin-left: auto; }
@@ -270,6 +336,7 @@
 @keyframes hr-star { from { transform: scale(0) rotate(-60deg); } }
 .hr-tip { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 15px; background: #0b1429; text-align: left; }
 .hr-tip strong { display: block; color: var(--hr-gold); }
+.hr-tip .hr-emblem { flex: none; border-radius: 13px; background-color: #ffffff14; }
 .hr-help { width: 100%; text-align: left; font-size: 13.5px; color: #dce5fb; }
 .hr-help summary { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; color: var(--hr-dim); font-weight: 750; cursor: pointer; list-style: none; }
 .hr-help summary::-webkit-details-marker { display: none; }
@@ -282,12 +349,18 @@
 .hr-help kbd { padding: 4px 6px; border-radius: 6px; background: #0b1429; border: 1px solid #ffffff30; }
 
 /* ------------------------------------------------------------- narrow: a small window or a phone held upright */
+/* The orders of a camp have to fit in above the upgrade, and its soldier tells what it trains. */
+@container horde-rush (max-height: 760px) { .hr-panel:has(.hr-stances) > p:not(.hr-quiet) { display: none; } }
 @container horde-rush (max-width: 1080px) {
   .hr-tabs button { padding: 0 9px; }
   .hr-side { bottom: 150px; }
   .hr-map { width: 92px; }
   .hr-looks { grid-template-columns: repeat(2, 38px); }
   .hr-tools .hr-sound span { display: none; }
+  /* The shop takes the whole width, so the commands stand above it, and beside a panel that is open. */
+  .hr-orders { bottom: 158px; }
+  .horde-rush[data-panel] .hr-orders { right: calc(min(330px, 46cqw) + 16px); }
+  .hr-panel { max-height: calc(100% - 212px); }
   /* Messages keep clear of the small map beside them. */
   .hr-toast, .hr-hint, .hr-aim { max-width: min(560px, calc(100cqw - 226px)); }
 }
@@ -333,6 +406,7 @@
   .hr-next { top: 92px; left: 6px; padding-left: 6px; }
   .hr-next > span { display: none; }
   .hr-coach { top: 92px; width: calc(100% - 12px); }
+  .hr-raid { top: 142px; min-height: 38px; font-size: 13.5px; }
   .horde-rush[data-panel] .hr-coach { left: 50%; width: calc(100% - 12px); }
   .hr-banner { top: 30%; }
   .hr-bottom { left: 6px; right: 6px; bottom: 6px; }
@@ -347,6 +421,10 @@
   .hr-ware kbd { display: none; }
   .hr-side { display: contents; }
   .hr-map { position: absolute; right: 6px; bottom: 162px; width: 78px; }
+  .hr-orders { right: 6px; bottom: calc(172px + 78px * var(--hr-tall, 1.6)); gap: 7px; }
+  .hr-order { width: 58px; height: 58px; }
+  .hr-order kbd { display: none; }
+  .horde-rush:is([data-panel], [data-tool]) .hr-orders { display: none; }
   .hr-looks { position: absolute; left: 74px; bottom: 164px; grid-template-columns: repeat(5, 38px); }
   .hr-looks .hr-round { width: 38px; height: 38px; }
   .hr-looks .hr-zoom { display: none; }
@@ -355,6 +433,8 @@
   .hr-auto::after { content: 'AI'; font-size: 11px; font-weight: 900; line-height: 11px; }
   /* Messages stand above the hero, the buttons and the small map, which take the whole row over the shop. */
   .hr-toast, .hr-hint { max-width: 92cqw; }
+  /* They leave the column of commands free, which is wanted most when there is most to say. */
+  .horde-rush:has(.hr-orders):not([data-panel], [data-tool]) :is(.hr-toast, .hr-hint) { max-width: calc(100cqw - 86px); margin-right: 66px; }
   .horde-rush:not([data-tool]) .hr-bottom > :has(+ .hr-deck) { margin-bottom: 124px; }
   .hr-panel { top: auto; bottom: 6px; left: 6px; right: 6px; width: auto; max-height: 62%; }
   .hr-sheet { padding: 16px 14px; gap: 9px; }
@@ -386,6 +466,14 @@
   .hr-auto span { display: inline; }
   .hr-auto::after { content: none; }
 }
+/* On a very short one the small map and the commands above it would reach up into the bar. */
+@container horde-rush (max-width: 640px) and (min-height: 460.1px) and (max-height: 560px) {
+  .hr-map { width: 62px; }
+  .hr-orders { bottom: calc(170px + 62px * var(--hr-tall, 1.6)); gap: 5px; }
+  .hr-order { width: 47px; height: 47px; border-radius: 15px; }
+  .hr-order::before { border-radius: 11px; }
+  .hr-order > svg { width: 21px; height: 21px; } .hr-order > span { font-size: 10.5px; }
+}
 @container horde-rush (max-width: 310px) {
   .hr-stat { font-size: 13px; }
   .hr-gold svg { display: none; }
@@ -411,14 +499,31 @@
   .hr-side { display: contents; }
   .hr-map { position: absolute; left: 6px; bottom: 8px; width: 66px; }
   .hr-looks { position: absolute; right: 6px; bottom: 9px; grid-template-columns: repeat(2, 38px); }
+  .hr-orders { right: 6px; bottom: 140px; grid-auto-flow: column; gap: 6px; }
+  .hr-order { width: 50px; height: 50px; border-radius: 16px; }
+  .hr-order::before { border-radius: 12px; }
+  .hr-order > svg { width: 22px; height: 22px; } .hr-order > span { font-size: 11px; }
+  .hr-order kbd { display: none; }
+  .horde-rush:has(.hr-orders):not([data-panel], [data-tool], [data-folded]) :is(.hr-toast, .hr-hint) { margin-right: 168px; }
+  /* Under the list of the next wave, where no panel can cover it. */
+  .hr-raid { top: 96px; left: 8px; transform: none; min-height: 36px; font-size: 13px; }
   .hr-looks .hr-round { width: 38px; height: 38px; }
   .hr-looks .hr-auto { grid-column: 1 / -1; display: flex; gap: 4px; width: auto; padding: 0 3px; }
   .hr-auto span { display: inline; }
   .hr-auto::after { content: none; }
   .hr-looks .hr-zoom { display: none; }
-  .hr-panel { top: 50px; max-height: calc(100% - 56px); }
+  .hr-panel { top: 50px; max-height: calc(100% - 56px); gap: 7px; padding: 8px 10px; }
+  .hr-panel header > .hr-face { width: 40px; height: 40px; }
+  .hr-panel > :last-child { margin-bottom: 8px; }
+  .hr-camp { padding: 4px 8px; }
+  .hr-camp .hr-face { width: 40px; height: 40px; }
+  /* The flag must not end up below the edge of the panel. */
+  .hr-panel:has(.hr-stances) .hr-camp small, .hr-stances h3 { display: none; }
+  .hr-stances { gap: 5px; }
+  .hr-stances .hr-row button { min-height: 32px; }
+  .hr-stances > div[role=radiogroup] button { padding: 4px 0 3px; }
+  .hr-stances p { min-height: 0; }
   .hr-panel[data-kind=auto] { max-height: calc(100% - 56px); gap: 6px; padding: 8px 9px; }
-  .hr-panel[data-kind=auto] header > .hr-face { width: 40px; height: 40px; }
   .hr-panel[data-kind=auto] .hr-callings { gap: 5px; }
   .hr-panel[data-kind=auto] .hr-callings button { padding: 6px 10px; }
   .hr-sheet { gap: 8px; padding: 12px 18px; width: min(640px, 100%); }
@@ -429,10 +534,12 @@
   .horde-rush:not([data-tool]) .hr-bottom > :has(+ .hr-deck) { margin-bottom: 0; }
   .hr-looks { left: auto; }
   .hr-hero { position: absolute; left: -72px; bottom: 106px; }
+  .horde-rush:has(.hr-orders):not([data-panel], [data-tool], [data-folded]) :is(.hr-toast, .hr-hint) { margin-right: 82px; }
 }
 /* With two rows on top as well. A panel leaves half of the field to be seen. */
 @container horde-rush (max-width: 640px) and (max-height: 460px) {
   .hr-next, .hr-coach { top: 90px; }
+  .hr-raid { top: 136px; }
   .hr-panel { left: auto; width: min(330px, 56cqw); }
 }
 @container horde-rush (max-width: 420px) and (max-height: 460px) {
@@ -453,6 +560,7 @@
 /* ------------------------------------------------------------- with the shop folded away everything else moves down to the edge */
 @container horde-rush (min-width: 640.1px) and (max-width: 1080px) and (min-height: 530.1px) {
   .horde-rush[data-folded] .hr-side { bottom: 8px; }
+  .horde-rush[data-folded] .hr-orders { bottom: 58px; }
 }
 @container horde-rush ((min-width: 640.1px) and (min-height: 530.1px)) or ((min-width: 1080.1px) and (min-height: 460.1px)) {
   .horde-rush[data-folded] .hr-panel:not([data-kind=auto]) { max-height: calc(100% - 146px); }
@@ -462,6 +570,7 @@
 @container horde-rush (max-width: 640px) and (min-height: 460.1px) {
   .horde-rush[data-folded] .hr-hero { bottom: 0; }
   .horde-rush[data-folded]:not([data-tool]) .hr-map { bottom: 9px; }
+  .horde-rush[data-folded] .hr-orders { bottom: calc(19px + 78px * var(--hr-tall, 1.6)); }
   .horde-rush[data-folded] .hr-looks { bottom: 55px; }
   .horde-rush[data-folded] .hr-dock { width: 210px; margin-left: 68px; }
   .horde-rush[data-folded] .hr-fold { flex: 1; min-height: 40px; }
@@ -480,7 +589,7 @@
 }
 /* With something in hand a small screen shows the field instead of the shop. */
 @container horde-rush (max-width: 640px) or (max-height: 460px) {
-  .horde-rush[data-tool] :is(.hr-deck, .hr-looks, .hr-next) { display: none; }
+  .horde-rush[data-tool] :is(.hr-deck, .hr-looks, .hr-next, .hr-orders) { display: none; }
   .hr-aim { width: 100%; max-width: min(560px, calc(100cqw - 160px)); }
   .hr-aim .hr-round { width: 42px; height: 42px; }
 }
@@ -495,4 +604,9 @@
   .hr-aim em { display: block; margin-left: 0; }
 }
 @container horde-rush (max-width: 340px) { .hr-aim .hr-yes { gap: 0; padding: 0 13px; font-size: 0; } }
+/* Without the small map the commands come down into its corner. */
+@container horde-rush (max-width: 640px) and (min-height: 460.1px) {
+  .horde-rush:has(.hr-map[hidden]) .hr-orders { bottom: 162px; }
+  .horde-rush[data-folded]:has(.hr-map[hidden]) .hr-orders { bottom: 9px; }
+}
 @media (prefers-reduced-motion: reduce) { .horde-rush *, .horde-rush *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }

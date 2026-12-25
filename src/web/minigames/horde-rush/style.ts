@@ -83,7 +83,7 @@ export interface Gait { leg: number; arm: number; bob: number; roll: number; lea
 const run = (stride: number, o: Partial<Gait> = {}): Gait => ({ leg: .85, arm: .6, bob: .07, roll: .05, lean: .14, flap: 0, stride, ...o })
 export const GAITS: Record<UnitKind, Gait> = {
   grunt: run(1.5, { bob: .1, roll: .1 }), runner: run(1.75, { leg: 1.05, arm: .9, bob: .13, roll: .06, lean: .32 }),
-  bomber: run(1.6, { arm: .12, bob: .12, roll: .1, lean: .16 }), hurler: run(1.6, { arm: .4, bob: .09, roll: .07 }), berserker: run(1.95, { leg: .95, arm: .75, bob: .12, roll: .1, lean: .28 }),
+  pikeman: run(1.4, { leg: .7, arm: .05, bob: .05, roll: .03, lean: .06 }), bomber: run(1.6, { arm: .12, bob: .12, roll: .1, lean: .16 }), hurler: run(1.6, { arm: .4, bob: .09, roll: .07 }), berserker: run(1.95, { leg: .95, arm: .75, bob: .12, roll: .1, lean: .28 }),
   drummer: run(1.9, { leg: .65, arm: .25, bob: .09, roll: .13, lean: .02 }), necromancer: run(1.7, { leg: .4, arm: .2, bob: .05, roll: .04, lean: .1 }), skeleton: run(1.5, { leg: .9, arm: .7, bob: .1, roll: .13, lean: .16 }),
   overlord: run(5.2, { leg: .46, arm: .28, bob: .15, roll: .07, lean: .05, flap: .16 }), catapult: run(2.8, { leg: 0, arm: 0, bob: .02, roll: .012, lean: 0 }), airship: run(4, { leg: 0, arm: 0, bob: .34, roll: .035, lean: 0 }),
   legion: run(1.35, { leg: .7, arm: 0, bob: .045, roll: .03, lean: .05 }), acolyte: run(1.4, { leg: .6, arm: .25, bob: .06, roll: .05, lean: .08 }),

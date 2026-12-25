@@ -1,6 +1,7 @@
-import { compose, Score, type Beat, type Chief, type Group, type LevelDef } from '../../src/web/minigames/horde-rush/levels'
+import { armed, BAND, compose, foray, heft, raided, Score, siege, stout, swell, type Beat, type Chief, type Group, type LevelDef } from '../../src/web/minigames/horde-rush/levels'
 import { buildMap, narrowest, type BattleMap, type Biome, type MapSpec, type Topology } from '../../src/web/minigames/horde-rush/maps'
 import { Rng } from '../../src/web/minigames/horde-rush/rng'
+import { COMMANDS } from '../../src/web/minigames/horde-rush/tactics'
 import { BUILDS, MINES, WALLS, type BuildKind } from '../../src/web/minigames/horde-rush/tech'
 import type { Text } from '../../src/web/minigames/horde-rush/types'
 import { UNITS } from '../../src/web/minigames/horde-rush/units'
@@ -26,56 +27,80 @@ function lead(groups: Group[], chief: Chief, at: number) {
 }
 
 // Each letter is a wave. A score fixes the rhythm of a mission independently of its size.
-// Foot, swift, powder, raid, shield, siege, air, ward, grave, giant and cavalry.
-const beats: Record<string, Beat> = { F: 'flood', S: 'swift', P: 'powder', R: 'raid', H: 'shield', E: 'siege', A: 'sky', W: 'ward', N: 'grave', G: 'giant', C: 'charge' }
-type Plan = [Topology, number, string, number] // shape, entrances, score, strength adjustment
+// Foot, swift, pikes, powder, raid, shield, siege, air, ward, grave, giant and cavalry.
+const beats: Record<string, Beat> = { F: 'flood', S: 'swift', K: 'pike', P: 'powder', R: 'raid', H: 'shield', E: 'siege', A: 'sky', W: 'ward', N: 'grave', G: 'giant', C: 'charge' }
+type Plan = [Topology, number, string] // shape, entrances, score
 const plans: Plan[] = [
-  ['twin',1,'FFSF',.8], ['bend',1,'FSFSF',.86], ['bridge',1,'FFPSFF',.9],
-  ['fork',2,'FSFHSFH',.83], ['pass',2,'FFPFSHPP',1], ['twin',2,'FSHPFHPSF',.95],
-  ['river',2,'FFSHPSHWF',.97], ['bend',2,'FSFRHRFSRC',1], ['zigzag',2,'SFPWHPWRFS',1.12],
-  ['isles',2,'FSHAFSARPFC',1], ['fork',2,'FSRHWHPSRHG',.96], ['pass',2,'FSHGRPCEHFGH',1.05],
-  ['ring',2,'FSACHPASWGA',1.04], ['flank',2,'SFPCFCHRCSF',.95], ['trident',3,'FFHSCPHWGSWH',.93],
-  ['bend',2,'FSNHRNWSFPNR',1.11], ['isles',3,'FSRAPNHCASWGA',1], ['river',2,'FSACWPARHAGWSA',.98],
-  ['twin',2,'FSHNRCEPHWEC',.82], ['zigzag',2,'FSRAGWECARSGH',1.08], ['trident',3,'FSAGHWCANHPRG',.93],
-  ['pass',2,'FFHGRPGWEGHNGE',1.16], ['fork',2,'FSPACWSHENACPH',1.01], ['ring',3,'FSHGPWCEARHEGSC',.96],
-  ['river',2,'FFPRCHANGECSPW',.84], ['flank',2,'SFACRNWGHRCAEC',1], ['isles',3,'FSPANCWGHNWRPAE',1.04],
-  ['zigzag',2,'FSRAHPEACNGESPA',1.19], ['trident',3,'SFPHWCGANREHWGAC',.91], ['twin',2,'FSHCPANWERGHCEWNAF',.93],
+  ['twin',1,'FFSF'], ['bend',1,'FSFSF'], ['bridge',1,'FFPSFF'],
+  ['fork',2,'FSKHSFH'], ['pass',2,'FFPFSHPP'], ['twin',2,'FSHPFHPSF'],
+  ['river',2,'FFSHKSHWF'], ['bend',2,'FSFRHKFSRC'], ['zigzag',2,'SFPWKPWRFS'],
+  ['isles',2,'FSHAKSARPKC'], ['fork',2,'FSRKWHPSRHG'], ['pass',2,'FSHGRKCEHFGH'],
+  ['ring',2,'FSACKPASWGA'], ['flank',2,'SFPCKCHRCSK'], ['trident',3,'FFHSCKHWGSWH'],
+  ['bend',2,'FSNKRNWSFPNR'], ['isles',3,'FSRAKNHCASWGA'], ['river',2,'FSACWKARHAGWSA'],
+  ['twin',2,'FSKNRCEPKWEC'], ['zigzag',2,'FSRAGKECARSGK'], ['trident',3,'FSAGKWCANHKRG'],
+  ['pass',2,'FKHGRPGKEGHNGE'], ['fork',2,'FSKACWSHENACKH'], ['ring',3,'FSKGPWCEAKHEGSC'],
+  ['river',2,'FKPRCHANGECSKW'], ['flank',2,'SKACRNWGHKCAEC'], ['isles',3,'FSKANCWGHNWKPAE'],
+  ['zigzag',2,'FSRAKPEACNGESKA'], ['trident',3,'SKPHWCGANKEHWGAC'], ['twin',2,'FSKCPANWERKHCEWNAF'],
 
-  ['bridge',1,'FFSFP',.9], ['isles',1,'FSFFSS',.95], ['bend',2,'SFFHPFS',.96], ['ring',2,'FFSPSHPH',.95],
-  ['pass',1,'FSHRFRCS',1.02], ['flank',2,'FSRHASFS',.91], ['trident',3,'FFSHWPSWF',.9], ['river',2,'FFPGRHEFH',1],
-  ['zigzag',2,'FSWSCWCWF',1.15], ['ring',3,'FFPHANGSFH',.96], ['fork',2,'FSRNRHENPW',1], ['isles',2,'FSAHSGAWAC',1],
-  ['bridge',1,'FSHGRHEPGE',1.14], ['river',2,'FSPRGNCHSNR',1.02], ['bend',2,'FSAPWCEAHPA',1.12], ['flank',2,'SFCRWNHCREHC',.99],
-  ['pass',2,'FSRGPENGWREC',1.16], ['twin',2,'FFHAGSWGAHER',1.04], ['trident',3,'FSPWRNGCANPWE',1.04], ['ring',3,'FSHPRANCGWRENA',1.02],
+  ['bridge',1,'FFSFP'], ['isles',1,'FSFFSS'], ['bend',2,'SFFHPFS'], ['ring',2,'FFSPSHPH'],
+  ['pass',1,'FSHRKRCS'], ['flank',2,'FSRKASFS'], ['trident',3,'FFSKWPSWF'], ['river',2,'FFPGRKEFH'],
+  ['zigzag',2,'FSWKCWCWF'], ['ring',3,'FFKHANGSFK'], ['fork',2,'FSRNKHENPW'], ['isles',2,'FSAKSGAWAC'],
+  ['bridge',1,'FKHGRKEPGE'], ['river',2,'FSPKGNCKSNR'], ['bend',2,'FSAKWCEAKPA'], ['flank',2,'SKCRWNKCREHC'],
+  ['pass',2,'FKRGPENGKREC'], ['twin',2,'FKHAGSWGAKER'], ['trident',3,'FKPWRNGCANKWE'], ['ring',3,'FSKPRANCGKRENA'],
+]
+/** The horde of each mission as a multiple of what its chapter says. Found by scripts/tune-horde-rush.mjs. */
+export const STRENGTH = [
+  2.89, 4, 4, 4, 4, 3.2, 3.49, 5.85, 4.83, 3.44,
+  4.96, 3.55, 1.63, 2.75, 3.65, 2.32, 1.65, 2.04, 1.71, 2.45,
+  1.67, 2.3, 2.84, 1.08, 1.51, 1.83, 1.54, 1.74, 1.67, 2.3,
+  3.21, 4, 4, 4, 5.63, 3.46, 3.27, 3.65, 5.03, 2.07,
+  3.21, 1.83, 2.8, 3.77, 1.83, 2.14, 2.9, 1.87, 1.83, 1.68,
+]
+/** How much of that comes as more heads. Beyond this they would only queue up before the gates, so whatever is left makes every single runner stronger. From the same script. */
+export const ROOM = [
+  4, 3.76, 3.23, 4, 2.46, 4, 4, 3.28, 1.57, 1.94,
+  3.77, 3.43, 1.44, 4, 4, 1.38, 4, 1.9, 4, 1.55,
+  4, 2.34, 2.24, 4, 4, 4, 1.19, 1.05, 4, 1.66,
+  2.78, 3.25, 2.62, 2.9, 2.47, 3.26, 4, 3.73, 1.53, 4,
+  2.49, 4, 2.26, 4, 1.02, 4, 2.85, 4, 1.73, 1.4,
 ]
 const arsenal: BuildKind[] = ['arrow', 'barracks', 'flame', 'magic', 'warriors', 'balloons', 'workshop', 'university']
-export function storyDef(id: number): LevelDef {
-  const m = mission(id), chapter = chapters[m.chapter - 1], [topology, gates, score, force] = plans[id - 1]
+/** `times` and `room` are for the tuning script, which tries other hordes. */
+export function storyDef(id: number, times = 1, room = ROOM[id - 1]): LevelDef {
+  const m = mission(id), chapter = chapters[m.chapter - 1], [topology, gates, score] = plans[id - 1], force = STRENGTH[id - 1] * times, heads = Math.min(force, room)
   const boss = !!m.boss, n = score.length, c = m.chapter, at = boss ? n - 1 : -1
   const kind = captains[c - 1]
-  const chief: Chief = { rank: 'major', kind, name: chapter.boss, hint: counters[kind], gate: (c - 1) % gates, power: [2.1, 1.3, 1.35, .68, .94][c - 1] }
+  // Runners grow stronger where the roads take no more of them. There is only one chief, so nothing of that is for him.
+  const chief: Chief = { rank: 'major', kind, name: chapter.boss, hint: counters[kind], gate: (c - 1) % gates, power: [2.1, 1.3, 1.35, .68, .94][c - 1] / stout(force, heads, 1) }
   const gap = [49, 54, 56, 58, 60][c - 1], tier = Math.min(4, c)
-  const rng = new Rng(id * 9461 + 512), waves: Group[][] = []
+  const rng = new Rng(id * 9461 + 512), waves: Group[][] = [], bands = new Rng(id * 6263 + 77), raids: Group[][] = []
   for (let w = 0; w < n; w++) {
     const late = w / (n - 1), open = Math.min(gates, 1 + Math.floor(w / 2))
     const base = (c === 1 ? 56 + n * 5 : 105 + c * 18) + w * (42 + c * 9)
-    const size = base * (1 + (force - 1) * Math.min(1, late * 3)) * (w === at ? .8 : w === n - 1 ? 1.12 : 1)
-    const groups = compose(new Score(rng, open, gap, tier), beats[score[w]], size, false, tier, late, false)
+    const size = base * swell(heads, late), beat = beats[score[w]]
+    const groups = compose(new Score(rng, open, gap, tier, id > 3 ? armed(tier, late) : 0), beat, size * (w === at ? .8 : w === n - 1 ? 1.12 : 1) * heft(beat, late), false, tier, late, false)
     waves.push(w === at ? lead(groups, chief, 4) : groups)
+    raids.push(id > 4 && w < n - 1 && raided(tier, w) ? foray(bands, size * BAND[tier] * .6, tier, gap) : [])
   }
   return {
     id, title: m.title, tier, map: { topology, gates, biome: chapter.biome, seed: m.seed, mirror: id % 3 === 2 },
-    waves, gap, prep: 30, gold: 335 + c * 36, callRate: 2,
+    waves, raid: w => raids[w] ?? [], gap, prep: 30, gold: 335 + c * 36, callRate: 2,
     chief: w => w >= 0 && w === at ? chief : null,
+    // The commands come one at a time, on the first three missions.
+    commands: COMMANDS.slice(0, id),
     open: id <= 3 ? arsenal.slice(0, id + 1) : [...arsenal],
     walls: id <= 2 ? [] : ['wood'], mines: id <= 3 ? [] : ['blast'], studies: () => id >= 4,
-    power: w => .85 + .04 * c + w * (.012 + c * .002), bite: () => 1,
-    bounty: () => (1.2 - .06 * c) / force, waveGold: w => 30 + 6 * w,
+    // The same people march all the way: what the troops have learnt in one chapter they still know in the next.
+    stances: c > 2 ? ['flank', 'ambush'] : c > 1 ? ['flank'] : [],
+    power: w => (.85 + .04 * c + w * (.014 + c * .005)) * stout(force, heads, Math.min(1, Math.max(0, w / (n - 1)))), bite: () => 1,
+    // A bigger horde pays less a head, so that every wave is worth the same whatever its size.
+    bounty: w => { const k = Math.min(n - 1, Math.max(0, w)), late = k / (n - 1); return (1.2 - .06 * c) / swell(heads, late) / heft(beats[score[k]], late) }, waveGold: w => 30 + 6 * w,
   }
 }
 
 export interface EndlessOptions {
-  /** Old saves retain their original wave generator. New games default to coordinated assaults. */
-  rules?: 1 | 2
+  /** Old saves retain their original wave generator: the first without coordinated assaults, the second without pikes and raids and with a horde that hardly outgrew its towers. */
+  rules?: 1 | 2 | 3
   seed: number
   difficulty: 'easy' | 'normal' | 'hard'
   gates?: 1 | 2 | 3
@@ -116,8 +141,10 @@ function chooseMap(options: EndlessOptions): MapSpec {
   }
   throw new Error('No route to the core')
 }
-const threats: Beat[] = ['flood','swift','powder','raid','shield','charge','ward','giant','sky','grave','siege']
+const threats: Beat[] = ['flood','swift','pike','powder','raid','shield','charge','ward','giant','sky','grave','siege']
 
+/** How the horde outgrows the defence, for `siege`. On easy a good player still sees the hundredth wave, on normal the core seldom lasts beyond the sixtieth. */
+const GROWTH: Record<EndlessOptions['difficulty'], [stout: number, climb: number]> = { easy: [1.4, 1.015], normal: [2.5, 1.045], hard: [3.2, 1.055] }
 type SiegeDef = LevelDef & { orders?: (wave: number) => AttackOrder[] }
 export function upcomingOrders(def: SiegeDef, wave: number) {
   return def.orders?.(wave) ?? []
@@ -141,17 +168,20 @@ export function endless(options: EndlessOptions): SiegeDef {
   const map = chooseMap(options), gates = map.gates!, gap = 52
   const scale = { easy: .82, normal: 1, hard: 1.19 }[options.difficulty]
   const rank = (w: number) => Math.min(4, 1 + Math.floor(w / 8))
-  const chief = (w: number) => endlessChief(w, seed, gates)
-  const orders = options.rules === 1 ? undefined : (w: number) => planOrders(w + 1, seed, gates, chief(w)?.gate)
+  const { rules = 3 } = options, [much, climb] = GROWTH[options.difficulty], growth = (w: number) => rules < 3 ? 1 : siege(w, much, climb)
+  // He comes alone against the whole defence, so he gets only a part of what keeps the towers busy. With all of it no boss would fall after the twentieth wave, with none of it he would be no danger.
+  const chief = (w: number) => { const c = endlessChief(w, seed, gates); return c && rules === 3 ? { ...c, power: c.power / siege(w, much, 1) ** .3 } : c }
+  const deck = rules < 3 ? threats.filter(b => b !== 'pike') : threats
+  const orders = rules === 1 ? undefined : (w: number) => planOrders(w + 1, seed, gates, chief(w)?.gate)
   // Three adjacent waves serve the UI and bot without retaining the history of an infinite run.
   const cache = new Map<number, Group[]>()
   function loop(w: number) {
     const hit = cache.get(w)
     if (hit) return hit
     const rng = new Rng(seed * 113 + Math.imul(w, 37337)), tier = rank(w), late = Math.min(1, w / 24)
-    const open = Math.min(gates, 1 + Math.floor(w / 2)), s = new Score(rng, open, gap, tier)
+    const open = Math.min(gates, 1 + Math.floor(w / 2)), s = new Score(rng, open, gap, tier, rules < 3 ? 0 : armed(tier, late))
     const boss = chief(w), major = boss?.rank === 'major'
-    const beat = threats[rng.int(0, Math.min(threats.length - 1, 1 + w))]
+    const beat = deck[rng.int(0, Math.min(deck.length - 1, 1 + w))]
     // Reserve enough ordinary infantry that a new mix of costly elites never reduces the headcount.
     // At high waves headcount grows logarithmically while individual strength keeps increasing.
     const target = Math.floor((140 + 44 * Math.min(w, 40) + 92 * Math.log2(1 + w / 10)) * scale)
@@ -159,7 +189,7 @@ export function endless(options: EndlessOptions): SiegeDef {
     const ordersNow = orders?.(w) ?? []
     const reserved = ordersNow.reduce((n, o) => n + o.blocks.reduce((sum, unit) => sum + unit[1], 0), 0)
     const budget = (target - reserved) * .91
-    const groups = compose(s, beat, budget * (major ? .74 : 1), false, tier, late, false)
+    const groups = compose(s, beat, budget * (major ? .74 : 1) * (rules < 3 ? 1 : heft(beat, late)), false, tier, late, false)
     if (major) s.mass('legion', budget / 14, 3, 18, { cover: 'shields', files: 10 }).mass('rider', budget / 35, 6, 16, { files: 5 })
     if (w >= 15) s.mass('acolyte', budget * .025, 13, 25, { cover: 'ward', files: 10 })
     dispatchOrders(groups, ordersNow)
@@ -171,10 +201,11 @@ export function endless(options: EndlessOptions): SiegeDef {
     cache.set(w, groups)
     return groups
   }
+  const raid = (w: number) => { const tier = rank(w); return raided(tier, w) && !chief(w) ? foray(new Rng(seed * 331 + Math.imul(w, 50993)), (150 + 46 * Math.min(w, 40)) * scale * BAND[tier], tier, gap) : [] }
   return {
     id: 2000 + seed, tier: 2, map, title: T('无尽守城', 'Endless siege'), endless: true,
-    waves: [], loop, chief, orders, gap, prep: 30, gold: 600, callRate: 2,
-    power: w => (1 + w * .021 + Math.max(0, w - 24) ** 1.55 * .012) * scale,
+    waves: [], loop, chief, orders, ...(rules < 3 ? {} : { raid }), gap, prep: 30, gold: 600, callRate: 2,
+    power: w => (1 + w * .021 + Math.max(0, w - 24) ** 1.55 * .012) * scale * growth(w),
     bounty: () => .94, waveGold: w => 30 + Math.min(w, 50) * 6,
     bite: w => .95 / (1 + .035 * Math.min(50, Math.max(0, w - 24))),
     open: [...BUILDS], walls: [...WALLS], mines: [...MINES], studies: () => true,

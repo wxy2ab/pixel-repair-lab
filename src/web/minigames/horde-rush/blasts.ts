@@ -2,13 +2,14 @@
 // something. Arrows fly as little models; fire, smoke, sparks and splinters come from vfx.ts, light on the ground and lightning
 // from fx.ts.
 import * as THREE from 'three'
-import { Batch } from './batch'
+import { Batch, toy } from './batch'
 import type { Shot } from './combat'
 import type { CrowdView } from './crowdview'
 import type { Battle, Fx as Event } from './engine'
-import { DANGER, DOT, FIRE, FROST, GLOW, PUFF, RAYS, SHOCK, STAR, STORM, STREAK, rgb, type Fx } from './fx'
+import { CHIP, DANGER, DOT, FIRE, FROST, GLOW, PUFF, RAYS, SHOCK, STAR, STORM, STREAK, rgb, type Fx } from './fx'
 import type { Land } from './land'
 import { PROP, propMaterial } from './style'
+import { COMMAND_PLANS, type Command } from './tactics'
 import { planOf, type BuildKind } from './tech'
 import { TONES, stuff, type Kind, type Spray, type Tone, type Vfx } from './vfx'
 import { WALL_TONES, type Works } from './works'
@@ -16,7 +17,7 @@ import { type Omen } from './wrath'
 
 const C = {
   white: rgb('#ffffff'), gold: rgb('#ffd86b'), amber: rgb('#ffae3b'), fire: rgb('#ff7a26'), red: rgb('#ff5147'), smoke: rgb('#6d6570'), soot: rgb('#453c46'), ice: rgb('#a8ecff'), frost: rgb('#5cc8ff'),
-  violet: rgb('#b46bff'), ember: rgb('#e2441c'), deep: rgb('#2f7dff'), lilac: rgb('#e3b8ff'), core: rgb('#63e0ff'), holy: rgb('#fff1a6'), green: rgb('#7dffb0'), wood: rgb('#c98a4e'), stone: rgb('#c9ccd6'), mithril: rgb('#a6fff2'), steel: rgb('#dfe9f7'), pink: rgb('#ff8fc0'),
+  violet: rgb('#b46bff'), ember: rgb('#e2441c'), deep: rgb('#2f7dff'), lilac: rgb('#e3b8ff'), core: rgb('#63e0ff'), holy: rgb('#fff1a6'), green: rgb('#7dffb0'), leaf: rgb('#6fae45'), wood: rgb('#c98a4e'), stone: rgb('#c9ccd6'), mithril: rgb('#a6fff2'), steel: rgb('#dfe9f7'), pink: rgb('#ff8fc0'),
 }
 
 /** Tints of what the horde throws. */
@@ -33,20 +34,6 @@ const FLASH = [C.ember, C.fire, C.amber, C.gold, C.holy]
 /** Where something in flight is, from 0 where it set out to 1 where it lands. */
 type Path = (u: number) => readonly [number, number, number]
 
-/** A small shape in one colour, or with a second colour towards its front. */
-function toy(parts: [THREE.BufferGeometry, string, number?][]) {
-  const pos: number[] = [], nor: number[] = [], col: number[] = [], glow: number[] = [], tint = new THREE.Color()
-  for (const [g0, hex, light] of parts) {
-    const g = g0.index ? g0.toNonIndexed() : g0, p = g.attributes.position, n = g.attributes.normal
-    tint.set(hex)
-    for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); col.push(tint.r, tint.g, tint.b); glow.push(light ?? 0) }
-    g.dispose(); g0.dispose()
-  }
-  const out = new THREE.BufferGeometry()
-  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
-  out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); out.setAttribute('aGlow', new THREE.Float32BufferAttribute(glow, 1))
-  return out
-}
 const lay = (g: THREE.BufferGeometry, z: number) => g.rotateX(Math.PI / 2).translate(0, 0, z)
 
 export class Blasts {
@@ -228,6 +215,38 @@ export class Blasts {
       this.later(u * .22, () => this.vfx.spray('spike', 1, x + s * r * u, 0, z + c * r * u, TONES.ice, { direction: [s * (.2 + u * .75), 1, c * (.2 + u * .75)], spread: .14, size: k, colorStart: CRYSTAL }))
     }
   }
+  /** The crystal cracks, and a ring of its own light sweeps the ground around it clear. */
+  private rift(x: number, z: number, r: number, n: number) {
+    const { fx, vfx } = this, t = n > 1 ? TONES.wrath : TONES.core
+    vfx.flash(x, 4, z, r * 1.5, TONES.core)
+    fx.line([x, 26, z, x, 3, z], 2.2, t.glow, .9, .9)
+    for (let k = 0; k < 3; k++) this.later(k * .1, () => fx.ring(SHOCK, x, z, 2, r * (1 + k * .07), k ? t.glow : C.white, .7, 1))
+    fx.ring(GLOW, x, z, r * .4, r * 1.15, t.glow, .8, .9, 1)
+    fx.ring(RAYS, x, z, 0, r, t.glow, 1.1, .9, 1)
+    vfx.roll(36, x, z, 3, r * 2.1, 1.9, t)
+    for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, s = Math.sin(a), c = Math.cos(a); vfx.spray('shard', 2, x + s * 1.2, 4, z + c * 1.2, TONES.ice, { direction: [s, .45, c], spread: .3, speed: [9, 19], size: [.6, 1.3] }) }
+    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + Math.random() * .6, d = r * (.6 + Math.random() * .35); this.lightning([x, 4.2, z, x + Math.sin(a) * d * .5, 2.4, z + Math.cos(a) * d * .5, x + Math.sin(a) * d, .2, z + Math.cos(a) * d], t.glow, .2) }
+    vfx.spray('spark', 40, x, 4.2, z, t, { ...FLAT, speed: [10, 22] })
+    this.shake(1.1, x, z)
+  }
+  /** The player gives a command. */
+  private order(k: Command, x: number, z: number, r: number) {
+    const { fx, vfx, works, soil } = this, tint = rgb(COMMAND_PLANS[k].tint)
+    if (k === 'focus') {
+      fx.ring(SHOCK, x, z, r * 2.4, r, tint, .35, .95); this.later(.3, () => fx.ring(RAYS, x, z, 0, r, tint, .6, .9, 1))
+      for (const o of this.battle.buildings) if (o.tower && o.raise <= 0 && Math.hypot(o.x - x, o.z - z) < o.tower.range) { fx.line([o.x, works.top(o.id) * .85, o.z, x, 1.2, z], .15, tint, .45); works.pop(o.x, o.z) }
+      vfx.spray('spark', 16, x, .6, z, TONES.fire, { ...UP, spread: .8, speed: [5, 11] })
+    } else if (k === 'drums') {
+      for (let i = 0; i < 5; i++) this.later(i * .2, () => { fx.ring(SHOCK, x, z, 2, 34, tint, .95, .6); this.shake(.1, x, z) })
+      vfx.spray('mote', 26, x, 2.2, z, TONES.fire, { ...UP, spread: .9, speed: [5, 11] })
+    } else {
+      vfx.roll(18, x, z, r * .5, r * 2.3, 1.3, soil)
+      vfx.spray('chunk', 20, x, .2, z, soil, { ...UP, spread: .7, speed: [6, 12], size: [.16, .36] })
+      fx.ring(SHOCK, x, z, .4, r * 1.7, tint, .5, .95); fx.ring(RAYS, x, z, 0, r * 1.2, tint, .8, .8, 1)
+      this.land.scorch(x, z, r * .8, .5)
+      this.shake(.3, x, z)
+    }
+  }
   /** Dust along the foot of a square building, driven outwards. */
   private skirt(x: number, z: number, half: number, n: number, speed: number, size: number, t: Tone) {
     for (let i = 0; i < n; i++) {
@@ -268,6 +287,28 @@ export class Blasts {
         if (n >= 4) this.column(x, z, { ...TONES.holy, glow: c }, n === 5 ? 1.25 : .8)
         break
       }
+      case 'horn': fx.ring(SHOCK, x, z, 1, 14, C.gold, .9, .8); fx.ring(RAYS, x, z, 0, 5, C.gold, .9, .8, 1); vfx.spray('mote', 14, x, 3, z, TONES.holy, { ...UP, spread: .9, speed: [4, 9] }); break
+      case 'purse': fx.ring(RAYS, x, z, 0, 4.4, C.gold, .8, .9, 1); vfx.spray('glint', 12 + Math.min(18, (e.n ?? 0) / 4), x, 3.2, z, TONES.holy, { ...UP, spread: .8, speed: [6, 12], lifetime: [.7, 1.2] }); break
+      case 'order': this.order(e.kind as Command, x, z, e.r ?? 3); break
+      case 'flag': fx.ring(SHOCK, x, z, .3, 2.8, C.core, .45, .9); this.skirt(x, z, .3, 10, 2.4, .7, soil); break
+      case 'raid': fx.ring(SHOCK, x, z, 1, 11, C.red, .9, .95); this.later(.25, () => fx.ring(SHOCK, x, z, 1, 11, C.red, .9, .8)); vfx.spray('smoke', 9, x, .6, z, TONES.wrath, { ...UP, spread: .6, speed: [3, 7] }); vfx.spray('ember', 20, x, .8, z, TONES.wrath, { ...UP, spread: .7, speed: [6, 13] }); break
+      case 'rift': this.rift(x, z, e.r ?? 16, e.n ?? 1); break
+      case 'spring': {
+        const r = e.r ?? 3
+        fx.ring(SHOCK, x, z, .5, r * 1.9, C.green, .45, .95)
+        for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28, d = Math.random() * r, s = Math.sin(a), c = Math.cos(a); fx.puff(CHIP, x + s * d, .4 + Math.random(), z + c * d, i % 3 ? C.leaf : C.green, { life: .9, size: .14 + Math.random() * .1, vx: s * 4, vy: 4 + Math.random() * 4, vz: c * 4, g: 11, spin: 9 }) }
+        break
+      }
+      case 'ambush': {
+        const r = e.r ?? 3
+        vfx.flash(x, 1.2, z, r * 1.6, TONES.mint)
+        fx.ring(SHOCK, x, z, .4, r * 2, C.green, .5, 1); fx.ring(RAYS, x, z, 0, r * 1.5, C.gold, .6, .8, 1)
+        fx.puff(STAR, x, 2.6, z, C.gold, { life: .5, size: 1.5, grow: 1.4 })
+        vfx.spray('spark', 16, x, 1.2, z, TONES.holy, { ...FLAT, speed: [6, 13] })
+        this.shake(.2, x, z)
+        break
+      }
+      case 'disband': vfx.roll(9, x, z, (e.r ?? 2) * .4, (e.r ?? 2) * 1.5, .8, soil); break
       case 'study': fx.ring(RAYS, x, z, 0, 3.4, C.lilac, .8, .8, 1); vfx.spray('mote', 10, x, 1.4, z, TONES.arcane, { ...UP, speed: [2, 5] }); break
       case 'learnt': { const core = e.kind!.startsWith('core'); this.column(x, z, core ? TONES.core : TONES.arcane, core ? 1.6 : .8); break }
       case 'shoot':

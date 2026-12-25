@@ -1,7 +1,7 @@
 // Marching blocks. A block follows a route with its front rank's middle; every other rank follows the track the front left
 // behind, so ranks and files bend round corners like a train. Whatever scatters a block, its slots pull it straight again.
 import { TOUCH_BOX, TOUCH_WALL, type Crowd } from './crowd'
-import { nearestOn, type FlowField, type Ground, type Route } from './ground'
+import { dist, nearestOn, type FlowField, type Ground, type Route } from './ground'
 import type { Chief } from './levels'
 import { clamp } from './rng'
 import type { Cover, Side, UnitDef } from './types'
@@ -74,7 +74,6 @@ export interface Squad {
   version: number
   entry: number
   dirty: boolean
-  engaged: boolean
   wave: number
   chief?: Chief
   home: number
@@ -83,8 +82,11 @@ export interface Squad {
   back: number
   /** Everyone for himself: the last sprint at the core, or a block that lost its way. */
   rush: boolean
+  /** The horde's: the goal of that sprint. The defenders': where they were `rest` seconds ago on their way home. */
   goalX: number
   goalZ: number
+  rest: number
+  /** The horde's: seconds without any headway. The defenders': how long they have waited for others on their way home, and below 0 how long they still push through them. */
   stuck: number
   /** The defenders' orders: the block it is after, and when to think again. */
   target: number
@@ -98,6 +100,46 @@ export interface Squad {
   /** The block that keeps it waiting, and for how long its people have been far from their places. */
   held: number
   lost: number
+  /** Only blocks that follow the same orders close up into one. `wing` is the side it swings round, and `lurks` means that it lies in ambush. */
+  tie: string
+  wing: number
+  lurks: boolean
+  /** The horde's: a band that came in between the waves. */
+  raider: boolean
+  /** Militia: seconds until they slip away again. Everybody else has 0. */
+  levy: number
+  /** On the battle's clock: when it last traded blows, and until when no ambush can confuse it again. */
+  fray: number
+  dazed: number
+  /** The same as `fray`, but only for blows from troops that keep formation. */
+  pin: number
+  /** Until when an ambush has it in such confusion that it has no front any more. */
+  upset: number
+  /** The defenders' blocks: which block they are striking, from which side they came at it, and when they last did. */
+  foeId: number
+  foeSide: number
+  foeT: number
+}
+
+/** Seconds that defenders on their way home wait behind others, and then for how long they push through. */
+const PATIENCE = { wait: 5, push: 3 }
+
+/** Turns a body towards a direction. */
+function look({ hd, stare }: Crowd, i: number, dx: number, dz: number, dt: number) {
+  let a = Math.atan2(dx, dz) - hd[i]
+  if (a > Math.PI) a -= Math.PI * 2
+  else if (a < -Math.PI) a += Math.PI * 2
+  hd[i] += a * Math.min(1, dt * 6)
+  stare[i] = 1
+}
+/** Bends a body's speed towards the one it wants, which is `most` at most, by no more than `grip`. */
+function drive({ vx, vz }: Crowd, i: number, wx: number, wz: number, most: number, grip: number) {
+  const m = dist(wx, wz)
+  if (m > most) { wx *= most / m; wz *= most / m }
+  let dx = wx - vx[i], dz = wz - vz[i]
+  const n = dist(dx, dz)
+  if (n > grip) { dx *= grip / n; dz *= grip / n }
+  vx[i] += dx; vz[i] += dz
 }
 
 export class Squads {
@@ -112,13 +154,14 @@ export class Squads {
   constructor(private crowd: Crowd, private ground: Ground) {}
 
   make(def: UnitDef, x: number, z: number, dx: number, dz: number, route: Route, files: number, o: Partial<Squad> = {}): Squad {
-    const l = Math.hypot(dx, dz) || 1
+    const l = dist(dx, dz) || 1
     const q: Squad = {
       id: this.seq++, side: def.side, air: !!def.air, layer: def.side + (def.air ? 2 : 0), def, slots: [], files, rows: 0, count: 0, full: files, slim: 0,
       gapF: def.gapF, gapR: def.gapR, hw: 0, len: 0, x, z, dx: dx / l, dz: dz / l, v: 0, speed: def.speed, slow: 1, route, ri: 0,
       trail: new Float32Array(TRAIL * 2), head: 0, acc: 0, lane: 0, off: 0, left: 6, right: 6, lag: 0, limit: 1e9, aimOff: 0, yields: false, leaning: 0, caught: 0, faceX: 0, faceZ: 0, atWall: 0, wait: 0, wide: 0,
       cover: null, vehicle: -1, vehicleGen: 0, split: 0, lead: 0, rem: 1e6, mode: 'march', barge: false, version: this.ground.version, entry: 0,
-      dirty: false, engaged: false, wave: 0, home: -1, age: 0, back: 0, rush: false, goalX: 0, goalZ: 0, stuck: 0, target: 0, think: 0, near: false, hitD: 0, hitL: 0, over: 0, enter: false, held: 0, lost: 0, ...o,
+      dirty: false, wave: 0, home: -1, age: 0, back: 0, rush: false, goalX: 0, goalZ: 0, rest: 0, stuck: 0, target: 0, think: 0, near: false, hitD: 0, hitL: 0, over: 0, enter: false, held: 0, lost: 0,
+      tie: '', wing: 0, lurks: false, raider: false, levy: 0, fray: -9, pin: -9, dazed: 0, upset: 0, foeId: 0, foeSide: 0, foeT: -9, ...o,
     }
     this.layTrail(q)
     this.list.push(q)
@@ -159,6 +202,15 @@ export class Squads {
   place(q: Squad, d: number, lat: number) {
     this.at(q, d)
     return { x: this.ox + q.dz * (q.off + lat), z: this.oz - q.dx * (q.off + lat) }
+  }
+
+  /** The way a block looks `d` metres behind its front, bends in the road included. */
+  heading(q: Squad, d: number) {
+    this.at(q, Math.max(0, d - .8))
+    const ax = this.ox, az = this.oz
+    this.at(q, d + .8)
+    const dx = ax - this.ox, dz = az - this.oz, l = dist(dx, dz) || 1
+    return { x: dx / l, z: dz / l }
   }
 
   private side(q: Squad, f: number) {
@@ -278,9 +330,9 @@ export class Squads {
     mx /= all.length; mz /= all.length
     // Stragglers do not pull the whole block their way.
     let n = 0, sx = 0, sz = 0
-    for (const e of all) if (Math.hypot(c.x[e.i] - mx, c.z[e.i] - mz) < 9) { n++; sx += c.x[e.i]; sz += c.z[e.i] }
+    for (const e of all) if (dist(c.x[e.i] - mx, c.z[e.i] - mz) < 9) { n++; sx += c.x[e.i]; sz += c.z[e.i] }
     if (n) { mx = sx / n; mz = sz / n }
-    const l = Math.hypot(dx, dz) || 1
+    const l = dist(dx, dz) || 1
     dx /= l; dz /= l
     for (const e of all) { const rx = c.x[e.i] - mx, rz = c.z[e.i] - mz; e.a = rx * dx + rz * dz; e.l = rx * dz - rz * dx }
     all.sort((a, b) => b.a - a.a)
@@ -301,6 +353,14 @@ export class Squads {
     q.lost = 0
     this.layTrail(q)
   }
+  /** Parts a block down the middle: its right half falls in as a block of its own, as deep as the files allow. */
+  part(q: Squad, files: number, o: Partial<Squad> = {}): Squad {
+    const c = this.crowd, nx = q.dz, nz = -q.dx, lat = (i: number) => (c.x[i] - q.x) * nx + (c.z[i] - q.z) * nz
+    const all = q.slots.filter(i => i >= 0).sort((a, b) => lat(a) - lat(b)), n = this.make(q.def, q.x, q.z, q.dx, q.dz, q.route, files, { home: q.home, mode: q.mode, speed: q.speed, full: files, tie: q.tie, ...o })
+    for (const i of all.slice(all.length >> 1)) { this.leave(i); this.join(n, i) }
+    for (const k of [q, n]) { k.full = files; this.rally(k, k.dx, k.dz, files) }
+    return n
+  }
   /** Moves a block's track under the block itself when it has been marching to one side of it. */
   centreOn(q: Squad) {
     if (Math.abs(q.off) < .05) { q.off = q.lane = 0; return }
@@ -310,7 +370,7 @@ export class Squads {
       this.at(q, d - .4)
       const ax = this.ox, az = this.oz
       this.at(q, d + .4)
-      const tx = ax - this.ox, tz = az - this.oz, l = Math.hypot(tx, tz) || 1
+      const tx = ax - this.ox, tz = az - this.oz, l = dist(tx, tz) || 1
       this.at(q, d)
       t.push(this.ox + tz / l * q.off, this.oz - tx / l * q.off)
     }
@@ -338,8 +398,8 @@ export class Squads {
       const moving = q.mode === 'march' || q.mode === 'charge'
       if (moving) this.advance(q, dt)
       else q.v = 0
-      // Held up for good, or cut off from its front: the block closes up where it stands and starts again from there.
-      if (q.side && moving && !q.near) { q.lost = q.lag > 1.6 ? q.lost + dt : Math.max(0, q.lost - dt); if (q.lost > 1.2) { this.rally(q, q.dx, q.dz); q.think = 0 } }
+      // Held up for good, or cut off from its front: the block closes up where it stands and starts again from there. A front that waits in vain for a tail caught among others does so as well, only later.
+      if (q.side && moving && !q.near) { q.lost = q.lag > 1.6 ? q.lost + dt : q.lag > 1.1 && q.v < .05 ? q.lost + dt * .4 : Math.max(0, q.lost - dt); if (q.lost > 1.2) { this.rally(q, q.dx, q.dz); q.think = 0 } }
       if ((this.tick + q.id) % 6 === 0) this.fit(q, dt * 6)
       q.aimOff = clamp(q.lane, Math.min(0, q.hw - q.left), Math.max(0, q.right - q.hw))
       if (!q.yields) q.off += clamp(q.aimOff - q.off, -2 * dt, 2 * dt)
@@ -358,12 +418,12 @@ export class Squads {
     if (q.v <= .001) return
     const f = Math.min(route.n - 1, q.ri + 2.4), i = Math.min(route.n - 1, f | 0), j = Math.min(route.n - 1, i + 1), k = f - i
     let tx = route.x[i] + (route.x[j] - route.x[i]) * k - q.x, tz = route.z[i] + (route.z[j] - route.z[i]) * k - q.z
-    const l = Math.hypot(tx, tz)
+    const l = dist(tx, tz)
     if (l > .05) {
       tx /= l; tz /= l
       const turn = Math.min(1, dt * 5)
       q.dx += (tx - q.dx) * turn; q.dz += (tz - q.dz) * turn
-      const m = Math.hypot(q.dx, q.dz) || 1
+      const m = dist(q.dx, q.dz) || 1
       q.dx /= m; q.dz /= m
     }
     const step = q.v * dt
@@ -386,7 +446,7 @@ export class Squads {
   private squareUp(q: Squad, dt: number) {
     const turn = Math.min(1, dt * 2.5), t = q.trail
     q.dx += (q.faceX - q.dx) * turn; q.dz += (q.faceZ - q.dz) * turn
-    const m = Math.hypot(q.dx, q.dz) || 1
+    const m = dist(q.dx, q.dz) || 1
     q.dx /= m; q.dz /= m
     for (let k = 0; k < 32; k++) {
       const a = ((q.head + k) % TRAIL) * 2, d = q.acc + k * STEP
@@ -425,7 +485,7 @@ export class Squads {
       const i = Math.round(q.ri + ahead)
       if (i < 1 || i >= route.n - 1 || ahead > wall + 1) continue
       let dx = route.x[i + 1] - route.x[i - 1], dz = route.z[i + 1] - route.z[i - 1]
-      const l = Math.hypot(dx, dz)
+      const l = dist(dx, dz)
       if (l < .1 || !g.inside(route.x[i], route.z[i])) continue
       dx /= l; dz /= l
       left = Math.min(left, this.reach(route.x[i], route.z[i], -dz, dx, q))
@@ -489,6 +549,12 @@ export class Squads {
       // Whoever gives way waits as well: that is how a ring of blocks which all wait for one another is found out.
       q.held = room < 1 ? blocker!.id : q.limit < 1 ? first!.id : 0
       q.limit = Math.min(q.limit, room)
+      // Defenders on their way home do not wait for one another for ever: whoever has stood long enough shoulders his way through for a moment.
+      if (q.side && q.mode === 'march') {
+        if (q.stuck >= 0) q.stuck = q.held && q.v < .3 ? q.stuck + dt : Math.max(0, q.stuck - dt)
+        if (q.stuck > PATIENCE.wait) q.stuck = -PATIENCE.push
+        if (q.stuck < 0) { q.stuck = Math.min(0, q.stuck + dt); q.limit = q.speed * .6; q.held = 0; q.yields = false; continue }
+      }
       if (blocker && blocker.v < q.speed * .75) {
         q.wait += dt
         if (blocker.leaning) stuck = blocker
@@ -516,7 +582,7 @@ export class Squads {
       this.at(q, d - .5)
       const ax = this.ox, az = this.oz
       this.at(q, d + .5)
-      const tx = ax - this.ox, tz = az - this.oz, l = Math.hypot(tx, tz) || 1, nx = tz / l, nz = -tx / l
+      const tx = ax - this.ox, tz = az - this.oz, l = dist(tx, tz) || 1, nx = tz / l, nz = -tx / l
       const x = ax + nx * q.off, z = az + nz * q.off
       if (z < .5) return true
       if (this.reach(x, z, -nx, -nz, q) < hw - .5 || this.reach(x, z, nx, nz, q) < hw - .5) return false
@@ -543,7 +609,7 @@ export class Squads {
   /** Where a spot lies as seen from a block's road: how far ahead of the block, and how far to one side of the road. Nothing if it is beside no part of the road ahead. */
   seenFrom(q: Squad, x: number, z: number) {
     const { route: r } = q, i = nearestOn(r, x, z, q.ri - 1, q.ri + 40).index, a = Math.max(0, i - 1), b = Math.min(r.n - 1, i + 1)
-    const dx = r.x[b] - r.x[a], dz = r.z[b] - r.z[a], l = Math.hypot(dx, dz) || 1, rx = x - r.x[i], rz = z - r.z[i]
+    const dx = r.x[b] - r.x[a], dz = r.z[b] - r.z[a], l = dist(dx, dz) || 1, rx = x - r.x[i], rz = z - r.z[i]
     const along = (rx * dx + rz * dz) / l
     return Math.abs(along) > 1.5 ? null : { ahead: i + along - q.ri, lat: (rx * dz - rz * dx) / l, dx: dx / l, dz: dz / l }
   }
@@ -615,7 +681,7 @@ export class Squads {
 
   private steer(q: Squad, dt: number, field: FlowField | null) {
     const c = this.crowd, g = this.ground
-    const { x, z, vx, vz, speed, slowT, slowK, stunT, foe, press, aim, big, barge, touch, touchId, hd, pace, stare } = c
+    const { x, z, speed, slowT, slowK, stunT, foe, press, aim, big, barge, touch, touchId, pace, stare } = c
     let lag = 0, lagN = 0, slow = 0, slowN = 0, leaning = 0, caught = 0, wall = -1
     const still = q.mode === 'muster' || q.v < .3
     const { files, rows, slots, gapR, off, v } = q
@@ -626,12 +692,17 @@ export class Squads {
       const k = stunT[i] > 0 ? 0 : slowT[i] > 0 ? slowK[i] : 1
       barge[i] = q.barge ? 1 : 0
       stare[i] = 0
-      if (q.leaning) look(i, q.dx, q.dz)
+      if (q.leaning) look(c, i, q.dx, q.dz, dt)
       lag = (sx - x[i]) * q.dx + (sz - z[i]) * q.dz
       lagN = 1; slow = k; slowN = 1
       if (touch[i] === TOUCH_WALL) { leaning = 1; caught = lag; wall = touchId[i] }
-      if (q.rush) storm(i, speed[i] * k, 9)
-      else drive(i, q.dx * v + (sx - x[i]) * 3, q.dz * v + (sz - z[i]) * 3, speed[i] * k * 1.5, 9)
+      const top = speed[i] * k
+      let wx = q.dx * v + (sx - x[i]) * 3, wz = q.dz * v + (sz - z[i]) * 3
+      if (q.rush) {
+        const to = this.way(q, i, field), dx = to < 0 ? q.goalX - x[i] : (to % g.w) + .5 - x[i], dz = to < 0 ? q.goalZ - z[i] : Math.floor(to / g.w) + .5 - z[i], m = dist(dx, dz) || 1
+        wx = dx / m * top; wz = dz / m * top
+      }
+      drive(c, i, wx, wz, q.rush ? top : top * 1.5, 9 * dt)
     }
     for (let r = 0; r < rows; r++) {
       const d = q.lead + r * gapR
@@ -639,7 +710,7 @@ export class Squads {
       const ax = this.ox, az = this.oz
       this.at(q, d + .8)
       let tx = ax - this.ox, tz = az - this.oz
-      const l = Math.hypot(tx, tz) || 1
+      const l = dist(tx, tz) || 1
       tx /= l; tz /= l
       this.at(q, d)
       const mx = this.ox, mz = this.oz
@@ -657,32 +728,36 @@ export class Squads {
           if (touch[i] === TOUCH_WALL) { leaning++; if (along >= caught) { caught = along; wall = touchId[i] } }
         }
         barge[i] = q.barge && big[i] ? 1 : 0
-        const top = speed[i] * k
-        if (foe[i] >= 0 && press[i] > 0) { const s = big[i] ? .45 : .25; drive(i, tx * top * s, tz * top * s, top, 40); continue }
-        if (q.rush) { storm(i, top, 20); continue }
-        const a = aim[i]
-        if (a >= 0) {
-          const dx = x[a] - x[i], dz = z[a] - z[i], m = Math.hypot(dx, dz) || 1
-          drive(i, dx / m * top * 1.3, dz / m * top * 1.3, top * 1.3, 30)
-          continue
-        }
-        const e2 = ex * ex + ez * ez
-        if (e2 < 5 && (q.leaning || still && pace[i] < .8)) {
+        // This runs for thousands of bodies thirty times a second, so what each of them wants stays in plain variables until the one call at the end.
+        const top = speed[i] * k, a = aim[i]
+        let wx = 0, wz = 0, most = top, grip = 20
+        if (foe[i] >= 0 && press[i] > 0) { const s = big[i] ? .45 : .25; wx = tx * top * s; wz = tz * top * s; grip = 40 }
+        else if (q.rush) {
+          // Straight at the core, or along the way everyone runs when that is still far.
+          const to = this.way(q, i, field), dx = to < 0 ? q.goalX - x[i] : (to % g.w) + .5 - x[i], dz = to < 0 ? q.goalZ - z[i] : Math.floor(to / g.w) + .5 - z[i], m = dist(dx, dz) || 1
+          wx = dx / m * top; wz = dz / m * top
+        } else if (a >= 0) {
+          const dx = x[a] - x[i], dz = z[a] - z[i], m = dist(dx, dz) || 1
+          most = top * 1.3; grip = 30
+          wx = dx / m * most; wz = dz / m * most
+        } else {
+          const e2 = ex * ex + ez * ez
           // Standing in the ranks, on parade or up against a wall, everybody looks the same way.
-          look(i, tx, tz)
-        }
-        if ((e2 > 22 || (e2 > 1.2 && touch[i] === TOUCH_BOX)) && along > 0 && field && !q.air && z[i] > .5) {
-          // Far from its place: it runs along the way everyone runs instead of straight at a rock.
-          let n1 = field.next[g.cell(x[i], z[i])]
-          // Pushed right up against the water there is no way marked: first back to where one is.
-          if (n1 < 0) n1 = field.nearest(x[i], z[i])
-          const n2 = n1 >= 0 ? field.next[n1] : -1, n3 = n2 >= 0 ? field.next[n2] : -1
-          if (n3 >= 0) {
-            const dx = (n3 % g.w) + .5 - x[i], dz = Math.floor(n3 / g.w) + .5 - z[i], m = Math.hypot(dx, dz)
-            if (m > .3) { drive(i, dx / m * top * 1.4, dz / m * top * 1.4, top * 1.4, 24); continue }
+          if (e2 < 5 && (q.leaning || still && pace[i] < .8)) look(c, i, tx, tz, dt)
+          wx = tx * v + ex * 3.4; wz = tz * v + ez * 3.4; most = top * 1.5; grip = big[i] ? 9 : 28
+          if ((e2 > 22 || (e2 > 1.2 && touch[i] === TOUCH_BOX)) && along > 0 && field && !q.air && z[i] > .5) {
+            // Far from its place: it runs along the way everyone runs instead of straight at a rock.
+            let n1 = field.next[g.cell(x[i], z[i])]
+            // Pushed right up against the water there is no way marked: first back to where one is.
+            if (n1 < 0) n1 = field.nearest(x[i], z[i], g.occ)
+            const n2 = n1 >= 0 ? field.next[n1] : -1, n3 = n2 >= 0 ? field.next[n2] : -1
+            if (n3 >= 0) {
+              const dx = (n3 % g.w) + .5 - x[i], dz = Math.floor(n3 / g.w) + .5 - z[i], m = dist(dx, dz)
+              if (m > .3) { most = top * 1.4; grip = 24; wx = dx / m * most; wz = dz / m * most }
+            }
           }
         }
-        drive(i, tx * v + ex * 3.4, tz * v + ez * 3.4, top * 1.5, big[i] ? 9 : 28)
+        drive(c, i, wx, wz, most, grip * dt)
       }
     }
     q.leaning = leaning
@@ -695,36 +770,21 @@ export class Squads {
     }
     q.lag = lagN ? lag / lagN : 0
     q.slow = slowN ? slow / slowN : 1
-
-    /** Straight at the core, or along the way everyone runs when that is still far. */
-    function storm(i: number, top: number, grip: number) {
-      let dx = q.goalX - x[i], dz = q.goalZ - z[i]
-      if (dx * dx + dz * dz > 120 && field && !q.air) {
-        const n1 = field.next[g.cell(x[i], z[i])]
-        // Where rock and water leave no way under its feet it first goes back to where there is one.
-        const to = n1 >= 0 ? field.next[n1] : field.nearest(x[i], z[i])
-        if (to >= 0) { dx = (to % g.w) + .5 - x[i]; dz = Math.floor(to / g.w) + .5 - z[i] }
-      }
-      const m = Math.hypot(dx, dz) || 1
-      drive(i, dx / m * top, dz / m * top, top, grip)
-    }
-    function look(i: number, dx: number, dz: number) {
-      let a = Math.atan2(dx, dz) - hd[i]
-      if (a > Math.PI) a -= Math.PI * 2
-      else if (a < -Math.PI) a += Math.PI * 2
-      hd[i] += a * Math.min(1, dt * 6)
-      stare[i] = 1
-    }
-    function drive(i: number, wx: number, wz: number, top: number, grip: number) {
-      const m = Math.hypot(wx, wz)
-      if (m > top) { const k = top / m; wx *= k; wz *= k }
-      let dx = wx - vx[i], dz = wz - vz[i]
-      const n = Math.hypot(dx, dz), max = grip * dt
-      if (n > max) { dx *= max / n; dz *= max / n }
-      vx[i] += dx; vz[i] += dz
-    }
+  }
+  /** The cell somebody who storms the core runs to next, or -1 when it is near enough to run straight at it. */
+  private way(q: Squad, i: number, field: FlowField | null): number {
+    const { x, z } = this.crowd, dx = q.goalX - x[i], dz = q.goalZ - z[i]
+    if (dx * dx + dz * dz <= 120 || !field || q.air) return -1
+    const next = field.next[this.ground.cell(x[i], z[i])]
+    // Where rock and water leave no way under its feet it first goes back to where there is one.
+    return next >= 0 ? field.next[next] : field.nearest(x[i], z[i], this.ground.occ)
   }
 
+  /** Everybody in one block falls in at the back of another. */
+  pour(q: Squad, into: Squad) {
+    for (const i of q.slots) if (i >= 0) this.join(into, i)
+    q.slots.length = q.rows = q.count = 0
+  }
   /** Two thinned-out blocks of the same runners close up into one. */
   merge(max: number) {
     const list = this.list
@@ -733,14 +793,12 @@ export class Squads {
       if (q.cover || q.vehicle >= 0 || q.count >= q.full * 4 || q.def.big || q.age < 3) continue
       for (let b = 0; b < list.length; b++) {
         const o = list[b]
-        if (o === q || o.side !== q.side || o.def !== q.def || o.cover || o.vehicle >= 0 || o.mode !== q.mode || o.home !== q.home && (q.mode !== 'charge' && q.side === 1) || o.enter !== q.enter) continue
+        if (o === q || o.side !== q.side || o.def !== q.def || o.cover || o.vehicle >= 0 || o.mode !== q.mode || o.home !== q.home && (q.mode !== 'charge' && q.side === 1) || o.enter !== q.enter || o.tie !== q.tie || o.raider !== q.raider) continue
         if (o.count + q.count > max || o.count + q.count > o.files * 12 || o.rem > q.rem || (o.rem === q.rem && o.id > q.id)) continue
         this.at(o, o.len)
         const rx = q.x - this.ox, rz = q.z - this.oz
         if (rx * rx + rz * rz > 16 || o.dx * q.dx + o.dz * q.dz < .5) continue
-        for (const i of q.slots) if (i >= 0) this.join(o, i)
-        q.slots = []
-        q.count = 0
+        this.pour(q, o)
         this.remove(q)
         a--
         break

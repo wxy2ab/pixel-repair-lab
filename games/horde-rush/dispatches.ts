@@ -20,7 +20,7 @@ export const dispatches: Dispatch[] = [
   [
     t('岚带空车走东道，你护着乡亲们走西道。两路追兵却同时出现在岔口。', 'Lan takes empty carts east while you escort the families west. Pursuers arrive at the fork from both roads.'),
     t('两支队伍都带着同样的盾纹。盾背刻了一道弧线，恰好合上那块黑玻璃。', 'Each troop carries the same shield. A notch in its back fits the black glass exactly.'),
-    t('守两条路的交汇处。让英雄埋雷破阵，在大学研究新塔，在工坊提高伤害。', 'Hold the junction. Have your hero lay mines. Unlock towers at the university and improve damage at the workshop.'),
+    t('守两条路的交汇处。让英雄埋雷，在工坊提高伤害。长枪阵正面难啃，去大学学会包抄，从侧面打。', 'Hold the junction. Have your hero lay mines and improve damage at the workshop. A wall of pikes is deadly head on, so learn to flank at the university.'),
   ],
   [
     t('石门营的炉火未灭，营里却只剩满地黑砂。远处传来木槌拖过石阶的声音。', 'The forge at Stonegate is still hot. Black grit covers the abandoned camp. A maul scrapes down the steps.'),
@@ -35,12 +35,12 @@ export const dispatches: Dispatch[] = [
   [
     t('山谷的渡工见到你的旗就砍断缆绳。“他们总跟着亮灯的船过来！”', 'The ferryman cuts the rope when he sees your flag. “They follow any boat that shows a light!”'),
     t('你让人盖住船灯。最后一队追兵在空渡口兜起圈来。', 'You cover the lamps. The last pursuers circle the empty landing.'),
-    t('守住两座斜桥。用勇士破盾阵，留一座魔法塔对付护罩。', 'Defend both crossings. Send warriors against the shields and keep a magic tower ready for wards.'),
+    t('守住两座斜桥。用勇士破盾阵，用魔法塔打护罩。奇袭队会钻林间小路，核心旁留一座守塔的兵营。老兵都会包抄了，不用再去大学学。', 'Send warriors against shields and magic against wards. Raiders slip in through the woods: keep a camp on hold by the core. Your veterans know how to flank by now.'),
   ],
   [
     t('岚藏在路边，看见投斧手在没人的弯道上排好队。伏兵在等一队不曾出发的粮车。', 'From the verge Lan spots axe throwers lined up at an empty bend. They are waiting for a grain cart that never left.'),
     t('斧柄上的刻痕是今晚的送粮时辰。消息是在烽塔里写下的。', 'A notch on an axe haft marks tonight’s delivery time. The dispatch was written inside the signal tower.'),
-    t('拦住快骑和投斧手。补兵点离封锁线远些，免得出营就挨飞斧。', 'Stop riders and axe throwers. Set barracks well back so recruits can form ranks before the axes arrive.'),
+    t('拦住快骑和投斧手。弯道两侧好藏人：学会伏击，等他们整队跑过去再从背后杀出，飞斧就来不及出手。', 'Stop riders and axe throwers. The bend is made for an ambush: let them run past and strike from behind, before the axes fly.'),
   ],
   [
     t('山雾把每盏灯都映成两盏。只有敌人罩在蓝光里的那一列，拐弯时丝毫不迟疑。', 'The fog doubles every lamp. Only the column under a blue ward takes the bends without hesitation.'),
@@ -65,12 +65,12 @@ export const dispatches: Dispatch[] = [
   [
     t('沙湖的盐壳像一面镜子。空中的黑影沿着湖面上的亮点盘旋，车队只好扎营。', 'The salt crust mirrors the sky. Shadows circle a spot of light out on the lake, forcing the wagons to halt.'),
     t('阿禾拿毯子盖住那块盐壳。黑影竟丢了方向。', 'Ahe covers the bright salt with a blanket. The shadows lose their bearings.'),
-    t('从湖两侧拦截敌军，防空火力集中在湖心到核心的直线上。', 'Hold both shores. Concentrate anti-air fire between the middle of the lake and your core.'),
+    t('从湖两侧拦截敌军，防空火力集中在湖心到核心的直线上。老兵也会伏击了，岸边的石头和树林都藏得住人。', 'Hold both shores. Concentrate anti-air fire between the middle of the lake and your core. Your veterans know how to lie in ambush by now, and there is cover along the banks.'),
   ],
   [
     t('驼队从侧道赶来，领头的老人带着一匣旧镜片。每片背后都有同一个指印。', 'A caravan arrives from the side road. Its leader carries old mirrors with the same thumbprint on every back.'),
     t('老人认出工匠的指印。那人如今守着沙海深处的一座琉璃窑。', 'The elder knows the artisan’s print. She now tends a glass kiln deep in the dunes.'),
-    t('当心侧面入口的快骑，靠近核心多留一层截击兵力。', 'Riders attack from the flank. Keep a second line of troops near your core.'),
+    t('当心侧面入口的快骑，靠近核心多留一层截击兵力。骑兵撞上来时擂鼓，把冲锋顶回去。', 'Riders attack from the flank. Keep a second line of troops near your core and beat the drums as the charge hits it.'),
   ],
   [
     t('你用三座废塔各点一盏灯，只有中间那座装了黑玻璃。岚伏在坡后数旗。', 'You light three abandoned towers. Only the middle one carries black glass. Lan crouches behind a dune to count banners.'),
@@ -105,12 +105,12 @@ export const dispatches: Dispatch[] = [
   [
     t('岚把车队分成三列，在雪上留下同样深的车辙。你只在一列空车上点灯。', 'Lan divides the convoy into three trails of equal depth. You light a lamp on just one line of empty wagons.'),
     t('空车把先头部队引开了。可一阵闷响后，后军又调头扑向真车队。', 'The vanguard takes the bait. Then a muffled toll turns the rear guard straight toward the families.'),
-    t('三路敌军同时逼近。把兵营设在后方，方便士兵赶赴任何缺口。', 'Three roads come under attack. Keep barracks to the rear so reinforcements can reach any breach.'),
+    t('三路敌军同时逼近。把兵营设在后方，方便士兵赶赴任何缺口，来不及就放民团堵上。', 'Three roads come under attack. Keep barracks to the rear so reinforcements can reach any breach, and send militia where they come too late.'),
   ],
   [
     t('斥候刨开积雪，在山脊里找到一口倒扣的大钟。钟上连着直通关楼的铁链。', 'Scouts dig a great upturned bell out of the ridge. A chain runs all the way to the pass.'),
     t('阿禾把羊毛塞满钟腹。接下来的信号，敌军只能用眼睛看了。', 'Ahe packs the bell with wool. From now on the army has to follow what it sees.'),
-    t('巨兽接连出阵。用高伤害单体攻击锁定它们，在墙后留出第二道防线。', 'Giants march in succession. Concentrate heavy single-target fire and leave room for a second line.'),
+    t('巨兽接连出阵。集火压住领头的，让伏兵从背后砍，在墙后留出第二道防线。', 'Giants march in succession. Call focus fire on the leader, send an ambush at its back and leave room for a second line behind the wall.'),
   ],
   [
     t('你将镜片缝进黑旗，举旗向西。山口那支军团跟着转过头来，符文也在冰面上亮起。', 'You sew a pane into a black flag and turn west. A host follows. Runes light up beneath the ice.'),
@@ -175,7 +175,7 @@ export const dispatches: Dispatch[] = [
   [
     t('岩缝里传出半首童谣，另一半从山腰答回来。被冲散的两家人靠歌声找路。', 'Half a rhyme rises from the ravine. The hillside sings the rest. Two families separated in the rush are finding each other.'),
     t('孩子们唱完最后一句，一只山雀飞落在旗杆上。', 'The children finish the last line together. A finch settles on the flagpole.'),
-    t('守住窄口。把兵营移到后排，避免投斧手集中攻击出兵口。', 'Hold the pass. Place barracks to the rear so axes do not strike the recruits as they emerge.'),
+    t('守住窄口。把兵营移到后排，打法换成守塔，士兵在塔下少挨飞斧。', 'Hold the pass. Place barracks to the rear and tell them to hold: under the towers fewer soldiers fall to the axes.'),
   ],
   [
     t('渡工的筏子搁浅了。几名老人正用木桨一点点把它从泥里撬出来。', 'The ferryman has run aground. Elderly passengers lever the raft out of the mud with their paddles.'),

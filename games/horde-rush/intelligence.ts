@@ -13,8 +13,9 @@ export interface Arrival {
   cover?: CoverKind
   chief?: Group['chief']
 }
-function rows(g: Group, wave: number, gates: number, at: number): Arrival[] {
-  const when = { wave, at, gate: g.gate % gates }
+function rows(g: Group & { raid?: boolean }, wave: number, gates: number, at: number): Arrival[] {
+  // Raiders may come in beyond the gates, on a side path.
+  const when = { wave, at, gate: g.raid ? g.gate : g.gate % gates }
   const unit = { ...when, kind: g.kind, count: g.count, cover: g.cover, chief: g.chief }
   return g.vehicle ? [{ ...when, kind: g.vehicle, count: 1 }, { ...unit, cover: 'vehicle' }] : [unit]
 }
@@ -30,7 +31,8 @@ export function field(b: Battle) {
     if (q.vehicle >= 0 && b.crowd.alive[q.vehicle]) active.push({ gate, wave, kind: b.crowd.def[q.vehicle].kind as FoeKind, count: 1 })
     if (q.count > 0) active.push({ gate, wave, kind: q.def.kind as FoeKind, count: q.count, cover: q.cover?.kind, chief: q.chief })
   }
-  const waiting = b.queue.flatMap(g => rows(g, g.wave, b.map.gates.length, Math.max(0, g.due - b.clock)))
+  // Nobody knows of a raid, or of the way it will take, before the scouts have seen it.
+  const waiting = b.queue.flatMap(g => g.raid && !g.seen ? [] : rows(g, g.wave, b.map.gates.length, Math.max(0, g.due - b.clock)))
   return { active, waiting }
 }
 export function totals(rows: Arrival[]) {

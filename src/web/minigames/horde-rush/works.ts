@@ -1,14 +1,16 @@
 // What the defenders have built: towers whose heads follow the enemy, camps, labs, walls, mines and the magic core, together
 // with the outline of whatever the player is about to place.
 import * as THREE from 'three'
-import { Batch } from './batch'
+import { Batch, toy } from './batch'
 import { muzzleOf } from './combat'
 import type { Battle, Building } from './engine'
-import { CHIP, DOT, GLOW, PLOT, PUFF, RANGE, SPOT, rgb, type Fx } from './fx'
+import { CHEVRON, CHIP, DOT, GLOW, PLOT, PUFF, RANGE, SPOT, rgb, type Fx } from './fx'
+import type { Point } from './ground'
 import type { Land } from './land'
 import { courtOf, partsOf, type ModelLibrary } from './models'
 import { clamp } from './rng'
 import { PROP, propDepth, propMaterial, stillMaterial } from './style'
+import { COMMAND_PLANS, STANCE_PLANS, type Command } from './tactics'
 import { CAMPS, CAMP_PLANS, MINES, MINE_PLANS, WALLS, isCamp, isTower, planOf, type BuildKind, type Mine } from './tech'
 import { UNITS } from './units'
 import { TONES, type Vfx } from './vfx'
@@ -42,6 +44,8 @@ export class Works {
   plannedGrade = 0
   /** Where a mine is about to be laid. */
   trap: { kind: Mine; x: number; z: number; ok: boolean } | null = null
+  /** Where a command is about to be given, or the flag of a camp to be planted. */
+  sign: { kind: Command | 'flag'; x: number; z: number; r: number; ok: boolean; from?: Point } | null = null
   private views = new Map<number, View>()
   private trash: { dispose(): void }[] = []
   private solid: THREE.Material
@@ -63,6 +67,9 @@ export class Works {
   private coreRoot = new THREE.Group()
   /** Stones that circle a building, one for every rank of a skill. */
   private gems: Batch
+  /** Poles, and the cloth that flies from them, one strip behind the other. */
+  private poles: Batch
+  private cloth: Batch
 
   constructor(private battle: Battle, private lib: ModelLibrary, private land: Land, private fx: Fx, private vfx: Vfx, rim: { value: THREE.Color }) {
     this.solid = this.keep(stillMaterial(rim))
@@ -91,7 +98,9 @@ export class Works {
     this.court = part('base'); this.crystal = part('crystal'); this.ring = part('ring')
     this.group.add(this.coreRoot)
     this.gems = new Batch(lib.still('gem'), this.keep(propMaterial(rim, land.time)), PROP, 64)
-    this.group.add(this.gems.mesh)
+    const prop = this.keep(propMaterial(rim, land.time)), make = (g: THREE.BufferGeometry, cap: number) => { const b = new Batch(this.keep(g), prop, PROP, cap); this.group.add(b.mesh); return b }
+    this.poles = make(toy([[new THREE.CylinderGeometry(.07, .1, 3.4, 6).translate(0, 1.7, 0), '#8a5a34'], [new THREE.IcosahedronGeometry(.17, 0).translate(0, 3.5, 0), '#ffd86b', .5], [new THREE.CylinderGeometry(.36, .48, .18, 8).translate(0, .09, 0), '#6b6f80']]), 16)
+    this.cloth = make(toy([[new THREE.BoxGeometry(.38, 1.16, .06).translate(.19, 0, 0), '#ffffff', .2]]), 64)
   }
   private keep<T extends { dispose(): void }>(t: T) { this.trash.push(t); return t }
 
@@ -123,7 +132,7 @@ export class Works {
   draw(dt: number) {
     const { battle: b, fx, views } = this, t = fx.time.value
     for (const [id, v] of views) if (!b.byId(id)) { this.group.remove(v.root); views.delete(id); this.moved = true }
-    this.gems.begin()
+    this.gems.begin(); this.poles.begin(); this.cloth.begin()
     for (const o of b.buildings) {
       let v = views.get(o.id)
       if (!v) {
@@ -173,11 +182,52 @@ export class Works {
         if (o.post && isCamp(o.kind)) { fx.mark(SPOT, o.post.x, o.post.z, 1.1, SELECT, .8); fx.beam(o.x, .3, o.z, o.post.x, .3, o.post.z, .09, SELECT, .7, 0) }
       }
     }
+    this.signals(t, dt)
     this.gems.end()
     this.fence(dt)
     this.traps(dt)
     this.heart(dt)
     this.preview()
+    this.poles.end(); this.cloth.end()
+  }
+
+  /** A flag in the wind: every strip of its cloth swings a little further than the one before it, and is a little shorter. */
+  private banner(x: number, z: number, tint: readonly number[], t: number, tall = 1) {
+    this.piece(this.poles, x, 0, z, 0, 0, 0, tall, WHITE)
+    let px = x + .08, pz = z
+    for (let k = 0; k < 6; k++) {
+      const a = .35 + Math.sin(t * 5.2 - k * .95 + x) * .09 * (k + 1)
+      this.piece(this.cloth, px, 2.78 * tall - k * .03, pz, a, 0, 0, tall * (1 - k * .11), tint, .22)
+      px += Math.cos(a) * .36; pz -= Math.sin(a) * .36
+    }
+  }
+  /** A ring with arrowheads that go round it and point at what is inside. */
+  private aim(x: number, z: number, r: number, tint: readonly number[], t: number, a = 1) {
+    const { fx } = this
+    fx.mark(RANGE, x, z, r, tint, a)
+    fx.mark(GLOW, x, z, r * 1.15, tint, a * (.22 + .1 * Math.sin(t * 7)), 1)
+    for (let k = 0; k < 4; k++) { const v = t * .9 + k * Math.PI / 2, d = r + .75 + .3 * Math.sin(t * 6); fx.mark(CHEVRON, x + Math.sin(v) * d, z + Math.cos(v) * d, .95, tint, a, .3, 0, v + Math.PI, .1) }
+  }
+  /** What the player has ordered, and what the scouts have seen. */
+  private signals(t: number, dt: number) {
+    const { battle: b, fx } = this
+    for (const o of b.buildings) if (o.flag && o.camp) this.banner(o.flag.x, o.flag.z, rgb(STANCE_PLANS[b.stanceOf(o)].tint), t)
+    if (b.focus) { const { x, z, r, left } = b.focus, tint = rgb(COMMAND_PLANS.focus.tint); this.aim(x, z, r, tint, t, Math.min(1, left * 2)); this.banner(x, z, tint, t, 1.35) }
+    for (const q of b.squads.list) {
+      if (!q.side || q.air || !q.count || !(q.lurks || b.drums > 0)) continue
+      const p = b.squads.centre(q), r = Math.max(q.hw, q.len / 2) + 1.3
+      if (b.drums > 0) fx.mark(GLOW, p.x, p.z, r, rgb(COMMAND_PLANS.drums.tint), (.3 + .16 * Math.sin(t * 13)) * Math.min(1, b.drums), 1)
+      if (q.lurks) { fx.mark(RANGE, p.x, p.z, r, rgb(STANCE_PLANS.ambush.tint), .42); if (Math.random() < dt * 2.5) fx.puff(CHIP, p.x + (Math.random() - .5) * r * 1.6, .7 + Math.random() * .6, p.z + (Math.random() - .5) * r * 1.6, LEAF, { life: .9, size: .12, vy: .9, g: 2.4, spin: 6 }) }
+    }
+    // The way in that a raid will take: red arrows run down it, faster and faster. On a side path they go all the way to the core.
+    for (const { gate, left } of b.raids) {
+      const r = b.way(gate), marks = gate < b.roads.length ? 9 : Math.floor((r.n - 10) / 2)
+      fx.mark(GLOW, r.x[3], r.z[3], 5 + Math.sin(t * 9), ALARM, .5 + .25 * Math.sin(t * 9), 1)
+      for (let k = 0; k < marks; k++) {
+        const i = 3 + k * 2, j = Math.min(r.n - 1, i + 2)
+        if (j > i) fx.mark(CHEVRON, r.x[i], r.z[i], 1.5, ALARM, clamp(.25 + .9 * Math.sin(t * (left < 4 ? 11 : 7) - k * .8), .12, 1), .3, 0, Math.atan2(r.x[j] - r.x[i], r.z[j] - r.z[i]), .1)
+      }
+    }
   }
 
   /** Each skill hangs a string of stones in the air beside the building, one stone for every rank, and the strings go round it together. */
@@ -300,6 +350,8 @@ export class Works {
     if (stage !== this.courtStage) { if (this.courtStage) this.courtRise = 1; this.courtStage = stage; this.court.geometry = this.lib.still('core', parts); this.moved = true }
     if (this.courtRise > 0) { this.courtRise = Math.max(0, this.courtRise - dt * 2); this.court.scale.y = .6 + .4 * back(1 - this.courtRise); this.moved = true }
     if (b.phase === 'lost') { crystal.visible = ring.visible = false; return }
+    crystal.rotation.z = core.cracks * .09
+    if (core.cracks) this.flaws(core.cracks, x, z, crystal.rotation.y, crystal.position.y, t, dt)
     const tone = share > .5 ? CORE_LIGHT : share > .25 ? YOLK : ALARM
     fx.mark(GLOW, x, z, 5.6 + Math.sin(t * 1.7) * .3, tone, .34 + (core.fired < .3 ? .35 : 0), 1)
     if (Math.random() < dt * 7) { const a = Math.random() * 6.28, r = .8 + Math.random() * 1.8; fx.puff(DOT, x + Math.sin(a) * r, .8 + Math.random() * 2, z + Math.cos(a) * r, tone, { life: 1.3, size: .13, vy: 1.4, add: 1, a: .8 }) }
@@ -308,6 +360,16 @@ export class Works {
       this.vfx.spray('smoke', dt * (3 + bad * 9), px, .8 + Math.random() * 2, pz, TONES.fire, { direction: [.1, 1, 0], spread: .3, speed: [1, 2.2], size: [.8, 1.5] })
       if (bad > .3) { this.vfx.spray('flame', dt * (bad - .2) * 34, px, .5, pz, TONES.wrath, { size: [.9, 1.7] }); this.vfx.spray('spark', dt * bad * 12, x, 2.4, z, TONES.core, { direction: [0, .6, 0], spread: 1.2, speed: [3, 8] }) }
     }
+  }
+
+  /** Light breaks out of the cracks in the crystal, and sparks with it. */
+  private flaws(n: number, x: number, z: number, turn: number, lift: number, t: number, dt: number) {
+    const hot = .75 + .25 * Math.sin(t * 9)
+    for (const line of FLAWS.slice(0, n * 2)) for (let k = 1; k < line.length; k++) {
+      const [a0, y0] = line[k - 1], [a1, y1] = line[k], r0 = girth(y0) * 1.04, r1 = girth(y1) * 1.04
+      this.fx.beam(x + Math.sin(turn + a0) * r0, y0 + lift, z + Math.cos(turn + a0) * r0, x + Math.sin(turn + a1) * r1, y1 + lift, z + Math.cos(turn + a1) * r1, .13, n > 1 ? ALARM : YOLK, hot, 1)
+    }
+    this.vfx.spray('spark', dt * 5 * n, x, 4.2, z, n > 1 ? TONES.wrath : TONES.core, { direction: [0, .4, 0], spread: 1.3, speed: [3, 7] })
   }
 
   private preview() {
@@ -331,6 +393,13 @@ export class Works {
       fx.mark(RANGE, x, z, MINE_PLANS[kind].radius, tint, .95)
       fx.mark(SPOT, x, z, .8, tint, .9)
     }
+    if (this.sign) {
+      const { kind, x, z, r, ok, from } = this.sign, t = fx.time.value, tint = ok ? rgb(kind === 'flag' ? '#a9f0ff' : COMMAND_PLANS[kind].tint) : STATES.no
+      if (kind === 'flag') { fx.hint(SPOT, x, z, r, tint, .8); if (ok) this.banner(x, z, tint, t); if (from) fx.beam(from.x, .3, from.z, x, .3, z, .09, tint, .7, 0) }
+      else this.aim(x, z, r, tint, t)
+      // Whoever will turn on that spot shows it.
+      if (kind === 'focus') for (const o of this.battle.buildings) if (o.tower && o.raise <= 0 && Math.hypot(o.x - x, o.z - z) < o.tower.range) { fx.mark(PLOT, o.x, o.z, o.half + .5, tint, .9); fx.beam(o.x, this.top(o.id) * .8, o.z, x, .3, z, .07, tint, .55, 0) }
+    }
     this.sheer.forEach((s, i) => {
       s.begin()
       if (i === this.plannedGrade) for (const p of this.planned) {
@@ -346,7 +415,7 @@ export class Works {
   }
 
   dispose() {
-    for (const b of [...this.walls, ...this.mines, ...this.sheer, this.gems]) b.dispose()
+    for (const b of [...this.walls, ...this.mines, ...this.sheer, this.gems, this.poles, this.cloth]) b.dispose()
     for (const t of this.trash) t.dispose()
   }
 }
@@ -354,6 +423,11 @@ export class Works {
 const DROP = .42, LIE = 3.2, SINK = [.06, .34, .2, .3]
 /** Splinters of wood, stone, iron and mithril. */
 export const WALL_TONES = [rgb('#c98a4e'), rgb('#c9ccd6'), rgb('#93a1b8'), rgb('#a6fff2')]
+/** The outline of the crystal from its foot to its tip, as in core.sculta, and where it cracks: how far round it, and how high up. The second blow adds to the first. */
+const HEART = [[.03, 2.7], [.78, 3.9], [.66, 4.7], [.03, 5.9]]
+const girth = (y: number) => { for (let k = 1; k < HEART.length; k++) { const [r0, y0] = HEART[k - 1], [r1, y1] = HEART[k]; if (y <= y1) return r0 + (r1 - r0) * clamp((y - y0) / (y1 - y0), 0, 1) } return .03 }
+const FLAWS = [[[0, 5.5], [.42, 4.9], [.1, 4.45], [.55, 3.95], [.2, 3.3]], [[3.1, 5.2], [2.75, 4.65], [3.25, 4.2], [2.8, 3.6]], [[1.6, 5.4], [1.95, 4.8], [1.5, 4.3], [1.9, 3.8], [1.6, 3.2]], [[4.7, 5.3], [4.35, 4.7], [4.9, 4.2], [4.5, 3.7], [4.8, 3.1]]]
+const WHITE = [1, 1, 1], LEAF = rgb('#7fbf4d')
 const HURT = rgb('#ffb347'), ALARM = rgb('#ff5a5a'), SELECT = rgb('#a9f0ff'), YOLK = rgb('#ffd257'), VIOLET = rgb('#c79bff'), CORE_LIGHT = rgb('#59d7ff')
 /** One colour for each skill of a calling. */
 const GEMS = [[1, .82, .28], [.4, .95, 1], [1, .5, .72], [.6, 1, .5], [.8, .66, 1]]

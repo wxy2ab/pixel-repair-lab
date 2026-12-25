@@ -52,9 +52,15 @@ const firstLesson: Lesson = {
       point: 'barracks', pin: b => siteFor(b, 'barracks', .76), look: 'pin', hold: true, until: b => b.gold < planOf('barracks').cost || b.buildings.some(o => o.camp) },
     { say: { zh: '点空地或按 WASD 移动英雄。英雄会自动攻击附近的敌人。', en: 'Tap open ground or use WASD to move your hero. The hero attacks nearby enemies automatically.' },
       look: 'hero', hold: true, until: (_, seen) => seen.walked > 1 },
-    { say: { zh: '守住魔法核心！点上方的倒计时或按空格可提前叫兵。第二波起，越早叫兵，奖励越多。', en: 'Protect the core! Tap the timer or press Space to call a wave early. From wave two on, this earns bonus gold.' },
+    { say: { zh: '守住魔法核心！敌军马上就到。想看他们的来路，点左侧的路线按钮或按 R。', en: 'Protect the core! They are on their way. Use the road button or R to see the paths they take.' },
       roads: true, until: b => b.wave > 0 },
-    { say: { zh: '点选建筑即可升级。想看敌人的来路，点左侧的路线按钮或按 R。', en: 'Select a building to upgrade it. Use the road button or R to see enemy paths.' } },
+    { say: { zh: '敌人挤成一团时，点右侧的「集火」，再点他们：够得着的塔全都转过去打。用过要歇一会儿。', en: 'When they bunch up, call Focus fire on the right and tap them. Every tower in reach turns on that spot. The command then needs a rest.' },
+      point: 'order-focus', until: b => b.tally.commands > 0 || b.wave > 2 },
+    { say: { zh: '点兵营可以换打法。选「守塔」，士兵会在塔下列阵，比迎头冲锋少死很多人。', en: 'Tap your barracks to change its tactics. On Hold, soldiers draw up under the towers and far fewer of them fall than in a head-on charge.' },
+      point: 'stance-hold', pin: b => b.buildings.find(o => o.camp) ?? null, until: b => b.buildings.some(o => o.camp && b.stanceOf(o) === 'hold') || b.wave > 3 },
+    { say: { zh: '守得稳，就点上方的号角或按空格，提前引来下一波。全歼这一波能领悬赏。号角吹一次要重新蓄气，敌人倒得越多，蓄得越快。', en: 'When all is calm, sound the horn at the top or press Space. The next wave comes at once and carries a bounty, paid when all of it is down. The horn then draws breath as the horde falls.' },
+      point: 'call' },
+    { say: { zh: '点选建筑还能升级。金币别攒着，守住小镇！', en: 'Select a building to upgrade it. Do not hoard your gold, and hold the town!' } },
   ],
 }
 
@@ -93,11 +99,11 @@ class Session {
 
   step() {
     const { battle: b, pilot, tracker } = this
-    // Buying, moving and issuing work are the pilot's three actual command paths.
+    // Buying, moving, issuing work, and telling the troops what to do are the pilot's actual command paths. The last one shows as a new revision.
     // A selected mode, an open panel or a failed order alone never costs a manual record.
-    const gold = b.gold, route = b.hero.route, orders = b.hero.work.length
+    const gold = b.gold, route = b.hero.route, orders = b.hero.work.length, { revision } = b
     pilot.step(DT)
-    if (!tracker.autoUsed && (b.gold !== gold || b.hero.route !== route || b.hero.work.length !== orders)) tracker.markAuto()
+    if (!tracker.autoUsed && (b.gold !== gold || b.hero.route !== route || b.hero.work.length !== orders || b.revision !== revision)) tracker.markAuto()
     const entering = b.queue.some(g => g.chief && g.due <= b.clock + DT), wave = b.wave
     b.step()
     if (entering || b.wave !== wave) observeBosses(this.book, b)
@@ -110,7 +116,7 @@ class Session {
     tracker.commit()
     const info = { slot, level: b.level.id, title: b.level.title, at: Date.now(), seconds: b.clock, wave: b.wave,
       cleared: b.cleared, core: b.core.hp, coreMax: b.core.max,
-      endless: this.options ? { ...this.options, rules: this.options.rules ?? 2 } : undefined }
+      endless: this.options ? { ...this.options, rules: this.options.rules ?? 3 } : undefined }
     await writeSave({ info, controls, snapshot: capture(b, pilot), tracker: structuredClone(tracker.pack()) })
   }
 
