@@ -19,11 +19,13 @@
 | 推演扩充后的打法，原来的分法 | 86 | 48.9% | 49.4% | 2026 年 12 月 25 日以前的深度推演 |
 | 推演扩充后的打法，省盘的分法 | 55 | 没有测 | 49.2% | 深度推演 |
 
-这些对局的对手都是 v13.12。对手换成别的打法时还剩多少优势，由[第八轮](../evolution/INLET-RL-LEAGUE-ROUND8.md)来量。与真人对下的强度还没有测过。提前点「不等了，直接开战」时，推演不完整，强度低于表中数字。
+这些对局的对手都是 v13.12。[第八轮](../evolution/INLET-RL-LEAGUE-ROUND8.md)把对手换成三种别的打法，「深度推演」仍比 v13.12 多赢 9.7 个百分点，约为对手是 v13.12 时的三分之二。与真人对下的强度还没有测过。
+
+以上各轮用的是旧数值。现在对局里暮影亡灵的共用兵种和领主与晨辉人族一样强，新规则下的强度由[第九轮](../evolution/INLET-RL-LEAGUE-ROUND9.md)来量。估计胜算的价值网络没有见过新数值，可能低估暮影。对局配置里的 `even: true` 表示用新数值，没有这一项的旧对局继续用旧数值。提前点「不等了，直接开战」时，推演不完整，强度低于表中数字。
 
 ## 修改与重新打包
 
-`games/mistvale/rival.js` 是生成文件，不要手改。入口在 [scripts/mistvale-rival.mjs](../../../scripts/mistvale-rival.mjs)，推演回合数 `LOOK` 和每一步给几种打法打几盘的 `STEPS` 也在那里。改动入口、权重或它引用的播放器后，重新生成并核对：
+`games/mistvale/rival.js` 是生成文件，不要手改。入口在 [scripts/mistvale-rival.mjs](../../../scripts/mistvale-rival.mjs)，推演回合数 `LOOK` 和每一步给几种打法打几盘的 `STEPS` 也在那里。对局里补齐暮影数值的代码在 [even-match.js](../../../games/mistvale/even-match.js)，它从外面包住引擎的三个函数。`engine.js` 和 `units.js` 不能为此改动，旧模型的审计会核对它们的指纹。改动入口、权重或它引用的播放器后，重新生成并核对：
 
 ```
 node scripts/build-mistvale-rival.mjs

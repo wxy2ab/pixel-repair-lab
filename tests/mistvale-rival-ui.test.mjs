@@ -179,6 +179,30 @@ for(const [lang,mobile] of [['zh',true],['en',false]])test('Three rivals before 
   assert.ok((await page.evaluate(()=>threads.now))<=1)
 })
 
+test('The board and the codex show how strong the Duskborn are in a match',async t=>{
+  const page=await visit(t)
+  if(!page)return
+  // Their guards have 34 hit points in a match and 30 in the campaigns.
+  const codex=async()=>{
+    if(!await page.locator('dialog[open]').count())await click(page,'menu')
+    await page.locator('dialog [data-do^="clan:"]').first().click()
+    if(await page.locator('dialog [data-do="clan:1"].chosen').count()===0)await click(page,'clan:1')
+    const entry=page.locator('dialog [data-do^="codex:infantry:"]'),line=(await entry.locator('small').first().textContent()).trim()
+    await entry.click()
+    const profile=await page.locator('dialog').textContent()
+    await click(page,'close')
+    return [line.match(/^HP (\d+)/)[1],/34/.test(profile)]
+  }
+  assert.deepEqual(await codex(),['30',false])
+  await setup(page,31)
+  if(bundled)await page.locator('dialog [data-level=plain]').click()
+  await page.locator('dialog [data-side="0"]').selectOption({label:'暮影亡灵'})
+  await begin(page)
+  await page.locator('dialog .btn.gold').click()
+  assert.deepEqual(await page.evaluate(()=>MV.board.s.units.filter(u=>!u.side&&u.type==='infantry').map(u=>[u.hp,MV.stats(u).name.zh])[0]),[34,'骸骨守卫'])
+  assert.equal((await codex())[0],'34')
+})
+
 test('A page from a disk, a whole match and its result',async t=>{
   const page=await visit(t)
   if(!page)return

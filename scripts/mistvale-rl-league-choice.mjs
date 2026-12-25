@@ -12,12 +12,19 @@ import assert from 'node:assert/strict'
 export const HANDOVER=12
 export const plans=Object.freeze(['plan/reserve','plan/levy','plan/guard','plan/battery','plan/finish'])
 export const older=Object.freeze(['old/v136','old/v13'])
+// Round 9 adds controllers before version 13 and single styles that version 12 chooses between, each as one function of
+// the engine with its argument. All of them move the seat until HANDOVER as well.
+export const styles=Object.freeze({response:['v12Triad',0],isolation:['v12Triad',1],citadel:['v12Fronts',0],
+  fork:['v12Fortress',2]})
+export const elders=Object.freeze(['old/v12d','old/v12b','old/v11',...Object.keys(styles).map(k=>'old/'+k)])
 // What the wider choice adds to the routes of the archive. Where the actions of a town are limited, the archive has two
 // ways to recruit and two ways to build. They get along with each other.
 export function wider(group){
   const pairs=['guild','line'].flatMap(a=>['caravan','foundry'].map(b=>a+'+'+b))
   return [...group.includes('/limited/')?pairs:[],...plans,...older]
 }
+// The menu of round 9: the routes of the archive, what the wider choice adds, and the elders.
+export const longer=(archived,group)=>[...archived,...wider(group),...elders]
 
 // The best options first. The usual choice gets a bonus, since a playout is a rough judge. A tie goes to it as well,
 // then to the order of the menu.
@@ -74,6 +81,40 @@ export function narrow({options,usual,steps,bonus},play){
   }
   return had?order()[0]:usual
 }
+// The way of round 9. A network has told beforehand what it expects of every opening, `prior`, so that not all of them
+// need a playout. In each step [keep, dice] the `keep` best openings are played until they have had `dice` streams; 0
+// means all. What an opening is worth lies between the two judges: one playout counts `ratio` times as much as the
+// network. The level of the seat does not matter, since only the differences between its openings do. An opening that
+// has not been played stays in the race with what the network says about it. Two openings that have led to the same
+// games so far are one, and the one that has been played more often stands for both.
+export function guided({options,prior,steps,ratio},play){
+  assert.ok(options.length&&prior.length===options.length&&new Set(options).size===options.length,'Invalid menu')
+  const found=options.map(()=>[])
+  let worth=prior.slice()
+  const twins=(i,j)=>{
+    const n=Math.min(found[i].length,found[j].length)
+    return n>0&&found[i].slice(0,n).every((r,d)=>r.hash===found[j][d].hash)
+  }
+  const order=()=>options.map((_,i)=>i).filter(i=>!found.some((rows,j)=>rows.length>found[i].length&&twins(i,j)))
+    .sort((a,b)=>worth[b]-worth[a]||a-b)
+  for(const [keep,dice] of steps){
+    const race=[]
+    for(const i of order())if(race.length<(keep||options.length)&&!race.some(j=>twins(i,j)))race.push(i)
+    // One stream after the other, so that a slow spell of the machine meets every opening alike.
+    for(let d=0;d<dice;d++)for(const i of race)if(found[i].length===d)found[i].push(play(options[i],d))
+    let shift=0,mass=0
+    const seen=found.map((rows,i)=>{
+      if(!rows.length)return null
+      const trust=rows.length*ratio/(1+rows.length*ratio),gap=rows.reduce((a,r)=>a+r.chance,0)/rows.length-prior[i]
+      shift+=trust*gap
+      mass+=trust
+      return {trust,gap}
+    })
+    worth=prior.map((p,i)=>seen[i]?p+seen[i].trust*(seen[i].gap-shift/mass):p)
+  }
+  return {pick:options[order()[0]],worth:worth.map(v=>Math.round(v*1e6)/1e6)}
+}
+
 // What a rival may do, one opening for every dice stream: a random draw from the menu that takes no opening twice.
 // `words` are 32-bit numbers. The driver of round 8 draws once more from the same ones.
 export function draw(menu,words){

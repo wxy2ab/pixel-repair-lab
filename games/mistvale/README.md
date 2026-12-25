@@ -14,6 +14,8 @@ For a three-chapter expedition, load [Large map command](examples/large-command.
 
 在菜单选「对手模式」，宽屏也可点顶栏的剑形图标。定好地图、种族和行动次序，就能与 1 到 3 个最强的 AI 下一局。各方的起始资源和规则相同。对手看不到迷雾后的部队，也不知道骰子。
 
+战役里，暮影亡灵的五种通用兵和领主比晨辉人族的弱，价钱却一样。对局中两边一样强：生命、伤害、治疗和移动都取晨辉人族的数值，名称、暴击、双防和昼夜加成仍是暮影自己的。改数值之前开的对局继续用旧数值下完。
+
 | 等级 | 对手怎么准备 | 每个对手大约要想多久 |
 | --- | --- | --- |
 | 常规 | 不推演，按战况出招 | 不用等 |
@@ -696,6 +698,8 @@ Use the wave icon or the campaign menu to start the Tidekin story. The two campa
 ### Rival matches
 
 Choose **Rival match** in the menu, or the blade in the toolbar on wide screens. Set up a map, the peoples and the turn order, then play against one to three of the strongest AIs. All armies start with the same resources and follow the same rules. The rivals cannot see through the fog and do not know the dice.
+
+In the campaigns the lord and the five common troops of the Duskborn are weaker than those of the Dawnfolk, at the same price. In a match they are equally strong: health, damage, healing and movement come from the Dawnfolk, while names, crit chances, resistances and the bonuses for day and night stay their own. A match that began before this change goes on with the old numbers.
 
 | Level | What a rival does before its first turn | Time for each rival |
 | --- | --- | --- |

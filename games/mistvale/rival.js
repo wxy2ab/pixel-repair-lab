@@ -4,7 +4,7 @@
 ;(() => {
 'use strict'
 const MV=globalThis.MV
-MV.rivalScripts=["campaign.js","tide-early.js","tide-middle.js","tide-finale.js","grove.js","forge.js","sky.js","dusk.js","dusk-early.js","dusk-middle.js","dusk-finale.js","units.js","creatures.js","abilities.js","heroes.js","studies.js","hero-ai.js","items.js","gear-advisor.js","pack-gear.js","scenarios.js","expeditions.js","puzzles.js","economy.js","tactics.js","engine.js","operations.js","chronicles.js","tide.js","tide-ai.js","wild.js","missions.js","stories.js","library.js","transport.js","domains.js","world.js","fog-chapters.js","fog.js","super-items.js","super-economy.js","super-invest.js","super-growth.js","budget-weights.js","super-budget.js","duel-weights.js","super-duel.js","campaign-policy.js","search-weights.js","super-search.js","super-ai.js","front-tactics.js","strategy-field.js","strategy-economy.js","strategy-supply.js","strategy-value.js","strategy-calibration.js","strategy-orders.js","strategy-search.js","strategy-model.js","ehp-armor.js","ehp-threat.js","ehp-value.js","ehp-potential.js","ehp-investment.js","ehp-actions.js","ehp-six.js","q-state.js","q-company.js","q-company-state.js","q-company-model.js","q-company-weights.js","v4-command.js","v4-policy.js","v4-weights.js","v4-fog-weights.js","v5-command.js","v5-policy.js","v5-weights.js","v7-command.js","v7-policy.js","v7-weights.js","v8-command.js","v8-policy.js","v8-weights.js","v9-command.js","v9-policy.js","v9-weights.js","v10-command.js","v10-weights.js","v10-policy.js","v11-command.js","v11-weights.js","v11-policy.js","v12-command.js","v12-weights.js","v12-policy.js","v12-wide.js","v12-wide-weights.js","v12-budget.js","v12-budget-weights.js","v12x-policy.js","v12-fortress.js","v12-league.js","v12-fronts.js","v12-league-weights.js","v12b-policy.js","v12-balance.js","v12-tide.js","v12-triad.js","v12-marshal.js","v12-marshal-weights.js","v12c-policy.js","v12-shoal.js","v12-dusk.js","v12d-weights.js","v12d-policy.js","v13-search.js","v13-tactical.js","v13-command.js","v13-economy.js","v13-weights.js","v13-policy.js","v13-front.js","v13-wave.js","v13-siege.js","v13-control-weights.js","v13-control.js","v13-reserve.js","v13-reserve-weights.js","v13-release.js","v131-cohort.js","v131-economy.js","v131-air.js","v131-flow.js","v131-muster.js","v131-rally.js","v131-weights.js","v131-policy.js","v132-routes.js","v132-potential.js","v132-value.js","v132-weights.js","v132-policy.js","v133-response.js","v133-response-weights.js","v133-features.js","v133-weights.js","v133-growth.js","v133-selection.js","v133-policy.js","v134-duel.js","v134-siege.js","v134-weights.js","v134-policy.js","v134-release.js","v135-races.js","v135-front.js","v135-reserve.js","v135-weights.js","v135-policy.js","v135-observation.js","v136-assault.js","v136-tools.js","v136-weights.js","v136-policy.js","v136-window.js","v136-safety.js","v137-operations.js","v137-sequence.js","v137-company.js","v137-weights.js","v137-policy.js","v137-relay-weights.js","v137-relay.js","v138-actions.js","v138-finish.js","v138-march.js","v138-intercept.js","v138-weights.js","v138-policy.js","v139-skills.js","v139-plans.js","v139-weights.js","v139-policy.js","v1310-pairs.js","v1310-weights.js","v1310-policy.js","v1311-pairs.js","v1311-weights.js","v1311-policy.js","v1312-pairs.js","v1312-growth.js","v1312-weights.js","v1312-policy.js","v13-auto-policy.js"]
+MV.rivalScripts=["campaign.js","tide-early.js","tide-middle.js","tide-finale.js","grove.js","forge.js","sky.js","dusk.js","dusk-early.js","dusk-middle.js","dusk-finale.js","units.js","creatures.js","abilities.js","heroes.js","studies.js","hero-ai.js","items.js","gear-advisor.js","pack-gear.js","scenarios.js","expeditions.js","puzzles.js","economy.js","tactics.js","engine.js","operations.js","chronicles.js","tide.js","tide-ai.js","wild.js","missions.js","stories.js","library.js","transport.js","domains.js","world.js","fog-chapters.js","fog.js","super-items.js","super-economy.js","super-invest.js","super-growth.js","budget-weights.js","super-budget.js","duel-weights.js","super-duel.js","campaign-policy.js","search-weights.js","super-search.js","super-ai.js","front-tactics.js","strategy-field.js","strategy-economy.js","strategy-supply.js","strategy-value.js","strategy-calibration.js","strategy-orders.js","strategy-search.js","strategy-model.js","ehp-armor.js","ehp-threat.js","ehp-value.js","ehp-potential.js","ehp-investment.js","ehp-actions.js","ehp-six.js","q-state.js","q-company.js","q-company-state.js","q-company-model.js","q-company-weights.js","v4-command.js","v4-policy.js","v4-weights.js","v4-fog-weights.js","v5-command.js","v5-policy.js","v5-weights.js","v7-command.js","v7-policy.js","v7-weights.js","v8-command.js","v8-policy.js","v8-weights.js","v9-command.js","v9-policy.js","v9-weights.js","v10-command.js","v10-weights.js","v10-policy.js","v11-command.js","v11-weights.js","v11-policy.js","v12-command.js","v12-weights.js","v12-policy.js","v12-wide.js","v12-wide-weights.js","v12-budget.js","v12-budget-weights.js","v12x-policy.js","v12-fortress.js","v12-league.js","v12-fronts.js","v12-league-weights.js","v12b-policy.js","v12-balance.js","v12-tide.js","v12-triad.js","v12-marshal.js","v12-marshal-weights.js","v12c-policy.js","v12-shoal.js","v12-dusk.js","v12d-weights.js","v12d-policy.js","v13-search.js","v13-tactical.js","v13-command.js","v13-economy.js","v13-weights.js","v13-policy.js","v13-front.js","v13-wave.js","v13-siege.js","v13-control-weights.js","v13-control.js","v13-reserve.js","v13-reserve-weights.js","v13-release.js","v131-cohort.js","v131-economy.js","v131-air.js","v131-flow.js","v131-muster.js","v131-rally.js","v131-weights.js","v131-policy.js","v132-routes.js","v132-potential.js","v132-value.js","v132-weights.js","v132-policy.js","v133-response.js","v133-response-weights.js","v133-features.js","v133-weights.js","v133-growth.js","v133-selection.js","v133-policy.js","v134-duel.js","v134-siege.js","v134-weights.js","v134-policy.js","v134-release.js","v135-races.js","v135-front.js","v135-reserve.js","v135-weights.js","v135-policy.js","v135-observation.js","v136-assault.js","v136-tools.js","v136-weights.js","v136-policy.js","v136-window.js","v136-safety.js","v137-operations.js","v137-sequence.js","v137-company.js","v137-weights.js","v137-policy.js","v137-relay-weights.js","v137-relay.js","v138-actions.js","v138-finish.js","v138-march.js","v138-intercept.js","v138-weights.js","v138-policy.js","v139-skills.js","v139-plans.js","v139-weights.js","v139-policy.js","v1310-pairs.js","v1310-weights.js","v1310-policy.js","v1311-pairs.js","v1311-weights.js","v1311-policy.js","v1312-pairs.js","v1312-growth.js","v1312-weights.js","v1312-policy.js","v13-auto-policy.js","even-match.js"]
 let ready
 MV.rivalBrain=()=>ready??=(()=>{
 var brain = (() => {
@@ -1885,6 +1885,13 @@ var brain = (() => {
   var HANDOVER = 12;
   var plans = Object.freeze(["plan/reserve", "plan/levy", "plan/guard", "plan/battery", "plan/finish"]);
   var older = Object.freeze(["old/v136", "old/v13"]);
+  var styles = Object.freeze({
+    response: ["v12Triad", 0],
+    isolation: ["v12Triad", 1],
+    citadel: ["v12Fronts", 0],
+    fork: ["v12Fortress", 2]
+  });
+  var elders = Object.freeze(["old/v12d", "old/v12b", "old/v11", ...Object.keys(styles).map((k) => "old/" + k)]);
   function wider(group) {
     const pairs = ["guild", "line"].flatMap((a) => ["caravan", "foundry"].map((b) => a + "+" + b));
     return [...group.includes("/limited/") ? pairs : [], ...plans, ...older];
@@ -3268,7 +3275,7 @@ var brain = (() => {
 
   // scripts/mistvale-evolution-estuary-contact.mjs
   var prompt = { start: 5, minimum: 0.48, keep: 8, blind: 0, width: 3 };
-  var styles = {
+  var styles2 = {
     opening: { strike: { ...prompt, opening: true } },
     contact: { strike: prompt },
     reserve: { strike: { ...prompt, width: 6, minimum: 0.7, keep: 28 }, guard: responses.brace },
@@ -3460,7 +3467,7 @@ var brain = (() => {
       } };
     };
   }
-  var { strike } = styles.contact;
+  var { strike } = styles2.contact;
   var variants2 = {
     flight: { shift: 4, radius: 9, strike },
     flank: { shift: 6, radius: 6, strike, guard: responses.brace },
@@ -3470,11 +3477,11 @@ var brain = (() => {
   };
 
   // scripts/mistvale-evolution-estuary-force.mjs
-  var shot = styles.contact.strike;
+  var shot = styles2.contact.strike;
   var fast = { runner: "fast", until: 7, reveal: 5 };
   var formations = {
     anchor: { guard: responses.keep, strike: shot },
-    bank: { guard: responses.brace, strike: styles.reserve.strike },
+    bank: { guard: responses.brace, strike: styles2.reserve.strike },
     wing: { march: fast, guard: { ...responses.keep, cost: 12 }, strike: shot },
     screen: { march: { ...fast, until: 5 }, guard: { ...responses.brace, hit: 0.17, dead: 0.14, cost: 48 }, invest: 36 }
   };
@@ -3649,7 +3656,7 @@ var brain = (() => {
     };
   }
   function strategy(M3, ctx, base, record, risk, q) {
-    const aim = monitor(M3, ctx, base, record, styles.contact.strike);
+    const aim = monitor(M3, ctx, base, record, styles2.contact.strike);
     const act = wave(masked(visible(M3)), ctx, aim, record, q);
     const cover = shelter(M3, ctx, act, risk, responses[q.guard], record);
     return rebuild(M3, ctx, (v) => v.round > q.go ? cover(v) : act(v), record, repairs.split);
@@ -4607,7 +4614,7 @@ var brain = (() => {
   function drive(M3, ctx, base, record, risk, q) {
     const proxy = q.edge ? Object.create(M3, { v7Context: { value: (s) => redirect2(M3.v7Context(s), /* @__PURE__ */ new Set(), { bias: 0, delay: false }) } }) : M3;
     const push = q.kind === "team" ? wings2(proxy, ctx, base, { ...q, size: 5, axis: 0, wind: true }) : rush2(proxy, ctx, base, { kind: q.kind, at: q.fire, save: 0 });
-    const pressure = monitor(M3, ctx, push, record, { ...styles.contact.strike, start: q.start, minimum: 0.45, keep: 0 });
+    const pressure = monitor(M3, ctx, push, record, { ...styles2.contact.strike, start: q.start, minimum: 0.45, keep: 0 });
     return afterKill(M3, ctx, base, record, risk, save(M3, ctx, base, pressure, q), q.after);
   }
 
@@ -5163,7 +5170,7 @@ var brain = (() => {
       if (placed) spare.splice(spare.indexOf(u), 1);
       else {
         const side = rivals.reduce((a, b) => size(b) > size(a) ? b : a), { x, y, z = 0 } = camp(side);
-        u = { x, y, z, id: s.nextId++, type, side, branch: 0, xp: 0, hp: 1, mp: 0, acted: false, ffa: true };
+        u = { x, y, z, id: s.nextId++, type, side, branch: 0, xp: 0, hp: 1, mp: 0, acted: false, ffa: true, ...s.even ? { even: true } : {} };
         s.units.push(u);
       }
       for (const k of ["twilight", "gear"]) delete u[k];
@@ -5211,6 +5218,7 @@ var brain = (() => {
     const { M: M3, mask, weights } = rt, group = domain(m.config), n = m.seats.length;
     strict_default.ok(m.seats.includes(seat), "Invalid seat");
     const g = open(m.config), view = g.view;
+    if (m.config.even) M3.evenMatch(g.s);
     g.s.rng = g.s.rng >>> 0;
     g.view = () => {
       const v = view();
@@ -5280,9 +5288,9 @@ var brain = (() => {
       if (["", "base"].includes(parts.join())) return mask.wrap((v) => base(v));
       const [kind, x] = parts[0].split("/");
       if (kind === "old" || kind === "ever") {
-        strict_default.ok(kind === "ever" ? M3[x + "Turn"] : older.includes(arm), "Unknown opening " + arm);
-        const own = {};
-        return mask.wrap((v) => kind === "ever" || v.round < HANDOVER ? turn3(x, own)(v) : base(v));
+        strict_default.ok(kind === "ever" ? M3[x + "Turn"] : older.includes(arm) || elders.includes(arm), "Unknown opening " + arm);
+        const own = {}, [style, k2] = kind === "old" && styles[x] || [], first = style ? (v) => M3[style](v, k2) : turn3(x, own);
+        return mask.wrap((v) => kind === "ever" || v.round < HANDOVER ? first(v) : base(v));
       }
       const ctx = { fallback: base, notify() {
       } }, routes2 = { player: weights.player, model: weights.selector };

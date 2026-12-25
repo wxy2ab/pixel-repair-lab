@@ -60,7 +60,8 @@ const engine=[['M.wildTurn(s,events)','M.wildTurn(s,events);mark(events)'],
 // The player without the operations of the trials. New maps have no registered terrain.
 let player=text(league+'player-worker.mjs')
 player=[...player.split('\n').filter(l=>/^import .* from '\.\//.test(l)&&!/ladder-arena-game|rl-arena|league-chances/.test(l)),
-  `import assert from 'node:assert/strict'`,`const same=()=>{throw Error('Only the trials compare boards')}`,
+  `import assert from 'node:assert/strict'`,`import '../games/mistvale/even-match.js'`,
+  `const same=()=>{throw Error('Only the trials compare boards')}`,
   replace(replace(cut(player,'export const FAST=','const networks='),
     `  assert.equal(digest(M.mapOf(view()).tiles),m.terrain,'Terrain differs from the registered map')\n`,''),
   'return {group,start,g,','return {group,start,g,opening,fresh,')].join('\n')

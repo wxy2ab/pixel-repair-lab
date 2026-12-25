@@ -1380,6 +1380,8 @@
     const rank=stats({...u,branch})
     return L(rank.name)+(rank.critSpecialist?' · '+T('暴击专精 ','Crit specialist ')+rank.crit+'%':'')
   }
+  // While a match between equals is on the board, the codex shows how strong the troops are there.
+  const sample=(type,side,branch=0)=>({type,side,branch,...(s?.even?{even:true}:{})})
   function atlas(index){
     const neutral=M.neutralClans[index-M.clans.length],clan=neutral??M.clans[index]
     const types=neutral?neutral.types:[...(index<2?['leader']:[]),...M.rosterFor(index)]
@@ -1394,7 +1396,7 @@
         T('点兵种对比晋升后的暴击、双防、技能与相克。','Open a profile to compare promoted crit, defenses, skills and counters.')}</p>
       ${M.specialtyHelp(T)}
       <div class="army-list">${types.map(type=>{
-        const u={type,side:index===1?1:0},r=stats(u),tactic=M.unitTactic(u)
+        const u=sample(type,index===1?1:0),r=stats(u),tactic=M.unitTactic(u)
         return `<article><button class="lookup" data-do="codex:${type}:${u.side}0" title="${L(r.name)}">${portrait(u)}<div><b>${L(r.name)}</b>
           <small>HP ${r.hp}　${icon('move')}${r.mp}　${r.attacks.map(a=>attackIcon(a)+a.damage+'×'+a.strikes).join(' ')} ${r.heal?icon('heal')+r.heal:''}</small>
           ${M.combatLine(ui(),r)}
@@ -1505,7 +1507,7 @@
       ['AI 编剧','点羽毛笔，选独立地图或连续战役。可以试玩离线剧本、接入模型，或复制提示词给其他 AI，再粘贴剧本。预览时切换上章选择，对比桥位和任务。剧本与战局进度分开导出。'],
       ['故事战役','点「任务」定位两面金边旗帜。探访可换队，护送要同一队，双点驻守需同时到位。还要达成本图的其他目标。章末决定后续路线，领主和随行老兵保留训练。'],
       ['四种战役','点骰子生成随机战役。战略可选击败领主或全歼。选击败领主时，领主一倒，该军余部立即溃散。经营还需控制指定数量的建筑。解谜没有敌人。混合模式需要同时完成所选目标。点任务栏查看各方兵力、建筑与战报。'],
-      ['对手模式','在菜单选「对手模式」，与一到三个强力 AI 同图对战。它们在后台推演开局，你可以先走第一回合。轮到还没想好的对手时，可以点「不等了，直接开战」。没有揭开新地形的移动可以撤销。动画速度的第三档会跳过对手的回合。对局自动保存，赛后公布对手的打法。'],
+      ['对手模式','在菜单选「对手模式」，与一到三个强力 AI 同图对战。它们在后台推演开局，你可以先走第一回合。轮到还没想好的对手时，可以点「不等了，直接开战」。没有揭开新地形的移动可以撤销。动画速度的第三档会跳过对手的回合。暮影亡灵的通用兵种和领主在这里与晨辉人族一样强，战役里较弱。对局自动保存，赛后公布对手的打法。'],
       ['特色兵种','每族有两支特色兵种。种族战役中，允许招募的章节会在招募页注明所需的一级特色建筑。新建的战斗远征可直接招募。种族图鉴列出弱点和应对方法。英雄组合能借用招式，兵种的坐骑、阵型与专属战术仍归原部队。'],
       ['城建与军令','小旗标出固定产地，站上后持续产出。散落物资每三回合补充。资源足够且满足条件时，可在同一回合连续建设、升级、训练、制作、交易和推进工程。地图设有次数上限时，城建面板会显示剩余次数。远征中可向身边友军发布军令，控制两座村庄可加快恢复指挥点。'],
       ['据点防御','打开「城建 → 据点」，为己方村庄、固定产地和建筑加固。三档防御在敌军进驻时分别反击 8、16、26 点。只有活下来的部队能夺取据点。易主后防御清零，建筑回到一级并清除分支。每次加固计一次建设。'],
@@ -1546,7 +1548,7 @@
       ['Story campaigns','Open Quest to locate the flags. A relay allows handoffs. An escort requires one unit. Hold both posts simultaneously for twin posts. Meet the other objectives too. Choose a route at each chapter end. Returning veterans keep their training.'],
       ['Realm travel','Maps spanning multiple realms have view buttons at the top left. Stand on a gate with at least 1 move left and use the travel button. Tunnels cost 1 move. Lifts spend all moves but keep your attack. Rifts end your action. Exits must be clear.'],
       ['Expeditions','Roll the dice to set up a campaign. Defeat rival lords or all forces, hold buildings or solve shrines. If lords are the goal, an army scatters as soon as its lord falls. Meet all objectives in mixed mode. Click the goal for army positions and recent events.'],
-      ['Rival matches','Choose Rival match in the menu to play one to three strong AIs on one map. They plan their openings in the background while you play your first turn. If one is still planning when its turn comes, you can tell it to start now. Take back a move that has revealed nothing. The third animation speed skips the turns of the rivals. Matches save themselves and end with a look at how the rivals played.'],
+      ['Rival matches','Choose Rival match in the menu to play one to three strong AIs on one map. They plan their openings in the background while you play your first turn. If one is still planning when its turn comes, you can tell it to start now. Take back a move that has revealed nothing. The third animation speed skips the turns of the rivals. The common troops and the lord of the Duskborn are as strong here as those of the Dawnfolk, in the campaigns they are weaker. Matches save themselves and end with a look at how the rivals played.'],
       ['Specialist troops','Each faction has two specialists. In eligible campaign chapters, Recruit shows which tier I landmark to build. New combat expeditions offer them immediately. See Peoples for weaknesses and counters. A hero bond borrows attacks. The mount, formation and field tactic stay with the troop.'],
       ['Town and orders','Claim flagged deposits for steady production. Loose supplies replenish every three rounds. Build, upgrade, train, craft, trade and advance projects repeatedly while you meet the costs and requirements. Town shows any limits set by the map. In expeditions, issue orders to nearby allies. Hold two villages to gain more command points.'],
       ['Site defenses','Open Town → Sites to fortify villages, deposits and buildings you control. The three tiers inflict 8, 16 or 26 damage on an invading unit. Only survivors capture the site. A change of owner clears defenses and resets buildings to tier I with no branch. Each fortification counts as construction.'],
@@ -1978,7 +1980,7 @@
       case 'formation':if(active()&&ally(selected)&&!selected.acted)M.showFormation({...ui(),enterSite,combat,layerName},selected,+arg);break
       case 'prospect':M.showProfile({...ui(),returnTo:'filter:'+extra},M.twilightUnit(s,{type:arg,side:0,branch:0,perks:lord().perks}));break
       case 'compare':M.showProfile({...ui(),returnTo:'promote'},{...selected,id:undefined,branch:+arg});break
-      case 'codex':M.showProfile(ui(),{type:arg,side:+extra[0],branch:+extra[1]});break
+      case 'codex':M.showProfile(ui(),sample(arg,+extra[0],+extra[1]));break
       case 'wild':case 'wildAttack':M.showWild(ui(),+arg,+extra||0);break
       case 'findPact':{
         const pact=M.pactInfo(s)
