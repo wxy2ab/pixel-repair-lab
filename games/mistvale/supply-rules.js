@@ -3,8 +3,8 @@
 //   1. a troop that has regained movement cannot strike in the same turn, whether an item, the order to march or a
 //      skill gave it. The view of the threats counts one march, so it could not warn of such a blow, and
 //   2. drill and gear need supply, which reaches the hexes around the sites of one's own. A site that was taken or
-//      built in this turn has none yet. Every keep has two deposits beside it, and a raider who stepped on one of
-//      them would be armed at the gate after all.
+//      built in this turn has none yet. There are deposits three and four hexes from every keep, and a raider who
+//      stepped on one of them would be armed at the gate after all.
 // The campaigns stay as they are.
 //
 // engine.js, economy.js and items.js know nothing of this, because the audits of the earlier AIs compare their bytes.
