@@ -48,7 +48,7 @@
 .sc-core-bar small { position: relative; display: block; padding: 0 6px; font-size: .7rem; line-height: 13px; font-weight: 750; text-shadow: 0 1px 2px #000; }
 /* The racial gift fills up under the core bar. */
 .sc-gift { --gift: #ffb257; display: block; height: 3px; margin-top: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--gift) calc(var(--done) * 100%), #ffffff1f 0); }
-.sc-gift[data-race='swarm'] { --gift: #a6ff5c; } .sc-gift[data-race='radiant'] { --gift: #ffe98a; } .sc-gift[data-race='dark'] { --gift: #ff5a4c; } .sc-gift[data-race='meteor'] { --gift: #ff8fd6; }
+.sc-gift[data-race='swarm'] { --gift: #d3d7a4; } .sc-gift[data-race='radiant'] { --gift: #ffe98a; } .sc-gift[data-race='dark'] { --gift: #ff5a4c; } .sc-gift[data-race='meteor'] { --gift: #ff8fd6; }
 .sc-army[data-side='1'] .sc-gift { scale: -1 1; }
 .sc-effects { position: absolute; top: calc(100% + 4px); left: 0; display: flex; flex-wrap: wrap; gap: 4px; width: max-content; max-width: 330px; }
 .sc-army[data-side='1'] .sc-effects { left: auto; right: 0; justify-content: flex-end; }

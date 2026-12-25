@@ -88,7 +88,7 @@ const PLINTHS: Record<RaceId | 'neutral', (m: Mould) => void> = {
   },
   // Grown rather than built: roots, glowing sacs, fangs, a wreath of drifting spores.
   swarm(m) {
-    const hide = steel(0x875480, .5), flesh = stone(0xf28599, .6), bone = stone(0xfcedc9, .5), acid = light(0x99ff4d), violet = light(0xa86bff), gold = steel(0xe2b54f, .35)
+    const hide = steel(0x5e4c66, .5), flesh = stone(0xae917f, .6), bone = stone(0xebe0c6, .5), acid = light(0xb9bb90), violet = light(0x8b7bbc), gold = steel(0xdfb868, .35)
     m.post('body', hide, 13, [0, 0, 0], 2.6, 2.3, .13, { jag: .12 })
     m.round(9, 2.3, (p, turn, k) => { const far = 2.62 + rough(k) * .22, o = at(far, turn + .012 * (rough(k + 5) - .5), 0), s = at(.17, turn + .25, 0); m.solid('body', TEAM, [[p[0] - s[0], 0, p[2] - s[2]], [o[0], 0, o[2]], [p[0] + s[0], 0, p[2] + s[2]]], [[p[0] - s[0] * .5, .24, p[2] - s[2] * .5], [o[0], .03, o[2]], [p[0] + s[0] * .5, .24, p[2] + s[2] * .5]]) })
     m.round(9, 2.5, (p, _, k) => m.gem('a2_pulse', acid, [p[0], .12, p[2]], .15 + rough(k + 3) * .05, .18, .1, { n: 5, own: true }), 1 / 18)

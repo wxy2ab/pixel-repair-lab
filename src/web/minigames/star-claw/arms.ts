@@ -14,9 +14,9 @@ import type { Element, Spectacle } from './vfx'
 
 type RGB = readonly [number, number, number]
 export const TEAM_RGB: readonly RGB[] = [[.2, .55, 1], [1, .28, .2], [1, .7, .25]]
-const FIRE: RGB = [1, .55, .16], ION: RGB = [.5, .82, 1], ACID: RGB = [.55, 1, .2], PLASMA: RGB = [.74, .42, 1], RELIC: RGB = [.3, 1, .86], GOLD: RGB = [1, .82, .34], SUN: RGB = [1, .84, .4], RED: RGB = [1, .2, .14], STAR: RGB = [.5, .88, 1], ROSE: RGB = [1, .5, .84]
-const DUST: RGB = [.42, .38, .5], DARK: RGB = [.1, .09, .13], STEEL: RGB = [.72, .78, .88], SHELLED: RGB = [.36, .2, .42], BRONZE: RGB = [.62, .48, .28], BONE: RGB = [.92, .86, .7]
-const SOOT: RGB = [.035, .03, .05], SLIME: RGB = [.2, .4, .07], OIL: RGB = [.05, .05, .08], METAL: RGB = [.17, .19, .24], CHITIN: RGB = [.17, .09, .19]
+const FIRE: RGB = [1, .55, .16], ION: RGB = [.5, .82, 1], ACID: RGB = [.65, .74, .49], PLASMA: RGB = [.59, .52, .81], RELIC: RGB = [.3, 1, .86], GOLD: RGB = [1, .82, .34], SUN: RGB = [1, .84, .4], RED: RGB = [1, .2, .14], STAR: RGB = [.5, .88, 1], ROSE: RGB = [1, .5, .84]
+const DUST: RGB = [.42, .38, .5], DARK: RGB = [.1, .09, .13], STEEL: RGB = [.72, .78, .88], SHELLED: RGB = [.29, .24, .31], BRONZE: RGB = [.62, .48, .28], BONE: RGB = [.92, .86, .7]
+const SOOT: RGB = [.035, .03, .05], SLIME: RGB = [.22, .24, .15], OIL: RGB = [.05, .05, .08], METAL: RGB = [.17, .19, .24], CHITIN: RGB = [.14, .11, .15], CLAY: RGB = [.6, .5, .44]
 const PORCELAIN: RGB = [.95, .9, .8], GILT: RGB = [.9, .64, .24], GLAZE: RGB = [.24, .15, .06], SLATE: RGB = [.3, .31, .37], PITCH: RGB = [.1, .1, .13], TAR: RGB = [.04, .03, .05], INDIGO: RGB = [.27, .28, .48], SHARD: RGB = [.4, .84, .95], MIDNIGHT: RGB = [.09, .08, .2]
 /** The light each kind of blast throws around. */
 const LIGHT: Record<Element, RGB> = { fire: FIRE, ion: ION, acid: ACID, plasma: PLASMA, relic: RELIC, gold: GOLD, sun: SUN, dark: RED, star: STAR }
@@ -24,7 +24,7 @@ const LIGHT: Record<Element, RGB> = { fire: FIRE, ion: ION, acid: ACID, plasma: 
 export interface Stuff { bits: readonly RGB[]; hurt: Element; own: Element; tone: RGB; stain: Scar; stainTone: RGB; chips: RGB; heap: string; burn: RGB; mend: RGB }
 const STUFF: Record<RaceId | 'neutral', Stuff> = {
   human: { bits: [STEEL, [.5, .56, .66], [.24, .28, .36]], hurt: 'fire', own: 'ion', tone: ION, stain: 'soot', stainTone: SOOT, chips: METAL, heap: 'rubble', burn: [1, .3, .05], mend: [.5, 1, .9] },
-  swarm: { bits: [SHELLED, [.8, .36, .42], BONE], hurt: 'acid', own: 'acid', tone: ACID, stain: 'slime', stainTone: SLIME, chips: CHITIN, heap: 'carcass', burn: [.36, .95, .08], mend: [.6, 1, .4] },
+  swarm: { bits: [SHELLED, CLAY, BONE], hurt: 'acid', own: 'acid', tone: ACID, stain: 'slime', stainTone: SLIME, chips: CHITIN, heap: 'carcass', burn: [.74, .7, .44], mend: [.84, .88, .68] },
   radiant: { bits: [PORCELAIN, GILT, [.42, .28, .2]], hurt: 'sun', own: 'sun', tone: SUN, stain: 'soot', stainTone: GLAZE, chips: [.6, .54, .42], heap: 'shards', burn: [1, .6, .12], mend: [1, .94, .66] },
   dark: { bits: [SLATE, PITCH, [.62, .3, .18]], hurt: 'fire', own: 'dark', tone: RED, stain: 'oil', stainTone: TAR, chips: [.13, .13, .17], heap: 'scrap', burn: [1, .12, .05], mend: [1, .56, .42] },
   meteor: { bits: [INDIGO, SHARD, [.92, .5, .8]], hurt: 'star', own: 'star', tone: STAR, stain: 'soot', stainTone: MIDNIGHT, chips: [.2, .24, .42], heap: 'embers', burn: [.6, .5, 1], mend: [.7, .96, 1] },
@@ -165,7 +165,7 @@ export class Arms {
     this.scar('soot', x, y, r * 1.35, SOOT, .9); this.scar('crater', x, y, r * .62, SOOT, .95)
     if (element === 'sun') { fx.column(x, y, r * .9, 40, SUN, 1.4); fx.motes(x, y, r * 1.6, 60, SUN, .9, 2.2) }
     if (element === 'star') for (let k = 0; k < 3; k++) fx.shards(x, 1.4, y, 26, k % 2 ? ROSE : STAR, 9 + k * 3, .5, 1.1)
-    if (element === 'plasma') for (let k = 0; k < 9; k++) this.scar('slime', x + (Math.random() - .5) * r * 1.8, y + (Math.random() - .5) * r * 1.8, 1 + Math.random() * 1.6, [.26, .12, .36], .8)
+    if (element === 'plasma') for (let k = 0; k < 9; k++) this.scar('slime', x + (Math.random() - .5) * r * 1.8, y + (Math.random() - .5) * r * 1.8, 1 + Math.random() * 1.6, [.24, .19, .31], .8)
     this.stage.jolt(1)
   }
 
@@ -245,7 +245,7 @@ export class Arms {
       fx.dart(ax, .6, ay, bx, up, by, LIGHT[kind], .36, 0); vfx.after(.36, () => vfx.salute(bx, up, by, kind))
     }))
     // It opens like a flower, petal after petal, and the spores drift off.
-    else if (race === 'swarm') { around(10, r * 1.32, (ax, ay, k) => fx.column(ax, ay, r * .3, 4.6, k % 2 ? [.95, .42, .68] : ACID, 1, k * .035)); vfx.burst(x, y, 1.6, 'acid', .8, high); fx.glow(x, high, y, 1, [.86, 1, .6], .1, 6, .5); vfx.embers(x, high, y, 'acid', 30, r * 2.2); vfx.embers(x, high * .7, y, 'plasma', 18, r * 2.6) }
+    else if (race === 'swarm') { around(10, r * 1.32, (ax, ay, k) => fx.column(ax, ay, r * .3, 4.6, k % 2 ? [.75, .64, .53] : ACID, 1, k * .035)); vfx.burst(x, y, 1.6, 'acid', .8, high); fx.glow(x, high, y, 1, [.9, .93, .74], .1, 6, .5); vfx.embers(x, high, y, 'acid', 30, r * 2.2); vfx.embers(x, high * .7, y, 'plasma', 18, r * 2.6) }
     // A sun rises over it, ray by ray.
     else if (race === 'radiant') { fx.mark('rune', x, y, r * 2.1, SUN, 1.5); fx.column(x, y, .42, 30, SUN, 1.3); around(12, r * 1.5, (ax, ay, k) => fx.column(ax, ay, .2, 6.5 + k % 2 * 2.5, SUN, .75, k * .035)); fx.glow(x, high + .6, y, 1, [1, .95, .76], .1, 6.5, .9) }
     // Bolts climb in from outside, one after the other, until the top discharges.
@@ -269,7 +269,7 @@ export class Arms {
     else if (k === 'learn') { const core = battle.sides[side as 0 | 1].core; fx.column(x, y, 1.7, 9, GOLD, 1.3); fx.mark('ring', core.x, core.y, 13, GOLD, 1); vfx.pillar(x, y, 1.6, 'gold', 14); fx.motes(x, y, 2, 40, GOLD, .7, 1.6) }
     else if (k === 'gold') fx.motes(x, y, 2, 26, GOLD, .7, 1.5)
     else if (k === 'volley') this.volley(e)
-    else if (k === 'hatch') { vfx.burst(x, y, 3.2, 'acid', 1.3); fx.mark('ring', x, y, 7, ACID, .7); fx.shards(x, .8, y, 34, ACID, 8, .42, .9); fx.chunks(x, .8, y, 10, [[.86, .4, .5], [.6, .9, .3]], 7, .5); for (let i = 0; i < 6; i++) this.scar('slime', x + (Math.random() - .5) * 6, y + (Math.random() - .5) * 6, .8 + Math.random(), SLIME, .8); this.stage.jolt(.2) }
+    else if (k === 'hatch') { vfx.burst(x, y, 3.2, 'acid', 1.3); fx.mark('ring', x, y, 7, ACID, .7); fx.shards(x, .8, y, 34, ACID, 8, .42, .9); fx.chunks(x, .8, y, 10, [CLAY, ACID], 7, .5); for (let i = 0; i < 6; i++) this.scar('slime', x + (Math.random() - .5) * 6, y + (Math.random() - .5) * 6, .8 + Math.random(), SLIME, .8); this.stage.jolt(.2) }
     else if (k === 'cast') this.cast(e)
     else if (k === 'strike') this.strike(x, y, a, id, side)
     else if (k === 'resort') this.resort(side, id)

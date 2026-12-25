@@ -1,11 +1,11 @@
 # title 虫族残骸 / Carcass of the swarm
 # What a razed growth leaves behind, 3.6 m across and knee high: a burst shell whose jagged rim lies open round a dull pool,
 # bone ribs bending inwards, two of them snapped, and a torn membrane in army colour.
-def husk(m) = m | mat("carapace", color=(.53,.33,.5), metallic=.45, roughness=.4)
-def ridge(m) = m | mat("deep back", color=(.2,.34,.42), metallic=.45, roughness=.4)
-def ivory(m) = m | mat("bone", color=(.99,.93,.79), roughness=.5)
+def husk(m) = m | mat("carapace", color=(.37,.3,.4), metallic=.45, roughness=.4)
+def ridge(m) = m | mat("deep back", color=(.23,.3,.34), metallic=.45, roughness=.4)
+def ivory(m) = m | mat("bone", color=(.92,.88,.78), roughness=.5)
 def hollow(m) = m | mat("hollow", color=(.1,.08,.14), roughness=.9)
-def sac(m) = m | mat("acid sac", color=(.34,.74,.24), emissive=(.4,.6,.2))
+def sac(m) = m | mat("acid sac", color=(.58,.51,.39), emissive=(.6,.53,.4))
 def team(m) = m | mat("team", color=(1,0,1), metallic=.4, roughness=.5)
 def bead(rx,ry,rz,n=6) = revolve([(0,-1),(.87,-.5),(.87,.5),(0,1)],segs=n) | scale(rx,ry,rz)
 def ngon(r,n) = [(r*cos(i*2*pi/n), r*sin(i*2*pi/n)) for i in range(n)]
