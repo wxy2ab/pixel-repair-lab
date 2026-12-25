@@ -1,36 +1,27 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { isProgressEntries, type ProgressCategory, type ProgressEntries } from '../shared/progressBackup'
-import { clearProgressCategories, readProgressEntries, replaceProgressEntries } from './progressStorage'
+import { clearProgressCategories, readProgressEntries, replaceProgressEntries, type ClearCategory } from './progressStorage'
+import { changeKey, markProgressReplaced, miniGameWasCleared, pendingChange } from './progressGeneration'
 import { readArenaReload, saveArenaReload } from './arenaMatchProgress'
 import { autoSaveKey, autoSettings, sameProgress, storeAutoSettings, watchAutoSave } from './progressAutoSave'
 
 type Backup = { revision: number; savedAt: number | null; entries: ProgressEntries }
 type BackupInfo = Pick<Backup, 'revision' | 'savedAt'>
-const changeKey = 'pixel-repair-lab:progress-replaced'
 const receiptKey = 'pixel-repair-lab:progress-notice'
-let pendingChange: string | undefined
 
-// An old arena must not put its checkpoint back during pagehide after a restore.
-export function readProgressGeneration() {
-  if (pendingChange) return pendingChange
-  try { return localStorage.getItem(changeKey) ?? '' } catch { return '' }
+function reloadProgress() {
+  // Reopening a game immediately recreates its last-played and resume keys.
+  if (miniGameWasCleared() && location.hash.startsWith('#minigames/')) {
+    history.replaceState(history.state, '', '#minigames')
+  }
+  location.reload()
 }
 
-export function matchWasReplaced(generation: string, levelId: string) {
-  const current = readProgressGeneration()
-  if (current === generation) return false
-  const scope = current.split('/')[1]
-  return scope === '*' || scope === levelId
-}
-
-function refreshGame(receipt: 'restored' | 'cleared', matchesChanged: boolean, levelId?: string) {
-  const id = globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
-  const matchScope = matchesChanged ? levelId ?? '*' : ''
-  pendingChange = id + '/' + matchScope
-  try { localStorage.setItem(changeKey, pendingChange) } catch { /* This tab still reloads. */ }
+function refreshGame(receipt: 'restored' | 'cleared', matchesChanged: boolean, levelId?: string, miniGames = false) {
+  markProgressReplaced(matchesChanged ? levelId ?? '*' : '', miniGames)
   try { sessionStorage.setItem(receiptKey, receipt) } catch { /* The progress was applied. */ }
   if (/^#(?:prepare|review-challenge)\//.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search)
-  location.reload()
+  reloadProgress()
 }
 
 class AccountError extends Error {}
@@ -142,7 +133,7 @@ export function useProgressAccount() {
       if (event.key !== changeKey || !event.newValue) return
       const matchScope = event.newValue.split('/')[1]
       if (matchScope === '*' || matchScope === readArenaReload()?.levelId) saveArenaReload()
-      location.reload()
+      reloadProgress()
     }
     window.addEventListener('storage', changed)
     return () => window.removeEventListener('storage', changed)
@@ -263,19 +254,20 @@ export function useProgressAccount() {
     })
   }
 
-  function clear(categories: readonly ProgressCategory[], levelId?: string) {
+  function clear(categories: readonly ClearCategory[], levelId?: string) {
     return run(async () => {
       if (!ready || !categories.length) throw new AccountError('invalid-input')
+      const backedUp = categories.filter(category => category !== 'minigames')
       let clearedRevision: number | undefined
-      if (user) {
+      if (user && backedUp.length) {
         if (!latestBackup.current) throw new AccountError('unavailable')
-        const { revision, savedAt } = await accountRequest<Backup>('progress', 'DELETE', { categories, levelId, revision: latestBackup.current.revision }, user)
+        const { revision, savedAt } = await accountRequest<Backup>('progress', 'DELETE', { categories: backedUp, levelId, revision: latestBackup.current.revision }, user)
         setBackup({ revision, savedAt })
         clearedRevision = revision
       }
-      try { clearProgressCategories(categories, levelId) } catch { throw new AccountError(user ? 'cleared-server-only' : 'local-storage') }
+      try { clearProgressCategories(categories, levelId) } catch { throw new AccountError(clearedRevision !== undefined ? 'cleared-server-only' : 'local-storage') }
       if (user && clearedRevision !== undefined) acknowledge(user, clearedRevision)
-      refreshGame('cleared', categories.includes('matches'), levelId)
+      refreshGame('cleared', categories.includes('matches'), levelId, categories.includes('minigames') && levelId === undefined)
     })
   }
 
