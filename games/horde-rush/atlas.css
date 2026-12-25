@@ -67,16 +67,19 @@
   clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);
 }
 .atlas-land button[aria-pressed=true] strong svg { color:inherit }
-.atlas-node i,.atlas-node em { position:absolute; top:17%; right:0; color:#fff0c0; background:#5d381e; border-radius:100%; display:grid; place-items:center; padding:3px; box-shadow:0 0 0 1px #f4d590,0 2px 3px #582d18aa }
-.atlas-node em { background:#175650; left:0; right:auto }
+.atlas-node > i,.atlas-node > em { position:absolute; top:17%; right:0; color:#fff0c0; background:#5d381e; border-radius:100%; display:grid; place-items:center; padding:3px; box-shadow:0 0 0 1px #f4d590,0 2px 3px #582d18aa }
+.atlas-node > em { background:#175650; left:0; right:auto }
 .atlas-land button small { position:absolute; top:0; color:#ffdc60; font:bold var(--caption)/1 Georgia,serif; letter-spacing:.1em; text-shadow:1px 1px 1px #57220a,-1px -1px 1px #57220a,0 0 4px #381000 }
 .atlas-town small { top:-2%; color:white }
+.atlas-node .hr-stars { font-size:clamp(11px,1.75cqw,17px); letter-spacing:0; filter:drop-shadow(0 1px 1px #381000b0) }
 .convoy { position:absolute; left:4%; top:0; width:36%; height:44%; filter:drop-shadow(0 2px 2px #48190a); animation:standard 2s ease-in-out infinite alternate }
 .convoy .rush-banner { width:100%; height:100% }
 @keyframes standard { to { translate:0 -12% } }
 .atlas-key { position:absolute; display:flex; align-items:center; gap:12px; bottom:2%; left:2%; padding:2px 12px; background:#f8e4b5d9; border:1px solid #96622d88; color:#54280f; font-weight:bold; font-size:clamp(12px,1.65cqw,17px); border-radius:4px; min-height:32px }
 .atlas-key button { min-height:32px; gap:4px; border-right:1px solid #aa7748; padding-right:12px }
 .atlas-key button:hover { color:#992810 }
+.briefing .hr-grades { flex:none; max-width:none }
+.briefing .hr-grades p { min-height:2.8em; padding:0; margin:0; font-size:13.5px; line-height:1.4 }
 .march-orders { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1fr); gap:8px }
 .march-orders :is(.plain,.gold) { padding-inline:5px; gap:4px }
 .march-orders .restart { grid-column:1/-1 }
@@ -109,8 +112,8 @@
   .atlas-land:lang(en) strong { font-size:clamp(9px,2.65cqw,13px) }
   .atlas-node::before { content:""; position:absolute; width:max(41px,100%); height:max(40px,100%) }
   .atlas-node.branch strong svg { width:10px; margin-right:1px }
-  .atlas-node i { padding:2px; top:8% }
-  .atlas-node i svg,.atlas-node em svg { width:10px; height:10px }
+  .atlas-node > i { padding:2px; top:8% }
+  .atlas-node > i svg,.atlas-node > em svg { width:10px; height:10px }
   .atlas-key { gap:5px; bottom:1%; padding:0 6px; font-size:11px; min-height:23px }
   .atlas-key button { min-height:23px; padding-right:5px }
   .atlas-links path { stroke-width:5 }
@@ -137,3 +140,11 @@
 .defenders summary b { border-left:4px solid; padding-left:10px }
 .defenders p { color:#d5e2eb; margin:7px 0; font-size:14px }
 .defenders p b { color:var(--gold) }
+/* No room for a sentence about the difficulty, only for its name and its stars. */
+@media(max-width:730px),(max-aspect-ratio:9/10),(max-height:540px) {
+  .briefing .hr-grades { gap:6px }
+  .briefing .hr-grades p { display:none }
+  .briefing .hr-grades > button[data-grade] { align-content:center; gap:1px; min-height:38px; padding:1px 3px; border-radius:9px }
+  .briefing .hr-grades strong { font-size:13px; line-height:1.15; white-space:nowrap }
+  .briefing .hr-grades .hr-stars { font-size:13px }
+}

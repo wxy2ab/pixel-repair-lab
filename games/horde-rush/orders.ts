@@ -32,7 +32,7 @@ const orders = [
     ['ogre',1,0], ['berserker',5,2], ['runner',14,3.8]),
   order('火药连环', 'Powder trail', '快兵身后紧跟火药桶，在墙外引爆。', 'Detonate the kegs behind the runners outside your walls.',
     ['runner',18,0], ['bomber',12,.9], ['rider',5,3]),
-  order('鼓阵围攻', 'Marching drums', '用范围攻击清掉扰乱防线的战鼓手。', 'Clear the drummers in the pack with area attacks.',
+  order('鼓阵围攻', 'Marching drums', '用范围攻击清掉扰乱防线的魔鼓手。', 'Clear the drummers in the pack with area attacks.',
     ['brute',4,0], ['drummer',2,1], ['hurler',6,1.8]),
 ]
 const airRaid = order('飞艇轰炸', 'Bombing run', '把防空火力铺到兵营前，拦截低速飞艇。', 'Cover barracks with anti-air fire before the slow airship arrives.',

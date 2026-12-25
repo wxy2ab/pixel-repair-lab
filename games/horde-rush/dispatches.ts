@@ -175,7 +175,7 @@ export const dispatches: Dispatch[] = [
   [
     t('岩缝里传出半首童谣，另一半从山腰答回来。被冲散的两家人靠歌声找路。', 'Half a rhyme rises from the ravine. The hillside sings the rest. Two families separated in the rush are finding each other.'),
     t('孩子们唱完最后一句，一只山雀飞落在旗杆上。', 'The children finish the last line together. A finch settles on the flagpole.'),
-    t('守住窄口。把兵营移到后排，打法换成守塔，士兵在塔下少挨飞斧。', 'Hold the pass. Place barracks to the rear and tell them to hold: under the towers fewer soldiers fall to the axes.'),
+    t('守住窄口。把兵营移到后排，打法换成守塔，士兵等在塔后，少挨飞斧。', 'Hold the pass. Place barracks to the rear and tell them to hold: behind the towers fewer soldiers fall to the axes.'),
   ],
   [
     t('渡工的筏子搁浅了。几名老人正用木桨一点点把它从泥里撬出来。', 'The ferryman has run aground. Elderly passengers lever the raft out of the mud with their paddles.'),

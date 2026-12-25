@@ -105,9 +105,9 @@ export function harry(b: Battle, i: number, dmg: number, x: number, z: number, p
   const c = b.crowd
   if (!c.alive[i]) return
   const dx = c.x[i] - x, dz = c.z[i] - z, d = Math.hypot(dx, dz) || .01, shove = push / Math.sqrt(c.def[i].mass)
-  c.hp[i] -= dmg / (1 + b.boonHp[i]) * (b.covered[i] && i !== b.hero.i ? shade(b.studies, b.loose(i)) : 1)
+  c.hp[i] -= dmg / (1 + b.boonHp[i]) * (b.covered[i] && !b.solo(i) ? shade(b.studies, b.loose(i)) : 1)
   if (c.hp[i] <= .01) b.fall(i, c.x[i] - dx / d * (1 + push), c.z[i] - dz / d * (1 + push), push ? 1 : 0)
-  else if (shove > .2 && i !== b.hero.i) { c.vx[i] += dx / d * shove * 1.6; c.vz[i] += dz / d * shove * 1.6; c.stunT[i] = Math.max(c.stunT[i], .16) }
+  else if (shove > .2 && !b.solo(i)) { c.vx[i] += dx / d * shove * 1.6; c.vz[i] += dz / d * shove * 1.6; c.stunT[i] = Math.max(c.stunT[i], .16) }
 }
 /** Harm to every defender in a circle, on the ground or in the air. */
 export function maul(b: Battle, x: number, z: number, r: number, dmg: number, o: { push?: number; stun?: number; air?: boolean } = {}) {
@@ -116,7 +116,7 @@ export function maul(b: Battle, x: number, z: number, r: number, dmg: number, o:
   for (const i of Array.from(c.found.subarray(0, n))) {
     if (!c.alive[i]) continue
     harry(b, i, dmg * (Math.hypot(c.x[i] - x, c.z[i] - z) < r * .6 ? 1 : .7), x, z, o.push)
-    if (o.stun && c.alive[i] && i !== b.hero.i) c.stunT[i] = Math.max(c.stunT[i], o.stun)
+    if (o.stun && c.alive[i] && !b.solo(i)) c.stunT[i] = Math.max(c.stunT[i], o.stun)
   }
 }
 /** Whether somebody lies in ambush where the horde does not see him. */
@@ -153,8 +153,8 @@ function threaten(b: Battle, i: number, s: Strike, x: number, z: number, late = 
 
 /** A blow at whoever stands close by, as long as it is worth the effort. */
 function strike(b: Battle, i: number, s: Strike) {
-  const c = b.crowd, at = before(b, i, s.ahead!), h = b.hero.i
-  const worth = seen(b, s.air ? ALLY_AIR : ALLY, at.x, at.z, s.r) >= s.least! || !s.air && (h >= 0 && Math.hypot(c.x[h] - at.x, c.z[h] - at.z) < s.r
+  const c = b.crowd, at = before(b, i, s.ahead!)
+  const worth = seen(b, s.air ? ALLY_AIR : ALLY, at.x, at.z, s.r) >= s.least! || !s.air && ([b.hero, ...b.aces].some(h => h.i >= 0 && Math.hypot(c.x[h.i] - at.x, c.z[h.i] - at.z) < s.r)
     || s.smash > 0 && (b.buildings.some(o => edge(o, at.x, at.z) < s.r * .8) || b.walls.some(w => w.hurt < 1.4 && Math.hypot(w.x - at.x, w.z - at.z) < s.r)))
   if (worth) threaten(b, i, s, at.x, at.z)
   return worth
@@ -169,7 +169,7 @@ function target(b: Battle, i: number, s: Strike): Point | null {
   }
   for (const o of b.buildings) if (Math.hypot(o.x - x, o.z - z) < s.reach!) weigh(o.x, o.z, (isTower(o.kind) ? 1.1 : .8) * (s.razes ? 2 : 1))
   const n = c.around(ALLY, x, z, s.reach!)
-  if (n) for (const j of Array.from({ length: 8 }, () => c.found[rng.int(0, n - 1)])) if (!hidden(b, j)) weigh(c.x[j] + c.vx[j] * lead, c.z[j] + c.vz[j] * lead, j === b.hero.i ? .5 : c.density(ALLY, c.x[j], c.z[j]) / 12)
+  if (n) for (const j of Array.from({ length: 8 }, () => c.found[rng.int(0, n - 1)])) if (!hidden(b, j)) weigh(c.x[j] + c.vx[j] * lead, c.z[j] + c.vz[j] * lead, b.solo(j) ? .5 : c.density(ALLY, c.x[j], c.z[j]) / 12)
   for (const w of b.walls) if (w.hurt < 1.5) weigh(w.x, w.z, .9)
   return best
 }
@@ -268,11 +268,11 @@ export function ignite(b: Battle, i: number) {
 
 function axe(b: Battle, i: number) {
   const c = b.crowd, n = c.around(ALLY, c.x[i], c.z[i], AXE.reach), j = n ? c.found[b.rng.int(0, n - 1)] : -1
-  if (j < 0 || hidden(b, j) || j === b.hero.i && b.rng.next() > AXE.hero) { c.rest[i] = b.rng.range(.3, .6); return }
+  if (j < 0 || hidden(b, j) || b.solo(j) && b.rng.next() > AXE.hero) { c.rest[i] = b.rng.range(.3, .6); return }
   const d = Math.hypot(c.x[j] - c.x[i], c.z[j] - c.z[i])
   c.rest[i] = AXE.rest * b.rng.range(.8, 1.25)
   c.swing[i] = .24
-  b.shots.push({ k: 'axe', x0: c.x[i], y0: 1.1, z0: c.z[i], x1: c.x[j], y1: .7, z1: c.z[j], t: 0, dur: Math.max(.15, d / 13), arc: .5 + d * .1, target: j, gen: c.gen[j], dmg: c.atk[i] * (j === b.hero.i ? .7 : 1), type: 'charge', s: null, shards: 0 })
+  b.shots.push({ k: 'axe', x0: c.x[i], y0: 1.1, z0: c.z[i], x1: c.x[j], y1: .7, z1: c.z[j], t: 0, dur: Math.max(.15, d / 13), arc: .5 + d * .1, target: j, gen: c.gen[j], dmg: c.atk[i] * (b.solo(j) ? .7 : 1), type: 'charge', s: null, shards: 0 })
 }
 function drum(b: Battle, i: number) {
   const c = b.crowd, n = c.around(FOE, c.x[i], c.z[i], DRUM.reach)

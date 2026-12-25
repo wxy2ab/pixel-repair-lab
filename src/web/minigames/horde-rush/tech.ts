@@ -9,14 +9,20 @@ const T = (zh: string, en: string): Text => ({ zh, en })
 export const TOWERS = ['arrow', 'flame', 'magic', 'cannon', 'bomb', 'holy'] as const
 export const CAMPS = ['barracks', 'warriors', 'knights', 'mechs', 'spellblades', 'arcknights', 'balloons', 'eagles', 'griffins'] as const
 export const LABS = ['workshop', 'university'] as const
+/** Built once and late: the tent of the four specialists in aces.ts. It is never open from the start. */
+export const HALLS = ['tent'] as const
 export type TowerKind = (typeof TOWERS)[number]
 export type CampKind = (typeof CAMPS)[number]
 export type LabKind = (typeof LABS)[number]
-export type BuildKind = TowerKind | CampKind | LabKind
+export type HallKind = (typeof HALLS)[number]
+export type BuildKind = TowerKind | CampKind | LabKind | HallKind
+/** What the free modes begin with, and everything there is. */
 export const BUILDS: readonly BuildKind[] = [...TOWERS, ...CAMPS, ...LABS]
+export const HOUSES: readonly BuildKind[] = [...BUILDS, ...HALLS]
 export const isTower = (k: BuildKind): k is TowerKind => (TOWERS as readonly string[]).includes(k)
 export const isCamp = (k: BuildKind): k is CampKind => (CAMPS as readonly string[]).includes(k)
 export const isLab = (k: BuildKind): k is LabKind => (LABS as readonly string[]).includes(k)
+export const isHall = (k: BuildKind): k is HallKind => (HALLS as readonly string[]).includes(k)
 
 /** How a tower delivers its harm. */
 export type Style = 'volley' | 'cone' | 'chain' | 'ball' | 'lob' | 'beam' | 'pulse' | 'grape' | 'aura'
@@ -444,8 +450,11 @@ export const LAB_PLANS: Record<LabKind, LabPlan> = {
   workshop: { name: T('工坊', 'Workshop'), about: T('打造兵器、护甲、塔的弹药和城墙石料。', 'Forges weapons, armour, tower ammunition and wall stone.'), cost: 100, hp: 700, size: 5, tint: '#ff9f4a' },
   university: { name: T('大学', 'University'), about: T('研究战术、魔法核心、新建筑、地雷和城墙材料，还有各营的独门战法。', 'Studies tactics, the core, new buildings, mines and wall materials, and each camp\'s own doctrine.'), cost: 120, hp: 700, size: 5, tint: '#7f8cff' },
 }
+export const HALL_PLANS: Record<HallKind, LabPlan> = {
+  tent: { name: T('帅帐', 'Command tent'), about: T('请来四位能手：陷阱工兵、战鼓手、教官、工程师。每种只有一位，倒下了才会来下一位。', 'Home of the four specialists: trap sapper, war drummer, drill sergeant and engineer. There is only ever one of each, and the next comes when the last has fallen.'), cost: 160, hp: 900, size: 5, tint: '#f2c14e' },
+}
 export const planOf = (k: BuildKind): { name: Text; about: Text; cost: number; hp: number; size: number; tint: string } =>
-  isTower(k) ? TOWER_PLANS[k] : isCamp(k) ? CAMP_PLANS[k] : LAB_PLANS[k]
+  isTower(k) ? TOWER_PLANS[k] : isCamp(k) ? CAMP_PLANS[k] : isHall(k) ? HALL_PLANS[k] : LAB_PLANS[k]
 
 export type Wall = 'wood' | 'stone' | 'iron' | 'mithril'
 export const WALLS: Wall[] = ['wood', 'stone', 'iron', 'mithril']
@@ -518,7 +527,7 @@ export const RESEARCH: Research[] = [
 
   unlock('cannon', 90, 16, 1), unlock('bomb', 100, 18, 1), unlock('holy', 120, 20, 2),
   unlock('knights', 100, 18, 1), unlock('mechs', 150, 22, 2), unlock('spellblades', 170, 24, 2), unlock('arcknights', 210, 28, 3),
-  unlock('eagles', 90, 16, 1), unlock('griffins', 160, 24, 3),
+  unlock('eagles', 90, 16, 1), unlock('griffins', 160, 24, 3), unlock('tent', 140, 20, 3),
 
   { id: 'mine-count', lab: 'university', group: G.field, name: T('多埋几颗', 'More mines'), about: T('每级场上可以多埋 2 颗雷', '2 more mines on the field per rank'), max: 3, cost: 70, time: 14, need: 1 },
   { id: 'mine-power', lab: 'university', group: G.field, name: T('烈性装药', 'Stronger charges'), about: T('每级地雷伤害加 30%，范围加 6%', 'Mines hit 30% harder and 6% wider per rank'), max: 4, cost: 80, time: 16, need: 1 },
@@ -554,12 +563,12 @@ export const studyPace = (level: number) => 1 + .12 * (level - 1)
 /** Gold for the step from `level` to the next one. */
 export const upgradeCost = (k: BuildKind, level: number) => {
   const c = planOf(k).cost
-  if (isLab(k)) return Math.round(c * [.7, 1.1, 1.6][level - 1] / 5) * 5
+  if (isLab(k) || isHall(k)) return Math.round(c * [.7, 1.1, 1.6][level - 1] / 5) * 5
   return Math.round(c * [.75, 1.1, 1.6, 2.2][level - 1] / 5) * 5
 }
 /** The hero puts on more with every second study in arms or vigour, up to five steps, as soldiers do with the levels of their camp. */
 export const heroKit = (s: Studies) => 1 + Math.ceil(((s['hero-power'] ?? 0) + (s['hero-life'] ?? 0)) / 2)
-export const topLevel = (k: BuildKind) => (isLab(k) ? 4 : MAX_LEVEL)
+export const topLevel = (k: BuildKind) => (isLab(k) || isHall(k) ? 4 : MAX_LEVEL)
 /** Gold for one more rank of a skill. */
 export const skillCost = (k: BuildKind, rank: number) => Math.round(planOf(k).cost * [.9, 1.35, 1.9][rank - 1] / 5) * 5
 

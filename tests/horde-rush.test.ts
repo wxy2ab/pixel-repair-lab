@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
 import { storyDef } from '../games/horde-rush/campaign'
+import { ACES } from '../src/web/minigames/horde-rush/aces'
 import { AUTO_MODES, Autopilot, type AutoMode } from '../src/web/minigames/horde-rush/autopilot'
 import { Bot } from '../src/web/minigames/horde-rush/bot'
 import { blast, hurt, muzzleOf } from '../src/web/minigames/horde-rush/combat'
@@ -14,10 +15,11 @@ import { LESSONS, nothingSeen, pointAt, siteFor, type Lesson } from '../src/web/
 import { endlessDef, FIELDS, FORCE, headcount, lasts, LEVEL_COUNT, levelDef, PER_TIER, ROOM, TIERS, type Group, type LevelDef } from '../src/web/minigames/horde-rush/levels'
 import { buildMap, shapeDistance } from '../src/web/minigames/horde-rush/maps'
 import { courtOf, kitted, ModelLibrary, partsOf, triangles, type Shapes } from '../src/web/minigames/horde-rush/models'
-import { BUILDS, CAMP_PLANS, CAMPS, campStats, CORE, HERO, heroKit, isCamp, isTower, LIMITS, MINES, RESEARCH, researchCost, researchTime, SKILL_RANKS, TOWER_PLANS, TOWERS, towerStats, WALL_PLANS, WALLS, type BuildKind } from '../src/web/minigames/horde-rush/tech'
+import { BUILDS, CAMP_PLANS, CAMPS, campStats, CORE, HERO, heroKit, HOUSES, isCamp, isTower, LIMITS, MINES, RESEARCH, researchCost, researchTime, SKILL_RANKS, TOWER_PLANS, TOWERS, towerStats, WALL_PLANS, WALLS, type BuildKind } from '../src/web/minigames/horde-rush/tech'
 import { Rng } from '../src/web/minigames/horde-rush/rng'
 import { goesOn } from '../src/web/minigames/horde-rush/save'
 import type { Command, Stance } from '../src/web/minigames/horde-rush/tactics'
+import type { AceKind } from '../src/web/minigames/horde-rush/types'
 import { ALLY_KINDS, FOE_KINDS, UNITS, worth } from '../src/web/minigames/horde-rush/units'
 import { doomed, escape, WRATH } from '../src/web/minigames/horde-rush/wrath'
 import { alone, bodies, field, raise, roadside, run, type Block } from './horde-rush-field'
@@ -124,7 +126,7 @@ test('water ends at the kerb of a causeway, so that nobody wades beside the pavi
 })
 
 test('the size of a horde can be tuned without touching the opening waves or what a level is worth', () => {
-  const plain = levelDef(35, 1, 4), big = levelDef(35, 1.4, 4), sum = (l: LevelDef, w: number) => l.waves[w].reduce((s, g) => s + g.count, 0)
+  const plain = levelDef(35, 0, 1, 4), big = levelDef(35, 0, 1.4, 4), sum = (l: LevelDef, w: number) => l.waves[w].reduce((s, g) => s + g.count, 0)
   const pays = (l: LevelDef, w: number) => l.waves[w].reduce((s, g) => s + g.count * UNITS[g.kind].bounty + (g.vehicle ? UNITS[g.vehicle].bounty : 0), 0) * l.bounty(w)
   assert.equal(sum(plain, 0), sum(big, 0))
   assert.ok(headcount(big) > headcount(plain) * 1.25)
@@ -137,7 +139,7 @@ test('the size of a horde can be tuned without touching the opening waves or wha
 })
 
 test('a horde that is larger than the roads allow comes with stronger runners instead of a longer queue', () => {
-  const big = levelDef(35, 1.4, 4), stout = levelDef(35, 2.2, 1.4), mission = storyDef(20, 1, 4), dense = storyDef(20, 1, .8)
+  const big = levelDef(35, 0, 1.4, 4), stout = levelDef(35, 0, 2.2, 1.4), mission = storyDef(20, 0, 1, 4), dense = storyDef(20, 0, 1, .8)
   assert.deepEqual(stout.waves, big.waves)
   assert.deepEqual([big, stout].map(l => l.waves.map((_, w) => l.bounty(w))).map(String), Array(2).fill(String(big.waves.map((_, w) => big.bounty(w)))), 'and pays the same')
   assert.equal(stout.power(0), big.power(0), 'nobody is any stronger at the start')
@@ -391,7 +393,7 @@ test('the workshop sharpens weapons and armour; the university strengthens the c
   // Core attack and defence, mine strength and every kind of camp have studies of their own.
   const topics = RESEARCH.map(r => r.id)
   for (const id of ['core-hp', 'core-power', 'core-guard', 'mine-power', ...CAMPS.map(k => `way-${k}`)]) assert.ok(topics.includes(id), id)
-  for (const k of BUILDS) assert.ok(levelDef(11).open.includes(k) || topics.includes(`open-${k}`), `${k} can be opened`)
+  for (const k of HOUSES) assert.ok(levelDef(11).open.includes(k) || topics.includes(`open-${k}`), `${k} can be opened`)
 })
 
 test('studies line up in a lab: each is paid for at once, follows by itself, and is paid back when it is called off', () => {
@@ -532,7 +534,7 @@ test('blocks that meet at a neck behind a wall sort themselves out, instead of a
 
 test('a long column that moves in fits and starts keeps its ranks, and whoever is on his own finds his way out of any corner', () => {
   // Two late waves at once on the longest switchback, with rams and wagons at the head of them.
-  const l = levelDef(46, 1.55), wave = l.waves.slice(20, 22).flatMap((w, k) => w.filter(g => !UNITS[g.kind].air).map(g => ({ ...g, at: g.at + k * 20 }))), b = alone(field(wave, {}, 46))
+  const l = levelDef(46, 0, 1.55), wave = l.waves.slice(20, 22).flatMap((w, k) => w.filter(g => !UNITS[g.kind].air).map(g => ({ ...g, at: g.at + k * 20 }))), b = alone(field(wave, {}, 46))
   let most = 0
   run(b, 220, () => {
     b.core.hp = b.core.max
@@ -992,7 +994,7 @@ test('every unit, building, wall and mine has a model with the joints the game a
 test('a building gets a look of its own at every level and in either calling, and grows with it', () => {
   const lib = new ModelLibrary(JSON.parse(readFileSync(new URL('../src/web/minigames/horde-rush/sculpts.generated.json', import.meta.url), 'utf8')) as Shapes)
   const height = (kind: string, joints: string[]) => { const g = lib.still(kind, joints); g.computeBoundingBox(); return g.boundingBox!.max.y }
-  for (const kind of BUILDS) {
+  for (const kind of HOUSES) {
     const grows = isTower(kind) || isCamp(kind), steps: [number, number][] = [[1, 0], [2, 0], [3, 0], [4, 0], ...(grows ? [[5, 1], [5, 2]] as [number, number][] : [])]
     const looks = steps.map(([level, spec]) => partsOf(kind, level, spec, lib)), tall = looks.map(l => Math.max(height(kind, l.base), l.head ? height(kind, l.head) : 0))
     looks.forEach((l, i) => {
@@ -1011,7 +1013,7 @@ test('a building gets a look of its own at every level and in either calling, an
   assert.deepEqual(courtOf({ 'core-hp': 5, 'core-power': 3 }), ['base', 'hp1', 'hp2', 'hp3', 'power1', 'power2'])
   for (const joint of courtOf({ 'core-hp': 5, 'core-guard': 5, 'core-power': 5 })) assert.ok(lib.has('core', joint), joint)
   // Every level of a camp puts something on its soldiers, and the hero's studies do so for the hero.
-  for (const kind of ALLY_KINDS) for (const level of [2, 3, 4, 5]) {
+  for (const kind of ALLY_KINDS) for (const level of ACES.includes(kind as AceKind) ? [2, 3, 4] : [2, 3, 4, 5]) {
     const joints = lib.joints(kind)
     assert.ok(kitted(joints, level).length > kitted(joints, level - 1).length, `${kind} at ${level}`)
   }

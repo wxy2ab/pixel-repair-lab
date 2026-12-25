@@ -3,16 +3,18 @@
 // care, because people watch what he does: he falls back beside the foremost foes, out of the way of their charge, goes to meet
 // the flyers, and puts up walls where the towers reach whoever is held up by them. Unlike the plain player it knows its tactics:
 // its troops go round the horde or lie in wait for it, it calls for fire, drums and militia when they are worth it, and somebody
-// is waiting before the core when a raid gets there.
+// is waiting before the core when a raid gets there. When a wave has been stopped well before the crystal and everybody is back
+// at his post, it blows the horn for the next one rather than wait for it.
+import { ACE_PLANS } from './aces'
 import { Bot, STUDY_ORDER, type Dam } from './bot'
 import { FOE } from './crowd'
 import type { Building, Work } from './engine'
 import { nearestOn, type Point, type Route } from './ground'
-import { waveAt } from './levels'
+import { waveAt, type Group } from './levels'
 import type { Squad } from './squads'
-import { COMMAND_PLANS, STANCES, type Stance } from './tactics'
+import { COMMANDS, COMMAND_PLANS, CRACKS, STANCES, type Stance } from './tactics'
 import { CORE, HERO, LIMITS, MINES, MINE_PLANS, WALLS, isCamp, isLab, isTower, labNeed, planOf, researchCost, RESEARCH_BY_ID, topLevel, type BuildKind, type Mine, type Research } from './tech'
-import type { FoeKind } from './types'
+import type { AceKind, FoeKind } from './types'
 import { UNITS, worth } from './units'
 import { escape } from './wrath'
 
@@ -28,6 +30,14 @@ const RICH = 3000
 const RAID = { stand: 17, share: 1 / 3, pace: 2.6 }
 /** Metres round the core within which a tower guards it against raiders from the sky. */
 const BESIDE = 10
+/**
+ * When it blows the horn for the next wave. The last one did the crystal no harm, nor did those before it for `sore` waves. The
+ * further out it was stopped, the bolder the stand-in grows: for every `far` metres that were left before the crystal the next one
+ * may be as strong again as the strongest that was held like that, and up to `leap` times as strong. So much of the crystal is left
+ * above its next crack, and so many of the beds in the camps are taken. For a chief everybody has to be at his post and every
+ * command ready. It saves at least so many seconds, or it is not worth the trouble.
+ */
+const DARE = { far: 12, sore: 2, spare: .12, beds: .8, leap: 3.5, least: 6 }
 /** Which tactic answers which foe: a swarm is rolled up from its sides, whoever is worth ten of us is struck from behind, and powder is met as far out as can be. */
 const ANSWERS: { [kind in FoeKind]?: Stance } = {
   grunt: 'flank', runner: 'flank', skeleton: 'flank', rider: 'flank', legion: 'flank', drummer: 'flank', ram: 'flank', wagon: 'flank', catapult: 'flank', bomber: 'charge',
@@ -35,7 +45,15 @@ const ANSWERS: { [kind in FoeKind]?: Stance } = {
 }
 /** What helps every camp and every tower comes first, and a few things learnt well are worth more than many learnt a little: every further rank waits for this many other studies. */
 const DEEPER = 6
-const FIRST = ['tac-hold', 'tac-pin', 'weapon', 'armour', 'tac-flank', 'shot', 'runes', 'open-cannon', 'tac-ambush', 'open-knights', 'supply', 'tac-pass', 'open-holy', 'way-barracks', 'gears', 'core-hp', 'tac-orders']
+/** A new lab pays only with so many waves still to come. */
+const LAB_WAVES = 5
+const FIRST = ['open-tent', 'tac-hold', 'tac-pin', 'weapon', 'armour', 'tac-flank', 'shot', 'runes', 'open-cannon', 'tac-ambush', 'open-knights', 'supply', 'tac-pass', 'open-holy', 'way-barracks', 'gears', 'core-hp', 'tac-orders']
+/**
+ * The command tent pays only for a big army with some time left to fight: gold spent so far, and waves still to come. Then it
+ * comes before every other lesson. Between two of the specialists so many times the price of the last one goes into everything else,
+ * and it saves for nobody while the horde is nearer to the core than so many metres.
+ */
+const COURT = { spent: 3600, waves: 5, pause: 2.5, calm: 16 }
 const SYLLABUS = [...FIRST, ...STUDY_ORDER.filter(id => !FIRST.includes(id))]
 
 export class Autopilot extends Bot {
@@ -72,6 +90,11 @@ export class Autopilot extends Bot {
   private alarm: { gate: number; due: number; over: number; flags: Set<number> } | null = null
   /** Whether raiders have come from the sky before. */
   private harried = false
+  /** Whether it may blow the horn, and how many waves had been called early when it last did. */
+  horn = true
+  blown = 0
+  /** What it remembers of the wave on the field: its number, how much of the crystal was left when it came and how near to it anybody has got; for how many waves it is still sore, and the strongest wave that was held without a scratch. */
+  private log = { wave: 0, hp: 0, near: Infinity, sore: 0, held: 0 }
 
   /** Hands over the whole battle, a part of it or nothing at all. */
   lead(mode: AutoMode) {
@@ -81,6 +104,8 @@ export class Autopilot extends Bot {
     // While it only led the hero it had no eye for the ground.
     if (this.mode === 'hero') this.others = -1
     this.mode = mode
+    // Whoever hands over everything hands over the specialists too.
+    if (mode === 'all') for (const a of this.b.aces) this.b.leadAce(a.kind, false)
     this.t = this.heroT = .4
     this.scouted = -1
     this.hands = this.want = 0
@@ -116,7 +141,8 @@ export class Autopilot extends Bot {
     const { b } = this
     this.saving = 0
     if (this.rich) { super.labs(); return }
-    if (this.tuition <= 0) return
+    const { courting } = this
+    if (this.tuition <= 0 && !courting) return
     const rank = (r: Research) => (b.studies[r.id] ?? 0) + 1, place = (r: Research) => { const at = this.syllabus.indexOf(r.id); return (at < 0 ? 40 : at) + (rank(r) - 1) * DEEPER }
     const wanted = (lab: 'workshop' | 'university') => b.studiesFor(lab).filter(r => rank(r) <= r.max && this.useful(r)).sort((p, q) => place(p) - place(q))[0] as Research | undefined
     // A lab that is still missing has its turn as soon as it could teach what is wanted most.
@@ -124,6 +150,7 @@ export class Autopilot extends Bot {
     for (const lab of b.buildings) {
       if (!isLab(lab.kind) || lab.study || lab.raise > 0) continue
       const next = wanted(lab.kind as 'workshop' | 'university')
+      if (this.tuition <= 0 && next?.unlocks !== 'tent') continue
       if (!next || place(next) > turn) continue
       // What is taught only in a bigger house has to wait until it is built.
       const small = lab.level < labNeed(next, rank(next)), price = small ? b.upgradePrice(lab) : researchCost(next, rank(next))
@@ -135,7 +162,30 @@ export class Autopilot extends Bot {
   protected get school() { return { ...super.school, first: 'university' as const } }
   protected get tuition() { return this.rich ? Infinity : super.tuition }
   protected get syllabus() { return SYLLABUS }
-  protected useful(r: Research) { return r.id.startsWith('tac-') || super.useful(r) }
+  /** On a short mission the gold for a lab comes together so late that a tower does more for it. */
+  protected get inTime() { return this.rich || this.ahead >= LAB_WAVES }
+  protected useful(r: Research) { return r.id.startsWith('tac-') || r.unlocks === 'tent' && this.courting || super.useful(r) }
+  /** Whether it has an eye for the command tent, and how many waves are still to come. */
+  tents = true
+  private get ahead() { const { level, wave } = this.b; return level.endless ? 99 : level.waves.length - wave }
+  /** Whether it is time to learn how to pitch the tent. */
+  private get courting() { const { b } = this; return this.tents && !b.has('tent') && b.level.studies(RESEARCH_BY_ID.get('open-tent')!) && b.tally.spent > COURT.spent && this.ahead > COURT.waves + 1 }
+  /** What has to have been spent before it calls the next specialist. */
+  private nextCall = 0
+  /** The command tent and its four specialists, those first who help what there is most of. True when something was bought, and false as long as it has to save for it. */
+  private court(): boolean | undefined {
+    const { b } = this, { tent } = b
+    if (!this.tents || !b.has('tent') || this.ahead < (tent ? 3 : COURT.waves)) return
+    if (!tent) { const { cost } = planOf('tent'); return this.purse >= cost ? !!this.placeYard('tent') || undefined : false }
+    if (tent.raise > 0 || b.tally.spent < this.nextCall) return
+    const guns = this.count(o => isTower(o.kind)), camps = this.count(o => isCamp(o.kind)), order: AceKind[] = guns > camps ? ['engineer', 'tambour', 'sapper', 'sergeant'] : ['tambour', 'engineer', 'sergeant', 'sapper']
+    const next = order.find(k => !b.ace(k).hired)
+    if (!next) return
+    const { cost } = ACE_PLANS[next]
+    if (this.purse < cost) return false
+    this.nextCall = b.tally.spent + cost * (1 + COURT.pause)
+    return b.hire(next)
+  }
 
   // ---- building --------------------------------------------------------------------------------------------------------
 
@@ -189,6 +239,8 @@ export class Autopilot extends Bot {
       // Until there is enough for the cheapest of them nothing else is bought.
       if (flock.length) return false
     }
+    // With the horde at the door a wall of soldiers is worth more than the finest drummer.
+    if (b.closest > COURT.calm) { const called = this.court(); if (called !== undefined) return called }
     if (super.buy()) return true
     // More gold than there is to improve: grown labs and a second one of each kind, then more towers and camps wherever there is room.
     if (this.purse < RICH) return false
@@ -216,6 +268,7 @@ export class Autopilot extends Bot {
     if ((this.t -= dt) > 0) return
     this.t = .5
     this.look()
+    if (this.mode === 'all') { this.keep(); if (this.horn && !this.busy && this.hands <= 0 && this.calm() && this.b.callWave() >= 0) this.blown = this.b.tally.early }
     if (!builds(this.mode) || this.busy) return
     this.meet()
     this.deploy()
@@ -225,7 +278,7 @@ export class Autopilot extends Bot {
 
   // ---- tactics ---------------------------------------------------------------------------------------------------------
 
-  /** Standing orders: two camps in three do what answers the horde of the moment best, the third holds the ground under the towers. Until they have learnt how, they all hold. */
+  /** Standing orders: two camps in three do what answers the horde of the moment best, the third waits behind the towers. Until they have learnt how, they all hold. */
   private deploy() {
     const { b } = this
     if (this.drawn !== b.wave) {
@@ -267,6 +320,30 @@ export class Autopilot extends Bot {
     const { b } = this, { flags } = this.alarm ?? {}
     this.alarm = null
     for (const id of flags ?? []) if (b.byId(id)?.flag && !b.byId(id)!.ordered) b.plant(id, null, false)
+  }
+  /** Keeps a log of how each wave goes. */
+  private keep() {
+    const { b, log } = this
+    if (b.wave !== log.wave) {
+      if (log.wave && !log.sore) log.held = Math.max(log.held, this.might(waveAt(b.level, log.wave - 1)))
+      Object.assign(log, { wave: b.wave, hp: b.core.hp, near: Infinity, sore: Math.max(0, log.sore - 1) })
+    }
+    if (b.core.hp < log.hp - 1) { log.sore = DARE.sore; log.hp = b.core.hp }
+    // Raiders come right up to the crystal, and somebody is waiting for them there. Flyers have only a short way to it from anywhere.
+    for (const q of b.squads.list) if (!q.side && q.count && !q.raider) log.near = Math.min(log.near, q.air ? Math.hypot(q.x - b.map.core.x, q.z - b.map.core.z) * 1.5 : q.rem)
+  }
+  private might(groups: Group[]) { return groups.reduce((s, g) => s + g.count * worth(UNITS[g.kind]) + (g.vehicle ? worth(UNITS[g.vehicle]) : 0), 0) }
+  /** Whether the battle is so well in hand that the next wave may come right away. */
+  private calm() {
+    const { b, log } = this, next = waveAt(b.level, b.wave)
+    if (!b.wave || !next.length || b.horn < 1 || b.nextIn < DARE.least || log.sore || b.queue.length || b.raids.length || this.alarm) return false
+    const { core } = b, crack = CRACKS.at[core.cracks] ?? 0, chief = next.some(g => g.chief || worth(UNITS[g.kind]) > 1000)
+    if (core.hp / core.max < crack + DARE.spare || this.might(next) > Math.max(log.held, this.might(waveAt(b.level, b.wave - 1))) * Math.min(DARE.leap, log.near / DARE.far)) return false
+    if (chief && COMMANDS.some(k => b.can(k) && b.readiness(k) < 1)) return false
+    const camps = b.buildings.filter(o => o.camp && !UNITS[o.camp.unit].air), men = new Map<number, number>()
+    for (const q of b.squads.list) if (q.side) men.set(q.home, (men.get(q.home) ?? 0) + q.count)
+    const beds = camps.reduce((n, o) => n + o.camp!.cap, 0), taken = camps.reduce((n, o) => n + Math.min(o.camp!.cap, o.stock + o.out + (men.get(o.id) ?? 0)), 0)
+    return taken >= beds * (chief ? .97 : DARE.beds)
   }
   /** Commands in the thick of it, each as soon as it is worth its wait. */
   private call() {

@@ -93,6 +93,8 @@
 .hr-banner[data-tone=boss] span, .hr-banner[data-tone=raid] span { -webkit-text-stroke-color: #6e1220; }
 .hr-banner[data-tone=raid] strong { color: #ffd257; -webkit-text-stroke-color: #8a1220; }
 .hr-banner[data-tone=rift] strong { color: #d9fbff; -webkit-text-stroke-color: #17407e; }
+.hr-banner[data-tone=golden] strong { color: #ffe27a; -webkit-text-stroke-color: #6b3d08; }
+.hr-banner[data-tone=golden] span { -webkit-text-stroke-color: #6b3d08; }
 @keyframes hr-banner { 0% { opacity: 0; transform: translate(-50%, 16px) scale(.7); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.08); } 20% { transform: translate(-50%, 0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -12px); } }
 
 /* ------------------------------------------------- a raid on its way in */
@@ -194,6 +196,45 @@
 .hr-order[data-live] { background: conic-gradient(#fff calc(var(--live) * 360deg), color-mix(in srgb, var(--tint) 45%, #18233f) 0); box-shadow: 0 4px 0 #0a112299, 0 0 20px var(--tint); }
 .hr-order[data-live]::before { background: radial-gradient(circle, var(--tint), color-mix(in srgb, var(--tint) 40%, #18233f)); }
 .hr-order[data-live] > svg { color: #fff; opacity: 1; }
+/* The specialists of the command tent stand beside them: round, with their own faces. The ring fills up while the skill rests. */
+.hr-aces { position: absolute; right: 80px; bottom: 11px; display: grid; gap: 7px; }
+.hr-ace { position: relative; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: conic-gradient(var(--tint) calc(var(--ready) * 360deg), #ffffff30 0); color: #fff; box-shadow: 0 3px 0 #0a112299; }
+.hr-ace::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--tint) 58%, #18233f), #18233f 86%); }
+/* A close look at the face: only the middle of the picture is shown, larger. */
+.hr-ace > .hr-face { position: relative; width: 38px; height: 38px; clip-path: circle(33% at 50% 41%); transform: translateY(5px) scale(1.5); }
+.hr-ace:not([data-ready], [data-live]) > .hr-face { filter: brightness(.5) saturate(.7); }
+.hr-ace[data-away] > .hr-face { filter: grayscale(1) brightness(.42); }
+.hr-ace > b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 16px; font-weight: 900; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.hr-ace > span { position: absolute; left: 50%; bottom: -5px; padding: 0 5px; transform: translateX(-50%); border-radius: 8px; background: var(--tint); color: #2a1a05; font-size: 11px; font-weight: 900; line-height: 15px; white-space: nowrap; }
+.hr-ace kbd { position: absolute; top: -3px; left: -4px; min-width: 15px; padding: 0 3px; border-radius: 5px; background: #0e1830e0; color: #ffffffc0; line-height: 14px; text-align: center; }
+.hr-ace > svg { position: absolute; top: -4px; right: -5px; box-sizing: content-box; padding: 2px; border-radius: 50%; background: #fff; color: #17284e; }
+/* Only somebody who is hurt shows how much life is left. */
+.hr-life { position: absolute; left: 5px; right: 5px; bottom: 11px; height: 5px; border: 1px solid #0a1122; border-radius: 3px; background: linear-gradient(90deg, #6ee68a calc(var(--hp) * 100%), #ff7a6e 0); opacity: calc((1 - var(--hp)) * 40); }
+.hr-ace[data-away] .hr-life { display: none; }
+.hr-ace:hover::before { filter: brightness(1.25); }
+.hr-ace:active { transform: translateY(2px); box-shadow: 0 1px 0 #0a112299; }
+.hr-ace[aria-pressed=true] { outline: 3px solid #fff; outline-offset: 1px; }
+.hr-ace[data-ready] { animation: hr-ready .5s ease-out; }
+.hr-ace[data-live] { background: conic-gradient(#fff calc(var(--live) * 360deg), color-mix(in srgb, var(--tint) 45%, #18233f) 0); box-shadow: 0 3px 0 #0a112299, 0 0 20px var(--tint); }
+.hr-ace[data-live]::before { background: radial-gradient(circle, var(--tint), color-mix(in srgb, var(--tint) 40%, #18233f)); }
+/* Whether they act alone or are led by hand. */
+.hr-lead2 { display: inline-flex; flex: none; gap: 2px; padding: 2px; border-radius: 11px; background: #0b1429; }
+.hr-lead2.hr-lead2 button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 32px; padding: 0 9px; border: 0; border-radius: 9px; background: none; box-shadow: none; color: var(--hr-dim); font-size: 13px; font-weight: 850; white-space: nowrap; }
+.hr-lead2.hr-lead2 button[aria-checked=true] { background: var(--tint); color: #2a1a05; }
+.hr-acecard { width: min(660px, 100%); max-width: 660px; border-color: var(--tint); }
+.hr-acecard .hr-face { width: 44px; height: 44px; }
+.hr-acecard > span { font-size: 14px; line-height: 1.3; }
+.hr-acecard strong { color: var(--tint); }
+.hr-feat:not(:disabled) { background: var(--tint); color: #2a1a05; box-shadow: 0 3px 0 color-mix(in srgb, var(--tint) 45%, #1b1206); }
+.hr-feat { justify-content: center; min-width: 108px; white-space: nowrap; }
+.hr-court { display: grid; gap: 7px; }
+/* What the tent is for was said before it was built. */
+.hr-panel:has(.hr-court) > p:not(.hr-quiet) { display: none; }
+.hr-court li { border-left: 3px solid var(--tint); }
+.hr-court li > .hr-face { width: 46px; height: 46px; }
+.hr-court strong em { color: var(--tint); font-size: 12px; font-weight: 850; }
+.hr-court .hr-lead2 { margin-top: 5px; }
+.hr-court .hr-meter { margin-top: 5px; }
 @keyframes hr-ready { 0% { transform: scale(1); } 35% { transform: scale(1.16); box-shadow: 0 4px 0 #0a112299, 0 0 30px var(--tint); } 100% { transform: scale(1); } }
 
 /* ------------------------------------------------- small map and looks */
@@ -324,16 +365,12 @@
 .hr-roster .hr-face { width: 47px; height: 47px; }
 .hr-note { padding: 7px 13px; border-radius: 12px; background: #0b1429; font-weight: 700; }
 .hr-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; padding-top: 2px; }
+/* A long sheet scrolls beneath its buttons, so that they are always there to press. */
+.hr-sheet > .hr-choices { position: sticky; bottom: 0; z-index: 1; margin-bottom: -10px; padding-bottom: 14px; background: linear-gradient(#17264a00, #17264a 12px); }
 .horde-rush .hr-choices > * { min-width: 132px; height: auto; min-height: 46px; }
 .hr-choices button:not(.hr-main) { padding: 0 16px; border: 1.5px solid #ffffff40; border-radius: 14px; background: #ffffff14; font-weight: 800; }
 .hr-pick { display: flex; align-items: center; gap: 9px; color: var(--hr-dim); font-weight: 750; }
 .hr-pick select { min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #8fb0ff80; background: #0b1429; color: #fff; }
-.hr-stars { display: inline-flex; gap: 2px; color: #4a5a86; }
-.hr-stars i { display: grid; } .hr-stars i[data-on] { color: var(--hr-gold); } .hr-stars i[data-on] svg { fill-opacity: 1; }
-.hr-stars-big i { filter: drop-shadow(0 3px 0 #0a1122); }
-.hr-stars-big i[data-on] { animation: hr-star .5s cubic-bezier(.3, 1.8, .5, 1) backwards; }
-.hr-stars-big i:nth-child(2) { margin-top: -9px; animation-delay: .18s; } .hr-stars-big i:nth-child(3) { animation-delay: .36s; }
-@keyframes hr-star { from { transform: scale(0) rotate(-60deg); } }
 .hr-tip { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 15px; background: #0b1429; text-align: left; }
 .hr-tip strong { display: block; color: var(--hr-gold); }
 .hr-tip .hr-emblem { flex: none; border-radius: 13px; background-color: #ffffff14; }
@@ -467,7 +504,7 @@
   .hr-auto::after { content: none; }
 }
 /* On a very short one the small map and the commands above it would reach up into the bar. */
-@container horde-rush (max-width: 640px) and (min-height: 460.1px) and (max-height: 560px) {
+@container horde-rush (max-width: 640px) and (min-height: 460.1px) and (max-height: 590px) {
   .hr-map { width: 62px; }
   .hr-orders { bottom: calc(170px + 62px * var(--hr-tall, 1.6)); gap: 5px; }
   .hr-order { width: 47px; height: 47px; border-radius: 15px; }
@@ -608,5 +645,70 @@
 @container horde-rush (max-width: 640px) and (min-height: 460.1px) {
   .horde-rush:has(.hr-map[hidden]) .hr-orders { bottom: 162px; }
   .horde-rush[data-folded]:has(.hr-map[hidden]) .hr-orders { bottom: 9px; }
+}
+/* ------------------------------------------------------------- the specialists, beside or above the commands */
+/* Wherever they stand at the foot of the field the shop leaves them room. */
+@container horde-rush (min-width: 1080.1px) and (min-height: 460.1px) { .horde-rush:has(.hr-aces) .hr-deck { max-width: calc(100% - 262px); } }
+@container horde-rush (min-width: 640.1px) and (max-width: 1080px) and (min-height: 530.1px) {
+  .hr-aces { bottom: 161px; }
+  .horde-rush[data-panel] .hr-aces { right: calc(min(330px, 46cqw) + 88px); }
+  .horde-rush[data-folded] .hr-aces { bottom: 61px; }
+  /* Beside an open panel messages have what is left between the small map and these buttons. */
+  .horde-rush[data-panel]:has(.hr-orders) :is(.hr-toast, .hr-hint) { max-width: calc(100cqw - min(330px, 46cqw) - 262px); margin-right: calc(min(330px, 46cqw) + 42px); }
+}
+@container horde-rush (min-width: 640.1px) and (max-width: 860px) and (min-height: 530.1px) {
+  .horde-rush[data-panel] .hr-aces { display: none; }
+  .horde-rush[data-panel]:has(.hr-orders) :is(.hr-toast, .hr-hint) { max-width: calc(100cqw - min(330px, 46cqw) - 198px); margin-right: calc(min(330px, 46cqw) - 22px); }
+}
+/* A little less high the small map gives way, or the buttons over it would reach the list of the next wave. */
+@container horde-rush (min-width: 640.1px) and (max-width: 1080px) and (min-height: 530.1px) and (max-height: 560px) { .hr-map { width: 78px; } }
+/* On a phone held upright they are at the other edge, over the hero. */
+@container horde-rush (max-width: 640px) and (min-height: 460.1px) {
+  .hr-aces { right: auto; left: 8px; bottom: 236px; gap: 9px; }
+  /* Their card takes the place of the shop, and with the shop folded away that of the hero and the buttons beside them. */
+  .hr-acecard { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; margin: 0 auto; }
+  .horde-rush:not([data-tool]) .hr-bottom > :has(+ .hr-acecard) { margin-bottom: 268px; }
+  .horde-rush[data-folded] .hr-aces { bottom: 156px; }
+  .horde-rush[data-folded]:has(.hr-acecard) :is(.hr-hero, .hr-looks, .hr-map) { visibility: hidden; }
+  .horde-rush[data-folded]:not([data-tool]) .hr-bottom > :has(+ .hr-acecard) { margin-bottom: 150px; }
+  .horde-rush[data-folded]:has(.hr-map[hidden]):has(.hr-orders) .hr-acecard { right: 66px; }
+  .horde-rush:has(.hr-aces):has(.hr-orders):not([data-panel], [data-tool]) :is(.hr-toast, .hr-hint) { max-width: calc(100cqw - 142px); margin-left: 56px; }
+}
+/* A short phone has room for two rows of them, and messages stand above those. */
+@container horde-rush (max-width: 640px) and (min-height: 460.1px) and (max-height: 600px) {
+  .hr-aces { grid-template-columns: repeat(2, 46px); }
+  .horde-rush:has(.hr-aces):has(.hr-orders):not([data-panel], [data-tool]) :is(.hr-toast, .hr-hint) { max-width: calc(100cqw - 86px); margin-left: 0; margin-bottom: 184px; }
+  .horde-rush[data-folded]:has(.hr-aces):has(.hr-orders):not([data-panel], [data-tool]) :is(.hr-toast, .hr-hint) { margin-bottom: 208px; }
+  .horde-rush:has(.hr-aces):has(.hr-orders):not([data-panel], [data-tool]) .hr-bottom > :has(+ .hr-acecard) { margin-bottom: 334px; }
+  .horde-rush[data-folded]:has(.hr-aces):has(.hr-orders):not([data-panel], [data-tool]) .hr-bottom > :has(+ .hr-acecard) { margin-bottom: 254px; }
+}
+@container horde-rush (max-height: 460px) or ((min-width: 640.1px) and (max-width: 1080px) and (max-height: 530px)) {
+  .hr-aces { right: 8px; bottom: 200px; grid-auto-flow: column; gap: 8px; }
+  .hr-ace { width: 42px; height: 42px; } .hr-ace > .hr-face { width: 34px; height: 34px; transform: translateY(4px) scale(1.5); }
+  .hr-acecard { max-width: calc(100% - 168px); margin-right: 168px; }
+}
+@container horde-rush (max-width: 640px) or (max-height: 460px) {
+  .hr-ace kbd { display: none; }
+  .horde-rush:is([data-panel], [data-tool]) .hr-aces { display: none; }
+  /* Whoever is picked takes the place of the shop. */
+  .horde-rush:has(.hr-acecard) .hr-dock { display: none; }
+  .horde-rush:not([data-tool]) .hr-bottom > .hr-acecard:has(+ .hr-deck) { margin-bottom: 0; }
+}
+/* There the hero steps aside, and the card stands at the foot of the field between them and the buttons. */
+@container horde-rush (min-width: 700.1px) and (max-height: 460px) {
+  .horde-rush:has(.hr-acecard) .hr-deck { position: absolute; left: 66px; bottom: 0; }
+  .hr-acecard { max-width: calc(100% - 226px); margin: 0 88px 0 138px; }
+  .horde-rush:has(.hr-acecard):has(.hr-orders) :is(.hr-toast, .hr-hint) { margin-right: 168px; }
+}
+@container horde-rush (max-width: 700px) and (max-height: 460px) {
+  .hr-acecard { max-width: 100%; margin-right: 0; }
+  .horde-rush:has(.hr-acecard):has(.hr-orders) :is(.hr-toast, .hr-hint) { margin-right: 82px; }
+}
+@container horde-rush (max-width: 640px) or (max-height: 460px) {
+  .hr-acecard.hr-acecard { flex-wrap: wrap; padding: 7px; }
+  .hr-acecard > span { order: 1; flex: 1 1 calc(100% - 110px); }
+  .hr-acecard > .hr-face { order: 0; } .hr-acecard > .hr-round { order: 2; } .hr-acecard > .hr-lead2 { order: 3; } .hr-acecard > .hr-feat { order: 4; flex: 1; }
+  .hr-acecard.hr-acecard strong { display: inline; }
+  .hr-acecard.hr-acecard .hr-feat { gap: 5px; padding: 0 10px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .horde-rush *, .horde-rush *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }

@@ -3,7 +3,9 @@ import type { Locale } from '../../src/shared/types'
 import HordeRush from '../../src/web/minigames/horde-rush/HordeRush'
 import { Battle, DT } from '../../src/web/minigames/horde-rush/engine'
 import { Autopilot } from '../../src/web/minigames/horde-rush/autopilot'
+import type { Grade } from '../../src/web/minigames/horde-rush/grades'
 import type { LevelDef } from '../../src/web/minigames/horde-rush/levels'
+import { Stars } from '../../src/web/minigames/horde-rush/stars'
 import { siteFor, type Lesson } from '../../src/web/minigames/horde-rush/lessons'
 import { planOf, TOWERS } from '../../src/web/minigames/horde-rush/tech'
 import { readAchievements, Tracker } from './achievements'
@@ -20,6 +22,7 @@ export { deleteSave, listSaves, type SaveInfo, type Slot } from './snapshot'
 export interface Result {
   won: boolean
   stars: number
+  grade: Grade
   wave: number
   cleared: number
   slain: number
@@ -56,7 +59,7 @@ const firstLesson: Lesson = {
       roads: true, until: b => b.wave > 0 },
     { say: { zh: '敌人挤成一团时，点右侧的「集火」，再点他们：够得着的塔全都转过去打。用过要歇一会儿。', en: 'When they bunch up, call Focus fire on the right and tap them. Every tower in reach turns on that spot. The command then needs a rest.' },
       point: 'order-focus', until: b => b.tally.commands > 0 || b.wave > 2 },
-    { say: { zh: '点兵营可以换打法。选「守塔」，士兵会在塔下列阵，比迎头冲锋少死很多人。', en: 'Tap your barracks to change its tactics. On Hold, soldiers draw up under the towers and far fewer of them fall than in a head-on charge.' },
+    { say: { zh: '点兵营可以换打法。选「守塔」，士兵会等在塔后面，敌人过了塔才动手，比迎头冲锋少死很多人。', en: 'Tap your barracks to change its tactics. On Hold, soldiers wait behind a tower until the horde has come past it, and far fewer of them fall than in a head-on charge.' },
       point: 'stance-hold', pin: b => b.buildings.find(o => o.camp) ?? null, until: b => b.buildings.some(o => o.camp && b.stanceOf(o) === 'hold') || b.wave > 3 },
     { say: { zh: '守得稳，就点上方的号角或按空格，提前引来下一波。全歼这一波能领悬赏。号角吹一次要重新蓄气，敌人倒得越多，蓄得越快。', en: 'When all is calm, sound the horn at the top or press Space. The next wave comes at once and carries a bounty, paid when all of it is down. The horn then draws breath as the horde falls.' },
       point: 'call' },
@@ -78,7 +81,7 @@ class Session {
   constructor(readonly slot: Slot, def: LevelDef, readonly options?: EndlessOptions, stored?: StoredGame) {
     if (stored) {
       const { controls, info } = stored
-      if (info.slot !== slot || info.level !== def.id || info.endless?.seed !== options?.seed ||
+      if (info.slot !== slot || info.level !== def.id || (info.grade ?? 0) !== (def.grade ?? 0) || info.endless?.seed !== options?.seed ||
         info.endless?.difficulty !== options?.difficulty || !stored.tracker?.id || !controls ||
         ![1, 2, 3].includes(controls.speed) || !Number.isSafeInteger(controls.tutorial) ||
         ![controls.camera.x, controls.camera.z, controls.camera.dist].every(Number.isFinite)) throw new Error('Invalid battle data')
@@ -114,7 +117,7 @@ class Session {
     const { battle: b, pilot, slot, tracker } = this
     if (this.settled || b.phase === 'lost' || b.phase === 'won') return
     tracker.commit()
-    const info = { slot, level: b.level.id, title: b.level.title, at: Date.now(), seconds: b.clock, wave: b.wave,
+    const info = { slot, level: b.level.id, grade: b.level.grade, title: b.level.title, at: Date.now(), seconds: b.clock, wave: b.wave,
       cleared: b.cleared, core: b.core.hp, coreMax: b.core.max,
       endless: this.options ? { ...this.options, rules: this.options.rules ?? 3 } : undefined }
     await writeSave({ info, controls, snapshot: capture(b, pilot), tracker: structuredClone(tracker.pack()) })
@@ -132,7 +135,7 @@ class Session {
   }
   result(): Result {
     const { battle: b, tracker } = this
-    return { won: b.phase === 'won', stars: b.stars, wave: b.wave, cleared: b.cleared, slain: b.tally.slain,
+    return { won: b.phase === 'won', stars: b.stars, grade: b.level.grade ?? 0, wave: b.wave, cleared: b.cleared, slain: b.tally.slain,
       goldUsed: tracker.goldUsed, autoUsed: tracker.autoUsed }
   }
 }
@@ -145,7 +148,7 @@ function AfterAction({ run, lang }: { run: Session; lang: Locale }) {
   const best = book.records[current.autoUsed ? 'auto' : 'manual'].best[options?.difficulty ?? 'normal']
   const record = options && !current.goldUsed && battle.cleared > best
   const kinds: Record<string, string> = {
-    troops: zh ? '部队' : 'Troops', hero: zh ? '英雄' : 'Hero', mines: zh ? '地雷' : 'Mines',
+    troops: zh ? '部队' : 'Troops', hero: zh ? '英雄' : 'Hero', mines: zh ? '地雷' : 'Mines', pits: zh ? '陷阱' : 'Pits',
     core: zh ? '核心' : 'Core', other: zh ? '其他' : 'Other',
     ...Object.fromEntries(TOWERS.map(k => [k, planOf(k).name[lang]])),
   }
@@ -155,7 +158,7 @@ function AfterAction({ run, lang }: { run: Session; lang: Locale }) {
       <strong>{improved || record ? zh ? '刷新最佳战报' : 'New personal best' : zh ? '本场战报' : 'Battle report'}</strong>
       <span>{zh ? '核心 ' : 'Core '}{current.corePercent}% · {zh ? '漏敌 ' : 'Leaks '}{t.leaked} · {zh ? '首领 ' : 'Bosses '}{t.major + t.mini}</span>
     </div>
-    {previous && <p>{zh ? '此前最佳' : 'Previous best'} · {'★'.repeat(previous.stars)} · {zh ? '核心 ' : 'Core '}{previous.corePercent}% · {clock(previous.seconds)} · {previous.autoUsed ? zh ? '托管' : 'Assisted' : zh ? '手动' : 'Manual'}</p>}
+    {previous && <p>{zh ? '此前最佳' : 'Previous best'} · <Stars n={previous.stars} grade={battle.level.grade} locale={lang}/> · {zh ? '核心 ' : 'Core '}{previous.corePercent}% · {clock(previous.seconds)} · {previous.autoUsed ? zh ? '托管' : 'Assisted' : zh ? '手动' : 'Manual'}</p>}
     {options && <p>#{options.seed} · {zh ? '此前同难度最佳' : 'Previous difficulty best'} · {best} {zh ? '波' : 'waves'} · {current.autoUsed ? zh ? '托管' : 'Assisted' : zh ? '手动' : 'Manual'}</p>}
     <details>
       <summary>{zh ? '击杀来源与布防' : 'Kills and deployment'}{top.length > 0 && ' · ' + kinds[top[0][0]] + ' ' + top[0][1]}</summary>

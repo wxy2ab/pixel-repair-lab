@@ -61,7 +61,7 @@ export const LESSONS: Lesson[] = [
     { say: T('再造一座兵营。两队士兵可以同时撞正面和侧面。', 'Build a second barracks. Two blocks can hit the front and the flank at once.'), point: 'barracks', until: b => count(b, 'barracks') >= 2 },
     { say: T('点兵营升到 2 级，每批人更多，出得也更快。', 'Tap a barracks and raise it to level 2: bigger batches, and sooner.'), pin: b => first(b, 'barracks'), until: b => highest(b, 'barracks') >= 2 },
     { say: T('在路边补一座箭塔，给士兵撑腰。', 'Add an arrow tower by the road to back your soldiers.'), point: until1('arrow'), pin: b => siteFor(b, 'arrow', .72), until: b => count(b, 'arrow') >= 1 },
-    { say: T('再点兵营，把打法从「冲锋」换成「守塔」。士兵改在塔下列阵，敌人进了火力圈才打，能少死很多人。', 'Tap a barracks and change its tactics from charge to hold. The soldiers draw up under the tower, fight only what comes into its fire, and far fewer of them fall.'), point: 'stance-hold', pin: b => first(b, 'barracks'), until: b => b.buildings.some(o => o.camp && b.stanceOf(o) === 'hold') },
+    { say: T('再点兵营，把打法从「冲锋」换成「守塔」。士兵会退到塔后面等，敌人过了塔才动手，能少死很多人。', 'Tap a barracks and change its tactics from charge to hold. The soldiers wait behind the tower, fight only those who have come past it, and far fewer of them fall.'), point: 'stance-hold', pin: b => first(b, 'barracks'), until: b => b.buildings.some(o => o.camp && b.stanceOf(o) === 'hold') },
     { say: T('冲锋打得远，守塔省人命。看敌情换着用，守住 5 波。', 'Charging fights further out, holding saves lives. Switch as you need, and hold out for five waves.') },
   ] },
   { aim: T('建筑别放在必经之路上', 'Keep buildings out of the only way'), steps: [

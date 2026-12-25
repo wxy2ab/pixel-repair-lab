@@ -66,6 +66,8 @@ button { border: 0; padding: 0; background: none }
 .rush-ui .gold:disabled { background:#8493a4; color:#0b1722; border-color:#b6c7d2; box-shadow:none }
 .eyebrow,.map-counter { color:var(--gold); font-weight:700; letter-spacing:.1em }
 .rush-ui .eyebrow { font-size:15px; margin-bottom:12px }
+.map-counter { white-space:nowrap } .map-counter span { margin-left:.8em; letter-spacing:.04em }
+.eyebrow .won-on { margin-right:.7em } .eyebrow .hr-stars { font-size:26px; letter-spacing:0; vertical-align:-.3em }
 .rush-ui .popup { width:min(440px,93vw); max-height:90dvh; padding:34px 28px; margin:auto }
 .rush-ui .popup h2 { margin-right:30px; margin-bottom:20px }
 .rush-ui .popup .plain,.rush-ui .popup .gold { width:100%; margin-top:13px }
@@ -174,6 +176,7 @@ button { border: 0; padding: 0; background: none }
   .rush-nav .plain { font-size:14px; padding:5px 10px; min-height:37px }
   .rush-nav .expand { display:none }
   .map-counter { font-size:13px }
+  .rush-nav h1 { white-space:nowrap }
   .rush-ui h2 { font-size:23px }
   .rush-ui p { line-height:1.6; font-size:15px }
   .atlas { margin-bottom:12px; gap:8px }
@@ -230,4 +233,8 @@ button { border: 0; padding: 0; background: none }
   .hall { padding:12px }
   .filters { margin:6px }
   .filters select { height:36px; padding:4px }
+}
+@media (max-width:480px) {
+  .rush-nav .map-counter { white-space:normal; text-align:right; line-height:1.35 }
+  .map-counter span { display:inline-block; margin-left:.6em }
 }

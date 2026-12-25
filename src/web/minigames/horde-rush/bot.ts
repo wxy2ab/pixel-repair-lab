@@ -4,7 +4,7 @@
 import type { Battle, Building } from './engine'
 import { nearestOn, type Point, type Route } from './ground'
 import { waveAt } from './levels'
-import { SKILL_RANKS, WALLS, isCamp, isLab, isTower, labNeed, planOf, researchCost, skillCost, topLevel, type BuildKind, type Research } from './tech'
+import { SKILL_RANKS, WALLS, isCamp, isHall, isLab, isTower, labNeed, planOf, researchCost, skillCost, topLevel, type BuildKind, type Research } from './tech'
 import { UNITS } from './units'
 import { escape } from './wrath'
 
@@ -34,6 +34,8 @@ export class Bot {
   protected get school(): { after: number; share: number; first: 'workshop' | 'university' } { return { after: 600, share: .3, first: 'workshop' } }
   /** Gold still to be spent on learning. */
   protected get tuition() { const { after, share } = this.school; return Math.max(0, this.b.tally.spent - after) * share - this.studied }
+  /** Whether a new lab would still have the time to earn its price. */
+  protected get inTime() { return true }
   /** Studies in the order in which they are taken up. */
   protected get syllabus() { return STUDY_ORDER }
 
@@ -80,7 +82,7 @@ export class Bot {
     return this.sites.filter(s => d(s) < within && this.free(kind, s)).sort((s, t) => d(s) - d(t))[0] as Point | undefined
   }
   protected placeYard(kind: BuildKind) {
-    const { b } = this, { core } = b.map, lab = isLab(kind)
+    const { b } = this, { core } = b.map, lab = isLab(kind) || isHall(kind)
     let best: Point | null = null, bs = -1e9
     for (const p of this.yards) {
       if (!this.free(kind, p)) continue
@@ -89,7 +91,18 @@ export class Bot {
       const v = lab ? -Math.abs(d - 13) * .3 - Math.max(0, ahead) * .5 - crowd * .5 : -Math.abs(ahead - 16) * .35 - Math.abs(d - 18) * .3 - crowd * 1.5
       if (v > bs) { bs = v; best = p }
     }
+    if (!best && isHall(kind)) best = this.anywhere(kind)
     return best ? b.build(kind, best.x, best.z) : null
+  }
+  /** Any free ground at all, off the road and rather near the core: by the time somebody thinks of the command tent the good places are taken. */
+  private anywhere(kind: BuildKind) {
+    const { b } = this, { map } = b, { core } = map
+    let best: Point | null = null, bs = -1e9
+    for (let z = 10; z < map.h - 3; z++) for (let x = 3; x < map.w - 3; x++) {
+      const p = b.snap(x, z), v = -Math.hypot(p.x - core.x, p.z - core.z) + Math.min(8, ...b.roads.map(r => nearestOn(r, p.x, p.z).distance)) * 2
+      if (v > bs && this.free(kind, p) && b.foresee(kind, p.x, p.z) === 'clear') { bs = v; best = p }
+    }
+    return best
   }
   protected count(f: (b: Building) => boolean) { return this.b.buildings.filter(f).length }
   private skyAhead() {
@@ -109,7 +122,7 @@ export class Bot {
     const { b } = this, towers = this.count(x => isTower(x.kind)), camps = this.count(x => isCamp(x.kind) && !UNITS[x.camp!.unit].air), wings = this.count(x => isCamp(x.kind) && !!UNITS[x.camp!.unit].air)
     const tier = b.level.tier, late = b.unlimited ? Math.min(.8, b.wave / 20) : b.wave / b.level.waves.length
     // Something that must be there comes before anything that would be nice.
-    if (this.o.labs ?? true) for (const lab of this.school.first === 'workshop' ? ['workshop', 'university'] as const : ['university', 'workshop'] as const) {
+    if ((this.o.labs ?? true) && this.inTime) for (const lab of this.school.first === 'workshop' ? ['workshop', 'university'] as const : ['university', 'workshop'] as const) {
       const { cost } = planOf(lab)
       if (!b.has(lab) || this.count(x => x.kind === lab)) continue
       if (this.tuition < cost) break
@@ -145,8 +158,8 @@ export class Bot {
     }
     return !!best && this.purse >= price && (best as () => boolean)()
   }
-  /** Tactics are lost on those who only charge. */
-  protected useful(r: Research) { return r.doctrine ? this.count(x => x.kind === r.doctrine) > 0 : !r.id.startsWith('tac-') }
+  /** Tactics are lost on those who only charge, and the specialists on somebody who never looks after them. */
+  protected useful(r: Research) { return r.doctrine ? this.count(x => x.kind === r.doctrine) > 0 : !r.id.startsWith('tac-') && r.unlocks !== 'tent' }
   protected labs() {
     const { b } = this
     if (this.purse < 50 || this.tuition <= 0) return

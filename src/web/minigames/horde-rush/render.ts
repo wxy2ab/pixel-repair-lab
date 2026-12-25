@@ -1,24 +1,27 @@
 // Puts the battle on the screen: camera, light, the static shadow map and the order in which everything is drawn. The view
 // only reads the battle; what the player does goes through the engine's own commands.
 import * as THREE from 'three'
+import { ACE_PLANS, dugOut } from './aces'
 import { Blasts } from './blasts'
 import { homesOn } from './critters'
 import { CritterView } from './critterview'
 import { CrowdView, Eye } from './crowdview'
 import type { Battle, Building, WallPiece } from './engine'
-import { CHEVRON, Fx, SHOCK, SPOT, rgb } from './fx'
+import { CHEVRON, Fx, GLOW, SHOCK, SPOT, rgb } from './fx'
 import { Land } from './land'
 import { ModelLibrary, type Shapes } from './models'
 import { portraits, Studio } from './portraits'
 import { clamp } from './rng'
 import { Scenery } from './scenery'
+import type { AceKind } from './types'
+import { UNITS } from './units'
 import { Vfx } from './vfx'
 import { aura, battleLivery, dress, flourish, type Livery } from './wardrobe'
 import { Works } from './works'
 
 const FOV = 34, NEAREST = 17, FARTHEST = 96
-/** From sharp to thrifty: resolution, distance of the full models, share of the sprites. */
-const GRADES = [{ ratio: 2, fine: 46, thrift: 1 }, { ratio: 1.5, fine: 38, thrift: .85 }, { ratio: 1.25, fine: 30, thrift: .65 }, { ratio: 1, fine: 20, thrift: .5 }, { ratio: .8, fine: 12, thrift: .35 }]
+/** From sharp to thrifty: resolution, distance of the full models, share of the sprites, and how many of the fallen may lie about. */
+const GRADES = [{ ratio: 2, fine: 46, thrift: 1, fallen: 1400 }, { ratio: 1.5, fine: 38, thrift: .85, fallen: 1000 }, { ratio: 1.25, fine: 30, thrift: .65, fallen: 650 }, { ratio: 1, fine: 20, thrift: .5, fallen: 380 }, { ratio: .8, fine: 12, thrift: .35, fallen: 200 }]
 
 export class View {
   readonly crowd: CrowdView
@@ -30,6 +33,8 @@ export class View {
   showRoads = 0
   /** Where the hero has been sent. */
   goal: { x: number; z: number; t: number } | null = null
+  /** The specialist the player has picked. */
+  picked: AceKind | null = null
   follow = false
   /** Milliseconds of the last frames, for the on-screen meter and the tests. */
   pace = 16
@@ -85,7 +90,7 @@ export class View {
     const homes = homesOn(map, this.land)
     this.scenery = new Scenery(map, this.land, this.lib, this.rim, homes)
     this.critters = new CritterView(battle, this.lib, this.land, this.fx, homes, this.scenery.cover, this.rim)
-    this.crowd = new CrowdView(battle, this.lib, this.land, this.fx, this.vfx, this.rim)
+    this.crowd = new CrowdView(battle, this.lib, this.land, this.fx, this.vfx, this.rim, !!renderer.getContext().getContextAttributes()?.antialias)
     this.works = new Works(battle, this.lib, this.land, this.fx, this.vfx, this.rim)
     this.blasts = new Blasts(battle, this.fx, this.vfx, this.crowd, this.works, this.land, this.rim)
     this.blasts.shake = (k, x, z) => { this.tremor = Math.min(1.5, this.tremor + k * clamp(1.25 - Math.hypot(x - this.tx, z - this.tz) / (this.dist * .75), 0, 1)) }
@@ -129,6 +134,7 @@ export class View {
     this.renderer.setSize(this.width, this.height, false)
     this.eye.fine = g.fine
     this.fx.thrift = this.vfx.thrift = g.thrift
+    this.crowd.fallen.most = g.fallen
   }
   /** The sheet of small pictures for the buttons. Drawn on this canvas, so it has to be asked for before the first frame. */
   portraits() {
@@ -226,6 +232,13 @@ export class View {
     if (hero.i < 0) return false
     return this.cast(px, py).distanceToPoint(new THREE.Vector3(crowd.x[hero.i], .8, crowd.z[hero.i])) < 1.1
   }
+  /** The specialist under the pointer, whom a finger need not hit so exactly. */
+  ace(px: number, py: number, ease = 1): AceKind | null {
+    const { aces, crowd } = this.battle, ray = this.cast(px, py), reach = Math.max(1, this.metres * 20) * ease
+    let best: AceKind | null = null, near = reach
+    for (const a of aces) if (a.i >= 0) { const d = ray.distanceToPoint(new THREE.Vector3(crowd.x[a.i], .8, crowd.z[a.i])); if (d < near) { near = d; best = a.kind } }
+    return best
+  }
   /** Where a point of the field is on the screen, in CSS pixels. */
   spot(x: number, y: number, z: number) {
     const v = new THREE.Vector3(x, y, z).project(this.camera)
@@ -267,6 +280,7 @@ export class View {
     this.roads += (this.showRoads - this.roads) * Math.min(1, dt * 6)
     if (this.roads > .02) this.signs()
     this.heroMarks(dt)
+    this.aceMarks()
     fx.close(live)
     vfx.frame(live, this.camera)
 
@@ -300,8 +314,22 @@ export class View {
       else if (this.goal && (this.goal.t += dt) > .4) this.goal = null
     } else this.goal = null
   }
-  /** A ripple where the player tapped. */
-  ping(x: number, z: number, good = true) { this.goal = good ? { x, z, t: 0 } : this.goal; this.fx.ring(SHOCK, x, z, .2, 1.5, good ? HERO : BAD, .4, 1) }
+  /** Rings under the specialists in their own colours, so that they are found in the crowd, and where the one that is picked is going. */
+  private aceMarks() {
+    const { aces, crowd } = this.battle, { fx } = this, t = this.land.time.value
+    for (const a of aces) {
+      if (a.i < 0) continue
+      const x = crowd.x[a.i], z = crowd.z[a.i], tint = rgb(ACE_PLANS[a.kind].tint), own = a.kind === this.picked
+      fx.mark(SPOT, x, z, (own ? 1.05 : .82) + Math.sin(t * 4 + a.i) * .05, tint, own ? 1 : .7)
+      if (own) fx.mark(GLOW, x, z, 1.9, tint, .45 + .15 * Math.sin(t * 6), 1)
+      if (crowd.hp[a.i] < crowd.maxHp[a.i] - 1) fx.bar(x, UNITS[a.kind].height + .75, z, .62, crowd.hp[a.i] / crowd.maxHp[a.i], HEALTH)
+      // Somebody digging shows how far it has got.
+      if (a.dug > 0) fx.bar(x, UNITS[a.kind].height + 1.05, z, .62, dugOut(a), tint)
+      if (a.route && (own || a.job)) { const gx = a.route.x[a.route.n - 1], gz = a.route.z[a.route.n - 1]; fx.mark(SPOT, gx, gz, .5 + .1 * Math.sin(t * 7), tint, .8); fx.beam(x, .15, z, gx, .15, gz, .05, tint, .25, 0) }
+    }
+  }
+  /** A ripple where the player tapped. `own` if it is the hero who is sent there. */
+  ping(x: number, z: number, good = true, own = true) { if (good && own) this.goal = { x, z, t: 0 }; this.fx.ring(SHOCK, x, z, .2, 1.5, good ? HERO : BAD, .4, 1) }
   jolt(k: number) { this.tremor = Math.min(1.5, this.tremor + k) }
 
   /** Trades sharpness for speed on slow machines, unless that turns out not to help. */

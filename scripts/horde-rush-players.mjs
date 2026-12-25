@@ -2,7 +2,9 @@
 // or checks the levels takes them from here, so that the same name means the same player.
 //
 //   plain       the player in bot.ts: towers and camps in turn, every soldier charges, no commands, no tactics
-//   tactician   the stand-in with all its tactics, who needs a few seconds after each command as people do. The levels are made for this one
+//   tactician   the stand-in with all its tactics, who needs a few seconds after each command as people do and leaves the horn alone. The levels are made for this one
+//   bugler      the tactician who also blows the horn for the next wave when all is calm
+//   tentless    the tactician who never pitches the command tent
 //   unschooled  the tactician, but without a lab: no studies, and so nobody who flanks or lies in ambush unless the level says so
 //   stand-in    the tactician without the rest, as it plays in the game. "build" and "hero" are its two halves, the second beside a plain player who builds
 //   careless    looks at the battle every five seconds, leaves the walls alone and studies nothing
@@ -65,10 +67,12 @@ class Towers extends Stubborn {
 
 /** Some players need two pairs of hands. */
 export function hands(b, who, taste) {
-  const lead = (mode, slack = 0, labs = true) => { const p = new Autopilot(b, { taste, labs }); p.lead(mode); p.slack = slack; return p }
+  const lead = (mode, slack = 0, labs = true, horn = !slack) => { const p = new Autopilot(b, { taste, labs }); p.lead(mode); p.slack = slack; p.horn = horn; return p }
   switch (who) {
     case 'plain': return [new Bot(b, { taste })]
     case 'tactician': return [lead('all', 7)]
+    case 'bugler': return [lead('all', 7, true, true)]
+    case 'tentless': { const p = lead('all', 7); p.tents = false; return [p] }
     case 'unschooled': return [lead('all', 7, false)]
     case 'stand-in': return [lead('all')]
     case 'build': return [lead('build')]
@@ -80,24 +84,25 @@ export function hands(b, who, taste) {
   throw new Error(`Nobody here is called ${who}`)
 }
 
-/** "22" is a level of the campaign, "s22" a mission of the story, "s51" to "s60" its trials, and "f3" a field of the free mode. `times` and `room` ask for another horde than the one in the files. */
+/** "22" is a level of the campaign, "s22" a mission of the story, "s51" to "s60" its trials, and "f3" a field of the free mode. "22h" and "s22x" are played on the hard and the extreme difficulty. `times` and `room` ask for another horde than the one in the files. */
 export function battle(id, times, room) {
-  const n = Number(id.replace(/^\D/, ''))
-  return id[0] === 's' ? battleFor(n, times, room) : id[0] === 'f' ? endlessDef(n) : levelDef(n, times, room)
+  const [, kind, digits, mark] = /^([sf]?)(\d+)([hx]?)$/.exec(id), n = Number(digits), grade = ' hx'.indexOf(mark || ' ')
+  return kind === 's' ? battleFor(n, grade, times, room) : kind === 'f' ? endlessDef(n) : levelDef(n, grade, times, room)
 }
-/** The numbers behind a list such as "11-50 s7 s31-34". */
-export const spread = asked => [...new Set(asked.flatMap(a => { const [, kind, from, to = from] = /^([sf]?)(\d+)(?:-[sf]?(\d+))?$/.exec(a) ?? []; if (!from) throw new Error(`What is ${a}? Levels are written like 11-50, s7 or f3.`); return Array.from({ length: to - from + 1 }, (_, i) => `${kind}${+from + i}`) }))]
+/** The numbers behind a list such as "11-50 s7 s31-34 1-50h". */
+export const spread = asked => [...new Set(asked.flatMap(a => { const [, kind, from, to = from, mark] = /^([sf]?)(\d+)(?:-[sf]?(\d+))?([hx]?)$/.exec(a) ?? []; if (!from) throw new Error(`What is ${a}? Levels are written like 11-50, s7, f3 or 1-50h.`); return Array.from({ length: to - from + 1 }, (_, i) => `${kind}${+from + i}${mark}`) }))]
 
 /**
  * Plays one battle to its end and tells how it went. With `lasting` the core cannot fall, and `loss` says how many times over
  * it would have: won or lost turns on a few per cent, but this grows evenly with the size of the horde, before and beyond the fall.
+ * Nobody needs to know how it goes on once `enough` of them are gone.
  */
-export function play({ id, who, taste = 0, times, room, lasting, cap = 4000 }) {
+export function play({ id, who, taste = 0, times, room, lasting, enough = Infinity, cap = 4000 }) {
   const b = new Battle(battle(id, times, room)), all = hands(b, who, taste)
   b.start()
   const { max } = b.core
   let loss = 0, near = 0, steps = 0
-  while (b.phase === 'playing' && b.clock < cap) {
+  while (b.phase === 'playing' && b.clock < cap && loss < enough) {
     if (lasting) b.core.hp = b.core.max = 1e9
     for (const p of all) p.step(DT)
     b.step()
@@ -114,8 +119,9 @@ export function crew() {
   const waiting = [], jobs = new Map()
   let seq = 0
   const hired = Array.from({ length: Number(process.env.JOBS) || Math.max(1, availableParallelism() - 2) }, () => {
-    const child = fork(new URL(import.meta.url), [], { execArgv: process.execArgv, env: { ...process.env, HORDE_RUSH_PLAYER: '1' } })
-    child.next = () => { const j = waiting.shift(); child.busy = !!j; if (j) { jobs.set(j.job, j); child.send(j) } }
+    // The plain way of talking to a child turns Infinity into null.
+    const child = fork(new URL(import.meta.url), [], { execArgv: process.execArgv, serialization: 'advanced', env: { ...process.env, HORDE_RUSH_PLAYER: '1' } })
+    child.next = () => { const j = waiting.shift(); child.busy = !!j; if (j) { jobs.set(j.job, j); child.send({ job: j.job, ask: j.ask }) } }
     child.on('message', ({ job, result }) => { jobs.get(job).done(result); jobs.delete(job); child.next() })
     child.on('exit', code => { if (code) { console.error('A player has left the game', code); process.exit(1) } })
     return child

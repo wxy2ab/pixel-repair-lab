@@ -257,6 +257,22 @@ export const SOUNDS = {
   // Orders, tactics and alarms.
   bugle: sound(.95, 1, -24, 'call', .4, t => { for (const [at, f, long] of [[0, 392, .16], [.14, 523, .16], [.28, 659, .55]]) for (const [k, g] of [[1, .5], [2, .25], [3, .14]]) t.tone(at, long, f * k * .97, f * k, g, { wave: 'saw', slide: 14, attack: .02, fall: 2.4, wobble: [5.5, .006] }); t.hiss(0, .2, 900, 2400, .25, { kind: 'band', attack: .05, fall: 4 }); t.room(.35) }),
   roll: sound(1.9, 1, -25.5, 'call', 1, t => { for (let k = 0; k < 9; k++) { const at = k < 6 ? k * .11 : .72 + (k - 6) * .24, g = .45 + k * .07; t.tone(at, .36, 170, 58, g, { slide: 12, fall: 4 }); t.hiss(at, .04, 1600, 500, g * .5) } t.drive(1.8); t.room(.45) }),
+  // The specialists: a spade in the soil, a drum that puts heart into people, a drill whistle, and the towers beginning to shine.
+  dig: sound(.36, 3, -31, 'call', .3, (t, r) => { t.hiss(0, .13, 2600 + r.next() * 700, 900, .7, { kind: 'band', attack: .012, fall: 4 }); t.tone(0, .07, 260, 120, .35); stones(t, .1, .2, 9, .5, 1.3) }),
+  tattoo: sound(2.1, 1, -23.5, 'call', 1, t => {
+    for (const [at, g] of [[0, 1], [.2, .55], [.31, .62], [.42, 1], [.72, .6], [.84, .75], [.96, 1.1]] as const) { t.tone(at, .42, 158, 54, g, { slide: 11, fall: 3.6 }); t.tone(at, .1, 316, 190, g * .4, { fall: 5 }); t.hiss(at, .04, 2100, 600, g * .55, { kind: 'band' }) }
+    t.drive(1.7)
+    t.throat(1, .8, 18, 165, 215, .55, [660, 1100, 2500], { attack: .08, fall: 2.2, rasp: .4, wobble: [6, .04], slide: 3 })
+    t.room(.4)
+  }),
+  pipe: sound(1.15, 1, -27, 'call', .6, t => { for (const [at, long, g] of [[0, .13, .8], [.19, .13, .8], [.38, .55, 1]] as const) { t.tone(at, long, 2250, 2360, .4 * g, { attack: .012, fall: .7, slide: 6, wobble: [31, .022] }); t.tone(at, long, 2990, 3130, .22 * g, { attack: .012, fall: .7, slide: 6, wobble: [31, .022] }); t.hiss(at, long, 5200, 4200, .13 * g, { kind: 'band', attack: .01, fall: .8 }) } t.room(.3) }),
+  golden: sound(2.8, 1, -23, 'call', 1, t => {
+    t.hiss(0, .7, 500, 3600, .3, { kind: 'band', attack: .3, slide: 2.4, fall: 2.4 })
+    for (const [f, at] of [[262, 0], [330, .08], [392, .16], [523, .24], [659, .32]] as const) for (const [k, g] of [[1, .22], [2, .1], [3, .05]] as const) t.tone(at, 2.3, f * k * .985, f * k, g, { wave: 'tri', attack: .16, fall: 2, slide: 8, wobble: [5, .004] })
+    chime(t, [784, 1047, 1319, 1568, 2093], .11, 1.2, .26)
+    shards(t, .35, 1.6, 30, .06, 1)
+    t.room(.5)
+  }),
   sally: sound(1.4, 1, -23.5, 'call', .5, t => { t.hiss(0, .35, 900, 120, .9, { fall: 4 }); stones(t, 0, .5, 22, .35, .8); t.throat(.12, 1.1, 14, 170, 230, 1, [700, 1150, 2600], { attack: .1, fall: 2, rasp: .45, wobble: [6, .04], slide: 3 }); t.room(.35) }),
   rustle: sound(.7, 2, -27, 'call', .2, t => { t.hiss(0, .6, 5200, 2600, .6, { kind: 'high', attack: .04, fall: 3, spit: 60 }); crackle(t, 0, .4, 18, .4) }),
   alarm: sound(1.9, 1, -22.5, 'call', 1.5, t => { for (let k = 0; k < 6; k++) t.struck(k * .19, .8, k & 1 ? 622 : 784, 'bell', .5, 4); t.hiss(0, .01, 5000, 3000, .3, { kind: 'high' }); t.room(.35) }),
