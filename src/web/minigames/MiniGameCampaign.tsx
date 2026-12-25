@@ -19,6 +19,17 @@ const ratedKeys: Readonly<Record<string, string>> = {
 /** What a game calls playing on without a level. */
 export const freeName = (game: string, zh: boolean) => game === 'firefly-glen' ? (zh ? '无尽小镇' : 'Endless town') : zh ? '自由模式' : 'Free play'
 
+/** Use the current catalog so obsolete or unrelated win records never inflate the count. */
+export function campaignProgress(game: string, levels: readonly MiniGameLevel[] | undefined, cleared: ReadonlySet<string>, zh: boolean) {
+  if (!levels?.length) {
+    const text = game === 'p0nic' || game === 'jianghan' ? freeName(game, zh) : zh ? '无尽模式' : 'Endless play'
+    return { count: 0, text }
+  }
+  const count = levels.filter(level => cleared.has(level.id)).length
+  const status = count === levels.length ? (zh ? '全部通关' : 'All cleared') : (zh ? '已通关' : 'Cleared')
+  return { count, text: status + ' ' + count + ' / ' + levels.length }
+}
+
 /** Stars the rated games keep for each level. */
 function readStars(game: string): Record<number, number> {
   try {
@@ -56,11 +67,18 @@ function save(key: string, value: string | null) {
     else localStorage.setItem(storagePrefix + key, value)
   } catch { /* Limited-storage browser. */ }
 }
-export const recordMiniGameWin = (id: string) => save('won:' + id, '1')
+// A win in this tab can update both an active game and the open progress picker.
+const winListeners = new Set<(id: string) => void>()
+export function recordMiniGameWin(id: string) {
+  save('won:' + id, '1')
+  for (const notify of winListeners) notify(id)
+}
 export function useMiniGameProgress() {
   const [progress, setProgress] = useState(readProgress)
   useEffect(() => {
     const refresh = () => setProgress(readProgress())
+    const won = (id: string) => setProgress(old => old.cleared.has(id) ? old : { ...old, cleared: new Set([...old.cleared, id]) })
+    winListeners.add(won)
     const update = (e: StorageEvent) => {
       if (e.key === null || e.key.startsWith(storagePrefix)) refresh()
     }
@@ -69,6 +87,7 @@ export function useMiniGameProgress() {
     const restore = (e: PageTransitionEvent) => { if (e.persisted) refresh() }
     window.addEventListener('pageshow', restore)
     return () => {
+      winListeners.delete(won)
       window.removeEventListener('storage', update)
       window.removeEventListener(miniGameClearEvent, refresh)
       window.removeEventListener('pageshow', restore)
@@ -96,11 +115,7 @@ export function useMiniGameProgress() {
     save('favorite:' + game, favorites.has(game) ? '1' : null)
     setProgress(old => ({ ...old, favorites }))
   }
-  const complete = useCallback((id: string) => {
-    recordMiniGameWin(id)
-    setProgress(old => old.cleared.has(id) ? old : { ...old, cleared: new Set([...old.cleared, id]) })
-  }, [])
-  return { ...progress, remember, rememberFull, complete, toggleFavorite }
+  return { ...progress, remember, rememberFull, complete: recordMiniGameWin, toggleFavorite }
 }
 
 /** Keep unfinished saves at the current stage. After a win, wrap around to fill any gaps. */
