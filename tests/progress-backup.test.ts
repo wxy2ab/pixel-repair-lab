@@ -111,12 +111,13 @@ test('mini-game clear removes arcade progress while keeping settings, favorites 
       'boards:reversi:level', 'cards:session:big-two:free', 'solitaire:spider:level', 'bridge:v1:2', 'holdem:v1:free',
       'three-kingdoms:1:12', 'minigames:jump-best', 'minigames:sky-runner:best:3', 'minigames:hero-towers:medals',
       'minigames:horde-rush:battles', 'minigames:horde-rush:records', 'cinderwatch:pass', 'cinderwatch:upgrades',
+      'minigames:kingdom-guardian:battles', 'minigames:kingdom-guardian:records',
       'flying-dragon-legion:orders:3:auto', 'flying-dragon-legion:honors:1', 'firefly-glen:chapter', 'firefly-glen:valley'].map(key),
     'cinderwatch.best', 'mistvale:station:v1:2', 'mistvale:station:v1:2:recovery', 'hero-towers:beacons:achievements',
   ]
   const keep = [
     ...['mini-campaign:favorite:chess', 'mini-campaign:future:chess', 'minigames:hero-towers:difficulty', 'cards:speed',
-      'cards:sort:big-two', 'minigames:horde-rush:prefs', 'firefly-glen:album', 'flying-dragon-legion:quality', 'cinderwatch:loadout'].map(key),
+      'cards:sort:big-two', 'minigames:horde-rush:prefs', 'minigames:kingdom-guardian:prefs', 'firefly-glen:album', 'flying-dragon-legion:quality', 'cinderwatch:loadout'].map(key),
     'mistvale:station:prefs', 'cinderwatch.muted', 'hero-towers:beacons:story', 'another-app:mini-campaign:last',
   ]
   const learning = { [key('completed')]: '["first-steps"]' }
@@ -155,6 +156,7 @@ test('a single game clear follows exact game and catalog IDs, including shared a
     'sky-runner': ['minigames:sky-runner:best'],
     'hero-towers': ['minigames:hero-towers:medals'],
     'horde-rush': ['minigames:horde-rush:battles'],
+    'kingdom-guardian': ['minigames:kingdom-guardian:battles', 'minigames:kingdom-guardian:records'],
     'flying-dragon-legion': ['flying-dragon-legion:orders:3:auto'],
     'firefly-glen': ['firefly-glen:chapter'],
     cinderwatch: ['mini-best:cinderwatch:free', 'mini-best:mini-cinderwatch-01', 'cinderwatch:upgrades'],

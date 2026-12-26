@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-27",
+  "game": "kingdom-guardian",
+  "order": 27,
+  "scenario": 27,
+  "title": {
+    "zh": "三军会师",
+    "en": "Three Hosts Meet"
+  }
+}

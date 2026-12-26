@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-13",
+  "game": "kingdom-guardian",
+  "order": 13,
+  "scenario": 13,
+  "title": {
+    "zh": "鹿鸣岔谷",
+    "en": "Deersong Vale"
+  }
+}

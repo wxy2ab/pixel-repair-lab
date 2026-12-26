@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-14",
+  "game": "kingdom-guardian",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "石门关",
+    "en": "Stonegate"
+  }
+}

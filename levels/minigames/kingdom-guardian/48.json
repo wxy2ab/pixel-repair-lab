@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-48",
+  "game": "kingdom-guardian",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "龙脊侧翼",
+    "en": "Dragonspine Flank"
+  }
+}

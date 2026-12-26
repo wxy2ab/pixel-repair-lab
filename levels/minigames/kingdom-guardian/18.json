@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-18",
+  "game": "kingdom-guardian",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "风车坡",
+    "en": "Windmill Slope"
+  }
+}

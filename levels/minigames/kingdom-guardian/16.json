@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-16",
+  "game": "kingdom-guardian",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "九曲岭",
+    "en": "Ninebend Ridge"
+  }
+}

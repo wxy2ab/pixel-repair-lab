@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-33",
+  "game": "kingdom-guardian",
+  "order": 33,
+  "scenario": 33,
+  "title": {
+    "zh": "裂谷鏖兵",
+    "en": "Battle in the Rift"
+  }
+}

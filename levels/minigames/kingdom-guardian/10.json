@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-10",
+  "game": "kingdom-guardian",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "连环妙计",
+    "en": "One Feat After Another"
+  }
+}

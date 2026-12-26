@@ -39,6 +39,10 @@ export function campaignProgress(game: string, levels: readonly MiniGameLevel[] 
 function readStars(game: string): Record<number, number> {
   try {
     if (game === 'cinderwatch') return JSON.parse(localStorage.getItem(watchKey) ?? 'null')?.stars ?? {}
+    if (game === 'kingdom-guardian') {
+      const records: Record<string, { stars: number }> = JSON.parse(localStorage.getItem('pixel-repair-lab:minigames:kingdom-guardian:records') ?? 'null') ?? {}
+      return Object.fromEntries(Object.entries(records).map(([n, record]) => [n, record.stars]))
+    }
     if (ratedKeys[game]) {
       const levels: Record<string, { stars: number }> = JSON.parse(localStorage.getItem(ratedKeys[game]) ?? 'null')?.levels ?? {}
       return Object.fromEntries(Object.entries(levels).map(([n, level]) => [n, level.stars]))

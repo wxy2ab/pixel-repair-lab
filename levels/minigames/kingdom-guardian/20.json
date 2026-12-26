@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-20",
+  "game": "kingdom-guardian",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "斜阳渡",
+    "en": "Sunset Ford"
+  }
+}
