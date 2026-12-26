@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-26",
+  "game": "kingdom-guardian",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "松雪盘山",
+    "en": "Pines in the Snow"
+  }
+}

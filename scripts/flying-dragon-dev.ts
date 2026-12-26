@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
 /** The games drawn with Babylon.js. */
-const folders = ['games/flying-dragon-legion', 'games/interstellar-defense']
+const folders = ['games/flying-dragon-legion', 'games/interstellar-defense', 'games/kingdom-guardian']
 const entry = '<script type="module" src="./main.tsx"></script>'
 
 /** A cold browser otherwise fans out into hundreds of Babylon modules, especially WGSL chunks.
@@ -25,6 +25,15 @@ async function developmentPage(root: string, folder: string) {
             return file.errors.length ? {errors:file.errors} : { path: file.path, namespace: 'inline' }
           })
           api.onLoad({filter: /.*/, namespace: 'inline'}, async args => ({ contents: await readFile(args.path), loader: 'dataurl' }))
+          // A worker travels inside the page, as it does in the offline edition.
+          api.onResolve({filter: /\?worker&inline$/}, async args => {
+            const file = await api.resolve(args.path.slice(0,-'?worker&inline'.length), { resolveDir: args.resolveDir, kind: 'import-statement' })
+            return file.errors.length ? {errors:file.errors} : { path: file.path, namespace: 'worker' }
+          })
+          api.onLoad({filter: /.*/, namespace: 'worker'}, async args => {
+            const code = await build({ entryPoints: [args.path], platform: 'browser', target: 'es2022', format: 'iife', bundle: true, write: false, minify: true })
+            return { contents: 'const source = '+JSON.stringify(code.outputFiles[0].text)+'\nexport default function () { return new Worker(URL.createObjectURL(new Blob([source], { type: "text/javascript" }))) }' }
+          })
         },
       }],
     }),

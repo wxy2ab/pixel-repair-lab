@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-15",
+  "game": "kingdom-guardian",
+  "order": 15,
+  "scenario": 15,
+  "title": {
+    "zh": "镜湖滩",
+    "en": "Mirror Lake Flats"
+  }
+}

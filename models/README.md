@@ -117,6 +117,10 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 
 星际保卫战的建筑、资源点和布景也读这几个 `<种族>.generated.json`，由 [kit.ts](../src/web/minigames/interstellar-defense/scene/kit.ts) 切成会转动、会掉落的小块。它的士兵由 [art](../src/web/minigames/interstellar-defense/art/) 里的代码生成，不用这里的模型。改动建筑或布景后，两款游戏都要看一遍。
 
+### 王国守护
+
+王国守护没有 Sculta 源文件，全部模型由 [art](../src/web/minigames/kingdom-guardian/art/) 里的代码生成：人物、坐骑和巨兽由 `smith.ts` 锻造，穿戴在 `wear.ts`，动作在 `moves.ts`；建筑、城墙、器械、草木和散落的兵器由 `mason.ts` 搭建。底层的 [forge.ts](../src/web/minigames/interstellar-defense/art/forge.ts) 和星际保卫战共用，改动后两款游戏都要看一遍。人物动作先烘焙成一张贴图，由显卡播放，所以改了动作不用另外生成文件，刷新页面就能看到。
+
 ### 萤谷小镇
 
 源文件分两处：山谷里一开始就有的，加上海边的港口、沙滩和四神坛，都在 [firefly-glen](firefly-glen/)，关节、换色规则和尺寸见 [萤谷小镇模型约定](firefly-glen/README.md)。小镇长大后才出现的岛屿、装饰和客人在 [firefly-isles](firefly-isles/)，见 [岛屿、装饰和客人](firefly-isles/README.md)，编译成另一个文件单独下载，小镇还小时不用等它。[kit.ts](../src/web/minigames/firefly-glen/view/kit.ts) 把网格变成最终的几何体：切开过长的面、平滑边角，再按周围的遮挡算出屋檐下和墙角的暗处，整座山谷不用一张贴图。材质由粗糙度的末尾两位决定。房子和人物按固定的几种颜色重新上色，所以三种小屋和一个人形就能组成各不相同的邻居。

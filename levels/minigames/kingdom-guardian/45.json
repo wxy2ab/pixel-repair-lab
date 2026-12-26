@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-45",
+  "game": "kingdom-guardian",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "星坠群岛",
+    "en": "Starfall Isles"
+  }
+}

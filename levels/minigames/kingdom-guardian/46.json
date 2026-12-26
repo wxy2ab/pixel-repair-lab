@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-46",
+  "game": "kingdom-guardian",
+  "order": 46,
+  "scenario": 46,
+  "title": {
+    "zh": "九重天梯",
+    "en": "Ninefold Stair"
+  }
+}

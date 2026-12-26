@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-39",
+  "game": "kingdom-guardian",
+  "order": 39,
+  "scenario": 39,
+  "title": {
+    "zh": "龙睛湖",
+    "en": "Dragon's Eye"
+  }
+}

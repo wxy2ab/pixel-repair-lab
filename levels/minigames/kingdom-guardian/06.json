@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-06",
+  "game": "kingdom-guardian",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "三才小队",
+    "en": "Bands of Three"
+  }
+}

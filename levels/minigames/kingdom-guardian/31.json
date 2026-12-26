@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-31",
+  "game": "kingdom-guardian",
+  "order": 31,
+  "scenario": 31,
+  "title": {
+    "zh": "熔流湾",
+    "en": "Cinder Bend"
+  }
+}

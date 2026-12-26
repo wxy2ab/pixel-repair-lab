@@ -1,0 +1,21 @@
+/* The hall with all battles, and the frame of the game when it fills a page of its own. */
+.kg-stage { position: fixed; inset: 0; height: 100dvh; }
+.kg-hall { container: kg-hall / inline-size; min-height: 100svh; display: grid; align-content: start; gap: 16px; padding: 14px max(16px, calc(50% - 590px)) 40px; background: radial-gradient(1100px 520px at 78% -6%, #35508fb8, transparent), linear-gradient(#142048, #0c1430 640px) #0c1430; }
+.kg-hall svg { flex: none; }
+.kg-hall > header { display: flex; gap: 10px; min-height: 38px; } .kg-hall > header :is(a, button) { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 14px; border: 1px solid var(--kg-line); border-radius: 10px; background: #ffffff12; color: var(--kg-ink); font-weight: 700; text-decoration: none; } .kg-hall > header button { margin-left: auto; }
+.kg-crest { position: relative; overflow: hidden; display: grid; border: 1px solid #c9a55c99; border-radius: 18px; min-height: 340px; background: #14204a; }
+.kg-crest img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; }
+.kg-crest > div { position: relative; z-index: 1; display: grid; align-content: center; justify-items: start; gap: 13px; padding: 26px 30px; background: linear-gradient(90deg, #0c1430f5 26%, #0c1430c2 48%, transparent 76%); }
+.kg-crest h1 { font: 800 clamp(38px, 6.4cqw, 66px)/1.1 var(--kg-serif); letter-spacing: .08em; color: #ffeec2; } html[lang=en] .kg-crest h1 { letter-spacing: .01em; }
+.kg-crest p { max-width: 27em; font-size: 17px; line-height: 1.6; text-wrap: pretty; }
+.kg-crest .kg-choices { justify-content: flex-start; } .kg-crest .kg-choices > button:not(.kg-main) { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; background: #14204ad9; border: 1px solid #c9a55c; border-radius: 11px; padding: 6px 18px; color: var(--kg-ink); font-weight: 700; }
+.kg-tally { display: inline-flex; align-items: center; gap: 6px; color: var(--kg-gold); font-size: 17px; font-weight: 800; }
+.kg-hall section { --tier: #8fc6f0; display: grid; gap: 9px; padding: 13px 15px 15px; border: 1px solid color-mix(in srgb, var(--tier) 34%, transparent); border-radius: 15px; background: linear-gradient(100deg, color-mix(in srgb, var(--tier) 15%, #131d40), #131d40 58%); }
+.kg-hall [data-tier='1'] { --tier: #6f93de; } .kg-hall [data-tier='2'] { --tier: #d9ab52; } .kg-hall [data-tier='3'] { --tier: #d5794f; } .kg-hall [data-tier='4'] { --tier: #b7466a; }
+.kg-hall h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font: 700 20px var(--kg-serif); color: color-mix(in srgb, var(--tier) 60%, #fff); } .kg-hall h2 small { color: var(--kg-dim); font: 500 14px system-ui, sans-serif; }
+.kg-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 7px; }
+.kg-shelf button { display: grid; align-content: space-between; justify-items: start; gap: 4px; min-height: 84px; padding: 8px 10px; border: 1px solid #ffffff26; border-radius: 11px; background: #ffffff0f; text-align: left; }
+.kg-shelf button:hover { border-color: var(--tier); background: #ffffff1f; }
+.kg-shelf i { color: color-mix(in srgb, var(--tier) 70%, #fff); font: 800 13px system-ui, sans-serif; } .kg-shelf b { font-weight: 700; line-height: 1.25; text-wrap: balance; } .kg-shelf span { display: flex; gap: 1px; color: #6d789c; }
+.kg-shelf [data-done] { background: #ffffff1c; } .kg-shelf [data-done] span { color: var(--kg-gold); } .kg-shelf [data-next] { border: 2px solid var(--kg-gold); }
+@container kg-hall (max-width: 620px) { .kg-crest > div { padding: 150px 16px 18px; background: linear-gradient(transparent 60px, #0c1430e0 170px); } .kg-crest img { height: 220px; } .kg-crest p { font-size: 15px; } .kg-shelf { grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); } }

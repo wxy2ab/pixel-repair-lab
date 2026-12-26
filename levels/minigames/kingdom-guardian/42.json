@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-42",
+  "game": "kingdom-guardian",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "千帆双渡",
+    "en": "Crossing of a Thousand"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-12",
+  "game": "kingdom-guardian",
+  "order": 12,
+  "scenario": 12,
+  "title": {
+    "zh": "双桥烽火",
+    "en": "Beacons at Twin Bridges"
+  }
+}

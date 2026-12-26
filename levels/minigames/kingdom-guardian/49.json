@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-49",
+  "game": "kingdom-guardian",
+  "order": 49,
+  "scenario": 49,
+  "title": {
+    "zh": "长夜之环",
+    "en": "Ring of the Long Night"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-36",
+  "game": "kingdom-guardian",
+  "order": 36,
+  "scenario": 36,
+  "title": {
+    "zh": "雪线盘道",
+    "en": "Snowline Switchback"
+  }
+}

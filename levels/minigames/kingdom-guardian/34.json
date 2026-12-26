@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-34",
+  "game": "kingdom-guardian",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "铁壁关",
+    "en": "Ironwall"
+  }
+}

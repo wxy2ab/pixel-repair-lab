@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-02",
+  "game": "kingdom-guardian",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "锥形破阵",
+    "en": "The Wedge"
+  }
+}

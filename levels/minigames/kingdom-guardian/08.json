@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-08",
+  "game": "kingdom-guardian",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "城墙与巨兽",
+    "en": "Walls and Giants"
+  }
+}

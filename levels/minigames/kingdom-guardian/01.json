@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-01",
+  "game": "kingdom-guardian",
+  "order": 1,
+  "scenario": 1,
+  "title": {
+    "zh": "立营点兵",
+    "en": "First Muster"
+  }
+}

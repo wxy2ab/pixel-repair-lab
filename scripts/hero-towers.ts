@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { build, type Plugin } from 'vite'
 
-const games = ['hero-towers', 'horde-rush', 'dragon-claw', 'star-claw', 'flying-dragon-legion', 'interstellar-defense', 'firefly-glen'] as const
+const games = ['hero-towers', 'horde-rush', 'dragon-claw', 'star-claw', 'flying-dragon-legion', 'interstellar-defense', 'kingdom-guardian', 'firefly-glen'] as const
 const entry = '<script type="module" src="./main.tsx"></script>'
 const notices = 'third-party-licenses.md'
 
@@ -39,6 +39,7 @@ export async function standaloneGamePage(root: string, game: typeof games[number
   const runtime = '.agents/skills/gamefactory-vfx/assets/runtime/'
   const texts = await Promise.all([read('public/licenses/pixelfx.txt'), read(runtime + 'SOURCE.md'), read(runtime + 'LICENSE')])
   if (game === 'firefly-glen') texts.push(await read('public/licenses/eteru-vfx.txt'))
+  if (game === 'kingdom-guardian') texts.push(await read('src/web/minigames/kingdom-guardian/fx/ETERU-NOTICES.txt'))
   const credits = [licenses, ...texts].join('\n\n')
   return html.replace('</head>', () => '<style>\n' + css.replace(/<\/style/gi, '<\\/style') + '\n</style>\n  </head>')
     .replace(entry, () => '<script>\n' + js.replace(/<\/script/gi, '<\\/script') + '\n</script>\n' +

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-50",
+  "game": "kingdom-guardian",
+  "order": 50,
+  "scenario": 50,
+  "title": {
+    "zh": "王国黎明",
+    "en": "Kingdom Dawn"
+  }
+}

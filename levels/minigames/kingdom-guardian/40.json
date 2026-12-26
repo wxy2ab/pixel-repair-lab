@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-40",
+  "game": "kingdom-guardian",
+  "order": 40,
+  "scenario": 40,
+  "title": {
+    "zh": "赤水渡",
+    "en": "Redwater Ford"
+  }
+}

@@ -19,7 +19,7 @@ const progressKeys = [
   /^minigames:(jump)-best(?::\d+)?$/,
   /^minigames:(sky-runner):best(?::\d+)?$/,
   /^minigames:(hero-towers):(?:heroes|tech|stars|cleared|medals)$/,
-  /^minigames:(horde-rush):(?:records|battles)$/,
+  /^minigames:(horde-rush|kingdom-guardian):(?:records|battles)$/,
   /^(flying-dragon-legion):(?:honors:1|orders:\d+:(?:auto|manual|replay))$/,
   /^(cinderwatch):(?:upgrades|pass)$/,
   /^(firefly-glen):(?:chapter|valley)$/,

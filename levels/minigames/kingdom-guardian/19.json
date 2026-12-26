@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-19",
+  "game": "kingdom-guardian",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "月牙湖",
+    "en": "Crescent Lake"
+  }
+}

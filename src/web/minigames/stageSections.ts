@@ -18,6 +18,8 @@ const starClaw = (): StageSection[] => [{ from: 1, to: 5, name: { zh: '教学', 
 const interstellarDefense = (): StageSection[] => [{ from: 1, to: 5, name: { zh: '教学', en: 'Lessons' } }, ...([['星环卫队 · 守门人', 'Ring Guard · The Gatekeepers'], ['虫群 · 断掉的歌', 'The Swarm · The Broken Song'],
   ['光辉族 · 借出的光', 'The Radiants · Light on Loan'], ['暗械 · 最后一次检修', 'Dark Machines · The Last Service'], ['陨岩族 · 醒来的山', 'Meteor Kin · The Waking Hill']] as const)
   .map(([zh, en], k) => ({ from: 6 + k * 10, to: 15 + k * 10, name: { zh, en } }))]
+/** Ten lessons, then four campaigns that grow longer and harder. */
+const kingdomGuardian = (): StageSection[] => ([['学习', 'Lessons'], ['简单', 'Easy'], ['中等', 'Medium'], ['困难', 'Hard'], ['超难', 'Extreme']] as const).map(([zh, en], k) => ({ from: 1 + k * 10, to: 10 + k * 10, name: { zh, en } }))
 /** One year in the valley, and one for every isle that drifts in after it. */
 function fireflyGlen(): StageSection[] {
   let to = 0
@@ -29,7 +31,7 @@ const hordeRush = (): StageSection[] => ([['学习', 'Lessons'], ['前哨战', '
   .map(([zh, en], k) => ({ from: k * 10 + 1, to: k * 10 + 10, name: { zh, en } }))
 /** Headings in the level picker, by scenario number. Games without an entry show one plain grid. */
 export const stageSections: Readonly<Record<string, readonly StageSection[]>> = {
-  'horde-rush': hordeRush(), 'dragon-claw': dragonClaw(), 'star-claw': starClaw(), 'interstellar-defense': interstellarDefense(), 'firefly-glen': fireflyGlen(),
+  'horde-rush': hordeRush(), 'dragon-claw': dragonClaw(), 'star-claw': starClaw(), 'interstellar-defense': interstellarDefense(), 'kingdom-guardian': kingdomGuardian(), 'firefly-glen': fireflyGlen(),
   'flying-dragon-legion': [...dragonClaw(), { from: 56, to: 65, name: { zh: '支线', en: 'Side missions' } },
     { from: 66, to: 75, name: { zh: '挑战', en: 'Trials' } }],
 }

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-24",
+  "game": "kingdom-guardian",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "飞沙关",
+    "en": "Flying Sand Gate"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-47",
+  "game": "kingdom-guardian",
+  "order": 47,
+  "scenario": 47,
+  "title": {
+    "zh": "三面楚歌",
+    "en": "Hemmed In"
+  }
+}

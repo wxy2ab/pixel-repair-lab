@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-32",
+  "game": "kingdom-guardian",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "黑曜双桥",
+    "en": "Obsidian Bridges"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-09",
+  "game": "kingdom-guardian",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "天上来客",
+    "en": "Company from Above"
+  }
+}

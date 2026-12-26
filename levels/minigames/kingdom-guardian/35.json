@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-35",
+  "game": "kingdom-guardian",
+  "order": 35,
+  "scenario": 35,
+  "title": {
+    "zh": "碎星原",
+    "en": "Shattered Stars"
+  }
+}

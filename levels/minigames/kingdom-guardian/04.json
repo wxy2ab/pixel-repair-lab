@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-04",
+  "game": "kingdom-guardian",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "飞翼张网",
+    "en": "The Flying Wing"
+  }
+}
