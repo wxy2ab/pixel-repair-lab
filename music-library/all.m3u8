@@ -1,0 +1,183 @@
+#EXTM3U
+#EXTINF:226,英雄塔防 - 灯火答城楼
+hero-towers/01-menu.mp3
+#EXTINF:218,英雄塔防 - 麦浪里举灯
+hero-towers/02-borderburg.mp3
+#EXTINF:151,英雄塔防 - 循信入林
+hero-towers/03-greenwood.mp3
+#EXTINF:163,英雄塔防 - 冰壁上的假信号
+hero-towers/04-highpass.mp3
+#EXTINF:216,英雄塔防 - 赤砂急递
+hero-towers/05-redsand.mp3
+#EXTINF:178,英雄塔防 - 重门落闩
+hero-towers/06-royalcity.mp3
+#EXTINF:193,英雄塔防 - 龟背驮着林
+hero-towers/07-turtlelake.mp3
+#EXTINF:191,英雄塔防 - 霜晶藏火
+hero-towers/08-frostfields.mp3
+#EXTINF:213,英雄塔防 - 珊瑚路只开一刻
+hero-towers/09-sunsetisles.mp3
+#EXTINF:172,英雄塔防 - 逆风夺灯油
+hero-towers/10-skullcove.mp3
+#EXTINF:194,英雄塔防 - 最后一趟升降梯
+hero-towers/11-crystaldeeps.mp3
+#EXTINF:205,英雄塔防 - 熔河压城
+hero-towers/12-emberforge.mp3
+#EXTINF:187,英雄塔防 - 飞灰里的笔迹
+hero-towers/13-phoenixpeak.mp3
+#EXTINF:216,英雄塔防 - 树根窃语
+hero-towers/14-glimmerwood.mp3
+#EXTINF:196,英雄塔防 - 镜廊里的问号
+hero-towers/15-wizardspire.mp3
+#EXTINF:190,英雄塔防 - 狐灯照空椅
+hero-towers/16-foxfire.mp3
+#EXTINF:238,英雄塔防 - 浪底有眼
+hero-towers/17-krakenstrait.mp3
+#EXTINF:185,英雄塔防 - 一夜成墙
+hero-towers/18-worldtree.mp3
+#EXTINF:235,英雄塔防 - 披鳞赶日
+hero-towers/19-dragonridge.mp3
+#EXTINF:208,英雄塔防 - 门前的小雨靴
+hero-towers/20-shadowrealm.mp3
+#EXTINF:222,英雄塔防 - 灯火逐一应答
+hero-towers/21-demonlair.mp3
+#EXTINF:180,王国塔防 - 晨钟与白鹿
+kingdom-towers/01-menu.mp3
+#EXTINF:133,王国塔防 - 橡木门外
+kingdom-towers/02-frontier.mp3
+#EXTINF:135,王国塔防 - 石垒上的长影
+kingdom-towers/03-battlements.mp3
+#EXTINF:225,王国塔防 - 王冠下的最后一座桥
+kingdom-towers/04-coronation.mp3
+#EXTINF:206,王国塔防 - 羊皮纸上的群山
+kingdom-towers/05-atlas.mp3
+#EXTINF:215,王国塔防 - 外城的第七面旗
+kingdom-towers/06-siege.mp3
+#EXTINF:215,王国塔防 - 铁冠出阵
+kingdom-towers/07-champion.mp3
+#EXTINF:135,军团塔防 - 一百八十七盏灯
+horde-rush/01-menu.mp3
+#EXTINF:144,军团塔防 - 北桥最后一车
+horde-rush/02-twin-bridges.mp3
+#EXTINF:131,军团塔防 - 三座烽塔的回声
+horde-rush/03-echo.mp3
+#EXTINF:164,军团塔防 - 看不见的烽火
+horde-rush/04-blind-lights.mp3
+#EXTINF:241,军团塔防 - 雪关换旗人
+horde-rush/05-snow.mp3
+#EXTINF:143,军团塔防 - 留给黎明的城
+horde-rush/06-city.mp3
+#EXTINF:187,军团塔防 - 第三声钟响之后
+horde-rush/07-boss.mp3
+#EXTINF:145,飞龙军团 - 云背上的骑手
+flying-dragon-legion/01-menu.mp3
+#EXTINF:223,飞龙军团 - 雏翼过桥
+flying-dragon-legion/02-training.mp3
+#EXTINF:227,飞龙军团 - 循风见水
+flying-dragon-legion/03-blue-riverbed.mp3
+#EXTINF:209,飞龙军团 - 七结风绳
+flying-dragon-legion/04-blue-knot.mp3
+#EXTINF:207,飞龙军团 - 潮骨凌空
+flying-dragon-legion/05-blue-tide.mp3
+#EXTINF:156,飞龙军团 - 双桥并翼
+flying-dragon-legion/06-blue-ledgers.mp3
+#EXTINF:232,飞龙军团 - 霜河展翼
+flying-dragon-legion/07-blue-crown.mp3
+#EXTINF:157,飞龙军团 - 赤垒上空
+flying-dragon-legion/08-red-sluice.mp3
+#EXTINF:183,飞龙军团 - 缺口来风
+flying-dragon-legion/09-red-brick.mp3
+#EXTINF:195,飞龙军团 - 夜邮飞越海峡
+flying-dragon-legion/10-red-letter.mp3
+#EXTINF:204,飞龙军团 - 雪线护粮队
+flying-dragon-legion/11-red-winter.mp3
+#EXTINF:189,飞龙军团 - 灯下龙归
+flying-dragon-legion/12-red-lantern.mp3
+#EXTINF:227,龙爪军团 - 河床上的誓言
+dragon-claw/01-menu.mp3
+#EXTINF:200,龙爪军团 - 校场点卯
+dragon-claw/02-training.mp3
+#EXTINF:215,龙爪军团 - 旱川行
+dragon-claw/03-blue-tracks.mp3
+#EXTINF:220,龙爪军团 - 绳下暗流
+dragon-claw/04-blue-knot.mp3
+#EXTINF:200,龙爪军团 - 红月盘骨
+dragon-claw/05-blue-moon.mp3
+#EXTINF:200,龙爪军团 - 铁车过渡
+dragon-claw/06-blue-ledgers.mp3
+#EXTINF:217,龙爪军团 - 七索断流
+dragon-claw/07-blue-crown.mp3
+#EXTINF:204,龙爪军团 - 闸内炉心
+dragon-claw/08-red-sluice.mp3
+#EXTINF:176,龙爪军团 - 砖缝潮痕
+dragon-claw/09-red-brick.mp3
+#EXTINF:180,龙爪军团 - 白绢夜渡
+dragon-claw/10-red-letter.mp3
+#EXTINF:228,龙爪军团 - 第八日的麦子
+dragon-claw/11-red-winter.mp3
+#EXTINF:172,龙爪军团 - 守灯人开闸
+dragon-claw/12-red-lantern.mp3
+#EXTINF:151,星爪军团 - 给五颗星写信
+star-claw/01-menu.mp3
+#EXTINF:195,星爪军团 - 起飞前数到五
+star-claw/02-training.mp3
+#EXTINF:191,星爪军团 - 给地球留个座位
+star-claw/03-human.mp3
+#EXTINF:188,星爪军团 - 孢子也会迁徙
+star-claw/04-swarm.mp3
+#EXTINF:208,星爪军团 - 一盏一颗太阳
+star-claw/05-radiant.mp3
+#EXTINF:187,星爪军团 - 编号以外的梦
+star-claw/06-dark.mp3
+#EXTINF:190,星爪军团 - 沿着光尾回家
+star-claw/07-meteor.mp3
+#EXTINF:176,星际保卫战 - 静默雷达
+interstellar-defense/01-menu.mp3
+#EXTINF:184,星际保卫战 - 一次手动校准
+interstellar-defense/02-training.mp3
+#EXTINF:170,星际保卫战 - 星门值夜班
+interstellar-defense/03-guard.mp3
+#EXTINF:198,星际保卫战 - 缺了一拍的巢
+interstellar-defense/04-swarm.mp3
+#EXTINF:165,星际保卫战 - 光束折返之前
+interstellar-defense/05-radiant.mp3
+#EXTINF:201,星际保卫战 - 关机前的巡检
+interstellar-defense/06-dark.mp3
+#EXTINF:204,星际保卫战 - 山在轨道上醒来
+interstellar-defense/07-meteor.mp3
+#EXTINF:198,萤谷小镇 - 风把门推开
+firefly-glen/01-menu.mp3
+#EXTINF:242,萤谷小镇 - 小芽顶开泥土
+firefly-glen/02-spring.mp3
+#EXTINF:267,萤谷小镇 - 荷叶底下乘凉
+firefly-glen/03-summer.mp3
+#EXTINF:172,萤谷小镇 - 口袋里有片红叶
+firefly-glen/04-autumn.mp3
+#EXTINF:232,萤谷小镇 - 窗里有盏小灯
+firefly-glen/05-snow.mp3
+#EXTINF:214,萤谷小镇 - 把风筝放高一点
+firefly-glen/06-kite.mp3
+#EXTINF:206,萤谷小镇 - 外婆留的那包种子
+firefly-glen/07-roots.mp3
+#EXTINF:224,萤谷小镇 - 桥那头有风
+firefly-glen/08-spanwish.mp3
+#EXTINF:194,萤谷小镇 - 织一件云外衣
+firefly-glen/09-loom.mp3
+#EXTINF:196,萤谷小镇 - 药圃里的第一朵花
+firefly-glen/10-healtree.mp3
+#EXTINF:168,萤谷小镇 - 果树下的长桌
+firefly-glen/11-feast.mp3
+#EXTINF:214,萤谷小镇 - 茶山再上七级
+firefly-glen/12-tea.mp3
+#EXTINF:174,萤谷小镇 - 我们长大的声音
+firefly-glen/13-museum.mp3
+#EXTINF:182,萤谷小镇 - 云港开市了
+firefly-glen/14-harbor.mp3
+#EXTINF:203,萤谷小镇 - 等风停了再拆信
+firefly-glen/15-letter.mp3
+#EXTINF:217,萤谷小镇 - 把星座连起来
+firefly-glen/16-dome.mp3
+#EXTINF:202,萤谷小镇 - 八十盏雪灯
+firefly-glen/17-starlight.mp3
+#EXTINF:126,萤谷小镇 - 雪夜游行
+firefly-glen/18-parade.mp3
