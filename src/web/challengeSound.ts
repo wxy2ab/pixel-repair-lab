@@ -68,7 +68,7 @@ const sounds = {
 
 export type GameSoundCue = keyof typeof sounds
 const game = typeof document !== 'undefined' ? document.documentElement.dataset.game : undefined
-const independent = game === 'horde-rush' || game === 'dragon-claw' || game === 'firefly-glen'
+const independent = game === 'horde-rush' || game === 'dragon-claw' || game === 'star-claw' || game === 'firefly-glen'
 const key = independent ? game + ':' + (location.protocol === 'file:' ? 'offline' : 'web') + ':sound' : 'pixel-repair-lab:challenge-sound'
 const oldKey = 'pixel-repair-lab:warehouse-sound'
 const gameKey = 'pixel-repair-lab:game-sound'

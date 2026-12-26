@@ -98,7 +98,7 @@ function gameFactoryNotices(): Plugin {
 
 export default defineConfig(({ mode }) => ({
   // Generated offline HTML contains the whole game. Scan the source entries only.
-  optimizeDeps: { entries: ['index.html', 'games/horde-rush/index.html', 'games/hero-towers/index.html', 'games/dragon-claw/index.html', 'games/firefly-glen/index.html'] },
+  optimizeDeps: { entries: ['index.html', 'games/horde-rush/index.html', 'games/hero-towers/index.html', 'games/dragon-claw/index.html', 'games/star-claw/index.html', 'games/firefly-glen/index.html'] },
   // The training replay trees and generated builds can contain millions of files on a development machine.
   server: { watch: { ignored: [
     '**/release/**', '**/test-results*/**', '**/.local-data/**', '**/.portable-cache/**', '**/dist-standalone/**',

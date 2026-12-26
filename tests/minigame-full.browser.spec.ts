@@ -11,7 +11,7 @@ test('full games open the standalone menu, return to the shelf and preserve the 
   await page.reload()
   await page.getByRole('button', { name: '完整游戏', exact: true }).click()
   await expect(page).toHaveURL(/#minigames\/full$/)
-  await expect(page.locator('.mini-card')).toHaveCount(6)
+  await expect(page.locator('.mini-card')).toHaveCount(7)
   const full = page.getByRole('link', { name: '英雄塔防', exact: true })
   await expect(full).toHaveCount(1)
   await expect(full).toContainText('英雄塔防')
