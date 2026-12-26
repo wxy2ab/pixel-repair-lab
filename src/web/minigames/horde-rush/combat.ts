@@ -3,6 +3,7 @@ import { FOE, FOE_AIR } from './crowd'
 import type { Battle, Building, MineState } from './engine'
 import type { Squad } from './squads'
 import { CORE, HERO, MINE_PLANS, type BuildKind, type Mine, type TowerKind, type TowerStats } from './tech'
+import { GOLDEN, stride } from './aces'
 import { FOCUS, pinned } from './tactics'
 import type { CoverKind, DamageType } from './types'
 import { harry, maul } from './wrath'
@@ -149,12 +150,20 @@ function shoot(b: Battle, k: ShotKind, t: { x: number; z: number }, y: number, i
   if (!lead) b.doom[i] += dmg
 }
 
+const GILDED = new WeakMap<TowerStats, TowerStats>()
+/** What a tower can do right now: in the golden age more than usual. */
+export function armed(b: Pick<Battle, 'golden'>, s: TowerStats): TowerStats {
+  if (b.golden <= 0) return s
+  let best = GILDED.get(s)
+  if (!best) GILDED.set(s, best = { ...s, range: s.range * GOLDEN.range, reload: s.reload / GOLDEN.pace, dmg: s.dmg * GOLDEN.dmg, burn: s.burn * GOLDEN.dmg, poolDmg: s.poolDmg * GOLDEN.dmg })
+  return best
+}
 export function fireTowers(b: Battle, dt: number) {
   const c = b.crowd
   if (!c.count[FOE] && !c.count[FOE_AIR]) { for (const t of b.buildings) if (t.tower && t.cool > 0) t.cool -= dt; return }
   for (const t of b.buildings) {
-    const s = t.tower
-    if (!s || t.raise > 0 || (t.cool -= dt) > 0) continue
+    if (!t.tower || t.raise > 0 || (t.cool -= dt) > 0) continue
+    const s = armed(b, t.tower)
     t.cool = fire(b, t, s) ? Math.max(.05, t.cool + s.reload) : .12
   }
 }
@@ -440,13 +449,9 @@ export function runHero(b: Battle, dt: number) {
     const l = Math.hypot(h.px, h.pz)
     wx = h.px / l; wz = h.pz / l
     h.route = null
-  } else if (h.route) detour(b, dt)
-  if (h.route) {
-    const r = h.route, end = r.n - 1
-    while (h.ri < end && Math.hypot(r.x[h.ri] - c.x[i], r.z[h.ri] - c.z[i]) < 1.1) h.ri++
-    const dx = r.x[h.ri] - c.x[i], dz = r.z[h.ri] - c.z[i], l = Math.hypot(dx, dz)
-    if (h.ri >= end && l < .35) h.route = null
-    else { wx = dx / l; wz = dz / l }
+  } else {
+    const at = stride(b, h, HERO_SPEED, dt, (x, z, passes) => b.walkHero(x, z, passes), () => { h.work.shift() })
+    if (at) { wx = at.x; wz = at.z }
   }
   const grip = Math.min(1, dt * 12)
   c.vx[i] += (wx * speed - c.vx[i]) * grip
@@ -473,19 +478,6 @@ export function runHero(b: Battle, dt: number) {
   b.emit({ k: 'shoot', x: at.x, z: at.z, y: 1.2, kind: 'spark' })
 }
 const HERO_SPEED = 6.4
-/** Something may have been built across his way since he set out, or he is wedged in: then he looks for another, and gives up what cannot be reached. */
-function detour(b: Battle, dt: number) {
-  const h = b.hero, { ground } = b.map, r = h.route!, end = r.n - 1, x = b.crowd.x[h.i], z = b.crowd.z[h.i], was = h.stuck
-  h.stuck = Math.hypot(x - h.lx, z - h.lz) < HERO_SPEED * dt * .1 ? was + dt : 0
-  h.lx = x; h.lz = z
-  // Close enough is as near as he gets.
-  if (h.stuck > .25 && Math.hypot(r.x[end] - x, r.z[end] - z) < 1.3) { h.stuck = 0; h.route = null; return }
-  if (h.stuck > 4) { h.stuck = 0; h.route = null; h.work.shift(); return }
-  if (Math.floor(h.stuck / .6) > Math.floor(was / .6)) { b.walkHero(r.x[end], r.z[end], 0); return }
-  if (h.seen === ground.version) return
-  h.seen = ground.version
-  for (let k = h.ri; k <= end; k++) if (ground.occ[ground.cell(r.x[k], r.z[k])]) { b.walkHero(r.x[end], r.z[end]); return }
-}
 /** Walls and mines go up one after another, wherever the hero can reach. */
 function work(b: Battle, dt: number) {
   const h = b.hero, c = b.crowd, w = h.work[0], d = Math.hypot(w.x - c.x[h.i], w.z - c.z[h.i])

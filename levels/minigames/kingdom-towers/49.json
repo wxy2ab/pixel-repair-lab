@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-49",
+  "game": "kingdom-towers",
+  "order": 49,
+  "scenario": 49,
+  "title": {
+    "zh": "魔法森林 · 萤火林",
+    "en": "Glimmerwood · Firefly Wood"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-51",
+  "game": "kingdom-towers",
+  "order": 51,
+  "scenario": 51,
+  "title": {
+    "zh": "魔法森林 · 巫婆小屋",
+    "en": "Glimmerwood · Witch Hut"
+  }
+}

@@ -31,7 +31,7 @@ export class Bodies {
 
   constructor(private readonly kit: Kit, light: Mood, private readonly most: number) {
     this.stages = Uint8Array.from({ length: UNITS.length * 4 }, (_, k) => kit.has(UNITS[k >> 2].id) ? kit.stageAt(UNITS[k >> 2].id, (k & 3) + 1) - 1 : 0)
-    this.uniforms = { mixing: { value: 1 }, lean: { value: this.fall }, uTime: { value: 0 }, uTeams: { value: TEAM }, uLamps: { value: TEAM_LIGHT }, uSky: light.sky, uEarth: light.earth, uSunV: light.sun, uUp: light.up, uRim: light.rim }
+    this.uniforms = { mixing: { value: 1 }, lean: { value: this.fall }, uTime: { value: 0 }, uClear: { value: 0 }, uTeams: { value: TEAM }, uLamps: { value: TEAM_LIGHT }, uSky: light.sky, uEarth: light.earth, uSunV: light.sun, uUp: light.up, uRim: light.rim }
     const place = `attribute vec4 skin; attribute vec3 pivot; attribute vec4 path; attribute vec4 pose; attribute vec4 mark; uniform float mixing; uniform float uTime; ${RIG}
       // pose: heading before and after, stride before and after. mark: last shot, height of a flier or pace of a walker, side and half of how far faded, size.
       // For the dead: when it happened, -1 for walkers and -2 for fliers.
@@ -50,14 +50,17 @@ export class Bodies {
         p.y += high + (high > 0. && !dead ? sin(uTime * 1.1 + path.x) * .22 : 0.); p.xz += mix(path.xy, path.zw, mixing);
       }`
     this.paint = new THREE.ShaderMaterial({ uniforms: this.uniforms,
-      vertexShader: `attribute vec3 color; attribute vec4 tint; ${place} varying vec3 vBase; varying vec4 vSkin; varying vec3 vN; varying float vHigh; flat varying float vSide; varying vec4 vTint; varying float vOver;
-        void main() { vec3 p, n; body(p, n); vOver = p.y; vBase = color; vSkin = skin; vSide = mark.z; vHigh = position.y; vTint = tint; vN = mat3(viewMatrix) * n; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
-      fragmentShader: `varying vec3 vBase; varying vec4 vSkin; varying vec3 vN; varying float vHigh; flat varying float vSide; varying vec4 vTint; varying float vOver; uniform vec3 uTeams[3]; uniform vec3 uLamps[3]; uniform float uTime;
+      vertexShader: `attribute vec3 color; attribute vec4 tint; attribute float bulk; uniform float uClear; ${place} flat varying float vClose; varying vec3 vBase; varying vec4 vSkin; varying vec3 vN; varying float vHigh; flat varying float vSide; varying vec4 vTint; varying float vOver;
+        void main() { vec3 p, n; body(p, n); vOver = p.y; vBase = color; vSkin = skin; vSide = mark.z; vHigh = position.y; vTint = tint;
+          // Whoever passes right in front of a camera with depth fades instead of filling the picture, the big ones sooner.
+          vec2 at = mix(path.xy, path.zw, mixing); vClose = uClear > 0. ? 1. - smoothstep(uClear * .62, uClear, -(viewMatrix * vec4(at.x, max(0., mark.y > 1.5 ? mark.y : 0.) + bulk * .7, at.y, 1.)).z / bulk) : 0.;
+          vN = mat3(viewMatrix) * n; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
+      fragmentShader: `varying vec3 vBase; varying vec4 vSkin; varying vec3 vN; varying float vHigh; flat varying float vSide; varying vec4 vTint; varying float vOver; uniform vec3 uTeams[3]; uniform vec3 uLamps[3]; uniform float uTime; flat varying float vClose;
         uniform vec3 uSky; uniform vec3 uEarth; uniform vec3 uSunV; uniform vec3 uUp; uniform vec3 uRim; ${SHEEN}
         void main() {
           // The ground hides nothing by itself, so whoever sinks into it is cut off here.
           if (vOver < -.06) discard;
-          float gone = fract(vSide) * 2.;
+          float gone = max(fract(vSide) * 2., vClose);
           if (gone > .01) { ivec2 g = ivec2(gl_FragCoord.xy) & 3; int k = (g.x ^ g.y) & 3; if ((float(((k & 1) << 3) | ((g.y & 1) << 2) | (k & 2) | (g.y >> 1)) + .5) / 16. < gone) discard; }
           int side = int(vSide); vec3 n = normalize(vN), base = vSkin.y > .01 ? (vSkin.x > .05 ? uLamps[side] : uTeams[side]) * vSkin.y : vBase;
           base *= .72 + .28 * smoothstep(0., .8, vHigh);
@@ -76,12 +79,17 @@ export class Bodies {
     const mesh = this.kit.build(UNITS[type].id, stage + 1), geometry = new THREE.InstancedBufferGeometry(), field = (name: string) => { const own = new THREE.InstancedBufferAttribute(new Float32Array(LIMIT * 4), 4).setUsage(THREE.DynamicDrawUsage); geometry.setAttribute(name, own); return own }
     for (const [name, attribute] of Object.entries(mesh.attributes)) geometry.setAttribute(name, attribute)
     geometry.index = mesh.index; geometry.instanceCount = 0
+    // How far it reaches to all sides, on average: one value for all of them.
+    const { min, max } = mesh.boundingBox!
+    geometry.setAttribute('bulk', new THREE.InstancedBufferAttribute(new Float32Array([(max.x - min.x + max.y - min.y + max.z - min.z) / 6 * SIZES[type]]), 1, false, LIMIT))
     const bodies = new THREE.Mesh(geometry, this.paint), shadow = new THREE.Mesh(geometry, this.shade), troupe: Troupe = { geometry, shadow, path: field('path'), pose: field('pose'), mark: field('mark'), tint: field('tint'), n: 0 }
     bodies.frustumCulled = shadow.frustumCulled = false; shadow.renderOrder = 2; bodies.renderOrder = 4
     this.troupes.set(key, troupe); this.group.add(shadow, bodies)
     return troupe
   }
   set lean([x, y]: readonly [number, number]) { this.fall.set(x, y) }
+  /** Closer to the camera than so many times their own size, bodies begin to fade. 0 for a view without depth. */
+  set clear(times: number) { this.uniforms.uClear.value = times }
   /** Copies the state of the battle after a step of so many seconds, 0 to look at the same moment from somewhere else. With a camera that has depth, everybody close to it is drawn here too. */
   sync(battle: Battle, seconds: number, lookout: Lookout | null, fallen: readonly Fallen[]) {
     const { crowd, time } = battle, { x, y, px, py, type, side, alive, heading, fired, gen, rank, veiled } = crowd, { solid, turn, walk, pace, born, stages, most } = this

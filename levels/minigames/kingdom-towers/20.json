@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-20",
+  "game": "kingdom-towers",
+  "order": 20,
+  "scenario": 20,
+  "title": {
+    "zh": "城市 · 王都内城",
+    "en": "Royal City · Inner Keep"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-17",
+  "game": "kingdom-guardian",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "三岔驿",
+    "en": "Three Roads Inn"
+  }
+}

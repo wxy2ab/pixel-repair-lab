@@ -43,7 +43,7 @@ export class Layer {
   private n = 0
   /** Where the next one goes, how many have been there at all, and what has changed since the last frame. */
   private head = 0; private used = 0; private fresh = 0; private last = -1
-  constructor(scene: Scene, light: Light, name: string, { position, index }: Form, readonly room: number, vertex: string, fragment: string, { order = 0, ...rest }: Options = {}) {
+  constructor(scene: Scene, light: Pick<Light, 'material'>, name: string, { position, index }: Form, readonly room: number, vertex: string, fragment: string, { order = 0, ...rest }: Options = {}) {
     const mesh = this.mesh = new Mesh(name, scene)
     mesh.setVerticesBuffer(new VertexBuffer(scene.getEngine(), new Float32Array(position), 'position', false, undefined, 3)); mesh.setIndices(index as number[], position.length / 3)
     mesh.material = this.material = light.material(scene, name, vertex, fragment, { lit: false, both: true, ...rest })

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-43",
+  "game": "kingdom-guardian",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "天堑",
+    "en": "The Great Rift"
+  }
+}

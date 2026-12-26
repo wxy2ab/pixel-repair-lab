@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-78",
+  "game": "kingdom-towers",
+  "order": 78,
+  "scenario": 78,
+  "title": {
+    "zh": "魔巢 · 魔焰铁堡",
+    "en": "Demon's Lair · Hellforge Hold"
+  }
+}

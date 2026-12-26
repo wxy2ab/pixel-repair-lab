@@ -1,16 +1,30 @@
 import { build } from 'esbuild'
 import { readdir, readFile } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
+import { basename, dirname, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
 /** The games drawn with Babylon.js. */
-const folders = ['games/flying-dragon-legion', 'games/interstellar-defense']
+const folders = ['games/flying-dragon-legion', 'games/interstellar-defense', 'games/kingdom-guardian', 'games/kingdom-towers']
 const entry = '<script type="module" src="./main.tsx"></script>'
 
-/** The text with everything that fits the pattern replaced by what is found for it. */
-async function replaced(text: string, pattern: RegExp, found: (match: RegExpMatchArray) => Promise<string>) {
-  const parts = await Promise.all([...text.matchAll(pattern)].map(async match => ({ at: match.index!, length: match[0].length, by: await found(match) })))
-  return parts.reduceRight((now, { at, length, by }) => now.slice(0, at) + by + now.slice(at + length), text)
+/** Vite's `import.meta.glob`, as far as these pages use it: eager, one export, a star only in the name of the file. */
+async function globbed(path: string) {
+  const text = await readFile(path, 'utf8'), heads: string[] = []
+  if (!text.includes('import.meta.glob')) return
+  const calls = [...text.matchAll(/import\.meta\.glob(?:<[^(]*>)?\(([^()]*)\)/g)]
+  let contents = text
+  for (const [call, args] of calls) {
+    const [wanted, { query = '' }] = new Function('return [' + args + ']')() as [string | string[], { query?: string }], found: string[] = []
+    for (const pattern of [wanted].flat()) {
+      const folder = dirname(pattern), name = new RegExp('^' + basename(pattern).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace('*', '.*') + '$')
+      for (const file of await readdir(resolve(dirname(path), folder)).catch(() => [])) if (name.test(file)) {
+        heads.push(`import found${heads.length} from ${JSON.stringify(folder + '/' + file + query)}`)
+        found.push(JSON.stringify(folder + '/' + file) + ': found' + (heads.length - 1))
+      }
+    }
+    contents = contents.replace(call, () => '({' + found.join() + '})')
+  }
+  return heads.join('\n') + '\n' + contents
 }
 
 /** A cold browser otherwise fans out into hundreds of Babylon modules, especially WGSL chunks.
@@ -24,7 +38,7 @@ async function developmentPage(root: string, folder: string) {
       format: 'iife', bundle: true, write: false, outdir: path, minify: true,
       define: { 'process.env.NODE_ENV': '"development"' },
       // Pictures and music that styles and scripts name directly travel in the page, as in the release.
-      loader: { '.webp': 'dataurl', '.png': 'dataurl', '.mp3': 'dataurl', '.m4a': 'dataurl', '.ogg': 'dataurl' },
+      loader: { '.webp': 'dataurl', '.png': 'dataurl', '.svg': 'dataurl', '.mp3': 'dataurl', '.m4a': 'dataurl', '.ogg': 'dataurl' },
       plugins: [{
         name: 'local-babylon-assets',
         setup(api) {
@@ -32,16 +46,19 @@ async function developmentPage(root: string, folder: string) {
             const file = await api.resolve(args.path.slice(0,-4), { resolveDir: args.resolveDir, kind: 'import-statement' })
             return file.errors.length ? {errors:file.errors} : { path: file.path, namespace: 'inline' }
           })
+          api.onLoad({filter: /[\\/](?:src|games)[\\/].*\.tsx?$/, namespace: 'file'}, async ({path}) => {
+            const contents = await globbed(path)
+            return contents === undefined ? undefined : { contents, loader: path.endsWith('x') ? 'tsx' : 'ts' }
+          })
           api.onLoad({filter: /.*/, namespace: 'inline'}, async args => ({ contents: await readFile(args.path), loader: 'dataurl' }))
-          // Vite knows how to fetch a whole folder of pictures by a pattern; esbuild has to be given their names.
-          api.onLoad({filter: /[\\/]minigames[\\/].*\.ts$/}, async args => {
-            const text = await readFile(args.path, 'utf8')
-            if (!text.includes('import.meta.glob')) return
-            const names: string[] = [], contents = await replaced(text, /import\.meta\.glob(?:<[^>]*>)?\('(\.\/[\w/-]+)\/\*(\.\w+)'[^)]*\)/g, async ([, inside, ending]) => {
-              const files = (await readdir(resolve(dirname(args.path), inside))).filter(name => name.endsWith(ending)).sort()
-              return '{' + files.map(name => `${JSON.stringify(inside + '/' + name)}: ${'picture' + (names.push(`${inside}/${name}?url`) - 1)}`).join(', ') + '}'
-            })
-            return { contents: names.map((name, n) => `import picture${n} from ${JSON.stringify(name)}`).join('\n') + '\n' + contents, loader: 'ts' }
+          // A worker travels inside the page, as it does in the offline edition.
+          api.onResolve({filter: /\?worker&inline$/}, async args => {
+            const file = await api.resolve(args.path.slice(0,-'?worker&inline'.length), { resolveDir: args.resolveDir, kind: 'import-statement' })
+            return file.errors.length ? {errors:file.errors} : { path: file.path, namespace: 'worker' }
+          })
+          api.onLoad({filter: /.*/, namespace: 'worker'}, async args => {
+            const code = await build({ entryPoints: [args.path], platform: 'browser', target: 'es2022', format: 'iife', bundle: true, write: false, minify: true })
+            return { contents: 'const source = '+JSON.stringify(code.outputFiles[0].text)+'\nexport default function () { return new Worker(URL.createObjectURL(new Blob([source], { type: "text/javascript" }))) }' }
           })
         },
       }],

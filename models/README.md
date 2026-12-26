@@ -103,6 +103,10 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 
 源文件在 [hero-towers](hero-towers/)，输出到 [sculpts.generated.json](../src/web/minigames/hero-towers/sculpts.generated.json)。[render.ts](../src/web/minigames/hero-towers/render.ts) 按关节名取用部件，正面朝 -Y 的模型在场景里朝向 +Z。防御塔分成 `base`、`trim`、`tier2` 至 `tier4` 和 `master`，等级越高显示的关节越多，`trim` 按专精颜色重新着色。会转动的塔另有 `head`，枢轴高度与 [towers.ts](../src/web/minigames/hero-towers/towers.ts) 的 `headHeight` 一致。飞行敌人拆成 `body` 和 `wing`，左翼由右翼镜像，挂点在 `WING_MOUNT`。各类模型的尺寸、调色板和关节表见 [英雄塔防模型约定](hero-towers/README.md)。
 
+### 王国塔防
+
+模型全部由 [art](../src/web/minigames/kingdom-towers/art/) 里的代码生成，不经过本目录，也不用运行 `models:build`。[smith.ts](../src/web/minigames/kingdom-towers/art/smith.ts) 提供基本形体，[families.ts](../src/web/minigames/kingdom-towers/art/families.ts) 是总名单。修改时要守住的规则见[王国塔防的画面与状态](../MINIGAMES.md#王国塔防的画面与状态)。
+
 ### 酷跑塔防
 
 源文件在 [horde-rush](horde-rush/)，输出到 [sculpts.generated.json](../src/web/minigames/horde-rush/sculpts.generated.json)。单位成百上千地出现，[models.ts](../src/web/minigames/horde-rush/models.ts) 把一个模型的全部关节并成一份网格，关节的动作写在顶点着色器里，按关节名取用。法线按 62° 夹角平滑，低面数的模型看起来仍是圆的。建筑分成 `base`、`l2` 至 `l4`，第五级按发展方向加上 `a` 或 `b`。画风、面数上限和关节表见 [酷跑塔防模型约定](horde-rush/README.md)。
@@ -116,6 +120,10 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 源文件按种族分成五个目录 [star-human](star-human/)、[star-swarm](star-swarm/)、[star-radiant](star-radiant/)、[star-dark](star-dark/)、[star-meteor](star-meteor/)，中立单位、资源点、布景和弹体在 [star-neutral](star-neutral/)。每个目录编译成一个 `<种族>.generated.json`，一局只下载出场的两族和中立目录。文件名就是种族数据里的 `id`，关节、配色、尺寸和看样子的工具 `scripts/star-claw-sheet.mjs` 见 [星爪军团模型约定](star-human/README.md)。士兵由 [sprites.ts](../src/web/minigames/star-claw/sprites.ts) 拍成贴图，巨型单位和观战镜头里的士兵由 [bodies.ts](../src/web/minigames/star-claw/bodies.ts) 直接画 3D 网格，两边用同一份模型。
 
 星际保卫战的建筑、资源点和布景也读这几个 `<种族>.generated.json`，由 [kit.ts](../src/web/minigames/interstellar-defense/scene/kit.ts) 切成会转动、会掉落的小块。它的士兵由 [art](../src/web/minigames/interstellar-defense/art/) 里的代码生成，不用这里的模型。改动建筑或布景后，两款游戏都要看一遍。
+
+### 王国守护
+
+王国守护没有 Sculta 源文件，全部模型由 [art](../src/web/minigames/kingdom-guardian/art/) 里的代码生成：人物、坐骑和巨兽由 `smith.ts` 锻造，穿戴在 `wear.ts`，动作在 `moves.ts`；建筑、城墙、器械、草木和散落的兵器由 `mason.ts` 搭建。底层的 [forge.ts](../src/web/minigames/interstellar-defense/art/forge.ts) 和星际保卫战共用，改动后两款游戏都要看一遍。人物动作先烘焙成一张贴图，由显卡播放，所以改了动作不用另外生成文件，刷新页面就能看到。
 
 ### 萤谷小镇
 

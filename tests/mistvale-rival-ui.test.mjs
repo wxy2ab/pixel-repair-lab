@@ -203,6 +203,60 @@ test('The board and the codex show how strong the Duskborn are in a match',async
   assert.equal((await codex())[0],'34')
 })
 
+test('The page tells why a troop may not strike or be drilled',async t=>{
+  const page=await visit(t)
+  if(!page)return
+  await setup(page,5)
+  assert.equal(await page.locator('dialog select[name=pace] option:checked').textContent(),'每回合 3 次')
+  if(bundled)await page.locator('dialog [data-level=plain]').click()
+  await page.locator('dialog [data-side="0"]').selectOption({label:'暮影亡灵'})
+  await begin(page)
+  assert.match(await page.locator('dialog').textContent(),/补回移动点的部队算急行军，下回合才能攻击.*补给只送到己方据点 3 格以内/)
+  await page.locator('dialog .btn.gold').click()
+  // Nobody can brew a refill or stand beside an enemy in the first turn, so the board is set up by hand: a rider out of
+  // breath next to a foe, and an archer in the middle of nowhere.
+  const {rider,archer,foe}=await page.evaluate(()=>{
+    const {s}=MV.board,of=type=>s.units.find(u=>!u.side&&u.type===type),rider=of('rider'),archer=of('archer'),foe=s.units.find(u=>u.side)
+    const free=(u,ok)=>{
+      const {w,h}=MV.mapOf(s)
+      for(let i=0;i<w*h;i++){
+        const p={x:i%w,y:Math.floor(i/w),z:0}
+        if(!s.units.some(v=>MV.distance(v,p)===0)&&MV.canStand(s,p,u)&&ok(p))return p
+      }
+    }
+    Object.assign(foe,free(foe,p=>MV.distance(p,rider)===1))
+    Object.assign(archer,free(archer,p=>!MV.supplied(s,{...p,side:0})),{gear:'prism'})
+    rider.rushed=true
+    Object.assign(s.bag,{elixir:1,cloak:1})
+    s.eco.sites[MV.mapOf(s).economy.plots.findIndex(p=>!p.home&&p.type==='academy')]={type:'academy',side:0,level:1,branch:0}
+    for(const k in s.eco.stocks[0])s.eco.stocks[0][k]=20
+    return {rider:rider.id,archer:archer.id,foe:{x:foe.x,y:foe.y,z:0}}
+  })
+  const pick=id=>page.locator(`#roster [data-do="unit:${id}"]`).click()
+  await pick(rider)
+  assert.equal(await page.locator('#details .first-strike').textContent(),'刚急行军赶到，下回合才能攻击')
+  await page.evaluate(p=>MV.board.onTap(p),foe)
+  assert.equal(await page.locator('#notice.show').textContent(),'刚急行军赶到，下回合才能攻击')
+  await pick(archer)
+  assert.equal(await page.locator('#details .first-strike').count(),0)
+  await page.locator('[data-do=bag]').first().click()
+  assert.match(await page.locator('dialog').textContent(),/不能换装：补给送不到这里，须在己方据点 3 格以内。/)
+  assert.match(await page.locator('dialog .entry').filter({hasText:'疾风露'}).textContent(),/用后算急行军，下回合才能攻击。/)
+  for(const name of ['unequip:prism','equip:cloak'])assert.ok(await page.locator(`dialog [data-do="${name}"]`).isDisabled(),name)
+  await page.keyboard.press('Escape')
+  await click(page,'orders')
+  assert.match(await page.locator('dialog .entry').filter({hasText:'急行'}).textContent(),/恢复 3 点移动.*补到移动点的部队算急行军，下回合才能攻击。/)
+  await page.keyboard.press('Escape')
+  await click(page,'economy')
+  await page.locator('dialog [data-eco="tab:train"]').click()
+  assert.equal(await page.locator('dialog .eco-person .eco-alert').textContent(),'补给送不到这里，须在己方据点 3 格以内')
+  const vigor=page.locator('dialog [data-course=vigor] button')
+  assert.ok(await vigor.isDisabled())
+  await page.locator(`dialog [data-eco="recipient:${rider}"]`).click()
+  assert.deepEqual([await page.locator('dialog .eco-person .eco-alert').count(),await vigor.isDisabled()],[0,false])
+  assert.match(await page.locator(`dialog [data-eco="recipient:${archer}"]`).getAttribute('class'),/eco-remote/)
+})
+
 test('A page from a disk, a whole match and its result',async t=>{
   const page=await visit(t)
   if(!page)return

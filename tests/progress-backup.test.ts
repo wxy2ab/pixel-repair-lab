@@ -109,15 +109,16 @@ test('mini-game clear removes arcade progress while keeping settings, favorites 
       'mini-best:castle-crush:free', 'mini-best:mini-cinderwatch-01', 'mini-numbers:1024', 'mini-numbers:1024:best',
       'mini-numbers:sudoku:level:0', 'mini-numbers:kenken:free:12', 'mini-numbers:kenken:free-index',
       'boards:reversi:level', 'cards:session:big-two:free', 'solitaire:spider:level', 'bridge:v1:2', 'holdem:v1:free',
-      'three-kingdoms:1:12', 'minigames:jump-best', 'minigames:sky-runner:best:3', 'minigames:hero-towers:medals',
+      'three-kingdoms:1:12', 'minigames:jump-best', 'minigames:sky-runner:best:3', 'minigames:hero-towers:medals', 'minigames:kingdom-towers:stars',
       'minigames:horde-rush:battles', 'minigames:horde-rush:records', 'cinderwatch:pass', 'cinderwatch:upgrades',
+      'minigames:kingdom-guardian:battles', 'minigames:kingdom-guardian:records',
       'flying-dragon-legion:orders:3:auto', 'flying-dragon-legion:honors:1', 'firefly-glen:chapter', 'firefly-glen:valley'].map(key),
-    'cinderwatch.best', 'mistvale:station:v1:2', 'mistvale:station:v1:2:recovery', 'hero-towers:beacons:achievements',
+    'cinderwatch.best', 'mistvale:station:v1:2', 'mistvale:station:v1:2:recovery', 'hero-towers:beacons:achievements', 'kingdom-towers:beacons:achievements',
   ]
   const keep = [
     ...['mini-campaign:favorite:chess', 'mini-campaign:future:chess', 'minigames:hero-towers:difficulty', 'cards:speed',
-      'cards:sort:big-two', 'minigames:horde-rush:prefs', 'firefly-glen:album', 'flying-dragon-legion:quality', 'cinderwatch:loadout'].map(key),
-    'mistvale:station:prefs', 'cinderwatch.muted', 'hero-towers:beacons:story', 'another-app:mini-campaign:last',
+      'cards:sort:big-two', 'minigames:horde-rush:prefs', 'minigames:kingdom-guardian:prefs', 'firefly-glen:album', 'flying-dragon-legion:quality', 'cinderwatch:loadout'].map(key),
+    'mistvale:station:prefs', 'cinderwatch.muted', 'hero-towers:beacons:story', 'kingdom-towers:beacons:story', 'another-app:mini-campaign:last',
   ]
   const learning = { [key('completed')]: '["first-steps"]' }
   const device = installStore(context, 'localStorage', {
@@ -154,7 +155,9 @@ test('a single game clear follows exact game and catalog IDs, including shared a
     jump: ['minigames:jump-best:2'],
     'sky-runner': ['minigames:sky-runner:best'],
     'hero-towers': ['minigames:hero-towers:medals'],
+    'kingdom-towers': ['minigames:kingdom-towers:medals', 'minigames:kingdom-towers:heroes'],
     'horde-rush': ['minigames:horde-rush:battles'],
+    'kingdom-guardian': ['minigames:kingdom-guardian:battles', 'minigames:kingdom-guardian:records'],
     'flying-dragon-legion': ['flying-dragon-legion:orders:3:auto'],
     'firefly-glen': ['firefly-glen:chapter'],
     cinderwatch: ['mini-best:cinderwatch:free', 'mini-best:mini-cinderwatch-01', 'cinderwatch:upgrades'],
@@ -162,7 +165,7 @@ test('a single game clear follows exact game and catalog IDs, including shared a
   const entries = Object.entries(saves).flatMap(([game, keys]) => keys.map(id => [key(id), game]))
   for (const { id } of games) entries.push([key('mini-campaign:free:' + id), id])
   entries.push(['cinderwatch.best', 'cinderwatch'], ['mistvale:station:v1:2:recovery', 'mistvale'],
-    ['hero-towers:beacons:achievements', 'hero-towers'], [key('mini-campaign:favorite:go'), 'keep'],
+    ['hero-towers:beacons:achievements', 'hero-towers'], ['kingdom-towers:beacons:achievements', 'kingdom-towers'], [key('mini-campaign:favorite:go'), 'keep'],
     [key('mini-campaign:won:mini-go-unknown'), 'keep'], [key('mini-campaign:won:mini-horde-rush-story-01'), 'keep'])
   const device = installStore(context, 'localStorage', {})
   for (const { id } of games) {

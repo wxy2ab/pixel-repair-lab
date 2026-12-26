@@ -1,0 +1,3 @@
+/* The painting behind the title of Hero Towers. Games that borrow these pages bring a picture of their own. */
+.painting { background:#13344b url(./art/keyart.webp) center 38% / cover no-repeat }
+@media (max-aspect-ratio:2/3) { .game .painting[data-portrait] { background-image:var(--portrait); background-position:center 12% } }

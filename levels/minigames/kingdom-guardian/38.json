@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-38",
+  "game": "kingdom-guardian",
+  "order": 38,
+  "scenario": 38,
+  "title": {
+    "zh": "暗翼坡",
+    "en": "Darkwing Slope"
+  }
+}

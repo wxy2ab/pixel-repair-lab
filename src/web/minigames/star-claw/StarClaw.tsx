@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import type { Locale } from '../../../shared/types'
 import { playGameSound, whenAudible } from '../../challengeSound'
+import { useAwake } from './awake'
 import { BANDS, STARTING_GOLD } from './bands'
 import { TIPS, type Screen } from './coach'
 import { Commander, DOCTRINES, type Duties } from './commander'
@@ -8,42 +9,26 @@ import { buildById, researchById, tacticById } from './content'
 import type { Raid } from './contest'
 import { Battle, STEP, type Fx, type Outcome, type Struct } from './engine'
 import { Glyph, siteGlyph } from './glyphs'
-import type { Library, Shapes } from './kit'
+import type { Library } from './kit'
 import { LESSON_STEPS, prepareLesson } from './lessons'
 import { getLevel, WHOLE, type LevelSpec } from './levels'
 import { LAYOUTS } from './maps'
+import { useHold } from './hold'
 import { VIEWS, type View } from './lens'
 import { MAP_SIZE, Minimap } from './minimap'
+import { librariesOf } from './models'
 import { Brink, BuildMenu, deedText, Dock, Flying, Guide, LevelCard, Orders, PauseBar, ResultCard, Score, SiteSheet, StartCard, strengthOf, Star, StructSheet, Views, type Desk, type Verdict } from './panels'
 import { settle, suggest, zoneOf } from './placement'
-import { plinths } from './plinth'
 import { portraits, type Portraits } from './portraits'
-import { BattleView } from './render'
+import { BattleView, type Quality } from './render'
 import { readSave, record, recordLevel, writeSave, type FreeSetup } from './save'
 import { RING, siteById } from './sites'
 import { placeAround, placeOn, Soundscape } from './sound'
 import { REFUSED } from './text'
 import { H } from './terrain'
 import { NEUTRAL, type BuildDef, type RaceId, type Side, type SiteKind } from './types'
+import { roll, useWhole } from './whole'
 import './star-claw.css'
-
-// Only the races on the field are fetched.
-const MODELS: Record<RaceId, { crease: number; load: () => Promise<{ default: unknown }> }> = {
-  human: { crease: 32, load: () => import('./human.generated.json') }, swarm: { crease: 64, load: () => import('./swarm.generated.json') },
-  radiant: { crease: 46, load: () => import('./radiant.generated.json') }, dark: { crease: 20, load: () => import('./dark.generated.json') }, meteor: { crease: 26, load: () => import('./meteor.generated.json') },
-}
-const loaded = new Map<string, Promise<Library[]>>()
-function librariesOf(races: readonly RaceId[]) {
-  const kinds = [...new Set(races)].sort(), key = kinds.join()
-  let all = loaded.get(key)
-  if (!all) {
-    all = Promise.all([import('./neutral.generated.json') as Promise<{ default: unknown }>, ...kinds.map(id => MODELS[id].load())]).then(([neutral, ...own]) => [...own.map((file, i) => ({ shapes: file.default as Shapes, crease: MODELS[kinds[i]].crease })), { shapes: neutral.default as Shapes, crease: 32 }, ...plinths()])
-    // A failed download may work the next time.
-    all.catch(() => loaded.delete(key))
-    loaded.set(key, all)
-  }
-  return all
-}
 
 type Pick = { kind: 'site'; index: number } | { kind: 'struct'; id: number } | null
 interface Toast { id: number; text: string; tone: 'good' | 'bad' | 'plain' }
@@ -51,6 +36,30 @@ interface Toast { id: number; text: string; tone: 'good' | 'bad' | 'plain' }
 const KNOCKS = 11, CHEST = 99999
 /** Farther than this from the base, a tap is no longer meant as a building site. */
 const LEEWAY = 5
+
+/** What a house around the battle may bring and wants to know: the full game does, the mini game has none of it. */
+export interface MatchLink {
+  /** The battle and both generals, new or out of a save. */
+  battle: Battle; general: Commander; aide: Commander
+  /** Taken up again: it stands still until the player says so. */
+  resumed: boolean
+  /** Which hint is on, or -1; left out the battle decides. */
+  tip?: number; onTip: (tip: number) => void
+  hear: (events: readonly Fx[]) => void
+  /** After every step. */
+  stepped: () => void
+  quality: Quality; fine: boolean; calm: boolean
+  /** Colour of the shots of the player's army. */
+  beam?: string
+  /** The picture is ready; whatever comes back is called before it goes. */
+  onView?: (view: BattleView) => (() => void) | void
+  onPause: () => void
+  pause: (resume: () => void) => ReactNode
+  /** What the battle is about besides the core, on top of the field. */
+  goal?: () => ReactNode
+  /** The show is over. The house keeps the records then. */
+  finish: (won: boolean) => void
+}
 
 export default function StarClaw({ locale, level, onComplete, nextHref }: { locale: Locale; level?: number; onComplete?: () => void; nextHref?: string }) {
   const [session, setSession] = useState(() => 1 + Math.floor(Math.random() * 1e6)), spec = useMemo(() => level ? getLevel(level) : undefined, [level])
@@ -63,38 +72,42 @@ export default function StarClaw({ locale, level, onComplete, nextHref }: { loca
 }
 
 /** One battle: a level of the campaign, or a free one with the player's own settings when there is no `spec`. */
-function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain, onSetup, onComplete, nextHref }: {
-  locale: Locale; spec?: LevelSpec; setup: FreeSetup; seed: number; started: boolean; onStart: () => void; onChange: (setup: FreeSetup) => void; onAgain: () => void; onSetup: () => void; onComplete?: () => void; nextHref?: string
+export function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain, onSetup, onComplete, nextHref, link }: {
+  link?: MatchLink; locale: Locale; spec?: LevelSpec; setup: FreeSetup; seed: number; started: boolean; onStart: () => void; onChange: (setup: FreeSetup) => void; onAgain: () => void; onSetup: () => void; onComplete?: () => void; nextHref?: string
 }) {
   const zh = locale === 'zh', side: Side = 0, foe: Side = 1, band = BANDS.find(b => b.id === setup.band) ?? BANDS[0]
+  useHold()
   const [battle] = useState(() => {
+    if (link) return link.battle
     if (!spec) return new Battle({ map: setup.map, layout: seed % LAYOUTS, sides: [{ race: setup.race, gold: STARTING_GOLD, eco: 1 }, { race: setup.foe, gold: band.gold, eco: band.eco }] }, seed)
     const made = new Battle(spec.config, spec.seed * 1000 + seed)
     prepareLesson(spec.n, made, side)
     return made
   })
+  /** Whether the own base would be on the right of an upright field. */
+  const southern = battle.sides[side].core.y > battle.field.at(.5)[1]
   const [mine, theirs] = battle.sides.map(own => own.race.id), steps = spec && LESSON_STEPS[spec.n] || TIPS
-  const general = useRef<Commander | null>(null)
+  const general = useRef<Commander | null>(link?.general ?? null)
   const [duties, setDuties] = useState<Duties>(() => readSave().duties)
   /** Works for the player wherever the switches allow it. */
-  const [aide] = useState(() => new Commander(battle, side, { wit: 1, seed: seed + 17, duties: { ...readSave().duties } }))
+  const [aide] = useState(() => link?.aide ?? new Commander(battle, side, { wit: 1, seed: seed + 17, duties: { ...readSave().duties } }))
   const [libraries, setLibraries] = useState<Library[] | null>(null)
   const [sheet, setSheet] = useState<Portraits | null>(null)
   const [, refresh] = useReducer((n: number) => n + 1, 0)
   const [ready, setReady] = useState(false), [broken, setBroken] = useState(false)
   const [speed, setSpeed] = useState(() => readSave().speed)
-  const [paused, setPaused] = useState(false), [guide, setGuide] = useState(false)
+  const [paused, setPaused] = useState(!!link?.resumed), [guide, setGuide] = useState(false)
   const [pick, setPick] = useState<Pick>(null), [menu, setMenu] = useState(false), [choice, setChoice] = useState<BuildDef | null>(null)
   const [aim, setAim] = useState<string | null>(null)
   /** Which hint is on, or -1 when there are none. Lessons always have some. */
-  const [tip, setTip] = useState(() => steps === TIPS && readSave().taught ? -1 : 0)
+  const [tip, setTip] = useState(() => link?.tip ?? (steps === TIPS && readSave().taught ? -1 : 0))
   const [toasts, setToasts] = useState<Toast[]>([])
   const [verdict, setVerdict] = useState<Verdict | null>(null)
   const [zoomed, setZoomed] = useState(false)
   const root = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), floats = useRef<HTMLDivElement>(null), marks = useRef<HTMLDivElement>(null), small = useRef<HTMLCanvasElement>(null)
   const view = useRef<BattleView | null>(null)
   /** How far the bars reach in from the top and from the bottom. */
-  const bars = useRef({ over: 66, under: 80 })
+  const bars = useRef({ over: 66, under: 80, left: 4 })
   /** Which end of the screen the present hint sits at. */
   const perch = useRef<{ hint?: object; low: boolean }>({ low: false })
   /** Where a tactic is being aimed, and where the next building would go. */
@@ -128,36 +141,56 @@ function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain,
     live.current = { moving: sending && !paused && !(lesson?.hold && !duties.base) && !guide, helped: screen.helped, speed, aim, choice, struct, site, locale,
       nextTip: () => { if (sending && lesson?.done?.(battle, side, screen)) { goOn(); playGameSound('scan') } },
       finish: won => {
-        ear.current?.play(won ? 'victory' : 'defeat')
+        const cue = won ? 'victory' : 'defeat'
+        // The house turns the page at once.
+        if (link) { ear.current?.farewell(cue); link.finish(won); return }
+        ear.current?.play(cue)
         if (!won || !spec) { setVerdict({ won, before: won ? record(setup.band, battle.time) : undefined }); return }
         const core = own.core.hp >= own.core.max * WHOLE, fast = battle.time <= spec.par, stars = 1 + Number(core) + Number(fast)
         setVerdict({ won, core, fast, stars, before: recordLevel(spec.n, stars, battle.time)?.seconds })
         told.current?.()
       } }
   })
+  const house = useRef(link)
+  useEffect(() => { house.current = link })
+  useEffect(() => { house.current?.onTip(tip) }, [tip])
+  useEffect(() => { if (paused) house.current?.onPause() }, [paused])
+  useAwake(sending && !paused && battle.winner === null); useWhole()
+  // Settings may change in the middle of a battle.
+  const tuned = link?.quality, still = link?.calm
+  useEffect(() => { if (tuned) view.current?.tune(tuned) }, [tuned])
+  useEffect(() => { const v = view.current; if (v && still !== undefined) v.calm = v.pilot.calm = still }, [still])
   useEffect(() => {
     if (!libraries) return
     const node = canvas.current!
     let made: BattleView
-    try { made = new BattleView(node, battle, libraries, side, seed, !matchMedia('(pointer: coarse)').matches) } catch { setBroken(true); return }
+    try { made = new BattleView(node, battle, libraries, side, seed, house.current?.fine ?? !matchMedia('(pointer: coarse)').matches, house.current?.quality, house.current?.beam) } catch { setBroken(true); return }
     view.current = made
+    const undo = house.current?.onView?.(made)
     setReady(true)
     const sound = ear.current = new Soundscape(battle, side, (x, y) => {
       const { course } = made
       if (course.deep) return placeAround(x - course.x, y - course.y, course.yaw)
       const [sx, sy] = made.project(x, y); return placeOn(sx, sy, node.clientWidth || 1, node.clientHeight || 1)
     })
-    const quiet = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => { made.calm = made.pilot.calm = quiet.matches }
+    const quiet = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => { made.calm = made.pilot.calm = house.current?.calm ?? quiet.matches }
     calm(); quiet.addEventListener('change', calm)
     void portraits(libraries, [mine, theirs]).then(setSheet)
     const resize = () => {
-      const box = root.current!, size = (name: string, edge: 'offsetWidth' | 'offsetHeight') => box.querySelector<HTMLElement>(name)?.[edge] ?? 0
+      // The observer can still speak up once after the battle has left the page.
+      const box = root.current
+      if (!box) return
+      const size = (name: string, edge: 'offsetWidth' | 'offsetHeight') => box.querySelector<HTMLElement>(name)?.[edge] ?? 0
       // On a phone held sideways the stylesheet moves the dock to the left edge, and the field gets the height.
-      const flank = getComputedStyle(box.querySelector('.sc-dock')!).getPropertyValue('--sc-flank').trim() === '1'
-      const over = size('.sc-top', 'offsetHeight'), under = flank ? 0 : size('.sc-dock', 'offsetHeight'), left = flank ? size('.sc-dock', 'offsetWidth') + 4 : 4
-      bars.current = { over, under }
-      made.resize(node.clientWidth, node.clientHeight, { top: over + 6, right: 4, bottom: under + 4, left })
-      box.dataset.tall = String(made.tall)
+      const told = getComputedStyle(box.querySelector('.sc-dock')!), flank = told.getPropertyValue('--sc-flank').trim() === '1'
+      const over = size('.sc-top', 'offsetHeight'), under = flank ? parseFloat(told.getPropertyValue('--sc-safe')) || 0 : size('.sc-dock', 'offsetHeight'), left = flank ? size('.sc-dock', 'offsetWidth') + 4 : 4
+      bars.current = { over, under, left }
+      const room = { top: over + 6, right: 4, bottom: under + 4, left }
+      const lay = () => { made.resize(node.clientWidth, node.clientHeight, room); const [wide, high] = made.extent; return [(node.clientWidth - room.left - room.right - wide) / 2, (node.clientHeight - room.top - room.bottom - high) / 2] }
+      // What lies under the buttons of the views can neither be seen nor touched. They keep to the empty land below the field, or stand one above the other beside it, and if need be the field leaves them a strip.
+      const [beside, below] = lay()
+      if (below < 44 && beside < 46) { room[made.tall && southern ? 'left' : 'right'] += 46; lay() }
+      box.dataset.tall = String(made.tall); box.dataset.views = below >= 44 ? 'row' : beside >= 114 ? 'column' : 'icons'
       for (const [name, value] of [['over', over], ['under', under], ['left', Math.max(8, left)]] as const) box.style.setProperty('--sc-' + name, value + 'px')
     }
     const observer = new ResizeObserver(resize)
@@ -165,13 +198,19 @@ function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain,
     for (const bar of root.current!.querySelectorAll('.sc-top, .sc-dock')) observer.observe(bar)
     resize()
 
+    /** The prizes on the screen, oldest first: the number, its place on the field and when it goes. */
+    const prizes: { label: HTMLElement; x: number; y: number; till: number }[] = []
     const float = (x: number, y: number, text: string) => {
       const box = floats.current
-      if (!box || box.childElementCount > 14 || made.pilot.flight || !made.metreAt(x, y, 3)) return
-      const [sx, sy] = made.project(x, y, 3), label = document.createElement('span')
-      label.textContent = text; label.style.left = sx + 'px'; label.style.top = sy + 'px'
-      label.addEventListener('animationend', () => label.remove())
-      box.append(label)
+      if (!box || prizes.length > 14 || made.pilot.flight || !made.metreAt(x, y, 3)) return
+      const label = document.createElement('span')
+      label.textContent = text; box.append(label)
+      prizes.push({ label, x, y, till: performance.now() + 1300 })
+    }
+    /** Keeps the numbers over their places. The clock takes them away, because with motion switched off there is no animation that could end. */
+    const drift = (now: number) => {
+      while (prizes.length && now >= prizes[0].till) prizes.shift()!.label.remove()
+      for (const { label, x, y } of prizes) { const [sx, sy] = made.project(x, y, 3); label.style.translate = `calc(${sx.toFixed(1)}px - 50%) calc(${sy.toFixed(1)}px - 50%)` }
     }
     let warned = -99
     /** Things that are explained the first time only, and when a place last cried for help. */
@@ -179,7 +218,7 @@ function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain,
     const first = (key: string) => !once.has(key) && !!once.add(key)
     const notice = (events: readonly Fx[], from = 0, till = 0) => {
       const { locale } = live.current, zh = locale === 'zh'
-      sound.hear(events, live.current.speed, from, till)
+      sound.hear(events, live.current.speed, from, till); house.current?.hear(events)
       for (const e of events) {
         const mine = e.side === side, place = () => battle.contest.sites[e.n].def.name[locale]
         if (e.k === 'gold') { if (mine) float(e.x, e.y, '+' + Math.round(e.a)) }
@@ -221,14 +260,17 @@ function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain,
       const moving = at.moving && battle.winner === null
       if (moving) {
         acc += dt * at.speed
+        // A machine that cannot keep up fights the battle slower and keeps the picture moving. No step is ever left out. A picture that
+        // is slow by itself, for want of a graphics card, leaves more time for the battle.
+        const begun = performance.now(), work = Math.max(28, real * 350)
         let steps = 0
         for (; acc >= STEP && battle.winner === null; steps++) {
-          if (steps > 5) { acc = 0; break }
+          if (steps > 5 || steps && performance.now() - begun > work) { acc %= STEP; break }
           general.current?.update()
           const from = battle.fx.length
           if (at.helped) aide.update()
           const till = battle.fx.length
-          battle.step(); notice(battle.fx, from, till); made.stepped(); acc -= STEP
+          battle.step(); notice(battle.fx, from, till); house.current?.stepped(); made.stepped(); acc -= STEP
         }
         if (steps) made.settle()
         if (battle.time > battle.sky.storm && told < 1) { told = 1; say(at.locale === 'zh' ? '恒星风暴逼近：建筑越来越脆' : 'The star storm closes in: buildings grow brittle') }
@@ -251,6 +293,7 @@ function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain,
       linger.current = Math.max(0, linger.current - dt)
       sound.tick(dt, moving)
       made.frame(moving ? dt * at.speed : over ? dt * .5 : linger.current ? dt : 0, real, moving ? Math.min(1, acc / STEP) : 1)
+      drift(now)
       if (seen !== made.revision) {
         seen = made.revision
         root.current?.style.setProperty('--metre', made.metre + 'px')
@@ -260,7 +303,7 @@ function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain,
       if (over > 0 && now - over > 1800) { over = -1; at.finish(battle.winner === side) }
     }
     raf = requestAnimationFrame(frame)
-    const wheel = (event: WheelEvent) => { event.preventDefault(); made.zoomBy(Math.exp(-event.deltaY * (event.deltaMode === 1 ? .05 : .0016)), event.offsetX, event.offsetY) }, menuless = (event: Event) => event.preventDefault()
+    const wheel = (event: WheelEvent) => { const by = roll(event); if (by !== 1) made.zoomBy(by, event.offsetX, event.offsetY) }, menuless = (event: Event) => event.preventDefault()
     node.addEventListener('wheel', wheel, { passive: false }); node.addEventListener('contextmenu', menuless)
     const away = () => { if (document.hidden) { sound.dispose(); setPaused(true) } }
     document.addEventListener('visibilitychange', away)
@@ -268,7 +311,10 @@ function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain,
       cancelAnimationFrame(raf); clearInterval(chore); observer.disconnect(); node.removeEventListener('wheel', wheel); node.removeEventListener('contextmenu', menuless)
       document.removeEventListener('visibilitychange', away); quiet.removeEventListener('change', calm)
       sound.dispose(); ear.current = null
+      for (const { label } of prizes) label.remove()
+      if (undo) undo()
       made.dispose(); view.current = null
+      if (house.current) made.renderer.forceContextLoss()
     }
   }, [libraries, battle, aide, side, seed, say, mine, theirs])
   // Whatever lies over the picture follows it, also right after a new mark has appeared.
@@ -312,6 +358,13 @@ function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain,
   const select = (next: Pick) => { close(); setAim(null); setPick(next); playGameSound('action') }
   const toggleMenu = () => { const open = !menu; close(); setAim(null); setMenu(open); playGameSound('action') }
   function choose(def: BuildDef | null) { if (def) look('chief'); setChoice(def); ghost.current = def && suggest(battle, side, def); if (def) playGameSound('action') }
+  // A building goes into the own base, so the field shows the base next to the menu.
+  useLayoutEffect(() => {
+    const v = view.current, node = canvas.current, panel = root.current?.querySelector<HTMLElement>('.sc-sheet')
+    if (!choice || !v || !node || !panel) return
+    const { over, under, left } = bars.current, right = node.clientWidth, bottom = node.clientHeight - under, { offsetLeft: x, offsetTop: y, offsetWidth: wide, offsetHeight: high } = panel
+    v.seek(own.core.x, own.core.y, zoneOf(battle, side), [[left, over, x, bottom], [x + wide, over, right, bottom], [left, over, right, y], [left, y + high, right, bottom]])
+  }, [choice])
   function raise(x?: number, y?: number) {
     if (choice && order(battle.build(side, choice.id, x, y))) ghost.current = suggest(battle, side, choice)
   }
@@ -376,12 +429,18 @@ function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain,
     const on = (name: string) => Number(held.has('arrow' + name))
     view.current?.pilot.steer(on('right') - on('left'), on('up') - on('down'))
   }
+  /** Looks at the spot on the small map that is under the finger. */
+  function glance(event: PointerEvent<HTMLCanvasElement>) {
+    const v = view.current!, box = event.currentTarget.getBoundingClientRect(), share = (at: number, size: number) => Math.max(0, Math.min(1, at / size))
+    if (!flight) v.lookAt(...new Minimap(battle).where(share(event.clientX - box.left, box.width), share(event.clientY - box.top, box.height), v.turn))
+  }
   const cycleSpeed = () => { const next = speed >= 3 ? 1 : speed + 1; setSpeed(next); writeSave({ speed: next }) }
   function begin() {
     // The difficulty can change up to this moment, the field behind the card stays the same.
-    const rival = battle.sides[foe], doctrine = spec?.doctrine ?? DOCTRINES[seed % DOCTRINES.length]
-    if (!spec) { rival.gold = band.gold; rival.eco = band.eco }
-    general.current = new Commander(battle, foe, { wit: spec?.wit ?? band.wit, doctrine, seed })
+    const rival = battle.sides[foe], doctrine = link?.general.doctrine ?? spec?.doctrine ?? DOCTRINES[seed % DOCTRINES.length]
+    begun.current = true
+    if (!spec && !link) { rival.gold = band.gold; rival.eco = band.eco }
+    general.current ??= new Commander(battle, foe, { wit: spec?.wit ?? band.wit, doctrine, seed })
     onStart(); home(); whenAudible(() => ear.current?.play('start'))
     // The orders sit at the bottom of the field, so all of it has to be in sight.
     if (root.current!.getBoundingClientRect().bottom > innerHeight) root.current!.scrollIntoView({ block: 'end', behavior: 'smooth' })
@@ -390,7 +449,8 @@ function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain,
   // A rematch starts without the card.
   const beginNow = useRef(begin)
   useEffect(() => { beginNow.current = begin })
-  useEffect(() => { if (started && ready && !general.current) beginNow.current() }, [started, ready])
+  const begun = useRef(!!link?.resumed)
+  useEffect(() => { if (started && ready && !begun.current) { begun.current = true; beginNow.current() } }, [started, ready])
 
   // ---------------------------------------------------------------- canvas input
   const pointers = useRef(new Map<number, { x: number; y: number }>()), drag = useRef({ moved: false, pinch: 0, zoom: 1, turning: false, angle: 0, mid: [0, 0] })
@@ -517,8 +577,8 @@ function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain,
     const [sx, sy] = v.project(at.x, at.y)
     return v.tall ? sy < node.clientHeight * .47 : sx > node.clientWidth * .5
   })()
-  /** On an upright screen the own base may lie at the bottom right, where the small map usually is. */
-  const aside = !!view.current?.tall && own.core.y > battle.field.at(.5)[1]
+  /** On an upright screen the own base may lie at the bottom right, where the small map and the buttons of the views usually are. */
+  const aside = !!view.current?.tall && southern
   /** Hints and messages keep to the other end of the screen from what they are about, and hints leave the own core in sight as well. */
   const below = (() => {
     const v = view.current, node = canvas.current, column = root.current?.querySelector<HTMLElement>('.sc-side'), about = lesson?.at?.(battle, side) ?? own.core, usual = about.y < H * .56
@@ -571,11 +631,13 @@ function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain,
       <div className="sc-toasts" role="status">{sending && (duties.base || duties.sites || duties.tactics) && <p className="sc-deed" aria-live="off"><Glyph name="robot" size={16} /><b>{zh ? 'AI 托管' : 'AI steward'}</b>{deedText(aide.deed, locale)}</p>}
         {toasts.map(t => <p key={t.id} data-tone={t.tone}>{t.text}</p>)}</div>
     </div>
-    {sending && paused && !guide && <PauseBar locale={locale} onResume={() => { setPaused(false); home() }} onAgain={onAgain} onSetup={spec ? undefined : onSetup} />}
+    {sending && link?.goal?.()}
+    {sending && paused && !guide && battle.winner === null && link?.pause(() => { setPaused(false); home() })}
+    {sending && paused && !guide && !link && <PauseBar locale={locale} onResume={() => { setPaused(false); home() }} onAgain={onAgain} onSetup={spec ? undefined : onSetup} />}
     {aim && <div className="sc-aim"><span>{zh ? '点选「' + tacticById.get(aim)!.name.zh + '」的落点' : 'Pick a spot for ' + tacticById.get(aim)!.name.en}</span><button type="button" onClick={() => setAim(null)}>{zh ? '取消' : 'Cancel'}</button></div>}
     {sending && <div className="sc-corner" data-aside={aside || undefined}>
-      {(zoomed || watched !== 'chief' || flight) && <div className="sc-wide"><canvas ref={small} width={MAP_SIZE[0]} height={MAP_SIZE[1]} aria-hidden="true" onPointerDown={event => { const v = view.current!, box = event.currentTarget.getBoundingClientRect(); if (!flight) v.lookAt(...new Minimap(battle).where((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height, v.turn)) }} />
-        <button type="button" onClick={() => { if (watched === 'chief') view.current?.zoomTo(1); else look('chief') }}><Glyph name={watched === 'chief' ? 'map' : 'chief'} size={16} />{watched === 'chief' ? zh ? '看全图' : 'Whole field' : zh ? '回指挥视角' : 'Command view'}</button></div>}
+      {(zoomed || watched !== 'chief' || flight) && <div className="sc-wide"><canvas ref={small} width={MAP_SIZE[0]} height={MAP_SIZE[1]} aria-hidden="true" onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); glance(event) }} onPointerMove={event => { if (event.buttons) glance(event) }} />
+        <button type="button" title={watched === 'chief' ? zh ? '看全图' : 'Whole field' : zh ? '回指挥视角' : 'Command view'} onClick={() => { if (watched === 'chief') view.current?.zoomTo(1); else look('chief') }}><Glyph name={watched === 'chief' ? 'map' : 'chief'} size={16} />{watched === 'chief' ? zh ? '看全图' : 'Whole field' : zh ? '回指挥视角' : 'Command view'}</button></div>}
       <Views locale={locale} glow={glow} view={watched} onView={look} onFly={fly} /></div>}
     {watched === 'follow' && !flight && sending && <Star battle={battle} index={view.current!.pilot.following ? view.current!.pilot.star : -1} locale={locale} onNext={() => look('follow')} />}
     {flight && <Flying battle={battle} side={side} locale={locale} sight={view.current!.pilot.sight} done={view.current!.pilot.done} sights={flight.round.sights.map(o => ({ at: o.at / (flight.round.x.length - 1), what: o.what }))} swift={flight.swift} onLand={land} onSwift={factor => { view.current!.pilot.hurry(factor); refresh() }} />}
@@ -586,6 +648,7 @@ function Match({ locale, spec, setup, seed, started, onStart, onChange, onAgain,
       onHunt={() => { order(battle.contest.hunt(side, site.index)) }} onFortify={() => { order(battle.contest.fortify(side, site.index)) }} onKeep={keep => { if (order(battle.contest.setKeep(side, site.index, keep))) playGameSound('activate') }} />}
     {!started && spec && <LevelCard level={spec} locale={locale} sheet={sheet} best={readSave().levels[spec.n]} ready={ready} onStart={begin} />}
     {!started && !spec && <StartCard setup={setup} locale={locale} best={readSave().best[setup.band]} ready={ready} layout={seed % LAYOUTS} onChange={onChange} onStart={begin} onShuffle={onSetup} />}
+    {link && !ready && !broken && <p className="sc-broken" role="status">{zh ? '正在布置战场' : 'Setting up the field'}</p>}
     {verdict && <ResultCard battle={battle} side={side} locale={locale} level={spec} title={spec?.name[locale] ?? band.name[locale]} verdict={verdict} nextHref={nextHref} onAgain={onAgain} onSetup={spec ? undefined : onSetup} />}
     {guide && <Guide battle={battle} side={side} locale={locale} sheet={sheet} onClose={() => setGuide(false)} />}
   </section>

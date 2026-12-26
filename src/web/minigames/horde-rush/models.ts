@@ -48,6 +48,13 @@ export class ModelLibrary {
     return x1 < x0 ? [0, 0, 0] : [mark ? (x0 + x1) / 2 : x0 < -.01 && x1 > .01 ? Math.abs(x1) / 2 : (x0 + x1) / 2, mark ? (y0 + y1) / 2 : y1, (z0 + z1) / 2]
   }
 
+  /** The colour that covers most of a body. */
+  tone(model: string) {
+    const area = new Map<number, number>(), at = (p: Piece, i: number) => new THREE.Vector3().fromArray(p.xyz, p.faces[i] * 3)
+    for (const p of this.shapes[model]?.body ?? []) if (p.color !== PIVOT) for (let i = 0; i < p.faces.length; i += 3) { const a = at(p, i); area.set(p.color, (area.get(p.color) ?? 0) + at(p, i + 1).sub(a).cross(at(p, i + 2).sub(a)).length()) }
+    return new THREE.Color([...area].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0xcccccc)
+  }
+
   /** Several joints of a model as one still geometry. */
   still(model: string, joints?: readonly string[]): THREE.BufferGeometry {
     const names = joints ?? this.joints(model), key = `${model}|${names.join(',')}`

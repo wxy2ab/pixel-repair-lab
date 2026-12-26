@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-41",
+  "game": "kingdom-guardian",
+  "order": 41,
+  "scenario": 41,
+  "title": {
+    "zh": "血月河湾",
+    "en": "Blood Moon Bend"
+  }
+}

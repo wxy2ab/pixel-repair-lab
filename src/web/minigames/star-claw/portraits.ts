@@ -16,7 +16,7 @@ export const coreModel = (race: RaceId) => 'core-' + race
 const ready = new Map<string, Promise<Portraits | null>>()
 /** Photographs both armies on first use; later battles between the same races share the sheet. Null when 3D graphics are unavailable. */
 export function portraits(libraries: readonly Library[], races: readonly [RaceId, RaceId]): Promise<Portraits | null> {
-  const key = races.join()
+  const key = [...races, TEAM[0].getHexString(), TEAM_LIGHT[0].getHexString()].join()
   let sheet = ready.get(key)
   if (!sheet) ready.set(key, sheet = shoot(libraries, races).catch(() => null))
   return sheet

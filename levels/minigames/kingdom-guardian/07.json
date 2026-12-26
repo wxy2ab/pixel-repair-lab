@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-07",
+  "game": "kingdom-guardian",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "兵器相克",
+    "en": "Blade Against Blade"
+  }
+}

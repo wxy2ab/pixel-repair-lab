@@ -29,7 +29,9 @@ export const games = [
   { id: 'gate-legion', zh: '草原军团', en: 'Gate Legion', rule: ['带队穿过算术门，在终点击败敌军。', 'Lead your squad through arithmetic gates to defeat the final army.'] },
   { id: 'sky-runner', zh: '霓虹天际跑者', en: 'Sky Runner', rule: ['在三条高架轨道间换道，收金币、躲路障。', 'Switch sky lanes, collect coins and dodge obstacles.'] },
   { id: 'hero-towers', zh: '英雄塔防', en: 'Hero Towers', rule: ['跟随艾琳点亮烽火，征战 20 章故事，或在随机地图上迎战无尽大军。', 'Light the beacons with Aileen across 20 chapters, or face endless armies on random maps.'] },
+  { id: 'kingdom-towers', zh: '王国塔防', en: 'Kingdom Towers', rule: ['带一位英雄守住王国的塔。敌军会冻塔、封塔、砸塔，全都看得见；一炮下去，人仰马翻。', 'Hold the towers of the realm with a hero at their side. Foes freeze them, seal them and bury them, and a good shell sends a whole company flying.'] },
   { id: 'horde-rush', zh: '军团塔防', en: 'Legion TD', rule: ['成千上万的敌军列队狂奔，冲向魔法核心。随处建塔、开兵营，学会守塔、包抄和伏击，再趁乱集火、擂鼓、唤出民团。', 'Thousands of runners charge the magic core in step. Build anywhere, teach your army to hold, flank and ambush, and call for fire, drums and militia in the thick of it.'] },
+  { id: 'kingdom-guardian', zh: '王国守护', en: 'Kingdom Guardian', rule: ['几十人对几百人，靠军阵取胜：锥形冲锋劈开方阵，长蛇和飞翼从两侧合围，三人小队轮流守、攻、找破绽。', 'A few dozen against hundreds, and formations decide it. Split their blocks with a wedge, close the ring with a long snake or a flying wing, and fight in bands of three.'] },
   { id: 'flying-dragon-legion', zh: '飞龙军团', en: 'Flying Dragon Legion', rule: ['指挥骑兵冲过双桥，跟随飞龙越过城墙，在山谷中夺取敌方核心。', 'Lead a charge across the twin bridges. Ride with your dragons and take the enemy keep.'] },
   { id: 'dragon-claw', zh: '龙爪军团', en: 'Dragon Claw Legion', rule: ['率领蓝方攻城或红方守城，建兵营、养飞龙，用千军万马的兵海攻下敌方核心。', 'Storm the city in blue or hold it in red. Raise camps and dragons and flood the enemy core.'] },
   { id: 'star-claw', zh: '星爪军团', en: 'Star Claw Legion', rule: ['几千名星际士兵隔空对射，兵营自动出兵。争夺散布各处的资源点，攻下敌方核心。', 'Thousands of star soldiers trade fire while your camps keep them coming. Contest the places scattered across the map and take the enemy core.'] },
@@ -50,6 +52,6 @@ export const categories: Record<MiniGameId, Exclude<Group, 'all' | 'favorites' |
   gomoku: 'board', reversi: 'board', go: 'board', chess: 'board', xiangqi: 'board', halma: 'board', mistvale: 'board', jianghan: 'board',
   doudizhu: 'cards', guandan: 'cards', shuangkou: 'cards', 'big-two': 'cards', tractor: 'cards',
   bridge: 'cards', spider: 'cards', 'three-kingdoms': 'cards', freecell: 'cards', holdem: 'cards',
-  jump: 'action', 'gate-legion': 'action', 'sky-runner': 'action', 'hero-towers': 'action', 'horde-rush': 'action', 'dragon-claw': 'action', 'flying-dragon-legion': 'action', 'star-claw': 'action', 'interstellar-defense': 'action', 'lantern-hop': 'action', 'castle-crush': 'action',
+  jump: 'action', 'gate-legion': 'action', 'sky-runner': 'action', 'hero-towers': 'action', 'kingdom-towers': 'action', 'horde-rush': 'action', 'dragon-claw': 'action', 'flying-dragon-legion': 'action', 'star-claw': 'action', 'interstellar-defense': 'action', 'kingdom-guardian': 'action', 'lantern-hop': 'action', 'castle-crush': 'action',
   'tilt-temple': 'action', 'slime-swell': 'action', 'rooftop-roast': 'action', 'starlight-bastion': 'action', cinderwatch: 'action', p0nic: 'action',
 }

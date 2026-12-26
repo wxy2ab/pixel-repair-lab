@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-55",
+  "game": "kingdom-towers",
+  "order": 55,
+  "scenario": 55,
+  "title": {
+    "zh": "魔法屋 · 棱光桥",
+    "en": "Wizard's Spire · Prism Bridge"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-05",
+  "game": "kingdom-guardian",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "却月死守",
+    "en": "The Half Moon"
+  }
+}

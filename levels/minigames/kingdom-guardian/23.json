@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-23",
+  "game": "kingdom-guardian",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "红岩分水",
+    "en": "Redrock Divide"
+  }
+}

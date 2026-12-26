@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-09",
+  "game": "kingdom-towers",
+  "order": 9,
+  "scenario": 9,
+  "title": {
+    "zh": "大山 · 冰瀑栈道",
+    "en": "High Pass · Icefall Walk"
+  }
+}

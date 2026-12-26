@@ -188,6 +188,8 @@ export class Pilot {
   star = -1
   /** No swaying and no long moves, for whoever has asked their machine for less motion. */
   calm = false
+  /** Somebody else who has the controls and says every frame what is to be seen. */
+  guide: ((seconds: number, aspect: number, mixing: number) => Eye) | null = null
   private from: Eye | null = null; private t = 1; private takes = 1
   private loose: Eye | null = null
   /** Where the fighting is and which way it goes, following slowly. */
@@ -204,7 +206,7 @@ export class Pilot {
 
   constructor(private readonly battle: Battle, private readonly side: Side) {}
   /** Whether everything that is drawn goes through the drone. */
-  get deep() { return this.view !== 'chief' || !!this.flight || this.t < 1 }
+  get deep() { return this.view !== 'chief' || !!this.flight || this.t < 1 || !!this.guide }
   private get fov() { return 2 * Math.atan(WIDE * clamp(this.aspect ** -.5, 1, 1.5)) }
   private leave(seconds: number, flat: Eye) { this.from = this.now ?? flat; this.t = this.calm ? 1 : 0; this.takes = seconds }
 
@@ -269,6 +271,7 @@ export class Pilot {
   /** Call once a frame with the seconds since the last one, what the commander sees, and how far between two steps of the battle it is. */
   update(seconds: number, flat: Eye, aspect: number, mixing: number): Eye | null {
     this.aspect = aspect; this.clock += seconds
+    if (this.guide) { this.now = this.guide(seconds, aspect, mixing); this.low = this.now.pitch; return this.now }
     if (this.flight && this.fly(this.flight, seconds)) this.land(flat)
     const goal = this.flight ? this.aboard(this.flight) : this.view === 'chief' ? flat : this.view === 'front' ? this.over(this.watchFront(seconds), seconds) : this.view === 'follow' ? this.over(this.watchStar(seconds, mixing), seconds) : { ...this.loose!, fov: this.fov }
     this.low = goal.pitch

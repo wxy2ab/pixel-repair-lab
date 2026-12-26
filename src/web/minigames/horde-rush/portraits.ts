@@ -4,14 +4,14 @@
 import * as THREE from 'three'
 import { kitted, partsOf, type ModelLibrary } from './models'
 import { stillMaterial } from './style'
-import { BUILDS, MINES, WALLS, type BuildKind } from './tech'
+import { HOUSES, MINES, WALLS, type BuildKind } from './tech'
 import { ALLY_KINDS, FOE_KINDS } from './units'
 
-export const FACES: string[] = [...BUILDS, ...WALLS.map(w => 'wall-' + w), ...MINES.map(m => 'mine-' + m), ...FOE_KINDS, ...ALLY_KINDS, 'core']
+export const FACES: string[] = [...HOUSES, ...WALLS.map(w => 'wall-' + w), ...MINES.map(m => 'mine-' + m), ...FOE_KINDS, ...ALLY_KINDS, 'core']
 export const COLUMNS = 8
 export const ROWS = Math.ceil(FACES.length / COLUMNS)
 const CELL = 144
-const isBuilding = (kind: string): kind is BuildKind => (BUILDS as readonly string[]).includes(kind)
+const isBuilding = (kind: string): kind is BuildKind => (HOUSES as readonly string[]).includes(kind)
 /** The name of the picture of a building or a soldier at a level; `a` and `b` stand for the two callings. */
 export const lookOf = (kind: string, level: number, spec = 0) => `${kind}:${spec ? 'ab'[spec - 1] : level}`
 /** Where a picture is on the sheet, as CSS percentages. Buildings are on it as they look at level 3, soldiers in their plainest kit. */

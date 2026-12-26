@@ -3,6 +3,8 @@ import type { Duties } from './commander'
 import type { RaceId } from './types'
 
 const key = 'pixel-repair-lab:star-claw'
+/** Stands for a level that was won without an official time: in the standalone edition, with the hidden chest open. */
+export const NO_TIME = 5999
 export interface FreeSetup { race: RaceId; foe: RaceId; map: string; band: string }
 export interface LevelRecord { stars: number; seconds: number }
 export interface Saved {

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-10",
+  "game": "kingdom-towers",
+  "order": 10,
+  "scenario": 10,
+  "title": {
+    "zh": "大山 · 白狼隘口",
+    "en": "High Pass · Whitewolf Pass"
+  }
+}

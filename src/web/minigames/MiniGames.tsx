@@ -5,7 +5,7 @@ import { GameCover } from './GameCover'
 import { categories, games, groups, type Group, type MiniGameId } from './gameCatalog'
 import type { OpenGame } from './openGameShelf'
 import campaigns from 'virtual:mini-game-levels'
-import MiniGameCampaign, { freeName, miniGameLink, resumeStage, useMiniGameProgress } from './MiniGameCampaign'
+import MiniGameCampaign, { campaignProgress, freeName, miniGameLink, resumeStage, useMiniGameProgress } from './MiniGameCampaign'
 import MiniGameScreen from './MiniGameScreen'
 import './minigames.css'
 
@@ -26,21 +26,26 @@ const GlyphGarden = lazy(() => import('./GlyphGarden'))
 const GateLegion = lazy(() => import('./GateLegion'))
 const SkyRunner = lazy(() => import('./SkyRunner'))
 const HeroTowers = lazy(() => import('./hero-towers/HeroTowers'))
+const KingdomTowers = lazy(() => import('./kingdom-towers/Embed'))
 const HordeRush = lazy(() => import('./horde-rush/HordeRush'))
 const FlyingDragonLegion = lazy(() => import('./flying-dragon-legion/Embed'))
 const DragonClaw = lazy(() => import('./dragon-claw/DragonClaw'))
 const StarClaw = lazy(() => import('./star-claw/StarClaw'))
 const InterstellarDefense = lazy(() => import('./interstellar-defense/Embed'))
+const KingdomGuardian = lazy(() => import('./kingdom-guardian/Embed'))
 const FireflyGlen = lazy(() => import('./firefly-glen/FireflyGlen'))
 const P0nicGame = lazy(() => import('./P0nicGame'))
 const OpenGamePlayer = lazy(() => import('./OpenGamePlayer'))
 
 const fullGames: Partial<Record<MiniGameId, string>> = {
   'hero-towers': 'games/hero-towers/index.html',
+  'kingdom-towers': 'games/kingdom-towers/index.html',
   'horde-rush': 'games/horde-rush/index.html',
   'flying-dragon-legion': 'games/flying-dragon-legion/index.html',
   'interstellar-defense': 'games/interstellar-defense/index.html',
+  'kingdom-guardian': 'games/kingdom-guardian/index.html',
   'dragon-claw': 'games/dragon-claw/index.html',
+  'star-claw': 'games/star-claw/index.html',
   'firefly-glen': 'games/firefly-glen/index.html',
 }
 
@@ -57,10 +62,14 @@ function cover(game: typeof games[number]) {
     src={new URL('../../../games/horde-rush/art/hero.webp', import.meta.url).href} alt="" />
   if (game.id === 'hero-towers') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={new URL('../../../games/hero-towers/art/keyart.webp', import.meta.url).href} alt="" />
+  if (game.id === 'kingdom-towers') return <img className="mini-cover mini-cover-art" loading="lazy"
+    src={new URL('../../../games/kingdom-towers/cover.webp', import.meta.url).href} alt="" />
   if (game.id === 'flying-dragon-legion') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={new URL('../../../games/flying-dragon-legion/cover.png', import.meta.url).href} alt="" />
   if (game.id === 'interstellar-defense') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={new URL('../../../games/interstellar-defense/cover.webp', import.meta.url).href} alt="" />
+  if (game.id === 'kingdom-guardian') return <img className="mini-cover mini-cover-art" loading="lazy"
+    src={new URL('../../../games/kingdom-guardian/cover.webp', import.meta.url).href} alt="" />
   if (game.id === 'dragon-claw') return <img className="mini-cover mini-cover-art" loading="lazy"
     src={new URL('../../../games/dragon-claw/art/ford.webp', import.meta.url).href} alt="" />
   if (game.id === 'star-claw') return <img className="mini-cover mini-cover-art" loading="lazy"
@@ -102,13 +111,12 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
   function galleryGame(game: typeof games[number]) {
     const list = campaigns[game.id]
     // Keep the quick battle on the original action shelf as well as the classic link on Full Games.
-    const full = (game.id === 'dragon-claw' || game.id === 'flying-dragon-legion' || game.id === 'interstellar-defense' || game.id === 'firefly-glen') && group !== 'full' ? undefined : fullGames[game.id]
+    const full = (game.id === 'dragon-claw' || game.id === 'flying-dragon-legion' || game.id === 'star-claw' || game.id === 'interstellar-defense' || game.id === 'kingdom-guardian' || game.id === 'firefly-glen') && group !== 'full' ? undefined : fullGames[game.id]
     const free = list && freeGames.has(game.id)
     const last = list && !free ? resumeStage(list, recent[game.id], cleared) : undefined
-    const count = list?.filter(item => cleared.has(item.id)).length ?? 0
+    const { count, text: progress } = campaignProgress(game.id, list, cleared, zh)
     const pinned = favorites.has(game.id)
     const label = (pinned ? (zh ? '取消收藏 ' : 'Unpin ') : (zh ? '收藏 ' : 'Pin ')) + game[locale]
-    const progress = count === list?.length ? (zh ? '全部通关' : 'All cleared') : (zh ? '已通关' : 'Cleared')
     return <article key={game.id} className="mini-card-wrap">
       <a className="mini-card" href={full ? fullLink(game.id) : miniGameLink(game.id, last)}
         onClick={full ? () => rememberFull(game.id) : undefined} aria-label={game[locale]}>
@@ -116,9 +124,11 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
         <div className="mini-card-copy">
           <h2>{game[locale]}</h2>
           {group === 'full' && game.id === 'hero-towers' && <b>{zh ? '烽火之誓' : 'Oath of the Beacons'}</b>}
+          {group === 'full' && game.id === 'kingdom-towers' && <b>{zh ? '众塔长明' : 'The Towers Stand'}</b>}
           {group === 'full' && game.id === 'horde-rush' && <b>{zh ? '烽火归途' : 'Road of Embers'}</b>}
           {group === 'full' && game.id === 'dragon-claw' && <b>{zh ? '断流之誓' : 'Oath of the Sundering'}</b>}
           {group === 'full' && game.id === 'interstellar-defense' && <b>{zh ? '五盏灯' : 'Five Lights'}</b>}
+          {group === 'full' && game.id === 'star-claw' && <b>{zh ? '五族星图' : 'Five Races, One Star Chart'}</b>}
           {group === 'full' && game.id === 'firefly-glen' && <b>{zh ? '风来的那天' : 'The Day the Wind Came'}</b>}
           {group === 'full' && game.id === 'firefly-glen' && <p>{zh ? '翻过六年绘本，重访河边长椅。把小镇和居民的往事一起带进无尽时光。' : 'Turn six years of pages, revisit a riverside bench and carry your neighbours’ stories into endless play.'}</p>}
           <p>{game.rule[zh ? 0 : 1]}</p>
@@ -126,12 +136,15 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
             'Play both sides of a ten-chapter war, read enemy maneuvers and choose your route on an endless expedition.'}</p>}
           {group === 'full' && game.id === 'interstellar-defense' && <p>{zh ? '点亮五族的灯，走完 80 个任务的战役。守无尽的门，翻军团档案，回放每一场胜负。' :
             'Light the lamps of five peoples in a campaign of 80 tasks, keep an endless watch, browse the legion archive and replay every battle.'}</p>}
+          {group === 'full' && game.id === 'star-claw' && <p>{zh ? '在星图上打完五族 55 场战役，率一支舰队远征，或者看两军 AI 对决。战斗随时能存。' :
+            'Fight 55 battles across the star chart, lead an expedition or watch two AI armies clash. Save in the middle of any battle.'}</p>}
           {group === 'full' && game.id === 'hero-towers' && <p>{zh ? '挑战支线任务，收集首领图鉴，在成就殿领取奖励。' :
             'Take on side quests, fill your boss codex and claim rewards in the Hall of Achievements.'}</p>}
+          {group === 'full' && game.id === 'kingdom-towers' && <p>{zh ? '同一场远征，换了全新的战场：兵将一招一式都看得清，塔会结冰、贴封条、被巨石压住。' :
+            'The same campaign on a battlefield built anew: every stroke can be followed, and towers freeze over, are sealed or lie under rubble.'}</p>}
           {group === 'full' && game.id === 'horde-rush' && <p>{zh ? '从双桥镇启程，收集战旗和首领图鉴，挑战十道军令与无尽大军。' :
             'Collect banners and boss records, master ten trials and defend against an endless army.'}</p>}
-          <small className="mini-card-progress">{game.id === 'horde-rush' && (zh ? '经典版 · ' : 'Classic · ')}{free && !full && freeName(game.id, zh) + ' · '}{list ? progress + ' ' + count + ' / ' + list.length
-            : game.id === 'p0nic' || game.id === 'jianghan' ? freeName(game.id, zh) : zh ? '无尽模式' : 'Endless play'}
+          <small className="mini-card-progress">{game.id === 'horde-rush' && (zh ? '经典版 · ' : 'Classic · ')}{free && !full && freeName(game.id, zh) + ' · '}{progress}
             {list && <progress value={count} max={list.length} aria-hidden="true" />}
           </small>
           {group === 'full' ? <span className="mini-full-play">{zh ? '进入完整游戏' : 'Play full game'}<Icon name="next" /></span> : <Icon name="next" />}</div>
@@ -174,17 +187,20 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
   return <section className="mini-workbench" data-level={stage?.scenario} key={stage?.id ?? current.id}>
     <a className="mini-back" href="#minigames"><Icon name="previous" />{zh ? '返回小游戏' : 'All mini games'}</a>
     {current.id === 'hero-towers' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开英雄塔防独立版' : 'Open standalone Hero Towers'}<Icon name="next" /></a>}
+    {current.id === 'kingdom-towers' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开王国塔防独立版' : 'Open standalone Kingdom Towers'}<Icon name="next" /></a>}
     {current.id === 'horde-rush' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开军团塔防独立版' : 'Open standalone Legion TD'}<Icon name="next" /></a>}
     {current.id === 'firefly-glen' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开萤谷小镇独立版' : 'Open standalone Firefly Glen'}<Icon name="next" /></a>}
     {current.id === 'flying-dragon-legion' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开飞龙军团独立版' : 'Open standalone Flying Dragon Legion'}<Icon name="next" /></a>}
     {current.id === 'interstellar-defense' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开星际保卫战独立版' : 'Open standalone Interstellar Defense'}<Icon name="next" /></a>}
+    {current.id === 'kingdom-guardian' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开王国守护独立版' : 'Open standalone Kingdom Guardian'}<Icon name="next" /></a>}
     {current.id === 'dragon-claw' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开龙爪军团独立版' : 'Open standalone Dragon Claw Legion'}<Icon name="next" /></a>}
+    {current.id === 'star-claw' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开星爪军团独立版' : 'Open standalone Star Claw Legion'}<Icon name="next" /></a>}
     {'layout' in current ? <>
       <h1>{current[locale]}</h1>{campaign}
       <Suspense fallback={loading}><OpenGamePlayer game={current} locale={locale} stage={stage} nextHref={nextHref} onComplete={mode.onComplete} /></Suspense>
     </> : <MiniGameScreen title={classicTitle} locale={locale} level={stage?.scenario} campaign={campaign} cardWins={cardTable ? cardWins : undefined}
       supportsLandscape={cardTable || categories[current.id] === 'board' || current.id === 'minesweeper' || current.id === 'crystal-cascade'
-        || current.id === 'hero-towers' || current.id === 'horde-rush' || current.id === 'dragon-claw' || current.id === 'flying-dragon-legion' || current.id === 'star-claw' || current.id === 'interstellar-defense' || current.id === 'firefly-glen' || current.id === 'p0nic'}
+        || current.id === 'hero-towers' || current.id === 'kingdom-towers' || current.id === 'horde-rush' || current.id === 'dragon-claw' || current.id === 'flying-dragon-legion' || current.id === 'star-claw' || current.id === 'interstellar-defense' || current.id === 'kingdom-guardian' || current.id === 'firefly-glen' || current.id === 'p0nic'}
       cleared={Boolean(stage && cleared.has(stage.id))} nextHref={nextHref}>
       <Suspense fallback={loading}><ClassicGame id={current.id} title={classicTitle} locale={locale} seed={stage?.seed} nextHref={nextHref} {...mode} /></Suspense>
     </MiniGameScreen>}
@@ -203,11 +219,13 @@ function ClassicGame({ id, title, seed, nextHref, ...props }: {
   if (id === 'gate-legion') return <GateLegion {...props} nextHref={nextHref} />
   if (id === 'sky-runner') return <SkyRunner {...props} nextHref={nextHref} />
   if (id === 'hero-towers') return <HeroTowers {...props} nextHref={nextHref} />
+  if (id === 'kingdom-towers') return <KingdomTowers {...props} nextHref={nextHref} />
   if (id === 'horde-rush') return <HordeRush {...props} nextHref={nextHref} />
   if (id === 'flying-dragon-legion') return <FlyingDragonLegion {...props} nextHref={nextHref} />
   if (id === 'dragon-claw') return <DragonClaw {...props} nextHref={nextHref} />
   if (id === 'star-claw') return <StarClaw {...props} nextHref={nextHref} />
   if (id === 'interstellar-defense') return <InterstellarDefense {...props} nextHref={nextHref} />
+  if (id === 'kingdom-guardian') return <KingdomGuardian {...props} nextHref={nextHref} />
   if (id === 'firefly-glen') return <FireflyGlen {...props} nextHref={nextHref} />
   if (id === 'p0nic') return <P0nicGame {...props} />
   if (id === 'chess' || id === 'xiangqi') return <RoyalGames game={id} {...props} />

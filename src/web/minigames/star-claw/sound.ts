@@ -45,7 +45,7 @@ export function cueFor({ k, id, a, side }: Fx, own: number): CueName | null {
   switch (k) {
     case 'die': return UNITS[a]?.giant ? LAST[raceOf(a)][1] : null
     case 'tower': return known('tower:' + id)
-    case 'strike': return known('strike:' + id)
+    case 'strike': return known('strike:' + (id === 'colossus' ? 'belt' : id))
     case 'cast': case 'resort': return known(id)
     case 'volley': case 'hatch': return k
     case 'raze': return id === 'core' ? 'corefall' : id === 'turret' ? 'turret' : null
@@ -53,7 +53,7 @@ export function cueFor({ k, id, a, side }: Fx, own: number): CueName | null {
     case 'capture': return mine ? 'capture' : a === own ? 'lost' : 'taken'
     // Nobody misses the sky gun, whoever holds it.
     case 'gift': return mine || id === 'skygun' ? known('gift:' + id) : null
-    case 'omen': return known('omen:' + id)
+    case 'omen': return known('omen:' + (id === 'colossus' ? 'belt' : id))
     case 'crate': return mine ? k : null
     case 'gate': return mine ? 'gate' : null
     case 'gold': return mine ? 'coin' : null
@@ -74,12 +74,12 @@ export class Soundscape {
   private readonly noise = [0, 0]; private readonly from = [[0, 0], [0, 0]]
   /** What is still in the air. */
   private due: { at: number; name: CueName; x: number; y: number; gain: number }[] = []
-  constructor(private readonly battle: Battle, private readonly side: number, private readonly place: (x: number, y: number) => Place, private readonly ask: typeof gameAudio = gameAudio) {}
+  constructor(private readonly battle: Battle, private readonly side: number, private readonly place: (x: number, y: number) => Place, private readonly ask: typeof gameAudio = gameAudio, private readonly loudness?: number) {}
   /** The orchestra on the current output, or none while muted, hidden or before the first press. */
   private get stage() {
     const now = this.ask()
     if (this.band && this.band.out !== now?.output) { this.band.dispose(); this.band = null }
-    if (now && !this.band) this.band = new Orchestra<CueName>(now.audio, now.output, CUES)
+    if (now && !this.band) this.band = new Orchestra<CueName>(now.audio, now.output, CUES, this.loudness)
     return this.band
   }
   play(name: CueName, x?: number, y?: number, pace = 1) { this.stage?.play(name, x === undefined ? HERE : this.place(x, y!), pace) }
@@ -152,6 +152,12 @@ export class Soundscape {
       const lands = LANDS[GUNS[data[at + 8]].look]
       if (lands && this.due.length < 40) this.due.push({ at: data[at + 6] + data[at + 7], name: lands, x: data[at + 3], y: data[at + 4], gain: .5 + Math.random() * .4 })
     }
+  }
+  /** A last cue that may ring out although the battle leaves the page right after it. */
+  farewell(name: CueName) {
+    const { stage: band } = this
+    if (!band) return
+    this.band = null; band.play(name); band.still(); setTimeout(() => band.dispose(), 7000)
   }
   dispose() { this.band?.dispose(); this.band = null }
 }

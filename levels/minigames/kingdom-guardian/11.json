@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-11",
+  "game": "kingdom-guardian",
+  "order": 11,
+  "scenario": 11,
+  "title": {
+    "zh": "青禾湾",
+    "en": "Greenfield Bend"
+  }
+}

@@ -41,6 +41,7 @@ import {reader} from './mistvale-rl-league-chances.mjs'
 import {guess} from './mistvale-rl-league-guess.mjs'
 import {HANDOVER,plans,older,elders,styles,wider,choose} from './mistvale-rl-league-choice.mjs'
 import '../games/mistvale/even-match.js'
+import '../games/mistvale/supply-rules.js'
 
 // The controller of the fast playouts. A turn costs it about a fifth of what v13.12 needs.
 export const FAST='v134'
@@ -61,15 +62,20 @@ export function session(rt,m,seat){
   const g=open(m.config),view=g.view
   // Since round 9 the matches say that the shared troops of Dusk are as strong as Dawn's. Older ones do not.
   if(m.config.even)M.evenMatch(g.s)
+  // Since 26 December 2026 a refill costs a troop its attack, and drill and gear are only to be had near a site.
+  const {supply}=m.config
+  if(supply)M.supplyRules(g.s)
   g.s.rng=g.s.rng>>>0
   assert.equal(digest(M.mapOf(view()).tiles),m.terrain,'Terrain differs from the registered map')
-  g.view=()=>{const v=view();v.config.seed=0;return v}
+  g.view=()=>{const v=view();v.config.seed=0;return supply?M.hideRefills(v):v}
   const start=g.snapshot(),side=()=>(seat-g.s.seat+n)%n
   let memories
   const fresh=()=>{memories=m.seats.map(()=>({}))}
+  // A player in a seat.
+  const player=start=>supply?M.supplyPlayer(mask.wrap(start)):mask.wrap(start)
   // A turn of one of the published controllers with a memory of its own.
   const turn=(name,memory)=>v=>M[name+'Turn'](v,{...M[name+'Model'],memory})
-  const rival=(k,name='v1312')=>mask.wrap(v=>turn(name,memories[k])(v))
+  const rival=(k,name='v1312')=>player(v=>turn(name,memories[k])(v))
   // `cast`: the openings of the rivals by seat. Without one a rival is the controller `name` from the first round on.
   const table=(mine,name,cast)=>m.seats.map(k=>k===seat?mine:cast?.[k]?opening(cast[k],name,k):rival(k,name))
   // v13.12 with a hook at its choices. Without learned weights this controller is v13.12 (mistvale-v13-auto-policy).
@@ -129,19 +135,19 @@ export function session(rt,m,seat){
         return at<0?i:at
       },k)
     }
-    if(['','base'].includes(parts.join()))return mask.wrap(v=>base(v))
+    if(['','base'].includes(parts.join()))return player(v=>base(v))
     const [kind,x]=parts[0].split('/')
     if(kind==='old'||kind==='ever'){
       assert.ok(kind==='ever'?M[x+'Turn']:older.includes(arm)||elders.includes(arm),'Unknown opening '+arm)
       const own={},[style,k]=kind==='old'&&styles[x]||[],first=style?v=>M[style](v,k):turn(x,own)
-      return mask.wrap(v=>kind==='ever'||v.round<HANDOVER?first(v):base(v))
+      return player(v=>kind==='ever'||v.round<HANDOVER?first(v):base(v))
     }
     const ctx={fallback:base,notify(){}},routes={player:weights.player,model:weights.selector}
     const driver=parts.reduceRight((next,route)=>{
       assert.ok(route!=='base'&&menu(group).includes(route),'Unknown route '+arm)
       return actor(group,route,routes)(M,ctx,next,()=>{})
     },base)
-    return mask.wrap(checked(M,ctx,driver,()=>assert.fail('Invalid order')))
+    return player(checked(M,ctx,driver,()=>assert.fail('Invalid order')))
   }
   return {group,start,g,
     get shoal(){return shoalPick(weights,scene(m.config,seat))},
@@ -174,7 +180,7 @@ export function session(rt,m,seat){
         throw CUT
       })
       try{
-        play(g,table(mask.wrap(v=>{
+        play(g,table(player(v=>{
           if(v.round>=round){
             truth=g.snapshot()
             minds=structuredClone(memories)
@@ -194,7 +200,7 @@ export function session(rt,m,seat){
         const last=m.seats.map(()=>null)
         let now=null
         try{
-          play(g,table(mask.wrap(v=>{
+          play(g,table(player(v=>{
             now=g.snapshot()
             now.memories=structuredClone(memories)
             for(const k of m.seats)if(now.outAt[k]===null)last[k]=now
@@ -225,7 +231,7 @@ export function session(rt,m,seat){
           memories=structuredClone(world?.minds??minds)
           dice()
           let forced=plan
-          const result=run(table(mask.wrap(hooked((kind,options,i)=>{
+          const result=run(table(player(hooked((kind,options,i)=>{
             if(kind!=='strategy'||forced===null)return i
             assert.deepEqual(options.map(o=>o.name),found.plans,'Other plans than at the decision')
             const at=found.plans.indexOf(forced)

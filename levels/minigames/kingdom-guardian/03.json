@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-03",
+  "game": "kingdom-guardian",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "长蛇合围",
+    "en": "The Long Snake"
+  }
+}

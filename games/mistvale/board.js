@@ -474,7 +474,7 @@
         this.skillTargets=this.skillTargets.filter(id=>ids.has(id))
       }
       this.pincers=[]
-      if(this.moves.length&&M.stats(unit).attacks.some(a=>a.range==='melee')){
+      if(this.moves.length&&!unit.rushed&&M.stats(unit).attacks.some(a=>a.range==='melee')){
         const foes=s.units.filter(v=>v.side!==unit.side&&known(s,v)&&M.distance(v,unit)<=unit.mp+1)
         for(const p of this.moves){
           if(!known(s,p))continue

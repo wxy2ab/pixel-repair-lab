@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-25",
+  "game": "kingdom-guardian",
+  "order": 25,
+  "scenario": 25,
+  "title": {
+    "zh": "百泉原",
+    "en": "Hundred Springs"
+  }
+}

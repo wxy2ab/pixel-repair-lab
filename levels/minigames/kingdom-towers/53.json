@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-53",
+  "game": "kingdom-towers",
+  "order": 53,
+  "scenario": 53,
+  "title": {
+    "zh": "魔法屋 · 回音长廊",
+    "en": "Wizard's Spire · Echo Gallery"
+  }
+}

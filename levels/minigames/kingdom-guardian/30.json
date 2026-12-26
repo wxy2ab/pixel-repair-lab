@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-30",
+  "game": "kingdom-guardian",
+  "order": 30,
+  "scenario": 30,
+  "title": {
+    "zh": "断桥河",
+    "en": "Broken Bridge River"
+  }
+}

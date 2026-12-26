@@ -6,40 +6,43 @@ import { ChallengeSoundControl } from '../../ChallengeSoundControl'
 import { playGameSound } from '../../challengeSound'
 import { miniGameWasCleared } from '../../progressGeneration'
 import { gamePoint, gameRect } from '../gameGeometry'
+import { ACE_PLANS } from './aces'
 import { AUTO_MODES, Autopilot, type AutoMode } from './autopilot'
 import { NEWS, STRUCK, cues, type Cue } from './cues'
 import { Din } from './din'
 import SoundWorker from './sounds.worker?worker&inline'
 import type { Adventure } from '../../../../games/horde-rush/battle'
 import { BRINK, Battle, DT, WARNING } from './engine'
+import { GRADES, asGrade, marksOf, type Grade } from './grades'
 import type { Point } from './ground'
 import { Glyph } from './icons'
 import { LESSONS, nothingSeen, pointAt } from './lessons'
-import { FIELDS, TIERS, endlessDef, headcount, lasts, levelDef } from './levels'
+import { FIELDS, TIERS, endlessDef, forays, headcount, lasts, levelDef } from './levels'
 import { MiniMap } from './minimap'
 import type { Shapes } from './models'
-import { AutoButton, AutoPanel, BuildingPanel, Dock, Face, Forces, ORDER_KEYS, Orders, RaidBell, TABS, WallPanel, clock, look, placeOf, sameTool, wares, type Acts, type Tab, type Tool, type Ui, type Ware } from './panels'
+import { ACE_KEYS, ACE_SIGNS, AceCard, Aces, AutoButton, AutoPanel, BuildingPanel, Dock, Face, Forces, ORDER_KEYS, Orders, RaidBell, TABS, WallPanel, clock, look, placeOf, sameTool, wares, type Acts, type Tab, type Tool, type Ui, type Ware } from './panels'
 import { COLUMNS, ROWS, lookOf } from './portraits'
 import { View } from './render'
 import { clamp } from './rng'
-import { dropBattle, keepBattle, keptBattle, noteRecord, readAuto, readPrefs, readRecords, writeAuto, writePrefs, type Best } from './save'
+import { dropBattle, keepBattle, keptBattle, keptGrade, noteRecord, readAuto, readPrefs, readRecords, writeAuto, writePrefs } from './save'
 import shapes from './sculpts.generated.json'
 import type { Noise } from './sounds'
+import { GradePicker, Stars } from './stars'
 import { COMMANDS, COMMAND_PLANS, STANCE_PLANS, commandLast, militia, type Command } from './tactics'
 import { MINE_PLANS, RESEARCH_BY_ID, TOWERS, WALLS, WALL_PLANS, isCamp, isTower, planOf, towerStats } from './tech'
 import { COUNTER, FINGERS, HOW, KEYS, SAY, TEXT } from './text'
-import type { FoeKind, Text } from './types'
+import type { AceKind, FoeKind, Text } from './types'
 import { UNITS, worth } from './units'
 import { remedies, worst } from './verdict'
 import { doomed } from './wrath'
 import './horde-rush.css'
 
 type Overlay = 'start' | 'pause' | 'won' | 'lost' | 'windfall' | 'restart' | 'leave' | 'intel' | null
-type Pick = { do: 'building' | 'wall'; id: number } | { do: 'auto' } | null
+type Pick = { do: 'building' | 'wall'; id: number } | { do: 'auto' } | { do: 'ace'; kind: AceKind } | null
 /** Where a tool is held over the field. `set` means a finger has put it down and it waits for the tick; a to b is a drawn line. */
 interface Hold { x: number; z: number; set: boolean; a?: Point; b?: Point }
 interface Aim { text: Text; extra?: Text; tone: 'idle' | 'clear' | 'detour' | 'crushed' | 'no'; ok: boolean; set: boolean }
-interface Banner { id: number; title: Text; sub?: string; tone?: 'boss' | 'raid' | 'rift' }
+interface Banner { id: number; title: Text; sub?: string; tone?: 'boss' | 'raid' | 'rift' | 'golden' }
 
 const STEP_CAP = 14, SECRET_TAPS = 11, HERO_KEYS: { [key: string]: [number, number] } = { w: [0, -1], a: [-1, 0], s: [0, 1], d: [1, 0] }
 const OFFLINE_SAVE = { zh: '离线进度已保存。下次请用同一浏览器，从原位置打开游戏文件。', en: 'Offline progress saved. Reopen this file in the same browser and at the same location.' }
@@ -49,10 +52,13 @@ const SHEET = { '--hr-sheet': `${COLUMNS * 100}% ${ROWS * 100}%` } as CSSPropert
 export default function HordeRush({ locale, level, onComplete, nextHref, adventure }: { locale: Locale; level?: number; onComplete?: () => void; nextHref?: string; adventure?: Adventure }) {
   const zh = locale === 'zh', L = useCallback((t: Text) => t[locale], [locale])
   const run = adventure?.run
-  const [defaults] = useState(() => run ? { speed: run.controls?.speed ?? 1, map: run.controls?.map ?? true, fold: run.controls?.folded ?? false, field: 1 } : readPrefs())
+  const [defaults] = useState(() => run ? { speed: run.controls?.speed ?? 1, map: run.controls?.map ?? true, fold: run.controls?.folded ?? false, field: 1, grade: asGrade(run.battle.level.grade) } : readPrefs())
+  // A battle left halfway comes before the difficulty chosen last.
+  const [grade, setGrade] = useState<Grade>(() => (!run && level ? keptGrade(level) : undefined) ?? defaults.grade)
   const [field, setField] = useState(defaults.field), [session, setSession] = useState(0)
-  const def = useMemo(() => run?.battle.level ?? (level ? levelDef(level) : endlessDef(field)), [run, level, field])
-  const place = run ? run.slot : level ? String(level) : 'free-' + field
+  const def = useMemo(() => run?.battle.level ?? (level ? levelDef(level, grade) : endlessDef(field)), [run, level, field, grade])
+  const place = run ? run.slot : level ? level + GRADES[grade].mark : 'free-' + field
+  const rank = def.grade === undefined ? '' : ' · ' + L(GRADES[def.grade].name)
   const lesson = run ? run.lesson : level && def.tier === 0 ? LESSONS[level - 1] : null
   const [saving, setSaving] = useState<'idle'|'busy'|'saved'|'error'>('idle')
   const saveSerial = useRef(0)
@@ -67,7 +73,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
   const [overlay, setOverlayState] = useState<Overlay>(run ? run.controls ? 'pause' : null : 'start'), overlayRef = useRef<Overlay>(overlay)
   const setOverlay = useCallback((o: Overlay) => { overlayRef.current = o; setOverlayState(o) }, [])
   const [ui, setUi] = useState<Ui | null>(null), [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [sheet, setSheet] = useState(''), [resumed, setResumed] = useState(false)
-  const [tab, setTab] = useState<Tab>('towers'), [hint, setHint] = useState<Ware | null>(null), [about, setAbout] = useState<Command | null>(null), [folded, setFolded] = useState(defaults.fold)
+  const [tab, setTab] = useState<Tab>('towers'), [hint, setHint] = useState<Ware | null>(null), [about, setAbout] = useState<{ name: Text; about: Text } | null>(null), [folded, setFolded] = useState(defaults.fold)
   const [tool, setToolState] = useState<Tool | null>(null), toolRef = useRef<Tool | null>(null), holdRef = useRef<Hold | null>(null)
   const [aim, setAimState] = useState<Aim | null>(null), aimKey = useRef('')
   const [pick, setPickState] = useState<Pick>(null), pickRef = useRef<Pick>(null)
@@ -75,7 +81,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
   const [roads, setRoads] = useState(run?.controls?.roads ?? false), roadsRef = useRef(roads), [follow, setFollow] = useState(run?.controls?.follow ?? false), [mapOn, setMapOn] = useState(defaults.map)
   const [auto, setAutoState] = useState<AutoMode>(() => run?.pilot.mode ?? readAuto()), autoRef = useRef(auto)
   const [banner, setBanner] = useState<Banner | null>(null), [toast, setToast] = useState<{ id: number; text: string } | null>(null)
-  const [step, setStep] = useState(0), stepRef = useRef(-1), leapRef = useRef(0), seenRef = useRef(nothingSeen()), [record, setRecord] = useState<Best | undefined>(() => run ? undefined : readRecords()[place])
+  const [step, setStep] = useState(0), stepRef = useRef(-1), leapRef = useRef(0), seenRef = useRef(nothingSeen()), [records, setRecords] = useState(() => run ? {} : readRecords()), record = records[place]
   const [best, setBest] = useState(false), crystalTaps = useRef(0)
 
   const setTool = useCallback((t: Tool | null) => { toolRef.current = t; holdRef.current = null; setToolState(t); if (t) { pickRef.current = null; setPickState(null) } }, [])
@@ -129,7 +135,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
     viewRef.current = view
     const pilot = pilotRef.current = run?.pilot ?? new Autopilot(battle, { taste: session })
     pilot.lead(autoRef.current)
-    setResumed(battle.phase === 'playing'); setReady(true); setBanner(null); setToast(null); setBest(false); setRecord(run ? undefined : readRecords()[place])
+    setResumed(battle.phase === 'playing'); setReady(true); setBanner(null); setToast(null); setBest(false); setRecords(run ? {} : readRecords())
     const controls = run?.controls
     setStep(controls?.tutorial ?? 0)
     setTab(controls?.tab ?? 'towers')
@@ -156,7 +162,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
       void save()
     }
 
-    let raf = 0, last = performance.now(), acc = 0, told = 0, mapped = 0, pinned = 0, ended = 0, entered = 0, pin: Point | null = null, hurtAt = 0, warnedAt = -1e9, walkX = 0, walkZ = 0, peril = 0, beatT = 0, alarmed = -1
+    let raf = 0, shone = false, last = performance.now(), acc = 0, told = 0, mapped = 0, pinned = 0, ended = 0, entered = 0, pin: Point | null = null, hurtAt = 0, warnedAt = -1e9, walkX = 0, walkZ = 0, peril = 0, beatT = 0, alarmed = -1
     const keep = () => {
       if (run) { if (!ended && !overlayRef.current) void save(); return }
       if (!lesson && battle.phase === 'playing' && battle.wave > 0 && !miniGameWasCleared('horde-rush')) keepBattle(place, battle)
@@ -172,7 +178,8 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
         const was = readRecords()[place], result = { stars: battle.stars, slain: battle.tally.slain, wave: battle.wave }
         dropBattle(place)
         if (won || def.endless) {
-          setRecord(noteRecord(place, result))
+          noteRecord(place, result)
+          setRecords(readRecords())
           setBest(!was || (def.endless ? battle.wave > was.wave : battle.stars > was.stars))
         }
         if (won) completed.current?.()
@@ -220,7 +227,11 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
             if (!run && battle.wave > 1) keep()
             break
           }
-          case 'horn': if (e.n) say(SAY.bounty(e.n)); break
+          case 'horn': if (e.n) say(pilot.blown === battle.tally.early ? SAY.dared(e.n) : SAY.bounty(e.n)); break
+          case 'aceback': { const kind = e.kind as AceKind; say(SAY.joins(UNITS[kind].name, ACE_PLANS[kind].skill)); break }
+          case 'acefall': { const kind = e.kind as AceKind; say(battle.tent ? SAY.fell(UNITS[kind].name, Math.ceil(battle.ace(kind).away)) : SAY.gone(UNITS[kind].name)); break }
+          // The first golden age of a battle is announced; after that the towers speak for themselves.
+          case 'feat': if (e.kind === 'engineer' && !shone) { shone = true; setBanner({ id: now, title: ACE_PLANS.engineer.skill, sub: ACE_PLANS.engineer.about[tongue.current], tone: 'golden' }) } break
           case 'purse': say(SAY.purse(e.n ?? 0)); playGameSound('coin'); break
           case 'raid': setBanner({ id: now, title: TEXT.raid, sub: SAY.raid(e.n ?? 0, UNITS[e.kind as FoeKind].name, placeOf(battle, e.a ?? 0), WARNING)[tongue.current], tone: 'raid' }); break
           case 'rift': setBanner({ id: now, title: TEXT.rift, sub: SAY.rift(2 - (e.n ?? 1))[tongue.current], tone: 'rift' }); break
@@ -288,6 +299,11 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
           w.sign = { kind: t.command, x: h.x, z: h.z, r: plan.radius, ok }
           next = { text: t.command === 'militia' ? ok ? SAY.sally(men, commandLast('militia', battle.studies)) : TEXT.noSally : SAY.aims(towers), tone: ok ? 'clear' : 'no', ok, set: h.set }
         }
+      } else if (t.do === 'feat') {
+        const a = battle.ace(t.kind), bar = battle.aceBar(t.kind), { name } = UNITS[t.kind]
+        const held = bar === 'away' ? SAY.away(name, Math.ceil(a.away)) : bar === 'rest' ? SAY.rests(name, Math.ceil(a.wait)) : bar === 'busy' ? TEXT.digging : null
+        next = { text: held ?? TEXT.aimPit, tone: held ? 'no' : 'idle', ok: false, set: false }
+        if (h) { const fits = battle.pitGround(h.x, h.z), ok = fits && !held; w.sign = { kind: 'pit', x: h.x, z: h.z, r: battle.aceStats(t.kind).reach, ok }; next = { text: held ?? (fits ? TEXT.pitGood : TEXT.pitBad), tone: ok ? 'clear' : 'no', ok, set: h.set } }
       } else if (t.do === 'flag') {
         const camp = battle.byId(t.id)
         if (!camp?.camp) { setTool(null); return }
@@ -370,12 +386,15 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
         const i = battle.hero.i
         if (i >= 0) { const x = battle.crowd.x[i], z = battle.crowd.z[i]; if (walkX) seenRef.current.walked += Math.min(1, Math.hypot(x - walkX, z - walkZ)); walkX = x; walkZ = z }
         if (i >= 0 && !pilot.leadsHero && now - warnedAt > 12_000 && doomed(battle, battle.crowd.x[i], battle.crowd.z[i], 0)) { warnedAt = now; say(TEXT.duck) }
+        // Those who are left to themselves get out of the way alone.
+        if (now - warnedAt > 12_000 && battle.aces.some(a => a.i >= 0 && a.manual && doomed(battle, battle.crowd.x[a.i], battle.crowd.z[a.i], 0))) { warnedAt = now; say(TEXT.duckAce) }
       }
       hear(now, dt)
       dread(now, dt, running)
       hold()
       const p = pickRef.current, t = toolRef.current
-      if (p?.do === 'building' && !battle.byId(p.id) || p?.do === 'wall' && !battle.walls.some(w => w.id === p.id)) setPick(null)
+      if (p?.do === 'building' && !battle.byId(p.id) || p?.do === 'wall' && !battle.walls.some(w => w.id === p.id) || p?.do === 'ace' && !battle.ace(p.kind).hired) setPick(null)
+      view.picked = p?.do === 'ace' ? p.kind : null
       view.works.selected = p?.do === 'building' ? p.id : 0
       view.showRoads = roadsRef.current || t && (t.do === 'build' || t.do === 'wall' || t.do === 'flag') || lesson?.steps[stepRef.current]?.roads && !overlayRef.current ? 1 : 0
       view.frame(dt, running ? speedRef.current : 0, clamp(acc / DT, 0, 1), DT)
@@ -491,6 +510,24 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
     if (toolRef.current?.do === 'order') setTool(null)
     refresh()
   }
+  /** Lets a specialist use the skill. A pit needs a place: with a key it is where the mouse is, otherwise the player points at one. */
+  const perform = (k: AceKind, byKey = false) => {
+    const b = battleRef.current, at = byKey && cursor.current ? viewRef.current?.ground(cursor.current.x, cursor.current.y) : null
+    if (!b || overlayRef.current || b.phase !== 'playing' || !b.ace(k).hired) return
+    const a = b.ace(k), bar = b.aceBar(k), { name } = UNITS[k], tool: Tool = { do: 'feat', kind: k }
+    if (bar) { deny(bar === 'away' ? SAY.away(name, Math.ceil(a.away)) : bar === 'rest' ? SAY.rests(name, Math.ceil(a.wait)) : TEXT.digging); return }
+    if (ACE_PLANS[k].aimed && !at) { playGameSound('pick'); setTool(sameTool(toolRef.current, tool) ? null : tool); return }
+    if (!b.useAce(k, at?.x, at?.z)) { deny(TEXT.pitBad); return }
+    if (toolRef.current?.do === 'feat') setTool(null)
+    refresh()
+  }
+  /** A portrait: the first tap picks somebody, the next one uses the skill. */
+  const tapAce = (k: AceKind) => {
+    const t = toolRef.current, p = pickRef.current
+    if (t?.do === 'feat' && t.kind === k) { setTool(null); setPick({ do: 'ace', kind: k }) }
+    else if (p?.do === 'ace' && p.kind === k) perform(k)
+    else { setTool(null); setPick({ do: 'ace', kind: k }); playGameSound('pick') }
+  }
   const seeGate = (gate: number) => {
     const b = battleRef.current, v = viewRef.current, g = b?.door(gate)
     if (!v || !g) return
@@ -573,6 +610,15 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
       setTool(null)
       refresh()
       return
+    } else if (t.do === 'feat') {
+      const bar = b.aceBar(t.kind)
+      if (bar === 'away' || bar === 'rest') { deny(bar === 'away' ? SAY.away(UNITS[t.kind].name, Math.ceil(b.ace(t.kind).away)) : SAY.rests(UNITS[t.kind].name, Math.ceil(b.ace(t.kind).wait))); return }
+      if (!b.useAce(t.kind, h.x, h.z)) { deny(bar === 'busy' ? TEXT.digging : TEXT.pitBad); return }
+      playGameSound('action')
+      setTool(null)
+      setPick({ do: 'ace', kind: t.kind })
+      refresh()
+      return
     } else if (t.do === 'flag') {
       if (!b.plant(t.id, h)) { deny(TEXT.flagBad); return }
       say(b.bare(t.id) ? TEXT.bare : TEXT.flagged)
@@ -604,6 +650,8 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
     order: (id, stance) => { battleRef.current?.order(id, stance); playGameSound('activate'); refresh() },
     orderAll: stance => { const n = battleRef.current?.orderAll(stance) ?? 0; say(SAY.ordered(STANCE_PLANS[stance].name, n)); playGameSound('activate'); refresh() },
     flag: (id, on) => { if (on) setTool({ do: 'flag', id }); else { battleRef.current?.plant(id, null); say(TEXT.unflagged) } playGameSound('action'); refresh() },
+    hire: kind => { const b = battleRef.current; if (!b) return; if (b.hire(kind)) say(SAY.hired(UNITS[kind].name, Math.ceil(b.ace(kind).away))); else deny(TEXT.noGold); refresh() },
+    lead: (kind, manual) => { battleRef.current?.leadAce(kind, manual); say(SAY.led(UNITS[kind].name, manual)); playGameSound(manual ? 'activate' : 'action'); refresh() },
     close: () => setPick(null),
   }
 
@@ -622,18 +670,28 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
       if (!g) return
       const was = holdRef.current
       // A finger puts the outline down first; the tick or a second tap on the same spot carries it out.
-      if (mouse || t.do === 'order' || t.do === 'flag' || was?.set && Math.hypot(was.x - g.x, was.z - g.z) < (t.do === 'build' ? planOf(t.kind).size / 2 : 1.6)) { if (mouse || t.do === 'order' || t.do === 'flag') holdRef.current = { x: g.x, z: g.z, set: false }; commit(again) }
+      const swift = mouse || t.do === 'order' || t.do === 'flag' || t.do === 'feat'
+      if (swift || was?.set && Math.hypot(was.x - g.x, was.z - g.z) < (t.do === 'build' ? planOf(t.kind).size / 2 : 1.6)) { if (swift) holdRef.current = { x: g.x, z: g.z, set: false }; commit(again) }
       else holdRef.current = { x: g.x, z: g.z, set: true }
       return
     }
+    const p = pickRef.current, led = p?.do === 'ace' && b.ace(p.kind).manual ? b.ace(p.kind) : null
     if (button !== 2) {
-      const house = v.building(x, y)
+      const house = v.building(x, y), who = v.ace(x, y, mouse ? 1 : 1.5)
+      // Whoever stands behind a house is hidden by it.
+      if (who && !(house && b.crowd.z[b.ace(who).i] < house.z - house.half)) { setPick({ do: 'ace', kind: who }); playGameSound('action'); return }
       if (house) { setPick({ do: 'building', id: house.id }); playGameSound('action'); return }
       const wall = v.wall(x, y)
       if (wall) { setPick({ do: 'wall', id: wall.id }); playGameSound('action'); return }
-      if (pickRef.current) { setPick(null); return }
+      if (p && !led) { setPick(null); return }
     }
     if (!g) return
+    if (led) {
+      if (led.i < 0) { say(SAY.away(UNITS[led.kind].name, Math.ceil(led.away))); return }
+      v.ping(g.x, g.z, b.moveAce(led.kind, g.x, g.z), false)
+      playGameSound('walk')
+      return
+    }
     if (b.hero.i < 0) { say(TEXT.heroAway); return }
     v.ping(g.x, g.z, b.moveHero(g.x, g.z))
     pilotRef.current?.yield()
@@ -726,6 +784,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
     else if (p?.do === 'auto' && AUTO_MODES[Number(key) - 1]) { stop(); chooseAuto(AUTO_MODES[Number(key) - 1]) }
     else if (key >= '1' && key <= '9') { const w = wares(b, tab)[Number(key) - 1]; if (w) { stop(); takeWare(w) } }
     else if (COMMANDS.some(k => ORDER_KEYS[k] === key)) { stop(); giveOrder(COMMANDS.find(k => ORDER_KEYS[k] === key)!, true) }
+    else if (b.aces.some(a => a.hired && ACE_KEYS[a.kind] === key)) { stop(); perform(b.aces.find(a => ACE_KEYS[a.kind] === key)!.kind, true) }
     else if (key === 'f') seeFront()
     else if (key === 'h') seeHero()
     else if (key === 'r') toggleRoads()
@@ -734,7 +793,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
     else if (key === '+' || key === '=') viewRef.current?.zoom(.85)
     else if (key === '-' || key === '_') viewRef.current?.zoom(1 / .85)
     else if (key === 'u' && p?.do === 'building') { const o = b.byId(p.id); if (o && b.upgradePrice(o) < Infinity && !(o.level === 4 && !o.kind.startsWith('univ') && !o.kind.startsWith('work'))) acts.upgrade(p.id) }
-    else if ((key === 'x' || key === 'delete') && p && p.do !== 'auto') { if (p.do === 'building') acts.sell(p.id); else acts.raze(p.id) }
+    else if ((key === 'x' || key === 'delete') && p) { if (p.do === 'building') acts.sell(p.id); else if (p.do === 'wall') acts.raze(p.id) }
   }
   const mapGo = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const b = battleRef.current, v = viewRef.current
@@ -780,7 +839,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
 
   return <section className="horde-rush" style={{ ...SHEET, ...(sheet ? { '--hr-faces': `url("${sheet}")` } : {}), ...(battle ? { '--hr-tall': battle.map.h / battle.map.w } : {}) } as CSSProperties} data-testid="horde-rush" data-phase={ui?.phase ?? 'loading'} data-overlay={overlay ?? 'none'}
     data-slot={run?.slot} data-cleared={run?.battle.cleared} data-save={run ? saving : undefined} data-auto-used={run?.tracker.autoUsed} data-gold-used={run?.tracker.goldUsed}
-    data-tool={tool ? tool.do : undefined} data-wave={ui?.wave} data-gold={ui?.gold} data-core={ui?.core} data-buildings={battle?.buildings.length} data-walls={ui?.walls} data-mines={ui?.mines} data-foes={ui?.foes} data-allies={ui?.allies}
+    data-tool={tool ? tool.do : undefined} data-wave={ui?.wave} data-gold={ui?.gold} data-core={ui?.core} data-buildings={battle?.buildings.length} data-walls={ui?.walls} data-mines={ui?.mines} data-foes={ui?.foes} data-allies={ui?.allies} data-pits={battle?.pits.length} data-early={battle?.tally.early}
     data-step={lesson ? step : undefined} data-panel={house || wall ? '' : undefined} data-folded={folded || undefined} onKeyDown={onKeyDown} onContextMenu={e => e.preventDefault()}
     onClick={e => { if (e.detail > 0 && (e.target as HTMLElement).closest('button, .hr-crystal') && !quiet) canvasRef.current?.focus({ preventScroll: true }) }}>
     <canvas ref={canvasRef} key={place + session} className="hr-field" tabIndex={0} aria-label={L(TEXT.field)} data-holding={tool ? '' : undefined}
@@ -838,13 +897,14 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
 
     {ui && !quiet && <div className="hr-bottom">
       {toast && <div className="hr-toast" key={toast.id} role="status">{toast.text}</div>}
-      {aim && tool && <div className="hr-aim" data-tone={aim.tone} role="status">{tool.do === 'order' || tool.do === 'flag' ? <i className="hr-face hr-emblem" style={{ '--tint': tool.do === 'flag' ? '#a9f0ff' : COMMAND_PLANS[tool.command].tint } as CSSProperties}><Glyph name={tool.do === 'flag' ? 'pennant' : tool.command} size={28} /></i>
+      {aim && tool && <div className="hr-aim" data-tone={aim.tone} role="status">{tool.do === 'order' || tool.do === 'flag' || tool.do === 'feat' ? <i className="hr-face hr-emblem" style={{ '--tint': tool.do === 'flag' ? '#a9f0ff' : tool.do === 'feat' ? ACE_PLANS[tool.kind].tint : COMMAND_PLANS[tool.command].tint } as CSSProperties}><Glyph name={tool.do === 'flag' ? 'pennant' : tool.do === 'feat' ? ACE_SIGNS[tool.kind] : tool.command} size={28} /></i>
         : <Face name={tool.do === 'build' ? tool.kind : tool.do === 'wall' ? 'wall-' + tool.wall : 'mine-' + tool.mine} />}
-        <span><strong>{L(tool.do === 'build' ? planOf(tool.kind).name : tool.do === 'wall' ? WALL_PLANS[tool.wall].name : tool.do === 'mine' ? MINE_PLANS[tool.mine].name : tool.do === 'order' ? COMMAND_PLANS[tool.command].name : TEXT.flag)}</strong>{L(aim.text)}{aim.extra && <em>{L(aim.extra)}</em>}</span>
+        <span><strong>{L(tool.do === 'build' ? planOf(tool.kind).name : tool.do === 'wall' ? WALL_PLANS[tool.wall].name : tool.do === 'mine' ? MINE_PLANS[tool.mine].name : tool.do === 'order' ? COMMAND_PLANS[tool.command].name : tool.do === 'feat' ? ACE_PLANS[tool.kind].skill : TEXT.flag)}</strong>{L(aim.text)}{aim.extra && <em>{L(aim.extra)}</em>}</span>
         {aim.set && <button type="button" className="hr-yes" data-act="place" disabled={!aim.ok} onClick={() => commit(false)}><Glyph name="check" size={20} />{L(tool.do === 'build' ? TEXT.build : TEXT.order)}</button>}
         <button type="button" className="hr-round" data-act="cancel" onClick={() => setTool(null)} aria-label={L(TEXT.cancel)} title={L(TEXT.cancel) + ' (Esc)'}><Glyph name="close" size={16} /></button></div>}
       {shownHint && <div className="hr-hint"><strong>{L(shownHint.name)}</strong>{L(shownHint.about)}{!shownHint.open && <em>{L(TEXT.locked)}</em>}{shownHint.left !== undefined && <em>{shownHint.tool.do === 'wall' ? `${ui.walls} / ${battle!.wallLimit}` : `${ui.mines} / ${battle!.mineLimit}`}</em>}</div>}
-      {about && !tool && !shownHint && <div className="hr-hint"><strong>{L(COMMAND_PLANS[about].name)}</strong>{L(COMMAND_PLANS[about].about)}</div>}
+      {battle && pick?.do === 'ace' && !tool && <AceCard battle={battle} ui={ui} kind={pick.kind} L={L} onLead={acts.lead} onFeat={k => perform(k)} onClose={() => setPick(null)} />}
+      {about && !tool && !shownHint && pick?.do !== 'ace' && <div className="hr-hint"><strong>{L(about.name)}</strong>{L(about.about)}</div>}
       <div className="hr-deck">
         <button type="button" className="hr-hero" data-auto={auto === 'all' || auto === 'hero' || undefined} data-away={ui.hero.away > 0 && !ui.hero.hp || undefined} onClick={seeHero} aria-label={`${L(TEXT.hero)} ${Math.ceil(ui.hero.hp / ui.hero.max * 100)}%`} title={L(TEXT.hero) + ' (H)'} style={{ '--hp': clamp(ui.hero.hp / ui.hero.max, 0, 1) } as CSSProperties}>
           <Face name={lookOf('hero', ui.hero.kit)} />{!ui.hero.hp && <b>{Math.ceil(ui.hero.away)}</b>}{ui.hero.busy > 0 && <small>{ui.hero.busy}</small>}</button>
@@ -852,7 +912,9 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
       </div>
     </div>}
 
-    {battle && ui && !quiet && ui.orders.length > 0 && <Orders battle={battle} ui={ui} tool={tool} point={point} L={L} onOrder={giveOrder} onHint={setAbout} />}
+    {battle && ui && !quiet && ui.orders.length > 0 && <Orders battle={battle} ui={ui} tool={tool} point={point} L={L} onOrder={giveOrder} onHint={k => setAbout(k && COMMAND_PLANS[k])} />}
+    {battle && ui && !quiet && ui.aces.length > 0 && <Aces battle={battle} ui={ui} picked={pick?.do === 'ace' ? pick.kind : undefined} tool={tool} L={L} onAce={tapAce}
+      onHint={k => setAbout(k && { name: { zh: `${UNITS[k].name.zh} · ${ACE_PLANS[k].skill.zh}`, en: `${UNITS[k].name.en} · ${ACE_PLANS[k].skill.en}` }, about: ACE_PLANS[k].about })} />}
     <div className="hr-side" hidden={quiet || !ui}>
       <div className="hr-looks">
         <AutoButton mode={auto} open={pick?.do === 'auto'} L={L} onClick={openAuto} />
@@ -899,12 +961,14 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
         <small className="hr-brow">{level ? `${L(SAY.level(level))} · ${L(TIERS[def.tier].name)}` : L(TEXT.free)}</small>
         <h2>{L(def.title)}</h2>
         {lesson ? <p className="hr-lead">{L(lesson.aim)}</p> : def.endless ? <p className="hr-lead">{L(TEXT.freeAbout)}</p> : null}
+        {level && <GradePicker grade={grade} marks={marksOf(records, level)} raids={forays(def) > 0} locale={locale} onPick={g => { setGrade(g); writePrefs({ grade: g }) }} />}
         {!level && <label className="hr-pick">{L(TEXT.pick)}<select value={field} onChange={e => { const f = Number(e.target.value); setField(f); writePrefs({ field: f }) }}>{FIELDS.map((f, i) => <option key={f.zh} value={i + 1}>{L(f)}</option>)}</select></label>}
         <dl className="hr-brief">
           {!def.endless && <div><dt><Glyph name="clock" size={16} />{L(TEXT.time)}</dt><dd>{L(TEXT.about)} {def.tier ? TIERS[def.tier].minutes : Math.round(lasts(def) / 60)} {L(TEXT.minutes)}</dd></div>}
           {!def.endless && <div><dt><Glyph name="horde" size={16} />{L(TEXT.foes)}</dt><dd>{headcount(def).toLocaleString('en')}</dd></div>}
           {!def.endless && <div><dt><Glyph name="flag" size={16} />{L(TEXT.wave)}</dt><dd>{total}</dd></div>}
-          <div><dt><Glyph name="star" size={16} />{L(TEXT.best)}</dt><dd>{def.endless ? (record ? L(SAY.wave(record.wave)) : '—') : <Stars n={record?.stars ?? 0} />}</dd></div>
+          {!def.endless && forays(def) > 0 && <div><dt><Glyph name="bolt" size={16} />{L(TEXT.raids)}</dt><dd>{forays(def)}</dd></div>}
+          {def.endless && <div><dt><Glyph name="star" size={16} />{L(TEXT.best)}</dt><dd>{record ? L(SAY.wave(record.wave)) : '—'}</dd></div>}
         </dl>
         <div className="hr-roster" aria-label={L(TEXT.roster)}>{roster.map(([k]) => <button key={k} type="button" title={`${L(UNITS[k].name)} · ${L(COUNTER[k])}`} aria-label={L(UNITS[k].name)} onClick={() => say(`${L(UNITS[k].name)}${zh ? '：' : ': '}${L(UNITS[k].about)}`, true)}><Face name={k} /></button>)}</div>
         {toast && <p className="hr-note" role="status">{toast.text}</p>}
@@ -913,7 +977,7 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
         <Help L={L} />
       </>}
       {overlay === 'pause' && <>
-        <small className="hr-brow">{L(def.title)}</small><h2>{L(TEXT.paused)}</h2>
+        <small className="hr-brow">{L(def.title)}{rank}</small><h2>{L(TEXT.paused)}</h2>
         {run && <>
           <dl className="hr-brief">
             <div><dt>{L(TEXT.wave)}</dt><dd>{battle.wave}{!def.loop && ' / ' + total}</dd></div>
@@ -935,15 +999,15 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
         <Help L={L} open={!run} />
       </>}
       {(overlay === 'won' || overlay === 'lost') && <>
-        <small className="hr-brow">{L(def.title)}</small><h2 data-tone={overlay}>{L(overlay === 'won' ? TEXT.won : def.endless ? TEXT.endlessOver : TEXT.lost)}</h2>
-        {overlay === 'won' && !def.endless && <Stars n={battle.stars} big />}
+        <small className="hr-brow">{L(def.title)}{rank}</small><h2 data-tone={overlay}>{L(overlay === 'won' ? TEXT.won : def.endless ? TEXT.endlessOver : TEXT.lost)}</h2>
+        {overlay === 'won' && !def.endless && <Stars n={battle.stars} grade={def.grade} locale={locale} big />}
         {def.endless && best && <p className="hr-lead">{L(TEXT.best)} · {L(SAY.wave(battle.wave))}</p>}
         <dl className="hr-brief">
           {overlay === 'lost' && (run ? <div><dt>{zh ? '已守住' : 'Cleared'}</dt><dd>{battle.cleared}{!def.loop && ' / ' + total}</dd></div>
             : <div><dt>{L(TEXT.heldTo)}</dt><dd>{battle.wave}{def.endless ? '' : ` / ${total}`}</dd></div>)}
           <div><dt>{L(TEXT.slain)}</dt><dd>{battle.tally.slain.toLocaleString('en')}</dd></div>
           <div><dt>{L(TEXT.slainBy)}</dt><dd>{sources ? <>{(sources.troops ?? 0).toLocaleString('en')} / {TOWERS.reduce((n, kind) => n + (sources[kind] ?? 0), 0).toLocaleString('en')}</> : <>{battle.tally.byTroops.toLocaleString('en')} / {battle.tally.byTowers.toLocaleString('en')}</>}</dd></div>
-          {sources && <div><dt>{zh ? '英雄 / 地雷 / 核心' : 'Hero / mines / core'}</dt><dd>{['hero', 'mines', 'core'].map(k => (sources[k] ?? 0).toLocaleString('en')).join(' / ')}</dd></div>}
+          {sources && <div><dt>{zh ? '英雄 / 地雷 / 陷阱 / 核心' : 'Hero / mines / pits / core'}</dt><dd>{['hero', 'mines', 'pits', 'core'].map(k => (sources[k] ?? 0).toLocaleString('en')).join(' / ')}</dd></div>}
           <div><dt>{L(TEXT.trained)}</dt><dd>{battle.tally.trained.toLocaleString('en')}</dd></div>
           <div><dt>{L(TEXT.peak)}</dt><dd>{battle.tally.most.toLocaleString('en')}</dd></div>
           <div><dt>{L(TEXT.time)}</dt><dd>{clock(battle.clock)}</dd></div>
@@ -961,7 +1025,8 @@ export default function HordeRush({ locale, level, onComplete, nextHref, adventu
           : <><button className="hr-main" data-act="restart" onClick={restart}>{def.loop ? zh ? '原图再战' : 'Retry this map' : L(TEXT.replay)}</button>
             <button data-act="exit" onClick={adventure.onExit}>{def.loop ? zh ? '返回主菜单' : 'Main menu' : zh ? '返回大地图' : 'Campaign map'}</button></>}
         </div> : <div className="hr-choices">{overlay === 'won' && level ? <a className="hr-main" href={nextHref ?? '#minigames'}>{L(nextHref ? TEXT.next : TEXT.all)}</a> : null}
-          <button type="button" className={overlay === 'won' && level ? '' : 'hr-main'} data-act="restart" onClick={restart}>{L(TEXT.replay)}</button></div>}
+          <button type="button" className={overlay === 'won' && level ? '' : 'hr-main'} data-act="restart" onClick={restart}>{L(TEXT.replay)}</button>
+          {overlay === 'won' && level && grade < 2 ? <button type="button" data-act="harder" onClick={() => { const next = (grade + 1) as Grade; setGrade(next); writePrefs({ grade: next }); setOverlay('start') }}>{L(SAY.harder(GRADES[grade + 1].name))}</button> : null}</div>}
       </>}
       {run && (overlay === 'pause' || ended(ui)) && <p className="hr-command">{run.tracker.autoUsed ? zh ? '使用过托管' : 'Assisted' : zh ? '手动指挥' : 'Manual'}
         {run.tracker.goldUsed && (zh ? ' · 隐藏金币已领取，后续战斗不计成就与纪录' : ' · Hidden gold claimed. Further combat is unranked.')}</p>}
@@ -973,9 +1038,6 @@ const ended = (ui: Ui) => ui.phase === 'won' || ui.phase === 'lost'
 /** A point of the screen in the field's own pixels, also when the stage lies on its side. */
 function local(el: Element, e: { clientX: number; clientY: number }) { const r = gameRect(el), p = gamePoint(el, e.clientX, e.clientY); return { x: p.x - r.left, y: p.y - r.top } }
 
-function Stars({ n, big = false }: { n: number; big?: boolean }) {
-  return <span className={big ? 'hr-stars hr-stars-big' : 'hr-stars'} role="img" aria-label={`${n} / 3`}>{[1, 2, 3].map(i => <i key={i} data-on={i <= n || undefined}><Glyph name="star" size={big ? 44 : 17} fill={i <= n} /></i>)}</span>
-}
 function Help({ L, open = false }: { L(t: Text): string; open?: boolean }) {
   return <details className="hr-help" open={open}><summary><Glyph name="help" size={16} />{L(TEXT.how)}</summary>
     <ul>{HOW.map(t => <li key={t.zh}>{L(t)}</li>)}<li className="hr-fingers">{L(FINGERS)}</li></ul>

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-38",
+  "game": "kingdom-towers",
+  "order": 38,
+  "scenario": 38,
+  "title": {
+    "zh": "地下 · 紫晶矿道",
+    "en": "Crystal Deeps · Amethyst Tunnels"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-37",
+  "game": "kingdom-towers",
+  "order": 37,
+  "scenario": 37,
+  "title": {
+    "zh": "地下 · 萤石洞口",
+    "en": "Crystal Deeps · Glowstone Mouth"
+  }
+}

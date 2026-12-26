@@ -4,7 +4,8 @@ import * as THREE from 'three'
 import { ENEMIES } from './enemies'
 import { ELEMENT_COLORS, samplePath, type Enemy, type Engine, type GameEvent, type PadState, type Projectile, type Tower } from './engine'
 import { ActSigns, type ActEvent } from './actSigns'
-import { AimView, type AimShape } from './aimView'
+import { AimView } from './aimView'
+import type { BattleView, Pick, Selection } from './battleView'
 import { AirDrops } from './airdrop'
 import { Ambience } from './ambience'
 import { lordAction, lordForm, lordMatrix } from './lordRig'
@@ -26,7 +27,8 @@ import { HERO_SKILLS } from './hero'
 import { laid } from './laid'
 import { distanceToPaths, PAD_RADIUS, ROAD_HALF } from './maps'
 import { fallbackGeometry, ModelLibrary, type Shapes } from './models'
-import { BossEntrance, Footprints, HeroStride, strangeTree } from './motion'
+import { BossEntrance, Footprints, HeroStride } from './motion'
+import { strangeTree } from './orchard'
 import { equippedRewards, type Reward } from './rewards'
 import { planRoads, type RoadLayout } from './roads'
 import { RoadView } from './roadview'
@@ -155,31 +157,9 @@ interface LastUnit {
   model: string; x: number; z: number; heading: number; scale: number; tint?: string
   walk: number; amp: number; face: number; hp: number; react: number; how: Reaction
 }
-interface UnitGhost { model: string; x: number; z: number; heading: number; scale: number; tint?: string; t: number; dur: number; side: number; fell: boolean }
+interface UnitGhost { model: string; x: number; z: number; heading: number; scale: number; tint?: string; t: number }
 
-export interface Pick {
-  ground: Point | null
-  castle: boolean
-  pad: number
-  tower: Tower | null
-  hero: boolean
-  enemy: number
-  /** A tree, rock or crystal the hero can harvest, or -1. */
-  node: number
-  /** A place of the map's wonder, or -1. */
-  wonder: number
-}
-export interface Selection {
-  pad?: number
-  tower?: Tower | null
-  range?: { x: number; z: number; r: number; color?: string } | null
-  rally?: Point | null
-  cursor?: AimShape | null
-  /** A place of the map's wonder and the act whose reach to show; the first one that has any when left out. */
-  wonder?: { spot: number; act?: number } | null
-}
-
-export class HeroTowersRenderer {
+export class HeroTowersRenderer implements BattleView {
   readonly renderer: THREE.WebGLRenderer
   readonly scene = new THREE.Scene()
   readonly camera = new THREE.PerspectiveCamera(42, 1, .5, 220)
@@ -405,7 +385,7 @@ export class HeroTowersRenderer {
     this.signs = new ActSigns(engine, this.dynamic, this.fx)
     this.rivals = new RivalVfx(this.fx, this.dynamic, mixColor(palette.road, palette.ground[1], .35))
     this.tricks = new TrickVfx(engine, this.fx, this.dynamic, { figure: (model, joint, clear) => this.figure(model, joint, clear), shape: this.shapeOf, shake: power => this.shake(power) })
-    this.fallen = new Fallen(this.fx, this.dynamic, power => this.shake(power))
+    this.fallen = new Fallen(this.fx, this.dynamic, power => this.shake(power), trace => this.lib.get('remains', trace).solid, p => this.scenery.splashAt(p), (p, r) => this.scenery.offWalls(this.offPads(p, r), r))
     this.crow = new ScoutCrow(parts, this.dynamic)
     this.arts = new HeroArtsView(engine, { ...parts, double: this.solidDouble, body: id => {
       const l = this.lastEnemies.get(id)
@@ -907,14 +887,14 @@ export class HeroTowersRenderer {
     this.enemyBatches.set(name + ':wingR', new JointBatch(right, look, this.dynamic, room))
     this.enemyBatches.set(name + ':wingL', new JointBatch(right.map(g => g && mirrorX(g)), look, this.dynamic, room))
   }
-  /** Both wings of the body in _m, in the colour in _c, raised by this angle. */
-  private drawWings(name: string, model: string, angle: number) {
-    const mount = WING_MOUNT[model], right = this.enemyBatches.get(name + ':wingR')
-    if (!mount || !right) return
+  /** Both wings of the body in _m, in the colour in _c, raised by this angle; those of the dead are grey. */
+  private drawWings(name: string, model: string, angle: number, grey = false) {
+    const mount = WING_MOUNT[model], right = this.enemyBatches.get(name + ':wingR'), left = this.enemyBatches.get(name + ':wingL')
+    if (!mount || !right || !left) return
     _m2.compose(_v.set(mount[0], mount[1], mount[2]), _q.setFromAxisAngle(_v2.set(0, 0, 1), angle), _s.set(1, 1, 1))
-    right.push(_m3.multiplyMatrices(_m, _m2), _c)
+    ;(grey ? right.ashes : right).push(_m3.multiplyMatrices(_m, _m2), _c)
     _m2.compose(_v.set(-mount[0], mount[1], mount[2]), _q.setFromAxisAngle(_v2.set(0, 0, 1), -angle), _s.set(1, 1, 1))
-    this.enemyBatches.get(name + ':wingL')!.push(_m3.multiplyMatrices(_m, _m2), _c)
+    ;(grey ? left.ashes : left).push(_m3.multiplyMatrices(_m, _m2), _c)
   }
   /** One of the figures a model turns into, or its body when `joint` is ''; `clear` for one the eye goes through. */
   private figure(model: string, joint: string, clear = false): JointBatch {
@@ -1904,7 +1884,7 @@ export class HeroTowersRenderer {
           this.shake(.12)
           break
         case 'unitDeath':
-          // The soldier topples (see drawUnits); bits of armour fly and a small wisp rises.
+          // The soldier topples (see buryOwn); bits of armour fly and a small wisp rises.
           this.unitDeaths.push({ x: ev.x, z: ev.z })
           fx.burst(ev.x, .7, ev.z, '#c9d3e0', 6, 2.6, { size: .13, additive: false, gravity: 9, life: .55 })
           fx.particle({ x: ev.x, y: .8, z: ev.z, vy: 1.1, life: .9, size: .5, endSize: .1, color: '#cfe8ff', gravity: 0, alpha: .6 })
@@ -2462,7 +2442,7 @@ export class HeroTowersRenderer {
   }
 
   private rigs = new Map<string, Array<{ joint: string; batch: JointBatch }>>()
-  private drawLord(model: string, pose: LordPose, fold = 0) {
+  private drawLord(model: string, pose: LordPose, fold = 0, grey = false) {
     let rig = this.rigs.get(model)
     if (!rig) {
       rig = this.lib.joints(model).map(joint => {
@@ -2475,7 +2455,7 @@ export class HeroTowersRenderer {
     }
     for (const { joint, batch } of rig) {
       lordMatrix(_m2, model, joint, pose, fold)
-      batch.push(_m3.multiplyMatrices(_m, _m2), _c)
+      ;(grey ? batch.ashes : batch).push(_m3.multiplyMatrices(_m, _m2), _c)
     }
   }
 
@@ -2484,6 +2464,8 @@ export class HeroTowersRenderer {
     this.rivals.begin(this.simStep)
     this.tricks.begin(this.simStep)
     for (const b of this.enemyBatches.values()) b.begin()
+    // The player's fallen are drawn together with the foes'.
+    for (const b of this.unitBatches.values()) b.begin()
     this.shadows.begin()
     this.shields.begin()
     this.guardRings.begin()
@@ -2827,19 +2809,18 @@ export class HeroTowersRenderer {
         lord: last.lord, pose: last.pose, model: last.model, joint: AFOOT.has(last.joint) ? '' : last.joint, x: last.x, y: last.y, z: last.z, heading: last.heading, scale: last.scale,
         flying: last.flying, tint: last.tint, body: last.body, style: kill < 0 ? 'sink' : deathStyleOf(last.model, last.flying, last.boss),
         blow: kill < 0 ? NO_BLOW : this.kills.splice(kill, 1)[0].blow, char: last.burn, cold: last.chill,
-        h: Math.max(.2, last.h), thick: Math.min(foot[0], foot[1]) * last.scale * .3, light: last.light,
+        h: Math.max(.2, last.h), thick: Math.min(foot[0], foot[1]) * last.scale * .3, long: Math.max(foot[0], foot[1]) * last.scale, light: last.light,
       })
     }
     this.kills.length = 0
-    this.fallen.draw(dt, (b, matrix, color, wings) => {
+    this.buryOwn()
+    this.fallen.draw(dt, (b, matrix, color, wings, grey) => {
       _m.copy(matrix)
       _c.copy(color)
-      if (b.lord && b.pose) this.drawLord(b.lord, b.pose)
-      else if (b.joint) this.figure(b.model, b.joint).push(_m, _c)
-      else {
-        this.enemyBatch(b.model, b.body).push(_m, _c)
-        if (b.flying) this.drawWings(batchName(b.model, b.body), b.model, wings)
-      }
+      if (b.lord && b.pose) { this.drawLord(b.lord, b.pose, 0, grey); return }
+      const batch = b.own ? this.unitBatch(b.model) : b.joint ? this.figure(b.model, b.joint) : this.enemyBatch(b.model, b.body)
+      ;(grey ? batch.ashes : batch).push(_m, _c)
+      if (b.flying && !b.joint) this.drawWings(batchName(b.model, b.body), b.model, wings, grey)
     }, enemyTint)
     this.chutes ??= new JointBatch(this.lib.has('parachute') ? [this.lib.get('parachute').solid, this.lib.get('parachute').glow]
       : [new THREE.SphereGeometry(.75, 8, 3, 0, Math.PI * 2, 0, 1.2).translate(0, .7, 0), null], [this.solidDouble, this.glow], this.dynamic, 24)
@@ -2929,8 +2910,42 @@ export class HeroTowersRenderer {
     }
   }
 
+  /** The nearest place where something with this radius lies beside the footings of the towers instead of sticking out of one. */
+  private offPads(p: Point, r: number): Point {
+    let { x, z } = p
+    for (const [i, pad] of this.engine.level.map.pads.entries()) {
+      if (this.engine.padState[i] === 'hidden' || this.engine.padState[i] === 'gone') continue
+      const dx = x - pad.x, dz = z - pad.z, d = Math.hypot(dx, dz) || .01, least = PAD_RADIUS * (this.padWide[i] ?? 1) + .15 + r
+      if (d < least) { x = pad.x + dx / d * least; z = pad.z + dz / d * least }
+    }
+    return { x, z }
+  }
+  /** The player's soldiers who fell in battle go down like everybody else. */
+  private buryOwn() {
+    if (!this.unitDeaths.length) return
+    const here = new Set<number>()
+    for (const u of this.engine.units) if (!u.dead) here.add(u.id)
+    for (const r of this.engine.runners) here.add(r.id)
+    for (const [id, last] of this.lastUnits) {
+      // A rat that went off left nothing behind.
+      if (here.has(id) || last.model === 'bombrat') continue
+      const death = this.unitDeaths.findIndex(p => Math.hypot(p.x - last.x, p.z - last.z) < 1)
+      if (death < 0) continue
+      this.unitDeaths.splice(death, 1)
+      this.lastUnits.delete(id)
+      let tall = this.unitTall.get(last.model)
+      if (!tall) this.unitTall.set(last.model, tall = Math.max(.3, extentOf(this.lib, last.model).h) || 1)
+      const foot = this.footprints.get(last.model) ?? [.8, .8]
+      this.fallen.add({
+        own: true, model: last.model, joint: '', x: last.x, y: 0, z: last.z, heading: last.heading, scale: last.scale, flying: false, tint: last.tint, body: null,
+        style: deathStyleOf(last.model, false, false), blow: NO_BLOW, char: false, cold: false,
+        h: tall * last.scale, thick: Math.min(foot[0], foot[1]) * last.scale * .3, long: Math.max(foot[0], foot[1]) * last.scale, light: 1,
+      })
+    }
+  }
+  private readonly unitTall = new Map<string, number>()
+
   private drawUnits(dt: number) {
-    for (const b of this.unitBatches.values()) b.begin()
     this.arts.beginAllies()
     const seen = new Set<number>()
     for (const u of this.engine.units) {
@@ -2988,29 +3003,18 @@ export class HeroTowersRenderer {
         this.fx.particle({ x: r.x, y: .1, z: r.z, vy: .5, life: .5, size: .22, endSize: .55, color: '#a99a7c', alpha: .4, gravity: 0 }, false)
       }
     }
-    // Soldiers that fall in battle topple over; those dismissed or timed out shrink away.
+    // Those dismissed or timed out shrink away.
     for (const [id, last] of this.lastUnits) {
       if (seen.has(id)) continue
       this.lastUnits.delete(id)
-      // A rat that went off left nothing behind.
-      if (last.model === 'bombrat') continue
-      const death = this.unitDeaths.findIndex(p => Math.hypot(p.x - last.x, p.z - last.z) < 1)
-      if (death >= 0) this.unitDeaths.splice(death, 1)
-      this.unitGhosts.push({ model: last.model, x: last.x, z: last.z, heading: last.heading, scale: last.scale, tint: last.tint, t: 0, dur: death >= 0 ? .75 : .35, side: Math.random() < .5 ? -1 : 1, fell: death >= 0 })
+      if (last.model !== 'bombrat') this.unitGhosts.push({ model: last.model, x: last.x, z: last.z, heading: last.heading, scale: last.scale, tint: last.tint, t: 0 })
     }
     this.unitDeaths.length = 0
     for (let i = 0; i < this.unitGhosts.length; i++) {
-      const g = this.unitGhosts[i]
+      const g = this.unitGhosts[i], k = g.t / .35
       g.t += dt
-      if (g.t > g.dur) { this.unitGhosts.splice(i--, 1); continue }
-      const k = g.t / g.dur
-      if (g.fell) {
-        const fall = Math.min(1, (k / .45) ** 2)
-        _eFall.set(-fall * .35, g.heading, g.side * fall * 1.4)
-        _m.compose(_v.set(g.x, -Math.max(0, k - .6) / .4 * .4 * g.scale, g.z), _q.setFromEuler(_eFall), _s.setScalar(g.scale))
-      } else {
-        _m.compose(_v.set(g.x, -k * .2, g.z), _q.setFromEuler(_eFall.set(0, g.heading, 0)), _s.setScalar(g.scale * (1 - k * .8)))
-      }
+      if (k > 1) { this.unitGhosts.splice(i--, 1); continue }
+      _m.compose(_v.set(g.x, -k * .2, g.z), _q.setFromEuler(_eFall.set(0, g.heading, 0)), _s.setScalar(g.scale * (1 - k * .8)))
       this.unitBatch(g.model).push(_m, _c.set(g.tint ?? '#ffffff').multiplyScalar(1 - k * .55))
     }
     // Bomber balloons drift over the map.

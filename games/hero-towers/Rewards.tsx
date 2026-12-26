@@ -3,14 +3,14 @@ import type { Locale } from '../../src/shared/types'
 import { playGameSound } from '../../src/web/challengeSound'
 import { ACHIEVEMENTS, progress, type Journal } from '../../src/web/minigames/hero-towers/achievements'
 import { REWARDS, rewardSlot, REWARD_BY_ID, changeWardrobe, readWardrobe, isLegendary, SKIN_THEMES, skinTheme, type Reward, type RewardKind, type Wardrobe } from '../../src/web/minigames/hero-towers/rewards'
-import { HERO_WEAPONS } from '../../src/web/minigames/hero-towers/heroArmory'
+import { HERO_WEAPONS } from '../../src/web/minigames/hero-towers/heroWeapons'
 import { TOWER_WEAPONS } from '../../src/web/minigames/hero-towers/towerArmory'
 import { HEROES } from '../../src/web/minigames/hero-towers/hero'
 import { TOWERS } from '../../src/web/minigames/hero-towers/towers'
 import { towerUnlockLevel } from '../../src/web/minigames/hero-towers/levels'
 import { readCleared } from '../../src/web/minigames/hero-towers/ratings'
 import { GameIcon } from '../../src/web/minigames/hero-towers/icons'
-import { RewardPreview } from './RewardPreview'
+import { useEdition } from './edition'
 import './rewards.css'
 
 const grants = new Map(ACHIEVEMENTS.map(a => [a.id,a]))
@@ -153,6 +153,7 @@ export function RewardDetail({closet,item}:{closet:Closet;item:Reward}) {
   const {state,locale,journal,change,show,warning} = closet
   const zh = locale === 'zh'
   const ref = useRef<HTMLDialogElement>(null)
+  const { RewardPreview: Preview } = useEdition()
   const a = grants.get(item.id)!
   const unlocked = isOpen(journal,a.id)
   const active = state.equipped.map(id => REWARD_BY_ID.get(id)!).find(r=>rewardSlot(r)===rewardSlot(item))
@@ -177,7 +178,7 @@ export function RewardDetail({closet,item}:{closet:Closet;item:Reward}) {
     onClick={e=>{if(e.target===e.currentTarget) close()}}>
     <div className="reward-inside">
       <button type="button" autoFocus className="reward-close" onClick={close} aria-label={zh?'关闭':'Close'}>×</button>
-      <RewardPreview item={item} zh={zh}/>
+      <Preview item={item} zh={zh}/>
       <div className="reward-copy">
         <div className="reward-label">{isLegendary(item) && <b>{zh?'传奇':'Legendary'}</b>}{category[locale][item.kind]}{target}</div>
         <h2 id="reward-title">{item.name[locale]}</h2>

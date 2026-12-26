@@ -65,7 +65,7 @@ test('the battle can be watched from four views, and the drone flies its round a
   const way = game.getByRole('progressbar', { name: '航程' }), before = await clock(game)
   await expect(way).toBeVisible()
   await expect(game.locator('.sc-told')).toContainText('我方基地')
-  await expect(game.locator('.sc-dock')).toBeHidden(); await expect(game.locator('.sc-top')).toBeHidden()
+  for (const layer of ['.sc-dock', '.sc-top', '.sc-floats']) await expect(game.locator(layer)).toBeHidden({ timeout: 20_000 })
   await game.getByRole('button', { name: '飞快点' }).click(); await game.getByRole('button', { name: '飞快点' }).click()
   await expect.poll(async () => Number(await way.getAttribute('aria-valuenow')), { timeout: 60_000 }).toBeGreaterThan(2)
   // The battle goes on below, and Escape brings the player back to where they were.
@@ -367,6 +367,8 @@ test('a lesson opens with its own hints and only what it is about', async ({ pag
 // Six maps and seven skies, each with its own ground, sky and effects: whatever the graphics card refuses ends up in the console.
 for (const [name, levels] of [['dune, reef and rift', { 31: '星尘暴', 23: '陨石带', 27: '耀斑', 35: '濒死恒星' }], ['port, ice and grove', { 12: '古迹苏醒', 24: '离子雷暴', 34: '空投航线' }]] as const) {
   test('every land and its weather can be drawn: ' + name, async ({ page }) => {
+    // Every level is loaded and drawn without a graphics card: about 45 seconds each on a busy machine.
+    test.setTimeout(75_000 * Object.keys(levels).length)
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     page.on('console', message => { if (message.type() === 'error' && message.text().includes('THREE')) errors.push(message.text()) })

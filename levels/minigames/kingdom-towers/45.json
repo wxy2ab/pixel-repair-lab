@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-45",
+  "game": "kingdom-towers",
+  "order": 45,
+  "scenario": 45,
+  "title": {
+    "zh": "凤凰 · 硫磺泉",
+    "en": "Phoenix Peak · Sulfur Springs"
+  }
+}

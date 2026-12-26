@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-guardian-22",
+  "game": "kingdom-guardian",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "冰桥对垒",
+    "en": "Standoff at the Ice Bridges"
+  }
+}

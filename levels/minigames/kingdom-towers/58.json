@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-58",
+  "game": "kingdom-towers",
+  "order": 58,
+  "scenario": 58,
+  "title": {
+    "zh": "妖狐 · 月下广场",
+    "en": "Foxfire Maples · Moonlit Plaza"
+  }
+}

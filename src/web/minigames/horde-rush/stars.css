@@ -1,0 +1,47 @@
+/* The stars of the three difficulties and the buttons that choose one. Everything is as big as the letters around it. */
+.hr-stars { position: relative; display: inline-flex; align-items: center; gap: .1em; font-size: 17px; line-height: 1; vertical-align: -.16em; }
+.hr-stars > i, .hr-star { flex: none; display: inline-block; width: 1.12em; height: 1.12em; background: center / contain no-repeat; }
+.hr-star { vertical-align: -.2em; }
+
+/* Just won: they land one after the other. */
+.hr-stars[data-big] { gap: 0; margin: 4px 0; font-size: 58px; filter: drop-shadow(0 4px 3px #0006); }
+.hr-stars[data-big] > i { position: relative; }
+.hr-stars[data-big] > i:not([data-look='-1']) { animation: hr-star-land .55s cubic-bezier(.3, 1.7, .5, 1) calc(var(--i) * .2s + .1s) backwards; }
+.hr-stars[data-big] > i:nth-last-child(2) { margin-top: -.24em; }
+.hr-stars[data-big='1']::before { content: ''; position: absolute; inset: -.5em -.7em; border-radius: 50%; background: radial-gradient(closest-side, #e6d6ff42, #4a9cf226 55%, transparent); animation: hr-star-glow 3.4s ease-in-out infinite alternate; }
+
+/* The third difficulty: the stars lie on velvet, below a crown, in a slowly turning beam. */
+.hr-stars[data-big='2'] { gap: .06em; margin: .94em 0 .65em; font-size: min(62px, 15cqw); }
+.hr-stars[data-big='2'] > i:nth-last-child(2) { margin-top: -.06em; font-size: 1.12em; }
+.hr-regalia, .hr-regalia > b { position: absolute; pointer-events: none; }
+.hr-regalia { inset: 0; }
+.hr-beams { left: 50%; top: 50%; width: 7.4em; aspect-ratio: 1; margin: -3.7em; border-radius: 50%; background: repeating-conic-gradient(#ffdf8630 0 7deg, #ffdf8600 11deg 19deg, #ffdf8630 24deg); -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 96%); mask: radial-gradient(closest-side, #000 30%, transparent 96%); animation: hr-star-turn 46s linear infinite; }
+.hr-plaque { left: 50%; top: 50%; width: 6.32em; aspect-ratio: 420 / 192; margin: -1.565em 0 0 -3.16em; background: center / contain no-repeat; animation: hr-star-rise .5s ease-out backwards; }
+.hr-glint { width: 18px; height: 18px; background: center / contain no-repeat; opacity: 0; animation: hr-star-glint 3.6s ease-in-out infinite; }
+.hr-glint:nth-child(3) { left: -52px; top: -34px; } .hr-glint:nth-child(4) { right: -46px; top: -10px; width: 13px; height: 13px; animation-delay: .7s; }
+.hr-glint:nth-child(5) { left: 40%; top: -58px; width: 12px; height: 12px; animation-delay: 1.3s; } .hr-glint:nth-child(6) { right: 6%; bottom: -26px; animation-delay: 1.9s; }
+.hr-glint:nth-child(7) { left: 2%; bottom: -30px; width: 12px; height: 12px; animation-delay: 2.5s; } .hr-glint:nth-child(8) { right: -78px; bottom: 14px; width: 14px; height: 14px; animation-delay: 3s; }
+@keyframes hr-star-land { from { transform: scale(0) rotate(-60deg); } }
+@keyframes hr-star-glow { from { opacity: .55; } }
+@keyframes hr-star-turn { to { transform: rotate(1turn); } }
+@keyframes hr-star-rise { from { opacity: 0; transform: scale(.8); } }
+@keyframes hr-star-glint { 0%, 34%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 14% { opacity: 1; transform: scale(1) rotate(45deg); } }
+
+.hr-grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 430px; }
+.hr-grades > button[data-grade] { position: relative; display: grid; justify-items: center; gap: 3px; min-height: 58px; padding: 8px 6px 7px; border: 2px solid #ffffff30; border-radius: 14px; background: #0b1429a8; color: #dce5fb; font: inherit; cursor: pointer; }
+.hr-grades > button[data-grade]:hover { border-color: #ffffff70; }
+.hr-grades strong { font-size: 16px; font-weight: 900; line-height: 1.2; }
+.hr-grades p { grid-column: 1 / -1; margin: 0; min-height: 1.4em; font-size: 13.5px; line-height: 1.4; text-align: center; text-wrap: balance; }
+.hr-grades > button[aria-pressed=true] { color: #fff; box-shadow: 0 0 0 3px #ffffff24; }
+.hr-grades > button[data-grade='0'][aria-pressed=true] { border-color: #ffc94d; background: linear-gradient(#6b4a14, #3c2a10); }
+.hr-grades > button[data-grade='1'][aria-pressed=true] { border-color: transparent; background: linear-gradient(#2c4a86, #35276a) padding-box, linear-gradient(100deg, #e8486b, #f7a63b 26%, #35b5a2 50%, #4a9cf2 74%, #9a6cf0) border-box; }
+.hr-grades > button[data-grade='2'][aria-pressed=true] { border-color: transparent; background: radial-gradient(circle at 50% 0, #7a43c4, #2a1058 78%) padding-box, linear-gradient(120deg, #fff3b8, #c98622 32%, #ffdf86 55%, #a35f12 78%, #ffe9a6) border-box; }
+
+/* A phone held sideways has no height to spare. */
+@container horde-rush (max-height: 460px) {
+  .hr-stars[data-big] { margin: 0; font-size: 42px; }
+  .hr-stars[data-big='2'] { margin: .9em 0 .6em; font-size: 44px; }
+  .hr-grades { gap: 5px 8px; max-width: 520px; }
+  .hr-grades > button[data-grade] { grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; min-height: 40px; padding: 4px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .hr-stars *, .hr-stars::before { animation: none !important; } .hr-glint { opacity: .8; } }
