@@ -78,7 +78,10 @@ test('a battle that is lost says why, and nothing is written down for it', async
   expect(bad).toEqual([])
 })
 
-test('another language, a battle put away and the whole progress survive the end of the program', async ({ page, context }) => {
+test('another language, a battle put away and the whole progress survive the end of the program', async ({ playwright, channel, launchOptions, viewport }) => {
+  // The profile lies on the disk, as every player has it, and the whole browser is closed in between.
+  const program = () => playwright.chromium.launchPersistentContext(test.info().outputPath('profile'), { channel, ...launchOptions, viewport, offline: true })
+  const first = await program(), page = first.pages()[0]
   const bad = await start(page, '', everything(7), { tale: { ...told.tale, scenes: ['prologue', 'open-human'] } }), hall = page.getByTestId('interstellar-hall'), game = page.getByTestId('interstellar')
   await hall.getByRole('button', { name: 'English' }).click(); await expect(hall.locator('.fl-main')).toContainText('On with the campaign')
   await page.goto(page.url().split('#')[0] + '#map/8'); await page.getByTestId('interstellar-map').getByRole('button', { name: 'To battle' }).click()
@@ -88,7 +91,7 @@ test('another language, a battle put away and the whole progress survive the end
   await expect(game.locator('.df-slots')).toContainText('0:4'); const time = await inside(game, n => n.battle.time)
   await game.locator('.df-menu').getByRole('button', { name: 'Save and leave' }).click(); await expect(game).toHaveCount(0)
   // Closed, and opened again.
-  const file = page.url().split('#')[0]; await page.close(); const next = await context.newPage(); next.on('pageerror', error => bad.push(error.message)); await next.goto(file)
+  const file = page.url().split('#')[0]; await first.close(); const second = await program(), next = second.pages()[0]; next.on('pageerror', error => bad.push(error.message)); await next.goto(file)
   await expect(next.getByTestId('interstellar-hall').locator('.fl-main')).toContainText('Back to the battle'); await next.getByTestId('interstellar-hall').locator('.fl-main').click()
   const back = next.getByTestId('interstellar'); await expect.poll(() => back.evaluate(n => (n as Peek).battle?.time ?? 0)).toBe(time)
   await next.goto(file + '#saves'); const saves = next.getByTestId('interstellar-saves')
@@ -97,7 +100,7 @@ test('another language, a battle put away and the whole progress survive the end
   await next.evaluate(name => { for (const one of Object.keys(localStorage)) if (one.startsWith(name)) localStorage.removeItem(one) }, key); await next.reload()
   await saves.locator('textarea').fill(text); await expect(saves.locator('.fl-parcel')).toContainText('★ 21'); await saves.locator('.fl-parcel .df-go').click()
   await expect.poll(async () => Object.keys(await levels(next) ?? {}).length).toBe(7)
-  expect(bad).toEqual([])
+  await second.close(); expect(bad).toEqual([])
 })
 
 test('the archive shows its soldiers, and every page around the battles opens', async ({ page }) => {

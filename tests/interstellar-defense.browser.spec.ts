@@ -230,8 +230,7 @@ test('the aide can lead a whole battle, and the result says why it ended', async
 })
 
 test('a flight shows the field alone, and everything is back afterwards', async ({ page }) => {
-  const { game, errors } = await open(page, '?level=0'), layers = ['.df-dock', '.df-top', '.df-floats'].map(name => game.locator(name))
-  await game.getByRole('button', { name: '开战' }).click()
+  const { game, errors } = await own(page, {}), layers = ['.df-dock', '.df-top', '.df-floats'].map(name => game.locator(name))
   await page.keyboard.press('o')
   await expect(game).toHaveAttribute('data-flying', 'true')
   for (const layer of layers) await expect(layer).toBeHidden()
@@ -421,6 +420,101 @@ test('a tactic that is drawn back to its button is kept, and less motion counts 
   expect(await full()).toBe(all); await expect(game).not.toHaveAttribute('data-aiming', 'true')
   await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y - 260, { steps: 6 }); await page.mouse.up(); await drawn(game)
   expect(await full()).toBe(all - 1)
+  expect(errors).toEqual([])
+})
+
+/** What the keys, the wheel and two fingers change in a battle. */
+interface Hands extends HTMLElement {
+  session: { give: (order: object) => string | null }
+  battle: { sides: { tactics: { charge: number }[]; race: { builds: { id: string }[] } }[] }
+  view: { zoomed: number; look: (view: 'free') => void; pilot: { view: string; loose: { yaw: number } | null }; unproject: (x: number, y: number) => [number, number] }
+}
+const handsOf = <T>(game: Locator, look: (n: Hands) => T) => game.evaluate(look as (n: HTMLElement) => T)
+
+test('every key of the manual does what it says', async ({ page }) => {
+  const { game, errors } = await open(page, '?level=20'), press = async (key: string) => { await page.keyboard.press(key); await drawn(game) }
+  await game.locator('.df-go').click()
+  // The opening flight has its own view of the field.
+  await expect.poll(() => handsOf(game, n => n.view.zoomed), { timeout: 60_000 }).toBeGreaterThan(0)
+  // Two camps, or the battle is lost while the keys are tried: time would stand still without them.
+  await handsOf(game, n => { for (const { id } of n.battle.sides[0].race.builds.slice(0, 2)) n.session.give({ k: 'build', id }) })
+  await skip(game, 40); await page.waitForTimeout(3800)
+  const speed = game.getByRole('button', { name: /^战斗速度/ })
+  for (const now of ['2×', '3×', '1×']) { await press('f'); await expect(speed).toHaveText(now) }
+  const all = game.locator('.df-steward button').first()
+  await press('g'); await expect(all).toHaveAttribute('aria-pressed', 'true'); expect(await game.locator('.df-steward button[aria-pressed=true]').count()).toBe(5)
+  // Pressed again, everything is one's own once more.
+  await press('g'); await expect(game.locator('.df-steward button[aria-pressed=true]')).toHaveCount(0)
+  await press('c'); await expect(game.locator('.df-guide')).toBeVisible(); await press('Escape'); await expect(game.locator('.df-guide')).toHaveCount(0)
+  // The digits throw their tactics at the thickest crowd; whatever is thrown has to load again.
+  await press('Space'); await expect(game.locator('.df-resume')).toBeVisible()
+  const many = await handsOf(game, n => n.battle.sides[0].tactics.length); expect(many).toBeGreaterThan(1)
+  for (let k = 0; k < many; k++) {
+    await handsOf(game, n => { for (const o of n.battle.sides[0].tactics) o.charge = 1 }); await press(String(k + 1))
+    expect(await handsOf(game, n => n.battle.sides[0].tactics.findIndex(o => o.charge < 1)), `tactic ${k + 1}`).toBe(k)
+  }
+  // Nearer, further, and along the field.
+  const before = await handsOf(game, n => n.view.zoomed); await press('+'); await press('+')
+  const near = await handsOf(game, n => n.view.zoomed); expect(near).toBeGreaterThan(before)
+  const middle = () => handsOf(game, n => n.view.unproject(n.clientWidth / 2, n.clientHeight / 2)), at = await middle(); await press('ArrowRight'); expect(await middle()).not.toEqual(at)
+  await press('-'); expect(await handsOf(game, n => n.view.zoomed)).toBeLessThan(near)
+  // One view after the other, and Q and E turn the free one.
+  const seen = [] as string[]
+  for (let k = 0; k < 4; k++) { await press('v'); seen.push(await handsOf(game, n => n.view.pilot.view)) }
+  expect(seen).toEqual(['front', 'follow', 'free', 'chief'])
+  await press('v'); await press('v'); await press('v')
+  const yaw = () => handsOf(game, n => n.view.pilot.loose!.yaw), was = await yaw(); await press('e'); const turned = await yaw(); expect(turned).toBeGreaterThan(was); await press('q'); expect(await yaw()).toBeLessThan(turned)
+  // So does the right button.
+  const held = await yaw(); await page.mouse.move(600, 380); await page.mouse.down({ button: 'right' }); await page.mouse.move(760, 380, { steps: 5 }); await page.mouse.up({ button: 'right' }); expect(await yaw()).not.toBeCloseTo(held, 2)
+  expect(errors).toEqual([])
+})
+
+test('the wheel and two fingers bring the field nearer', async ({ browser }) => {
+  for (const touch of [false, true]) {
+    const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1280, height: 800 }, hasTouch: touch, isMobile: touch }), page = await context.newPage()
+    const { game, errors } = await open(page, '?level=20'), zoom = () => handsOf(game, n => n.view.zoomed)
+    await game.locator('.df-go').click(); await skip(game, 30); await page.waitForTimeout(3800)
+    const [x, y] = touch ? [195, 420] : [640, 380], before = await zoom(), had = await camps(game)
+    if (touch) {
+      const cdp = await context.newCDPSession(page), fingers = (type: 'touchStart' | 'touchMove' | 'touchEnd', apart: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: apart ? [{ x: x - apart, y, id: 0 }, { x: x + apart, y, id: 1 }] : [] })
+      await fingers('touchStart', 40); for (let apart = 50; apart <= 130; apart += 10) await fingers('touchMove', apart); await fingers('touchEnd', 0)
+      await expect.poll(zoom).toBeGreaterThan(before * 1.3); const near = await zoom()
+      await fingers('touchStart', 130); for (let apart = 120; apart >= 50; apart -= 10) await fingers('touchMove', apart); await fingers('touchEnd', 0)
+      await expect.poll(zoom).toBeLessThan(near)
+      // In a view that can be turned two fingers turn it.
+      await handsOf(game, n => n.view.look('free')); await page.waitForTimeout(1500)
+      const yaw = () => handsOf(game, n => n.view.pilot.loose!.yaw), was = await yaw(), turned = (type: 'touchStart' | 'touchMove', angle: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [0, 1].map(id => ({ x: x + 90 * Math.cos(angle + id * Math.PI), y: y + 90 * Math.sin(angle + id * Math.PI), id })) })
+      await turned('touchStart', 0); for (let k = 1; k <= 8; k++) await turned('touchMove', k * .1); await fingers('touchEnd', 0)
+      await expect.poll(async () => Math.abs(await yaw() - was)).toBeGreaterThan(.4)
+    } else {
+      await page.mouse.move(x, y); await page.mouse.wheel(0, -400); await expect.poll(zoom).toBeGreaterThan(before * 1.3); const near = await zoom()
+      await page.mouse.wheel(0, 400); await expect.poll(zoom).toBeLessThan(near)
+    }
+    // Neither has given an order: nothing is chosen, nothing is built.
+    expect(await camps(game)).toBe(had); await expect(game.locator('.df-sheet')).toHaveCount(0)
+    expect(errors).toEqual([]); await context.close()
+  }
+})
+
+test('whoever came from the hall finds the way back to the full games, and nobody else is sent there', async ({ page }) => {
+  await visit(page, ''); await expect(page.getByTestId('interstellar-hall')).toBeVisible(); await expect(page.locator('.fl-hall')).toHaveCount(0)
+  const errors = await visit(page, '', {}, {}, '?lang=en&from=minigames'), back = page.locator('.fl-hall')
+  await expect(back).toHaveText('All mini games'); await back.click()
+  await expect(page).toHaveURL(/index\.html#minigames\/full$/); await expect(page.locator(`a[href*="games/interstellar-defense/"]`).first()).toBeVisible({ timeout: 60_000 })
+  expect(errors).toEqual([])
+})
+
+test('leaving the front page gives its picture back', async ({ page }) => {
+  await page.addInitScript(() => {
+    const all: WebGL2RenderingContext[] = [], real = HTMLCanvasElement.prototype.getContext
+    Object.assign(window, { lights: () => ({ made: all.length, burning: all.filter(gl => !gl.isContextLost()).length }) })
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...of: unknown[]) { const got = (real as (...of: unknown[]) => unknown).apply(this, of); if (of[0] === 'webgl2' && got && !all.includes(got as WebGL2RenderingContext)) all.push(got as WebGL2RenderingContext); return got } as typeof real
+  })
+  const errors = await visit(page, '', won(5), { options: { v: 1, still: false, scenes: false } }), lights = () => page.evaluate(() => (window as unknown as { lights: () => { made: number; burning: number } }).lights())
+  await expect(page.locator('.fl-scene canvas')).toBeVisible({ timeout: 90_000 }); await expect.poll(async () => (await lights()).burning, { timeout: 60_000 }).toBeGreaterThan(0)
+  await page.evaluate(() => { location.hash = '#archive/honours' })
+  await expect(page.getByTestId('interstellar-hall')).toHaveCount(0); await expect(page.locator('.fl-scene canvas')).toHaveCount(0)
+  await expect.poll(async () => (await lights()).burning).toBe(0)
   expect(errors).toEqual([])
 })
 

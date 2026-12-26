@@ -6,9 +6,17 @@
 
 一共 80 个任务、240 颗星、100 项成就，外加无尽守门、自由对战、AI 观战、战术实验室、战报和回放。首页标题后面是一场正在打的真实战斗。
 
+| | |
+| --- | --- |
+| ![首页标题后面正在打的战斗](pictures/home.webp) | ![五盏灯都亮起来的星图](pictures/map.webp) |
+| ![雷达报告给出对策，点一下就换编制](pictures/radar.webp) | ![终章里跟着灯把歌接下去](pictures/finale.webp) |
+| ![成就页和值夜证](pictures/honours.webp) | ![战报：差哪颗星、兵力曲线和功臣](pictures/report.webp) |
+
+以上都是从断网版里直接截下来的。
+
 ## 开始玩
 
-**断网版**：运行 `npm run build:interstellar-defense`，双击生成的 `release/interstellar-defense/index.html`。所有画面、音乐、文字和授权都在这一个文件里，不需要服务器和网络。请用 Chrome 或 Edge。
+**断网版**：运行 `npm run build:interstellar-defense`，双击生成的 `release/interstellar-defense/index.html`。所有画面、音乐、文字和授权都在这一个文件里，不需要服务器和网络。请用 Chrome 或 Edge。文件约 17 MB，在 Apple M1 Max 上第一次打开，0.6 秒出菜单，1.5 秒出战斗画面，其他电脑和画质的数字见[开发清单](CHECKLIST.md#性能)。
 
 **随维修站一起玩**：运行 `npm run dev`，在小游戏大厅的「动作」或「完整游戏」里选星际保卫战。大厅里的经典入口 `/#minigames/interstellar-defense/1` 一关一关地打；`/games/interstellar-defense/index.html` 是完整的独立游戏。
 

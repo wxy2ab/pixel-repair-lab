@@ -45,7 +45,7 @@ export function Home({ desk }: { desk: Desk }) {
     <Scene still={still} quality={quality} bare={bare} insets={insets} />
     {bare ? <button type="button" className="fl-bare" onClick={() => setBare(false)}><span>{s('点击任意处或按 Esc 返回', 'Click anywhere or press Esc to return')}</span></button> : <>
       <div className="fl-front" ref={front}>
-        {hall && <a className="fl-hall" href="../../index.html#minigames"><Icon name="previous" size={18} />{s('返回小游戏', 'All mini games')}</a>}
+        {hall && <a className="fl-hall" href="../../index.html#minigames/full"><Icon name="previous" size={18} />{s('返回小游戏', 'All mini games')}</a>}
         <Logo locale={locale} />
         <div className="fl-tally"><Gate lamps={lamps} open={finished} locale={locale} share={done / TASK_COUNT} />{finished ? <Seats locale={locale} still={still} /> : <p><b>{lamps.size} / 5</b><span>{s('盏灯亮着', 'lamps lit')}</span></p>}<p><b><Glyph name="star" size={17} />{stars} / {STAR_COUNT}</b><span>{s('颗星', 'stars')}</span></p></div>
         <button type="button" ref={go1} className="df-go fl-main" onClick={run} disabled={!known}><Glyph name={main.k === 'resume' ? 'march' : 'swords'} size={24} /><span><b>{title}</b><small>{sub}</small></span></button>
