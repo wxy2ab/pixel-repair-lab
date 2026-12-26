@@ -125,7 +125,7 @@
 .sc-able { position: absolute; right: -2px; top: -2px; display: grid; place-items: center; width: clamp(13px, calc(var(--metre, 8px) * 1.5), 20px); aspect-ratio: 1; padding: 0 !important; background: #4fd675 !important; border: 1px solid #06140b; color: #04240f; }
 .sc-able svg { width: 74%; height: 74%; stroke-width: 2.8; }
 .sc-ring { position: absolute; inset: -6%; border-radius: 50%; background: conic-gradient(#8fe9ff calc(var(--done) * 360deg), #0b0d1688 0); mask: radial-gradient(closest-side, #0000 86%, #000 88%); }
-.sc-floats span { position: absolute; translate: -50% -50%; color: #bff4ff; font-weight: 850; font-size: 1.05rem; text-shadow: 0 1px 0 #000, 0 0 6px #000c; animation: sc-rise 1.3s ease-out forwards; }
+.sc-floats span { position: absolute; left: 0; top: 0; color: #bff4ff; font-weight: 850; font-size: 1.05rem; text-shadow: 0 1px 0 #000, 0 0 6px #000c; animation: sc-rise 1.3s ease-out forwards; }
 @keyframes sc-rise { to { transform: translateY(-46px); opacity: 0; } }
 
 /* ------------------------------------------------------ coach and toasts */
@@ -171,8 +171,8 @@
 .star-claw:has(.sc-brink) .sc-star, .star-claw:has(.sc-sheet) .sc-star { display: none; }
 /* ---- the drone is up: orders step aside, the battlefield has the whole screen */
 .sc-marks { isolation: isolate; }
-.sc-top, .sc-dock, .sc-side, .sc-marks { transition: opacity .35s, translate .45s cubic-bezier(.3, 0, .2, 1), visibility .45s; }
-.star-claw[data-flying] :is(.sc-top, .sc-dock, .sc-side, .sc-marks) { opacity: 0; visibility: hidden; pointer-events: none; } .star-claw[data-flying] .sc-top { translate: 0 -40px; } .star-claw[data-flying] .sc-dock { translate: 0 50px; }
+.sc-top, .sc-dock, .sc-side, .sc-marks, .sc-floats { transition: opacity .35s, translate .45s cubic-bezier(.3, 0, .2, 1), visibility .45s; }
+.star-claw[data-flying] :is(.sc-top, .sc-dock, .sc-side, .sc-marks, .sc-floats) { opacity: 0; visibility: hidden; pointer-events: none; } .star-claw[data-flying] .sc-top { translate: 0 -40px; } .star-claw[data-flying] .sc-dock { translate: 0 50px; }
 .star-claw[data-flying] .sc-lens, .star-claw[data-flying] .sc-wide button { display: none; }
 .star-claw[data-flying] .sc-corner { bottom: calc(10px + var(--sc-safe)); }
 .star-claw[data-flying] .sc-wide { background: #0a112299; }
@@ -499,4 +499,5 @@
 @media (prefers-reduced-motion: reduce) {
   .star-claw *, .star-claw *::before, .star-claw *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
   .star-claw [data-glow] { box-shadow: 0 0 0 4px #ffe27a; }
+  .star-claw .sc-floats span { animation: none !important; }
 }

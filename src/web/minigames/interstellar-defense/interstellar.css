@@ -165,8 +165,8 @@
 .interstellar:has(.df-sheet) .df-star { display: none; }
 /* ---- the drone is up: orders step aside, the battlefield has the whole screen */
 .df-marks { isolation: isolate; }
-.df-top, .df-dock, .df-side, .df-marks { transition: opacity .35s, translate .45s cubic-bezier(.3, 0, .2, 1), visibility .45s; }
-.interstellar[data-flying] :is(.df-top, .df-dock, .df-side, .df-marks) { opacity: 0; visibility: hidden; pointer-events: none; } .interstellar[data-flying] .df-top { translate: 0 -40px; } .interstellar[data-flying] .df-dock { translate: 0 50px; }
+.df-top, .df-dock, .df-side, .df-marks, .df-floats { transition: opacity .35s, translate .45s cubic-bezier(.3, 0, .2, 1), visibility .45s; }
+.interstellar[data-flying] :is(.df-top, .df-dock, .df-side, .df-marks, .df-floats) { opacity: 0; visibility: hidden; pointer-events: none; } .interstellar[data-flying] .df-top { translate: 0 -40px; } .interstellar[data-flying] .df-dock { translate: 0 50px; }
 .interstellar[data-flying] .df-lens, .interstellar[data-flying] .df-wide button { display: none; }
 .interstellar[data-flying] .df-corner { bottom: calc(10px + var(--df-safe)); }
 .interstellar[data-flying] .df-wide { background: #0a112299; }

@@ -65,7 +65,7 @@ test('the battle can be watched from four views, and the drone flies its round a
   const way = game.getByRole('progressbar', { name: '航程' }), before = await clock(game)
   await expect(way).toBeVisible()
   await expect(game.locator('.sc-told')).toContainText('我方基地')
-  await expect(game.locator('.sc-dock')).toBeHidden(); await expect(game.locator('.sc-top')).toBeHidden()
+  for (const layer of ['.sc-dock', '.sc-top', '.sc-floats']) await expect(game.locator(layer)).toBeHidden()
   await game.getByRole('button', { name: '飞快点' }).click(); await game.getByRole('button', { name: '飞快点' }).click()
   await expect.poll(async () => Number(await way.getAttribute('aria-valuenow')), { timeout: 60_000 }).toBeGreaterThan(2)
   // The battle goes on below, and Escape brings the player back to where they were.

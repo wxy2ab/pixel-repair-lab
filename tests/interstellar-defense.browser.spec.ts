@@ -172,6 +172,17 @@ test('the aide can lead a whole battle, and the result says why it ended', async
   expect(errors).toEqual([])
 })
 
+test('a flight shows the field alone, and everything is back afterwards', async ({ page }) => {
+  const { game, errors } = await open(page, '?level=0'), layers = ['.df-dock', '.df-top', '.df-floats'].map(name => game.locator(name))
+  await game.getByRole('button', { name: '开战' }).click()
+  await page.keyboard.press('o')
+  await expect(game).toHaveAttribute('data-flying', 'true')
+  for (const layer of layers) await expect(layer).toBeHidden()
+  await page.keyboard.press('Escape')
+  for (const layer of layers) await expect(layer).toBeVisible()
+  expect(errors).toEqual([])
+})
+
 test('a gate that has been held until it glows counts as a victory', async ({ page }) => {
   const { game } = await open(page, '?level=9')
   await expect(game.locator('.df-facts')).toContainText('守到星门亮起')
