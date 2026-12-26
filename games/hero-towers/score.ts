@@ -1,4 +1,4 @@
-// The music of Hero Towers.
+// The music of Hero Towers. Kingdom Towers has its own, see games/kingdom-towers/music.ts.
 import { useEffect, useRef } from 'react'
 import oath from './art/oath.mp3'
 import siege from './art/siege.mp3'

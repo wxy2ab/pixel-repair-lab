@@ -594,6 +594,8 @@ export class Engine {
     return endless && index >= waves.length ? endlessWave(endless.seed, map.lanes, difficulty, index + 1, this.level.antiSplash, this.level.tactics, !!this.level.reinforced, !!this.level.formations, !!this.level.bossTeams, !!this.level.rivals) : waves[index]
   }
   get spawning() { return this.queue.length > 0 }
+  /** A boss is on the road, or belongs to a wave that has not marched out completely. */
+  get bossOn() { return this.enemies.some(e => e.def.boss && !e.dead) || this.queue.some(q => ENEMIES[q.kind].boss) }
   drainEvents() { const out = this.events; this.events = []; return out }
   /** Observe the simulation clock before the display budget drops any effects. */
   record?: import('./achievements').BattleRecord
