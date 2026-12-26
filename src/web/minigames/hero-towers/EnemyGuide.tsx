@@ -19,7 +19,7 @@ import { RivalEntry } from './RivalPanels'
 import { isRival } from './rivals'
 import { T } from './text'
 import { demandOf, fuses } from './threat'
-import { GradeLine, TrickEntry } from './TrickPanels'
+import { GradeLine, TrickEntry, TroopFace } from './TrickPanels'
 import { isTrick } from './tricks'
 import { tx, type LevelDef, type Text } from './types'
 
@@ -293,7 +293,7 @@ export function EnemyGuide({ engine, locale, initial, onClose, rate = 1 }: {
         const grade = engine.gradeOf(kind), def = seasonedDef(kind, grade)
         const showGuard = guarded === undefined ? engine.level.reinforced && openingGuard(def, stage) > 0 : guarded > 0
         return <article key={kind + '-' + (boss?.id ?? stage)}>
-          <h3>{L(def.name)} <b>{boss ? Math.ceil(100 * boss.hp / boss.maxHp) + '%' : '×' + count}</b>
+          <h3><TroopFace kind={kind} size={38} />{L(def.name)} <b>{boss ? Math.ceil(100 * boss.hp / boss.maxHp) + '%' : '×' + count}</b>
             {def.boss && <small>{member && profile?.chapter ? L(chapterTitle)
               : L(def.boss === 1 ? T.bossMini : def.boss === 2 ? T.bossBig : T.bossFinal)}</small>}
             <DemandTag demand={demandOf(kind, pairs)} locale={locale} /></h3>

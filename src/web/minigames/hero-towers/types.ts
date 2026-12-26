@@ -453,6 +453,9 @@ export interface LevelDef {
   /** Heroes have two skills of their own and rest longer between casts, troops the player has long known come promoted, and
    * ranks step out of a marked circle. Battles saved before have none of it. */
   veterans?: boolean
+  /** Less waiting. Every wave of the campaign pays about the same, and enough for towers to grow up from the first chapter on, see PURSE
+   * in acts.ts. The strategist's first hawks and sappers are few, and when the last boss has fallen whoever is left runs for it, see rout.ts. */
+  brisk?: boolean
   /** In endless play waves is only the opening preview. Later waves come from the seed and wave number. */
   endless?: EndlessOptions
   /** Mixed endless columns, tactical reserves and the corresponding income curve. */

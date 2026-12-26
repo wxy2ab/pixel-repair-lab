@@ -181,6 +181,15 @@ export const ENEMY_UNLOCK: Record<string, number> = {
   ...TRICK_UNLOCK,
 }
 
+/** Everybody below a boss who is neither a rival nor one of the newcomers from level 24 on, in the order in which one meets them. The
+ * sheet with their faces, troops.webp, follows it. */
+export const TROOP_ORDER = [
+  'grunt', 'wolf', 'orc', 'rat', 'bat', 'knight', 'pikeling', 'boarrider', 'raider', 'ironvanguard', 'shaman', 'crow',
+  'spider', 'legionary', 'crossbow', 'gargoyle', 'scarab', 'medic', 'wraith', 'drummer', 'troll', 'hexhunter', 'mudling', 'emberling',
+  'magmabrute', 'skeleton', 'absorbguard', 'gremlin', 'summoner', 'slime', 'terracotta', 'golem', 'mosshulk', 'hurler', 'imp', 'bloodlord',
+  'warlock', 'aegis', 'cloudlancer', 'wyvern', 'wardweaver', 'windbanner', 'siegecaller', 'tidepriest', 'duskmarshal', 'stormchief', 'grublet', 'bee', 'silkmoth',
+]
+
 export const TRAIT_TEXT: Record<string, { zh: string; en: string }> = {
   air: tx('飞行', 'Flying'), armored: tx('高护甲', 'Armored'), magicResist: tx('高魔抗', 'Magic resist'), fast: tx('高速', 'Fast'),
   tank: tx('重装', 'Tank'), regen: tx('缓慢回血·怕火怕毒', 'Regrows health · stopped by fire and poison'), ethereal: tx('虚体·无法拦截', 'Ethereal · unblockable'),

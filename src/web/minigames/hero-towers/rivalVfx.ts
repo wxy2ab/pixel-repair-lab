@@ -198,7 +198,7 @@ export class RivalVfx {
         break
       case 'ground':
         vfx.glow(x, ev.y + tall, z, 1.3, '#ffd08a')
-        fx.bolt([{ x, y: ev.y + tall, z }, { x: x + (Math.random() - .5) * .8, y: .05, z: z + (Math.random() - .5) * .8 }], '#ffcf8a', .16, .2)
+        fx.bolt([{ x, y: ev.y + tall, z }, { x: x + (Math.random() - .5) * .8, y: .05, z: z + (Math.random() - .5) * .8 }], '#ffcf8a', .3, .2)
         vfx.play('ray', { position: [x, .1, z], count: 5, scale: .8, colorStart: ['#ffffff', '#ffcf8a'], colorEnd: '#d8742a' })
         break
       case 'discharge': {
@@ -234,7 +234,7 @@ export class RivalVfx {
       case 'harpoon': {
         // The line stays taut for as long as it pulls.
         const height = ev.tower === 'balloon' ? 3 : 1.1
-        fx.bolt([{ x, y, z }, { x: tx, y: height, z: tz }], '#cfeaf5', .03, .5)
+        fx.tethers.cast('chain', { x, y, z }, { x: tx, y: height, z: tz }, '#c9bda2', .85)
         cast('#ffffff', '#86c6de', .14, .16, height, .1)
         vfx.after(.14, () => { vfx.play('spark', { position: [tx, height, tz], count: 8, colorStart: '#ffffff', colorEnd: '#7fc4de' }); fx.ring(tx, tz, .9, .2, '#aee2f4', .3, .8, height) })
         break

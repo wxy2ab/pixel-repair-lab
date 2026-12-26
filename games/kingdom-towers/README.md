@@ -100,5 +100,5 @@
 - 哪一刻放哪首、怎么换，写在 [score.ts](../../src/web/minigames/kingdom-towers/score.ts)；播放器是 [band.ts](../../src/web/minigames/kingdom-towers/band.ts)；[music.ts](music.ts) 把它们接到页面和战斗上。
 - 循环从[曲库](../../music-library/README.md)的录音里剪出来。要换曲子、循环点或响度，改 `scripts/build-kingdom-towers-music.mjs` 里的表再运行它，需要带 libopus 的 ffmpeg。加 `check` 会量出每首的响度和接缝。
 - 王国塔防的代码不能引入 `three`，否则单文件会多带一套 3D 引擎。`npm run build:kingdom-towers` 会检查。
-- 改了英雄、克星、机关兵种或奖励的外形后，运行 `node scripts/build-kingdom-towers-faces.mjs` 重拍头像。后面可以只写其中几项：`heroes rivals tricks rewards`。
+- 改了英雄、敌人或奖励的外形后，运行 `node scripts/build-kingdom-towers-faces.mjs` 重拍头像。后面可以只写其中几项：`heroes rivals tricks troops rewards`，依次是英雄、克星、第 24 关起的新兵、前几章的老兵和奖励。
 - 改首页构图后，运行 `node scripts/build-kingdom-towers-faces.mjs title`。它把横竖各 12 张候选和裁好的封面放进 `release/kingdom-towers/title/`，挑好后换掉 [art/still.webp](art/still.webp)、[art/still-tall.webp](art/still-tall.webp) 和 [cover.webp](cover.webp)。

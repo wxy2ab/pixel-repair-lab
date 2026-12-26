@@ -11,7 +11,8 @@ import type { Reward } from './rewards'
 
 export interface Spot { x: number; y: number; z: number }
 type Batch = 'bloom' | 'flash' | 'spark' | 'ray' | 'mote' | 'fire' | 'flame' | 'smoke' | 'dust' | 'rock' | 'shard'
-interface TrailLook { color: string; end: string; width: number; opacity: number }
+/** `solid`: painted over the ground instead of added to it, which on bright sand would turn every colour to a pale pink or white. */
+interface TrailLook { color: string; end: string; width: number; opacity: number; solid?: boolean }
 
 /** Ribbons behind shots, by projectile style. Elemental shots take the colour of their element. */
 const TRAILS: Record<string, TrailLook> = {
@@ -33,6 +34,7 @@ const TRAILS: Record<string, TrailLook> = {
 /** Ribbons are a draw call each: thin arrows stop getting one when the sky is full, the rest a little later. */
 const ARROW_TRAILS = 16, MAX_TRAILS = 32
 const SHORT = 9, LONG = 20
+const HOT = new THREE.Color('#ffc21e')
 /** The engine moves shots thirty times a second, whatever the screen does. */
 const BEAT = 1 / 30
 
@@ -84,6 +86,8 @@ export class BattleVfx {
   private carry = new Map<string, number>()
   private v = new THREE.Vector3()
   private d = new THREE.Vector3()
+  private mix = new THREE.Color()
+  private hsl = { h: 0, s: 0, l: 0 }
   private camera: THREE.Camera | null = null
   private finishers?: Finishers
 
@@ -149,6 +153,11 @@ export class BattleVfx {
     const room = 1 - system.activeCount / system.capacity
     n = Math.ceil(n * Math.min(1, .3 + 1.4 * room))
     this.director.play(name, { ...options, count: n })
+  }
+  /** The same hue, richer, with `light` of its lightness. */
+  private deep(color: string, light: number) {
+    this.mix.set(color).getHSL(this.hsl)
+    return '#' + this.mix.setHSL(this.hsl.h, Math.min(1, this.hsl.s * 1.2 + .1), this.hsl.l * light).getHexString()
   }
   /** Whole particles from a rate a second, kept between frames for each source. */
   private due(key: string, rate: number, dt: number) {
@@ -247,14 +256,24 @@ export class BattleVfx {
       }
     })
   }
-  /** Fire breath from a mouth or a nozzle, reaching as far as what it burns. */
-  jet(from: Spot, to: Spot, count = 18, skin?: Reward) {
-    const reach = Math.max(.6, Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z))
-    const position = [from.x, from.y, from.z] as const, direction = [to.x - from.x, to.y - from.y, to.z - from.z] as const
-    for (let i = 0; i < 4; i++) this.after(i * .045, () => {
-      this.play('flame', { position, direction: [direction[0] / reach, direction[1] / reach, direction[2] / reach], spread: .1, count: count / 4, lifetime: [.32, .5], speed: [reach * 2.6, reach * 3.9],
-        ...(skin && { colorStart:[skin.colors[2],skin.colors[0]], colorEnd:skin.colors[0] }) })
-      this.play('mote', { position, direction: [direction[0] / reach, direction[1] / reach, direction[2] / reach], spread: .2, count: 1, speed: [reach * 1.5, reach * 3], size: [.08, .15], colorStart: ['#fff0a0', '#ffa63a'], colorEnd: '#ff4a14' })
+  /** Fire breath from a mouth or a nozzle, reaching as far as what it burns. Whoever it hits burns in the same moment, so the tongue
+   * stands there at once in its whole length, thicker towards its end; what follows from the nozzle only feeds it. */
+  jet(from: Spot, to: Spot, count = 18, skin?: Reward, tone?: string) {
+    const dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z, reach = Math.max(.6, Math.hypot(dx, dy, dz))
+    const direction = [dx / reach, dy / reach, dz / reach] as const
+    // A flame of its own colour still starts yellow and goes out dark, or it looks like powder.
+    const hue = skin ? { colorStart: [skin.colors[2], skin.colors[0]], colorEnd: skin.colors[0] }
+      : tone ? { colorStart: ['#' + this.mix.set(tone).lerp(HOT, .5).getHexString(), tone], colorEnd: '#' + this.mix.set(tone).multiplyScalar(.55).getHexString() } : {}
+    // As many tufts as it takes for each to touch the next.
+    const whole = Math.max(count * .6, Math.min(26, Math.ceil(reach / .24)))
+    for (let i = 0; i < whole; i++) {
+      const k = (i + .3) / whole, wide = .46 + k * .62
+      this.play('flame', { position: [from.x + dx * k, from.y + dy * k, from.z + dz * k], direction, spread: .14, count: 1, size: [wide * .85, wide * 1.2], lifetime: [.2 + k * .1, .3 + k * .12], speed: [reach * .5, reach], ...hue })
+    }
+    const position = [from.x, from.y, from.z] as const
+    for (let i = 0; i < 2; i++) this.after(.03 + i * .05, () => {
+      this.play('flame', { position, direction, spread: .1, count: Math.ceil(count * .3), size: [.42, .66], lifetime: [.15, .21], speed: [reach * 4.4, reach * 5.6], ...hue })
+      this.play('mote', { position: [from.x + dx * .6, from.y + dy * .6, from.z + dz * .6], direction, spread: .3, count: 1, speed: [reach * .8, reach * 1.8], size: [.08, .15], colorStart: ['#fff0a0', tone ?? '#ffa63a'], colorEnd: tone ?? '#ff4a14' })
     })
   }
   /** Flames licking up over a disc of ground. */
@@ -287,6 +306,7 @@ export class BattleVfx {
     trail.color.set(look.color)
     trail.endColor.set(look.end)
     trail.material.opacity = look.opacity
+    trail.material.blending = look.solid ? THREE.NormalBlending : THREE.AdditiveBlending
     trail.object3D.visible = false // Until it has somewhere to go.
     return trail
   }
@@ -295,7 +315,7 @@ export class BattleVfx {
     this.spare[r.trail.segments].push(r.trail)
   }
   /** Draws a shot's ribbon on to its new place, with the smoke, fire or motes it sheds. Call it every frame. */
-  shot(id: number | string, style: string, at: THREE.Vector3, tint: string | null, dt: number, skin?: Reward) {
+  shot(id: number | string, style: string, at: THREE.Vector3, tint: string | null, dt: number, skin?: Reward, tone?: string) {
     if (dt > 0) {
       if (style === 'rocket') {
         const n = this.due('rocket', 42, dt)
@@ -310,7 +330,7 @@ export class BattleVfx {
         const m = this.due(style + '-ember', big ? 40 : 16, dt)
         if (m) this.play('mote', { position: at, count: m, scale: big ? 1.6 : 1, size: [.08, .15], colorStart: ['#fff0a0', '#ffa63a'], colorEnd: '#ff4a14' })
       } else if (tint || style === 'magic' || style === 'hero' || style === 'boneBolt') {
-        const n = this.due(style, 34, dt), color = tint ?? TRAILS[style].end
+        const n = this.due(style, 34, dt), color = tint ?? tone ?? TRAILS[style].end
         if (n) this.play('mote', { position: at, count: n, size: [.1, .2], speed: [.1, .7], colorStart: ['#ffffff', color], colorEnd: color })
       }
     }
@@ -322,12 +342,14 @@ export class BattleVfx {
         color:style === 'element' && tint ? tint : skin.colors[2], end:skin.colors[0],
         width:Math.max(.24,(look?.width ?? .18) * 1.2), opacity:.92,
       }
+      // A specialised tower leaves its own colour behind.
+      else if (tone && look) look = { color: tone, end: this.deep(tone, .72), width: look.width * 1.2, opacity: Math.max(.78, look.opacity), solid: true }
       if (!look && !tint) return
       const slim = style === 'arrow' || style === 'elfArrow'
       // Leave the two wingtip slots available even during a volley. Flocks share a much smaller allowance.
       const limit = style === 'wingtip' ? MAX_TRAILS + 2 : style === 'slipstream' ? 6 : slim ? ARROW_TRAILS : MAX_TRAILS
       if (this.trails.size >= limit) return
-      const trail = this.ribbon(SHORT, look ?? { color: tint!, end: tint!, width: style === 'power' ? .16 : .38, opacity: .85 })
+      const trail = this.ribbon(SHORT, look ?? { color: tint!, end: this.deep(tint!, .72), width: style === 'power' ? .16 : .38, opacity: .85, solid: true })
       trail.reset(at)
       r = { trail, opacity: trail.material.opacity, at: at.clone(), ending: 0, clock: 0 }
       this.trails.set(id, r)

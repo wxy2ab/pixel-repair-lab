@@ -115,12 +115,29 @@ const GAITS: Record<string, Gait> = {
   cavalry: beast('gallop', .36, .24, -.04), horsearcher: beast('gallop', .45, .3, 0, { bob: .09 }), bombrat: beast('gallop', .115, .08, 0, { bob: .07, weave: .08 }),
 }
 const PLAIN: Gait = stride(.12, .09)
-export const gaitOf = (model: string): Gait => GAITS[model] ?? PLAIN
+/** A wolf as tall as a house that comes at the pace of a stroll does not gallop. It prowls, one paw after the other. */
+const PROWL = new Map<string, Gait>()
+export function gaitOf(model: string, tier = 0): Gait {
+  const own = GAITS[model] ?? PLAIN
+  if (!tier || own.kind !== 'gallop') return own
+  let prowl = PROWL.get(model)
+  if (!prowl) PROWL.set(model, prowl = { ...own, kind: 'trot', a: own.a ?? 0, bob: .035, roll: .045 })
+  return prowl
+}
 /** Whether this figure of a model has a walk of its own; one without it stands as it is. */
 export const walks = (figure: string) => figure in GAITS
 /** Distance covered by one full cycle of steps at a drawn scale; steps never blur, however fast the unit runs. */
 export function cycleOf(gait: Gait, scale: number, speed: number) {
   return Math.max((gait.cycle ?? gait.step * 4.6) * scale, speed / 3.6)
+}
+/** Whole cycles a second that a boss of each rank walks with at least. Robes, tails and slimes keep moving on their own. */
+const BRISK = [0, .52, .43, .37], SHUFFLE = .5
+/** A giant is slow for his size. With his full stride he would put a foot down every four or five seconds and seem to wade through
+ * syrup, so he takes shorter steps and more of them: metres to a cycle, and how much of the full swing is left. */
+export function strideOf(gait: Gait, scale: number, speed: number, tier = 0): { cycle: number; reach: number } {
+  const legs = gait.kind === 'stride' || gait.kind === 'trot' || gait.kind === 'gallop' || gait.kind === 'crawl'
+  const whole = cycleOf(gait, scale, speed), cycle = tier && legs ? Math.min(whole, speed / BRISK[tier]) : whole
+  return { cycle, reach: Math.max(SHUFFLE, cycle / whole) }
 }
 
 const KIND_INDEX: Record<GaitKind, number> = { stride: 0, trot: 1, gallop: 2, crawl: 3, ooze: 4, robe: 5, tail: 6, still: 7 }
@@ -185,13 +202,13 @@ export function lordMaterial() {
 
 const cache = new WeakMap<THREE.Material, Map<string, THREE.Material>>()
 /** A copy of a material that moves its model's legs. The program is shared by every model; only the numbers differ. */
-export function gaitMaterial<T extends THREE.Material>(source: T, model: string, solo?: THREE.Vector4): T {
+export function gaitMaterial<T extends THREE.Material>(source: T, model: string, solo?: THREE.Vector4, tier = 0): T {
   let all = cache.get(source)
   if (!all) cache.set(source, all = new Map())
-  const key = solo ? model + ':solo' : model
+  const g = gaitOf(model, tier)
+  const key = solo ? model + ':solo' : g === gaitOf(model) ? model : model + ':prowl'
   const hit = all.get(key)
   if (hit) return hit as T
-  const g = gaitOf(model)
   const mat = source.clone() as T
   const uGait = { value: new THREE.Vector4(KIND_INDEX[g.kind], g.hem, g.step, g.lift) }
   const uBody = { value: new THREE.Vector4(g.a ?? 0, g.b ?? 1, g.twist ?? 0, Math.max(.12, g.hem * .7)) }

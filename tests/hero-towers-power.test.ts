@@ -68,24 +68,16 @@ test('specialisation adds a small gold cross with its own limit, keeping the ele
   fx.dispose()
 })
 
-test('flame jets and lightning forks end at their real targets and rain only explodes on impact',t=>{
+test('flames and lightning draw no lines beside their own, sparks fly from every foe an arc runs through, and rain only explodes on impact',t=>{
   const fx = new BattleVfx(), power = new TowerPower(fx)
-  const streak = t.mock.method(fx,'streak')
+  const streak = t.mock.method(fx,'streak'), play = t.mock.method(fx,'play')
   power.event(shot('flame'),4)
+  play.mock.resetCalls()
   power.event(chain,4)
-  assert.equal(streak.mock.callCount(),4)
-  const v = new Vector3()
-  for (const [i,call] of streak.mock.calls.entries()) {
-    const path = call.arguments[4]
-    path(0,v)
-    assert.ok(v.distanceTo(from)<1e-6)
-    if (i>=2) {
-      path(.5,v)
-      assert.ok(v.distanceTo(to[0])<1e-6)
-    }
-    path(1,v)
-    assert.ok(v.distanceTo(to[i<2 ? 0 : 1])<1e-6)
-  }
+  // The jet and the arc grow with the tower by themselves, see bolts.ts.
+  assert.equal(streak.mock.callCount(),0)
+  assert.deepEqual(play.mock.calls.map(c=>[c.arguments[0],c.arguments[1].position]),to.map(p=>['spark',p]))
+  play.mock.restore()
   power.clear()
   fx.clear()
   power.event({t:'fx',towerKind:'cannon',name:'blast',x:5,z:3,r:2},4)

@@ -1,12 +1,13 @@
 // Takes the small pictures of Kingdom Towers from its own models: heroes (a row each, a column for each step of growth), rivals (one row
-// in RIVAL_ORDER), tricks (twelve to a row in TRICK_ORDER) and rewards (ten to a row in the order of the hall). Name one to take only that.
+// in RIVAL_ORDER), tricks and troops (twelve to a row in TRICK_ORDER and TROOP_ORDER) and rewards (ten to a row in the order of the hall).
+// Name one to take only that.
 // `title` takes something else: a dozen moments of the battle on the title page, wide and upright, each wide one also cut as a cover. No two
 // battles are alike, so they are put into release/ for somebody to choose from.
 import { mkdir, writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 import { chromium } from 'playwright'
 
-const SHEETS = { heroes: 'src/web/minigames/kingdom-towers/portraits.webp', rivals: 'src/web/minigames/kingdom-towers/rivals.webp', tricks: 'src/web/minigames/kingdom-towers/tricks.webp', rewards: 'games/kingdom-towers/art/wardrobe.webp' }
+const SHEETS = { heroes: 'src/web/minigames/kingdom-towers/portraits.webp', rivals: 'src/web/minigames/kingdom-towers/rivals.webp', tricks: 'src/web/minigames/kingdom-towers/tricks.webp', troops: 'src/web/minigames/kingdom-towers/troops.webp', rewards: 'games/kingdom-towers/art/wardrobe.webp' }
 const wanted = process.argv.slice(2).filter(name => name in SHEETS || name === 'title'), names = wanted.length ? wanted : Object.keys(SHEETS), TITLES = 'release/kingdom-towers/title'
 const { outputFiles } = await build({
   stdin: { resolveDir: process.cwd(), loader: 'ts', contents: `

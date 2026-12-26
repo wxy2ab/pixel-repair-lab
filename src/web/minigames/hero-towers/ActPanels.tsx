@@ -158,16 +158,17 @@ export function ReserveNote({ engine, kind, more, locale }: { engine: Engine; ki
     : `Number ${many} of its kind: stone and craftsmen run short, work costs ${by}% more`}</span></p>
 }
 
-/** The change of guard: who comes next, how long there is, and how many of the towers will be of little use. */
-export function TruceCard({ engine, act, secs, waiting, weak, locale, onTour, onOpen }: {
-  engine: Engine; act: number; secs: number; waiting: boolean; weak: number; locale: Locale; onTour: () => void; onOpen: () => void
+/** The change of guard: who comes next, how long there is, and how many of the towers will be of little use. The bell rings when the
+ * last soldier of the old host sets off, so the card also counts those who are still on the road and have to be stopped. */
+export function TruceCard({ engine, act, secs, waiting, left, weak, locale, onTour, onOpen }: {
+  engine: Engine; act: number; secs: number; waiting: boolean; left: number; weak: number; locale: Locale; onTour: () => void; onOpen: () => void
 }) {
   const { host } = engine.level.acts![act], zh = locale === 'zh', full = truceOf(engine.n, engine.level.difficulty).t
   return <aside className="ht-truce" aria-label={ACT_TEXT.truce[locale]} data-short={(!waiting && secs < 6) || undefined}
     style={{ '--host': HOSTS[host].color, '--left': Math.max(0, Math.min(1, secs / full)) } as CSSProperties}>
     <button type="button" className="ht-truce-host" onClick={onOpen} title={zh ? '看这个军团的来历 (I)' : 'About this host (I)'}>
       <span className="ht-truce-clock"><HostCrest host={host} size={44} /><b>{Math.max(0, Math.ceil(secs))}</b></span>
-      <span className="ht-truce-text"><small>{ACT_TEXT.truce[locale]} · {actName(act)[locale]}{waiting ? (zh ? ' · 等路上清空' : ' · once the road is clear') : ''}</small>
+      <span className="ht-truce-text"><small>{ACT_TEXT.truce[locale]} · {actName(act)[locale]}{left > 0 && (zh ? ` · 路上还有 ${left} 人${waiting ? '，清空才计时' : ''}` : ` · ${left} still on the road${waiting ? ', the clock waits' : ''}`)}</small>
         <strong>{HOSTS[host].name[locale]}</strong>
         <span><i><Mark how="blunt" />{bluntName(host)[locale]}</i><i><Mark how="answer" />{answerName(host)[locale]}</i></span></span>
     </button>

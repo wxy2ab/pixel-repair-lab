@@ -15,6 +15,11 @@
 // with WHOLE=1: one factor for the whole level is measured more exactly than one for every act, and moves all of them alike. Levels
 // that are closer to the aim than one measurement to the next then stay as they are.
 //
+// A level that leaves the planner as much room as its neighbours may still be a wall for everybody else: he refits every tower for a
+// host in no time, they do not. So the last word belongs to `everybody`. The planner and three weaker players hold every act on its own,
+// and an act gets lighter or heavier by what they find there compared with what each of them finds on the levels around it. Three people
+// who play so differently still agree on the worst acts, and what only one of them finds is his own way of playing.
+//
 // The side quests are no steps on that way. They were won by the hero, and since he rests longer the enemies there have less health:
 // as much as leaves the autopilot the room it had before, or ROOM where it had more. EASE in quests.ts has the factors.
 //
@@ -23,11 +28,13 @@
 //
 //   levels      1-80 (default) or a list such as 1-20,33
 //   file        levels measured before are read from it, the others are added
-//   player      planner (default), or another of hero-towers-planner.ts
+//   player      planner (default), another of hero-towers-planner.ts, or everybody for the four of them on ten levels or more
 //
-// Only the planner on normal sets anything. With DRY=1, on another difficulty or with another player the script prints the room that
+// Only the planner and everybody on normal set anything. A level without walls is easier for most, so everybody takes MORE=1.05 to send
+// so many times as many enemies on all these levels. With DRY=1, on another difficulty or with another player the script prints the room that
 // is left, with one factor for the whole level. With eight processes all levels take about five minutes. JOBS sets the number of
-// processes, SEED the first of ROUNDS battles. RULES=released measures the campaign as it was before heroes had skills of their own.
+// processes, SEED the first of ROUNDS battles. RULES=released measures the campaign as it was before heroes had skills of their own,
+// and RULES=veterans the one after that, before every wave paid about the same.
 import { fork } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
@@ -41,13 +48,18 @@ import { MASS } from '../src/web/minigames/hero-towers/strength.ts'
 import { EVERYBODY, headroomFor, levelsIn } from './hero-towers-headroom.ts'
 import * as players from './hero-towers-planner.ts'
 
-const ROUNDS = Number(process.env.ROUNDS) || 10, SEED = Number(process.env.SEED) || 700, RELEASED = process.env.RULES === 'released'
+const ROUNDS = Number(process.env.ROUNDS) || 10, SEED = Number(process.env.SEED) || 700, RELEASED = process.env.RULES === 'released', VETERANS = process.env.RULES === 'veterans'
 /** Room enough for a side quest. */
 const ROOM = 1.6
 /** So far apart are two measurements of the same level. */
 const NOISE = .06
 /** How far an act may be from the mean of its level. Beyond that it would be a formality, or the only one that matters. */
 const APART = 1.7
+/** Everybody: one who refits all towers for a host, one with slow hands, one who never refits, and one who hardly plans. The first has
+ * as much to say as two of the others. */
+const EVERYONE = { planner: 2, slow: 1, settled: 1, autopilot: 1 }
+/** As much of what they find in single acts is the act, and the rest is chance. */
+const TRUE = .8, MORE = Math.log(Number(process.env.MORE) || 1)
 
 /** What is played, with what a player has by then, and by whom. A quest is played by somebody who only levelled the first hero. */
 function stage({ n, difficulty, who, quest, released }) {
@@ -59,13 +71,13 @@ function stage({ n, difficulty, who, quest, released }) {
     }
   }
   return {
-    level: RELEASED ? getLevel(n, difficulty, false, true, true, true, true, true, true, false) : getLevel(n, difficulty),
+    level: RELEASED || VETERANS ? getLevel(n, difficulty, false, true, true, true, true, true, true, VETERANS, false) : getLevel(n, difficulty),
     save: players.seasoned(n, difficulty), player: who === 'autopilot' ? e => new Bot(e) : who.startsWith('devoted:') ? players.devoted(who.slice(8)) : players[who],
   }
 }
 /** One battle with the enemies of every act so many times as tough. Returns what each act cost, and all of them, in castles full of
  * lives. An enemy that gets through counts for the act it set out in. Nobody needs to see the end of a rout. */
-function battle(job, by, seed) {
+function battle(job, by, seed, enough = 2.5) {
   const { level, save, player } = stage(job), e = new Engine(level, seed, save), bot = player(e), { leak, spawnEnemy, healthOf } = e
   const act = () => (by.length > 1 ? actIndex(level.acts, Math.max(0, e.wave - 1)) : 0), born = new Map(), cost = by.map(() => 0)
   let total = 0
@@ -82,7 +94,7 @@ function battle(job, by, seed) {
     total += lives
     leak.call(e, enemy)
   }
-  while (e.phase !== 'won' && e.time < 2400 && total < 2.5) {
+  while (e.phase !== 'won' && e.time < 2400 && total < enough) {
     bot.think(STEP)
     e.step()
     e.events.length = 0
@@ -106,6 +118,25 @@ function headroom(job) {
   }
   const late = past.slice(Math.floor(ROUNDS * .4))
   return each.map((_, i) => Math.round(Math.exp(late.reduce((t, at) => t + at[i], 0) / late.length) * 1000) / 1000)
+}
+/** The room in every act for itself: each may cost its share of the castle. A weaker player loses many a battle in its first act, so
+ * all of them are played to the end whatever that costs. */
+function alone(job) {
+  const share = 1 / GRIT[job.n].length, past = []
+  let each = GRIT[job.n].map(() => Math.log(headroomFor(job.n)) - (job.who === 'planner' ? 0 : .3))
+  for (let r = 0; r < ROUNDS; r++) {
+    const { cost, seen } = battle(job, each.map(Math.exp), SEED + r, 8), step = .24 / (1 + r * .3)
+    each = each.map((v, i) => v + (i > seen ? 0 : Math.max(-1.3, Math.min(1, (share - cost[i]) / share)) * step))
+    past.push(each)
+  }
+  const late = past.slice(Math.floor(ROUNDS * .5))
+  return each.map((_, i) => Math.round(Math.exp(late.reduce((t, at) => t + at[i], 0) / late.length) * 1000) / 1000)
+}
+/** A straight line through the room somebody has in all these acts. It never rises. */
+function lineOf(row, levels) {
+  const points = levels.flatMap(n => row[n].map(v => [n, Math.log(v)])), [x, y] = [0, 1].map(k => points.reduce((t, p) => t + p[k], 0) / points.length)
+  const slope = points.reduce((t, [n, v]) => t + (n - x) * (v - y), 0) / points.reduce((t, [n]) => t + (n - x) ** 2, 0)
+  return n => y + Math.min(-.002, slope) * (n - x)
 }
 
 /** Hands the jobs to as many processes as there may be, the longest battles first, so that no process is left with one at the end. */
@@ -147,9 +178,10 @@ function write(name, from, to) {
   if (!from.test(source)) throw new Error('No table in ' + name)
   writeFileSync(path, source.replace(from, to))
 }
+const writeGrit = () => write('acts.ts', /(const GRIT: Record<number, number\[\]> = \{\n)[^}]*(\})/, `$1${Object.entries(GRIT).map(([n, grit]) => `  ${n}: [${grit.join(', ')}],\n`).join('')}$2`)
 
 if (process.send) {
-  process.on('message', job => process.send({ job, at: headroom(job) }))
+  process.on('message', job => process.send({ job, at: job.alone ? alone(job) : headroom(job) }))
   process.send('ready')
 } else if (process.argv[2] === 'quests') {
   const room = Object.fromEntries(QUESTS.map(q => [q.id, {}]))
@@ -161,9 +193,29 @@ if (process.send) {
     write('quests.ts', /(EASE: Record<string, number> = \{\n)[^}]*(\})/, `$1${Object.entries(EASE).map(([id, by]) => `  '${id}': ${by},\n`).join('')}$2`)
     console.log('EASE is set.')
   }
+} else if (process.argv[5] === 'everybody') {
+  const [range, , file] = process.argv.slice(2), levels = levelsIn(range).filter(n => GRIT[n]), names = Object.keys(EVERYONE), known = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
+  if (levels.length < 10) throw new Error('With fewer than ten levels nobody can tell which of them is out of line')
+  for (const who of names) known[who] ??= {}
+  await spread([...levels].reverse().flatMap(n => names.filter(who => !known[who][n]).map(who => ({ n, difficulty: 'normal', who, alone: true }))), (job, at) => {
+    known[job.who][job.n] = at
+    writeFileSync(file, JSON.stringify(known))
+  })
+  const lines = names.map(who => lineOf(known[who], levels)), all = names.reduce((t, who) => t + EVERYONE[who], 0), avg = v => v.reduce((a, b) => a + b, 0) / v.length
+  names.forEach((who, i) => console.log(`${who.padEnd(10)} ${[levels[0], levels[levels.length >> 1], levels.at(-1)].map(n => `level ${n}: ${Math.exp(lines[i](n)).toFixed(2)}`).join('  ')}`))
+  for (const n of levels) {
+    // What each of them finds in an act, compared with his own line.
+    const off = names.map((who, i) => known[who][n].map(v => Math.log(v) - lines[i](n))), sum = f => names.reduce((t, who, i) => t + EVERYONE[who] * f(off[i]), 0) / all
+    const level = sum(avg), by = GRIT[n].map((_, act) => MORE + Math.max(-.5, Math.min(.35, level + TRUE * sum(row => row[act] - avg(row)))))
+    console.log(`${n}: ${names.map(who => known[who][n].map(v => v.toFixed(2)).join(' ')).join('  |  ')}  >  ${by.map(v => Math.exp(v).toFixed(2)).join(' ')}`)
+    if (process.env.DRY) continue
+    GRIT[n] = GRIT[n].map((v, act) => v * Math.exp(by[act]))
+    GRIT[n].forEach((_, act) => settle(n, act))
+  }
+  if (!process.env.DRY) { writeGrit(); console.log('GRIT is set. Take another file to measure again.') }
 } else {
   const [range = '1-' + LEVEL_COUNT, difficulty = 'normal', file, who = 'planner'] = process.argv.slice(2), levels = levelsIn(range)
-  const sets = difficulty === 'normal' && who === 'planner' && !RELEASED && !process.env.DRY, whole = !sets || !!process.env.WHOLE
+  const sets = difficulty === 'normal' && who === 'planner' && !RELEASED && !VETERANS && !process.env.DRY, whole = !sets || !!process.env.WHOLE
   const known = file && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}, row = known[difficulty + ':' + who + (whole ? '' : ':acts')] ??= {}
   const plain = sets ? known[difficulty + ':autopilot'] ??= {} : {}, jobs = levels.filter(n => !row[n]).sort((a, b) => b - a).map(n => ({ n, difficulty, who, each: !whole && !!GRIT[n] }))
   if (sets) jobs.push(...levels.filter(n => !GRIT[n] && !plain[n]).map(n => ({ n, difficulty, who: 'autopilot' })))
@@ -184,8 +236,9 @@ if (process.send) {
         GRIT[n].forEach((_, act) => settle(n, act))
       } else MASS[n - 1] = round(MASS[n - 1] * off)
     }
-    write('strength.ts', /(MASS: number\[\] = \[\n)[^\]]*(\])/, `$1  ${MASS.join(', ')},\n$2`)
-    write('acts.ts', /(GRIT: Record<number, number\[\]> = \{\n)[^}]*(\})/, `$1${Object.entries(GRIT).map(([n, grit]) => `  ${n}: [${grit.join(', ')}],\n`).join('')}$2`)
+    // Two runs may measure one part of the campaign each, so neither touches the table of the other.
+    if (levels.some(n => !GRIT[n])) write('strength.ts', /(const MASS: number\[\] = \[\n)[^\]]*(\])/, `$1  ${MASS.join(', ')},\n$2`)
+    if (levels.some(n => GRIT[n])) writeGrit()
     console.log('MASS and GRIT are set. Take another file to measure again.')
   }
 }

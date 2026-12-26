@@ -1,5 +1,6 @@
 // Render after models:build. portraits.webp: rows follow HERO_ORDER, columns follow the four growth stages.
-// rivals.webp: one row in RIVAL_ORDER. tricks.webp: twelve to a row in TRICK_ORDER. Name a sheet (heroes, rivals or tricks) to draw only that one.
+// rivals.webp: one row in RIVAL_ORDER. tricks.webp and troops.webp: twelve to a row in TRICK_ORDER and TROOP_ORDER.
+// Name a sheet (heroes, rivals, tricks or troops) to draw only that one.
 import { existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -7,7 +8,7 @@ import { build } from 'esbuild'
 import { chromium } from 'playwright'
 
 const game = new URL('../src/web/minigames/hero-towers/', import.meta.url)
-const sheets = process.argv[2] ? [process.argv[2]] : ['heroes', 'rivals', 'tricks']
+const sheets = process.argv[2] ? [process.argv[2]] : ['heroes', 'rivals', 'tricks', 'troops']
 const { outputFiles } = await build({
   stdin: {
     resolveDir: fileURLToPath(game),
@@ -19,6 +20,7 @@ const { outputFiles } = await build({
       import { WING_MOUNT } from './bosslook'
       import { RIVAL_ORDER } from './rivals'
       import { TRICK_ORDER } from './tricks'
+      import { ENEMIES, TROOP_ORDER } from './enemies'
       import shapes from './sculpts.generated.json'
 
       // Fit the fully equipped hero once so the framing stays fixed across level changes.
@@ -82,8 +84,9 @@ const { outputFiles } = await build({
           stand.add(obj)
           return obj
         }
+        const dye = tint => { for (const m of [solid, glow]) m.color.set(tint ?? '#ffffff') }
         const dispose = () => { library.dispose(); solid.dispose(); glow.dispose(); renderer.dispose() }
-        return { canvas, ctx, renderer, camera, scene, stand, library, mount, dispose }
+        return { canvas, ctx, renderer, camera, scene, stand, library, dye, mount, dispose }
       }
 
       // Newcomers: how much is shown from the top, the turn of the body, the tilt of what flies flat, the wings, and what belongs to them besides the body.
@@ -103,11 +106,23 @@ const { outputFiles } = await build({
         twofold: [['disc', 0, 1.1, -.44, 1.25]], ramcrew: [['ram', 0, .62, .1]], sailcart: [['sail', 0, 0, 0]], chariot: [['horse', -.3, 0, 1.4], ['horse', .3, 0, 1.4]], snowroll: [['ball', 0, .5, .99]],
         flagheir: [['flag', -.34, .16, .1]], astralguard: [['ring', 0, .5, 0, 1.25]],
       }
-      export function tricks() {
+      // The troops of the first chapters, in the same way.
+      const OLD_FACES = {
+        grunt: [.9, .3], wolf: [1, .75], orc: [.84, .3], rat: [1, .75], bat: [1, .35, .45, .35], knight: [.76, .3], pikeling: [1, .3], boarrider: [1, .7], raider: [.8, .3],
+        ironvanguard: [.92, .35], shaman: [.8, .3], crow: [1, .5, .5, .4], spider: [1, .5], legionary: [.92, .35], crossbow: [.8, .35], gargoyle: [1, .3, .15, .35], scarab: [1, .6],
+        medic: [.8, -.3], wraith: [.8, .3], drummer: [.9, .3], troll: [.82, .3], hexhunter: [.76, .3], mudling: [1, .35], emberling: [1, .35], magmabrute: [.9, .3], skeleton: [.76, .3],
+        absorbguard: [.84, .35], gremlin: [1, .3], summoner: [.76, .3], slime: [1, .3], terracotta: [.86, .3], golem: [.9, .3], mosshulk: [1, .35], hurler: [.86, .3], imp: [1, .3],
+        bloodlord: [.74, .3], warlock: [.76, .3], aegis: [.88, .4], cloudlancer: [1, .6, .2, .45], wyvern: [1, .55, .4, .4], wardweaver: [.76, .3], windbanner: [.9, .3],
+        siegecaller: [.84, .35], tidepriest: [.78, .3], duskmarshal: [.78, .3], stormchief: [.78, .3], grublet: [1, .7], bee: [1, .5, .2, .5], silkmoth: [1, .4, .55, .4],
+      }
+      export const troops = () => lineup(TROOP_ORDER, OLD_FACES)
+      export const tricks = () => lineup(TRICK_ORDER, FACES)
+      function lineup(order, faces) {
         const tile = 128, columns = 12
-        const { canvas, ctx, renderer, camera, scene, stand, library, mount, dispose } = studio(tile, columns, Math.ceil(TRICK_ORDER.length / columns))
-        for (const [at, id] of TRICK_ORDER.entries()) {
-          const [show, turn, tilt = 0, fold = -.12] = FACES[id] ?? [1, .3], wing = WING_MOUNT[id]
+        const { canvas, ctx, renderer, camera, scene, stand, library, dye, mount, dispose } = studio(tile, columns, Math.ceil(order.length / columns))
+        for (const [at, id] of order.entries()) {
+          const [show, turn, tilt = 0, fold = -.12] = faces[id] ?? [1, .3], wing = WING_MOUNT[id]
+          dye(ENEMIES[id].tint)
           stand.clear()
           stand.rotation.set(tilt, turn, 0)
           mount(id, library.has(id, 'root') ? 'root' : 'body')
