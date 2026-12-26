@@ -1,12 +1,14 @@
 // Repeatable chance: the same seed always gives the same battle, land and clouds.
-export function seeded(seed: number) {
+export interface Dice { (): number; /** Where it stands. Put back, it goes on with the same numbers. */ state: number }
+export function seeded(seed: number): Dice {
   let a = seed >>> 0
-  return () => {
+  const roll = () => {
     a = (a + 0x6d2b79f5) >>> 0
     let k = Math.imul(a ^ (a >>> 15), 1 | a)
     k = (k + Math.imul(k ^ (k >>> 7), 61 | k)) ^ k
     return ((k ^ (k >>> 14)) >>> 0) / 4294967296
   }
+  return Object.defineProperty(roll, 'state', { get: () => a, set: (v: number) => { a = v >>> 0 } }) as Dice
 }
 /** Soft hills between 0 and 1, one per unit of length. */
 export function noiseField(seed: number) {

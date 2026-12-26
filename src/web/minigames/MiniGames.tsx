@@ -41,6 +41,7 @@ const fullGames: Partial<Record<MiniGameId, string>> = {
   'flying-dragon-legion': 'games/flying-dragon-legion/index.html',
   'interstellar-defense': 'games/interstellar-defense/index.html',
   'dragon-claw': 'games/dragon-claw/index.html',
+  'star-claw': 'games/star-claw/index.html',
   'firefly-glen': 'games/firefly-glen/index.html',
 }
 
@@ -102,7 +103,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
   function galleryGame(game: typeof games[number]) {
     const list = campaigns[game.id]
     // Keep the quick battle on the original action shelf as well as the classic link on Full Games.
-    const full = (game.id === 'dragon-claw' || game.id === 'flying-dragon-legion' || game.id === 'interstellar-defense' || game.id === 'firefly-glen') && group !== 'full' ? undefined : fullGames[game.id]
+    const full = (game.id === 'dragon-claw' || game.id === 'flying-dragon-legion' || game.id === 'star-claw' || game.id === 'interstellar-defense' || game.id === 'firefly-glen') && group !== 'full' ? undefined : fullGames[game.id]
     const free = list && freeGames.has(game.id)
     const last = list && !free ? resumeStage(list, recent[game.id], cleared) : undefined
     const { count, text: progress } = campaignProgress(game.id, list, cleared, zh)
@@ -117,11 +118,14 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
           {group === 'full' && game.id === 'hero-towers' && <b>{zh ? '烽火之誓' : 'Oath of the Beacons'}</b>}
           {group === 'full' && game.id === 'horde-rush' && <b>{zh ? '烽火归途' : 'Road of Embers'}</b>}
           {group === 'full' && game.id === 'dragon-claw' && <b>{zh ? '断流之誓' : 'Oath of the Sundering'}</b>}
+          {group === 'full' && game.id === 'star-claw' && <b>{zh ? '五族星图' : 'Five Races, One Star Chart'}</b>}
           {group === 'full' && game.id === 'firefly-glen' && <b>{zh ? '风来的那天' : 'The Day the Wind Came'}</b>}
           {group === 'full' && game.id === 'firefly-glen' && <p>{zh ? '翻过六年绘本，重访河边长椅。把小镇和居民的往事一起带进无尽时光。' : 'Turn six years of pages, revisit a riverside bench and carry your neighbours’ stories into endless play.'}</p>}
           <p>{game.rule[zh ? 0 : 1]}</p>
           {group === 'full' && game.id === 'dragon-claw' && <p>{zh ? '从两军视角走完十章战役，识破敌将调兵，在无尽远征中选择下一处战场。' :
             'Play both sides of a ten-chapter war, read enemy maneuvers and choose your route on an endless expedition.'}</p>}
+          {group === 'full' && game.id === 'star-claw' && <p>{zh ? '在星图上打完五族 55 场战役，率一支舰队远征，或者看两军 AI 对决。战斗随时能存。' :
+            'Fight 55 battles across the star chart, lead an expedition or watch two AI armies clash. Save in the middle of any battle.'}</p>}
           {group === 'full' && game.id === 'hero-towers' && <p>{zh ? '挑战支线任务，收集首领图鉴，在成就殿领取奖励。' :
             'Take on side quests, fill your boss codex and claim rewards in the Hall of Achievements.'}</p>}
           {group === 'full' && game.id === 'horde-rush' && <p>{zh ? '从双桥镇启程，收集战旗和首领图鉴，挑战十道军令与无尽大军。' :
@@ -174,6 +178,7 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
     {current.id === 'flying-dragon-legion' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开飞龙军团独立版' : 'Open standalone Flying Dragon Legion'}<Icon name="next" /></a>}
     {current.id === 'interstellar-defense' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开星际保卫战独立版' : 'Open standalone Interstellar Defense'}<Icon name="next" /></a>}
     {current.id === 'dragon-claw' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开龙爪军团独立版' : 'Open standalone Dragon Claw Legion'}<Icon name="next" /></a>}
+    {current.id === 'star-claw' && <a className="mini-back" href={fullLink(current.id)} onClick={() => rememberFull(current.id)}>{zh ? '打开星爪军团独立版' : 'Open standalone Star Claw Legion'}<Icon name="next" /></a>}
     {'layout' in current ? <>
       <h1>{current[locale]}</h1>{campaign}
       <Suspense fallback={loading}><OpenGamePlayer game={current} locale={locale} stage={stage} nextHref={nextHref} onComplete={mode.onComplete} /></Suspense>

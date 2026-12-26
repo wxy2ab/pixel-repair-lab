@@ -20,6 +20,9 @@ const SHOTS = DIRS * POSES, ROWS = 48
 const POSE = [[.25, 0, 1, 0], [0, 0, 1, .4], [.75, 0, 1, .8], [0, 0, 0, 1.2], [.08, 1, 0, 1.6]] as const
 export const TEAM = [new THREE.Color('#2f86ff'), new THREE.Color('#ff4632'), new THREE.Color('#e8a53a')] as const
 export const TEAM_LIGHT = [new THREE.Color('#9fdcff'), new THREE.Color('#ffb48a'), new THREE.Color('#6dffe4')] as const
+const PLAIN = [TEAM[0].getHex(), TEAM_LIGHT[0].getHex()]
+/** Paints the player's army and its lamps in colours of its own, or in the usual blue. For everything that is made from now on. */
+export function dress(paint?: string, lamp?: string) { TEAM[0].set(paint ?? PLAIN[0]); TEAM_LIGHT[0].set(lamp ?? PLAIN[1]) }
 /** The line around a body: dark for the young ones, so they stand out from each other, and brighter with every promotion. */
 const EDGE = [[[.02, .08, .27], [.04, .16, .46], [.1, .34, .82], [.42, .78, 1]], [[.27, .03, .03], [.46, .06, .04], [.8, .16, .08], [1, .62, .34]], [[.2, .13, .03], [.2, .13, .03], [.2, .13, .03], [.2, .13, .03]]] as const
 /** Bodies are drawn a little larger than they are: at the size of a pixel or two nobody could tell them apart. */
@@ -152,8 +155,8 @@ class Album {
     for (let stage = (look & 3) + 1; stage < 4; stage++) if (this.at[own + stage] >= 0) return this.at[own + stage]
     return -1
   }
-  /** All of them are gone, as after the loss of the graphics context. */
-  forget() { for (const row of this.rows) row.tilt = -1 }
+  /** All of them are gone, as after the loss of the graphics context, and are taken again. */
+  renew() { for (const row of this.rows) row.tilt = -1; this.serve([], 0, ROWS) }
   dispose() { this.out.dispose(); this.raw.dispose(); this.paint.dispose(); this.flat.dispose(); this.sheet.dispose() }
 }
 
@@ -259,8 +262,8 @@ export class Army {
     shadows.renderOrder = 3; bodies.renderOrder = 4; shadows.frustumCulled = bodies.frustumCulled = false
     this.group.add(shadows, bodies)
   }
-  /** Takes all photographs again after the graphics context came back empty. */
-  bake() { this.album.forget() }
+  /** Takes all photographs again after the graphics context came back empty. All at once: whoever returns to the game finds it paused, and a paused battle takes no step that would do it. */
+  bake() { this.album.renew() }
   /** The angle from above at which the camera looks at the field from now on. */
   set tilt(tilt: number) { this.album.tilt = tilt }
   get tilt() { return this.album.tilt }

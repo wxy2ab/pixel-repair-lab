@@ -26,6 +26,17 @@ import { Weather } from './weather'
 
 export interface Insets { top: number; right: number; bottom: number; left: number }
 export interface Circle { x: number; y: number; r: number }
+/** What the picture may cost. Troops and what happens to them never depend on it. */
+export interface Quality {
+  /** Whether it gives way by itself when the machine cannot keep up. */
+  auto: boolean
+  /** Share of the sharpness the screen could show, .4 to 1. */
+  sharp: number
+  /** Edge of the picture of all shadows, 0 for none. */
+  shadows: 0 | 1024 | 2048 | 3072
+  /** How strongly light spreads, how much smoke and how many sparks there are, how much the camera shakes: 1 is what the game was made for. */
+  glow: number; dust: number; shake: number
+}
 /** What the player is pointing at or about to do; the view shows it on the ground. */
 export interface Hint { zone?: boolean; ghost?: { def: BuildDef; x: number; y: number; ok: boolean } | null; aim?: Circle | null; chosen?: Circle | null; reach?: Circle | null }
 
@@ -160,18 +171,29 @@ export class BattleView implements Stage {
   private shake = 0
   private shadowsDirty = true; private shadowAge = 0
   private ratio: number; private grade = 0; private slow = 0
+  /** How long the page itself was at work during the last few dozen frames, and how long those took, in seconds. */
+  private toil = 0; private span = 0
   private drawn = { calls: 0, triangles: 0 }
   /** Changes whenever the projection does, so whatever lies over the picture knows when to move. */
   revision = 0
   /** The field stands upright, own core at the bottom. */
   tall = false
+  private fitted = false
   hint: Hint = {}
+  /** Nothing but the battle: no circles, no bars, no marks. */
+  clean = false
+  /** For things that do not belong to the battle itself. */
+  readonly extra = new THREE.Group()
+  /** Called before every picture, with the time that passes on the battlefield and the time the last picture took, for whoever moves things in there. */
+  onFrame?: (dt: number, real: number) => void
+  private quality: Quality; private hung = false
   get calm() { return this.vfx.calm }
   set calm(on: boolean) { this.vfx.calm = this.fx.still = on }
 
-  constructor(readonly canvas: HTMLCanvasElement, readonly battle: Battle, libraries: readonly Library[], private readonly side: Side, seed: number, private readonly fine = true) {
+  constructor(readonly canvas: HTMLCanvasElement, readonly battle: Battle, libraries: readonly Library[], private readonly side: Side, seed: number, private readonly fine = true, quality?: Partial<Quality>, beam?: string) {
     const renderer = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' })
-    this.ratio = Math.min(fine ? 2 : 1.5, window.devicePixelRatio || 1)
+    this.quality = { auto: true, sharp: 1, shadows: fine ? 3072 : 2048, glow: 1, dust: 1, shake: 1, ...quality }
+    this.ratio = Math.min(fine ? 2 : 1.5, window.devicePixelRatio || 1) * this.quality.sharp
     renderer.setPixelRatio(this.ratio)
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false
     this.kit = new Kit(libraries)
@@ -181,17 +203,18 @@ export class BattleView implements Stage {
     this.scene.fog = this.mist = new THREE.FogExp2(new THREE.Color(land.cloud).multiplyScalar(.8).add(new THREE.Color(land.space)).getHex(), 0)
     this.mood.earth.value.set(land.night).multiplyScalar(.7); this.mood.sky.value.set(land.day)
     this.sun = new THREE.DirectionalLight(land.sun, land.sunPower)
-    this.sun.target.position.set(W / 2, 0, H / 2); this.sun.castShadow = true; this.sun.shadow.mapSize.setScalar(fine ? 3072 : 2048); this.sun.shadow.bias = -.0012; this.sun.shadow.normalBias = .06
+    this.sun.target.position.set(W / 2, 0, H / 2); this.sun.castShadow = this.quality.shadows > 0; this.sun.shadow.mapSize.setScalar(this.quality.shadows || 1024); this.sun.shadow.bias = -.0012; this.sun.shadow.normalBias = .06
     const reach = Math.hypot(W, H) / 2 + 2
     Object.assign(this.sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 5, far: 330 })
     this.vfx = new Spectacle(this.scene, this.camera)
-    this.army = new Army(renderer, this.kit, battle, this.mood, fine); this.bodies = new Bodies(this.kit, this.mood, fine ? 460 : 140); this.shots = new Shots(this.kit, battle)
+    this.army = new Army(renderer, this.kit, battle, this.mood, fine); this.bodies = new Bodies(this.kit, this.mood, fine ? 460 : 140); this.shots = new Shots(this.kit, battle, beam)
     this.arms = new Arms(this); this.pilot = new Pilot(battle, side)
     deepen(this.fx)
     this.army.onCrash = (x, y, owner, type) => this.arms.crash(x, y, owner, type)
     this.army.onReveal = (x, y, high, owner) => this.arms.appear(x, y, high, owner)
     this.day = new THREE.HemisphereLight(land.day, land.night, land.dayPower); this.weather = new Weather(battle, land, battle.field.theme, fine, this.ground.sun)
-    this.scene.add(this.sun, this.sun.target, this.day, this.ground.group, this.fx.group, this.army.group, this.bodies.group, this.shots.mesh, this.signs.group, this.weather.group)
+    this.scene.add(this.sun, this.sun.target, this.day, this.ground.group, this.fx.group, this.army.group, this.bodies.group, this.shots.mesh, this.signs.group, this.weather.group, this.extra)
+    this.fx.richness = this.vfx.richness = this.quality.dust
     this.places = battle.contest.sites.map((site, n) => { const stand = new Stand(this.kit, this.mood, site.owner, site.x, site.y, n * 1.7); this.scene.add(stand.group); return stand })
     this.loose = TEAM.map((team, k) => { const own = life(team, TEAM_LIGHT[k]); return { life: own, paint: buildPaint(own, this.mood) } })
     const own = life(TEAM[side].clone(), new THREE.Color('#ffffff')), paint = buildPaint(own, this.mood)
@@ -208,13 +231,26 @@ export class BattleView implements Stage {
     this.vfx.warm()
   }
 
+  /** Changes what the picture may cost while the battle goes on. */
+  tune(quality: Partial<Quality>) {
+    const { sun } = this, before = this.quality
+    this.quality = { ...before, ...quality }; this.grade = Math.min(this.grade, 1); this.slow = 0
+    this.fx.richness = this.vfx.richness = this.quality.dust
+    if (before.shadows !== this.quality.shadows) { sun.castShadow = this.quality.shadows > 0; sun.shadow.mapSize.setScalar(this.quality.shadows || 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; this.shadowsDirty = true }
+    this.sharpen(Math.min(this.fine ? 2 : 1.5, window.devicePixelRatio || 1) * this.quality.sharp)
+  }
+  private sharpen(ratio: number) {
+    if (ratio === this.ratio) return
+    this.ratio = ratio; this.renderer.setPixelRatio(ratio); this.renderer.setSize(this.width, this.height, false); this.bloom.resize(this.width * ratio, this.height * ratio)
+  }
+
   // ---- camera ---------------------------------------------------------------------------
   resize(width: number, height: number, insets: Insets) {
     this.width = Math.max(1, width); this.height = Math.max(1, height); this.insets = insets
     this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(this.width, this.height, false); this.bloom.resize(this.width * this.ratio, this.height * this.ratio)
     const free = [this.width - insets.left - insets.right, this.height - insets.top - insets.bottom]
-    // On a tall screen the field stands upright with the player's own core at the bottom.
-    const tall = this.tall = free[0] < free[1] * .95, turn = this.turn = tall ? this.side ? -Math.PI / 2 : Math.PI / 2 : 0
+    // Where that shows more of it, the field stands upright with the player's own core at the bottom. A bar that grows by a line does not turn it over.
+    const share = (upright: boolean) => Math.min(free[0] / ((upright ? H : W) + 2), free[1] / ((upright ? W : H) * Math.sin(TILT) + 3)), tall = this.tall = share(!this.tall) > share(this.tall) * (this.fitted ? 1.08 : 1) ? !this.tall : this.tall, turn = this.turn = tall ? this.side ? -Math.PI / 2 : Math.PI / 2 : 0
     const s = Math.sin(turn), c = Math.cos(turn), look = new THREE.Vector3(s * Math.cos(TILT), -Math.sin(TILT), -c * Math.cos(TILT))
     this.right.set(c, 0, s); this.up.crossVectors(this.right, look).normalize()
     this.camera.position.set(W / 2, 0, H / 2).addScaledVector(look, -130)
@@ -226,8 +262,7 @@ export class BattleView implements Stage {
     this.sun.position.set(W / 2 - lean[0] * 130, 130, H / 2 - lean[1] * 130)
     this.ground.face(-s, c, lean); this.shots.spin = -turn
     for (const stand of [...this.stands.values(), ...this.places]) { stand.life.aim.value += stand.group.rotation.y + turn; stand.group.rotation.y = -turn }
-    const across = tall ? H + 2 : W + 2, deep = (tall ? W : H) * Math.sin(TILT) + 3
-    this.base = Math.min(free[0] / across, free[1] / deep)
+    this.base = share(tall); this.fitted = width > 50
     this.shadowsDirty = true
     this.frameUp()
     if (this.moved || this.width < 50) return
@@ -236,6 +271,8 @@ export class BattleView implements Stage {
     if (this.base < 3.7) this.lookAt(x + (mx - x) * .42, y + (my - y) * .42, 4.9 / this.base); else this.lookAt(W / 2, H / 2, 1)
     this.moved = false
   }
+  /** Width and height of the whole field on the screen, in pixels. */
+  get extent(): readonly [number, number] { return [this.base * (this.tall ? H : W), this.base * (this.tall ? W : H) * Math.sin(TILT)] }
   private get closest() { return Math.max(3.4, 30 / this.base) }
   private frameUp() {
     const { insets } = this
@@ -269,7 +306,7 @@ export class BattleView implements Stage {
     mood.sun.value.copy(this.sunward).transformDirection(drone.matrixWorldInverse); mood.up.value.set(0, 1, 0).transformDirection(drone.matrixWorldInverse)
     const { x, y: high, z: y } = drone.position
     this.ground.look([x, high, y], deep); this.mist.density = deep * deep / MIST
-    this.army.metre = this.focal; this.shots.enlarge = 1
+    this.army.metre = this.focal; this.shots.enlarge = 1; this.bodies.clear = this.pilot.guide ? 3.4 : 2.2; this.shots.shy = 11
     this.revision++
   }
   /** Where the drone is and which way it looks, for whoever arranges the soldiers. */
@@ -280,7 +317,7 @@ export class BattleView implements Stage {
     return { x, y, high, ahead: gaze(eye), right: [e[0], e[1], e[2]], wide: drone.aspect * Math.tan(eye.fov / 2) }
   }
   /** Back to the eyes of the commander. */
-  private alight() { this.mood.sun.value.copy(this.noon); this.mood.up.value.set(0, 1, 0).transformDirection(this.camera.matrixWorldInverse); this.ground.look(null, 0); this.mist.density = 0; this.flatten(); this.revision++ }
+  private alight() { this.mood.sun.value.copy(this.noon); this.mood.up.value.set(0, 1, 0).transformDirection(this.camera.matrixWorldInverse); this.ground.look(null, 0); this.mist.density = 0; this.bodies.clear = this.shots.shy = 0; this.flatten(); this.revision++ }
   /** Larger or smaller, whoever looks. */
   zoomBy(factor: number, atX?: number, atY?: number) { if (this.pilot.deep) this.pilot.zoom(factor); else this.zoomTo(this.zoom * factor, atX, atY) }
   /** Turns a camera with depth, in shares of the height of the picture. */
@@ -307,6 +344,26 @@ export class BattleView implements Stage {
     const dx = x - W / 2, dz = y - H / 2
     this.panX = dx * this.right.x + dz * this.right.z; this.panY = dx * this.up.x + dz * this.up.z - 1
     this.frameUp()
+  }
+  /** Makes sure that the commander sees the land around a spot in one of the `free` parts of the picture, whichever camera is watching at the moment. */
+  seek(x: number, y: number, around: number, free: readonly (readonly [left: number, top: number, right: number, bottom: number])[]) {
+    const dx = x - W / 2, dz = y - H / 2, u = dx * this.right.x + dz * this.right.z, v = dx * this.up.x + dz * this.up.z
+    const spot = () => [this.width / 2 + (u - this.cx) * this.scale, this.height / 2 - (v - this.cy) * this.scale] as const, size = () => [around * this.scale, around * this.scale * Math.sin(TILT)] as const
+    /** How many of 24 places around the spot lie in the open. */
+    const seen = () => { const [sx, sy] = spot(), [wide, high] = size(); return Array.from({ length: 24 }, (_, k) => { const a = k / 12 * Math.PI, r = [1, .7, .4][k % 3]; return [sx + Math.cos(a) * wide * r, sy + Math.sin(a) * high * r] }).filter(([px, py]) => free.some(([left, top, right, bottom]) => px > left && px < right && py > top && py < bottom)).length }
+    /** How often the land around the spot fits into a part of the picture. */
+    const room = ([left, top, right, bottom]: typeof free[number]) => { const [wide, high] = size(); return Math.min((right - left) / wide, (bottom - top) / high) / 2 }
+    const from = this.zoom, [left, top, right, bottom] = free.reduce((most, box) => room(box) > room(most) ? box : most)
+    let best = seen(), view = [from, this.panX, this.panY]
+    if (best >= 20) return
+    // What is too large for the free part has to be seen from farther away. With the whole field in sight, on the other hand, there is nothing that could be pushed aside; a little nearer there is.
+    for (let zoom = Math.max(1, from * Math.min(1, room([left, top, right, bottom]))); best < 20 && zoom <= from * 2.6; zoom *= 1.2) {
+      this.zoom = Math.max(1, Math.min(this.closest, zoom)); this.frameUp()
+      const [sx, sy] = spot()
+      this.panX += (sx - (left + right) / 2) / this.scale; this.panY -= (sy - (top + bottom) / 2) / this.scale; this.frameUp()
+      const now = seen(); if (now > best) { best = now; view = [this.zoom, this.panX, this.panY] }
+    }
+    this.moved = true; [this.zoom, this.panX, this.panY] = view; this.frameUp()
   }
   /** Screen position of a point in CSS pixels. */
   project(x: number, y: number, high = 0): [number, number] {
@@ -448,7 +505,7 @@ export class BattleView implements Stage {
   frame(dt: number, real: number, mix: number) {
     const { fx, vfx, battle, arms, scene, pilot, army } = this, step = Math.min(dt, .1), sim = battle.time - (1 - mix) * STEP, before = this.eye
     this.shake = Math.max(0, this.shake - step * 1.7)
-    const jolt = this.calm ? 0 : this.shake * this.shake * .8, jx = Math.sin(fx.now * 71) * jolt, jy = Math.cos(fx.now * 57) * jolt
+    const jolt = this.calm ? 0 : this.shake * this.shake * .8 * this.quality.shake, jx = Math.sin(fx.now * 71) * jolt, jy = Math.cos(fx.now * 57) * jolt
     const eye = this.eye = pilot.update(Math.min(real, .1), this.flat, this.width / this.height, mix)
     this.aside = eye ? this.aside + (Number(!pilot.flight) - this.aside) * (1 - Math.exp(-real * 3)) : 1
     if (eye) this.soar(eye, jx, jy); else if (before) this.alight()
@@ -486,24 +543,32 @@ export class BattleView implements Stage {
     // Shadows only change when something is built, and even then a few times a second is enough.
     this.shadowAge += real
     if (this.shadowsDirty && this.shadowAge > .2) { this.renderer.shadowMap.needsUpdate = true; this.shadowAge = 0; this.shadowsDirty = [...this.stands.values(), ...this.places].some(stand => stand.rising) }
+    this.onFrame?.(dt, real)
     vfx.update(step)
     this.ground.scars.flush(this.renderer, now)
     this.renderer.render(scene, camera)
     this.drawn = { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles }
-    if (this.grade < 2) {
-      this.shots.shine(true, px * 2); this.bloom.draw(this.renderer, scene, camera, this.calm ? .5 : GLOW); this.shots.shine(false, px)
+    if (this.grade < 2 && this.quality.glow > 0) {
+      this.shots.shine(true, px * 2); this.bloom.draw(this.renderer, scene, camera, (this.calm ? .5 : GLOW) * this.quality.glow); this.shots.shine(false, px)
     }
     this.relax(real)
   }
   /** Gives way when the machine cannot keep up: the land turns into a picture of itself, then the glow goes, then smoke and sharpness, never soldiers. */
   private relax(real: number) {
-    if (real > .5) return
+    this.toil = this.toil * .97 + (performance.now() - Number(document.timeline.currentTime)) / 1000; this.span = this.span * .97 + real
+    if (!this.quality.auto) return
+    // One long frame is a hiccup, two in a row are the machine.
+    if (real > .5 && !this.hung) { this.hung = true; return }
+    this.hung = real > .5
     this.slow = Math.max(0, this.slow + (real > .024 ? Math.min(6, real / .024) : -.6))
-    if (this.slow < 80 || this.grade > 3) return
+    if (this.slow < 80) return
     this.slow = 0; this.grade = Math.min(4, this.grade + (real > .1 ? 2 : 1)); this.ground.simplify()
-    this.fx.richness = this.vfx.richness = [1, .9, .75, .5, .35][this.grade]
+    this.fx.richness = this.vfx.richness = [1, .9, .75, .5, .35][this.grade] * this.quality.dust
+    // Sharpness is the graphics card's business. Where the page is at work most of the time, as on a phone with thousands of
+    // troops at three times the speed, a blurred picture would not come any sooner.
+    if (this.toil > this.span * .6) return
     const ratio = Math.max(.75, Math.min(this.ratio, [2, 1.75, 1.5, 1.1, .8][this.grade] * Math.min(1, window.devicePixelRatio || 1)))
-    if (ratio !== this.ratio) { this.ratio = ratio; this.renderer.setPixelRatio(ratio); this.renderer.setSize(this.width, this.height, false); this.bloom.resize(this.width * ratio, this.height * ratio) }
+    this.sharpen(ratio)
   }
   private enliven(now: number, step: number, rise: number) {
     const { battle, calm } = this
@@ -590,6 +655,7 @@ export class BattleView implements Stage {
   /** Circles on the ground and bars over the buildings. */
   private mark() {
     const { battle, signs, hint, side, pilot } = this
+    if (this.clean) { this.ghost.mesh.visible = false; return }
     for (const site of battle.contest.sites) {
       const by = site.by >= 0 ? OUTLINE[site.by] : WHITE
       signs.ring(SITE, site.x, site.y, RING, OUTLINE[site.owner], site.owner === 2 ? 0 : 1, [site.progress, by[0], by[1], by[2]])

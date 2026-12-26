@@ -133,5 +133,7 @@ export class Orchestra<Name extends string> {
     one.gain.gain.setTargetAtTime(level, when, level ? .35 : .16)
     one.pan?.pan.setTargetAtTime(pan, when, .5)
   }
-  dispose() { for (const { stop } of this.beds.values()) stop(); this.beds.clear(); for (const node of [this.bus, this.send, this.limiter, this.ceiling, this.master]) node.disconnect() }
+  /** Ends everything that runs on by itself. */
+  still() { for (const { stop } of this.beds.values()) stop(); this.beds.clear() }
+  dispose() { this.still(); for (const node of [this.bus, this.send, this.limiter, this.ceiling, this.master]) node.disconnect() }
 }

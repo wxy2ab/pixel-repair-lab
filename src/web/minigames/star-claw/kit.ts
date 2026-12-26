@@ -50,24 +50,52 @@ function pivotOf(motion: Motion, joint: readonly Piece[], piece: Piece): Vec {
 
 /** Shades neighbouring faces as one round surface unless they meet at more than `crease` degrees. */
 function unroll({ xyz, faces }: Piece, crease: number, put: (corner: number, nx: number, ny: number, nz: number) => void) {
-  const normals: Vec[] = [], around: number[][] = Array.from({ length: xyz.length / 3 }, () => []), limit = Math.cos(crease * Math.PI / 180)
-  for (let f = 0; f < faces.length; f += 3) {
-    const [a, b, c] = [faces[f] * 3, faces[f + 1] * 3, faces[f + 2] * 3]
+  const count = faces.length, normals = new Float64Array(count), long = new Float64Array(count / 3), limit = Math.cos(crease * Math.PI / 180)
+  // The faces around every corner, one list behind the other: those of corner k begin at first[k].
+  const first = new Int32Array(xyz.length / 3 + 1), around = new Int32Array(count)
+  for (let f = 0; f < count; f++) first[faces[f]]++
+  for (let k = 1; k < first.length; k++) first[k] += first[k - 1]
+  for (let f = count - 1; f >= 0; f--) around[--first[faces[f]]] = f - f % 3
+  for (let f = 0; f < count; f += 3) {
+    const a = faces[f] * 3, b = faces[f + 1] * 3, c = faces[f + 2] * 3
     const ux = xyz[b] - xyz[a], uy = xyz[b + 1] - xyz[a + 1], uz = xyz[b + 2] - xyz[a + 2], vx = xyz[c] - xyz[a], vy = xyz[c + 1] - xyz[a + 1], vz = xyz[c + 2] - xyz[a + 2]
-    normals.push([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx])
-    for (let k = 0; k < 3; k++) around[faces[f + k]].push(f / 3)
+    const x = normals[f] = uy * vz - uz * vy, y = normals[f + 1] = uz * vx - ux * vz, z = normals[f + 2] = ux * vy - uy * vx
+    long[f / 3] = Math.sqrt(x * x + y * y + z * z) || 1
   }
-  const long = normals.map(n => Math.hypot(...n) || 1)
-  for (let f = 0; f < faces.length; f++) {
-    const face = Math.floor(f / 3), n = normals[face]
+  for (let f = 0; f < count; f++) {
+    const own = f - f % 3, nx = normals[own], ny = normals[own + 1], nz = normals[own + 2], size = long[own / 3], corner = faces[f]
     let x = 0, y = 0, z = 0
-    for (const other of around[faces[f]]) {
-      const o = normals[other]
-      if ((n[0] * o[0] + n[1] * o[1] + n[2] * o[2]) / long[face] / long[other] < limit) continue
-      x += o[0]; y += o[1]; z += o[2]
+    for (let k = first[corner]; k < first[corner + 1]; k++) {
+      const o = around[k], ox = normals[o], oy = normals[o + 1], oz = normals[o + 2]
+      if ((nx * ox + ny * oy + nz * oz) / size / long[o / 3] < limit) continue
+      x += ox; y += oy; z += oz
     }
-    const d = Math.hypot(x, y, z) || 1
-    put(faces[f], x / d, y / d, z / d)
+    const d = Math.sqrt(x * x + y * y + z * z) || 1
+    put(corner, x / d, y / d, z / d)
+  }
+}
+
+const SLOTS = 8192, NUMBERS = 7
+/** Tells corners apart, in whole numbers: place in millimetres, normal in hundredths, and which kind of piece they are on. With words
+ * for keys, putting the models together took more than half of the time that a battle needs to load. */
+class Corners {
+  n = 0
+  private readonly heads = new Int32Array(SLOTS).fill(-1); private next = new Int32Array(1024); private keys = new Int32Array(1024 * NUMBERS)
+  /** The number of a corner; the next free one if there is none like it yet. */
+  find(x: number, y: number, z: number, nx: number, ny: number, nz: number, kind: number): number {
+    const slot = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791) ^ Math.imul(nx * 211 + ny, 7349981) ^ Math.imul(nz * 211 + kind, 39916801)) >>> 19, { heads } = this
+    for (let at = heads[slot]; at >= 0; at = this.next[at]) {
+      const { keys } = this, k = at * NUMBERS
+      if (keys[k] === x && keys[k + 1] === y && keys[k + 2] === z && keys[k + 3] === nx && keys[k + 4] === ny && keys[k + 5] === nz && keys[k + 6] === kind) return at
+    }
+    if (this.n === this.next.length) {
+      const { next, keys } = this
+      this.next = new Int32Array(next.length * 2); this.next.set(next); this.keys = new Int32Array(keys.length * 2); this.keys.set(keys)
+    }
+    const at = this.n++, { keys } = this, k = at * NUMBERS
+    keys[k] = x; keys[k + 1] = y; keys[k + 2] = z; keys[k + 3] = nx; keys[k + 4] = ny; keys[k + 5] = nz; keys[k + 6] = kind
+    this.next[at] = heads[slot]; heads[slot] = at
+    return at
   }
 }
 
@@ -95,7 +123,7 @@ export class Kit {
   build(what: string | readonly Part[], level = 9): THREE.BufferGeometry {
     const key = JSON.stringify([what, level]), known = this.cache.get(key)
     if (known) return known
-    const position: number[] = [], normal: number[] = [], color: number[] = [], skin: number[] = [], pivots: number[] = [], index: number[] = [], seen = new Map<string, number>(), tint = new THREE.Color()
+    const position: number[] = [], normal: number[] = [], color: number[] = [], skin: number[] = [], pivots: number[] = [], index: number[] = [], corners = new Corners(), kinds = new Map<string, number>(), tint = new THREE.Color(), { round } = Math
     for (const part of typeof what === 'string' ? [{ m: what }] as Part[] : what) {
       const library = this.find(part.m)
       if (!library) throw Error('Missing model ' + part.m)
@@ -108,15 +136,13 @@ export class Kit {
           if (piece.color === PIVOT || piece.color === MUZZLE) continue
           const share = teamShare(piece.color), glow = piece.glow ? Math.min(1, .35 + piece.glow * .65) : 0, pivot = motion ? place(...pivotOf(MOTIONS[motion], pieces, piece)) : [0, 0, 0]
           tint.setHex(share ? 0xffffff : piece.color)
-          const mark = [glow, share, piece.metal ? 1 - Math.min(.75, piece.rough ?? .5) : 0, motion]
+          const metal = piece.metal ? 1 - Math.min(.75, piece.rough ?? .5) : 0, { xyz } = piece, name = `${piece.color}|${glow},${metal},${motion}|${pivot[0].toFixed(2)}`
+          const kind = kinds.get(name) ?? kinds.size
+          kinds.set(name, kind)
           unroll(piece, library.crease, (corner, nx, ny, nz) => {
-            const p = place(piece.xyz[corner * 3], piece.xyz[corner * 3 + 1], piece.xyz[corner * 3 + 2]), rx = nx * cos + nz * sin, rz = nz * cos - nx * sin
-            const name = `${p.map(v => v.toFixed(3))}|${rx.toFixed(2)},${ny.toFixed(2)},${rz.toFixed(2)}|${piece.color}|${mark}|${pivot[0].toFixed(2)}`
-            let at = seen.get(name)
-            if (at === undefined) {
-              seen.set(name, at = position.length / 3)
-              position.push(...p); normal.push(rx, ny, rz); color.push(tint.r, tint.g, tint.b); skin.push(...mark); pivots.push(...pivot)
-            }
+            const px = xyz[corner * 3], pz = xyz[corner * 3 + 2], x = ox + (px * cos + pz * sin) * s, y = oy + xyz[corner * 3 + 1] * s, z = oz + (pz * cos - px * sin) * s, rx = nx * cos + nz * sin, rz = nz * cos - nx * sin
+            const known = corners.n, at = corners.find(round(x * 1000), round(y * 1000), round(z * 1000), round(rx * 100), round(ny * 100), round(rz * 100), kind)
+            if (at === known) { position.push(x, y, z); normal.push(rx, ny, rz); color.push(tint.r, tint.g, tint.b); skin.push(glow, share, metal, motion); pivots.push(pivot[0], pivot[1], pivot[2]) }
             index.push(at)
           })
         }

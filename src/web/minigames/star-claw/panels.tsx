@@ -14,10 +14,10 @@ import { Glyph, KIND_GLYPH, raceGlyph, siteGlyph, skyGlyph, TACTIC_GLYPH, type G
 import { VIEWS, type Sight, type View } from './lens'
 import { BASE, H, halfOf, MAPS, sketch, W, type Point, type Theme } from './maps'
 import { coreModel, face, portraitStyle, type Portraits } from './portraits'
-import type { FreeSetup, LevelRecord } from './save'
+import { NO_TIME, type FreeSetup, type LevelRecord } from './save'
 import { GARRISON, SITE_COST, siteById, SITES, WELL } from './sites'
 import { skyById } from './sky'
-import { AIMS, ARMORS, clock, count, FAMILIES, holder, KINDS, PREY, REFUSED } from './text'
+import { AIMS, ARMORS, clock, count, FAMILIES, GESTURES, holder, KINDS, PREY, REFUSED } from './text'
 import { NEUTRAL, type BuildDef, type BuildKind, type Owner, type RaceId, type ResearchDef, type Side, type SiteKind, type UnitDef } from './types'
 
 /** What every panel needs to know. `glow` is the thing the opening hints want pressed next. */
@@ -46,9 +46,9 @@ export function Score({ battle, side, locale, sheet, onKnock }: Desk & { onKnock
       <Pic sheet={sheet} id={face(who, coreModel(own.race.id), own.core.level)} fallback="star" />
       <div>
         <p><b>{count(own.count)}</b>{who === side && <em>{s('你', 'You')}</em>}<span>{name}</span></p>
-        <div className="sc-core-bar" role="meter" aria-label={name + s('核心耐久', ' core durability')} aria-valuenow={Math.round(life * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: life * 100 + '%' }} /><small>{s('核心 ', 'Core ')}{Math.ceil(life * 100)}%</small></div>
+        <div className="sc-core-bar" role="meter" aria-label={name + s('核心耐久', ' core durability')} aria-valuenow={Math.round(life * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: life * 100 + '%' }} /><small><span>{s('核心 ', 'Core ')}</span>{Math.ceil(life * 100)}%</small></div>
         <i className="sc-gift" style={hush({ '--done': battle.gift(who) })} title={own.race.gift.name[locale] + s('：', ': ') + own.race.gift.tip[locale]} data-race={own.race.id} />
-        {effects.length > 0 && <div className="sc-effects">{effects.map(([glyph, until, label]) => <span key={label}><Glyph name={glyph} size={14} />{label} {Math.ceil(until - battle.time)}</span>)}</div>}
+        {effects.length > 0 && <div className="sc-effects">{effects.map(([glyph, until, label]) => <span key={label} title={label}><Glyph name={glyph} size={14} /><i>{label}</i>{Math.ceil(until - battle.time)}</span>)}</div>}
       </div>
     </div>
   }
@@ -90,7 +90,7 @@ const VIEW_NAMES: Record<View, readonly [name: readonly [string, string], tip: r
   chief: [['指挥', 'Command'], ['俯瞰全图，建造和下令最方便', 'The whole field from above, best for giving orders']],
   front: [['前线', 'Front'], ['跟着打得最凶的地方', 'Stays where the fighting is fiercest']],
   follow: [['跟随', 'Follow'], ['跟在一个主力身后，再点一次换人', 'Behind one of your strongest; choose again for another']],
-  free: [['自由', 'Free'], ['拖动移动，右键或两指转动，滚轮缩放', 'Drag to move, right button or two fingers to turn, wheel to zoom']],
+  free: [['自由', 'Free'], ['拖动移动，右键或双指转动，滚轮或双指缩放', 'Drag to move, turn with the right button or two fingers, zoom with the wheel or two fingers']],
 }
 export const viewName = (view: View, locale: Locale) => VIEW_NAMES[view][0][locale === 'zh' ? 0 : 1]
 /** Chooses how the battle is watched, and sends the drone on its round. */
@@ -102,7 +102,7 @@ export function Views({ locale, view, glow, onView, onFly }: Pick<Desk, 'locale'
     window.addEventListener('pointerdown', elsewhere)
     return () => window.removeEventListener('pointerdown', elsewhere)
   }, [open])
-  return <div className="sc-lens" ref={box} data-glow={glow('views')} onKeyDown={event => { if (open && event.key === 'Escape') { event.stopPropagation(); setOpen(false) } }}>
+  return <div className="sc-lens" ref={box} data-glow={glow('views')} onKeyDown={event => { if (open && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false) } }}>
     {open && <div className="sc-lenses" role="group" aria-label={s('观战视角', 'Views')}>{VIEWS.map(id => <button type="button" key={id} aria-pressed={view === id} onClick={() => { onView(id); setOpen(false) }}><Glyph name={id} size={22} /><span><b>{VIEW_NAMES[id][0][n]}</b><small>{VIEW_NAMES[id][1][n]}</small></span></button>)}</div>}
     <button type="button" className="sc-look" aria-expanded={open} onClick={() => setOpen(on => !on)} title={s('切换视角（V）', 'Change the view (V)')} aria-label={s('视角：', 'View: ') + VIEW_NAMES[view][0][n]}><Glyph name={view === 'chief' ? 'eye' : view} /><span>{view === 'chief' ? s('视角', 'View') : VIEW_NAMES[view][0][n]}</span></button>
     <button type="button" className="sc-fly" onClick={onFly} title={s('侦察机飞一圈看遍战场，然后归位（O）', 'A drone flies once over the whole field and comes home (O)')} aria-label={s('飞行观察', 'Fly over')}><Glyph name="drone" /><span>{s('飞行观察', 'Fly over')}</span></button>
@@ -168,8 +168,8 @@ export function Dock({ battle, side, locale, glow, building, aiming, onBuild, on
   const pace = own.mods.tactic + contest.held(side, 'well').reduce((sum, site) => sum + WELL[site.level - 1], 0)
   return <div className="sc-dock">
     <div className="sc-purse">
-      <p title={s('晶矿：建造、升级和研发都用它', 'Crystals pay for building, upgrades and research')}><Glyph name="crystal" size={22} /><b>{Math.floor(own.gold)}</b><small>+{income.toFixed(1)}{s('/秒', '/s')}</small></p>
-      {contest.dedicated(side) && <p className="sc-reserve" title={s('争夺专用的部队在基地待命，点资源点的「争夺」就出动', 'Dedicated troops wait in the base until you send them after a place')}><Glyph name="flag" size={18} /><b>{Math.round(reserve[side])}</b><small>/ {RESERVE} {s('待命', 'ready')}</small></p>}
+      <p title={s('晶矿：建造、升级和研发都用它', 'Crystals pay for building, upgrades and research')}><Glyph name="crystal" size={22} /><b>{Math.floor(own.gold)}</b><small>+{income.toFixed(1)}<span>{s('/秒', '/s')}</span></small></p>
+      {contest.dedicated(side) && <p className="sc-reserve" title={s('争夺专用的部队在基地待命，点资源点的「争夺」就出动', 'Dedicated troops wait in the base until you send them after a place')}><Glyph name="flag" size={18} /><b>{Math.round(reserve[side])}</b><small>/ {RESERVE}<i> {s('待命', 'ready')}</i></small></p>}
     </div>
     <button type="button" className="sc-build" aria-pressed={building} data-glow={glow('build')} onClick={onBuild} title={s('建造（B）', 'Build (B)')}><Glyph name="hammer" size={26} /><span>{s('建造', 'Build')}</span></button>
     <div className="sc-row" role="group" aria-label={s('战术', 'Tactics')} data-glow={glow('tactics')} hidden={!own.tactics.length}>
@@ -214,7 +214,7 @@ export function BuildMenu({ battle, side, locale, sheet, glow, away, choice, onC
       const why = battle.unlocked(side, def.id), price = battle.buildPrice(side, def), poor = own.gold < price, n = battle.count(side, def)
       return <button type="button" key={def.id} className="sc-card" aria-pressed={choice === def} disabled={!!why} data-poor={poor || undefined} data-locked={why || undefined} data-glow={choice ? undefined : glow('card:' + def.role)} onClick={() => onChoose(choice === def ? null : def)}>
         <Pic sheet={sheet} id={face(side, def.id)} fallback={KIND_GLYPH[def.kind]} />
-        <span className="sc-card-text"><strong>{def.name[locale]}{n > 0 && <i>×{n}</i>}</strong><small>{def.tip[locale]}</small><small className="sc-gist">{gist(def, locale)}</small></span>
+        <span className="sc-card-text"><strong>{def.name[locale]}{n > 0 && <i>×{n}</i>}</strong><small>{def.tip[locale]}</small><small className="sc-gist">{gist(def, locale)}</small>{choice === def && <small className="sc-swap">{s('点这里换一座', 'Tap to change')}</small>}</span>
         {why ? <span className="sc-why"><Glyph name="lock" size={13} />{hurdle(def, why, locale)}</span> : <span className="sc-cost"><Price value={price} short={poor} />{battle.wiser(side, def) && <em>{s('升级更划算', 'Upgrade instead')}</em>}</span>}
       </button>
     })}</div>
@@ -337,7 +337,7 @@ export function SiteSheet({ battle, side, locale, sheet, glow, site, away, onSen
 // ------------------------------------------------------------------ cards over the field
 const SOIL: Record<Theme, readonly [land: string, road: string]> = { ice: ['#3f5f80', '#8fb4cc'], grove: ['#33492c', '#7d8a54'], port: ['#363c46', '#868a90'], rift: ['#4b4672', '#6d6496'], reef: ['#27646a', '#439187'], dune: ['#6d4f43', '#a37d5d'] }
 /** The lie of the land in a few strokes: roads for the armies, trails, both cores and the places. */
-function Terrain({ map, layout }: { map: string; layout: number }) {
+export function Terrain({ map, layout }: { map: string; layout: number }) {
   const { theme, roads, trails, cores, spots, narrow } = useMemo(() => sketch(map, layout), [map, layout]), [land, road] = SOIL[theme]
   const line = (points: readonly Point[]) => points.map(([x, y], n) => `${n ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('')
   return <svg viewBox={`-6 -6 ${W + 12} ${H + 12}`} fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -378,7 +378,7 @@ export function StartCard({ setup, locale, best, ready, layout, onChange, onStar
   </section></div>
 }
 
-const Stars = ({ n, locale }: { n: number; locale: Locale }) => <span className="sc-stars" role="img" aria-label={locale === 'zh' ? `${n} 颗星，共 3 颗` : `${n} of 3 stars`}>{[1, 2, 3].map(k => <i key={k} data-on={k <= n || undefined}><Glyph name="star" size={22} /></i>)}</span>
+export const Stars = ({ n, locale }: { n: number; locale: Locale }) => <span className="sc-stars" role="img" aria-label={locale === 'zh' ? `${n} 颗星，共 3 颗` : `${n} of 3 stars`}>{[1, 2, 3].map(k => <i key={k} data-on={k <= n || undefined}><Glyph name="star" size={22} /></i>)}</span>
 /** What opens with a level: soldiers for a camp, the building itself otherwise. */
 function Fresh({ level, sheet, locale }: { level: LevelSpec; sheet: Portraits | null; locale: Locale }) {
   const all = newcomers(level)
@@ -400,7 +400,7 @@ export function LevelCard({ level, locale, sheet, best, ready, onStart }: { leve
         <li><Glyph name="map" size={20} /><span><b>{map.name[locale]}</b>{map.tip[locale]}</span></li>
         {sky && <li data-sky={sky.id}><Glyph name={skyGlyph(sky.id)} size={20} /><span><b>{sky.name[locale]}</b>{sky.tip[locale]}</span></li>}
         {!lesson && <li><Glyph name="swords" size={20} /><span><b>{s('对手：', 'Opponent: ')}{level.doctrine.name[locale]}</b>{level.doctrine.tip[locale]}{head && s(`。开局就有 ${head}`, `. Starts with ${head}`)}</span></li>}
-        <li><Glyph name="star" size={20} /><span><b>{s('三颗星', 'Three stars')}</b>{s(`攻下敌方核心、自己的核心保住 ${WHOLE * 100}%、${clock(level.par)} 内打完`, `Take the core, keep ${WHOLE * 100}% of yours, finish within ${clock(level.par)}`)}{best && s(`。最快 ${clock(best.seconds)}`, `. Best ${clock(best.seconds)}`)}</span></li>
+        <li><Glyph name="star" size={20} /><span><b>{s('三颗星', 'Three stars')}</b>{s(`攻下敌方核心、自己的核心保住 ${WHOLE * 100}%、${clock(level.par)} 内打完`, `Take the core, keep ${WHOLE * 100}% of yours, finish within ${clock(level.par)}`)}{best && best.seconds < NO_TIME && s(`。最快 ${clock(best.seconds)}`, `. Best ${clock(best.seconds)}`)}</span></li>
       </ul>
     </div>
     <Fresh level={level} sheet={sheet} locale={locale} />
@@ -435,7 +435,7 @@ export function ResultCard({ battle, side, locale, level, title, verdict, nextHr
     <p className="sc-kicker">{own.race.name[locale]}{s(' 对 ', ' against ')}{foe.race.name[locale]} · {title}</p>
     {verdict.won && level?.end && <p className="sc-ending">{level.end[locale]}</p>}
     {onwards && <><Stars n={verdict.stars!} locale={locale} /><ul className="sc-checks"><li data-on>{s('攻下敌方核心', 'Enemy core taken')}</li><li data-on={verdict.core || undefined}>{s(`核心保住 ${WHOLE * 100}%`, `${WHOLE * 100}% of your core left`)}</li><li data-on={verdict.fast || undefined}>{s(`${clock(level.par)} 内打完`, `Done within ${clock(level.par)}`)}</li></ul></>}
-    {verdict.won && !!verdict.before && battle.time < verdict.before && clock(battle.time) !== clock(verdict.before) && <p className="sc-record">{s(`新的最快纪录！之前是 ${clock(verdict.before)}`, `A new best time! It was ${clock(verdict.before)} before`)}</p>}
+    {verdict.won && !!verdict.before && verdict.before < NO_TIME && battle.time < verdict.before && clock(battle.time) !== clock(verdict.before) && <p className="sc-record">{s(`新的最快纪录！之前是 ${clock(verdict.before)}`, `A new best time! It was ${clock(verdict.before)} before`)}</p>}
     <dl>{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     {tips.length > 0 && <ul className="sc-tips">{tips.slice(0, 2).map(tip => <li key={tip}>{tip}</li>)}</ul>}
     <div className="sc-ways">{onwards && <a className="sc-go" ref={node => { main.current = node }} href={nextHref ?? '#minigames'}>{nextHref ? s('下一关', 'Next battle') : s('返回小游戏', 'All mini games')}<Icon name="next" /></a>}
@@ -489,7 +489,9 @@ export function Guide({ battle, side, locale, sheet, onClose }: Omit<Desk, 'glow
         ...battle.config.calm ? [] : [['clock', '恒星风暴', 'Star storm', `${clock(battle.sky.storm)} 起建筑越来越脆，${clock(battle.sky.burning)} 起双方核心都被灼烧，战线靠后的一方烧得更快。`, `From ${clock(battle.sky.storm)} buildings grow brittle; from ${clock(battle.sky.burning)} both cores burn, faster for whoever was pushed back.`]],
         ['heart', '绝境反击', 'Last resort', `开战就开始充能，要 ${PERIL.after / 60} 分钟。充满后，兵力跌到全场 ${PERIL.share * 100}% 以下时可以用一次。`, `Charges from the start for ${PERIL.after / 60} minutes, then opens once when your army is below ${PERIL.share * 100}% of all strength.`],
       ] as [GlyphName, string, string, string, string][]).map(([glyph, zh, en, zhText, enText]) => <li key={en}><i className="sc-pic"><Glyph name={glyph} size={28} /></i><div><p><b>{s(zh, en)}</b></p><p>{s(zhText, enText)}</p></div></li>)}</ul>
-        <h3>{s('快捷键', 'Keys')}</h3><p className="sc-keys">{s('空格 暂停 · B 建造 · 1–4 战术 · F 速度 · G 全部托管 · C 图鉴 · V 切换视角 · O 飞行观察 · 滚轮缩放 · 拖动移动画面 · 右键拖动或 Q、E 转动 · Esc 关闭', 'Space pause · B build · 1–4 tactics · F speed · G steward · C guide · V next view · O fly over · wheel zooms · drag moves the view · right button or Q, E turn it · Esc closes')}</p></section>}
+        {battle.sides[side].tactics.length > 0 && <><h3>{s('你的战术', 'Your tactics')}</h3><ul>{battle.sides[side].tactics.map(({ def }) => <li key={def.id}><i className="sc-pic"><Glyph name={TACTIC_GLYPH[def.id]} size={28} /></i><div><p><b>{def.name[locale]}</b><span>{s(`${def.charge} 秒充满`, `charges in ${def.charge} s`)}</span></p><p>{def.tip[locale]}</p></div></li>)}</ul></>}
+        <h3 className="sc-fingers">{s('手势', 'Gestures')}</h3><dl className="sc-gestures sc-fingers">{GESTURES.map(([what, does]) => <div key={what.en}><dt>{what[locale]}</dt><dd>{does[locale]}</dd></div>)}</dl>
+        <h3 className="sc-typing">{s('快捷键', 'Keys')}</h3><p className="sc-keys sc-typing">{s('空格 暂停 · B 建造 · 1–4 战术 · F 速度 · G 全部托管 · C 图鉴 · V 切换视角 · O 飞行观察 · 滚轮缩放 · 拖动移动画面 · 右键拖动或 Q、E 转动 · Esc 关闭', 'Space pause · B build · 1–4 tactics · F speed · G steward · C guide · V next view · O fly over · wheel zooms · drag moves the view · right button or Q, E turn it · Esc closes')}</p></section>}
     </div>
   </dialog>
 }

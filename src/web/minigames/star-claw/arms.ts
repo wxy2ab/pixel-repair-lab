@@ -332,8 +332,8 @@ export class Arms {
   /** One blow of a storm that was called down, a rock out of the belt, or the shell of the sky gun. */
   private strike(x: number, y: number, r: number, id: string, side: number) {
     const { fx, vfx } = this.stage, acid = id === 'acidrain', tone = acid ? ACID : ION
-    if (id === 'belt' || id === 'skygun') {
-      const rock = id === 'belt', el: Element = rock ? 'fire' : 'relic', light = LIGHT[el]
+    if (id === 'belt' || id === 'skygun' || id === 'colossus') {
+      const rock = id !== 'skygun', el: Element = rock ? 'fire' : 'relic', light = LIGHT[el]
       fx.mark('flash', x, y, r * 1.9, light, .42); fx.mark('ring', x, y, r * 1.8, light, .6); fx.mark('ring', x, y, r * 1.15, [1, .95, .85], .42, .06, .07)
       vfx.burst(x, y, r * .5, el, 1.35, 1.1); vfx.fume(x, 1, y, rock ? 9 : 5, 1.7)
       if (!rock) { vfx.burst(x, y, r * .3, 'fire', .8); fx.column(x, y, r * .5, 22, RELIC, .85); fx.shards(x, 1, y, 26, RELIC, 9, .4, .9) }
@@ -394,6 +394,7 @@ export class Arms {
       fx.lightning(x + at(9), 38, y - 4, x, 4.6, y, .34, .36, [.7, .66, 1], 0, 4); fx.lightning(x, 4.6, y, x + at(4), .1, y + at(4), .22, .16, [.6, .6, 1], .04, 1)
       vfx.burst(x, y, a * .45, 'ion', .7, 4.6); fx.mark('flash', x, y, a * 1.7, ION, .3); this.scar('soot', x, y, .9, SOOT, .5)
     } else if (id === 'cargo') fx.mark('rune', x, y, 2.4, GOLD, b)
+    else if (id === 'colossus') { fx.mark('rune', x, y, a * 1.1, FIRE, b + .6); fx.mark('ring', x, y, a * 1.5, FIRE, b); fx.column(x, y, a * .22, 34, FIRE, b) }
   }
   /** Somebody has opened a supply capsule. */
   private crate({ x, y, side, id }: Fx) {

@@ -6,6 +6,8 @@ import * as THREE from 'three'
 export const SHINING = 1
 /** The first picture has a quarter of the width and height of the screen, every further one half of the one before. */
 const FIRST = 4, STEPS = 4
+/** The most light a wide area can get. */
+const HAZE = '.42'
 
 const VERTEX = 'varying vec2 vUv; void main() { vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }'
 const HEAD = 'uniform sampler2D uFrom; uniform sampler2D uSharp; uniform vec2 uHalf; uniform float uPower; varying vec2 vUv; vec3 at(float x, float y) { return texture2D(uFrom, vUv + uHalf * vec2(x, y)).rgb; }'
@@ -19,11 +21,14 @@ export class Bloom {
   private readonly shrink = this.pass(`gl_FragColor = vec4((at(0., 0.) * 4. + at(-1., -1.) + at(1., 1.) + at(1., -1.) + at(-1., 1.)) / 8., 1.);`)
   private readonly spread = this.pass(`gl_FragColor = vec4(${WIDEN} * uPower, 1.);`, THREE.OneFactor)
   // Screened over the picture: light brightens what is dark, keeps its colour however dense it gets, and never burns out what is bright already.
-  private readonly lay = this.pass(`vec3 c = ${WIDEN} + texture2D(uSharp, vUv).rgb * .3; float most = max(max(c.r, c.g), max(c.b, .001)); gl_FragColor = vec4(c * (1. - exp(-most * uPower)) / most * .92, 0.);`, THREE.OneMinusSrcColorFactor)
+  // A bright spot may shine as much as it likes. The haze around it may not: where a thousand guns fire side by side it would wash the armies white.
+  private readonly lay = this.pass(`vec3 w = ${WIDEN}, s = max(vec3(0.), texture2D(uSharp, vUv).rgb - w * .35) * .3; float haze = max(max(w.r, w.g), max(w.b, .001)), spark = max(max(s.r, s.g), max(s.b, .001));
+    vec3 a = w * (1. - exp(-haze * uPower / ${HAZE})) / haze * ${HAZE}, b = s * (1. - exp(-spark * uPower)) / spark * .92; gl_FragColor = vec4(a + b - a * b, 0.);`, THREE.OneMinusSrcColorFactor)
   private readonly mesh = new THREE.Mesh(this.sheet, this.shrink)
   private readonly scene = new THREE.Scene().add(this.mesh)
   private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   private readonly black = new THREE.Color(0); private readonly before = new THREE.Color()
+  private lit?: THREE.Scene
 
   constructor(renderer: THREE.WebGLRenderer) {
     const fine = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float')
@@ -45,6 +50,9 @@ export class Bloom {
   /** Lays the glow over the picture that has just been drawn. */
   draw(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, power: number) {
     const { pictures, shrink, spread, lay } = this, { background } = scene, auto = renderer.autoClear, alpha = renderer.getClearAlpha(), mask = camera.layers.mask
+    // To a camera that does not see their layer the lights are gone, and three.js looks up the program of every lit material again
+    // whenever a light comes or goes: a tenth of the time of a slow processor in a big battle. Nothing that shines takes any light.
+    if (this.lit !== scene) { this.lit = scene; scene.traverse(o => { if (o instanceof THREE.Light) o.layers.enable(SHINING) }) }
     renderer.getClearColor(this.before); renderer.autoClear = false
     scene.background = null; camera.layers.set(SHINING)
     renderer.setClearColor(this.black, 0); renderer.setRenderTarget(pictures[0]); renderer.clear(); renderer.render(scene, camera)

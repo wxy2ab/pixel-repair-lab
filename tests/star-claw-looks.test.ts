@@ -4,7 +4,7 @@ import type { BufferGeometry } from 'three'
 import { MAX_CORE, MAX_LEVEL, RACES } from '../src/web/minigames/star-claw/content'
 import dark from '../src/web/minigames/star-claw/dark.generated.json'
 import human from '../src/web/minigames/star-claw/human.generated.json'
-import { Kit, type Library } from '../src/web/minigames/star-claw/kit'
+import { Kit, type Library, type Part } from '../src/web/minigames/star-claw/kit'
 import meteor from '../src/web/minigames/star-claw/meteor.generated.json'
 import neutral from '../src/web/minigames/star-claw/neutral.generated.json'
 import { GAP } from '../src/web/minigames/star-claw/placement'
@@ -65,4 +65,26 @@ test('a platform grows with its building, differs from race to race and never re
   assert.equal(founded('core-human', 6, 'human', 4.6)[1].level, 4)
   assert.equal(founded('ore', 2, 'neutral', SOLID).length, 2)
   assert.equal(founded('turret', 2, 'neutral', 0).length, 1, 'turrets of places stand on the ground')
+})
+
+test('corners that agree are kept once and none is mistaken for another, however many a mesh has', () => {
+  // A ball of 60 by 40 points, more than the first table of corners holds, and a cube with sharp edges.
+  const xyz: number[] = [], faces: number[] = [], [wide, high] = [60, 40]
+  for (let j = 0; j < high; j++) for (let i = 0; i < wide; i++) { const a = i / wide * Math.PI * 2, b = (j + 1) / (high + 1) * Math.PI; xyz.push(Math.cos(a) * Math.sin(b) * 2, Math.cos(b) * 2, Math.sin(a) * Math.sin(b) * 2) }
+  for (let j = 1; j < high; j++) for (let i = 0; i < wide; i++) { const a = (j - 1) * wide + i, b = (j - 1) * wide + (i + 1) % wide; faces.push(a, b, a + wide, b, b + wide, a + wide) }
+  const cube = { color: 0x808080, xyz: [0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1], faces: [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 3, 6, 2, 3, 7, 6, 1, 2, 6, 1, 6, 5, 0, 4, 7, 0, 7, 3] }
+  const own = new Kit([{ shapes: { ball: { body: [{ color: 0x808080, xyz, faces }] }, red: { body: [{ color: 0x803020, xyz, faces }] }, cube: { body: [cube] } }, crease: 40 } as unknown as Library])
+  const count = (...parts: Part[]) => own.build(parts).attributes.position.count, points = wide * high
+  assert.equal(count({ m: 'ball' }), points, 'a smooth surface needs every point once')
+  assert.equal(count({ m: 'cube' }), 24, 'three directions meet at every corner of a cube')
+  assert.equal(count({ m: 'ball' }, { m: 'ball' }), points, 'the same thing at the same place')
+  assert.equal(count({ m: 'ball' }, { m: 'red' }), points * 2, 'another colour')
+  assert.equal(count({ m: 'ball' }, { m: 'ball', at: [5, 0, 0] }), points * 2, 'another place')
+  const turned = own.build([{ m: 'red' }, { m: 'ball', at: [-90, 1, 60], s: 1.5, r: 90 }]), { position, color } = turned.attributes, index = turned.index!
+  assert.equal(index.count, faces.length * 2)
+  faces.forEach((corner, n) => {
+    const at = index.getX(faces.length + n), [x, y, z] = xyz.slice(corner * 3, corner * 3 + 3)
+    for (const [is, should] of [[position.getX(at), -90 + z * 1.5], [position.getY(at), 1 + y * 1.5], [position.getZ(at), 60 - x * 1.5]]) assert.ok(Math.abs(is - should) < .002, `corner ${n}: ${is} instead of ${should}`)
+    assert.equal(color.getX(at), color.getY(at), 'the grey ball keeps its colour')
+  })
 })
