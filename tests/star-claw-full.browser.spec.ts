@@ -174,14 +174,11 @@ test('watching two AIs leaves no trace in the results of the player', async ({ p
   await expect.poll(async () => (await page.locator('.sw-middle time').textContent())!, { timeout: 90_000 }).not.toMatch(/^0:0\d$/)
   // The words that tell the way back leave the bare picture alone after a while, even with motion switched off.
   // Their clock stands still in the middle until they have been looked at, or a slow machine would miss them.
-  await page.evaluate(() => addEventListener('animationstart', ({ target }) => {
-    const [fade] = (target as Element).matches('.sw-hint') ? (target as Element).getAnimations() : []
-    if (fade) { fade.pause(); fade.currentTime = 1700 }
-  }))
+  const halt = await page.addStyleTag({ content: ':is(#halt, .sw-hint) { animation-delay: -1.7s !important; animation-play-state: paused !important }' })
   await page.keyboard.press('h')
   const hint = page.locator('.sw-hint'), shown = () => hint.evaluate(words => Number(getComputedStyle(words).opacity))
   await expect.poll(shown).toBe(1)
-  await hint.evaluate(words => words.getAnimations()[0].play())
+  await halt.evaluate(style => (style as Element).remove())
   await expect.poll(shown).toBe(0)
   await page.keyboard.press('Escape')
   await expect(hint).toHaveCount(0)
