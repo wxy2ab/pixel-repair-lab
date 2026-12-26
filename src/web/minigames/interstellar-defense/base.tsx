@@ -2,12 +2,14 @@
 // its soldiers have learned.
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Locale } from '../../../shared/types'
-import { CORE_HP, CORE_INCOME, coreForLevel, CORE_ZONE, DOME_POWER, DOME_REACH, GEAR_DAMAGE, GEAR_HP, hallStage, LEVEL_HP, LEVEL_OUTPUT, MAX_CORE, MAX_RANK, outputOf, periodOf, researchById, RETOOL, sendsOf, TOWER_POWER, unitById, unitIndex, UNITS } from './content'
+import { CORE_HP, CORE_INCOME, coreForLevel, CORE_ZONE, DOME_POWER, DOME_REACH, GEAR_DAMAGE, GEAR_HP, hallStage, LEVEL_HP, LEVEL_OUTPUT, MAX_CORE, MAX_RANK, outputOf, periodOf, researchById, RETOOL, sendsOf, squadPower, TOWER_POWER, unitById, unitIndex, UNITS } from './content'
 import { RESERVE } from './contest'
 import { rivals } from './counters'
 import { Balance, Gains, hush, Pic, Price, Rivals, Role, say, Sheet, type Desk, type Gain } from './desk'
 import type { Battle, Refusal, Struct } from './engine'
 import { buildGlyph, Glyph, KIND_GLYPH, klassGlyph } from './glyphs'
+import { Needed } from './mission'
+import type { Spot } from './missions/kit'
 import { coreModel, face, type Portraits } from './portraits'
 import { castOf, dreads, favours, judge, starter } from './radar'
 import { AIMS, KINDS, PREY, REFUSED } from './text'
@@ -48,7 +50,8 @@ export const squadText = (crew: Crew, locale: Locale) => crew.troops.map(({ unit
 function gainsOf(battle: Battle, { def, level, max }: Struct, side: Side, locale: Locale): Gain[] {
   const s = say(locale), { mods } = battle.sides[side], gains: Gain[] = []
   if (!def) gains.push([s('晶矿/秒', 'Crystals/s'), CORE_INCOME[level - 1] * mods.income, CORE_INCOME[level] * mods.income], [s('基地圈（米）', 'Base (m)'), CORE_ZONE[level - 1], CORE_ZONE[level]])
-  else if (def.crews) gains.push([s('兵力/分', 'Strength/min'), outputOf(def, level) * mods.muster * 60, outputOf(def, level + 1) * mods.muster * 60])
+  // At night all camps share the same hands: a better one has better gear, not more men.
+  else if (def.crews) { if (!battle.config.endless) gains.push([s('兵力/分', 'Strength/min'), outputOf(def, level) * mods.muster * 60, outputOf(def, level + 1) * mods.muster * 60]) }
   else if (def.role === 'dome') gains.push([s('能挡的伤害', 'Stops'), DOME_POWER[level - 1] * mods.tower, DOME_POWER[level] * mods.tower], [s('半径（米）', 'Radius (m)'), DOME_REACH[level - 1], DOME_REACH[level]])
   else if (def.gun) { const power = (at: number) => def.gun!.damage * (def.gun!.burst ?? 1) / def.gun!.every * TOWER_POWER[at - 1] * mods.tower; gains.push([s('每秒伤害', 'Damage/s'), power(level), power(level + 1)]) }
   return [...gains, [s('耐久', 'Durability'), max, def ? def.hp * LEVEL_HP[level] * mods.build : CORE_HP[level]]]
@@ -61,14 +64,14 @@ function Outfit({ crew, level, side, sheet, locale }: { crew: Crew; level: numbe
 }
 /** Whom the camp sends. Changing over takes its soldiers a few seconds: they have to lay down one gear and put on another. */
 function Squads({ battle, side, locale, sheet, glow, struct, def, onRetool }: Desk & { struct: Struct; def: BuildDef; onRetool: (crew: number) => void }) {
-  const s = say(locale), own = battle.sides[side], foe = battle.sides[1 - side], cast = castOf(battle, foe.side), { report } = own, now = struct.retool?.crew ?? struct.crew, fixed = battle.lacks('crews') || def.crews!.length < 2
+  const s = say(locale), own = battle.sides[side], foe = battle.sides[1 - side], { expects } = own, mix = expects ?? own.report?.mix, cast = expects ? new Set([...expects.keys()].filter(k => expects[k])) : castOf(battle, foe.side), now = struct.retool?.crew ?? struct.crew, fixed = battle.lacks('crews') || def.crews!.length < 2
   return <div className="df-squads" role="group" aria-label={s('出兵编制', 'Squad')} data-glow={glow('crews')}>
     <h3>{s('出什么兵', 'Who marches out')}{!fixed && <small>{struct.retool ? s(`正在换装，${Math.ceil(struct.retool.left)} 秒后开始出兵`, `Changing gear, ready in ${Math.ceil(struct.retool.left)} s`) : s(`随时能换，换装要 ${RETOOL} 秒`, `Change any time, in ${RETOOL} s`)}</small>}</h3>
     {def.crews!.map((crew, k) => {
       const kinds = crew.troops.map(({ unit }) => unitIndex.get(unit)!), good = [...new Set(kinds.flatMap(unit => rivals(unit, cast).good))].slice(0, 3), bad = [...new Set(kinds.flatMap(unit => rivals(unit, cast).bad))].filter(unit => !good.includes(unit)).slice(0, 3)
       return <button type="button" key={crew.id} aria-pressed={now === k} disabled={fixed && now !== k} data-changing={struct.retool?.crew === k || undefined} style={struct.retool?.crew === k ? hush({ '--done': 1 - struct.retool.left / RETOOL }) : undefined} onClick={() => { if (now !== k) onRetool(k) }}>
         <span className="df-squad-faces">{crew.troops.map(({ unit, count }) => <span key={unit}><Pic sheet={sheet} id={face(side, unit, struct.level)} fallback={klassGlyph(unitById.get(unit)!.klass)} /><b>×{count}</b></span>)}</span>
-        <span className="df-squad-text"><strong>{crew.name[locale]}{report && !fixed && <Balance value={judge(report.mix, crew)} locale={locale} />}</strong>
+        <span className="df-squad-text"><strong>{crew.name[locale]}{mix && !fixed && <Balance value={judge(mix, crew)} locale={locale} />}</strong>
           <span className="df-roles">{[...new Set(crew.troops.map(({ unit }) => unitById.get(unit)!.klass))].map(klass => <Role key={klass} klass={klass} locale={locale} />)}</span>
           <small>{crew.tip[locale]}</small><Rivals units={good} good sheet={sheet} side={foe.side} locale={locale} /><Rivals units={bad} good={false} sheet={sheet} side={foe.side} locale={locale} /></span>
       </button>
@@ -89,14 +92,20 @@ function Drills({ battle, side, locale, sheet, glow, struct, def, onResearch }: 
     </button>
   })}</div>
 }
-export function StructSheet({ battle, side, locale, sheet, glow, struct, away, onUpgrade, onDedicate, onRetool, onSell, onResearch, onClose }: Desk & {
-  struct: Struct; away: boolean; onUpgrade: () => void; onDedicate: (special: boolean) => void; onRetool: (crew: number) => void; onSell: () => void; onResearch: (id: string) => void; onClose: () => void
+export function StructSheet({ battle, side, locale, sheet, glow, struct, tasks, away, onUpgrade, onDedicate, onRetool, onSell, onResearch, onClose }: Desk & {
+  struct: Struct; /** What the task wants of this building. */ tasks: readonly Spot[]; away: boolean; onUpgrade: () => void; onDedicate: (special: boolean) => void; onRetool: (crew: number) => void; onSell: () => void; onResearch: (id: string) => void; onClose: () => void
 }) {
   const s = say(locale), own = battle.sides[side], owner = battle.sides[struct.side as Side], mine = struct.side === side, { def, level } = struct, core = struct.kind === 'core', crew = battle.crewOf(struct)
   const [sure, setSure] = useState(false)
   useEffect(() => { if (!sure) return; const id = setTimeout(() => setSure(false), 3000); return () => clearTimeout(id) }, [sure])
   const share = struct.hp / struct.max, price = mine ? battle.upgradePrice(struct) : null, tooHigh = !!def && own.core.level < coreForLevel(level + 1), lines: ReactNode[] = []
-  if (def?.crews && mine) lines.push(s(`每 ${(periodOf(def, crew!) / LEVEL_OUTPUT[level - 1]).toFixed(1)} 秒派出一队：${squadText(crew!, locale)}`, `One squad every ${(periodOf(def, crew!) / LEVEL_OUTPUT[level - 1]).toFixed(1)} s: ${squadText(crew!, locale)}`), s(`每分钟约 ${Math.round(outputOf(def, level) * owner.mods.muster * 60)} 兵力`, `About ${Math.round(outputOf(def, level) * owner.mods.muster * 60)} strength a minute`))
+  if (def?.crews && mine) {
+    const pace = owner.pace * struct.hands, every = (periodOf(def, crew!) / LEVEL_OUTPUT[level - 1] / pace).toFixed(1), power = Math.round(outputOf(def, level) * owner.mods.muster * pace * 60)
+    lines.push(s(`每 ${every} 秒派出一队：${squadText(crew!, locale)}`, `One squad every ${every} s: ${squadText(crew!, locale)}`), s(`每分钟约 ${power} 兵力`, `About ${power} strength a minute`))
+    // Whoever stops sending says why.
+    if (!battle.feeds(side, squadPower(crew!))) lines.push(<b>{s('口粮满了：有人倒下，或者核心升级，才会再派兵', 'No food for more: it sends again after losses, or with a better core')}</b>)
+    else if (own.count + crew!.troops.reduce((sum, o) => sum + o.count, 0) > own.most) lines.push(<b>{s('战场站不下了：有人倒下才会再派兵', 'No room on the field: it sends again after losses')}</b>)
+  }
   // What an enemy camp is about to send is known to whoever has the forecast.
   else if (def?.crews) lines.push(own.sees.has('forecast') && own.report ? s('正在出：', 'Sends ') + def.crews[struct.retool?.crew ?? struct.crew].name[locale] : s('可能派出：', 'May send ') + troopsOf(def, locale), ...own.sees.has('forecast') ? [] : [s('雷达研发「敌情预测」后，能看到它正在准备什么', 'With the forecast of the radar you see what it prepares')])
   else if (def?.gun && def.role !== 'dome') lines.push(AIMS[def.gun.aim][locale] + s('，', ', ') + PREY[def.gun.prey][locale], def.tip[locale])
@@ -106,6 +115,7 @@ export function StructSheet({ battle, side, locale, sheet, glow, struct, away, o
   return <Sheet locale={locale} away={away} onClose={onClose} title={(core ? owner.race.core.name[locale] : def!.name[locale]) + (def?.kind === 'hall' ? '' : ' · ' + s(level + ' 级', 'level ' + level))} pic={<Pic sheet={sheet} id={face(struct.side, def?.id ?? coreModel(owner.race.id), def?.kind === 'hall' ? hallStage(def!, owner.done) : level)} fallback={def ? buildGlyph(def) : 'star'} />}
     sub={<>{!mine && <b className="df-foe">{s('敌方', 'Enemy')}</b>}{lines.map((line, i) => <span key={i}>{line}</span>)}</>}>
     <div className="df-hp" data-low={share < .5 || undefined}><i style={{ width: share * 100 + '%' }} /><span>{s('耐久 ', 'Durability ')}{Math.ceil(struct.hp)} / {Math.round(struct.max)}</span></div>
+    {def && <Needed spots={tasks} name={def.name} locale={locale} />}
     {mine && def?.crews && <Squads {...{ battle, side, locale, sheet, glow, struct, def, onRetool }} />}
     {mine && <div className="df-tools">
       {price !== null && <button type="button" className="df-main" data-glow={glow('upgrade')} disabled={own.gold < price || tooHigh} onClick={onUpgrade}><Pic sheet={sheet} id={face(side, def?.id ?? coreModel(own.race.id), level + 1)} fallback="up" />
@@ -119,7 +129,7 @@ export function StructSheet({ battle, side, locale, sheet, glow, struct, away, o
       {def.kind !== 'hall' && def.role !== 'dome' && <div className="df-duty" role="group" aria-label={s('任务', 'Task')} data-glow={glow('special')}>
         <button type="button" aria-pressed={!struct.special} onClick={() => onDedicate(false)}><Glyph name="swords" size={18} />{s('进攻敌军', 'Attack the enemy')}</button>
         <button type="button" aria-pressed={struct.special} onClick={() => onDedicate(true)}><Glyph name="flag" size={18} />{s('争夺专用', 'Places only')}</button>
-        <small>{!struct.special ? s('一直进攻敌军，不管资源点', 'Fights the enemy army and leaves the places alone') : def.kind === 'camp' ? s(`新兵在基地待命，最多 ${RESERVE} 兵力。在资源点点「争夺」就出动，驻军有缺口会自动补`, `New troops wait in the base, up to ${RESERVE} strength. Send them from a place; they also refill garrisons`) : s('多远都打得到你在争夺的资源点，平时帮自己的资源点防守', 'Reaches any place you fight for, and guards your own')}</small></div>}
+        <small>{!struct.special ? s('一直进攻敌军，不管资源点', 'Fights the enemy army and leaves the places alone') : def.kind === 'camp' ? s(`新兵在基地待命，最多 ${RESERVE} 兵力。点资源点的「争夺」就出动，驻军有缺口会自动补`, `New troops wait in the base, up to ${RESERVE} strength. Send them from a place; they also refill garrisons`) : s('多远都打得到你在争夺的资源点，平时帮自己的资源点防守', 'Reaches any place you fight for, and guards your own')}</small></div>}
       <button type="button" className="df-danger" data-sure={sure || undefined} onClick={() => { if (sure) onSell(); else setSure(true) }}><Glyph name="sell" /><span><b>{sure ? s('再点一次拆除', 'Press again to sell') : s('拆除', 'Sell')}</b><small>{s(`退回 ${battle.refund(struct)} 晶矿`, `Returns ${battle.refund(struct)} crystals`)}</small></span></button>
     </div>}
     {mine && def?.research && <Research battle={battle} locale={locale} struct={struct} gold={own.gold} glow={glow} onResearch={onResearch} />}

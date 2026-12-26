@@ -6,6 +6,7 @@ import type { Battle, Struct } from './engine'
 import { H, W } from './maps'
 import type { Side, Weapon } from './types'
 import { hyp } from './vec'
+import { PLAINLY, TACTIC, WAVING } from './witness'
 
 export interface Dome {
   id: number; side: number; x: number; y: number; r: number; hp: number; max: number
@@ -26,12 +27,14 @@ export interface Wave {
   /** Health it gives to friends it passes. */
   mend: number
   seen: Set<number>
+  /** Enemies it has struck so far, and who has sent it, for the books. */
+  hits: number; whose: number
   /** What it is struck with, if that matters. A ray from above goes over shields in the hand, but not through domes. */
   weapon?: Weapon
 }
 /** A column of rock that has shot out of the ground and is in everybody's way for a while. */
 export interface Pillar { id: number; side: number; x: number; y: number; r: number; h: number; born: number; until: number }
-export interface Hole { id: number; side: number; duty: number; post: number; by: number; x: number; y: number; r: number; born: number; until: number; dps: number; pull: number; damage: number; push: number }
+export interface Hole { id: number; side: number; duty: number; post: number; by: number; x: number; y: number; r: number; born: number; until: number; dps: number; pull: number; damage: number; push: number; /** The cast it comes from, or the one who has opened it, for the books. */ deed?: number; whose?: number }
 
 /** A generator's dome mends itself after this many seconds, this share a second, and is back after so many once broken. */
 const DOME_REST = 5, DOME_MEND = .07, DOME_AWAY = 15
@@ -58,6 +61,7 @@ export class Fields {
   }
   strike(dome: Dome, amount: number) {
     const { battle } = this
+    battle.witness?.absorbed(dome, Math.min(amount, dome.hp))
     dome.hp -= amount; dome.hitAt = battle.time
     if (dome.hp > 0) return
     dome.hp = 0; dome.back = dome.struct >= 0 ? battle.time + DOME_AWAY : Infinity
@@ -75,14 +79,14 @@ export class Fields {
     if (this.pools.length > 110) this.pools.shift()
     this.pools.push({ ...part, born: this.battle.time })
   }
-  roll(part: Omit<Wave, 'id' | 'seen' | 'far'>) { this.waves.push({ ...part, far: part.left, id: this.ids++, seen: new Set() }) }
+  roll(part: Omit<Wave, 'id' | 'seen' | 'far' | 'hits' | 'whose'>) { this.waves.push({ ...part, far: part.left, id: this.ids++, seen: new Set(), hits: 0, whose: part.by >= 0 ? this.battle.crowd.idOf(part.by) : 0 }) }
   erect(side: number, x: number, y: number, seconds: number) {
     const { time, random } = this.battle
     if (this.pillars.length > 60) this.pillars.shift()
     this.pillars.push({ id: this.ids++, side, x, y, r: .5 + random() * .16, h: 2.3 + random() * .9, born: time, until: time + seconds * (.85 + random() * .3) })
   }
   open(part: Omit<Hole, 'id' | 'born'>) {
-    this.holes.push({ ...part, id: this.ids++, born: this.battle.time })
+    this.holes.push({ ...part, id: this.ids++, born: this.battle.time, whose: part.by >= 0 ? this.battle.crowd.idOf(part.by) : 0 })
     this.battle.crowd.note(VORTEX, part.x, part.y, 1, 0, 0, part.r, part.side, -1, -1, part.until - this.battle.time, part.by)
   }
 
@@ -111,6 +115,7 @@ export class Fields {
     // ---- waves
     for (const w of this.waves) {
       const ahead = w.speed * STEP, sun = w.look === 'sun'
+      battle.cause = WAVING; battle.deed = w.id; battle.author = w.whose
       w.x += w.dx * ahead; w.y += w.dy * ahead; w.left -= ahead
       if (sun) {
         const dome = this.over(1 - w.side, w.x, w.y, 0)
@@ -120,22 +125,25 @@ export class Fields {
       for (const j of [...crowd.around(w.side, w.duty, w.post, w.x, w.y, w.half + .4)]) {
         const ox = crowd.x[j] - w.x, oy = crowd.y[j] - w.y
         if (w.seen.has(j) || crowd.z[j] > 1.6 || Math.abs(ox * w.dx + oy * w.dy) > .6 + ahead + RADIUS[crowd.type[j]]) continue
-        w.seen.add(j)
+        w.seen.add(j); w.hits++
         const aside = (oy * w.dx - ox * w.dy) / w.half * .35, n = hyp(1, aside)
         crowd.harm(j, w.damage * force, w.weapon ?? null, w.side, w.by, (w.dx - w.dy * aside) / n, (w.dy + w.dx * aside) / n, 1, crowd.x[j], crowd.y[j], -1, sun ? 2 : 0, w.push * force, w.lift)
       }
-      if (w.mend && battle.ticks % 3 === 0) for (const j of [...crowd.friends(w.side, w.x, w.y, w.half + .4)]) if (!w.seen.has(j)) { w.seen.add(j); if (crowd.hp[j] < crowd.max[j]) crowd.mend(j, w.mend) }
+      if (w.mend && battle.ticks % 3 === 0) for (const j of [...crowd.friends(w.side, w.x, w.y, w.half + .4)]) if (!w.seen.has(j)) { w.seen.add(j); if (crowd.hp[j] < crowd.max[j]) { const before = crowd.hp[j]; crowd.mend(j, w.mend); battle.witness?.mended(j, crowd.hp[j] - before, 'wave', w.by) } }
     }
+    battle.cause = PLAINLY; battle.deed = battle.author = 0
+    if (battle.witness) for (const w of this.waves) if (w.left <= 0) battle.witness.rolled(w)
     if (this.waves.length) this.waves = this.waves.filter(w => w.left > 0)
     // ---- holes: everybody near is dragged round and in, and thrown out at the end
     for (const h of this.holes) {
       const last = time + STEP >= h.until
+      battle.cause = h.by < 0 ? TACTIC : PLAINLY; battle.deed = h.deed ?? 0; battle.author = h.whose ?? 0
       for (const j of [...crowd.around(h.side, h.duty, h.post, h.x, h.y, h.r)]) {
         const dx = h.x - crowd.x[j], dy = h.y - crowd.y[j], d = hyp(dx, dy) || .01, near = 1 - Math.min(1, d / (h.r + 1))
         if (last) crowd.strike(j, h.damage, h.push, .75, h.side, h.by, -dx / d, -dy / d)
         else { crowd.drag(j, dx / d - dy / d * .55, dy / d + dx / d * .55, h.pull * (.4 + near) * STEP, near); if (battle.ticks % 6 === 0) crowd.wear(j, h.dps * STEP * 6, h.side) }
       }
     }
-    if (this.holes.length) this.holes = this.holes.filter(h => h.until > time + STEP)
+    if (this.holes.length) { battle.cause = PLAINLY; battle.deed = battle.author = 0; this.holes = this.holes.filter(h => h.until > time + STEP) }
   }
 }

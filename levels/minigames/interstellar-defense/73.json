@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-73",
+  "game": "interstellar-defense",
+  "order": 73,
+  "scenario": 73,
+  "title": {
+    "zh": "先停再抬",
+    "en": "Stop First, Then Lift"
+  }
+}

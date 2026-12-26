@@ -15,11 +15,11 @@ export type Klass = 'shield' | 'shooter' | 'breaker' | 'diver' | 'burner' | 'bom
 
 /** What a shot is made of. The rules treat them alike; the picture and the sound do not. */
 export type Look =
-  | 'tracer' | 'shell' | 'missile' | 'grenade' | 'gatling' | 'steel' | 'flame' | 'laser'
+  | 'tracer' | 'shell' | 'missile' | 'grenade' | 'gatling' | 'steel' | 'laser'
   | 'spine' | 'acid' | 'claw' | 'horn' | 'sting' | 'jaw'
   | 'stone' | 'lava' | 'magma' | 'rock' | 'comet'
   | 'light' | 'blade' | 'wave' | 'prism' | 'dawn' | 'feather'
-  | 'nail' | 'saw' | 'hook' | 'gravity' | 'spark' | 'dart'
+  | 'nail' | 'saw' | 'gravity' | 'spark' | 'dart'
   | 'relic' | 'rail' | 'crystal' | 'disc' | 'sun'
 
 /** One thing somebody fights with. */
@@ -256,6 +256,9 @@ export interface SideSetup {
   holds?: readonly { kind: SiteKind; level?: number }[]
   /** Drills its troops have had already, by role of the unit: `aegis 2`. */
   drills?: readonly { unit: string; rank: number }[]
+  /** A small post: the share of the usual speed at which its camps work, how much strength it can feed with a core of level 1 to 6 (camps and places
+   * wait when there is more on the field), and how many heads there may be at all, whoever brings them. */
+  pace?: number; rations?: readonly number[]; most?: number
 }
 export interface BattleConfig {
   map: string
@@ -270,4 +273,12 @@ export interface BattleConfig {
   calm?: true
   /** The first side wins as soon as it has held out for so many seconds: until then its star gate is charging. */
   hold?: number
+  /** For the tasks beyond the original levels: where the other core would be there is a gate that nothing can harm, and whoever comes, comes through it. */
+  rift?: true
+  /** How far the own main army goes on its own, as a share of the way: it stays with whatever it has to protect. */
+  line?: number
+  /** A watch without an end: nobody plans for a last minute, and troops of all these races may come through the rift. */
+  endless?: readonly RaceId[]
+  /** Where the emergency dome of the first side goes up, as a share of the way: over what a task has to protect, instead of right behind the front. */
+  dome?: number
 }

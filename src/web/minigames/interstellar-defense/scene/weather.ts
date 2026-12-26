@@ -55,13 +55,13 @@ void main() {
 }`
 
 export class Weather {
-  private readonly specks: Layer | null = null; private readonly veil: Layer
+  private readonly veil: Layer
   private readonly force = new Vector4(); private readonly more = new Vector4(); private readonly sun: Vector3; private readonly sky: Vector3; private readonly haze: Vector3
   constructor(scene: Scene, private readonly light: Light, private readonly battle: Battle) {
     const { theme } = battle.field, air = AIR[theme], many = Math.round(SPECKS[light.quality] * air.share)
     this.sun = light.sunColor.clone(); this.sky = light.sky.clone(); this.haze = light.haze.clone()
     if (many) {
-      const specks = this.specks = new Layer(scene, light, 'specks', QUAD, many, SPECK_VERTEX, SPECK, { mixed: true, order: 70, uniforms: ['uWay', 'uStyle', 'uTone'] })
+      const specks = new Layer(scene, light, 'specks', QUAD, many, SPECK_VERTEX, SPECK, { mixed: true, order: 70, uniforms: ['uWay', 'uStyle', 'uTone'] })
       specks.begin(); for (let k = 0; k < many; k++) specks.push(Math.random(), Math.random(), Math.random(), Math.random(), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); specks.end()
       specks.material.setVector3('uWay', new Vector3(...air.way)).setVector4('uStyle', new Vector4(air.sway, air.size, air.glows, air.blinks)).setVector3('uTone', colorOf(air.tone))
     }

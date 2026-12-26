@@ -6,6 +6,8 @@
 
 - 小游戏的编号关卡放在 `levels/minigames/<游戏 ID>/`，每关一份符合 `level.schema.json` 中 `mini-game` 定义的 JSON。`id` 用于保存通关记录，`order` 控制选关顺序，`scenario` 对应游戏引擎的固定布局或任务。牌局还需填写经实战回放验过的 `seed`。小游戏目录和离线版会读取这些文件。可用 `npm run levels:check -- levels/minigames` 验证整批定义。
 
+- 修改星际保卫战前先看[游戏说明](games/interstellar-defense/README.md)的「开发」一节。改了兵种、规则、地图、任务或存档内容，运行 `node --import tsx scripts/interstellar-reel.ts` 更新版次和首页战斗，用 `node --import tsx scripts/interstellar-records.ts check` 重打 80 个任务的通关记录，再用 `node --import tsx scripts/interstellar-checklist.ts` 重写[开发清单](games/interstellar-defense/CHECKLIST.md)。`counters.ts` 由实测脚本生成，不要手改。画面、声音和剧情只读取战斗状态，胜负不受它们影响。
+
 - 新增关卡时，在 `levels/` 放入一份符合 [level.schema.json](level.schema.json) 的 UTF-8 JSON。填写唯一的 `id` 和用于排序的 `order`。运行时会自动读取目录。更新现有关卡时保留 `id`，浏览器用这个值记录进度。
 - 用 `unit` 的 `id`、`order` 和双语 `title` 指定单元。复用已有单元时保持这三项一致。`stage` 可填 `explain`、`demo`、`exercise` 或 `challenge`，对应讲解、演示、练习、实践。一个单元可以只提供其中的几个阶段，每项都能直接进入。
 - 连续课程用 `topic: {id, order, title}` 把动画讲解、独立代码演示和至少两道练习放在同一主题下，标题保持双语。先按主题顺序，再按阶段和关卡 `order` 排列。综合挑战用 `stage: "challenge"` 并省略 `topic`。

@@ -8,8 +8,8 @@
 //   node --import tsx scripts/tune-interstellar-defense.mjs levers [battles]        what whole battles hinge on: strength, damage to buildings and the gift of each race are all changed by chance, and one fit tells what each of them is worth
 //   node --import tsx scripts/tune-interstellar-defense.mjs answer [battles]         a general who answers the enemy with the right troops against one who never changes a camp over
 //   node --import tsx scripts/tune-interstellar-defense.mjs crews [battles]          every race against every other with all camps set to one of their squads by chance: neither squad may be the better one on the whole; writes content.ts
-//   node --import tsx scripts/tune-interstellar-defense.mjs levels [battles] [from] [level …]   finds the opponent's income and the target for the third star of the battles in levels.ts and writes them there
-//   node --import tsx scripts/tune-interstellar-defense.mjs check [battles] [from] [level …]    plays them with fresh seeds and somebody of the right skill; PLAYERS=1 lets all kinds of players try, PARS=1 writes the targets anew
+//   node --import tsx scripts/tune-interstellar-defense.mjs levels [battles] [from] [level …]   finds what the opponent has to earn for every battle to be as hard as it is meant to be, and writes how far that is from levels.ts into TRIM in plan.ts. The table in levels.ts itself is locked by a test
+//   node --import tsx scripts/tune-interstellar-defense.mjs check [battles] [from] [level …]    plays them with fresh seeds and somebody of the right skill; PLAYERS=1 lets all kinds of players try
 //   node --import tsx scripts/tune-interstellar-defense.mjs bands [battles]          the five difficulties of a free battle against all kinds of players: does a radar pay, and does putting up camps and nothing else?
 //
 // It takes up to six cores; WORKERS=3 leaves more of them to others. DRY=1 writes nothing. Add a number after the others to
@@ -27,6 +27,7 @@ import { KLASSES, LEAN, WEB, WHY } from '../src/web/minigames/interstellar-defen
 import { prepareLesson } from '../src/web/minigames/interstellar-defense/lessons.ts'
 import { getLevel, LESSONS, LEVEL_COUNT, WHOLE as KEPT } from '../src/web/minigames/interstellar-defense/levels.ts'
 import { MAPS as PLACES } from '../src/web/minigames/interstellar-defense/maps.ts'
+import { configOfLevel, TRIM } from '../src/web/minigames/interstellar-defense/plan.ts'
 import { Pupil } from './interstellar-pupil.ts'
 
 const FOLDER = new URL('../src/web/minigames/interstellar-defense/', import.meta.url), MAPS = PLACES.map(map => map.id), mapOf = n => MAPS[n % MAPS.length]
@@ -88,18 +89,20 @@ function goalOf({ n, race, grade }) {
 /** Good but not perfect: a little more time than the usual win takes, or a building more than it usually loses. */
 const targetOf = (hold, wins) => { const middle = key => wins.map(r => r[key]).sort((a, b) => a - b)[wins.length >> 1]; return hold ? Math.max(2, Math.min(14, (middle('ruined') ?? 5) + 1)) : Math.max(150, Math.min(660, Math.round((middle('time') ?? 400) * 1.08 / 10) * 10)) }
 /** Writes incomes and targets into levels.ts; the battles that are not in the list keep theirs. */
-function keepLevels(found) {
-  const file = new URL('levels.ts', FOLDER), text = readFileSync(file, 'utf8'), [, now] = text.match(/\/\/ tune:begin\n([\s\S]*?)\/\/ tune:end/)
-  const all = new Map([...now.matchAll(/(\d+): \[([\d.]+), (\d+)\]/g)].map(([, n, eco, par]) => [+n, [+eco, +par]]))
-  for (const [n, value] of found) all.set(n, value)
-  const lines = [...all].sort((a, b) => a[0] - b[0]).map(([n, [eco, par]]) => `${n}: [${eco}, ${par}]`), rows = Array.from({ length: Math.ceil(lines.length / 10) }, (_, k) => '  ' + lines.slice(k * 10, k * 10 + 10).join(', ') + ',\n').join('')
-  writeFileSync(file, text.replace(/(\/\/ tune:begin\n)[\s\S]*?(\/\/ tune:end)/, (_, a, b) => a + rows + b))
+/** Keeps what `levels` has found: how much richer or poorer than in the table of `levels.ts` the opponents have to be. A few percent are not worth a line. */
+function keepTrims(found) {
+  const file = new URL('plan.ts', FOLDER), all = new Map(Object.entries(TRIM).map(([n, by]) => [+n, by]))
+  for (const [n, eco] of found) { const by = +(eco / getLevel(n).config.sides[1].eco).toFixed(2); if (Math.abs(Math.log(by)) < .06) all.delete(n); else all.set(n, by) }
+  const lines = [...all].sort((a, b) => a[0] - b[0]).map(([n, by]) => `${n}: ${by}`), rows = Array.from({ length: Math.ceil(lines.length / 14) }, (_, k) => '  ' + lines.slice(k * 14, k * 14 + 14).join(', ') + ',\n').join('')
+  writeFileSync(file, readFileSync(file, 'utf8').replace(/(\/\/ trim:begin\n)[\s\S]*?(\/\/ trim:end)/, (_, a, b) => a + rows + b))
 }
+/** What the opponent of a level earns, all told. */
+const incomeOf = n => configOfLevel(n).sides[1].eco
 /** Somebody to play a side: one who only puts up camps, a beginner who listens to the radar or does not, one who is here for the first time and takes his time, one who does what the lesson says, or a general of so much wit. */
 const playerOf = (who, battle, side, seed, n) => who === 'masher' ? new Masher(battle, side) : who === 'novice' ? new Novice(battle, side, { heeds: 2 }) : who === 'deaf' ? new Novice(battle, side) : who === 'slow' ? new Novice(battle, side, FIRST_TIME) : who === 'keen' ? new Novice(battle, side, PRACTISED) : who === 'pupil' ? new Pupil(battle, side, n) : new Commander(battle, side, { wit: who, seed })
 /** One battle of the campaign, or a free one against one of the five difficulties. */
 function campaign({ n, eco, band, races, map, seed, who }) {
-  const spec = band === undefined ? getLevel(n) : { config: { map, layout: seed, sides: [{ race: races[0], gold: STARTING_GOLD, eco: 1 }, { race: races[1], gold: BANDS[band].gold, eco: BANDS[band].eco }] }, wit: BANDS[band].wit, doctrine: DOCTRINES[seed % DOCTRINES.length] }, { config } = spec
+  const spec = band === undefined ? getLevel(n) : { config: { map, layout: seed, sides: [{ race: races[0], gold: STARTING_GOLD, eco: 1 }, { race: races[1], gold: BANDS[band].gold, eco: BANDS[band].eco }] }, wit: BANDS[band].wit, doctrine: DOCTRINES[seed % DOCTRINES.length] }, config = band === undefined ? configOfLevel(n) : spec.config
   const battle = new Battle({ ...config, sides: [config.sides[0], { ...config.sides[1], eco: eco ?? config.sides[1].eco }] }, seed)
   if (n <= LESSONS) prepareLesson(n, battle, 0)
   return { ...playOut(battle, [playerOf(who, battle, 0, seed + 5, n), new Commander(battle, 1, { wit: spec.wit, doctrine: spec.doctrine, fond: spec.fond, seed: seed + 17 })]), ruined: battle.sides[0].stats.ruined }
@@ -356,7 +359,7 @@ if (!isMainThread) {
     }
   } else if (mode === 'levels') {
     const [battles = 24, from = 1, ...some] = numbers, base = from * 1000
-    const rows = Array.from({ length: LEVEL_COUNT - LESSONS }, (_, k) => getLevel(k + LESSONS + 1)).filter(({ n }) => !some.length || some.includes(n)).map(level => ({ ...level, ...goalOf(level), at: Math.log(level.config.sides[1].eco), runs: [] }))
+    const rows = Array.from({ length: LEVEL_COUNT - LESSONS }, (_, k) => getLevel(k + LESSONS + 1)).filter(({ n }) => !some.length || some.includes(n)).map(level => ({ ...level, ...goalOf(level), at: Math.log(incomeOf(level.n)), runs: [] }))
     const lean = value => 1 / (1 + Math.exp(-value)), odds = share => Math.log(share / (1 - share))
     // One slope for all of them, an own middle for each: what is known about few battles of one level leans on all the others.
     let slope = -6
@@ -385,9 +388,9 @@ if (!isMainThread) {
       // Only wins against an opponent as rich as the final one: a poorer one falls sooner.
       const last = Math.round(battles * .36), won = row.runs.filter(r => r.won && Math.abs(r.x - row.at) < .13), par = targetOf(row.config.hold, won)
       console.log(`${String(row.n).padStart(2)} ${row.grade.padEnd(6)} income ${Math.exp(row.at).toFixed(2)}  goal ${pc(row.goal)}  seen ${pc(mean(row.runs.slice(-last), r => r.won))} of ${last}  ${row.config.hold ? `${median(won.map(r => r.ruined))} buildings lost` : `wins after ${median(won.map(r => r.time)).toFixed(0)} s`} → ${par}`)
-      return [row.n, [+Math.exp(row.at).toFixed(2), par]]
+      return [row.n, Math.exp(row.at)]
     })
-    if (!process.env.DRY) keepLevels(found)
+    if (!process.env.DRY) keepTrims(found)
   } else if (mode === 'check') {
     const [battles = 20, from = 1, ...some] = numbers, base = from * 1000, won = runs => runs.filter(r => r.winner === 0), all = !!process.env.PLAYERS
     const players = n => n <= LESSONS ? ['pupil', 'novice'] : all ? ['masher', 'slow', 'keen', .55, .85] : [goalOf(getLevel(n)).who]
@@ -400,7 +403,6 @@ if (!isMainThread) {
       console.log(`${String(level.n).padStart(2)} ${level.grade.padEnd(6)} ${tale}`.padEnd(38) + `   ${hold ? `${median(best.map(r => r.ruined))} buildings lost` : `wins after ${median(best.map(r => r.time)).toFixed(0).padStart(3)} s`}, target ${level.par}: ${pc(mean(best, r => Number((hold ? r.ruined : r.time) <= level.par)))} reach it, ${pc(mean(best, r => Number(r.core[0] >= KEPT)))} with their core whole`)
     }
     for (const grade of ['lesson', 'easy', 'medium', 'hard', 'expert']) { const own = rows.filter(([level]) => level.grade === grade); if (own.length) console.log(`${grade.padEnd(6)} ` + own[0][1].map((_, k) => `${own[0][1].length > 1 ? names(own[0][0])[k] : 'seen'} ${pc(mean(own, ([, tries]) => won(tries[k]).length / tries[k].length))}`).join('  ')) }
-    if (process.env.PARS && !all) keepLevels(rows.flatMap(([level, [runs]]) => { const wins = won(runs); return level.n > LESSONS && wins.length > 5 ? [[level.n, [level.config.sides[1].eco, targetOf(level.config.hold, wins)]]] : [] }))
   } else if (mode === 'bands') {
     // Names of difficulties or of players restrict the table: `bands 40 7 admiral legend average sharp`.
     const [battles = 20, from = 1] = numbers, cast = [['camps only', 'masher'], ['first time', 'slow'], ['novice', 'deaf'], ['with radar', 'novice'], ['practised', 'keen'], ['average', .55], ['sharp', 1]], some = (list, name) => list.some(o => only.includes(name(o))) ? list.filter(o => only.includes(name(o))) : list

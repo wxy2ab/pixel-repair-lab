@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-64",
+  "game": "interstellar-defense",
+  "order": 64,
+  "scenario": 64,
+  "title": {
+    "zh": "祖父的肩膀",
+    "en": "Grandfather’s Shoulder"
+  }
+}

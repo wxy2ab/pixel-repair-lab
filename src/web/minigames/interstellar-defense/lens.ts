@@ -46,6 +46,36 @@ export function between(a: Eye, b: Eye, t: number): Eye {
     fov: 2 * Math.atan(mix(Math.tan(a.fov / 2), Math.tan(b.fov / 2), t)) }
 }
 
+// ---- a camera on rails ---------------------------------------------------------------------------
+/** What the camera sees at a second of the battle. Whatever is left out stays as it was in the one before. */
+export interface Key extends Partial<Eye> { t: number }
+/** A camera that needs nobody: for a picture so many times as wide as high, `share` of the way from one step to the next. */
+export type Film = (aspect: number, share: number) => Eye
+/** The way through all keys, without a corner anywhere. The first one has to be complete. */
+export function rail(keys: readonly Key[]): (t: number) => Eye {
+  const names = ['x', 'y', 'high', 'span', 'pitch', 'yaw', 'roll', 'fov'] as const, all: Eye[] = []
+  for (const key of keys) { const last = all[all.length - 1], eye = { ...last, ...key } as Eye; if (last) eye.yaw = last.yaw + turned(last.yaw, eye.yaw); all.push(eye) }
+  // Sizes change by factors, so that coming closer feels the same all the way.
+  const value = (k: number, name: typeof names[number]) => name === 'span' ? Math.log(all[k].span) : all[k][name]
+  const slope = (k: number, name: typeof names[number]) => {
+    if (!k || k === all.length - 1) return 0
+    const before = (value(k, name) - value(k - 1, name)) / (keys[k].t - keys[k - 1].t), after = (value(k + 1, name) - value(k, name)) / (keys[k + 1].t - keys[k].t)
+    // Where the way turns round it stands still for a moment; elsewhere the slower side sets the pace, so it never swings too far.
+    return before * after <= 0 ? 0 : 2 * before * after / (before + after)
+  }
+  return t => {
+    let k = 0
+    while (k < keys.length - 2 && t >= keys[k + 1].t) k++
+    if (keys.length < 2) return { ...all[0] }
+    const long = keys[k + 1].t - keys[k].t, u = clamp((t - keys[k].t) / long), out = {} as Eye
+    for (const name of names) {
+      const a = value(k, name), b = value(k + 1, name), v = a + (b - a) * (3 * u * u - 2 * u ** 3) + long * (slope(k, name) * (u ** 3 - 2 * u * u + u) + slope(k + 1, name) * (u ** 3 - u * u))
+      out[name] = name === 'span' ? Math.exp(v) : v
+    }
+    return out
+  }
+}
+
 // ---- the round over the whole field ------------------------------------------------------------
 /** What the drone comes past: the own base, the enemy's, the fighting on a road, or a place by its number. */
 export type Sight = 'home' | 'foe' | 'front' | number
@@ -202,6 +232,8 @@ export class Pilot {
   star = -1
   /** No swaying and no long moves, for whoever has asked their machine for less motion. */
   calm = false
+  /** A camera on rails: where it is at any moment. Nobody else has a say while there is one. */
+  film: Film | null = null
   private from: Eye | null = null; private t = 1; private takes = 1
   private loose: Eye | null = null
   /** Where the fighting is and which way it goes, following slowly. */
@@ -216,9 +248,14 @@ export class Pilot {
   /** How far down the view looks that it is on its way to, in radians. */
   low = TILT
 
-  constructor(private readonly battle: Battle, private readonly side: Side) {}
+  constructor(private readonly battle: Battle, private side: Side) {}
+  /** Whose soldiers it follows and from whose side it looks at the front. Only who watches two others changes that. */
+  get beside() { return this.side }
+  join(side: Side) { if (side === this.side) return; this.side = side; this.heat.fresh = true; if (this.view === 'follow') { this.gen = this.star = -1; this.lost = 9 } }
   /** Whether the drone looks, and not the commander. */
-  get deep() { return this.view !== 'chief' || !!this.flight || this.t < 1 }
+  get deep() { return this.view !== 'chief' || !!this.flight || !!this.film || this.t < 1 }
+  /** Whether the commander's own view is not even where it is heading. */
+  get away() { return this.view !== 'chief' || !!this.flight || !!this.film }
   private get fov() { return 2 * Math.atan(WIDE * clamp(this.aspect ** -.5, 1, 1.5)) }
   private leave(seconds: number, flat: Eye) { this.from = this.now ?? flat; this.t = this.calm ? 1 : 0; this.takes = seconds }
 
@@ -270,6 +307,8 @@ export class Pilot {
   /** Arrow keys: to the side and up. */
   steer(aside: number, lift: number) { if (this.flight) this.flight.steer = [aside, lift] }
   visit(x: number, y: number, flat: Eye) { this.takeOver(flat); Object.assign(this.loose!, { x, y }); this.leave(.8, flat); this.fence(this.loose!) }
+  /** A long, quiet move to a view somebody else has chosen: for whoever tells the story before a battle, and for the picture behind the menu. */
+  glimpse(to: Partial<Eye>, seconds: number, flat: Eye) { this.takeOver(flat); this.leave(seconds, flat); this.fence(Object.assign(this.loose!, to)) }
   private takeOver(flat: Eye) { if (this.view !== 'free') { const before = this.now; this.choose('free', flat); if (before) this.t = 1 } }
 
   /** Whether the one it follows is still up. */
@@ -289,6 +328,7 @@ export class Pilot {
   /** Call once a frame with the seconds since the last one, what the commander sees, and how far between two steps of the battle it is. */
   update(seconds: number, flat: Eye, aspect: number, mixing: number): Eye | null {
     this.aspect = aspect; this.clock += seconds
+    if (this.film) { this.now = this.film(aspect, mixing); this.low = this.now.pitch; return this.now }
     if (this.flight && this.fly(this.flight, seconds)) this.land(flat)
     const goal = this.flight ? this.aboard(this.flight) : this.view === 'chief' ? flat : this.view === 'front' ? this.over(this.watchFront(seconds), seconds) : this.view === 'follow' ? this.over(this.watchStar(seconds, mixing), seconds) : { ...this.loose!, fov: this.fov }
     this.low = goal.pitch

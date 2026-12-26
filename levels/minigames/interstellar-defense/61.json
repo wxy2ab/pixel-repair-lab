@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-61",
+  "game": "interstellar-defense",
+  "order": 61,
+  "scenario": 61,
+  "title": {
+    "zh": "借条上的零",
+    "en": "The Zero on the IOU"
+  }
+}

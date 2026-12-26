@@ -1,7 +1,9 @@
 // Whoever was here before the two armies: machines that still guard old outposts, hired guns, and giants out of their graves.
-import { t, type SkillDef, type UnitDef } from './types'
+import { t, type SkillDef, type UnitDef, type Weapon } from './types'
 
 export const NO_SKILL: SkillDef = { kind: 'none', name: t('', ''), gives: [t('', ''), t('', ''), t('', ''), t('', '')] }
+/** For whoever carries no weapon. */
+const UNARMED: Weapon = { kind: 'bolt', look: 'relic', range: 0, every: 99, damage: 0, prey: 'ground', speed: 40 }
 export const NEUTRALS: readonly UnitDef[] = [
   { id: 'sentry', race: 'neutral', klass: 'shooter', name: t('遗迹哨卫', 'Relic sentry'), tip: t('守着旧日前哨的机械兵', 'A machine that still guards its old outpost'),
     frame: 'biped', hp: 460, armor: 'light', speed: 3.8, r: .5, h: 2.1, mass: 1.8, power: 4.2, skill: NO_SKILL,
@@ -23,4 +25,11 @@ export const NEUTRALS: readonly UnitDef[] = [
   { id: 'drone', race: 'neutral', klass: 'air', name: t('遗迹无人机', 'Relic drone'), tip: t('成群飞来的小家伙，专叮地面部队', 'Small fliers that come in flocks and pester ground troops'),
     frame: 'flyer', hp: 170, armor: 'air', speed: 6.4, r: .45, h: .6, mass: .7, power: 2, skill: NO_SKILL,
     arms: [{ kind: 'bolt', look: 'relic', range: 10, every: .9, damage: 10, prey: 'both', speed: 40, spread: .04, push: .5, vs: { building: .8 } }] },
+  // ---- whoever a task sends on its way; none of them ever takes part in the original levels
+  { id: 'shuttle', race: 'neutral', klass: 'armour', name: t('接班车', 'Shift shuttle'), tip: t('载着下一班的人，不会开火，只会往前开', 'Carries the next shift. It never shoots, it only drives on'),
+    frame: 'tank', hp: 5200, armor: 'heavy', speed: 3.4, r: 1.5, h: 2.4, mass: 60, power: 0, minor: true, skill: NO_SKILL, arms: [UNARMED] },
+  { id: 'ferry', race: 'neutral', klass: 'armour', name: t('医疗船', 'Hospital ship'), tip: t('贴着桥面漂行，航标不亮就停下来等', 'Floats along the bridges, and waits wherever no buoy is lit'),
+    frame: 'tank', hp: 7600, armor: 'heavy', speed: 2.9, r: 1.8, h: 3, mass: 70, power: 0, minor: true, skill: NO_SKILL, arms: [UNARMED] },
+  { id: 'child', race: 'neutral', klass: 'small', name: t('石童', 'Stone child'), tip: t('迷路的小石头，看见有人来就跟着走', 'A little stone that has lost its way, and follows whoever comes for it'),
+    frame: 'biped', hp: 620, armor: 'heavy', speed: 4.4, r: .42, h: 1.25, mass: 2.4, power: 0, minor: true, skill: NO_SKILL, arms: [UNARMED] },
 ]

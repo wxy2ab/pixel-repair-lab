@@ -7,6 +7,7 @@ import type { Dome } from './fields'
 import { H, W } from './maps'
 import type { Weapon } from './types'
 import { hyp, hyp3 } from './vec'
+import { MIRRORED, PLAINLY } from './witness'
 
 export const SHOTS = 3000
 /** Beams, their leaps and breaths, for the picture: they are over at once, so they only exist as events. */
@@ -14,7 +15,7 @@ export const BEAM = 40, ARC = 41, BREATH = 42
 /** Rocks and ridges are this high, wrecks a share of their body. */
 const ROCK = 2.6, WRECK = .55
 /** How high buildings stand in the way of shots. */
-const TALL = { core: 9, camp: 3.6, tower: 5.2, hall: 4, turret: 2.2, site: 3 } as const
+const TALL = { core: 9, camp: 3.6, tower: 5.2, hall: 4, turret: 2.2, thing: 3, site: 3 } as const
 /** Missiles turn by this many radians a second, and shoot up at first. */
 const NIMBLE = 5.2
 /** Share of a blow that is left at the rim of a blast, for harm and for push. */
@@ -27,6 +28,7 @@ export interface Origin { side: number; duty: number; post: number; by: number; 
 
 const f32 = () => new Float32Array(SHOTS), i32 = () => new Int32Array(SHOTS), u8 = () => new Uint8Array(SHOTS)
 export class Shots {
+  static readonly fixed = ['lookOf']
   top = 0
   readonly alive = u8(); readonly arm = new Int16Array(SHOTS); readonly side = u8(); readonly duty = u8(); readonly post = new Int8Array(SHOTS); readonly grade = u8()
   readonly x = f32(); readonly y = f32(); readonly z = f32(); readonly px = f32(); readonly py = f32(); readonly pz = f32()
@@ -35,6 +37,8 @@ export class Shots {
   private readonly by = i32(); private readonly foe = i32(); private readonly foeGen = new Uint16Array(SHOTS); private readonly left = u8(); private readonly hops = u8(); private readonly last = i32()
   /** Can be shot down on its way. */
   readonly soft = u8()
+  /** For the books only: why it flies, and who has sent it, for good. */
+  private readonly why = u8(); private readonly whose = i32()
   private free: number[] = []
   /** The number of a weapon, for whoever only wants to show it. */
   readonly lookOf = armNumber
@@ -69,6 +73,7 @@ export class Shots {
     this.might[n] = w.damage * from.might; this.raze[n] = w.damage * from.might * from.raze * (w.vs?.building ?? 1); this.force[n] = from.force
     this.by[n] = from.by; this.foe[n] = foe; this.foeGen[n] = foe >= 0 ? crowd.gen[foe] : 0; this.born[n] = time; this.last[n] = -1
     this.left[n] = w.pierce ?? 0; this.hops[n] = w.bounce ?? 0; this.soft[n] = Number(w.kind === 'lob' || !!w.homing)
+    this.why[n] = battle.cause; this.whose[n] = from.by >= 0 ? battle.author || crowd.idOf(from.by) : battle.author
     if (w.kind === 'lob') {
       const off = spread * d, a = random() * Math.PI * 2, r = off * Math.sqrt(random()), gx = x + Math.cos(a) * r, gy = y + Math.sin(a) * r, fly = Math.max(.5, life), top = 1.4 + d * (d > 40 ? .3 : .21)
       this.g[n] = 8 * top / (fly * fly); this.vx[n] = (gx - from.x) / fly; this.vy[n] = (gy - from.y) / fly; this.vz[n] = this.g[n] * fly / 2 - from.z / fly; this.until[n] = time + fly + 1.5
@@ -171,6 +176,7 @@ export class Shots {
     for (let n = 0; n < this.top; n++) {
       if (!this.alive[n]) continue
       const w = ARMS[this.arm[n]]
+      battle.cause = this.why[n]; battle.author = this.whose[n]
       px[n] = x[n]; py[n] = y[n]; pz[n] = z[n]
       if (time > this.until[n]) { if (w.splash && w.kind !== 'lob') this.burst(n, w); this.note(n, FIZZLE); this.stop(n); continue }
       if (w.homing) this.steer(n, w)
@@ -198,6 +204,7 @@ export class Shots {
       if (dome) { this.dash(n, w, dome); continue }
       this.arrive(n, w, kind, j, struct)
     }
+    battle.cause = PLAINLY; battle.author = 0
     while (this.top > 0 && !this.alive[this.top - 1]) this.top--
     if (this.free.length) this.free = this.free.filter(n => n < this.top)
   }
@@ -256,6 +263,7 @@ export class Shots {
         if (chance && by >= 0 && crowd.alive[by] === 1 && crowd.side[by] === this.side[n] && battle.random() < chance) {
           this.note(n, DEFLECTED); crowd.feats.deflected++
           this.turnBack(n, crowd.x[by], crowd.y[by], crowd.z[by] + HEIGHT[crowd.type[by]] * .5, crowd.side[j], j)
+          this.why[n] = MIRRORED; this.whose[n] = crowd.idOf(j); battle.witness?.reflected(j, by)
           return
         }
       } else if (this.hops[n]) {
@@ -299,6 +307,7 @@ export class Shots {
   /** Something goes off: it hurts and throws everybody around, less towards the rim, and shakes the buildings. */
   blast(w: Weapon | null, arm: number, side: number, duty: number, post: number, x: number, y: number, z: number, r: number, damage: number, raze: number, push: number, lift: number, by: number, vx = 0, vy = 0, quiet = false) {
     const { battle } = this, { crowd, fields } = battle, speed = hyp(vx, vy) || 1
+    let hits = 0
     if (!quiet) crowd.note(BLAST, x, y, z, vx / speed, vy / speed, r, side, arm, -1, damage, by)
     for (const j of [...crowd.around(side, duty, post, x, y, r)]) {
       const type = crowd.type[j], ox = crowd.x[j] - x, oy = crowd.y[j] - y, oz = Math.max(0, crowd.z[j] - z, z - crowd.z[j] - HEIGHT[type]), flat = Math.max(0, hyp(ox, oy) - RADIUS[type]), d = hyp(flat, oz)
@@ -306,8 +315,10 @@ export class Shots {
       const dome = fields.over(crowd.side[j], crowd.x[j], crowd.y[j], crowd.z[j])
       if (dome && (x - dome.x) ** 2 + (y - dome.y) ** 2 + z * z > dome.r * dome.r) continue
       const far = d / r, len = hyp(ox, oy), a = len > .25 ? Math.atan2(oy, ox) : Math.atan2(vy, vx) + (j % 7 - 3) * .3, dx = Math.cos(a), dy = Math.sin(a), part = w?.kind !== 'lob' && this.screened(j, x, y) ? COVERED : 1
+      hits++
       crowd.harm(j, damage * (1 - (1 - RIM_HARM) * far) * part, w, side, by, dx, dy, 0, crowd.x[j] - dx * RADIUS[type], crowd.y[j] - dy * RADIUS[type], Math.max(.3, z), 0, push * (1 - (1 - RIM_PUSH) * far) * part, lift)
     }
+    if (hits) battle.witness?.blast(w, side, by, hits, x, y)
     if (raze > 0) battle.shake(side, duty, post, x, y, r, raze, OWNER_OF[arm] ?? -1)
     if (push > 3) for (const j of crowd.litter) {
       // The fallen are thrown about as well.

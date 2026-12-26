@@ -9,7 +9,7 @@ export const REFUSED: Record<Refusal, Text> = {
   over: t('战斗已经结束', 'The battle is over'), unknown: t('现在不能这样做', 'Not possible right now'), closed: t('这一关还没有', 'Not in this battle yet'), gold: t('晶矿不够', 'Not enough crystals'), core: t('要先升级核心', 'Upgrade the core first'),
   after: t('要先研发前一级', 'The step before it has to come first'), limit: t('这种建筑不能再多了', 'No more of this kind'), max: t('已经满级', 'Already at the top level'), busy: t('正在研发', 'Research is under way'),
   done: t('已经是这样了', 'Already done'), full: t('基地圈里没有空地了，升级核心能扩大', 'No room left in the base. A higher core level widens it'), cooling: t('还没充满', 'Still charging'),
-  nobody: t('没有可以派出的兵', 'Nobody to send'), owned: t('这里已经是你的了', 'This place is already yours'),
+  nobody: t('没有可以派出的兵', 'Nobody to send'), nofoe: t('场上还没有敌军可打', 'No enemy in the field to strike yet'), owned: t('这里已经是你的了', 'This place is already yours'),
   foreign: t('这里不是你的', 'This place is not yours'), far: t('超出基地圈了，升级核心能扩大', 'Outside the base. A higher core level widens it'), rock: t('这里有岩石', 'Rocks in the way'),
   tight: t('离别的建筑太近', 'Too close to another building'), edge: t('太靠边了', 'Too close to the edge'),
 }

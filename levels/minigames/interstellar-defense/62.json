@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-62",
+  "game": "interstellar-defense",
+  "order": 62,
+  "scenario": 62,
+  "title": {
+    "zh": "返工单",
+    "en": "The Rework Order"
+  }
+}

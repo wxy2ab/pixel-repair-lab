@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-67",
+  "game": "interstellar-defense",
+  "order": 67,
+  "scenario": 67,
+  "title": {
+    "zh": "最后一道穹顶",
+    "en": "The Last Dome"
+  }
+}

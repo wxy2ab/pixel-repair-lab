@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-56",
+  "game": "interstellar-defense",
+  "order": 56,
+  "scenario": 56,
+  "title": {
+    "zh": "迟到的班车",
+    "en": "The Late Shuttles"
+  }
+}

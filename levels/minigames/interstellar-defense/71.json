@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-71",
+  "game": "interstellar-defense",
+  "order": 71,
+  "scenario": 71,
+  "title": {
+    "zh": "日轮归港",
+    "en": "The Sunships Come Home"
+  }
+}

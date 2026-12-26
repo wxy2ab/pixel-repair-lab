@@ -21,7 +21,7 @@ export const HUMAN: RaceDef = {
       frame: 'biped', hp: 190, armor: 'light', speed: 3.9, r: .42, h: 1.95, mass: 1, power: 6.5,
       arms: [{ kind: 'bolt', look: 'rail', range: 27, every: 3.3, wind: .85, damage: 165, prey: 'both', speed: 150, spread: .003, push: 3.4, lift: .15, needle: true }],
       skill: { kind: 'snipe', name: t('穿甲狙击', 'Armour-piercing shot'), count: [0, 0, 1, 2], amount: [1, 1.25, 1.25, 1.35],
-        gives: [t('先瞄准，再开枪，专打重炮、狙击手和治疗的', 'Takes aim first, and goes for guns, snipers and healers'), t('换上重弹，一枪伤害 +25%', 'Heavier bullets: +25% damage'), t('子弹能打穿盾牌，还能一枪穿两个', 'The bullet goes through shields, and through two people at once'), t('打倒一个，马上再开一枪', 'After a kill the next shot follows at once')] } },
+        gives: [t('先瞄准，再开枪，专打重炮、狙击手和治疗的', 'Takes aim first, and goes for guns, snipers and healers'), t('换上重弹，一枪伤害 +25%', 'Heavier bullets: +25% damage'), t('子弹能打穿盾牌，躲在盾后面也没用', 'The bullet goes through shields: hiding behind one does not help'), t('一枪穿两个，打倒一个马上再开一枪', 'One bullet hits two in a row, and after a kill the next shot follows at once')] } },
     { id: 'hammer', race: 'human', klass: 'breaker', name: t('火箭锤兵', 'Rocket hammer'), tip: t('锤头带推进器，一锤砸飞三个', 'A hammer with a thruster: one blow, three people in the air'),
       frame: 'biped', hp: 420, armor: 'heavy', speed: 4.8, r: .54, h: 2.15, mass: 1.7, power: 5,
       arms: [{ kind: 'swing', look: 'steel', way: 'smash', range: 1.5, every: 1.9, wind: .5, damage: 74, prey: 'ground', arc: 2.1, hits: 3, push: 9, lift: .55, vs: { building: 1.3 } }],

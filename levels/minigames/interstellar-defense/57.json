@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-57",
+  "game": "interstellar-defense",
+  "order": 57,
+  "scenario": 57,
+  "title": {
+    "zh": "盲区来信",
+    "en": "A Letter from the Blind Spot"
+  }
+}

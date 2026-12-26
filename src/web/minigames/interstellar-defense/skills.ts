@@ -1,11 +1,12 @@
 // The one thing each kind of unit can do that nobody else can, and that its camp drills it in: leaps, charges, throws,
 // shields that lock together. `consider` decides when somebody uses it, the rest carries it out.
-import { GEAR_HP, HEIGHT, IS_AIR, IS_GIANT, likeOf, MASS, RADIUS, SKILL_ARM, SPEED, unitIndex, UNITS } from './content'
-import { CAPACITY, CLOAKED, DIG, DIVED, DOWN, FALLEN, FLY, FRONT, GRABBED, GRAVITY, HELD, HOOKED, HURLED, LEAP, LEAPT, LIVING, MENDED, PILLAR, PRICKED, PULSE, QUAKE, REBOUND, REVEALED, RUSH, RUSHED, SHIELD, SIDE_CAP, SLAM, SPLIT, STAGGER, STAND, STASIS, STEP, STUN, SURFACED, turnTo, WAVE } from './crowd'
+import { GEAR_HP, HEIGHT, IS_AIR, IS_GIANT, likeOf, MASS, RADIUS, SKILL_ARM, SPARK, SPEED, unitIndex, UNITS } from './content'
+import { CAPACITY, CLOAKED, DIG, DIVED, DOWN, FALLEN, FLY, FRONT, GRABBED, GRAVITY, HELD, HOOKED, HURLED, LEAP, LEAPT, LIVING, MENDED, PILLAR, PRICKED, PULSE, QUAKE, REBOUND, REVEALED, RUSH, RUSHED, SHIELD, SLAM, SPLIT, STAGGER, STAND, STASIS, STEP, STUN, SURFACED, turnTo, WAVE } from './crowd'
 import type { Battle, Struct } from './engine'
 import { H, W } from './maps'
 import type { Owner, Side, SkillDef } from './types'
 import { hyp } from './vec'
+import { BURSTING, HURLING, PLAINLY, SPIKES, STOMPING, SURFACING } from './witness'
 
 const VENOMOUS = unitIndex.get('stinger') ?? -1, LARVA = unitIndex.get('larva') ?? -1, BROOD = unitIndex.get('brood') ?? -1, SHARD = unitIndex.get('shard') ?? -1, SPLITTER = unitIndex.get('splitter') ?? -1
 /** Speed under the ground, in metres a second. */
@@ -27,7 +28,10 @@ const LIFTS = [2.6, 3.4, 9, 15] as const
 /** Three blasts of one stomp: how late, and how wide compared with the plain one. */
 const RINGS = [[0, 1], [.2, 1.3], [.42, 1.65]] as const
 
-interface Later { at: number; i: number; gen: number; run: () => void }
+/** What somebody has begun and will finish in a moment: a stomp and each of its rings, a throw and the landing of whoever was thrown, a wave, a brood,
+ * pillars one by one and what they lift, the hook of a hijacker, spikes. All of it in plain numbers, so a battle can be put away right in the middle of it. */
+type Chore = 'stomp' | 'ring' | 'hurl' | 'drop' | 'tide' | 'hatch' | 'pillar' | 'bar' | 'lift' | 'link' | 'spikes'
+interface Later { at: number; i: number; gen: number; k: Chore; n: readonly number[] }
 
 export class Skills {
   private later: Later[] = []
@@ -41,8 +45,83 @@ export class Skills {
   constructor(private readonly battle: Battle) {}
 
   private rank(i: number) { return this.battle.drillOf(this.battle.crowd.side[i], this.battle.crowd.type[i]) }
-  private rest(i: number, skill: SkillDef, rank: number) { const { crowd, time, random } = this.battle; crowd.readyAt[i] = time + skill.cool![rank] * (.88 + random() * .24); crowd.skillAt[i] = time }
-  private wait(i: number, seconds: number, run: () => void) { this.later.push({ at: this.battle.time + seconds, i, gen: this.battle.crowd.gen[i], run }) }
+  private rest(i: number, skill: SkillDef, rank: number) { const { crowd, time, random, witness } = this.battle; crowd.readyAt[i] = time + skill.cool![rank] * (.88 + random() * .24); crowd.skillAt[i] = time; witness?.skill(i, rank) }
+  private wait(i: number, seconds: number, k: Chore, ...n: number[]) { this.later.push({ at: this.battle.time + seconds, i, gen: this.battle.crowd.gen[i], k, n }) }
+  /** The moment has come. */
+  private finish({ i, k, n }: Later) {
+    const { battle } = this, { crowd, shots, fields } = battle, type = crowd.type[i], { skill } = UNITS[type]
+    switch (k) {
+      case 'stomp': this.stomp(i, skill, n[0]); return
+      case 'ring': {
+        const [x, y, side, ring, rank] = n, area = skill.area![rank] * RINGS[ring][1], part = ring ? .55 : 1
+        crowd.note(QUAKE, x, y, 0, 0, 0, area, side, -1, type, rank, i)
+        battle.cause = STOMPING
+        shots.quake(side, x, y, area, skill.damage![rank] * crowd.might(i) * part, skill.push![rank] * crowd.force(i), skill.lift!, null, i, crowd.duty[i], crowd.post[i])
+        battle.cause = PLAINLY
+        return
+      }
+      case 'hurl': this.hurl(i, n[0]); return
+      case 'drop': {
+        // Whoever was thrown as a stone comes down; whoever threw him may be gone by now.
+        if (!this.stone[i]) return
+        this.stone[i] = 0
+        const [side, by, thrower, rank] = n, { skill: throws } = UNITS[thrower], area = throws.area![rank], might = crowd.alive[by] ? crowd.might(by) : 1
+        crowd.note(QUAKE, crowd.x[i], crowd.y[i], 0, 0, 0, area, side, -1, crowd.type[by], rank, i)
+        battle.cause = HURLING
+        shots.quake(side, crowd.x[i], crowd.y[i], area, throws.damage![rank] * might, throws.push![rank] * (rank > 2 ? .85 : .55), .5, null, by)
+        battle.cause = PLAINLY
+        return
+      }
+      case 'tide': {
+        const [side, duty, post, x, y, dx, dy, half, left, damage, push, lift, mend] = n
+        fields.roll({ look: 'light', side, duty, post, by: i, x, y, dx, dy, speed: 12, half, left, damage, push, lift, mend })
+        return
+      }
+      case 'hatch': {
+        const [heads, side, r1, rank] = n, list: number[] = []
+        for (let q = 0; q < heads; q++) {
+          // Many mothers may hatch in the same moment. In a watch their brood keeps to the room there is on the field; the old levels stay as they were tuned.
+          if (battle.config.endless && battle.sides[side as Side].count >= battle.sides[side as Side].most) break
+          const a = crowd.face[i] + (q - (heads - 1) / 2) * .7, j = crowd.spawn(LARVA, side as Owner, crowd.x[i] + Math.cos(a) * r1, crowd.y[i] + Math.sin(a) * r1, crowd.duty[i], crowd.post[i], crowd.crew[i], crowd.special[i], crowd.rank[i])
+          if (j < 0) break
+          crowd.leash[j] = battle.time + skill.seconds![rank] * (.85 + battle.random() * .3); crowd.kx[j] = Math.cos(a) * 3; crowd.ky[j] = Math.sin(a) * 3; crowd.readyAt[j] = 0
+          list.push(j)
+        }
+        battle.witness?.group('brood', side as Owner, list, i, 'larva')
+        return
+      }
+      case 'pillar': {
+        const [px, py, rank, side, might, force, duty, post] = n
+        if (battle.field.shore(px, py) > .1 || crowd.wall[Math.max(0, Math.min(H - 1, py | 0)) * W + Math.max(0, Math.min(W - 1, px | 0))]) return
+        fields.erect(side, px, py, skill.seconds![rank])
+        crowd.note(PILLAR, px, py, 0, 0, 0, 1.3, side, -1, type, 0, i)
+        shots.quake(side, px, py, 1.35, skill.damage![rank] * might, skill.push![rank] * force, .85, null, i, duty, post)
+        return
+      }
+      case 'bar': {
+        const [q, bars, from, x, y, r, side, rank] = n, a = from + q / bars * Math.PI * 2, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r
+        if (battle.field.shore(px, py) > .1) return
+        fields.erect(side, px, py, STUCK[rank] + .5)
+        crowd.note(PILLAR, px, py, 0, 0, 0, 1.1, side, -1, type, 0, i)
+        return
+      }
+      case 'lift': {
+        const [foe, gen, side, x, y, r, rank, kind, from] = n
+        if (crowd.alive[foe] !== LIVING || crowd.gen[foe] !== gen || crowd.side[foe] === side || hyp(crowd.x[foe] - x, crowd.y[foe] - y) > r + 1) return
+        battle.witness?.caged(i, foe)
+        crowd.strike(foe, skill.damage![rank] * (UNITS[kind].klass === 'armour' ? HULL : BELLY) * crowd.might(i), 0, 0, side, i, Math.cos(from), Math.sin(from))
+        if (crowd.alive[foe] === LIVING && crowd.act[foe] === STAND) { crowd.vx[foe] = crowd.vy[foe] = 0; crowd.enter(foe, STUN, STUCK[rank] * (IS_GIANT[kind] ? .6 : 1)) }
+        return
+      }
+      case 'link': this.link(i, n[0], n[1], n[2], n[3], skill, n[4]); return
+      case 'spikes': {
+        const [rank] = n
+        battle.cause = SPIKES
+        shots.quake(crowd.side[i], crowd.x[i], crowd.y[i], skill.area![rank], skill.damage![rank] * crowd.might(i), skill.push![rank] * 1.1, .4, null, i, crowd.duty[i], crowd.post[i])
+        battle.cause = PLAINLY
+      }
+    }
+  }
   private heads(i: number, x: number, y: number, r: number) { const { crowd } = this.battle; let n = 0; for (const j of crowd.around(crowd.side[i], crowd.duty[i], crowd.post[i], x, y, r)) if (!IS_AIR[crowd.type[j]]) n += MASS[crowd.type[j]] > 4 ? 2 : 1; return n }
 
   /** Whoever has just looked around thinks about his skill. */
@@ -71,7 +150,7 @@ export class Skills {
         if (IS_GIANT[type]) {
           if (this.heads(i, x, y, area * .72) < 3) return
           this.rest(i, skill, rank)
-          this.wait(i, STOMP, () => this.stomp(i, skill, rank))
+          this.wait(i, STOMP, 'stomp', rank)
           return
         }
         if (flying || foe < 0 || d < 3.4 || d > reach || !crowd.sees(x, y, tx, ty) || this.heads(i, tx, ty, area) < 2) return
@@ -105,7 +184,7 @@ export class Skills {
         this.rest(i, skill, rank); crowd.release(prey); crowd.held[i] = prey; crowd.holder[prey] = i
         crowd.enter(prey, HELD, 9)
         crowd.note(GRABBED, crowd.x[prey], crowd.y[prey], 1, 0, 0, 1, side, -1, crowd.type[prey], 0, prey)
-        this.wait(i, CARRY, () => this.hurl(i, skill, rank))
+        this.wait(i, CARRY, 'hurl', rank)
         return
       }
       case 'hook': {
@@ -128,7 +207,7 @@ export class Skills {
         this.rest(i, skill, rank)
         const dx = (tx - x) / (d || 1), dy = (ty - y) / (d || 1)
         crowd.note(WAVE, x, y, 0, dx, dy, area, side, -1, type, 0, i)
-        for (let k = 0; k < (rank > 2 ? 2 : 1); k++) this.wait(i, .18 + k * .4, () => battle.fields.roll({ look: 'light', side, duty, post, by: i, x: x + dx, y: y + dy, dx, dy, speed: 12, half: area, left: reach, damage: skill.damage![rank] * might, push: skill.push![rank] * force, lift: skill.lift!, mend: skill.amount![rank] }))
+        for (let k = 0; k < (rank > 2 ? 2 : 1); k++) this.wait(i, .18 + k * .4, 'tide', side, duty, post, x + dx, y + dy, dx, dy, area, reach, skill.damage![rank] * might, skill.push![rank] * force, skill.lift!, skill.amount![rank])
         return
       }
       case 'burrow': {
@@ -146,16 +225,10 @@ export class Skills {
         return
       }
       case 'brood': {
-        const own = battle.sides[side as 0 | 1], n = Math.min(skill.count![rank], SIDE_CAP - own.count)
+        const own = battle.sides[side as 0 | 1], n = Math.min(skill.count![rank], own.most - own.count)
         if (foe < 0 && !struct || n <= 0) return
         this.rest(i, skill, rank)
-        this.wait(i, .4, () => {
-          for (let k = 0; k < n; k++) {
-            const a = crowd.face[i] + (k - (n - 1) / 2) * .7, j = crowd.spawn(LARVA, side as Owner, crowd.x[i] + Math.cos(a) * r1, crowd.y[i] + Math.sin(a) * r1, crowd.duty[i], crowd.post[i], crowd.crew[i], crowd.special[i], crowd.rank[i])
-            if (j < 0) return
-            crowd.leash[j] = battle.time + skill.seconds![rank] * (.85 + battle.random() * .3); crowd.kx[j] = Math.cos(a) * 3; crowd.ky[j] = Math.sin(a) * 3; crowd.readyAt[j] = 0
-          }
-        })
+        this.wait(i, .4, 'hatch', n, side, r1, rank)
         return
       }
       case 'raise': {
@@ -166,13 +239,8 @@ export class Skills {
         // A row across the way they come from.
         const n = skill.count![rank], ax = -(ty - y) / (d || 1), ay = (tx - x) / (d || 1)
         for (let k = 0; k < n; k++) {
-          const off = (k - (n - 1) / 2) * 1.75, px = tx + ax * off, py = ty + ay * off
-          this.wait(i, .3 + Math.abs(off) * .05, () => {
-            if (battle.field.shore(px, py) > .1 || crowd.wall[Math.max(0, Math.min(H - 1, py | 0)) * W + Math.max(0, Math.min(W - 1, px | 0))]) return
-            battle.fields.erect(side, px, py, skill.seconds![rank])
-            crowd.note(PILLAR, px, py, 0, 0, 0, 1.3, side, -1, type, 0, i)
-            shots.quake(side, px, py, 1.35, skill.damage![rank] * might, skill.push![rank] * force, .85, null, i, duty, post)
-          })
+          const off = (k - (n - 1) / 2) * 1.75
+          this.wait(i, .3 + Math.abs(off) * .05, 'pillar', tx + ax * off, ty + ay * off, rank, side, might, force, duty, post)
         }
         return
       }
@@ -183,14 +251,14 @@ export class Skills {
         if (worth < 11) return
         this.rest(i, skill, rank); crowd.firedAt[i] = time
         crowd.note(STASIS, tx, ty, 0, x, y, area, side, -1, type, skill.seconds![rank], i)
-        for (const j of [...crowd.around(side, duty, post, tx, ty, area)]) this.freeze(j, skill.seconds![rank])
+        for (const j of [...crowd.around(side, duty, post, tx, ty, area)]) this.freeze(j, skill.seconds![rank], i)
         return
       }
       case 'hack': {
         let prey = -1, high = 0
         for (const j of crowd.around(side, duty, post, x, y, reach)) {
           const kind = crowd.type[j], { power } = UNITS[kind]
-          if (crowd.side[j] > 1 || crowd.duty[j] !== FRONT || UNITS[kind].minor || power > skill.limit![rank] || power < 2.5 || power <= high || crowd.act[j] !== STAND || crowd.turnedUntil[j] || crowd.unseen(j) || !crowd.sees(x, y, crowd.x[j], crowd.y[j])) continue
+          if (crowd.side[j] > 1 || crowd.duty[j] !== FRONT || UNITS[kind].minor || power > skill.limit![rank] || power < 2.5 || power <= high || crowd.act[j] !== STAND || crowd.turnedUntil[j] || battle.fight.pulled(j) || crowd.unseen(j) || !crowd.sees(x, y, crowd.x[j], crowd.y[j])) continue
           high = power; prey = j
         }
         if (prey < 0) return
@@ -240,19 +308,9 @@ export class Skills {
 
   /** Pillars all around a tank or a giant: neither wheels nor feet reach the ground any more, and nothing is as thin as a belly. */
   private cage(i: number, foe: number, skill: SkillDef, rank: number) {
-    const { battle } = this, { crowd } = battle, type = crowd.type[i], kind = crowd.type[foe], gen = crowd.gen[foe], side = crowd.side[i], x = crowd.x[foe], y = crowd.y[foe], n = skill.count![rank] + 2, r = RADIUS[kind] + .55
-    const from = Math.atan2(y - crowd.y[i], x - crowd.x[i])
-    for (let k = 0; k < n; k++) this.wait(i, .3 + k * .03, () => {
-      const a = from + k / n * Math.PI * 2, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r
-      if (battle.field.shore(px, py) > .1) return
-      battle.fields.erect(side, px, py, STUCK[rank] + .5)
-      crowd.note(PILLAR, px, py, 0, 0, 0, 1.1, side, -1, type, 0, i)
-    })
-    this.wait(i, .36, () => {
-      if (crowd.alive[foe] !== LIVING || crowd.gen[foe] !== gen || crowd.side[foe] === side || hyp(crowd.x[foe] - x, crowd.y[foe] - y) > r + 1) return
-      crowd.strike(foe, skill.damage![rank] * (UNITS[kind].klass === 'armour' ? HULL : BELLY) * crowd.might(i), 0, 0, side, i, Math.cos(from), Math.sin(from))
-      if (crowd.alive[foe] === LIVING && crowd.act[foe] === STAND) { crowd.vx[foe] = crowd.vy[foe] = 0; crowd.enter(foe, STUN, STUCK[rank] * (IS_GIANT[kind] ? .6 : 1)) }
-    })
+    const { crowd } = this.battle, kind = crowd.type[foe], side = crowd.side[i], x = crowd.x[foe], y = crowd.y[foe], n = skill.count![rank] + 2, r = RADIUS[kind] + .55, from = Math.atan2(y - crowd.y[i], x - crowd.x[i])
+    for (let k = 0; k < n; k++) this.wait(i, .3 + k * .03, 'bar', k, n, from, x, y, r, side, rank)
+    this.wait(i, .36, 'lift', foe, crowd.gen[foe], side, x, y, r, rank, kind, from)
   }
   /** The data hook needs a moment to get a hold. Whoever hits the hijacker meanwhile breaks the line, so he wants a shield before him. */
   private link(i: number, prey: number, gen: number, since: number, enough: number, skill: SkillDef, rank: number) {
@@ -261,16 +319,17 @@ export class Skills {
     if (crowd.alive[prey] !== LIVING || crowd.gen[prey] !== gen || crowd.side[prey] === side || crowd.hp[i] < enough || crowd.act[i] !== STAND || hyp(px - x, py - y) > skill.reach![rank] + SLACK) {
       crowd.readyAt[i] = time + skill.cool![rank] * .5; say(3); return
     }
-    if (time - since < HOOKING) { if (time > since) say(2); this.wait(i, .15, () => this.link(i, prey, gen, since, enough, skill, rank)); return }
-    say(1); crowd.defect(prey, side as Side, skill.seconds![rank])
+    if (time - since < HOOKING) { if (time > since) say(2); this.wait(i, .15, 'link', prey, gen, since, enough, rank); return }
+    say(1); crowd.defect(prey, side as Side, skill.seconds![rank], i)
   }
 
   /** Time stands still for somebody. Giants shake it off sooner. */
-  freeze(j: number, seconds: number) {
+  freeze(j: number, seconds: number, by = -1) {
     const { crowd, time } = this.battle, kind = crowd.type[j], share = IS_GIANT[kind] ? .6 : 1
     if (crowd.act[j] === FLY || crowd.act[j] === HELD || crowd.act[j] === DIG) return
     crowd.frozen[j] = time + seconds * share; crowd.vx[j] = crowd.vy[j] = crowd.kx[j] = crowd.ky[j] = 0
     crowd.enter(j, STUN, seconds * share)
+    this.battle.witness?.frozen(j, by, seconds * share)
   }
   // ---- under the ground ----------------------------------------------------------------------
   digging(i: number) {
@@ -285,7 +344,9 @@ export class Skills {
     const rank = this.rank(i), side = crowd.side[i], area = skill.area![rank]
     crowd.act[i] = STAND; crowd.actAt[i] = time; crowd.cool[i] = .3; crowd.z[i] = 0
     crowd.note(SURFACED, crowd.x[i], crowd.y[i], 0, dx, dy, area, side, -1, crowd.type[i], 0, i)
+    battle.cause = SURFACING
     shots.quake(side, crowd.x[i], crowd.y[i], area, skill.damage![rank] * crowd.might(i), skill.push![rank] * crowd.force(i), skill.lift!, null, i, crowd.duty[i], crowd.post[i])
+    battle.cause = PLAINLY
   }
   // ---- unseen ----------------------------------------------------------------------------------
   /** Shows itself with a blow that hits all the harder. */
@@ -293,6 +354,7 @@ export class Skills {
     const { crowd, time } = this.battle, { skill } = UNITS[crowd.type[i]], rank = this.rank(i)
     crowd.cloak[i] = 0; crowd.readyAt[i] = time + skill.cool![rank]
     crowd.note(REVEALED, crowd.x[i], crowd.y[i], 0, 0, 0, RADIUS[crowd.type[i]], crowd.side[i], -1, crowd.type[i], 1, i)
+    this.battle.witness?.skill(i, rank)
     return skill.amount![rank]
   }
   /** Somebody has brought an enemy down. */
@@ -312,14 +374,16 @@ export class Skills {
   pricked(j: number, by: number, amount: number, close: boolean) {
     const { battle } = this, { crowd, time } = battle, type = crowd.type[j], { skill } = UNITS[type], rank = this.rank(j)
     if (close && by >= 0 && crowd.alive[by] === LIVING && crowd.side[by] !== crowd.side[j]) {
-      const dx = crowd.x[by] - crowd.x[j], dy = crowd.y[by] - crowd.y[j], d = hyp(dx, dy) || .1
+      const dx = crowd.x[by] - crowd.x[j], dy = crowd.y[by] - crowd.y[j], d = hyp(dx, dy) || .1, { cause, author, deed } = battle
+      battle.cause = SPIKES; battle.author = battle.deed = 0
       crowd.strike(by, Math.min(160, amount * skill.amount![rank]), skill.push![rank], .2, crowd.side[j], j, dx / d, dy / d)
+      battle.cause = cause; battle.author = author; battle.deed = deed
       crowd.note(PRICKED, crowd.x[j] + dx / d * RADIUS[type], crowd.y[j] + dy / d * RADIUS[type], 1, dx, dy, 1, crowd.side[j], -1, type, 0, j)
     }
     if (!skill.cool![rank] || time < crowd.readyAt[j] || crowd.act[j] !== STAND || this.heads(j, crowd.x[j], crowd.y[j], skill.area![rank]) < 3) return
     this.rest(j, skill, rank)
     crowd.note(PRICKED, crowd.x[j], crowd.y[j], 1, 0, 0, skill.area![rank], crowd.side[j], -1, type, 1, j)
-    this.wait(j, .12, () => battle.shots.quake(crowd.side[j], crowd.x[j], crowd.y[j], skill.area![rank], skill.damage![rank] * crowd.might(j), skill.push![rank] * 1.1, .4, null, j, crowd.duty[j], crowd.post[j]))
+    this.wait(j, .12, 'spikes', rank)
   }
 
   // ---- leaps and stomps ----------------------------------------------------------------------
@@ -346,12 +410,8 @@ export class Skills {
     }
   }
   private stomp(i: number, skill: SkillDef, rank: number) {
-    const { battle } = this, { crowd, shots } = battle, side = crowd.side[i], x = crowd.x[i] + Math.cos(crowd.face[i]) * .8, y = crowd.y[i] + Math.sin(crowd.face[i]) * .8, rings = skill.count?.[rank] ?? 1
-    for (let k = 0; k < rings; k++) this.wait(i, RINGS[k][0], () => {
-      const area = skill.area![rank] * RINGS[k][1], part = k ? .55 : 1
-      crowd.note(QUAKE, x, y, 0, 0, 0, area, side, -1, crowd.type[i], rank, i)
-      shots.quake(side, x, y, area, skill.damage![rank] * crowd.might(i) * part, skill.push![rank] * crowd.force(i), skill.lift!, null, i, crowd.duty[i], crowd.post[i])
-    })
+    const { crowd } = this.battle, side = crowd.side[i], x = crowd.x[i] + Math.cos(crowd.face[i]) * .8, y = crowd.y[i] + Math.sin(crowd.face[i]) * .8, rings = skill.count?.[rank] ?? 1
+    for (let k = 0; k < rings; k++) this.wait(i, RINGS[k][0], 'ring', x, y, side, k, rank)
   }
 
   // ---- charges -------------------------------------------------------------------------------
@@ -390,6 +450,7 @@ export class Skills {
       const aside = Math.sign(ox * -dy + oy * dx) || (j & 1 ? 1 : -1), n = hyp(1, .55), fx = (dx - dy * aside * .55) / n, fy = (dy + dx * aside * .55) / n, held = crowd.guardMax[j] > 0 && crowd.covers(j, dx, dy)
       const met = crowd.harm(j, skill.damage![rank] * crowd.might(i) * share * (held ? 2.4 : 1), null, side, i, held ? dx : fx, held ? dy : fy, 1, crowd.x[j] - dx * .4, crowd.y[j] - dy * .4, HEIGHT[kind] * .5, held ? 1 : 2, skill.push![rank] * crowd.force(i) * share, skill.lift ?? .5)
       crowd.tally[i]++
+      battle.witness?.ran(i, j, crowd.tally[i])
       if (met === SHIELD && crowd.guard[j] > 0 && (crowd.locked[j] || !ram)) {
         // A wall of locked shields stands. Whoever ran into it does not.
         crowd.note(REBOUND, crowd.x[j] - dx * .7, crowd.y[j] - dy * .7, 1.1, -dx, -dy, 2, crowd.side[j], -1, kind, 1, j)
@@ -415,7 +476,7 @@ export class Skills {
 
   // ---- throws --------------------------------------------------------------------------------
   /** Lets go of whoever it holds, towards the thickest part of the crowd ahead. */
-  private hurl(i: number, skill: SkillDef, rank: number) {
+  private hurl(i: number, rank: number) {
     const { battle } = this, { crowd } = battle, j = crowd.held[i], side = crowd.side[i]
     if (j < 0 || crowd.holder[j] !== i || crowd.alive[i] !== LIVING) return
     let tx = crowd.x[i] + Math.cos(crowd.face[i]) * 9, ty = crowd.y[i] + Math.sin(crowd.face[i]) * 9, high = 0
@@ -430,13 +491,7 @@ export class Skills {
     crowd.throwOff(j, dx / fly, dy / fly, GRAVITY * fly / 2 - crowd.z[j] / fly, 9, side)
     crowd.by[j] = i; this.stone[j] = i + 1
     crowd.note(HURLED, crowd.x[j], crowd.y[j], crowd.z[j], dx, dy, 1, side, -1, crowd.type[j], fly, j)
-    this.wait(j, fly, () => {
-      if (!this.stone[j]) return
-      this.stone[j] = 0
-      const area = skill.area![rank], might = crowd.alive[i] ? crowd.might(i) : 1
-      crowd.note(QUAKE, crowd.x[j], crowd.y[j], 0, 0, 0, area, side, -1, crowd.type[i], rank, j)
-      battle.shots.quake(side, crowd.x[j], crowd.y[j], area, skill.damage![rank] * might, skill.push![rank] * (rank > 2 ? .85 : .55), .5, null, i)
-    })
+    this.wait(j, fly, 'drop', side, i, crowd.type[i], rank)
   }
 
   // ---- what works all by itself ----------------------------------------------------------------
@@ -444,7 +499,7 @@ export class Skills {
     const { battle } = this, { crowd, time, ticks } = battle
     if (this.later.length) {
       const due = this.later.filter(o => o.at <= time)
-      if (due.length) { this.later = this.later.filter(o => o.at > time); for (const o of due) if (crowd.alive[o.i] && crowd.gen[o.i] === o.gen && (crowd.alive[o.i] === LIVING || this.stone[o.i])) o.run() }
+      if (due.length) { this.later = this.later.filter(o => o.at > time); for (const o of due) if (crowd.alive[o.i] && crowd.gen[o.i] === o.gen && (crowd.alive[o.i] === LIVING || this.stone[o.i])) this.finish(o) }
     }
     for (let i = 0; i < crowd.top; i++) {
       if (crowd.alive[i] !== LIVING) continue
@@ -473,7 +528,9 @@ export class Skills {
     if (!list.length) return
     this.rest(i, skill, rank)
     for (const j of list) {
+      const before = crowd.hp[j]
       crowd.mend(j, amount)
+      this.battle.witness?.mended(j, crowd.hp[j] - before, 'medic', i)
       if (rank > 2) crowd.halo[j] = Math.max(crowd.halo[j], Math.min(crowd.max[j] * .25, crowd.halo[j] + amount * .6))
       crowd.note(MENDED, crowd.x[i], crowd.y[i], HEIGHT[crowd.type[i]] * .8, crowd.x[j], crowd.y[j], 1, side, -1, crowd.type[i], j, i)
     }
@@ -481,12 +538,12 @@ export class Skills {
   /** Sets the freshly fallen back on their feet. */
   private relight(i: number, skill: SkillDef) {
     const { crowd, sides, time } = this.battle, rank = this.rank(i), side = crowd.side[i], reach = skill.reach![rank]
-    if (side > 1 || sides[side as 0 | 1].count >= SIDE_CAP) return
+    if (side > 1 || sides[side as 0 | 1].count >= sides[side as 0 | 1].most) return
     const list = crowd.litter.filter(j => crowd.alive[j] === FALLEN && crowd.home[j] === side && crowd.side[j] === side && !UNITS[crowd.type[j]].minor && !IS_AIR[crowd.type[j]] && time < crowd.actAt[j] + 3.6 && hyp(crowd.x[j] - crowd.x[i], crowd.y[j] - crowd.y[i]) < reach)
       .sort((a, b) => UNITS[crowd.type[b]].power - UNITS[crowd.type[a]].power).slice(0, skill.count![rank])
     if (!list.length) return
     this.rest(i, skill, rank); crowd.firedAt[i] = time
-    for (const j of list) { crowd.raise(j, skill.amount![rank]); crowd.note(MENDED, crowd.x[i], crowd.y[i], HEIGHT[crowd.type[i]] * .8, crowd.x[j], crowd.y[j], 2, side, -1, crowd.type[i], j, i) }
+    for (const j of list) { crowd.raise(j, skill.amount![rank]); this.battle.witness?.revived(j, i); crowd.note(MENDED, crowd.x[i], crowd.y[i], HEIGHT[crowd.type[i]] * .8, crowd.x[j], crowd.y[j], 2, side, -1, crowd.type[i], j, i) }
   }
   /** Drilled shield bearers next to each other lock their shields. */
   private lock(i: number, act: number) {
@@ -529,13 +586,11 @@ export class Skills {
     if (skill.kind === 'vortex' && arm === SKILL_ARM[type][this.rank(by)]) {
       const rank = this.rank(by)
       fields.open({ side, duty, post, by, x, y, r: skill.area![rank], until: battle.time + skill.seconds![rank], dps: skill.damage![rank] * might, pull: skill.amount![rank], damage: skill.damage![rank] * 2.5 * might, push: skill.push![rank] * force })
-    } else if (skill.kind === 'cluster' && arm !== SPARK.get(type)) {
+    } else if (skill.kind === 'cluster' && arm !== SPARK[type]) {
       const n = skill.count![this.rank(by)]
       if (!n) return
-      let small = SPARK.get(type)
-      if (small === undefined) { const [main] = UNITS[type].arms; SPARK.set(type, small = shots.lookOf({ ...main, damage: main.damage * .34, splash: 1.3, push: (main.push ?? 0) * .6, speed: 8, spread: 0 })) }
       const from = Object.assign(fight.origin, { side, duty, post, by, x, y, z: .4, might, force, raze: .6, grade: 0 }), turn = battle.random() * 6.3
-      for (let k = 0; k < n; k++) { const a = turn + k / n * Math.PI * 2, d = 2.6 + battle.random() * 1.6; shots.fire(small, from, -1, null, x + Math.cos(a) * d, y + Math.sin(a) * d) }
+      for (let k = 0; k < n; k++) { const a = turn + k / n * Math.PI * 2, d = 2.6 + battle.random() * 1.6; shots.fire(SPARK[type], from, -1, null, x + Math.cos(a) * d, y + Math.sin(a) * d) }
     }
   }
   /** Somebody has fallen. */
@@ -551,12 +606,14 @@ export class Skills {
     }
     if (skill.kind === 'bomb' && crowd.tally[i] !== GONE) this.erupt(i, BURST)
     if (skill.kind === 'split' && side < 2) {
-      const n = Math.min(skill.count![this.rank(i)], SIDE_CAP - battle.sides[side as 0 | 1].count), turn = battle.random() * 6.3
+      const n = Math.min(skill.count![this.rank(i)], battle.sides[side as 0 | 1].most - battle.sides[side as 0 | 1].count), turn = battle.random() * 6.3
       crowd.note(SPLIT, x, y, .8, 0, 0, RADIUS[type], side, -1, type, n, i)
+      const list: number[] = []
       for (let k = 0; k < n; k++) {
         const a = turn + k / n * Math.PI * 2, j = crowd.spawn(SHARD, side as Owner, x + Math.cos(a) * .4, y + Math.sin(a) * .4, crowd.duty[i], crowd.post[i], crowd.crew[i], crowd.special[i], crowd.rank[i])
-        if (j >= 0) crowd.throwOff(j, Math.cos(a) * 3.4, Math.sin(a) * 3.4, 4.4, 7, side)
+        if (j >= 0) { crowd.throwOff(j, Math.cos(a) * 3.4, Math.sin(a) * 3.4, 4.4, 7, side); list.push(j) }
       }
+      battle.witness?.group('split', side as Owner, list, i, 'shard')
     }
     // The little ones of a well drilled brood go off as well.
     if (type === SHARD && battle.drillOf(side, SPLITTER) > 2 || type === LARVA && battle.drillOf(side, BROOD) > 2) battle.shots.blast(null, type === SHARD ? -2 : -4, side, crowd.duty[i], crowd.post[i], x, y, .5, 1.5, 24 * crowd.might(i), 20, 5, .6, i)
@@ -567,7 +624,9 @@ export class Skills {
   private erupt(i: number, part: number) {
     const { battle } = this, { crowd, shots, fields } = battle, type = crowd.type[i], { skill, arms: [arm] } = UNITS[type], rank = this.rank(i), area = skill.area![rank] * Math.sqrt(part), side = crowd.side[i], x = crowd.x[i], y = crowd.y[i], bomb = skill.kind === 'bomb', harm = skill.damage![rank] * crowd.might(i) * part
     if (!area) return
+    battle.cause = BURSTING
     shots.blast(bomb ? arm : null, shots.lookOf(arm), side, crowd.duty[i], crowd.post[i], x, y, .8, area, harm, harm * (bomb ? arm.vs?.building ?? 1 : 1), skill.push![rank] * Math.sqrt(part), skill.lift!, i)
+    battle.cause = PLAINLY
     if (arm.pool || bomb && rank > 1) fields.pour({ x, y, r: area * .6, side, duty: crowd.duty[i], post: crowd.post[i], dps: 14, until: battle.time + 4, look: 'acid', slow: .25 })
   }
   /** A flier that has been shot down hits the ground. */
@@ -577,5 +636,3 @@ export class Skills {
 }
 /** What `tally` says once a bomber has gone off. */
 const GONE = 99
-/** The small stones a big one bursts into, by who throws it. */
-const SPARK = new Map<number, number>()

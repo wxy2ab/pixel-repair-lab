@@ -21,6 +21,7 @@ const progressKeys = [
   /^minigames:(hero-towers):(?:heroes|tech|stars|cleared|medals)$/,
   /^minigames:(horde-rush):(?:records|battles)$/,
   /^(flying-dragon-legion):(?:honors:1|orders:\d+:(?:auto|manual|replay))$/,
+  /^(interstellar-defense):(?:laurels|tale|records|house)$/,
   /^(cinderwatch):(?:upgrades|pass)$/,
   /^(firefly-glen):(?:chapter|valley)$/,
 ]

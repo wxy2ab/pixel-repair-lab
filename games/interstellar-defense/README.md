@@ -1,16 +1,41 @@
-# 星际保卫战 · Interstellar Defense
+# 星际保卫战：五盏灯 · Interstellar Defense: Five Lights
 
 ![酸雨落在星环卫队的应急穹顶上](cover.webp)
 
-星爪军团的后作。那边是放置加简单策略，这边是放置加复杂对抗：兵营自动出兵，大军自动开打，玩家要看清对面派了什么，再决定自己派谁。五个种族，每族十种兵，每种兵都有克星，也都有绝活。
+旧星门上的五盏灯一夜全灭，五个种族都以为是别人干的。兵营自动出兵，大军自动开打，玩家要看清对面派了什么，再决定自己派谁。五个种族，每族十种兵，每种兵都有克星，也都有绝活。
 
-## 试玩
+一共 80 个任务、240 颗星、100 项成就，外加无尽守门、自由对战、AI 观战、战术实验室、战报和回放。首页标题后面是一场正在打的真实战斗。
 
-在仓库根目录运行 `npm run dev`，打开小游戏大厅的「动作」或「完整游戏」，选择星际保卫战。也可以直接进入 `/#minigames/interstellar-defense/1`，或打开完整页面 `/games/interstellar-defense/index.html`。地址后可以加 `lang=en`、`level=1` 至 `level=55`，`level=0` 是自由对战。
+## 开始玩
 
-先玩五关教学：造兵营、看雷达、抢晶矿、练绝活、管好全局，每关几分钟。教学里的每一步都要自己动手。
+**断网版**：运行 `npm run build:interstellar-defense`，双击生成的 `release/interstellar-defense/index.html`。所有画面、音乐、文字和授权都在这一个文件里，不需要服务器和网络。请用 Chrome 或 Edge。
 
-每一局开始时时间是停着的，可以先看地形、翻图鉴。放下第一座建筑，或者把建造交给副官，战斗才开始。简单和中等关卡，还有见习和老兵，对手花钱都跟着你的节奏走，打到一半停下来看说明也不要紧。你的晶体花得越干净，它也放得越开。
+**随维修站一起玩**：运行 `npm run dev`，在小游戏大厅的「动作」或「完整游戏」里选星际保卫战。大厅里的经典入口 `/#minigames/interstellar-defense/1` 一关一关地打；`/games/interstellar-defense/index.html` 是完整的独立游戏。
+
+地址后面可以加参数：
+
+| 参数 | 作用 |
+| --- | --- |
+| `level=1` 至 `level=80` | 直接打开这个任务，还没解锁的终章按试玩处理 |
+| `level=0` | 自由对战 |
+| `lang=zh`、`lang=en` | 语言。不写就用上次选的 |
+| `from=minigames` | 首页显示返回小游戏大厅的按钮 |
+| `embed=1`、`next=1` | 大厅里的内嵌页用：只打一局，向外面报告胜利和「下一关」 |
+| `#map/64`、`#archive/codex/titan` 等 | 直接打开某一页，刷新和后退都有效 |
+
+## 有什么可玩
+
+| 入口 | 内容 |
+| --- | --- |
+| 五族战役 | 5 课教程、50 场主线、10 场支线、10 场战术挑战、5 场共同终章。主线点亮哪一族的灯，次序随意 |
+| 无尽守门 | 一波接一波。每波前预告来路和主力，每五波来一次精英，每次休整从三样东西里选一样。终章之后墙上会贴出轮值表，每班有不同的夜令 |
+| 自由对战 | 任选两族、六张地图、五档难度，也能自己定天象、打法和种子，用一段对战码分享 |
+| AI 观战 | 看两位副官对打，随时可以从看到的地方接手 |
+| 军团档案 | 3D 图鉴、我遇到了谁、克制轮、建筑、资源点、天象、规则、五个人的日志；成就和奖励；回看故事；战报和回放；战术实验室 |
+
+新玩家先上五课：造兵营、看雷达、抢晶矿、练绝活、管好全局，每课几分钟，每一步都要自己动手。
+
+每一局开始时时间是停着的，可以先看地形、翻图鉴。放下第一座建筑，或者把建造交给副官，战斗才开始。教程、简单和中等的主线、十场支线，还有见习和老兵的自由对战，对手花钱都跟着你的节奏走，打到一半停下来看说明也不要紧。
 
 | 操作 | 效果 |
 | --- | --- |
@@ -22,8 +47,32 @@
 | G | 全部交给副官，再按一次收回。屏幕上方的几个按钮可以只交出建造、换编、资源点或战术 |
 | V、O | 切换视角；派侦察机飞遍战场 |
 | 滚轮、双指 | 缩放 |
-| 拖动；右键拖动、Q、E | 移动画面；转动画面 |
-| F、空格、Esc | 切换速度、暂停、关闭 |
+| 拖动 | 移动画面 |
+| 右键拖动、Q、E | 转动画面。默认的指挥视角不能转，先按 V 换一个视角 |
+| F、空格 | 切换速度、暂停 |
+| Esc | 关掉打开的面板；没有面板时打开菜单，可以存档、改声音和画质、退回 |
+
+手机横着竖着都能玩。单指拖动，双指缩放，换了视角还能用双指转动。转屏不会丢战局。
+
+## 任务和星星
+
+| 编号 | 内容 | 什么时候开放 |
+| --- | --- | --- |
+| 1–5 | 教程 | 一开始 |
+| 6–15 | 星环卫队「守门人」 | 一开始，五族次序随意 |
+| 16–25 | 虫群「断掉的歌」 | 同上 |
+| 26–35 | 光辉族「借出的光」 | 同上 |
+| 36–45 | 暗械「最后一次检修」 | 同上 |
+| 46–55 | 陨岩族「醒来的山」 | 同上 |
+| 56–65 | 支线，每族两场 | 一开始。星图上挂在这一族第 3、第 7 场主线旁边 |
+| 66–75 | 战术挑战，每族两场 | 一开始。星图上挂在第 5、第 9 场主线旁边 |
+| 76–80 | 共同终章 | 50 场主线全部打完，之后一场接一场 |
+
+多数主线要攻下敌方核心。每族第 4、第 8 场是守星门，核心撑到充能结束就赢。支线、挑战和终章各有各的规则。怎样算赢，开打前任务卡上会写明。
+
+第一颗星是通关，第二颗是核心保住七成，第三颗每个任务不同，也写在任务卡上。星数记打得最好的一局，三颗要在同一局里拿齐。还没解锁的终章可以试玩，试玩不记星、不给奖励，也看不到最后一幕。
+
+左上角的核心头像后面藏着一个宝箱，点满 11 次就开，送 99999 晶矿。开过宝箱的那一局照样记星星、解锁后面的任务，靠星星拿的战役类成就也算。最快时间、其他成就、自由对战和守门的纪录、轮值盖章都不算，结算和战报里会写明。
 
 ## 五个种族
 
@@ -33,7 +82,7 @@
 | 虫群 | 不灭：阵亡的虫攒成虫卵，攒满就冲出一波 | 数量、自爆和偷袭 | 爆裂虫滚到脚下就炸；潜地虫从后排脚下钻出来；虫母边走边产卵 |
 | 陨岩族 | 崩裂：每个倒下的战士都会炸开 | 冲撞、火焰和地形 | 滚石碾过人群；熔心僧的火绕过盾牌；唤岩师用石柱堵死去路，还能把战车和巨兽架在半空 |
 | 光辉族 | 光佑：人人有一层光盾，脱离战斗就会回满 | 飞行部队和站位 | 日轮舰很贵、很脆，从高空犁开一条阵线；推波僧把整排敌人推倒；镜盾卫把子弹送回去 |
-| 暗械 | 拆解：敌人倒下就被拆成零件，附近的机械随即修好自己 | 控场和暗杀 | 骇入机的数据钩连上一秒，敌人就掉头替你打，中途挨了重击会断线；静滞机把巨兽定在半空；影刃隐身穿过战线 |
+| 暗械 | 拆解：敌人倒下就被拆成零件，附近的机械随即修好自己 | 控场和暗杀 | 骇入机的数据钩连上一秒，敌人就掉头替你打，中途挨了重击会断线；静滞机把巨兽定在原地；影刃隐身穿过战线 |
 
 ![日轮舰的日光犁过暗械的阵线](sunships.webp)
 
@@ -41,7 +90,7 @@
 
 兵分十五类：盾卫、射手、狙击、猎甲、重炮、烈焰、自爆、破阵、刺客、战车、巨兽、飞行、控场、支援、召唤。每一类都有几类打得过、几类怕。比如重炮能掀翻整排步兵，却怕刺客、狙击手和飞机；刺客跳得进后排，撞上盾墙就没了办法。
 
-图鉴和雷达报告里的「克制」「害怕」来自实测：打几百场完整的战斗，数一数每两种兵互相换掉了多少兵力，再把结果写进 [counters.ts](../../src/web/minigames/interstellar-defense/counters.ts)。小队对打的结果和大战对不上，不能代替。改过兵种数值后要重新测一遍，见下面的命令。
+图鉴和雷达报告里的「克制」「害怕」来自实测：打几百场完整的战斗，数一数每两种兵互相换掉了多少兵力，再把结果写进 [counters.ts](../../src/web/minigames/interstellar-defense/counters.ts)。小队对打的结果和大战对不上，不能代替，战术实验室里也这样写着。改过兵种数值后要重新测一遍，见下面的命令。
 
 多数兵营有两种编制，随时能换，不花晶矿，换装要几秒钟。这样敌军换了打法，不拆兵营也能应对。新造的兵营会照开局卡片或雷达报告，先派更克制敌军的那种，摆放时写明原因。建造菜单会标出哪座兵营「克制敌军」，哪座正好怕眼前的敌人，例如「怕火山兽」。
 
@@ -65,27 +114,26 @@
 - **战术**：每族四种，从轨道轰击到黑洞。
 - **地形**：六张地图，碎环群岛上的窄桥一推就掉人。
 
-画质有四档，点暂停就能换。机器跟不上时会自动降低分辨率，少放些火花和碎片，士兵一个不少。
+画质有四档，默认自动。机器跟不上时一级一级降低分辨率，火花和碎片也跟着减少，士兵一个不少。系统里开了「减弱动态效果」，或在设置里打开，首页会停成一张画面，镜头也不再晃。
 
-## 关卡
+## 存档
 
-1–5 关是教学，之后每族十关，各讲一个连续的故事：
+进度都存在这台设备的这个浏览器里，不会上传。
 
-| 关卡 | 种族 | 故事 |
-| --- | --- | --- |
-| 6–15 | 星环卫队 | 守门人 |
-| 16–25 | 虫群 | 断掉的歌 |
-| 26–35 | 光辉族 | 借出的光 |
-| 36–45 | 暗械 | 最后一次检修 |
-| 46–55 | 陨岩族 | 醒来的山 |
+- **自动续战**：战斗每 30 秒存一次，离开时也会存。首页的大按钮会接着上一局，恢复后先暂停。
+- **手动存档**：战斗里按 Esc，六个位置。无尽守门另有自己的存档，两波之间也能放心离开。
+- **回放**：最近六局自动留着，喜欢的可以收藏，最多 24 局。
+- **带走**：「存档」页可以导出一个 `.idsave` 文件，或复制成一段文字，在别的浏览器或电脑上导入。文件里带着回放，复制的文字里没有。导入前会核对内容，还会先备份现有的进度，可以换回来。
 
-多数关卡要攻下敌方核心。每族第 4 关和第 8 关是守星门：核心撑到充能结束就赢，核心外圈的十二盏灯会随充能一盏盏亮起来。三颗星分别看通关、核心保住七成，以及用时（守星门看损失了几座建筑）。
+网页版、双击打开的断网版、不同的浏览器，各存各的，互相看不见，要换地方玩就用导出和导入。网页版和大厅里的经典入口共用同一份进度。
+
+**旧存档**：原来 55 关的星数、最快时间、自由对战纪录、画质和副官偏好照旧有效，沿用原来的存储位置 `pixel-repair-lab:interstellar-defense`。已经通关的关卡会补发对应的灯、故事和战役类成就。旧档没有记下战斗细节，所以其他各类成就要重新打出来。
+
+游戏更新后，旧版本存下的战局、战报和回放可能打不开，回放也可能放到一半停下，页面上会写明原因。星星和成就不受影响。
 
 ## 开发
 
-`npm run build:interstellar-defense` 生成 `release/interstellar-defense/index.html`，双击就能断网玩。大厅里的游戏放在独立的 iframe 里，所以打开别的小游戏时不会加载 Babylon.js。
-
-源文件在 [游戏目录](../../src/web/minigames/interstellar-defense)：
+源文件在 [游戏目录](../../src/web/minigames/interstellar-defense)。做到了哪些、怎样验证的，见[开发清单](CHECKLIST.md)。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -95,20 +143,44 @@
 | `crowd.ts`、`fight.ts`、`shots.ts`、`fields.ts`、`skills.ts` | 上千名士兵的走位和碰撞、开火、弹药、地面效果、绝活 |
 | `radar.ts`、`commander.ts`、`bands.ts` | 雷达报告；对手和副官用的 AI；五档难度 |
 | `maps.ts`、`sites.ts`、`contest.ts`、`sky.ts` | 地图、资源点、争夺、天象 |
-| `levels.ts`、`lessons.ts`、`coach.ts`、`after.ts` | 55 关、教学步骤、结算里说清楚为什么赢或输 |
+| `levels.ts`、`lessons.ts`、`coach.ts`、`after.ts` | 前 55 关、教学步骤、结算里说清楚为什么赢或输 |
+| `tasks.ts`、`missions/`、`escorts.ts`、`things.ts` | 80 个任务的总表；56–80 的规则；护送单位和场上的物件 |
+| `endless.ts`、`rota.ts`、`lab.ts`、`codes.ts` | 无尽守门、轮值表、战术实验室、对战码 |
+| `session.ts`、`orders.ts`、`ledger.ts`、`witness.ts` | 一局的外壳：指令、第三颗星、战斗里发生过的事 |
+| `snapshot.ts`、`tape.ts`、`projector.ts`、`conclude.ts` | 存下和恢复一局、回放、每局只结算一次 |
+| `save.ts`、`store.ts` | 星星、最快时间和开关；战局、回放和其余进度，导出和导入 |
+| `report.ts`、`turns.ts` | 战报：关键节点、曲线、证据 |
+| `honours/` | 100 项成就的条件、判定和奖励 |
+| `story/`、`radio.ts`、`theatre/` | 双语剧本、战斗里的通讯、长剧情的场景和镜头 |
+| `Page.tsx`、`Round.tsx`、`cards.tsx` | 网页入口和地址参数；一局从简报到结算；任务卡和结算卡 |
+| `Interstellar.tsx`、`base.tsx`、`intel.tsx`、`panels.tsx`、`menu.tsx` | 战斗画面和按键；建造和升级；雷达报告；屏幕四周的按钮；Esc 菜单 |
+| `shell/` | 首页、星图和战斗以外的各个页面 |
 | `art/`、`scene/` | 代码生成的模型和动作；Babylon.js 画面，只读取战斗状态 |
-| `cues.ts`、`sound.ts` | 实时合成的音效 |
+| `cues.ts`、`sound.ts`、`signs.ts`、`tasksound.ts`、`scenesound.ts` | 实时合成的战斗、提示和剧情音效 |
+| `music.ts`、`score/` | 配乐。`score/*.ogg` 由 `node --import tsx scripts/interstellar-score.ts` 按 `score/score.ts` 的谱子算出来，没有外来的录音 |
+| [dev/](dev/) | 开发时单独看模型、物件、徽章、特效、演出和通关证据的页面，例如 `npm run dev` 之后打开 `/games/interstellar-defense/dev/theatre.html`。不会打进发行版 |
 
-改过数值、地图或规则以后，按这个顺序重测。数字是局数和种子组，换一个种子组就换一批战局：
+有几份文件由脚本生成，不要手改：
+
+| 文件 | 命令 | 什么时候重跑 |
+| --- | --- | --- |
+| `counters.ts` 和兵种倍率 | 见下面的重测顺序 | 改过兵种、地图或规则 |
+| `edition.ts`、`shell/reel-*.ts` | `node --import tsx scripts/interstellar-reel.ts` | 任何会改变战斗结果或存档内容的改动。测试会提醒 |
+| `records/<关号>.json` | `node --import tsx scripts/interstellar-records.ts prove <关号>` | 改了数值或任务规则。同一个脚本用 `check` 会把存着的全部重打一遍，对不上的关再 `prove` |
+| `records/endless.json` | `node --import tsx scripts/interstellar-endless.ts prove` | 同上，这是无尽守门的记录，也有 `check` |
+| `theatre/faces/*.webp` | `node games/interstellar-defense/dev/take-faces.mjs http://127.0.0.1:5173` | 改了叙事者的模型。要先开着 `npm run dev` |
+| `score/*.ogg`、`score/files.ts` | `node --import tsx scripts/interstellar-score.ts` | 改了谱子。要装有带 libopus 的 ffmpeg |
+| `CHECKLIST.md` | `node --import tsx scripts/interstellar-checklist.ts` | 任务、成就、通关记录或 `checklist/` 里的说明有变 |
+
+改过数值、地图或规则以后，按这个顺序重测。数字依次是局数和种子组，`web` 中间还多一个轮数。换一个种子组就换一批战局：
 
 ```sh
 OUT=/tmp/battles.json node --import tsx scripts/tune-interstellar-defense.mjs web 32 1 1
-SEEN=/tmp/battles.json node --import tsx scripts/tune-interstellar-defense.mjs crews 1
+SEEN=/tmp/battles.json node --import tsx scripts/tune-interstellar-defense.mjs crews
 node --import tsx scripts/tune-interstellar-defense.mjs counters 48 2
 node --import tsx scripts/tune-interstellar-defense.mjs vigor 40 3
 node --import tsx scripts/tune-interstellar-defense.mjs race 24 1
 node --import tsx scripts/tune-interstellar-defense.mjs answer 40 1
-node --import tsx scripts/tune-interstellar-defense.mjs levels 24 1
 node --import tsx scripts/tune-interstellar-defense.mjs check 20 2
 node --import tsx scripts/tune-interstellar-defense.mjs bands 40 1
 node --import tsx --test tests/interstellar-defense*.test.ts
@@ -120,7 +192,11 @@ node --import tsx --test tests/interstellar-defense*.test.ts
 - `vigor`：编制自由选择时，把五族调到一样强。
 - `race`：五族两两换边对战，每一对的胜率应在 35% 到 65% 之间。
 - `answer`：看应对敌军的一方比不应对的强多少。
-- `levels`：把每关调到目标难度；`check` 用没用过的种子复查。替身按难度换人：简单关是第一次玩的人，八秒下一个命令，中途停一分钟看说明；中等关三秒一个命令，照雷达换兵，战术好了就放；困难和专家关由 AI 代打。
+- `check`：用没用过的种子复查第 1–55 关离目标难度多远。替身按难度换人：简单关是第一次玩的人，八秒下一个命令，中途停一分钟看说明；中等关三秒一个命令，照雷达换兵，战术好了就放；困难和超难关由 AI 代打。
 - `bands`：自由对战的五档难度，各让几种水平的替身去打。见习要让第一次玩的人多数能赢，往上每一档都明显更难；只造兵营、从不升级的打法应远不如会升级的新手。
 
 加 `DRY=1` 只看结果，不改文件。加 `WORKERS=4` 限制同时跑几局。
+
+第 1–55 关的数据表（`levels.ts`）有[测试](../../tests/interstellar-defense-whole.test.ts)锁定，玩家的星数和最快时间都是按它打出来的，不要改。战斗规则变了、某几关偏离目标难度时，跑 `node --import tsx scripts/tune-interstellar-defense.mjs levels 24 1`。它只把对手收入的修正倍数写进 `plan.ts` 的 `TRIM`。只调几关就在后面写关号，例如 `levels 24 1 9 10`，之后重打这几关的通关记录。第 56–80 关用 `node --import tsx scripts/interstellar-records.ts try 56 --seeds 1-4` 试打，只显示结果，不写文件。
+
+画面和操作另有浏览器测试：`npx playwright test tests/interstellar-defense`。其中断网版那一组要先生成发行文件，没有文件就会跳过。

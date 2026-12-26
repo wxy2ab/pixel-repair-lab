@@ -7,12 +7,13 @@ import type { Battle } from './engine'
 import { H, W, wallsOf } from './maps'
 import { NEUTRAL, type Owner, type Side, type Weapon } from './types'
 import { hyp } from './vec'
+import { CRASHING, PLAINLY, type Mending } from './witness'
 
 export const STEP = 1 / 30
 /** Soldiers of one army at a time, and bodies of any kind. */
 export const SIDE_CAP = 560, CAPACITY = 2400
 /** What somebody is there for: the main army, waiting at home, storming a place, guarding it, coming out of it, moving in. */
-export const FRONT = 0, MUSTER = 1, RAID = 2, GUARD = 3, HOLD = 4, RELIEF = 5
+export const FRONT = 0, MUSTER = 1, RAID = 2, GUARD = 3, HOLD = 4, RELIEF = 5, ESCORT = 6
 /** What somebody's body is doing. */
 export const STAND = 0, STAGGER = 1, FLY = 2, DOWN = 3, RISE = 4, LEAP = 5, RUSH = 6, HELD = 7, PLUNGE = 8, STUN = 9, DIG = 10
 /** What `alive` says: nobody, a living one, a body or a wreck that is still lying around. */
@@ -62,6 +63,7 @@ const SOFT = Float32Array.from(UNITS, u => u.soft ?? 1)
 
 const f32 = () => new Float32Array(CAPACITY), u8 = () => new Uint8Array(CAPACITY)
 export class Crowd {
+  static readonly fixed = ['wall', 'log']
   top = 0
   readonly alive = u8(); readonly gen = new Uint16Array(CAPACITY)
   readonly type = u8(); readonly side = u8()
@@ -72,12 +74,18 @@ export class Crowd {
   readonly vx = f32(); readonly vy = f32(); readonly kx = f32(); readonly ky = f32(); readonly vz = f32()
   /** Where the feet and the shoulders point. */
   readonly heading = f32(); readonly face = f32()
+  /** Vehicles and giants that stand with their backs to where they want to go and turn on the spot. Without this they turn back towards what they face and may never start. */
+  private readonly pivot = u8()
+  /** Which way round a building somebody goes who has found rock on the other side, and until when. */
+  private readonly round = u8(); private readonly roundTill = f32()
   readonly act = u8(); readonly actAt = f32(); readonly actFor = f32()
   /** How badly the balance has suffered lately. */
   readonly shock = f32()
   private readonly firm = f32(); private readonly offFeet = f32()
   /** Who has been bumped into last on this flight, how often a body has touched the ground, how fast it tumbles. */
   private readonly bumped = new Int32Array(CAPACITY); private readonly bounces = u8(); readonly whirl = f32()
+  /** Fliers that have been shot down and have hit the ground. They go up in flames once and are scrap from then on, however often they are thrown about. */
+  private readonly scrap = u8()
   /** Direction and strength of the last blow, for the picture. */
   readonly joltX = f32(); readonly joltY = f32(); readonly jolt = f32(); readonly joltAt = f32()
   // ---- health and shields
@@ -151,8 +159,8 @@ export class Crowd {
     this.type[i] = type; this.side[i] = side; this.rank[i] = rank
     this.x[i] = this.px[i] = x; this.y[i] = this.py[i] = y; this.z[i] = this.pz[i] = IS_AIR[type] ? CRUISE + i % 5 * .4 : 0
     this.heading[i] = this.face[i] = Math.atan2(ay, ax)
-    for (const list of [this.vx, this.vy, this.kx, this.ky, this.vz, this.shock, this.whirl, this.jolt, this.slowUntil, this.slowBy, this.burnUntil, this.burnBy, this.actFor, this.goalX, this.goalY, this.leash, this.turnedUntil, this.dug]) list[i] = 0
-    for (const list of [this.act, this.bounces, this.locked, this.venom, this.aiming, this.swing, this.left, this.turn, this.tally, this.kills]) list[i] = 0
+    for (const list of [this.vx, this.vy, this.kx, this.ky, this.vz, this.shock, this.whirl, this.jolt, this.slowUntil, this.slowBy, this.burnUntil, this.burnBy, this.actFor, this.goalX, this.goalY, this.leash, this.turnedUntil, this.dug, this.roundTill]) list[i] = 0
+    for (const list of [this.act, this.bounces, this.scrap, this.pivot, this.locked, this.venom, this.aiming, this.swing, this.left, this.turn, this.tally, this.kills]) list[i] = 0
     for (const list of [this.hurtAt, this.haloAt, this.guardAt, this.brokeAt, this.firedAt, this.swingAt, this.skillAt, this.joltAt, this.firm, this.offFeet, this.seenUntil, this.marked, this.frozen]) list[i] = -99
     for (const list of [this.foe, this.mark, this.holder, this.held, this.by, this.bumped]) list[i] = -1
     this.actAt[i] = time; this.bySide[i] = NEUTRAL; this.home[i] = side; this.cloak[i] = Number(UNITS[type].skill.kind === 'cloak')
@@ -166,6 +174,7 @@ export class Crowd {
     if (own) { own.count++; own.power += this.strength(i) }
     battle.skills.forget(i); battle.fight.leave(i)
     this.note(SPAWNED, x, y, this.z[i], ax, ay, RADIUS[type], side, -1, type, duty, i)
+    battle.witness?.came(i)
     return i
   }
   /** What the shield in its hand can take, with the drills its side has had. */
@@ -173,6 +182,8 @@ export class Crowd {
     const type = this.type[i], points = GUARD_POINTS[type]
     return points ? points * GEAR_HP[this.rank[i]] * (UNITS[type].skill.amount?.[this.battle.drillOf(this.side[i], type)] ?? 1) * (this.side[i] === NEUTRAL ? 1 : this.battle.sides[this.side[i]].mods.hp) : 0
   }
+  /** Who somebody is, for good: the slot alone may soon belong to somebody else. Never 0. */
+  idOf(i: number) { return this.gen[i] * CAPACITY + i + 1 }
   /** What somebody counts, with the gear he wears. */
   strength(i: number) { return UNITS[this.type[i]].power * GEAR_WORTH[this.rank[i]] }
   /** How hard its blows throw others. */
@@ -189,7 +200,7 @@ export class Crowd {
   /** From now on somebody belongs to the main army. */
   toFront(i: number) { this.duty[i] = FRONT; this.post[i] = -1; this.crew[i] = 0; this.lane[i] = this.laneAt(this.x[i], this.y[i]) }
   /** Somebody changes sides for a while, or goes back to his own. */
-  defect(i: number, side: Side, seconds: number) {
+  defect(i: number, side: Side, seconds: number, by = -1) {
     const { sides, time } = this.battle, from = this.side[i] as Side, power = this.strength(i)
     if (from === side) return
     sides[from].count--; sides[from].power = sides[from].count ? sides[from].power - power : 0
@@ -198,6 +209,7 @@ export class Crowd {
     this.side[i] = side; this.turnedUntil[i] = seconds ? time + seconds : 0; this.foe[i] = this.mark[i] = -1; this.swing[i] = 0; this.special[i] = 0; this.bySide[i] = NEUTRAL; this.by[i] = -1
     this.battle.fight.leave(i); this.toFront(i)
     this.note(HACKED, this.x[i], this.y[i], this.z[i] + HEIGHT[this.type[i]] * .6, 0, 0, RADIUS[this.type[i]], side, -1, this.type[i], seconds, i)
+    this.battle.witness?.turned(i, from, side, by, !seconds)
   }
   /** Sets somebody who has fallen back on his feet. */
   raise(i: number, share: number) {
@@ -246,8 +258,9 @@ export class Crowd {
     if (this.free.length) this.free = this.free.filter(i => i < this.top)
   }
   private wreckage(i: number) { const kind = this.type[i]; return RADIUS[kind] > 1.05 && !IS_AIR[kind] }
-  heal(side: number, share: number, shields = false) {
-    for (let i = 0; i < this.top; i++) if (this.alive[i] === LIVING && this.side[i] === side) this.mend(i, this.max[i] * share, shields)
+  heal(side: number, share: number, shields: boolean, how: Mending) {
+    const { witness } = this.battle
+    for (let i = 0; i < this.top; i++) if (this.alive[i] === LIVING && this.side[i] === side) { const before = this.hp[i]; this.mend(i, this.max[i] * share, shields); if (witness && this.hp[i] > before) witness.mended(i, this.hp[i] - before, how, -1) }
   }
   mend(i: number, amount: number, shields = false) {
     this.hp[i] = Math.min(this.max[i], this.hp[i] + amount)
@@ -322,9 +335,12 @@ export class Crowd {
     return found
   }
   /** Whether nothing but air is between two spots at the height of a chest. */
-  sees(x0: number, y0: number, x1: number, y1: number) {
+  sees(x0: number, y0: number, x1: number, y1: number) { return this.clear(this.wall, x0, y0, x1, y1) }
+  /** Whether one can walk straight from one spot to another. One can look across a chasm, but nobody walks over it. */
+  walks(x0: number, y0: number, x1: number, y1: number) { return this.clear(this.battle.field.rock, x0, y0, x1, y1) }
+  private clear(full: ArrayLike<number>, x0: number, y0: number, x1: number, y1: number) {
     const dx = x1 - x0, dy = y1 - y0, d = hyp(dx, dy), n = Math.ceil(d / .8)
-    for (let k = 1; k < n; k++) if (this.wall[Math.max(0, Math.min(H - 1, (y0 + dy * k / n) | 0)) * W + Math.max(0, Math.min(W - 1, (x0 + dx * k / n) | 0))]) return false
+    for (let k = 1; k < n; k++) if (full[Math.max(0, Math.min(H - 1, (y0 + dy * k / n) | 0)) * W + Math.max(0, Math.min(W - 1, (x0 + dx * k / n) | 0))]) return false
     return true
   }
   /** The most tempting enemy a weapon can reach from a spot, or -1. */
@@ -404,6 +420,7 @@ export class Crowd {
     dv = Math.min(FASTEST, dv)
     this.joltX[j] = dx; this.joltY[j] = dy; this.jolt[j] = Math.min(1.5, dv * .35); this.joltAt[j] = time
     shock[j] += dv
+    if (living) battle.witness?.shoved(j)
     if (IS_AIR[kind] && living) { kx[j] += dx * dv * .8; ky[j] += dy * dv * .8; vz[j] += (lift - .25) * dv * .5; if (shock[j] > TOPPLE && state === STAND) this.enter(j, STAGGER, .5); return dv }
     const flat = 1 - lift * .4
     kx[j] += dx * dv * flat; ky[j] += dy * dv * flat
@@ -417,13 +434,13 @@ export class Crowd {
       vz[j] = Math.min(10, Math.max(vz[j], 1.4 + dv * lift * 1.12))
       this.whirl[j] = Math.min(13, 1.5 + dv * .72) * (.75 + (j * 37 % 50) / 100)
       this.bumped[j] = -1; this.bounces[j] = 0
-      this.fall(j); this.feats.launched++
+      this.fall(j); this.feats.launched++; battle.witness?.thrown(j, 1)
       this.note(LAUNCHED, this.x[j], this.y[j], .3, dx, dy, dv, side, -1, kind, lift, j)
     } else if (shock[j] >= TOPPLE && state !== DOWN) {
       // Off his feet: a short hop, then he slides on his back.
       this.release(j)
       vz[j] = 1.2 + dv * lift * .6; this.whirl[j] = 3.4; this.bumped[j] = -1; this.bounces[j] = 1
-      this.fall(j); this.feats.toppled++
+      this.fall(j); this.feats.toppled++; battle.witness?.thrown(j, 2)
     } else if (shock[j] >= SWAY && (state === STAND || state === RUSH || state === STAGGER || state === RISE)) {
       if (state === RUSH && MASS[kind] > 3) return dv
       this.enter(j, STAGGER, .28 + .07 * Math.min(5, shock[j]))
@@ -434,7 +451,7 @@ export class Crowd {
   throwOff(j: number, kx: number, ky: number, vz: number, whirl: number, side: number) {
     this.release(j)
     this.kx[j] = kx; this.ky[j] = ky; this.vz[j] = vz; this.whirl[j] = whirl; this.bumped[j] = -1; this.bounces[j] = 1; this.bySide[j] = side
-    this.fall(j); this.feats.launched++
+    this.fall(j); this.feats.launched++; this.battle.witness?.thrown(j, 1)
   }
   /** Off his feet, and remembers since when. */
   private fall(j: number) {
@@ -458,12 +475,13 @@ export class Crowd {
     if (time < this.marked[j]) amount *= MARKED
     if (side < 2 && battle.sides[side].quarry === unit.klass) amount *= QUARRY
     amount *= battle.wounds(j)
-    let met = FLESH
+    let met = FLESH, shielded = 0, taken = 0
     if (z < 0) z = this.z[j] + HEIGHT[kind] * .6
     this.by[j] = by; this.bySide[j] = side
     // ---- the shield in the hand takes everything that comes from the front
     if (weapon?.breach) { if (this.guard[j] > 0 && this.covers(j, dx, dy)) this.guard[j] = Math.max(1, this.guard[j] - amount * .3) }
     else if (on === 1 || !on && this.guardMax[j] && this.covers(j, dx, dy)) {
+      shielded = Math.min(this.guard[j], amount * (this.locked[j] ? .75 : 1))
       this.guard[j] -= amount * (this.locked[j] ? .75 : 1); this.guardAt[j] = time; met = SHIELD; this.feats.blocked++
       push *= this.locked[j] ? .12 : .3; lift = 0
       if (this.guard[j] <= 0) {
@@ -474,11 +492,12 @@ export class Crowd {
     } else if (SOFT[kind] > 1 && dx * Math.cos(this.heading[j]) + dy * Math.sin(this.heading[j]) > .35) amount *= SOFT[kind]
     // ---- then the shield of energy, then the body
     if (amount > 0 && this.halo[j] > 0) {
-      const taken = Math.min(this.halo[j], amount)
+      taken = Math.min(this.halo[j], amount)
       this.halo[j] -= taken; amount -= taken; push *= .7; if (met !== SHIELD) met = HALO
       if (this.halo[j] <= 0) this.note(HALO_BREAK, this.x[j], this.y[j], this.z[j] + HEIGHT[kind] * .5, dx, dy, RADIUS[kind], this.side[j], -1, kind, 0, j)
     }
     if (met !== SHIELD) this.haloAt[j] = time
+    battle.witness?.hurt(j, by, side, weapon, met, Math.max(0, amount), taken, shielded)
     if (amount > 0) {
       this.hp[j] -= amount; this.hurtAt[j] = time
       if (weapon?.burn) { this.burnUntil[j] = time + weapon.burn[1]; this.burnBy[j] = Math.max(this.burnBy[j], weapon.burn[0]); this.burnFrom[j] = side }
@@ -498,12 +517,14 @@ export class Crowd {
     const taken = Math.min(this.halo[j], amount), { time } = this.battle
     this.halo[j] -= taken; this.hp[j] -= (amount - taken) * this.battle.wounds(j); this.haloAt[j] = time; this.bySide[j] = side
     if (amount > taken) this.hurtAt[j] = time
+    this.battle.witness?.worn(j, side, amount)
   }
   /** Pulls at a body without a blow. Close to the middle its feet leave the ground. */
   drag(j: number, dx: number, dy: number, dv: number, near: number) {
     const kind = this.type[j], pull = dv / Math.sqrt(MASS[kind])
     if (this.act[j] === HELD || this.act[j] === PLUNGE || this.act[j] === DIG) return
     this.kx[j] += dx * pull; this.ky[j] += dy * pull
+    this.battle.witness?.shoved(j)
     const speed = hyp(this.kx[j], this.ky[j])
     if (speed > 8) { this.kx[j] *= 8 / speed; this.ky[j] *= 8 / speed }
     if (near > .55 && MASS[kind] < 4 && !IS_AIR[kind] && this.act[j] !== FLY) { this.vz[j] = 2.4; this.whirl[j] = 5; this.bumped[j] = -1; this.bounces[j] = 1; this.fall(j) }
@@ -598,7 +619,7 @@ export class Crowd {
       x[i] = nx; y[i] = ny; z[i] = 0
       if (living && now === STAND) {
         // Feet follow the way one walks, or the shoulders while one stands.
-        const speed = hyp(vx[i], vy[i]), goal = speed > .5 ? Math.atan2(vy[i], vx[i]) : face[i]
+        const speed = hyp(vx[i], vy[i]), goal = speed > .5 ? Math.atan2(vy[i], vx[i]) : this.pivot[i] ? heading[i] : face[i]
         // Somebody who backs off keeps his front to the enemy.
         const back = speed > .5 && this.aiming[i] && Math.cos(goal - face[i]) < -.3
         heading[i] = turnTo(heading[i], back ? goal + Math.PI : goal, AGILITY[kind] * STEP)
@@ -615,22 +636,24 @@ export class Crowd {
     }
     if (this.leash[i] && time > this.leash[i]) { this.hp[i] = 0; this.bySide[i] = NEUTRAL; this.note(WITHERED, this.x[i], this.y[i], 0, 0, 0, RADIUS[this.type[i]], this.side[i], -1, this.type[i], 0, i) }
     if (this.turnedUntil[i] && time > this.turnedUntil[i]) this.defect(i, this.home[i] as Side, 0)
-    if (time < this.burnUntil[i]) { this.hp[i] -= this.burnBy[i] * STEP; this.bySide[i] = this.burnFrom[i]; this.haloAt[i] = time } else if (this.burnBy[i]) { this.burnBy[i] = 0; this.venom[i] = 0 }
+    if (time < this.burnUntil[i]) { this.hp[i] -= this.burnBy[i] * STEP; this.bySide[i] = this.burnFrom[i]; this.haloAt[i] = time; battle.witness?.worn(i, this.burnFrom[i], this.burnBy[i] * STEP) } else if (this.burnBy[i]) { this.burnBy[i] = 0; this.venom[i] = 0 }
   }
   /** Keeps feet out of buildings and big wrecks, sliding around the corner that leads onwards. */
   private aside(i: number, nx: number, ny: number) {
     const { battle, vx, vy, side } = this, kind = this.type[i], r = RADIUS[kind]
     for (const s of battle.structsNear(nx, ny)) {
-      // Giants step over their own buildings.
-      if (IS_GIANT[kind] && s.side === side[i] && s.kind !== 'core') continue
+      // Giants step over their own buildings, and over every turret: between one and a rock there may be no way round for them.
+      if (IS_GIANT[kind] && s.kind !== 'core' && (s.side === side[i] || s.kind === 'turret')) continue
       const dx = nx - s.x, dy = ny - s.y, gap = s.r * .92 + r * .75
       if (Math.abs(dx) > gap || Math.abs(dy) > gap) continue
       const d = hyp(dx, dy)
       if (d < gap && d > .01) {
         const speed = hyp(this.kx[i], this.ky[i])
         if (speed > 4.5) { this.crash(i, speed); this.kx[i] *= -.3; this.ky[i] *= -.3 }
-        const cross = vx[i] * -dy + vy[i] * dx, turn = Math.abs(cross) < SPEED[kind] * d * .3 ? i & 1 ? 1 : -1 : cross > 0 ? 1 : -1, step = SPEED[kind] * STEP * .75
+        const cross = vx[i] * -dy + vy[i] * dx, step = SPEED[kind] * STEP * .75, on = battle.time < this.roundTill[i], turn = on ? this.round[i] - 1 : Math.abs(cross) < SPEED[kind] * d * .3 ? i & 1 ? 1 : -1 : cross > 0 ? 1 : -1
         nx = s.x + dx / d * gap - dy / d * turn * step; ny = s.y + dy / d * gap + dx / d * turn * step
+        // With rock on this side it has to be the other one, for as long as it takes to get past.
+        if (!on && this.wall[(ny | 0) * W + (nx | 0)]) { this.round[i] = 1 - turn; this.roundTill[i] = battle.time + 2 }
       }
     }
     if (!IS_GIANT[kind]) for (const p of battle.fields.pillars) {
@@ -671,11 +694,13 @@ export class Crowd {
     const hard = -vz[i]
     z[i] = 0
     if (own) { vz[i] = 0; kx[i] *= .15; ky[i] *= .15; battle.skills.landed(i); return }
-    if (IS_AIR[kind] && !living) {
+    if (IS_AIR[kind] && !living && !this.scrap[i]) {
       // A flier that has been shot down goes up in flames where it hits.
-      vz[i] = 0; this.enter(i, DOWN, 1); kx[i] *= .4; ky[i] *= .4
+      this.scrap[i] = 1; vz[i] = 0; this.enter(i, DOWN, 1); kx[i] *= .4; ky[i] *= .4
       this.note(CRASH, nx, ny, 0, kx[i], ky[i], RADIUS[kind], this.side[i], -1, kind, 0, i)
+      battle.cause = CRASHING
       battle.shots.quake(this.bySide[i], nx, ny, 1 + RADIUS[kind] * 1.3, 30 * MASS[kind], 5 + MASS[kind], .5, null)
+      battle.cause = PLAINLY
       battle.skills.crashed(i)
       return
     }
@@ -683,6 +708,7 @@ export class Crowd {
     if (living && hard > 5) this.hp[i] -= (hard - 5) ** 2 * 2.2 * Math.sqrt(MASS[kind])
     if (hard > 5.5 && speed > 3 && !this.bounces[i]) { this.bounces[i] = 1; vz[i] = hard * .34; kx[i] *= .72; ky[i] *= .72; this.whirl[i] *= .6; return }
     vz[i] = 0; this.enter(i, DOWN, living ? LIE + Math.min(.7, speed * .06) : .3)
+    if (living) battle.witness?.landed(i)
   }
   /** A body that hits a rock or a wall. */
   private crash(i: number, speed: number) {
@@ -696,6 +722,7 @@ export class Crowd {
     this.feats.brink++
     this.vz[i] = Math.min(this.vz[i], -.5); this.whirl[i] = Math.max(3, this.whirl[i])
     this.release(i); this.enter(i, PLUNGE, 9)
+    if (this.alive[i] === LIVING) this.battle.witness?.brink(i)
     this.note(OVER_BRINK, this.x[i], this.y[i], 0, this.kx[i], this.ky[i], RADIUS[this.type[i]], this.side[i], -1, this.type[i], 0, i)
   }
   /** A flying or sliding body takes others along, whoever they fight for; its own thrower's people come off lightly. */
@@ -706,7 +733,7 @@ export class Crowd {
       const dx = x[j] - x[i], dy = y[j] - y[i], d = hyp(dx, dy) || .01
       if (d > (r + RADIUS[type[j]]) * .95 || (dx * this.kx[i] + dy * this.ky[i]) <= 0) continue
       const own = this.bySide[i] === e ? .4 : 1, other = MASS[type[j]], nx = (dx / d + this.kx[i] / speed) * .6, ny = (dy / d + this.ky[i] / speed) * .6, n = hyp(nx, ny) || 1
-      this.bumped[i] = j; this.feats.bowled++
+      this.bumped[i] = j; this.feats.bowled++; this.battle.witness?.bowled(i, j)
       this.note(HIT, (x[i] + x[j]) / 2, (y[i] + y[j]) / 2, z[i] + .7, nx / n, ny / n, 1, this.bySide[i], -1, type[j], FLESH, j)
       if (own === 1) this.hp[j] -= Math.min(60, speed * mass * 2.2)
       this.by[j] = this.by[i]; this.bySide[j] = this.bySide[i]
@@ -730,6 +757,7 @@ export class Crowd {
     const kind = this.type[i]
     if (IS_WHEELED[kind] || IS_GIANT[kind]) {
       const want = hyp(wx, wy)
+      this.pivot[i] = want > .05 ? 1 : 0
       if (want > .05) { const along = Math.cos(Math.atan2(wy, wx) - this.heading[i]); this.heading[i] = turnTo(this.heading[i], Math.atan2(wy, wx), (IS_GIANT[kind] ? 1.5 : 2.2) * STEP); const pace = want * Math.max(0, along) ** 2; wx = Math.cos(this.heading[i]) * pace; wy = Math.sin(this.heading[i]) * pace }
     }
     const dx = wx - this.vx[i], dy = wy - this.vy[i], d = hyp(dx, dy), most = PULL[kind] * STEP

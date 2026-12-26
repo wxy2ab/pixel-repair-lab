@@ -1,0 +1,47 @@
+/* A long scene fills the screen. The words lie on a veil at the foot of the picture, the keys beside them, or below them on a phone. */
+.th-root { --th-ink: #f3f6ff; --th-dim: #aab8d4; --th-safe-l: env(safe-area-inset-left, 0px); --th-safe-r: env(safe-area-inset-right, 0px); --th-safe-b: env(safe-area-inset-bottom, 0px); --th-safe-t: env(safe-area-inset-top, 0px);
+  position: fixed; z-index: 60; inset: 0; overflow: hidden; container: theatre / size; outline: none; background: radial-gradient(ellipse at 50% 34%, #1b2747, #0a1022 62%, #060913); color: var(--th-ink); cursor: pointer; touch-action: manipulation;
+  font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 16px; line-height: 1.5; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.th-root *, .th-root *::before, .th-root *::after { box-sizing: border-box; }
+.th-root :is(h2, p) { margin: 0; }
+.th-picture { position: absolute; inset: 0; pointer-events: none; }
+.th-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .7s ease; }
+.th-canvas[data-on] { opacity: 1; }
+.th-title { position: absolute; top: calc(18px + var(--th-safe-t)); left: calc(24px + var(--th-safe-l)); right: calc(24px + var(--th-safe-r)); font-size: 1rem; font-weight: 650; letter-spacing: .08em; color: #dfe7f8; text-shadow: 0 1px 6px #000c; animation: th-title 5.5s ease both; pointer-events: none; }
+@keyframes th-title { 0% { opacity: 0; transform: translateY(-6px); } 12%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.th-foot { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px 28px; padding: 74px calc(28px + var(--th-safe-r)) calc(24px + var(--th-safe-b)) calc(28px + var(--th-safe-l)); isolation: isolate; }
+.th-foot::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(#060a1700, #060a17b8 46%, #060a17e6); transition: opacity 1.1s ease; }
+.th-foot[data-quiet]::before { opacity: .4; }
+.th-words { display: flex; align-items: flex-end; justify-self: center; width: min(100%, 47rem); min-height: 5.1em; font-size: 1.34rem; line-height: 1.5; text-wrap: pretty; text-shadow: 0 1px 3px #000d, 0 0 14px #000a; }
+.th-words p { width: 100%; animation: th-word .28s ease both; }
+.th-words b { display: block; margin-bottom: 1px; font-size: .98rem; font-weight: 750; letter-spacing: .04em; color: var(--th-tone); }
+.th-words b i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.th-words[data-who='narrator'] p { text-align: center; color: #e4eaf8; }
+.th-words[data-who='tape'] span { color: #d5dcea; letter-spacing: .03em; }
+@keyframes th-word { from { opacity: 0; transform: translateY(5px); } }
+.th-keys { display: flex; flex-direction: row-reverse; gap: 8px; }
+.th-root button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 46px; margin: 0; padding: 0 14px; border: 1px solid #ffffff2b; border-radius: 11px; background: #0d1630cc; color: var(--th-ink); font: inherit; font-size: .95rem; font-weight: 650; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.th-root button:hover { background: #1c2949e0; }
+.th-root button[aria-pressed='true'] { border-color: #ffd592aa; background: #5a431fd9; color: #ffe9c4; }
+.th-root .th-next { padding: 0 12px 0 18px; border-color: #ffdf9f; background: linear-gradient(#ffdc94, #eeb45a); color: #2f2010; font-weight: 750; }
+.th-root .th-next:hover { background: linear-gradient(#ffe5ac, #f4c06b); }
+.th-root :focus-visible { outline: 2.5px solid #fff3b8; outline-offset: 2px; }
+.th-bar { grid-column: 1 / -1; height: 3px; margin-top: 8px; border-radius: 2px; background: #ffffff1f; overflow: hidden; }
+.th-bar i { display: block; height: 100%; background: #ffd592; transform: scaleX(0); transform-origin: left; }
+/* Upright, the keys go below the words, where the thumb is. */
+@container theatre (max-width: 760px) {
+  .th-foot { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 90px calc(18px + var(--th-safe-r)) calc(16px + var(--th-safe-b)) calc(18px + var(--th-safe-l)); }
+  .th-words { min-height: 7.2em; font-size: 1.16rem; }
+  .th-keys { justify-content: space-between; } .th-root .th-next { flex: 1; height: 50px; } .th-root button { height: 50px; }
+  .th-bar { margin-top: 0; }
+}
+@container theatre (max-width: 350px) { .th-root button { padding: 0 10px; } }
+/* A phone on its side has little height to give away. */
+@container theatre (max-height: 460px) {
+  .th-title { top: calc(10px + var(--th-safe-t)); font-size: .88rem; }
+  .th-foot { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; padding: 40px calc(18px + var(--th-safe-r)) calc(10px + var(--th-safe-b)) calc(18px + var(--th-safe-l)); }
+  .th-words { min-height: 3.9em; font-size: 1.06rem; line-height: 1.4; } .th-words b { font-size: .84rem; }
+  .th-root button, .th-root .th-next { flex: none; height: 44px; } .th-bar { margin-top: 2px; }
+}
+@container theatre (max-height: 460px) and (max-width: 700px) { .th-root button:not(.th-next) span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .th-title, .th-words p { animation-duration: .01s; } .th-title { animation: none; } .th-canvas { transition-duration: .2s; } }

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-78",
+  "game": "interstellar-defense",
+  "order": 78,
+  "scenario": 78,
+  "title": {
+    "zh": "借你一束光",
+    "en": "Lend You a Beam"
+  }
+}

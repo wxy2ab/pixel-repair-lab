@@ -1,6 +1,6 @@
 // Everything along the edges of the battlefield: score, steward, tactics, views and the places. These components only read the
 // battle; all commands go through the callbacks of the match.
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import type { Locale } from '../../../shared/types'
 import { ChallengeSoundControl } from '../../ChallengeSoundControl'
 import { Icon } from '../../icons'
@@ -10,26 +10,26 @@ import { FORCES, RESERVE, type Raid, type Site } from './contest'
 import { Gains, hush, Pic, Price, Role, say, Sheet, type Desk } from './desk'
 import { Glyph, raceGlyph, siteGlyph, skyGlyph, TACTIC_GLYPH, type GlyphName } from './glyphs'
 import { VIEWS, type Sight, type View } from './lens'
+import { Needed } from './mission'
+import type { Spot } from './missions/kit'
 import { coreModel, face } from './portraits'
-import { QUALITIES } from './quality'
-import type { Quality } from './scene/stage'
 import { GARRISON, siteById, WELL } from './sites'
 import { clock, count, holder } from './text'
 import { NEUTRAL, type Side, type SiteKind } from './types'
 
 // ------------------------------------------------------------------ score
-export function Score({ battle, side, locale, sheet, onKnock }: Desk & { onKnock: () => void }) {
+export function Score({ battle, side, locale, sheet, onKnock, watched = false }: Omit<Desk, 'glow'> & { onKnock?: () => void; /** Neither side is the player's. */ watched?: boolean }) {
   const s = say(locale), sum = battle.sides[0].power + battle.sides[1].power, share = sum > 0 ? battle.sides[0].power / sum * 100 : 50
   const army = (who: Side) => {
     const own = battle.sides[who], life = Math.max(0, own.core.hp / own.core.max), name = own.race.name[locale]
     // Eleven knocks on the own core open a secret chest.
-    const knock = who === side ? (event: MouseEvent<HTMLElement>) => { event.currentTarget.querySelector('.df-pic')?.animate([{ scale: 1 }, { scale: .86 }, { scale: 1.06 }, { scale: 1 }], 170); onKnock() } : undefined
+    const knock = who === side && onKnock ? (event: MouseEvent<HTMLElement>) => { event.currentTarget.querySelector('.df-pic')?.animate([{ scale: 1 }, { scale: .86 }, { scale: 1.06 }, { scale: 1 }], 170); onKnock() } : undefined
     const effects = ([['rage', own.frenzyUntil, s('狂热射击', 'Frenzy')], ['pulsar', own.pulseUntil, s('脉冲加速', 'Pulse')]] as const).filter(e => e[1] > battle.time)
-    return <div className="df-army" data-side={who} data-own={who === side || undefined} onClick={knock}>
+    return <div className="df-army" data-side={who} data-own={who === side && !watched || undefined} onClick={knock}>
       <Pic sheet={sheet} id={face(who, coreModel(own.race.id), own.core.level)} fallback="star" />
       <div>
-        <p><b>{count(own.count)}</b>{who === side && <em>{s('你', 'You')}</em>}<span>{name}</span></p>
-        <div className="df-core-bar" role="meter" aria-label={name + s('核心耐久', ' core durability')} aria-valuenow={Math.round(life * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: life * 100 + '%' }} /><small>{s('核心 ', 'Core ')}{Math.ceil(life * 100)}%</small></div>
+        <p><b>{count(own.count)}</b>{who === side && !watched && <em>{s('你', 'You')}</em>}<span>{name}</span></p>
+        {who !== side && battle.config.rift ? <div className="df-core-bar" data-rift><i /><small data-short={s('打不坏', 'Rift')}><span>{s('裂隙 · 打不坏', 'Rift: beyond harm')}</span></small></div> : <div className="df-core-bar" role="meter" aria-label={name + s('核心耐久', ' core durability')} aria-valuenow={Math.round(life * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: life * 100 + '%' }} /><small data-short={Math.ceil(life * 100) + '%'}><span>{s('核心 ', 'Core ')}{Math.ceil(life * 100)}%</span></small></div>}
         <i className="df-gift" style={hush({ '--done': battle.gift(who) })} title={own.race.gift.name[locale] + s('：', ': ') + own.race.gift.tip[locale]} data-race={own.race.id} />
         {effects.length > 0 && <div className="df-effects">{effects.map(([glyph, until, label]) => <span key={label}><Glyph name={glyph} size={14} />{label} {Math.ceil(until - battle.time)}</span>)}</div>}
       </div>
@@ -62,14 +62,16 @@ function Omen({ battle, locale }: Pick<Desk, 'battle' | 'locale'>) {
 const DUTIES = [['base', '建造', 'Base', '建造、升级、研发和练兵', 'building, upgrades, research and drills'], ['crews', '换编', 'Squads', '看雷达，给兵营换上克制敌军的编制', 'the squads of your camps, set to answer the enemy'],
   ['sites', '资源点', 'Places', '资源点的争夺、升级和驻守', 'contesting, fortifying and garrisoning places'], ['tactics', '战术', 'Tactics', '战术的时机和落点', 'when and where tactics strike']] as const
 export const handedOver = (duties: Duties) => duties.base && duties.crews && duties.sites && duties.tactics
-export function Orders({ locale, glow, speed, paused, duties, onDuty, onSpeed, onPause, onGuide }: Pick<Desk, 'locale' | 'glow'> & {
+export function Orders({ battle, side, locale, glow, speed, paused, duties, onDuty, onSpeed, onPause, onGuide }: Pick<Desk, 'battle' | 'side' | 'locale' | 'glow'> & {
   speed: number; paused: boolean; duties: Duties; onDuty: (duty: keyof Duties | 'all') => void; onSpeed: () => void; onPause: () => void; onGuide: () => void
 }) {
   const s = say(locale), all = handedOver(duties)
+  /** What nobody can do in this battle, the aide as little as the player. */
+  const shut = (id: keyof Duties) => id === 'crews' ? battle.lacks('crews') : id === 'tactics' && !battle.sides[side].tactics.length
   return <div className="df-orders">
-    <div className="df-steward" role="group" aria-label={s('AI 托管', 'AI steward')}>
+    <div className="df-steward" role="group" aria-label={s('AI 托管', 'AI aide')}>
       <button type="button" aria-pressed={all} onClick={() => onDuty('all')} title={s('全部交给 AI（G）。随时可以插手', 'Hand everything to the AI (G). You can still give orders')}><Glyph name="robot" size={18} /><span>{s('托管', 'AI')}</span></button>
-      {DUTIES.map(([id, zh, en, zhTip, enTip]) => <button type="button" key={id} aria-pressed={duties[id]} data-glow={id === 'crews' ? glow('steward') : undefined} onClick={() => onDuty(id)} title={s('AI 替你管' + zhTip, 'The AI looks after ' + enTip)}>{s(zh, en)}</button>)}
+      {DUTIES.map(([id, zh, en, zhTip, enTip]) => { const off = shut(id); return <button type="button" key={id} disabled={off} aria-pressed={duties[id] && !off} data-glow={id === 'crews' ? glow('steward') : undefined} onClick={() => onDuty(id)} title={off ? s('这一场用不了' + zh, en + ' are not available in this battle') : s('AI 替你管' + zhTip, 'The AI looks after ' + enTip)}>{s(zh, en)}</button> })}
     </div>
     <button type="button" onClick={onSpeed} data-glow={glow('speed')} title={s('战斗速度（F）', 'Battle speed (F)')} aria-label={s('战斗速度 ', 'Battle speed ') + speed + '×'}>{speed}×</button>
     <button type="button" onClick={onPause} aria-pressed={paused} title={s('暂停（空格）。暂停时也能下令', 'Pause (space). You can still give orders')} aria-label={paused ? s('继续', 'Resume') : s('暂停', 'Pause')}><Glyph name={paused ? 'play' : 'pause'} /></button>
@@ -103,26 +105,26 @@ export function Views({ locale, view, glow, onView, onFly }: Pick<Desk, 'locale'
 /** Whom the camera follows. */
 export function Star({ battle, index, locale, onNext }: Pick<Desk, 'battle' | 'locale'> & { index: number; onNext: () => void }) {
   const s = say(locale), { crowd } = battle, unit = index < 0 ? null : UNITS[crowd.type[index]]
-  return <div className="df-star"><Glyph name="follow" size={18} /><p>{unit ? <><b>{unit.name[locale]}</b><Role klass={unit.klass} locale={locale} />{crowd.rank[index] > 0 && <i aria-label={s(`${crowd.rank[index] + 1} 级`, `Level ${crowd.rank[index] + 1}`)}>{'▴'.repeat(crowd.rank[index])}</i>}<span><small>{s('生命 ', 'Health ')}</small>{Math.max(1, Math.round(crowd.hp[index] / crowd.max[index] * 100))}%</span></> : <span>{s('找下一个主力…', 'Looking for the next one…')}</span>}</p><button type="button" onClick={onNext}>{s('换一个', 'Another')}</button></div>
+  return <div className="df-star"><Glyph name="follow" size={18} /><p>{unit ? <><b>{unit.name[locale]}</b><Role klass={unit.klass} locale={locale} />{crowd.rank[index] > 0 && <i aria-label={s(`${crowd.rank[index] + 1} 级`, `Level ${crowd.rank[index] + 1}`)}>{'▴'.repeat(crowd.rank[index])}</i>}<span><small>{s('生命 ', 'Health ')}</small>{Math.max(1, Math.round(crowd.hp[index] / crowd.max[index] * 100))}%</span></> : <span>{s('找下一个主力……', 'Looking for the next one ...')}</span>}</p><button type="button" onClick={onNext}>{s('换一个', 'Another')}</button></div>
 }
 /** What is told on the flight: what the drone comes past, how far it has got, and the way home. */
-export function Flying({ battle, side, locale, sight, done, sights, swift, onLand, onSwift }: Pick<Desk, 'battle' | 'side' | 'locale'> & {
-  sight: Sight | null; done: number; sights: readonly { at: number; what: Sight }[]; swift: number; onLand: () => void; onSwift: (factor: number) => void
+export function Flying({ battle, side, locale, watched, sight, done, sights, swift, onLand, onSwift }: Pick<Desk, 'battle' | 'side' | 'locale'> & {
+  /** Whoever only looks on has no side of his own. */ watched?: boolean; sight: Sight | null; done: number; sights: readonly { at: number; what: Sight }[]; swift: number; onLand: () => void; onSwift: (factor: number) => void
 }) {
   const s = say(locale), foe = (1 - side) as Side, health = (who: Side) => Math.ceil(Math.max(0, battle.sides[who].core.hp / battle.sides[who].core.max) * 100), sum = battle.sides[0].power + battle.sides[1].power, share = sum > 0 ? Math.round(battle.sides[side].power / sum * 100) : 50
   const told = (() => {
     if (sight === null) return null
-    if (sight === 'home') return { glyph: 'star' as GlyphName, tone: 'mine', name: s('我方基地', 'Your base'), text: s(`核心 ${health(side)}%`, `Core at ${health(side)}%`) }
-    if (sight === 'foe') return { glyph: raceGlyph(battle.sides[foe].race.id), tone: 'foe', name: s('敌方基地', 'Enemy base'), text: battle.sides[foe].race.name[locale] + s(`，核心 ${health(foe)}%`, `, core at ${health(foe)}%`) }
+    if (sight === 'home') return { glyph: 'star' as GlyphName, tone: 'mine', name: watched ? s('蓝方基地', 'The blue base') : s('我方基地', 'Your base'), text: s(`核心 ${health(side)}%`, `Core at ${health(side)}%`) }
+    if (sight === 'foe') return { glyph: raceGlyph(battle.sides[foe].race.id), tone: 'foe', name: watched ? s('红方基地', 'The red base') : s('敌方基地', 'Enemy base'), text: battle.sides[foe].race.name[locale] + s(`，核心 ${health(foe)}%`, `, core at ${health(foe)}%`) }
     if (sight === 'front') return { glyph: 'swords' as GlyphName, tone: 'plain', name: s('前线', 'The front'), text: s(`兵力对比 ${share} : ${100 - share}`, `Strength ${share} : ${100 - share}`) }
     const site = battle.contest.sites[sight], { owner, level, def } = site
     return { glyph: siteGlyph(def.id), tone: owner === NEUTRAL ? 'nobody' : owner === side ? 'mine' : 'foe', name: def.name[locale],
-      text: owner === NEUTRAL ? s(`无人占领，守军 ${strengthOf(site)}`, `Nobody's, guarded by ${strengthOf(site)}`) : (owner === side ? s('我方占领', 'Yours') : s('敌方占领', "The enemy's")) + s(`，${level} 级`, `, level ${level}`) }
+      text: owner === NEUTRAL ? s(`无人占领，守军 ${strengthOf(site)}`, `Nobody’s, guarded by ${strengthOf(site)}`) : (owner === side ? watched ? s('蓝方占领', 'Held by blue') : s('我方占领', 'Yours') : watched ? s('红方占领', 'Held by red') : s('敌方占领', 'The enemy’s')) + s(`，${level} 级`, `, level ${level}`) }
   })()
   return <div className="df-flight">
     <div className="df-told" role="status" data-tone={told?.tone} key={String(sight)}>{told && <><Glyph name={told.glyph} size={26} /><p><b>{told.name}</b><span>{told.text}</span></p></>}</div>
     <div className="df-stick">
-      <div className="df-way" role="progressbar" aria-label={s('航程', 'Way flown')} aria-valuenow={Math.round(done * 100)} aria-valuemin={0} aria-valuemax={100} style={hush({ '--done': done })}>
+      <div className="df-way" role="progressbar" aria-label={s('航程', 'Flight progress')} aria-valuenow={Math.round(done * 100)} aria-valuemin={0} aria-valuemax={100} style={hush({ '--done': done })}>
         {sights.map(({ at, what }, k) => <i key={k} data-tone={what === 'home' ? 'mine' : what === 'foe' ? 'foe' : what === 'front' ? 'plain' : battle.contest.sites[what].owner === NEUTRAL ? 'nobody' : battle.contest.sites[what].owner === side ? 'mine' : 'foe'} style={{ left: at * 100 + '%' }} />)}<em><Glyph name="drone" size={18} /></em></div>
       <div><button type="button" onClick={() => onSwift(1 / 1.5)} disabled={swift < .5} aria-label={s('飞慢点', 'Slower')} title={s('飞慢点（−）', 'Slower (−)')}>−</button><button type="button" onClick={() => onSwift(1.5)} disabled={swift > 2.9} aria-label={s('飞快点', 'Faster')} title={s('飞快点（+）', 'Faster (+)')}>+</button>
         <button type="button" className="df-land" onClick={onLand} title={s('回到刚才的视角（Esc）', 'Back to the view you came from (Esc)')}><Glyph name="dock" size={20} />{s('归位', 'Return')}</button></div>
@@ -140,18 +142,13 @@ export function deedText(deed: Deed | null, locale: Locale) {
     fortify: s('加固了', 'Fortified '), dedicate: s('改为争夺专用：', 'For the places only: '), retool: s('兵营换上', 'A camp changes over to ') }[k] + name
 }
 /** Shown while the armies stand still: go on, or start this battle over after a second press. */
-export function PauseBar({ locale, quality, onQuality, onResume, onAgain, onSetup, onLeave }: { locale: Locale; quality: Quality; onQuality: (quality: Quality) => void; onResume: () => void; onAgain: () => void; onSetup?: () => void; onLeave?: () => void }) {
-  const s = say(locale), [sure, setSure] = useState<'again' | 'setup' | 'leave' | null>(null)
-  useEffect(() => { if (!sure) return; const id = setTimeout(() => setSure(null), 3500); return () => clearTimeout(id) }, [sure])
-  const risky = (id: 'again' | 'setup' | 'leave', label: string, go: () => void, icon: ReactNode) =>
-    <button type="button" data-sure={sure === id || undefined} onClick={() => { if (sure === id) go(); else setSure(id) }}>{icon}{sure === id ? s('放弃这一局？再点一次', 'Give up this battle? Press again') : label}</button>
+/** A battle that rests, with the field still open for orders. Whatever is not needed at every rest is in the menu. */
+export function PauseBar({ locale, loaded, onResume, onMenu }: { locale: Locale; /** It has just been taken up again, or taken over from somebody else. */ loaded: 'loaded' | 'yours' | false; onResume: () => void; onMenu: () => void }) {
+  const s = say(locale)
   return <div className="df-paused" role="group" aria-label={s('已暂停', 'Paused')}>
-    <p><b>{s('已暂停', 'Paused')}</b><span>{s('仍可下令', 'Orders still work')}</span></p>
+    <p><b>{loaded === 'yours' ? s('轮到你指挥', 'Your turn to lead') : loaded ? s('读档完成', 'Battle loaded') : s('已暂停', 'Paused')}</b><span>{loaded ? s('看清楚了再继续', 'Take a look, then go on') : s('仍可下令', 'Orders still work')}</span></p>
     <button type="button" className="df-resume" onClick={onResume}><Glyph name="play" size={18} />{s('继续', 'Resume')}</button>
-    {risky('again', s('重新开始', 'Restart'), onAgain, <Icon name="refresh" size={18} />)}
-    {onSetup && risky('setup', s('更换设置', 'Change settings'), onSetup, <Glyph name="flag" size={18} />)}
-    {onLeave && risky('leave', s('选关', 'All battles'), onLeave, <Glyph name="map" size={18} />)}
-    <button type="button" onClick={() => onQuality((quality + 1) % QUALITIES.length as Quality)} title={QUALITIES[quality].tip[locale]}><Glyph name="eye" size={18} /><span>{s('画质：', 'Picture: ')}</span>{QUALITIES[quality].name[locale]}</button>
+    <button type="button" onClick={onMenu}><Icon name="settings" size={18} />{s('菜单', 'Menu')}</button>
   </div>
 }
 
@@ -163,14 +160,14 @@ export function Dock({ battle, side, locale, glow, building, aiming, onBuild, on
   const pace = own.mods.tactic + contest.held(side, 'well').reduce((sum, site) => sum + WELL[site.level - 1], 0)
   return <div className="df-dock">
     <div className="df-purse">
-      <p title={s('晶矿：建造、升级和研发都用它', 'Crystals pay for building, upgrades and research')}><Glyph name="crystal" size={22} /><b>{Math.floor(own.gold)}</b><small>+{income.toFixed(1)}{s('/秒', '/s')}</small></p>
+      <p title={s('晶矿：建造、升级和研发都用它', 'Crystals pay for building, upgrades and research')}><Glyph name="crystal" size={22} /><b>{Math.floor(own.gold)}</b><small>+{income.toFixed(1)}<i>{s('/秒', '/s')}</i></small></p>
       {contest.dedicated(side) && <p className="df-reserve" title={s('争夺专用的部队在基地待命，点资源点的「争夺」就出动', 'Dedicated troops wait in the base until you send them after a place')}><Glyph name="flag" size={18} /><b>{Math.round(reserve[side])}</b><small>/ {RESERVE} {s('待命', 'ready')}</small></p>}
     </div>
     <button type="button" className="df-build" aria-pressed={building} data-glow={glow('build')} onClick={onBuild} title={s('建造（B）', 'Build (B)')}><Glyph name="hammer" size={26} /><span>{s('建造', 'Build')}</span></button>
     <div className="df-row" role="group" aria-label={s('战术', 'Tactics')} data-glow={glow('tactics')} hidden={!own.tactics.length}>
       {own.tactics.map(({ def, charge }, i) => {
         const left = (1 - charge) * def.charge / pace
-        return <button type="button" key={def.id} className="df-tactic" data-full={charge >= 1 || undefined} data-active={aiming === def.id || undefined} aria-disabled={charge < 1 || undefined} onClick={() => onTactic(def.id)} onPointerDown={event => onAim(def.id, event)}
+        return <button type="button" key={def.id} className="df-tactic" data-long={def.name.zh.length > 4 || undefined} data-full={charge >= 1 || undefined} data-active={aiming === def.id || undefined} aria-disabled={charge < 1 || undefined} onClick={() => onTactic(def.id)} onPointerDown={event => onAim(def.id, event)}
           style={hush({ '--wait': 1 - charge })} title={`${def.name[locale]} (${i + 1})${s('：', ': ')}${def.tip[locale]}${def.area ? s('。自动瞄准最密的敌群；按住拖到战场上可以自己选落点', '. Finds the thickest crowd by itself; drag it onto the field to choose the spot') : ''}`}>
           <Glyph name={TACTIC_GLYPH[def.id]} size={26} /><span>{def.name[locale]}</span>{charge < 1 && <b>{Math.ceil(left)}</b>}</button>
       })}</div>
@@ -183,8 +180,8 @@ export const strengthOf = (site: Site) => Math.round(site.guard + (site.owner ==
 /** The smallest troop that should carry the day against these defenders. Guards who belong to nobody fall to as many as they are;
  * a garrison of the enemy with its turrets takes more. */
 export const advised = (site: Site) => { const wall = strengthOf(site) + site.turrets.length * 12; return FORCES.find(force => force >= wall * (site.owner === NEUTRAL ? 1 : 1.4)) ?? FORCES[FORCES.length - 1] }
-export function SiteSheet({ battle, side, locale, sheet, glow, site, away, onSend, onLaunch, onRecall, onHunt, onFortify, onKeep, onClose }: Desk & {
-  site: Site; away: boolean; onSend: (force: number) => void; onLaunch: (raid: Raid) => void; onRecall: (raid: Raid) => void; onHunt: () => void; onFortify: () => void; onKeep: (keep: boolean) => void; onClose: () => void
+export function SiteSheet({ battle, side, locale, sheet, glow, site, tasks, away, onSend, onLaunch, onRecall, onHunt, onFortify, onKeep, onClose }: Desk & {
+  site: Site; /** What the task has standing here, or lighting up from here. */ tasks: readonly Spot[]; away: boolean; onSend: (force: number) => void; onLaunch: (raid: Raid) => void; onRecall: (raid: Raid) => void; onHunt: () => void; onFortify: () => void; onKeep: (keep: boolean) => void; onClose: () => void
 }) {
   const s = say(locale), { contest } = battle, own = battle.sides[side], { def, level } = site, mine = site.owner === side, price = mine ? contest.fortifyPrice(site) : null
   const raids = contest.raids.filter(raid => raid.side === side && raid.site === site.index), hunting = contest.hunts[side].includes(site.index), ready = Math.round(contest.reserve[side]), special = contest.dedicated(side), best = advised(site), room = Math.round(contest.room(site))
@@ -192,7 +189,8 @@ export function SiteSheet({ battle, side, locale, sheet, glow, site, away, onSen
   const hunt = <button type="button" className={special ? 'df-main df-hunt' : ''} aria-pressed={hunting} disabled={!special} data-glow={special ? glow('hunt') : undefined} onClick={onHunt}><Glyph name={hunting ? 'cancel' : 'flag'} /><span><b>{hunting ? s('叫停专用部队', 'Call the dedicated troops back') : s('争夺', 'Go for it')}</b>
     <small>{!special ? s('需要「争夺专用」的兵营或炮塔。点开一座就能设置', 'Needs a camp or tower set to “Places only”. Tap one to change its task') : hunting ? s('专用兵营和炮塔正在争夺这里，占下为止', 'Dedicated camps and towers fight here until it is taken') : s(`专用部队 ${ready} 兵力和专用炮塔立刻出动`, `${ready} strength of dedicated troops and all dedicated towers set out at once`)}</small></span></button>
   return <Sheet locale={locale} away={away} kind="site" onClose={onClose} title={<>{def.name[locale]}<em className="df-holder" data-owner={site.owner === NEUTRAL ? 'nobody' : mine ? 'mine' : 'foe'}>{holder(site.owner, side)[locale]}</em></>} pic={<Pic sheet={sheet} id={face(NEUTRAL, def.id, level)} fallback={siteGlyph(def.id)} />}
-    sub={<><span>{def.tip[locale]}</span><b className="df-gives">{def.gives[level - 1][locale]}</b></>}>
+    sub={<><span>{def.tip[locale]}</span><b className="df-gives">{contest.gives(site)[locale]}</b></>}>
+    <Needed spots={tasks} name={def.name} locale={locale} />
     {def.every && site.owner !== NEUTRAL && <div className="df-hp df-charge"><i style={{ width: site.charge * 100 + '%' }} /><span>{s('下一次 ', 'Next in ')}{Math.ceil((1 - site.charge) * def.every[level - 1])}{s(' 秒', ' s')}</span></div>}
     <p className="df-wall"><Glyph name="shield" size={18} /><span>{mine ? s('驻军 ', 'Garrison ') : s('守军 ', 'Defenders ')}<b>{strengthOf(site)}</b>{mine ? ' / ' + room : s(' 兵力', ' strength')}</span><Glyph name="turret" size={18} /><span>{s('炮塔 ', 'Turrets ')}<b>{site.turrets.length}</b> / {level}</span></p>
     {mine ? <div className="df-tools">

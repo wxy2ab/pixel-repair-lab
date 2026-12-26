@@ -75,7 +75,8 @@ const OPENING = .5
 /** What a side knows about the army it is up against, by kind: the latest report of its radar, or else what it has been told before the
  * battle. Null while it can only guess. */
 export function known(battle: Battle, side: Side): Float32Array | null {
-  const { report } = battle.sides[side], { config } = battle
+  const { report, expects } = battle.sides[side], { config } = battle
+  if (expects) return expects
   if (report && report.power > 20) return report.mix
   const list = new Float32Array(UNITS.length), { builds } = battle.sides[1 - side].race
   for (const { role, crew: id, level = 1 } of config.briefed && side === 0 && config.sides[1].ready || []) {

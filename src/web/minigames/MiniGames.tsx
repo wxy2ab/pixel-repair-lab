@@ -118,11 +118,14 @@ export default function MiniGames({ hash, locale }: { hash: string; locale: Loca
           {group === 'full' && game.id === 'hero-towers' && <b>{zh ? '烽火之誓' : 'Oath of the Beacons'}</b>}
           {group === 'full' && game.id === 'horde-rush' && <b>{zh ? '烽火归途' : 'Road of Embers'}</b>}
           {group === 'full' && game.id === 'dragon-claw' && <b>{zh ? '断流之誓' : 'Oath of the Sundering'}</b>}
+          {group === 'full' && game.id === 'interstellar-defense' && <b>{zh ? '五盏灯' : 'Five Lights'}</b>}
           {group === 'full' && game.id === 'firefly-glen' && <b>{zh ? '风来的那天' : 'The Day the Wind Came'}</b>}
           {group === 'full' && game.id === 'firefly-glen' && <p>{zh ? '翻过六年绘本，重访河边长椅。把小镇和居民的往事一起带进无尽时光。' : 'Turn six years of pages, revisit a riverside bench and carry your neighbours’ stories into endless play.'}</p>}
           <p>{game.rule[zh ? 0 : 1]}</p>
           {group === 'full' && game.id === 'dragon-claw' && <p>{zh ? '从两军视角走完十章战役，识破敌将调兵，在无尽远征中选择下一处战场。' :
             'Play both sides of a ten-chapter war, read enemy maneuvers and choose your route on an endless expedition.'}</p>}
+          {group === 'full' && game.id === 'interstellar-defense' && <p>{zh ? '点亮五族的灯，走完 80 个任务的战役。守无尽的门，翻军团档案，回放每一场胜负。' :
+            'Light the lamps of five peoples in a campaign of 80 tasks, keep an endless watch, browse the legion archive and replay every battle.'}</p>}
           {group === 'full' && game.id === 'hero-towers' && <p>{zh ? '挑战支线任务，收集首领图鉴，在成就殿领取奖励。' :
             'Take on side quests, fill your boss codex and claim rewards in the Hall of Achievements.'}</p>}
           {group === 'full' && game.id === 'horde-rush' && <p>{zh ? '从双桥镇启程，收集战旗和首领图鉴，挑战十道军令与无尽大军。' :

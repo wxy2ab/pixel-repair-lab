@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-63",
+  "game": "interstellar-defense",
+  "order": 63,
+  "scenario": 63,
+  "title": {
+    "zh": "禁止拆除",
+    "en": "Do Not Dismantle"
+  }
+}

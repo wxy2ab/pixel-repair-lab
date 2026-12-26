@@ -107,6 +107,8 @@ async function touchGame(page: Page, game: string, screen: Locator) {
     await expect(screen.getByRole('button', { name: /^步兵营，1 级/ })).toBeVisible()
   } else if (game === 'interstellar-defense') {
     const battle = screen.frameLocator('iframe')
+    // Somebody tells the player first what this battle is about.
+    await battle.getByRole('button', { name: '跳过' }).tap({ timeout: 45_000 })
     await battle.locator('.df-go:enabled').tap({ timeout: 45_000 })
     await battle.locator('.df-build').tap()
     await battle.locator('.df-card').first().tap()

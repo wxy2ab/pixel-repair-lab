@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-74",
+  "game": "interstellar-defense",
+  "order": 74,
+  "scenario": 74,
+  "title": {
+    "zh": "桥边留步",
+    "en": "Keep Away from the Edge"
+  }
+}

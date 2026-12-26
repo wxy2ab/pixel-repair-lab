@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-66",
+  "game": "interstellar-defense",
+  "order": 66,
+  "scenario": 66,
+  "title": {
+    "zh": "锤子够不到",
+    "en": "Out of the Hammers’ Reach"
+  }
+}

@@ -1,10 +1,11 @@
 // The battle itself: a fixed-step, seeded simulation with no drawing and no DOM, so the screen, the opponent and the
 // balance checks all run the same rules. The bodies live in `crowd.ts`, their fighting in `fight.ts`, `shots.ts` and
 // `skills.ts`, whatever fills a piece of ground for a while in `fields.ts`, and the places around it all in `contest.ts`.
-import { seeded } from '../star-claw/dice'
-import { ARMS, armNumber, baseMods, buildById, coreForLevel, CORE_COST, CORE_HP, CORE_INCOME, DEARER, drillsAt, LEVEL_HP, LEVEL_OUTPUT, MAX_CORE, MAX_LEVEL, powerOf, periodOf, raceById, RADIUS, researchById, RETOOL, sendsOf, tacticById, TOWER_POWER, unitIndex, UNITS, upgradeCost } from './content'
+import { seeded, type Dice } from '../star-claw/dice'
+import { ARMS, armNumber, baseMods, buildById, coreForLevel, CORE_COST, CORE_HP, CORE_INCOME, DEARER, drillsAt, LEVEL_HP, LEVEL_OUTPUT, MAX_CORE, MAX_LEVEL, powerOf, periodOf, raceById, RADIUS, researchById, RETOOL, sendsOf, squadPower, tacticById, TOWER_POWER, unitIndex, UNITS, upgradeCost } from './content'
 import { Contest, type Site } from './contest'
 import { Crowd, FRONT, HOLD, LIVING, MUSTER, RAID, SIDE_CAP, STEP } from './crowd'
+import { Escorts } from './escorts'
 import { Fields } from './fields'
 import { Fight } from './fight'
 import { buildField, H, W, type Field } from './maps'
@@ -16,6 +17,7 @@ import { Skills } from './skills'
 import { Sky } from './sky'
 import { NEUTRAL, type BattleConfig, type BuildDef, type Crew, type Feature, type Klass, type Mods, type Owner, type RaceDef, type ResearchDef, type Side, type SideSetup, type TacticDef, type UnitDef } from './types'
 import { hyp } from './vec'
+import { FALLING, PLAINLY, TACTIC, type Coming, type Witness } from './witness'
 
 export { SIDE_CAP, STEP }
 /** Crystals for a defeated rifleman. */
@@ -28,9 +30,10 @@ const REST = 7, MENDING = .011
 /** The guns of rapid towers catch shells and missiles this close to them, this often. */
 const CATCH = { reach: 26, luck: .4 } as const
 /** Heights that buildings shoot from. */
-const SPOUT = { core: 6.4, camp: 3, tower: 4.7, hall: 3, turret: 1.9 } as const
+const SPOUT = { core: 6.4, camp: 3, tower: 4.7, hall: 3, turret: 1.9, thing: 2 } as const
 
-export type StructKind = 'core' | 'camp' | 'tower' | 'hall' | 'turret'
+/** A `thing` is something a task is about: a relay, a nest, a lamp. It can be struck like a building, but sends nobody and shoots at nobody. */
+export type StructKind = 'core' | 'camp' | 'tower' | 'hall' | 'turret' | 'thing'
 /** Something solid that troops walk around: a building, or the middle of a place. */
 export interface Obstacle { x: number; y: number; r: number; side: number; kind: StructKind | 'site' }
 export interface Struct {
@@ -46,6 +49,8 @@ export interface Struct {
   project?: { id: string; left: number; total: number }
   /** Which of its squads a camp sends, and the one it is changing over to. */
   crew: number
+  /** How much more than its even share of the hands a camp gets at a post where all of them share the same ones; 1 anywhere else. */
+  hands: number
   retool?: { crew: number; left: number }
   retoolAt: number
   invested: number
@@ -55,6 +60,8 @@ export interface Struct {
   batch: number
   /** Place a turret belongs to. */
   site: number
+  /** The looks of a `thing`, and whether something does not mend by itself. */
+  thing?: string; frail?: boolean
   /** Where a tower is aiming, and until when it sticks to that. */
   aimX: number; aimY: number; aimAt: number
 }
@@ -70,6 +77,8 @@ export interface SideState {
   edge: number; sightline: number; scrap: number; cover: number
   /** Buildings that stood before the first second. */
   given: number
+  /** Share of the usual speed at which its camps work, and for how many heads there is room. */
+  pace: number; /** Strength it can feed, by the level of its core; nothing without a limit. */ rations: readonly number[] | null; most: number
   /** Whether the gift of its race works. Off for checks that compare the troops alone. */
   gifted: boolean
   /** The whole front fires one more round in this step. */
@@ -81,25 +90,30 @@ export interface SideState {
   count: number; power: number
   /** What the radar has found on its last round, how far the next one is, from 0 to 1, what it has learned, and whom it has marked. */
   report: Report | null; sweep: number; sees: Set<'forecast' | 'sweep' | 'mark'>; quarry: Klass | null
+  /** In a watch without an end: what the next wave is made of as far as the forecast tells, as shares of strength by number of the unit. Whoever gives advice goes by it there, because hardly anybody is on the field in a rest. */
+  expects: Float32Array | null
   /** `camps` lists every camp ever put up, `raised` counts how often one of them was upgraded. */
   stats: { made: number; lost: number; razed: number; ruined: number; earned: number; spent: number; tactics: number; taken: number; lostSites: number; camps: string[]; raised: number; drills: number; retools: number; bled: number; /** Rounds of the radar. */ sweeps: number }
 }
 export type FxKind = 'raze' | 'build' | 'upgrade' | 'sell' | 'learn' | 'squad' | 'gold' | 'cast' | 'volley' | 'hatch' | 'chest' | 'strike'
   | 'retool' | 'sweep' | 'raid' | 'march' | 'beaten' | 'hunt' | 'siteup' | 'capture' | 'sally' | 'gift' | 'gate' | 'tower' | 'omen' | 'crate' | 'lit'
 export interface Fx { k: FxKind; x: number; y: number; side: number; a: number; b: number; id: string; n: number }
-export type Refusal = 'over' | 'unknown' | 'closed' | 'gold' | 'core' | 'after' | 'limit' | 'max' | 'busy' | 'done' | 'full' | 'cooling' | 'nobody' | 'owned' | 'foreign' | Snag
+export type Refusal = 'over' | 'unknown' | 'closed' | 'gold' | 'core' | 'after' | 'limit' | 'max' | 'busy' | 'done' | 'full' | 'cooling' | 'nobody' | 'nofoe' | 'owned' | 'foreign' | Snag
 export type Outcome = null | Refusal
 
 const BLOCK = 8, BW = Math.ceil(W / BLOCK), BH = Math.ceil(H / BLOCK)
 
 export class Battle {
+  /** What a snapshot leaves out: it comes back with the plan, or has nothing to do with the rules. */
+  static readonly fixed = ['field', 'config', 'fx', 'drawing', 'witness', 'blocks', 'foes', 'wards']
   readonly field: Field
-  readonly random: () => number
+  readonly random: Dice
   readonly crowd: Crowd
   readonly shots: Shots
   readonly fields: Fields
   readonly skills: Skills
   readonly fight: Fight
+  readonly escorts: Escorts
   readonly contest: Contest
   readonly sky: Sky
   time = 0
@@ -108,10 +122,18 @@ export class Battle {
   structs: Struct[] = []
   readonly sides: [SideState, SideState]
   /** What is on its way down from above. */
-  falling: { at: number; x: number; y: number; r: number; damage: number; raze: number; push: number; side: Owner; id: string; troops?: TacticDef['troops'] }[] = []
+  falling: { at: number; x: number; y: number; r: number; damage: number; raze: number; push: number; side: Owner; id: string; troops?: TacticDef['troops']; /** The cast it belongs to, for the books. */ deed?: number }[] = []
   /** Things worth drawing since the last look. Off for headless runs. */
   fx: Fx[] = []
   drawing = false
+  /** Whoever keeps the books, see `witness.ts`, and what is being done right now: why, by whom if he may be gone by now (`crowd.idOf`, a building
+   * as its number below zero, or 0), and in which single deed. The rules never read any of it. */
+  witness: Witness | null = null
+  cause: number = PLAINLY
+  author = 0
+  deed = 0
+  /** How many tactics have been called in so far, by both sides. */
+  private casts = 0
   /** Where the two armies meet, from 0 at the first core to 1 at the second one. */
   front = .5
   /** What every kind of unit has done for each side: how many there were, how much enemy strength they felled, and how much of buildings they broke. */
@@ -121,9 +143,13 @@ export class Battle {
   /** What each core has lost its strength to: by kind of unit, then to towers and tactics, and at last to the storm. */
   readonly toll = [new Float64Array(UNITS.length + 2), new Float64Array(UNITS.length + 2)] as const
   private guard: number = SHIELD[0]
+  /** Whether the star has the last word. */
+  private burnt = false
   private readonly byId = new Map<number, Struct>()
   private blocks: Obstacle[][] = []
   private foes: [Struct[], Struct[]] = [[], []]
+  /** What a task has put at one of the places: expeditions strike at it as they do at the turrets, and the armies leave it alone. */
+  private wards: Struct[] = []
   private nextId = 1
   /** Rank every kind of unit has been drilled to, per side. */
   private readonly drills = [new Uint8Array(UNITS.length), new Uint8Array(UNITS.length)] as const
@@ -131,7 +157,7 @@ export class Battle {
   constructor(readonly config: BattleConfig, seed: number) {
     this.random = seeded(seed)
     this.field = buildField(config.map, config.layout)
-    this.crowd = new Crowd(this); this.shots = new Shots(this); this.fields = new Fields(this); this.skills = new Skills(this); this.fight = new Fight(this)
+    this.crowd = new Crowd(this); this.shots = new Shots(this); this.fields = new Fields(this); this.skills = new Skills(this); this.fight = new Fight(this); this.escorts = new Escorts(this)
     this.sides = [this.enlist(0, config.sides[0]), this.enlist(1, config.sides[1])]
     this.sky = new Sky(this, seed)
     this.contest = new Contest(this)
@@ -147,15 +173,17 @@ export class Battle {
   }
   /** Whether this battle does without something. */
   lacks(feature: Feature) { return !!this.config.closed?.includes(feature) }
+  /** Whether the first side has a line to hold instead of an enemy core to take: in a watch at the gate and in most missions. */
+  get holding() { return !!this.config.endless || this.config.line !== undefined }
   private enlist(side: Side, setup: SideSetup): SideState {
     const [x, y] = this.field.cores[side], level = setup.core ?? 1, race = raceById.get(setup.race)!
     const core = this.add({ side, kind: 'core', x, y, r: 4.6, hp: CORE_HP[level - 1], level, gun: armNumber(race.core.gun) })
     return { side, race, paidAt: 0, gold: setup.gold, eco: setup.eco, core, mods: { ...baseMods(), shield: race.gift.kind === 'halo' ? race.gift.share : 0 }, done: new Set(), tactics: race.tactics.filter(def => !this.lacks(def.effect)).map(def => ({ def, charge: .35 })),
-      frenzyUntil: -1, frenzyBy: 0, pulseUntil: -1, pulseBy: 0, edge: 0, sightline: 0, scrap: 0, cover: 0, given: 0, gifted: true, salvo: false, volleyAt: race.gift.kind === 'volley' ? race.gift.every : 0, eggs: 0, heat: 0, count: 0, power: 0, report: null, sweep: 0, sees: new Set(), quarry: null,
+      frenzyUntil: -1, frenzyBy: 0, pulseUntil: -1, pulseBy: 0, edge: 0, sightline: 0, scrap: 0, cover: 0, given: 0, pace: setup.pace ?? 1, rations: setup.rations ?? null, most: setup.most ?? SIDE_CAP, gifted: true, salvo: false, volleyAt: race.gift.kind === 'volley' ? race.gift.every : 0, eggs: 0, heat: 0, count: 0, power: 0, report: null, sweep: 0, sees: new Set(), quarry: null, expects: null,
       stats: { made: 0, lost: 0, razed: 0, ruined: 0, earned: 0, spent: 0, tactics: 0, taken: 0, lostSites: 0, camps: [], raised: 0, drills: 0, retools: 0, bled: 0, sweeps: 0 } }
   }
   private add(part: Pick<Struct, 'side' | 'kind' | 'x' | 'y' | 'r' | 'hp'> & Partial<Struct>): Struct {
-    const struct: Struct = { level: 1, clock: 0, born: this.time, hurtAt: -99, firedAt: -99, special: false, invested: 0, crew: 0, retoolAt: -99, carry: [], batch: 0, site: -1, aimX: 0, aimY: 0, aimAt: -1, alive: true, gun: -1, max: part.hp, ...part, id: this.nextId++ }
+    const struct: Struct = { level: 1, clock: 0, born: this.time, hurtAt: -99, firedAt: -99, special: false, invested: 0, crew: 0, hands: 1, retoolAt: -99, carry: [], batch: 0, site: -1, aimX: 0, aimY: 0, aimAt: -1, alive: true, gun: -1, max: part.hp, ...part, id: this.nextId++ }
     this.structs.push(struct); this.byId.set(struct.id, struct)
     return struct
   }
@@ -166,17 +194,22 @@ export class Battle {
       const far = s.r + 3
       for (let by = Math.max(0, Math.floor((s.y - far) / BLOCK)); by <= Math.min(BH - 1, Math.floor((s.y + far) / BLOCK)); by++) for (let bx = Math.max(0, Math.floor((s.x - far) / BLOCK)); bx <= Math.min(BW - 1, Math.floor((s.x + far) / BLOCK)); bx++) this.blocks[by * BW + bx].push(s)
     }
-    this.foes = [this.structs.filter(s => s.side === 1 && s.kind !== 'turret'), this.structs.filter(s => s.side === 0 && s.kind !== 'turret')]
+    this.wards = this.structs.filter(s => s.kind === 'thing' && s.site >= 0)
+    this.foes = [this.structs.filter(s => s.side === 1 && s.kind !== 'turret' && !(s.kind === 'core' && this.config.rift) && !this.wards.includes(s)), this.structs.filter(s => s.side === 0 && s.kind !== 'turret' && !this.wards.includes(s))]
   }
+  /** After somebody else has put the buildings back in their places. */
+  resurvey() { this.survey() }
   structById(id: number) { return this.byId.get(id) }
   structsNear(x: number, y: number) { return this.blocks[Math.max(0, Math.min(BH - 1, (y / BLOCK) | 0)) * BW + Math.max(0, Math.min(BW - 1, (x / BLOCK) | 0))] }
   /** Distance from a point to the edge of a building. */
   gap(s: Struct, x: number, y: number) { return Math.sqrt((s.x - x) ** 2 + (s.y - y) ** 2) - s.r }
+  /** What whoever is after a place strikes at. */
+  private besieged(post: number): readonly Struct[] { const turrets = this.contest.sites[post]?.turrets ?? []; return this.wards.length ? [...turrets, ...this.wards.filter(s => s.site === post)] : turrets }
   /** The closest building a body with this duty may attack. */
   nearestStruct(side: number, duty: number, post: number, x: number, y: number, reach: number): Struct | undefined {
     if (side === NEUTRAL || duty === HOLD) return
     let best: Struct | undefined, near = reach
-    for (const s of duty === RAID ? this.contest.sites[post]?.turrets ?? [] : this.foes[side]) {
+    for (const s of duty === RAID ? this.besieged(post) : this.foes[side]) {
       if (!s.alive || s.side === side || s.x - x > reach + 6 || x - s.x > reach + 6) continue
       const d = this.gap(s, x, y)
       if (d < near) { near = d; best = s }
@@ -210,6 +243,8 @@ export class Battle {
 
   /** The rank a kind of unit has been drilled to. */
   drillOf(side: number, type: number) { return side < 2 ? this.drills[side as Side][type] : 0 }
+  /** Drills a kind of unit without a camp and without a price: whoever comes with that skill already, or a gift of a task. */
+  drill(side: Side, unit: string, rank: number) { this.drills[side][unitIndex.get(unit)!] = rank; this.crowd.refit(side) }
 
   // ---- harm --------------------------------------------------------------------------------
   /** The shield around each core, for the picture: how far it reaches and how much of it is left, from 1 to 0. */
@@ -224,6 +259,7 @@ export class Battle {
   /** Somebody has fallen. */
   fell(i: number, def: UnitDef) {
     const { crowd } = this, side = crowd.side[i] === NEUTRAL ? NEUTRAL : crowd.home[i], by = crowd.by[i]
+    this.witness?.fell(i)
     this.skills.fallen(i)
     if (by >= 0 && crowd.alive[by] === LIVING && crowd.side[by] !== crowd.side[i]) {
       if (crowd.kills[by] < 255) crowd.kills[by]++
@@ -246,33 +282,37 @@ export class Battle {
       // Whoever is made of molten rock bursts when it falls.
       const { damage, push } = own.race.gift, big = def.power ** .55
       own.heat = Math.min(1, own.heat + .04)
+      this.cause = FALLING
       this.shots.blast(null, -2, side, crowd.duty[i], crowd.post[i], crowd.x[i], crowd.y[i], crowd.z[i] + .4, 1.1 + def.r * 1.3, damage * big * crowd.might(i), damage * big, push * Math.min(1.8, big * .6), .6, i)
+      this.cause = PLAINLY
     }
     if (foe.gifted && foe.race.gift.kind === 'reap') {
       // Beaten enemies are melted down on the spot.
       const { share, reach } = foe.race.gift, near = crowd.friends(1 - side, crowd.x[i], crowd.y[i], reach).filter(j => crowd.hp[j] < crowd.max[j]).sort((a, b) => crowd.hp[a] / crowd.max[a] - crowd.hp[b] / crowd.max[b]).slice(0, 3)
-      for (const j of near) crowd.mend(j, def.hp * share / near.length)
+      for (const j of near) { const before = crowd.hp[j]; crowd.mend(j, def.hp * share / near.length); this.witness?.mended(j, crowd.hp[j] - before, 'reap', i) }
       if (near.length) foe.heat = Math.min(1, foe.heat + .04)
     }
   }
   batter(s: Struct | undefined, amount: number, by: number, type = -1) {
-    if (!s?.alive || !(amount > 0) || s.side === by) return
+    if (!s?.alive || !(amount > 0) || s.side === by || s.kind === 'core' && s.side === 1 && this.config.rift) return
     if (type >= 0 && by !== NEUTRAL) { amount *= this.sides[by].mods.raze; this.ledger[by][type * 3 + 2] += Math.min(amount, s.hp) }
     const harm = amount * (1 + Math.max(0, this.time - this.sky.storm) / 30 * .35)
     if (s.kind === 'core') this.toll[s.side as Side][type >= 0 ? type : UNITS.length] += Math.min(harm, s.hp)
+    this.witness?.struck(s, Math.min(harm, s.hp), by, type)
     s.hp -= harm
     s.hurtAt = this.time
     if (s.hp <= 0) this.raze(s, by)
   }
   /** Splash on buildings. */
   shake(side: number, duty: number, post: number, x: number, y: number, r: number, damage: number, type = -1) {
-    const list = duty === RAID ? this.contest.sites[post]?.turrets ?? [] : duty === HOLD || side === NEUTRAL ? [] : this.foes[side as Side]
+    const list = duty === RAID ? this.besieged(post) : duty === HOLD || side === NEUTRAL ? [] : this.foes[side as Side]
     for (const s of [...list]) if (s.alive && s.side !== side && this.gap(s, x, y) < r) this.batter(s, damage, side, type)
   }
   private raze(s: Struct, by: number) {
     s.alive = false; s.hp = 0
+    this.witness?.razed(s, by)
     if (s.kind === 'core') {
-      if (this.winner === null) this.winner = (1 - s.side) as Side
+      if (this.winner === null) { this.winner = (1 - s.side) as Side; this.witness?.over(this.winner, this.burnt ? 'burnt' : 'core') }
       this.note('raze', s.x, s.y, s.side, s.r, s.level, 'core', s.id)
       return
     }
@@ -283,7 +323,7 @@ export class Battle {
       if (s.kind !== 'turret') this.sides[by as Side].stats.razed++
     }
     if (s.side !== NEUTRAL && s.kind !== 'turret') this.sides[s.side].stats.ruined++
-    this.note('raze', s.x, s.y, s.side, s.r, s.level, s.def?.id ?? 'turret', s.id)
+    this.note('raze', s.x, s.y, s.side, s.r, s.level, s.def?.id ?? s.thing ?? 'turret', s.id)
     this.drop(s)
     if (s.kind === 'turret') this.contest.disarmed(s)
   }
@@ -294,6 +334,19 @@ export class Battle {
     this.structs = this.structs.filter(o => o !== s); this.byId.delete(s.id)
     this.survey()
   }
+
+  // ---- what tasks are about ----------------------------------------------------------------
+  /** Puts up something a task is about. */
+  erect(side: Owner, thing: string, x: number, y: number, r: number, hp: number, more: Partial<Pick<Struct, 'frail' | 'hp' | 'level' | 'site'>> = {}): Struct {
+    const s = this.add({ side, kind: 'thing', thing, x, y, r, hp, ...more, max: hp })
+    this.survey()
+    return s
+  }
+  /** Takes something away without a fight, or gives it to somebody else. */
+  clear(s: Struct) { if (s.alive) { s.alive = false; this.structs = this.structs.filter(o => o !== s); this.byId.delete(s.id); this.survey() } }
+  hand(s: Struct, side: Owner) { s.side = side; this.survey() }
+  /** The task has been done, or can no longer be done. */
+  decide(winner: Side) { if (this.winner === null) { this.winner = winner; this.witness?.over(winner, 'task') } }
 
   // ---- buildings ---------------------------------------------------------------------------
   raiseTurret(site: Site, x: number, y: number, hp: number, place: number) {
@@ -325,8 +378,10 @@ export class Battle {
     if (!spot) return 'full'
     this.pay(side, price)
     if (def.crews) this.sides[side].stats.camps.push(id)
-    this.place(side, def, spot[0], spot[1], 1, price).crew = def.crews?.[crew] ? crew : 0
+    const s = this.place(side, def, spot[0], spot[1], 1, price)
+    s.crew = def.crews?.[crew] ? crew : 0
     this.note('build', spot[0], spot[1], side, def.r, 0, id)
+    this.witness?.built(s)
     return null
   }
   /** Without a price or a question, for set-ups and tests. */
@@ -362,6 +417,7 @@ export class Battle {
     // A new level also patches up part of the damage.
     s.hp = Math.min(max, s.hp + max - s.max + max * .15); s.max = max
     this.note('upgrade', s.x, s.y, s.side, s.level, s.r, s.def?.id ?? 'core', s.id)
+    this.witness?.raised(s)
     return null
   }
   refund(s: Struct) { return Math.round(s.invested * .5 * (.4 + .6 * s.hp / s.max)) }
@@ -370,6 +426,7 @@ export class Battle {
     if (!s.alive || !s.def || s.side === NEUTRAL) return 'unknown'
     this.sides[s.side].gold += this.refund(s)
     this.note('sell', s.x, s.y, s.side, s.r, 0, s.def.id, s.id)
+    this.witness?.sold(s)
     this.drop(s)
     return null
   }
@@ -390,9 +447,10 @@ export class Battle {
     if (this.lacks('crews')) return 'closed'
     if (crew === (s.retool?.crew ?? s.crew)) return 'done'
     // Thinking better of it costs nothing.
-    if (crew === s.crew) { s.retool = undefined; return null }
+    if (crew === s.crew) { s.retool = undefined; this.witness?.retooling(s, crew); return null }
     s.retool = { crew, left: RETOOL }; s.retoolAt = this.time; this.sides[s.side].stats.retools++
     this.note('retool', s.x, s.y, s.side, s.r, crew, s.def.id, s.id)
+    this.witness?.retooling(s, crew)
     return null
   }
   /** What a building offers to learn right now, in order: research in halls, drills in camps. Finished ones are left out, and of a drill only the next rank shows. */
@@ -431,33 +489,38 @@ export class Battle {
     if (project.drill) { this.drills[own.side][unitIndex.get(project.drill.unit)!] = project.drill.rank; own.stats.drills++ }
     crowd.refit(own.side)
     this.note('learn', s.x, s.y, s.side, 0, 0, project.id, s.id)
+    this.witness?.learned(s, project.id)
   }
 
   // ---- tactics -----------------------------------------------------------------------------
   /** Aimed ones go to the thickest crowd when no spot is given. */
   cast(side: Side, id: string, x?: number, y?: number): Outcome {
     if (this.winner !== null) return 'over'
-    const own = this.sides[side], state = own.tactics.find(o => o.def.id === id), def = tacticById.get(id)
+    const own = this.sides[side], state = own.tactics.find(o => o.def.id === id), def = tacticById.get(id), before = this.falling.length, deed = this.casts + 1
     if (!state || !def) return 'unknown'
     if (state.charge < 1) return 'cooling'
     if (def.effect === 'strike' || def.effect === 'vortex') {
-      if (x === undefined) { const crowd = this.crowd.densest(side, own.core.x, own.core.y, 999); if (!crowd) return 'nobody'; [x, y] = crowd }
+      if (x === undefined) { const crowd = this.crowd.densest(side, own.core.x, own.core.y, 999); if (!crowd) return 'nofoe'; [x, y] = crowd }
       if (def.effect === 'strike') this.strike(side, x, y!, def.area!, def.amount!, def.id, .7, 11, def.push)
-      else this.fields.open({ side, duty: FRONT, post: -1, by: -1, x, y: y!, r: def.area!, until: this.time + def.seconds!, dps: def.amount! / def.seconds!, pull: 34, damage: def.amount! * .6, push: def.push ?? 9 })
+      else this.fields.open({ side, duty: FRONT, post: -1, by: -1, x, y: y!, r: def.area!, until: this.time + def.seconds!, dps: def.amount! / def.seconds!, pull: 34, damage: def.amount! * .6, push: def.push ?? 9, deed })
     } else if (def.effect === 'drop') {
       [x, y] = this.behindFront(side, .02)
       this.falling.push({ at: this.time + .9, x, y, r: def.area!, damage: def.amount!, raze: 0, push: def.push ?? 8, side, id: def.id, troops: def.troops })
     } else if (def.effect === 'bastion') {
-      [x, y] = this.behindFront(side, .015)
+      [x, y] = side === 0 && this.config.dome ? this.field.at(this.config.dome, 0) : this.behindFront(side, .015)
       this.fields.raise({ side, x, y, r: def.area!, hp: def.amount!, until: this.time + def.seconds! })
     } else if (def.effect === 'frenzy') { own.frenzyUntil = this.time + def.seconds!; own.frenzyBy = def.amount!; x = own.core.x; y = own.core.y }
     else {
-      this.crowd.heal(side, def.amount!, true)
+      this.deed = deed
+      this.crowd.heal(side, def.amount!, true, 'tactic')
+      this.deed = 0
       for (const s of this.structs) if (s.side === side && s.kind !== 'core') s.hp = Math.min(s.max, s.hp + s.max * .25)
       x = own.core.x; y = own.core.y
     }
-    state.charge = 0; own.stats.tactics++
+    state.charge = 0; own.stats.tactics++; this.casts = deed
+    for (let n = before; n < this.falling.length; n++) this.falling[n].deed = deed
     this.note('cast', x!, y!, side, def.area ?? 0, def.seconds ?? 0, id)
+    this.witness?.cast(side, id, x!, y!, deed)
     return null
   }
   /** One blow from above, some seconds from now. Of nobody's side it hits both. */
@@ -470,18 +533,20 @@ export class Battle {
     }
   }
   /** Sets troops down around a spot; returns how many found room. */
-  deploy(side: Side, troops: readonly { unit: string; count: number }[], x: number, y: number, wide: number) {
+  deploy(side: Side, troops: readonly { unit: string; count: number }[], x: number, y: number, wide: number, how: Coming = 'task', id = '') {
     const { rock } = this.field, own = this.sides[side], list: number[] = []
     let n = 0
     for (const { unit, count } of troops) {
       const rank = this.rankOf(side, unit)
-      for (let k = 0; k < count && own.count < SIDE_CAP; k++, n++) {
+      for (let k = 0; k < count && own.count < own.most; k++, n++) {
         const a = n * 2.399, d = wide * Math.sqrt(this.random()), px = Math.max(1, Math.min(W - 1, x + Math.cos(a) * d)), py = Math.max(1, Math.min(H - 1, y + Math.sin(a) * d)), free = !rock[(py | 0) * W + (px | 0)]
         list.push(this.crowd.spawn(unit, side, free ? px : x, free ? py : y, FRONT, -1, 0, 0, rank))
         own.stats.made++
       }
     }
-    this.fight.form(list.filter(i => i >= 0), x, y)
+    const there = list.filter(i => i >= 0)
+    this.fight.form(there, x, y)
+    this.witness?.group(how, side, there, -1, id)
     return n
   }
   /** Gear of troops that do not step straight out of a camp: that of the best camp of their kind. */
@@ -517,7 +582,7 @@ export class Battle {
     this.crowd.move()
     this.crowd.sweep()
     // Whoever only has to hold out has won once the gate is charged.
-    if (this.config.hold && this.time >= this.config.hold && this.winner === null) { const { core } = this.sides[0]; this.winner = 0; this.note('lit', core.x, core.y, 0) }
+    if (this.config.hold && this.time >= this.config.hold && this.winner === null) { const { core } = this.sides[0]; this.winner = 0; this.note('lit', core.x, core.y, 0); this.witness?.over(0, 'hold') }
     for (const own of this.sides) own.salvo = false
   }
   /** Finds the front line: where the foremost tenth of each army stands. */
@@ -564,12 +629,13 @@ export class Battle {
       const { gift } = own.race
       own.heat = Math.max(0, own.heat - STEP * .4)
       if (gift.kind === 'volley') {
-        if (own.gifted && this.time >= own.volleyAt) { own.volleyAt = this.time + gift.every; own.salvo = true; this.note('volley', ...this.behindFront(side), side) }
+        if (own.gifted && this.time >= own.volleyAt) { own.volleyAt = this.time + gift.every; own.salvo = true; this.note('volley', ...this.behindFront(side), side); this.witness?.gift(side, 'volley') }
       } else if (gift.kind === 'clutch' && own.gifted && own.eggs >= gift.full) {
         own.eggs -= gift.full
         const [ax, ay] = this.field.ahead[side], x = own.core.x + ax * (own.core.r + 1.5), y = own.core.y + ay * (own.core.r + 1.5)
-        this.deploy(side, gift.troops, x, y, 4)
+        this.deploy(side, gift.troops, x, y, 4, 'eggs')
         this.note('hatch', x, y, side, gift.full)
+        this.witness?.gift(side, 'clutch')
       }
     }
     if (this.time > this.sky.burning) {
@@ -577,11 +643,11 @@ export class Battle {
       const lead = Math.max(.1, Math.min(.9, .5 + (this.front - .5) * 1.7)), [a, b] = this.sides
       for (const own of this.sides) { const harm = own.core.max * .0085 * (own.side ? lead : 1 - lead) * 2 * STEP; own.core.hp -= harm; this.toll[own.side][UNITS.length + 1] += harm }
       const fallen = a.core.hp / a.core.max <= b.core.hp / b.core.max ? a.core : b.core
-      if (fallen.hp <= 0) { this.raze(fallen, 1 - (fallen.side as Side)); return }
+      if (fallen.hp <= 0) { this.burnt = true; this.raze(fallen, 1 - (fallen.side as Side)); return }
     }
     for (const s of [...this.structs]) {
       if (s.side === NEUTRAL || !s.alive) continue
-      if (s.kind !== 'core' && s.hp < s.max && this.time > s.hurtAt + REST) s.hp = Math.min(s.max, s.hp + s.max * MENDING * STEP)
+      if (s.kind !== 'core' && !s.frail && s.hp < s.max && this.time > s.hurtAt + REST) s.hp = Math.min(s.max, s.hp + s.max * MENDING * STEP)
       if (!s.def) continue
       if (s.project) {
         s.project.left -= STEP
@@ -600,7 +666,7 @@ export class Battle {
       // Whoever sneaks about lights up when the ring passes over him. The ring is a metre deep, so nobody slips through between
       // two steps by walking towards it.
       const far = hyp(W, H), from = before * far - 1, to = own.sweep * far
-      for (let i = 0; i < crowd.top; i++) if (crowd.cloak[i] && crowd.alive[i] === LIVING && crowd.side[i] !== own.side) { const d = hyp(crowd.x[i] - s.x, crowd.y[i] - s.y); if (d >= from && d < to) crowd.seenUntil[i] = this.time + EXPOSED }
+      for (let i = 0; i < crowd.top; i++) if (crowd.cloak[i] && crowd.alive[i] === LIVING && crowd.side[i] !== own.side) { const d = hyp(crowd.x[i] - s.x, crowd.y[i] - s.y); if (d >= from && d < to) { if (crowd.unseen(i)) this.witness?.revealed(i, own.side); crowd.seenUntil[i] = this.time + EXPOSED } }
     }
     if (s.clock < period) return
     s.clock = 0; s.firedAt = this.time
@@ -608,7 +674,14 @@ export class Battle {
     own.quarry = own.sees.has('mark') ? own.report.seen[0]?.klass ?? null : null
     own.stats.sweeps++
     this.note('sweep', s.x, s.y, own.side, own.report.heads, own.report.power, own.report.seen[0]?.klass ?? '', s.id)
+    this.witness?.scanned(s, own.side)
   }
+  /** Strength of all troops a side has on the field, without regard to their gear. */
+  mouths(side: Side) { const heads = this.crowd.census[side]; let sum = 0; for (let k = 0; k < heads.length; k++) if (heads[k]) sum += heads[k] * UNITS[k].power; return sum }
+  /** How much strength a side can feed, 0 without a limit. */
+  rations(side: Side) { const { rations, core } = this.sides[side]; return rations?.[core.level - 1] ?? 0 }
+  /** Whether it can feed so much more. */
+  feeds(side: Side, more: number) { const limit = this.rations(side); return !limit || this.mouths(side) + more <= limit }
   /** How much more a camp sends thanks to captured gates. */
   private crowding(side: Side) { return this.contest.held(side, 'gate').reduce((sum, site) => sum + GATE[site.level - 1], 1) }
   /** A camp of level 1 to 4 sends whole squads faster and faster; everybody of a squad steps out together. */
@@ -616,13 +689,15 @@ export class Battle {
     if (s.retool) {
       s.retool.left -= STEP
       if (s.retool.left > 0) return
+      const before = s.crew
       s.crew = s.retool.crew; s.retool = undefined; s.carry = []
+      this.witness?.retooled(s, before)
     }
     const def = s.def!, crew = def.crews![s.crew], period = periodOf(def, crew)
-    s.clock += STEP * LEVEL_OUTPUT[s.level - 1] * this.crowding(own.side)
+    s.clock += STEP * LEVEL_OUTPUT[s.level - 1] * this.crowding(own.side) * own.pace * s.hands
     if (s.clock < period) return
     const { troops } = crew, wanted = troops.map(({ count }, k) => count * own.mods.muster + (s.carry[k] ?? 0)), heads = wanted.map(n => Math.floor(n + 1e-6)), size = heads.reduce((a, b) => a + b, 0)
-    if (own.count + size > SIDE_CAP) { s.clock = period; return }
+    if (own.count + size > own.most || !this.feeds(own.side, squadPower(crew))) { s.clock = period; return }
     s.clock -= period; s.batch++
     const order = this.contest.assign(own.side, s.special), [ax, ay] = this.field.ahead[own.side], list: number[] = []
     const x = order.gate?.x ?? s.x + ax * (s.r + .9), y = order.gate?.y ?? s.y + ay * (s.r + .9), files = Math.min(4, size)
@@ -636,7 +711,9 @@ export class Battle {
         list.push(this.crowd.spawn(type, own.side, x + ax * row - ay * file + (this.random() - .5) * .3, y + ay * row + ax * file + (this.random() - .5) * .3, order.duty, order.post, order.crew, Number(s.special), s.level - 1))
       }
     })
-    if (order.duty === FRONT) this.fight.form(list.filter(i => i >= 0), x, y)
+    const there = list.filter(i => i >= 0)
+    if (order.duty === FRONT) this.fight.form(there, x, y)
+    this.witness?.group(order.gate ? 'gate' : 'camp', own.side, there, s.id, crew.id)
     const [{ unit }] = troops
     own.stats.made += size
     this.note('squad', s.x, s.y, own.side, size, order.duty === MUSTER || order.duty === FRONT ? 0 : 1, unit, s.id)
@@ -651,10 +728,12 @@ export class Battle {
     for (const f of due) {
       // A dome catches what falls onto it, but not the troops that come along.
       const dome = f.side === NEUTRAL ? undefined : this.fields.over(1 - f.side, f.x, f.y, 0)
+      this.cause = TACTIC; this.deed = f.deed ?? 0
       if (dome) this.fields.strike(dome, f.damage * 1.6)
       else this.shots.blast(null, -3, f.side, FRONT, -1, f.x, f.y, .3, f.r, f.damage, f.raze, f.push, .75, -1)
+      this.cause = PLAINLY; this.deed = 0
       this.note('strike', f.x, f.y, f.side, f.r, 0, f.id)
-      if (f.troops) this.deploy(f.side as Side, f.troops, f.x, f.y, 4)
+      if (f.troops) { this.deed = f.deed ?? 0; this.deploy(f.side as Side, f.troops, f.x, f.y, 4, 'tactic', f.id); this.deed = 0 }
     }
   }
   private towers() {
@@ -663,7 +742,11 @@ export class Battle {
       const gun = ARMS[s.gun]
       s.clock += STEP
       if (s.clock < gun.every) continue
-      if (!this.shootFrom(s)) { s.clock = gun.every - .12; continue }
+      // Below zero stands a building instead of a body.
+      this.author = -s.id
+      const shot = this.shootFrom(s)
+      this.author = 0
+      if (!shot) { s.clock = gun.every - .12; continue }
       s.clock = Math.max(0, s.clock - gun.every); s.firedAt = this.time
     }
   }

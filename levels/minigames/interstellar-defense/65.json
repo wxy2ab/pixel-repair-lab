@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-65",
+  "game": "interstellar-defense",
+  "order": 65,
+  "scenario": 65,
+  "title": {
+    "zh": "一颗小星回家",
+    "en": "A Small Star Comes Home"
+  }
+}

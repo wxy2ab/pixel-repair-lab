@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-59",
+  "game": "interstellar-defense",
+  "order": 59,
+  "scenario": 59,
+  "title": {
+    "zh": "唱错的那一拍",
+    "en": "The Beat They Got Wrong"
+  }
+}

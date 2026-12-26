@@ -94,12 +94,16 @@
         "else": {
           "if": { "properties": { "game": { "const": "hero-towers" } } },
           "else": {
-            "if": { "properties": { "game": { "enum": ["dragon-claw", "star-claw", "interstellar-defense"] } } },
+            "if": { "properties": { "game": { "enum": ["dragon-claw", "star-claw"] } } },
             "then": { "properties": { "scenario": { "type": "integer", "maximum": 55 } } },
             "else": {
-              "if": { "properties": { "game": { "const": "horde-rush-story" } } },
-              "then": { "properties": { "scenario": { "type": "integer", "maximum": 60 } } },
-              "else": { "properties": { "scenario": { "type": "integer", "maximum": 50 } } }
+              "if": { "properties": { "game": { "const": "interstellar-defense" } } },
+              "then": { "properties": { "scenario": { "type": "integer", "maximum": 80 } } },
+              "else": {
+                "if": { "properties": { "game": { "const": "horde-rush-story" } } },
+                "then": { "properties": { "scenario": { "type": "integer", "maximum": 60 } } },
+                "else": { "properties": { "scenario": { "type": "integer", "maximum": 50 } } }
+              }
             }
           }
         }

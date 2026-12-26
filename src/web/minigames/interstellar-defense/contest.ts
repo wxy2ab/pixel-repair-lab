@@ -1,7 +1,7 @@
 // The struggle for the places around the battlefield: gathering troops, marching out, driving off the guards, taking hold,
 // and what a captured place does for its owner. The main army never cares about any of it.
 import { GEAR_WORTH, MAX_LEVEL, UNITS, unitIndex } from './content'
-import { FRONT, GUARD, HOLD, LIVING, MUSTER, RAID, RELIEF, STEP, SIDE_CAP } from './crowd'
+import { ESCORT, FRONT, GUARD, HOLD, LIVING, MUSTER, RAID, RELIEF, STEP, SIDE_CAP } from './crowd'
 import type { Battle, Outcome, Struct } from './engine'
 import { H, W } from './maps'
 import { CAPTURE_SECONDS, FLOCK, GARRISON, GUARDS, HIRED, NANO, PULSE, RING, siteById, SITE_COST, SKYGUN, TURRET_HP, WATCH } from './sites'
@@ -167,6 +167,7 @@ export class Contest {
     site.level++
     this.arm(site)
     this.battle.note('siteup', site.x, site.y, side, site.level, 0, site.def.id, index)
+    this.battle.witness?.fortified(site)
     return null
   }
   setKeep(side: Side, index: number, keep: boolean): Outcome {
@@ -232,7 +233,7 @@ export class Contest {
       const near = sites.map(() => [0, 0]), force = new Map<number, number>()
       for (let i = 0; i < crowd.top; i++) {
         const duty = crowd.duty[i]
-        if (crowd.alive[i] !== LIVING || duty === FRONT && !crowd.crew[i]) continue
+        if (crowd.alive[i] !== LIVING || duty === FRONT && !crowd.crew[i] || duty === ESCORT) continue
         const power = crowd.strength(i), side = crowd.side[i], post = crowd.post[i]
         if (crowd.crew[i]) force.set(crowd.crew[i], (force.get(crowd.crew[i]) ?? 0) + power)
         if (duty === MUSTER) {
@@ -273,6 +274,7 @@ export class Contest {
       if (raid.mode !== 'take' || site.owner === raid.side) continue
       site.losses[raid.side]++; site.lostAt[raid.side] = this.battle.time
       this.battle.note('beaten', site.x, site.y, raid.side, 0, 0, site.def.id, site.index)
+      this.battle.witness?.repelled(site, raid.side)
     }
   }
   /** Someone inside comes out or goes in, somebody takes hold, or everything stays as it is. */
@@ -299,13 +301,18 @@ export class Contest {
       if (!site.progress) site.by = -1
     }
   }
+  /** The level a place has for whoever has just taken it, however strong it was before. */
+  get fresh() { return this.battle.sky.is('relics') ? 2 : 1 }
+  /** What a place gives, or what it would give whoever takes it while nobody holds it. */
+  gives(site: Site) { return site.def.gives[(site.owner === NEUTRAL ? this.fresh : site.level) - 1] }
   private capture(site: Site, side: Side) {
     const { battle } = this, { crowd } = battle, before = site.owner
-    site.owner = side; site.level = battle.sky.is('relics') ? 2 : 1; site.progress = 0; site.by = -1; site.charge = 0; site.keep = true; site.flips++; site.force = 0; site.inside.fill(0); site.losses[side] = 0
+    site.owner = side; site.level = this.fresh; site.progress = 0; site.by = -1; site.charge = 0; site.keep = true; site.flips++; site.force = 0; site.inside.fill(0); site.losses[side] = 0
     this.arm(site)
     battle.sides[side].stats.taken++
     if (before !== NEUTRAL) battle.sides[before].stats.lostSites++
     battle.note('capture', site.x, site.y, side, before, 0, site.def.id, site.index)
+    battle.witness?.captured(site, before)
     // The victors fill the place up; whoever finds no room goes back to what the camp is for.
     let room = this.room(site)
     for (let i = 0; i < crowd.top; i++) {
@@ -372,20 +379,24 @@ export class Contest {
       site.charge -= 1; site.aimX = x; site.aimY = y
       battle.note('gift', site.x, site.y, side, site.level, 0, id, site.index)
       battle.plunge(x, y, SKYGUN.area, SKYGUN.damage[l], SKYGUN.damage[l] * 1.5, side, id, SKYGUN.fall, SKYGUN.push)
+      battle.witness?.yielded(site, side)
       return
     }
     if (site.charge < 1) return
     site.charge -= 1
     battle.note('gift', site.x, site.y, side, site.level, 0, id, site.index)
+    battle.witness?.yielded(site, side)
     if (id === 'pulsar') { own.pulseUntil = battle.time + PULSE.seconds; own.pulseBy = PULSE.haste }
-    else if (id === 'nano') battle.crowd.heal(side, NANO.share)
+    else if (id === 'nano') battle.crowd.heal(side, NANO.share, false, 'nano')
     else {
       const squads = id === 'mercs' ? HIRED.squads[l] : id === 'drones' ? [{ unit: 'drone', count: FLOCK.heads[l] }] : [{ unit: 'ancient', count: 1 }]
       let n = 0
-      for (const { unit, count } of squads) for (let k = 0; k < count && own.count < SIDE_CAP; k++, n++) {
-        const a = n * 2.399, d = 2.6 + n % 7 * .5
-        battle.crowd.spawn(unitIndex.get(unit)!, side, site.x + Math.cos(a) * d, site.y + Math.sin(a) * d)
+      const list: number[] = []
+      for (const { unit, count } of squads) for (let k = 0; k < count && own.count < own.most && battle.feeds(side, 0); k++, n++) {
+        const a = n * 2.399, d = 2.6 + n % 7 * .5, i = battle.crowd.spawn(unitIndex.get(unit)!, side, site.x + Math.cos(a) * d, site.y + Math.sin(a) * d)
+        if (i >= 0) list.push(i)
       }
+      battle.witness?.group('place', side, list, site.index, id)
     }
   }
   /** What dedicated towers fire at: the place their own side is after, or one of its own that is under attack. */

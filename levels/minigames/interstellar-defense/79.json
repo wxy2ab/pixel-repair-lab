@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-79",
+  "game": "interstellar-defense",
+  "order": 79,
+  "scenario": 79,
+  "title": {
+    "zh": "把末页装回去",
+    "en": "Put the Last Page Back"
+  }
+}

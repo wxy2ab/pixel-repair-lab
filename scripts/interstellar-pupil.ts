@@ -47,7 +47,7 @@ export class Pupil {
       case 'send': battle.contest.send(side, screen.site!.index, 50); break
       case 'fortify': battle.contest.fortify(side, screen.site!.index); break
       case 'tactics': battle.cast(side, own.tactics.find(o => o.charge >= 1)?.def.id ?? ''); break
-      case 'steward': this.screen = { ...screen, helped: true }; break
+      case 'steward': this.screen = { ...screen, helped: !screen.helped }; break
       default: this.lost.add(mark)
     }
   }

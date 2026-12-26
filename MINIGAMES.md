@@ -64,7 +64,7 @@
 | [飞龙军团](games/flying-dragon-legion/README.md) | 怎么看清骑兵冲锋和巨龙对攻 | 首关先建龙爪兵营和风弩营。按 `3` 看交锋、`4` 跟龙、`5` 自动跟拍，`H` 隐藏界面，`1` 回到指挥视角。可在兵营切换进攻路线。 |
 | 龙爪军团 | 兵营全建满了，战线还是推不动 | 看兵营上的橙色锤子，耐久低于七成就会变慢，归零会变成废墟。只出一种兵容易被克制，换两座别的兵营搭配。按 `C` 查看双方的建筑、兵种和克制关系。战略点数用完就没有了，留到决战时再封住敌营或开无敌。开战 3 分钟后兵力不到两成时，会亮出三个绝境技能，按 `Z`、`X`、`V` 使用。不想自己操心时按 `G`，让 AI 托管。 |
 | 星爪军团 | 兵越打越少，资源点全被对手占了 | 大军只管往前打，资源点要自己点名派兵。先抢离家最近的晶矿脉，派 50 兵力就够。把一两座兵营改成「争夺专用」，之后点「争夺」它们就会去，驻军打光了也由它们补。看敌人最多的是什么兵，按 `C` 查它怕什么。兵力不到全场四分之一时会亮出绝境技能，按 `Z` 使用。按 `G` 全部交给 AI，也可以只托管建造、资源点或战术。想看热闹按 `O` 起飞，按 `Esc` 归位。 |
-| [星际保卫战](games/interstellar-defense/README.md) | 兵没少出，就是打不过 | 多半是被克制了。先造一座雷达站，按 `R` 看报告：敌军有什么兵、哪种最伤你、哪座兵营该换成哪种编制，点一下就能照办。换编制不花晶矿，换装要几秒钟。按 `C` 打开图鉴，在「克制」那一页点任意一类兵，看它打得过谁、怕谁。先建几座不同的兵营，再逐座升级，比一直造同一种强得多。忙不过来就把建造、换编、资源点或战术交给副官，按 `G` 全部交出去。 |
+| [星际保卫战](games/interstellar-defense/README.md) | 兵没少出，就是打不过 | 多半是被克制了。先造一座雷达站，按 `R` 看报告：敌军有什么兵、哪种最伤你、哪座兵营该换成哪种编制，点一下就能照办。换编制不花晶矿，换装要几秒钟。按 `C` 打开图鉴，在「克制」那一页点任意一类兵，看它打得过谁、怕谁。先建几座不同的兵营，再逐座升级，比一直造同一种强得多。忙不过来就把建造、换编、资源点或战术交给副官，按 `G` 全部交出去。输了先看战报，点一下关键节点，能从几秒前重放。 |
 | 公司修罗场生存（P0NIC） | 敌人围上来时不知道怎么脱身 | 用 `WASD` 或摇杆移动，按 `Shift` 闪避，`V` 切换视角，`Esc` 暂停。手机上使用游戏内摇杆和按钮；游戏语言跟随维修站设置。 |
 | 草原军团 | 算术门一闪而过，来不及算 | 开「每门停下」，在门前切换选项再确认。熟练后可开双倍行军速度。 |
 | 霓虹天际跑者 | 暂停回来已经来不及换道 | 暂停时看下一排路障、金币和距离，先调整车道再继续。键盘可用 1–3 选道。 |
@@ -191,17 +191,23 @@ npm run test:browser -- star-claw
 
 ## 星际保卫战的兵种与克制
 
-星爪军团的后作，用 Babylon.js 绘制。星爪军团是放置加简单策略，这一作是放置加复杂对抗：大军仍然自动出兵、自动开打，胜负看谁先看懂对面派了什么，再换上克制他们的兵。玩法、按键和文件说明见 [游戏说明](games/interstellar-defense/README.md)，这里写修改时要守住的规则。
+星爪军团的后作，用 Babylon.js 绘制。星爪军团是放置加简单策略，这一作是放置加复杂对抗：大军仍然自动出兵、自动开打，胜负看谁先看懂对面派了什么，再换上克制他们的兵。完整的独立游戏叫《五盏灯》，有 80 个任务、五族故事、100 项成就、无尽守门、战报和回放，也能打包成一个断网可玩的文件。玩法、按键、存档和文件说明见 [游戏说明](games/interstellar-defense/README.md)，逐项的验证结果见 [开发清单](games/interstellar-defense/CHECKLIST.md)，这里写修改时要守住的规则。
 
 - **五族，每族十种兵**：数值按种族分文件放在 [races](src/web/minigames/interstellar-defense/races/)。地面重炮只有星环卫队、虫群和陨岩族有，光辉族的群伤来自天上的日轮舰，暗械靠引力炮车和控场。自爆、偷袭和孵化归虫群，喷火和石柱归陨岩族，倒戈和静滞归暗械。新增兵种时，先想清楚它让哪一族变得更独特。
 - **十五类兵互相克制**：谁该克谁写在 [klass.ts](src/web/minigames/interstellar-defense/klass.ts) 的 `WEB`，实测结果在 [counters.ts](src/web/minigames/interstellar-defense/counters.ts)，由脚本从几百场完整的战斗里算出，不要手改，也不要用小队对打的结果代替。图鉴、兵营面板和雷达报告只显示实测过的克制关系。没有一类能打赢所有人，每一族对每种敌兵都有答案，这两条有单元测试守着。
 - **两种编制一样强**：多数兵营有两种编制。混战里两种的胜率要接近，否则换编制就成了摆设。哪种更合适，由对手派了什么决定。
 - **雷达**：[radar.ts](src/web/minigames/interstellar-defense/radar.ts) 每 14 秒扫一圈，从 [counters.ts](src/web/minigames/interstellar-defense/counters.ts) 算出哪种敌兵最伤我方，再推荐换编、新造或练兵。推荐看的是一种兵对付眼前的敌军比平时好多少，不看它平时强不强。新造的兵营默认派出更克制敌军的那种编制：有雷达报告就看报告，还没有就看开局卡片上写的敌军阵容（`starter`）。建造菜单同样依据这份情报，标出「克制敌军」的兵营（`favours`），以及两种编制都吃亏的兵营最怕谁（`dreads`）。扫过一圈后弱点现形，克制敌人的兵每一击多打 15%。
-- **开局不催人**：放下第一座建筑，或者让副官接手建造，战斗才开始走。见习、老兵，以及简单和中等关卡的对手花钱跟着玩家的节奏：玩家投入多少，它大致也只投入多少，外加随时间慢慢增长的一点。玩家手里闲着的晶体越少，它放得越开。停下来看说明的人遇到的就是慢对手，也不会被它攒下的晶体一口气推平。见 [commander.ts](src/web/minigames/interstellar-defense/commander.ts) 的 `KEEPS` 和 `CREEPS`。
+- **开局不催人**：放下第一座建筑，或者让副官接手建造，战斗才开始走。见习、老兵的自由对战，简单和中等的主线关卡，以及十场支线，对手花钱跟着玩家的节奏：玩家投入多少，它大致也只投入多少，外加随时间慢慢增长的一点。玩家手里闲着的晶矿越少，它放得越开。停下来看说明的人遇到的就是慢对手，也不会被它攒下的晶矿一口气推平。见 [commander.ts](src/web/minigames/interstellar-defense/commander.ts) 的 `PATIENT`、`KEEPS` 和 `CREEPS`。
 - **战斗规则和画面分开**：[engine.ts](src/web/minigames/interstellar-defense/engine.ts) 以 30 Hz 固定步长推进，同一个种子结果相同。[scene](src/web/minigames/interstellar-defense/scene/) 只读取战斗状态，换画质不影响胜负。
 - **撞击走物理**：被撞的人有速度、高度和翻滚，落地后要爬起来，也会撞倒别人或摔下悬崖。规则在 [crowd.ts](src/web/minigames/interstellar-defense/crowd.ts)。盾墙和巨兽推不动，练过兵的更能站稳。
-- **关卡**：55 关由 [levels.ts](src/web/minigames/interstellar-defense/levels.ts) 生成，1–5 是教学，之后每族十关。每族第 4 关和第 8 关守星门，充能结束就赢。[levels/minigames/interstellar-defense](levels/minigames/interstellar-defense/) 里的文件只登记编号和双语标题。
-- **音效**：配方在 [cues.ts](src/web/minigames/interstellar-defense/cues.ts)，合成器和星爪军团共用 [mixer.ts](src/web/minigames/star-claw/mixer.ts)。
+- **前 55 关**：由 [levels.ts](src/web/minigames/interstellar-defense/levels.ts) 生成，1–5 是教学，之后每族十关。每族第 4 关和第 8 关守星门，充能结束就赢。这张表有测试锁定，不要改动。战斗规则变过以后，偏离目标难度的关卡在 [plan.ts](src/web/minigames/interstellar-defense/plan.ts) 的 `TRIM` 里修正对手收入，数字由脚本测出。
+- **第 56–80 关**：每关的规则写在 [missions](src/web/minigames/interstellar-defense/missions/) 里，从 `Mission` 派生，只看战斗里真正发生的事。编号、先后和解锁统一在 [tasks.ts](src/web/minigames/interstellar-defense/tasks.ts)。任务用 `tell()` 报告转折，每个新词都要在 [turns.ts](src/web/minigames/interstellar-defense/turns.ts) 配上双语说明，战报才认得，少了会有测试失败。
+- **登记文件**：[levels/minigames/interstellar-defense](levels/minigames/interstellar-defense/) 里 80 份 JSON 只登记编号和双语标题。
+- **每关都有打得通的证据**：[records](games/interstellar-defense/records/) 存着每关的胜局、败局、第三颗星和一局三星，全是正常命令。改过数值或规则后运行 `node --import tsx scripts/interstellar-records.ts check`，对不上的用 `prove <关号>` 重打。
+- **成就**：条件写在 [list.ts](src/web/minigames/interstellar-defense/honours/list.ts)，由 [deeds.ts](src/web/minigames/interstellar-defense/honours/deeds.ts) 按战斗事件判定。写着「亲自」的只认玩家自己下的命令。演示、观战、回放、试玩、练习和特殊规则的自由战都不算。奖励只改外观，不改数值，也不能盖住敌我颜色和危险提示。
+- **一局只结算一次**：[conclude.ts](src/web/minigames/interstellar-defense/conclude.ts) 按战局编号记账，星星、纪录、成就、点灯和轮值盖章都从这里走。核心头像后面同样藏着宝箱，点满 11 次打开。打开过的那一局照常记星星和解锁，靠星星拿的战役类成就也算。最快时间、其他成就、自由对战和守门的纪录、盖章都不算，战报里也会标明。
+- **存档认版本**：存下的战局带着 [edition.ts](src/web/minigames/interstellar-defense/edition.ts) 里的版本号，对不上就不恢复，免得接出另一场战斗。单改数值时版本号不变，旧战局会按新数值接着打，旧回放放到对不上的地方会停。改了会影响战斗结果或存档内容的代码，运行 `node --import tsx scripts/interstellar-reel.ts` 更新版本号和首页的两段战斗，测试会提醒。
+- **音效**：配方在 [cues.ts](src/web/minigames/interstellar-defense/cues.ts)，合成器和星爪军团共用 [mixer.ts](src/web/minigames/star-claw/mixer.ts)。配乐的谱子在 [score.ts](src/web/minigames/interstellar-defense/score/score.ts)，由脚本算成音频，没有外来的录音。
 
 修改数值、地图或规则后重测的命令和顺序，见[游戏说明的「开发」一节](games/interstellar-defense/README.md#开发)。
 

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-77",
+  "game": "interstellar-defense",
+  "order": 77,
+  "scenario": 77,
+  "title": {
+    "zh": "接住下一拍",
+    "en": "Catch the Next Beat"
+  }
+}

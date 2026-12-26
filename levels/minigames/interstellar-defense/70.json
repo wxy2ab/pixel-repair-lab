@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-70",
+  "game": "interstellar-defense",
+  "order": 70,
+  "scenario": 70,
+  "title": {
+    "zh": "镜子有背面",
+    "en": "Mirrors Have a Back"
+  }
+}

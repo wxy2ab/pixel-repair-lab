@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-76",
+  "game": "interstellar-defense",
+  "order": 76,
+  "scenario": 76,
+  "title": {
+    "zh": "夜班开门",
+    "en": "The Night Shift Opens Up"
+  }
+}

@@ -4,10 +4,10 @@ import type { Vec } from './art/forge'
 import { CLOTH, EMBER, Forge, GEM, LAMP, METAL, TEAM, TONE } from './art/forge'
 import { MODELS } from './art/models'
 import { spun } from './art/pose'
-import { MAX_CORE, MAX_LEVEL, raceById, UNITS } from './content'
+import { MAX_CORE, MAX_LEVEL, raceById, RACES, UNITS } from './content'
 import { NEUTRALS } from './neutrals'
 import { COLORS } from './scene/view'
-import { Kit, libraryOf } from './scene/kit'
+import { Kit, libraryOf, lookOf } from './scene/kit'
 import { plinths } from '../star-claw/plinth'
 import { SITES, SOLID } from './sites'
 import { NEUTRAL, type Owner, type RaceId } from './types'
@@ -21,11 +21,12 @@ export const faceOf = (side: Owner, unit: number) => face(UNITS[unit].race === '
 export const coreModel = (race: RaceId) => 'core-' + race
 
 const ready = new Map<string, Promise<Portraits | null>>()
-/** Photographs both armies on first use; later battles between the same races share the sheet. Null when 3D graphics are unavailable. */
-export function portraits(races: readonly [RaceId, RaceId]): Promise<Portraits | null> {
-  const key = races.join()
+/** Photographs both armies on first use; later battles between the same races share the sheet. With `guests` the soldiers of all other peoples are on it too,
+ * in the enemy’s colours: missions and watches at the gate bring some along. Null when 3D graphics are unavailable. */
+export function portraits(races: readonly [RaceId, RaceId], guests = false): Promise<Portraits | null> {
+  const key = races.join() + (guests ? '+' : '')
   let sheet = ready.get(key)
-  if (!sheet) ready.set(key, sheet = shoot(races).catch(() => null))
+  if (!sheet) ready.set(key, sheet = shoot(races, guests).catch(() => null))
   return sheet
 }
 /** Background styles that show one picture of the sheet at any size. */
@@ -87,7 +88,7 @@ void main() {
   outColor = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.);
 }`
 
-async function shoot(races: readonly [RaceId, RaceId]): Promise<Portraits> {
+async function shoot(races: readonly [RaceId, RaceId], guests: boolean): Promise<Portraits> {
   const kit = new Kit([...await Promise.all([...new Set<RaceId | 'neutral'>(['neutral', ...races])].map(libraryOf)), ...plinths()]), levels = Array.from({ length: MAX_LEVEL }, (_, k) => k + 1)
   const jobs: [name: string, make: () => Figure | null, flat?: boolean][] = []
   /** The same platform and the same growth as on the field. */
@@ -97,8 +98,9 @@ async function shoot(races: readonly [RaceId, RaceId]): Promise<Portraits> {
     const race = raceById.get(races[side])!
     for (const { id, frame } of race.units) for (const level of levels) jobs.push([face(side, id, level), () => soldier(id, side, level - 1), frame === 'flyer'])
     for (let level = 1; level <= MAX_CORE; level++) put(face(side, coreModel(race.id), level), side, founded(coreModel(race.id), level, race.id, CORE, true))
-    for (const { id, look, r } of race.builds) for (const level of levels) put(face(side, id, level), side, founded(look, level, race.id, r))
+    for (const { id, look, r } of race.builds) for (const level of levels) put(face(side, id, level), side, founded(lookOf({ look, race: race.id }), level, race.id, r))
   }
+  if (guests) for (const race of RACES) if (race.id !== races[1]) for (const { id, frame } of race.units) jobs.push([face(1, id), () => soldier(id, 1, 0), frame === 'flyer'])
   for (const { id } of SITES) for (const level of levels) put(face(NEUTRAL, id, level), NEUTRAL, founded(id, level, 'neutral', SOLID))
   for (const { id, frame } of NEUTRALS) jobs.push([face(NEUTRAL, id), () => soldier(id, NEUTRAL, 0), frame === 'flyer'])
 
