@@ -198,13 +198,19 @@ export function Match({ locale, spec, setup, seed, started, onStart, onChange, o
     for (const bar of root.current!.querySelectorAll('.sc-top, .sc-dock')) observer.observe(bar)
     resize()
 
+    /** The prizes on the screen, oldest first: the number, its place on the field and when it goes. */
+    const prizes: { label: HTMLElement; x: number; y: number; till: number }[] = []
     const float = (x: number, y: number, text: string) => {
       const box = floats.current
-      if (!box || box.childElementCount > 14 || made.pilot.flight || !made.metreAt(x, y, 3)) return
-      const [sx, sy] = made.project(x, y, 3), label = document.createElement('span')
-      label.textContent = text; label.style.left = sx + 'px'; label.style.top = sy + 'px'
-      label.addEventListener('animationend', () => label.remove())
-      box.append(label)
+      if (!box || prizes.length > 14 || made.pilot.flight || !made.metreAt(x, y, 3)) return
+      const label = document.createElement('span')
+      label.textContent = text; box.append(label)
+      prizes.push({ label, x, y, till: performance.now() + 1300 })
+    }
+    /** Keeps the numbers over their places. The clock takes them away, because with motion switched off there is no animation that could end. */
+    const drift = (now: number) => {
+      while (prizes.length && now >= prizes[0].till) prizes.shift()!.label.remove()
+      for (const { label, x, y } of prizes) { const [sx, sy] = made.project(x, y, 3); label.style.translate = `calc(${sx.toFixed(1)}px - 50%) calc(${sy.toFixed(1)}px - 50%)` }
     }
     let warned = -99
     /** Things that are explained the first time only, and when a place last cried for help. */
@@ -287,6 +293,7 @@ export function Match({ locale, spec, setup, seed, started, onStart, onChange, o
       linger.current = Math.max(0, linger.current - dt)
       sound.tick(dt, moving)
       made.frame(moving ? dt * at.speed : over ? dt * .5 : linger.current ? dt : 0, real, moving ? Math.min(1, acc / STEP) : 1)
+      drift(now)
       if (seen !== made.revision) {
         seen = made.revision
         root.current?.style.setProperty('--metre', made.metre + 'px')
@@ -304,6 +311,7 @@ export function Match({ locale, spec, setup, seed, started, onStart, onChange, o
       cancelAnimationFrame(raf); clearInterval(chore); observer.disconnect(); node.removeEventListener('wheel', wheel); node.removeEventListener('contextmenu', menuless)
       document.removeEventListener('visibilitychange', away); quiet.removeEventListener('change', calm)
       sound.dispose(); ear.current = null
+      for (const { label } of prizes) label.remove()
       if (undo) undo()
       made.dispose(); view.current = null
       if (house.current) made.renderer.forceContextLoss()

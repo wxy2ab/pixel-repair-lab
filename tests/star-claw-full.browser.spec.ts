@@ -17,12 +17,12 @@ function listen(page: Page) {
   return wrong
 }
 /** A still title screen leaves the processor to what is being tested. */
-async function open(page: Page, still = true, progress: object = {}) {
-  await page.addInitScript(([key, still, progress]) => {
+async function open(page: Page, still = true, progress: object = {}, set: object = {}) {
+  await page.addInitScript(([key, options, progress]) => {
     if (localStorage.getItem('test:ready')) return
     localStorage.setItem('test:ready', '1'); localStorage.setItem('pixel-repair-lab:locale', 'zh')
-    localStorage.setItem(key, JSON.stringify({ locale: 'zh', still, grade: 'low' })); localStorage.setItem('pixel-repair-lab:star-claw', progress)
-  }, [OPTIONS, still, JSON.stringify({ taught: true, ...progress })] as const)
+    localStorage.setItem(key, options); localStorage.setItem('pixel-repair-lab:star-claw', progress)
+  }, [OPTIONS, JSON.stringify({ locale: 'zh', still, grade: 'low', ...set }), JSON.stringify({ taught: true, ...progress })] as const)
   await page.goto(URL)
   await expect(page.getByRole('navigation', { name: '主菜单' })).toBeVisible({ timeout: 90_000 })
 }
@@ -137,15 +137,51 @@ test('the star map knows what was won in the mini game, and leads into a battle'
   expect(wrong).toEqual([])
 })
 
+for (const calm of [false, true]) test(`a prize stands over its place for a moment, and a flight shows none${calm ? ', also with motion switched off' : ''}`, async ({ page }) => {
+  // One tower after another seems to fall, so there is always a number to look at.
+  await page.route('**/star-claw/engine.ts*', async route => {
+    const response = await route.fetch(), text = await response.text(), body = text.replace('this.ticks++', '++this.ticks % 10 || this.note("gold", W / 2, H / 2, 0, 42)')
+    expect(body).not.toBe(text)
+    await route.fulfill({ response, body })
+  })
+  const wrong = listen(page)
+  await open(page, true, {}, { calm })
+  await menu(page, '自由对战')
+  await page.getByRole('button', { name: '开战', exact: true }).click()
+  const prizes = page.locator('.sc-floats span')
+  await expect(prizes.first()).toHaveText('+42', { timeout: 90_000 })
+  // Whichever number is up now soon makes room for others.
+  await prizes.first().evaluate(label => label.setAttribute('data-first', ''))
+  await expect(page.locator('.sc-floats [data-first]')).toHaveCount(0)
+  await expect(prizes.first()).toBeVisible()
+  await page.keyboard.press('o')
+  await expect(page.locator('.star-claw')).toHaveAttribute('data-flying', 'true')
+  await expect(page.locator('.sc-floats')).toBeHidden()
+  await expect(prizes).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(prizes.first()).toBeVisible()
+  expect(wrong).toEqual([])
+})
+
 test('watching two AIs leaves no trace in the results of the player', async ({ page }) => {
   const wrong = listen(page)
-  await open(page, true, { levels: { 1: { stars: 3, seconds: 90 } } })
+  await open(page, true, { levels: { 1: { stars: 3, seconds: 90 } } }, { calm: true })
   const mine = () => page.evaluate(() => JSON.stringify(['pixel-repair-lab:star-claw', 'star-claw:standalone:v1:honours', 'star-claw:standalone:v1:codex'].map(key => localStorage.getItem(key)))), before = await mine()
   await menu(page, 'AI 观战')
   await page.locator('.sl-launch button').click()
   await expect(page.locator('.sw-cams button')).toHaveCount(6, { timeout: 90_000 })
   await page.getByRole('button', { name: '4×' }).click()
   await expect.poll(async () => (await page.locator('.sw-middle time').textContent())!, { timeout: 90_000 }).not.toMatch(/^0:0\d$/)
+  // The words that tell the way back leave the bare picture alone after a while, even with motion switched off.
+  // Their clock stands still in the middle until they have been looked at, or a slow machine would miss them.
+  const halt = await page.addStyleTag({ content: ':is(#halt, .sw-hint) { animation-delay: -1.7s !important; animation-play-state: paused !important }' })
+  await page.keyboard.press('h')
+  const hint = page.locator('.sw-hint'), shown = () => hint.evaluate(words => Number(getComputedStyle(words).opacity))
+  await expect.poll(shown).toBe(1)
+  await halt.evaluate(style => (style as Element).remove())
+  await expect.poll(shown).toBe(0)
+  await page.keyboard.press('Escape')
+  await expect(hint).toHaveCount(0)
   await page.getByRole('button', { name: '离开' }).click()
   await expect(page.locator('.sw-stage')).toHaveCount(0)
   expect(await mine()).toBe(before)
@@ -231,11 +267,13 @@ test('the back button of the browser undoes one step at a time, and in a battle 
   await page.goBack()
   await expect(dialogs).toHaveCount(1)
   await expect(page.getByRole('button', { name: '继续战斗' })).toBeVisible()
+  // The battle has its entry in the history again a moment after every step.
+  const back = async () => { await expect.poll(() => page.evaluate(() => history.state?.starClaw)).toBe(2); await page.goBack() }
   const at = await battleTime(page)
-  await page.goBack()
+  await back()
   await expect(dialogs).toHaveCount(0)
   await expect.poll(() => battleTime(page), { timeout: 90_000 }).toBeGreaterThan(at)
-  await page.goBack()
+  await back()
   await page.getByRole('button', { name: '保存并返回首页' }).click()
   await expect(title).toBeVisible()
   expect(wrong).toEqual([])
