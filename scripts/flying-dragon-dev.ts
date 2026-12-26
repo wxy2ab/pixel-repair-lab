@@ -37,7 +37,7 @@ async function developmentPage(root: string, folder: string) {
       entryPoints: [resolve(path, 'main.tsx')], platform: 'browser', target: 'es2022',
       format: 'iife', bundle: true, write: false, outdir: path, minify: true,
       define: { 'process.env.NODE_ENV': '"development"' },
-      loader: { '.webp': 'dataurl', '.svg': 'dataurl', '.mp3': 'dataurl' },
+      loader: { '.webp': 'dataurl', '.svg': 'dataurl', '.mp3': 'dataurl', '.ogg': 'dataurl' },
       plugins: [{
         name: 'local-babylon-assets',
         setup(api) {

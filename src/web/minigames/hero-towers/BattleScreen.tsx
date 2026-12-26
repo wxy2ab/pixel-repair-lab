@@ -314,9 +314,11 @@ function GrowthStrip({id,level,zh}: {id:HeroId;level:number;zh:boolean}) {
 
 export interface BattleProps { locale: Locale; level?: number; onComplete?: () => void; nextHref?: string; adventure?: Adventure
   /** For a page inside a frame, whose own address does not lead to the next level. */
-  onNext?: () => void }
+  onNext?: () => void
+  /** The switch for the music, where there is music but no adventure. */
+  musicButton?: React.ReactNode }
 /** The battle and everything around it. `makeView` draws the field; it must not change while the screen is open. */
-export default function BattleScreen({ locale, level, onComplete, nextHref, onNext, adventure, makeView }: BattleProps & { makeView: MakeView }) {
+export default function BattleScreen({ locale, level, onComplete, nextHref, onNext, adventure, musicButton, makeView }: BattleProps & { makeView: MakeView }) {
   const zh = locale === 'zh'
   const L = useCallback((text: Text) => text[locale], [locale])
   const localeRef = useRef(locale)
@@ -1597,6 +1599,7 @@ export default function BattleScreen({ locale, level, onComplete, nextHref, onNe
             <div className="ht-audio-row">{adventure.musicButton}<ChallengeSoundControl locale={locale} className="ht-sound" /></div>
             {saveError && <p role="alert">{zh ? '无法保存，请检查浏览器的本地存储空间或权限。' : 'Could not save. Check browser storage space and permissions.'}</p>}
           </>}
+          {!adventure && musicButton && <div className="ht-audio-row">{musicButton}<ChallengeSoundControl locale={locale} className="ht-sound" /></div>}
           <p className="ht-help">{coarse() ? L(T.controlsTouch) : L(T.controlsDesk)}</p>
         </div><footer className="ht-end">
           <button type="button" className="ht-primary" onClick={() => setOverlay(null)} autoFocus>{L(T.resume)}</button>

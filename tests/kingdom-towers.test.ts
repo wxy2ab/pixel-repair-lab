@@ -75,7 +75,7 @@ test('every motion stays in one piece from its first frame to its last', () => {
   assert.deepEqual(faults, none)
 })
 
-test('the page never reaches three', () => {
+test('the page reaches neither three nor the music of Hero Towers', () => {
   const start = join(projectDirectory, 'games/kingdom-towers/main.tsx'), from = new Map<string, string>([[start, '']]), queue = [start], faults: string[] = []
   for (let file = queue.pop(); file; file = queue.pop()) {
     if (!/\.tsx?$/.test(file)) continue
@@ -88,6 +88,7 @@ test('the page never reaches three', () => {
     }
   }
   assert.ok(from.size > 100, `only ${from.size} files`); assert.deepEqual(faults, none)
+  assert.deepEqual([...from.keys()].map(f => relative(projectDirectory, f)).filter(f => /\.(?:mp3|ogg)$/.test(f)).sort(), ['games/hero-towers/art/horn.mp3', ...['boss', 'early', 'last', 'middle', 'plan', 'siege', 'title'].map(n => `games/kingdom-towers/music/${n}.ogg`)])
 })
 
 test('both games keep their own progress in the same browser', () => {

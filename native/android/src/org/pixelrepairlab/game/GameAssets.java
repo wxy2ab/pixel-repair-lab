@@ -61,6 +61,7 @@ final class GameAssets {
             case "woff": return "font/woff";
             case "woff2": return "font/woff2";
             case "mp3": return "audio/mpeg";
+            case "ogg": return "audio/ogg";
             case "txt": return "text/plain";
             default: return "application/octet-stream";
         }

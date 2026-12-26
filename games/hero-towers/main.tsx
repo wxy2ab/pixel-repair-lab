@@ -8,11 +8,12 @@ import { BossPreview } from './BossPreview'
 import type { Edition } from './edition'
 import { Game } from './Game'
 import { RewardPreview } from './RewardPreview'
+import { useScore } from './score'
 import './painting.css'
 
 const edition: Edition = {
   name: tx('英雄塔防', 'Hero Towers'), oath: tx('烽火之誓', 'Oath of the Beacons'),
-  Battle: HeroTowers, BossPreview, RewardPreview,
+  Battle: HeroTowers, BossPreview, RewardPreview, useScore,
   Title: ({ zh }) => zh ? <img src={logo} alt="英雄塔防" draggable="false"/>
     : ENGLISH_LOGO ? <img src={ENGLISH_LOGO} alt="Hero Towers" draggable="false"/> : <span>Hero Towers</span>,
   Backdrop: () => <div className="painting" aria-hidden="true" data-portrait={PORTRAIT ? true : undefined}
