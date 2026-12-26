@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-19",
+  "game": "kingdom-towers",
+  "order": 19,
+  "scenario": 19,
+  "title": {
+    "zh": "城市 · 大教堂区",
+    "en": "Royal City · Cathedral Close"
+  }
+}

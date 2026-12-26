@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-04",
+  "game": "kingdom-towers",
+  "order": 4,
+  "scenario": 4,
+  "title": {
+    "zh": "城郭 · 石桥哨站",
+    "en": "Border Town · Stonebridge Post"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-66",
+  "game": "kingdom-towers",
+  "order": 66,
+  "scenario": 66,
+  "title": {
+    "zh": "世界之树 · 树冠飞瀑",
+    "en": "World Tree · Canopy Falls"
+  }
+}

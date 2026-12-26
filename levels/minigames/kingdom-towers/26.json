@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-26",
+  "game": "kingdom-towers",
+  "order": 26,
+  "scenario": 26,
+  "title": {
+    "zh": "雪地 · 冰湖渡口",
+    "en": "Frostfields · Frozen Ferry"
+  }
+}

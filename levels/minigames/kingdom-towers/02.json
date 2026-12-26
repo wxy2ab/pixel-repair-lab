@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-02",
+  "game": "kingdom-towers",
+  "order": 2,
+  "scenario": 2,
+  "title": {
+    "zh": "城郭 · 苹果园小径",
+    "en": "Border Town · Orchard Lane"
+  }
+}

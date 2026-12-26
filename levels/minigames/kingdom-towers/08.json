@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-08",
+  "game": "kingdom-towers",
+  "order": 8,
+  "scenario": 8,
+  "title": {
+    "zh": "森林 · 灯塔湖",
+    "en": "Greenwood · Lantern Lake"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-29",
+  "game": "kingdom-towers",
+  "order": 29,
+  "scenario": 29,
+  "title": {
+    "zh": "海岛 · 日落神殿",
+    "en": "Sunset Isles · Sunset Temple"
+  }
+}

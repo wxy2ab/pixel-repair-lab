@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-31",
+  "game": "kingdom-towers",
+  "order": 31,
+  "scenario": 31,
+  "title": {
+    "zh": "海岛 · 海蚀石林",
+    "en": "Sunset Isles · Sea Stacks"
+  }
+}

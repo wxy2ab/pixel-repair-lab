@@ -18,7 +18,7 @@ const progressKeys = [
   /^(three-kingdoms):1:(?:free|\d+)$/,
   /^minigames:(jump)-best(?::\d+)?$/,
   /^minigames:(sky-runner):best(?::\d+)?$/,
-  /^minigames:(hero-towers):(?:heroes|tech|stars|cleared|medals)$/,
+  /^minigames:(hero-towers|kingdom-towers):(?:heroes|tech|stars|cleared|medals)$/,
   /^minigames:(horde-rush|kingdom-guardian):(?:records|battles)$/,
   /^(flying-dragon-legion):(?:honors:1|orders:\d+:(?:auto|manual|replay))$/,
   /^(cinderwatch):(?:upgrades|pass)$/,
@@ -26,7 +26,7 @@ const progressKeys = [
 ]
 const unprefixedKeys = [
   /^(cinderwatch)\.best$/,
-  /^(hero-towers):beacons:achievements$/,
+  /^(hero-towers|kingdom-towers):beacons:achievements$/,
   /^(mistvale):station:v1:\d+(?::recovery)?$/,
 ]
 

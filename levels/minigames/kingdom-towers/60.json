@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-60",
+  "game": "kingdom-towers",
+  "order": 60,
+  "scenario": 60,
+  "title": {
+    "zh": "妖狐 · 狐冢",
+    "en": "Foxfire Maples · Fox Barrow"
+  }
+}

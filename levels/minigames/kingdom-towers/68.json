@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-68",
+  "game": "kingdom-towers",
+  "order": 68,
+  "scenario": 68,
+  "title": {
+    "zh": "世界之树 · 古树之心",
+    "en": "World Tree · Elder Heart"
+  }
+}

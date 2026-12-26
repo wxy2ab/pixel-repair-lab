@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-23",
+  "game": "kingdom-towers",
+  "order": 23,
+  "scenario": 23,
+  "title": {
+    "zh": "巨龟 · 腐木栈桥",
+    "en": "Turtle Lake · Rotplank Pier"
+  }
+}

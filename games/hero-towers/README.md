@@ -100,6 +100,8 @@
 
 ## 源码与检查
 
+- 页面和规则与[王国塔防](../kingdom-towers/README.md)共用，画面各画各的。[Game.tsx](Game.tsx) 是页面外壳，[edition.ts](edition.ts) 列出两个游戏不一样的部分，[main.tsx](main.tsx) 填上英雄塔防的标题、插画、战场和图鉴模型。[BattleScreen.tsx](../../src/web/minigames/hero-towers/BattleScreen.tsx) 是战斗界面，通过 [battleView.ts](../../src/web/minigames/hero-towers/battleView.ts) 的接口接上 [HeroTowers.tsx](../../src/web/minigames/hero-towers/HeroTowers.tsx) 给出的 Three.js 画面。改动规则、页面或战斗界面后，两个游戏都要跑一遍。
+- 进度、奖励和设置存在浏览器里，键名都经过 [realm.ts](../../src/web/minigames/hero-towers/realm.ts) 的 `mine()`，王国塔防在里面用自己的前缀，两边互不影响。新增要保存的内容时也这样写。
 - 运行 `node --import tsx scripts/bench-hero-towers.ts 2 8 both` 对比 18 种四级塔和 55 条满技能专精。脚本按同一塔位和相同预算分别测量六种敌人，输出击杀率、每千金有效伤害、实际削血百分比与延误秒数。直道数据适合定位异常，最终以主线和任务回放核对。
 - 调整英雄外形、成长装备或排列后，运行 `node scripts/build-hero-towers-portraits.mjs` 生成[英雄头像图集](../../src/web/minigames/hero-towers/portraits.webp)和[克星头像图集](../../src/web/minigames/hero-towers/rivals.webp)。末尾加 `tricks` 只重做[新兵头像图集](../../src/web/minigames/hero-towers/tricks.webp)。
 - [rivals.ts](../../src/web/minigames/hero-towers/rivals.ts) 写明每种克星的数值、图鉴和克制关系，[rivalArts.ts](../../src/web/minigames/hero-towers/rivalArts.ts) 是它们的本事，[rivalWaves.ts](../../src/web/minigames/hero-towers/rivalWaves.ts) 安排每关的军团和军师。`node --import tsx scripts/hero-towers-counters.ts` 实测每种塔对每种克星的效果。

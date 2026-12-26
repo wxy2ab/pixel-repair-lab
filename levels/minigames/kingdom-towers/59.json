@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-59",
+  "game": "kingdom-towers",
+  "order": 59,
+  "scenario": 59,
+  "title": {
+    "zh": "妖狐 · 狐火回廊",
+    "en": "Foxfire Maples · Foxfire Arcade"
+  }
+}

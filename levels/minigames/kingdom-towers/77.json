@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-77",
+  "game": "kingdom-towers",
+  "order": 77,
+  "scenario": 77,
+  "title": {
+    "zh": "魔巢 · 鸦啼废塔",
+    "en": "Demon's Lair · Crowcall Ruin"
+  }
+}

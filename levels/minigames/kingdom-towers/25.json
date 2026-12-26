@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-25",
+  "game": "kingdom-towers",
+  "order": 25,
+  "scenario": 25,
+  "title": {
+    "zh": "雪地 · 雪松营地",
+    "en": "Frostfields · Cedar Camp"
+  }
+}

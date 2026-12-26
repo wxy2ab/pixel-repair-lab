@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-80",
+  "game": "kingdom-towers",
+  "order": 80,
+  "scenario": 80,
+  "title": {
+    "zh": "魔巢 · 魔王王座",
+    "en": "Demon's Lair · Demon Throne"
+  }
+}

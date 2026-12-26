@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-48",
+  "game": "kingdom-towers",
+  "order": 48,
+  "scenario": 48,
+  "title": {
+    "zh": "凤凰 · 炎凤之巢",
+    "en": "Phoenix Peak · Phoenix Nest"
+  }
+}

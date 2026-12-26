@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-44",
+  "game": "kingdom-towers",
+  "order": 44,
+  "scenario": 44,
+  "title": {
+    "zh": "熔岩 · 锻炉之门",
+    "en": "Emberforge · Forge Gate"
+  }
+}

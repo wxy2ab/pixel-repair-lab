@@ -1,11 +1,31 @@
 import { build } from 'esbuild'
-import { readFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { readdir, readFile } from 'node:fs/promises'
+import { basename, dirname, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
 /** The games drawn with Babylon.js. */
-const folders = ['games/flying-dragon-legion', 'games/interstellar-defense', 'games/kingdom-guardian']
+const folders = ['games/flying-dragon-legion', 'games/interstellar-defense', 'games/kingdom-guardian', 'games/kingdom-towers']
 const entry = '<script type="module" src="./main.tsx"></script>'
+
+/** Vite's `import.meta.glob`, as far as these pages use it: eager, one export, a star only in the name of the file. */
+async function globbed(path: string) {
+  const text = await readFile(path, 'utf8'), heads: string[] = []
+  if (!text.includes('import.meta.glob')) return
+  const calls = [...text.matchAll(/import\.meta\.glob(?:<[^(]*>)?\(([^()]*)\)/g)]
+  let contents = text
+  for (const [call, args] of calls) {
+    const [wanted, { query = '' }] = new Function('return [' + args + ']')() as [string | string[], { query?: string }], found: string[] = []
+    for (const pattern of [wanted].flat()) {
+      const folder = dirname(pattern), name = new RegExp('^' + basename(pattern).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace('*', '.*') + '$')
+      for (const file of await readdir(resolve(dirname(path), folder)).catch(() => [])) if (name.test(file)) {
+        heads.push(`import found${heads.length} from ${JSON.stringify(folder + '/' + file + query)}`)
+        found.push(JSON.stringify(folder + '/' + file) + ': found' + (heads.length - 1))
+      }
+    }
+    contents = contents.replace(call, () => '({' + found.join() + '})')
+  }
+  return heads.join('\n') + '\n' + contents
+}
 
 /** A cold browser otherwise fans out into hundreds of Babylon modules, especially WGSL chunks.
  * Only the game iframes need this build. Keep the rest of Vite and its HMR graph untouched. */
@@ -17,12 +37,17 @@ async function developmentPage(root: string, folder: string) {
       entryPoints: [resolve(path, 'main.tsx')], platform: 'browser', target: 'es2022',
       format: 'iife', bundle: true, write: false, outdir: path, minify: true,
       define: { 'process.env.NODE_ENV': '"development"' },
+      loader: { '.webp': 'dataurl', '.svg': 'dataurl', '.mp3': 'dataurl' },
       plugins: [{
         name: 'local-babylon-assets',
         setup(api) {
           api.onResolve({filter: /\?url$/}, async args => {
             const file = await api.resolve(args.path.slice(0,-4), { resolveDir: args.resolveDir, kind: 'import-statement' })
             return file.errors.length ? {errors:file.errors} : { path: file.path, namespace: 'inline' }
+          })
+          api.onLoad({filter: /[\\/](?:src|games)[\\/].*\.tsx?$/, namespace: 'file'}, async ({path}) => {
+            const contents = await globbed(path)
+            return contents === undefined ? undefined : { contents, loader: path.endsWith('x') ? 'tsx' : 'ts' }
           })
           api.onLoad({filter: /.*/, namespace: 'inline'}, async args => ({ contents: await readFile(args.path), loader: 'dataurl' }))
           // A worker travels inside the page, as it does in the offline edition.

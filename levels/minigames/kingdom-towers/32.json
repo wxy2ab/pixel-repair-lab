@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-32",
+  "game": "kingdom-towers",
+  "order": 32,
+  "scenario": 32,
+  "title": {
+    "zh": "海岛 · 沉没方尖碑",
+    "en": "Sunset Isles · Sunken Obelisk"
+  }
+}
