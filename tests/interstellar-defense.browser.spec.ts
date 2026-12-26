@@ -603,7 +603,7 @@ test('all progress travels as one text, and comes back whole', async ({ page }) 
   await saves.locator('textarea').fill(text)
   await expect(saves.locator('.fl-parcel')).toContainText('★ 46')
   await saves.getByRole('button', { name: '合并' }).click()
-  await expect.poll(() => page.evaluate(name => Object.keys(JSON.parse(localStorage.getItem(name)!).levels).length, key)).toBe(23)
+  await expect.poll(() => page.evaluate(name => Object.keys(JSON.parse(localStorage.getItem(name)!).levels ?? {}).length, key)).toBe(23)
   expect(errors).toEqual([])
 })
 
