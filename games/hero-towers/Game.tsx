@@ -20,7 +20,7 @@ import { Emblem } from './Emblem'
 import { Hall, Trophy } from './Hall'
 import { BossBook, BookSeal } from './BossBook'
 import { BOSS_ENTRIES } from '../../src/web/minigames/hero-towers/bossCodex'
-import { AudioButton, useEffects, useScore, warnBoss } from './sound'
+import { AudioButton, useEffects, warnBoss } from './sound'
 import { EditionContext, useEdition, type Edition, type Page } from './edition'
 import './game.css'
 
@@ -110,7 +110,7 @@ function Home({ zh, go, earned, seen }: { zh: boolean; go: (page: Page) => void;
 function Pages() {
   const [locale, setLocale] = useState(language)
   const zh = locale === 'zh'
-  const { name, oath, stages, Battle: Battlefield, Backdrop, Tools } = useEdition()
+  const { name, oath, stages, Battle: Battlefield, Backdrop, Tools, useScore } = useEdition()
   const [page, setPage] = useState<Page>(() => location.hash === '#bosses' ? 'bosses' : 'home')
   const fromMiniGames = new URLSearchParams(location.search).get('from') === 'minigames'
   const [journal, setJournal] = useState(() => reconcileJournal(campaignProof()))
@@ -128,7 +128,7 @@ function Pages() {
   const [last, setLast] = useState(false)
   useEffect(() => setLast(!!battle?.resume && battle.resume.wave >= battle.resume.waveCount), [battle])
   const onWave = useCallback((boss?: 1 | 2 | 3) => { if (boss) warnBoss(); setLast(boss === 3) }, [])
-  const music = useScore(battle && { late: (battle.level ?? 0) > LEVEL_COUNT / 2, last }, paused)
+  const music = useScore({ page, battle: battle && { late: (battle.level ?? 0) > LEVEL_COUNT / 2, last }, paused })
   const effects = useEffects(!!battle, paused)
   const musicButton = <AudioButton music zh={zh} control={music}/>
   useEffect(() => {

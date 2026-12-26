@@ -1,73 +1,15 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { gameSoundEnabled, subscribeChallengeSound, toggleChallengeSound } from '../../src/web/challengeSound'
-import oath from './art/oath.mp3'
-import siege from './art/siege.mp3'
 import horn from './art/horn.mp3'
-import { FINALE, LATE_SIEGE } from './art'
 import { mine } from '../../src/web/minigames/hero-towers/realm'
 
 const key = 'hero-towers:beacons:music'
 function musicEnabled() {
   try { return localStorage.getItem(mine(key)) !== 'off' } catch { return true }
 }
-
-/** Seconds by which the end of a track runs into its own beginning. Both files stop at full volume, so starting them
- * over with a cut would be heard every minute. */
-const OVERLAP = 2.4
-/** Two players take turns with one track. */
-function loopTrack(src: string) {
-  const decks = [new Audio(src), new Audio(src)]
-  decks[1].preload = 'none'
-  let on = 0, level = 0
-  const start = (deck: HTMLAudioElement) => void deck.play().catch(() => {})
-  const mix = () => {
-    const now = decks[on], next = decks[1 - on]
-    // The length is unknown until the file has loaded; then nothing fades yet.
-    const left = now.duration - now.currentTime, part = left < OVERLAP ? 1 - left / OVERLAP : 0
-    if (part > 0 && next.paused && !now.paused) { next.currentTime = 0; start(next) }
-    now.volume = level * Math.cos(part * Math.PI / 2)
-    next.volume = level * Math.sin(part * Math.PI / 2)
-    if (now.ended) { on = 1 - on; if (next.paused) start(next) }
-  }
-  const clock = window.setInterval(mix, 50)
-  return {
-    set volume(v: number) { level = v; mix() },
-    play() { if (decks[on].paused) start(decks[on]) },
-    pause() { for (const deck of decks) deck.pause() },
-    stop() { window.clearInterval(clock); this.pause() },
-  }
-}
-
-/** What a battle asks of the music: whether it lies in the second half of the campaign, and whether its last wave is on. */
-export interface Stage { late: boolean; last: boolean }
-
-// Keep the current track playing across menu changes. Browsers can require a real input to start audio.
-export function useScore(battle: Stage | null, paused: boolean) {
+/** Whether the player wants music. The browser remembers it for each of the two games. */
+export function useMusicSwitch() {
   const [enabled, setEnabled] = useState(musicEnabled)
-  const playing = !!battle, src = !battle ? oath : (battle.last && FINALE) || (battle.late && LATE_SIEGE) || siege
-  const player = useRef<ReturnType<typeof loopTrack> | null>(null)
-  useEffect(() => {
-    if (!enabled) return
-    const music = loopTrack(src)
-    player.current = music
-    music.volume = playing ? .42 : .32
-    const play = () => { if (!document.hidden) music.play() }
-    const visibility = () => document.hidden ? music.pause() : play()
-    play()
-    document.addEventListener('visibilitychange', visibility)
-    window.addEventListener('click', play, true)
-    window.addEventListener('keydown', play, true)
-    return () => {
-      player.current = null
-      music.stop()
-      document.removeEventListener('visibilitychange', visibility)
-      window.removeEventListener('click', play, true)
-      window.removeEventListener('keydown', play, true)
-    }
-  }, [src, enabled, playing])
-  useEffect(() => {
-    if (player.current) player.current.volume = paused ? .12 : playing ? .42 : .32
-  }, [paused, playing, enabled])
   const toggle = () => {
     try { localStorage.setItem(mine(key), enabled ? 'off' : 'on') } catch { /* Session only. */ }
     setEnabled(!enabled)
