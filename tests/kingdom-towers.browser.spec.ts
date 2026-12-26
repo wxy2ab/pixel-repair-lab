@@ -88,10 +88,11 @@ test('a victory opens the next stage and counts for this game alone', async ({ p
   expect(await won('hero-towers')).toBeNull()
 })
 
-/** Level 1 seconds before its first boss marches out. */
+/** Level 1 just before its first boss marches out. Without a graphics card a busy computer needs a minute for three seconds of battle, so
+ * there is less than half a second to go. */
 function beforeBoss() {
   const engine = new CheckpointEngine(getLevel(1, 'easy')), bot = new Bot(engine)
-  for (let i = 0; i < 18000 && !(engine.wave === 4 && engine.nextWaveT > 0 && engine.nextWaveT < 3); i++) { bot.think(STEP); engine.step(); engine.drainEvents() }
+  for (let i = 0; i < 18000 && !(engine.wave === 4 && engine.nextWaveT > 0 && engine.nextWaveT < .4); i++) { bot.think(STEP); engine.step(); engine.drainEvents() }
   expect(engine.wave).toBe(4)
   return saveCheckpoint(engine)
 }
@@ -117,6 +118,7 @@ function listen() {
 }
 
 test('pages and battles have music of their own, and whoever switches it off is left in peace', async ({ page }) => {
+  test.slow()
   await page.setViewportSize({ width: 960, height: 600 })
   await page.addInitScript(listen)
   await page.goto(url)
