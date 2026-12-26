@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-56",
+  "game": "kingdom-towers",
+  "order": 56,
+  "scenario": 56,
+  "title": {
+    "zh": "魔法屋 · 塔底魔核",
+    "en": "Wizard's Spire · Spire Core"
+  }
+}

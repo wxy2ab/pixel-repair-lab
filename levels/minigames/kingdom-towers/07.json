@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-07",
+  "game": "kingdom-towers",
+  "order": 7,
+  "scenario": 7,
+  "title": {
+    "zh": "森林 · 狐狸丘",
+    "en": "Greenwood · Foxhill"
+  }
+}

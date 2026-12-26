@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-27",
+  "game": "kingdom-towers",
+  "order": 27,
+  "scenario": 27,
+  "title": {
+    "zh": "雪地 · 极光平原",
+    "en": "Frostfields · Aurora Flats"
+  }
+}

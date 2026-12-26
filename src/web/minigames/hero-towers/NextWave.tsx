@@ -10,6 +10,7 @@ import { RivalNotice } from './RivalPanels'
 import type { Engine } from './engine'
 import { GameIcon } from './icons'
 import type { WaveLook } from './outlook'
+import { mine } from './realm'
 import { T, THEME_TEXT } from './text'
 import { demandOf, fuses } from './threat'
 import type { Point, Text, TowerKind } from './types'
@@ -26,7 +27,7 @@ function readLayout(): Layout {
   // A phone has no room to spare: it starts folded.
   const folded = typeof matchMedia === 'function' && matchMedia('(max-width: 700px), (max-height: 460px)').matches
   try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
+    const saved = JSON.parse(localStorage.getItem(mine(key)) ?? 'null')
     const x = share(saved?.at?.x), z = share(saved?.at?.z)
     return { folded: typeof saved?.folded === 'boolean' ? saved.folded : folded, at: x === null || z === null ? null : { x, z } }
   } catch { return { folded, at: null } }
@@ -45,7 +46,7 @@ export function NextWave({ wave, locale, looks = [], onIntel, duels = false, act
   const change = (next: Layout, keep = true) => {
     latest.current = held = next
     setLayout(next)
-    if (keep) try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* Kept in `held`. */ }
+    if (keep) try { localStorage.setItem(mine(key), JSON.stringify(next)) } catch { /* Kept in `held`. */ }
   }
   /** Puts the panel's top left corner at a point of the window, as far as the game's edges allow. */
   const place = (left: number, top: number, keep: boolean) => {

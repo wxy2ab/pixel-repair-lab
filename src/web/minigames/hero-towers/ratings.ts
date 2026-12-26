@@ -1,13 +1,15 @@
 // What the player has won in the campaign, kept in the browser: the best rating of every level, the hardest difficulty it
 // was cleared on, and since the map shows it, the best rating on each difficulty.
 import { DIFFICULTY_ORDER, LEVEL_COUNT } from './levels'
+import { mine } from './realm'
 import type { Difficulty } from './types'
 
 const prefix = 'pixel-repair-lab:minigames:hero-towers:'
 const starsKey = prefix + 'stars', clearedKey = prefix + 'cleared', medalsKey = prefix + 'medals', difficultyKey = prefix + 'difficulty'
 const unsaved = new Map<string, unknown>()
 
-function read<V>(key: string, valid: (v: V) => boolean): Record<string, V> {
+function read<V>(name: string, valid: (v: V) => boolean): Record<string, V> {
+  const key = mine(name)
   const pending = unsaved.get(key) as Record<string, V> | undefined
   if (pending) return { ...pending }
   try {
@@ -16,7 +18,8 @@ function read<V>(key: string, valid: (v: V) => boolean): Record<string, V> {
       && Number(id) >= 1 && Number(id) <= LEVEL_COUNT && valid(v)))
   } catch { return {} }
 }
-function write(key: string, all: Record<string, unknown>) {
+function write(name: string, all: Record<string, unknown>) {
+  const key = mine(name)
   try {
     localStorage.setItem(key, JSON.stringify(all))
     unsaved.delete(key)
@@ -64,10 +67,10 @@ export const hardest = (medal: Medal | undefined): Difficulty | null => DIFFICUL
 
 export function readDifficulty(): Difficulty {
   try {
-    const value = localStorage.getItem(difficultyKey) as Difficulty | null
+    const value = localStorage.getItem(mine(difficultyKey)) as Difficulty | null
     return value && DIFFICULTY_ORDER.includes(value) ? value : 'normal'
   } catch { return 'normal' }
 }
 export function saveDifficulty(difficulty: Difficulty) {
-  try { localStorage.setItem(difficultyKey, difficulty) } catch { /* It still holds for this visit. */ }
+  try { localStorage.setItem(mine(difficultyKey), difficulty) } catch { /* It still holds for this visit. */ }
 }

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-06",
+  "game": "kingdom-towers",
+  "order": 6,
+  "scenario": 6,
+  "title": {
+    "zh": "森林 · 古橡林",
+    "en": "Greenwood · Elder Oaks"
+  }
+}

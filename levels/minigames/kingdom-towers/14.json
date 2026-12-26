@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-14",
+  "game": "kingdom-towers",
+  "order": 14,
+  "scenario": 14,
+  "title": {
+    "zh": "沙洲 · 绿洲之门",
+    "en": "Redsand Shoals · Oasis Gate"
+  }
+}

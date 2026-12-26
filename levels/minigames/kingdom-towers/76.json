@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-76",
+  "game": "kingdom-towers",
+  "order": 76,
+  "scenario": 76,
+  "title": {
+    "zh": "妖域 · 永夜大厅",
+    "en": "Shadow Realm · Evernight Hall"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-16",
+  "game": "kingdom-towers",
+  "order": 16,
+  "scenario": 16,
+  "title": {
+    "zh": "沙洲 · 赤砂峡谷",
+    "en": "Redsand Shoals · Redsand Gorge"
+  }
+}

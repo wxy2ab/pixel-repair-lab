@@ -1,0 +1,45 @@
+/* What Kingdom Towers changes on the pages it shares with Hero Towers. */
+.painting { overflow:hidden; background:#1a1f38 }
+.painting img,.painting canvas { position:absolute; inset:0; display:block; width:100%; height:100% }
+.painting img { object-fit:cover; object-position:66% 50% }
+.painting canvas { opacity:0; transition:opacity 1.1s ease-out }
+.painting[data-live] canvas { opacity:1 }
+/* The menu lies on the quiet side of the picture, and that side grows dark under it. */
+.game[data-page=home] .painting::after { content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg,#0a0f24d6,#0a0f24a8 24%,#0a0f2400 47%),linear-gradient(0deg,#0a0f2499,#0a0f2400 20%) }
+.kt-logo { display:block; width:112%; margin:0 -6% -1.5%; overflow:visible; filter:drop-shadow(0 .5vh .8vh #05081ab0) }
+/* On a tall page the name goes to the top and the menu to the bottom; the fight has the middle. */
+@media (max-aspect-ratio: 6/5) {
+  .game[data-page=home] .painting::after { background:linear-gradient(0deg,#0a0f24f2,#0a0f24c4 34%,#0a0f2400 52%),linear-gradient(180deg,#0a0f24b0,#0a0f2400 30%) }
+  .game[data-page=home] .title-block { display:flex; flex-direction:column; align-items:center; flex:1; padding-top:calc(max(3vh,env(safe-area-inset-top)) + 56px) }
+  .title-block h1 { width:100% }
+  .kt-logo { width:104%; margin-inline:-2% }
+  .title-block .subtitle { width:100%; margin:1vh 0 auto }
+  .title-block nav { margin:0 auto }
+}
+
+/* The codex and the fitting room are one real clearing, seen through a window in the page. */
+.kt-room { position:absolute; inset:0; overflow:hidden; display:grid; place-items:center }
+.kt-room .kt-surface { position:absolute; inset:0; width:100%; height:100%; max-height:none; opacity:0; transform:none; filter:none; touch-action:none; cursor:grab; transition:opacity .45s }
+.kt-room .kt-surface[data-live] { opacity:1 }
+.kt-room .kt-surface:active { cursor:grabbing }
+.kt-sorry { position:relative; padding:12px }
+.reward-stage:has(.kt-room) { min-height:min(430px,52vh) }
+.reward-stage:has(.kt-room)::after { content:none }
+.reward-stage .kt-room { z-index:0 }
+.reward-stage .reward-controls,.reward-stage .reward-drag { z-index:1; text-shadow:0 1px 3px #000a }
+.codex-stage:has(.kt-room) { border-block:1px solid #cda96455 }
+.tile-display i { background-image:url(./art/wardrobe.webp) }
+/* The hues of the bosses' elements, a little quieter than in the old codex. */
+.codex-list .codex-entry i { filter:saturate(.55) brightness(1.05) }
+
+/* How finely the kingdom is drawn. */
+.kt-picture { position:relative }
+.kt-pictures { position:absolute; z-index:5; top:calc(100% + 8px); right:0; display:grid; gap:4px; width:max-content; min-width:210px; max-width:min(300px,calc(100vw - 28px)); padding:10px; text-align:left }
+.kt-pictures button { display:grid; gap:1px; padding:7px 11px; border:1px solid transparent; border-radius:8px; background:none; color:#f0e6cc; font:inherit; text-align:left; cursor:pointer }
+.kt-pictures button:hover,.kt-pictures button:focus-visible { background:#ffffff14 }
+.kt-pictures button[aria-pressed=true] { border-color:#d9b064; background:#d9b06424 }
+.kt-pictures b { font-size:15px }
+.kt-pictures small { font-size:12.5px; color:#c3c6d6 }
+.kt-pictures p { margin:5px 11px 2px; font-size:12px; color:#a9aec4 }
+@media (max-height: 420px) { .kt-pictures { grid-template-columns:1fr 1fr; width:min(430px,calc(100vw - 28px)); max-width:none } .kt-pictures p { grid-column:1/-1 } }

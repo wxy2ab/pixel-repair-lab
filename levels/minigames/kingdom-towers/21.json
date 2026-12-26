@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-21",
+  "game": "kingdom-towers",
+  "order": 21,
+  "scenario": 21,
+  "title": {
+    "zh": "巨龟 · 芦苇浅滩",
+    "en": "Turtle Lake · Reed Shallows"
+  }
+}

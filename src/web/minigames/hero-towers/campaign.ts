@@ -3,13 +3,14 @@ import type { Engine } from './engine'
 import type { BotMode } from './bot'
 import { LEVEL_COUNT } from './levels'
 import { QUESTS } from './quests'
+import { mine } from './realm'
 
 export type AutoMode = 'off' | BotMode
 export const AUTO_CYCLE: AutoMode[] = ['off', 'all', 'towers', 'hero']
 export type Mode = 'story' | 'endless' | 'quest'
 export type Slot = { battle: Checkpoint; at: number; auto: AutoMode }
 const prefix = 'hero-towers:beacons:'
-const slotKey = (mode: Mode) => prefix + mode
+const slotKey = (mode: Mode) => mine(prefix + mode)
 const battleMode = (battle: Checkpoint): Mode => battle.questId ? 'quest' : battle.endless ? 'endless' : 'story'
 
 export function readSlot(mode: Mode): Slot | 'invalid' | null {
@@ -37,7 +38,7 @@ export function clearSlot(mode: Mode) {
 }
 
 export function endlessRecord(wave = 0) {
-  const key = prefix + 'record'
+  const key = mine(prefix + 'record')
   try {
     const best = Number(localStorage.getItem(key))
     if (Number.isSafeInteger(best) && best >= wave) return best
@@ -66,7 +67,7 @@ let pendingStars: Record<string, number> | undefined
 export function readQuestStars(): Record<string, number> {
   const best = { ...pendingStars }
   try {
-    const stored = JSON.parse(localStorage.getItem(questStarsKey) ?? '{}')
+    const stored = JSON.parse(localStorage.getItem(mine(questStarsKey)) ?? '{}')
     for (const { id } of QUESTS) {
       const stars = stored?.[id]
       if (validStars(stars) && stars > (best[id] ?? -1)) best[id] = stars
@@ -81,7 +82,7 @@ export function saveQuestStars(id: string, stars: number): void {
   if (!pendingStars && stars <= (best[id] ?? -1)) return
   best[id] = Math.max(stars, best[id] ?? -1)
   try {
-    localStorage.setItem(questStarsKey, JSON.stringify(best))
+    localStorage.setItem(mine(questStarsKey), JSON.stringify(best))
     pendingStars = undefined
   } catch { pendingStars = best }
 }

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-43",
+  "game": "kingdom-towers",
+  "order": 43,
+  "scenario": 43,
+  "title": {
+    "zh": "熔岩 · 黑曜石矿",
+    "en": "Emberforge · Obsidian Mine"
+  }
+}

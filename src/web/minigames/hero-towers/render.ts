@@ -4,7 +4,8 @@ import * as THREE from 'three'
 import { ENEMIES } from './enemies'
 import { ELEMENT_COLORS, samplePath, type Enemy, type Engine, type GameEvent, type PadState, type Projectile, type Tower } from './engine'
 import { ActSigns, type ActEvent } from './actSigns'
-import { AimView, type AimShape } from './aimView'
+import { AimView } from './aimView'
+import type { BattleView, Pick, Selection } from './battleView'
 import { AirDrops } from './airdrop'
 import { Ambience } from './ambience'
 import { lordAction, lordForm, lordMatrix } from './lordRig'
@@ -26,7 +27,8 @@ import { HERO_SKILLS } from './hero'
 import { laid } from './laid'
 import { distanceToPaths, PAD_RADIUS, ROAD_HALF } from './maps'
 import { fallbackGeometry, ModelLibrary, type Shapes } from './models'
-import { BossEntrance, Footprints, HeroStride, strangeTree } from './motion'
+import { BossEntrance, Footprints, HeroStride } from './motion'
+import { strangeTree } from './orchard'
 import { equippedRewards, type Reward } from './rewards'
 import { planRoads, type RoadLayout } from './roads'
 import { RoadView } from './roadview'
@@ -157,29 +159,7 @@ interface LastUnit {
 }
 interface UnitGhost { model: string; x: number; z: number; heading: number; scale: number; tint?: string; t: number }
 
-export interface Pick {
-  ground: Point | null
-  castle: boolean
-  pad: number
-  tower: Tower | null
-  hero: boolean
-  enemy: number
-  /** A tree, rock or crystal the hero can harvest, or -1. */
-  node: number
-  /** A place of the map's wonder, or -1. */
-  wonder: number
-}
-export interface Selection {
-  pad?: number
-  tower?: Tower | null
-  range?: { x: number; z: number; r: number; color?: string } | null
-  rally?: Point | null
-  cursor?: AimShape | null
-  /** A place of the map's wonder and the act whose reach to show; the first one that has any when left out. */
-  wonder?: { spot: number; act?: number } | null
-}
-
-export class HeroTowersRenderer {
+export class HeroTowersRenderer implements BattleView {
   readonly renderer: THREE.WebGLRenderer
   readonly scene = new THREE.Scene()
   readonly camera = new THREE.PerspectiveCamera(42, 1, .5, 220)

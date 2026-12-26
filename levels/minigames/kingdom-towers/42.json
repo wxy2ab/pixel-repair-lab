@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-42",
+  "game": "kingdom-towers",
+  "order": 42,
+  "scenario": 42,
+  "title": {
+    "zh": "熔岩 · 熔岩桥",
+    "en": "Emberforge · Lava Bridge"
+  }
+}

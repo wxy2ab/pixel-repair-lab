@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-62",
+  "game": "kingdom-towers",
+  "order": 62,
+  "scenario": 62,
+  "title": {
+    "zh": "海怪 · 避雷尖塔",
+    "en": "Kraken Strait · Rodspire"
+  }
+}

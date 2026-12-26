@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-64",
+  "game": "kingdom-towers",
+  "order": 64,
+  "scenario": 64,
+  "title": {
+    "zh": "海怪 · 怒涛之巅",
+    "en": "Kraken Strait · Wavebreak Summit"
+  }
+}

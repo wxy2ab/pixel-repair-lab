@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-39",
+  "game": "kingdom-towers",
+  "order": 39,
+  "scenario": 39,
+  "title": {
+    "zh": "地下 · 哥布林营地",
+    "en": "Crystal Deeps · Goblin Camp"
+  }
+}

@@ -10,7 +10,7 @@ test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-s
 
 const tables = ['doudizhu', 'guandan', 'shuangkou', 'big-two', 'tractor']
 const games = ['1024', 'kenken', 'sudoku', 'minesweeper', 'crystal-cascade', 'gomoku', 'chess', 'xiangqi', 'go', 'halma', 'mistvale', 'jump',
-  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers', 'horde-rush', 'dragon-claw', 'flying-dragon-legion', 'star-claw', 'interstellar-defense', 'kingdom-guardian', 'firefly-glen',
+  ...tables, 'bridge', 'spider', 'three-kingdoms', 'freecell', 'holdem', 'glyph-garden', 'gate-legion', 'sky-runner', 'hero-towers', 'kingdom-towers', 'horde-rush', 'dragon-claw', 'flying-dragon-legion', 'star-claw', 'interstellar-defense', 'kingdom-guardian', 'firefly-glen',
   ...openGameShelf.map(game => game.id)]
 
 async function touchGame(page: Page, game: string, screen: Locator) {
@@ -80,6 +80,12 @@ async function touchGame(page: Page, game: string, screen: Locator) {
     const whirlwind = screen.getByRole('button', { name: /^旋风斩/ })
     await whirlwind.tap()
     await expect(whirlwind).toHaveAttribute('data-cooling', 'true')
+  } else if (game === 'kingdom-towers') {
+    const battle = screen.frameLocator('iframe')
+    await battle.getByRole('button', { name: '开始布防' }).tap({ timeout: 45_000 })
+    const whirlwind = battle.getByRole('button', { name: /^旋风斩/ })
+    await whirlwind.tap()
+    await expect(whirlwind).toHaveAttribute('data-cooling', 'true', { timeout: 30_000 })
   } else if (game === 'horde-rush') {
     await screen.getByRole('button', { name: '开战' }).tap()
     const tower = screen.locator('[data-ware=arrow]')

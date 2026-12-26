@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-22",
+  "game": "kingdom-towers",
+  "order": 22,
+  "scenario": 22,
+  "title": {
+    "zh": "巨龟 · 鳄鱼渡",
+    "en": "Turtle Lake · Gator Crossing"
+  }
+}

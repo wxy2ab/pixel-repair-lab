@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-05",
+  "game": "kingdom-towers",
+  "order": 5,
+  "scenario": 5,
+  "title": {
+    "zh": "森林 · 溪谷磨坊",
+    "en": "Greenwood · Brookmill"
+  }
+}

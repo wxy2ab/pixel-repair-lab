@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-11",
+  "game": "kingdom-towers",
+  "order": 11,
+  "scenario": 11,
+  "title": {
+    "zh": "大山 · 狂风栈道",
+    "en": "High Pass · Galeway"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-75",
+  "game": "kingdom-towers",
+  "order": 75,
+  "scenario": 75,
+  "title": {
+    "zh": "妖域 · 尖塔之桥",
+    "en": "Shadow Realm · Spire Bridge"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-24",
+  "game": "kingdom-towers",
+  "order": 24,
+  "scenario": 24,
+  "title": {
+    "zh": "巨龟 · 龟背湖心",
+    "en": "Turtle Lake · Turtleback Hollow"
+  }
+}

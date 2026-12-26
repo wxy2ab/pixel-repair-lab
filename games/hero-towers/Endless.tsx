@@ -6,7 +6,7 @@ import { DIFFICULTIES, DIFFICULTY_ORDER } from '../../src/web/minigames/hero-tow
 import type { Difficulty, MapDef } from '../../src/web/minigames/hero-towers/types'
 import { GameIcon } from '../../src/web/minigames/hero-towers/icons'
 import { WonderLine, wonderOf } from '../../src/web/minigames/hero-towers/WonderPanel'
-import { readTech } from '../../src/web/minigames/hero-towers/HeroTowers'
+import { readTech } from '../../src/web/minigames/hero-towers/BattleScreen'
 import { techGold, techLives } from '../../src/web/minigames/hero-towers/tech'
 
 export const roll = () => 100000 + Math.floor(Math.random() * 900000)

@@ -1,6 +1,7 @@
 import { readJournal, type Journal } from './achievements'
 import { AURAS, KILLS } from './finisherCatalog'
 import type { FounderId, HeroId } from './hero'
+import { mine } from './realm'
 import { tx, type Text, type TowerKind } from './types'
 
 export type RewardKind = 'hero' | 'tower' | 'castle' | 'kill' | 'aura'
@@ -146,7 +147,7 @@ let temporary: Wardrobe | undefined
 
 export function readWardrobe(journal: Journal = readJournal()): Wardrobe {
   let raw = temporary
-  try { raw ??= JSON.parse(localStorage.getItem(WARDROBE_KEY) ?? 'null') } catch { /* Leave the original record alone until a player changes an outfit. */ }
+  try { raw ??= JSON.parse(localStorage.getItem(mine(WARDROBE_KEY)) ?? 'null') } catch { /* Leave the original record alone until a player changes an outfit. */ }
   const valid = (id: string) => REWARD_BY_ID.has(id) && Object.hasOwn(journal.unlocked, id)
   const claimed = new Set<string>(Array.isArray(raw?.claimed) ? raw.claimed.filter(valid) : [])
   const equipped = new Map<string, string>()
@@ -172,7 +173,7 @@ export function changeWardrobe(action: 'claim' | 'claim-all' | 'equip' | 'unequi
     }
   }
   try {
-    localStorage.setItem(WARDROBE_KEY, JSON.stringify(state))
+    localStorage.setItem(mine(WARDROBE_KEY), JSON.stringify(state))
     temporary = undefined
   } catch { temporary = state }
   return {state, saved:!temporary}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-18",
+  "game": "kingdom-towers",
+  "order": 18,
+  "scenario": 18,
+  "title": {
+    "zh": "城市 · 集市广场",
+    "en": "Royal City · Market Square"
+  }
+}

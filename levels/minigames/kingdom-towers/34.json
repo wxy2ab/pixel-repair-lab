@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-34",
+  "game": "kingdom-towers",
+  "order": 34,
+  "scenario": 34,
+  "title": {
+    "zh": "海盗船 · 海盗码头",
+    "en": "Skull Cove · Pirate Docks"
+  }
+}

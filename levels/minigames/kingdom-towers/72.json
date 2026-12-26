@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-72",
+  "game": "kingdom-towers",
+  "order": 72,
+  "scenario": 72,
+  "title": {
+    "zh": "巨龙 · 龙焰熔炉",
+    "en": "Dragon Ridge · Dragonfire Furnace"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-47",
+  "game": "kingdom-towers",
+  "order": 47,
+  "scenario": 47,
+  "title": {
+    "zh": "凤凰 · 熔金河",
+    "en": "Phoenix Peak · Molten River"
+  }
+}

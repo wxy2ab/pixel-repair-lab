@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-12",
+  "game": "kingdom-towers",
+  "order": 12,
+  "scenario": 12,
+  "title": {
+    "zh": "大山 · 雪崩山脊",
+    "en": "High Pass · Avalanche Ridge"
+  }
+}

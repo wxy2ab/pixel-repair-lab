@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-69",
+  "game": "kingdom-towers",
+  "order": 69,
+  "scenario": 69,
+  "title": {
+    "zh": "巨龙 · 龙骨岭",
+    "en": "Dragon Ridge · Dragonbone Ridge"
+  }
+}

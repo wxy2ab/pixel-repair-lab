@@ -103,6 +103,10 @@ const wing = new PartBatch(S => addSculpt(S, 'frostmoth', 'wing',
 
 源文件在 [hero-towers](hero-towers/)，输出到 [sculpts.generated.json](../src/web/minigames/hero-towers/sculpts.generated.json)。[render.ts](../src/web/minigames/hero-towers/render.ts) 按关节名取用部件，正面朝 -Y 的模型在场景里朝向 +Z。防御塔分成 `base`、`trim`、`tier2` 至 `tier4` 和 `master`，等级越高显示的关节越多，`trim` 按专精颜色重新着色。会转动的塔另有 `head`，枢轴高度与 [towers.ts](../src/web/minigames/hero-towers/towers.ts) 的 `headHeight` 一致。飞行敌人拆成 `body` 和 `wing`，左翼由右翼镜像，挂点在 `WING_MOUNT`。各类模型的尺寸、调色板和关节表见 [英雄塔防模型约定](hero-towers/README.md)。
 
+### 王国塔防
+
+模型全部由 [art](../src/web/minigames/kingdom-towers/art/) 里的代码生成，不经过本目录，也不用运行 `models:build`。[smith.ts](../src/web/minigames/kingdom-towers/art/smith.ts) 提供基本形体，[families.ts](../src/web/minigames/kingdom-towers/art/families.ts) 是总名单。修改时要守住的规则见[王国塔防的画面与状态](../MINIGAMES.md#王国塔防的画面与状态)。
+
 ### 酷跑塔防
 
 源文件在 [horde-rush](horde-rush/)，输出到 [sculpts.generated.json](../src/web/minigames/horde-rush/sculpts.generated.json)。单位成百上千地出现，[models.ts](../src/web/minigames/horde-rush/models.ts) 把一个模型的全部关节并成一份网格，关节的动作写在顶点着色器里，按关节名取用。法线按 62° 夹角平滑，低面数的模型看起来仍是圆的。建筑分成 `base`、`l2` 至 `l4`，第五级按发展方向加上 `a` 或 `b`。画风、面数上限和关节表见 [酷跑塔防模型约定](horde-rush/README.md)。

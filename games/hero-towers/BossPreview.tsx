@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import * as T from 'three'
-import type { Locale } from '../../src/shared/types'
 import { BOSSES } from '../../src/web/minigames/hero-towers/bosses'
 import { ASCEND_SECONDS, bossProfile, type BossDuel } from '../../src/web/minigames/hero-towers/bossDuels'
 import { BOSS_HUES } from '../../src/web/minigames/hero-towers/bossGlyphs'
@@ -11,18 +10,10 @@ import { lordForm, lordMatrix } from '../../src/web/minigames/hero-towers/lordRi
 import { ModelLibrary, type Shapes } from '../../src/web/minigames/hero-towers/models'
 import shapes from '../../src/web/minigames/hero-towers/sculpts.generated.json'
 import { BattleVfx } from '../../src/web/minigames/hero-towers/vfx'
+import type { BossAction, BossPreviewProps } from './edition'
 
-export type BossAction = 'idle' | 'attack' | 'cast' | 'transform'
-type Phase = 1 | 2
-interface Props {
-  kind: string
-  phase: Phase
-  action: BossAction
-  paused: boolean
-  overhead: boolean
-  locale: Locale
-  onPhase?: (phase: Phase) => void
-}
+type Props = BossPreviewProps
+type Phase = Props['phase']
 
 const smooth = (x: number) => T.MathUtils.smoothstep(x, 0, 1)
 const morphStart = 1.2

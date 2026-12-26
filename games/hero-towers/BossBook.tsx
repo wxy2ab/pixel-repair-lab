@@ -7,7 +7,7 @@ import { bossProfile, breakPercent, type BossSkill } from '../../src/web/minigam
 import { BOSS_HUES } from '../../src/web/minigames/hero-towers/bossGlyphs'
 import { CHAPTERS, chapterLevel } from '../../src/web/minigames/hero-towers/chapters'
 import { GameIcon } from '../../src/web/minigames/hero-towers/icons'
-import { BossPreview, type BossAction } from './BossPreview'
+import { useEdition, type BossAction } from './edition'
 import './boss-book.css'
 
 export function BookSeal() {
@@ -72,6 +72,7 @@ function Dossier({ entry, locale }: {entry: BossEntry; locale: Locale}) {
     setPhase(p)
     pause(false)
   }
+  const { BossPreview: Preview } = useEdition()
   return <div className="codex-open" style={{'--hue':BOSS_HUES[profile.aspect]} as CSSProperties}>
     <div className="codex-figure">
       <div className="codex-name">
@@ -83,7 +84,7 @@ function Dossier({ entry, locale }: {entry: BossEntry; locale: Locale}) {
         <button aria-pressed={active === 2} onClick={() => choose(2)}>Ⅱ　{profile.form[locale]}</button>
       </div>
       <div className="codex-stage">
-        <BossPreview kind={kind} phase={phase} action={action} paused={paused} overhead={overhead} locale={locale} onPhase={setShown}/>
+        <Preview kind={kind} phase={phase} action={action} paused={paused} overhead={overhead} locale={locale} onPhase={setShown}/>
         <div className="codex-camera">
           <button aria-label={paused ? (zh?'播放':'Play') : (zh?'暂停':'Pause')} onClick={() => pause(!paused)}>
             <GameIcon name={paused?'play':'pause'} size={18}/>

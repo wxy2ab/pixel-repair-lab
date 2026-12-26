@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-03",
+  "game": "kingdom-towers",
+  "order": 3,
+  "scenario": 3,
+  "title": {
+    "zh": "城郭 · 牧羊坡",
+    "en": "Border Town · Shepherd Slope"
+  }
+}

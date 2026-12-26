@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-01",
+  "game": "kingdom-towers",
+  "order": 1,
+  "scenario": 1,
+  "title": {
+    "zh": "城郭 · 风车渡口",
+    "en": "Border Town · Windmill Ford"
+  }
+}

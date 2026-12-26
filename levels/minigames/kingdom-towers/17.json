@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-kingdom-towers-17",
+  "game": "kingdom-towers",
+  "order": 17,
+  "scenario": 17,
+  "title": {
+    "zh": "城市 · 麦田十字",
+    "en": "Royal City · Wheatfield Cross"
+  }
+}
