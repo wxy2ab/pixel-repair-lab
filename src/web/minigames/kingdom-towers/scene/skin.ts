@@ -80,7 +80,8 @@ vec2 flatly(vec3 p, vec3 n) { vec3 a = abs(n); return a.y > a.x && a.y > a.z ? p
 vec4 courses(vec2 uv, float size, float seed) {
   vec2 g = uv / vec2(size, size * .52); float row = floor(g.y), wide = fwidth(g.x) + .001; g.x += .5 * mod(row, 2.) + hash(row + seed) * .3; vec2 id = vec2(floor(g.x), row), f = fract(g) - .5;
   vec2 d = abs(f) * vec2(1., .52), rim = vec2(.5, .26) - d; float near = min(rim.x, rim.y), joint = 1. - smoothstep(.02, .055 + wide * .7, near), much = clamp(1.3 - wide * 2.4, 0., 1.);
-  vec2 lean = rim.x < rim.y ? vec2(sign(f.x), 0) : vec2(0, sign(f.y)); return vec4(1. + (hash2(id + seed) - .5) * .3 * much, joint * much, lean * (1. - smoothstep(.02, .11, near)) * much);
+  // HLSL sign returns int. Float zeros keep ANGLE's vec2 overloads unambiguous on D3D11.
+  vec2 lean = rim.x < rim.y ? vec2(sign(f.x), 0.) : vec2(0., sign(f.y)); return vec4(1. + (hash2(id + seed) - .5) * .3 * much, joint * much, lean * (1. - smoothstep(.02, .11, near)) * much);
 }
 void main() {
   int kind = int(vLook.x + .5), side = int(vLook.z + .5), way = int(mod(vState.w, 8.) + .5); uint bits = uint(vState.y + .5); float gloss = vLook.y, open = vColor.a, seed = vLook.w, gone = vState.z, cut = floor(vState.w / 8.) / 1000., rise = vBody.w, metal = 0., thin = 0.;
