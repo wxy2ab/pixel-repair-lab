@@ -27,9 +27,9 @@ export interface Mesh { position: Float32Array; normal: Int8Array; color: Uint8A
 
 export class Forge {
   readonly p: number[] = []; readonly n: number[] = []; readonly c: number[] = []; readonly meta: number[] = []; readonly index: number[] = []
-  private bone = 0; private gate = 0; private flip = 1; private top = 0
+  protected bone = 0; protected gate = 0; protected flip = 1; protected top = 0
   /** Where the next piece goes: three columns of a turn, then the spot. */
-  private frame = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
+  protected frame = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
   /** 0 for the eye close by, 1 for the middle distance, 2 for far away. */
   constructor(readonly far: 0 | 1 | 2) {}
 
@@ -56,10 +56,10 @@ export class Forge {
   /** Small things nobody sees from afar. */
   fine(work: () => void) { if (this.far === 0) work(); return this }
   middle(work: () => void) { if (this.far < 2) work(); return this }
-  private round(n: number) { return this.far === 0 ? n : this.far === 1 ? Math.max(4, Math.min(9, Math.round(n * .5))) : Math.max(3, Math.min(6, Math.round(n * .34))) }
+  protected round(n: number) { return this.far === 0 ? n : this.far === 1 ? Math.max(4, Math.min(9, Math.round(n * .5))) : Math.max(3, Math.min(6, Math.round(n * .34))) }
 
   // ---- writing it down -----------------------------------------------------------------------
-  private emit(points: readonly Vec[], normals: readonly Vec[], triangles: readonly number[], { c, kind, gloss, to }: Paint, tint?: readonly number[]) {
+  protected emit(points: readonly Vec[], normals: readonly Vec[], triangles: readonly number[], { c, kind, gloss, to }: Paint, tint?: readonly number[]) {
     const f = this.frame, s = this.flip, first = this.p.length / 3
     if (this.far && kind !== TEAM) { let size = 0; for (let q = 0; q < 3; q++) { let a = Infinity, b = -Infinity; for (const v of points) { a = Math.min(a, v[q]); b = Math.max(b, v[q]) } size = Math.max(size, b - a) } if (size < SMALL[this.far]) return }
     let low = Infinity, high = -Infinity
@@ -74,7 +74,7 @@ export class Forge {
     for (let k = 0; k < triangles.length; k += 3) { const [a, b, d] = [triangles[k] + first, triangles[k + 1] + first, triangles[k + 2] + first]; if (s > 0) this.index.push(a, b, d); else this.index.push(a, d, b) }
   }
   /** Flat faces, each with an edge of its own. */
-  private facets(faces: readonly (readonly Vec[])[], look: Paint, shade?: (face: number) => number) {
+  protected facets(faces: readonly (readonly Vec[])[], look: Paint, shade?: (face: number) => number) {
     const points: Vec[] = [], normals: Vec[] = [], triangles: number[] = [], tint: number[] = []
     faces.forEach((face, k) => {
       const n = unit(cross(minus(face[1], face[0]), minus(face[2], face[0]))), at = points.length, t = shade?.(k) ?? 1
@@ -84,7 +84,7 @@ export class Forge {
     this.emit(points, normals, triangles, look, tint)
   }
   /** A net of points with rows and columns, smooth all over. Rows may close to a ring; a row that is there twice makes an edge. */
-  private net(rows: readonly (readonly Vec[])[], ring: boolean, look: Paint) {
+  protected net(rows: readonly (readonly Vec[])[], ring: boolean, look: Paint) {
     const many = rows[0].length, points = rows.flat(), sums = points.map(() => [0, 0, 0]), triangles: number[] = []
     for (let r = 1; r < rows.length; r++) for (let k = 0; k < (ring ? many : many - 1); k++) {
       const a = (r - 1) * many + k, b = (r - 1) * many + (k + 1) % many, d = r * many + k, e = r * many + (k + 1) % many

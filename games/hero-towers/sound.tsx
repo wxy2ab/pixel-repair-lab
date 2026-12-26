@@ -4,10 +4,11 @@ import oath from './art/oath.mp3'
 import siege from './art/siege.mp3'
 import horn from './art/horn.mp3'
 import { FINALE, LATE_SIEGE } from './art'
+import { mine } from '../../src/web/minigames/hero-towers/realm'
 
 const key = 'hero-towers:beacons:music'
 function musicEnabled() {
-  try { return localStorage.getItem(key) !== 'off' } catch { return true }
+  try { return localStorage.getItem(mine(key)) !== 'off' } catch { return true }
 }
 
 /** Seconds by which the end of a track runs into its own beginning. Both files stop at full volume, so starting them
@@ -68,7 +69,7 @@ export function useScore(battle: Stage | null, paused: boolean) {
     if (player.current) player.current.volume = paused ? .12 : playing ? .42 : .32
   }, [paused, playing, enabled])
   const toggle = () => {
-    try { localStorage.setItem(key, enabled ? 'off' : 'on') } catch { /* Session only. */ }
+    try { localStorage.setItem(mine(key), enabled ? 'off' : 'on') } catch { /* Session only. */ }
     setEnabled(!enabled)
   }
   return { enabled, toggle }

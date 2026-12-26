@@ -3,21 +3,9 @@
 // stands in front of it, it still shines through faintly.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { AimShape } from './battleView'
 import { laid } from './laid'
 
-export interface AimShape {
-  x: number; z: number; r: number; ok: boolean
-  /** A shot starts here and flies this far through the pointer, `r` wide to either side. */
-  line?: { x: number; z: number; len: number }
-  /** Golden instead of blue, for the skills that only this hero has. */
-  own?: boolean
-  /** Small circles where single things will lie. */
-  spots?: { x: number; z: number }[]
-  /** Chevrons along the road that something will run. */
-  way?: { x: number; z: number; heading: number }[]
-  /** A second circle, where whoever steps into the first one comes out. */
-  exit?: { x: number; z: number }
-}
 const OK = '#9ff2ff', OWN = '#ffdc7a', BAD = '#ff6a6a'
 /** Under the rim, so that it stands out on sand and snow as well. */
 const SHADE = '#0b2233'

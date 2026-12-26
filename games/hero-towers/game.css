@@ -7,8 +7,7 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline:3px 
 h1,h2,p { margin:0 }
 .game { position:relative; isolation:isolate; user-select:none; -webkit-tap-highlight-color:transparent }
 .painting,.screen,.embers,.shade { position:absolute; inset:0 }
-.painting { background: #13344b url(./art/keyart.webp) center 38% / cover no-repeat; z-index:-2 }
-@media (max-aspect-ratio:2/3) { .game .painting[data-portrait] { background-image:var(--portrait); background-position:center 12% } }
+.painting { background-color:#13344b; z-index:-2 }
 .game[data-page=home] .painting { animation:arrive .9s ease-out }
 .game:not([data-page=home]) .painting { filter:brightness(.45) blur(5px); transform:scale(1.04) }
 .game[data-page=intro] .painting,.game[data-page=ending] .painting { filter:brightness(.86) }

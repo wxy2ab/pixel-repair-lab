@@ -5,6 +5,7 @@ import type { Engine, GameEvent } from './engine'
 import type { Mode } from './campaign'
 import { LEVEL_COUNT, waveCount } from './levels'
 import { QUESTS } from './quests'
+import { mine } from './realm'
 import type { ResourceKind } from './types'
 
 export * from './achievementCatalog'
@@ -34,7 +35,7 @@ export function readJournal(): Journal {
   if (fallback) return structuredClone(fallback)
   const j = emptyJournal()
   try {
-    const raw = JSON.parse(localStorage.getItem(JOURNAL_KEY) ?? 'null') as Journal | null
+    const raw = JSON.parse(localStorage.getItem(mine(JOURNAL_KEY)) ?? 'null') as Journal | null
     if (!raw) return j
     for (const {id} of ACHIEVEMENTS) {
       const at = raw.unlocked?.[id]
@@ -56,7 +57,7 @@ export function readJournal(): Journal {
 
 function store(j: Journal) {
   try {
-    localStorage.setItem(JOURNAL_KEY, JSON.stringify(j))
+    localStorage.setItem(mine(JOURNAL_KEY), JSON.stringify(j))
     fallback = undefined
   } catch { fallback = j }
 }
