@@ -99,7 +99,7 @@ test('drills make a shield stronger and wider, for those on the field as well', 
 })
 test('guards who have learned it lock their shields, and a stampede breaks on them', () => {
   const charge = (rank: number) => {
-    const { battle, crowd, put, run } = field('causeway', [{ unit: 'aegis', rank }]), guards = [-1.8, -.6, .6, 1.8].map(dy => put('aegis', 0, -3, dy)), rhino = put('rhino', 1, 7)
+    const { crowd, put, run } = field('causeway', [{ unit: 'aegis', rank }]), guards = [-1.8, -.6, .6, 1.8].map(dy => put('aegis', 0, -3, dy)), rhino = put('rhino', 1, 7)
     for (const i of guards) { crowd.face[i] = 0; crowd.hp[i] = crowd.max[i] = 1e5 }
     crowd.readyAt[rhino] = 0; crowd.hp[rhino] = crowd.max[rhino] = 1e5
     let rushed = false, stunned = false, thrown = 0
@@ -154,6 +154,49 @@ test('the fallen stay for a while, are thrown about by blasts, and then make roo
   assert.ok(crowd.x[i] - from > 1, 'the blast carries it along')
   drift(8)
   assert.equal(crowd.alive[i], 0)
+})
+test('a flier that has been shot down goes up in flames once, however often its scrap is thrown about', () => {
+  for (const [unit, race] of [['wasp', 'swarm'], ['dart', 'dark']] as const) {
+    const { battle, crowd, put, drift } = field('causeway', [{ unit, rank: 3 }], ['human', race]), i = put(unit, 1, 0), crashed = battle.skills.crashed.bind(battle.skills)
+    let bursts = 0
+    battle.skills.crashed = j => { bursts++; crashed(j) }
+    crowd.rank[i] = 3; crowd.hp[i] = 0; crowd.bySide[i] = 0
+    drift(4)
+    assert.equal(bursts, 1, unit)
+    battle.crowd.index(); crowd.shove(i, 1, 0, 9, .6); assert.equal(crowd.act[i], FLY, unit + ' is thrown about like all the fallen'); drift(3)
+    assert.equal(bursts, 1, unit); assert.equal(crowd.alive[i], FALLEN); drift(6); assert.equal(crowd.alive[i], 0, unit + ' makes room')
+  }
+})
+test('whoever drives turns round on the spot when the way leads backwards', () => {
+  for (const unit of ['lynx', 'titan']) {
+    const { crowd, put, run, battle } = field(), i = put(unit, 0, 0), [ax, ay] = battle.field.ahead[0], back = Math.atan2(-ay, -ax), x = crowd.x[i], y = crowd.y[i]
+    crowd.heading[i] = crowd.face[i] = back
+    run(9)
+    assert.ok((crowd.x[i] - x) * ax + (crowd.y[i] - y) * ay > 4, `${unit} has come ${((crowd.x[i] - x) * ax + (crowd.y[i] - y) * ay).toFixed(1)} m`)
+  }
+})
+test('one can look across a chasm, but nobody walks over it', () => {
+  let chasms = 0
+  for (const map of ['causeway', 'crater', 'canopy', 'shards']) {
+    const { battle: { crowd, field: { rock } } } = field(map)
+    for (let y = 2; y < H - 2; y += 3) for (let x = 2; x < W - 12; x++) {
+      const row = Array.from({ length: 9 }, (_, k) => y * W + x + k)
+      if (rock[row[0]] || rock[row[8]] || !row.slice(2, 7).every(c => rock[c] && !crowd.wall[c]) || row.some(c => crowd.wall[c])) continue
+      chasms++
+      assert.ok(crowd.sees(x + .5, y + .5, x + 8.5, y + .5)); assert.ok(!crowd.walks(x + .5, y + .5, x + 8.5, y + .5))
+    }
+  }
+  assert.ok(chasms > 5, `${chasms} chasms`)
+})
+
+test('a free place promises what its taker gets, however strong it was before', () => {
+  for (const sky of [undefined, 'relics'] as const) {
+    const battle = new Battle({ map: 'crater', layout: 0, ...sky && { sky }, sides: [{ race: 'human', gold: 0, eco: 0 }, { race: 'swarm', gold: 0, eco: 0 }] }, 3), { contest } = battle, take = (contest as unknown as { capture(site: typeof contest.sites[number], side: Side): void }).capture.bind(contest)
+    for (const site of contest.sites) {
+      site.level = 3; const promised = contest.gives(site)
+      take(site, 0); assert.equal(contest.gives(site), promised, `${site.def.id} under the sky ${sky}`); assert.equal(site.level, sky === 'relics' ? 2 : 1)
+    }
+  }
 })
 test('a battle runs the same way twice, watched or not', () => {
   const play = (drawing: boolean) => {

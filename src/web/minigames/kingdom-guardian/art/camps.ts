@@ -1,6 +1,6 @@
 // The ten camps. All of one people, so all of timber, plaster and stone, but each with its own trade in the yard: dummies, butts,
 // a paddock, a crane, a rune ring, an eyrie. They look along +x, where their gate stands open and the soldiers come out.
-import type { Paint, Vec } from '../../interstellar-defense/art/forge'
+import type { Paint, Vec } from '../../kingdom-kit/forge'
 import {
   ASHLAR, balls, banner, barrel, battlement, BLACK, BLUE, BOARDS, BOB, brazier, BRASS, BROWN, cloth, cog, COPPER, crate, crown, DARK_BOARDS, DARK_OAK, door, drum, ember, flag, FLOAT, framed, gable, gem, glow,
   GOLD, GREEN, GREY, HAY, hipped, IRON, LIME, LINEN, MARBLE, type Mason, metal, OAK, OCHRE, palings, PALE_BOARDS, PALE_OAK, plain, PULSE, PUMP, RED, ROPE, rubble, sack, SPIN, spire, STEEL, stone, STRAW,

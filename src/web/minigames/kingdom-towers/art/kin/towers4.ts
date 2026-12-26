@@ -1,5 +1,5 @@
 // The elves' trees, the ring of elements, rockets and balloons.
-import { paint } from '../../../interstellar-defense/art/forge'
+import { paint } from '../../../kingdom-kit/forge'
 import { LEAF } from '../smith'
 import { BOMBER, ELF, PILOT, ROCKETEER, SAGE } from './towercrew'
 import { AHEAD, blend, coil, FACING, iron, kick, lancet, PI, prism, rope, shade, silver, soot, star, steel, sway, swell, tower, w, type Paint, type Point2, type Smith, type Vec } from './toweryard'

@@ -124,7 +124,7 @@ export class Commander {
   /** 1 while there is time for an investment to pay off, less towards the end. */
   private get outlook() { return Math.max(.15, Math.min(1, (this.end - this.battle.time) / 300)) }
   /** When the battle is over at the latest, more or less. */
-  private get end() { return Math.min(this.battle.config.hold ?? 900, this.battle.sky.burning + 120) }
+  private get end() { const { config: { hold, endless }, sky } = this.battle; return Math.min(hold ?? (endless ? Infinity : 900), sky.burning + 120) }
 
   /** The share of his crystals the other side leaves lying about: a third and more for somebody who takes his time, next to nothing for a quick player. */
   private get unused() { const { gold, stats: { spent } } = this.foe; return Math.max(.02, gold / (gold + spent + 1)) }
@@ -140,7 +140,8 @@ export class Commander {
       if (owner === side) friends += crowd.strength(i); else foes += crowd.strength(i)
     }
     // A radar tells what the enemy has every few seconds. Without one a general learns it from hearsay, once in a while.
-    if (own.report && own.report.at > this.knownAt) { this.mix = own.report.mix; this.knownAt = own.report.at }
+    if (own.expects) this.mix = own.expects
+    else if (own.report && own.report.at > this.knownAt) { this.mix = own.report.mix; this.knownAt = own.report.at }
     else if (battle.time > this.knownAt + 80 - this.wit * 35) { this.mix = look(battle, side, false).mix; this.knownAt = battle.time }
     this.pressed = foes > friends * .7 + 12 || own.power < foe.power * .5
   }
@@ -205,7 +206,7 @@ export class Commander {
     return (site.guard + site.force + home + site.press[1 - this.side] * .8 + site.turrets.reduce((sum, s) => sum + TURRET_WORTH * TURRET_POWER[s.level - 1] * (.3 + .7 * s.hp / s.max), 0)) * 1.45 * (1 + deep * 2) * (1 + sore * .4) + deep * 80 + sore * 15
   }
   private sites() {
-    const { battle, side, wit, own } = this, { contest, time } = battle
+    const { battle, side, wit } = this, { contest, time } = battle
     this.staff()
     const mine = contest.raids.filter(raid => raid.side === side)
     for (const raid of mine) {
@@ -321,11 +322,13 @@ export class Commander {
   private base(): Plan[] {
     const { battle, own, side, wit } = this, plans: Plan[] = [], { built } = this
     const camps = built.filter(s => s.kind === 'camp').length, towers = built.filter(s => s.kind === 'tower').length, level = own.core.level
+    // At a post where all camps share the hands there are, one more of them or a higher level sends nobody more once those are busy; only a larger core does.
+    const { pace } = battle.config.sides[side], use = pace && own.pace < pace * .97 ? .3 : 1
     // ---- the core pays for everything else
     const price = battle.upgradePrice(own.core)
     if (price !== null) {
       const gain = (CORE_INCOME[level] - CORE_INCOME[level - 1]) * own.mods.income * own.eco * COIN * this.outlook * (level < 4 ? 1.35 : 1.1)
-      plans.push({ price, gain: gain * (camps >= 1 + level * 1.4 ? 1.2 : .4) * (this.pressed ? .5 : 1) * (.45 + .55 * wit), run: () => this.did('upgrade', 'core', battle.upgrade(own.core), own.core.id) })
+      plans.push({ price, gain: gain * (camps >= 1 + level * 1.4 ? 1.2 : .4) * (this.pressed ? .5 : 1) * (.45 + .55 * wit) / use, run: () => this.did('upgrade', 'core', battle.upgrade(own.core), own.core.id) })
     }
     // ---- something new
     const studying = wit >= .2
@@ -333,7 +336,7 @@ export class Commander {
       if (battle.unlocked(side, def.id) !== null) continue
       const cost = battle.buildPrice(side, def)
       let gain = 0
-      if (def.kind === 'camp') gain = outputOf(def, 1) * this.fit(def) * (camps < 3 ? 1.7 : 1) * (built.some(s => s.def === def) ? 1 : NOVELTY)
+      if (def.kind === 'camp') gain = outputOf(def, 1) * this.fit(def) * (camps < 3 ? 1.7 : 1) * (built.some(s => s.def === def) ? use : NOVELTY)
       else if (def.kind === 'tower') {
         // A side that is pushed back gets more out of its towers: they aim better at whoever comes close.
         gain = this.fire(def) * (camps < 3 ? .25 : towers < camps * .6 ? 1 : .5) * (built.some(s => s.def === def) ? 1 : NOVELTY) * (this.pressed ? 1.25 : 1)
@@ -355,7 +358,7 @@ export class Commander {
     for (const s of built) {
       const def = s.def!, next = battle.upgradePrice(s)
       if (next !== null && level >= coreForLevel(s.level + 1)) {
-        const more = def.kind === 'camp' ? outputOf(def, s.level + 1) - outputOf(def, s.level) : this.fire(def) * (TOWER_POWER[s.level] - TOWER_POWER[s.level - 1])
+        const more = def.kind === 'camp' ? (outputOf(def, s.level + 1) - outputOf(def, s.level)) * use : this.fire(def) * (TOWER_POWER[s.level] - TOWER_POWER[s.level - 1])
         plans.push({ price: next, gain: Math.max(.2, more) * this.taste(def) * 1.1, run: () => this.did('upgrade', def.id, battle.upgrade(s), s.id) })
       }
       if (def.kind !== 'tower' && studying && !s.project) for (const project of battle.projects(s)) {

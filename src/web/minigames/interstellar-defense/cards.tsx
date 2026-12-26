@@ -1,24 +1,32 @@
-// The cards that lie over the field: the choices before a free battle, the word before a level, and what is said afterwards.
-import { useEffect, useMemo, useRef } from 'react'
+// The cards that lie over the field: the word before a task, and what is said afterwards.
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import type { Locale } from '../../../shared/types'
 import { Icon } from '../../icons'
-import { advice, heroes, verdictOf } from './after'
-import { BANDS } from './bands'
-import { raceById, RACES, unitById, UNITS } from './content'
+import { advice, heroes, reasonsOf } from './after'
+import type { Outcome } from './conclude'
+import { raceById, unitById, UNITS } from './content'
 import { hush, Pic, Role, say, type Desk } from './desk'
-import { buildGlyph, Glyph, klassGlyph, raceGlyph, skyGlyph } from './glyphs'
-import { GRADES, LESSONS, newcomers, scouted, TALES, WHOLE, type LevelSpec } from './levels'
+import { Endless } from './endless'
+import { buildGlyph, Glyph, klassGlyph, raceGlyph, skyGlyph, type GlyphName } from './glyphs'
+import { getLevel, GRADES, LESSONS, LEVEL_COUNT, newcomers, scouted, TALES, WHOLE, type LevelSpec } from './levels'
 import { BASE, H, halfOf, MAPS, sketch, W, type Point, type Theme } from './maps'
 import { face, faceOf, type Portraits } from './portraits'
-import type { FreeSetup, LevelRecord } from './save'
+import type { LevelRecord } from './save'
+import type { Session } from './session'
+import { Portrait } from './shell/codex/faces'
 import { siteById } from './sites'
 import { skyById } from './sky'
+import type { Line, Script } from './story/types'
+import { SHIFTS, WORDS } from './rota'
+import { Seal } from './shell/Rota'
+import { Lines } from './talk'
+import { FINALE, missionOf, taskOf, type Task } from './tasks'
 import { clock, count, folds } from './text'
-import type { RaceId, Side } from './types'
+import { t, type Side, type Text } from './types'
 
 const SOIL: Record<Theme, readonly [land: string, road: string]> = { ice: ['#3f5f80', '#8fb4cc'], grove: ['#33492c', '#7d8a54'], port: ['#363c46', '#868a90'], rift: ['#4b4672', '#6d6496'], reef: ['#27646a', '#439187'], dune: ['#6d4f43', '#a37d5d'] }
 /** The lie of the land in a few strokes: roads for the armies, trails, both cores and the places. */
-function Terrain({ map, layout }: { map: string; layout: number }) {
+export function Terrain({ map, layout }: { map: string; layout: number }) {
   const { theme, roads, trails, cores, spots, narrow } = useMemo(() => sketch(map, layout), [map, layout]), [land, road] = SOIL[theme]
   const line = (points: readonly Point[]) => points.map(([x, y], n) => `${n ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('')
   return <svg viewBox={`-6 -6 ${W + 12} ${H + 12}`} fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -29,39 +37,10 @@ function Terrain({ map, layout }: { map: string; layout: number }) {
     <g stroke="#0c1020" strokeWidth="2.5">{cores.map(([x, y], n) => <rect key={x} x={x - 9} y={y - 9} width="18" height="18" rx="4" fill={n ? '#ff5a4d' : '#4aa8ff'} />)}</g>
   </svg>
 }
-/** A quiet way back to the list of battles. */
-const Leave = ({ locale, onLeave }: { locale: Locale; onLeave?: () => void }) => onLeave ? <button type="button" className="df-leave" onClick={onLeave}><Icon name="previous" size={16} />{locale === 'zh' ? '选关' : 'All battles'}</button> : null
-export function StartCard({ setup, locale, best, ready, layout, onChange, onStart, onShuffle, onLeave }: { setup: FreeSetup; locale: Locale; best?: number; ready: boolean; layout: number; onChange: (setup: FreeSetup) => void; onStart: () => void; onShuffle: () => void; onLeave?: () => void }) {
-  const s = say(locale), start = useRef<HTMLButtonElement>(null), band = BANDS.find(b => b.id === setup.band) ?? BANDS[0], map = MAPS.find(m => m.id === setup.map) ?? MAPS[0]
-  useEffect(() => { if (ready) start.current?.focus({ preventScroll: true }) }, [ready])
-  const race = (label: string, value: RaceId, side: Side, set: (id: RaceId) => void) => {
-    const chosen = raceById.get(value)!
-    return <div className="df-choice" role="group" aria-label={label}><span>{label}</span><div>{RACES.map(({ id, name }) => <button type="button" key={id} className="df-race" data-side={side} aria-pressed={id === value} onClick={() => set(id)}>
-      <Glyph name={raceGlyph(id)} size={26} /><b>{name[locale]}</b></button>)}</div><small>{chosen.tip[locale]}{s('。', '. ')}<b>{chosen.gift.name[locale]}</b>{s('：', ': ')}{chosen.gift.tip[locale]}</small></div>
-  }
-  const choice = (label: string, value: string, options: readonly (readonly [string, string])[], tip: string, set: (value: string) => void) =>
-    <div className="df-choice" role="group" aria-label={label}><span>{label}</span><div>{options.map(([id, name]) => <button type="button" key={id} aria-pressed={id === value} onClick={() => set(id)}>{name}</button>)}</div><small>{tip}</small></div>
-  return <div className="df-veil"><section className="df-card-big df-start" aria-label={s('星际保卫战', 'Interstellar Defense')}>
-    <Leave locale={locale} onLeave={onLeave} /><h2>{s('星际保卫战', 'Interstellar Defense')}</h2>
-    <ul className="df-facts">
-      <li><Glyph name="camp" size={20} /><span><b>{s('造兵营', 'Build camps')}</b>{s('兵自动出、自动打，攻下敌方核心就赢', 'Troops march and fight by themselves. Take the enemy core to win')}</span></li>
-      <li><Glyph name="scale" size={20} /><span><b>{s('克制', 'Counters')}</b>{s('十五类兵互相克制。兵营随时能换编制', 'Fifteen kinds of troops, each beaten by others. Camps can change squads at any time')}</span></li>
-      <li><Glyph name="radar" size={20} /><span><b>{s('造雷达', 'Build a radar')}</b>{s('看清敌军出什么兵，再照建议换兵', 'It sees what the enemy sends and says what to answer with')}</span></li>
-      <li><Glyph name="robot" size={20} /><span><b>{s('嫌忙就托管', 'Let the aide help')}</b>{s('建造、换编、资源点、战术可以分开交给副官', 'Building, squads, places and tactics can each be handed over')}</span></li>
-    </ul>
-    <div className="df-free">
-      {race(s('你的种族', 'Your race'), setup.race, 0, id => onChange({ ...setup, race: id }))}
-      {race(s('对手种族', 'Enemy race'), setup.foe, 1, id => onChange({ ...setup, foe: id }))}
-      <div className="df-choice df-lands" role="group" aria-label={s('地图', 'Map')}><span>{s('地图', 'Map')}<button type="button" onClick={onShuffle}><Glyph name="dice" size={15} />{s('换个地形', 'Reshuffle')}</button></span>
-        <div>{MAPS.map(({ id, name }) => <button type="button" key={id} aria-pressed={id === map.id} onClick={() => onChange({ ...setup, map: id })}><Terrain map={id} layout={layout} />{name[locale]}</button>)}</div>
-        <small>{map.tip[locale]}{s('。布局每局不同', '. The layout changes every time')}</small></div>
-      {choice(s('难度', 'Difficulty'), band.id, BANDS.map(b => [b.id, b.name[locale]] as const), band.tip[locale] + (best ? s(`。最快 ${clock(best)}`, `. Best ${clock(best)}`) : ''), id => onChange({ ...setup, band: id }))}
-    </div>
-    <button type="button" ref={start} className="df-go" disabled={!ready} onClick={onStart}><Glyph name="swords" size={22} />{ready ? s('开战', 'To battle') : s('正在布置战场', 'Setting up the field')}</button>
-  </section></div>
-}
+/** A quiet way back to where one came from. */
+export const Leave = ({ children, onLeave }: { children: ReactNode; onLeave?: () => void }) => onLeave ? <button type="button" className="df-leave" onClick={onLeave}><Icon name="previous" size={16} />{children}</button> : null
 
-const Stars = ({ n, locale }: { n: number; locale: Locale }) => <span className="df-stars" role="img" aria-label={locale === 'zh' ? `${n} 颗星，共 3 颗` : `${n} of 3 stars`}>{[1, 2, 3].map(k => <i key={k} data-on={k <= n || undefined}><Glyph name="star" size={22} /></i>)}</span>
+export const Stars = ({ n, locale }: { n: number; locale: Locale }) => <span className="df-stars" role="img" aria-label={locale === 'zh' ? `${n} 颗星，共 3 颗` : `${n} of 3 stars`}>{[1, 2, 3].map(k => <i key={k} data-on={k <= n || undefined}><Glyph name="star" size={22} /></i>)}</span>
 /** What opens with a level: soldiers for a camp, the building itself otherwise. */
 function Fresh({ level, sheet, locale }: { level: LevelSpec; sheet: Portraits | null; locale: Locale }) {
   const all = newcomers(level)
@@ -78,65 +57,101 @@ function Scouts({ level, sheet, locale }: { level: LevelSpec; sheet: Portraits |
   return <div className="df-scouts"><h3>{s('敌军阵容', 'What you are up against')}</h3><ul>{all.map(({ unit, answers }) => <li key={unit}><Pic sheet={sheet} id={face(1, UNITS[unit].id)} fallback={klassGlyph(UNITS[unit].klass)} /><p><b>{UNITS[unit].name[locale]}</b><Role klass={UNITS[unit].klass} locale={locale} /><small>{UNITS[unit].tip[locale]}</small></p>
     {answers.length > 0 && <span className="df-answered"><small>{s('怕你的', 'Fears your')}</small>{answers.map(k => <span key={k}><Pic sheet={sheet} id={face(0, UNITS[k].id)} fallback={klassGlyph(UNITS[k].klass)} />{UNITS[k].name[locale]}</span>)}</span>}</li>)}</ul></div>
 }
-/** What the third star takes, in words. */
-const thirdStar = ({ par, config }: LevelSpec, locale: Locale) => config.hold ? locale === 'zh' ? `被拆的建筑不超过 ${par} 座` : `lose no more than ${par} buildings` : locale === 'zh' ? `${clock(par)} 内打完` : `finish within ${clock(par)}`
-/** The word before a battle of the campaign: where, against whom, under which sky, and what is new. */
-export function LevelCard({ level, locale, sheet, best, ready, onStart, onLeave }: { level: LevelSpec; locale: Locale; sheet: Portraits | null; best?: LevelRecord; ready: boolean; onStart: () => void; onLeave?: () => void }) {
-  const s = say(locale), start = useRef<HTMLButtonElement>(null), { config, grade } = level, { hold } = config, map = MAPS.find(m => m.id === config.map)!, sky = config.sky && skyById.get(config.sky), lesson = grade === 'lesson', [, rival] = config.sides
+/** What a task is called on its card: a lesson, a battle of somebody's story, an errand on the side, a trial of tactics, or a watch of the finale. */
+export function kickerOf({ kind, index, race }: Task, locale: Locale): string {
+  const s = say(locale), name = raceById.get(race)!.name[locale], tale = TALES.find(o => o.race === race)!.name[locale]
+  switch (kind) {
+    case 'lesson': return s(`教学 ${index} / ${LESSONS}`, `Lesson ${index} of ${LESSONS}`)
+    case 'story': return `${name} · ${tale} ${index}`
+    case 'side': return s(`${name} · 支线`, `${name} · side mission`)
+    case 'trial': return s(`${name} · 战术挑战`, `${name} · tactical challenge`)
+    case 'finale': return s(`共同终章 ${index} / 5`, `The shared finale, ${index} of 5`)
+  }
+}
+/** The word before a task: where, against whom, under which sky, what it asks for, and what is new. */
+export function TaskCard({ n, trial, locale, sheet, best, ready, warning, back, onStart, onLeave, onListen }: { n: number; trial?: boolean; locale: Locale; sheet: Portraits | null; best?: LevelRecord; ready: boolean; /** What gets lost when this battle begins. */ warning?: ReactNode
+  back: string; onStart: () => void; onLeave?: () => void; /** The briefing once more. */ onListen?: () => void }) {
+  const s = say(locale), start = useRef<HTMLButtonElement>(null), task = taskOf(n), { config, grade, kind } = task, level = n <= LEVEL_COUNT ? getLevel(n) : undefined, def = level ? undefined : missionOf(n), { hold } = config, map = MAPS.find(m => m.id === config.map)!, sky = config.sky && skyById.get(config.sky), lesson = kind === 'lesson', [, rival] = config.sides
   useEffect(() => { if (ready) start.current?.focus({ preventScroll: true }) }, [ready])
-  const tale = TALES.find(o => o.race === level.race)!, races = [level.race, level.foe].map(id => raceById.get(id)!), standing = rival.ready?.length ?? 0, held = rival.holds?.map(({ kind }) => siteById.get(kind)!.name[locale]).join(s('、', ', '))
+  const races = [task.race, task.foe].map(id => raceById.get(id)!), standing = rival.ready?.length ?? 0, held = rival.holds?.map(({ kind }) => siteById.get(kind)!.name[locale]).join(s('、', ', '))
   const head = [standing > 0 && s(`${standing} 座建筑`, `${standing} building${standing > 1 ? 's' : ''}`), held && s(`占着${held}`, `holds: ${held}`)].filter(Boolean).join(s('，', ', '))
-  return <div className="df-veil"><section className="df-card-big df-brief" aria-label={level.name[locale]}>
-    <Leave locale={locale} onLeave={onLeave} /><p className="df-kicker"><b>{lesson ? s(`教学 ${level.index} / ${LESSONS}`, `Lesson ${level.index} of ${LESSONS}`) : <>{races[0].name[locale]} · {tale.name[locale]} {level.index}</>}</b>{!lesson && <em data-grade={grade}>{GRADES[grade][locale]}</em>}{best && <Stars n={best.stars} locale={locale} />}</p>
-    <h2>{level.name[locale]}</h2><p className="df-tale">{level.story[locale]}</p>
+  const fact = (glyph: GlyphName, title: string, text: string, mark?: Record<string, string | true>) => <li {...mark}><Glyph name={glyph} size={20} /><span><b>{folds(title)}</b>{folds(text)}</span></li>
+  return <div className="df-veil" data-sign="usual"><section className="df-card-big df-brief" aria-label={task.name[locale]}>
+    <Leave onLeave={onLeave}>{back}</Leave><p className="df-kicker"><b>{kickerOf(task, locale)}</b>{!lesson && <em data-grade={grade}>{GRADES[grade][locale]}</em>}{trial && <em data-grade="trial">{s('试玩，不计成绩', 'Only a try, nothing counts')}</em>}{best && <Stars n={best.stars} locale={locale} />}</p>
+    <h2>{task.name[locale]}</h2><p className="df-tale">{task.story[locale]}</p>
     <div className="df-meet">
       <figure><Terrain map={config.map} layout={config.layout!} /><figcaption>{races.map((race, k) => <span key={k} data-side={k}><Glyph name={raceGlyph(race.id)} size={18} />{race.name[locale]}</span>)}</figcaption></figure>
       <ul className="df-facts">
-        {hold && <li data-hold><Glyph name="gate" size={20} /><span><b>{s(`守到星门亮起：${clock(hold)}`, `Hold until the gate lights up: ${clock(hold)}`)}</b>{s('核心撑到充能结束就赢，提前攻下敌方核心也算', 'Your core has to last until it is charged. Taking the enemy core earlier counts as well')}</span></li>}
-        <li><Glyph name="map" size={20} /><span><b>{map.name[locale]}</b>{map.tip[locale]}</span></li>
-        {sky && <li data-sky={sky.id}><Glyph name={skyGlyph(sky.id)} size={20} /><span><b>{sky.name[locale]}</b>{folds(sky.tip[locale])}</span></li>}
-        {!lesson && <li><Glyph name="swords" size={20} /><span><b>{s('对手：', 'Opponent: ')}{level.doctrine.name[locale]}</b>{folds(level.doctrine.tip[locale] + (head && s(`。开局就有 ${head}`, `. Starts with ${head}`)))}</span></li>}
-        <li><Glyph name="star" size={20} /><span><b>{s('三颗星', 'Three stars')}</b>{folds(hold ? s(`守住、自己的核心保住 ${WHOLE * 100}%、${thirdStar(level, 'zh')}`, `Hold the gate, keep ${WHOLE * 100}% of your core, ${thirdStar(level, 'en')}`) : s(`攻下敌方核心、自己的核心保住 ${WHOLE * 100}%、${thirdStar(level, 'zh')}`, `Take the core, keep ${WHOLE * 100}% of yours, ${thirdStar(level, 'en')}`))}{best && !hold && s(`。最快 ${clock(best.seconds)}`, `. Best ${clock(best.seconds)}`)}</span></li>
+        {level ? hold ? fact('gate', s(`守到星门亮起：${clock(hold)}`, `Hold until the gate lights up: ${clock(hold)}`), s('核心撑到充能结束就赢，提前攻下敌方核心也算', 'Your core has to last until it is charged. Taking the enemy core earlier counts as well'), { 'data-hold': true }) : null
+          : fact('flag', def!.goal[locale], def!.rule[locale], { 'data-hold': true })}
+        {fact('map', map.name[locale], map.tip[locale])}
+        {sky && fact(skyGlyph(sky.id), sky.name[locale], sky.tip[locale], { 'data-sky': sky.id })}
+        {level && !lesson && fact('swords', s('对手：', 'Opponent: ') + level.doctrine.name[locale], level.doctrine.tip[locale] + (head && s(`。开局就有 ${head}`, `. Starts with ${head}`)))}
+        {fact('star', s('三颗星', 'Three stars'), s(`${hold ? '守住' : level ? '攻下敌方核心' : '完成任务'}、自己的核心保住 ${WHOLE * 100}%、${task.third.zh}`, `${hold ? 'Hold the gate' : level ? 'Take the enemy core' : 'Do the task'}, keep ${WHOLE * 100}% of your core, ${task.third.en.charAt(0).toLowerCase() + task.third.en.slice(1)}`) + (best && !best.chest && !hold && level ? s(`。最快 ${clock(best.seconds)}`, `. Best ${clock(best.seconds)}`) : ''))}
       </ul>
     </div>
-    {!lesson && <Scouts level={level} sheet={sheet} locale={locale} />}
-    <Fresh level={level} sheet={sheet} locale={locale} />
-    <button type="button" ref={start} className="df-go" disabled={!ready} onClick={onStart}><Glyph name="swords" size={22} />{ready ? s('开战', 'To battle') : s('正在布置战场', 'Setting up the field')}</button>
+    {level && !lesson && <Scouts level={level} sheet={sheet} locale={locale} />}
+    {level && <Fresh level={level} sheet={sheet} locale={locale} />}
+    {warning}
+    <div className="df-ways"><button type="button" ref={start} className="df-go" disabled={!ready} onClick={onStart}><Glyph name="swords" size={22} />{ready ? s('开战', 'To battle') : s('正在布置战场', 'Setting up the field')}</button>
+      {onListen && <button type="button" className="df-plain" onClick={onListen}><Glyph name="flag" size={18} />{s('再听一遍简报', 'Hear the briefing again')}</button>}</div>
   </section></div>
 }
 
-export interface Verdict {
-  won: boolean
-  /** The quickest win before this one. */
-  before?: number
-  /** Stars of a level, and which of them. */
-  stars?: number; core?: boolean; third?: boolean
-}
 /** Who did the most on both sides, with a bar for how much of it. */
-function Honours({ battle, side, locale, sheet }: Pick<Desk, 'battle' | 'side' | 'locale' | 'sheet'>) {
+export function Honours({ battle, side, locale, sheet }: Pick<Desk, 'battle' | 'side' | 'locale' | 'sheet'>) {
   const s = say(locale)
-  return <div className="df-honours">{[side, (1 - side) as Side].map(who => <section key={who} data-side={who}><h3>{who === side ? s('你的功臣', 'Your best') : s('敌军主力', 'Their best')}<small>{s('放倒的兵力', 'strength felled')}</small></h3>
-    <ol>{heroes(battle, who).map(({ unit, felled, made, share }) => <li key={unit} style={hush({ '--share': share })}><Pic sheet={sheet} id={faceOf(who, unit)} fallback={klassGlyph(UNITS[unit].klass)} /><span><b>{UNITS[unit].name[locale]}<small>×{count(made)}</small></b><i aria-hidden="true" /></span><em>{count(felled)}</em></li>)}</ol></section>)}</div>
+  return <div className="df-honours">{[side, (1 - side) as Side].map(who => { const list = heroes(battle, who).sort((a, b) => b.felled - a.felled), top = list[0]?.felled || 1; return <section key={who} data-side={who}><h3>{who === side ? s('你的功臣', 'Your best') : s('敌军主力', 'Their best')}<small>{s('放倒的兵力', 'strength felled')}</small></h3>
+    {list.length ? <ol>{list.map(({ unit, felled, made }) => <li key={unit} style={hush({ '--share': felled / top })}>{UNITS[unit].race === 'neutral' || UNITS[unit].race === battle.sides[who].race.id ? <Pic sheet={sheet} id={faceOf(who, unit)} fallback={klassGlyph(UNITS[unit].klass)} /> : <Portrait unit={UNITS[unit]} side={who} />}<span><b>{UNITS[unit].name[locale]}<small>×{count(made)}</small></b><i aria-hidden="true" /></span><em>{count(felled)}</em></li>)}</ol> : <p className="df-note">{s('没有放倒谁', 'Nobody felled anyone')}</p>}</section> })}</div>
 }
-/** Where to go after a battle that has been won: on to the next one, or back to where one came from. */
-export interface Onwards { more: boolean; go: () => void }
-export function ResultCard({ battle, side, locale, sheet, level, title, verdict, next, onAgain, onSetup, onLeave }: Pick<Desk, 'battle' | 'side' | 'locale' | 'sheet'> & { level?: LevelSpec; title: string; verdict: Verdict; next?: Onwards; onAgain: () => void; onSetup?: () => void; onLeave?: () => void }) {
-  const s = say(locale), own = battle.sides[side], foe = battle.sides[1 - side], { stats } = own, main = useRef<HTMLButtonElement | null>(null), won = !!level && verdict.won, onwards = won && !!next, held = !!battle.config.hold && verdict.won && foe.core.hp > 0
-  const reasons = useMemo(() => verdictOf(battle, side), [battle, side]), tips = useMemo(() => verdict.won ? [] : advice(battle, side), [battle, side, verdict.won])
+/** Where to go after a battle that has been won. */
+export interface Onwards { label: string; go: () => void; /** It leads where the way back leads as well, so one button is enough. */ home?: boolean }
+/** What the result says first: that it is over, and why. */
+function headline({ end }: Outcome, { battle, plan }: Session): Text {
+  const { won, why } = end, def = plan.task && plan.task > LEVEL_COUNT ? missionOf(plan.task) : undefined, own = def?.ends[why]
+  if (own) return own
+  if (why === 'burnt') return won ? t('恒星风暴先烧垮了敌方核心', 'The star storm broke the enemy core first') : t('恒星风暴烧垮了你的核心', 'The star storm burnt down your core')
+  if (won) return battle.config.hold && battle.sides[1].core.hp > 0 ? t('星门亮了，守住了！', 'The gate is lit. You held it!') : t('敌方核心已攻下！', 'The enemy core has fallen!')
+  return t('核心失守', 'Your core has fallen')
+}
+/** What the people of the story say to it: the first answer whose conditions hold, and whatever they could not say during the battle. */
+export function answerOf(script: Script | undefined, { end }: Outcome, { radio, ledger }: Session) {
+  if (!script) return []
+  const reply = end.won ? script.won.find(o => (!o.heard || radio.has(o.heard)) && (!o.unheard || !radio.has(o.unheard)) && (!o.stars || end.stars >= o.stars) && (!o.mark || ledger.marks.some(m => m.k === o.mark!.k && (o.mark!.side === undefined || m.side === o.mark!.side) && (!o.mark!.id || m.id === o.mark!.id))))?.lines ?? []
+    : script.lost[end.why] ?? script.lost.any ?? []
+  return [...reply, ...end.won ? Object.entries(script.missed ?? {}).flatMap(([id, lines]) => radio.has(id) ? [] : lines) : []]
+}
+export function ResultCard({ session, outcome, locale, sheet, title, script, next, back, children, foot, onAgain, onSetup, onLeave }: {
+  session: Session; outcome: Outcome; locale: Locale; sheet: Portraits | null; title: string; script?: Script; next?: Onwards; back?: string; /** The report, and what has been earned. */ children?: ReactNode; /** Right above the ways out. */ foot?: ReactNode; onAgain: () => void; onSetup?: () => void; onLeave?: () => void
+}) {
+  const s = say(locale), { battle, plan: { task: n, trial, purpose } } = session, side: Side = 0, { end, before, quickest, held, longest, lamp, shift } = outcome, own = battle.sides[0], foe = battle.sides[1], { stats } = own, main = useRef<HTMLButtonElement | null>(null), task = n ? taskOf(n) : undefined, level = n && n <= LEVEL_COUNT ? getLevel(n) : undefined, onwards = (end.won || !!shift?.done) && !!next
+  /** A watch at the gate always ends some time: it says how far it came instead of who has won. */
+  const watch = useMemo(() => session.mission instanceof Endless ? session.mission.summary() : null, [session])
+  const reasons = useMemo(() => watch ? watch.lines.slice(1) : reasonsOf(session), [session, watch]), tips = useMemo(() => watch ? watch.advice : end.won ? [] : advice(battle, side), [battle, side, end.won, watch]), said = useMemo((): readonly Line[] => outcome.shift && !outcome.shift.done && (outcome.held ?? 0) >= outcome.shift.on.goal ? /* Held, but with the chest. The line about the stamp says all of it. */ [] : outcome.shift ? [{ who: outcome.shift.on.who, mood: outcome.shift.done ? 'glad' : 'warm', say: WORDS[outcome.shift.on.race][outcome.shift.done ? 'done' : 'missed'] }] : answerOf(script, outcome, session), [script, outcome, session])
   useEffect(() => { main.current?.focus({ preventScroll: true }) }, [])
-  const rows: [string, string][] = [[s('用时', 'Time'), clock(battle.time)], [s('派出士兵', 'Troops sent'), count(stats.made)], [s('击败敌军', 'Enemies defeated'), count(foe.stats.lost)], [s('占下资源点', 'Places taken'), String(stats.taken)], [s('摧毁建筑', 'Buildings razed'), String(stats.razed)], [s('换过编制', 'Squads changed'), String(stats.retools)]]
-  return <div className="df-veil df-after"><section className="df-card-big" data-won={verdict.won || undefined} role="status" aria-label={verdict.won ? s('胜利', 'Victory') : s('战败', 'Defeat')}>
-    <h2>{held ? s('星门亮了，守住了！', 'The gate is lit. You held it!') : verdict.won ? s('敌方核心已攻下！', 'The enemy core has fallen!') : s('核心失守', 'Your core has fallen')}</h2>
-    <p className="df-kicker">{own.race.name[locale]}{s(' 对 ', ' against ')}{foe.race.name[locale]} · {title}</p>
-    {verdict.won && level?.end && <p className="df-ending">{level.end[locale]}</p>}
-    {won && <><Stars n={verdict.stars!} locale={locale} /><ul className="df-checks"><li data-on>{held ? s('守到星门亮起', 'Gate held') : s('攻下敌方核心', 'Enemy core taken')}</li><li data-on={verdict.core || undefined}>{s(`核心保住 ${WHOLE * 100}%`, `${WHOLE * 100}% of your core left`)}</li><li data-on={verdict.third || undefined}>{thirdStar(level, locale)}</li></ul></>}
-    {verdict.won && !held && !!verdict.before && battle.time < verdict.before && clock(battle.time) !== clock(verdict.before) && <p className="df-record">{s(`新的最快纪录！之前是 ${clock(verdict.before)}`, `A new best time! It was ${clock(verdict.before)} before`)}</p>}
-    {reasons.length > 0 && <ul className="df-reasons">{reasons.map(({ zh, en }) => <li key={en}>{s(zh, en)}</li>)}</ul>}
+  const rows: [string, string][] = [[s('用时', 'Time'), clock(battle.time)], [s('累计派出', 'Troops sent'), count(stats.made)], [s('击败敌军', 'Enemies defeated'), count(foe.stats.lost)], [s('占下资源点', 'Places taken'), String(stats.taken)], [s('摧毁建筑', 'Buildings razed'), String(stats.razed)], [s('换过编制', 'Squads changed'), String(stats.retools)]]
+  const record = end.won && !battle.config.hold && !session.chest && !before?.chest && (before?.seconds ?? quickest), checks: [on: boolean, text: string][] = task ? [[end.won, task.goal[locale]], [end.core, s(`核心保住 ${WHOLE * 100}%`, `${WHOLE * 100}% of your core left`)], [end.third, task.third[locale]]] : []
+  return <div className="df-veil df-after" data-sign="usual"><section className="df-card-big df-result" data-won={end.won || undefined} data-watch={!!watch || undefined} role="status" aria-label={watch ? watch.title[locale] : end.won ? s('胜利', 'Victory') : s('战败', 'Defeat')}>
+    <h2>{(watch?.title ?? headline(outcome, session))[locale]}</h2>
+    <p className="df-kicker">{own.race.name[locale]}{!watch && <>{s(' 对 ', ' against ')}{foe.race.name[locale]}</>} · {title}{watch && <> · {MAPS.find(m => m.id === session.plan.endless!.map)?.name[locale]} · {s('种子', 'seed')} {session.plan.endless!.seed}</>}{session.chest && session.counts ? <em data-grade="trial">{task ? s('开过藏宝，只记星星', 'Chest opened, only the stars count') : s('开过藏宝，不计纪录', 'Chest opened, no record')}</em> : !outcome.counted && purpose !== 'watch' && <em data-grade="trial">{trial ? s('试玩，不计成绩', 'Only a try, nothing counts') : s('练习，不计成绩', 'Practice, nothing counts')}</em>}</p>
+    {watch && <p className="df-held"><b>{s(`守住 ${watch.held} 波`, `${watch.held} wave${watch.held === 1 ? '' : 's'} held`)}</b>{watch.elites > 0 && <em>{s(`打掉 ${watch.elites} 次精英`, `${watch.elites} elite wave${watch.elites === 1 ? '' : 's'} beaten`)}</em>}</p>}
+    {held !== undefined && held > 0 && (!session.chest || !!longest) && <p className="df-held"><span>{held > (longest ?? 0) && !session.chest ? longest ? s(`新纪录！之前是 ${longest} 波`, `A new best! It was ${longest} before`) : s('你的第一个纪录', 'Your first record') : s(`最好成绩 ${longest} 波`, `Best so far: ${longest}`)}</span></p>}
+    {shift && <p className="df-stamp" data-fresh={shift.fresh || undefined}>{shift.done ? <Seal shift={shift.on} locale={locale} /> : <span className="fl-seal" data-empty="true"><Glyph name={raceGlyph(shift.on.race)} size={24} /></span>}<span><b>{shift.done ? shift.fresh ? shift.stamps === SHIFTS ? s(`第 ${shift.on.round} 轮五个章盖齐了`, `All five stamps of round ${shift.on.round}`) : s(`盖章了，这一轮有 ${shift.stamps} / ${SHIFTS} 个`, `Stamped: ${shift.stamps} of ${SHIFTS} this round`) : s('这一班以前盖过章了', 'This one had its stamp already') : session.chest ? s('开过藏宝，这一班不盖章', 'The chest was opened, so there is no stamp') : s(`再守 ${shift.on.goal - (held ?? 0)} 波就能盖章`, `${shift.on.goal - (held ?? 0)} more for the stamp`)}</b><small>{shift.fresh && shift.stamps === SHIFTS ? s('新一轮贴出来了，更难一点', 'The next round is up, and a little harder') : s(`目标 ${shift.on.goal} 波，夜令：${shift.on.order.name.zh}`, `Goal: ${shift.on.goal} waves. ${shift.on.order.name.en}`)}</small></span></p>}
+    {task && <><Stars n={end.stars} locale={locale} /><ul className="df-checks">{checks.map(([on, text]) => <li key={text} data-on={end.won && on || undefined}>{folds(text)}</li>)}</ul></>}
+    {!!record && battle.time < record && clock(battle.time) !== clock(record) && <p className="df-record">{s(`新的最快纪录！之前是 ${clock(record)}`, `A new best time! It was ${clock(record)} before`)}</p>}
+    {reasons.length > 0 && <ul className="df-reasons">{reasons.map(({ zh, en }) => <li key={en}>{folds(s(zh, en))}</li>)}</ul>}
+    {said.length > 0 && <Lines lines={said} home={own.race.id} locale={locale} />}
+    {end.won && level?.end && <p className="df-ending">{level.end[locale]}</p>}
+    {end.won && script && <p className="df-page"><Glyph name="book" size={20} /><span><b>{script.page.item[locale]}</b>{folds(script.page.note[locale])}</span></p>}
+    {lamp && <p className="df-lit" data-race={lamp}><Glyph name={raceGlyph(lamp)} size={24} />{s(`${raceById.get(lamp)!.name.zh}的灯亮了`, `One more lamp is lit: ${raceById.get(lamp)!.name.en}`)}</p>}
+    {outcome.opened !== null && <p className="df-lit"><Glyph name="gate" size={24} />{outcome.opened === FINALE ? s('五盏灯都亮了，共同终章打开了', 'All five lamps are lit. The shared finale is open') : s(`下一班：${taskOf(outcome.opened).name.zh}`, `Next shift: ${taskOf(outcome.opened).name.en}`)}</p>}
+    {children}
     <Honours battle={battle} side={side} locale={locale} sheet={sheet} />
     {tips.length > 0 && <div className="df-tips"><h3>{s('下一局试试', 'Try this next time')}</h3><ul>{tips.slice(0, 3).map(({ zh, en }) => <li key={en}>{s(zh, en)}</li>)}</ul></div>}
     <dl>{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    <div className="df-ways">{onwards && <button type="button" className="df-go" ref={node => { main.current = node }} onClick={next.go}>{next.more ? s('下一关', 'Next battle') : s('回到选关', 'All battles')}<Icon name="next" /></button>}
-      <button type="button" ref={node => { if (!onwards) main.current = node }} className={onwards ? 'df-plain' : 'df-go'} onClick={onAgain}><Icon name="refresh" />{s('再战一次', 'Fight again')}</button>
-      {onSetup && <button type="button" className="df-plain" onClick={onSetup}>{s('更换设置', 'Change settings')}</button>}{onLeave && !(onwards && !next.more) && <button type="button" className="df-plain" onClick={onLeave}>{s('选关', 'All battles')}</button>}</div>
+    {foot}
+    <div className="df-ways">{onwards && <button type="button" className="df-go" ref={node => { main.current = node }} onClick={next.go}>{next.label}<Icon name="next" /></button>}
+      <button type="button" ref={node => { if (!onwards) main.current = node }} className={onwards ? 'df-plain' : 'df-go'} onClick={onAgain}><Icon name="refresh" />{watch ? s('再守一班', 'Another watch') : s('再战一次', 'Fight again')}</button>
+      {onSetup && <button type="button" className="df-plain" onClick={onSetup}>{s('更换设置', 'Change settings')}</button>}{onLeave && !(onwards && next.home) && <button type="button" className="df-plain" onClick={onLeave}>{back ?? s('返回', 'Back')}</button>}</div>
   </section></div>
 }

@@ -1,7 +1,7 @@
 // Whatever stands still is built here: towers, halls, walls, houses, trees and rocks. A mason works with the same forge as the
 // smith does, but every piece remembers which chunk it belongs to, so that a building can be put up stone by stone, lose its
 // roof when it is hit badly, and at last come down in a heap. Everything looks along +x, and the ground is at height 0.
-import { EMBER, Forge, GEM, LAMP, METAL, paint, PLAIN, ROCK, TEAM, TONE, type Paint, type Point2, type Vec } from '../../interstellar-defense/art/forge'
+import { EMBER, Forge, GEM, LAMP, METAL, paint, PLAIN, ROCK, TEAM, TONE, type Paint, type Point2, type Vec } from '../../kingdom-kit/forge'
 import { CLOTH, LEATHER, WOOD } from './wear'
 
 /** Surfaces only buildings and plants have. */

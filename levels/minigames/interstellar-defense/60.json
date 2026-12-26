@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-60",
+  "game": "interstellar-defense",
+  "order": 60,
+  "scenario": 60,
+  "title": {
+    "zh": "灯塔引航",
+    "en": "Guided by the Lighthouse"
+  }
+}

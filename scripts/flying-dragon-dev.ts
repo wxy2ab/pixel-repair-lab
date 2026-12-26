@@ -37,7 +37,8 @@ async function developmentPage(root: string, folder: string) {
       entryPoints: [resolve(path, 'main.tsx')], platform: 'browser', target: 'es2022',
       format: 'iife', bundle: true, write: false, outdir: path, minify: true,
       define: { 'process.env.NODE_ENV': '"development"' },
-      loader: { '.webp': 'dataurl', '.svg': 'dataurl', '.mp3': 'dataurl', '.ogg': 'dataurl' },
+      // Pictures and music that styles and scripts name directly travel in the page, as in the release.
+      loader: { '.webp': 'dataurl', '.png': 'dataurl', '.svg': 'dataurl', '.mp3': 'dataurl', '.m4a': 'dataurl', '.ogg': 'dataurl' },
       plugins: [{
         name: 'local-babylon-assets',
         setup(api) {

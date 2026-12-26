@@ -1,6 +1,6 @@
 // What a kingdom builds besides towers and camps: the smithy and the university, the heart it all stands for, walls and mines,
 // scaffolds, and the black gate that the horde comes out of.
-import { chance, type Vec } from '../../interstellar-defense/art/forge'
+import { chance, type Vec } from '../../kingdom-kit/forge'
 import {
   ASHLAR, balls, barrel, battlement, BLACK, BLUE, BOARDS, BOB, brazier, BRASS, BROWN, cog, COPPER, crate, DARK_OAK, door, drum, ember, flag, FLOAT, framed, gable, gem, glow, GOLD, GREY, HEAD, IRON, LIME, LINEN,
   MARBLE, type Mason, metal, OAK, PALE_OAK, plain, PULSE, PUMP, ROPE, rubble, SHINGLE, SPIN, STEEL, stone, team, tile, window, cloth, spire, banner,

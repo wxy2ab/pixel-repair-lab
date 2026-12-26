@@ -1,6 +1,6 @@
 // What people consist of and what they wear, piece by piece: bodies, faces, armour, helmets, shields and weapons. Everything is
 // measured for the small, sturdy build of moves.ts; `w` makes somebody broader. The bone a piece hangs on is named in each of them.
-import { GEM, LAMP, METAL, paint, PLAIN, TEAM, type Paint, type Point2, type Vec } from '../../interstellar-defense/art/forge'
+import { GEM, LAMP, METAL, paint, PLAIN, TEAM, type Paint, type Point2, type Vec } from '../../kingdom-kit/forge'
 import { ARM, ARROW, BUILD, CAPE, CHEST, FOOT, HAND, HEAD, HEM, HIPS, LEG, OFF, PROP, SHIN, type Biped, type Rig } from './moves'
 import type { Smith as Forge } from './smith'
 

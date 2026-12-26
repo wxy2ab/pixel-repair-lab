@@ -1,5 +1,5 @@
 // The town behind the heart of the kingdom, which is what all this is about, and the odds and ends of the countryside.
-import type { Vec } from '../../interstellar-defense/art/forge'
+import type { Vec } from '../../kingdom-kit/forge'
 import {
   ASHLAR, banner, barrel, battlement, BLUE, BOARDS, BROWN, cloth, crate, crown, DARK_BOARDS, DARK_OAK, door, drum, flag, footing, framed, gable, glow, GOLD, GREY, HAY, hipped, IRON, LIME, LINEN, type Mason, OAK,
   OCHRE, palings, PALE_BOARDS, PALE_OAK, plain, PULSE, RED, ROPE, rubble, sack, SAIL, SHINGLE, spire, stone, STRAW, team, timber, torch, wheel, window, bark, leaf, gem,

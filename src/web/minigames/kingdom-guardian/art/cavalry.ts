@@ -1,5 +1,5 @@
 // Horses, boars and those who ride them.
-import { paint, TONE } from '../../interstellar-defense/art/forge'
+import { paint, TONE } from '../../kingdom-kit/forge'
 import { ARM, CHEST, HAND, HEAD, HIPS, OFF, PROP } from './moves'
 import { scaled } from './rigs'
 import type { Smith } from './smith'

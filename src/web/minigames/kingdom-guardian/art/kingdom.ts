@@ -1,5 +1,5 @@
 // The kingdom's people: royal blue, ivory and gold over steel.
-import { EMBER, paint, TONE } from '../../interstellar-defense/art/forge'
+import { EMBER, paint, TONE } from '../../kingdom-kit/forge'
 import type { AllyKind } from '../types'
 import { ARM, CHEST, FOOT, HAND, HEAD, HIPS, LEG, OFF, PROP, SHIN } from './moves'
 import { person } from './rigs'

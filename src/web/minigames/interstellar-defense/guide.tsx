@@ -1,6 +1,5 @@
 // The guide: every kind of soldier with its trick and its enemies, the wheel of who beats whom, buildings, places and rules.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Locale } from '../../../shared/types'
 import { Icon } from '../../icons'
 import { gist } from './base'
 import { BUILD_NAMES } from './text'
@@ -84,7 +83,7 @@ export function Guide({ battle, side, locale, sheet, first = 'units', onClose }:
         ['flask', '练兵', 'Drills', '每种兵都有绝活，在它的兵营里练，最多三级。练成以后，场上的老兵也立刻学会。', 'Every kind of soldier has a trick, drilled in its own camp, up to three ranks. Once drilled, the veterans in the field know it at once.'],
         ['march', '撞击', 'Knocking about', '重的能撞飞轻的：被撞的人会腾空、翻滚、摔倒，爬起来之前打不了人。撞到人堆里会带倒一串，从桥边摔下去就回不来了。盾墙和巨兽推不动。', 'The heavy send the light flying: whoever is hit takes off, tumbles and cannot fight until he is back on his feet. He takes others down with him, and whoever goes over the edge is gone. Walls of shields and giants stay where they are.'],
         ['shield', '护盾和盾牌', 'Shields', '能量护盾罩住全身，不挨打几秒后慢慢回满。手里的盾只挡正面，挡够了会被打破；从背后、头顶来的挡不住。', 'A shield of energy covers the whole body and fills up again after a few quiet seconds. A shield in the hand only stops what comes from the front and breaks when it has had enough; nothing helps against blows from behind or above.'],
-        ['flag', '争夺资源点', 'Taking a place', '清掉守军和炮塔，圈里只剩你的兵，约 8 秒占下。守军、驻军和派兵都用「兵力」计算，1 名步枪手算 3。', 'Clear guards and turrets, hold the ring alone for about 8 s. Guards, garrisons and expeditions count in strength; a trooper is 3.'],
+        ['flag', '争夺资源点', 'Taking a place', '清掉守军和炮塔，圈里只剩你的兵，约 8 秒占下。守军、驻军和派兵都用「兵力」计算，1 名步枪手算 3。', 'Clear guards and turrets, hold the ring alone for about 8 s. Guards, garrisons and expeditions count in strength; a rifleman is 3.'],
         ['up', '升级', 'Upgrades', `兵营每升一级，出兵更快，士兵也换上新装备：4 级兵营的出兵速度是 1 级的 ${LEVEL_OUTPUT[3]} 倍，士兵生命 +${gain(GEAR_HP)}%、伤害 +${gain(GEAR_DAMAGE)}%。`, `Every level lets a camp send troops faster and in better gear: at level 4 it is ${LEVEL_OUTPUT[3]} times as fast as a new one, and its troops have ${gain(GEAR_HP)}% more health and ${gain(GEAR_DAMAGE)}% more damage.`],
         ['crystal', '造还是升', 'Build or upgrade', `同一种建筑抢的是同一批零件，每多一座贵 ${Math.round((DEARER - 1) * 100)}%。先造几座不同的兵营，再逐座升级，比一直造兵营强得多。`, `Buildings of one kind need the same parts, so each further one costs ${Math.round((DEARER - 1) * 100)}% more. Put up a few different camps, then raise them: that beats camp after camp by far.`],
         ['star', '主场', 'Home ground', '基地外有一圈光边，那是核心的护盾，圈里的士兵受伤更少。它开战时最强，越久越弱，恒星风暴一来就散。炮塔隔着半张地图也打得到前线，敌人越近打得越准。', 'The glowing rim around a base is the shield of its core: troops inside take less harm. It is strongest at the start, wears off by the minute and is gone soon after the star storm sets in. Towers reach the front across half the field and aim better the closer the enemy comes.'],
@@ -94,7 +93,7 @@ export function Guide({ battle, side, locale, sheet, first = 'units', onClose }:
         ...battle.sky.def ? [[skyGlyph(battle.sky.def.id), battle.sky.def.name.zh, battle.sky.def.name.en, battle.sky.def.tip.zh + '。', battle.sky.def.tip.en + '.']] : [],
         ...battle.config.calm ? [] : [['clock', '恒星风暴', 'Star storm', `${clock(battle.sky.storm)} 起建筑越来越脆，${clock(battle.sky.burning)} 起双方核心都被灼烧，战线靠后的一方烧得更快。`, `From ${clock(battle.sky.storm)} buildings grow brittle; from ${clock(battle.sky.burning)} both cores burn, faster for whoever was pushed back.`]],
       ] as [GlyphName, string, string, string, string][]).map(([glyph, zh, en, zhText, enText]) => <li key={en}><i className="df-pic"><Glyph name={glyph} size={28} /></i><div><p><b>{s(zh, en)}</b></p><p>{s(zhText, enText)}</p></div></li>)}</ul>
-        <h3>{s('快捷键', 'Keys')}</h3><p className="df-keys">{s('空格 暂停 · B 建造 · R 雷达报告 · 1–4 战术 · F 速度 · G 全部托管 · C 图鉴 · V 切换视角 · O 飞行观察 · 滚轮缩放 · 拖动移动画面 · 右键拖动或 Q、E 转动 · Esc 关闭', 'Space pause · B build · R radar report · 1–4 tactics · F speed · G aide · C guide · V next view · O fly over · wheel zooms · drag moves the view · right button or Q, E turn it · Esc closes')}</p></section>}
+        <h3>{s('快捷键', 'Keys')}</h3><p className="df-keys">{s('空格 暂停 · B 建造 · R 雷达报告 · 1–4 战术 · F 速度 · G 全部托管 · C 图鉴 · V 切换视角 · O 飞行观察 · 滚轮缩放 · 拖动移动画面 · 按过 V 以后右键拖动或 Q、E 转动 · Esc 关闭', 'Space pause · B build · R radar report · 1–4 tactics · F speed · G aide · C guide · V next view · O fly over · wheel zooms · drag moves the view · right button or Q, E turn it (after V) · Esc closes')}</p></section>}
     </div>
   </dialog>
 }

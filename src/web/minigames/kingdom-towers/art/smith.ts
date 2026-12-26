@@ -1,8 +1,8 @@
 // The kingdom's own forge. It works like the one of Interstellar Defense and knows more materials: skin and fur, wood and masonry,
 // roof tiles, leaves that sway. Their grain is drawn by the shader, so a wall of a thousand stones costs no more than a plain one.
-import { Forge, paint, type Paint, type Point2, type Vec } from '../../interstellar-defense/art/forge'
+import { Forge, paint, type Paint, type Point2, type Vec } from '../../kingdom-kit/forge'
 
-export { chance, type Mesh as Cast, type Paint, type Point2, type Vec } from '../../interstellar-defense/art/forge'
+export { chance, type Mesh as Cast, type Paint, type Point2, type Vec } from '../../kingdom-kit/forge'
 export const PLAIN = 0, METAL = 1, TEAM = 2, LAMP = 3, TONE = 4, GEM = 5, CLOTH = 6, TREAD = 7, FLESH = 8, ROCK = 9, EMBER = 10,
   SKIN = 11, FUR = 12, SCALE = 13, WOOD = 14, GHOST = 15, LEAF = 16, WALL = 17, DRUM = 18, TILES = 19, ICE = 20, PAPER = 21, GLASS = 22, SLIME = 23, FEATHER = 24, THATCH = 25,
   /** Cloth that flutters, and tiles on flat roofs. */

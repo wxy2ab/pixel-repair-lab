@@ -196,7 +196,7 @@ test('a new camp starts with the squad that answers what is known: first the wor
   // ---- nobody has said a word: the usual squad, and no camp is praised
   const blind = field()
   assert.equal(known(blind, 0), null); assert.equal(starter(blind, 0, assault), null); assert.ok(!favours(blind, 0, assault))
-  // ---- the card names a sun barge, and missiles bring it down
+  // ---- the card names a sunship, and missiles bring it down
   const told = field(true), first = starter(told, 0, assault)!
   assert.equal(assault.crews![first.crew].id, 'rockets'); assert.equal(UNITS[first.against].id, 'sunship'); assert.ok(first.why.zh && first.why.en)
   assert.ok(favours(told, 0, assault)); assert.ok(favours(told, 0, camp('flak'))); assert.ok(!favours(told, 0, camp('rapid')))

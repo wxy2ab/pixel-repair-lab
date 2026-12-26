@@ -2,8 +2,8 @@
 // pieces is drawn once and fades away, so the trail follows the real way of the sword instead of a painted arc.
 import type { Scene } from '@babylonjs/core/scene'
 import { Layer, QUAD } from '../../interstellar-defense/scene/layer'
-import { COMMON, type Light } from '../../interstellar-defense/scene/shade'
-import type { Rgb } from '../../interstellar-defense/scene/sparks'
+import { COMMON, type Light } from '../../kingdom-kit/shade'
+import type { Rgb } from '../../kingdom-kit/sparks'
 
 const VERTEX = COMMON + /* glsl */`
 in vec3 position; in vec4 world0; in vec4 world1; in vec4 world2; in vec4 world3; uniform mat4 viewProjection; uniform vec4 uPaints[8]; out vec2 vP; flat out vec4 vTone; out float vAge;

@@ -1,12 +1,13 @@
 // What everybody does with himself: marching in ranks, looking for an enemy, closing in, winding up and striking.
 import { ARMS, FIRST_ARM, HEIGHT, IS_AIR, IS_GIANT, IS_MELEE, IS_WHEELED, MAIN_ARM, MASS, MUZZLES, PLACE, RADIUS, SPEED, UNITS } from './content'
-import { CAPACITY, DIG, FRONT, GUARD, HELD, HIT, HOLD, LIVING, MUSTER, MUZZLE, RAID, REBOUND, RELIEF, RISE, RUSH, SET_UP, SHIELD, STAND, STEP, SWUNG, turnTo, WALL } from './crowd'
+import { CAPACITY, DIG, ESCORT, FRONT, GUARD, HELD, HIT, HOLD, LIVING, MUSTER, MUZZLE, RAID, REBOUND, RELIEF, RISE, RUSH, SET_UP, SHIELD, STAND, STEP, SWUNG, turnTo, WALL } from './crowd'
 import type { Battle, Struct } from './engine'
 import { H, W } from './maps'
 import type { Origin } from './shots'
 import { RING, WATCH } from './sites'
 import type { Weapon } from './types'
 import { hyp } from './vec'
+import { CHARGING, PLAINLY, REBOUNDING, VOLLEY } from './witness'
 
 /** Steps between two looks around, for somebody who has a target and for somebody who has just lost his. */
 const LOOK = 12, LOST = 4
@@ -26,13 +27,17 @@ const MOMENTUM = .13
 /** Some who march in step, and the spot their ranks are lined up behind. */
 export interface Band { side: number; lane: number; off: number; x: number; y: number; dx: number; dy: number; heads: number; busy: number; late: number; pace: number; size: number }
 
+/** Somebody whom the rift pulls back, see `homeward`. */
+const PULLED = 2
 /** Shots of a burst that still have to leave the barrel. */
-interface Due { at: number; i: number; gen: number; arm: number; second: boolean }
+interface Due { at: number; i: number; gen: number; arm: number; second: boolean; /** Part of a volley, for the books. */ salvo?: boolean }
 
 export class Fight {
   readonly bands: (Band | null)[] = [null]
   /** Number of somebody's band, and his place in it: so far ahead and aside of its middle. */
   readonly band = new Uint16Array(CAPACITY); private readonly ahead = new Float32Array(CAPACITY); private readonly aside = new Float32Array(CAPACITY)
+  /** Who has been called back to the base, 1, or is pulled back by the rift, `PULLED`; the endless watch does both. */
+  readonly homeward = new Uint8Array(CAPACITY)
   private due: Due[] = []
   /** How many are fighting right now. */
   busy = 0
@@ -42,7 +47,9 @@ export class Fight {
   private readonly way = new Float64Array(2)
   private go(x: number, y: number) { this.way[0] = x; this.way[1] = y }
 
-  constructor(private readonly battle: Battle) {}
+  /** How far the own main army goes, as a share of the way: a task may hold it back, and the endless watch calls it back once somebody has got past it. */
+  line: number
+  constructor(private readonly battle: Battle) { this.line = battle.config.line ?? 1 }
 
   // ---- ranks -------------------------------------------------------------------------------
   /** Lines a new squad up: shields in front, then whoever strikes with his hands, shooters behind them, and whoever breaks easily last. */
@@ -66,9 +73,13 @@ export class Fight {
     })
     this.bands[at] = { side, lane, off: (random() - .5) * 3.6, x, y, dx: ax, dy: ay, heads: walkers.length, busy: 0, late: 0, pace: 3, size: walkers.length }
   }
-  leave(i: number) { this.band[i] = 0 }
+  leave(i: number) { this.band[i] = this.homeward[i] = 0 }
+  /** Calls somebody back to the base. He walks home on his own and still fights whoever stands in his way, unless something pulls him. */
+  recall(i: number, pulled = false) { this.band[i] = 0; this.homeward[i] = pulled ? PULLED : 1 }
+  /** Whether the rift has got hold of somebody. */
+  pulled(i: number) { return this.homeward[i] === PULLED }
   private march() {
-    const { battle, bands, band } = this, { crowd, field } = battle
+    const { battle, bands, band, line } = this, { crowd, field } = battle
     for (const b of bands) if (b) b.heads = b.busy = b.late = 0
     for (let i = 0; i < crowd.top; i++) {
       const b = band[i] ? bands[band[i]] : null
@@ -83,7 +94,8 @@ export class Fight {
       const b = bands[k]
       if (!b) continue
       if (!b.heads) { bands[k] = null; continue }
-      const c = Math.max(0, Math.min(H - 1, b.y | 0)) * W + Math.max(0, Math.min(W - 1, b.x | 0)), flow = field.lane(b.side, b.lane), s = c * 2
+      // Where there is a line to hold, no squad is left standing far beyond it or beside the road, where it came from a place: it walks back to the others.
+      const c = Math.max(0, Math.min(H - 1, b.y | 0)) * W + Math.max(0, Math.min(W - 1, b.x | 0)), afield = battle.holding && !field.open[c], home = battle.holding && !b.side && field.way[c] > line + .05, flow = field.lane(home ? 1 : b.side, b.lane), s = c * 2
       // The way of the lane, or of a line a step beside it, so squads do not walk in single file.
       const ox = Math.max(0, Math.min(W - 1, b.x + flow[s + 1] * b.off | 0)), oy = Math.max(0, Math.min(H - 1, b.y - flow[s] * b.off | 0)), o = (oy * W + ox) * 2, from = flow[o] || flow[o + 1] ? o : s
       let dx = flow[from], dy = flow[from + 1]
@@ -92,7 +104,9 @@ export class Fight {
       const n = hyp(b.dx, b.dy) || 1, late = b.late / b.heads
       b.dx /= n; b.dy /= n
       // It waits for the last man, and halts as soon as a good part of it is fighting.
-      const lag = b.side ? field.way[c] - battle.front : battle.front - field.way[c], halt = b.busy >= Math.max(1, b.heads * .34) ? .05 : late > 7 ? .12 : late > 4.6 ? .6 : 1
+      const lag = b.side || home ? field.way[c] - battle.front : battle.front - field.way[c], halt = b.busy >= Math.max(1, b.heads * .34) ? .05 : late > 7 ? .12 : late > 4.6 ? .6 : 1
+      // Whoever has something to look after does not go farther than its line.
+      if (line < 1 && !b.side && field.way[c] >= line && !home && !afield) continue
       const pace = b.pace * battle.sides[b.side].mods.speed * (HASTE + RUN * Math.max(0, Math.min(1, lag * 6 - .5))) * halt
       const nx = b.x + dx * pace * STEP, ny = b.y + dy * pace * STEP
       if (nx > 1 && ny > 1 && nx < W - 1 && ny < H - 1) { b.x = nx; b.y = ny }
@@ -119,8 +133,10 @@ export class Fight {
       const type = types[i], side = sides[i], state = act[i], slowed = time < crowd.slowUntil[i], rate = rates[side] * (slowed ? 1 - crowd.slowBy[i] * .6 : 1)
       if (crowd.cool[i] > 0) crowd.cool[i] -= rate * STEP
       if (crowd.cool2[i] > 0) crowd.cool2[i] -= rate * STEP
-      if (state === RUSH) { battle.skills.rushing(i); continue }
+      if (state === RUSH) { battle.cause = CHARGING; battle.skills.rushing(i); battle.cause = PLAINLY; continue }
       if (state !== STAND) { crowd.aiming[i] = 0; continue }
+      if (crowd.duty[i] === ESCORT) { battle.escorts.lead(i, crowd); continue }
+      if (this.homeward[i] === PULLED) { this.away(i, SPEED[type] * speeds[side] * (slowed ? 1 - crowd.slowBy[i] : 1), speeds[side]); continue }
       const unit = UNITS[type], duty = crowd.duty[i], post = crowd.post[i], air = IS_AIR[type], melee = IS_MELEE[type], bearer = crowd.guardMax[i] > 0, arm = MAIN_ARM[type][battle.drillOf(side, type)], weapon = ARMS[arm]
       const reach = melee ? weapon.range : weapon.range * reaches[side], r = RADIUS[type]
       let foe = foes[i], struct: Struct | undefined = marks[i] >= 0 ? battle.structById(marks[i]) : undefined
@@ -155,7 +171,7 @@ export class Fight {
           if (unit.skill.kind === 'bomb') { battle.skills.detonate(i); continue }
           if (set) { if (!crowd.dug[i]) crowd.note(SET_UP, x[i], y[i], 0, dx / far, dy / far, r, side, -1, type, 0, i); crowd.dug[i] = Math.min(1, crowd.dug[i] + STEP / SETUP) }
           if (crowd.cool[i] <= 0 && !crowd.swing[i] && facing > (melee ? .74 : .955) && (!set || crowd.dug[i] >= 1)) this.begin(i, weapon, rate)
-          if (salvos[side] && !melee) this.due.push({ at: time + (i % 7) * .05, i, gen: crowd.gen[i], arm, second: false })
+          if (salvos[side] && !melee) this.due.push({ at: time + (i % 7) * .05, i, gen: crowd.gen[i], arm, second: false, salvo: true })
           // Shooters keep walking until they stand where they like it, so the ranks behind get their shot as well, and give
           // ground when somebody comes too close: that keeps a stretch of open field between the lines. Whoever is after a
           // place never settles down in front of its turrets: they walk in on them while they shoot.
@@ -192,6 +208,15 @@ export class Fight {
     }
     this.busy = busy
   }
+  /** Turns round and looks at nobody any more. */
+  private away(i: number, speed: number, haste: number) {
+    const { battle: { crowd }, way } = this, type = crowd.type[i]
+    crowd.foe[i] = crowd.mark[i] = -1; crowd.swing[i] = crowd.aiming[i] = 0
+    this.onward(i, speed, haste, false)
+    if (crowd.dug[i] > 0) { crowd.dug[i] = Math.max(0, crowd.dug[i] - STEP / PACK); this.go(0, 0) }
+    crowd.face[i] = turnTo(crowd.face[i], crowd.heading[i], (IS_WHEELED[type] ? 2 : 7) * STEP)
+    crowd.steer(i, way[0], way[1])
+  }
   private tether(i: number, wx: number, wy: number, speed: number) {
     const { field, crowd } = this.battle, { x, y } = crowd, spot = Math.min(H - 1, y[i] | 0) * W + Math.min(W - 1, x[i] | 0)
     if (field.open[spot]) return this.go(wx, wy)
@@ -206,11 +231,16 @@ export class Fight {
     const spot = Math.max(0, Math.min(H - 1, y[i] | 0)) * W + Math.max(0, Math.min(W - 1, x[i] | 0)), c = spot * 2
     if (duty === FRONT) {
       const lag = side ? way[spot] - battle.front : battle.front - way[spot], pace = speed * (HASTE + RUN * Math.max(0, Math.min(1, lag * 6 - .5)))
+      if (this.homeward[i]) {
+        const [gx, gy] = field.rallyAt(side as 0 | 1, -1), flow = field.rally(side as 0 | 1, -1), dx = gx - x[i], dy = gy - y[i], d = hyp(dx, dy) || 1, run = speed * (HASTE + RUN)
+        return !air && d > 5 && (flow[c] || flow[c + 1]) ? this.go(flow[c] * run, flow[c + 1] * run) : this.go(dx / d * run, dy / d * run)
+      }
       if (air) {
         // Fliers keep to a lane as well, but nothing stands in their way.
         const goal = cores[1 - side], left = hyp(goal[0] - x[i], goal[1] - y[i]), { road: r, off } = lanes[crowd.lane[i]]
         let ax: number, ay: number
-        if (left > 28) [ax, ay] = field.at(way[spot] + (side ? -.08 : .08), off * Math.min(1, left / 40), r)
+        if (!side && this.line < 1 && way[spot] > this.line - .08) [ax, ay] = field.at(this.line, off, r)
+        else if (left > 28) [ax, ay] = field.at(way[spot] + (side ? -.08 : .08), off * Math.min(1, left / 40), r)
         else { const [nx, ny] = field.ahead[1 - side], wide = off * (side ? -.4 : .4); ax = goal[0] + ny * wide; ay = goal[1] - nx * wide }
         const d = hyp(ax - x[i], ay - y[i]) || 1
         return this.go((ax - x[i]) / d * pace, (ay - y[i]) / d * pace)
@@ -224,7 +254,12 @@ export class Fight {
         const dx = gx - x[i], dy = gy - y[i], d = hyp(dx, dy)
         if (d < .12) return this.go(0, 0)
         // Far behind, the flow leads around whatever is in the way.
-        if (crowd.sees(x[i], y[i], gx, gy)) { const v = Math.min(pace * (d > 3 ? 1.35 : 1.12), d * 3.4) / d; return this.go(dx * v, dy * v) }
+        if (crowd.walks(x[i], y[i], gx, gy)) { const v = Math.min(pace * (d > 3 ? 1.35 : 1.12), d * 3.4) / d; return this.go(dx * v, dy * v) }
+      }
+      const far = battle.holding && way[spot] > this.line + .05
+      if (!side && this.line < 1 && way[spot] >= this.line && (field.open[spot] || far)) {
+        const home = far ? field.lane(1, crowd.lane[i]) : null
+        return home ? this.go(home[c] * pace, home[c + 1] * pace) : this.go(0, 0)
       }
       // Everybody follows a lane a few steps to one side of it, so the army fills the whole width instead of queueing up.
       const flow = field.lane(side, crowd.lane[i]), off = ((i * 61 % 97) / 97 - .5) * 6.4
@@ -281,8 +316,9 @@ export class Fight {
     const { crowd, time } = this.battle, later: Due[] = []
     for (const d of this.due) {
       if (d.at > time) later.push(d)
-      else if (crowd.alive[d.i] === LIVING && crowd.gen[d.i] === d.gen && (crowd.act[d.i] === STAND || crowd.act[d.i] === RISE || crowd.act[d.i] === RUSH)) this.discharge(d.i, d.arm, d.second, 1)
+      else if (crowd.alive[d.i] === LIVING && crowd.gen[d.i] === d.gen && (crowd.act[d.i] === STAND || crowd.act[d.i] === RISE || crowd.act[d.i] === RUSH)) { this.battle.cause = d.salvo ? VOLLEY : PLAINLY; this.discharge(d.i, d.arm, d.second, 1) }
     }
+    this.battle.cause = PLAINLY
     this.due = later
   }
   /** Fills in who shoots, from the mouth of his weapon. */
@@ -341,7 +377,9 @@ export class Fight {
       if (what === SHIELD && w.way !== 'shove') {
         // The blow rebounds off a shield, all the more when it is locked with its neighbours.
         stopped = true
+        battle.cause = REBOUNDING; battle.author = crowd.idOf(j)
         crowd.shove(i, -ox / d, -oy / d, MASS[type] * (crowd.locked[j] ? 3.4 : 2.3))
+        battle.cause = PLAINLY; battle.author = 0
         crowd.note(REBOUND, crowd.x[j] - ox / d * .6, crowd.y[j] - oy / d * .6, 1.2, -ox / d, -oy / d, 1, crowd.side[j], -1, crowd.type[j], 0, j)
         break
       }

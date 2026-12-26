@@ -1,5 +1,5 @@
 // The sky: what the horde sends over the walls, and what the kingdom sends to meet it.
-import { FLESH, paint, type Paint, ROCK, type Vec } from '../../interstellar-defense/art/forge'
+import { FLESH, paint, type Paint, ROCK, type Vec } from '../../kingdom-kit/forge'
 import { CHEST, HEAD, PROP } from './moves'
 import type { Smith } from './smith'
 import { arms, barbute, BLACK, BONE, BROWN, cape, crest, cuirass, face, fur, gem, GOLD, HORN, INK, IRON, IVORY, lamp, lance, leather, legs, loose, LINEN, MAIL, metal, type Model, pauldron, plain, shield, skull, STEEL, tassets, team, trunk, wings } from './wear'

@@ -1,6 +1,6 @@
 // A forge that makes one particular outfit. Pieces of other levels and callings are left out instead of hidden, so that nobody
 // drags along what he does not wear, and thin trims get along with fewer corners.
-import { Forge, type Gate, type Paint, type Vec } from '../../interstellar-defense/art/forge'
+import { Forge, type Gate, type Paint, type Vec } from '../../kingdom-kit/forge'
 
 export class Smith extends Forge {
   constructor(far: 0 | 1 | 2, readonly gear: number, readonly calling: number) { super(far) }

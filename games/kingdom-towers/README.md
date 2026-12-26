@@ -90,6 +90,7 @@
 | 目录 | 内容 |
 | --- | --- |
 | [scene](../../src/web/minigames/kingdom-towers/scene/) | 画面底层：光照与天气、地面与水、草木、骨骼动画、粒子、光带、地面印记、镜头 |
+| [kingdom-kit](../../src/web/minigames/kingdom-kit/) | 和王国守护共用的绘制底座：光照、火花、光迹、舞台和造型工具。从星际保卫战分出来，那边怎么改都不影响这里 |
 | [art](../../src/web/minigames/kingdom-towers/art/) | 所有模型和动作，都用代码写成。[families.ts](../../src/web/minigames/kingdom-towers/art/families.ts) 是总名单，每种模型有远、中、近三档细节 |
 | [battle](../../src/web/minigames/kingdom-towers/battle/) | 把规则引擎的状态画出来：塔、敌人、守军、弹道、招式、状态、残迹、首领对决和本图新意 |
 | [showroom](../../src/web/minigames/kingdom-towers/showroom/) | 首领图鉴、奖励试衣间和头像拍摄 |

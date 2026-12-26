@@ -1,7 +1,7 @@
 // The curtain of dark light in each gate of the horde. It boils up before a wave comes through and glows on while they march out.
 import type { Scene } from '@babylonjs/core/scene'
 import { Layer, QUAD } from '../../interstellar-defense/scene/layer'
-import { COMMON, type Light } from '../../interstellar-defense/scene/shade'
+import { COMMON, type Light } from '../../kingdom-kit/shade'
 
 const VERTEX = COMMON + /* glsl */`
 in vec3 position; in vec4 world0; in vec4 world1; in vec4 world2; in vec4 world3; uniform mat4 viewProjection; out vec2 vP; flat out vec4 vMore; out vec3 vWorld;

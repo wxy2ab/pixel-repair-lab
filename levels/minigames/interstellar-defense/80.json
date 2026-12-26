@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-80",
+  "game": "interstellar-defense",
+  "order": 80,
+  "scenario": 80,
+  "title": {
+    "zh": "今夜谁值班",
+    "en": "Who Is on Duty Tonight"
+  }
+}

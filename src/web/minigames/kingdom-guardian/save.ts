@@ -3,7 +3,7 @@ import { AUTO_MODES, type AutoMode } from './autopilot'
 import type { Battle, Saved } from './engine'
 import type { LevelDef } from './levels'
 import { fittingQuality } from '../interstellar-defense/quality'
-import type { Quality } from '../interstellar-defense/scene/stage'
+import type { Quality } from '../kingdom-kit/stage'
 import { miniGameWasCleared } from '../../progressGeneration'
 
 const PLACE = 'pixel-repair-lab:minigames:kingdom-guardian:', KEPT = 4

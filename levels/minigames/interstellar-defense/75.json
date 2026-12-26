@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-75",
+  "game": "interstellar-defense",
+  "order": 75,
+  "scenario": 75,
+  "title": {
+    "zh": "不许吵醒它",
+    "en": "Do Not Wake It"
+  }
+}

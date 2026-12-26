@@ -1,9 +1,9 @@
 // Everything a battle throws at the eye: sparks where steel meets steel, the light of a blade, blows that send people flying, shots
 // under way and what they do when they land, the giants' rage, and the great moments when a block is split or shut in. It reads the
 // events the battle leaves behind and, in every frame, whatever is going on right now.
-import { CHIP, CRACKLE, DROP, DUST, EMBER, FIRE, GLOW, HOOP, PETAL, PLUS, SHARD, SMOKE, SPARK, STAR, type Rgb, type Sparks } from '../../interstellar-defense/scene/sparks'
-import { ARC_, BLAZE, CLOUD, COMET, FURROW, ORB, RUNE, SHOCK, SUNBEAM, TRACER, WARN, type Traces } from '../../interstellar-defense/scene/traces'
-import type { Light } from '../../interstellar-defense/scene/shade'
+import { CHIP, CRACKLE, DROP, DUST, EMBER, FIRE, GLOW, HOOP, PETAL, PLUS, SHARD, SMOKE, SPARK, STAR, type Rgb, type Sparks } from '../../kingdom-kit/sparks'
+import { ARC_, BLAZE, CLOUD, COMET, FURROW, ORB, RUNE, SHOCK, SUNBEAM, TRACER, WARN, type Traces } from '../../kingdom-kit/traces'
+import type { Light } from '../../kingdom-kit/shade'
 import { CAP, STRIKE } from '../crowd'
 import { DT, type Battle, type Fx } from '../engine'
 import { MODELS } from '../art/models'

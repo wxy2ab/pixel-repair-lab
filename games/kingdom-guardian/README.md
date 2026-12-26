@@ -89,6 +89,7 @@
 | `autopilot.ts`、`bot.ts` | AI 托管；调平衡用的普通玩家 |
 | `art/` | 代码生成的模型和动作：人物、坐骑、巨兽、器械、建筑、草木 |
 | `scene/` | Babylon.js 画面，只读取战斗状态和当步发生的事件。火花和刀光在 `strikes.ts`，绳索在 `ropes.ts` |
+| [kingdom-kit](../../src/web/minigames/kingdom-kit/) | 和王国塔防共用的绘制底座：光照、火花、光迹、舞台和造型工具。从星际保卫战分出来，那边怎么改都不影响这里 |
 | `fx/` | 拍成连环画的特效，出处见 [ETERU-NOTICES.txt](../../src/web/minigames/kingdom-guardian/fx/ETERU-NOTICES.txt) |
 | `KingdomGuardian.tsx`、`table.tsx`、`panels.tsx`、`sheets.tsx` | 页面：镜头和手势、军令台、建筑和敌阵面板、开局和结算卡片 |
 | `portraits.ts`、`studio.ts`、`studio.worker.ts` | 兵种和建筑的小像，用战场上的同一批模型在后台线程里拍 |

@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- The firing range: every weapon, skill and tactic by itself and from close by. It is not part of the release. -->
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fire</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #060916; overflow: hidden; color: #cfd8ea; font: 13px system-ui; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+      nav { position: fixed; inset: 0 auto 0 0; width: 190px; overflow: auto; padding: 8px; background: #0009; }
+      nav button { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 2px 4px; }
+      nav button[aria-pressed=true] { background: #2f8fff55; }
+    </style>
+  </head>
+  <body><canvas></canvas><script type="module" src="./fire.ts"></script></body>
+</html>

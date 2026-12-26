@@ -1,7 +1,8 @@
 // What the radar tells the player: what the enemy has sent out, whom that hurts, and what to send against it. A corner of the
 // screen carries the gist of it, the sheet has the whole report with one button for every answer.
+import { useState } from 'react'
 import type { Locale } from '../../../shared/types'
-import { UNITS } from './content'
+import { RETOOL, UNITS } from './content'
 import { rivals } from './counters'
 import { QUARRY, WEAK } from './crowd'
 import { hush, Pic, Price, Rivals, Role, say, Sheet, type Desk } from './desk'
@@ -14,6 +15,8 @@ import { t, type Klass, type Side } from './types'
 
 /** More answers than this at a time are only confusing, and an army smaller than this does not say much yet. */
 const MOST = 4, FEW = 20
+/** So many kinds of enemies stand above the advice, and so many can be unfolded. */
+const FIRST = 3, ALL = 6
 const more = (factor: number) => Math.round((factor - 1) * 100) + '%'
 export function answers(battle: Battle, side: Side): Advice[] {
   const { report } = battle.sides[side]
@@ -45,29 +48,32 @@ export function Radar({ battle, side, locale, glow, open, helped, aside, onOpen,
 /** An answer in words: what to change, and why it works. */
 export function answerText({ k, def, crew, unit, against, why }: Advice, locale: Locale): [what: string, reason: string] {
   const s = say(locale), squad = def.crews?.[crew], name = def.name[locale]
-  return [k === 'crew' ? s(`${name}改出「${squad!.name.zh}」`, `${name}: change to ${squad!.name.en}`) : s(`造${name}`, `Put up a ${name}`) + (squad ? s(`，出「${squad.name.zh}」`, `, sending ${squad.name.en}`) : ''),
+  return [k === 'crew' ? s(`${name}改出「${squad!.name.zh}」`, `${name}: change to ${squad!.name.en}`) : s(`造${name}`, `Put up ${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`) + (squad ? s(`，出「${squad.name.zh}」`, `, sending ${squad.name.en}`) : ''),
     against < 0 ? why[locale] : (unit < 0 ? name : UNITS[unit].name[locale]) + s('打', ' against ') + UNITS[against].name[locale] + s('：', ': ') + why[locale]]
 }
-export function RadarSheet({ battle, side, locale, sheet, glow, away, marked, helped, onMark, onAnswer, onAll, onHelp, onBuild, onWheel, onClose }: Desk & {
-  away: boolean; marked: Klass | null; helped: boolean; onMark: (klass: Klass) => void; onAnswer: (advice: Advice) => void; onAll: (list: readonly Advice[]) => void; onHelp: () => void; onBuild: () => void; onWheel: () => void; onClose: () => void
+export function RadarSheet({ battle, side, locale, sheet, glow, away, marked, helped, onMark, onFind, onAnswer, onAll, onHelp, onBuild, onWheel, onClose }: Desk & {
+  away: boolean; marked: Klass | null; helped: boolean; onMark: (klass: Klass) => void; /** Where the camp stands that a piece of advice is about. */ onFind: (struct: number) => void; onAnswer: (advice: Advice) => void; onAll: (list: readonly Advice[]) => void; onHelp: () => void; onBuild: () => void; onWheel: () => void; onClose: () => void
 }) {
-  const s = say(locale), own = battle.sides[side], foe = (1 - side) as Side, cast = castOf(battle, side), { report } = own, def = radarOf(battle, side), stands = post(battle, side), list = answers(battle, side), swaps = list.filter(({ k }) => k === 'crew'), ago = report ? Math.floor(battle.time - report.at) : 0
+  const s = say(locale), own = battle.sides[side], foe = (1 - side) as Side, cast = castOf(battle, side), { report } = own, def = radarOf(battle, side), stands = post(battle, side), list = answers(battle, side), swaps = list.filter(({ k }) => k === 'crew'), swap = list.findIndex(({ k }) => k === 'crew'), ago = report ? Math.floor(battle.time - report.at) : 0
+  const [whole, setWhole] = useState(false), rest = Math.min(ALL, report?.seen.length ?? 0) - FIRST
   const pic = <Pic sheet={sheet} id={face(side, def.id, stands ? 1 + Math.min(3, own.sees.size) : 1)} fallback="radar" />
-  if (!stands) return <Sheet locale={locale} away={away} kind="intel" title={s('没有雷达', 'No radar')} sub={def.tip[locale]} pic={pic} onClose={onClose}><div className="df-tools"><button type="button" className="df-main" disabled={own.gold < battle.buildPrice(side, def)} onClick={onBuild}><Glyph name="radar" /><span><b>{s(`造${def.name.zh}`, `Put up a ${def.name.en}`)}</b></span><Price value={battle.buildPrice(side, def)} short={own.gold < battle.buildPrice(side, def)} /></button></div></Sheet>
+  if (!stands) return <Sheet locale={locale} away={away} kind="intel" title={s('没有雷达', 'No radar')} sub={def.tip[locale]} pic={pic} onClose={onClose}><div className="df-tools"><button type="button" className="df-main" disabled={own.gold < battle.buildPrice(side, def)} onClick={onBuild}><Glyph name="radar" /><span><b>{s(`造${def.name.zh}`, `Put up the ${def.name.en}`)}</b></span><Price value={battle.buildPrice(side, def)} short={own.gold < battle.buildPrice(side, def)} /></button></div></Sheet>
   return <Sheet locale={locale} away={away} kind="intel" title={s('雷达报告', 'Radar report')} pic={pic} onClose={onClose}
     sub={report ? <><span>{s(`敌军 ${report.heads} 人，兵力 ${Math.round(report.power)}`, `${report.heads} enemies, strength ${Math.round(report.power)}`)}</span><span>{ago < 2 ? s('刚刚扫描', 'Just swept') : s(`${ago} 秒前扫描`, `Swept ${ago} s ago`)}</span></> : s('第一圈还没扫完', 'The first sweep is not over yet')}>
     <div className="df-hp df-sweep"><i style={{ width: own.sweep * 100 + '%' }} /><span>{s('下一圈扫描', 'Next sweep')}</span></div>
     {report && report.seen.length > 0 && <div className="df-force"><h3>{s('敌军部署', 'What the enemy has')}<small>{s('点一类，战场上会标出来', 'Tap a kind to point it out in the field')}</small></h3>
-      {report.seen.slice(0, 6).map(({ klass, share, heads, unit }) => <button type="button" key={klass} aria-pressed={marked === klass} onClick={() => onMark(klass)} style={hush({ '--share': share })}><Pic sheet={sheet} id={faceOf(foe, unit)} fallback={klassGlyph(klass)} />
+      {report.seen.slice(0, whole ? ALL : FIRST).map(({ klass, share, heads, unit }) => <button type="button" key={klass} aria-pressed={marked === klass} onClick={() => onMark(klass)} style={hush({ '--share': share })}><Pic sheet={sheet} id={faceOf(foe, unit)} fallback={klassGlyph(klass)} />
         <span><span className="df-force-name"><b>{UNITS[unit].name[locale]}</b><Role klass={klass} locale={locale} /><em>{Math.round(share * 100)}%<small>{s(` ${heads} 人`, ` ${heads}`)}</small></em></span><i aria-hidden="true" /><Rivals units={rivals(unit, cast).bad.slice(0, 3)} good={false} sheet={sheet} side={side} locale={locale} /></span></button>)}
+      {rest > 0 && <button type="button" className="df-unfold" aria-expanded={whole} onClick={() => setWhole(!whole)}>{whole ? s('收起', 'Show fewer') : s(`还有 ${rest} 类`, `${rest} more`)}</button>}
       <p className="df-locked"><Glyph name="aim" size={16} />{s(`弱点现形：克制敌人的兵，每一击多打 ${more(WEAK)}`, `Weak points laid bare: whoever beats an enemy hits it ${more(WEAK)} harder`)}</p>
       {own.quarry && <p className="df-locked"><Glyph name="aim" size={16} />{s(`已锁定${KLASSES[own.quarry].name.zh}：全军对它伤害 +${more(QUARRY)}`, `Locked on ${KLASSES[own.quarry].name.en.toLowerCase()} troops: +${more(QUARRY)} damage against them`)}</p>}</div>}
     {report?.camps && report.camps.length > 0 && <div className="df-next"><h3>{s('敌方兵营在准备', 'What its camps prepare')}</h3><p>{report.camps.map(({ def: camp, crew, level, changing }, k) => <span key={k} data-changing={changing || undefined} title={camp.name[locale]}><Pic sheet={sheet} id={face(foe, crew.troops[crew.troops.length - 1].unit, level)} fallback="camp" />{crew.name[locale]}{level > 1 && <i>{'▴'.repeat(level - 1)}</i>}{changing && <small>{s('换编中', 'changing')}</small>}</span>)}</p></div>}
-    {report && !battle.lacks('crews') && <div className="df-answers" data-glow={glow('answers')}><h3>{s('怎么应对', 'How to answer')}</h3>
+    {report && !battle.lacks('crews') && <div className="df-answers" data-glow={swap < 0 ? glow('answers') : undefined}><h3>{s('怎么应对', 'How to answer')}</h3>
       {report.threat && <p className="df-threat"><Glyph name="warning" size={16} />{UNITS[report.threat.unit].name[locale]}<i>{s('克制你的', 'beats your')}</i>{UNITS[report.threat.victim].name[locale]}</p>}
-      {list.map(advice => { const [what, reason] = answerText(advice, locale), { k, def: to, crew, unit } = advice, price = k === 'build' ? battle.buildPrice(side, to) : 0
-        return <div className="df-answer" key={k + to.id + advice.struct + crew}><Pic sheet={sheet} id={face(side, unit < 0 ? to.id : UNITS[unit].id)} fallback={unit < 0 ? 'turret' : klassGlyph(UNITS[unit].klass)} /><p><b>{what}</b><small>{reason}</small></p>
-          <button type="button" disabled={own.gold < price} onClick={() => onAnswer(advice)}>{price ? <Price value={price} short={own.gold < price} /> : s('照办', 'Do it')}</button></div> })}
+      {list.map((advice, n) => { const [what, reason] = answerText(advice, locale), { k, def: to, crew, unit } = advice, price = k === 'build' ? battle.buildPrice(side, to) : 0, pic = <Pic sheet={sheet} id={face(side, unit < 0 ? to.id : UNITS[unit].id)} fallback={unit < 0 ? 'turret' : klassGlyph(UNITS[unit].klass)} />
+        return <div className="df-answer" key={k + to.id + advice.struct + crew}>{k === 'crew' ? <button type="button" className="df-find" aria-label={s('看看是哪座兵营', 'Show me this camp')} title={s('看看是哪座兵营', 'Show me this camp')} onClick={() => onFind(advice.struct)}>{pic}<Glyph name="aim" size={15} /></button> : pic}
+          <p><b>{what}</b><small>{reason}</small>{k === 'crew' && <small className="df-terms">{s(`不花晶矿，换装 ${RETOOL} 秒`, `Free, ${RETOOL} s to change over`)}</small>}</p>
+          <button type="button" disabled={own.gold < price} data-glow={n === swap ? glow('answers') : undefined} onClick={() => onAnswer(advice)}>{price ? <Price value={price} short={own.gold < price} /> : s('照办', 'Do it')}</button></div> })}
       {!list.length && <p className="df-fine"><Glyph name={still(report).glyph} size={18} />{still(report).text[locale]}</p>}
       <div className="df-answer-ways">{swaps.length > 1 && <button type="button" onClick={() => onAll(swaps)}><Glyph name="swap" size={18} />{s('编制全部照办', 'Change them all')}</button>}
         <button type="button" aria-pressed={helped} onClick={onHelp}><Glyph name="robot" size={18} />{helped ? s('副官在换编', 'The aide does it') : s('以后都交给副官', 'Leave it to the aide')}</button>

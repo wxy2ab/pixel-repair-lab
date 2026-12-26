@@ -1,6 +1,6 @@
 // What lies about on the ground: gravel that wheels push to the side of a road, twigs and ferns under the trees, rubble at the foot of a
 // rock, driftwood on a shore. Nothing lies anywhere without having come from somewhere.
-import { chance } from '../../interstellar-defense/art/forge'
+import { chance } from '../../kingdom-kit/forge'
 import { PAD_RADIUS } from '../../hero-towers/geo'
 import type { Biome, Decor } from '../../hero-towers/types'
 import { bone, gem, lamp, leaf, matt, type Paint, plain, rock, shade, type Smith, type Vec, wood } from '../art/smith'

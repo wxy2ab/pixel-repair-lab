@@ -14,10 +14,11 @@ function dragonClaw(): StageSection[] {
 /** Five lessons, then a journey for every race. */
 const starClaw = (): StageSection[] => [{ from: 1, to: 5, name: { zh: '教学', en: 'Lessons' } }, ...([['星际人族 · 归航', 'Star Humans · The way home'], ['不灭虫族 · 迁徙', 'Undying Swarm · A new nest'], ['光辉星族 · 点灯', 'Radiant Kin · Relighting the lamps'], ['机械暗族 · 回收', 'Dark Machines · The last order'], ['流星光族 · 回家', 'Meteor Folk · Back to the sky']] as const)
   .map(([zh, en], k) => ({ from: 6 + k * 10, to: 15 + k * 10, name: { zh, en } }))]
-/** Five lessons, then a tale for every race. */
+/** Five lessons, a tale for every race, what branches off from them, and the end they share. */
 const interstellarDefense = (): StageSection[] => [{ from: 1, to: 5, name: { zh: '教学', en: 'Lessons' } }, ...([['星环卫队 · 守门人', 'Ring Guard · The Gatekeepers'], ['虫群 · 断掉的歌', 'The Swarm · The Broken Song'],
   ['光辉族 · 借出的光', 'The Radiants · Light on Loan'], ['暗械 · 最后一次检修', 'Dark Machines · The Last Service'], ['陨岩族 · 醒来的山', 'Meteor Kin · The Waking Hill']] as const)
-  .map(([zh, en], k) => ({ from: 6 + k * 10, to: 15 + k * 10, name: { zh, en } }))]
+  .map(([zh, en], k) => ({ from: 6 + k * 10, to: 15 + k * 10, name: { zh, en } })),
+  { from: 56, to: 65, name: { zh: '支线', en: 'Side missions' } }, { from: 66, to: 75, name: { zh: '挑战', en: 'Trials' } }, { from: 76, to: 80, name: { zh: '共同终章 · 五盏灯', en: 'The common finale · Five Lights' } }]
 /** Ten lessons, then four campaigns that grow longer and harder. */
 const kingdomGuardian = (): StageSection[] => ([['学习', 'Lessons'], ['简单', 'Easy'], ['中等', 'Medium'], ['困难', 'Hard'], ['超难', 'Extreme']] as const).map(([zh, en], k) => ({ from: 1 + k * 10, to: 10 + k * 10, name: { zh, en } }))
 /** One year in the valley, and one for every isle that drifts in after it. */

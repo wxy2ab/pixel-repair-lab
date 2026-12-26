@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-72",
+  "game": "interstellar-defense",
+  "order": 72,
+  "scenario": 72,
+  "title": {
+    "zh": "只借一秒",
+    "en": "Only Borrowed for a Second"
+  }
+}

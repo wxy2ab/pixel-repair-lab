@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-58",
+  "game": "interstellar-defense",
+  "order": 58,
+  "scenario": 58,
+  "title": {
+    "zh": "一窝都不能少",
+    "en": "Not One Nest Missing"
+  }
+}

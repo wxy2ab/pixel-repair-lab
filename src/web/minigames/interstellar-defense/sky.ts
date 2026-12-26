@@ -1,6 +1,6 @@
 // What the sky has in store for a battle. Everything here has a cause one can see, hits both sides alike and says when it
 // comes next. It throws its own dice, so a battle under a quiet sky runs as if none of this existed.
-import { seeded } from '../star-claw/dice'
+import { seeded, type Dice } from '../star-claw/dice'
 import { IS_AIR } from './content'
 import { FRONT, LIVING } from './crowd'
 import type { Battle } from './engine'
@@ -51,7 +51,7 @@ export interface Pod {
 }
 
 export class Sky {
-  readonly def: SkyDef | null
+  def: SkyDef | null
   /** When it comes next, and until when it lasts. */
   next: number
   until = -1
@@ -59,7 +59,7 @@ export class Sky {
   /** What it does to incomes and prizes. */
   readonly core: number; readonly ore: number; readonly bounty: number
   pods: Pod[] = []
-  private readonly random: () => number
+  private readonly random: Dice
   private bolt = 0
   private count = 0
 
@@ -72,6 +72,8 @@ export class Sky {
     this.core = sky === 'rich' ? 1.25 : sky === 'lean' ? .55 : 1; this.ore = sky === 'rich' ? 2 : 1; this.bounty = sky === 'lean' ? 1.7 : 1
   }
   is(id: SkyId) { return this.def?.id === id }
+  /** Another sky draws in, or none, for a battle that goes on through many of them. It comes for the first time after so many seconds. */
+  turn(id: SkyId | null, first?: number) { this.def = id ? skyById.get(id)! : null; this.next = this.def?.beat ? this.battle.time + (first ?? this.def.beat[0]) : Infinity; this.until = -1; this.pods = [] }
   /** Whether it is upon the battle right now. */
   get on() { return this.battle.time < this.until }
   get haste() { return this.on && this.is('flare') ? FLARE : 1 }
@@ -96,6 +98,7 @@ export class Sky {
       if (def.id === 'belt') this.meteor()
       else if (def.id === 'cargo') this.supply()
       else battle.note('omen', W / 2, H / 2, NEUTRAL, lasts, 0, def.id)
+      battle.witness?.omen(def.id)
     }
     if (this.on && def.id === 'ion' && time >= this.bolt) { this.bolt = time + BOLT.every; this.strike((this.count++ & 1) as Side) }
     if (this.pods.length && battle.ticks % 6 === 0) this.claim()
@@ -150,8 +153,9 @@ export class Sky {
     this.pods = this.pods.filter(o => o !== pod)
     let n = 0
     if (pod.prize === 'gold') { n = Math.round(80 + 32 * minutes); battle.earn(side, n) }
-    else if (pod.prize === 'troops') n = battle.deploy(side, HIRED.squads[Math.min(3, Math.floor(minutes / 1.6))], pod.x, pod.y, 3)
+    else if (pod.prize === 'troops') n = battle.deploy(side, HIRED.squads[Math.min(3, Math.floor(minutes / 1.6))], pod.x, pod.y, 3, 'capsule')
     else { battle.sides[side].pulseUntil = battle.time + PULSE.seconds; battle.sides[side].pulseBy = PULSE.haste }
     battle.note('crate', pod.x, pod.y, side, n, 0, pod.prize, pod.id)
+    battle.witness?.opened(side, pod.prize)
   }
 }

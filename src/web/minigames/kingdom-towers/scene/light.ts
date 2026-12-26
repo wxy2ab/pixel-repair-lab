@@ -4,9 +4,9 @@ import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import type { Texture } from '@babylonjs/core/Materials/Textures/texture'
 import { Vector4 } from '@babylonjs/core/Maths/math.vector'
 import type { Scene } from '@babylonjs/core/scene'
-import { COMMON as BASE, FLASHES, Light } from '../../interstellar-defense/scene/shade'
+import { COMMON as BASE, FLASHES, Light } from '../../kingdom-kit/shade'
 
-export { colorOf, type Mood } from '../../interstellar-defense/scene/shade'
+export { colorOf, type Mood } from '../../kingdom-kit/shade'
 export const COMMON = BASE + /* glsl */`
 uniform vec4 uWind; uniform vec4 uWeather;
 /** How far the wind bends something at a spot, right now. */

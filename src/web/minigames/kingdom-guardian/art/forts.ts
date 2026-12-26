@@ -1,6 +1,6 @@
 // The six towers, from a stand of timber to the works of a master, and what becomes of them once they have chosen a calling.
 // Shots leave them at the heights `MUZZLES` of combat.ts says, so the heads have to sit just there.
-import type { Paint, Vec } from '../../interstellar-defense/art/forge'
+import type { Paint, Vec } from '../../kingdom-kit/forge'
 import {
   ARM, ASHLAR, balls, banner, barrel, BLACK, BLUE, BOARDS, BOB, BRASS, BRONZE, COPPER, crate, crown, DARK_OAK, drum, ember, flag, FLOAT, footing, gem, glow, GOLD, GREY, GUN, HEAD, IRON, MARBLE, type Mason,
   metal, OAK, palings, PALE_OAK, plain, PULSE, ROPE, rubble, SLATE, SPIN, spire, STEEL, stone, team, torch, VIOLET, wheel, window, cloth, cog, sack,

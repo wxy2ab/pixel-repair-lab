@@ -1,7 +1,7 @@
 // Trees, bushes, rocks and whatever else grows or lies about. Every kind comes in a few shapes, so that no wood is planted by ruler.
 import { type Model, thing } from '../scene/cast'
 import { bone, gem, lamp, LEAF, leaf, matt, type Paint, plain, rock, shade, type Smith, thatch, type Vec, wood } from './smith'
-import { chance } from '../../interstellar-defense/art/forge'
+import { chance } from '../../kingdom-kit/forge'
 
 /** Leaves of a crown: their outline is ragged. */
 const crown = (c: number, to?: number): Paint => ({ c, kind: LEAF, gloss: .45, to })

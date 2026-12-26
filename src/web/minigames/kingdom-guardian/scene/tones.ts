@@ -1,7 +1,7 @@
 // Colours of everything that glows or flies about. Fire is orange, steel throws pale gold, frost is a grey blue, the horde's magic a
 // cold violet, holy light warm ivory. Nothing is neon, and no two things that have to be told apart are red and green.
-import { colorOf } from '../../interstellar-defense/scene/shade'
-import type { Rgb } from '../../interstellar-defense/scene/sparks'
+import { colorOf } from '../../kingdom-kit/shade'
+import type { Rgb } from '../../kingdom-kit/sparks'
 import { WALLS } from '../tech'
 
 const cache = new Map<string, Rgb>()

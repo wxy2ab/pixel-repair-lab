@@ -1,6 +1,6 @@
 // How people fight. Every motion is worked out here once, frame by frame: feet stay where they touch the ground, hands hold on
 // to what they carry, a blow begins in the hips and ends in the edge of the blade. The graphics card plays the frames afterwards.
-import type { Vec } from '../../interstellar-defense/art/forge'
+import type { Vec } from '../../kingdom-kit/forge'
 import { plus, Pose, spun, times, track, turn, wave, type Key, type Quat } from '../../interstellar-defense/art/pose'
 import { CONTACT, STROKES } from '../arms'
 

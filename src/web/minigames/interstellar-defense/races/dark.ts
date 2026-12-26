@@ -53,7 +53,7 @@ export const DARK: RaceDef = {
       frame: 'tank', hp: 720, armor: 'heavy', speed: 4, r: 1, h: 2.2, mass: 7, power: 13,
       arms: [{ kind: 'beam', look: 'gravity', range: 14, every: 1.5, wind: .14, damage: 46, prey: 'both', slow: [.35, 1.6], push: 1 }],
       skill: { kind: 'stasis', name: t('静滞场', 'Stasis field'), cool: [15, 13.5, 12.5, 11.5], reach: [15, 16, 17, 18], area: [2.7, 3.1, 3.6, 4.2], seconds: [1.9, 2.3, 2.7, 3.3],
-        gives: [t('定住一小群敌人，巨兽也动不了', 'Holds a small crowd still, giants included'), t('定得更久', 'For longer'), t('静滞场更宽', 'A wider field'), t('一整队人都停在半空', 'A whole squad stands frozen')] } },
+        gives: [t('定住一小群敌人，巨兽也动不了', 'Holds a small crowd still, giants included'), t('定得更久', 'For longer'), t('静滞场更宽', 'A wider field'), t('一整队人都定在原地', 'A whole squad stands frozen')] } },
     { id: 'dart', race: 'dark', klass: 'air', name: t('暗镖机', 'Night dart'), tip: t('成群掠过，被打中了就一头撞向敌人', 'Come in flocks; whoever is shot down dives at the enemy'),
       frame: 'flyer', hp: 250, armor: 'air', speed: 7.4, r: .6, h: .6, mass: 1.2, power: 3.5,
       arms: [{ kind: 'bolt', look: 'dart', range: 11, every: .9, burst: 2, gap: .09, damage: 10.5, prey: 'both', speed: 52, spread: .03, push: .5, vs: { building: .75 } }],

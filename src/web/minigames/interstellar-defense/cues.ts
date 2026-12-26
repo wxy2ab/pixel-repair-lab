@@ -59,6 +59,8 @@ const OWN = {
   stamp: cue(1, { gap: .16, echo: .25, stray: .18 }, tone('sine', 150, 62, .13, .09, 0, { rise: .002 }), air('bandpass', 1300, 380, 1.1, .12, .1, 0, { rise: .001 }), ...rubble(.05, .02, 3, .16)),
   /** The air itself hits everybody around. */
   pulse: cue(2, { gap: .4, echo: .45, stray: .12 }, tone('sine', 210, 62, .36, .13, 0, { rise: .004 }), air('bandpass', 260, 1500, .9, .32, .11, 0, { rise: .05 }), air('highpass', 5200, 2600, .7, .12, .03, 0, { rise: .002 })),
+  /** The plates of a tank go off outwards. */
+  plates: cue(1, { gap: .25, echo: .3, stray: .14 }, ...boom(.1, 0, .34, 96), ...clank(.05, .012, .62), air('highpass', 3200, 1400, .7, .09, .05, 0, { rise: .001 })),
   gust: cue(1, { gap: .2, echo: .5, stray: .12 }, air('bandpass', 320, 1700, .8, .5, .1, 0, { rise: .16, hold: .2 }), ...glass(.024, 440, .6, .03), ...glass(.018, 659.3, .5, .07)),
   hook: cue(2, { gap: .25, echo: .3, stray: .1 }, ...[0, .035, .07, .105, .14, .175].flatMap((at, i) => [air('bandpass', 2600 + i * 260, 2200 + i * 260, 6, .03, .07, at, { rise: .001 }), tone('triangle', 1050 + i * 90, 1000 + i * 90, .03, .025, at, { rise: .001 })]), ...clank(.09, .22, .85)),
   vortex: cue(3, { gap: .5, echo: .5, stray: .08 }, tone('sine', 46, 96, 1.3, .15, 0, { rise: .4, hold: .5, shake: [9, .5] }), air('bandpass', 2300, 210, 1.3, 1.25, .1, 0, { rise: .7, hold: .2 }), tone('sine', 720, 90, 1.1, .04, .05, { rise: .5, shake: [15, .6] })),
@@ -109,7 +111,7 @@ const TRIM: Partial<Record<keyof typeof OWN, number>> = {
   'gun:gatling': 1.69, 'gun:grenade': 2.18, 'gun:sling': 4.51, 'gun:magma': 1.58, 'gun:palm': 4.1, 'gun:nail': 4.12, 'gun:sting': 8.54, 'gun:gravity': 1.41, 'gun:boulder': 9.84, pop: 1.66,
   lava: 1.34, implode: 1.29, burst: 1.52, 'blow:steel': 1.86, 'blow:heavy': 1.25, 'blow:blade': 3.64, 'blow:claw': 6.03, 'blow:horn': 2.22, 'blow:stone': 1.57, 'blow:crystal': 1.71,
   'met:shield': 2.83, 'met:halo': 2.71, 'met:weak': 3.03, 'met:wall': 1.65, ricochet: 3.55, deflect: 2.94, boing: 2.86, fling: 3.61, thud: 1.3, bowl: 3.29, smack: 1.31, brink: 1.28,
-  leap: 4.09, rush: 1.13, hurl: 2.09, grab: 2.77, quake: 1.58, stamp: 2.37, pulse: 1.53, gust: 3.39, hook: 4.83, vortex: 1.12, dive: 8.71, surface: 1.63, stasis: 1.56, pillar: 1.83,
+  leap: 4.09, rush: 1.13, hurl: 2.09, grab: 2.77, quake: 1.58, stamp: 2.37, pulse: 1.53, plates: 1.76, gust: 3.39, hook: 4.83, vortex: 1.12, dive: 8.71, surface: 1.63, stasis: 1.56, pillar: 1.83,
   hack: 2.23, cloak: 2.61, reveal: 3.17, mend: 1.32, revive: 1.96, split: 1.77, spark: 3.69, setup: 1.51, 'halo:break': 2.22, 'guard:break': 2.88, 'dome:hit': 1.74, 'dome:break': 1.12,
   retool: 3.03, radar: 1.52, bastion: 1.3, gravitywell: .97, sanctuary: 1.37, blackhole: 1.98,
   // trim:end

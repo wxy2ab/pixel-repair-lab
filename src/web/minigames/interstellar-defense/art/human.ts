@@ -1,76 +1,101 @@
 // People from Earth: white ceramic plates over dark suits, blue strips of light, honest machines that smoke and recoil.
 import type { Model } from './figure'
-import { black, dark, steel, suit, team } from './figure'
-import { Forge, GEM, LAMP, METAL, paint, TREAD, type Point2 } from './forge'
-import { ARM, BARREL, biped, type Biped, CHEST, DISH, flyer, FOOT, HAND, HEAD, HIPS, HULK, HULL, LEG, NOSE, OFF, PACK, PINION, POD, PROP, SHIN, SPADE, SPIN, STERN, tank, TURRET, WHEEL } from './moves'
+import { black, dark, hood, pouch, steel, suit, team } from './figure'
+import { dyed, Forge, GEM, LAMP, METAL, paint, type Point2, type Vec } from './forge'
+import { ARM, BARREL, biped, type Biped, CHEST, DISH, flyer, FOOT, HAND, HEAD, HIPS, HULK, HULL, LEG, NOSE, OFF, PACK, PINION, PINION_TIP, POD, PROP, SHIN, SPADE, STERN, tank, TURRET, WHEEL } from './moves'
+import { aerial, AHEAD, bundle, chest, disc, exhaust, glass, grille, hatch, headlight, ram, roller, rubber, SIDEWAYS, soot, tracks } from './parts'
 
-const plate = paint(0xe4e9ef, 0, .5), shade = paint(0xaab4c2, 0, .42), under = paint(0x2b3444, 0, .2), lamp = paint(0x6fd0ff, LAMP), hot = paint(0xffb347, LAMP), red = paint(0xff5a3c, LAMP), visor = paint(0x7fd6ff, GEM, .95), gold = paint(0xf2b544, METAL, .7), tread = paint(0x2c313a, TREAD, .2), chrome = paint(0xc9d2dd, METAL, .8)
+const plate = paint(0xb9c2cd, 0, .5), shade = paint(0x8e99a9, 0, .42), under = paint(0x2b3444, 0, .2, undefined, 'woven'), lamp = paint(0x6fd0ff, LAMP), hot = paint(0xffb347, LAMP), red = paint(0xe8553a, LAMP), visor = paint(0x69bfe8, GEM, .95), gold = paint(0xc99a48, METAL, .7), chrome = paint(0xc9d2dd, METAL, .8)
+const web = paint(0x4a4d49, 0, .1, undefined, 'woven'), can = paint(0x9a8659, 0, .3), stripe = paint(0xc4983f, 0, .3), grey = paint(0x808c9c, 0, .42), mint = paint(0x3b8a76, 0, .4), glow = paint(0x356f60, LAMP)
 const armour = { plate, under, trim: dark, lamp }
 
 const helmet = (f: Forge, w = 1, crest = true) => {
-  f.on(HEAD).block(under, [0, .03, 0], [.13 * w, .1, .14 * w], { edge: .3 }).ball(plate, [-.012, .15, 0], [.142 * w, .15, .128 * w], { round: 14, from: .2 })
-    .block(visor, [.088 * w, .135, 0], [.1 * w, .072, .19 * w], { taper: [.8, .92], edge: .3 }).block(shade, [.07 * w, .065, 0], [.13 * w, .06, .15 * w], { taper: [1, 1.15], edge: .3 })
-    .middle(() => f.both(() => f.rod(dark, [-.01, .125, .112 * w], .042, .036, .035, { turn: [0, 0, Math.PI / 2], round: 8 })))
-  if (crest) f.block(team(), [-.03, .275, 0], [.2 * w, .045, .045], { taper: [.6, .7], edge: .3 })
+  // The visor sits in a dark frame, below it is a mask with a filter on either side.
+  f.on(HEAD).block(under, [0, .03, 0], [.13 * w, .1, .14 * w], { edge: 0 }).ball(plate, [-.014, .15, 0], [.146 * w, .152, .13 * w], { round: 14, from: .24 })
+    .block(black, [.072 * w, .14, 0], [.112 * w, .1, .216 * w], { taper: [.78, .9], edge: .2 }).block(visor, [.094 * w, .142, 0], [.086 * w, .062, .188 * w], { taper: [.84, .94], edge: .24 }).block(shade, [.068 * w, .064, 0], [.13 * w, .07, .13 * w], { taper: [1, 1.2], edge: .24 })
+    .middle(() => f.both(() => f.rod(dyed(shade), [-.012, .13, .106 * w], .052, .042, .038, { turn: SIDEWAYS, round: 9, open: 'foot' })))
+    .fine(() => f.both(() => f.rod(dark, [.112 * w, .05, .046 * w], .028, .022, .034, { turn: [.7, -Math.PI / 2, 0], round: 7, open: 'foot' })))
+  // A broad stripe over the crown: that is what one sees of him from above.
+  if (crest) f.bent(team(), [[.1 * w, .247, 0], [.036 * w, .296, 0], [-.04 * w, .303, 0], [-.11 * w, .268, 0], [-.153 * w, .196, 0]], .038 * w, { round: 6, flat: .42 })
 }
-const pack = (f: Forge, w = 1) => { f.on(PACK).block(shade, [-.07, .01, 0], [.15 * w, .36, .3 * w], { taper: [.8, .85], edge: .2 }).middle(() => { f.both(() => f.rod(dark, [-.1, -.17, .09 * w], .05, .05, .34, { round: 8 })); f.block(lamp, [-.15 * w, .05, 0], [.02, .1, .05]) }) }
-/** Rifle along the barrel: a body, a stock, a magazine, a muzzle. */
+const pack = (f: Forge, w = 1, bed = false) => {
+  f.on(PACK).block(shade, [-.075, 0, 0], [.15 * w, .36, .26 * w], { taper: [.82, .88], edge: .16 }).block(team(), [-.072, .19, 0], [.125 * w, .036, .21 * w], { edge: .3 })
+    .middle(() => f.both(() => f.turned(dyed(dark), [-.085, -.18, .155 * w], [[.028, 0], [.05, .03], [.05, .29], [.022, .335]], { round: 8 })))
+    .fine(() => { f.block(lamp, [-.151 * w, .08, 0], [.012, .1, .034], { edge: 0 }); for (let k = 0; k < 3; k++) f.block(soot, [-.153 * w, -.03 - k * .042, 0], [.012, .02, .15 * w], { edge: 0 }); f.both(() => f.bent(dark, [[-.085, .15, .155 * w], [-.06, .235, .13 * w], [.04, .27, .07 * w]], .013, { round: 5, open: true })) })
+  if (bed) f.middle(() => bundle(f, [-.09, -.235, 0], .058, .32 * w, web))
+}
+/** Rifle along the barrel: a body, a stock, a magazine, a sight, a muzzle. */
 const rifle = (f: Forge) => {
-  f.on(PROP).block(dark, [.12, .055, 0], [.44, .1, .06], { taper: [.9, .8], edge: .2 }).block(plate, [.18, .085, 0], [.3, .062, .068], { taper: [.86, .7], edge: .25 }).block(dark, [-.17, .035, 0], [.2, .1, .045], { taper: [1.15, 1], edge: .25 }).block(black, [0, -.03, 0], [.05, .13, .045], { turn: [0, .25, 0], edge: .25 })
-    .pipe(steel, [.34, .062, 0], .023, .021, .28, 8).pipe(dark, [.55, .062, 0], .033, .031, .1, 8).block(black, [.16, -.03, 0], [.08, .14, .042], { turn: [0, -.2, 0], edge: .25 })
-    .middle(() => f.block(lamp, [.14, .075, .036], [.18, .018, .008]).block(lamp, [.14, .075, -.036], [.18, .018, .008]).block(steel, [.08, .15, 0], [.12, .04, .035], { edge: .3 }))
-    .only({ rank: 1 }, () => f.pipe(dark, [.26, -.005, 0], .032, .032, .24, 8)).only({ rank: 3 }, () => f.pipe(hot, [.49, -.005, 0], .024, .024, .02, 8))
+  f.on(PROP).block(dark, [.1, .052, 0], [.36, .1, .058], { taper: [.92, .8], edge: .2 }).block(plate, [.25, .066, 0], [.3, .084, .066], { taper: [.9, .72], edge: .2 }).block(dark, [-.18, .03, 0], [.2, .1, .042], { taper: [1.2, 1], lean: [.02, 0], edge: .25 }).block(black, [-.285, .03, 0], [.022, .13, .05], { edge: 0 })
+    .block(black, [0, -.032, 0], [.05, .13, .045], { turn: [0, .25, 0], edge: .25 }).block(steel, [.155, -.05, 0], [.078, .16, .04], { turn: [0, -.22, 0], edge: .2 }).pipe(steel, [.39, .066, 0], .022, .02, .22, 8).pipe(dark, [.57, .066, 0], .034, .032, .1, 8)
+    .middle(() => f.both(() => f.block(lamp, [.24, .07, .034], [.2, .016, .008], { edge: 0 })).block(dark, [.08, .122, 0], [.34, .022, .03], { edge: 0 }).block(black, [.05, .162, 0], [.13, .055, .045], { edge: .22 }))
+    .fine(() => { disc(f, visor, [.117, .163, 0], .02, AHEAD, 7); f.block(steel, [.38, .126, 0], [.014, .05, .012], { edge: 0 }); for (let k = 0; k < 3; k++) f.block(soot, [.18 + k * .07, .105, 0], [.036, .012, .056], { edge: 0 }) })
+    .only({ rank: 1 }, () => f.pipe(dark, [.28, -.002, 0], .032, .032, .24, 8)).only({ rank: 3 }, () => f.pipe(hot, [.51, -.002, 0], .024, .024, .02, 8))
 }
 
 const trooperB: Biped = { carry: 'rifle' }
 const trooper: Model = {
   rig: biped(trooperB), leaving: 'beam', muzzle: [[PROP, [.68, .06, 0]]],
   build(f) {
-    suit(f, trooperB, armour, { pad: .95 }); helmet(f); pack(f); rifle(f)
-    f.only({ gear: 1 }, () => { f.on(HIPS); f.both(() => f.block(dark, [.02, .03, .19], [.12, .12, .07], { edge: .25 })) }).only({ gear: 2 }, () => { f.on(PACK).rod(dark, [-.1, .16, .13], .012, .008, .5, { round: 5 }).ball(red, [-.1, .68, .13], [.022, .022, .022], { round: 6 }) })
+    suit(f, trooperB, armour, { pad: .98 }); helmet(f); pack(f, 1, true); rifle(f)
+    f.on(HIPS).fine(() => { f.both(() => { pouch(f, web, [-.05, .05, .172], [.09, .1, .055],); pouch(f, web, [-.128, .05, .06], [.05, .1, .1]) }); for (let k = 0; k < 2; k++) f.ball(can, [.132, .06, .075 + k * .05], [.024, .032, .024], { round: 6 }) })
+    f.only({ gear: 1 }, () => { f.on(LEG[0]); f.block(web, [.0, -.2, .115], [.12, .14, .06], { edge: .2 }).fine(() => f.block(web, [0, -.155, .118], [.126, .05, .064], { edge: 0 })) })
+    f.only({ gear: 2 }, () => { f.on(PACK); aerial(f, [-.1, .16, .1], .52, .06); f.fine(() => f.ball(red, [-.133, .75, .1], [.018, .018, .018], { round: 6 })); f.on(CHEST).fine(() => { for (let k = 0; k < 3; k++) f.block(web, [.135, .205, -.09 + k * .09], [.05, .085, .07], { edge: .2 }) }) }).only({ gear: 3 }, () => { f.on(CHEST).both(() => f.block(gold, [.152, .4, .09], [.012, .02, .09], { edge: 0 })) })
   },
 }
 const aegisB: Biped = { carry: 'shield', feet: [.2, .14], wide: .15, shoulder: [-.01, .42, .28], stride: 2.2, flat: .3, size: 1.02 }
 const aegis: Model = {
   rig: biped(aegisB), leaving: 'beam', shield: [OFF, [.05, .02, 0], .52, 1.34], edge: [[PROP, [.1, 0, 0], [.72, 0, 0]]],
   build(f) {
-    suit(f, aegisB, armour, { w: 1.2, boot: 1.15, pad: 1.25, chest: 1.05 }); helmet(f, 1.08); pack(f, 1.1)
-    // A tall shield of armoured glass in a frame, with a field that glows along its edge.
+    suit(f, aegisB, armour, { w: 1.2, boot: 1.15, pad: 1.22, chest: 1.05 }); helmet(f, 1.08); pack(f, 1.1)
+    // A tall shield of armoured plate: a window to look through, ribs in front, a frame and a grip behind.
     const rim: Point2[] = [[-.42, -.76], [.42, -.76], [.52, -.5], [.52, .42], [.34, .7], [-.34, .7], [-.52, .42], [-.52, -.5]]
     f.on(OFF).at([.06, 0, 0], [Math.PI / 2, 0, 0], () => {
-      f.plate(plate, [0, 0, 0], rim, .07, { edge: .4 }).plate(team(0xffffff, .6), [0, .02, -.045], rim.map(([x, y]): Point2 => [x * .72, y * .74]), .035, { edge: .4 }).middle(() => { f.plate(dark, [0, .3, -.07], [[-.3, -.06], [.3, -.06], [.26, .08], [-.26, .08]], .02).plate(visor, [0, .31, -.078], [[-.24, -.03], [.24, -.03], [.21, .05], [-.21, .05]], .02) })
-      f.middle(() => { f.block(lamp, [0, -.5, -.062], [.5, .025, .02]); f.both(() => f.block(steel, [.0, -.2, .05], [.12, .3, .04], { edge: .3 })) })
-      f.only({ gear: 2 }, () => { f.plate(gold, [0, -.02, -.07], [[-.07, 0], [0, -.13], [.07, 0], [0, .13]], .03) }).only({ rank: 3 }, () => f.both(() => { f.plate(lamp, [0, 0, -.03], [[.5, -.44], [.555, -.4], [.555, .38], [.5, .42]], .06) }))
+      f.plate(plate, [0, 0, 0], rim, .06, { edge: .4 }).plate(team(0xffffff, .6), [0, .02, -.036], rim.map(([x, y]): Point2 => [x * .74, y * .76]), .03, { edge: .4 })
+        .middle(() => { f.block(black, [0, .315, -.058], [.6, .16, .04], { edge: .25 }).block(visor, [0, .32, -.072], [.5, .085, .03], { edge: .2 }); f.both(() => f.block(dyed(shade), [0, -.16, -.055], [.05, .66, .04], { edge: .3 })) })
+      for (const x of [-1, 1]) f.block(dyed(plate), [x * .455, -.04, -.035], [.085, .94, .045], { edge: .3 }).middle(() => f.block(steel, [x * .24, 0, .045], [.05, 1.1, .035], { edge: 0 })).fine(() => { for (const y of [-.44, -.04, .36]) f.rod(steel, [x * .455, y, -.055], .02, .016, .012, { round: 6, turn: [0, 0, -Math.PI / 2], open: 'foot' }) })
+      f.middle(() => { f.block(dyed(shade), [0, -.5, -.052], [.68, .06, .045], { edge: .25 }).block(lamp, [0, -.435, -.054], [.5, .022, .02], { edge: 0 }); for (const y of [-.3, .22]) f.block(steel, [0, y, .05], [.6, .05, .03], { edge: 0 }); f.block(under, [0, -.04, .055], [.18, .32, .03], { edge: .2 }) })
+      f.only({ gear: 2 }, () => f.plate(gold, [0, -.02, -.07], [[-.085, 0], [0, -.15], [.085, 0], [0, .15]], .03)).only({ rank: 3 }, () => { for (const x of [-1, 1]) f.plate(lamp, [0, 0, -.03], [[x * .5, -.44], [x * .555, -.4], [x * .555, .38], [x * .5, .42]], .06, { edge: 0 }) })
     })
     // A short shock baton in the other hand.
-    f.on(PROP).pipe(black, [-.08, 0, 0], .028, .028, .2, 8).pipe(steel, [.1, 0, 0], .024, .022, .5, 8).middle(() => { for (let k = 0; k < 3; k++) f.pipe(lamp, [.26 + k * .13, 0, 0], .034, .034, .05, 8) })
+    f.on(PROP).pipe(black, [-.09, 0, 0], .03, .03, .21, 8).pipe(steel, [.12, 0, 0], .026, .022, .5, 8).middle(() => { f.pipe(dark, [.1, 0, 0], .05, .05, .025, 8); for (let k = 0; k < 3; k++) f.pipe(lamp, [.28 + k * .13, 0, 0], .034, .034, .04, 8) }).fine(() => pouch(f.on(HIPS), web, [-.07, .04, .2], [.1, .12, .06]))
   },
 }
 const sniperB: Biped = { carry: 'long', feet: [.15, .12], hip: 1, thigh: .49, shin: .47, stride: 2.2 }
 const sniper: Model = {
   rig: biped(sniperB), leaving: 'beam', muzzle: [[PROP, [1.32, .07, 0]]],
   build(f) {
-    suit(f, sniperB, { ...armour, plate: shade }, { w: .92, pad: .8, chest: .95 }); helmet(f, .94, false)
-    // Hood and a cloak over one shoulder, and a glass eye.
-    f.on(HEAD).ball(team(0xd8d8d8, .15), [-.03, .15, 0], [.168, .18, .155], { round: 12, from: .3 }).rod(red, [.13, .15, .05], .026, .034, .05, { turn: [0, -Math.PI / 2, 0], round: 8 })
-    f.on(CHEST).block(team(0xd0d0d0, .15), [-.05, .4, 0], [.3, .14, .5], { taper: [.6, .7], edge: .3 }); f.on(PACK).block(team(0xc0c0c0, .15), [-.05, -.12, .02], [.04, .66, .42], { taper: [1, .8], edge: .3, turn: [0, .1, 0] })
-    f.on(PROP).block(dark, [.12, .06, 0], [.5, .11, .062], { taper: [.9, .8], edge: .2 }).block(plate, [.2, .09, 0], [.36, .06, .07], { edge: .25 }).block(dark, [-.22, .035, 0], [.24, .12, .05], { taper: [1.1, 1], edge: .25 }).block(black, [0, -.03, 0], [.05, .13, .045], { turn: [0, .25, 0] })
-    f.both(() => f.block(steel, [.8, .07, .032], [.86, .05, .016], { edge: .2, taper: [.96, 1] })).pipe(chrome, [.36, .07, 0], .016, .014, .9, 6).block(dark, [1.24, .07, 0], [.12, .09, .1], { edge: .3 })
-    f.middle(() => { for (let k = 0; k < 4; k++) f.block(lamp, [.52 + k * .19, .07, 0], [.05, .058, .068], { edge: .2 }) }).pipe(black, [.02, .17, 0], .034, .034, .22, 10).pipe(red, [.235, .17, 0], .026, .026, .012, 10)
-    f.both(() => f.rod(steel, [.62, .05, .03], .012, .012, .3, { turn: [0, 0, 2.5], round: 5 })).only({ gear: 2 }, () => f.block(gold, [.2, .13, 0], [.2, .02, .05]))
+    const cloak = team(0xc4c4c4, .1), rag = { ...cloak, of: 'woven' as const }
+    suit(f, sniperB, { ...armour, plate: shade }, { w: .92, pad: .8, chest: .95 }); helmet(f, .92, false)
+    // A hood that leaves the face free, a glass eye, a collar of cloth over the shoulders and a long torn cloak.
+    f.on(HEAD); hood(f, rag, [-.045, .16, 0], .172, { tall: 1.3, back: .98 }); f.turned(rag, [-.03, -.05, 0], [[.17, 0], [.135, .1], [.12, .16]], { round: 10 }); f.rod(dark, [.115, .15, .055], .038, .034, .05, { turn: AHEAD, round: 8, open: 'foot' }); disc(f, red, [.166, .15, .055], .028, AHEAD, 8)
+    f.on(CHEST).turned(rag, [-.045, .345, 0], [[.215, 0], [.2, .06], [.115, .15], [.09, .17]], { round: 11, wide: 1.28 }).fine(() => f.block(dyed(gold), [.09, .455, .06], [.05, .05, .05], { turn: [0, .8, 0], edge: .25 }))
+    f.on(PACK).hanging(rag, [-.06, .17, 0], .42, .98, { folds: 4, flare: 1.4, ragged: .5, bow: .08, deep: .026 })
+    f.middle(() => f.block(web, [-.13, .02, .05], [.1, .26, .16], { edge: .2 }))
+    // The rifle: two rails that carry the bolt, a long sight, a stock with a cheek rest and two legs.
+    f.on(PROP).block(dark, [.1, .058, 0], [.46, .105, .06], { taper: [.92, .8], edge: .2 }).block(dyed(plate), [.2, .092, 0], [.34, .06, .07], { edge: .24 }).block(dark, [-.2, .03, 0], [.24, .05, .046], { edge: .25 }).block(dark, [-.31, .035, 0], [.06, .15, .052], { edge: .22 }).block(shade, [-.2, .085, 0], [.16, .04, .05], { edge: .28 }).block(black, [0, -.03, 0], [.05, .13, .045], { turn: [0, .25, 0], edge: .25 }).block(steel, [.14, -.045, 0], [.09, .12, .042], { edge: .2 })
+    f.both(() => f.block(steel, [.8, .07, .034], [.88, .05, .018], { edge: 0, taper: [.96, 1] })).pipe(chrome, [.36, .07, 0], .016, .014, .9, 6).block(dark, [1.24, .07, 0], [.12, .09, .1], { edge: .24 })
+    f.middle(() => { for (let k = 0; k < 4; k++) f.block(lamp, [.52 + k * .19, .07, 0], [.05, .058, .068], { edge: 0 }).fine(() => f.block(dark, [.615 + k * .19, .07, 0], [.03, .07, .09], { edge: 0 })) }).pipe(black, [-.04, .175, 0], .03, .034, .1, 9).pipe(dark, [.06, .175, 0], .026, .026, .12, 8).pipe(black, [.18, .175, 0], .036, .04, .09, 9)
+    disc(f, red, [.276, .175, 0], .03, AHEAD, 8)
+    f.both(() => f.rod(steel, [.62, .05, .03], .012, .01, .3, { turn: [0, 0, 2.5], round: 5 })).only({ gear: 2 }, () => f.block(gold, [.2, .128, 0], [.2, .016, .05], { edge: 0 }))
+    f.on(HIPS).fine(() => { pouch(f, web, [-.02, .04, .168], [.11, .13, .055]); f.block(dark, [.02, -.1, -.17], [.05, .2, .03], { edge: .25, turn: [0, .2, 0] }) })
   },
 }
 const hammerB: Biped = { carry: 'hammer', feet: [.22, .16], wide: .16, shoulder: [-.02, .44, .31], arm: .33, fore: .4, grip: [-.42, 0, 0], size: 1.07, stride: 2.5, flat: .32, lean: .26 }
 const hammer: Model = {
   rig: biped(hammerB), leaving: 'beam', edge: [[PROP, [.5, 0, 0], [.95, .16, 0]]],
   build(f) {
-    suit(f, hammerB, armour, { w: 1.32, boot: 1.2, pad: 1.45, chest: 1.05, fist: 1.25 }); helmet(f, 1.05, false)
-    f.on(HEAD).block(dark, [.09, .1, 0], [.12, .1, .14], { edge: .3 }).both(() => f.plate(team(), [-.06, .2, .1], [[-.1, 0], [.1, 0], [-.08, .16]], .03))
-    f.on(PACK).block(dark, [-.12, .04, 0], [.24, .42, .44], { taper: [.75, .8], edge: .2 }).both(() => f.rod(steel, [-.16, .12, .15], .075, .1, .24, { turn: [0, .5, 0], round: 10 }).rod(hot, [-.27, .33, .15], .065, .02, .02, { turn: [0, .5, 0], round: 10 }))
-    // The hammer: a long haft, a block of steel, and a jet behind it.
-    f.on(PROP).pipe(black, [-.6, 0, 0], .03, .03, 1.24, 8).block(steel, [.74, .0, 0], [.27, .5, .27], { edge: .16 }).block(plate, [.74, .1, 0], [.3, .2, .3], { edge: .2 }).block(team(), [.74, -.05, 0], [.285, .07, .285], { edge: .3 }).block(dark, [.74, .29, 0], [.22, .09, .22], { taper: [.8, .8], edge: .2 })
-      .rod(dark, [.74, -.38, 0], .09, .13, .14, { round: 10 }).rod(hot, [.74, -.4, 0], .07, .06, .03, { round: 10 }).middle(() => f.block(hot, [.74, .1, 0], [.12, .06, .31]))
-      .only({ gear: 1 }, () => f.both(() => f.block(steel, [.74, .27, .1], [.07, .16, .07], { taper: [.2, .2] }))).only({ rank: 3 }, () => f.both(() => f.rod(hot, [.64, -.36, .1], .04, .055, .1, { round: 8 })))
+    suit(f, hammerB, armour, { w: 1.3, boot: 1.2, pad: 1.4, chest: 1.05, fist: 1.15 }); helmet(f, 1.05, false)
+    f.on(HEAD).block(dark, [.092, .098, 0], [.12, .09, .15], { edge: .24 }).both(() => f.plate(team(), [-.06, .2, .1], [[-.1, 0], [.1, 0], [.02, .09], [-.09, .18]], .034, { edge: .35 })).fine(() => { for (let k = -1; k < 2; k++) f.block(soot, [.154, .098, k * .04], [.01, .06, .016], { edge: 0 }) })
+    // A boiler on his back with two jets, hoses run from it to the arms.
+    f.on(PACK).block(dark, [-.12, .03, 0], [.22, .42, .4], { taper: [.78, .82], edge: .16 }).block(dyed(shade), [-.13, .2, 0], [.17, .1, .3], { edge: .22 }).both(() => { f.at([-.17, .12, .15], [0, .5, 0], () => { f.rod(steel, [0, 0, 0], .07, .1, .24, { round: 10, open: 'foot' }).rod(team(), [0, .05, 0], .084, .09, .05, { round: 10, open: true }); disc(f, soot, [0, .238, 0], .094, [0, 0, 0], 10); disc(f, hot, [0, .242, 0], .055, [0, 0, 0], 8) }) })
+      .fine(() => f.both(() => f.bent(black, [[-.05, .1, .2], [.0, .16, .3], [.06, .08, .34]], .026, { round: 6 })).rod(steel, [-.235, -.08, 0], .05, .05, .02, { round: 9, turn: [0, 1.4, 0], open: 'foot' }))
+    // Pistons drive the forearms.
+    f.both(s => f.on(HAND[s]).middle(() => f.rod(steel, [-.075, -.27, .02], .03, .03, .24, { round: 7 })))
+    // The hammer: a long haft, a block of steel with a ram on one side and a jet on the other.
+    f.on(PROP).pipe(black, [-.6, 0, 0], .031, .031, 1.24, 8).fine(() => { for (const x of [-.5, -.36, -.02, .12]) f.pipe(web, [x, 0, 0], .037, .037, .09, 8) }).block(steel, [.74, -.02, 0], [.25, .44, .25], { edge: .14 }).block(dyed(plate), [.74, .1, 0], [.3, .16, .3], { edge: .18 }).block(team(), [.74, -.06, 0], [.285, .08, .285], { edge: .24 }).block(dark, [.74, .245, 0], [.32, .1, .32], { taper: [.88, .88], edge: .16 }).block(chrome, [.74, .305, 0], [.25, .035, .25], { edge: .3 })
+      .rod(dark, [.74, -.4, 0], .125, .09, .17, { round: 10, open: true }).middle(() => { disc(f, hot, [.74, -.375, 0], .1, [0, Math.PI, 0], 9); f.block(hot, [.74, .1, 0], [.12, .05, .31], { edge: 0 }) }).fine(() => { for (const x of [-1, 1]) for (const z of [-1, 1]) f.rod(steel, [.74 + x * .115, -.2, z * .115], .018, .018, .4, { round: 5, open: 'foot' }) })
+      .only({ gear: 1 }, () => f.both(() => f.block(steel, [.74, .3, .1], [.07, .1, .07], { taper: [.2, .2], edge: 0 }))).only({ rank: 3 }, () => f.both(() => f.rod(hot, [.64, -.36, .1], .04, .055, .1, { round: 8 })))
   },
 }
 const rocketeerB: Biped = { carry: 'launcher', feet: [.18, .14], grip: [.3, -.1, -.02], stride: 2.1 }
@@ -78,92 +103,147 @@ const rocketeer: Model = {
   rig: biped(rocketeerB), leaving: 'beam', muzzle: [[PROP, [.62, .1, 0]]],
   build(f) {
     suit(f, rocketeerB, armour, { w: 1.05, pad: 1.05 }); helmet(f, 1, true)
-    f.on(PACK).block(dark, [-.12, .0, 0], [.2, .44, .34], { edge: .2 }); for (let k = 0; k < 3; k++) f.at([-.12, .22, (k - 1) * .11], () => f.rod(plate, [0, 0, 0], .042, .042, .1, { round: 8 }).rod(red, [0, .1, 0], .042, .006, .08, { round: 8 }))
-    // Four tubes over the shoulder.
-    f.on(PROP).block(dark, [0, .03, 0], [.12, .12, .06], { edge: .3 }).block(plate, [.06, .13, 0], [.86, .2, .22], { edge: .16 }).block(team(), [-.08, .235, 0], [.4, .03, .16], { edge: .3 }).block(dark, [-.4, .13, 0], [.12, .24, .26], { edge: .2 }).block(dark, [.47, .13, 0], [.1, .24, .26], { edge: .2 })
-      .middle(() => { for (const y of [.08, .18]) for (const z of [-.055, .055]) f.pipe(black, [.5, y, z], .04, .04, .035, 8).rod(red, [.5, y, z], .026, .004, .05, { turn: [0, -Math.PI / 2, 0], round: 6 }) }).block(visor, [.2, .2, -.14], [.12, .08, .05], { edge: .3 })
-      .only({ gear: 2 }, () => f.both(() => f.plate(gold, [-.36, .13, .12], [[-.12, -.1], [.08, -.1], [-.12, .16]], .025))).only({ rank: 2 }, () => f.rod(dark, [.0, .25, .05], .012, .008, .3, { round: 5 }).ball(red, [0, .56, .05], [.02, .02, .02], { round: 6 }))
+    f.on(PACK).block(dark, [-.12, -.02, 0], [.19, .4, .34], { edge: .14 }).block(dyed(shade), [-.125, .16, 0], [.21, .06, .36], { edge: .25 }); for (let k = 0; k < 3; k++) f.at([-.12, .17, (k - 1) * .115], () => f.turned(plate, [0, 0, 0], [[.044, 0], [.044, .13]], { round: 8 }).turned(red, [0, .13, 0], [[.044, 0], [.03, .05], [0, .09]], { round: 8 }).fine(() => { for (let q = 0; q < 2; q++) f.at([0, .02, 0], [q * Math.PI / 2, 0, 0], () => f.block(dark, [0, 0, 0], [.13, .05, .01], { edge: 0 })) }))
+    f.fine(() => f.block(stripe, [-.217, -.02, 0], [.008, .05, .3], { edge: 0 }).block(steel, [-.217, -.12, 0], [.012, .1, .2], { edge: 0 }))
+    // Four tubes over the shoulder, held together by two frames, with a sight at the side.
+    f.on(PROP).block(black, [0, -.03, 0], [.05, .13, .045], { turn: [0, .2, 0], edge: .22 }).block(black, [.3, -.03, 0], [.045, .13, .045], { edge: .22 }).block(web, [-.12, .015, 0], [.2, .05, .16], { edge: .28 }).block(plate, [.06, .13, 0], [.84, .19, .21], { edge: .14 }).block(team(), [-.06, .232, 0], [.44, .026, .16], { edge: .3 }).block(dyed(dark), [-.36, .13, 0], [.1, .235, .25], { edge: .16 }).block(dyed(dark), [.41, .13, 0], [.1, .235, .25], { edge: .16 }).block(dark, [-.47, .13, 0], [.12, .19, .2], { taper: [1, 1], edge: .2 })
+      .middle(() => { for (const y of [.08, .18]) for (const z of [-.055, .055]) { f.rod(steel, [.44, y, z], .05, .05, .06, { round: 8, turn: AHEAD, open: true }); disc(f, soot, [.496, y, z], .049, AHEAD, 8); f.rod(red, [.498, y, z], .03, .004, .045, { turn: AHEAD, round: 7, open: true }) } })
+      .fine(() => { for (const x of [-.18, .06, .28]) f.block(dark, [x, .13, 0], [.02, .2, .218], { edge: 0 }); disc(f, soot, [-.532, .13, 0], .07, [Math.PI, -Math.PI / 2, 0], 8); f.bent(black, [[-.4, .24, -.09], [-.1, .275, -.1], [.2, .25, -.1]], .012, { round: 5 }) }).block(dark, [.17, .2, -.145], [.18, .1, .07], { edge: .22 }).block(visor, [.262, .2, -.145], [.012, .07, .05], { edge: 0 })
+      .only({ gear: 2 }, () => f.both(() => f.plate(gold, [-.42, .13, .108], [[-.12, -.1], [.04, -.1], [-.12, .16]], .02))).only({ rank: 2 }, () => f.rod(dark, [.0, .25, .05], .012, .008, .3, { round: 5 }).ball(red, [0, .56, .05], [.02, .02, .02], { round: 6 }))
+    f.on(HIPS).fine(() => { pouch(f, web, [-.03, .04, .19], [.12, .13, .06]); f.both(() => pouch(f, web, [-.13, .05, .07], [.06, .11, .11])) })
   },
 }
 const medicB: Biped = { carry: 'needle', feet: [.2, .1], hip: 1.08, thigh: .54, shin: .5, wide: .16, shoulder: [0, .5, .33], neck: [.05, .6, 0], arm: .36, fore: .42, size: 1.04, stride: 2.2, flat: .34, bob: .05 }
 const medic: Model = {
   rig: biped(medicB), leaving: 'beam', muzzle: [[HAND[0], [0, -.5, 0]], [PACK, [-.02, .42, 0]]],
   build(f) {
-    // A round, friendly machine: a white egg with a lamp for a face.
-    const { thigh, shin, fore } = { thigh: .54, shin: .5, fore: .42 }
-    f.on(HIPS).ball(dark, [0, .02, 0], [.16, .12, .2]).both(s => { f.on(LEG[s]).bent(dark, [[0, 0, 0], [.02, -thigh * .5, 0], [0, -thigh, 0]], .055).block(plate, [.03, -thigh * .5, 0], [.12, .3, .14], { edge: .3 }); f.on(SHIN[s]).block(plate, [.0, -shin * .5, 0], [.17, .4, .18], { taper: [.75, .75], edge: .28 }).ball(dark, [0, 0, 0], [.07, .07, .07], { round: 8 }); f.on(FOOT[s]).block(plate, [.06, -.04, 0], [.34, .1, .2], { taper: [.6, .75], edge: .3 }) })
-    f.on(CHEST).ball(plate, [.0, .28, 0], [.27, .33, .32], { round: 16 }).block(team(), [.02, .02, 0], [.42, .06, .5], { edge: .4 }).at([.235, .3, 0], [0, .1, 0], () => f.block(paint(0x48e08c, LAMP), [0, 0, 0], [.05, .2, .065], { edge: .2 }).block(paint(0x48e08c, LAMP), [0, 0, 0], [.05, .065, .2], { edge: .2 }))
-    f.on(HEAD).ball(plate, [0, .08, 0], [.15, .13, .17], { round: 12 }).block(black, [.1, .08, 0], [.1, .09, .22], { edge: .4 }).both(() => f.ball(lamp, [.15, .085, .055], [.02, .03, .024], { round: 8 })).rod(steel, [-.02, .2, 0], .01, .008, .14, { round: 5 }).ball(paint(0x48e08c, LAMP), [-.02, .36, 0], [.03, .03, .03], { round: 8 })
-    f.both(s => { f.on(ARM[s]).ball(plate, [0, 0, 0], [.13, .13, .12], { round: 10 }).bent(dark, [[0, 0, 0], [0, -.36, 0]], .045); f.on(HAND[s]).block(plate, [0, -fore * .45, 0], [.13, .3, .13], { taper: [.8, .8], edge: .3 }).rod(steel, [0, -fore - .1, 0], .02, .045, .16, { round: 8 }).ball(paint(0x48e08c, LAMP), [0, -fore - .1, 0], [.04, .05, .04], { round: 8 }) })
-    f.on(PACK).block(shade, [-.18, 0, 0], [.2, .36, .36], { edge: .25 }).rod(steel, [-.2, .18, 0], .02, .02, .26, { round: 6 }).ball(paint(0x48e08c, LAMP), [-.2, .47, 0], [.055, .055, .055], { round: 10 }).only({ gear: 1 }, () => f.both(() => f.rod(paint(0x48e08c, GEM, .9), [-.24, -.12, .13], .05, .05, .26, { round: 8 })))
+    // A round, friendly machine: a white egg with a lamp for a face, on legs with open joints.
+    const { thigh, shin, fore, arm } = { thigh: .54, shin: .5, fore: .42, arm: .36 }
+    f.on(HIPS).turned(dark, [0, -.09, 0], [[.08, 0], [.15, .05], [.17, .12], [.1, .2]], { round: 12, wide: 1.2 }).both(s => {
+      f.on(LEG[s]).ball(steel, [0, 0, 0], [.075, .075, .075], { round: 8 }).bent(dark, [[0, 0, 0], [.02, -thigh * .5, 0], [0, -thigh, 0]], [.055, .05, .045], { round: 7, open: true }).block(plate, [.03, -thigh * .48, 0], [.13, .32, .15], { taper: [1.1, 1.1], edge: .24 }).fine(() => f.rod(steel, [-.055, -thigh * .9, 0], .02, .02, thigh * .6, { round: 6 }))
+      f.on(SHIN[s]).rod(dyed(shade), [0, 0, -.075], .078, .078, .15, { round: 10, turn: SIDEWAYS }).block(plate, [.0, -shin * .54, 0], [.17, .38, .18], { taper: [.78, .78], edge: .22 }).fine(() => f.block(soot, [.077, -shin * .5, 0], [.02, .16, .05], { edge: 0 }))
+      f.on(FOOT[s]).block(plate, [.05, -.035, 0], [.3, .09, .19], { taper: [.6, .75], edge: .24 }).block(black, [.05, -.08, 0], [.32, .03, .21], { edge: 0 })
+    })
+    // The sign on his chest stands on a round shield in front of the belly, everybody has to see it.
+    f.on(CHEST).ball(plate, [0, .28, 0], [.27, .33, .32], { round: 15 }).turned(team(), [0, .0, 0], [[.2, -.02], [.255, .02], [.262, .07], [.24, .1]], { round: 14, wide: 1.2 }).at([.225, .31, 0], [0, .06, 0], () => {
+      f.rod(dyed(shade), [0, 0, 0], .165, .155, .05, { round: 14, turn: AHEAD, open: 'foot' }).rod(plate, [.04, 0, 0], .135, .13, .02, { round: 14, turn: AHEAD, open: 'foot' }).block(mint, [.064, 0, 0], [.025, .19, .064], { edge: 0 }).block(mint, [.064, 0, 0], [.025, .064, .19], { edge: 0 })
+    }).middle(() => f.turned(dyed(shade), [0, .555, 0], [[.17, 0], [.15, .05], [.1, .07]], { round: 12, wide: 1.1 }))
+    f.on(HEAD).ball(plate, [0, .08, 0], [.15, .13, .17], { round: 12 }).block(black, [.095, .08, 0], [.11, .1, .23], { edge: .32 }).both(() => { f.ball(lamp, [.15, .085, .055], [.02, .03, .024], { round: 8 }); f.rod(dyed(shade), [-.01, .08, .15], .05, .04, .035, { round: 9, turn: SIDEWAYS, open: 'foot' }) }).rod(steel, [-.02, .2, 0], .01, .008, .14, { round: 5 }).ball(glow, [-.02, .36, 0], [.026, .026, .026], { round: 8 }).fine(() => f.bent(black, [[-.07, .02, .05], [-.09, -.06, .06], [-.05, -.12, .05]], .016, { round: 5 }))
+    f.both(s => {
+      f.on(ARM[s]).ball(plate, [0, 0, 0], [.13, .13, .12], { round: 11 }).ball(team(), [0, .012, 0], [.134, .134, .124], { round: 11, from: .68 }).bent(dark, [[0, -.08, 0], [0, -arm, 0]], .045, { round: 7, open: true }).middle(() => { for (let k = f.far; k < 4; k++) f.rod(black, [0, -.16 - k * .042, 0], .05, .056, .026, { round: 8 }) })
+      f.on(HAND[s]).ball(steel, [0, 0, 0], [.058, .058, .058], { round: 7 }).block(plate, [0, -fore * .47, 0], [.13, .28, .13], { taper: [.82, .82], edge: .24 }).block(dyed(shade), [0, -fore * .78, 0], [.12, .04, .12], { edge: .28 }).rod(steel, [0, -fore - .1, 0], .02, .045, .16, { round: 8, open: true }).ball(glow, [0, -fore - .1, 0], [.032, .044, .032], { round: 8 }).fine(() => { for (let k = 0; k < 3; k++) f.at([0, -fore, 0], [k * 2.094, 0, 0], () => f.block(steel, [.04, -.05, 0], [.016, .1, .02], { turn: [0, -.2, 0], edge: 0 })) })
+    })
+    // Bottles and a lamp on the back, by which the wounded find him.
+    f.on(PACK).block(shade, [-.18, 0, 0], [.2, .36, .36], { edge: .18 }).block(plate, [-.17, .19, 0], [.24, .03, .34], { edge: .3 }).block(mint, [-.17, .212, 0], [.22, .016, .08], { edge: 0 }).block(mint, [-.17, .212, 0], [.075, .016, .3], { edge: 0 }).rod(steel, [-.2, .18, 0], .02, .02, .24, { round: 6 }).rod(dark, [-.2, .41, 0], .05, .04, .03, { round: 9 }).ball(glow, [-.2, .475, 0], [.055, .055, .055], { round: 9 }).fine(() => f.block(plate, [-.284, 0, 0], [.012, .2, .2], { edge: 0 }).block(mint, [-.292, 0, 0], [.012, .14, .045], { edge: 0 }).block(mint, [-.292, 0, 0], [.012, .045, .14], { edge: 0 }))
+      .only({ gear: 1 }, () => f.both(() => f.turned(paint(0x3f8472, GEM, .9), [-.22, -.15, .205], [[.03, 0], [.05, .03], [.05, .24], [.03, .27]], { round: 8 }).middle(() => f.rod(steel, [-.22, .12, .205], .034, .03, .04, { round: 8 }))))
   },
 }
-const wheel = (f: Forge, r: number, wide: number, look = plate) => { f.rod(tread, [0, 0, -wide / 2], r, r, wide, { turn: [0, 0, Math.PI / 2], round: 16 }); f.middle(() => f.rod(look, [0, 0, -wide * .54], r * .55, r * .55, wide * 1.08, { turn: [0, 0, Math.PI / 2], round: 8 })) }
-const band = (f: Forge, long: number, tall: number, wide: number, z: number, bottom = 0) => f.both(() => {
-  const r = tall / 2, rim: Point2[] = []
-  for (let k = 0; k <= 5; k++) { const a = -Math.PI / 2 + k / 5 * Math.PI; rim.push([long / 2 - r + Math.cos(a) * r, bottom + r + Math.sin(a) * r]) }
-  for (let k = 0; k <= 5; k++) { const a = Math.PI / 2 + k / 5 * Math.PI; rim.push([-long / 2 + r + Math.cos(a) * r, bottom + r + Math.sin(a) * r]) }
-  f.plate(paint(0x23272f, TREAD, .2), [0, 0, z], rim, wide, { edge: .12 })
-})
-const lynxWheels = [-.82, -.28, .28, .82].map(x => ({ at: [x, .32, .8] as const, r: .27 }))
+/** Wheels that run on the ground, and the two at the ends that carry the track. */
+const train = (at: readonly number[], y: number, r: number, z: number, end: number, high: number) => [...at.map(x => ({ at: [x, y, z] as Vec, r })), { at: [end, high, z] as Vec, r: .17 }, { at: [-end, high, z] as Vec, r: .18 }]
+const white = plate
+const lynxWheels = train([-.66, -.22, .22, .66], .27, .235, .84, .96, .43)
 const lynx: Model = {
   rig: tank({ turret: [-.12, 1.2, 0], barrel: [.42, .2, 0], wheels: lynxWheels, kick: .3, flat: .7, middle: 1 }), leaving: 'pieces', muzzle: [[BARREL, [1.62, 0, 0]], [TURRET, [.76, .52, .3]]],
   build(f) {
-    f.on(HULL).block(plate, [0, .82, 0], [2.36, .52, 1.36], { taper: [.78, .82], lean: [-.1, 0], edge: .16 }).block(shade, [.82, .72, 0], [.72, .4, 1.3], { taper: [.3, .9], lean: [-.24, 0], edge: .14 }).block(team(), [-.08, 1.07, 0], [1.2, .05, 1.0], { edge: .3 })
-    band(f, 2.34, .74, .36, .84)
-    f.both(() => f.block(plate, [0, .86, .84], [2.3, .16, .44], { taper: [.94, .8], edge: .25 }).middle(() => f.block(lamp, [1.02, .8, .5], [.1, .08, .2], { edge: .3 }).block(dark, [-1.1, .86, .42], [.2, .2, .3], { edge: .3 })))
-    // The plough in front that shoves people aside.
-    f.block(dark, [1.36, .42, 0], [.16, .52, 1.9], { taper: [.6, 1], lean: [.12, 0], edge: .15 }).both(() => f.block(steel, [1.2, .46, .62], [.42, .12, .14])).middle(() => { for (let k = -3; k <= 3; k++) f.block(steel, [1.42, .2, k * .27], [.1, .14, .1], { taper: [.4, .5] }) })
-    f.on(TURRET).block(plate, [0, .2, 0], [1.12, .42, 1.0], { taper: [.72, .74], lean: [-.06, 0], edge: .2 }).block(shade, [-.55, .2, 0], [.36, .32, .82], { edge: .2 }).block(team(), [-.1, .43, 0], [.5, .04, .5], { edge: .3 }).middle(() => f.rod(dark, [-.2, .4, -.2], .15, .13, .08, { round: 10 }).rod(steel, [-.5, .36, .3], .012, .006, .9, { round: 5 }))
-      .block(dark, [.28, .52, .3], [.34, .16, .16], { edge: .3 }).pipe(black, [.4, .52, .3], .03, .028, .34, 8).rod(steel, [.24, .38, .3], .04, .04, .1, { round: 8 })
-    f.on(BARREL).block(dark, [.02, 0, 0], [.34, .28, .4], { edge: .25 }).pipe(plate, [.1, 0, 0], .1, .085, .7, 12).pipe(steel, [.78, 0, 0], .065, .06, .62, 10).pipe(dark, [1.36, 0, 0], .1, .1, .24, 10).only({ gear: 2 }, () => f.pipe(gold, [.7, 0, 0], .1, .1, .08, 12))
-    f.on(DISH).middle(() => f.rod(dark, [-.2, .14, -.2], .05, .05, .05).block(lamp, [-.12, .2, -.2], [.05, .05, .12]))
-    lynxWheels.forEach(({ r }, k) => f.both(s => { f.on(WHEEL + k * 2 + s); wheel(f, r, .4) })); f.only({ gear: 1 }, () => { f.on(HULL).both(() => f.block(plate, [.1, .55, 1.05], [1.9, .3, .07], { edge: .3 })) })
+    // A tub between the tracks, and over it a hull welded together from slanting plates.
+    f.on(HULL).block(under, [0, .5, 0], [2.06, .4, 1.3], { edge: .1 }).plate(white, [0, 0, 0], [[-1.14, .6], [.98, .58], [1.2, .74], [.56, 1.02], [-.94, 1.05], [-1.16, .9]], 1.28, { edge: .03 }).block(team(), [.0, 1.045, 0], [1.06, .035, 1.14], { edge: .3 })
+    tracks(f, lynxWheels.map(({ at, r }) => [at[0], at[1], r] as const), .36, .84); lynxWheels.forEach(({ r }, k) => f.both(s => { f.on(WHEEL + k * 2 + s); roller(f, r, .34, k > 3 ? dark : grey) }))
+    f.on(HULL).both(() => {
+      f.block(white, [0, .74, .86], [2.28, .07, .46], { edge: .3 }).block(white, [1.18, .67, .86], [.2, .06, .44], { turn: [0, -.7, 0], edge: .3 }).block(rubber, [-1.17, .6, .86], [.03, .26, .4], { edge: .2 })
+      headlight(f, [1.12, .85, .82], .07, lamp); exhaust(f, [-1.06, .84, .4], .075, .3, hot, .2)
+      f.middle(() => f.block(red, [-1.14, .8, .94], [.03, .05, .12], { edge: .3 })).fine(() => f.block(steel, [1.13, .64, .42], [.14, .09, .05], { edge: .3 }).block(glass, [.6, 1.035, .34], [.05, .06, .18], { edge: .3 }))
+    })
+    // What a crew needs is lashed down wherever there is room for it.
+    chest(f, [-.52, .775, .9], [.82, .2, .3], grey); chest(f, [.4, .775, .92], [.66, .14, .26], dark); chest(f, [-.1, .775, -.91], [.96, .18, .28], grey)
+    f.middle(() => { for (const x of [-.98, -.8]) f.block(can, [x, .9, -.9], [.13, .25, .22], { edge: .18 }).fine(() => f.block(dark, [x, 1.04, -.9], [.03, .03, .16], { edge: .3 })) }).fine(() => f.bent(steel, [[.94, .79, -.98], [.6, .8, -1.02], [.44, .82, -.96], [.6, .85, -.86], [.92, .82, -.8]], .016, { round: 5 }))
+    grille(f, [-.76, 1.045, 0], .36, .92, grey, 5)
+    // The plough in front that shoves people aside, worn bright along its edge.
+    f.plate(dark, [0, 0, 0], [[1.4, .05], [1.47, .06], [1.38, .2], [1.35, .37], [1.39, .55], [1.48, .7], [1.42, .71], [1.32, .56], [1.28, .37], [1.31, .18]], 1.96, { edge: .01 }).block(chrome, [1.46, .06, 0], [.05, .1, 1.98], { edge: .3 }).both(() => { ram(f, [.96, .56, .46], [1.32, .4, .46], .06); f.middle(() => { f.block(stripe, [1.452, .64, .78], [.03, .1, .3], { lean: [.02, .06], edge: .2 }); f.block(steel, [1.34, .38, .74], [.1, .56, .05], { edge: .2 }) }) })
+    f.only({ gear: 1 }, () => f.both(() => { for (const x of [-.74, 0, .74]) f.block(dyed(white), [x, .5, 1.09], [.7, .36, .05], { edge: .2, taper: [1, 1.2] }) })).only({ gear: 3 }, () => { for (const z of [-.42, 0, .42]) f.block(grey, [.9, .9, z], [.3, .07, .36], { turn: [0, -.42, 0], edge: .25 }) })
+    f.on(TURRET).rod(dyed(grey), [0, -.155, 0], .52, .5, .1, { round: 16, open: 'foot' }).block(white, [-.02, .15, 0], [1.02, .4, .92], { taper: [.76, .72], lean: [-.05, 0], edge: .1 }).block(grey, [-.62, .17, 0], [.3, .28, .76], { edge: .14 }).block(team(), [-.12, .36, 0], [.6, .03, .5], { edge: .3 })
+      .both(() => { f.at([.33, .14, .36], [.42, 0, 0], () => f.block(white, [0, 0, 0], [.46, .32, .2], { taper: [.86, .66], edge: .14 })); f.block(team(), [-.12, .15, .45], [.5, .1, .04], { edge: .3, turn: [0, 0, -.32] }) })
+    hatch(f, [-.16, .365, -.21], .15, white); f.block(dark, [.18, .42, .1], [.16, .13, .15], { edge: .2 }).block(glass, [.262, .425, .1], [.02, .07, .1], { edge: .3 })
+      .rod(steel, [.04, .36, .3], .035, .03, .14, { round: 7 }).block(dark, [.1, .52, .3], [.36, .1, .09], { edge: .25 }).pipe(black, [.26, .52, .3], .026, .022, .5, 8).middle(() => f.block(can, [.06, .49, .39], [.15, .12, .08], { edge: .2 }))
+      .fine(() => { f.both(() => { for (let k = 0; k < 3; k++) f.at([.1 - k * .11, .2, .43], [.7, .4, 0], () => f.pipe(dark, [0, 0, 0], .034, .036, .13, 7)) }); f.block(steel, [-.98, .06, 0], [.02, .02, .84], { edge: 0 }).block(steel, [-.98, .2, 0], [.02, .02, .84], { edge: 0 }).both(() => f.block(steel, [-.98, .13, .42], [.02, .16, .02], { edge: 0 }).block(steel, [-.88, .2, .42], [.2, .02, .02], { edge: 0 })) })
+      .middle(() => { bundle(f, [-.87, .15, -.17], .09, .46); chest(f, [-.87, .06, .23], [.18, .15, .28], can) }); aerial(f, [-.5, .3, .3], .86, .1); aerial(f, [-.56, .3, -.32], .5, .14)
+    f.only({ gear: 3 }, () => f.plate(team(), [-.6, 1.12, .3], [[0, 0], [-.26, -.05], [-.02, -.12]], .012))
+    f.on(BARREL).block(dark, [0, 0, 0], [.28, .3, .42], { edge: .18 }).pipe(grey, [.1, 0, 0], .13, .1, .16, 12).pipe(white, [.25, 0, 0], .088, .08, .5, 12).pipe(steel, [.74, 0, 0], .062, .058, .64, 10).pipe(white, [.92, 0, 0], .084, .084, .2, 12).pipe(dark, [1.37, 0, 0], .08, .092, .24, 10)
+      .fine(() => { f.pipe(soot, [1.605, 0, 0], .062, .062, .012, 8); for (const x of [1.44, 1.53]) f.block(soot, [x, 0, 0], [.04, .05, .186], { edge: 0 }) }).only({ gear: 2 }, () => f.pipe(gold, [.71, 0, 0], .1, .1, .06, 12))
+    f.on(DISH).middle(() => f.rod(dark, [0, .06, 0], .045, .035, .1, { round: 8 }).block(grey, [0, .2, 0], [.07, .09, .26], { edge: .25 }).block(lamp, [.037, .2, 0], [.012, .04, .2], { edge: .3 }))
   },
 }
-const cannonWheels = [-.7, 0, .7].map(x => ({ at: [x, .3, .78] as const, r: .3 }))
+const cannonWheels = train([-.5, 0, .5], .29, .25, .8, .8, .41)
+const shell = (f: Forge, [x, y, z]: Vec, r = .052, tall = .24) => { f.rod(steel, [x, y, z], r, r, tall, { round: 8, open: true }).rod(stripe, [x, y + tall, z], r, .008, tall * .55, { round: 8, open: true }) }
 const cannon: Model = {
   rig: tank({ turret: [-.3, .92, 0], barrel: [.2, .34, 0], wheels: cannonWheels, spade: [-.85, .62, .72], kick: .55, raise: .62, flat: .65, middle: .9 }), leaving: 'pieces', muzzle: [[BARREL, [2.72, 0, 0]]],
   build(f) {
-    f.on(HULL).block(shade, [0, .6, 0], [2.0, .34, 1.14], { taper: [.86, .9], edge: .18 }).block(plate, [.78, .82, 0], [.5, .3, .98], { taper: [.6, .9], lean: [-.1, 0], edge: .2 }).block(visor, [.99, .86, 0], [.1, .12, .7], { edge: .3 })
-    band(f, 2.0, .64, .32, .78); f.both(() => f.block(plate, [0, .72, .78], [1.96, .1, .4], { edge: .3 }))
-    f.on(TURRET).rod(dark, [0, -.1, 0], .46, .42, .16, { round: 16 }).both(() => f.block(plate, [0, .28, .34], [.72, .62, .14], { taper: [.6, 1], edge: .25 })).block(team(), [-.34, .24, 0], [.16, .3, .5], { edge: .3 })
-    f.on(BARREL).block(plate, [-.1, 0, 0], [.92, .34, .4], { taper: [.86, .84], edge: .2 }).block(dark, [-.62, 0, 0], [.18, .28, .34], { edge: .25 }).pipe(steel, [.3, 0, 0], .13, .1, 1.5, 14).pipe(dark, [1.72, 0, 0], .085, .08, .8, 12).pipe(plate, [.42, 0, 0], .17, .16, .34, 14).pipe(dark, [2.42, 0, 0], .13, .13, .3, 10).middle(() => { f.block(hot, [2.56, 0, 0], [.04, .05, .28]); f.both(() => f.pipe(steel, [-.1, .2, .1], .04, .04, .82, 8)) }).only({ gear: 2 }, () => f.pipe(gold, [1.62, 0, 0], .14, .14, .1, 14)).only({ rank: 3 }, () => f.both(() => f.block(lamp, [1.1, 0, .11], [.9, .03, .03])))
-    f.both(s => { f.on(SPADE[s]).block(steel, [0, .34, 0], [.16, .74, .12], { edge: .25 }).block(dark, [0, .72, .02], [.34, .1, .3], { edge: .3 }) }); cannonWheels.forEach(({ r }, k) => f.both(s => { f.on(WHEEL + k * 2 + s); wheel(f, r, .36) }))
+    f.on(HULL).block(under, [0, .48, 0], [1.84, .34, 1.24], { edge: .1 }).plate(white, [0, 0, 0], [[-1, .56], [.86, .54], [1.03, .68], [.96, .8], [.5, .84], [-.96, .84], [-1.02, .72]], 1.2, { edge: .03 })
+    tracks(f, cannonWheels.map(({ at, r }) => [at[0], at[1], r] as const), .32, .8); cannonWheels.forEach(({ r }, k) => f.both(s => { f.on(WHEEL + k * 2 + s); roller(f, r, .3, k > 2 ? dark : grey) }))
+    f.on(HULL).both(() => {
+      f.block(white, [0, .7, .82], [1.94, .06, .42], { edge: .2 }).block(team(), [.32, .735, .82], [.86, .014, .27], { edge: 0 }).block(dyed(white), [.02, .6, 1.02], [1.7, .2, .04], { edge: 0 }); headlight(f, [1, .74, .5], .06, lamp)
+      // Shells stand ready in a rack on either side.
+      f.middle(() => { for (let k = 0; k < 4; k++) shell(f, [-.86 + k * .13, .73, .88]) }).fine(() => { for (const y of [.8, .93]) f.block(steel, [-.665, y, .95], [.56, .025, .02], { edge: 0 }); for (const x of [-.945, -.385]) f.block(steel, [x, .84, .95], [.025, .24, .02], { edge: 0 }) })
+    })
+    // The driver sits on the right, the engine breathes on the left.
+    f.block(white, [.62, .98, .42], [.54, .32, .42], { taper: [.72, .86], lean: [-.05, 0], edge: .1 }).block(glass, [.855, 1, .42], [.03, .13, .3], { lean: [-.05, 0], edge: .3 }).block(glass, [.62, 1, .62], [.24, .12, .02], { edge: .3 }).block(team(), [.58, 1.145, .42], [.34, .03, .3], { edge: .3 }); grille(f, [.6, .845, -.32], .46, .46, grey, 5); exhaust(f, [.28, .92, -.5], .06, .26, hot, .7); chest(f, [.28, .73, -.86], [.44, .16, .26], can)
+    f.on(TURRET).rod(dyed(grey), [0, -.09, 0], .5, .47, .1, { round: 16, open: 'foot' }).both(() => {
+      // Two walls carry the gun between them.
+      f.plate(white, [0, 0, .31], [[-.42, 0], [.36, 0], [.34, .2], [.29, .45], [.12, .5], [-.1, .4], [-.4, .16]], .1, { edge: .2 }).rod(gold, [.2, .34, .36], .11, .09, .05, { round: 12, turn: SIDEWAYS, open: 'foot' }).block(team(), [-.12, .15, .366], [.42, .11, .02], { edge: .3 })
+      f.middle(() => ram(f, [-.34, .04, .2], [.02, .24, .16], .035)).fine(() => { f.block(steel, [-.62, .22, .44], [.02, .42, .02], { edge: 0 }); f.block(steel, [-.44, .42, .44], [.36, .02, .02], { edge: 0 }) })
+    }).block(dark, [-.52, .01, 0], [.34, .04, .92], { edge: .2 }).fine(() => f.block(steel, [-.68, .42, 0], [.02, .02, .9], { edge: 0 }).bent(steel, [[-.3, .02, -.46], [-.32, .56, -.46], [-.2, .72, -.3], [-.12, .72, -.12]], .022, { round: 5 }))
+    f.on(BARREL).block(white, [-.04, -.03, 0], [.86, .26, .34], { taper: [.92, .84], edge: .14 }).block(dark, [-.6, 0, 0], [.26, .3, .34], { edge: .16 }).block(steel, [-.76, 0, 0], [.07, .2, .22], { edge: .25 })
+      .rod(white, [.36, 0, 0], .15, .14, .46, { round: 12, turn: AHEAD, open: 'foot' }).rod(steel, [.82, 0, 0], .115, .1, .94, { round: 12, turn: AHEAD, open: true }).rod(dark, [1.74, 0, 0], .085, .08, .64, { round: 10, turn: AHEAD, open: true }).pipe(dark, [2.34, 0, 0], .11, .14, .15, 10).pipe(dark, [2.55, 0, 0], .11, .14, .16, 10)
+      .middle(() => { f.both(() => f.rod(steel, [-.36, .19, .1], .05, .05, 1.06, { round: 8, turn: AHEAD, open: true }).pipe(dark, [.68, .19, .1], .06, .06, .06, 8)); f.block(dark, [.2, .19, 0], [.08, .1, .3], { edge: .2 }).pipe(dark, [.8, 0, 0], .16, .16, .06, 12).pipe(dark, [1.7, 0, 0], .112, .112, .06, 10).rod(hot, [2.49, 0, 0], .075, .075, .06, { round: 8, turn: AHEAD, open: true }) }).fine(() => { disc(f, soot, [2.712, 0, 0], .1, AHEAD); f.block(steel, [-.62, .02, .22], [.05, .05, .12], { edge: .2 }).rod(steel, [-.62, .02, .27], .02, .02, .16, { round: 6 }) })
+      .only({ gear: 2 }, () => f.pipe(gold, [1.58, 0, 0], .116, .116, .08, 14)).only({ rank: 3 }, () => f.both(() => f.block(lamp, [1.24, 0, .108], [.7, .03, .02])))
+    f.both(s => { f.on(SPADE[s]).block(steel, [0, .34, 0], [.13, .7, .1], { edge: .25 }).block(dark, [0, .2, 0], [.18, .34, .15], { edge: .2 }).block(dark, [0, .7, .02], [.36, .08, .32], { edge: .3 }).middle(() => f.block(stripe, [0, .5, .052], [.135, .1, .01], { edge: 0 })).fine(() => { for (const x of [-.12, .12]) f.block(steel, [x, .76, .02], [.05, .07, .26], { taper: [.3, 1], edge: 0 }) }) })
   },
 }
 const titanB: Biped = { carry: 'guns', hip: 1.05, thigh: .5, shin: .52, ankle: .12, wide: .25, waist: .16, shoulder: [0, .46, .46], neck: [.2, .42, 0], arm: .2, fore: .28, knee: -1, feet: [.3, .1], stride: 1.7, lift: .2, bob: .03, lean: .04, size: 3.05, flat: .4 }
 const titan: Model = {
   rig: biped(titanB), leaving: 'pieces', muzzle: [[PROP, [.66, 0, 0]], [PACK, [.2, .3, 0]], [OFF, [.66, 0, 0]]],
   build(f) {
-    f.on(HIPS).block(dark, [0, .0, 0], [.3, .2, .44], { edge: .25 }).rod(steel, [0, .06, 0], .16, .16, .1, { round: 12 })
+    // Hips full of joints and hoses, legs with a ram in front and two behind.
+    f.on(HIPS).block(dark, [0, 0, 0], [.28, .19, .42], { edge: .2 }).rod(steel, [0, .06, 0], .17, .15, .1, { round: 12, open: 'foot' }).block(dyed(plate), [.16, -.02, 0], [.07, .2, .2], { taper: [1, 1.25], edge: .2 }).middle(() => f.both(() => f.bent(black, [[-.12, .08, .1], [-.2, .0, .17], [-.12, -.1, .24]], .026, { round: 6, open: true }))).fine(() => { for (const z of [-1, 1]) f.block(soot, [.2, -.03 , z * .03], [.012, .1, .014], { edge: 0 }) })
     f.both(s => {
-      f.on(LEG[s]).ball(dark, [0, 0, 0], [.13, .13, .11], { round: 10 }).block(plate, [-.01, -.24, .015], [.24, .46, .2], { taper: [1.15, 1.1], edge: .2 }).middle(() => f.block(steel, [.1, -.26, 0], [.05, .3, .07]))
-      f.on(SHIN[s]).ball(dark, [0, 0, 0], [.11, .11, .11], { round: 10 }).block(shade, [0, -.26, 0], [.17, .5, .17], { taper: [1.2, 1.1], edge: .2 }).block(team(), [-.1, -.16, 0], [.05, .24, .14], { edge: .3 }).middle(() => f.both(() => f.rod(steel, [.09, -.4, .05], .022, .022, .34, { round: 6 })))
-      f.on(FOOT[s]).block(plate, [.0, -.05, 0], [.34, .13, .3], { taper: [.6, .7], edge: .2 }).both(() => { f.block(dark, [.2, -.08, .09], [.2, .08, .11], { taper: [.4, .8], edge: .25 }); f.block(dark, [-.19, -.08, .07], [.14, .08, .1], { edge: .25 }) })
+      f.on(LEG[s]).ball(dark, [0, 0, 0], [.13, .13, .11], { round: 10 }).rod(dyed(shade), [0, 0, .06], .1, .085, .06, { round: 10, turn: SIDEWAYS, open: 'foot' }).block(plate, [-.02, -.24, .015], [.23, .44, .2], { taper: [1.16, 1.1], edge: .16 }).middle(() => { ram(f, [.13, -.07, .04], [.12, -.46, .02], .032); f.block(soot, [-.02, -.25, .122], [.13, .24, .012], { edge: 0 }) }).fine(() => { for (let k = 0; k < 4; k++) f.block(grey, [-.02, -.16 - k * .06, .126], [.12, .024, .014], { edge: 0 }) })
+      f.on(SHIN[s]).ball(dark, [0, 0, 0], [.1, .1, .1], { round: 9 }).block(dyed(plate), [.09, .01, 0], [.09, .17, .17], { taper: [.6, .75], edge: .22 }).block(shade, [0, -.26, 0], [.17, .48, .17], { taper: [1.2, 1.1], edge: .16 }).block(plate, [.075, -.27, 0], [.06, .34, .14], { taper: [1, 1.2], edge: .24 }).block(team(), [-.1, -.17, 0], [.05, .24, .14], { edge: .22 }).middle(() => { for (const z of [-.055, .055]) f.rod(steel, [-.1, -.47, z], .022, .022, .2, { round: 6, open: true }) })
+      f.on(FOOT[s]).block(plate, [0, -.05, 0], [.32, .13, .28], { taper: [.6, .7], edge: .16 }).rod(steel, [0, -.02, 0], .085, .07, .09, { round: 9, open: true }); for (const z of [-1, 1]) f.block(dark, [.2, -.08, z * .09], [.2, .08, .11], { taper: [.4, .8], edge: .2 }).block(dark, [-.19, -.08, z * .07], [.14, .08, .1], { taper: [.5, .8], edge: .2 }).fine(() => f.block(steel, [.28, -.1, z * .09], [.06, .035, .09], { edge: 0 }))
     })
-    // A cockpit in a heavy chest, a pod of missiles on every shoulder.
-    f.on(CHEST).block(plate, [.02, .24, 0], [.6, .44, .66], { taper: [.78, .8], lean: [-.03, 0], edge: .18 }).block(shade, [-.24, .26, 0], [.28, .42, .5], { edge: .2 }).block(dark, [.24, .06, 0], [.24, .16, .4], { edge: .2 }).block(visor, [.29, .3, 0], [.12, .13, .3], { taper: [.6, .85], lean: [-.04, 0], edge: .25 }).block(team(), [.02, .475, 0], [.36, .04, .42], { edge: .3 })
-      .middle(() => f.both(() => f.block(hot, [.3, .15, .2], [.04, .05, .1]).rod(dark, [-.36, .36, .14], .06, .07, .22, { round: 8 }).rod(hot, [-.36, .575, .14], .05, .05, .01, { round: 8 })))
-    f.on(HEAD).block(plate, [0, .1, 0], [.18, .13, .2], { taper: [.7, .7], edge: .25 }).block(red, [.09, .1, 0], [.02, .035, .13]).rod(dark, [-.06, .15, .07], .006, .004, .24, { round: 5 })
-    f.on(PACK).both(() => { f.block(plate, [.13, .22, .42], [.36, .24, .3], { edge: .2 }).block(team(), [.1, .345, .42], [.24, .02, .2]); for (let y = 0; y < 2; y++) for (let z = 0; z < 3; z++) f.middle(() => f.pipe(red, [.305, .17 + y * .1, .335 + z * .085], .03, .012, .03, 6)) })
+    // A cockpit in a heavy chest, an engine that breathes behind it, a pod of missiles on every shoulder.
+    f.on(CHEST).block(plate, [.02, .24, 0], [.58, .42, .64], { taper: [.78, .8], lean: [-.03, 0], edge: .14 }).block(shade, [-.25, .25, 0], [.26, .4, .48], { edge: .14 }).block(dark, [.25, .06, 0], [.22, .15, .38], { edge: .18 }).block(black, [.265, .3, 0], [.16, .18, .38], { taper: [.62, .86], lean: [-.045, 0], edge: .16 }).block(visor, [.292, .305, 0], [.12, .12, .31], { taper: [.6, .86], lean: [-.04, 0], edge: .2 }).block(team(), [0, .46, 0], [.36, .036, .42], { edge: .3 })
+      .fine(() => { for (const z of [-.055, .055]) f.block(black, [.3, .305, z], [.115, .126, .014], { taper: [.66, 1], lean: [-.036, 0], edge: 0 }); for (let k = 0; k < 5; k++) f.block(grey, [-.383, .12 + k * .055, 0], [.02, .022, .34], { edge: 0 }) })
+      .middle(() => { f.both(() => { f.block(hot, [.3, .13, .22], [.05, .045, .08], { edge: 0 }).block(dyed(plate), [.13, .12, .31], [.3, .17, .05], { taper: [1, 1], edge: .22 }); f.rod(dark, [-.33, .36, .15], .05, .066, .24, { round: 8, open: 'foot' }); disc(f, soot, [-.33, .602, .15], .06, [0, 0, 0], 8); disc(f, hot, [-.33, .606, .15], .034, [0, 0, 0], 7); f.rod(steel, [.34, .04, .1], .024, .02, .13, { round: 7, turn: AHEAD }) }); f.block(soot, [-.378, .23, 0], [.014, .28, .36], { edge: 0 }) })
+      .fine(() => f.both(() => { for (let k = 0; k < 3; k++) f.block(steel, [-.12 + .0 * k, .1 + k * .1, .315 - k * .013], [.1, .014, .02], { edge: 0 }) }))
+    f.on(HEAD).rod(dark, [0, .0, 0], .07, .06, .06, { round: 9, open: true }).block(plate, [0, .1, 0], [.18, .13, .2], { taper: [.7, .7], edge: .2 }).block(black, [.075, .1, 0], [.05, .06, .16], { edge: .24 }).block(red, [.1, .1, 0], [.012, .03, .12], { edge: 0 }).block(team(), [-.02, .17, 0], [.09, .02, .1], { edge: 0 }).middle(() => f.rod(steel, [-.06, .15, .07], .006, .003, .26, { round: 4 }))
+    f.on(PACK).both(() => {
+      f.block(plate, [.12, .22, .42], [.34, .24, .29], { edge: .14 }).block(team(), [.09, .345, .42], [.24, .02, .2], { edge: 0 }).block(dyed(shade), [.1, .22, .57], [.24, .15, .02], { edge: .3 }).block(black, [.294, .22, .42], [.012, .2, .25], { edge: 0 }).block(dark, [-.06, .2, .42], [.05, .19, .22], { edge: .2 })
+      for (let y = 0; y < 2; y++) for (let z = 0; z < 3; z++) f.middle(() => { const spot: Vec = [.302, .17 + y * .1, .336 + z * .084]; f.fine(() => f.rod(steel, spot, .038, .036, .016, { round: 7, turn: AHEAD, open: true })); f.rod(red, spot, .028, .006, .03, { round: 6, turn: AHEAD, open: true }) })
+    })
     f.both(s => {
-      f.on(ARM[s]).ball(plate, [0, 0, 0], [.15, .15, .14], { round: 12 }).block(dark, [0, -.1, 0], [.12, .22, .12]); f.on(HAND[s]).block(dark, [0, -.1, 0], [.12, .24, .12], { edge: .25 })
-      f.on(s ? OFF : PROP).block(plate, [-.04, .0, 0], [.42, .22, .22], { edge: .2 }).block(dark, [-.05, -.15, 0], [.2, .12, .14]).block(team(), [-.02, .12, 0], [.26, .03, .15]).pipe(dark, [.16, 0, 0], .1, .1, .08, 12)
-      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; f.pipe(steel, [.2, Math.sin(a) * .055, Math.cos(a) * .055], .021, .02, .42, 6) } f.pipe(dark, [.5, 0, 0], .085, .085, .05, 12).only({ gear: 2 }, () => f.pipe(gold, [.4, 0, 0], .088, .088, .04, 12))
+      f.on(ARM[s]).ball(steel, [0, 0, 0], [.13, .13, .095], { round: 11 }).block(dark, [0, -.1, 0], [.12, .22, .12], { edge: .2 }); f.on(HAND[s]).ball(steel, [0, 0, 0], [.075, .075, .075], { round: 8 }).block(dark, [0, -.1, 0], [.12, .22, .12], { edge: .2 })
+      // A gun with six barrels; its belt comes out of a box below.
+      f.on(s ? OFF : PROP).block(plate, [-.05, 0, 0], [.4, .21, .21], { taper: [.94, .9], edge: .16 }).block(dark, [-.05, -.155, .01], [.2, .13, .15], { edge: .16 }).block(team(), [-.04, .115, 0], [.26, .026, .15], { edge: .3 }).block(dark, [-.27, 0, 0], [.06, .15, .15], { edge: .2 }).rod(dark, [.14, 0, 0], .1, .092, .08, { round: 11, turn: AHEAD, open: 'foot' }).fine(() => { f.bent(stripe, [[-.05, -.1, .085], [.04, -.08, .115], [.1, -.02, .108]], .034, { round: 4, flat: .5 }); for (let k = 0; k < 3; k++) f.block(soot, [-.14 + k * .06, 0, .107], [.03, .1, .012], { edge: 0 }) })
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; f.rod(steel, [.2, Math.sin(a) * .055, Math.cos(a) * .055], .021, .02, .42, { round: 6, turn: AHEAD, open: 'foot' }) } f.pipe(dark, [.5, 0, 0], .086, .086, .045, 11).middle(() => f.pipe(dark, [.32, 0, 0], .082, .082, .03, 11)).only({ gear: 2 }, () => f.pipe(gold, [.41, 0, 0], .088, .088, .04, 11))
     })
-    f.only({ rank: 2 }, () => f.both(s => { f.on(FOOT[s]).block(hot, [0, .015, .13], [.2, .03, .03]) }))
+    f.only({ rank: 2 }, () => f.both(s => { f.on(FOOT[s]).block(hot, [0, .015, .13], [.2, .03, .03], { edge: 0 }) }))
   },
 }
 const swift: Model = {
-  rig: flyer({ wing: { at: [-.05, .1, .34], mid: [0, 0, .62], beat: .02, often: 3, held: .04 }, tail: [-.72, .14, 0], head: [.62, .02, 0], pod: [.1, -.12, .5], spin: [0, 0, 0], axis: 'ahead' }), leaving: 'pieces', muzzle: [[POD[0], [.5, -.03, 0]], [POD[1], [.4, -.1, 0]]],
+  rig: flyer({ wing: { at: [-.05, .1, .34], mid: [-.05, .02, .42], beat: .02, often: 3, held: .04, fan: 3 }, tail: [-.72, .14, 0], head: [.62, .02, 0], pod: [.1, -.12, .5], spin: [0, 0, 0], axis: 'ahead' }), leaving: 'pieces', muzzle: [[POD[0], [.5, -.03, 0]], [POD[1], [.4, -.1, 0]]],
   build(f) {
-    f.on(HULK).ball(plate, [0, .04, 0], [.78, .24, .32], { round: 14 }).block(shade, [-.3, .04, 0], [.7, .3, .5], { taper: [.7, .7], edge: .25 }).block(team(), [-.12, .25, 0], [.7, .05, .22], { edge: .3 }).both(() => f.block(dark, [-.2, .06, .3], [.5, .2, .14], { edge: .3 }))
-    f.on(NOSE).ball(visor, [-.12, .08, 0], [.3, .16, .2], { round: 12 }).block(dark, [.02, -.08, 0], [.3, .1, .2], { taper: [.6, .7], edge: .3 }).pipe(steel, [.1, -.08, 0], .03, .025, .3, 6)
+    // A short, stout machine: engine intakes beside the cabin, skids to land on.
+    f.on(HULK).ball(plate, [0, .04, 0], [.78, .24, .32], { round: 14 }).block(shade, [-.3, .04, 0], [.7, .3, .5], { taper: [.7, .7], edge: .2 }).block(team(), [-.14, .272, 0], [.62, .045, .22], { edge: .28 }).both(() => {
+      f.block(dark, [-.2, .06, .3], [.48, .2, .14], { edge: .2 }).block(dyed(plate), [-.21, .175, .3], [.4, .04, .13], { edge: .28 }).middle(() => { f.block(soot, [.045, .06, .3], [.014, .15, .1], { edge: 0 }); f.at([-.45, .06, .3], [Math.PI, 0, 0], () => { f.rod(dark, [0, 0, 0], .075, .062, .1, { round: 9, turn: AHEAD, open: true }); disc(f, hot, [.07, 0, 0], .056, AHEAD, 8) }) })
+        .fine(() => { f.block(grey, [.056, .06, .3], [.01, .15, .014], { edge: 0 }); f.bent(steel, [[.34, -.32, .26], [-.28, -.33, .26], [-.4, -.29, .26]], .016, { round: 5 }); for (const x of [.16, -.2]) f.bent(steel, [[x, -.14, .16], [x + .02, -.32, .26]], .013, { round: 5, open: true }) })
+    }).fine(() => { f.block(red, [-.44, .3, 0], [.03, .035, .03], { edge: 0 }).block(grey, [.18, .29, 0], [.12, .02, .1], { edge: 0 }); f.rod(steel, [-.02, .26, .06], .006, .003, .2, { round: 4, turn: [0, .4, 0] }) })
+    f.on(NOSE).ball(visor, [-.12, .08, 0], [.3, .16, .2], { round: 12 }).block(dark, [.02, -.08, 0], [.3, .1, .2], { taper: [.6, .7], edge: .22 }).middle(() => { for (const x of [-.2, -.02]) f.at([x, .08, 0], [0, Math.PI / 2, 0], () => f.hoop(plate, [0, 0, 0], x < -.1 ? .17 : .165, .013, { round: 14, from: -.25, to: .25 })) }).block(plate, [-.12, .235, 0], [.34, .014, .03], { edge: 0 }).pipe(steel, [.1, -.08, 0], .03, .025, .3, 7).fine(() => f.ball(black, [.13, -.02, 0], [.05, .045, .05], { round: 7 }))
     // Two fans in the wings that carry it.
-    f.both(s => { f.on(PINION[s]).hoop(plate, [-.05, 0, .42], .4, .07, { round: 20, tall: 1.5 }).hoop(team(), [-.05, .075, .42], .4, .035, { round: 18 }).middle(() => { f.rod(dark, [-.05, -.05, .42], .08, .07, .12, { round: 8 }); for (let k = 0; k < 3; k++) f.at([-.05, .02, .42], [k * Math.PI / 3, 0, 0], () => f.block(paint(0x9fb2c8, METAL, .6), [0, 0, 0], [.72, .012, .07], { edge: 0 })) }) })
-    f.on(STERN).block(plate, [-.2, .02, 0], [.5, .1, .12], { taper: [.7, .6], edge: .25 }).plate(team(), [-.36, .02, 0], [[-.12, 0], [.16, 0], [-.02, .34], [-.16, .34]], .045).both(() => f.plate(plate, [-.34, .04, .02], [[-.1, 0], [.14, 0], [-.04, .28], [-.16, .28]], .035, { turn: [0, 0, 1.4] }))
-    f.both(s => { f.on(POD[s]).block(dark, [0, 0, 0], [.34, .13, .13], { edge: .25 }).pipe(steel, [.14, -.03, 0], .04, .036, .34, 8).only({ rank: 1 }, () => f.block(plate, [.02, -.12, 0], [.36, .1, .15], { edge: .3 }).pipe(red, [.2, -.12, 0], .035, .01, .07, 6)) }); f.on(SPIN)
+    f.both(s => {
+      f.on(PINION[s]).block(shade, [-.03, 0, .02], [.3, .09, .16], { edge: .25 }).hoop(dyed(plate), [-.05, 0, .42], .4, .07, { round: 18, tall: 1.5 }).hoop(team(), [-.05, .078, .42], .4, .036, { round: 18 }).middle(() => { for (const x of [-1, 1]) f.block(dark, [-.05 + x * .2, -.05, .42], [.38, .024, .03], { edge: 0 }) }).fine(() => { f.block(lamp, [-.05, .02, .888], [.07, .03, .02], { edge: 0 }) })
+      f.on(PINION_TIP[s]).turned(dark, [0, -.06, 0], [[.07, 0], [.08, .08], [.03, .14]], { round: 8 }); for (let k = 0; k < 3; k++) f.at([0, .02, 0], [k * Math.PI / 3, 0, 0], () => f.block(paint(0x9fb2c8, METAL, .6), [0, 0, 0], [.72, .012, .075], { edge: 0 }))
+    })
+    f.on(STERN).block(plate, [-.2, .02, 0], [.5, .1, .12], { taper: [.7, .6], edge: .2 }).plate(team(), [-.36, .02, 0], [[-.12, 0], [.16, 0], [-.02, .34], [-.16, .34]], .045, { edge: .3 }).both(() => f.plate(dyed(plate), [-.34, .04, .02], [[-.1, 0], [.14, 0], [-.04, .28], [-.16, .28]], .035, { turn: [0, 0, 1.4], edge: .34 })).fine(() => f.block(red, [-.52, .34, 0], [.03, .03, .055], { edge: 0 }))
+    f.both(s => { f.on(POD[s]).block(dark, [0, 0, 0], [.34, .13, .13], { edge: .18 }).pipe(steel, [.14, -.03, 0], .04, .036, .34, 8).fine(() => { f.pipe(dark, [.4, -.03, 0], .05, .05, .06, 8); f.block(stripe, [-.03, -.074, 0], [.1, .02, .1], { edge: 0 }) }).middle(() => f.block(shade, [-.02, .1, -.06], [.12, .12, .05], { edge: 0 })).only({ rank: 1 }, () => f.block(plate, [.02, -.12, 0], [.34, .1, .15], { edge: .2 }).pipe(red, [.19, -.12, 0], .035, .01, .07, 7).fine(() => f.block(dyed(shade), [.02, -.12, .078], [.2, .06, .01], { edge: 0 }))) })
   },
 }
 export const HUMAN: Record<string, Model> = { trooper, aegis, sniper, hammer, rocketeer, medic, lynx, cannon, titan, swift }

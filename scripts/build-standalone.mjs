@@ -20,7 +20,8 @@ const home = {
   challengeCount: challengeIndex.length, challengeIndex, issues,
   version: createHash('sha256').update(full).digest('hex'),
 }
-await run(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), '--noEmit'])
+// The types of all games together need more memory than Node takes by itself.
+await run(process.execPath, ['--max-old-space-size=8192', join(root, 'node_modules/typescript/bin/tsc'), '--noEmit'])
 await run(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'build', '--mode', 'standalone', '--outDir', out])
 const offline = join(out, 'offline')
 await mkdir(offline, { recursive: true })

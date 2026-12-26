@@ -11,9 +11,12 @@ import { BARED, BLAST, CLOAKED, CRASH, DEATH, DEFLECTED, DIVED, DOME_BREAK, DOME
 import { BREATH } from './shots'
 import { BEDS, CLASH, CUES, GALE, GRUMBLE, PLACES, TOWERS, type CueName } from './cues'
 import type { Battle, Fx } from './engine'
+import { TaskSound } from './tasksound'
 import type { RaceId, Side, Weapon } from './types'
 export { placeAround, placeOn } from '../star-claw/mixer'
 export type { CueName } from './cues'
+/** Everything else there is to hear: `play('lit')`, `speak('lingqi', { mood: 'warm' })`. */
+export { dismiss, lampOf, listen, play, speak, type How, type SignId } from './signs'
 
 /** What a weapon sounds like when it goes off. */
 const VOICE: Readonly<Record<string, CueName>> = {
@@ -81,6 +84,8 @@ export function cueFor({ k, id, a, side }: Fx, own: number, race: RaceId = 'huma
 interface Heard { n: number; x: number; y: number; gain: number }
 /** More goes off at once here than in Star Claw, so all of it is a little softer: about -22 LUFS in the thick of a battle. */
 const LOUDNESS = .6
+/** Shots and blows a second, a blow counting twice, that are as much as anybody can take in. */
+const THICK = 700
 /** Listens to one battle and has the orchestra play it, for as long as the player wants sound. */
 export class Soundscape {
   private band: Orchestra<CueName> | null = null
@@ -91,7 +96,16 @@ export class Soundscape {
   private readonly shots = new Map<CueName, Heard>(); private readonly feats = new Map<CueName, Heard>()
   /** Shots a second of each army, blows a second of both, and where on the screen they come from. */
   private readonly noise = [0, 0, 0]; private readonly count = [0, 0, 0]; private readonly sum = [[0, 0], [0, 0], [0, 0]]; private readonly from = [[0, 0], [0, 0], [0, 0]]
+  private task: TaskSound | null = null
+  /** Told whenever something goes off that leaves everybody deaf for a moment. The music steps back for it. */
+  stun?: () => void
+  /** When each body has hit the ground for the last time. */
+  private readonly down = new Map<number, number>()
   constructor(private readonly battle: Battle, private readonly side: Side, private readonly place: (x: number, y: number) => Place, private readonly ask: typeof gameAudio = gameAudio) { this.heard = battle.crowd.events }
+  /** Listens to the task of a battle as well: to the facts it reports, and to its places. */
+  attend(session: ConstructorParameters<typeof TaskSound>[0]) { this.task = session.mission ? new TaskSound(session, this.place) : null }
+  /** How much is going on, from 0, nothing, to 1, the thick of a battle. */
+  get din() { const [own, foe, blows] = this.noise; return Math.min(1, Math.sqrt((own + foe + 2 * blows) / THICK)) }
   /** The orchestra on the current output, or none while muted, hidden or before the first press. */
   private get stage() {
     const now = this.ask()
@@ -113,10 +127,11 @@ export class Soundscape {
   }
   private soft(stage: Orchestra<CueName>, name: CueName, x: number, y: number, by: number, pace = 1) { const at = this.place(x, y); return stage.play(name, { pan: at.pan, gain: at.gain * by }, pace) }
   /** Something that speaks for itself. After the greatest of all, the rest of the battle is far away for a moment. */
-  private solo(stage: Orchestra<CueName>, name: CueName, x: number, y: number, by: number, pace = 1) { if (this.soft(stage, name, x, y, by, pace) && STUNNING.has(name)) this.hush = 1.1 }
+  private solo(stage: Orchestra<CueName>, name: CueName, x: number, y: number, by: number, pace = 1) { if (this.soft(stage, name, x, y, by, pace) && STUNNING.has(name)) { this.hush = 1.1; this.stun?.() } }
   /** Call every frame: the noise of the two armies, whatever stands out, and a pulse while the own core is about to fall. */
   tick(dt: number, moving: boolean) {
     const { stage, battle } = this, { crowd, sky } = battle
+    this.task?.tick(dt, moving)
     if (!stage) { this.heard = crowd.events; this.shots.clear(); this.feats.clear(); this.count.fill(0); return }
     stage.murmur('place', PLACES[battle.config.map] ?? PLACES.causeway, moving ? .011 : 0)
     stage.murmur('gale', GALE, moving ? sky.is('dust') && sky.on ? .045 : battle.time > sky.storm ? .02 : 0 : 0); stage.murmur('grumble', GRUMBLE, moving && sky.is('ion') && sky.on ? .03 : 0)
@@ -128,6 +143,8 @@ export class Soundscape {
     if (left < this.watch - .3 && left > 0 && battle.time > this.alarmed + 12) { this.watch = left; this.alarmed = battle.time; stage.play('alarm') }
     if (left < .25 && left > 0 && this.beat <= 0) { this.beat = 1.15; stage.play('heart') }
   }
+  /** Whether this body has only just hit the ground. A light flier is thrown up by its own crash and comes down again and again; one hears the first. */
+  private twice(id: number) { const { time } = this.battle, last = this.down.get(id) ?? -9; this.down.set(id, time); return time - last < 1.5 }
   /** Any of the many may stand for the rest; the loudest of them counts. */
   private gather(into: Map<CueName, Heard>, name: CueName, x: number, y: number, gain: number) {
     const one = into.get(name)
@@ -160,7 +177,8 @@ export class Soundscape {
       } else {
         // A wall of air, a circle of healing, a cloud of venom: some skills share an event.
         // A hook that is still getting a hold makes no sound of its own.
-        const name = kind === HOOKED && a > 1 ? null : kind === QUAKE && size < 2.7 ? 'stamp' : kind === PULSE ? a ? 'mend' : 'pulse' : kind === WAVE ? arm < 0 ? 'gust' : null : kind === PRICKED ? a ? 'splash' : null : FEATS[kind]
+        if (kind === CRASH && this.twice(log[k + 11])) continue
+        const name = kind === HOOKED && a > 1 ? null : kind === QUAKE && size < 2.7 ? 'stamp' : kind === PULSE ? a ? 'plates' : 'pulse' : kind === WAVE ? arm < 0 ? 'gust' : null : kind === PRICKED ? a ? 'splash' : null : FEATS[kind]
         if (!name) continue
         if (CUES[name].rank > 1) this.solo(stage, name, x, y, 1); else this.gather(this.feats, name, x, y, kind === THUD || kind === SLAM ? Math.min(1.4, .5 + size * .1) : 1)
       }

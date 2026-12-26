@@ -1,6 +1,6 @@
 // The lie of the land: its colours in the five countries, how far everything is from water, wood and rock, and how high the
 // ground lies. The picture, the plants and the small map all read it from here; the rules never do.
-import type { Mood } from '../interstellar-defense/scene/shade'
+import type { Mood } from '../kingdom-kit/shade'
 import { onDeck, shapeDistance, type BattleMap, type Biome } from './maps'
 import { clamp, noise2 } from './rng'
 

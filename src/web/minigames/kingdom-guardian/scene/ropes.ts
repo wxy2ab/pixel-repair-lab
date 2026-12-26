@@ -2,9 +2,9 @@
 // the neck, goes taut whenever everybody pulls, and drops into the grass once it is let go. The battle only says who has a rope on
 // whom; where it runs follows from the two bodies as they are drawn.
 import type { Scene } from '@babylonjs/core/scene'
-import type { Vec } from '../../interstellar-defense/art/forge'
+import type { Vec } from '../../kingdom-kit/forge'
 import { Layer, RIBBON } from '../../interstellar-defense/scene/layer'
-import { COMMON, LIGHT, type Light } from '../../interstellar-defense/scene/shade'
+import { COMMON, LIGHT, type Light } from '../../kingdom-kit/shade'
 import { ARM_L, ARM_R, CHEST, HAND_L, HAND_R, HEAD, PROP } from '../art/moves'
 import { CAP, DOWN } from '../crowd'
 import type { Battle } from '../engine'

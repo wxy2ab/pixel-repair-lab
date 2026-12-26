@@ -21,7 +21,7 @@
 .df-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
 .interstellar[data-aiming] .df-canvas { cursor: crosshair !important; }
 .interstellar[data-aiming] .df-side { visibility: hidden; }
-.df-broken { position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; background: #070a15; }
+.df-broken { position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; align-content: center; gap: 18px; padding: 24px; text-align: center; background: #070a15; }
 .df-pic { display: grid; place-items: center; flex: none; aspect-ratio: 1; color: var(--df-dim); background-repeat: no-repeat; }
 .df-price { display: inline-flex; align-items: center; gap: 3px; font-weight: 850; color: #a8eeff; white-space: nowrap; }
 .df-price[data-short] { color: #ff9f90; }
@@ -41,11 +41,13 @@
 .df-army[data-side='1'] p { flex-direction: row-reverse; }
 .df-army b { font-size: 1.28rem; font-weight: 850; line-height: 1.15; }
 .df-army p span { overflow: hidden; text-overflow: ellipsis; color: var(--df-dim); font-size: .8rem; }
-.df-army p em { align-self: center; padding: 0 6px; border-radius: 5px; background: var(--df-team); color: #06121f; font-style: normal; font-size: .72rem; font-weight: 850; }
-.df-core-bar { position: relative; height: 15px; border-radius: 4px; overflow: hidden; background: #000a; border: 1px solid #0008; }
+.df-army p em { align-self: center; padding: 0 6px; border-radius: 5px; background: var(--df-team); color: #06121f; font-style: normal; font-size: .75rem; font-weight: 850; }
+.df-core-bar { position: relative; height: 16px; border-radius: 4px; overflow: hidden; background: #000a; border: 1px solid #0008; }
 .df-core-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#ffffff59, #0000 55%), var(--df-team); }
 .df-army[data-side='1'] .df-core-bar i { inset: 0 0 0 auto; }
-.df-core-bar small { position: relative; display: block; padding: 0 6px; font-size: .7rem; line-height: 13px; font-weight: 750; text-shadow: 0 1px 2px #000; }
+.df-core-bar small { position: relative; display: block; padding: 0 6px; font-size: max(.75rem, 12px); line-height: 14px; font-weight: 750; text-shadow: 0 1px 2px #000; }
+/* Where the bar is too short for its words, only what changes is written on it. */
+@container interstellar ((max-height: 460px) and (min-width: 621px)) or (max-width: 389px) { .df-core-bar small > span { display: none; } .df-core-bar small::after { content: attr(data-short); } }
 /* The racial gift fills up under the core bar. */
 .df-gift { --gift: #ffb257; display: block; height: 3px; margin-top: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--gift) calc(var(--done) * 100%), #ffffff1f 0); }
 .df-gift[data-race='swarm'] { --gift: #a6ff5c; } .df-gift[data-race='radiant'] { --gift: #ffe98a; } .df-gift[data-race='dark'] { --gift: #ff5a4c; } .df-gift[data-race='meteor'] { --gift: #ff8fd6; }
@@ -76,7 +78,7 @@
 .df-steward { display: flex; border-radius: 10px; }
 .df-steward button { padding: 0 10px; border-right-width: 0; color: var(--df-dim); }
 .df-steward button:first-child { border-radius: 10px 0 0 10px; color: var(--df-ink); } .df-steward button:last-child { border-radius: 0 10px 10px 0; border-right-width: 1px; }
-.interstellar .df-steward button[aria-pressed='true'] { background: #14553a; border-color: #72e6a4aa; color: #dcffea; }
+.interstellar .df-steward button[aria-pressed='true'] { background: #14553a; border-color: #72e6a4aa; color: #dcffea; } .interstellar .df-steward button:disabled { opacity: 1; background: #0c1330; color: #6d7cab; text-decoration: line-through; cursor: default; }
 .interstellar .df-orders .df-sound span { display: none; }
 
 /* ----------------------------------------------------------------- dock */
@@ -85,20 +87,20 @@
 .df-purse { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 148px; min-height: 64px; padding: 5px 14px 5px 10px; border-radius: 12px; background: var(--df-glass); border: 1px solid var(--df-line); white-space: nowrap; }
 .df-purse p { display: flex; align-items: center; gap: 6px; }
 .df-purse p > svg { color: var(--df-cyan); fill: #7fe6ff33; }
-.df-purse b { font-size: 1.3rem; font-weight: 850; line-height: 1.1; } .df-purse small { color: #9be8b0; font-weight: 650; }
+.df-purse b { font-size: 1.3rem; font-weight: 850; line-height: 1.1; } .df-purse small { color: #9be8b0; font-weight: 650; } .df-purse small i { font-style: normal; }
 .df-purse .df-reserve > svg { color: var(--df-gold); fill: none; } .df-purse .df-reserve b { font-size: 1.05rem; } .df-purse .df-reserve small { color: var(--df-dim); }
 .interstellar .df-build { display: grid; justify-items: center; align-content: center; width: 86px; height: 64px; border-radius: 12px; border: 1px solid #ffe9ad; background: linear-gradient(#ffd97a, #ee9f32); color: #33200a; font-weight: 850; }
 .interstellar .df-build:hover { filter: brightness(1.08); } .interstellar .df-build[aria-pressed='true'] { box-shadow: 0 0 0 3px #fff6d8; }
 .df-row { display: flex; gap: 5px; padding: 4px; border-radius: 12px; background: var(--df-glass); border: 1px solid var(--df-line); }
 .interstellar .df-tactic { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; flex: none; width: 76px; height: 56px; padding: 4px 2px; border-radius: 9px; border: 1px solid #ffffff2e; background: radial-gradient(circle at 50% 10%, #2a4a86, #141d38); color: #cfe0ff; overflow: hidden; touch-action: none; }
-.df-tactic > span { width: 100%; font-size: .74rem; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.df-tactic > span { width: 100%; font-size: .75rem; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* English names need two short lines. */
-.df-tactic > span:lang(en) { white-space: normal; font-size: .64rem; line-height: 1.15; letter-spacing: -.01em; }
+.df-tactic > span:lang(en) { flex: none; white-space: normal; font-size: .72rem; line-height: 1.05; letter-spacing: -.02em; } .interstellar .df-tactic:lang(en) { padding-block: 2px 3px; } .df-tactic:lang(en) > svg { width: 20px; height: 20px; }
 .df-tactic[data-full] { border-color: var(--df-cyan); background: radial-gradient(circle at 50% 10%, #3f86d8, #17305f); color: #fff; box-shadow: 0 0 12px #58c8ff66; }
 .df-tactic[data-full]:hover { filter: brightness(1.2); }
 .df-tactic[data-active] { border-color: #ffe27a; box-shadow: 0 0 0 2px #ffe27a; }
 .df-tactic::after { content: ''; position: absolute; inset: 0; background: #060914b0; transform-origin: top; transform: scaleY(var(--wait, 0)); pointer-events: none; }
-.df-tactic:not([data-full]) > svg { opacity: .2; }
+.df-tactic:not([data-full]) > svg { opacity: .2; } .df-tactic > span { position: relative; z-index: 1; }
 .df-tactic > b { position: absolute; z-index: 1; top: 7px; font-size: 1.2rem; text-shadow: 0 1px 4px #000; } .df-tactic > b:lang(en) { top: 3px; font-size: 1.05rem; }
 
 /* ---------------------------------------------------------------- marks */
@@ -111,7 +113,7 @@
 .df-mark[data-owner='mine'] > span { background: #0d2c52e6; } .df-mark[data-owner='foe'] > span { background: #47160fe6; }
 .df-mark[data-open] > span { box-shadow: 0 0 0 2px #fff2b0; } .df-mark[data-hot] > span { animation: df-alarm .5s ease-in-out infinite alternate; }
 @keyframes df-alarm { to { background: #b3261a; border-color: #ffd0c8; } }
-.df-mark > em { display: inline-flex; align-items: center; gap: 2px; padding: 0 6px; border-radius: 99px; background: var(--df-own); color: #041120; font-style: normal; font-size: .72rem; font-weight: 800; white-space: nowrap; }
+.df-mark > em { display: inline-flex; align-items: center; gap: 2px; padding: 0 6px; border-radius: 99px; background: var(--df-own); color: #041120; font-style: normal; font-size: .75rem; font-weight: 800; white-space: nowrap; }
 .df-mark > em[data-marching] { background: #ffe08a; }
 .df-mark > small { position: absolute; z-index: 1; top: calc(100% + 1px); display: grid; justify-items: center; padding: 3px 10px 4px; border-radius: 9px; background: #070c1af2; border: 1px solid var(--df-tone); color: #cfdcf5; font-size: .8rem; line-height: 1.3; white-space: nowrap; }
 .df-mark > small[data-above] { top: auto; bottom: calc(100% + 1px); } .df-mark > small b { color: #fff; font-size: .9rem; }
@@ -123,15 +125,17 @@
 @keyframes df-rise { to { transform: translateY(-46px); opacity: 0; } }
 
 /* ------------------------------------------------------ coach and toasts */
-.df-side { position: absolute; z-index: 1; top: calc(var(--df-over, 66px) + 24px); left: 8px; width: min(330px, 40%); display: grid; gap: 6px; pointer-events: none; }
-.df-side[data-below] { top: auto; bottom: calc(var(--df-under, 80px) + 8px); }
+.df-side { position: absolute; z-index: 1; top: calc(var(--df-over, 66px) + 24px); left: 8px; width: min(330px, 40%); display: grid; align-content: start; gap: 6px; pointer-events: none; }
+/* However much there is to say, the column never grows over the score: what can be unfolded gives way and scrolls, and leaves room for two messages only. */
+.df-side[data-below] { top: auto; bottom: calc(var(--df-under, 80px) + 8px); display: flex; flex-direction: column; max-height: calc(100cqh - var(--df-over, 66px) - var(--df-under, 80px) - 36px); } .df-side[data-below] > * { flex: none; } .df-side[data-below] > :is(.df-wave, .df-aims) { flex: 0 1 auto; min-height: 92px; } .df-side[data-below] > .df-aims { overflow: auto; }
+.df-side:has(.df-wave-body, .df-aims[data-open]) .df-toasts > p:nth-last-child(n + 3) { display: none; }
 .df-coach { position: relative; padding: 10px 13px 11px; border-radius: 12px; background: #f3f8ff; color: #10203f; border: 2px solid var(--df-cyan); box-shadow: 0 6px 24px #000a; pointer-events: auto; font-size: 1rem; }
 .df-coach small { color: #4d6798; font-weight: 750; }
 .df-coach button { margin-top: 8px !important; min-height: 38px !important; padding: 4px 18px; border: 0; border-radius: 9px; background: #1f6fd6; color: #fff; font-weight: 800; }
 .interstellar .df-coach .df-skip { position: absolute; top: 2px; right: 4px; margin: 0 !important; min-height: 32px !important; padding: 2px 9px; background: none; color: #4d6798; font-size: .82rem; font-weight: 700; }
 .df-toasts { display: grid; gap: 5px; justify-items: start; }
 .df-toasts p { padding: 5px 11px; border-radius: 8px; background: var(--df-glass); border-left: 4px solid #8fa6cf; font-weight: 650; font-size: .9rem; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; animation: df-in .2s ease-out; }
-.df-toasts .df-deed { border-color: var(--df-green); } .df-deed svg { vertical-align: -3px; } .df-deed b { margin: 0 .5em 0 .35em; } .df-deed svg, .df-deed b { color: var(--df-green); }
+.df-toasts .df-deed { border-color: var(--df-green); } .df-deed svg { vertical-align: -3px; } .df-deed b { margin: 0 .5em 0 .35em; white-space: nowrap; } .df-deed svg, .df-deed b { color: var(--df-green); }
 .df-toasts p[data-tone='good'] { border-color: var(--df-green); } .df-toasts p[data-tone='bad'] { border-color: var(--df-red); }
 @keyframes df-in { from { transform: translateX(-14px); opacity: 0; } }
 .df-paused, .df-aim, .df-wait { position: absolute; z-index: 4; left: 50%; top: calc(var(--df-over, 66px) + 28px); translate: -50%; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 12px); border-radius: 99px; background: var(--df-panel); border: 1px solid #7fe6ff88; font-weight: 750; white-space: nowrap; }
@@ -197,7 +201,7 @@
   border-radius: 15px; background: var(--df-panel); border: 1px solid #7fb6ff55; box-shadow: 0 8px 34px #000b; animation: df-up .16s ease-out; }
 .df-sheet[data-away] { right: auto; left: var(--df-left, 8px); }
 .interstellar[data-side='1'] .df-sheet:not([data-away]) { right: auto; left: var(--df-left, 8px); } .interstellar[data-side='1'] .df-sheet[data-away] { left: auto; right: 8px; }
-.interstellar[data-tall='true'] .df-sheet { left: 6px; right: 6px; width: auto; max-height: 47%; }
+.interstellar[data-tall='true'] .df-sheet { left: 6px; right: 6px; width: auto; max-height: 47%; } .interstellar[data-tall='true'] .df-sheet:not([data-away]) { top: calc(var(--df-over, 64px) + 4px + var(--df-hint, 0px)); max-height: min(calc(47% - var(--df-hint, 0px) * .5), calc(100% - var(--df-over, 64px) - var(--df-hint, 0px) - var(--df-under, 80px) - 8px)); }
 .interstellar[data-tall='true'] .df-sheet[data-away] { top: auto; bottom: calc(var(--df-under, 80px) + 4px); }
 @keyframes df-up { from { transform: translateY(20px); opacity: 0; } }
 .df-sheet header { display: flex; align-items: flex-start; gap: 10px; }
@@ -257,7 +261,7 @@
 .df-send { padding: 8px 9px 9px; border-radius: 11px; background: #ffffff0d; border: 1px solid var(--df-line); } .df-send h3 { font-size: .98rem; } .df-send h3 small { display: block; color: var(--df-dim); font-size: .8rem; font-weight: 500; line-height: 1.3; }
 .df-send > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px; }
 .interstellar .df-send button { display: grid; justify-items: center; align-content: center; min-height: 50px; padding: 2px; border-radius: 9px; border: 1px solid #ffffff33; background: #1f2f58; } .interstellar .df-send button:not(:disabled):hover { border-color: #7fe6ff; background: #2b4482; }
-.df-send button b { font-size: 1.12rem; font-weight: 850; line-height: 1.15; } .df-send button small { color: var(--df-dim); font-size: .74rem; }
+.df-send button b { font-size: 1.12rem; font-weight: 850; line-height: 1.15; } .df-send button small { color: var(--df-dim); font-size: .75rem; }
 .interstellar .df-send button[data-best] { border-color: #a5f0b5; background: linear-gradient(#2f8f5a, #1f6440); } .df-send button[data-best] small { color: #d8f7e4; } .df-send button:disabled { opacity: .5; }
 .df-raid { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px 10px 10px; border-radius: 10px; background: #12305c; border: 1px solid #5fb0ff66; overflow: hidden; flex: none; } .df-raid[data-marching] { background: #3d3417; border-color: #ffe08a66; }
 .df-raid::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: calc(var(--done) * 100%); background: var(--df-blue); } .df-raid[data-marching]::after { background: #ffe08a; }
@@ -265,7 +269,7 @@
 .interstellar .df-raid button { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 11px; border-radius: 8px; border: 1px solid #ffffff33; background: #ffffff1a; font-size: .88rem; font-weight: 750; white-space: nowrap; } .interstellar .df-raid button:not(:disabled):hover { background: #ffffff33; } .df-raid button:disabled { opacity: .5; }
 
 /* ------------------------------------------------- who is good for what */
-.df-role { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px 0 4px; border-radius: 99px; background: #ffffff14; border: 1px solid #ffffff24; color: #cfe0ff !important; font-size: .74rem !important; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.df-role { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px 0 4px; border-radius: 99px; background: #ffffff14; border: 1px solid #ffffff24; color: #cfe0ff !important; font-size: .75rem !important; font-weight: 700; line-height: 1.5; white-space: nowrap; }
 .df-role svg { color: var(--df-cyan); }
 .df-rivals { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 8px; color: #ffb3a8; font-size: .78rem; line-height: 1.3; } .df-rivals[data-good] { color: #97efbd; }
 .df-rivals > b { font-weight: 800; } .df-rivals > span { display: inline-flex; align-items: center; white-space: nowrap; } .interstellar .df-rivals .df-pic { width: 25px; align-self: center; margin: -2px 1px -2px -2px; }
@@ -278,7 +282,7 @@
 .interstellar .df-squads > button:not(:disabled):hover { border-color: #7fe6ff; } .df-squads > button:disabled { opacity: .55; }
 .interstellar .df-squads > button[aria-pressed='true'] { border-color: #8fd0ff; background: linear-gradient(100deg, #1d5aa8, #17305f 70%); box-shadow: inset 0 0 0 1px #8fd0ff; }
 .df-squads > button::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: calc(var(--done, 0) * 100%); background: #ffc95e; } .df-squads > button[data-changing] { animation: df-gear .8s ease-in-out infinite alternate; } @keyframes df-gear { to { filter: brightness(1.18); } }
-.df-squad-faces { display: grid; grid-auto-flow: column; justify-items: center; } .df-squad-faces > span { position: relative; display: grid; } .df-squad-faces .df-pic { width: 50px; } .df-squad-faces > span + span { margin-left: -13px; } .df-squad-faces b { position: absolute; right: 2px; bottom: -1px; padding: 0 5px; border-radius: 99px; background: #0a1122e0; font-size: .72rem; font-weight: 800; }
+.df-squad-faces { display: grid; grid-auto-flow: column; justify-items: center; } .df-squad-faces > span { position: relative; display: grid; } .df-squad-faces .df-pic { width: 50px; } .df-squad-faces > span + span { margin-left: -13px; } .df-squad-faces b { position: absolute; right: 2px; bottom: -1px; padding: 0 5px; border-radius: 99px; background: #0a1122e0; font-size: .75rem; font-weight: 800; }
 .df-squad-text { flex: 1; min-width: 0; display: grid; gap: 1px; } .df-squad-text strong { display: flex; align-items: center; gap: 8px; font-weight: 800; } .df-squad-text small { color: var(--df-dim); font-size: .8rem; line-height: 1.32; } .df-roles { display: flex; flex-wrap: wrap; gap: 4px; }
 
 /* --------------------------------------------------------------- radar */
@@ -291,9 +295,10 @@
 .df-intel > em { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 3px 10px; border-radius: 9px; background: linear-gradient(#ffd97a, #ee9f32); color: #33200a; font-size: .86rem; font-style: normal; font-weight: 850; } .df-intel > em[data-none] { background: #17573a; color: #d8ffe6; }
 .interstellar:has(.df-sheet:not([data-away])) .df-intel { display: none; } .interstellar[data-aiming] .df-intel { display: none; }
 @container interstellar (min-width: 1161px) { .interstellar:has(.df-sheet:not([data-away])) .df-intel { display: grid; right: calc(min(420px, 46%) + 16px); } .interstellar:has(.df-sheet[data-kind='intel']) .df-intel { display: none; } }
-.df-sweep i { background: linear-gradient(#ffffff3a, #0000 55%), #2b9cb8 !important; } .df-sweep { height: 15px !important; } .df-sweep span { font-size: .72rem !important; line-height: 15px !important; }
+.df-sweep i { background: linear-gradient(#ffffff3a, #0000 55%), #2b9cb8 !important; } .df-sweep { height: 15px !important; } .df-sweep span { font-size: .75rem !important; line-height: 15px !important; }
 .df-force { display: grid; gap: 5px; }
 .interstellar .df-force > button { display: flex; align-items: center; gap: 9px; padding: 3px 10px 5px 4px; border-radius: 11px; border: 1px solid #ff8a7838; background: linear-gradient(90deg, #48211fcc, #1a1f36 75%); text-align: left; } .interstellar .df-force > button:hover { border-color: #ffb3a6; } .interstellar .df-force > button[aria-pressed='true'] { border-color: #ffe27a; box-shadow: inset 0 0 0 1px #ffe27a; }
+.interstellar .df-force > .df-unfold { justify-self: start; min-height: 34px; padding: 0 14px; border-color: #ffffff2e; border-radius: 99px; background: #ffffff12; font-size: .86rem; font-weight: 700; }
 .df-force .df-pic { width: 46px; } .df-force > button > span { flex: 1; min-width: 0; display: grid; gap: 3px; } .df-force > button > span > i { height: 5px; border-radius: 4px; background: linear-gradient(90deg, #ff6f5c calc(var(--share) * 100%), #ffffff1f 0); }
 .df-force-name { display: flex; align-items: center; gap: 6px; min-width: 0; } .df-force-name b { font-weight: 800; white-space: nowrap; } .df-force-name em { margin-left: auto; font-style: normal; font-weight: 850; white-space: nowrap; } .df-force-name em small { margin-left: 3px; color: var(--df-dim); font-size: .76rem; font-weight: 500; }
 .df-force .df-rivals > b { color: var(--df-dim); font-weight: 600; } .df-force .df-rivals { color: #97efbd; }
@@ -302,11 +307,12 @@
 .df-answers { display: grid; gap: 6px; padding: 9px; border-radius: 12px; background: #0f2f2380; border: 1px solid #72e6a447; } .df-answers .df-threat { white-space: normal; flex-wrap: wrap; }
 .df-answer { display: flex; align-items: center; gap: 9px; padding: 4px 6px 4px 4px; border-radius: 10px; background: #14402cc4; } .df-answer .df-pic { width: 44px; } .df-answer p { flex: 1; min-width: 0; display: grid; } .df-answer b { font-weight: 800; line-height: 1.25; } .df-answer small { color: #b9dfca; font-size: .8rem; line-height: 1.3; }
 .interstellar .df-answer button { flex: none; min-width: 64px; min-height: 42px; padding: 0 13px; border: 1px solid #ffe9ad; border-radius: 10px; background: linear-gradient(#ffd97a, #ee9f32); color: #33200a; font-weight: 850; white-space: nowrap; } .df-answer button .df-price { color: inherit; } .interstellar .df-answer button:disabled { filter: saturate(.3) brightness(.75); }
+.interstellar .df-answer .df-find { position: relative; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 9px; background: none; color: #dcffea; } .df-find > svg { position: absolute; right: -4px; bottom: -3px; padding: 1.5px; border-radius: 99px; background: #0d2a1e; } .interstellar .df-answer .df-find:hover { background: #ffffff1c; } .df-answer .df-terms { color: #ffe3a1; }
 .df-fine { display: flex; align-items: center; gap: 7px; color: #a8f3c8; font-weight: 700; font-size: .92rem; }
 .df-answer-ways { display: flex; flex-wrap: wrap; gap: 6px; } .interstellar .df-answer-ways button { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #ffffff33; background: #ffffff17; font-size: .9rem; font-weight: 750; white-space: nowrap; } .interstellar .df-answer-ways button:hover { background: #ffffff2b; } .interstellar .df-answer-ways button[aria-pressed='true'] { background: #14553a; border-color: #72e6a4aa; color: #dcffea; }
 
 /* ------------------------------------------------- cards over the field */
-.df-veil { position: absolute; z-index: 6; inset: 0; display: grid; place-items: center; padding: 12px; background: #050814a8; overflow: auto; }
+.df-veil { --veil: 12px; position: absolute; z-index: 6; inset: 0; display: grid; place-items: center; padding: var(--veil); background: #050814a8; overflow: auto; }
 .df-after { animation: df-fade .4s ease-out; } @keyframes df-fade { from { opacity: 0; } }
 .df-card-big { width: min(640px, 100%); display: grid; gap: 12px; padding: 18px 24px 20px; border-radius: 18px; background: #0f1830f7; border: 1px solid #7fb6ff55; border-top: 4px solid var(--df-cyan); box-shadow: 0 18px 60px #000c; }
 .df-card-big h2 { font-size: 1.7rem; font-weight: 850; line-height: 1.15; letter-spacing: .02em; }
@@ -350,9 +356,9 @@
 .df-answered { flex: none; display: grid; grid-auto-flow: column; align-items: center; gap: 2px 10px; color: #97efbd; font-size: .84rem; font-weight: 700; } .df-answered > small { color: var(--df-dim); font-weight: 500; } .df-answered > span { display: grid; justify-items: center; line-height: 1.1; } .df-answered .df-pic { width: 36px; }
 .df-facts li[data-hold] svg { color: #8fe9ff; } .df-facts li[data-hold] b { color: #bff2ff; }
 /* Why it ended this way, and who did the most. */
-.df-reasons { display: grid; gap: 4px; } .df-reasons li { padding: 6px 12px; border-radius: 9px; background: #1a3a63; color: #e3f1ff; font-weight: 650; text-align: center; text-wrap: balance; } .df-after .df-card-big:not([data-won]) .df-reasons li { background: #4a1d1b; color: #ffe0da; }
-.df-honours { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .df-honours h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: .9rem; color: #8fcbff; } .df-honours h3 small { color: var(--df-dim); font-size: .74rem; font-weight: 500; } .df-honours [data-side='1'] h3 { color: #ff9d8e; }
-.df-honours ol { display: grid; gap: 3px; margin-top: 4px; } .df-honours li { display: flex; align-items: center; gap: 7px; padding: 1px 9px 1px 3px; border-radius: 9px; background: #ffffff0d; } .df-honours .df-pic { width: 38px; } .df-honours li > span { flex: 1; min-width: 0; display: grid; gap: 2px; } .df-honours b { font-size: .9rem; line-height: 1.2; } .df-honours b small { margin-left: 5px; color: var(--df-dim); font-weight: 500; } .df-honours li > span > i { height: 5px; border-radius: 4px; background: linear-gradient(90deg, #4aa8ff min(100%, calc(var(--share) * 130%)), #ffffff1a 0); } .df-honours [data-side='1'] li > span > i { background: linear-gradient(90deg, #ff6552 min(100%, calc(var(--share) * 130%)), #ffffff1a 0); } .df-honours em { font-style: normal; font-weight: 850; }
+.df-reasons { display: grid; gap: 4px; } .df-reasons li { padding: 6px 12px; border-radius: 9px; background: #1a3a63; color: #e3f1ff; font-weight: 650; text-align: center; text-wrap: balance; } .df-reasons li, .df-checks li { word-break: keep-all; overflow-wrap: anywhere; text-align: center; } .df-after .df-card-big:not([data-won]) .df-reasons li { background: #4a1d1b; color: #ffe0da; }
+.df-honours { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .df-honours h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: .9rem; color: #8fcbff; } .df-honours h3 small { color: var(--df-dim); font-size: .78rem; font-weight: 500; } .df-honours [data-side='1'] h3 { color: #ff9d8e; }
+.df-honours ol { display: grid; gap: 3px; margin-top: 4px; } .df-honours li { display: flex; align-items: center; gap: 7px; padding: 1px 9px 1px 3px; border-radius: 9px; background: #ffffff0d; } .df-honours .df-pic { width: 38px; } .df-honours li > span { flex: 1; min-width: 0; display: grid; gap: 2px; } .df-honours b { font-size: .9rem; line-height: 1.2; } .df-honours b small { margin-left: 5px; color: var(--df-dim); font-weight: 500; } .df-honours li > span > i { height: 5px; border-radius: 4px; background: linear-gradient(90deg, #4aa8ff min(100%, calc(var(--share) * 100%)), #ffffff1a 0); } .df-honours [data-side='1'] li > span > i { background: linear-gradient(90deg, #ff6552 min(100%, calc(var(--share) * 100%)), #ffffff1a 0); } .df-honours em { font-style: normal; font-weight: 850; }
 .df-tips h3 { color: var(--df-gold); font-size: .92rem; } .df-tips ul { display: grid; gap: 4px; margin-top: 4px; }
 
 /* ---------------------------------------------------------------- guide */
@@ -365,8 +371,8 @@
 .df-guide li > div { flex: 1; min-width: 0; } .df-guide li > div > p:first-child { display: flex; justify-content: space-between; gap: 8px; font-size: .98rem; } .df-guide li p span:not(.df-price) { color: var(--df-dim); font-size: .84rem; }
 .df-guide small { color: var(--df-dim); } .df-guide .df-pic { width: 64px; align-self: start; }
 .df-guide ol { display: grid; gap: 2px; margin-top: 5px; font-size: .82rem; color: var(--df-dim); } .df-guide ol b { color: var(--df-ink); } .df-guide ol .df-price { float: right; } .df-guide ol [data-done] { color: var(--df-green); }
-.df-guide ol em { margin-left: 5px; padding: 0 6px; border-radius: 5px; background: #ffffff1a; color: var(--df-gold); font-style: normal; font-size: .74rem; font-weight: 700; white-space: nowrap; }
-.df-ranks { display: flex; gap: 4px 12px; margin-top: 5px; } .df-guide li .df-ranks span { display: grid; justify-items: center; font-size: .74rem; white-space: nowrap; } .df-guide .df-ranks .df-pic { width: 48px; } .df-guide li p.df-ranks { display: flex; }
+.df-guide ol em { margin-left: 5px; padding: 0 6px; border-radius: 5px; background: #ffffff1a; color: var(--df-gold); font-style: normal; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.df-ranks { display: flex; gap: 4px 12px; margin-top: 5px; } .df-guide li .df-ranks span { display: grid; justify-items: center; font-size: .75rem; white-space: nowrap; } .df-guide .df-ranks .df-pic { width: 48px; } .df-guide li p.df-ranks { display: flex; }
 .df-guide section > ul:has(.df-trick) { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); } .interstellar .df-guide li > div > p:first-child { justify-content: flex-start; align-items: center; } .df-guide li > div > p:first-child > span:last-child { margin-left: auto; }
 .df-trick { margin: 5px 0; padding: 5px 9px 6px; border-radius: 9px; background: #ffffff0c; } .df-trick > b { color: var(--df-cyan); } .interstellar .df-trick ol { margin-top: 2px; gap: 1px; } .df-trick li i { display: inline-block; min-width: 5.2em; margin-right: .5em; color: #8a9bbd; font-style: normal; } .df-trick li[data-on] { color: #e6efff; } .df-trick li[data-on] i { color: var(--df-green); }
 /* The wheel: fifteen kinds in a ring, green arrows to whom the chosen one beats, red ones from whom it fears. */
@@ -383,30 +389,22 @@
 /* ----------------------------------------------------- the page on its own */
 body:has(> #root > .interstellar) .interstellar { height: 100svh; min-height: 0; border: 0; border-radius: 0; }
 .interstellar .df-leave { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; margin: -6px 0 -4px -8px; padding: 0 12px 0 6px; border: 0; border-radius: 9px; background: none; color: var(--df-dim); font-size: .9rem; font-weight: 700; } .interstellar .df-leave:hover { background: #ffffff17; color: var(--df-ink); }
-body:has(> #root > .df-hall) .df-hall { height: auto; min-height: 100svh; container-type: inline-size; overflow: visible; user-select: auto; }
-.df-hall { display: grid; align-content: start; gap: 18px; padding: 16px max(16px, calc(50% - 590px)) 40px; background: radial-gradient(1200px 520px at 74% -8%, #2c3f86aa, #0000), radial-gradient(900px 420px at 8% 0, #1a5a7a88, #0000), #070a15 !important; }
-.df-hall > header { display: flex; justify-content: space-between; gap: 10px; min-height: 38px; } .df-hall > header :is(a, button) { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--df-line); background: #ffffff0f; color: var(--df-ink); font-weight: 700; text-decoration: none; } .df-hall > header button { margin-left: auto !important; }
-.df-title { display: grid; gap: 10px; justify-items: start; padding: 6px 0 10px; } .df-title h1 { margin: 0; font-size: clamp(2.1rem, 6cqw, 3.5rem); font-weight: 900; line-height: 1.08; letter-spacing: .04em; } .df-title h1:lang(en), html[lang='en'] .df-title h1 { letter-spacing: 0; } .df-title p { max-width: 34em; color: #cfdcf5; font-size: 1.08rem; line-height: 1.5; text-wrap: pretty; }
-.df-title > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; } .df-tally { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; color: #ffd257; font-size: 1.1rem; font-weight: 800; }
-.df-hall section { --race: #7fe6ff; display: grid; gap: 8px; padding: 12px 14px 14px; border-radius: 16px; background: linear-gradient(100deg, color-mix(in srgb, var(--race) 13%, #0d1529), #0d1529d9 60%); border: 1px solid color-mix(in srgb, var(--race) 30%, transparent); }
-.df-hall [data-race='human'] { --race: #5fb0ff; } .df-hall [data-race='swarm'] { --race: #a6ff5c; } .df-hall [data-race='radiant'] { --race: #ffe98a; } .df-hall [data-race='dark'] { --race: #ff6a5c; } .df-hall [data-race='meteor'] { --race: #ff8fd6; }
-.df-hall h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; font-size: 1.12rem; font-weight: 850; } .df-hall h2 svg, .df-hall h2 em { color: var(--race); } .df-hall h2 em { font-style: normal; } .df-hall h2 small { color: var(--df-dim); font-size: .86rem; font-weight: 500; }
 .df-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 7px; }
 .interstellar .df-shelf button { --grade: #72e6a4; position: relative; display: grid; align-content: space-between; justify-items: start; gap: 3px; min-height: 78px; padding: 7px 9px 8px; border-radius: 11px; border: 1px solid #ffffff24; background: #ffffff0d; text-align: left; } .interstellar .df-shelf button:hover { border-color: var(--race); background: #ffffff1c; }
-.df-shelf button > i { color: var(--grade); font-size: .82rem; font-style: normal; font-weight: 850; } .df-shelf button > b { font-size: .92rem; font-weight: 750; line-height: 1.22; text-wrap: balance; } .df-shelf button > span { display: flex; gap: 3px; } .df-shelf button > span em { width: 13px; height: 4px; border-radius: 3px; background: #ffffff26; } .df-shelf button > span [data-on] { background: #ffd257; }
+.df-shelf button > i { color: var(--grade); font-size: .82rem; font-style: normal; font-weight: 850; } .df-shelf button > b { font-size: .92rem; font-weight: 750; line-height: 1.22; text-wrap: balance; }
 .df-shelf button[data-grade='medium'] { --grade: #7fd4ff !important; } .df-shelf button[data-grade='hard'] { --grade: #ffc95e !important; } .df-shelf button[data-grade='expert'] { --grade: #ff8a78 !important; } .interstellar .df-shelf button[data-done] { background: #ffffff17; } .interstellar .df-shelf button[data-next] { border-color: #ffe27a; box-shadow: 0 0 0 1px #ffe27a, 0 0 18px #ffd45444; }
-@container interstellar (max-width: 620px) { .df-shelf { grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); } .df-hall h2 small { flex: 1 1 100%; } }
+@container interstellar (max-width: 620px) { .df-shelf { grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); } }
 
 /* --------------------------------------------------------------- sizes */
 /* On a wide picture the hints and messages keep to the strip left of the first place. */
-@container interstellar (min-width: 1161px) { .df-side { width: clamp(235px, 19%, 310px); } .df-coach { padding: 8px 11px 10px; font-size: .95rem; } }
+@container interstellar (min-width: 1161px) { .df-score:lang(en) { grid-template-columns: minmax(150px, 1.5fr) minmax(170px, 1.2fr) minmax(150px, 1.5fr); } .df-side { width: clamp(235px, 19%, 310px); } .df-coach { padding: 8px 11px 10px; font-size: .95rem; } }
 @container interstellar (min-width: 621px) { .df-choice.df-lands > div { grid-template-columns: repeat(6, minmax(0, 1fr)); } .interstellar .df-lands > div button { padding-inline: 3px; font-size: .84rem; } }
 @container interstellar (max-width: 1160px) {
   .df-top { flex-direction: column; align-items: stretch; } .df-orders { justify-content: flex-end; }
   .df-score { flex: none; width: 100%; } .df-signs { top: calc(100% + 14px); left: 2px; translate: none; }
 }
 @container interstellar (max-width: 1160px) and (max-height: 520px) {
-  .df-top { flex-direction: row; } .df-score { flex: 1; width: auto; grid-template-columns: minmax(112px, 1.2fr) minmax(120px, 1.5fr) minmax(112px, 1.2fr); gap: 6px; } .df-army p span { display: none; } .df-signs { top: 28px; left: 50%; translate: -50%; } .df-omen { padding: 0 8px 2px 6px; font-size: .74rem; }
+  .df-top { flex-direction: row; } .df-score { flex: 1; width: auto; grid-template-columns: minmax(112px, 1.2fr) minmax(120px, 1.5fr) minmax(112px, 1.2fr); gap: 6px; } .df-army p span { display: none; } .df-signs { top: 28px; left: 50%; translate: -50%; } .df-omen { padding: 0 8px 2px 6px; font-size: .75rem; }
 }
 @container interstellar (max-width: 1160px) {
   .interstellar .df-intel { width: 232px; }
@@ -426,15 +424,15 @@ body:has(> #root > .df-hall) .df-hall { height: auto; min-height: 100svh; contai
 @container interstellar (max-width: 620px) {
   .df-star small { display: none; } .df-star span { min-width: 2.8em; } .interstellar .df-choice .df-race:lang(en) { font-size: .68rem; letter-spacing: -.03em; }
   .df-top { padding: 5px; gap: 5px; } .df-score { grid-template-columns: 1fr 1fr; gap: 5px; } .df-tug { grid-column: 1 / -1; grid-row: 2; height: 22px; margin: 0 2px; }
-  .df-army .df-pic { width: 34px; } .df-army b { font-size: 1.1rem; } .df-army p span { font-size: .72rem; } .df-army[data-own] p span { display: none; } .df-effects { display: none; }
+  .df-army .df-pic { width: 34px; } .df-army b { font-size: 1.1rem; } .df-army p span { font-size: .75rem; } .df-army[data-own] p span { display: none; } .df-effects { display: none; }
   .df-tug time { top: 1px; background: #0009; } .df-signs { top: auto; bottom: -72px; left: auto; right: 0; } .df-omen { font-size: .76rem; padding: 1px 9px 3px 7px; } .interstellar:has(.df-omen) .df-side { margin-top: 26px; } .df-orders { gap: 4px; } .interstellar .df-orders > button { flex: 1; min-width: 36px; height: 38px; padding: 0 5px; } .df-steward { flex: 4.4; } .interstellar .df-steward button { flex: 1 1 auto; height: 38px; padding: 0 6px; font-size: .86rem; } .df-steward button:first-child span { display: none; }
   .df-side { top: calc(var(--df-over, 66px) + 4px); width: calc(100% - 16px); } .interstellar:has(.df-paused):not(:has(.df-sheet)) .df-side { margin-top: 60px; } .interstellar:has(.df-wait):not(:has(.df-sheet)) .df-side { margin-top: 46px; } .df-paused, .df-aim, .df-wait { top: calc(var(--df-over, 66px) + 4px); font-size: .88rem; } .df-paused p span { display: none; }
   .interstellar .df-lens > button { min-width: 42px; justify-content: center; padding: 0 9px; } .df-lens > button span { display: none; } .df-told { padding: 7px 20px; } .df-told b { font-size: 1.15rem; } .df-hands span { display: none; } .df-star { left: 8px; bottom: calc(var(--df-under, 80px) + 6px); translate: none; gap: 7px; max-width: calc(100% - 114px); padding-left: 10px; font-size: .88rem; } .df-corner[data-aside] ~ .df-star { left: auto; right: 8px; } .df-star span { min-width: 0; font-size: .8rem; } .interstellar .df-star button { min-height: 34px; padding: 0 10px; }
   .interstellar[data-flying] .df-corner { bottom: calc(136px + var(--df-safe)); }
   .interstellar .df-paused button { padding: 0 11px; gap: 4px; } .df-coach { font-size: .94rem; padding: 7px 11px 9px; } .df-mark > span { font-size: .7rem; padding: 0 5px 0 3px; } .df-mark > span svg { width: 12px; height: 12px; }
-  .interstellar .df-build { width: 62px; height: 56px; } .df-row { gap: 4px; padding: 3px; } .interstellar .df-tactic { width: min(72px, calc((100cqw - 104px) / 4)); height: 50px; } .df-tactic > span { font-size: .67rem; letter-spacing: -.03em; } .interstellar .df-tactic:lang(en) { padding: 2px; } .df-tactic > span:lang(en) { flex: none; font-size: .61rem; line-height: 1.1; } .df-tactic:lang(en) > svg { width: 17px; height: 17px; } .interstellar .df-steward button:lang(en) { padding: 0 2px; font-size: .78rem; }
+  .interstellar .df-build { width: 62px; height: 56px; } .df-row { gap: 4px; padding: 3px; } .interstellar .df-tactic { width: min(72px, calc((100cqw - 104px) / 4)); height: 50px; } .df-tactic > span { font-size: .75rem; letter-spacing: -.02em; } .interstellar .df-tactic:lang(en) { padding: 2px; } .df-tactic > span:lang(en) { flex: none; font-size: .7rem; line-height: 1.02; letter-spacing: -.035em; } .df-tactic:lang(en) > svg { width: 17px; height: 17px; } .interstellar .df-steward button:lang(en) { padding: 0 2px; font-size: .78rem; }
   .interstellar .df-card { min-height: 56px; } .df-card .df-pic { width: 50px; } .df-sheet { padding: 8px 10px 10px; gap: 7px; } .df-sheet header .df-pic { width: 50px; } .df-placing { margin: 0 -10px -10px; bottom: -10px; }
-  .df-start .df-facts { display: none; } .interstellar .df-start .df-choice:last-child button:lang(en) { padding-inline: 2px; font-size: .84rem; } .df-choice.df-lands > div { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } .interstellar .df-lands > div button { padding: 4px 1px; font-size: .72rem; letter-spacing: -.02em; } .interstellar .df-lands > div button:lang(en) { font-size: .64rem; }
+  .df-start .df-facts { display: none; } .interstellar .df-start .df-choice:last-child button:lang(en) { padding-inline: 2px; font-size: .84rem; } .df-choice.df-lands > div { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } .interstellar .df-lands > div button { padding: 4px 1px; font-size: .75rem; letter-spacing: -.02em; } .interstellar .df-lands > div button:lang(en) { font-size: .64rem; }
   .df-card-big { padding: 14px 15px 16px; gap: 10px; } .df-card-big h2 { font-size: 1.4rem; } .df-choice { grid-template-columns: 1fr; gap: 4px; } .df-choice > small { grid-column: 1; } .df-lands > span { display: flex; align-items: center; justify-content: space-between; } .interstellar .df-lands > span button { margin: 0; }
   .df-guide .df-tabs { flex-wrap: wrap; order: 2; } .df-guide header .df-close { order: 1; } .interstellar .df-tabs button { padding: 0 11px; }
   /* English names are long: two nemeses each are enough here, and what to do about the enemy stays in sight. */
@@ -445,32 +443,56 @@ body:has(> #root > .df-hall) .df-hall { height: auto; min-height: 100svh; contai
 }
 @container interstellar (max-height: 720px) and (min-width: 621px) { .df-start { gap: 8px; padding-block: 11px 13px; } .df-start .df-free { gap: 6px; } }
 @container interstellar (max-height: 640px) and (min-width: 621px) {
-  .df-after .df-card-big { width: min(780px, 100%); gap: 7px; } .df-after h2 { font-size: 1.4rem; } .df-after .df-stars svg { width: 32px; height: 32px; } .df-after dl { grid-template-columns: repeat(6, 1fr); gap: 5px; } .df-after dl div { padding: 4px 3px; } .df-after dt { font-size: .72rem; } .df-after dd { font-size: 1.02rem; } .interstellar .df-ways > * { min-height: 46px; } .df-tips { gap: 4px; font-size: .88rem; } .df-tips li { padding: 4px 10px; }
+  .df-after .df-card-big { width: min(780px, 100%); gap: 7px; } .df-after h2 { font-size: 1.4rem; } .df-after .df-stars svg { width: 32px; height: 32px; } .df-after dl { grid-template-columns: repeat(6, 1fr); gap: 5px; } .df-after dl div { padding: 4px 3px; } .df-after dt { font-size: .75rem; } .df-after dd { font-size: 1.02rem; } .interstellar .df-ways > * { min-height: 46px; } .df-tips { gap: 4px; font-size: .88rem; } .df-tips li { padding: 4px 10px; }
   /* The name of a battle and whose it is share a line, and what is new only shows its face. */
   .df-brief { width: min(820px, 100%); grid-template-columns: auto 1fr auto; gap: 6px 12px; } .interstellar .df-brief .df-leave { grid-area: 1 / 3; margin: 0 -8px 0 0; } .df-brief > * { grid-column: 1 / -1; } .df-brief h2 { grid-area: 1 / 1; } .df-brief .df-kicker { grid-area: 1 / 2; margin: 0; font-size: .86rem; } .df-tale { font-size: .92rem; line-height: 1.35; }
   .df-meet { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 14px; } .df-meet figure > svg { max-height: min(150px, 31cqh); } .df-meet figcaption { margin-top: 3px; font-size: .82rem; } .df-brief .df-facts { gap: 4px; } .df-brief .df-facts li { font-size: .8rem; line-height: 1.28; } .df-brief .df-facts b { font-size: .88rem; }
   .df-fresh h3 { margin-bottom: 3px; font-size: .86rem; } .df-fresh ul { display: flex; flex-wrap: wrap; gap: 5px; } .df-fresh li { padding: 2px 9px 2px 3px; font-size: .84rem; } .df-fresh .df-pic { width: 32px; } .df-fresh small { display: none; } .interstellar .df-brief .df-go { min-height: 44px; }
-  .df-card-big { width: min(860px, 100%); padding: 11px 20px 13px; gap: 8px; } .df-card-big h2 { font-size: 1.3rem; } .df-veil { padding: 6px; } .df-facts { grid-template-columns: 1fr 1fr; gap: 3px 16px; } .df-facts li { font-size: .82rem; }
+  .df-card-big { width: min(860px, 100%); padding: 11px 20px 13px; gap: 8px; } .df-card-big h2 { font-size: 1.3rem; } .df-veil { --veil: 6px; } .df-facts { grid-template-columns: 1fr 1fr; gap: 3px 16px; } .df-facts li { font-size: .82rem; }
   /* Low and wide: each race takes a line with its word beside it. */
   .df-start .df-free { gap: 7px; } .df-start .df-facts, .df-start h2 { display: none; }
   .df-start .df-choice:has(.df-race) { grid-template-columns: 6em minmax(0, 8fr) minmax(0, 5fr); } .df-start .df-choice:has(.df-race) > small { grid-column: 3; }
-  .interstellar .df-choice .df-race { min-height: 44px; padding: 3px 1px; } .interstellar .df-choice .df-race:lang(en) { font-size: .74rem; letter-spacing: -.02em; } .df-race svg { width: 21px; height: 21px; }
+  .interstellar .df-choice .df-race { min-height: 44px; padding: 3px 1px; } .interstellar .df-choice .df-race:lang(en) { font-size: .75rem; letter-spacing: -.02em; } .df-race svg { width: 21px; height: 21px; }
   .df-start .df-choice:last-child { grid-template-columns: 6em minmax(0, 8fr) minmax(0, 5fr); } .df-start .df-choice:last-child > small { grid-column: 3; } .interstellar .df-start .df-choice:last-child button:lang(en) { font-size: .8rem; } .interstellar .df-start .df-choice button { padding-inline: 3px; } .interstellar .df-lands > div button { font-size: .78rem; } .df-lands > div svg { max-width: 86px; } .interstellar .df-start .df-go { min-height: 44px; } .df-coach { padding: 7px 11px; font-size: .9rem; }
 }
 /* So little is left of the bar with the shares that the clock would cover the numbers; the bar itself still tells. */
 @container interstellar (max-height: 460px) and (min-width: 621px) and (max-width: 800px) { .df-tug b { display: none; } }
+/* A narrow frame that is no higher than wide: a sheet takes the whole width, or its words would stand one below the other. */
+@container interstellar (max-width: 480px) { .interstellar:not([data-tall='true']) .df-sheet.df-sheet { left: 6px; right: 6px; width: auto; } }
+/* The field lies on its side there, so the small map is wide, and what is told stands beside it. */
+@container interstellar (max-width: 620px) { .interstellar:not([data-tall='true']) .df-wide canvas { width: 124px; } .interstellar:not([data-tall='true']):has(.df-wide):not(:has(.df-sheet)) .df-side { width: calc(100% - 154px); } .interstellar:not([data-tall='true']):has(.df-corner[data-aside] .df-wide) .df-side { left: auto; right: 8px; } .df-wide button { font-size: .8rem; } }
+/* A short phone has no room for the hint and the small map one above the other. */
+@container interstellar (max-width: 620px) and (max-height: 720px) { .interstellar:has(.df-coach) .df-wide canvas { display: none; } .df-wide canvas { max-height: 104px; width: auto; } }
+/* On a small screen the field matters more than old news. */
+@container interstellar (max-width: 620px) { .df-toasts p:not(.df-deed):nth-last-child(n + 3), .df-radio ~ .df-toasts p:not(.df-deed):nth-last-child(n + 2) { display: none; } }
+@container interstellar (max-height: 460px) { .df-toasts p:not(.df-deed):nth-last-child(n + 3), .df-radio ~ .df-toasts p:not(.df-deed):nth-last-child(n + 2) { display: none; } }
 /* A phone held sideways: purse, build button and tactics stand along the left edge, the whole height goes to the field. */
 @container interstellar (max-height: 460px) and (min-width: 621px) {
   .interstellar .df-start .df-free button { min-height: 36px; } .df-lands > small { display: none; } .interstellar .df-lands > div button { padding-block: 3px; } .df-lands > div svg { max-width: 66px; }
   .df-top { padding: 4px 6px; } .df-army { padding-block: 2px 3px; } .df-army .df-pic { width: 32px; } .df-army b { font-size: 1.05rem; line-height: 1.05; } .df-tug { height: 24px; } .df-tug time { top: 2px; background: #0009; } .interstellar .df-orders > button { min-width: 36px; height: 36px; padding: 0 6px; } .df-orders { gap: 4px; } .interstellar .df-steward button { height: 36px; padding: 0 7px; font-size: .86rem; } .df-steward button:first-child span { display: none; } .df-effects { display: none; }
   .df-dock { --df-flank: 1; inset: var(--df-over, 48px) auto 0 0; display: grid; grid-template-rows: auto auto 1fr; justify-items: stretch; align-items: end; gap: 5px; width: 148px; padding: 3px 0 calc(6px + var(--df-safe)) 6px; }
-  .df-purse { flex-direction: column; min-width: 0; min-height: 44px; gap: 0; padding: 3px 8px; } .df-purse b { font-size: 1.12rem; } .interstellar .df-build { width: 100%; height: 42px; grid-auto-flow: column; justify-content: center; align-items: center; gap: 7px; } .df-row { display: grid; grid-template-columns: 1fr 1fr; } .interstellar .df-tactic { width: auto; height: 50px; } .df-tactic > span { font-size: .67rem; letter-spacing: -.03em; } .interstellar .df-tactic:lang(en) { padding: 2px; } .df-tactic > span:lang(en) { flex: none; font-size: .61rem; line-height: 1.1; } .df-tactic:lang(en) > svg { width: 17px; height: 17px; } .interstellar .df-steward button:lang(en) { padding: 0 5px; font-size: .78rem; }
+  .df-purse { flex-direction: column; min-width: 0; min-height: 44px; gap: 0; padding: 3px 8px; } .df-purse b { font-size: 1.12rem; } .interstellar .df-build { width: 100%; height: 42px; grid-auto-flow: column; justify-content: center; align-items: center; gap: 7px; } .df-row { display: grid; grid-template-columns: 1fr 1fr; } .interstellar .df-tactic { width: auto; height: 50px; } .df-tactic > span { font-size: .75rem; letter-spacing: -.02em; } .df-tactic > span:not(:lang(en)) { margin-inline: -2px; font-size: .72rem; letter-spacing: -.05em; text-overflow: clip; } .df-tactic[data-long] > span:not(:lang(en)) { width: auto; margin-inline: -5px; font-size: .68rem; letter-spacing: -.06em; } .df-tactic > span:lang(en) { width: auto; margin-inline: -4px; } .interstellar .df-tactic:lang(en) { padding: 2px; } .df-tactic > span:lang(en) { flex: none; font-size: .7rem; line-height: 1.02; letter-spacing: -.035em; } .df-tactic:lang(en) > svg { width: 17px; height: 17px; } .interstellar .df-steward button:lang(en) { padding: 0 5px; font-size: .78rem; }
   .df-corner { bottom: 6px; } .df-wide canvas { width: 150px; } .interstellar .df-lens > button { min-height: 38px; padding: 0 9px; font-size: .86rem; } .df-told { top: 8px; padding: 4px 24px; } .df-told b { font-size: 1.1rem; } .interstellar .df-stick button { min-height: 40px; } .df-hands { display: none; } .df-star { bottom: 8px; left: calc(50% + 74px); }
   .df-side { left: calc(var(--df-left, 150px) + 4px); top: calc(var(--df-over, 48px) + 4px); width: min(520px, calc(100% - var(--df-left, 150px) - 200px)); }
   .df-coach { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 9px; padding: 5px 8px 5px 11px; font-size: .92rem; line-height: 1.35; } .df-coach > div { display: flex; align-items: center; gap: 4px; } .interstellar .df-side .df-coach button { position: static; margin: 0 !important; min-height: 34px !important; padding: 0 9px; }
-  .df-side[data-below] { top: auto; bottom: 6px; } .interstellar:has(.df-intel) .df-side[data-below] { bottom: 54px; } .interstellar:has(.df-sheet:not([data-away])) .df-side { width: calc(53% - var(--df-left, 150px) - 18px); bottom: 6px !important; } .interstellar:has(.df-sheet[data-away]) .df-side { display: none; } .df-paused, .df-aim, .df-wait { top: calc(var(--df-over, 48px) + 5px); }
+  .df-side[data-below] { top: auto; bottom: 6px; } .interstellar:has(.df-intel) .df-side[data-below] { bottom: 54px; } .interstellar:has(.df-sheet:not([data-away])) .df-side { width: calc(100% - var(--df-left, 150px) - min(400px, 100% - var(--df-left, 150px) - 130px) - 18px); bottom: 6px !important; } .interstellar:has(.df-sheet[data-away]) .df-side { display: none; } .df-paused, .df-aim, .df-wait { top: calc(var(--df-over, 48px) + 5px); }
   .df-sheet { width: min(400px, calc(100% - var(--df-left, 150px) - 130px)); padding: 7px 9px 9px; gap: 6px; } .df-sheet h2 { font-size: 1rem; line-height: 1.2; } .df-sheet header p { font-size: .8rem; } .df-sheet header .df-pic { width: 46px; } .interstellar .df-close { width: 36px; height: 36px; }
   .interstellar .df-card { min-height: 52px; } .df-card .df-pic { width: 46px; } .df-card small:not(.df-gist) { display: none; } .interstellar .df-tools > button { min-height: 44px; } .df-placing { margin: 0 -9px -9px; bottom: -9px; padding: 6px 9px; }
+}
+/* The smallest phones sideways: the bar between the armies keeps the clock only, so that what the steward does stays in sight. */
+@container interstellar (max-height: 460px) and (min-width: 621px) and (max-width: 780px) {
+  .df-top { gap: 5px; } .df-score { grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr); gap: 4px; } .df-tug > :not(time) { font-size: 0; } .df-army { padding-inline: 4px; } .df-army .df-pic { width: 27px; } .df-army b { font-size: 1rem; }
+  .interstellar .df-orders > button { min-width: 34px; } .interstellar .df-steward button { padding: 0 5px; font-size: .82rem; } .interstellar .df-steward button:lang(en) { padding: 0 3px; font-size: .72rem; letter-spacing: -.025em; }
+}
+/* Beside an open sheet such a phone has only a strip left: what stands in it goes below each other, and faces step aside for words. */
+@container interstellar (max-height: 460px) and (min-width: 621px) and (max-width: 800px) {
+  .df-sheet { width: min(340px, calc(100% - var(--df-left, 150px) - 130px)); } .interstellar .df-sheet .df-tabs button { flex: 1 1 auto; justify-content: center; gap: 5px; padding: 0 6px; }
+  .interstellar:has(.df-sheet:not([data-away])) .df-side { width: calc(100% - var(--df-left, 150px) - min(340px, 100% - var(--df-left, 150px) - 130px) - 18px); }
+  .interstellar:has(.df-sheet:not([data-away])) .df-coach { display: block; padding: 6px 10px 8px; } .interstellar:has(.df-sheet:not([data-away])) .df-coach p { margin-top: 3px; }
+  .interstellar:has(.df-sheet:not([data-away])) .df-side .df-coach .df-skip { position: absolute; padding: 0 6px; } .interstellar:has(.df-sheet:not([data-away])) .df-side .df-coach > div { flex-wrap: wrap; margin-top: 5px; }
+  .interstellar:has(.df-sheet:not([data-away])) .df-aims:not([data-open]) { grid-template-columns: minmax(0, 1fr); row-gap: 0; } .interstellar:has(.df-sheet:not([data-away])) .df-aims:not([data-open]) :is(.df-aim-row, .df-aims-more) { grid-area: 2 / 1; } .interstellar:has(.df-sheet:not([data-away])) .df-aims:not([data-open]) .df-aims-more { align-self: end; justify-self: end; }
+  .interstellar:has(.df-sheet:not([data-away])) .df-aims:not([data-open]) .df-aim-row { grid-template-columns: auto auto 1fr; } .interstellar:has(.df-sheet:not([data-away])) .df-aims:not([data-open]) .df-aim-row > span { grid-column: 2 / -1; }
+  .interstellar:has(.df-sheet:not([data-away])) .df-radio { grid-template-columns: 1fr auto; gap: 4px; } .interstellar:has(.df-sheet:not([data-away])) .df-radio > .df-face { display: none; } .interstellar:has(.df-sheet:not([data-away])) .df-radio > .df-beats { left: 10px; }
 }
 @container interstellar (max-width: 620px) {
   .interstellar .df-intel { max-width: calc(100% - 112px); gap: 0 7px; } .df-mix > span:nth-child(n + 3) { display: none; } .df-intel[data-state='none'] small { display: none; } .interstellar[data-tall='true']:has(.df-sheet:not([data-away])) .df-intel { display: grid; }
@@ -482,7 +504,9 @@ body:has(> #root > .df-hall) .df-hall { height: auto; min-height: 100svh; contai
 @container interstellar (max-width: 430px) { .df-intel > em > span { display: none; } .df-intel > em:has(svg) { padding: 4px 8px; } }
 @container interstellar (max-width: 360px) { .df-mix > span:nth-child(n + 2) { display: none; } }
 /* What the steward does and the four buttons beside it do not fit into one row of a very narrow phone. */
-@container interstellar (max-width: 389px) { .df-orders { gap: 3px; } .interstellar .df-orders > button { min-width: 35px; } .interstellar .df-steward button:lang(en) { font-size: .74rem; letter-spacing: -.02em; } }
+@container interstellar (max-width: 345px) { .df-tactic[data-long] > span:not(:lang(en)) { font-size: .69rem; } .interstellar .df-tactic > span:lang(en) { width: auto; margin-inline: -4px; font-size: .59rem; } }
+@container interstellar (max-width: 430px) { .df-tactic[data-long] > span:not(:lang(en)) { width: auto; margin-inline: -5px; font-size: .74rem; letter-spacing: -.06em; text-overflow: clip; } }
+@container interstellar (max-width: 389px) { .df-tactic > span:lang(en) { font-size: .65rem; } .df-orders { gap: 3px; } .interstellar .df-orders > button { min-width: 35px; } .interstellar .df-steward button:lang(en) { font-size: .75rem; letter-spacing: -.02em; } }
 @container interstellar (max-width: 374px) { .df-orders { flex-wrap: wrap; } .df-steward { flex: 1 1 100%; } }
 @container interstellar (max-height: 640px) and (min-width: 621px) {
   .df-honours { gap: 8px; } .df-honours .df-pic { width: 28px; } .df-honours li:nth-child(n + 3) { display: none; } .df-reasons li { padding: 3px 10px; font-size: .88rem; } .df-scouts ul { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); } .df-scouts li > p small { display: none; } .df-scouts li > .df-pic { width: 36px; } .df-answered { font-size: .76rem; } .df-answered .df-pic { width: 26px; } .df-scouts h3 { margin-bottom: 3px; font-size: .86rem; }
@@ -496,6 +520,8 @@ body:has(> #root > .df-hall) .df-hall { height: auto; min-height: 100svh; contai
 @container interstellar (max-height: 460px) and (min-width: 621px) {
   .interstellar .df-intel { bottom: 6px; left: calc(var(--df-left, 150px) + 4px); }
 }
+/* On the narrowest of them the strip would reach under the buttons of the camera. */
+@container interstellar (max-height: 460px) and (min-width: 621px) and (max-width: 720px) { .df-mix > span:nth-child(n + 3) { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .interstellar *, .interstellar *::before, .interstellar *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
   .interstellar [data-glow] { box-shadow: 0 0 0 4px #ffe27a; }

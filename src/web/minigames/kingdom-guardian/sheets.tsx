@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 import type { Locale } from '../../../shared/types'
 import { ChallengeSoundControl } from '../../ChallengeSoundControl'
-import type { Quality } from '../interstellar-defense/scene/stage'
+import type { Quality } from '../kingdom-kit/stage'
 import { Emblem, Face, Stars, tinted, type Say } from './bits'
 import type { Battle } from './engine'
 import { Glyph, type GlyphName } from './icons'

@@ -2,7 +2,7 @@
 // the branching burn of a lightning bolt. The lasting marks, soot and craters, belong to `land.ts`; these glow, cool down and go.
 import type { Scene } from '@babylonjs/core/scene'
 import { Layer, QUAD } from '../../interstellar-defense/scene/layer'
-import { COMMON, type Light } from '../../interstellar-defense/scene/shade'
+import { COMMON, type Light } from '../../kingdom-kit/shade'
 
 type Rgb = readonly [number, number, number]
 

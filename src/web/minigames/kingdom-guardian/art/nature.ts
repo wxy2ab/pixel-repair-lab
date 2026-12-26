@@ -1,5 +1,5 @@
 // What grows and lies about by itself: trees of all countries, bushes, reeds, boulders and cliffs.
-import { chance, paint, type Vec } from '../../interstellar-defense/art/forge'
+import { chance, paint, type Vec } from '../../kingdom-kit/forge'
 import { bark, BARK, ember, gem, glow, HAY, leaf, type Mason, NEEDLE, plain, rubble, stone, SWAY, timber } from './mason'
 
 const needle = (c: number, to?: number) => paint(c, NEEDLE, .1, to)

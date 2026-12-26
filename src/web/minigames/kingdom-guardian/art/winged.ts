@@ -1,5 +1,5 @@
 // Whatever has wings. They beat from the shoulder, the outer half always a little late, and the body rises and sinks with them.
-import type { Vec } from '../../interstellar-defense/art/forge'
+import type { Vec } from '../../kingdom-kit/forge'
 import { Pose, plus, track, turn, wave } from '../../interstellar-defense/art/pose'
 import { CONTACT as C, STROKES } from '../arms'
 import { ARM_L, ARM_R, biped, type Biped, bits, blend, CAPE, CHEST, HAND_L, HAND_R, HEAD, HEM, loop, OFF, once, PROP, type Rig } from './moves'

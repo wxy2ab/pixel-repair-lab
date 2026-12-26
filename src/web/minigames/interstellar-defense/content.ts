@@ -6,6 +6,7 @@ import { HUMAN } from './races/human'
 import { METEOR } from './races/meteor'
 import { RADIANT } from './races/radiant'
 import { SWARM } from './races/swarm'
+import { TURRET } from './sites'
 import { t, type BuildDef, type Crew, type Frame, type Klass, type Mods, type RaceDef, type RaceId, type Ranks, type ResearchDef, type Role, type TacticDef, type UnitDef, type Weapon } from './types'
 
 export const RACES: readonly RaceDef[] = [HUMAN, SWARM, METEOR, RADIANT, DARK]
@@ -31,7 +32,7 @@ const scaled = (list: Ranks, by: number) => list.map(v => Math.round(v * by * 10
 /** What whole battles add to that: skills that only pay in a large army, camps that suit each other. Kept even by `tune-interstellar-defense.mjs vigor`. */
 export const VIGOR: Readonly<Record<RaceId, number>> = {
 // vigor:begin
-  human: 1.075, swarm: 1.083, meteor: 0.94, radiant: 0.966, dark: 0.946,
+  human: 1.056, swarm: 1.072, meteor: 0.969, radiant: 0.953, dark: 0.957,
 // vigor:end
 }
 const weighed = (unit: UnitDef): UnitDef => {
@@ -168,6 +169,13 @@ export const OWNER_OF: Int16Array = (() => {
   UNITS.forEach((unit, type) => { for (const arm of [...unit.arms.map(armNumber), ...MAIN_ARM[type], ...SKILL_ARM[type]]) if (arm >= 0) owners[arm] = type })
   return owners
 })()
+/** The small stones a big one bursts into, by who throws it, or -1. */
+export const SPARK: readonly number[] = UNITS.map(({ skill, arms: [main] }) => skill.kind === 'cluster' ? armNumber({ ...main, damage: main.damage * .34, splash: 1.3, push: (main.push ?? 0) * .6, speed: 8, spread: 0 }) : -1)
+/** Whatever buildings shoot with has its number from the start as well, so that a number in a stored battle always means the same weapon. */
+for (const race of RACES) { armNumber(race.core.gun); for (const { gun } of race.builds) if (gun) armNumber(gun) }
+armNumber(TURRET)
+/** The same as `OWNER_OF`, with the small stones and for the books only. */
+export const MAKER_OF: Int16Array = Int16Array.from(ARMS, (_, arm) => { const own = OWNER_OF[arm] ?? -1; return own >= 0 ? own : SPARK.indexOf(arm) })
 /** Where shots leave a body, as shares of its radius (ahead, aside) and height, for the first and the second weapon. */
 export const MUZZLES: Record<Frame, readonly [ahead: number, aside: number, up: number, ahead2: number, aside2: number, up2: number]> = {
   biped: [1.9, .3, .7, 1.4, .8, .8], crawler: [1.2, 0, .8, 1, .4, .8], roller: [1, 0, .7, 1, 0, .7], tank: [1.5, 0, .82, .5, .5, 1.05], walker: [1.05, .95, .56, .2, .6, .98], flyer: [.9, .4, .2, .6, .5, .1],

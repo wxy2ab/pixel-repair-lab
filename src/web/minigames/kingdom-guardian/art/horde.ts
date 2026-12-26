@@ -1,5 +1,5 @@
 // The horde: rust, bone and dark iron. Whatever it wears it has made itself, or taken from somebody.
-import { EMBER, paint, ROCK } from '../../interstellar-defense/art/forge'
+import { EMBER, paint, ROCK } from '../../kingdom-kit/forge'
 import type { FoeKind } from '../types'
 import { ARM, CHEST, FOOT, HAND, HEAD, HIPS, LEG, OFF, PROP, SHIN } from './moves'
 import { person } from './rigs'

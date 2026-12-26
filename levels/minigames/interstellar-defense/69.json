@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-69",
+  "game": "interstellar-defense",
+  "order": 69,
+  "scenario": 69,
+  "title": {
+    "zh": "先让它们听见",
+    "en": "First, Let Them Hear"
+  }
+}

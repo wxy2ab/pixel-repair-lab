@@ -1,8 +1,8 @@
 // What the kingdom has built, as it stands at this moment: towers whose heads follow the enemy, camps and labs, walls that lean and
 // crack under the blows, mines, and the heart of it all. Buildings grow out of a scaffold, lose pieces when they are torn at, burn
 // before they fall, and leave a heap behind.
-import { FIRE, SMOKE, SPARK, EMBER, GLOW, DUST, PETAL, type Rgb, type Sparks } from '../../interstellar-defense/scene/sparks'
-import { AURA, CHOSEN, REACH, SITE, WARN, type Traces } from '../../interstellar-defense/scene/traces'
+import { FIRE, SMOKE, SPARK, EMBER, GLOW, DUST, PETAL, type Rgb, type Sparks } from '../../kingdom-kit/sparks'
+import { AURA, CHOSEN, REACH, SITE, WARN, type Traces } from '../../kingdom-kit/traces'
 import { muzzleOf } from '../combat'
 import type { Battle, Building, WallPiece } from '../engine'
 import { clamp } from '../rng'

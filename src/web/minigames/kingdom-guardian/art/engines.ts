@@ -1,6 +1,6 @@
 // Whatever rolls or floats: the horde's siege engines and its airship, and the kingdom's balloons. A wheel turns as far as the road
 // it covers, and every engine has one thing that strikes: a trunk on chains, a long arm, or somebody on the roof with a fire pot.
-import { EMBER, paint, type Paint, type Vec } from '../../interstellar-defense/art/forge'
+import { EMBER, paint, type Paint, type Vec } from '../../kingdom-kit/forge'
 import { Pose, track, turn, wave } from '../../interstellar-defense/art/pose'
 import { CONTACT as C, STROKES } from '../arms'
 import { bits, loop, once, type Rig } from './moves'

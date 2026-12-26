@@ -1,7 +1,7 @@
 // What a battle leaves lying about: the weapons, shields and helmets of the fallen, planks and wheels of engines, bricks, slates and
 // arrows. They are small, seen by the dozen and tumble through the air, so each is made of a few bold pieces. All of them lie along
 // x with their flat side down. The first level belongs to the kingdom, the second to the horde.
-import type { Paint, Vec } from '../../interstellar-defense/art/forge'
+import type { Paint, Vec } from '../../kingdom-kit/forge'
 import { BLACK, BRASS, cog, DARK_OAK, GOLD, IRON, leaf, type Mason, OAK, PALE_OAK, plain, plank, rubble, STEEL, stone, team, tile, wheel, cloth, metal, ember } from './mason'
 
 const flat: Vec = [0, 0, Math.PI / 2], up: Vec = [0, Math.PI / 2, 0], DIM = metal(0x8d8d94, .45), BONE = plain(0xd6c7a4, .3), HIDE = plain(0x4d352a, .2), RUST = plain(0x8a4433, .2), HORN = plain(0x5a463c, .4, 0xe0cfa6), WRAP = plain(0x6e452b, .2), CHARRED = plain(0x2d2522, .1)

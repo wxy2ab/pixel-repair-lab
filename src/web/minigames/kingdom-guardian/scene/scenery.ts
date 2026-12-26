@@ -1,7 +1,7 @@
 // What grows, lies and stands about on a map. Everything has its reason: reeds and lilies keep to still water, boulders tumble off the
 // ridges, the edge of a wood is thick with bushes, dead trees and bones ring the black gates, and behind the heart of the kingdom
 // lies the town that all of this is about.
-import { chance } from '../../interstellar-defense/art/forge'
+import { chance } from '../../kingdom-kit/forge'
 import { HOME } from '../lay'
 import type { BattleMap, Biome } from '../maps'
 import { clamp, noise2 } from '../rng'

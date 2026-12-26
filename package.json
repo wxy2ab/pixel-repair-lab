@@ -10,7 +10,7 @@
     "dev": "node --experimental-sqlite --env-file-if-exists=.env --import tsx src/server/index.ts",
     "start": "node --experimental-sqlite --env-file-if-exists=.env --import tsx src/server/index.ts --production",
     "refresh": "node scripts/refresh.mjs",
-    "build": "tsc --noEmit && vite build",
+    "build": "node --max-old-space-size=8192 node_modules/typescript/bin/tsc --noEmit && vite build",
     "build:hero-towers": "node --import tsx scripts/build-hero-towers.mjs",
     "build:firefly-glen": "node --import tsx scripts/build-firefly-glen.mjs",
     "build:flying-dragon-legion": "node --import tsx scripts/build-flying-dragon-legion.mjs",

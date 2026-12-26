@@ -2,11 +2,11 @@
 // splinters, notes and runes. Each one is written down once, when it is born; the graphics card does the rest.
 import type { Scene } from '@babylonjs/core/scene'
 import { Layer, QUAD } from '../../interstellar-defense/scene/layer'
-import { COMMON, type Light } from '../../interstellar-defense/scene/shade'
+import { COMMON, type Light } from '../../kingdom-kit/shade'
 import { BURN, VIVID } from './light'
-import { FIRE as COMMON_FIRE, Sparks } from '../../interstellar-defense/scene/sparks'
+import { FIRE as COMMON_FIRE, Sparks } from '../../kingdom-kit/sparks'
 
-export { BUBBLE, CHIP, CRACKLE, DROP, DUST, EMBER, FIRE, GLOW, HOOP, pack, PETAL, PLUS, type Rgb, SHARD, SMOKE, SPARK, STAR } from '../../interstellar-defense/scene/sparks'
+export { BUBBLE, CHIP, CRACKLE, DROP, DUST, EMBER, FIRE, GLOW, HOOP, pack, PETAL, PLUS, type Rgb, SHARD, SMOKE, SPARK, STAR } from '../../kingdom-kit/sparks'
 export const LEAFLET = 16, PLUME = 17, FLAKE = 18, NOTE = 19, RUNE = 20, COIN = 21, HEART = 22, WISP = 23, BONE = 24, SKULL = 25, ZED = 26, SPLINT = 27, ASH = 28, RISE = 29, SINK = 30, STONE = 31, CROWN = 32, WEBS = 33
 /** Fire of our own: it is eaten away from the rim as it burns out, and any colour may burn. */
 const BURNS = 34

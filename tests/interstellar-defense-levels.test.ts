@@ -10,6 +10,7 @@ import { CAMPAIGN, getLevel, LESSONS, LEVEL_COUNT, newcomers, scouted, TALES } f
 import { LAYOUTS, MAPS } from '../src/web/minigames/interstellar-defense/maps'
 import { readSave, recordLevel } from '../src/web/minigames/interstellar-defense/save'
 import { SKIES } from '../src/web/minigames/interstellar-defense/sky'
+import { TASK_COUNT, taskOf } from '../src/web/minigames/interstellar-defense/tasks'
 import { stageSections } from '../src/web/minigames/stageSections'
 
 const LEVELS = Array.from({ length: LEVEL_COUNT }, (_, k) => getLevel(k + 1)), BATTLES = LEVELS.slice(LESSONS)
@@ -83,14 +84,14 @@ test('every battle asks how to beat somebody, and the player has troops that ans
 
 test('the level files carry the names of the game, and the headings cover all of them', () => {
   const folder = new URL('../levels/minigames/interstellar-defense/', import.meta.url), files = readdirSync(folder).sort()
-  assert.equal(files.length, LEVEL_COUNT)
+  assert.equal(files.length, TASK_COUNT)
   files.forEach((file, k) => {
     const { scenario, order, title, game } = JSON.parse(readFileSync(new URL(file, folder), 'utf8'))
-    assert.deepEqual([game, scenario, order, title], ['interstellar-defense', k + 1, k + 1, LEVELS[k].name], file)
+    assert.deepEqual([game, scenario, order, title], ['interstellar-defense', k + 1, k + 1, taskOf(k + 1).name], file)
   })
   let next = 1
   for (const { from, to } of stageSections['interstellar-defense']) { assert.equal(from, next); next = to + 1 }
-  assert.equal(next, LEVEL_COUNT + 1)
+  assert.equal(next, TASK_COUNT + 1)
 })
 
 test('whoever does what the lessons light up gets through every step and wins', () => {

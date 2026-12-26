@@ -1,0 +1,11 @@
+{
+  "kind": "mini-game",
+  "id": "mini-interstellar-defense-68",
+  "game": "interstellar-defense",
+  "order": 68,
+  "scenario": 68,
+  "title": {
+    "zh": "闭嘴的大炮",
+    "en": "Hush, Cannon"
+  }
+}

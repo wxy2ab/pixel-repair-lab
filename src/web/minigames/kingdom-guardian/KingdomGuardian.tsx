@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type { Locale } from '../../../shared/types'
 import { ChallengeSoundControl } from '../../ChallengeSoundControl'
 import { playGameSound } from '../../challengeSound'
-import type { Quality } from '../interstellar-defense/scene/stage'
+import type { Quality } from '../kingdom-kit/stage'
 import { AUTO_MODES, Autopilot, type AutoMode } from './autopilot'
 import { Emblem, Face, tinted, type Spot } from './bits'
 import { advice, counsel } from './counsel'

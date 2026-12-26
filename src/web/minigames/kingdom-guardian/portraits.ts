@@ -1,7 +1,7 @@
 // Small pictures of everybody and everything for buttons and panels, taken from the very models that fight on the field. The
 // studio has a small canvas and lights of its own, works beside the page and never touches the battle. What any battle needs fits
 // on one sheet that is taken once; the looks of single levels are taken one by one, when a panel first asks for them.
-import { EMBER, GEM, LAMP, METAL, ROCK, TEAM, TONE, type Vec } from '../interstellar-defense/art/forge'
+import { EMBER, GEM, LAMP, METAL, ROCK, TEAM, TONE, type Vec } from '../kingdom-kit/forge'
 import { spun } from '../interstellar-defense/art/pose'
 import { ARMS } from './arms'
 import { BARK, LEAF, PANE, PLANK, PLASTER, STONE, THATCH, TILE } from './art/mason'

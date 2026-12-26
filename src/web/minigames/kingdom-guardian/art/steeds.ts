@@ -1,6 +1,6 @@
 // Four legs, and somebody on them. A mount walks, trots and gallops on its own feet; the rider's motions are those of people on
 // foot, set into the saddle.
-import type { Vec } from '../../interstellar-defense/art/forge'
+import type { Vec } from '../../kingdom-kit/forge'
 import { plus, Pose, type Quat, spun, times, track, turn, wave } from '../../interstellar-defense/art/pose'
 import { STROKES } from '../arms'
 import { ARM_L, ARM_R, bits, biped, type Biped, blend, BUILD, CAPE, CHEST, clamp, type Clip, type ClipName, ease, FOOT, HAND_L, HAND_R, HEAD, HEM, LEG, loop, OFF, once, PROP, type Rig, SHIN, step } from './moves'
