@@ -8,6 +8,7 @@ import { fallbackGeometry, type ModelLibrary } from './models'
 import { edgeAt } from './geo'
 import { BRIDGE_INNER, bridgeFrame, clearOfParapets, DECK_HALF, type RoadLayout } from './roads'
 import { groundHeight } from './scenery'
+import { drawnSizes, freely, type Drawn } from './sceneSize'
 import type { Biome, Decor, Fluid, MapDef, Mood, PatchKind, Point, SceneDef } from './types'
 
 export type Palette = { ground: [string, string]; road: string; edge: string; fog: string; sky: string; light: string; hemi: [string, string] }
@@ -46,10 +47,11 @@ const MOODS: Record<Mood, MoodStyle> = {
     fog: ['#ffffff', 0], sky: ['#ffffff', 0], shade: 1, glow: .2, vignette: ['#141410', .16], grade: null },
   golden: { sun: ['#ffb05a', .55], sunScale: 1.04, dir: [26, 19, 12], hemiSky: ['#ffd49a', .3], hemiGround: ['#6a4a2a', .15], hemiScale: .94,
     fog: ['#f2c48a', .4], sky: ['#f5b870', .45], shade: .95, glow: .45, vignette: ['#4a2408', .26], grade: [1, .9, .76] },
-  dusk: { sun: ['#ff8a5a', .7], sunScale: .78, dir: [30, 13, -4], hemiSky: ['#b08ad8', .5], hemiGround: ['#3a2848', .45], hemiScale: .76,
-    fog: ['#8a6a9e', .5], sky: ['#8a5aa0', .55], shade: .74, glow: .9, vignette: ['#2a1238', .36], grade: [.9, .76, .9] },
-  night: { sun: ['#9ab6ff', .85], sunScale: .6, dir: [-12, 30, -10], hemiSky: ['#7088c8', .6], hemiGround: ['#141c30', .55], hemiScale: .66,
-    fog: ['#1c2640', .62], sky: ['#121a30', .75], shade: .62, glow: 1.2, vignette: ['#040816', .44], grade: [.72, .79, 1] },
+  dusk: { sun: ['#ff9468', .66], sunScale: .98, dir: [30, 15, -4], hemiSky: ['#b898da', .46], hemiGround: ['#4a3658', .4], hemiScale: .92,
+    fog: ['#8a6a9e', .5], sky: ['#8a5aa0', .55], shade: .82, glow: .9, vignette: ['#2a1238', .32], grade: [.98, .85, .95] },
+  // Moonlight, not darkness: blue enough to tell it from the day, bright enough to tell a troop from the road it walks on.
+  night: { sun: ['#a8c0ff', .8], sunScale: .92, dir: [-14, 26, -8], hemiSky: ['#8098d4', .55], hemiGround: ['#24304c', .5], hemiScale: .92,
+    fog: ['#24304e', .6], sky: ['#18223c', .72], shade: .74, glow: 1.15, vignette: ['#040816', .38], grade: [.84, .9, 1.06] },
 }
 
 export function moodLook(palette: Palette, mood: Mood, weather: string[]): Look {
@@ -73,7 +75,7 @@ const PATCH_COLOR: Record<PatchKind, string> = {
   dirt: '#a88a5c', paving: '#bdb6a8', wheat: '#d8b64e', tilled: '#7f5c3c', pasture: '#8cc560', sand: '#e6d29a',
   moss: '#5f7c45', ash: '#4a4545', scorch: '#2e2523', snow: '#f4f8fc', glow: '#8f7ae0', bloom: '#93405e',
 }
-const DIM: Partial<Record<Biome, number>> = { shadow: .72, crystal: .78, volcano: .74, swamp: .88 }
+const DIM: Partial<Record<Biome, number>> = { shadow: .9, crystal: .86, volcano: .86, swamp: .9 }
 const SHORE: Record<Fluid, string> = {
   water: '#d8c898', ice: '#eef6fc', swamp: '#56553a', lava: '#2a1d1a', gold: '#3a2a1a', toxic: '#5d6a35',
   sulfur: '#d6c46a', quicksand: '#c4a46c', void: '#2a2244', mirror: '#b4b6dc',
@@ -308,7 +310,7 @@ function varied(c: THREE.Color, x: number, z: number) {
 }
 
 export interface Emitter { kind: EmitKind; x: number; y: number; z: number; acc: number; rate: number; scale: number }
-export interface DecorSlot { meshes: THREE.InstancedMesh[]; k: number; x: number; z: number; rot: number; scale: number }
+export interface DecorSlot { meshes: THREE.InstancedMesh[]; k: number; x: number; z: number; rot: number; scale: number; high: number }
 interface Mover { pivot: THREE.Group; motion: Motion; phase: number }
 
 export class SceneryView {
@@ -325,6 +327,8 @@ export class SceneryView {
   /** The planned scene with its rivers carried on beyond the map. */
   private scene: SceneDef
   private water: WaterField
+  /** How much larger than planned each of them is drawn. */
+  private sizes: Drawn[]
   /** Pieces that stood where a river now runs on; they are not drawn. */
   private drowned = new Set<number>()
 
@@ -343,6 +347,7 @@ export class SceneryView {
       const sunk = groundHeight(map.scene, W, H, d.x, d.z) - groundHeight(scene, W, H, d.x, d.z)
       return sunk > .01 ? { ...d, y: (d.y ?? 0) - sunk } : d
     })
+    this.sizes = drawnSizes(map, this.decor, roads, model => this.tall(model), (x, z) => this.water.sample(x, z)[0])
     this.ground = this.buildGround()
     this.buildWater()
     this.buildBridges()
@@ -519,17 +524,9 @@ export class SceneryView {
   /** The country beyond the planned scenery. It is drawn in blocks, so that a close view skips what lies behind the camera's sides. */
   private buildBackdrop() {
     const { width: W, height: H } = this.map
-    const heights = new Map<string, number>()
-    const tall = (model: string) => {
-      let h = heights.get(model)
-      if (h === undefined) {
-        const g = this.lib.get(model).solid
-        g?.computeBoundingBox()
-        heights.set(model, h = g?.boundingBox?.max.y ?? 2)
-      }
-      return h
-    }
-    const pieces = planBackdrop(this.map, this.scene, tall)
+    const pieces = planBackdrop(this.map, this.scene, model => this.tall(model))
+    // The woods go on as tall as they grow inside. Only the near edge stays low, or it would cover the battle.
+    const size = (d: Decor): Drawn => d.z > H ? { wide: 1, high: 1 } : freely(d.model)
     const blocks = new Map<string, Decor[]>()
     for (const d of pieces) {
       const column = d.x < W * .2 ? 0 : d.x > W * .8 ? 2 : 1, row = d.z < -DRESSED.far * .4 ? 0 : d.z < H * .5 ? 1 : d.z < H ? 2 : 3
@@ -547,7 +544,7 @@ export class SceneryView {
         if (!geo) return
         const mesh = new THREE.InstancedMesh(geo, gi ? this.glow : this.solid, list.length)
         list.forEach((d, k) => {
-          mesh.setMatrixAt(k, this.matrixFor(d.x, d.y ?? 0, d.z, d.rot, 0, d.scale, _m))
+          mesh.setMatrixAt(k, this.matrixFor(d, size(d), _m))
           if (joint === 'root' && d.tint) tint.setRGB(...d.tint)
           else tint.setRGB(1, 1, 1)
           mesh.setColorAt(k, joint === 'root' && VARIED.has(model) ? varied(tint, d.x, d.z) : tint)
@@ -564,8 +561,8 @@ export class SceneryView {
       new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .16, depthWrite: false, fog: true }), far.length)
     const lean = this.look.sunDir
     far.forEach((d, k) => {
-      const r = tall(d.model) * d.scale * .34
-      spots.setMatrixAt(k, this.matrixFor(d.x - lean.x * r * .8, (d.y ?? 0) + .12, d.z - lean.z * r * .8, 0, 0, r, _m))
+      const r = this.tall(d.model) * d.scale * size(d).high * .34
+      spots.setMatrixAt(k, _m.compose(_v.set(d.x - lean.x * r * .8, (d.y ?? 0) + .12, d.z - lean.z * r * .8), _q.identity(), _s.setScalar(r)))
     })
     this.world.add(spots)
   }
@@ -589,10 +586,21 @@ export class SceneryView {
     })
   }
 
-  private matrixFor(x: number, y: number, z: number, rot: number, tilt: number, scale: number, out: THREE.Matrix4) {
-    _q.setFromAxisAngle(UP, rot)
-    if (tilt) _q.multiply(_q2.setFromAxisAngle(X_AXIS, tilt))
-    return out.compose(_v.set(x, y, z), _q, _s.setScalar(scale))
+  private heights = new Map<string, number>()
+  /** Height of a model as it was sculpted. */
+  private tall(model: string) {
+    let h = this.heights.get(model)
+    if (h === undefined) {
+      const g = this.lib.get(model).solid
+      g?.computeBoundingBox()
+      this.heights.set(model, h = g?.boundingBox?.max.y ?? 2)
+    }
+    return h
+  }
+  private matrixFor(d: Decor, size: Drawn, out: THREE.Matrix4) {
+    _q.setFromAxisAngle(UP, d.rot)
+    if (d.tilt) _q.multiply(_q2.setFromAxisAngle(X_AXIS, d.tilt))
+    return out.compose(_v.set(d.x, d.y ?? 0, d.z), _q, _s.set(d.scale * size.wide, d.scale * size.high, d.scale * size.wide))
   }
   private buildDecor() {
     const decor = this.decor
@@ -600,7 +608,7 @@ export class SceneryView {
     const groups = new Map<string, number[]>()
     const motions = new Map<string, Set<string>>()
     decor.forEach((d, i) => {
-      this.decorSlots.push({ meshes: [], k: 0, x: d.x, z: d.z, rot: d.rot, scale: d.scale })
+      this.decorSlots.push({ meshes: [], k: 0, x: d.x, z: d.z, rot: d.rot, scale: d.scale * this.sizes[i].wide, high: d.scale * this.sizes[i].high })
       if (this.drowned.has(i)) return
       const moving = (MOTIONS[d.model] ?? []).filter(m => this.lib.has(d.model, m.joint))
       motions.set(d.model, new Set(moving.map(m => m.joint)))
@@ -627,7 +635,7 @@ export class SceneryView {
         const mesh = new THREE.InstancedMesh(geo, gi ? this.glow : this.solid, list.length)
         list.forEach((index, k) => {
           const d = decor[index]
-          this.matrixFor(d.x, d.y ?? 0, d.z, d.rot, d.tilt ?? 0, d.scale, _m)
+          this.matrixFor(d, this.sizes[index], _m)
           // Walkway decks span the wider road, the railing moving out with them.
           const deck = this.roads?.decks.get(index)
           if (deck) _m.multiply(stretch.makeScale(deck / DECK_HALF, 1, 1))
@@ -651,7 +659,7 @@ export class SceneryView {
       for (const motion of MOTIONS[d.model] ?? []) {
         if (!this.lib.has(d.model, motion.joint)) continue
         const holder = new THREE.Group()
-        this.matrixFor(d.x, d.y ?? 0, d.z, d.rot, d.tilt ?? 0, d.scale, holder.matrix)
+        this.matrixFor(d, this.sizes[i], holder.matrix)
         holder.matrixAutoUpdate = false
         const pivot = new THREE.Group()
         pivot.position.set(...motion.mount)
@@ -672,11 +680,11 @@ export class SceneryView {
         this.movers.push({ pivot, motion, phase: hash(d.x, d.z) * 6.28 })
       }
       for (const [kind, lx, ly, lz] of EMITTERS[d.model] ?? []) {
-        const c = Math.cos(d.rot), s = Math.sin(d.rot)
-        const x = d.x + (lx * c + lz * s) * d.scale, z = d.z + (-lx * s + lz * c) * d.scale, y = (d.y ?? 0) + ly * d.scale
-        if (kind === 'beam') { this.addBeam(x, y, z, d.scale); continue }
+        const c = Math.cos(d.rot), s = Math.sin(d.rot), { wide, high } = this.sizes[i], w = d.scale * wide
+        const x = d.x + (lx * c + lz * s) * w, z = d.z + (-lx * s + lz * c) * w, y = (d.y ?? 0) + ly * d.scale * high
+        if (kind === 'beam') { this.addBeam(x, y, z, w); continue }
         const rate = kind === 'flame' ? 14 : kind === 'embers' ? 4 : kind === 'spark' ? .25 : kind === 'bubbles' ? 3 : kind === 'spray' ? 10 : 2.2
-        this.emitters.push({ kind, x, y, z, acc: hash(x, z), rate, scale: d.scale })
+        this.emitters.push({ kind, x, y, z, acc: hash(x, z), rate, scale: w })
       }
     })
     // Hot springs and toxic pools steam; lava pops.
@@ -705,14 +713,14 @@ export class SceneryView {
     const spots: [number, number, number, THREE.Color][] = []
     const night = this.look.glow > .6
     const hot = new Set(['lavarock', 'volcano', 'forge'])
-    for (const d of this.decor) {
+    for (const [i, d] of this.decor.entries()) {
       const g = GLOWS[d.model]
       if (!g || (NIGHT_ONLY.has(d.model) && !night)) continue
       if (d.model === 'lavarock' && this.map.biome !== 'volcano') continue
       const strength = g[2] * (hot.has(d.model) ? Math.max(.6, this.look.glow) : this.look.glow)
       const color = new THREE.Color(g[0])
       if (d.tint && (d.model === 'crystal' || d.model === 'bigcrystal' || d.model === 'throne')) color.multiply(new THREE.Color(d.tint[0], d.tint[1], d.tint[2]))
-      spots.push([d.x, d.z, g[1] * d.scale, color.multiplyScalar(strength)])
+      spots.push([d.x, d.z, g[1] * d.scale * this.sizes[i].wide, color.multiplyScalar(strength)])
     }
     const fluidGlow = (fluid: Fluid) => FLUIDS[fluid].glow
     for (const pool of this.scene.pools) {

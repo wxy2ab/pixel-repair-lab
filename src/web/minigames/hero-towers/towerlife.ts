@@ -125,7 +125,7 @@ export class TowerLife {
       case 'lightning':
         // A stray spark jumps from the coil to the rim.
         this.smoke = 1.1
-        fx.bolt([{ x, y: top, z }, { x: x + r(1.3), y: top - .5 - Math.random() * .5, z: z + r(1.3) }], '#8fd0ff', .12, .14)
+        fx.bolt([{ x, y: top, z }, { x: x + r(1.3), y: top - .5 - Math.random() * .5, z: z + r(1.3) }], '#8fd0ff', .34, .16, .7)
         break
       case 'necro':
         this.smoke = .4

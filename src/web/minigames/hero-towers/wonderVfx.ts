@@ -400,7 +400,7 @@ export class WonderVfx {
         break
       case 'lightning': {
         const sky = { x: x + 1.5, y: 15, z: z - 2.5 }
-        for (const wait of [0, .07, .16]) vfx.after(wait, () => fx.bolt([sky, { x: x + (Math.random() - .5) * 1.8, y: 7, z: z - 1 }, { x, y: .1, z }], '#fff2a0', .7, .26))
+        for (const wait of [0, .07, .16]) vfx.after(wait, () => fx.bolt([sky, { x: x + (Math.random() - .5) * 1.8, y: 7, z: z - 1 }, { x, y: .1, z }], '#fff2a0', .7, .3, 1.8))
         fx.sprite('thunder', x, .2, z, 4.2)
         vfx.glow(x, 1, z, 7, '#fff6c0', .3)
         vfx.spell(x, .4, z, '#ffe95a', 2.2)

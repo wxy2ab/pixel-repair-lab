@@ -11,8 +11,8 @@ import { paceWaves } from './pacing'
 import { isRival } from './rivals'
 import { isTrick } from './tricks'
 import { armiesOf, marshalRivals, RIVAL_START } from './rivalWaves'
-import { ACT_START, actsOf, levy, muster, NEXT_TO, provision } from './acts'
-import { armyOf, bossHealth, climb, lastStand, MASS, vigorOf } from './strength'
+import { ACT_START, actsOf, endow, levy, muster, NEXT_TO, provision } from './acts'
+import { armyOf, bossHealth, climb, FIRST_MASS, lastStand, MASS, vigorOf } from './strength'
 import { isTiny, roleOf, THREAT, type Role } from './threat'
 import { TOWER_ORDER } from './towers'
 import { WONDERS } from './wonders'
@@ -748,13 +748,14 @@ const cache = new Map<string, LevelDef>()
 export function clearLevelCache() {
   cache.clear()
 }
-export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = false, antiSplash = !legacy, tactics = antiSplash, duels = tactics, reinforced = duels, paced = reinforced, rivals = paced, staged = rivals): LevelDef {
-  // The last switch stands for all of the current rules. Those that concern the heroes and the troops hold on every level.
+export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = false, antiSplash = !legacy, tactics = antiSplash, duels = tactics, reinforced = duels, paced = reinforced, rivals = paced, staged = rivals, brisk = staged): LevelDef {
+  // The switch for the acts also stands for the rules that concern the heroes and the troops, and those hold on every level.
   const veterans = staged
+  brisk &&= veterans
   // Below the first rival nothing changes, and a battle saved there is the same under either rule. The same goes for acts.
   rivals &&= n >= RIVAL_START
   staged &&= rivals && n >= ACT_START
-  const key = n + ':' + difficulty + (legacy ? ':legacy' : '') + (antiSplash ? '' : ':original') + (tactics ? ':tactics' : '') + (duels ? ':duels' : '') + (reinforced ? ':reinforced' : '') + (paced ? ':paced' : '') + (rivals ? ':rivals' : '') + (staged ? ':acts' : '') + (veterans ? ':veterans' : '')
+  const key = n + ':' + difficulty + (legacy ? ':legacy' : '') + (antiSplash ? '' : ':original') + (tactics ? ':tactics' : '') + (duels ? ':duels' : '') + (reinforced ? ':reinforced' : '') + (paced ? ':paced' : '') + (rivals ? ':rivals' : '') + (staged ? ':acts' : '') + (veterans ? ':veterans' : '') + (brisk ? ':brisk' : '')
   const hit = cache.get(key)
   if (hit) return hit
   const tune = DIFFICULTIES[difficulty]
@@ -817,11 +818,12 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = 
   else if (rivals) marshalRivals(waves, n)
   const hpMul = hpMultiplier(n) * veteran, bountyMul = (1 + .025 * (effective(n) - 1)) * tune.bounty
   // With acts the purse sets the size and the toughness of every wave.
-  const near = acts && NEXT_TO[difficulty], beside = near && getLevel(n, near, legacy, antiSplash, tactics, duels, reinforced, paced, rivals, veterans).waves
-  const purse = acts ? provision(waves, n, difficulty, acts, { hpMul, bountyMul, crowd: tuneF, lanes: map.lanes }, beside) : 0
+  const near = acts && NEXT_TO[difficulty], beside = near && getLevel(n, near, legacy, antiSplash, tactics, duels, reinforced, paced, rivals, veterans, brisk).waves
+  let purse = acts ? provision(waves, n, difficulty, acts, { hpMul, bountyMul, crowd: tuneF, lanes: map.lanes, brisk }, beside) : 0
   if (paced && !acts) {
-    if (veterans) levy(waves, MASS[n - 1] ?? 1, tuneF, n)
+    if (veterans) levy(waves, (brisk ? MASS : FIRST_MASS)[n - 1] ?? 1, tuneF, n, brisk)
     paceWaves(waves, n)
+    if (brisk) purse = endow(waves, n, difficulty, { bountyMul, crowd: tuneF, lanes: map.lanes })
     const vigor = vigorOf(n, difficulty, veterans)
     if (vigor !== 1) waves.forEach((wave, i) => { wave.vigor = Math.round(climb(vigor, i + 1, count) * 1000) / 1000 })
   }
@@ -830,7 +832,7 @@ export function getLevel(n: number, difficulty: Difficulty = 'normal', legacy = 
   const supplies = (tactics ? n === 47 ? 20 : n === 64 ? 40 : 0 : 0) + (duels ? ROAD_SUPPLIES[n] ?? 0 : 0)
   const level: LevelDef = {
     ...(legacy && { legacy: true }),
-    antiSplash, tactics, duels, reinforced, paced, ...(rivals && { rivals, armies: acts ? [...new Set(acts.map(act => act.rival))] : armiesOf(n) }), ...(acts && { acts }), ...(veterans && { veterans }),
+    antiSplash, tactics, duels, reinforced, paced, ...(rivals && { rivals, armies: acts ? [...new Set(acts.map(act => act.rival))] : armiesOf(n) }), ...(acts && { acts }), ...(veterans && { veterans }), ...(brisk && { brisk }),
     number: n,
     title: tx(`${chapter.name.zh} · ${stage.name.zh}`, `${chapter.name.en} · ${stage.name.en}`),
     difficulty,

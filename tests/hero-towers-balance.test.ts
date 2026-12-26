@@ -57,6 +57,7 @@ test('opening battles reward grouped attacks, and towers and hero abilities both
     assert.ok(run.kills >= 130 && run.burst >= 15, 'level ' + n + ' offers a crowd to clear')
     assert.ok(run.duel > 0 && run.duel < 150, 'level ' + n + ' ends in a brisk boss fight')
   }
-  assert.equal(defend(2, 'towers').phase, 'lost')
+  // The first levels forgive a player who forgets one of the two. From the fourth on nobody gets through without both.
+  assert.equal(defend(4, 'towers').phase, 'lost')
   assert.equal(defend(4, 'hero').phase, 'lost')
 })

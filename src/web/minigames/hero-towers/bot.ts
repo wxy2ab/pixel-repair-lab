@@ -283,11 +283,17 @@ export class Bot {
       const d = Math.hypot(h.unit.x - guard.x, h.unit.z - guard.z)
       if (d > (guard.def.flying ? 2 : 3) && (!h.unit.engaged.length || guard !== front)) e.moveHero(guard.x, guard.z)
     }
-    let cluster = alive[0], count = 0
-    for (const a of alive) {
-      const c = alive.filter(b => Math.hypot(a.x - b.x, a.z - b.z) < 2.4).length + (a.def.boss ? 4 : 0)
-      if (c > count) { cluster = a; count = c }
+    // Where they stand closest together. Every pair is looked at once, for there may be three hundred on the road.
+    const near = new Uint16Array(alive.length)
+    for (let i = 0; i < alive.length; i++) {
+      const { x, z } = alive[i]
+      for (let k = i + 1; k < alive.length; k++) if ((alive[k].x - x) ** 2 + (alive[k].z - z) ** 2 < 2.4 ** 2) { near[i]++; near[k]++ }
     }
+    let cluster = alive[0], count = 0
+    alive.forEach((a, i) => {
+      const c = near[i] + 1 + (a.def.boss ? 4 : 0)
+      if (c > count) { cluster = a; count = c }
+    })
     const boss = !!e.boss()
     const ahead = () => {
       const road = projectOnPath(e.paths[front.path], front.x, front.z)

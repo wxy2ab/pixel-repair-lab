@@ -40,7 +40,7 @@ function dyed(tint: string, faded: number, giant: boolean) {
 export interface Guise { model?: string; y?: number; aside?: number; pitch?: number; roll?: number; turn?: number; size?: number; high?: number; tone?: number; much?: number; hidden?: boolean; sink?: number; clip?: ClipName; rate?: number; plight?: Partial<Plight> }
 export class Foe implements Shown {
   x = 0; y = 0; z = 0; tall = 1; wide = .4; seen = false; fresh = true; used = 0; speed = 0; ox = 0; oz = 0; giant: Giant | null
-  hp: number; lag: number; hurtAt = -9; struckAt = -9; blow: ClipName = 'hit'; struck = 9; swings = 0; step = 0; gate = false; kill: Kill | null = null; how: Blow | null = null; cry = -9; cold = 0; hexed = 0; lastX = 0; lastZ = 0; bump = 0; shield = 0; sunk = 0; lit = 0; readonly held: Plight = {}
+  hp: number; lag: number; hurtAt = -9; struckAt = -9; blow: ClipName = 'hit'; struck = 9; swings = 0; step = 0; gate = false; kill: Kill | null = null; how: Blow | null = null; /** He ran for his life and got away: nobody falls. */ fled = false; cry = -9; cold = 0; hexed = 0; lastX = 0; lastZ = 0; bump = 0; shield = 0; sunk = 0; lit = 0; readonly held: Plight = {}
   readonly actor: Actor; model: string; clips: ClipName[]
   constructor(readonly e: Enemy, form: Form, model: string, size: number, giant: Giant | null, seed: number) { this.model = model; this.giant = giant; this.actor = new Actor(form, size, seed); this.actor.side = 1; this.hp = this.lag = e.hp; this.clips = (['hit', 'hit2', 'hit3'] as ClipName[]).filter(c => this.actor.has(c)) }
 }
@@ -91,7 +91,7 @@ export class Foes {
   private bury(f: Foe) {
     const { w } = this, { e } = f, path = w.engine.paths[e.path]; if (e.def.sham && !f.kill) { w.fx.spray(DUST, f.x, f.y + f.tall * .5, f.z, 0xd8d0c0, 9, 1.6, { size: .22, end: .7, life: .8, power: .6 }); return }
     if (!f.kill && path && e.dist >= path.length - .8) return
-    if (!f.kill && !e.dead) return
+    if (f.fled || (!f.kill && !e.dead)) return
     const { def } = e, model = def.model, bare = f.model.split(':')[0], ev = f.kill, tower = ev?.towerKind
     w.fallen.add(f, { style: styleOf(bare, !!def.flying, !!def.boss) ?? styleOf(model, !!def.flying, !!def.boss), blow: f.how ?? { dx: 0, dz: 0, force: 0, blast: false }, burning: e.burnT > 0 || tower === 'fire', frozen: f.cold > .55, poisoned: e.poisonT > 0, school: tower ? SCHOOL_OF[tower] : undefined, tier: def.boss, heading: e.heading, armoured: def.traits.includes('armored') })
   }

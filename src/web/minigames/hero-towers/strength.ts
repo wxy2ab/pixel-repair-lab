@@ -31,8 +31,12 @@ export const bossHealth = (n: number, ground: number) => along(DUEL, n) * ground
 const LAST_STAND: [level: number, factor: number][] = [[1, .25], [3, .38], [5, .62], [12, .75], [20, .85], [40, .9], [60, .9], [LAST, 1.1]]
 export const lastStand = (n: number) => along(LAST_STAND, n)
 /** Men of the first twenty levels for every one there was, for the same gold and the same experience. The levels after them have
- * GRIT in acts.ts. */
+ * GRIT in acts.ts. Levels 3, 4 and 17 stay a little below what the script makes of them, or the autopilot could not hold them on hard. */
 export const MASS: number[] = [
+  1.19, 1.17, 3.3, 3.3, 2.57, 2.3, 5.66, 6.05, 8.14, 5.64, 26.37, 7.92, 3.56, 4.33, 3.15, 2.78, 1.68, 2.21, 2.96, 3.27,
+]
+/** The same for battles saved before `brisk`, when those levels paid less. */
+export const FIRST_MASS: number[] = [
   0.94, 0.95, 1.7, 1.87, 1.69, 1.27, 1.59, 3.67, 2.39, 2.2, 1.73, 1.39, 1.3, 1.14, 0.82, 1.23, 0.77, 0.56, 0.78, 0.61,
 ]
 

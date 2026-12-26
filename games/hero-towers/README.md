@@ -11,6 +11,7 @@
 - 大地图默认呈现羊皮卷底色。移动鼠标、触碰地图或用 Tab 聚焦图标，附近的地形会恢复彩色。移开鼠标或抬手后，地图渐渐褪回纸色。主线沿大陆城堡前进，支线和挑战在群岛航海图上各有十个任务点。
 - 大地图的关卡卡片和开局卡片都有「敌情总览」。每根柱子代表一波，高矮表示兵力，颜色表示需要的应对：蓝色是空中，橙色是重甲，紫色是魔抗，红色是泥怪和火怪合体，灰色是普通步兵。开局卡片还写明每类敌人第几波登场、哪波最多，以及哪些塔能对付它们。点任意一根柱子可以看这一波的兵种和人数。
 - 特殊兵种循序渐进登场。每一类先来一小队探路，之后逐波增加，中间留出攒钱换塔的时间。主线每波的空军大致不超过四成。
+- 每一波的收入大致相同，从第一波起就够再起一座塔或者升一次级，不用干等最后的首领。最后一个首领倒下、后面没有援军时，残兵会溃逃，几秒内就能收兵。
 - 主线越往后越难。前几关可以随意尝试，后期要看敌情配塔，带上成长过的英雄和星辉工坊。难和超难派出同样的兵种，人数更多、更耐打，首领更早成群出现。敌人挤成一团会互相遮挡，英雄的范围技能一次命中超过 4 个时伤害变小，成群的敌人要靠塔来清。支线、挑战和无尽模式不受这条影响。
 - 每一关最少有一种没见过的新敌军，大多数关有两三种。第 24 关起陆续登场的 72 种新兵各会一招：同归于尽的火药桶小鬼、会倒转沙漏的木乃伊、一层套一层的套娃、撑伞挡箭的护卫。开局卡片的「新登场」写明他们的本事和破法，以后还会跟着别的军团回来。
 - 老对手会越打越强。同一种敌人每隔几关升一级军衔，从新兵、老兵、精锐到王牌，臂章画在血条旁。每升一级，生命和伤害都提高一截，再添一点专长：跑得更快、护甲更厚、更不怕减速，或者法术更强。本关谁刚升了军衔，开局卡片会写明。
@@ -19,7 +20,7 @@
 - 第 16 关起不再有新塔，敌人换成专门训练来对付塔的「克星军团」。克星共 19 种，每关来一到三种，相邻两关各不相同。开局卡片的「本关克星」写明它的本事、被它克制的塔和能克它的塔。建造菜单里，塔旁的红色下箭头表示这关有它的克星，绿色上箭头表示它正好克制这关的敌人。
 - 每种塔至少有三种克星，后期没有哪种塔能单独守住一关。能打到天上的塔也分两路：铁羽鹰不怕箭弩和火箭，噬法蛾不怕法术，防空要两样都备。百炼傀儡和无瑕武圣几乎没有破绽，得几种塔和英雄配合。
 - 塔手会先打自己伤得了的敌人，射程里只剩克星时才硬打。所以混着建几种塔，各打各的对手，比把金币堆在一种塔上划算。
-- 第 5 波起，敌方军师会定期放乌鸦查看防线。一种塔占去造塔金币的 38% 以上，他就派它的克星加入下一波，堆得越多，来得越多，也越频繁。卡片会写明他盯上了哪种塔、降到多少才收手。如果各种塔都不超过三成，探子找不到破绽，会丢下一袋金币。
+- 第 5 波起，敌方军师会定期放乌鸦查看防线。一种塔占去造塔金币的 38% 以上，他就派它的克星加入下一波，堆得越多，来得越多，也越频繁。头一回派来的飞行兵只有一小队，看到了就补几座能打到天上的塔。卡片会写明他盯上了哪种塔、降到多少才收手。如果各种塔都不超过三成，探子找不到破绽，会丢下一袋金币。
 - 第 21 关起，一场战斗按首领波分成两到四幕，每幕换一支军团主攻。军团两两相反，没有哪种塔能从头用到尾：
 
   | 军团 | 打不动它的塔 | 相反的军团 | 打不动它的塔 |
@@ -103,7 +104,7 @@
 - 页面和规则与[王国塔防](../kingdom-towers/README.md)共用，画面各画各的。[Game.tsx](Game.tsx) 是页面外壳，[edition.ts](edition.ts) 列出两个游戏不一样的部分，[main.tsx](main.tsx) 填上英雄塔防的标题、插画、战场和图鉴模型。[BattleScreen.tsx](../../src/web/minigames/hero-towers/BattleScreen.tsx) 是战斗界面，通过 [battleView.ts](../../src/web/minigames/hero-towers/battleView.ts) 的接口接上 [HeroTowers.tsx](../../src/web/minigames/hero-towers/HeroTowers.tsx) 给出的 Three.js 画面。改动规则、页面或战斗界面后，两个游戏都要跑一遍。
 - 进度、奖励和设置存在浏览器里，键名都经过 [realm.ts](../../src/web/minigames/hero-towers/realm.ts) 的 `mine()`，王国塔防在里面用自己的前缀，两边互不影响。新增要保存的内容时也这样写。
 - 运行 `node --import tsx scripts/bench-hero-towers.ts 2 8 both` 对比 18 种四级塔和 55 条满技能专精。脚本按同一塔位和相同预算分别测量六种敌人，输出击杀率、每千金有效伤害、实际削血百分比与延误秒数。直道数据适合定位异常，最终以主线和任务回放核对。
-- 调整英雄外形、成长装备或排列后，运行 `node scripts/build-hero-towers-portraits.mjs` 生成[英雄头像图集](../../src/web/minigames/hero-towers/portraits.webp)和[克星头像图集](../../src/web/minigames/hero-towers/rivals.webp)。末尾加 `tricks` 只重做[新兵头像图集](../../src/web/minigames/hero-towers/tricks.webp)。
+- 调整英雄外形、成长装备或排列后，运行 `node scripts/build-hero-towers-portraits.mjs` 生成[英雄头像图集](../../src/web/minigames/hero-towers/portraits.webp)和[克星头像图集](../../src/web/minigames/hero-towers/rivals.webp)。末尾加 `tricks` 只重做[新兵头像图集](../../src/web/minigames/hero-towers/tricks.webp)，加 `troops` 只重做[老兵头像图集](../../src/web/minigames/hero-towers/troops.webp)。图集里的次序是 [enemies.ts](../../src/web/minigames/hero-towers/enemies.ts) 的 `TROOP_ORDER`，增减兵种后要更新这个名单，再给两个游戏都重拍一次。
 - [rivals.ts](../../src/web/minigames/hero-towers/rivals.ts) 写明每种克星的数值、图鉴和克制关系，[rivalArts.ts](../../src/web/minigames/hero-towers/rivalArts.ts) 是它们的本事，[rivalWaves.ts](../../src/web/minigames/hero-towers/rivalWaves.ts) 安排每关的军团和军师。`node --import tsx scripts/hero-towers-counters.ts` 实测每种塔对每种克星的效果。
 - [hosts.ts](../../src/web/minigames/hero-towers/hosts.ts) 写明十支军团的兵种和克制关系，[acts.ts](../../src/web/minigames/hero-towers/acts.ts) 安排每关的分幕、兵力和换防时间，[warOrders.ts](../../src/web/minigames/hero-towers/warOrders.ts) 是 18 种塔的战令。[ActPanels.tsx](../../src/web/minigames/hero-towers/ActPanels.tsx) 是相应的界面。
 - [tricks.ts](../../src/web/minigames/hero-towers/tricks.ts) 写明 72 种新兵的数值、招数、破法和登场关卡，[trickArts.ts](../../src/web/minigames/hero-towers/trickArts.ts) 执行招数，[trickVfx.ts](../../src/web/minigames/hero-towers/trickVfx.ts) 是画面。[grades.ts](../../src/web/minigames/hero-towers/grades.ts) 管军衔，[evade.ts](../../src/web/minigames/hero-towers/evade.ts) 管躲避和归队，[brewing.ts](../../src/web/minigames/hero-towers/brewing.ts) 管法术的起手和打断，[fallen.ts](../../src/web/minigames/hero-towers/fallen.ts) 画倒下的敌人。

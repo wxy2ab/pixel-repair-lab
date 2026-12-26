@@ -139,7 +139,7 @@ function snap(e: Engine) {
     crowd: (e.level.veterans ? HERO_CROWD : HERO_PACE).crowd,
     barriers: e.barrierCount(), stats: { ...e.stats }, rallyT: e.rallyT, streak: e.record?.streak ?? 0,
     towers: e.towers.reduce((n, t) => n + (t ? 1 : 0), 0), refits: e.refits,
-    act: e.act(), truce: e.truce && { act: e.truce.act, waiting: e.truce.wait > 0, weak: e.misfits().length },
+    act: e.act(), truce: e.truce && { act: e.truce.act, waiting: e.truce.wait > 0, left: e.enemies.length, weak: e.misfits().length },
     drums: e.drums && TOWER_ORDER.filter(kind => e.drums!.has(kind)).map(kind => ({ kind, left: e.drums!.get(kind)! })), order: e.drums ? bestOrder(e) : undefined,
   }
 }
@@ -213,6 +213,7 @@ function soundFor(ev: GameEvent, wonder: WonderWorks | null): GameSoundCue | und
     case 'hit': return ev.crit ? 'hit' : undefined
     case 'leak': return 'leak'
     case 'truce': return 'bell'
+    case 'rout': return 'shout'
     case 'order': return 'drum'
     case 'tower': return ev.action === 'build' || ev.action === 'refit' ? 'build' : ev.action === 'sell' ? 'undo' : 'upgrade'
     case 'melee': return ev.hero ? 'slash' : undefined
@@ -614,6 +615,8 @@ export default function BattleScreen({ locale, level, onComplete, nextHref, onNe
             setToast({ id: now + 15, text: (zh ? '成功打断 · ' : 'Interrupted · ') + L(ABILITY_TEXT[ev.kind]!).replace(/[！!]$/, '') })
           } else if (ev.t === 'weary') {
             if (!seen.has('weary')) { seen.add('weary'); setToast({ id: now + 16, text: zh ? L(ENEMIES[ev.kind].name) + '喘不过气了：拖得越久，他挨打越疼' : L(ENEMIES[ev.kind].name) + ' is out of breath: the longer it lasts, the harder your blows land' }) }
+          } else if (ev.t === 'rout') {
+            setBanner({ id: now + 9000, tone: 'event', text: L(T.rout), sub: L(T.routSub) })
           } else if (ev.t === 'duel') {
             lastUi = -Infinity
             const profile = bossProfile(ev.kind)
@@ -1409,7 +1412,7 @@ export default function BattleScreen({ locale, level, onComplete, nextHref, onNe
         <GameIcon name="pause" /></button>
       <ChallengeSoundControl locale={locale} className="ht-sound" label={zh ? '游戏音效' : 'Game sound'} />
     </header>
-    {ui.truce && engine && overlay === null && <TruceCard engine={engine} act={ui.truce.act} secs={ui.nextWaveT} waiting={ui.truce.waiting} weak={ui.truce.weak} locale={locale}
+    {ui.truce && engine && overlay === null && <TruceCard engine={engine} act={ui.truce.act} secs={ui.nextWaveT} waiting={ui.truce.waiting} left={ui.truce.left} weak={ui.truce.weak} locale={locale}
       onTour={tour} onOpen={() => showGuide('next')} />}
     {ui.boss && <BossHud boss={ui.boss} locale={locale} requested={speed} inspect={() => showGuide({ selected: ui.boss!.id })} />}
     </div>}

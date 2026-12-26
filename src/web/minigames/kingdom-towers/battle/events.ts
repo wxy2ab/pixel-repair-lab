@@ -116,6 +116,9 @@ export class Events {
     if (id === 'flameblade') { fx.slash(u.x, .7, u.z, reach, yaw, 2.8, 0xff9a40, { seconds: .19, kind: BURNING, power: 1.6 }); fx.slash(u.x, 1.15, u.z, reach * .9, yaw, -2.8, 0xffe6b0, { seconds: .2, tilt: -.3 }) } else fx.slash(u.x, .95, u.z, reach, yaw, 2.6 * way, stage > 1 ? SCHOOLS[school][1] : 0xf4f6ff, { tilt: .34 * way, seconds: .19, power: 1.1 + stage * .15, inner: .48 })
     fx.strike(p.x, p.y, p.z, dx / d, dz / d, 9 + stage * 2, 0xffe0a0, 1.15 + stage * .1); fx.glow(p.x, p.y, p.z, .8, 0xffe8b8, .1, 1.5); if (stage) fx.hit(school, p.x, p.y, p.z, .45 + stage * .14, false); if (random() < .6) fx.skirt(ev.x, ev.z, .8, 3); foe?.actor.jolt(dx, dz, .42)
   }
+  /** The last boss lies there: they start, turn round and run, and the dust of their heels is all that is left of them. */
+  rout() { const { w } = this; let marks = 0; for (const f of w.foes.all.values()) { if (f.e.dead) continue; w.fx.skirt(f.x, f.z, .7, 5); if (marks++ < 6) w.words.say('!', 'ht-dodge', f.x, f.y + f.tall + .4, f.z, .7, { pop: 1 }) } }
+  scatter(ev: Of<'scatter'>) { const { w } = this, f = w.foes.get(ev.by); if (f) f.fled = true; if (ev.y < 1) w.fx.skirt(ev.x, ev.z, .6, 6); else w.fx.spray(PLUME, ev.x, ev.y, ev.z, 0xd8d0c4, 4, 1, { size: .09, life: .9, gravity: 1 }) }
   unitDeath(ev: Of<'unitDeath'>) { const { fx } = this.w; fx.strike(ev.x, .8, ev.z, some(1), some(1), 6, 0xd8e0ea); fx.soul(ev.x, .8, ev.z, 0xd4e6fa, .34, .3); fx.skirt(ev.x, ev.z, .5, 4) }
   evade(ev: Of<'evade'>) {
     if (!ev.out) return; const { w } = this, { engine } = w; let marks = 0

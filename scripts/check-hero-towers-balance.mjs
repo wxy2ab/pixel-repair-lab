@@ -16,7 +16,8 @@
 //   battles     all (default), quests, 1,2,3 or 1-20, or the name of a quest such as apple-cart
 //   difficulty  easy, normal (default), hard or expert; quests keep their own
 //   seeds       1 (default) or several: 8,9. The tuner uses 1 and 2, so check its work with others
-//   rules       noacts    the campaign before heroes had skills of their own, and its battles acts with a host each
+//   rules       veterans  the campaign before every wave paid about the same: less gold up to level 50 and fewer enemies
+//               noacts    the one before heroes had skills of their own, and its battles acts with a host each
 //               norivals  the one before the companies trained against towers and the wonders on its maps
 //               before    the rules and waves of battles saved before the campaign was paced
 //               legacy    those of the first release
@@ -34,12 +35,14 @@ import { devoted, flak, planner, seasoned, settled, slow, stubborn } from './her
 
 const PLANNERS = { planner, flak, settled, slow, stubborn, ...Object.fromEntries(TOWER_ORDER.map(kind => ['devoted:' + kind, devoted(kind)])) }
 const PLAYERS = ['fresh', 'seasoned', ...Object.keys(PLANNERS), 'towers', 'hero']
-const RULES = ['', 'noacts', 'norivals', 'before', 'legacy']
+/** The latest first: whoever plays by one of them goes without those before it. */
+const RULES = ['', 'veterans', 'noacts', 'norivals', 'before', 'legacy']
 
 function levelOf({ battle, difficulty, rules }) {
-  const quest = QUESTS.find(q => q.id === battle)
-  if (quest) return rules === 'legacy' ? questLevel(quest, true) : questLevel(quest, false, true, true, true, true, true, rules !== 'before', !rules)
-  return rules === 'legacy' ? getLevel(battle, difficulty, true) : getLevel(battle, difficulty, false, true, true, true, true, rules !== 'before', !rules || rules === 'noacts', !rules)
+  const quest = QUESTS.find(q => q.id === battle), age = RULES.indexOf(rules ?? '')
+  const paced = age < RULES.indexOf('before'), rivals = age < RULES.indexOf('norivals'), veterans = age < RULES.indexOf('noacts'), brisk = age < RULES.indexOf('veterans')
+  if (quest) return rules === 'legacy' ? questLevel(quest, true) : questLevel(quest, false, true, true, true, true, true, paced, veterans)
+  return rules === 'legacy' ? getLevel(battle, difficulty, true) : getLevel(battle, difficulty, false, true, true, true, true, paced, rivals, veterans, brisk)
 }
 function play(job) {
   const level = levelOf(job)

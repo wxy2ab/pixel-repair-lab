@@ -1,2 +1,2 @@
 /* The portraits this edition shows on cards and panels. */
-.hero-towers, .game { --ht-portraits: url('./portraits.webp'); --ht-rivals: url('./rivals.webp'); --ht-tricks: url('./tricks.webp'); }
+.hero-towers, .game { --ht-portraits: url('./portraits.webp'); --ht-rivals: url('./rivals.webp'); --ht-tricks: url('./tricks.webp'); --ht-troops: url('./troops.webp'); }

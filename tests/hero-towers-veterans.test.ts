@@ -10,6 +10,7 @@ import { blowOf, burstsOf, deathStyle, NO_BLOW } from '../src/web/minigames/hero
 import { gradeOf, GRADES, PERK, perkOf, PERK_TEXT, promoted, seasonedDef } from '../src/web/minigames/hero-towers/grades'
 import { getLevel, LEVEL_COUNT } from '../src/web/minigames/hero-towers/levels'
 import { bossHealth, lastStand, MASS, MIGHT, vigorOf } from '../src/web/minigames/hero-towers/strength'
+import { isTiny } from '../src/web/minigames/hero-towers/threat'
 import { TOWER_ORDER } from '../src/web/minigames/hero-towers/towers'
 import { isTrick, TRICK_ORDER, TRICK_UNLOCK } from '../src/web/minigames/hero-towers/tricks'
 import type { LevelDef } from '../src/web/minigames/hero-towers/types'
@@ -244,8 +245,12 @@ const healthOn = (n: number, kind: string, difficulty: typeof DIFFICULTIES[numbe
 }
 
 test('the same soldier is a little tougher on every level, on every setting, and never weaker again', () => {
+  // How many of them come is measured. There is room for so many on a road, and some for the player to breathe.
   assert.equal(MASS.length, 20)
-  assert.ok(MASS.every(m => m > .5 && m < 4), 'no level of the first chapters is empty, none is flooded')
+  for (const difficulty of DIFFICULTIES) for (let n = 1; n <= MASS.length; n++) {
+    const men = getLevel(n, difficulty).waves.map(w => w.groups.reduce((t, g) => t + g.count, 0))
+    assert.ok(Math.min(...men) >= 6 && Math.max(...men) <= 270, `level ${n} ${difficulty}: ${men}`)
+  }
   for (let n = 2; n <= LEVEL_COUNT; n++) near(vigorOf(n, 'normal', true) - vigorOf(n - 1, 'normal', true), MIGHT, `the step to level ${n}`, 1e-9)
   for (const difficulty of DIFFICULTIES) {
     let most = 0
@@ -260,17 +265,18 @@ test('the same soldier is a little tougher on every level, on every setting, and
   }
 })
 
-test('no soldier holds back what flies, so on the first levels fewer of those join than of the men on foot', () => {
-  const men = (n: number, veterans: boolean, air: boolean) => getLevel(n, 'normal', false, true, true, true, true, true, true, veterans).waves
-    .flatMap(w => w.groups).reduce((t, g) => t + (ENEMIES[g.kind].boss || !!ENEMIES[g.kind].flying !== air ? 0 : g.count), 0)
-  let seen = 0
+test('no soldier holds back what flies and a thousand rats are no harder than two hundred, so on the first levels the line grows fastest', () => {
+  const men = (n: number, veterans: boolean, who: (kind: string) => boolean) => getLevel(n, 'normal', false, true, true, true, true, true, true, veterans).waves
+    .flatMap(w => w.groups).reduce((t, g) => t + (!ENEMIES[g.kind].boss && who(g.kind) ? g.count : 0), 0)
+  const flies = (kind: string) => !!ENEMIES[kind].flying, vermin = (kind: string) => !flies(kind) && isTiny(kind), line = (kind: string) => !flies(kind) && !isTiny(kind)
+  let air = 0, small = 0
   for (let n = 1; n <= 20; n++) {
-    if (MASS[n - 1] < 1.6 || men(n, false, true) < 12) continue
-    const air = men(n, true, true) / men(n, false, true), foot = men(n, true, false) / men(n, false, false)
-    assert.ok(air > .9 && air < foot * .88, `level ${n}: ${air.toFixed(2)} times the flyers, ${foot.toFixed(2)} times the men on foot`)
-    seen++
+    const grown = (who: (kind: string) => boolean) => men(n, true, who) / men(n, false, who)
+    if (men(n, false, line) < 20 || grown(line) < 1.4) continue
+    if (men(n, false, flies) >= 12) { assert.ok(grown(flies) < grown(line) * .95, `level ${n}: ${grown(flies).toFixed(2)} times the flyers, ${grown(line).toFixed(2)} times the line`); air++ }
+    if (men(n, false, vermin) >= 50) { assert.ok(grown(vermin) < grown(line) * .95, `level ${n}: ${grown(vermin).toFixed(2)} times the vermin, ${grown(line).toFixed(2)} times the line`); small++ }
   }
-  assert.ok(seen >= 2, `only ${seen} levels send more`)
+  assert.ok(air >= 3 && small >= 8, `${air} levels with flyers and ${small} with vermin compared`)
 })
 
 test('a boss who has fought for long runs out of breath: he bleeds more by the second and calls nobody', () => {
