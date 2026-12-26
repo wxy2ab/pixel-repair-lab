@@ -2,13 +2,15 @@
 // on rails. Nothing about them is ever written down.
 import type { Battle } from '../engine'
 import { rail, type Eye, type Film, type Key } from '../lens'
+import { getLevel } from '../levels'
 import { ALL, planOfLevel, type Plan } from '../plan'
 import { Session } from '../session'
 import { fits, restore, unpack } from '../snapshot'
 
 /** `from` and `till` in seconds of the battle; `still` is the moment that is shown to whoever does not want anything to move. */
 export interface Reel { level: number; from: number; till: number; still: number; keys: readonly Key[] }
-export const demoOf = (level: number): Plan => ({ ...planOfLevel(level, 1, ALL), purpose: 'demo' })
+/** Always as the table of levels has it: the camera has been laid out for these battles, so what is corrected for players, `TRIM`, must not change them. */
+export const demoOf = (level: number): Plan => ({ ...planOfLevel(level, 1, ALL), config: getLevel(level).config, purpose: 'demo' })
 export const REELS: readonly Reel[] = [
   // Beside the shield bearers as they leave their dome, through the acid rain, on to the dome that opens over the front and in under it while they fire, back for the
   // capsules, into the breach, and up past the trails to the great gate.

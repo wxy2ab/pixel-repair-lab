@@ -46,15 +46,16 @@ export const aideOf = (session: number, duties?: Duties): Aide => ({ wit: 1, see
  * Measured by `tune-interstellar-defense.mjs levels`. */
 export const TRIM: Readonly<Record<number, number>> = {
 // trim:begin
-  9: 0.38, 13: 0.68, 20: 0.82, 21: 0.8, 31: 0.9, 34: 0.68, 35: 0.92, 42: 0.9, 43: 0.89, 51: 0.91, 52: 0.58, 53: 0.63, 54: 1.86,
+  9: 0.35, 13: 0.68, 19: 0.93, 20: 0.82, 21: 0.8, 25: 1.07, 31: 0.9, 32: 0.87, 34: 0.68, 35: 0.92, 41: 0.97, 42: 0.9, 43: 0.89, 44: 0.84, 51: 0.91, 52: 0.8, 53: 0.63, 54: 1.86, 55: 0.94,
 // trim:end
 }
-/** Where the opponent's first camps are of the first level, whatever the table says. Two giants at the gate within the first minutes are more than a smaller income makes up for. */
-export const PLAIN: readonly number[] = [13]
-/** The set-up of a level as it is fought: the one from `levels.ts` except for `TRIM` and `PLAIN`. */
+/** How the opponent opens where a smaller income does not help: what stands at the gate within the first minutes was paid for before any of it is earned.
+ * `gold` is what it starts with, `levels` the highest its first camps may be, in the order of the table. */
+export const OPENING: Readonly<Record<number, { gold?: number; levels?: readonly number[] }>> = { 9: { gold: 100 }, 13: { levels: [1, 1, 1] }, 15: { gold: 1300 }, 52: { levels: [2, 1, 1] } }
+/** The set-up of a level as it is fought: the one from `levels.ts` except for `TRIM` and `OPENING`. */
 export function configOfLevel(n: number): BattleConfig {
-  const { config } = getLevel(n), [mine, theirs] = config.sides
-  return { ...config, sides: [mine, { ...theirs, eco: theirs.eco * (TRIM[n] ?? 1), ...PLAIN.includes(n) && { ready: theirs.ready?.map(camp => ({ ...camp, level: 1 })) } }] }
+  const { config } = getLevel(n), [mine, theirs] = config.sides, open = OPENING[n]
+  return { ...config, sides: [mine, { ...theirs, eco: theirs.eco * (TRIM[n] ?? 1), ...open?.gold !== undefined && { gold: open.gold }, ...open?.levels && { ready: theirs.ready?.map((camp, i) => ({ ...camp, level: Math.min(camp.level ?? 1, open.levels![i] ?? 1) })) } }] }
 }
 /** One of the 55 battles that have always been there. Later tasks have their plans in `missions/`. */
 export function planOfLevel(n: number, session: number, duties?: Duties): Plan {

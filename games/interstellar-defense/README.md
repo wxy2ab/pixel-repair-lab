@@ -205,6 +205,6 @@ node --import tsx --test tests/interstellar-defense*.test.ts
 
 加 `DRY=1` 只看结果，不改文件。加 `WORKERS=4` 限制同时跑几局。
 
-第 1–55 关的数据表（`levels.ts`）有[测试](../../tests/interstellar-defense-whole.test.ts)锁定，玩家的星数和最快时间都是按它打出来的，不要改。战斗规则变了、某几关偏离目标难度时，跑 `node --import tsx scripts/tune-interstellar-defense.mjs levels 24 1`。它只把对手收入的修正倍数写进 `plan.ts` 的 `TRIM`。只调几关就在后面写关号，例如 `levels 24 1 9 10`，之后重打这几关的通关记录。第 56–80 关用 `node --import tsx scripts/interstellar-records.ts try 56 --seeds 1-4` 试打，只显示结果，不写文件。
+第 1–55 关的数据表（`levels.ts`）有[测试](../../tests/interstellar-defense-whole.test.ts)锁定，玩家的星数和最快时间都是按它打出来的，不要改。战斗规则变了、某几关偏离目标难度时，跑 `node --import tsx scripts/tune-interstellar-defense.mjs levels 24 1`。它只把对手收入的修正倍数写进 `plan.ts` 的 `TRIM`。只调几关就在后面写关号，例如 `levels 24 1 9 10`，之后重打这几关的通关记录。有些关的胜负在开头几分钟就由对手现成的兵营决定，减收入不起作用，这种关在 `plan.ts` 的 `OPENING` 里改对手的起始资金或兵营等级。一关打 10 局看不出 20 个百分点的偏差，判断要不要改至少打 50 局。第 56–80 关用 `node --import tsx scripts/interstellar-records.ts try 56 --seeds 1-4` 试打，只显示结果，不写文件。
 
 画面和操作另有浏览器测试：`npx playwright test tests/interstellar-defense`。其中断网版那一组要先生成发行文件，没有文件就会跳过。

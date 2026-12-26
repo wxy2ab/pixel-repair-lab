@@ -9,7 +9,7 @@ import { conclude, type Outcome } from '../src/web/minigames/interstellar-defens
 import { readLaurels } from '../src/web/minigames/interstellar-defense/honours/shelf'
 import { readSave } from '../src/web/minigames/interstellar-defense/save'
 import { getLevel, LESSONS, LEVEL_COUNT } from '../src/web/minigames/interstellar-defense/levels'
-import { PLAIN, planOfLevel, TRIM } from '../src/web/minigames/interstellar-defense/plan'
+import { OPENING, planOfLevel, TRIM } from '../src/web/minigames/interstellar-defense/plan'
 import { Session, type End } from '../src/web/minigames/interstellar-defense/session'
 import { memoryShelf, records, useShelf } from '../src/web/minigames/interstellar-defense/store'
 import { Recorder } from '../src/web/minigames/interstellar-defense/tape'
@@ -46,14 +46,17 @@ test('the fifty-five levels of the first version are what they were', () => {
   assert.equal(levels.length, 55)
   assert.equal(createHash('sha256').update(JSON.stringify(levels)).digest('hex').slice(0, 16), '8a912cc54bb06c28')
 })
-test('what has been put right since then only concerns the income of an opponent, and in one battle the level of its first camps', () => {
+test('what has been put right since then only concerns the opponent: its income, and in four battles what it opens with', () => {
   for (let n = 1; n <= LEVEL_COUNT; n++) {
-    const { config } = planOfLevel(n, 1), { config: old } = getLevel(n), [mine, theirs] = config.sides, [, before] = old.sides, by = theirs.eco / before.eco, plain = PLAIN.includes(n)
-    assert.deepEqual({ ...config, sides: [mine, { ...theirs, eco: before.eco, ready: before.ready }] }, old)
-    assert.deepEqual(theirs.ready, plain ? before.ready!.map(camp => ({ ...camp, level: 1 })) : before.ready)
-    assert.ok(by > .35 && by < 2 && (n > LESSONS || by === 1), `${n}: ${by.toFixed(2)} times`)
+    const { config } = planOfLevel(n, 1), { config: old } = getLevel(n), [mine, theirs] = config.sides, [, before] = old.sides, by = theirs.eco / before.eco, open = OPENING[n] ?? {}
+    assert.deepEqual({ ...config, sides: [mine, { ...theirs, eco: before.eco, gold: before.gold, ready: before.ready }] }, old)
+    assert.equal(theirs.gold, open.gold ?? before.gold); assert.ok(theirs.gold! <= before.gold!, `${n} starts with ${theirs.gold}`)
+    assert.deepEqual(theirs.ready?.map(({ level: _, ...camp }) => camp), before.ready?.map(({ level: _, ...camp }) => camp))
+    theirs.ready?.forEach((camp, i) => { const was = before.ready![i].level ?? 1; assert.equal(camp.level ?? 1, Math.min(was, open.levels?.[i] ?? was)) })
+    assert.ok(by > .3 && by < 2 && (n > LESSONS || by === 1), `${n}: ${by.toFixed(2)} times`)
   }
-  for (const n of [...Object.keys(TRIM), ...PLAIN]) assert.ok(+n > LESSONS && +n <= LEVEL_COUNT)
+  assert.deepEqual(Object.keys(OPENING), ['9', '13', '15', '52'])
+  for (const n of [...Object.keys(TRIM), ...Object.keys(OPENING)]) assert.ok(+n > LESSONS && +n <= LEVEL_COUNT)
 })
 
 test('the evening from beginning to end: lamps in any order, doors at their moment, 240 stars, twenty achievements', () => {

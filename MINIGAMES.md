@@ -205,7 +205,7 @@ npm run test:browser -- star-claw
 - **开局不催人**：放下第一座建筑，或者让副官接手建造，战斗才开始走。见习、老兵的自由对战，简单和中等的主线关卡，以及十场支线，对手花钱跟着玩家的节奏：玩家投入多少，它大致也只投入多少，外加随时间慢慢增长的一点。玩家手里闲着的晶矿越少，它放得越开。停下来看说明的人遇到的就是慢对手，也不会被它攒下的晶矿一口气推平。见 [commander.ts](src/web/minigames/interstellar-defense/commander.ts) 的 `PATIENT`、`KEEPS` 和 `CREEPS`。
 - **战斗规则和画面分开**：[engine.ts](src/web/minigames/interstellar-defense/engine.ts) 以 30 Hz 固定步长推进，同一个种子结果相同。[scene](src/web/minigames/interstellar-defense/scene/) 只读取战斗状态，换画质不影响胜负。
 - **撞击走物理**：被撞的人有速度、高度和翻滚，落地后要爬起来，也会撞倒别人或摔下悬崖。规则在 [crowd.ts](src/web/minigames/interstellar-defense/crowd.ts)。盾墙和巨兽推不动，练过兵的更能站稳。
-- **前 55 关**：由 [levels.ts](src/web/minigames/interstellar-defense/levels.ts) 生成，1–5 是教学，之后每族十关。每族第 4 关和第 8 关守星门，充能结束就赢。这张表有测试锁定，不要改动。战斗规则变过以后，偏离目标难度的关卡在 [plan.ts](src/web/minigames/interstellar-defense/plan.ts) 的 `TRIM` 里修正对手收入，数字由脚本测出。
+- **前 55 关**：由 [levels.ts](src/web/minigames/interstellar-defense/levels.ts) 生成，1–5 是教学，之后每族十关。每族第 4 关和第 8 关守星门，充能结束就赢。这张表有测试锁定，不要改动。战斗规则变过以后，偏离目标难度的关卡在 [plan.ts](src/web/minigames/interstellar-defense/plan.ts) 的 `TRIM` 里修正对手收入，在 `OPENING` 里修正对手开局的资金和兵营等级，数字由脚本测出。
 - **第 56–80 关**：每关的规则写在 [missions](src/web/minigames/interstellar-defense/missions/) 里，从 `Mission` 派生，只看战斗里真正发生的事。编号、先后和解锁统一在 [tasks.ts](src/web/minigames/interstellar-defense/tasks.ts)。任务用 `tell()` 报告转折，每个新词都要在 [turns.ts](src/web/minigames/interstellar-defense/turns.ts) 配上双语说明，战报才认得，少了会有测试失败。
 - **登记文件**：[levels/minigames/interstellar-defense](levels/minigames/interstellar-defense/) 里 80 份 JSON 只登记编号和双语标题。
 - **每关都有打得通的证据**：[records](games/interstellar-defense/records/) 存着每关的胜局、败局、第三颗星和一局三星，全是正常命令。改过数值或规则后运行 `node --import tsx scripts/interstellar-records.ts check`，对不上的用 `prove <关号>` 重打。
