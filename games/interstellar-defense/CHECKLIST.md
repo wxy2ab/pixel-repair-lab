@@ -217,6 +217,23 @@
 
 **反复切换**：一局打满十分钟，显存里的顶点数据从 30 MB 涨到 46 MB，382 秒后不再增加。连开连退 20 场，20 个画布全部归还。图鉴里连换 40 个兵，始终只有一块画布，内存从 41.9 MB 到 42.6 MB。离开首页，它的画布也会归还。
 
+## 测试
+
+2026-12-26 合入最新 main 之后的结果。浏览器测试用系统里的 Chrome，画面走真实显卡。
+
+| 检查 | 命令 | 结果 |
+| --- | --- | --- |
+| 本作的规则、剧情、成就、存档、回放、模型、声音 | `node --import tsx --test "tests/interstellar-defense*.test.ts"` | 40 个文件 575 项，全部通过 |
+| 本作的网页流程，含触屏和九种窗口 | `npx playwright test tests/interstellar-defense.browser.spec.ts` | 55 项通过 |
+| 断网单文件：空文件夹里双击打开、存档、关掉整个浏览器再打开 | `npx playwright test tests/interstellar-defense-release.browser.spec.ts` | 5 项通过 |
+| 80 关各四份通关记录，重打一遍结局要一样 | `node --import tsx scripts/interstellar-records.ts check` | 320 份全部一致 |
+| 关卡文件格式 | `npm run levels:check -- levels/minigames` | 2,247 份通过，其中本作 80 份 |
+| 正式构建 | `npm run build` | 通过，类型检查约需 5 GB 内存，命令里已放宽 |
+| 整站离线包 | `npm run build:standalone`、`npm run test:standalone` | 通过 |
+| 全项目单元测试 | `npm test` | 4,354 项，4,342 项通过。没过的 12 项都和本作无关：10 项是雾河战记的网页测试，没改过的 main 上也不过；2 项在电脑满载时超时，单独重跑通过 |
+| 大厅、账号存档、43 个小游戏的全屏和触屏 | `npx playwright test`，只选大厅的 8 个文件 | 52 项，51 项通过。没过的是灯笼跳跃的一项，没改过的 main 上也不过 |
+| 王国守护和王国塔防，它们借用本作的绘图模块 | `npx playwright test tests/kingdom-guardian.browser.spec.ts tests/kingdom-towers.browser.spec.ts` | 23 项，22 项通过。没过的是王国塔防标题页要在 5 秒内出现，没改过的 main 上也不过 |
+
 ## 因测试调整的
 
 原设计改动过的地方都列在这里。
