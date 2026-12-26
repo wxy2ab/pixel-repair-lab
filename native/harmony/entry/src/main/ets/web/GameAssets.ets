@@ -41,6 +41,7 @@ function contentType(path: string): string {
     case 'woff': return 'font/woff'
     case 'woff2': return 'font/woff2'
     case 'mp3': return 'audio/mpeg'
+    case 'ogg': return 'audio/ogg'
     case 'txt':
     case 'py':
     case 'md': return 'text/plain'

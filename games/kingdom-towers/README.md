@@ -63,6 +63,26 @@
 
 地址后加 `?quality=0` 到 `?quality=3` 可以固定一档，优先于上面的选择，方便对比。
 
+## 配乐
+
+七首曲子跟着战局走：
+
+| 曲子 | 什么时候响 |
+| --- | --- |
+| 晨钟与白鹿 | 标题页、成就殿、首领图鉴、存档页、序章和终章 |
+| 羊皮纸上的群山 | 大地图、无尽设置、第一波之前的布防、战斗结算 |
+| 橡木门外 | 第 1–56 关和无尽模式，从开战到第一个首领 |
+| 石垒上的长影 | 首领倒下以后的路上，第 57 关起也是开场 |
+| 外城的第七面旗 | 第 21 关起的后段 |
+| 铁冠出阵 | 从首领波的号角到首领倒下 |
+| 王冠下的最后一座桥 | 最后一波。无尽模式没有最后一波，它在后段轮流出现 |
+
+支线按它所在的关卡算。战斗暂停时音量降低。切到别的标签页就停，回来从原处接着放。想关掉，点主菜单右上角或暂停卡片上的音符按钮，浏览器会记住。
+
+网站版用到哪首才下载哪首，每首 1–2 MB，关着配乐就不下载。离线单文件把七首都装在里面，约 25 MB。
+
+配乐由 AI 生成（Mureka），来源和编号见 [music/CREDITS.md](music/CREDITS.md)。
+
 ## 源码
 
 规则都在 [hero-towers](../../src/web/minigames/hero-towers/) 目录，两个游戏共用，改动前先跑 `tests/hero-towers*.test.ts`。王国塔防自己的代码在 [src/web/minigames/kingdom-towers](../../src/web/minigames/kingdom-towers/)：
@@ -78,6 +98,8 @@
 
 页面外壳（大地图、成就殿、图鉴、存档）和英雄塔防是同一份，在 [games/hero-towers/Game.tsx](../hero-towers/Game.tsx)。两个版本不一样的部分列在 [edition.ts](../hero-towers/edition.ts)，由[王国塔防](edition.tsx)和[英雄塔防](../hero-towers/main.tsx)各自填上。画质按钮只有王国塔防有，在 [PictureButton.tsx](PictureButton.tsx)，选择由 [picture.ts](../../src/web/minigames/kingdom-towers/picture.ts) 保存。战斗界面 [BattleScreen.tsx](../../src/web/minigames/hero-towers/BattleScreen.tsx) 通过 [battleView.ts](../../src/web/minigames/hero-towers/battleView.ts) 的接口接上任意一种画面。
 
+- 哪一刻放哪首、怎么换，写在 [score.ts](../../src/web/minigames/kingdom-towers/score.ts)；播放器是 [band.ts](../../src/web/minigames/kingdom-towers/band.ts)；[music.ts](music.ts) 把它们接到页面和战斗上。
+- 循环从[曲库](../../music-library/README.md)的录音里剪出来。要换曲子、循环点或响度，改 `scripts/build-kingdom-towers-music.mjs` 里的表再运行它，需要带 libopus 的 ffmpeg。加 `check` 会量出每首的响度和接缝。
 - 王国塔防的代码不能引入 `three`，否则单文件会多带一套 3D 引擎。`npm run build:kingdom-towers` 会检查。
 - 改了英雄、克星、机关兵种或奖励的外形后，运行 `node scripts/build-kingdom-towers-faces.mjs` 重拍头像。后面可以只写其中几项：`heroes rivals tricks rewards`。
 - 改首页构图后，运行 `node scripts/build-kingdom-towers-faces.mjs title`。它把横竖各 12 张候选和裁好的封面放进 `release/kingdom-towers/title/`，挑好后换掉 [art/still.webp](art/still.webp)、[art/still-tall.webp](art/still-tall.webp) 和 [cover.webp](cover.webp)。

@@ -577,6 +577,7 @@ npm run test:browser -- hero-towers
 - **颜色**：敌我双方分别是砖红和深蓝，草地是绿的。不用荧光绿和桃红，也别让红兵站在绿底上分不清。会发光的部件画出来比颜料亮近一半，挑色时先压暗。
 - **远近三档**：每个模型都有近、中、远三档细节，人多时远处自动换粗的。新模型的面数上限：普通敌人 4500、1900、950，成群的小兵 2200、1000、500，首领 9000、4000、2000。
 - **暂停时画面仍在刷新**：每帧都会重画的光点寿命要短于 0.07 秒，暂停时系统会自动不再叠加。
+- **配乐跟着战局走**：该放哪首由 [score.ts](src/web/minigames/kingdom-towers/score.ts) 从引擎的状态算出，读档后也接得上。首领波先让号角响完再进新曲，首领倒下 3 秒后才换回来，连着两波首领共用一首。[tests/kingdom-towers-music.test.ts](tests/kingdom-towers-music.test.ts) 用整场战斗检查，换曲规则和关卡波次改动后都要跑。
 
 改完外形后运行 `node scripts/build-kingdom-towers-faces.mjs` 重拍头像，再运行 `npm run build:kingdom-towers` 确认离线单文件能打开。
 

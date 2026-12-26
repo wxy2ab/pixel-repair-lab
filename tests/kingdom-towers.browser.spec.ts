@@ -88,6 +88,68 @@ test('a victory opens the next stage and counts for this game alone', async ({ p
   expect(await won('hero-towers')).toBeNull()
 })
 
+/** Level 1 just before its first boss marches out. Without a graphics card a busy computer needs a minute for three seconds of battle, so
+ * there is less than half a second to go. */
+function beforeBoss() {
+  const engine = new CheckpointEngine(getLevel(1, 'easy')), bot = new Bot(engine)
+  for (let i = 0; i < 18000 && !(engine.wave === 4 && engine.nextWaveT > 0 && engine.nextWaveT < .4); i++) { bot.think(STEP); engine.step(); engine.drainEvents() }
+  expect(engine.wave).toBe(4)
+  return saveCheckpoint(engine)
+}
+/** Listens in on what the page sends to the loudspeaker. The music has a clock of 32,000 samples a second, the effects have not. `loudness`
+ * is that of the last second, 0 while the clock stands still, and -1 if there is no player at all. */
+function listen() {
+  const Real = window.AudioContext, ears: AnalyserNode[] = []
+  window.AudioContext = class extends Real {
+    out: GainNode
+    constructor(options?: AudioContextOptions) {
+      super(options); this.out = this.createGain(); this.out.connect(super.destination)
+      if (options?.sampleRate !== 32000) return
+      const ear = this.createAnalyser(); ear.fftSize = 32768; this.out.connect(ear); ears.push(ear)
+    }
+    get destination() { return this.out as unknown as AudioDestinationNode }
+  }
+  Object.assign(window, { loudness: () => {
+    const ear = ears[0]; if (!ear) return -1
+    if (ear.context.state !== 'running') return 0
+    const data = new Float32Array(ear.fftSize); ear.getFloatTimeDomainData(data)
+    return Math.sqrt(data.reduce((sum, v) => sum + v * v, 0) / data.length)
+  } })
+}
+
+test('pages and battles have music of their own, and whoever switches it off is left in peace', async ({ page }) => {
+  test.slow()
+  await page.setViewportSize({ width: 960, height: 600 })
+  await page.addInitScript(listen)
+  await page.goto(url)
+  const html = page.locator('html'), game = page.getByTestId('hero-towers'), button = page.getByRole('button', { name: '配乐', exact: true })
+  const loudness = () => page.evaluate(() => (window as unknown as { loudness: () => number }).loudness())
+  await page.evaluate(slot => localStorage.setItem('kingdom-towers:beacons:story', slot), JSON.stringify({ battle: beforeBoss(), auto: 'all', at: Date.now() }))
+  await expect(html).toHaveAttribute('data-music', 'title')
+  await page.getByText('故事模式').click()
+  await expect.poll(loudness, { timeout: 20_000 }).toBeGreaterThan(.002)
+  await page.getByText('打开大地图').click()
+  await expect(html).toHaveAttribute('data-music', 'plan')
+  await page.locator('.back').click()
+  await page.getByText('读取存档').click()
+  await page.locator('button.slot').click()
+  await expect(html).toHaveAttribute('data-music', 'early', { timeout: 60_000 })
+  await game.getByRole('button', { name: '继续', exact: true }).click()
+  await expect(html).toHaveAttribute('data-music', 'boss', { timeout: 60_000 })
+  await expect(game).toHaveAttribute('data-wave', '5')
+  await expect.poll(loudness, { timeout: 20_000 }).toBeGreaterThan(.002)
+  await page.keyboard.press('p')
+  await button.click()
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(loudness).toBe(0)
+  await page.reload()
+  await page.getByText('读取存档').click()
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  expect(await loudness()).toBe(-1)
+  await button.click()
+  await expect.poll(loudness, { timeout: 20_000 }).toBeGreaterThan(.002)
+})
+
 test('in the gallery a phone plays the battle in its frame by touch, and the shelf hears of the victory', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
   try {
@@ -95,6 +157,7 @@ test('in the gallery a phone plays the battle in its frame by touch, and the she
     await page.goto('/#minigames/kingdom-towers/1')
     const count = page.locator('.mini-stage-count'), frame = page.frameLocator('iframe[title="王国塔防"]'), game = frame.getByTestId('hero-towers')
     await expect(count).toHaveText('已通关 0 / 80')
+    await expect(frame.locator('html')).toHaveAttribute('data-music', 'plan', { timeout: 60_000 })
     await game.getByRole('button', { name: '开始布防' }).tap({ timeout: 60_000 })
     await expect(game).toHaveAttribute('data-overlay', 'none')
     const whirlwind = game.getByRole('button', { name: /^旋风斩/ })
