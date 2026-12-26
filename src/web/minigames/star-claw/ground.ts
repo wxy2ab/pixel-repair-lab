@@ -118,19 +118,20 @@ function survey(field: Field, seed: number): THREE.DataTexture {
       if (d < 1.7) high[j * w + i] += (d < 1 ? (d * d - 1) * .55 : 0) * Math.min(1.4, r * .5) + Math.exp(-((d - 1.05) ** 2) * 26) * .3 * Math.min(1.3, r * .5)
     }
   }
-  const byte = (v: number) => Math.max(0, Math.min(1, v)) * 255
+  // 650,000 points have to be worked out before every battle, so this only looks at what is close enough to matter.
+  const byte = (v: number) => Math.max(0, Math.min(1, v)) * 255, hot = bowls.filter(bowl => bowl.hot)
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const k = j * w + i, x = i / MAP - EDGE, y = j / MAP - EDGE, out = field.shore(x, y) + (noise(x * .5, y * .5 + 3) - .5) * 1.8
     // Nobody ever sees what the ground would be like out there.
     if (out > 6) continue
     const v = high[k], slope = (high[Math.min(w * h - 1, k + 1)] - high[Math.max(0, k - 1)]) * -1 + (high[Math.min(w * h - 1, k + w)] - high[Math.max(0, k - w)]) * -.9
     let wear = worn(x, y)
-    for (const [cx, cy] of field.cores) wear = Math.max(wear, smooth(13, 6, Math.hypot(x - cx, y - cy)) * .85)
-    for (const s of field.spots) wear = Math.max(wear, smooth(8.5, 4, Math.hypot(x - s.x, y - s.y)) * .75)
+    for (const [cx, cy] of field.cores) { const d = (x - cx) ** 2 + (y - cy) ** 2; if (d < 169) wear = Math.max(wear, smooth(13, 6, Math.sqrt(d)) * .85) }
+    for (const s of field.spots) { const d = (x - s.x) ** 2 + (y - s.y) ** 2; if (d < 72.25) wear = Math.max(wear, smooth(8.5, 4, Math.sqrt(d)) * .75) }
     wear *= (.45 + .75 * noise(x * .32 + 40, y * .32)) * (deck ? .55 : 1)
     // ---- light rises near the ridges, the brink and in fresh craters
     let glow = Math.max(smooth(.62, .95, noise(x * .045 + 60, y * .045 + 20) * .75 + noise(x * .13, y * .13 + 70) * .4) * .8, lit(x, y))
-    for (const bowl of bowls) if (bowl.hot && Math.abs(x - bowl.x) < bowl.r) glow = Math.max(glow, smooth(1, .2, Math.hypot(x - bowl.x, y - bowl.y) / bowl.r) * bowl.hot)
+    for (const bowl of hot) if (Math.abs(x - bowl.x) < bowl.r) glow = Math.max(glow, smooth(1, .2, Math.hypot(x - bowl.x, y - bowl.y) / bowl.r) * bowl.hot)
     glow = Math.max(glow, smooth(-5, 0, out) * .9) * (1 - wear * .8)
     data[k * 4] = byte(.16 + v * .2 + slope * 1.5); data[k * 4 + 1] = byte(wear); data[k * 4 + 2] = byte(glow); data[k * 4 + 3] = byte(.5 - out * .16)
   }

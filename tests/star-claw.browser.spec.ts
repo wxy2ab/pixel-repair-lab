@@ -367,6 +367,8 @@ test('a lesson opens with its own hints and only what it is about', async ({ pag
 // Six maps and seven skies, each with its own ground, sky and effects: whatever the graphics card refuses ends up in the console.
 for (const [name, levels] of [['dune, reef and rift', { 31: '星尘暴', 23: '陨石带', 27: '耀斑', 35: '濒死恒星' }], ['port, ice and grove', { 12: '古迹苏醒', 24: '离子雷暴', 34: '空投航线' }]] as const) {
   test('every land and its weather can be drawn: ' + name, async ({ page }) => {
+    // Every level is loaded and drawn without a graphics card: about 45 seconds each on a busy machine.
+    test.setTimeout(75_000 * Object.keys(levels).length)
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     page.on('console', message => { if (message.type() === 'error' && message.text().includes('THREE')) errors.push(message.text()) })

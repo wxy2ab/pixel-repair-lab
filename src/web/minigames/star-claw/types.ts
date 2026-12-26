@@ -191,7 +191,25 @@ export interface SideSetup {
   ready?: readonly { role: BuildDef['role']; level?: number; special?: true }[]
   /** Places it holds from the start; of several of a kind it is the one closest to its base. */
   holds?: readonly { kind: SiteKind; level?: number }[]
+  // ---- what a side brings along from outside the battle; nothing of it in the campaign or in a plain free battle
+  /** Added to its modifiers, the way research does. */
+  mods?: Partial<Mods>
+  /** Multiplies strength and toughness of its light, heavy and flying troops. */
+  arms?: readonly [light: number, heavy: number, air: number]
+  /** How much stronger the gift of its race works, 1 when left out. */
+  zeal?: number
+  /** Multiplies what its core can take, and how much of that is left at the start. */
+  hull?: number; wear?: number
+  /** Share of all harm its troops shrug off. */
+  ward?: number
+  /** How far its tactics are charged at the start, .35 when left out. */
+  charge?: number
 }
+/** A great machine at the core of one side that fires at the thickest crowd of the other, on the beat. Every place the other
+ * side holds draws power from it. */
+export interface Colossus { side: Side; first: number; every: number; area: number; damage: number; jam: number }
+/** Another way for the first side to win: to last that long, or to hold so many places for a while. */
+export type Mission = { kind: 'last'; seconds: number } | { kind: 'places'; count: number; seconds: number }
 export interface BattleConfig {
   map: string
   /** One of the ways a map can turn out, see `LAYOUTS`. */
@@ -202,4 +220,8 @@ export interface BattleConfig {
   closed?: readonly Feature[]
   /** No star storm and no burning cores, however long it takes. For lessons. */
   calm?: true
+  /** No places around the battlefield. */
+  barren?: true
+  colossus?: Colossus
+  mission?: Mission
 }

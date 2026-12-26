@@ -51,7 +51,7 @@ export class Commander {
   private readonly own: SideState
   private readonly foe: SideState
   private readonly wit: number
-  private readonly doctrine: Doctrine
+  readonly doctrine: Doctrine
   private seed: number
   private wake: number
   private scout: number

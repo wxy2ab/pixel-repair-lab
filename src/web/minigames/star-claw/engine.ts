@@ -3,12 +3,12 @@
 import { baseMods, buildById, coreForLevel, CORE_COST, CORE_HP, CORE_INCOME, DEARER, LEVEL_HP, LEVEL_OUTPUT, MAX_CORE, MAX_LEVEL, powerOf, raceById, RANK_DAMAGE, researchById, squadAt, tacticById, TOWER_POWER, unitById, unitIndex, UNITS, upgradeCost } from './content'
 import { Contest, type Site } from './contest'
 import { Crowd, flies, FLY, FRONT, gunNumber, GUNS, HOLD, kindle, MUSTER, RAID, SIDE_CAP, STEP } from './crowd'
-import { seeded } from './dice'
+import { seeded, type Dice } from './dice'
 import { Sky } from './sky'
 import { buildField, H, W, type Field } from './maps'
 import { canPlace, settle, suggest, type Snag } from './placement'
 import { AEGIS, ARSENAL, GATE, ORE, RING, SALVAGE, SOLID, TURRET, TURRET_POWER, WELL } from './sites'
-import { NEUTRAL, type BattleConfig, type BuildDef, type Feature, type Gun, type Mods, type Owner, type RaceDef, type ResearchDef, type Side, type SideSetup, type TacticDef, type UnitDef } from './types'
+import { NEUTRAL, type BattleConfig, type BuildDef, type Colossus, type Feature, type Mission, type Gun, type Mods, type Owner, type RaceDef, type ResearchDef, type Side, type SideSetup, type TacticDef, type UnitDef } from './types'
 
 export { SIDE_CAP, STEP }
 /** Crystals for a defeated rifleman. */
@@ -61,6 +61,8 @@ export interface SideState {
   given: number
   /** Whether the gift of its race works. Off for checks that compare the troops alone. */
   gifted: boolean
+  /** What it brought along: strength of its troops by armour, of its gift, and the share of harm its troops shrug off. */
+  arms: readonly [light: number, heavy: number, air: number]; zeal: number; ward: number
   /** The whole front fires one more round in this step. */
   salvo: boolean; volleyAt: number
   /** Strength gathered in eggs. */
@@ -78,12 +80,18 @@ export type FxKind = 'die' | 'raze' | 'build' | 'upgrade' | 'sell' | 'learn' | '
 export interface Fx { k: FxKind; x: number; y: number; side: number; a: number; b: number; id: string; n: number }
 export type Refusal = 'over' | 'unknown' | 'closed' | 'gold' | 'core' | 'after' | 'limit' | 'max' | 'busy' | 'done' | 'full' | 'cooling' | 'calm' | 'spent' | 'nobody' | 'owned' | 'foreign' | Snag
 export type Outcome = null | Refusal
+/** What the last resort does to every enemy at the front: a share of the harm it is listed with, and of the victim's full health. */
+export const DESPAIR = { flat: .35, share: .45 } as const
+/** Help from above comes as a rain of blows. Each does this share of the listed harm to troops and to buildings. */
+export const RAIN = { blows: 11, troops: .42, buildings: 1.6 } as const
+/** How much harder the gun of a core hits with every level. */
+export const CORE_GUN = .16
 
 const BLOCK = 8, BW = Math.ceil(W / BLOCK), BH = Math.ceil(H / BLOCK)
 
 export class Battle {
   readonly field: Field
-  readonly random: () => number
+  readonly random: Dice
   readonly crowd: Crowd
   readonly contest: Contest
   readonly sky: Sky
@@ -105,10 +113,15 @@ export class Battle {
   private blocks: Obstacle[][] = []
   private foes: [Struct[], Struct[]] = [[], []]
   private nextId = 1
+  /** Seconds of its mission the first side has behind it. */
+  mission = 0
+  /** When the great machine fires next, and how far along that is, from 0 to 1. */
+  colossus = 0
 
-  constructor(readonly config: BattleConfig, seed: number) {
+  constructor(readonly config: BattleConfig, readonly seed: number) {
     this.random = seeded(seed)
-    this.field = buildField(config.map, config.layout)
+    const field = buildField(config.map, config.layout)
+    this.field = config.barren ? { ...field, spots: [] } : field
     this.crowd = new Crowd(this)
     this.sides = [this.enlist(0, config.sides[0]), this.enlist(1, config.sides[1])]
     this.sky = new Sky(this, seed)
@@ -124,9 +137,12 @@ export class Battle {
   lacks(feature: Feature) { return !!this.config.closed?.includes(feature) }
   private enlist(side: Side, setup: SideSetup): SideState {
     const [x, y] = this.field.cores[side], level = setup.core ?? 1, race = raceById.get(setup.race)!
-    const core = this.add({ side, kind: 'core', x, y, r: 4.6, hp: CORE_HP[level - 1], level, gun: gunNumber(race.core.gun) })
-    return { side, race, gold: setup.gold, eco: setup.eco, core, mods: baseMods(), done: new Set(), tactics: race.tactics.filter(def => !this.lacks(def.effect)).map(def => ({ def, charge: .35 })),
-      frenzyUntil: -1, frenzyBy: 0, pulseUntil: -1, pulseBy: 0, edge: 0, sightline: 0, scrap: 0, cover: 0, given: 0, gifted: true, salvo: false, volleyAt: race.gift.kind === 'volley' ? race.gift.every : 0, eggs: 0, heat: 0, perilUntil: -1, spent: false, count: 0, power: 0,
+    const core = this.add({ side, kind: 'core', x, y, r: 4.6, hp: CORE_HP[level - 1] * (setup.hull ?? 1), level, gun: gunNumber(race.core.gun) })
+    core.hp *= setup.wear ?? 1
+    const mods = baseMods()
+    for (const [key, value] of Object.entries(setup.mods ?? {}) as [keyof Mods, number][]) mods[key] = Math.max(.1, mods[key] + value)
+    return { side, race, gold: setup.gold, eco: setup.eco, core, mods, done: new Set(), tactics: race.tactics.filter(def => !this.lacks(def.effect)).map(def => ({ def, charge: setup.charge ?? .35 })),
+      frenzyUntil: -1, frenzyBy: 0, pulseUntil: -1, pulseBy: 0, edge: 0, sightline: 0, scrap: 0, cover: 0, given: 0, gifted: true, arms: setup.arms ?? [1, 1, 1], zeal: setup.zeal ?? 1, ward: setup.ward ?? 0, salvo: false, volleyAt: race.gift.kind === 'volley' ? race.gift.every : 0, eggs: 0, heat: 0, perilUntil: -1, spent: false, count: 0, power: 0,
       stats: { made: 0, lost: 0, razed: 0, ruined: 0, earned: 0, spent: 0, tactics: 0, taken: 0, lostSites: 0, camps: [], raised: 0 } }
   }
   private add(part: Pick<Struct, 'side' | 'kind' | 'x' | 'y' | 'r' | 'hp'> & Partial<Struct>): Struct {
@@ -204,10 +220,10 @@ export class Battle {
       return
     }
     const own = this.sides[side], foe = this.sides[1 - side], { gift } = own.race
-    own.stats.lost++
+    own.stats.lost++; crowd.tally.lost[side * UNITS.length + crowd.type[i]]++
     this.earn((1 - side) as Side, def.power * BOUNTY * (foe.mods.bounty + foe.scrap) * this.sky.bounty)
     if (!own.gifted) return
-    if (gift.kind === 'clutch') own.eggs += def.power * gift.share
+    if (gift.kind === 'clutch') own.eggs += def.power * gift.share * own.zeal
     else if (gift.kind === 'fall') this.comeDown(i, def, gift.gun)
   }
   /** One of the meteor folk has fallen, and takes somebody along. */
@@ -215,7 +231,7 @@ export class Battle {
     const { crowd } = this, side = crowd.side[i] as Side, own = this.sides[side], duty = crowd.duty[i], post = crowd.post[i], x = crowd.x[i], y = crowd.y[i], n = gunNumber(gun)
     const foe = crowd.nearest(side, duty, post, x, y, gun.range, n, true), mark = foe < 0 ? this.nearestStruct(side, duty, post, x, y, gun.range) : undefined
     if (foe < 0 && !mark) return
-    const power = gun.damage * def.power ** .8 * RANK_DAMAGE[crowd.rank[i]] * own.mods.damage * (1 + own.edge)
+    const power = gun.damage * def.power ** .8 * RANK_DAMAGE[crowd.rank[i]] * own.mods.damage * (1 + own.edge) * own.zeal
     crowd.grade = def.giant ? 3 : def.r > .7 ? 2 : def.r > .45 ? 1 : 0
     crowd.fire(n, side, duty, post, x, y, flies(def) ? FLY : .5 + def.r, -2, foe, mark ?? null, power, power)
     own.heat = Math.min(1, own.heat + .03)
@@ -226,9 +242,11 @@ export class Battle {
     if (from?.gifted && from.race.gift.kind === 'focus') {
       const { step, top } = from.race.gift
       s.lit = kindle(s.lit, this.time - s.litAt); s.litAt = this.time
-      amount *= 1 + step * Math.min(top, s.lit - 1)
+      amount *= 1 + step * from.zeal * Math.min(top, s.lit - 1)
     }
-    s.hp -= amount * (1 + Math.max(0, this.time - this.sky.storm) / 30 * .35)
+    amount *= 1 + Math.max(0, this.time - this.sky.storm) / 30 * .35
+    if (by < 2) this.crowd.credit(by, Math.min(s.hp, amount), false)
+    s.hp -= amount
     s.hurtAt = this.time
     if (s.hp <= 0) this.raze(s, by)
   }
@@ -324,7 +342,7 @@ export class Battle {
     this.pay(s.side, price)
     if (s.kind === 'camp') own.stats.raised++
     s.level++; s.invested += price
-    const max = s.kind === 'core' ? CORE_HP[s.level - 1] : s.def!.hp * LEVEL_HP[s.level - 1] * own.mods.build
+    const max = s.kind === 'core' ? CORE_HP[s.level - 1] * (this.config.sides[s.side as Side].hull ?? 1) : s.def!.hp * LEVEL_HP[s.level - 1] * own.mods.build
     // A new level also patches up part of the damage.
     s.hp = Math.min(max, s.hp + max - s.max + max * .15); s.max = max
     this.note('upgrade', s.x, s.y, s.side, s.level, s.r, s.def?.id ?? 'core', s.id)
@@ -404,10 +422,10 @@ export class Battle {
   /** One blow from above, some seconds from now. Of nobody's side it hits both. */
   plunge(x: number, y: number, r: number, damage: number, raze: number, side: Owner, id: string, delay: number) { this.falling.push({ at: this.time + delay, x, y, r, damage, raze, side, id }) }
   /** A rain of blows over a circle, one after the other. */
-  strike(side: Side, x: number, y: number, area: number, damage: number, id: string, delay = .7, blows = 11) {
+  strike(side: Side, x: number, y: number, area: number, damage: number, id: string, delay = .7, blows: number = RAIN.blows) {
     for (let n = 0; n < blows; n++) {
       const a = n * 2.399 + this.random(), d = area * .8 * Math.sqrt((n + .3) / blows)
-      this.plunge(x + Math.cos(a) * d, y + Math.sin(a) * d, area * .46, damage * .42, damage * 1.6, side, id, delay + n * .11)
+      this.plunge(x + Math.cos(a) * d, y + Math.sin(a) * d, area * .46, damage * RAIN.troops, damage * RAIN.buildings, side, id, delay + n * .11)
     }
   }
   /** Sets troops down around a spot; returns how many found room. */
@@ -450,7 +468,7 @@ export class Battle {
     const own = this.sides[side], { resort } = own.race, { crowd } = this, [ax, ay] = this.field.ahead[side]
     own.spent = true; own.stats.tactics++
     this.note('resort', own.core.x, own.core.y, side, 0, 0, resort.id)
-    for (let i = 0; i < crowd.top; i++) if (crowd.alive[i] && crowd.side[i] === 1 - side && crowd.duty[i] === FRONT) crowd.hurt(i, resort.damage * .35 + crowd.max[i] * .45)
+    for (let i = 0; i < crowd.top; i++) if (crowd.alive[i] && crowd.side[i] === 1 - side && crowd.duty[i] === FRONT) crowd.hurt(i, resort.damage * DESPAIR.flat + crowd.max[i] * DESPAIR.share)
     this.deploy(side, resort.troops, own.core.x + ax * 9, own.core.y + ay * 9, 8)
     return null
   }
@@ -465,12 +483,31 @@ export class Battle {
     this.economy()
     if (this.winner !== null) return
     this.contest.step()
+    if (this.config.colossus) this.loom(this.config.colossus)
+    if (this.config.mission && this.strive(this.config.mission)) return
     this.crowd.land()
     this.rain()
     this.towers()
     this.crowd.move()
     this.crowd.sweep()
     for (const own of this.sides) own.salvo = false
+  }
+  /** The great machine gathers power, and fires where the enemy stands thickest. */
+  private loom({ side, first, every, area, damage, jam }: Colossus) {
+    const foe = (1 - side) as Side, begun = this.time >= first
+    this.colossus = Math.min(1, this.colossus + STEP / (begun ? every : Math.max(1, first)) * Math.max(.25, 1 - (begun ? this.contest.held(foe).length * jam : 0)))
+    if (this.colossus < 1) return
+    const [x, y] = this.crowd.densest(side, this.sides[side].core.x, this.sides[side].core.y, 999) ?? this.field.at(this.front)
+    this.colossus = 0
+    this.note('omen', x, y, NEUTRAL, area, 3.2, 'colossus')
+    this.strike(side, x, y, area, damage, 'colossus', 3.2, 14)
+  }
+  /** Whether the first side has done what it came for. Then help from outside ends the battle. */
+  private strive(mission: Mission) {
+    this.mission = mission.kind === 'last' ? this.time : this.contest.held(0).length >= mission.count ? this.mission + STEP : Math.max(0, this.mission - STEP * .5)
+    if (this.mission < mission.seconds) return false
+    this.raze(this.sides[1].core, 0)
+    return true
   }
   /** Finds the front line: where the foremost tenth of each army stands. */
   private watch() {
@@ -504,7 +541,7 @@ export class Battle {
     for (const own of this.sides) {
       const { side } = own, foe = this.sides[1 - side], gain = this.income(side) * STEP
       own.gold += gain; own.stats.earned += gain
-      own.edge = own.sightline = own.scrap = own.cover = 0
+      own.edge = own.sightline = own.scrap = 0; own.cover = own.ward
       let speed = own.mods.tactic
       for (const site of contest.held(side, 'arsenal')) { own.edge += ARSENAL[site.level - 1].damage; own.sightline += ARSENAL[site.level - 1].reach }
       for (const site of contest.held(side, 'well')) speed += WELL[site.level - 1]
@@ -517,7 +554,7 @@ export class Battle {
       const { gift } = own.race
       own.heat = Math.max(0, own.heat - STEP * .4)
       if (gift.kind === 'volley') {
-        if (own.gifted && this.time >= own.volleyAt) { own.volleyAt = this.time + gift.every; own.salvo = true; this.note('volley', ...this.behindFront(side), side) }
+        if (own.gifted && this.time >= own.volleyAt) { own.volleyAt = this.time + gift.every / own.zeal; own.salvo = true; this.note('volley', ...this.behindFront(side), side) }
       } else if (gift.kind === 'clutch' && own.gifted && own.eggs >= gift.full) {
         own.eggs -= gift.full
         const [ax, ay] = this.field.ahead[side], x = own.core.x + ax * (own.core.r + 1.5), y = own.core.y + ay * (own.core.r + 1.5)
@@ -603,7 +640,7 @@ export class Battle {
       const foe = crowd.nearest(side, FRONT, -1, s.x, s.y, gun.range + s.r, s.gun)
       if (foe < 0) return false
       this.point(s, crowd.x[foe], crowd.y[foe])
-      crowd.fire(s.gun, side, FRONT, -1, s.x, s.y, high, -1, foe, null, gun.damage * (1 + .16 * (s.level - 1)), 0)
+      crowd.fire(s.gun, side, FRONT, -1, s.x, s.y, high, -1, foe, null, gun.damage * (1 + CORE_GUN * (s.level - 1)), 0)
       return true
     }
     const def = s.def!.gun!, power = TOWER_POWER[s.level - 1] * own.mods.tower, damage = def.damage * power, raze = (def.raze ?? def.damage) * power
@@ -640,8 +677,10 @@ export class Battle {
   private release(s: Struct, side: Side, duty: number, post: number, high: number, foe: number, mark: Struct | null, damage: number, raze: number) {
     const { crowd } = this, gun = GUNS[s.gun], x = foe >= 0 ? crowd.x[foe] : mark!.x, y = foe >= 0 ? crowd.y[foe] : mark!.y
     if (gun.pierce) {
+      crowd.striker = s.gun
       const far = Math.hypot(x - s.x, y - s.y) || 1, dx = (x - s.x) / far, dy = (y - s.y) / far
       for (let k = -2; k <= 3; k++) this.crowd.burst(gun, side, duty, post, x + dx * k * 3, y + dy * k * 3, gun.splash!, damage, k ? 0 : raze)
+      crowd.striker = -1
       const { drawing } = this
       if (drawing) crowd.shoot(s.gun, side, duty, post, s.x, s.y, high, -1, -1, null, x + dx * 9, y + dy * 9, 0, 0, 0)
     } else crowd.fire(s.gun, side, duty, post, s.x, s.y, high, -1, foe, mark, damage, raze)

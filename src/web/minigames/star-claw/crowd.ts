@@ -122,6 +122,10 @@ export class Crowd {
   shots = 0
   /** Rank of whoever is firing right now, for the picture. */
   grade = 0
+  /** Number of the gun behind the harm being done right now, -1 when it is none, and what every gun and every kind of troops of the two
+   * armies has done so far. For the review after the battle; nothing in here changes a battle. */
+  striker = -1
+  readonly tally = { kills: new Uint32Array(GUNS.length * 2), harm: new Float64Array(GUNS.length * 2), siege: new Float64Array(GUNS.length * 2), made: new Uint32Array(UNITS.length * 2), lost: new Uint32Array(UNITS.length * 2) }
   /** How many of each side are still unseen. */
   readonly hidden: [number, number, number] = [0, 0, 0]
 
@@ -136,7 +140,7 @@ export class Crowd {
     if (i < 0) return -1
     x = Math.max(.6, Math.min(W - .6, x)); y = Math.max(.6, Math.min(H - .6, y))
     this.x[i] = this.px[i] = x; this.y[i] = this.py[i] = y
-    this.max[i] = this.hp[i] = def.hp * RANK_HP[rank] * (own ? own.mods.hp : 1)
+    this.max[i] = this.hp[i] = def.hp * RANK_HP[rank] * (own ? own.mods.hp * own.arms[ARMOR[type]] : 1)
     this.type[i] = type; this.side[i] = side; this.alive[i] = 1; this.gen[i]++; this.rank[i] = rank; this.lit[i] = 0
     // Whoever comes out of a place to defend it has been seen going in.
     this.veiled[i] = own?.gifted && own.race.gift.kind === 'veil' && def.race === own.race.id && duty !== HOLD ? 1 : 0
@@ -146,7 +150,7 @@ export class Crowd {
     this.target[i] = -1; this.mark[i] = -1; this.shoveX[i] = this.shoveY[i] = 0
     this.cool[i] = battle.random() * def.guns[0].every; this.cool2[i] = def.guns[1] ? battle.random() * def.guns[1].every : 0
     this.lane[i] = this.laneAt(x, y)
-    if (own) { own.count++; own.power += this.strength(i) }
+    if (own) { own.count++; own.power += this.strength(i); this.tally.made[side * UNITS.length + type]++ }
     return i
   }
   /** What somebody counts in riflemen, with the gear he wears. */
@@ -375,6 +379,12 @@ export class Crowd {
       }
     }
   }
+  /** Writes harm down to the gun that did it. */
+  credit(by: number, amount: number, body: boolean, fatal = false) {
+    if (by > 1 || this.striker < 0) return
+    const at = by * GUNS.length + this.striker, { harm, siege, kills } = this.tally
+    if (body) { harm[at] += amount; if (fatal) kills[at]++ } else siege[at] += amount
+  }
   /** Returns the damage that got through. `by` is the side it comes from. */
   hurt(j: number, amount: number, gun?: Gun, by = NEUTRAL as number) {
     if (this.side[j] < 2) amount *= 1 - this.battle.sides[this.side[j] as Side].cover
@@ -383,10 +393,11 @@ export class Crowd {
     if (own?.gifted && own.race.gift.kind === 'focus') {
       const { step, top } = own.race.gift, lit = this.lit[j] = kindle(this.lit[j], time - this.litAt[j]), extra = Math.min(top, lit - 1)
       this.litAt[j] = time
-      amount *= 1 + step * extra
+      amount *= 1 + step * own.zeal * extra
       if (extra > own.heat * top) own.heat = extra / top
     }
     amount *= this.battle.shelter(j)
+    if (by < 2 && this.hp[j] > 0) this.credit(by, Math.min(this.hp[j], amount), true, this.hp[j] <= amount)
     this.hp[j] -= amount
     this.hurtAt[j] = time; this.veiled[j] = 0
     if (gun?.slow) { this.slow[j] = this.battle.time + gun.slow[1]; this.slowBy[j] = gun.slow[0] }
@@ -406,6 +417,7 @@ export class Crowd {
     this.due[slot] = -1
     while (n >= 0) {
       const def = GUNS[this.hGun[n]], foe = this.hFoe[n], side = this.hSide[n], duty = this.hDuty[n], post = this.hPost[n], damage = this.hDamage[n], raze = this.hRaze[n]
+      this.striker = this.hGun[n]
       const there = foe >= 0 && this.alive[foe] && this.gen[foe] === this.hGen[n]
       let x = this.hX[n], y = this.hY[n]
       if (there) { x = this.x[foe]; y = this.y[foe] }
@@ -417,6 +429,7 @@ export class Crowd {
       this.hFree[this.hLeft++] = n
       n = this.hNext[n]
     }
+    this.striker = -1
   }
 
   // ---- one step for everybody ------------------------------------------------------------
@@ -434,7 +447,7 @@ export class Crowd {
     let firing = 0
     for (let i = 0; i < this.top; i++) {
       if (!alive[i]) continue
-      const type = types[i], def = UNITS[type], side = sides[i], duty = duties[i], post = posts[i], air = isAir[type], melee = isMelee[type], gun = FIRST[type], weapon = def.guns[0]
+      const type = types[i], def = UNITS[type], side = sides[i], knack = side < 2 ? armies[side].arms[ARMOR[type]] : 1, duty = duties[i], post = posts[i], air = isAir[type], melee = isMelee[type], gun = FIRST[type], weapon = def.guns[0]
       px[i] = x[i]; py[i] = y[i]
       const reach = melee ? weapon.range : weapon.range * reaches[side]
       let foe = target[i], struct: Struct | undefined = mark[i] >= 0 ? battle.structById(mark[i]) : undefined
@@ -466,12 +479,12 @@ export class Crowd {
           this.grade = ranks[i]
           if (cool[i] <= 0) {
             // The first shot out of the dark hits hardest, and gives its owner away.
-            const bite = weapon.damage * RANK_DAMAGE[ranks[i]] * (veiled[i] ? VEIL.first : 1)
+            const bite = weapon.damage * RANK_DAMAGE[ranks[i]] * (veiled[i] ? VEIL.first * armies[side].zeal : 1) * knack
             cool[i] = weapon.every * (.92 + battle.random() * .16); fired[i] = time; veiled[i] = 0
             this.fire(gun, side, duty, post, x[i], y[i], high, type, foe, struct ?? null, bite * powers[side], bite * razes[side])
           }
           if (salvos[side] && !melee) {
-            const bite = weapon.damage * RANK_DAMAGE[ranks[i]] * 2
+            const bite = weapon.damage * RANK_DAMAGE[ranks[i]] * 2 * knack
             fired[i] = time
             this.fire(gun, side, duty, post, x[i], y[i], high, type, foe, struct ?? null, bite * powers[side], bite * razes[side], .16)
           }
@@ -492,7 +505,7 @@ export class Crowd {
         if (cool2[i] > 0) cool2[i] -= rate
         else if (busy || melee && apart <= second.range * reaches[side]) {
           // Whoever fights with its fists throws something on the way in.
-          const bite = second.damage * RANK_DAMAGE[ranks[i]]
+          const bite = second.damage * RANK_DAMAGE[ranks[i]] * knack
           cool2[i] = second.every * (.92 + battle.random() * .16); this.grade = ranks[i]
           if (!busy) fired[i] = time
           this.fire(gun + 1, side, duty, post, x[i], y[i], air ? FLY : .8 + def.r * 1.4, type, foe, struct ?? null, bite * powers[side], bite * razes[side])

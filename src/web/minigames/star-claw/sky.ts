@@ -2,7 +2,7 @@
 // comes next. It throws its own dice, so a battle under a quiet sky runs as if none of this existed.
 import { UNITS } from './content'
 import { FRONT } from './crowd'
-import { seeded } from './dice'
+import { seeded, type Dice } from './dice'
 import type { Battle } from './engine'
 import { H, W } from './maps'
 import { HIRED, PULSE } from './sites'
@@ -59,7 +59,7 @@ export class Sky {
   /** What it does to incomes and prizes. */
   readonly core: number; readonly ore: number; readonly bounty: number
   pods: Pod[] = []
-  private readonly random: () => number
+  private readonly random: Dice
   private bolt = 0
   private count = 0
 

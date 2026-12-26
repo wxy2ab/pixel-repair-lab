@@ -189,11 +189,13 @@ const THIN = 250, THICK = 1500
 const BIGGER = .14
 
 /** One page per gun and palette with everything the shader has to know. */
-function book(mirror: boolean): THREE.DataTexture {
+function book(mirror: boolean, beam?: string): THREE.DataTexture {
+  // Light of one's own choice for the first army: mostly in the glow, only a breath of it in the white heart.
+  const own = beam ? new THREE.Color(beam) : null, dyed = (rgb: readonly number[], share: number) => own ? [rgb[0] + (own.r - rgb[0]) * share, rgb[1] + (own.g - rgb[1]) * share, rgb[2] + (own.b - rgb[2]) * share] : rgb
   const rows = GUNS.length * 2, data = new Float32Array(PAGES * rows * 4)
   for (let side = 0; side < 2; side++) GUNS.forEach(({ look }, gun) => {
     const s = STYLES[look], tint: Tint = TINTS[s.tint], other = mirror && side ? 2 : 0
-    data.set([s.form, s.width, s.long ?? 1, s.arc ?? 0, ...tint[other], s.muzzle, ...tint[other + 1], s.hit, s.burst, s.hitLast ?? .22, s.last ?? .2, s.light ?? 0, s.smoke ?? 0, s.sway ?? 0, s.head ?? 0, s.braid ?? 0, s.shape ?? 0, s.prism ?? 0, 0, 0], (side * GUNS.length + gun) * PAGES * 4)
+    data.set([s.form, s.width, s.long ?? 1, s.arc ?? 0, ...(side ? tint[other] : dyed(tint[other], .22)), s.muzzle, ...(side ? tint[other + 1] : dyed(tint[other + 1], .8)), s.hit, s.burst, s.hitLast ?? .22, s.last ?? .2, s.light ?? 0, s.smoke ?? 0, s.sway ?? 0, s.head ?? 0, s.braid ?? 0, s.shape ?? 0, s.prism ?? 0, 0, 0], (side * GUNS.length + gun) * PAGES * 4)
   })
   const texture = new THREE.DataTexture(data, PAGES, rows, THREE.RGBAFormat, THREE.FloatType)
   texture.needsUpdate = true
@@ -204,9 +206,11 @@ const NAMES = Object.entries({ ...FORMS, ...BURSTS, ...HEADS }).map(([name, n]) 
 const VERTEX = /* glsl */`
   ${NAMES}
   attribute vec3 spot; attribute vec4 from; attribute vec4 to; attribute vec4 what;
-  uniform sampler2D uBook; uniform float uTime; uniform float uPx; uniform float uLight;
+  uniform sampler2D uBook; uniform float uTime; uniform float uPx; uniform float uLight; uniform float uShy;
   varying vec2 vP; varying vec4 vLife; flat varying vec4 vMode; flat varying vec3 vCore; flat varying vec3 vRim; flat varying float vShape;
   ${LAY}
+  /** Right in front of a deep camera, light looks no larger than from this far away, or a single flash would fill the picture. */
+  float shy(vec4 q) { return uShy > 0. ? clamp(-q.z / uShy, .05, 1.) : 1.; }
   float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
   vec4 page(int k) { return texelFetch(uBook, ivec2(k, int(what.x + .5)), 0); }
   vec3 a, d, across; float far, bow, swing, lift;
@@ -271,6 +275,10 @@ const VERTEX = /* glsl */`
       }
       vec4 q = viewMatrix * vec4(here, 1.); vec2 along = toward(q, viewMatrix * vec4(next, 1.));
       float w = projectionMatrix[2][3] < -.5 ? max(.1, -q.z) : 1.;
+      // A pillar right in front of a low camera would burn out the whole picture, so it is slim there.
+      if (form == PILLAR && projectionMatrix[2][3] < -.5) half_ *= clamp((-(viewMatrix * vec4(to.xyz, 1.)).z - 4.) / 24., .1, 1.);
+      // No other trail takes up more than about a seventh of the picture's height, however close it passes the lens.
+      else if (uShy > 0.) half_ = min(half_, w * .07);
       q.xy += vec2(-along.y, along.x) * spot.y * max(half_, uPx * w * 1.4);
       gl_Position = lay(q, 1.4); return;
     }
@@ -281,7 +289,7 @@ const VERTEX = /* glsl */`
       if (life > 1. || size < .01) return;
       bool glint = form == BEAM || form == COMET || form == RAIL || form == VOID || form == CURTAIN || form == PILLAR || form == GLARE;
       vec4 q = viewMatrix * vec4(from.xyz, 1.); vec2 along = toward(q, viewMatrix * vec4(from.xyz + (to.xyz - from.xyz) * .05, 1.));
-      vLife.x = life; q.xy += (glint ? spot.xy * .8 : along * (spot.x + .55) + vec2(-along.y, along.x) * spot.y * .62) * size * (.75 + .35 * life);
+      vLife.x = life; q.xy += (glint ? spot.xy * .8 : along * (spot.x + .55) + vec2(-along.y, along.x) * spot.y * .62) * size * shy(q) * (.75 + .35 * life);
       gl_Position = lay(q, 1.7); return;
     }
     float since = t - flight;
@@ -290,7 +298,7 @@ const VERTEX = /* glsl */`
       size = p2.w * big; life = since / p3.y;
       if (since < 0. || life > 1. || size < .01 || p3.x < .5) return;
       vLife.x = life; at = to.xyz; vec4 q = viewMatrix * vec4(at, 1.);
-      q.xy += spot.xy * size * (what.w > .5 ? 1.25 : 1.); gl_Position = lay(q, 1.8); return;
+      q.xy += spot.xy * size * shy(q) * (what.w > .5 ? 1.25 : 1.); gl_Position = lay(q, 1.8); return;
     }
     if (part < 3.5) {
       // ---- its light on the ground
@@ -307,7 +315,7 @@ const VERTEX = /* glsl */`
     if (life > 1. || size < .01) return;
     vLife.x = life; vec4 q = viewMatrix * vec4(way(life), 1.); vec2 along = toward(q, viewMatrix * vec4(way(life + .02), 1.));
     float w = projectionMatrix[2][3] < -.5 ? max(.1, -q.z) : 1.;
-    q.xy += (along * spot.x + vec2(-along.y, along.x) * spot.y) * max(size, uPx * w * 2.4); gl_Position = lay(q, 1.6);
+    q.xy += (along * spot.x + vec2(-along.y, along.x) * spot.y) * max(size * shy(q), uPx * w * 2.4); gl_Position = lay(q, 1.6);
   }`
 const FRAGMENT = /* glsl */`
   ${NAMES}
@@ -350,8 +358,9 @@ const FRAGMENT = /* glsl */`
     }
     if (form == VOID) {
       // Black in the middle, all its light is at the rim.
-      float left = 1. - life, wave = .82 + .18 * sin(vP.x * vLife.w * 1.7 - uTime * 40.), inner = .4 * wave * (.35 + .65 * left), rim = smoothstep(.2, 0., abs(v - inner - .08)), black = smoothstep(inner + .06, inner - .06, v) * min(1., left * 1.6);
-      return vec4((vRim * halo * .9 + mix(vRim, vCore, rim) * rim * 1.5) * left * (1. - black * .92), max(black * .94, (rim + halo) * left * .34));
+      // It runs out into a point at both ends, or one would see a black bar that is cut off.
+      float left = 1. - life, tip = smoothstep(0., .1, vP.x) * smoothstep(1., .8, vP.x), wave = .82 + .18 * sin(vP.x * vLife.w * 1.7 - uTime * 40.), inner = .4 * wave * (.35 + .65 * left) * tip, rim = smoothstep(.2, 0., abs(v - inner - .08)), black = smoothstep(inner + .06, inner - .06, v) * min(1., left * 1.6);
+      return vec4((vRim * halo * .9 + mix(vRim, vCore, rim) * rim * 1.5) * left * (1. - black * .92), max(black * .94, (rim + halo) * left * .34)) * min(1., tip * 2.5);
     }
     if (form == CURTAIN) {
       float fold = noise(vec2(vP.x * vLife.w * .45 + seed * 20., uTime * 1.6)), streak = .4 + .6 * noise(vec2(vP.x * vLife.w * 2.4 + seed * 9., vP.y * .7 + uTime * 2.4)), left = 1. - life;
@@ -499,8 +508,8 @@ export class Shots {
   /** How far the buildings are turned towards the camera. */
   spin = 0
 
-  constructor(private readonly kit: Kit, battle: Battle) {
-    this.pages = book(battle.sides[0].race === battle.sides[1].race)
+  constructor(private readonly kit: Kit, battle: Battle, beam?: string) {
+    this.pages = book(battle.sides[0].race === battle.sides[1].race, beam)
     this.barrels = UNITS.map(unit => [1, 2, 3, 4].map(level => kit.has(unit.id) ? kit.muzzles(unit.id, level) : []))
     this.sizes = UNITS.map(unit => unit.giant ? 1 : unit.r < .5 ? 1.24 : unit.r < .7 ? 1.12 : 1.06)
     const spots: number[] = [], index: number[] = []
@@ -511,7 +520,7 @@ export class Shots {
     this.geometry.setAttribute('position', new THREE.Float32BufferAttribute(spots, 3)); this.geometry.setAttribute('spot', this.geometry.attributes.position); this.geometry.setIndex([...first, ...index])
     for (const [name, at] of [['from', 0], ['to', 4], ['what', 8]] as const) this.geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(this.buffer, 4, at))
     this.geometry.instanceCount = 0
-    this.material = new THREE.ShaderMaterial({ uniforms: { uBook: { value: this.pages }, uTime: { value: 0 }, uPx: { value: .1 }, uLight: { value: 1 }, uPure: { value: 0 }, uDense: { value: 0 } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    this.material = new THREE.ShaderMaterial({ uniforms: { uBook: { value: this.pages }, uTime: { value: 0 }, uPx: { value: .1 }, uLight: { value: 1 }, uShy: { value: 0 }, uPure: { value: 0 }, uDense: { value: 0 } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })
     this.mesh = new THREE.Mesh(this.geometry, this.material)
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 6
@@ -571,6 +580,8 @@ export class Shots {
     uniforms.uTime.value = time; uniforms.uPx.value = px; uniforms.uLight.value = light
     uniforms.uDense.value += (Math.min(1, Math.max(0, (this.count - THIN) / (THICK - THIN))) - uniforms.uDense.value) * .06
   }
+  /** Metres in front of the camera within which light is drawn smaller; 0 for none. */
+  set shy(metres: number) { this.material.uniforms.uShy.value = metres }
   /** For the glow: light without smoke, and nothing thinner than the pixels of a small picture. */
   shine(on: boolean, px: number) { const { uniforms } = this.material; uniforms.uPx.value = px; uniforms.uPure.value = on ? 1 : 0 }
   get live() { return this.count }
