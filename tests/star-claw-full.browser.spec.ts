@@ -270,11 +270,13 @@ test('the back button of the browser undoes one step at a time, and in a battle 
   await page.goBack()
   await expect(dialogs).toHaveCount(1)
   await expect(page.getByRole('button', { name: '继续战斗' })).toBeVisible()
+  // The battle has its entry in the history again a moment after every step.
+  const back = async () => { await expect.poll(() => page.evaluate(() => history.state?.starClaw)).toBe(2); await page.goBack() }
   const at = await battleTime(page)
-  await page.goBack()
+  await back()
   await expect(dialogs).toHaveCount(0)
   await expect.poll(() => battleTime(page), { timeout: 90_000 }).toBeGreaterThan(at)
-  await page.goBack()
+  await back()
   await page.getByRole('button', { name: '保存并返回首页' }).click()
   await expect(title).toBeVisible()
   expect(wrong).toEqual([])
