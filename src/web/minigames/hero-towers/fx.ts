@@ -3,12 +3,11 @@
 // sparks, rubble and the ribbons behind shots come from the GameFactory kit in vfx.ts.
 // Everything is pooled so a busy wave stays within a fixed number of draw calls.
 import * as THREE from 'three'
-import { Line2 } from 'three/addons/lines/Line2.js'
-import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
-import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { BattleVfx } from './vfx'
 import { EnemyVfx } from './enemyVfx'
 import { BossVfx } from './bossVfx'
+import { Bolts, type Corner } from './bolts'
+import { Tethers } from './tethers'
 import { laid } from './laid'
 
 const FRAMES = 16
@@ -285,7 +284,6 @@ function runeTexture(): THREE.Texture | null {
   texture.colorSpace = THREE.SRGBColorSpace
   return texture
 }
-interface Bolt { glow: Line2; core: Line2; t: number; dur: number; active: boolean }
 
 export class Effects {
   readonly group = new THREE.Group()
@@ -298,7 +296,8 @@ export class Effects {
   private rings: Ring[] = []
   private runes: Rune[] = []
   readonly runeMap: THREE.Texture | null
-  private bolts: Bolt[] = []
+  private readonly bolts = new Bolts()
+  readonly tethers = new Tethers()
   private texts: { el: HTMLSpanElement; x: number; y: number; z: number; t: number; dur: number; active: boolean; bounty?: number }[] = []
   private v = new THREE.Vector3()
   private c = new THREE.Color()
@@ -322,7 +321,7 @@ export class Effects {
     }
     this.glow = new Particles(1400, true)
     this.dust = new Particles(1000, false)
-    this.group.add(this.glow.points, this.dust.points, this.vfx.group, this.foes.group, this.bosses.group)
+    this.group.add(this.glow.points, this.dust.points, this.vfx.group, this.foes.group, this.bosses.group, this.bolts.group, this.tethers.group)
     const ringGeometry = new THREE.RingGeometry(.86, 1, 48).rotateX(-Math.PI / 2)
     for (let i = 0; i < 28; i++) {
       const mesh = new THREE.Mesh(ringGeometry, laid(0xffffff, 1, { side: THREE.DoubleSide, toneMapped: false }))
@@ -342,29 +341,13 @@ export class Effects {
         this.runes.push({ mesh, t: 0, dur: 1, r: 1, spin: 1, alpha: 1, active: false })
       }
     }
-    for (let i = 0; i < 18; i++) {
-      const make = (width: number, opacity: number) => {
-        const line = new Line2(new LineGeometry(), new LineMaterial({
-          color: 0xffffff, linewidth: width, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending,
-        }))
-        line.visible = false
-        line.frustumCulled = false
-        line.renderOrder = 8
-        this.group.add(line)
-        return line
-      }
-      this.bolts.push({ glow: make(8, .35), core: make(2.6, 1), t: 0, dur: .25, active: false })
-    }
   }
 
   resize(width: number, height: number, pixelRatio: number) {
     const scale = height * pixelRatio * .5
     this.glow.setScale(scale)
     this.dust.setScale(scale)
-    for (const b of this.bolts) {
-      ;(b.glow.material as LineMaterial).resolution.set(width, height)
-      ;(b.core.material as LineMaterial).resolution.set(width, height)
-    }
+    this.bolts.resize(width, height)
   }
 
   sprite(name: string, x: number, y: number, z: number, size: number, opts?: { rot?: number; speed?: number; delay?: number }) {
@@ -419,36 +402,8 @@ export class Effects {
     rune.mesh.visible = true
   }
 
-  bolt(points: { x: number; y: number; z: number }[], color: THREE.ColorRepresentation, jitter = .28, dur = .22) {
-    if (points.length < 2) return
-    const bolt = this.bolts.find(b => !b.active) ?? this.bolts[0]
-    const flat: number[] = []
-    for (let i = 0; i < points.length - 1; i++) {
-      const a = points[i], b = points[i + 1]
-      const steps = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) / .45))
-      for (let s = 0; s < steps; s++) {
-        const k = s / steps
-        const j = s === 0 ? 0 : jitter
-        flat.push(a.x + (b.x - a.x) * k + (Math.random() - .5) * j, a.y + (b.y - a.y) * k + (Math.random() - .5) * j, a.z + (b.z - a.z) * k + (Math.random() - .5) * j)
-      }
-    }
-    const last = points[points.length - 1]
-    flat.push(last.x, last.y, last.z)
-    for (const line of [bolt.glow, bolt.core]) {
-      const geometry = new LineGeometry()
-      geometry.setPositions(flat)
-      line.geometry.dispose()
-      line.geometry = geometry
-      line.computeLineDistances()
-      line.visible = true
-    }
-    this.c.set(color)
-    ;(bolt.glow.material as LineMaterial).color.copy(this.c)
-    ;(bolt.core.material as LineMaterial).color.copy(this.c).lerp(new THREE.Color(1, 1, 1), .55)
-    bolt.t = 0
-    bolt.dur = dur
-    bolt.active = true
-  }
+  /** Lightning through all of these places in turn; with a jitter below .2 it is a beam instead. `wide` makes it stronger. */
+  bolt(points: Corner[], color: THREE.ColorRepresentation, jitter = .28, dur = .22, wide = 1) { this.bolts.add(points, color, jitter, dur, wide) }
 
   /** A volley can drop a whole formation. Sum nearby payouts above the kill marks without changing the actual rewards. */
   bounty(amount: number, x: number, y: number, z: number) {
@@ -510,14 +465,8 @@ export class Effects {
       q.mesh.rotation.y += q.spin * dt
       ;(q.mesh.material as THREE.MeshBasicMaterial).opacity = q.alpha * (k < .2 ? k / .2 : 1 - ((k - .2) / .8) ** 2)
     }
-    for (const b of this.bolts) {
-      if (!b.active) continue
-      b.t += dt
-      const k = b.t / b.dur
-      if (k >= 1) { b.active = false; b.glow.visible = false; b.core.visible = false; continue }
-      ;(b.glow.material as LineMaterial).opacity = .4 * (1 - k)
-      ;(b.core.material as LineMaterial).opacity = 1 - k * k
-    }
+    this.bolts.update(dt, camera, height)
+    this.tethers.update(dt)
     for (const t of this.texts) {
       if (!t.active) continue
       t.t += dt
@@ -540,7 +489,8 @@ export class Effects {
     this.bosses.clear()
     for (const r of this.rings) { r.active = false; r.mesh.visible = false }
     for (const q of this.runes) { q.active = false; q.mesh.visible = false }
-    for (const b of this.bolts) { b.active = false; b.glow.visible = false; b.core.visible = false }
+    this.bolts.clear()
+    this.tethers.clear()
     for (const t of this.texts) { t.active = false; t.el.style.display = 'none' }
   }
 
@@ -549,6 +499,7 @@ export class Effects {
     this.vfx.dispose()
     this.foes.dispose()
     this.bosses.dispose()
+    this.tethers.dispose()
     this.group.traverse(o => {
       const mesh = o as THREE.Mesh
       mesh.geometry?.dispose()

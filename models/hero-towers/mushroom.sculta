@@ -1,10 +1,15 @@
 # title 荧光蘑菇 / Glowcaps
-# Swamp decor, 0.7 m. Three pale-stemmed mushrooms; only the caps glow.
+# Swamp decor, 0.7 m. Three pale-stemmed mushrooms with sea-green caps. The
+# crowns take the light of the day like any plant; only the rims below them
+# glow. Whole groves of these stand together, and with caps that glow all over
+# they would turn into flat blue blots.
 # Each stem reaches up into its cap's hollow underside.
 def stalk(m) = m | mat("bone stem", color=(.9,.86,.74), roughness=.7)
-def glow(m) = m | mat("glowcap", color=(.45,.9,1), emissive=(.23,.46,.52), roughness=.5)
+def skin(m) = m | mat("cap", color=(.27,.5,.53), roughness=.6)
+def glow(m) = m | mat("glowcap", color=(.46,.78,.8), emissive=(.23,.4,.41), roughness=.5)
 def stem(s) = cone(.075*s,.058*s,.54*s,segs=6,at=(0,0,.27*s))
-def cap(s) = revolve([(0,.48*s),(.27*s,.43*s),(.195*s,.58*s),(0,.7*s)],segs=7)
+def rim(s) = revolve([(0,.48*s),(.27*s,.43*s),(.232*s,.505*s),(0,.52*s)],segs=7)
+def crown(s) = revolve([(0,.49*s),(.234*s,.502*s),(.18*s,.6*s),(0,.7*s)],segs=7)
 def big(p) = p | rot(0,0,8)
 def mid(p) = p | rot(0,13,24) | move(.31,-.17,.013)
 def small(p) = p | rot(-15,0,-10) | move(-.25,-.21,.008)
@@ -12,6 +17,9 @@ def small(p) = p | rot(-15,0,-10) | move(-.25,-.21,.008)
 root__stems = stalk(big(stem(1)))
 root__stems_mid = stalk(mid(stem(.68)))
 root__stems_small = stalk(small(stem(.42)))
-root__caps = glow(big(cap(1)))
-root__caps_mid = glow(mid(cap(.68)))
-root__caps_small = glow(small(cap(.42)))
+root__rims = glow(big(rim(1)))
+root__rims_mid = glow(mid(rim(.68)))
+root__rims_small = glow(small(rim(.42)))
+root__crowns = skin(big(crown(1)))
+root__crowns_mid = skin(mid(crown(.68)))
+root__crowns_small = skin(small(crown(.42)))

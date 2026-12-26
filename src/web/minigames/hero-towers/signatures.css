@@ -35,4 +35,4 @@
 /* Words of the battle: what a skill of the hero's own has done, and troops that see a blow coming. */
 .ht-float.ht-art-word { color: #fff0b8; font-size: 18px; letter-spacing: .04em; text-shadow: 0 1px 0 #4a2c05, 0 0 9px #ffb93acc, 0 0 3px #000; }
 .ht-float.ht-dodge { color: #ffe45e; font-size: 21px; font-weight: 900; text-shadow: 0 1px 0 #402c00, 0 0 6px #000, 0 0 2px #000; }
-.ht-float.ht-shout { color: #ffe9e0; font-size: 19px; letter-spacing: .06em; padding: 1px 10px; border-radius: 999px; background: #5a1c1ccc; text-shadow: 0 1px 2px #000; }
+.ht-float.ht-shout { z-index: 1; color: #ffe9e0; font-size: 19px; letter-spacing: .06em; padding: 1px 10px; border-radius: 999px; background: #5a1c1cf0; text-shadow: 0 1px 2px #000; }

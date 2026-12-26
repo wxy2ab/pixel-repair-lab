@@ -189,7 +189,7 @@ export class EnemyVfx {
   }
 
   begin(dt: number, width: number, height: number, count: number, distance: number, camera?: THREE.Camera) {
-    this.camera = count >= 12 ? camera : undefined
+    this.camera = count >= 5 ? camera : undefined
     for (const points of this.anchors) points.length = 0
     this.crests.begin()
     this.seals.begin()

@@ -262,16 +262,86 @@ export function muster(waves: WaveDef[], n: number, acts: readonly Act[]) {
   })
 }
 
-/** All the gold a battle in acts pays before its last wave, by level: [level, gold], straight lines between. Whoever earns
- * most of it at the end adapts by building anew and never has to touch an old tower. So a third lies ready before the first
- * wave and the others pay about the same each, and the enemy grows as fast as that purse. Every further road that has to be held
- * at the same time brings a tenth more. */
-const PURSE: [level: number, gold: number][] = [[21, 3600], [30, 5600], [40, 9200], [50, 13500], [60, 17500], [80, 23000]], PER_ROAD = .1
-const READY: Record<number, number> = { 2: .38, 3: .34, 4: .3 }
+/** All the gold a battle pays before its last wave, by level: [level, gold], straight lines between. Whoever earns most of it at the
+ * end adapts by building anew and never has to touch an old tower. So a third lies ready before the first wave and the others pay
+ * about the same each, and the enemy grows as fast as that purse. Every further road that has to be held at the same time brings a
+ * tenth more.
+ * It is enough for a tower on every pad and, from the first chapter on, for a few of them to grow up. Before `brisk` in LevelDef the
+ * first twenty levels paid by the head: a wave of rats brought less than an arrow tower costs, half of the gold came with the last
+ * boss, and up to level 40 hardly any tower ever got its second storey. */
+const PURSE: [level: number, gold: number][] = [[1, 800], [4, 1350], [10, 2700], [20, 4700], [30, 7200], [40, 10200], [50, 13500], [60, 17500], [80, 23000]]
+const FIRST_PURSE: [level: number, gold: number][] = [[21, 3600], [30, 5600], [40, 9200], [50, 13500], [60, 17500], [80, 23000]], PER_ROAD = .1
+/** The part of it that lies ready, by the number of acts. */
+const READY: Record<number, number> = { 1: .36, 2: .38, 3: .34, 4: .3 }
 /** Health an act sends for every gold piece earned by then, on normal, one number for every act of a level. A host in the
  * air weighs more than its health, one road is longer than another, and a first act meets towers that have only just gone
- * up. So each act was measured on its own with a player who refits towers for it: scripts/tune-hero-towers-curve.mjs. */
+ * up. So each act was measured on its own, with a player who refits towers for it and with three who cannot keep up with him:
+ * scripts/tune-hero-towers-curve.mjs. Single acts of levels 40, 65, 67, 70, 72, 73, 78 and 79 are lighter than the script makes
+ * them: more men can weigh far more than tougher ones, and in real battles one of these acts was lost almost every time. */
 export const GRIT: Record<number, number[]> = {
+  21: [10.14, 4.74],
+  22: [4.73, 16.49],
+  23: [20.19, 8.22],
+  24: [11.85, 6.66],
+  25: [4.96, 4.35, 18.34],
+  26: [7.94, 19.73, 11.38],
+  27: [5.01, 17.22, 10.64],
+  28: [4.51, 4.53, 6.04],
+  29: [23.04, 11.1, 24.77],
+  30: [10.36, 3.66, 5.9],
+  31: [5.29, 7.62, 4.94],
+  32: [22.46, 9.27, 20.6],
+  33: [4.35, 6.05, 4.3],
+  34: [24.28, 24.58, 6.52],
+  35: [20.31, 11.55, 10.7],
+  36: [4.97, 3.72, 2.43],
+  37: [14.41, 9.92, 10.2],
+  38: [31.81, 19.96, 10.81],
+  39: [7.91, 31.73, 9.02],
+  40: [12.29, 9.78, 12.17],
+  41: [21.79, 7.66, 16.69],
+  42: [8.1, 10.05, 5.54],
+  43: [29.02, 41.41, 7.61],
+  44: [5.38, 2.32, 3.1],
+  45: [9.74, 25.25, 19.06],
+  46: [5.95, 17.33, 5.95],
+  47: [5.28, 6.96, 4.74],
+  48: [8.11, 24.47, 7.61],
+  49: [8.91, 25.6, 7.04],
+  50: [10.34, 6.45, 10.09, 4.97],
+  51: [7.76, 15.94, 5.59],
+  52: [21.71, 18.84, 12.99],
+  53: [12.62, 21.39, 8.49],
+  54: [8.3, 12.46, 5, 4.66],
+  55: [11.05, 12.13, 1.97, 12.95],
+  56: [6.73, 3.66, 6.2, 8.59],
+  57: [7.09, 10.64, 2.61, 5.14],
+  58: [17.94, 49.96, 45.31, 23.09],
+  59: [10.14, 17.86, 5.76, 12.9],
+  60: [21.35, 21.86, 18.88, 7.64],
+  61: [7.21, 15, 14.69, 9.17],
+  62: [56.48, 44.68, 9.46, 18.93],
+  63: [12.83, 3.77, 6.96, 7.88],
+  64: [22.01, 5.24, 7.11, 21.46],
+  65: [13.76, 19.05, 5.18, 16.44],
+  66: [4.43, 2.77, 4.64, 3.66],
+  67: [28.5, 4.63, 20.01, 11.01],
+  68: [18.61, 19.78, 7.54, 6.26],
+  69: [108.32, 14.9, 20.3, 4.4],
+  70: [7.18, 16.75, 2.95, 2.99],
+  71: [56.98, 14.83, 16.02, 83.76],
+  72: [8.77, 16.41, 6.05, 18.17],
+  73: [7.85, 12.28, 2.57, 3.91],
+  74: [10.84, 33.68, 5.98, 26.05],
+  75: [44.21, 79.54, 6.11, 14.24],
+  76: [3.95, 5.33, 3.84, 5.2],
+  77: [35.97, 5.69, 14.14, 6.13],
+  78: [12.97, 23.63, 5.51, 1.87],
+  79: [26.47, 10.77, 4.97, 6.44],
+  80: [5.69, 2.81, 4.62, 6.41],
+}
+/** The same for battles saved before `brisk`. */
+const FIRST_GRIT: Record<number, number[]> = {
   21: [7.49, 4.48],
   22: [4.05, 7.92],
   23: [13.64, 7.11],
@@ -356,13 +426,32 @@ const line = (points: [number, number][], n: number) => {
   const i = Math.max(1, points.findIndex(p => p[0] >= n)), [[a, u], [b, v]] = [points[i - 1], points[i]]
   return u + (v - u) * (n - a) / (b - a)
 }
+interface Rules { hpMul: number; bountyMul: number; crowd: number; lanes: number; brisk: boolean }
+/** What a battle pays: before the first wave, and for every wave with a weight of one. */
+function budget(waves: readonly WaveDef[], purse: number, ready: number, lanes: number) {
+  const total = purse * (1 + PER_ROAD * (lanes - 1)), start = Math.round(total * ready / 5) * 5
+  const worth = waves.map(w => (w.boss || w.elite ? 1.3 : 1)), parts = worth.slice(0, -1).reduce((a, b) => a + b, 0)
+  return { start, each: (total - start) / parts, worth }
+}
+/** Shares this much gold out among the enemies of a wave, each by his bounty. */
+function pay(wave: WaveDef, gold: number, rules: Pick<Rules, 'bountyMul' | 'crowd'>) {
+  const pays = wave.groups.reduce((t, g) => {
+    const d = ENEMIES[g.kind]
+    return t + (d.boss ? Math.round(d.bounty * rules.bountyMul) * g.count : g.count * d.bounty * rules.bountyMul / rules.crowd * (g.horde ? .1 : 1))
+  }, 0)
+  wave.pay = Math.round(gold / pays * 1000) / 1000
+}
+/** The purse of a level without acts. Every wave pays as much as the others, however many come. Returns the gold to start with. */
+export function endow(waves: readonly WaveDef[], n: number, difficulty: Difficulty, rules: Pick<Rules, 'bountyMul' | 'crowd' | 'lanes'>): number {
+  const { start, each, worth } = budget(waves, line(PURSE, n) * forceOf(n, difficulty).gold, READY[1], rules.lanes)
+  waves.forEach((wave, i) => pay(wave, each * worth[i], rules))
+  return start
+}
 /** Sets the size, toughness and pay of every wave by the purse of the level, and returns the gold to start with. `beside` are the
  * waves of the difficulty next to this one, see NEXT_TO. */
-export function provision(waves: WaveDef[], n: number, difficulty: Difficulty, acts: readonly Act[], rules: { hpMul: number; bountyMul: number; crowd: number; lanes: number }, beside?: readonly WaveDef[]): number {
-  const { hp, men, gold } = forceOf(n, difficulty), last = waves.length - 1
-  const total = line(PURSE, n) * gold * (1 + PER_ROAD * (rules.lanes - 1)), start = Math.round(total * READY[acts.length] / 5) * 5
-  const worth = waves.map(w => (w.boss || w.elite ? 1.3 : 1)), parts = worth.slice(0, last).reduce((a, b) => a + b, 0)
-  const each = (total - start) / parts
+export function provision(waves: WaveDef[], n: number, difficulty: Difficulty, acts: readonly Act[], rules: Rules, beside?: readonly WaveDef[]): number {
+  const { hp, men, gold } = forceOf(n, difficulty), last = waves.length - 1, grit = (rules.brisk ? GRIT : FIRST_GRIT)[n]
+  const { start, each, worth } = budget(waves, line(rules.brisk ? PURSE : FIRST_PURSE, n) * gold, READY[acts.length], rules.lanes)
   // What the wave asks for with everybody at plain health: those on foot, and those nobody can hold.
   const bulk = (w: WaveDef) => {
     let held = 0, loose = 0
@@ -380,22 +469,26 @@ export function provision(waves: WaveDef[], n: number, difficulty: Difficulty, a
   const want = waves.map((w, i) => {
     const at = actIndex(acts, i), step = i - acts[at].from
     const press = w.elite ? WITH_ELITE : w.boss ? WITH_BOSS : PRESS[Math.min(step, PRESS.length - 1)]
-    const health = GRIT[n][at] * hp * purse / gold * press * (.85 + .15 * i / last)
+    const health = grit[at] * hp * purse / gold * press * (.85 + .15 * i / last)
     purse += each * worth[i]
     return health
   })
   // How tough a man is goes by the level and the wave, as it does before the acts. The numbers make the difference.
   const near = NEXT_TO[difficulty], beyond = near && forceOf(n, near), step = beyond ? (hp / men) / (beyond.hp / beyond.men) : 1, might = vigorOf(n, 'normal', true), fry = fryOf(waves)
   waves.forEach((wave, i) => {
-    const like = beside?.[i].vigor, vigor = like ? like * step : climb(might, i + 1, waves.length), plain = wave.groups
-    // Officers and newcomers do not multiply like the others, so it takes a few tries until the wave is as strong as it should be.
-    for (let by = 1, k = 0; k < 6; k++) {
-      wave.groups = plain.map(g => ({ ...g }))
-      swell(wave, by, n, fry)
-      closeRanks(wave)
-      const enough = Math.min(want[i] / load(bulk(wave), vigor), fullOf(n) * men / size(wave))
-      if (Math.abs(enough - 1) < .02) break
-      by = Math.max(.02, by * enough)
+    const like = beside?.[i].vigor, vigor = like ? like * step : climb(might, i + 1, waves.length), plain = wave.groups, room = fullOf(n) * men
+    for (let part = 0; part < .95; part += .1) {
+      // Officers and newcomers do not multiply like the others, so it takes a few tries until the wave is as strong as it should be.
+      for (let by = 1, k = 0; k < 6; k++) {
+        wave.groups = plain.map(g => ({ ...g }))
+        if (part) harden(wave, part, acts[actIndex(acts, i)].host, n, n + i)
+        swell(wave, by, n, fry)
+        closeRanks(wave)
+        const enough = Math.min(want[i] / load(bulk(wave), vigor), room / size(wave))
+        if (Math.abs(enough - 1) < .02) break
+        by = Math.max(.02, by * enough)
+      }
+      if (!rules.brisk || load(bulk(wave), vigor) > want[i] * .95) break
     }
     // Counts are whole numbers and have a limit. The men make up for the rest, but nobody is a giant or a dwarf among his likes:
     // a cloud of moths can hold only so many, and its ground crew and its boss would grow along with it.
@@ -409,23 +502,33 @@ export function provision(waves: WaveDef[], n: number, difficulty: Difficulty, a
       const most = wave.groups.filter(g => !ENEMIES[g.kind].boss && !OFFICERS.has(g.kind) && !isRival(g.kind) && !g.drop && roleOf(g.kind) !== 'escort')
       if (most.length) most.reduce((x, y) => (y.count > x.count ? y : x)).count++
     }
-    const pays = wave.groups.reduce((t, g) => {
-      const d = ENEMIES[g.kind]
-      return t + (d.boss ? Math.round(d.bounty * rules.bountyMul) * g.count : g.count * d.bounty * rules.bountyMul / rules.crowd * (g.horde ? .1 : 1))
-    }, 0)
-    wave.pay = Math.round(each * worth[i] / pays * 1000) / 1000
+    pay(wave, each * worth[i], rules)
   })
   return start
 }
+/** There is room for so many men and no more. Where the road is full of rats and the wave still falls short of what it should be, `part`
+ * of the vermin give up their places to soldiers of the line under the same banner, who march in front of the rest. And a wave of
+ * nobody but officers brings some of them along. */
+function harden(wave: WaveDef, part: number, host: HostKind, n: number, turn: number) {
+  const { ranks, sky } = HOSTS[host], known = (sky ? [] : ranks.body ?? []).filter(kind => ENEMY_UNLOCK[kind] <= n && !isOfficer(kind)), line = known[known.length - 1 - turn % known.length] ?? 'orc'
+  const vermin = wave.groups.filter(g => isTiny(g.kind) && !ENEMIES[g.kind].flying && !g.drop && !isTrick(g.kind) && !isRival(g.kind))
+  for (const g of vermin) trade(wave, g, g.host ? line : 'orc', part, g.host, 0)
+  if (vermin.length) return
+  const march = wave.groups.filter(g => !g.drop)
+  for (const path of new Set(march.map(g => g.path))) {
+    wave.groups.push({ kind: line, count: 6, ranks: 3, path, gap: Math.round(1.1 / ENEMIES[line].speed * 1000) / 1000,
+      delay: Math.min(...march.filter(g => g.path === path).map(g => g.delay)), ...(!sky && { host }) })
+  }
+}
 const isOfficer = (kind: string) => !ENEMIES[kind].boss && (OFFICERS.has(kind) || roleOf(kind) === 'escort')
-/** Sends so many times as many of everybody, in the same time and the same ranks, `air` times as many of those who fly. Many march in ones
- * and twos, so what does not divide evenly counts for the next group of the same kind: twenty single trolls times .6 are twelve.
- * Officers never become more, but half an army needs only half of them. */
-function swell(wave: WaveDef, by: number, n: number, fry: string, air = by) {
+/** Sends so many times as many of everybody, in the same time and the same ranks, `air` times as many of those who fly and `small` times
+ * as many of those who fall at a touch. Many march in ones and twos, so what does not divide evenly counts for the next group of the
+ * same kind: twenty single trolls times .6 are twelve. Officers never become more, but half an army needs only half of them. */
+function swell(wave: WaveDef, by: number, n: number, fry: string, air = by, small = by) {
   const before = size(wave), most = wave.groups.reduce((a, b) => (squadThreat(b) > squadThreat(a) ? b : a))
   for (const kind of new Set(wave.groups.map(g => g.kind))) {
     if (ENEMIES[kind].boss || kind === 'swordsaint' || kind === 'mimic') continue
-    const times = isOfficer(kind) ? Math.min(1, by) : ENEMIES[kind].flying ? air : by
+    const times = isOfficer(kind) ? Math.min(1, by) : ENEMIES[kind].flying ? air : isTiny(kind) ? small : by
     if (times === 1) continue
     const all = wave.groups.filter(g => g.kind === kind).sort((a, b) => a.delay - b.delay)
     let due = 0, room = isTrick(kind) ? TRICK_POSTS[kind].most : Infinity
@@ -476,13 +579,27 @@ function fryOf(waves: readonly WaveDef[]) {
 }
 
 /** Sends an army that is so many times as large, wave by wave, for the gold and the experience of the old one. */
-export function levy(waves: readonly WaveDef[], by: number, crowd: number, n: number) {
+export function levy(waves: readonly WaveDef[], by: number, crowd: number, n: number, brisk = false) {
   const fry = fryOf(waves), worth = (w: WaveDef) => w.groups.reduce((t, g) => t + g.count * ENEMIES[g.kind].bounty * (ENEMIES[g.kind].boss ? 1 : (g.horde ? .1 : 1) / crowd), 0)
   for (const wave of waves) {
     const before = worth(wave)
     // No soldier and no wall holds back what flies. Three times the crows are far worse than three times the rats, so fewer of them join.
-    const times = Math.min(by, Math.max(1, fullOf(n) / size(wave)))
-    swell(wave, times, n, fry, times > 1 ? Math.sqrt(times) : times)
+    const root = (times: number) => (times > 1 ? Math.sqrt(times) : times)
+    if (brisk) {
+      // Nor does it make a level harder to send five times the rats: one more tower that burns them by the dozen, and that is that. So
+      // the vermin grow slowly too, and the weight is in men who can take a blow. The wings grow slowest of all: in the first chapters
+      // hardly any tower reaches the sky, and whoever gets past those few is in the castle.
+      const plain = wave.groups, full = Math.max(size(wave), fullOf(n))
+      for (let times = by, k = 0; k < 8; k++) {
+        wave.groups = plain.map(g => ({ ...g }))
+        swell(wave, times, n, fry, root(root(times)), root(times))
+        if (size(wave) <= full * 1.02) break
+        times = Math.max(1, times * (full / size(wave)) ** 1.2)
+      }
+    } else {
+      const times = Math.min(by, Math.max(1, fullOf(n) / size(wave)))
+      swell(wave, times, n, fry, root(times))
+    }
     closeRanks(wave)
     wave.pay = Math.round((wave.pay ?? 1) * before / worth(wave) * 1000) / 1000
   }

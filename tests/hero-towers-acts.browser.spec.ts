@@ -60,6 +60,8 @@ test('at the change of guard R leads to the towers that are no use, and a digit 
   await game.getByRole('button', { name: '继续', exact: true }).click({ timeout: 120_000 })
   const card = game.getByRole('complementary', { name: '换防' })
   await expect(card).toContainText(`${e.misfits().length} 座塔打不动它`)
+  // The bell rings while the old host is still on the road, and the clock waits for it.
+  await expect(card).toContainText(/路上还有 \d+ 人，清空才计时/)
   await game.locator('canvas').focus()
   await page.keyboard.press('r')
   const grid = game.locator('.ht-refit .ht-tower-grid button')

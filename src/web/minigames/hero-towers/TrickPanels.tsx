@@ -2,7 +2,7 @@
 // the level where he turns up first, and the intel book's page about what he does and what stops him.
 import type { CSSProperties } from 'react'
 import type { Locale } from '../../../shared/types'
-import { ENEMIES } from './enemies'
+import { ENEMIES, TROOP_ORDER } from './enemies'
 import { gradeOf, GRADES, PERK_TEXT, perkOf } from './grades'
 import { GameIcon } from './icons'
 import type { TrickEvent, TrickShow } from './trickArts'
@@ -34,13 +34,19 @@ export function TrickFace({ kind, size = 44 }: { kind: TrickKind; size?: number 
   return <i className="ht-trick-face" aria-hidden="true" style={{ '--col': at % 12, '--row': Math.floor(at / 12), '--size': size + 'px' } as CSSProperties} />
 }
 
+/** The face of one of the older troops, twelve to a row in the order of TROOP_ORDER. */
+export function TroopFace({ kind, size = 44 }: { kind: string; size?: number }) {
+  const at = TROOP_ORDER.indexOf(kind)
+  return at < 0 ? null : <i className="ht-troop-face" aria-hidden="true" style={{ '--col': at % 12, '--row': Math.floor(at / 12), '--size': size + 'px' } as CSSProperties} />
+}
+
 /** The start card's list of everybody who marches here for the first time. */
 export function Newcomers({ kinds, label, locale }: { kinds: readonly string[]; label: string; locale: Locale }) {
   return <div className="ht-roster ht-newcomers"><span>{label}</span>
     <div>{kinds.map(kind => {
       const { name, blurb } = ENEMIES[kind], file = isTrick(kind) ? TRICK_FILES[kind] : null
-      return <article key={kind} className="ht-newcomer" data-face={!!file || undefined}>
-        {file && <TrickFace kind={kind as TrickKind} size={54} />}
+      return <article key={kind} className="ht-newcomer">
+        {file ? <TrickFace kind={kind as TrickKind} size={54} /> : <TroopFace kind={kind} size={54} />}
         <div>
           <h3>{name[locale]}{file && <small>{file.art[locale]}</small>}</h3>
           <p>{blurb![locale]}</p>

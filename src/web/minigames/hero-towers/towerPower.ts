@@ -167,14 +167,7 @@ export class TowerPower {
         this.fx.play(heavy ? 'spark' : 'ray',{position:ev,count:2*n,direction:[dx,dy,dz],spread:heavy ? .52 : .21,
           speed:flame ? [length*2.5,length*3.4] : [4,8], lifetime:[.14,.28],size:[.09,.13+.02*n],
           colorStart:[edge,skin?.colors[2] ?? color],colorEnd:color})
-        if (flame && n>1) {
-          // The two jets braid together and meet at the target, never extending past it.
-          for (let i=0;i<n-1;i++) this.stroke(edge,color,.17+.05*n,.27,(k,v)=>{
-            const a = k*turn+i*Math.PI, w = .38*Math.sin(k*Math.PI)
-            const d = w*Math.cos(a)/length
-            v.set(ev.x+dx*k+dz*d,ev.y+dy*k+Math.sin(a)*w,ev.z+dz*k-dx*d)
-          })
-        } else if (heavy && n===3) {
+        if (heavy && n===3) {
           for (const side of [-1,1]) this.fx.play('fire',{position:ev,direction:[dz*side,.5,-dx*side],count:2,
             speed:[2,4],lifetime:[.12,.19],size:[.18,.4],colorStart:edge,colorEnd:color})
         }
@@ -195,16 +188,10 @@ export class TowerPower {
         if (!n) return
         const color = ev.towerKind==='elemental' ? ev.color : skin?.colors[0] ?? ev.color
         const edge = skin?.colors[1] ?? '#ebffff'
-        // Follow the existing arc in sequence. Don't add links to unaffected enemies.
+        // Sparks at each foe the arc runs through. The arc itself grows with the tower, so it needs nothing beside it.
         const links = Math.min(ev.pts.length-1,5)
         for (let i=1;i<=links;i++) this.fx.play('spark',{position:ev.pts[i],count:n+1,speed:[2,4],
           lifetime:[.15,.25],colorStart:edge,colorEnd:color})
-        for (let i=0;i<n-1;i++) this.stroke(edge,color,.14+.03*n,.12+.04*links,(k,v)=>{
-          const segment = Math.min(links-1,Math.floor(k*links)), f = k*links-segment
-          const a = ev.pts[segment], b = ev.pts[segment+1]
-          const fork = (i ? -1 : 1)*Math.sin(Math.PI*f)*(.38+.16*Math.sin(f*18))
-          v.set(a.x+(b.x-a.x)*f+fork,a.y+(b.y-a.y)*f+Math.abs(fork),a.z+(b.z-a.z)*f-fork*.6)
-        })
         break
       }
       case 'bind': {
@@ -213,8 +200,9 @@ export class TowerPower {
         const color = skin?.colors[0] ?? ev.color, edge = skin?.colors[1] ?? '#ddff85'
         for (let i=0;i<Math.min(ev.to.length,4);i++) {
           const p = ev.to[i]
+          // The coil that holds him is drawn by tethers.ts; only a well of gravity winds up through the air.
           this.fx.play('mote',{position:p,count:n+1,speed:[1,2],colorStart:edge,colorEnd:color})
-          if (i<n-1) this.helix(p.x,.13,p.z,.68,Math.max(1.5,p.y+.65),n-1,color,edge)
+          if (ev.spec==='gravity' && i<n-1) this.helix(p.x,.13,p.z,.68,Math.max(1.5,p.y+.65),n-1,color,edge)
         }
         break
       }

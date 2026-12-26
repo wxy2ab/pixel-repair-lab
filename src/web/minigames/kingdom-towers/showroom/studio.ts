@@ -1,5 +1,6 @@
 // Takes the pictures of heroes, foes and rewards that the pages show on cards and in lists. Everybody stands before nothing, so that the
 // page's own colours lie behind him. Only `scripts/build-kingdom-towers-faces.mjs` uses it; it is not part of the game.
+import { ENEMIES, TROOP_ORDER } from '../../hero-towers/enemies'
 import { HERO_ORDER, type HeroId } from '../../hero-towers/hero'
 import { REWARDS, type Reward } from '../../hero-towers/rewards'
 import { RIVAL_ORDER } from '../../hero-towers/rivals'
@@ -26,6 +27,9 @@ const POSES: Record<string, Shot> = {
   swooper: { turn: .75, above: .95, close: .92 }, dreadowl: { turn: .3, above: .5, close: .66 }, dragonfly: { turn: .7, above: .85, close: .88 }, stormpetrel: { turn: .75, above: .9, close: .95 }, cloudray: { turn: .8, above: .95, close: .92 }, vulture: { turn: .2, above: .95, close: .84 }, hivequeen: { turn: .6, above: .5, close: .62 },
   spurox: { bust: 1, turn: .6 }, bodyguard: { bust: .6 }, stiltman: { bust: .6 }, anvilbrute: { bust: .72 }, astralguard: { bust: .6, close: .8 }, flagheir: { bust: .72 }, warwagon: { bust: 1, turn: .55, above: .2 }, sailcart: { bust: 1, turn: .55 }, stelebearer: { bust: .8 }, snowroll: { bust: 1, turn: .8 }, chariot: { turn: .9, above: .2 },
   bellmonk: { bust: .62, state: { n: 0 } }, fogbearer: { bust: .62 }, spelltoad: { turn: .5, above: .2 }, wrecker: { turn: .3 }, shieldroller: { bust: 1, turn: 1.05 }, plaguedoctor: { bust: .58 },
+  // The troops of the first chapters: long shafts are cut off above the head, and small bodies between wide wings are brought closer.
+  pikeling: { top: .43, bust: .42 }, terracotta: { top: .21, bust: .46 }, boarrider: { turn: .7, top: .16, bust: .84 }, emberling: { bust: 1 }, crow: { turn: .75, above: 1.1, bust: 1, close: .8 }, gargoyle: { turn: .4, above: .4, close: .72 },
+  cloudlancer: { turn: .7, above: .6, close: .66 }, wyvern: { turn: .7, above: .7, close: .76 }, bee: { turn: .6, above: .45, close: .8 }, silkmoth: { turn: .5, above: .6, close: .9 }, bat: { turn: .35, above: .3, bust: 1, close: .85 },
 }
 const SIDE = 960
 /** Far away from the pad and the castle. */
@@ -86,6 +90,8 @@ export class Studio {
     return sheet.canvas
   }
   rivals() { return this.foes(RIVAL_ORDER, RIVAL_ORDER.length, 160) }
+  /** The troops of the first chapters, who are neither rivals nor tricksters. */
+  troops() { return this.foes(TROOP_ORDER.map(kind => ENEMIES[kind].model), 12, 128) }
   /** Trick troops have loose things in their hands that only a battle gives them, so each of them stands in a battle whose time has stopped. */
   async tricks(tile = 128, only?: readonly string[]) {
     const { room } = this, { engine: e, view } = room, { world: w } = view, sheet = this.sheet(12, ceil(TRICK_ORDER.length / 12), tile), air = view.stage.scene.meshes.filter(m => /^(smoke|sparks|bits|air |marks|kept |balls|tubes|bars|crests|strands)/.test(m.name)); for (const m of air) m.layerMask = 0

@@ -1,8 +1,8 @@
-/* The newcomers: their faces, the cards on the level where they turn up, and the bars that old hands wear. */
-.ht-trick-face { display: inline-block; flex: none; width: var(--size); height: var(--size); border-radius: 22%;
+/* The newcomers and the older troops: their faces, the cards on the level where they turn up, and the bars that old hands wear. */
+.ht-trick-face, .ht-troop-face { display: inline-block; flex: none; width: var(--size); height: var(--size); border-radius: 22%;
   background: #1c2740 var(--ht-tricks) calc(var(--col) / 11 * 100%) calc(var(--row) / 5 * 100%) / 1200% 600%; box-shadow: inset 0 0 0 1px #ffffff26; }
-.ht-newcomer { display: grid; gap: 3px 10px; }
-.ht-newcomer[data-face] { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: 8px; background: linear-gradient(100deg, #2b4a3e40, #ffffff0b 60%); border-color: #8fe0b03d; }
+.ht-troop-face { background-image: var(--ht-troops); background-position-y: calc(var(--row) / 4 * 100%); background-size: 1200% 500%; }
+.ht-newcomer { display: grid; gap: 3px 10px; grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: 8px; background: linear-gradient(100deg, #2b4a3e40, #ffffff0b 60%); border-color: #8fe0b03d; }
 .ht-newcomer h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font-size: .92rem; color: #ffe7a8; }
 .ht-newcomer h3 small { font-size: .76rem; font-weight: 700; color: #a8ecc4; }
 .ht-card .ht-newcomer p { margin: 2px 0 0; font-size: .78rem; line-height: 1.45; color: #cbd5ea; }
@@ -23,7 +23,8 @@
 .ht-grade strong { color: #ffe7a8; }
 
 /* Words over the road. What an enemy does is orange on dark, what it gives away is green, what a tower suffers violet. */
-.ht-float.ht-named { font-size: 17px; font-weight: 900; padding: 1px 8px; border-radius: 999px; color: #ffe6bd; background: #40230ecc; text-shadow: 0 1px 2px #000; }
+/* In front of the numbers that rise from the same body, or neither can be read. */
+.ht-float.ht-named { z-index: 1; font-size: 17px; font-weight: 900; padding: 1px 8px; border-radius: 999px; color: #ffe6bd; background: #40230ef0; text-shadow: 0 1px 2px #000; }
 .ht-float.ht-trick.ht-harm { font-size: 15px; font-weight: 800; color: #ecd9ff; text-shadow: 0 1px 0 #26084a, 0 0 8px #9a5cffcc, 0 0 3px #000; }
 .ht-float.ht-count { color: #cfeeff; font-size: 17px; font-weight: 900; text-shadow: 0 1px 0 #06283a, 0 0 6px #000, 0 0 2px #000; }
 .ht-float.ht-lost { color: #ff9d8c; font-size: 19px; font-weight: 900; text-shadow: 0 1px 0 #3a0a04, 0 0 6px #000, 0 0 2px #000; }

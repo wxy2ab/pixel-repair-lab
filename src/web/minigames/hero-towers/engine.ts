@@ -23,11 +23,12 @@ import { BASKET, HARD_BLOW, poise, spoil, type Brewed } from './brewing'
 import { gradeOf, GRADES, seasonedDef } from './grades'
 import { openingGuard, troopHealth } from './reinforcements'
 import { vigorFor } from './strength'
+import { fleeing, outOfSight } from './rout'
 import { weariness, WEARY } from './weary'
 import { PAVISE_SHARE, RivalArts, type RivalEvent, type RivalState } from './rivalArts'
 import { TrickArts, type TrickEvent, type TrickHands, type TrickState } from './trickArts'
 import { RIVAL_FILES, type RivalKind } from './rivals'
-import { dispatch, lineup, patience, riposte, SCOUTING } from './rivalWaves'
+import { dispatch, lineup, patience, riposte, SCOUTING, slips, wingspan } from './rivalWaves'
 import { CASTLE_TIERS } from './castle'
 import { HEAD_START, mightOf, WAR_ORDERS } from './warOrders'
 import { WonderWorks, type Place, type WonderEvent, type WonderHands } from './wonderWorks'
@@ -165,6 +166,8 @@ export interface Unit {
 /** The HUD shows the specialization beyond the fourth storey as rank five.
  * Snapshot this on launch so upgrading or selling a tower cannot recolour an in-flight round. */
 function visualRank(tower?: Tower | null) { return tower?.spec ? 5 : tower?.level }
+/** What the picture shows of the tower behind an event: its kind, its rank and what it has specialised in. */
+const badge = (t: Tower) => t.spec ? { towerKind: t.kind, towerLevel: visualRank(t), spec: t.spec } : { towerKind: t.kind, towerLevel: visualRank(t) }
 
 export interface Tower {
   id: number; pad: number; kind: TowerKind; x: number; z: number
@@ -279,13 +282,13 @@ export type GameEvent =
    * Without a target it found no weakness, and dropped its purse on the way out. */
   | { t: 'scout'; tower?: TowerKind; rival?: RivalKind; count?: number; share: number; wave: number; gold: number; x: number; z: number }
   | { t: 'castle'; level: number; x: number; z: number }
-  | { t: 'shot'; style: string; x: number; y: number; z: number; tx: number; ty: number; tz: number; color: string; towerKind?: TowerKind; towerLevel?: number }
-  | { t: 'impact'; style: string; x: number; z: number; r: number; color: string; towerKind?: TowerKind; towerLevel?: number }
-  | { t: 'chain'; pts: Xyz[]; color: string; towerKind?: TowerKind; towerLevel?: number }
+  | { t: 'shot'; style: string; x: number; y: number; z: number; tx: number; ty: number; tz: number; color: string; towerKind?: TowerKind; towerLevel?: number; spec?: string }
+  | { t: 'impact'; style: string; x: number; z: number; r: number; color: string; towerKind?: TowerKind; towerLevel?: number; spec?: string }
+  | { t: 'chain'; pts: Xyz[]; color: string; towerKind?: TowerKind; towerLevel?: number; spec?: string }
   | { t:'intercept'; mode:'fold'|'absorb'|'break'; x:number; z:number; sx:number; sz:number; r:number; outer:number }
-  | { t: 'pulse'; x: number; z: number; r: number; color: string; towerKind?: TowerKind; towerLevel?: number }
-  | { t: 'bind'; from: Xyz; to: Xyz[]; color: string; towerKind?: TowerKind; towerLevel?: number }
-  | { t: 'fx'; name: string; x: number; z: number; y?: number; r?: number; color?: string; towerKind?: TowerKind; towerLevel?: number }
+  | { t: 'pulse'; x: number; z: number; r: number; color: string; towerKind?: TowerKind; towerLevel?: number; spec?: string }
+  | { t: 'bind'; from: Xyz; to: Xyz[]; color: string; towerKind?: TowerKind; towerLevel?: number; spec?: string }
+  | { t: 'fx'; name: string; x: number; z: number; y?: number; r?: number; color?: string; towerKind?: TowerKind; towerLevel?: number; spec?: string }
   /** `from` is where the tower or the hero stands that did it. */
   | { t: 'kill'; x: number; y: number; z: number; boss: number; gold: number; kind: string; byHero?: boolean; towerKind?: TowerKind; towerLevel?: number; from?: { x: number; z: number } }
   | { t: 'hit'; x: number; y: number; z: number; crit: boolean; amount: number }
@@ -304,6 +307,9 @@ export type GameEvent =
   | { t: 'boss'; kind: string; tier: number }
   /** A boss runs out of breath. */
   | { t: 'weary'; kind: string; by: number }
+  /** The last boss is down and those left run for it; one of them is out of sight. */
+  | { t: 'rout'; count: number }
+  | { t: 'scatter'; kind: string; by: number; x: number; y: number; z: number }
   | { t: 'ability'; kind: AbilityShow; x: number; z: number; r: number; by?: number }
   | { t: 'spoil'; kind: Brewed; by: number; x: number; y: number; z: number }
   /** A transport flies over with paratroops, then each one comes down on its own spot. */
@@ -502,6 +508,11 @@ export class Engine {
   private maker: TowerKind | undefined
   /** Orders given so far, so that he takes his companies in turn. */
   private sorties = 0
+  /** Those of them that went to hawks or sappers, whom no soldier can hold. */
+  private wings = 0
+  /** The last boss has fallen to the defence, and the seconds since those left behind began to run, negative before. */
+  private leaderless = false
+  private routT = -1
   /** What this map alone has, from level 16 on; see wonders.ts. */
   readonly wonder: WonderWorks | null
   /** The skills only this hero has, and troops that step out of a marked circle. Null in battles saved before either existed. */
@@ -693,8 +704,11 @@ export class Engine {
     // He goes through the companies he could send, and takes the first this wave has room for.
     for (const rival of lineup(tower, this.level.endless ? 80 : this.n, next.armies ?? [], this.sorties)) {
       const wave: WaveDef = { ...next, groups: next.groups.map(g => ({ ...g })), armies: next.armies && [...next.armies] }
-      const count = dispatch(wave, rival, riposte(share, this.level.difficulty, rival, this.sorties))
+      const plan = riposte(share, this.level.difficulty, rival, this.sorties), loose = slips(rival)
+      if (loose && this.level.brisk) plan.most = wingspan(rival, this.maxLives, this.wings)
+      const count = dispatch(wave, rival, plan)
       if (!count) continue
+      if (loose) this.wings++
       // His own men never learned the host's drill.
       if (wave.host && !HOSTS[wave.host].rivals.includes(rival)) for (const g of wave.groups) if (g.kind === rival) g.host = undefined
       this.scoutedAt = number
@@ -1438,6 +1452,7 @@ export class Engine {
     }
     this.updateWaves(dt)
     this.updateCameo(dt)
+    if (this.leaderless) this.updateRout(dt)
     this.updateEnemies(dt)
     this.updateHero(dt)
     if (this.heroArts) { this.heroArts.tick(dt); this.evade!.tick(dt) }
@@ -1599,6 +1614,30 @@ export class Engine {
   /** Someone is about to stop it, and it gets past him all the same. */
   private passes(e: Enemy, over: Unit | null) { return (!!e.rival && this.arts.vault(e, over)) || (!!e.trick && this.tricks!.passes(e, over)) }
 
+  /** With nobody left to lead them and nobody else on the way, the rest lose heart. */
+  private updateRout(dt: number) {
+    if (this.routT < 0) {
+      if (this.phase !== 'play' || this.wave < this.waveCount || this.queue.length || this.cameo) return
+      const left = this.enemies.filter(e => !e.dead)
+      if (!left.length || left.some(e => e.def.boss)) return
+      this.routT = 0
+      this.emit({ t: 'rout', count: left.length })
+    }
+    this.routT += dt
+  }
+  /** Runs back the way it came. Towers still shoot at its back, soldiers let it go, and it counts as beaten all the same. */
+  private flee(e: Enemy, dt: number) {
+    this.releaseEnemy(e)
+    e.turnT = 1
+    if (e.stunT <= 0) e.dist = Math.max(0, e.dist - fleeing(e.def.speed) * dt)
+    e.moving = e.stunT <= 0
+    this.place(e)
+    if (e.dist > .3 && this.routT < outOfSight(e.id)) return
+    e.dead = true
+    this.reward(e, null, false)
+    this.emit({ t: 'scatter', kind: e.kind, by: e.id, x: e.x, y: e.y, z: e.z })
+  }
+
   private updateEnemies(dt: number) {
     if (this.tricks) this.tricks.flying = this.hero.dragonT > 0
     // Guards shield everyone around them; the strongest guard in reach counts.
@@ -1656,6 +1695,7 @@ export class Engine {
         this.maker = undefined
       }
       if (e.dead) continue
+      if (this.routT >= 0 && !e.def.boss) { this.flee(e, dt); continue }
       // A boss regrows its share of the health it was given; others scale with the level. Fire and poison keep wounds open.
       if (e.def.regen && e.burnT <= 0 && e.poisonT <= 0) {
         const regen = e.def.regen * (e.def.boss ? e.maxHp / e.def.hp : this.level.hpMul) * dt
@@ -2149,6 +2189,7 @@ export class Engine {
     e.hp = 0
     this.releaseEnemy(e)
     if (e.def.sham) { this.tricks!.burst(e); return }
+    if (e.def.boss === 3 && this.level.brisk) this.leaderless = true
     if (e.duel) this.duels.death(e)
     const pay = this.reward(e, tower, byHero), from = tower ?? (byHero ? this.hero.unit : null)
     this.emit({ t: 'kill', x: e.x, y: e.y, z: e.z, boss: e.def.boss ?? 0, gold: pay, kind: e.kind, byHero, towerKind: tower?.kind, from: from ? { x: from.x, z: from.z } : undefined })
@@ -3211,7 +3252,7 @@ export class Engine {
           const speed = s.style === 'arrow' ? 20 : 13
           this.launchHoming(s.style, tower, null, s, h.x, h.y, h.z, e, speed, roll() * (e === target ? 1 : s.secondaryMul ?? 1), s.type, element)
         }
-        this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: s.style, x: h.x, y: h.y, z: h.z, tx: target.x, ty: target.y, tz: target.z, color: s.style === 'element' ? ELEMENT_COLORS[element] : color })
+        this.emit({ t: 'shot', ...badge(tower), style: s.style, x: h.x, y: h.y, z: h.z, tx: target.x, ty: target.y, tz: target.z, color: s.style === 'element' ? ELEMENT_COLORS[element] : color })
         break
       }
       case 'cannon': case 'bomb': {
@@ -3223,7 +3264,7 @@ export class Engine {
         p.dur = dur
         p.target = target.id
         p.arc = s.style === 'cannon' ? 1.6 + d * .14 : 3 + d * .26
-        this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: s.style, x: h.x, y: h.y, z: h.z, tx: at.x, ty: 0, tz: at.z, color })
+        this.emit({ t: 'shot', ...badge(tower), style: s.style, x: h.x, y: h.y, z: h.z, tx: at.x, ty: 0, tz: at.z, color })
         break
       }
       case 'chain':
@@ -3243,7 +3284,7 @@ export class Engine {
           if (e === target || dist2(e.x, e.z, target.x, target.z) <= radius * radius) this.applyHit(tower, s, e, e === target ? dmg : dmg * .7, e !== target)
         }
         if (s.zoneOnHit) this.zoneOnHit(tower, s, target.x, target.z)
-        this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: 'flame', x: h.x, y: h.y - .3, z: h.z, tx: tp.x, ty: tp.y, tz: tp.z, color })
+        this.emit({ t: 'shot', ...badge(tower), style: 'flame', x: h.x, y: h.y - .3, z: h.z, tx: tp.x, ty: tp.y, tz: tp.z, color })
         break
       }
       case 'bind': {
@@ -3251,7 +3292,7 @@ export class Engine {
         // Chains are iron: a copper sentinel nearby draws them all to itself.
         const list = this.level.rivals ? [...new Set(near.map(e => this.arts.rod(e.x, e.z) ?? e))] : near
         for (const e of list) this.applyHit(tower, s, e, roll())
-        this.emit({ t: 'bind', towerKind: tower.kind, towerLevel: visualRank(tower), from: h, to: list.map(e => this.aimPoint(e)), color })
+        this.emit({ t: 'bind', ...badge(tower), from: h, to: list.map(e => this.aimPoint(e)), color })
         break
       }
       case 'rocket': {
@@ -3263,7 +3304,7 @@ export class Engine {
           if (this.tricks) e = this.tricks.magnet(e, 'rocket')
           this.launchHoming('rocket', tower, null, s, h.x + (i - (Math.min(list.length, s.targetsCount) - 1) / 2) * .3, h.y, h.z, e, 10.5, roll(), s.type, 0)
         })
-        this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: 'rocket', x: h.x, y: h.y, z: h.z, tx: target.x, ty: target.y, tz: target.z, color })
+        this.emit({ t: 'shot', ...badge(tower), style: 'rocket', x: h.x, y: h.y, z: h.z, tx: target.x, ty: target.y, tz: target.z, color })
         break
       }
       case 'bolt': {
@@ -3275,7 +3316,7 @@ export class Engine {
         p.dirZ = dz / d
         p.maxTravel = s.range + 1.5
         p.pierce = s.pierce
-        this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: 'bolt', x: h.x, y: h.y, z: h.z, tx: tp.x, ty: tp.y, tz: tp.z, color })
+        this.emit({ t: 'shot', ...badge(tower), style: 'bolt', x: h.x, y: h.y, z: h.z, tx: tp.x, ty: tp.y, tz: tp.z, color })
         break
       }
       default: break
@@ -3353,13 +3394,13 @@ export class Engine {
       const air = s.targets !== 'ground' && (tower.kind !== 'balloon' || this.classicTowers)
       current = this.nearestEnemy(c.x, c.z, 3.6, air, true, e => !hit.has(e.id))
     }
-    this.emit({ t: 'chain', towerKind: tower.kind, towerLevel: visualRank(tower), pts, color })
+    this.emit({ t: 'chain', ...badge(tower), pts, color })
   }
 
   private pulse(tower: Tower, s: TowerStats, dmg: number, color: string) {
     const radius = this.foldedRadius(tower.x,tower.z,tower.dimT > 0 ? s.range * tower.dimF : s.range)
     for (const e of this.enemies) if (!e.dead && !e.def.flying && dist2(e.x, e.z, tower.x, tower.z) <= radius * radius) this.applyHit(tower, s, e, dmg, true)
-    this.emit({ t: 'pulse', towerKind: tower.kind, towerLevel: visualRank(tower), x: tower.x, z: tower.z, r: radius, color })
+    this.emit({ t: 'pulse', ...badge(tower), x: tower.x, z: tower.z, r: radius, color })
   }
 
   private zoneOnHit(tower: Tower, s: TowerStats, x: number, z: number) {
@@ -3390,7 +3431,7 @@ export class Engine {
         if (d < firstD) { first = e; firstD = d }
       }
     }
-    this.emit({ t: 'impact', towerKind: tower?.kind, towerLevel: p.towerLevel, style: secondary ? 'bomblet' : style, x, z, r, color: TOWERS[tower?.kind ?? 'cannon'].color })
+    this.emit({ t: 'impact', towerKind: tower?.kind, towerLevel: p.towerLevel, ...(tower?.spec && { spec: tower.spec }), style: secondary ? 'bomblet' : style, x, z, r, color: TOWERS[tower?.kind ?? 'cannon'].color })
     if (air && s.chains && tower) {
       const from = { x, y: .6, z }
       const next = this.nearestEnemy(x, z, 3.6, this.classicTowers, true, e => e !== first)
@@ -3502,7 +3543,7 @@ export class Engine {
         if (e === target || e.dead || !this.canHit(s, e)) continue
         if (dist2(e.x, e.z, x, z) <= radius * radius) this.applyHit(p.tower, s, e, p.dmg * .6, true)
       }
-      this.emit({ t: 'impact', towerKind: p.tower?.kind, towerLevel: p.towerLevel, style: p.style, x, z, r: radius, color: ELEMENT_COLORS[p.element] })
+      this.emit({ t: 'impact', towerKind: p.tower?.kind, towerLevel: p.towerLevel, ...(p.tower?.spec && { spec: p.tower.spec }), style: p.style, x, z, r: radius, color: ELEMENT_COLORS[p.element] })
     }
     if (p.style === 'element') {
       // Unspecialised elemental towers add a small rider for the element they fired.
@@ -3541,7 +3582,7 @@ export class Engine {
         const c = this.densest(tower, a.r, !!a.air, !a.air)
         if (!c) return false
         const x = c.x, z = c.z
-        this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x, z, r: a.r })
+        this.emit({ t: 'fx', ...badge(tower), name: a.fx, x, z, r: a.r })
         this.herald(x, z, a.r, .5)
         this.later(.5, () => {
           const radius = this.foldedRadius(x,z,a.r)
@@ -3556,7 +3597,7 @@ export class Engine {
             if (a.burn) this.burn(e, a.burn, 3, null, tower.kind)
           }
           if (this.tricks) this.tricks.sky = this.tricks.great = false
-          this.emit({ t: 'impact', towerKind: tower.kind, towerLevel: visualRank(tower), style: a.fx, x, z, r: radius, color: TOWERS[tower.kind].color })
+          this.emit({ t: 'impact', ...badge(tower), style: a.fx, x, z, r: radius, color: TOWERS[tower.kind].color })
         })
         return true
       }
@@ -3566,7 +3607,7 @@ export class Engine {
         const t = list.reduce((best, e) => (e.hp > best.hp ? e : best), list[0])
         if (a.execute && !t.def.boss) this.damage(t, t.hp + 1, 'true', tower, 0)
         else this.damage(t, a.dmg, a.type, tower, 0)
-        this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: t.x, z: t.z, y: t.y, r: 1.2 })
+        this.emit({ t: 'fx', ...badge(tower), name: a.fx, x: t.x, z: t.z, y: t.y, r: 1.2 })
         return true
       }
       case 'multiStrike': {
@@ -3579,7 +3620,7 @@ export class Engine {
           this.later(i * .12, () => {
             if (e.dead) return
             this.damage(e, a.dmg, a.type, tower, 0)
-            this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: e.x, z: e.z, y: e.y, r: 1 })
+            this.emit({ t: 'fx', ...badge(tower), name: a.fx, x: e.x, z: e.z, y: e.y, r: 1 })
           })
         }
         return true
@@ -3590,7 +3631,7 @@ export class Engine {
         if (!c) return false
         this.addZone(tower, c.x, c.z, a.r, a.dur, a.dps, a.type, a.slow, a.pull, air, a.fx)
         this.zones[this.zones.length - 1].limit = a.limit
-        this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: c.x, z: c.z, r: this.zones[this.zones.length - 1].r })
+        this.emit({ t: 'fx', ...badge(tower), name: a.fx, x: c.x, z: c.z, r: this.zones[this.zones.length - 1].r })
         return true
       }
       case 'line': {
@@ -3612,7 +3653,7 @@ export class Engine {
           if (a.stun) this.stun(e, a.stun * grip)
           if (a.burn) this.burn(e, a.burn, 3, null, tower.kind)
         }
-        pts.forEach((p, i) => { if (i % 2 === 0) this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: p.x, z: p.z, r: 1 }) })
+        pts.forEach((p, i) => { if (i % 2 === 0) this.emit({ t: 'fx', ...badge(tower), name: a.fx, x: p.x, z: p.z, r: 1 }) })
         return true
       }
       case 'nova': {
@@ -3626,16 +3667,16 @@ export class Engine {
           if (a.root) this.root(e, a.root * grip)
           if (a.stun) this.stun(e, a.stun * grip)
         }
-        this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: c.x, z: c.z, r: radius })
+        this.emit({ t: 'fx', ...badge(tower), name: a.fx, x: c.x, z: c.z, r: radius })
         return true
       }
       case 'teleport': {
         const list = this.inRange(tower, s.range, e => !e.def.boss).slice(0, a.count)
         if (!list.length) return false
         for (const e of list) {
-          this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: e.x, z: e.z, y: e.y, r: .9 })
+          this.emit({ t: 'fx', ...badge(tower), name: a.fx, x: e.x, z: e.z, y: e.y, r: .9 })
           this.pushBack(e, a.dist * this.hold(e, tower, 0, 0))
-          this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: a.fx, x: e.x, z: e.z, y: e.y, r: .9 })
+          this.emit({ t: 'fx', ...badge(tower), name: a.fx, x: e.x, z: e.z, y: e.y, r: .9 })
         }
         return true
       }
@@ -3659,7 +3700,7 @@ export class Engine {
         if (!this.first(tower)) return false
         tower.buffT = a.dur
         tower.buffSpeed = a.speed
-        this.emit({ t: 'fx', towerKind: tower.kind, towerLevel: visualRank(tower), name: 'overdrive', x: tower.x, z: tower.z, r: 1.2 })
+        this.emit({ t: 'fx', ...badge(tower), name: 'overdrive', x: tower.x, z: tower.z, r: 1.2 })
         return true
       }
       case 'chainOrb': {
@@ -3733,7 +3774,7 @@ export class Engine {
         if (!e.dead && m.stun) this.stun(e, m.stun)
       }
       m.tower.mines = Math.max(0, m.tower.mines - 1)
-      this.emit({ t: 'impact', towerKind: m.tower.kind, towerLevel: visualRank(m.tower), style: 'mine', x: m.x, z: m.z, r: radius, color: '#ffb347' })
+      this.emit({ t: 'impact', ...badge(m.tower), style: 'mine', x: m.x, z: m.z, r: radius, color: '#ffb347' })
     }
     if (this.mines.some(m => m.dmg < 0)) this.mines = this.mines.filter(m => m.dmg > 0)
   }
@@ -4331,7 +4372,7 @@ export class Engine {
           ? this.enemies.filter(e => !e.dead && !this.unseen(e, r.x, r.z) && dist2(e.x, e.z, r.x, r.z) <= reach * reach).sort((a, b) => dist2(a.x, a.z, r.x, r.z) - dist2(b.x, b.z, r.x, r.z)).slice(0, stats.volley)
           : [target]
         for (const e of list) this.launchHoming('rider', tower, null, s, r.x, 1.25, r.z, e, 19, this.roll(s.dmg) * (e === list[0] ? 1 : s.secondaryMul ?? 1), s.type, 0)
-        this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: 'rider', x: r.x, y: 1.25, z: r.z, tx: target.x, ty: target.y, tz: target.z, color: TOWERS[tower.kind].color })
+        this.emit({ t: 'shot', ...badge(tower), style: 'rider', x: r.x, y: 1.25, z: r.z, tx: target.x, ty: target.y, tz: target.z, color: TOWERS[tower.kind].color })
       }
     } else step = -1
     r.dist = Math.min(path.length - 5, r.dist + step * stats.speed * (step > 0 ? .8 : 1) * dt)
@@ -4346,7 +4387,7 @@ export class Engine {
     p.target = victim
     p.dur = .55
     p.arc = 0
-    this.emit({ t: 'shot', towerKind: tower.kind, towerLevel: visualRank(tower), style: 'balloon', x: b.x, y: b.y - .5, z: b.z, tx: at.x, ty: 0, tz: at.z, color: TOWERS[tower.kind].color })
+    this.emit({ t: 'shot', ...badge(tower), style: 'balloon', x: b.x, y: b.y - .5, z: b.z, tx: at.x, ty: 0, tz: at.z, color: TOWERS[tower.kind].color })
   }
 
   private cleanup() {

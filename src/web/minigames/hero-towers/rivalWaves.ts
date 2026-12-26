@@ -124,10 +124,10 @@ function relieveMany(wave: WaveDef, hosts: SpawnGroup[], kind: RivalKind, count:
 /** How many of a kind this share of a wave's strength is worth, at most `crowd` times as many as in a company. */
 const headcount = (wave: WaveDef, kind: RivalKind, share: number, crowd: number) =>
   Math.min(Math.round(MOST[kind][0] * crowd), Math.max(kind === 'swordsaint' ? 1 : 0, Math.round(strength(wave) * share / RIVAL_THREAT[kind])))
-/** Sends this share of a wave's strength in as rivals instead. Returns how many came. */
-export function enlist(wave: WaveDef, kind: RivalKind, share: number, crowd = 1): number {
+/** Sends this share of a wave's strength in as rivals instead, never more than `most` of them. Returns how many came. */
+export function enlist(wave: WaveDef, kind: RivalKind, share: number, crowd = 1, most = Infinity): number {
   const each = RIVAL_THREAT[kind], air = !!ENEMIES[kind].flying
-  let left = headcount(wave, kind, share, crowd), sent = 0
+  let left = Math.min(most, headcount(wave, kind, share, crowd)), sent = 0
   // Kites relieve the wing first. Where there is none, runners leave their places to them.
   for (const flyers of air ? [true, false] : [false]) {
     const hosts = wave.groups.filter(g => spare(g, flyers) && (leads(wave, kind) || !leads(wave, g.kind))).sort((a, b) => Number(isTiny(a.kind)) - Number(isTiny(b.kind)) || squadThreat(b) - squadThreat(a))
@@ -158,9 +158,9 @@ export function enlist(wave: WaveDef, kind: RivalKind, share: number, crowd = 1)
 }
 /** The same on the strategist's direct orders, who gets the numbers he asked for: where ordinary troops cannot spare enough
  * places drilled blocks give up ranks too, and his reserves come on top. */
-export function dispatch(wave: WaveDef, kind: RivalKind, { part, crowd, reserves }: Riposte): number {
-  const want = Math.max(1, headcount(wave, kind, part, crowd)), before = strength(wave)
-  let sent = enlist(wave, kind, part, crowd)
+export function dispatch(wave: WaveDef, kind: RivalKind, { part, crowd, reserves, most = Infinity }: Riposte): number {
+  const want = Math.min(most, Math.max(1, headcount(wave, kind, part, crowd))), before = strength(wave)
+  let sent = enlist(wave, kind, part, crowd, most)
   if (sent < want) {
     const blocks = wave.groups.filter(g => !g.drop && !ENEMIES[g.kind].boss && !isRival(g.kind) && !OFFICERS.has(g.kind) && roleOf(g.kind) !== 'escort')
     if (blocks.length) sent += relieveMany(wave, blocks.sort((a, b) => squadThreat(b) - squadThreat(a)), kind, want - sent)
@@ -168,7 +168,7 @@ export function dispatch(wave: WaveDef, kind: RivalKind, { part, crowd, reserves
   if (!sent) return 0
   if (!wave.armies?.includes(kind)) wave.armies = [...wave.armies ?? [], kind]
   // Where nobody could be sent home, fewer reserves come.
-  const more = Math.min(Math.round(want * (1 + reserves)) - sent, Math.floor((before * SCOUTING.flood - strength(wave)) / RIVAL_THREAT[kind]))
+  const more = Math.min(Math.min(most, Math.round(want * (1 + reserves))) - sent, Math.floor((before * SCOUTING.flood - strength(wave)) / RIVAL_THREAT[kind]))
   if (more > 0) {
     // Those of the same kind who march in this wave anyway take their share of them in, so the reserves are spread over everybody.
     const there = wave.groups.reduce((n, g) => n + (g.kind === kind ? g.count : 0), 0)
@@ -232,6 +232,11 @@ export const SCOUTING = {
   /** Part of his full strength in the first order by road and by air, and what every further round adds. The first wing
    * wounds a defence that cannot reach it, so there is time to mend before the next. */
   probe: .55, step: .25,
+  /** What his first order of hawks or of sappers may cost at most, and what every later one may, as a share of the castle's lives. Few
+   * towers reach the sky, no soldier stops a sapper who digs, and whom the towers miss is in the castle: late in the campaign a first
+   * order at full numbers took a whole castle that had stood untouched. Sappers have to come up for air half of the way, so later on
+   * there are twice as many of them. */
+  talons: [.4, .8], picks: [.4, 1.6],
   /** Share of a wave he sends by road and by air: against a kind that only just stands out, and on top against one that is all there is. */
   road: [.24, .46], wing: [.12, .58],
   /** Gold in towers before there is anything to look at. */
@@ -242,7 +247,7 @@ export const lean = (share: number) => Math.max(0, Math.min(1, (share - SCOUTING
 /** The part of the next wave that goes to the tower's nemesis, how many times a company's numbers that may be, and how
  * many he adds from his reserves. A mixed defence meets a detachment. One kind of tower alone smells of victory: he sends
  * an army of those it can do least about, and more of them than he takes out of the wave. */
-export interface Riposte { part: number; crowd: number; reserves: number }
+export interface Riposte { part: number; crowd: number; reserves: number; most?: number }
 export const riposte = (share: number, difficulty: Difficulty, rival: RivalKind, sorties: number): Riposte => {
   const over = lean(share), air = !!ENEMIES[rival].flying
   // First he feels his way, then he strikes. And a wing decides more than the same strength on the road.
@@ -250,6 +255,11 @@ export const riposte = (share: number, difficulty: Difficulty, rival: RivalKind,
   const [mild, more] = air ? SCOUTING.wing : SCOUTING.road
   return { part: (mild + more * over) * force, crowd: 1 + 3 * over, reserves: SCOUTING.reserves * (air ? .5 : 1) * over * force }
 }
+/** Those no soldier can hold: they fly over him, or dig under his feet. */
+export const slips = (rival: RivalKind) => !!ENEMIES[rival].flying || ENEMIES[rival].art!.kind === 'burrow'
+/** How many of them he sends against a castle with so many lives, after `wings` such orders before. */
+export const wingspan = (rival: RivalKind, lives: number, wings: number) =>
+  Math.max(3, Math.round(lives * (ENEMIES[rival].flying ? SCOUTING.talons : SCOUTING.picks)[Math.min(1, wings)] / ENEMIES[rival].lives))
 /** Brings up the reserves behind all of a kind in this wave: `more` for each of them, in the same time, so they walk side by side
  * where one file would be too tight. A wing keeps its distance instead, or one blast would have them all. */
 function reinforce(wave: WaveDef, kind: RivalKind, more: number) {

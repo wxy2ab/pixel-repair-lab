@@ -14,17 +14,19 @@ import { ASCEND_SECONDS } from './bossDuels'
 import { Batch, JointBatch, type Pose } from './batches'
 import { bossBody, chisel, crestAt, extentOf, FACET, WING_MOUNT, type BossBody } from './bosslook'
 import { blowOf, burstsOf, deathStyle, deathStyleOf, Fallen, NO_BLOW, type Blow } from './fallen'
+import { Fields, RISES } from './fields'
 import { Effects } from './fx'
 import { CastleDress, castleLook } from './castleSkins'
 import { CastleWorks } from './castleWorks'
 import { HeroArtsView } from './heroArtsView'
 import type { ArtEvent } from './heroArts'
-import { cycleOf, disposeGaits, gaitMaterial, gaitOf, lordMaterial, type GaitKind } from './gait'
+import { cycleOf, disposeGaits, gaitMaterial, gaitOf, lordMaterial, strideOf, type GaitKind } from './gait'
 import { COMES_OUT, Gates } from './gates'
 import { heroGrowthStage, growthModel } from './heroGrowth'
 import { towerShotScale } from './towerPower'
 import { HERO_SKILLS } from './hero'
 import { laid } from './laid'
+import { coatOf, grownMen, roofOf } from './livery'
 import { distanceToPaths, PAD_RADIUS, ROAD_HALF } from './maps'
 import { fallbackGeometry, ModelLibrary, type Shapes } from './models'
 import { BossEntrance, Footprints, HeroStride } from './motion'
@@ -35,8 +37,10 @@ import { RoadView } from './roadview'
 import { RivalVfx } from './rivalVfx'
 import type { RivalEvent } from './rivalArts'
 import { ScoutCrow } from './scoutCrow'
-import { BIOMES, moodLook, SceneryView, type Look, type Palette } from './scenery3d'
+import { BIOMES, moodLook, SceneryView, type DecorSlot, type Look, type Palette } from './scenery3d'
 import { skinShapes, TOWER_MODEL } from './skins'
+import type { TetherKind } from './tethers'
+import { toneOf } from './tones'
 import { TowerLife } from './towerlife'
 import { mixSize, rankOf, TOWER_RANKS, towerSize, type Size } from './towerSize'
 import { TOWERS } from './towers'
@@ -141,6 +145,8 @@ interface LastEnemy {
   overY: number; overZ: number
   /** Footfalls counted so far. */
   beats?: number
+  /** What the binding tower has thrown round it. */
+  bound?: { kind: TetherKind; tint: THREE.Color }
   wake?: string
   /** Seconds into its reaction to a hit, what kind, and the engine's hit clocks when last looked at. */
   react: number; how: Reaction; hurt: number; resist: number
@@ -154,10 +160,10 @@ interface LastEnemy {
 /** A hit makes light bodies hop back and heavy ones stagger; armour, magic resistance and shields turn it away. */
 type Reaction = 'flinch' | 'brace' | 'parry'
 interface LastUnit {
-  model: string; x: number; z: number; heading: number; scale: number; tint?: string
+  model: string; x: number; z: number; heading: number; scale: number; tint?: string; coat?: string
   walk: number; amp: number; face: number; hp: number; react: number; how: Reaction
 }
-interface UnitGhost { model: string; x: number; z: number; heading: number; scale: number; tint?: string; t: number }
+interface UnitGhost { model: string; x: number; z: number; heading: number; scale: number; tint?: string; coat?: string; t: number }
 
 export class HeroTowersRenderer implements BattleView {
   readonly renderer: THREE.WebGLRenderer
@@ -208,7 +214,7 @@ export class HeroTowersRenderer implements BattleView {
   private shields: Batch
   private projectileBatches = new Map<string, Batch>()
   private mineBatch: Batch
-  private zones: THREE.Mesh[] = []
+  private readonly fields = new Fields()
   private fallen: Fallen
   private lastEnemies = new Map<number, LastEnemy>()
   /** Kills reported this frame, so the enemies that vanish with them fall the way their body falls. */
@@ -228,7 +234,7 @@ export class HeroTowersRenderer implements BattleView {
   private simTime: number
   private simStep = 0
   private entrance = new BossEntrance()
-  private prevProjectile = new Map<number, { at: THREE.Vector3; style: Projectile['style']; element: number; motion: Projectile['motion']; lead?: THREE.Vector3; pierced?: number; skin?:Reward; level?:number; splash?:boolean; rise?: number }>()
+  private prevProjectile = new Map<number, { at: THREE.Vector3; style: Projectile['style']; element: number; motion: Projectile['motion']; lead?: THREE.Vector3; pierced?: number; skin?:Reward; level?:number; splash?:boolean; rise?: number; tone?: string }>()
   private rangeRing: THREE.Mesh
   private rangeDisc: THREE.Mesh
   private padRing: THREE.Mesh
@@ -263,7 +269,7 @@ export class HeroTowersRenderer implements BattleView {
   private arts: HeroArtsView
   private crow: ScoutCrow
   private caveViews: { group: THREE.Group; seal: THREE.Group | null; shake: number }[] = []
-  private decorSlots: { meshes: THREE.InstancedMesh[]; k: number; x: number; z: number; rot: number; scale: number }[] = []
+  private decorSlots: DecorSlot[] = []
   private scenery: SceneryView
   private ambience: Ambience
   private look: Look
@@ -360,7 +366,7 @@ export class HeroTowersRenderer implements BattleView {
       }
     }
     this.tracks = new Footprints(map.biome)
-    this.dynamic.add(this.tracks.mesh)
+    this.dynamic.add(this.tracks.mesh, this.fields.mesh)
     this.buildRoads(palette, roads)
     this.castle = this.buildCastle()
     this.castleWorks = new CastleWorks(this.castle, map.scene.castle.style, engine.castleLevel, this.solid,
@@ -457,6 +463,7 @@ export class HeroTowersRenderer implements BattleView {
     const out: THREE.Mesh[] = []
     if (g.solid) out.push(new THREE.Mesh(g.solid, material ?? this.solid))
     if (g.glow) out.push(new THREE.Mesh(g.glow, this.glow))
+    for (const m of out) m.name = joint
     return out
   }
   private staticModel(model: string, color: string, kind: 'tower' | 'unit' | 'flyer' | 'prop'): THREE.Group {
@@ -794,7 +801,7 @@ export class HeroTowersRenderer implements BattleView {
   }
 
   /** The two shared materials, moving this model's legs. */
-  private walking(model: string, boss = false) { return [gaitMaterial(boss ? this.bossSolid : this.solid, model), gaitMaterial(this.glow, model)] }
+  private walking(model: string, tier = 0) { return [gaitMaterial(tier > 1 ? this.bossSolid : this.solid, model, undefined, tier), gaitMaterial(this.glow, model, undefined, tier)] }
   /** A soft oval on the ground the size of the model's body, turned the way it faces. */
   private bodies = new Map<string, BossBody>()
   /** The drawn body of a boss; null for everything else. */
@@ -821,6 +828,17 @@ export class HeroTowersRenderer implements BattleView {
       if (d < bestD) { best = l; bestD = d }
     }
     return best
+  }
+  /** A coil round whoever stands at (x, z), or round everyone within `r` of it. It stays while the engine holds him. */
+  private holdFast(x: number, z: number, kind: TetherKind, tint: string, r = 0) {
+    const bound = { kind, tint: new THREE.Color(tint) }
+    let best: LastEnemy | null = null, bestD = .5
+    for (const l of this.lastEnemies.values()) {
+      const d = Math.hypot(l.px - x, l.pz - z)
+      if (r && d < r) l.bound = bound
+      else if (!r && d < bestD) { best = l; bestD = d }
+    }
+    if (best) best.bound = bound
   }
   /** Where a shot from (fromX, fromZ) strikes a boss: on the side of its chest that faces the shooter. */
   private strikeOn(l: LastEnemy, fromX: number, fromZ: number, out: THREE.Vector3) {
@@ -871,14 +889,14 @@ export class HeroTowersRenderer implements BattleView {
     if (flyer) {
       const trunk = this.lib.get(model, 'body')
       const geos = trunk.solid || trunk.glow ? [cut(trunk.solid), trunk.glow] : [fallbackGeometry('flyer', '#7a5a8a'), null]
-      batch = new JointBatch(geos, this.walking(model, !!body && body.tier > 1), this.dynamic, room, true)
+      batch = new JointBatch(geos, this.walking(model, body?.tier), this.dynamic, room, true)
       this.enemyBatches.set(name, batch)
       this.addWings(name, model, [this.solidDouble, this.glow], room, cut)
       return batch
     }
     const g = this.trunk(model)
     const geos = g.solid || g.glow ? [cut(g.solid), g.glow] : [fallbackGeometry('unit', '#b0574a'), null]
-    batch = new JointBatch(geos, this.walking(model, !!body && body.tier > 1), this.dynamic, room, true)
+    batch = new JointBatch(geos, this.walking(model, body?.tier), this.dynamic, room, true)
     this.enemyBatches.set(name, batch)
     return batch
   }
@@ -923,11 +941,11 @@ export class HeroTowersRenderer implements BattleView {
   }
   private chiselled: THREE.BufferGeometry[] = []
   /** Animals made of two pieces walk with the trunk, and the head rides along on the neck. */
-  private unitBatch(model: string, joint = 'root', walks = true): JointBatch {
-    const name = joint === 'root' ? model : model + ':' + joint
+  private unitBatch(model: string, joint = 'root', walks = true, coat?: string): JointBatch {
+    const name = (joint === 'root' ? model : model + ':' + joint) + (coat ? '@' + coat : '')
     let batch = this.unitBatches.get(name)
     if (!batch) {
-      const g = this.lib.get(model, joint)
+      const g = this.lib.get(model, joint, coat)
       const geos = g.solid || g.glow ? [g.solid, g.glow] : [fallbackGeometry('unit', '#5b8def'), null]
       batch = new JointBatch(geos, walks ? this.walking(model) : [this.solid, this.glow], this.dynamic, 12, walks)
       this.unitBatches.set(name, batch)
@@ -1036,6 +1054,13 @@ export class HeroTowersRenderer implements BattleView {
     view.master.forEach(o => { o.visible = !!t.spec })
     const spec = t.spec ? TOWERS[t.kind].specs.find(s => s.id === t.spec) : null
     view.trim.color.set(spec?.color ?? TOWERS[t.kind].color)
+    // Its roof, cloth, leaves or fire take the colour too. A skin has changed those colours already and stays as it is.
+    const roof = roofOf(t.kind, t.spec), model = TOWER_MODEL[t.kind]
+    if (view.spec !== t.spec) view.body.traverse(o => {
+      if (!(o instanceof THREE.Mesh) || !this.lib.has(model, o.name)) return
+      const plain = this.lib.get(model, o.name), painted = this.lib.get(model, o.name, roof)
+      o.geometry = (o.material === this.glow ? painted.glow ?? plain.glow : painted.solid ?? plain.solid) ?? o.geometry
+    })
     if (view.level) { view.bounce = 1; view.from = view.size; view.grown = 0 }
     view.level = t.level
     view.spec = t.spec
@@ -1278,9 +1303,12 @@ export class HeroTowersRenderer implements BattleView {
     // Whoever fell to a great blow flies away from it.
     const bursts = events.some(ev => ev.t === 'kill') ? burstsOf(events, this.engine.hero.unit) : []
     for (const raw of events) {
-      const ev = raw.t === 'shot' && raw.towerKind ? this.muzzle(raw) : raw.t === 'bind' && raw.towerKind ? { ...raw, from: this.muzzle(raw.from) }
+      let ev = raw.t === 'shot' && raw.towerKind ? this.muzzle(raw) : raw.t === 'bind' && raw.towerKind ? { ...raw, from: this.muzzle(raw.from) }
         : raw.t === 'chain' && raw.towerKind ? { ...raw, pts: raw.pts.map((p, i) => (i ? p : this.muzzle(p))) } : raw
       const turret = 'towerKind' in ev ? arms?.tower(ev.towerKind) : undefined
+      // A specialised tower fights in its own colour, unless the player has given it a skin. Elements keep theirs.
+      const tone = !turret && 'spec' in ev && ev.towerKind !== 'elemental' ? toneOf(ev.towerKind, ev.spec) : undefined
+      if (tone && (ev.t === 'shot' || ev.t === 'impact' || ev.t === 'chain' || ev.t === 'pulse' || ev.t === 'bind')) ev = { ...ev, color: tone }
       if ('towerLevel' in ev && ev.towerLevel && ev.towerLevel > 1) vfx.power.event(ev,ev.towerLevel,turret)
       switch (ev.t) {
         case 'duel':
@@ -1351,7 +1379,7 @@ export class HeroTowersRenderer implements BattleView {
           if (skin) arms!.fire(skin,ev,Math.atan2(ev.tx-ev.x,ev.tz-ev.z))
           if (ev.style === 'cannon') vfx.muzzle(ev, { x: ev.tx, y: ev.ty, z: ev.tz }, 1.15)
           else if (ev.style === 'bomb') vfx.muzzle(ev, { x: ev.tx, y: ev.ty + 4, z: ev.tz }, 1)
-          else if (ev.style === 'flame') vfx.jet(ev, this.onBody({ x: ev.tx, y: ev.ty, z: ev.tz }, ev.x, ev.z),18,skin)
+          else if (ev.style === 'flame') vfx.jet(ev, this.onBody({ x: ev.tx, y: ev.ty, z: ev.tz }, ev.x, ev.z), 18, skin, tone)
           else if (ev.style === 'magic' || ev.style === 'element') vfx.spell(ev.x, ev.y, ev.z, ev.style === 'element' ? ev.color : skin?.colors[0] ?? ev.color, .75)
           else if (ev.style === 'rocket') vfx.muzzle(ev, { x: ev.tx, y: ev.ty + 2, z: ev.tz }, .85)
           else if (ev.style === 'bolt') vfx.strike(ev.x, ev.y, ev.z, ev.tx, ev.tz, 6, '#d6e8ff')
@@ -1408,7 +1436,7 @@ export class HeroTowersRenderer implements BattleView {
             arms!.fire(skin,pts[0],Math.atan2(pts[1].x-pts[0].x,pts[1].z-pts[0].z))
             for (const p of pts.slice(1,4)) arms!.impact(skin,p.x,p.y,p.z)
           }
-          fx.bolt(pts, ev.towerKind === 'elemental' ? ev.color : skin?.colors[0] ?? ev.color, .32, .24)
+          fx.bolt(pts, ev.towerKind === 'elemental' ? ev.color : skin?.colors[0] ?? ev.color, .32, .3, 1 + .1 * ((ev.towerLevel ?? 1) - 1) + (ev.spec === 'thunderlord' ? .25 : 0))
           vfx.glow(pts[0].x, pts[0].y, pts[0].z, 1.5, ev.color)
           for (let i = 1; i < pts.length; i++) {
             vfx.glow(pts[i].x, pts[i].y, pts[i].z, 1.3, ev.color)
@@ -1428,14 +1456,29 @@ export class HeroTowersRenderer implements BattleView {
           for (const p of ev.to) {
             const boss = this.bossAt(p.x, p.z)
             if (turret) arms!.impact(turret,p.x,p.y,p.z)
-            fx.bolt([ev.from, this.onBody(p, ev.from.x, ev.from.z)], turret?.colors[1] ?? ev.color, .12, .32)
-            fx.sprite('roots', boss?.x ?? p.x, 0, boss?.z ?? p.z, boss?.body ? 1.6 + boss.body.tier : 1.3, { speed: 1.4 })
-            vfx.rise(boss?.x ?? p.x, boss?.z ?? p.z, .5, ev.color, 3)
+            const x = boss?.x ?? p.x, z = boss?.z ?? p.z, wide = boss?.body ? 1.6 + boss.body.tier : 1.3, at = this.onBody(p, ev.from.x, ev.from.z)
+            if (ev.spec === 'gravity') {
+              // Nothing is thrown: a thread of dark light, and the air round the victim falls inward.
+              fx.bolt([ev.from, at], turret?.colors[1] ?? ev.color, .08, .34, .9)
+              fx.ring(x, z, wide * 1.3, wide * .25, ev.color, .42, .9)
+              fx.ring(x, z, wide * .85, wide * .1, '#d9ccff', .34, .7)
+            } else if (ev.spec === 'thorns') {
+              fx.tethers.cast('briar', ev.from, at, turret?.colors[1] ?? '#ffffff')
+              fx.sprite('roots', x, 0, z, wide, { speed: 1.4 })
+              this.holdFast(x, z, 'briar', turret?.colors[1] ?? '#ffffff')
+            } else {
+              const iron = turret?.colors[1] ?? (ev.spec ? '#c3cad6' : '#a9c2b7')
+              fx.tethers.cast('chain', ev.from, at, iron, ev.spec ? 1.35 : 1.1)
+              this.holdFast(x, z, 'chain', iron)
+              fx.ring(x, z, wide * .8, wide * .42, turret?.colors[1] ?? '#cfe0da', .4, .8)
+            }
+            vfx.rise(x, z, .5, ev.color, 3)
           }
           break
         case 'fx':
           if (turret) arms!.cast(turret,ev.x,ev.z,ev.r ?? 1.3,0,ev.y)
           this.namedFx(ev.name, ev.x, ev.y ?? 0, ev.z, ev.r ?? 1, ev.color)
+          if (ev.name === 'roots' && ev.towerKind === 'binding') this.holdFast(ev.x, ev.z, 'briar', turret?.colors[1] ?? '#ffffff', ev.r ?? 1)
           break
         case 'kill': {
           const killed = ENEMIES[ev.kind]
@@ -1464,6 +1507,11 @@ export class HeroTowersRenderer implements BattleView {
             fx.text(ev.amount + '!', p.x, p.y, p.z, 'ht-crit', .7)
             vfx.play('ray', { position: [p.x,p.y,p.z], count: 4, scale:.68, colorStart:'#fff6c7', colorEnd:'#ff871c' })
           }
+          break
+        case 'scatter':
+          // He is gone between the trees; the dust of his heels is all there is to see.
+          if (ev.y < 1) vfx.skirt(ev.x, ev.z, .55, 5)
+          else vfx.play('mote', { position: [ev.x, ev.y, ev.z], count: 3 })
           break
         case 'leak':
           this.castleHit = .5
@@ -2198,7 +2246,7 @@ export class HeroTowersRenderer implements BattleView {
       case 'darkblast': fx.sprite('darkblast', x, .3, z, r * 2); fx.ring(x, z, .3, r, '#a66bff', .6); vfx.spell(x, .9, z, '#a24dff', 1 + r * .4); break
       case 'lightning': {
         // A bolt out of the sky, with the ground lit and stones thrown where it strikes.
-        fx.bolt([{ x: x + 1.2, y: 11, z: z - 1.5 }, { x, y: .2, z }], '#8fd6ff', .7, .22)
+        fx.bolt([{ x: x + 1.2, y: 11, z: z - 1.5 }, { x, y: .2, z }], '#8fd6ff', .7, .3, 1.6)
         fx.sprite('thunder', x, y + .5, z, 1.6)
         vfx.glow(x, .9, z, 3.4, '#7fd0ff', .2)
         vfx.play('ray', { position: [x, .4, z], count: 12, colorStart: ['#ffffff', '#a6e2ff'], colorEnd: '#3f9ce0' })
@@ -2486,7 +2534,7 @@ export class HeroTowersRenderer implements BattleView {
       // What its trick makes of it. One that is still coming down to the road flies for the eye.
       const dress = body ? null : this.tricks.dress(en, scale, downed), figure = dress?.joint ?? ''
       const flyer = !!def.flying || downed || !!dress?.winged
-      const gait = gaitOf(figure ? model + ':' + figure : model)
+      const gait = gaitOf(figure ? model + ':' + figure : model, body?.tier)
       let last = this.lastEnemies.get(en.id)
       if (!last) {
         last = {
@@ -2500,7 +2548,7 @@ export class HeroTowersRenderer implements BattleView {
       // Steps follow the ground covered, so feet hold it whatever slows or hastens the unit. Drilled troops all count from the
       // start of the road: everyone in a rank puts the same foot down.
       const drilled = def.traits.includes('formation')
-      const cycle = cycleOf(gait, scale, def.speed)
+      const { cycle, reach } = strideOf(gait, scale, def.speed, body?.tier)
       const distance = Math.hypot(en.x - last.px, en.z - last.pz)
       const moved = Math.min(.75, distance)
       const oldWalk = last.walk
@@ -2547,7 +2595,8 @@ export class HeroTowersRenderer implements BattleView {
         lean += (cast.kind === 'focus' ? .21 : -.24) * charge
         shoulders += .28 * Math.sin(charge * Math.PI)
       }
-      const step = Math.sin(last.walk), amp = last.amp
+      // A lord's joints are set for one stride. Half of it would look lame, so he keeps more of the swing.
+      const step = Math.sin(last.walk), amp = last.amp * (lord ? Math.max(.75, reach) : reach)
       const lunge = strike * (body ? .35 : .18 * ENEMY_LOOK) - (last.how === 'flinch' ? jolt * .13 * weight : 0)
       const rival = en.rival, guise = rival ? this.rivals.guise(en) : null
       let y = 0, pitch = 0, roll = 0, along = lunge, across = 0
@@ -2698,6 +2747,13 @@ export class HeroTowersRenderer implements BattleView {
           const shieldSize = tall * (.47 + .29 * en.reserve / (en.maxHp*def.absorb.capacity))
           _m.compose(_v.set(x,y+tall*.5,z),_q.identity(),_s.setScalar(shieldSize))
           this.shields.push(_m,_c.set('#ffad3e'))
+        }
+      }
+      if (last.bound) {
+        if (en.rootT <= 0 && en.stunT <= 0) last.bound = undefined
+        else {
+          const foot = this.footprints.get(figureName(lord ?? model, dress?.joint ?? '', false)) ?? [.8, .8]
+          this.fx.tethers.wrap(last.bound.kind, x, y, z, Math.max(.3, Math.min(foot[0], foot[1]) * size * .56), tall, en.id, last.bound.tint)
         }
       }
       if (def.guard && (!e.level.tactics || en.stunT <= 0)) {
@@ -2885,7 +2941,7 @@ export class HeroTowersRenderer implements BattleView {
     this.fx.vfx.skirt(fx, fz, (.9 + b.tier * .5) * light, Math.round((4 + b.tier * 2) * light))
     if (b.tier > 2 && light === 1) this.fx.vfx.play('rock', { position: [fx, .15, fz], count: 4, scale: .8 })
     this.fx.ring(fx, fz, .3, (1 + b.tier * .5) * light, '#c9b691', .4, .45 * light)
-    this.shake((b.tier > 2 ? .17 : .13) * light)
+    this.shake((b.tier > 2 ? .09 : .06) * light)
   }
 
   private chutes: JointBatch | null = null
@@ -2954,8 +3010,10 @@ export class HeroTowersRenderer implements BattleView {
       // Some have changed sides and look as they always did.
       const foe = u.guise ? ENEMIES[u.guise] : undefined
       const model = foe ? foe.model : u.model === 'hero' ? 'footman' : u.model
-      const scale = foe ? this.scaleOf(foe) : u.scale * UNIT_LOOK
+      const home = !foe && u.tower >= 0 ? this.engine.towerById(u.tower) : null
+      const scale = foe ? this.scaleOf(foe) : u.scale * UNIT_LOOK * (home ? grownMen(home.level, home.spec) : 1)
       const last = this.unitStep(u.id, model, u.x, u.z, u.heading, scale, u.moving, dt)
+      last.coat = home ? coatOf(home.kind, home.spec) : undefined
       // Wounded: a soldier takes the blow on the shield as often as it staggers.
       if (last.react > .3 && u.hp < last.hp - .5) { last.react = 0; last.how = Math.random() < .5 ? 'parry' : 'flinch' }
       last.hp = u.hp
@@ -2964,14 +3022,14 @@ export class HeroTowersRenderer implements BattleView {
       const jolt = last.react < .26 ? Math.sin(last.react / .26 * Math.PI) : 0
       _pose[2] = -strike * .8 * side + jolt * (last.how === 'parry' ? .6 : .2) * side
       _pose[3] = strike * .28 - (last.how === 'flinch' ? jolt * .4 : -jolt * .12)
-      _c.set(u.tint ?? '#ffffff')
+      _c.set(last.coat ? '#ffffff' : u.tint ?? '#ffffff')
       if (u.stunT > 0) _c.multiply(STATUS.stun)
       if (u.lifeT !== Infinity && u.lifeT < 2) _c.multiplyScalar(.6 + .4 * Math.abs(Math.sin(this.time * 10)))
       const lift = foe ? (this.arts.rise(u.id) - 1) * this.tallOf(foe) : model === 'angel' ? .35 + Math.sin(this.time * 3 + u.id) * .08 : 0
       this.drawWalker(last, u.x, u.z, scale, (strike * .16 - (last.how === 'flinch' ? jolt * .08 : 0)) * UNIT_LOOK, lift, dt)
       if (foe) this.arts.halo(u.x, lift + this.tallOf(foe) + .38, u.z, u.tint ?? '#ffe9a6')
       this.shadeUnder(model, u.x, u.z, last.face, scale)
-      last.tint = u.tint
+      last.tint = last.coat ? undefined : u.tint
     }
     this.arts.endAllies()
     this.arts.herd((beast, x, y, z, heading, scale, pose) => {
@@ -2987,9 +3045,11 @@ export class HeroTowersRenderer implements BattleView {
     for (const r of this.engine.runners) {
       seen.add(r.id)
       const rat = r.model === 'bombrat'
-      const scale = (rat ? 1.25 : .95) * (.4 + .6 * Math.min(1, r.age * 3))
+      const home = this.engine.towerById(r.tower)
+      const scale = (rat ? 1.6 : .95) * (.4 + .6 * Math.min(1, r.age * 3)) * (home ? grownMen(home.level, home.spec) : 1)
       const last = this.unitStep(r.id, r.model, r.x, r.z, r.heading, scale, r.moving, dt)
       last.tint = r.tint
+      last.coat = home ? coatOf(home.kind, home.spec) : undefined
       const loose = r.attackAnim < .3 ? Math.sin(r.attackAnim / .3 * Math.PI) : 0
       _pose[2] = 0
       _pose[3] = -loose * .12
@@ -3007,7 +3067,7 @@ export class HeroTowersRenderer implements BattleView {
     for (const [id, last] of this.lastUnits) {
       if (seen.has(id)) continue
       this.lastUnits.delete(id)
-      if (last.model !== 'bombrat') this.unitGhosts.push({ model: last.model, x: last.x, z: last.z, heading: last.heading, scale: last.scale, tint: last.tint, t: 0 })
+      if (last.model !== 'bombrat') this.unitGhosts.push({ model: last.model, x: last.x, z: last.z, heading: last.heading, scale: last.scale, tint: last.tint, coat: last.coat, t: 0 })
     }
     this.unitDeaths.length = 0
     for (let i = 0; i < this.unitGhosts.length; i++) {
@@ -3015,12 +3075,12 @@ export class HeroTowersRenderer implements BattleView {
       g.t += dt
       if (k > 1) { this.unitGhosts.splice(i--, 1); continue }
       _m.compose(_v.set(g.x, -k * .2, g.z), _q.setFromEuler(_eFall.set(0, g.heading, 0)), _s.setScalar(g.scale * (1 - k * .8)))
-      this.unitBatch(g.model).push(_m, _c.set(g.tint ?? '#ffffff').multiplyScalar(1 - k * .55))
+      this.unitBatch(g.model, 'root', true, g.coat).push(_m, _c.set(g.tint ?? '#ffffff').multiplyScalar(1 - k * .55))
     }
     // Bomber balloons drift over the map.
     for (const b of this.engine.balloons) {
-      const batch = this.unitBatch('airship')
       const tower = this.engine.towerById(b.tower)
+      const batch = this.unitBatch('airship', 'root', true, tower ? roofOf(tower.kind, tower.spec) : undefined)
       _q.setFromEuler(_e2.set(Math.sin(this.time * 1.6 + b.id) * .06, b.heading, Math.cos(this.time * 1.3 + b.id) * .05, 'YXZ'))
       _m.compose(_v.set(b.x, b.y, b.z), _q, _s.setScalar(.8))
       batch.push(_m, tower && this.engine.jammed(tower) ? _c.set('#9fb4c8') : _c.setRGB(1, 1, 1))
@@ -3070,7 +3130,7 @@ export class HeroTowersRenderer implements BattleView {
     _m.compose(_v.set(x + Math.sin(last.face) * along, lift + Math.abs(step) * gait.bob * scale * amp, z + Math.cos(last.face) * along), _q, _s.setScalar(scale))
     _pose[0] = last.walk
     _pose[1] = amp
-    this.unitBatch(last.model).push(_m, color, _pose)
+    this.unitBatch(last.model, 'root', true, last.coat).push(_m, color, _pose)
   }
   private postHeadBatch: JointBatch | null = null
   /** Gun heads of the engineer's turrets, kept in the soldier batches so they begin and end with them. */
@@ -3203,7 +3263,6 @@ export class HeroTowersRenderer implements BattleView {
     const seen = new Set<number>()
     for (const p of this.engine.projectiles) {
       seen.add(p.id)
-      const batch = this.projectileBatch(p.style)
       let last = this.prevProjectile.get(p.id)
       if (!last) {
         const unit = p.unit
@@ -3211,10 +3270,12 @@ export class HeroTowersRenderer implements BattleView {
           : arms.tower(p.tower?.kind ?? (unit && unit.tower >= 0 ? this.engine.towerById(unit.tower)?.kind : undefined))
         const from = p.tower ? this.muzzle({ x: p.sx, y: p.sy, z: p.sz }) : null
         last = {at:new THREE.Vector3(p.sx,from?.y ?? p.sy,p.sz), rise: from ? from.y - p.sy : 0, style:p.style, element:p.element, motion:p.motion, skin, level:p.towerLevel,
-          splash:!!p.stats?.splash || p.style === 'dragon'}
+          splash:!!p.stats?.splash || p.style === 'dragon', tone: skin || p.style === 'element' ? undefined : toneOf(p.tower?.kind, p.tower?.spec)}
         this.prevProjectile.set(p.id,last)
         if (unit && skin && p.t < .16) arms?.fire(skin,last.at,Math.atan2(p.tx-p.sx,p.tz-p.sz))
       }
+      // Orbs of a specialised mage tower are the plain white ones, dyed.
+      const orb = p.style === 'magic' && last.tone, batch = this.projectileBatch(orb ? 'element' : p.style)
       const prev = last.at
       let px = p.x, py = p.y, pz = p.z
       // From the muzzle that is drawn down to the path the rules know.
@@ -3240,19 +3301,19 @@ export class HeroTowersRenderer implements BattleView {
       const spin = p.style === 'element' || p.style === 'magic' || p.style === 'hero' || p.style === 'dragon'
       if (spin) _q.multiply(_q2.setFromEuler(_e.set(this.time * 7, this.time * 5, 0)))
       _m.compose(_v.set(px, py, pz), _q, _s.setScalar(towerShotScale(last.level)))
-      _c.set(p.style === 'element' ? ELEMENT_COLORS[p.element] : '#ffffff')
+      _c.set(p.style === 'element' ? ELEMENT_COLORS[p.element] : orb ? orb : '#ffffff')
       batch.push(_m, _c)
       prev.set(px, py, pz)
       const tint = p.style === 'element' ? ELEMENT_COLORS[p.element] : last.skin?.colors[0] ?? null
-      this.fx.vfx.shot(p.id, p.style, prev, tint, dt, last.skin)
+      this.fx.vfx.shot(p.id, p.style, prev, tint, dt, last.skin, last.tone)
       const heading = Math.atan2(p.tx-p.sx,p.tz-p.sz)
       if (last.skin) arms?.follow(last.skin,p.id,prev,this.time,heading,dt)
-      this.fx.vfx.power.follow(p.id,p.style,prev,last.level,heading,dt,last.skin,tint)
+      this.fx.vfx.power.follow(p.id,p.style,prev,last.level,heading,dt,last.skin,tint ?? last.tone)
       if (p.motion === 'line' && p.hits.length > (last.pierced ?? 0)) {
         // A ballista bolt goes on through: each body it passes throws sparks.
         last.pierced = p.hits.length
         if (last.skin) arms?.impact(last.skin,px,py,pz)
-        this.fx.vfx.power.hit(p.style,prev,last.level,last.skin,tint)
+        this.fx.vfx.power.hit(p.style,prev,last.level,last.skin,tint ?? last.tone)
         this.fx.vfx.strike(px, py, pz, p.sx, p.sz, 8, '#cfe2ff', 1.1)
       }
     }
@@ -3261,7 +3322,7 @@ export class HeroTowersRenderer implements BattleView {
       this.prevProjectile.delete(id)
       this.fx.vfx.landed(id)
       this.fx.vfx.power.land(id)
-      if (last.motion === 'homing' && !last.splash) this.fx.vfx.power.hit(last.style,last.at,last.level,last.skin,last.style==='element' ? ELEMENT_COLORS[last.element] : null)
+      if (last.motion === 'homing' && !last.splash) this.fx.vfx.power.hit(last.style,last.at,last.level,last.skin,last.style==='element' ? ELEMENT_COLORS[last.element] : last.tone)
       if (last.skin) {
         arms?.land(id)
         if (last.motion === 'homing' && !last.splash) arms?.impact(last.skin,last.at.x,last.at.y,last.at.z)
@@ -3386,35 +3447,19 @@ export class HeroTowersRenderer implements BattleView {
   }
   private drawZones(dt: number) {
     const zones = this.engine.zones
-    while (this.zones.length < zones.length) {
-      const mesh = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), laid(0xffffff, 1, { blending: THREE.AdditiveBlending }))
-      mesh.renderOrder = 2
-      this.dynamic.add(mesh)
-      this.zones.push(mesh)
-    }
-    this.zones.forEach((mesh, i) => {
-      const z = zones[i]
-      mesh.visible = !!z
-      if (!z) return
-      const k = z.t / z.dur
-      mesh.position.set(z.x, .06 + i * .002, z.z)
-      mesh.scale.set(z.r, 1, z.r)
-      const color = z.fx === 'poison' ? '#6fd34a' : z.fx === 'frostnova' ? '#8fdcff' : z.fx === 'darkblast' || z.fx === 'eclipse' ? '#9b5cff'
-        : z.fx === 'roots' ? '#7fd05a' : z.fx === 'sanctuary' ? '#ffe58a' : z.fx === 'firestorm' ? '#ff5a1f' : '#ff7a2f'
-      const m = mesh.material as THREE.MeshBasicMaterial
-      m.color.set(color)
-      m.opacity = (.32 + Math.sin(this.time * 6 + i) * .06) * (k > .8 ? (1 - k) * 5 : 1)
+    this.fields.draw(zones)
+    for (const z of zones) {
       if (z.pull) {
         // Everything is drawn in to the middle.
         if (Math.random() < dt * 22) {
           const a = Math.random() * Math.PI * 2, r = z.r * (.5 + Math.random() * .5)
-          this.fx.particle({ x: z.x + Math.cos(a) * r, y: .2, z: z.z + Math.sin(a) * r, vx: -Math.cos(a) * 2.4, vz: -Math.sin(a) * 2.4, life: .6, size: .35, color, gravity: 0, drag: 0 })
+          this.fx.particle({ x: z.x + Math.cos(a) * r, y: .2, z: z.z + Math.sin(a) * r, vx: -Math.cos(a) * 2.4, vz: -Math.sin(a) * 2.4, life: .6, size: .3, color: RISES[z.fx] ?? '#9b7cf0', gravity: 0, drag: 0 })
         }
       } else {
-        const burning = color === '#ff5a1f' || color === '#ff7a2f'
-        this.fx.vfx.field('zone' + z.id, z.x, z.z, z.r * .92, burning ? 'fire' : color, (burning ? 20 : 5) * Math.min(4, z.r * z.r * .5), k > .85 ? 0 : dt)
+        const color = RISES[z.fx]
+        this.fx.vfx.field('zone' + z.id, z.x, z.z, z.r * .92, color ?? 'fire', (color ? 5 : 20) * Math.min(4, z.r * z.r * .5), z.t / z.dur > .85 ? 0 : dt)
       }
-    })
+    }
   }
 
   private drawBarriers() {
@@ -3637,10 +3682,10 @@ export class HeroTowersRenderer implements BattleView {
     const view = slot ? null : this.nodeViews.get(node.id)
     if (!slot && !view) return
     const yaw = slot ? slot.rot : (view!.userData.rot as number | undefined) ?? (view!.userData.rot = view!.rotation.y)
-    const base = slot ? slot.scale : .95
+    const base = slot ? slot.scale : .95, high = slot ? slot.high : base
     _q.setFromAxisAngle(_axis.set(Math.cos(dir), 0, -Math.sin(dir)), tilt).multiply(_q2.setFromAxisAngle(_up, yaw))
     _v.set(node.x, -sink, node.z)
-    _s.set(base * scale, base * scale * yScale, base * scale)
+    _s.set(base * scale, high * scale * yScale, base * scale)
     if (slot) {
       _m.compose(_v, _q, _s)
       for (const mesh of slot.meshes) { mesh.setMatrixAt(slot.k, _m); mesh.instanceMatrix.needsUpdate = true }
@@ -3871,6 +3916,7 @@ export class HeroTowersRenderer implements BattleView {
     this.bubbles = []
     this.wonders?.dispose()
     this.fx.dispose()
+    this.fields.dispose()
     for (const b of this.enemyBatches.values()) b.dispose()
     for (const g of this.chiselled) g.dispose()
     this.chutes?.dispose()

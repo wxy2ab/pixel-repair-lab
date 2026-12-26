@@ -12,7 +12,7 @@ test('keyboard play: cycle to a pad, build and upgrade, cast a skill, send a wav
   await expect(game.getByRole('heading', { name: '城郭 · 风车渡口' })).toBeVisible()
   await game.getByRole('button', { name: '开始布防' }).click()
   await expect(game).toHaveAttribute('data-overlay', 'none')
-  await expect(game).toHaveAttribute('data-gold', '265')
+  await expect(game).toHaveAttribute('data-gold', '290')
 
   await game.locator('canvas').focus()
   await page.keyboard.press('t')
@@ -20,10 +20,10 @@ test('keyboard play: cycle to a pad, build and upgrade, cast a skill, send a wav
   await expect(menu).toBeVisible()
   await menu.getByRole('button', { name: /^箭塔/ }).click()
   await expect(game).toHaveAttribute('data-towers', '1')
-  await expect(game).toHaveAttribute('data-gold', '195')
+  await expect(game).toHaveAttribute('data-gold', '220')
   await page.keyboard.press('u')
   await expect(game.locator('.ht-tier i[data-on]')).toHaveCount(2)
-  expect(Number(await game.getAttribute('data-gold'))).toBeLessThan(195)
+  expect(Number(await game.getAttribute('data-gold'))).toBeLessThan(220)
 
   const whirlwind = game.getByRole('button', { name: /^旋风斩/ })
   await page.keyboard.press('1')

@@ -126,6 +126,8 @@ export const T = {
   dragonLeft: tx('飞龙剩余', 'Dragon time'),
   rumbleCave: tx('地下传来隆隆声……下一波山洞里会冲出怪物', 'Rumbling underground… monsters will burst from a cave next wave'),
   rumbleQuake: tx('大地在颤抖，下一波会发生地震', 'The ground trembles. An earthquake strikes next wave'),
+  rout: tx('敌军溃逃！', 'They run for it!'),
+  routSub: tx('主将倒下，后面没有援军，残兵丢下阵地往回跑', 'Their leader is down and nobody is coming to help them'),
   caveOpen: tx('山洞崩开了！', 'A cave bursts open!'),
   caveSub: tx('怪物从隐藏的洞口涌出', 'Monsters pour out of a hidden exit'),
   quake: tx('地震！', 'Earthquake!'),
